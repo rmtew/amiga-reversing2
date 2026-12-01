@@ -191,3 +191,6 @@ targets/amiga_disk_conqueror_sps1275/targets/
 !targets/amiga_disk_conqueror_sps1275/RENDERER.md
 !targets/amiga_disk_conqueror_sps1275/renderer-manual-actions.jsonl
 !targets/amiga_disk_conqueror_sps1275/renderer-decision-journal.jsonl
+
+# Private materialized targets; publish reviewed exports in the targets repository.
+/targets/

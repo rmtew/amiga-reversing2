@@ -3252,6 +3252,11 @@
       "sha256": "c0bc37440350c4e4324993533e2d113fe524b6f6c4a0d8548ce479fa1b931459"
     },
     {
+      "path": "tools/refresh_launch_fact_bundle.py",
+      "size": 8060,
+      "sha256": "bf26731b2ffdc6627efdd328d035c98ab2b0f7e8b35db4c5f3ba7d55a0e30f98"
+    },
+    {
       "path": "tools/regenerate_starglider2_retail_source.py",
       "size": 6268,
       "sha256": "d0b23012f29793ea3a91aa8e1438e39ae158143f1a69b7cfaf7c210ba124fec8"
