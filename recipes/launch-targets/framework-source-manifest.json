@@ -3077,6 +3077,11 @@
       "sha256": "0738936b28c51bac7aad3cb5222540e932d4086d2c0ed8e28f7af0eaa94e86ae"
     },
     {
+      "path": "tools/foft_approach_control_audit.py",
+      "size": 8056,
+      "sha256": "6f56e370475c564ba31237e0095011702d2fb89d76067a500f3f27cbfac16ef9"
+    },
+    {
       "path": "tools/foft_audio_layout_probe.py",
       "size": 7821,
       "sha256": "85073ad8d4dc5512e68d80246a76d5efaa0916327e9d4c1363259eda82edd898"

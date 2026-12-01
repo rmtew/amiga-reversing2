@@ -1,0 +1,118 @@
+{
+  "schema": "foft-approach-control-source-v1",
+  "member_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "controller_instructions": 234,
+  "helpers": [
+    {
+      "runtime_start": 54882,
+      "runtime_end": 54938,
+      "instructions": 20,
+      "increment_word": 49674,
+      "success_status_width": 2,
+      "failure_status_width": 1
+    },
+    {
+      "runtime_start": 54954,
+      "runtime_end": 55010,
+      "instructions": 20,
+      "increment_word": 49670,
+      "success_status_width": 2,
+      "failure_status_width": 1
+    }
+  ],
+  "matrix_instructions": 45,
+  "reference_read_runtime": 49756,
+  "direct_reference_store_runtime": 174448,
+  "helper_calls": [
+    {
+      "caller": 50100,
+      "target": 54882
+    },
+    {
+      "caller": 50140,
+      "target": 54954
+    },
+    {
+      "caller": 50182,
+      "target": 54882
+    },
+    {
+      "caller": 50342,
+      "target": 54882
+    },
+    {
+      "caller": 50382,
+      "target": 54954
+    },
+    {
+      "caller": 50430,
+      "target": 54882
+    }
+  ],
+  "stage_record": {
+    "runtime_start": 54766,
+    "size": 26,
+    "fields": [
+      {
+        "offset": 0,
+        "name": "initialPitchWord",
+        "width": 2
+      },
+      {
+        "offset": 2,
+        "name": "depthTestWord",
+        "width": 2
+      },
+      {
+        "offset": 4,
+        "name": "initialRollWord",
+        "width": 2
+      },
+      {
+        "offset": 8,
+        "name": "repeatPitchWord",
+        "width": 2
+      },
+      {
+        "offset": 10,
+        "name": "finalPitchWord",
+        "width": 2
+      },
+      {
+        "offset": 12,
+        "name": "finalRollWord",
+        "width": 2
+      },
+      {
+        "offset": 22,
+        "name": "terminalPitchWord",
+        "width": 2
+      },
+      {
+        "offset": 24,
+        "name": "settleGateWord",
+        "width": 2
+      }
+    ],
+    "unknown_bytes": 10
+  },
+  "glyph_streams": [
+    {
+      "runtime_start": 50286,
+      "word_count": 14,
+      "text": "FINAL APPROACH",
+      "encoding": "glyph-row offset, five per character"
+    },
+    {
+      "runtime_start": 50488,
+      "word_count": 15,
+      "text": "TRACTOR BEAM ON",
+      "encoding": "glyph-row offset, five per character"
+    }
+  ],
+  "authored_storage_bytes": 96,
+  "runtime_executed": false,
+  "disk_placements_checked": false,
+  "current_reference_lifetime_or_alias_closure_proved": false,
+  "new_code_admission_or_control_facts": false
+}
