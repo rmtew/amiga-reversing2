@@ -1,0 +1,183 @@
+{
+  "schema": "foft-hud-glyph-contract-v1",
+  "main_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "hud": {
+    "instructions": 93,
+    "runtime_start": 50770,
+    "runtime_end": 51374,
+    "draw_calls": 18,
+    "paired_bank_sequences": 9,
+    "escape_direct_snapshot_store": false,
+    "summary_direct_setters": [
+      {
+        "runtime": 2806,
+        "value": 3
+      },
+      {
+        "runtime": 81076,
+        "value": 3
+      },
+      {
+        "runtime": 171836,
+        "value": 2
+      },
+      {
+        "runtime": 172088,
+        "value": 1
+      },
+      {
+        "runtime": 172106,
+        "value": 1
+      },
+      {
+        "runtime": 172800,
+        "value": 0
+      },
+      {
+        "runtime": 173670,
+        "value": 2
+      },
+      {
+        "runtime": 174126,
+        "value": 0
+      },
+      {
+        "runtime": 174148,
+        "value": 1
+      },
+      {
+        "runtime": 174624,
+        "value": 3
+      }
+    ],
+    "global_writer_or_index_closure": false
+  },
+  "masked_glyph": {
+    "instructions": 77,
+    "runtime_start": 111338,
+    "runtime_end": 111562,
+    "rows": 16,
+    "planes": 4,
+    "plane_bytes": 8192,
+    "row_bytes": 40,
+    "image_slot_bytes": 128,
+    "mask_slot_delta": -128,
+    "clipping_present": false,
+    "global_index_coordinate_or_alias_closure": false
+  },
+  "eight_glyph": {
+    "instructions": 55,
+    "runtime_start": 109070,
+    "runtime_end": 109248,
+    "divisors_read_bytes": 8,
+    "decimal_work_bytes": 10,
+    "glyph_words": 8,
+    "numeric_glyph_offsets": [
+      10,
+      12,
+      14
+    ],
+    "groups": 2,
+    "phases_per_group": 4,
+    "rows_per_glyph": 5,
+    "planes": 4,
+    "font_phase_bytes": 380,
+    "destination_word_columns": 2,
+    "clears_destination": false,
+    "font_sha256": "8efc64f20c1e3956f0be348dd41867c94a254c2205a936ab1565aa3c7ac4c34a",
+    "font_phase_views": [
+      {
+        "phase": 0,
+        "runtime": 47918,
+        "sha256": "8efc64f20c1e3956f0be348dd41867c94a254c2205a936ab1565aa3c7ac4c34a",
+        "right_shift_bits": 0
+      },
+      {
+        "phase": 1,
+        "runtime": 47538,
+        "sha256": "71b148466878292cbcf3697fbb8a6cea34825da59f352d254079cc775fcd9a32",
+        "right_shift_bits": 4
+      },
+      {
+        "phase": 2,
+        "runtime": 47158,
+        "sha256": "0e587b626c30292208a78ad873fbeafeeb67ebb24c7ce8b8ae0059ec625a54f9",
+        "right_shift_bits": 8
+      },
+      {
+        "phase": 3,
+        "runtime": 46778,
+        "sha256": "5454c91a3915038f2f07a36823388a214736479c7e607f66822d7e863a050cda",
+        "right_shift_bits": 12
+      }
+    ],
+    "streams": [
+      {
+        "runtime_start": 7096,
+        "word_count": 8,
+        "initial_text": "SPD  000"
+      },
+      {
+        "runtime_start": 7112,
+        "word_count": 8,
+        "initial_text": "SPD- 000"
+      },
+      {
+        "runtime_start": 52822,
+        "word_count": 8,
+        "initial_text": "ZOOM 000"
+      },
+      {
+        "runtime_start": 189102,
+        "word_count": 8,
+        "initial_text": "LOCK  ON"
+      },
+      {
+        "runtime_start": 189118,
+        "word_count": 8,
+        "initial_text": " SHOOT  "
+      }
+    ],
+    "formatter_callers": [
+      6760,
+      52326,
+      185902
+    ],
+    "direct_blitter_callers": [
+      188652,
+      188862
+    ]
+  },
+  "static_masked_indices": [
+    149,
+    151,
+    153,
+    155,
+    167,
+    169,
+    171,
+    173,
+    175,
+    177,
+    181,
+    183
+  ],
+  "conditional_nonstack_store_exclusions": {
+    "banks": [
+      0,
+      32768
+    ],
+    "status_row_domain": [
+      0,
+      7
+    ],
+    "requires_stable_shown_coordinates_and_intact_return": true,
+    "excludes_known_count_backup_saved_and_view_source_prefixes": true,
+    "stack_disjointness_required_before_preservation": true,
+    "wider_backup_stack_interrupt_or_runtime_closure": false,
+    "native_effect_facts_emitted": false
+  },
+  "existing_masked_atlas_bytes": 30720,
+  "runtime_executed": false,
+  "disk_placements_checked": false
+}

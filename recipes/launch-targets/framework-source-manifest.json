@@ -3127,6 +3127,11 @@
       "sha256": "6acd84c94a505c798127a754ddd336735f755ad635b3b0c5584390f117b0381e"
     },
     {
+      "path": "tools/foft_hud_glyph_audit.py",
+      "size": 15710,
+      "sha256": "59ed21374d55fad884ee9dd44fa98d92ac46e3e651a697e9964a186c8dc0d3bc"
+    },
+    {
       "path": "tools/foft_initial_music_map_audit.py",
       "size": 10444,
       "sha256": "c27df8775fcecf71c1adb04624e19590c415700228be8d8369e3b0e7eeaa111d"

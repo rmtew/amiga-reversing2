@@ -1,0 +1,223 @@
+{
+  "prior_custom_type_shapes_preserved": 128,
+  "prior_code_seed_entities_unchanged": true,
+  "journal_prefix_exact": true,
+  "authored_actions_appended": 51,
+  "new_record_types": 3,
+  "new_bounded_layouts": 11,
+  "unchanged_asset_count": 37,
+  "native_and_vasm_exact": {
+    "main": {
+      "bytes": 489472,
+      "kind": "independent_assembly",
+      "native_exact": true,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "source": "main.s",
+      "vasm_exact": true
+    },
+    "music-9": {
+      "bytes": 50000,
+      "kind": "assembled_owner_slice",
+      "offset": 358400,
+      "owner": "main",
+      "separate_analysis_owner": false,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50"
+    }
+  },
+  "verification_scope": "member",
+  "media_verification": "not_performed",
+  "runtime": "not tested",
+  "revision": "16f6a0e0bac5a516a8b217059fa2b0ab5ddb1406d05b6b8ca4096a0c3c6369c3",
+  "fresh_fact_materialization_exact": true,
+  "focused_tests_passed": 91,
+  "prior_instruction_count": 30616,
+  "source_chain_instruction_count": 225,
+  "typed_or_refined_bytes": 280,
+  "new_owner_bytes": 258,
+  "record_instances": 14,
+  "packed_arrays": 6,
+  "member_verification": {
+    "main": {
+      "all_placement_coverage": null,
+      "analysis_member_id": "main",
+      "input_mode": "member",
+      "kind": "disk_set_member_source_build",
+      "media_exact": null,
+      "media_verification": "not_performed",
+      "members": {
+        "main": {
+          "bytes": 489472,
+          "kind": "independent_assembly",
+          "native_exact": true,
+          "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+          "source": "main.s",
+          "vasm_exact": true
+        },
+        "music-9": {
+          "bytes": 50000,
+          "kind": "assembled_owner_slice",
+          "offset": 358400,
+          "owner": "main",
+          "separate_analysis_owner": false,
+          "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50"
+        }
+      },
+      "regeneration": {
+        "main": {
+          "files": 41,
+          "whole_source_package_exact": true
+        }
+      },
+      "revision": "16f6a0e0bac5a516a8b217059fa2b0ab5ddb1406d05b6b8ca4096a0c3c6369c3",
+      "runtime": "not tested",
+      "target": "amiga_raw_foft",
+      "verification": {
+        "exact": true,
+        "kind": "disk_set_member_source_verification",
+        "media_verification": "not_performed",
+        "member_build": {
+          "bytes": 489472,
+          "kind": "independent_assembly",
+          "native_exact": true,
+          "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+          "source": "main.s",
+          "vasm_exact": true
+        },
+        "member_subject": {
+          "analysis_member_id": "main",
+          "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+          "context": {
+            "address_model": "runtime_absolute",
+            "code_start_offset": 0,
+            "entrypoint": 2048,
+            "load_address": 2048,
+            "phase": "handoff"
+          },
+          "target_id": "amiga_raw_foft"
+        },
+        "receipt_id": "215379cd6170bba25c29c32f91e96e0ff6a4ba9e7367eff36e2056374f821bf2",
+        "source_package_sha256": "48a0629faa29596ed89adc8fb9deea76b8439fdc8c01264a325414c44a2cb0c7",
+        "subject_revision": "16f6a0e0bac5a516a8b217059fa2b0ab5ddb1406d05b6b8ca4096a0c3c6369c3",
+        "target_id": "amiga_raw_foft",
+        "verification_scope": "member"
+      },
+      "verification_scope": "member"
+    },
+    "boot": {
+      "all_placement_coverage": null,
+      "analysis_member_id": "boot",
+      "input_mode": "member",
+      "kind": "disk_set_member_source_build",
+      "media_exact": null,
+      "media_verification": "not_performed",
+      "members": {
+        "boot": {
+          "bytes": 4000,
+          "kind": "independent_assembly",
+          "native_exact": true,
+          "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+          "source": "boot.s",
+          "vasm_exact": true
+        }
+      },
+      "regeneration": {
+        "boot": {
+          "files": 7,
+          "whole_source_package_exact": true
+        }
+      },
+      "revision": "16f6a0e0bac5a516a8b217059fa2b0ab5ddb1406d05b6b8ca4096a0c3c6369c3",
+      "runtime": "not tested",
+      "target": "amiga_raw_foft",
+      "verification": {
+        "exact": true,
+        "kind": "disk_set_member_source_verification",
+        "media_verification": "not_performed",
+        "member_build": {
+          "bytes": 4000,
+          "kind": "independent_assembly",
+          "native_exact": true,
+          "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+          "source": "boot.s",
+          "vasm_exact": true
+        },
+        "member_subject": {
+          "analysis_member_id": "boot",
+          "artifact_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+          "context": {
+            "address_model": "runtime_absolute",
+            "code_start_offset": 0,
+            "entrypoint": 491520,
+            "load_address": 491520,
+            "phase": "pre_handoff"
+          },
+          "target_id": "amiga_raw_foft"
+        },
+        "receipt_id": "56d2303f67779004905a513bb9108fad721561881ca1d6ef130539c1abc91e71",
+        "source_package_sha256": "48a0629faa29596ed89adc8fb9deea76b8439fdc8c01264a325414c44a2cb0c7",
+        "subject_revision": "16f6a0e0bac5a516a8b217059fa2b0ab5ddb1406d05b6b8ca4096a0c3c6369c3",
+        "target_id": "amiga_raw_foft",
+        "verification_scope": "member"
+      },
+      "verification_scope": "member"
+    },
+    "music-5": {
+      "all_placement_coverage": null,
+      "analysis_member_id": "music-5",
+      "input_mode": "member",
+      "kind": "disk_set_member_source_build",
+      "media_exact": null,
+      "media_verification": "not_performed",
+      "members": {
+        "music-5": {
+          "bytes": 29578,
+          "kind": "independent_assembly",
+          "native_exact": true,
+          "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+          "source": "music-5.s",
+          "vasm_exact": true
+        }
+      },
+      "regeneration": {
+        "music-5": {
+          "files": 10,
+          "whole_source_package_exact": true
+        }
+      },
+      "revision": "16f6a0e0bac5a516a8b217059fa2b0ab5ddb1406d05b6b8ca4096a0c3c6369c3",
+      "runtime": "not tested",
+      "target": "amiga_raw_foft",
+      "verification": {
+        "exact": true,
+        "kind": "disk_set_member_source_verification",
+        "media_verification": "not_performed",
+        "member_build": {
+          "bytes": 29578,
+          "kind": "independent_assembly",
+          "native_exact": true,
+          "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+          "source": "music-5.s",
+          "vasm_exact": true
+        },
+        "member_subject": {
+          "analysis_member_id": "music-5",
+          "artifact_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+          "context": {
+            "address_model": "runtime_absolute",
+            "code_start_offset": 0,
+            "entrypoint": 360448,
+            "load_address": 360448,
+            "phase": "decoded_resource"
+          },
+          "target_id": "amiga_raw_foft"
+        },
+        "receipt_id": "7a973afdb7aafcc199a4295204136e624b8e524d2a16d91ab11ebd1e6a59639e",
+        "source_package_sha256": "48a0629faa29596ed89adc8fb9deea76b8439fdc8c01264a325414c44a2cb0c7",
+        "subject_revision": "16f6a0e0bac5a516a8b217059fa2b0ab5ddb1406d05b6b8ca4096a0c3c6369c3",
+        "target_id": "amiga_raw_foft",
+        "verification_scope": "member"
+      },
+      "verification_scope": "member"
+    }
+  }
+}
