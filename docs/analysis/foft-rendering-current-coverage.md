@@ -47,12 +47,16 @@ read addresses, widths and values after the early near-point probes miss.
 Neither a singleton nor callback non-writes alone proves this handoff. No count,
 callback, PC or memory injection is proposed.
 
-The original IPF is unavailable in this executor: the supported transfer failed
-before delivering bytes. It was not retried or replaced. Authentic original
-media and a supported content-bound natural scenario are prerequisites for
-those observations and for new whole-disk verification. ROM availability and
-live hardware state were not established in this pass. No game or emulator ran.
-These specific missing premises prevent whole-slice closure; they do not undo
+The input blocker recorded at this static checkpoint has since been resolved
+through the standalone Library IPF and exact supplied ROM, plus the pinned
+official Copperline 1.0.0 package. The separate
+[original-boot qualification](foft-original-boot-qualification.md) proves natural
+boot/main loaded bytes and one title callback/restore invocation, and records a
+new independent five-placement exact source rebuild at this member revision.
+Those observations do not promote earlier member-only receipts or prove the
+scenery scanner, other callbacks, enabled music or live Copper/DMA ordering.
+General FoFT member-scoped canonical scenario admission remains interface work.
+These specific remaining premises prevent whole-slice closure; they do not undo
 the independent static chains above. No further anonymous callable family was
 found in the audited accepted render/interrupt envelope; unrelated parser or
 shopping work is not used to manufacture rendering progress.

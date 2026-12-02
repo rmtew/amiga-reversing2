@@ -48,6 +48,68 @@ recorded in [FoFT runner engineering](validation/foft-runtime-input-preflight.md
 
 ## Reproduce in this cloud environment
 
+### Fixed FoFT original-boot qualification
+
+The canonical CLI also has a separate, narrowly bounded qualification recipe:
+
+```sh
+python -m amiga_reversing.tools.copperline_session \
+  --verify-original-boot foft --target amiga_raw_foft \
+  --rom /private/kick13.rom --floppy0 /private/FederationOfFreeTraders.ipf \
+  --copperline /private/copperline-1.0.0 \
+  --state-directory /private/fresh-foft-boot --run
+```
+
+It reuses the pinned input preflight and normal disk-set recovery, rejects
+unrelated launch/scenario/observation options, and cold-boots the immutable IPF
+on explicit A500OCS/PAL/68000/512K chip + 512K slow RAM. Authenticated protocol-1
+and exact Copperline 1.0.0 negotiation remain mandatory. Two fixed natural stops
+at `$78000` and `$800` compare the complete independently recovered boot and
+main members, before executing those entries. Each has a 120-second wall budget.
+ROM, runtime and media are freshly hashed again afterward. An existing state
+directory cannot be reused. No guest memory/register writes, disk writes,
+function injection, substitute media, protection inputs or checkpoints occur.
+
+`--verify-original-boot foft-first-draw` additionally follows the original
+keyboard-selection wait at `$974`, presses raw key 1 for the normal English
+choice, confirms its `$982` branch, and releases the key even on failure. It
+then observes `$AA0`, the first depth-order entry at `$E6E8` and its title caller
+return `$2C04C`, and the first near draw call/target entry/return at `$E80E/$E810`.
+An owned caller-return breakpoint distinguishes an invocation with no near draw
+from a matching call. At most 64 natural title invocations share one 120-second
+search deadline; only a byte-checked normal return with the expected stack
+delta can advance that search. Each empty invocation is retained explicitly.
+Current target bytes and its
+actual entry PC are checked without adding a static code edge. The fixed recipe
+continues through `$E778/$E77E/$E780/$E78C` to record the count reload, DBF initial
+WORD, backup bytes and completed restore before the original title return.
+Positive counts up to 200 are a capture budget, not an asserted game invariant;
+different callers, roots, source windows or stack frames stop qualification.
+Fixed source windows are checked against the authenticated main bytes; the
+two-byte call and four-byte return instruction are checked without including
+adjacent mutable row data. It records current callback identity, count, original
+saved-frame/row addresses and bounded 3,200-byte samples at the distinct view
+and backup roots. A post-return clobbered A0 is not treated as the original row.
+The report compares the exact observed input/restore extents separately from
+the wider samples, which include other writable storage. These private
+observations do not establish allocation, callback target closure,
+universal preservation, a complete frame order or the 12/10 scenery handoff.
+
+This route is qualification of a fixed original-media prefix, not admission of
+FoFT to the general canonical scenario registry. `--original-media-prefix foft`
+still refuses. The existing SGII prefix, launch restrictions, handshake and
+scenario policy are unchanged. Receipts keep `scenario_prefix_admitted: false`,
+`media_rebuild_verified: false` and `all_placement_coverage: null`. Original-media
+boot is not a rebuilt-image test. Keep receipts, sampled memory, ROM and IPF in
+private scratch; publish only the reproducible recipe and filtered evidence.
+
+Private receipts record the actual mounted path, pinned-original input role and
+write-protected configuration independently of the image hash. A byte-identical
+source-built image is not inferred to have run merely because its digest equals
+the original; paired original/source-built runs require distinct mount receipts.
+See [FoFT original-boot qualification](analysis/foft-original-boot-qualification.md)
+for the bounded observed title invocation and separate source-build proof.
+
 ```sh
 cd /workspace/amiga-reversing
 export COPPERLINE_BINARY=/workspace/scratch/sgii-resume/copperline-1.0.0/squashfs-root/usr/bin/copperline

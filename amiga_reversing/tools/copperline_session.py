@@ -675,6 +675,10 @@ def build_parser() -> argparse.ArgumentParser:
         choices=PREFLIGHT_NAMES,
         help="Read-only pinned input check; never launches or admits a runtime prefix",
     )
+    parser.add_argument(
+        "--verify-original-boot", choices=["foft", "foft-first-draw"],
+        help="Fixed FoFT cold boot, optionally normal English selection through first draw/return; requires --run",
+    )
     parser.add_argument("--target", required=True)
     parser.add_argument("--rom", required=True, type=Path)
     parser.add_argument("--floppy0", type=Path)
@@ -736,6 +740,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 def _main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.verify_original_boot:
+        from .foft_original_media_boot import cli_boot
+        report = cli_boot(args, project_root=ROOT, binary_path=resolve_binary(args.copperline))
+        print(json.dumps(report, indent=2))
+        return 0 if report["status"] == "verified_boot" else 1
     if getattr(args, "preflight_original_media", None):
         from .original_media_preflight import cli_preflight
 

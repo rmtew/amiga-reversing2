@@ -603,8 +603,8 @@
     },
     {
       "path": "amiga_reversing/tools/copperline_session.py",
-      "size": 41738,
-      "sha256": "b9338c5f5160bc9e3f5785996096d6bd1c59f479965e0d22cc490e0b36a9e680"
+      "size": 42248,
+      "sha256": "f69fe2047fa68fe7d719f7bad1efc8e30bd09fe783086b8e788012a2af38b6ed"
     },
     {
       "path": "amiga_reversing/tools/direct_payload_adapter.py",
@@ -625,6 +625,11 @@
       "path": "amiga_reversing/tools/facts_v2_source_gate_report.py",
       "size": 4637,
       "sha256": "de9e30827cc1f0cfc21bc1dc6f1601195c296e24043d41fc1050c457f02887ed"
+    },
+    {
+      "path": "amiga_reversing/tools/foft_original_media_boot.py",
+      "size": 14880,
+      "sha256": "f306957cc489d7945860bf7c3c6635f29c48fa0c10c1b91b8ddf340e27535367"
     },
     {
       "path": "amiga_reversing/tools/foft_original_media_inputs.py",
