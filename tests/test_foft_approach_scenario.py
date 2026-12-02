@@ -1,4 +1,5 @@
 """The measured approach recipe contains normal bounded controls, not state injection."""
+import hashlib
 import json
 
 import pytest
@@ -12,6 +13,7 @@ from amiga_reversing.tools.foft_approach_scenario import (
     build_cull_counts_scenario,
     build_lateral_scenery_scenario,
     build_scenario,
+    build_scenery_callback_scenario,
     build_scenery_scenario,
     main,
 )
@@ -157,3 +159,50 @@ def test_lateral_trial_is_bounded_normal_input_and_retains_scanner_exit_guards()
     assert depth['occurrences'] == 256 and depth['max_frames'] == 3600
     for phase in phases[-4:]:
         assert phase['avoid_breakpoint_stable_keys'] == ['s0:0004A762:instruction']
+
+
+def test_scenery_callback_observes_natural_entry_and_scoped_stack_windows():
+    recipe = build_scenery_callback_scenario()
+    phases = recipe['phases']
+    prefix = build_lateral_scenery_scenario()
+    assert phases[:len(prefix['phases'])] == prefix['phases']
+    names = [p['name'] for p in phases]
+    assert len(names) == len(set(names)) == 212
+    assert recipe['analysis_member_id'] == 'main'
+    assert recipe['input_events'][-1] == {'after_phase': 'second_probe_loaded',
+        'control': 'port1 up', 'release_after_phase': 'normal_descent_heading'}
+    assert len(recipe['input_events']) == 99
+    for event in recipe['input_events']:
+        assert names.index(event['after_phase']) < names.index(event['release_after_phase'])
+    for phase in phases[1:]:
+        validate_capture(phase.get('capture', {}))
+        validate_phase_occurrences(phase)
+        assert phase.get('transition', 'continue') == 'continue'
+        if 'until_memory' in phase:
+            validate_memory_goal(phase['until_memory'])
+    call = phases[-4]
+    assert call['name'] == 'scenery_near_call'
+    assert call['until_memory'] == {'address': 0xE81C, 'size': 4,
+        'expect_unsigned_range': [0x274F4, 0x29318]}
+    assert len(call['capture']['memory_reads']) == 16
+    entry = phases[-3]
+    assert entry['breakpoint_stable_key'] == 's0:00027BFC:instruction'
+    assert entry['avoid_breakpoint_stable_keys'] == ['s0:0000E010:instruction',
+        's0:0004A6B2:instruction', 's0:0004A762:instruction']
+    assert entry['capture']['memory_reads'][1:4] == [
+        {'base_register': 'a7', 'offset': 0, 'size': 4},
+        {'base_register': 'a7', 'offset': 4, 'size': 64},
+        {'base_register': 'a7', 'offset': 68, 'size': 8}]
+    assert phases[-2]['breakpoint_stable_key'] == 's0:0000E010:instruction'
+    assert phases[-1]['breakpoint_stable_key'] == 's0:0004A6B2:instruction'
+
+
+def test_scenery_callback_cli_matches_the_executed_cold_recipe(tmp_path, monkeypatch):
+    path = tmp_path/'callback.json'
+    monkeypatch.setattr('sys.argv', ['foft_approach_scenario', '--stage', 'scenery-callback', '--output', str(path)])
+    main()
+    # Golden digest of the actually executed, source-qualified declaration.
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == '392f6dbf6ca88749e0f1be516b2c3d3942e18910600eb7d79c2716e0d965a7c0'
+    assert json.loads(path.read_text()) == build_scenery_callback_scenario()
+    with pytest.raises(FileExistsError):
+        main()

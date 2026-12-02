@@ -277,9 +277,108 @@ normal input and cleanup acknowledgments succeeded, with no debugger memory or
 register writes. ROM, runtime and original IPF hashes matched afterward. The
 published generator reproduces the successful declaration except its private
 trial identifier. One lateral cold run is verified; an identical second cold
-replay has not been tested. This is not universal callback preservation,
+replay had not been tested at that checkpoint. The subsequent repeatability
+result below supersedes that remaining test. This is not universal callback preservation,
 complete outer 3,200-byte lifetime closure, live Copper/IRQ/DMA ordering, or
 source-built-media runtime equivalence.
+
+## Fresh cold-boot repeatability
+
+The [repeat observation](foft-lateral-cold-repeat-observation.json) records
+three additional, separate canonical CLI invocations of the published
+`lateral-scenery` declaration. Each starts a new factory-configured Copperline
+process, private temporary machine base, ephemeral endpoint and previously
+absent state directory. Each cold-boots the original write-protected IPF and
+compares the complete boot and main payloads; no guest snapshot is reused.
+
+All three pass. Their 206 phase results match the earlier successful cold run
+exactly: the count-two goal occurs on qualifying visit 78 at frame 7384,
+32 bytes of view/backup agree at return, the first probe actually misses and
+the second loads the same three WORDs at `$E820`. Both stack continuity and
+the loaded-byte/source-offset identities pass. All 198 input/cleanup events
+are acknowledged, with zero debugger memory/register writes and unchanged
+ROM, backend and original-media identities afterward.
+
+The three separately created receipt files have identical hashes: the receipt
+is deterministic and omits transient PIDs and state-directory paths. Hash
+equality alone is not evidence of three launches; the distinct CLI invocations,
+new processes, absent-directory admission and full cold handoffs supply that
+provenance. No transient process logs or guest captures are published.
+
+This establishes repeatability of the sampled route and captured handoff under
+the pinned configuration. It is not whole-machine trace parity or proof that a
+scenery callback executed: these two rows' signed Y magnitudes exceed their
+depths, so the existing frustum tests can return before the indirect call.
+The next bounded probe therefore seeks an actual `$E80E` scenery call, its
+`$E810` return and the enclosing `$4AEB2` return, retaining current target,
+count, saved draw frame and small-backup evidence.
+
+## Scenery callback interval and the later multi-row limit
+
+The [first count-filtered search](foft-multirow-callback-search-observation.json)
+applied one normal joystick-up interval, released at the next control-view
+iteration, and measured control WORDs 0/7/30. It exhausted 256 call-site visits
+without a count in 2..15. The last captured call was Hartley at count 1 and
+vertical offset -3002. This does not show that every visit called Hartley or
+that singleton scenery calls were absent.
+
+The [refined observation](foft-natural-scenery-callback-lifetimes.json) instead
+filters the current row's already-proved callback LONG for the scenery address
+range before a separate multi-row search. This range is an observation filter,
+not code admission: the actual value must still match a recognized entry and
+the checked source bytes. On visit 137, at frame 8414 and vertical offset
+-5144, the captured `(A0+6).L` and A1 both equal `$283FC`, the previously
+recognized `DrawSceneryVariant0`. Its 64-byte address prefix matches pinned
+main bytes. Current table cells 0 and 8 share that value; equality does not
+identify which cell originally supplied the row or close competing writers.
+
+The `$E80E` call-site and `$E810` return have equal SP, equal saved 64-byte
+draw frames, equal sampled 16-byte small-backup prefixes and current global
+count 1. The enclosing `$4AEB2` return retains those count/backup observations;
+the view prefix also matches. Its SP is call-site SP +68, and the return LONG at
+the saved-frame end is directly `$4AEB2`. This is the singleton tail-entry path:
+**the original helper skips its backup-restore loop**. Endpoint equality must
+not be described as an executed restore or a universal callback effect summary.
+The callback has other documented orientation, rendering and feedback writes.
+This receipt did not capture the callee entry PC; that is a separate follow-up.
+
+The [fresh entry replay](foft-scenery-variant0-entry-lifetime.json) closes that
+narrower gap. The actual PC reaches `$283FC` at its accepted source identity
+`s0:00027BFC:instruction`, with A1 equal to the captured call target. Entry SP
+is call-site SP -4; the return LONG at entry SP is `$E810`. The caller's saved
+64 bytes at entry SP +4 and sampled backup prefix match the call capture.
+The entry, `$E810` return and enclosing `$4AEB2` return all occur in frame 8414;
+the existing singleton count/frame/backup checks pass again. All 211 source
+phases pass byte identity, full original boot/main handoffs and input cleanup.
+
+```sh
+python -m amiga_reversing.tools.foft_approach_scenario \
+  --stage scenery-callback --output /private/fresh-scenery-callback.json
+```
+
+This generator emits the exact executed declaration. It expects the measured
+Variant0 path and stops if execution returns before that entry; it never forces
+the callee. Its verified primary recipe ends at the enclosing singleton return,
+separately from the unsuccessful later multi-row search below. One current
+row/A1/entry value and endpoint memory equality do not prove every writer,
+every callback input, continuous immutability, or IRQ/DMA order.
+
+The later multi-row search permits 512 visits and 3,600 frames, but stops on
+recognized Hartley exits. It encounters `AbortHartleyControlView` at `$49AD4`
+after 257 call-site visits, before its multi-row goal. The last sampled call
+still has count 1 and vertical offset -104. The particular failure producer
+was not captured, so no collision/runway explanation or gameplay defect is
+asserted. The run's overall status remains incomplete despite the verified
+earlier singleton interval.
+
+The remaining multi-row callback prerequisite is a normal visible scene with
+at least two rows before the mode exits; the earlier four cold runs only prove
+the separate multi-row draw/restore/scan witness. A useful next normal-control
+experiment would level off before the original exit and retain that view while
+the window moves. It must measure its actual control/height response, not force
+altitude or count. For an authenticated multi-row restore width, also capture
+the actual count reload and DBF initialization, rather than infer initial N or
+reload M from the global count at a later callback or return.
 
 ## Independent source and disk check
 
@@ -294,7 +393,7 @@ source-built-image runtime run, and the build's disk proof is kept separate from
 the runtime observations above. No generated source or asset change requires an
 outputs-repository publication in this pass.
 
-Focused runtime/recipe/launch checks: 506 passed, two opt-in synthetic transport
+Focused runtime/recipe/launch checks: 508 passed, two opt-in synthetic transport
 tests skipped. Eleven resource checks passed at the preceding checkpoint. The known inert music
 plan file is absent, so its already reproduced preimage failure remains separate;
 this pass does not fabricate that plan or claim a clean global test suite.

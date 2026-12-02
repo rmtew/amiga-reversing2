@@ -1,0 +1,81 @@
+{
+  "schema": "foft-lateral-cold-repeat-observation-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "publication_base": "dc979220ec97005830905accd59faa41d5b12919",
+  "scenario_generator": "amiga_reversing.tools.foft_approach_scenario --stage lateral-scenery",
+  "scenario_sha256": "0869b3bdd022c37d9d3f7e95176c2923ad70efba03d0ab1f48ffc4492f9a8141",
+  "generator_sha256_at_run": "6429dde5cdbef5e1bd5f672900dc3a27249e2463e2858fecb4f306a485f0e5e2",
+  "new_cold_boots": 3,
+  "previous_successful_cold_boots": 1,
+  "new_independent_processes_and_fresh_state_directories": true,
+  "cold_launch_contract": "Canonical original-media prefix; new factory-configured CopperlineProcess per CLI invocation, private temporary machine base and ephemeral endpoint, no checkpoint/direct launch or guest injection. Original IPF mounted read-only.",
+  "receipt_hash_note": "The three separately created receipts are byte-identical. Receipt contents are deterministic and omit the transient backend PID and private state directory; identical hashes alone are not used as proof of three launches.",
+  "all_phase_results_equal_previous_cold_run": true,
+  "common_result": {
+    "phase_count": 206,
+    "post_cull_handoff_count": 2,
+    "restored_prefix_bytes": 32,
+    "draw_call_return_sp_equal": true,
+    "view_and_backup_prefix_match": true,
+    "first_probe_missed": true,
+    "scanner_delta": 10,
+    "groups": [
+      {
+        "address": 59414,
+        "loaded_words": [
+          64959,
+          57810,
+          5424
+        ],
+        "dbf_word": 1
+      },
+      {
+        "address": 59424,
+        "loaded_words": [
+          0,
+          622,
+          57966
+        ],
+        "dbf_word": 0
+      }
+    ],
+    "goal_stop_frame": 7384,
+    "qualifying_calls": 78,
+    "input_events_acknowledged": 198,
+    "debug_guest_writes": 0,
+    "all_phase_identities_verified": true,
+    "original_inputs_after_verified": true
+  },
+  "runs": [
+    {
+      "trial": 10,
+      "status": "ok",
+      "private_receipt_sha256": "ea57904d9fc9e8617158e9c33862207ec33b959c8d98ddcf50fc5371d3ec6649",
+      "verified": true,
+      "goal_stop_frame": 7384,
+      "qualifying_calls": 78
+    },
+    {
+      "trial": 11,
+      "status": "ok",
+      "private_receipt_sha256": "ea57904d9fc9e8617158e9c33862207ec33b959c8d98ddcf50fc5371d3ec6649",
+      "verified": true,
+      "goal_stop_frame": 7384,
+      "qualifying_calls": 78
+    },
+    {
+      "trial": 12,
+      "status": "ok",
+      "private_receipt_sha256": "ea57904d9fc9e8617158e9c33862207ec33b959c8d98ddcf50fc5371d3ec6649",
+      "verified": true,
+      "goal_stop_frame": 7384,
+      "qualifying_calls": 78
+    }
+  ],
+  "scope": "Three additional fresh original-media cold boots repeat the sampled count-two draw/restore and first two scanner groups. This is not all scenery states, callback execution/preservation, IRQ/DMA closure or source-built-media runtime.",
+  "source_built_media_runtime": "not tested",
+  "media_rebuild_verified": false,
+  "all_placement_coverage": null
+}

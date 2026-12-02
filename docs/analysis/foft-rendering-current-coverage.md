@@ -5,14 +5,14 @@ is not a runtime percentage. Byte-exact member builds do not establish physical
 disk placements or live ordering. Historical full-media receipts are not reused
 for the edited member revision.
 
-| Dependency family | Closed static source chains | Remaining boundary |
+| Dependency family | Recovered source chains / bounded observations | Remaining boundary |
 | --- | --- | --- |
 | Frame/control to camera/view | Flight motion/input, angle tables, rotations, clamps, matrix, approach control; drive installation/damage to translation, turn and course range | Current state, intervening writes and visible behavior |
 | Object/model to raster | 32-model/face audits, projection/clip/mask/plane paths; both laser quads and sixteen Plasma quads into the existing raster receiver | Mutable selector domains and callback effects beyond the proved callers |
 | Procedural scenery to display | Source-page, point/style, marker/connection paths; selector window/page shifts/glyph reader; 12/10-byte crosswalk with one natural two-row draw/restore/scan witness | Wider callback/lifetime and interrupt/device effects beyond that sampled invocation |
 | HUD/glyph/status output | Mode/escape/category selectors, numeric labels, both CPU glyph paths; repair field-mask clear and ordinary four-plane border callers | Current draw-bank identity, timing and visible result |
 | Buffers/panel/sprite/Copper presentation | Existing frame/panel/sprite/IRQ audits and source-installed vector relations | Active Copper list, DMA/IRQ order, dynamic alias lifetimes |
-| Dynamic callbacks and cross-phase state | Accepted target fragments, caller-specific count/backup certificates; derived-drive leaf write domains exclude the named count/source prefixes under stated premises | Current writable target at the actual call, competing writes and post-return preservation |
+| Dynamic callbacks and cross-phase state | Accepted target fragments and caller-specific certificates; one natural Variant0 row/A1/entry/return and singleton frame/count/backup endpoint witness | Complete writable-target provenance, competing writes, all other inputs/callbacks and interrupt/device preservation |
 
 ## Scope and recheck
 
@@ -39,6 +39,8 @@ current writable targets or their complete memory effects. Four model-derived
 candidates still need a sound mutable count/state domain and record transport
 through the actual reload. Enabled music needs the loaded bank's current
 identity, bounded pattern indexes and the callback/IRQ preservation witness.
+The later Variant0 call/entry/return below supplies one observed current value;
+it does not close those native target sets or grant a universal memory summary.
 
 The 12-byte row producer and ten-byte downstream scanner remain physically
 distinct. The [natural lateral trial](foft-natural-lateral-scenery-observation.json)
@@ -118,8 +120,25 @@ The stored count remained 2 across drawing; 32 checked bytes of live view and
 small backup matched the pre-draw view. The first test actually missed, and the
 second loaded at `$E820` versus first `$E816`: its WORDs match row 0 tail,
 row 1 X and row 1 Y. All observed source PCs were authenticated. The generated
-normal-input recipe reproduces that successful declaration; one lateral cold
-run is verified, not an independent second cold replay or all natural cases.
+normal-input recipe reproduces that successful declaration. Three subsequent
+[fresh cold repeats](foft-lateral-cold-repeat-observation.json) match all 206
+phase results exactly, including count 2, visit 78, frame 7384, restored
+32-byte prefix and the +10 second scanner group. Four cold runs now cover
+this sampled route; all natural cases and continuous machine-state parity are
+not inferred. The subsequent
+[Variant0 entry/call/return](foft-scenery-variant0-entry-lifetime.json) observes
+`$E80E` with row LONG/A1 `$283FC`, the accepted callee entry, `$E810` return and
+enclosing `$4AEB2` return. Current count 1, the saved 64-byte draw frame and a
+sampled 16-byte small-backup prefix agree at the observed boundaries. Entry SP
+is call-site SP -4; enclosing SP is call-site SP +68. This is the singleton
+tail-entry path and **does not execute the backup-restore loop**.
+
+The first count-filtered call search was negative at its 256-visit budget.
+The later separate multi-row search stops at the original Hartley abort guard
+after 257 visits before reaching its goal. No actual multi-row callback or
+restore-count reload is thereby verified. The next concrete normal-play
+prerequisite is a visible multi-object view held before mode exit, followed by
+actual reload/DBF/copy-end observations; forced altitude or count is not evidence.
 Live Copper/IRQ/DMA order, enabled music domains, other callback sets, wider
 aliases and source-built-media runtime remain separate open questions.
 Fresh normal Restore native/vasm and all-five-placement IPF reconstruction

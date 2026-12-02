@@ -1,4 +1,4 @@
-"""Generate the measured FoFT normal-control flight-alignment scenario.
+"""Generate bounded FoFT normal-control approach and scenery scenarios.
 
 This authors an ordinary canonical scenario; it does not launch a debugger,
 inject guest state, or certify atmospheric entry. Run the emitted JSON through
@@ -191,16 +191,71 @@ def build_lateral_scenery_scenario():
     return result
 
 
+def build_scenery_callback_scenario():
+    """Observe the measured Variant0 entry/return without forcing a target.
+
+    The LONG range filters a proven row field, not code admission. The next
+    accepted entry is conditional on this measured route: return guards stop
+    a different target rather than redirecting execution to Variant0.
+    """
+    result = build_lateral_scenery_scenario()
+    phases = result['phases']
+    spans = [_read(base+offset, 64) for base in (0xE816, 0xEB16)
+             for offset in (0, 64, 128, 192)]
+    frame = [{'base_register': 'a7', 'offset': 0, 'size': 64},
+             {'base_register': 'a7', 'offset': 64, 'size': 8}]
+    common = [_read(0x4E726, 2), *spans, *frame,
+              _read(0x25A4E, 6), _read(0x49458, 2), _read(0x4A002, 36)]
+    registers = ['d6', 'd7', 'a0', 'a1', 'a6', 'a7']
+    phases.append({'name': 'normal_descent_heading',
+        'breakpoint_stable_key': 's0:00046C4C:instruction', 'wait_seconds': 120,
+        'capture': {'memory_reads': [_read(0x25A4E, 6), _read(0x49458, 2), _read(0x495B8, 2)]}})
+    result['input_events'].append({'after_phase': 'second_probe_loaded',
+        'control': 'port1 up', 'release_after_phase': 'normal_descent_heading'})
+    phases.append({'name': 'scenery_near_call',
+        'breakpoint_stable_key': 's0:0000E00E:instruction', 'wait_seconds': 120,
+        'occurrences': 256, 'max_frames': 3600, 'capture_first': True,
+        'until_memory': _read(0xE81C, 4, expect_unsigned_range=[0x274F4, 0x29318]),
+        'capture': {'registers': registers, 'memory_reads': [*common,
+            {'base_register': 'a0', 'offset': 0, 'size': 12},
+            {'base_register': 'a1', 'offset': 0, 'size': 64}]},
+        'avoid_breakpoint_stable_keys': ['s0:000492D4:instruction',
+            's0:00049436:instruction', 's0:0004D8B0:instruction']})
+    phases.append({'name': 'scenery_variant0_entry',
+        'breakpoint_stable_key': 's0:00027BFC:instruction', 'wait_seconds': 30,
+        'avoid_breakpoint_stable_keys': ['s0:0000E010:instruction',
+            's0:0004A6B2:instruction', 's0:0004A762:instruction'],
+        'capture': {'registers': registers, 'memory_reads': [_read(0x4E726, 2),
+            {'base_register': 'a7', 'offset': 0, 'size': 4},
+            {'base_register': 'a7', 'offset': 4, 'size': 64},
+            {'base_register': 'a7', 'offset': 68, 'size': 8},
+            *[_read(0xEB16+offset, 64) for offset in (0, 64, 128, 192)]]}})
+    phases.append({'name': 'scenery_near_return',
+        'breakpoint_stable_key': 's0:0000E010:instruction', 'wait_seconds': 30,
+        'avoid_breakpoint_stable_keys': ['s0:0004A6B2:instruction', 's0:0004A762:instruction'],
+        'capture': {'registers': registers, 'memory_reads': common}})
+    phases.append({'name': 'scenery_lifetime_depth_return',
+        'breakpoint_stable_key': 's0:0004A6B2:instruction', 'wait_seconds': 30,
+        'avoid_breakpoint_stable_keys': ['s0:0004A762:instruction'],
+        'capture': {'registers': registers,
+            'memory_reads': [_read(0x4E726, 2), *spans, _read(0x25A4E, 6), _read(0x49458, 2)]}})
+    result.update(identifier='foft-original-scenery-variant0-lifetime',
+        description='Natural original approach, lateral route and one pitch-up iteration; bind a scenery JSR(A1), recognized Variant0 entry, natural return and enclosing singleton tail return. No forced entry or target.')
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
-    parser.add_argument('--stage', choices=['alignment', 'scenery', 'cull-counts', 'lateral-scenery'], default='alignment')
+    parser.add_argument('--stage', choices=['alignment', 'scenery', 'cull-counts',
+        'lateral-scenery', 'scenery-callback'], default='alignment')
     args = parser.parse_args()
     # Do not silently replace an existing evidence recipe.
     with args.output.open('x') as output:
         builder = {'alignment': build_scenario, 'scenery': build_scenery_scenario,
                    'cull-counts': build_cull_counts_scenario,
-                   'lateral-scenery': build_lateral_scenery_scenario}[args.stage]
+                   'lateral-scenery': build_lateral_scenery_scenario,
+                   'scenery-callback': build_scenery_callback_scenario}[args.stage]
         output.write(json.dumps(builder(), indent=2)+'\n')
 
 

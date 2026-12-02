@@ -1,0 +1,89 @@
+{
+  "schema": "foft-natural-scenery-callback-lifetimes-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "private_receipt_sha256": "f0f3e2598219953c2d12650012495470ebed19c1c57922f748a288889b7fd01f",
+  "scenario_sha256": "9a1e680debfcd9151a370a7757e3cbf76ed43d0025095231b38c7d4903fc61f6",
+  "status": "incomplete",
+  "first_scenery_interval": {
+    "verified": true,
+    "checks": {
+      "actual_row_long_equals_a1": true,
+      "target_prefix_matches_pinned_main": true,
+      "target_is_previously_recognized_scenery_entry": true,
+      "callback_call_return_sp_equal": true,
+      "saved_draw_frame64_equal": true,
+      "saved_frame_end_sample_equal": true,
+      "current_global_count_equal_across_callback": true,
+      "sampled_backup_prefix_equal_across_callback": true,
+      "global_count_equal_at_enclosing_return": true,
+      "sampled_backup_prefix_equal_at_enclosing_return": true,
+      "enclosing_view_matches_sampled_backup_prefix": true,
+      "enclosing_sp_delta_matches_path": true
+    },
+    "actual_target": 164860,
+    "recognized_target": "DrawSceneryVariant0",
+    "current_global_count": 1,
+    "target_address_prefix_bytes_checked": 64,
+    "target_address_prefix_sha256": "0bd281e4f926ffcf8e6024d53bb5778e5a494b5ce66f8f81513b155f74300b04",
+    "saved_draw_frame_bytes": 64,
+    "backup_prefix_bytes_compared": 16,
+    "backup_window_extent_not_allocation_claim": true,
+    "source_path": "singleton_tail_entry_without_backup_restore_loop",
+    "source_singleton_has_no_restore_loop": true,
+    "callback_entry_pc_observed": false,
+    "helper_input_count_not_directly_captured": true,
+    "actual_restore_reload_not_captured": true,
+    "call_qualifying_visit": 137,
+    "call_frame": 8414,
+    "return_frame": 8414,
+    "enclosing_return_frame": 8414,
+    "enclosing_sp_delta": 68,
+    "control_words": [
+      0,
+      7,
+      30
+    ],
+    "vertical_offset": -5144,
+    "return_addresses_at_saved_frame_end": [
+      306866
+    ],
+    "current_table_matching_cell_indices": [
+      0,
+      8
+    ],
+    "table_value_equality_not_complete_producer_provenance": true
+  },
+  "multirow_interval": {
+    "verified": false,
+    "not_completed": true
+  },
+  "first_failed_phase": {
+    "name": "scenery_multirow_near_call",
+    "status": "not_hit",
+    "termination": "unexpected_stop",
+    "occurrences_observed": 257,
+    "pc": "0x00049ad4"
+  },
+  "debug_guest_memory_writes": 0,
+  "debug_guest_register_writes": 0,
+  "original_inputs_after_verified": true,
+  "media_rebuild_verified": false,
+  "all_placement_coverage": null,
+  "scope": "Observed endpoint equality for particular natural JSR(A1)/return intervals. No complete writable-target provenance, continuous immutability, all-callback/IRQ/DMA proof, outer3200-byte ownership or source-built-media runtime.",
+  "later_multirow_search": {
+    "visit_budget": 512,
+    "frame_budget": 3600,
+    "visits_observed": 257,
+    "termination": "unexpected_stop",
+    "actual_stop_pc": "0x00049ad4",
+    "actual_stop_name": "AbortHartleyControlView",
+    "goal_reached": false,
+    "sampled_final_global_count": 1,
+    "sampled_final_vertical_offset": -104,
+    "no_all_target_absence_claim": true
+  },
+  "callback_entry_followup": "The separate fresh entry/call/return observation is recorded in foft-scenery-variant0-entry-lifetime.json; this earlier receipt itself did not capture the entry PC.",
+  "source_built_media_runtime": "not tested"
+}
