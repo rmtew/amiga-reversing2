@@ -1,0 +1,126 @@
+{
+  "schema": "foft-natural-lateral-scenery-observation-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "private_receipt_sha256": "cd675da6d7e50a72d5d6a4f0f77fc4dce120369cee1e086c0ba17bb64f5b7c2e",
+  "scenario_sha256": "e2bafb61d4f2fb64e8a48bc0621e57da103c552bf5846fd32402adee23ae49f3",
+  "scenario_generator": "amiga_reversing.tools.foft_approach_scenario --stage lateral-scenery",
+  "scenario_reproduction": "Same declaration except private trial identifier.",
+  "status": "ok",
+  "steering_iterations_observed": 4,
+  "steering_first": {
+    "vertical_offset": -8000,
+    "depth_offset": 255,
+    "control_words": [
+      0,
+      0,
+      6
+    ],
+    "column_row_selectors": [
+      0,
+      0
+    ]
+  },
+  "steering_last": {
+    "vertical_offset": -8000,
+    "depth_offset": 20,
+    "control_words": [
+      0,
+      0,
+      30
+    ],
+    "column_row_selectors": [
+      0,
+      6
+    ]
+  },
+  "multirow_goal": [
+    2,
+    15
+  ],
+  "frame_budget": 3600,
+  "qualifying_calls_observed": 78,
+  "goal_status": "hit",
+  "termination": "breakpoint_hit",
+  "first_recorded": {
+    "count": 1,
+    "vertical_offset": -8000,
+    "depth_offset": 240,
+    "control_words": [
+      0,
+      0,
+      30
+    ],
+    "column_row_selectors": [
+      6,
+      0
+    ],
+    "d7_word": 1
+  },
+  "last_recorded": {
+    "count": 2,
+    "vertical_offset": -8000,
+    "depth_offset": 75,
+    "control_words": [
+      0,
+      0,
+      30
+    ],
+    "column_row_selectors": [
+      13,
+      6
+    ],
+    "d7_word": 2
+  },
+  "debug_memory_writes": 0,
+  "debug_register_writes": 0,
+  "inputs_after_verified": true,
+  "multirow_handoff_verified": true,
+  "second_scanner_group_observed": true,
+  "no_global_absence_claim": true,
+  "media_rebuild_verified": false,
+  "all_placement_coverage": null,
+  "post_cull_count": 2,
+  "view_and_backup_prefix_equal_at_return": true,
+  "restored_bytes_checked": 32,
+  "groups": [
+    {
+      "phase": "first_probe_loaded",
+      "address": 59414,
+      "remaining_dbf_word": 1,
+      "loaded_words": [
+        64959,
+        57810,
+        5424
+      ]
+    },
+    {
+      "phase": "second_probe_loaded",
+      "address": 59424,
+      "remaining_dbf_word": 0,
+      "loaded_words": [
+        0,
+        622,
+        57966
+      ]
+    }
+  ],
+  "scanner_delta": 10,
+  "generator_sha256": "6429dde5cdbef5e1bd5f672900dc3a27249e2463e2858fecb4f306a485f0e5e2",
+  "normal_hartley_entry_verified": true,
+  "all_successful_phases_source_identity_verified": true,
+  "first_near_point_miss_observed": true,
+  "scope": "One successful original-media cold run: count-two draw/restore and first two scanner groups. No universal callback/IRQ/DMA or source-built-media runtime claim.",
+  "cold_repeat_of_lateral_trial": "not tested",
+  "second_group_producer_fields": [
+    "row0.tail",
+    "row1.x",
+    "row1.y"
+  ],
+  "producer_stride": 12,
+  "copy_bytes_per_count": 16,
+  "view_root": 59414,
+  "small_backup_root": 60182,
+  "goal_stop_frame": 7384
+}

@@ -201,6 +201,86 @@ row. That distinguishes sparse production from visibility rejection. It needs
 no replacement media or forced callback/count. The renderer/object/display slice
 is not declared fully closed by these observations.
 
+## Paired production/culling diagnostic
+
+The [sixteen-pair observation](foft-scenery-cull-count-observation.json) reaches
+the same Hartley route naturally and stops immediately before the culler at
+`$4AE9A` and immediately after the caller stores its result, at `$4AEAC`.
+Every captured sixteen-WORD descriptor row contains exactly one nonzero entry;
+every pre-cull D7.W is 1, and every post-cull D7.W and stored count is 1.
+The sampled missing multi-row case is therefore explained by sparse production,
+with no observed net count reduction at the transform/cull boundary. Changing
+only the framing to avoid culling does not address that sampled prerequisite.
+This does not bound all possible scenery windows or prove individual callback
+and interrupt non-writes.
+
+The descriptor address equals both the captured LONG cursor and pre-call
+A2 minus 32 in every pair. Cursor and SP agree at both stops, each PC has
+unique loaded-byte identity at its canonical source offset, and the post-call
+phase refuses the original row-restoration exit. The observations span PAL
+frames 5183..5320 and seven distinct descriptor-row roots, `$4DAAC..$4DB6C`.
+The vertical offset stays -8000 and all three Hartley control WORDs are zero;
+the depth offset changes normally. Neither the second scanner group nor the
+larger backup lifetime is exercised by this diagnostic.
+
+```sh
+python -m amiga_reversing.tools.foft_approach_scenario \
+  --stage cull-counts --output /private/fresh-cull-counts.json
+```
+
+The generator reproduces the executed declaration apart from its private trial
+identifier. Raw descriptor/view captures remain private; the published receipt
+contains counts, bounded state, source coordinates and the private receipt hash.
+The next bounded normal-control trial steers laterally for four control-view
+iterations, releases the stick, then searches for a natural 2..15 post-cull
+count. Its purpose is to move the source window across columns, not to supply
+a count or alter the original descriptor builder.
+
+## Natural two-row handoff
+
+That [lateral trial](foft-natural-lateral-scenery-observation.json) succeeded.
+Original joystick-left input spans four naturally reached
+`HartleyControlViewIteration` entries, then releases. The observed header's
+third WORD advances from 6 to 30; the first two remain zero. At the multi-row
+goal the third WORD is still 30, vertical offset is -8000, and the column/row
+selectors are 13/6. These are observed states, not values installed by the host.
+
+The 78th qualifying call reaches `$4AEAC` with post-cull D7.W and global count
+both 2. At `$4AEB2`, the count is still 2, SP agrees, and the first 32 bytes of
+both restored view `$E816` and small backup `$EB16` equal the pre-draw view.
+This checks the helper's sixteen bytes per count; two produced rows occupy
+only 24 bytes. The extra eight checked bytes do not become part of a new
+record or allocation declaration.
+
+At PAL frame 7384, the first probe loads at `$E816`, takes its actual miss
+branch, advances to `$E820`, and reaches the second load with DBF.W now zero:
+
+| Probe | Effective address | D0.W / D1.W / D2.W, interpreted signed | Producer relationship |
+| --- | --- | --- | --- |
+| First | `$E816` | -577 / -7726 / 5424 | row 0 X / Y / Z |
+| Second | `$E820` | 0 / 622 / -7570 | row 0 tail / row 1 X / row 1 Y |
+
+The second group's three loaded WORDs match bytes 10..15 of the retained
+pre-draw view. This closes the missing **sampled natural multi-row handoff**:
+the ten-byte scanner step really crosses the twelve-byte producer boundary.
+The capture stops after the second load; it does not claim its subsequent
+projection/result, a fourth probe, a zero-divisor encounter, or a gameplay bug.
+
+```sh
+python -m amiga_reversing.tools.foft_approach_scenario \
+  --stage lateral-scenery --output /private/fresh-lateral-scenery.json
+```
+
+The 3,600-frame/256-visit search is bounded and self-gated by the naturally
+stored count. All 206 source phases matched loaded bytes and source offsets;
+normal input and cleanup acknowledgments succeeded, with no debugger memory or
+register writes. ROM, runtime and original IPF hashes matched afterward. The
+published generator reproduces the successful declaration except its private
+trial identifier. One lateral cold run is verified; an identical second cold
+replay has not been tested. This is not universal callback preservation,
+complete outer 3,200-byte lifetime closure, live Copper/IRQ/DMA ordering, or
+source-built-media runtime equivalence.
+
 ## Independent source and disk check
 
 The normal Restore `build` entry point was rerun with the original IPF at the
@@ -214,7 +294,7 @@ source-built-image runtime run, and the build's disk proof is kept separate from
 the runtime observations above. No generated source or asset change requires an
 outputs-repository publication in this pass.
 
-Focused runtime/recipe/launch checks: 503 passed, two opt-in synthetic transport
-tests skipped. Eleven resource checks passed separately. The known inert music
+Focused runtime/recipe/launch checks: 506 passed, two opt-in synthetic transport
+tests skipped. Eleven resource checks passed at the preceding checkpoint. The known inert music
 plan file is absent, so its already reproduced preimage failure remains separate;
 this pass does not fabricate that plan or claim a clean global test suite.

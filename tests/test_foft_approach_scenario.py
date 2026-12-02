@@ -9,6 +9,8 @@ from amiga_reversing.tools.copperline_runtime import (
 )
 from amiga_reversing.tools.copperline_session import validate_capture
 from amiga_reversing.tools.foft_approach_scenario import (
+    build_cull_counts_scenario,
+    build_lateral_scenery_scenario,
     build_scenario,
     build_scenery_scenario,
     main,
@@ -91,5 +93,67 @@ def test_scenery_probe_rechecks_heading_and_releases_J_on_observed_pending_flag(
     assert depth['occurrences'] == 128 and depth['max_frames'] == 2048
     assert depth['until_memory']['expect_unsigned_range'] == [2, 15]
     # A near hit/exit cannot silently become a second probe in another row.
+    for phase in phases[-4:]:
+        assert phase['avoid_breakpoint_stable_keys'] == ['s0:0004A762:instruction']
+
+
+def test_cull_diagnostic_pairs_actual_descriptor_rows_with_immediate_returns():
+    recipe = build_cull_counts_scenario()
+    names = [p['name'] for p in recipe['phases']]
+    assert len(names) == len(set(names)) == 232
+    assert recipe['analysis_member_id'] == 'main'
+    assert recipe['original_media_prefix'] == 'foft'
+    prefix = build_scenery_scenario()
+    stop = next(i for i, p in enumerate(prefix['phases']) if p['name'] == 'first_scenery_row')
+    assert recipe['phases'][:stop+1] == prefix['phases'][:stop+1]
+    assert recipe['input_events'] == prefix['input_events']
+    for index in range(1, 17):
+        pre, post = recipe['phases'][stop+1+2*(index-1):stop+3+2*(index-1)]
+        assert [pre['name'], post['name']] == [f'pre_cull_{index}', f'post_cull_{index}']
+        assert pre['breakpoint_stable_key'] == 's0:0004A69A:instruction'
+        assert post['breakpoint_stable_key'] == 's0:0004A6AC:instruction'
+        assert pre['capture']['memory_reads'][0] == {'base_register': 'a2', 'offset': -32, 'size': 32}
+        assert post['capture']['memory_reads'][0] == {'address': 0x4E726, 'size': 2}
+        assert post['avoid_breakpoint_stable_keys'] == ['s0:0004A762:instruction']
+        assert 'a7' in pre['capture']['registers'] and 'd7' in post['capture']['registers']
+        assert pre['capture']['memory_reads'][1:] == post['capture']['memory_reads'][1:]
+        assert pre['wait_seconds'] == 15 and post['wait_seconds'] == 5
+    for phase in recipe['phases'][1:]:
+        validate_capture(phase.get('capture', {}))
+        validate_phase_occurrences(phase)
+        assert phase.get('transition', 'continue') == 'continue'
+    # No synthetic count, direct function entry or further gameplay input.
+    assert all('until_memory' not in p for p in recipe['phases'][stop+1:])
+    assert len(recipe['input_events']) == 97
+
+
+def test_cull_diagnostic_cli_is_deterministic(tmp_path, monkeypatch):
+    path = tmp_path/'cull-counts.json'
+    monkeypatch.setattr('sys.argv', ['foft_approach_scenario', '--stage', 'cull-counts', '--output', str(path)])
+    main()
+    assert path.read_bytes() == (json.dumps(build_cull_counts_scenario(), indent=2)+'\n').encode()
+    assert build_cull_counts_scenario() == build_cull_counts_scenario()
+
+
+def test_lateral_trial_is_bounded_normal_input_and_retains_scanner_exit_guards():
+    recipe = build_lateral_scenery_scenario()
+    phases = recipe['phases']
+    names = [p['name'] for p in phases]
+    assert len(names) == len(set(names)) == 207
+    steering = next(p for p in phases if p['name'] == 'normal_lateral_heading')
+    assert steering['breakpoint_stable_key'] == 's0:00046C4C:instruction'
+    assert steering['occurrences'] == 4 and steering['capture_first'] is True
+    assert recipe['input_events'][-1] == {'after_phase': 'first_scenery_row',
+        'control': 'port1 left', 'release_after_phase': 'normal_lateral_heading'}
+    for event in recipe['input_events']:
+        assert names.index(event['after_phase']) < names.index(event['release_after_phase'])
+    for phase in phases[1:]:
+        validate_capture(phase.get('capture', {}))
+        validate_phase_occurrences(phase)
+        assert phase.get('transition', 'continue') == 'continue'
+    depth = next(p for p in phases if p['name'] == 'scenery_depth_call')
+    validate_memory_goal(depth['until_memory'])
+    assert depth['until_memory']['expect_unsigned_range'] == [2, 15]
+    assert depth['occurrences'] == 256 and depth['max_frames'] == 3600
     for phase in phases[-4:]:
         assert phase['avoid_breakpoint_stable_keys'] == ['s0:0004A762:instruction']

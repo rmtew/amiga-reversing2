@@ -1,4 +1,4 @@
-# Current offline rendering reconstruction coverage
+# Current rendering reconstruction coverage
 
 This map follows the canonical disk-set member and accepted native facts. It
 is not a runtime percentage. Byte-exact member builds do not establish physical
@@ -9,7 +9,7 @@ for the edited member revision.
 | --- | --- | --- |
 | Frame/control to camera/view | Flight motion/input, angle tables, rotations, clamps, matrix, approach control; drive installation/damage to translation, turn and course range | Current state, intervening writes and visible behavior |
 | Object/model to raster | 32-model/face audits, projection/clip/mask/plane paths; both laser quads and sixteen Plasma quads into the existing raster receiver | Mutable selector domains and callback effects beyond the proved callers |
-| Procedural scenery to display | Source-page, point/style, marker/connection paths; four-row selector window, all page shifts and twelve-cell bitmap reader through four-plane glyph rows | The separate 12-byte producer/10-byte scanner and its callback/lifetime boundary |
+| Procedural scenery to display | Source-page, point/style, marker/connection paths; selector window/page shifts/glyph reader; 12/10-byte crosswalk with one natural two-row draw/restore/scan witness | Wider callback/lifetime and interrupt/device effects beyond that sampled invocation |
 | HUD/glyph/status output | Mode/escape/category selectors, numeric labels, both CPU glyph paths; repair field-mask clear and ordinary four-plane border callers | Current draw-bank identity, timing and visible result |
 | Buffers/panel/sprite/Copper presentation | Existing frame/panel/sprite/IRQ audits and source-installed vector relations | Active Copper list, DMA/IRQ order, dynamic alias lifetimes |
 | Dynamic callbacks and cross-phase state | Accepted target fragments, caller-specific count/backup certificates; derived-drive leaf write domains exclude the named count/source prefixes under stated premises | Current writable target at the actual call, competing writes and post-return preservation |
@@ -41,11 +41,12 @@ through the actual reload. Enabled music needs the loaded bank's current
 identity, bounded pattern indexes and the callback/IRQ preservation witness.
 
 The 12-byte row producer and ten-byte downstream scanner remain physically
-distinct. The discriminating natural multi-row return needs actual view/backup
-roots, the count store and reload, intervening writes, and the first scanner
-read addresses, widths and values after the early near-point probes miss.
-Neither a singleton nor callback non-writes alone proves this handoff. No count,
-callback, PC or memory injection is proposed.
+distinct. The [natural lateral trial](foft-natural-lateral-scenery-observation.json)
+now supplies a count-two draw/return, exact checked view/backup prefix, actual
+first miss and second scanner loads at +10. This closes that missing sampled
+witness. It does not inventory every intervening write, prove all callbacks
+preserve the backup, or establish wider allocation/lifetime and device order.
+No count, callback, PC or memory injection is proposed.
 
 The input blocker recorded at this static checkpoint has since been resolved
 through the standalone Library IPF and exact supplied ROM, plus the pinned
@@ -106,9 +107,20 @@ original count-exhaustion exit. This closes the missing natural entry route,
 not the multi-row record interpretation or global callback closure.
 
 The full unsigned-range search observed 27 qualifying calls within 2,048 frames
-without a count in 2..15. A normal scene/course with multiple post-cull rows is
-still required for the second scanner group. Pre-cull D7 at `$4AE9A` versus the
-stored count at `$4AEAC` is the next useful diagnostic for production versus
-culling. Live Copper/IRQ/DMA order, enabled music domains, other callback sets,+wider aliases and source-built-media runtime remain separate open questions.
+without a count in 2..15. The subsequent
+[paired count diagnostic](foft-scenery-cull-count-observation.json) closes the
+production-versus-culling question for sixteen natural calls: all sixteen
+descriptor rows are already singletons, pre-cull D7 is 1 and the post-cull count
+stays 1. Cursor, stack continuity and source-byte identities were checked.
+This is a sampled sparse window, not a global absence result. The bounded
+normal lateral-steering trial then reached count 2 on its 78th qualifying call.
+The stored count remained 2 across drawing; 32 checked bytes of live view and
+small backup matched the pre-draw view. The first test actually missed, and the
+second loaded at `$E820` versus first `$E816`: its WORDs match row 0 tail,
+row 1 X and row 1 Y. All observed source PCs were authenticated. The generated
+normal-input recipe reproduces that successful declaration; one lateral cold
+run is verified, not an independent second cold replay or all natural cases.
+Live Copper/IRQ/DMA order, enabled music domains, other callback sets, wider
+aliases and source-built-media runtime remain separate open questions.
 Fresh normal Restore native/vasm and all-five-placement IPF reconstruction
 passed at unchanged member revision; all 37 assets and public exports are exact.

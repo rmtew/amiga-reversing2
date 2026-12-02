@@ -130,14 +130,77 @@ def build_scenery_scenario():
     return result
 
 
+def build_cull_counts_scenario():
+    """Pair sixteen natural descriptor builds with their immediate cull returns.
+
+    A2 has consumed sixteen WORDs at the pre-call stop. Its preceding 32
+    bytes are therefore the actual descriptor row, not an inferred table
+    address. Check that address against the captured cursor when interpreting
+    the receipt. These observations do not capture the downstream scanner.
+    """
+    result = build_scenery_scenario()
+    phases = result['phases']
+    index = next(i for i, p in enumerate(phases) if p['name'] == 'first_scenery_row')
+    del phases[index+1:]
+    names = {p['name'] for p in phases}
+    result['input_events'] = [e for e in result['input_events']
+        if e['after_phase'] in names and e['release_after_phase'] in names]
+    common = [_read(a, n) for a, n in (
+        (0x4BC00, 4), (0x49458, 2), (0x495B8, 2), (0x25A4E, 6))]
+    views = [_read(0xE816+offset, 64) for offset in (0, 64, 128, 192)]
+    for index in range(1, 17):
+        for prefix, key, seconds, reads in (
+            ('pre', 's0:0004A69A:instruction', 15,
+             [{'base_register': 'a2', 'offset': -32, 'size': 32}, *common, *views]),
+            ('post', 's0:0004A6AC:instruction', 5,
+             [_read(0x4E726, 2), *common, *views]),
+        ):
+            phase = {'name': f'{prefix}_cull_{index}',
+                'breakpoint_stable_key': key, 'wait_seconds': seconds,
+                'capture': {'registers': ['d6', 'd7', 'a0', 'a1', 'a2', 'a7'],
+                            'memory_reads': reads}}
+            if prefix == 'post':
+                # A caller exit cannot silently pair this pre-call with a
+                # different invocation. Check cursor and SP continuity too.
+                phase['avoid_breakpoint_stable_keys'] = ['s0:0004A762:instruction']
+            phases.append(phase)
+    result.update(identifier='foft-original-hartley-cull-counts',
+        description='Normal verified Hartley route; pair raw descriptor/nonzero count before cull with post-cull count on sixteen natural calls.')
+    return result
+
+
+def build_lateral_scenery_scenario():
+    """Move the sparse initial window with original, bounded joystick input."""
+    result = build_scenery_scenario()
+    phases = result['phases']
+    index = next(i for i, p in enumerate(phases) if p['name'] == 'first_scenery_row')
+    reads = [_read(a, n) for a, n in (
+        (0x25A4E, 6), (0x49458, 2), (0x495B8, 2), (0x4E2B2, 4), (0x4E2B8, 2))]
+    phases.insert(index+1, {'name': 'normal_lateral_heading',
+        'breakpoint_stable_key': 's0:00046C4C:instruction', 'wait_seconds': 120,
+        'occurrences': 4, 'capture_first': True, 'capture': {'memory_reads': reads}})
+    result['input_events'].append({'after_phase': 'first_scenery_row',
+        'control': 'port1 left', 'release_after_phase': 'normal_lateral_heading'})
+    for phase in phases:
+        if phase['name'] == 'scenery_depth_call':
+            phase.update(occurrences=256, max_frames=3600)
+        if phase['name'] in ('scenery_depth_call', 'scenery_depth_return'):
+            phase['capture']['memory_reads'].extend(reads)
+    result.update(identifier='foft-original-hartley-lateral-scenery',
+        description='Normal Hartley approach, four naturally reached control iterations with lateral joystick, then bounded multirow scenery and downstream scanner search.')
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
-    parser.add_argument('--stage', choices=['alignment', 'scenery'], default='alignment')
+    parser.add_argument('--stage', choices=['alignment', 'scenery', 'cull-counts', 'lateral-scenery'], default='alignment')
     args = parser.parse_args()
     # Do not silently replace an existing evidence recipe.
     with args.output.open('x') as output:
-        builder = build_scenario if args.stage == 'alignment' else build_scenery_scenario
+        builder = {'alignment': build_scenario, 'scenery': build_scenery_scenario,
+                   'cull-counts': build_cull_counts_scenario,
+                   'lateral-scenery': build_lateral_scenery_scenario}[args.stage]
         output.write(json.dumps(builder(), indent=2)+'\n')
 
 

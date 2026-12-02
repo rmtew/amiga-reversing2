@@ -1,0 +1,287 @@
+{
+  "schema": "foft-scenery-cull-count-observation-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "private_receipt_sha256": "2e274ac16f6344e4651b751ecda1f495164d3429e7e55b6a4de6b1e1a3de962b",
+  "scenario_sha256": "1c7a43fb6554f67e288504ae75b4ad578f7dad007426e4d90d6abbb8c059aa34",
+  "status": "ok",
+  "pairs": [
+    {
+      "pair": 1,
+      "descriptor_address": 318124,
+      "descriptor_nonzero": 1,
+      "pre_cull_count": 1,
+      "post_cull_count": 1,
+      "vertical_offset_signed": -8000,
+      "depth_offset": 240,
+      "control_words": [
+        0,
+        0,
+        0
+      ],
+      "pre_frame": 5183,
+      "post_frame": 5183
+    },
+    {
+      "pair": 2,
+      "descriptor_address": 318124,
+      "descriptor_nonzero": 1,
+      "pre_cull_count": 1,
+      "post_cull_count": 1,
+      "vertical_offset_signed": -8000,
+      "depth_offset": 495,
+      "control_words": [
+        0,
+        0,
+        0
+      ],
+      "pre_frame": 5191,
+      "post_frame": 5191
+    },
+    {
+      "pair": 3,
+      "descriptor_address": 318156,
+      "descriptor_nonzero": 1,
+      "pre_cull_count": 1,
+      "post_cull_count": 1,
+      "vertical_offset_signed": -8000,
+      "depth_offset": 250,
+      "control_words": [
+        0,
+        0,
+        0
+      ],
+      "pre_frame": 5199,
+      "post_frame": 5199
+    },
+    {
+      "pair": 4,
+      "descriptor_address": 318188,
+      "descriptor_nonzero": 1,
+      "pre_cull_count": 1,
+      "post_cull_count": 1,
+      "vertical_offset_signed": -8000,
+      "depth_offset": 5,
+      "control_words": [
+        0,
+        0,
+        0
+      ],
+      "pre_frame": 5208,
+      "post_frame": 5208
+    },
+    {
+      "pair": 5,
+      "descriptor_address": 318188,
+      "descriptor_nonzero": 1,
+      "pre_cull_count": 1,
+      "post_cull_count": 1,
+      "vertical_offset_signed": -8000,
+      "depth_offset": 260,
+      "control_words": [
+        0,
+        0,
+        0
+      ],
+      "pre_frame": 5216,
+      "post_frame": 5216
+    },
+    {
+      "pair": 6,
+      "descriptor_address": 318220,
+      "descriptor_nonzero": 1,
+      "pre_cull_count": 1,
+      "post_cull_count": 1,
+      "vertical_offset_signed": -8000,
+      "depth_offset": 15,
+      "control_words": [
+        0,
+        0,
+        0
+      ],
+      "pre_frame": 5224,
+      "post_frame": 5224
+    },
+    {
+      "pair": 7,
+      "descriptor_address": 318220,
+      "descriptor_nonzero": 1,
+      "pre_cull_count": 1,
+      "post_cull_count": 1,
+      "vertical_offset_signed": -8000,
+      "depth_offset": 270,
+      "control_words": [
+        0,
+        0,
+        0
+      ],
+      "pre_frame": 5232,
+      "post_frame": 5232
+    },
+    {
+      "pair": 8,
+      "descriptor_address": 318252,
+      "descriptor_nonzero": 1,
+      "pre_cull_count": 1,
+      "post_cull_count": 1,
+      "vertical_offset_signed": -8000,
+      "depth_offset": 25,
+      "control_words": [
+        0,
+        0,
+        0
+      ],
+      "pre_frame": 5241,
+      "post_frame": 5241
+    },
+    {
+      "pair": 9,
+      "descriptor_address": 318252,
+      "descriptor_nonzero": 1,
+      "pre_cull_count": 1,
+      "post_cull_count": 1,
+      "vertical_offset_signed": -8000,
+      "depth_offset": 280,
+      "control_words": [
+        0,
+        0,
+        0
+      ],
+      "pre_frame": 5249,
+      "post_frame": 5249
+    },
+    {
+      "pair": 10,
+      "descriptor_address": 318284,
+      "descriptor_nonzero": 1,
+      "pre_cull_count": 1,
+      "post_cull_count": 1,
+      "vertical_offset_signed": -8000,
+      "depth_offset": 35,
+      "control_words": [
+        0,
+        0,
+        0
+      ],
+      "pre_frame": 5257,
+      "post_frame": 5257
+    },
+    {
+      "pair": 11,
+      "descriptor_address": 318284,
+      "descriptor_nonzero": 1,
+      "pre_cull_count": 1,
+      "post_cull_count": 1,
+      "vertical_offset_signed": -8000,
+      "depth_offset": 290,
+      "control_words": [
+        0,
+        0,
+        0
+      ],
+      "pre_frame": 5265,
+      "post_frame": 5265
+    },
+    {
+      "pair": 12,
+      "descriptor_address": 318316,
+      "descriptor_nonzero": 1,
+      "pre_cull_count": 1,
+      "post_cull_count": 1,
+      "vertical_offset_signed": -8000,
+      "depth_offset": 45,
+      "control_words": [
+        0,
+        0,
+        0
+      ],
+      "pre_frame": 5274,
+      "post_frame": 5274
+    },
+    {
+      "pair": 13,
+      "descriptor_address": 318316,
+      "descriptor_nonzero": 1,
+      "pre_cull_count": 1,
+      "post_cull_count": 1,
+      "vertical_offset_signed": -8000,
+      "depth_offset": 300,
+      "control_words": [
+        0,
+        0,
+        0
+      ],
+      "pre_frame": 5282,
+      "post_frame": 5282
+    },
+    {
+      "pair": 14,
+      "descriptor_address": 318124,
+      "descriptor_nonzero": 1,
+      "pre_cull_count": 1,
+      "post_cull_count": 1,
+      "vertical_offset_signed": -8000,
+      "depth_offset": 65,
+      "control_words": [
+        0,
+        0,
+        0
+      ],
+      "pre_frame": 5303,
+      "post_frame": 5303
+    },
+    {
+      "pair": 15,
+      "descriptor_address": 318124,
+      "descriptor_nonzero": 1,
+      "pre_cull_count": 1,
+      "post_cull_count": 1,
+      "vertical_offset_signed": -8000,
+      "depth_offset": 320,
+      "control_words": [
+        0,
+        0,
+        0
+      ],
+      "pre_frame": 5311,
+      "post_frame": 5311
+    },
+    {
+      "pair": 16,
+      "descriptor_address": 318156,
+      "descriptor_nonzero": 1,
+      "pre_cull_count": 1,
+      "post_cull_count": 1,
+      "vertical_offset_signed": -8000,
+      "depth_offset": 75,
+      "control_words": [
+        0,
+        0,
+        0
+      ],
+      "pre_frame": 5320,
+      "post_frame": 5320
+    }
+  ],
+  "all_pairs_source_identity_verified": true,
+  "descriptor_cursor_and_stack_continuity_verified": true,
+  "descriptor_nonzero_count_matches_pre_d7": true,
+  "post_d7_matches_stored_count": true,
+  "debug_memory_writes": 0,
+  "debug_register_writes": 0,
+  "inputs_after_verified": true,
+  "multirow_handoff_verified": false,
+  "second_scanner_group_observed": false,
+  "media_rebuild_verified": false,
+  "all_placement_coverage": null,
+  "scenario_generator": "amiga_reversing.tools.foft_approach_scenario --stage cull-counts",
+  "scenario_reproduction": "Same declaration except the private trial identifier; phases, captures, controls and budgets compare equal.",
+  "interpretation": "Sixteen paired nonempty row invocations are already singleton before culling; no net count reduction is observed. This is a sparse produced window in the sampled route, not evidence of a global scene-density bound.",
+  "multirow_call_observed": false,
+  "pair_count": 16,
+  "main_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "normal_hartley_entry_verified": true,
+  "no_global_density_bound_claim": true,
+  "generator_sha256": "6429dde5cdbef5e1bd5f672900dc3a27249e2463e2858fecb4f306a485f0e5e2"
+}
