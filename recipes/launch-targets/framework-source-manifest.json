@@ -598,13 +598,13 @@
     },
     {
       "path": "amiga_reversing/tools/copperline_runtime.py",
-      "size": 60016,
-      "sha256": "fd2a246afaa5ab82aedd91dea928e3ad2529ef262a5e179d672f63d199e31ffc"
+      "size": 61035,
+      "sha256": "5786b90b5416ae1a0259c6661298addc76ec31f6ac60a90cc45aa842e53bf064"
     },
     {
       "path": "amiga_reversing/tools/copperline_session.py",
-      "size": 46663,
-      "sha256": "3d663eeedf3ee5f48fd27fd625a96d413e342a973e489dfc4108b9fd7750e6d0"
+      "size": 46700,
+      "sha256": "d315a6b443401a0e9f26d4b74545b0e6ae46407730abbf89dcbc0c326f99aa34"
     },
     {
       "path": "amiga_reversing/tools/direct_payload_adapter.py",

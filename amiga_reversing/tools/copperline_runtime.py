@@ -220,7 +220,16 @@ def payload_at_pc(client, path, pc, *, runtime_view=None):
 
 
 def validate_memory_expectation(read):
-    """Validate an optional exact/masked assertion on a bounded memory capture."""
+    """Validate exact bytes or an unsigned big-endian scalar range."""
+    if 'expect_unsigned_range' in read:
+        bounds, size = read['expect_unsigned_range'], read.get('size')
+        if ('expect_hex' in read or 'expect_mask_hex' in read
+                or type(size) is not int or size not in (1, 2, 4)
+                or not isinstance(bounds, list) or len(bounds) != 2
+                or any(type(v) is not int for v in bounds)
+                or not 0 <= bounds[0] <= bounds[1] < (1 << (8*size))):
+            raise ValueError('Unsigned range requires ordered 1/2/4-byte bounds without hex/mask assertions')
+        return
     expected = read.get("expect_hex")
     if "expect_hex" not in read:
         if "expect_mask_hex" in read:
@@ -307,6 +316,12 @@ def capture_scenario_state(client, capture):
                 "expected_hex": expected.hex(), "mask_hex": mask.hex(),
                 "matched": len(actual) == size and all(
                     a & m == e & m for a, e, m in zip(actual, expected, mask))}
+        elif 'expect_unsigned_range' in read:
+            actual = bytes.fromhex(output[-1]['bytes'])
+            value = int.from_bytes(actual, 'big') if len(actual) == size else None
+            low, high = read['expect_unsigned_range']
+            output[-1]['expectation'] = {'unsigned_min': low, 'unsigned_max': high,
+                'actual_unsigned': value, 'matched': value is not None and low <= value <= high}
     result = {"registers": {n: f"0x{regs[n]:08x}" for n in names}, "memory_reads": output}
     custom = capture.get("custom_registers", [])
     validate_custom_registers(custom)
@@ -776,7 +791,8 @@ def validate_phase_frame_budget(value):
 
 
 def validate_memory_goal(value):
-    if not isinstance(value, dict) or "expect_hex" not in value or "address" not in value:
+    if (not isinstance(value, dict) or "address" not in value
+            or not ({'expect_hex', 'expect_unsigned_range'} & value.keys())):
         raise ValueError("Memory goal requires an absolute capture read and expectation")
     # Reuse exactly the capture read schema and expectation semantics.
     from .copperline_session import validate_capture

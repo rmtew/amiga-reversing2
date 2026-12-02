@@ -667,6 +667,7 @@ def validate_capture(capture: object) -> None:
             "size",
             "expect_hex",
             "expect_mask_hex",
+            "expect_unsigned_range",
         }:
             raise ValueError("Invalid capture memory read.")
         size = read.get("size")

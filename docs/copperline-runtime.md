@@ -144,6 +144,22 @@ launch modes, and runtime receipts make no media rebuild or placement claim.
 The [filtered canonical observation](analysis/foft-canonical-title-observation.json)
 records the successful title chain. It does not establish ordinary scenery,
 uninterrupted IRQ/DMA order, visible parity or a source-built image execution.
+
+### Scalar range observations
+
+An absolute memory goal or bounded memory capture can use
+`"expect_unsigned_range": [2, 15]` instead of `expect_hex`. It interprets exactly
+one, two or four bytes as an unsigned big-endian scalar and includes both bounds.
+The bounds must be integers fitting that width; booleans, negative/reversed or
+overflowing bounds, other widths, and combinations with exact/masked assertions
+are rejected. A short read cannot match. Existing exact and masked byte checks
+retain their behavior.
+
+For example, `{"address": 8192, "size": 2, "expect_unsigned_range": [2, 15]}`
+observes any value from 2 through 15, including values omitted by a single-bit
+mask. It does not write or constrain the guest's value, infer a field type, or
+admit a code target. Memory goals retain their absolute-address requirement,
+explicit visit/frame/wall budgets and normal payload/source-identity gates.
 See [FoFT original-boot qualification](analysis/foft-original-boot-qualification.md)
 for the bounded observed title invocation and separate source-build proof.
 
