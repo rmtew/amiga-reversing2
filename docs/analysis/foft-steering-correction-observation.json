@@ -1,0 +1,26 @@
+{
+  "schema": "foft-approach-steering-correction-observation-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "private_receipt_sha256": "034cd2a01e1f910280510fdde10a9a3ac1debedeb86b890b40c658d1d089b72c",
+  "private_scenario_sha256": "75ddf9864247b6aeb2413e733535b0222c585876b0af405f0712df1295e1796c",
+  "pitch_taps": 65,
+  "starting_resting_diamond_verified": true,
+  "result": "extra_up_tap_did_not_remove_cross_component_skip_drift",
+  "approach_phase_visits": 6,
+  "coarse_origin_delta": {
+    "field0": -6,
+    "field1": -30,
+    "field2": 0
+  },
+  "final_reference_forward": true,
+  "final_cue_diamond": false,
+  "approach_pending_at_stop": false,
+  "loss_flag_at_stop": false,
+  "debug_memory_writes": 0,
+  "debug_register_writes": 0,
+  "inputs_after_verified": true,
+  "media_rebuild_verified": false,
+  "all_placement_coverage": null
+}

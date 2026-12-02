@@ -1,0 +1,31 @@
+{
+  "schema": "foft-j-navigation-observation-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "private_receipt_sha256": "176f37ca2bc16d1d893886bda2ea3ae671b920007a5f14203779537e2c08b804",
+  "private_scenario_sha256": "e5f4e06f76c425cf64b777e110fe9e6a4b86fbbbdfa0478954591256e5891942",
+  "result": "seventh_skip_heading_gate_stopped_before_another_skip",
+  "observed_j_taps": 7,
+  "coarse_origin_field_deltas_per_tap": {
+    "field0": -1,
+    "field1": -5,
+    "field2": 0
+  },
+  "same_delta_on_all_seven_taps": true,
+  "first_six_fresh_cues_diamond": true,
+  "seventh_fresh_cue_diamond": false,
+  "reference_remained_forward": true,
+  "approach_pending_at_stop": false,
+  "loss_flag_at_stop": false,
+  "last_speed": 10,
+  "last_pc": 2720,
+  "last_canonical_key": "s0:000002A0:instruction",
+  "hartley_entry_observed": false,
+  "scenery_handoff_observed": false,
+  "debug_memory_writes": 0,
+  "debug_register_writes": 0,
+  "inputs_after_verified": true,
+  "media_rebuild_verified": false,
+  "all_placement_coverage": null
+}

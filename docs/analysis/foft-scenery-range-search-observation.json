@@ -1,0 +1,31 @@
+{
+  "schema": "foft-scenery-range-search-observation-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "private_receipt_sha256": "86c029cd5db0b9cc2d43adff538eaab5fad1e2f15162eeb0893fd59fc27d87d4",
+  "scenario_sha256": "74de00dbce580f9840397a6d6afc881c909570367014ab1978524954ac14c9c3",
+  "scenario_generator": "amiga_reversing.tools.foft_approach_scenario --stage scenery",
+  "generator_sha256": "9525ccfe1c5d03a85c18d69284ac01a65367f2804992bc835b77a735f07cbe2a",
+  "natural_hartley_entry_verified": true,
+  "qualifying_scenery_calls_observed": 27,
+  "frame_budget": 2048,
+  "termination": "frame_budget_exhausted",
+  "goal_unsigned_range": [
+    2,
+    15
+  ],
+  "goal_matched": false,
+  "first_recorded_count": 1,
+  "last_recorded_count": 1,
+  "no_global_multirow_absence_claim": true,
+  "multirow_handoff_verified": false,
+  "second_scanner_group_observed": false,
+  "final_pc": 300414,
+  "final_canonical_key": "s0:00048D7E:instruction",
+  "debug_memory_writes": 0,
+  "debug_register_writes": 0,
+  "inputs_after_verified": true,
+  "media_rebuild_verified": false,
+  "all_placement_coverage": null
+}

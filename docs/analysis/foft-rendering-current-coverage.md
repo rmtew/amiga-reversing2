@@ -94,3 +94,21 @@ The same missing-file failure was reproduced using the test at preimage
 baseline was modified. Public export identities and all three FoFT vasm builds
 remain exact, with all 37 INCBINs unchanged. These runtime-only changes do not
 alter the member revision or promote a runtime receipt to disk-level proof.
+
+## Natural Hartley/scenery entry
+
+The [guide-based approach and receipts](foft-hartley-natural-approach-plan.md)
+now establish the normal English/Space/Backspace route, stationary steering,
+settled forward cue and speed 10, original pending flag, `$472EE` Hartley entry
+and `$4ADC2` scenery entry. A real singleton retained count 1, restored its exact
+16-byte copy prefix and advanced the first missed probe by ten before the
+original count-exhaustion exit. This closes the missing natural entry route,
+not the multi-row record interpretation or global callback closure.
+
+The full unsigned-range search observed 27 qualifying calls within 2,048 frames
+without a count in 2..15. A normal scene/course with multiple post-cull rows is
+still required for the second scanner group. Pre-cull D7 at `$4AE9A` versus the
+stored count at `$4AEAC` is the next useful diagnostic for production versus
+culling. Live Copper/IRQ/DMA order, enabled music domains, other callback sets,+wider aliases and source-built-media runtime remain separate open questions.
+Fresh normal Restore native/vasm and all-five-placement IPF reconstruction
+passed at unchanged member revision; all 37 assets and public exports are exact.

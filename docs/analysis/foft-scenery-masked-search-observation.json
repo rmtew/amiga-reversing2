@@ -1,0 +1,21 @@
+{
+  "schema": "foft-scenery-masked-search-observation-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "private_receipt_sha256": "55ff5d7da1abb4a1fb3ca9356872b4210f75abc48640e07e8814314d92bce5d9",
+  "private_scenario_sha256": "a71d9339005e9698ccc3e191fa86b92abe0d324edc1ffb4f80717327e3be8c04",
+  "natural_hartley_entry_verified": true,
+  "scenery_call_visits": 15,
+  "frame_budget": 512,
+  "termination": "frame_budget_exhausted",
+  "predicate": "original count bit 1 set, with separate count < 16 assertion",
+  "predicate_reached": false,
+  "all_multirow_counts_covered_by_predicate": false,
+  "multirow_absence_proven": false,
+  "debug_memory_writes": 0,
+  "debug_register_writes": 0,
+  "inputs_after_verified": true,
+  "media_rebuild_verified": false,
+  "all_placement_coverage": null
+}

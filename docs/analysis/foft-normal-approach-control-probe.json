@@ -1,0 +1,31 @@
+{
+  "schema": "foft-normal-approach-control-probe-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "private_receipt_sha256": "7bd4490d98c9504144b396c88a3d5e3dd11267e37b10df2fb73557e73d6563a4",
+  "private_scenario_sha256": "1f7ad60af47251b5246f1983a50b30b29b6a4e1e707108cbb62faf5e8bf7cdd6",
+  "references": [
+    "FOFT-Guide.txt / LANDING",
+    "FOFT-Manual.txt / Landing on Planets"
+  ],
+  "result": "alignment_gate_stopped_before_time_skip",
+  "initial_speed": 20,
+  "alt_taps": 20,
+  "one_unit_decrement_per_tap_verified": true,
+  "stationary_speed": 0,
+  "first_diamond_visit": 63,
+  "first_diamond_reference_forward": true,
+  "turn_settled_at_first_diamond": false,
+  "neutral_visits_after_diamond": 20,
+  "turn_settled_after_neutral": true,
+  "reference_forward_after_neutral": false,
+  "final_heading_check_passed": false,
+  "time_skip_sent": false,
+  "hartley_entry_observed": false,
+  "debug_memory_writes": 0,
+  "debug_register_writes": 0,
+  "all_inputs_after_verified": true,
+  "media_rebuild_verified": false,
+  "all_placement_coverage": null
+}

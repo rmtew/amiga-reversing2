@@ -1,0 +1,52 @@
+{
+  "schema": "foft-natural-approach-source-verification-v1",
+  "target_id": "amiga_raw_foft",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "operation": "Restore build with original media",
+  "private_build_receipt_sha256": "dacd9dc918aba42ba04d5490db3aa0b4a0c43fa2019a4a5e87fa623a201f04d0",
+  "members": {
+    "boot": {
+      "bytes": 4000,
+      "kind": "independent_assembly",
+      "native_exact": true,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "source": "boot.s",
+      "vasm_exact": true
+    },
+    "main": {
+      "bytes": 489472,
+      "kind": "independent_assembly",
+      "native_exact": true,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "source": "main.s",
+      "vasm_exact": true
+    },
+    "music-5": {
+      "bytes": 29578,
+      "kind": "independent_assembly",
+      "native_exact": true,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "source": "music-5.s",
+      "vasm_exact": true
+    },
+    "music-9": {
+      "bytes": 50000,
+      "kind": "assembled_owner_slice",
+      "offset": 358400,
+      "owner": "main",
+      "separate_analysis_owner": false,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50"
+    }
+  },
+  "direct_placements": 4,
+  "embedded_placements": 1,
+  "all_placement_coverage_complete": true,
+  "whole_file_exact": true,
+  "rebuilt_media_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+  "regenerated_sectors": 287,
+  "untouched_bytes_preserved": true,
+  "asset_count": 37,
+  "public_export_identities_match": true,
+  "source_built_media_runtime": "not tested",
+  "original_media_runtime": "Separate receipts; no runtime claim from this build"
+}
