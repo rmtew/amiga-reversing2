@@ -77,10 +77,14 @@ No static source facts or generated listings changed in this framework pass.
 
 ## Remaining scope
 
-The fixed boot qualification is not general FoFT scenario-prefix admission.
-The existing SGII registry and guards are unchanged. Scoped disk-set-member
-canonical scenario compilation and a qualified FoFT normal-input prefix remain
-the next interface work. The ordinary scenery multi-row scanner witness,
+The fixed boot qualification remains distinct from the subsequently implemented
+member-scoped canonical FoFT prefix. Its
+[filtered title observation](foft-canonical-title-observation.json) verifies the
+same linked draw/restore chain through accepted native instruction keys. The
+Protector prefix is shared for 36 bytes; a unique 64-byte accepted-code sample
+resolves it without borrowing following data or changing the identity threshold.
+The final PC maps only with the exact loaded-member handoff and canonical source
+offset. The existing SGII guards remain unchanged. The ordinary scenery multi-row scanner witness,
 other writable callbacks, enabled music-bank/pattern state, active Copper and
 IRQ/DMA order, visible/audio output and paired source-built-media execution
 remain open. The old input-availability blocker is resolved; these are distinct

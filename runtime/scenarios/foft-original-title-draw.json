@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "identifier": "foft-original-title-draw",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "original_media_prefix": "foft",
+  "description": "Cold SPS 0613 boot, normal 1 English selection, seventh natural title helper and one observed Protector draw/restore. No forced guest state; this is not the scenery scanner.",
+  "phases": [
+    {"name": "original_boot", "observable": "original_media_handoff"},
+    {"name": "keyboard_wait", "breakpoint_stable_key": "s0:00000174:instruction", "wait_seconds": 120},
+    {"name": "english_selected", "breakpoint_stable_key": "s0:00000182:instruction", "wait_seconds": 30},
+    {"name": "main_frame", "breakpoint_stable_key": "s0:000002A0:instruction", "wait_seconds": 120,
+      "capture": {"memory_reads": [{"address": 69518, "size": 1, "expect_hex": "ff"}]}},
+    {"name": "seventh_title_helper", "breakpoint_stable_key": "s0:0000DEE8:instruction", "wait_seconds": 120,
+      "occurrences": 7, "capture_first": true,
+      "capture": {"registers": ["d7", "a7"], "memory_reads": [{"address": 59414, "size": 64}, {"address": 321318, "size": 2}]}},
+    {"name": "near_draw_call", "breakpoint_stable_key": "s0:0000E00E:instruction", "wait_seconds": 30,
+      "avoid_breakpoint_stable_keys": ["s0:0002B84C:instruction"],
+      "capture": {"registers": ["d7", "a0", "a1", "a7"], "memory_reads": [
+        {"base_register": "a0", "offset": 6, "size": 4, "expect_hex": "00023788"},
+        {"base_register": "a7", "offset": 0, "size": 64},
+        {"base_register": "a7", "offset": 64, "size": 8, "expect_hex": "0000e7520002c04c"},
+        {"address": 60182, "size": 64}, {"address": 321318, "size": 2}]}},
+    {"name": "protector_entry", "breakpoint_stable_key": "s0:00022F88:instruction", "wait_seconds": 30,
+      "capture": {"registers": ["a7"]}},
+    {"name": "draw_return", "breakpoint_stable_key": "s0:0000E010:instruction", "wait_seconds": 30,
+      "capture": {"registers": ["a7"], "memory_reads": [
+        {"base_register": "a7", "offset": 0, "size": 64},
+        {"address": 60182, "size": 64}, {"address": 321318, "size": 2}]}},
+    {"name": "restore_count", "breakpoint_stable_key": "s0:0000DF7E:instruction", "wait_seconds": 30,
+      "capture": {"registers": ["d7", "a0", "a1", "a7"], "memory_reads": [{"address": 60182, "size": 64}, {"address": 321318, "size": 2, "expect_hex": "0004"}]}},
+    {"name": "restore_first_copy", "breakpoint_stable_key": "s0:0000DF80:instruction", "wait_seconds": 30,
+      "capture": {"registers": ["d7"]}},
+    {"name": "restore_complete", "breakpoint_stable_key": "s0:0000DF8C:instruction", "wait_seconds": 30,
+      "capture": {"registers": ["a0", "a1", "a7"], "memory_reads": [{"address": 59414, "size": 64}, {"address": 60182, "size": 64}]}},
+    {"name": "title_caller_return", "breakpoint_stable_key": "s0:0002B84C:instruction", "wait_seconds": 30,
+      "capture": {"registers": ["a7"], "memory_reads": [{"address": 59414, "size": 64}]}}
+  ],
+  "input_events": [
+    {"after_phase": "keyboard_wait", "control": "key 1", "release_after_phase": "english_selected"}
+  ]
+}

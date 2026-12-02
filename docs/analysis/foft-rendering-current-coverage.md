@@ -55,7 +55,11 @@ boot/main loaded bytes and one title callback/restore invocation, and records a
 new independent five-placement exact source rebuild at this member revision.
 Those observations do not promote earlier member-only receipts or prove the
 scenery scanner, other callbacks, enabled music or live Copper/DMA ordering.
-General FoFT member-scoped canonical scenario admission remains interface work.
+FoFT member-scoped canonical scenario admission is now implemented and passed
+the [linked title observation](foft-canonical-title-observation.json). Exact
+native-owned code windows disambiguate the live Protector entry with 64 bytes;
+the full original-media member handoff supports the final canonical PC mapping.
+This closes those runner failures, not the ordinary scenery handoff.
 These specific remaining premises prevent whole-slice closure; they do not undo
 the independent static chains above. No further anonymous callable family was
 found in the audited accepted render/interrupt envelope; unrelated parser or

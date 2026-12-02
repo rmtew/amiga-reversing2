@@ -598,13 +598,13 @@
     },
     {
       "path": "amiga_reversing/tools/copperline_runtime.py",
-      "size": 58203,
-      "sha256": "f004b4068df78d9a563b5e30ff6a521773d40e7e642e0882c4cf4bb433a2afeb"
+      "size": 60016,
+      "sha256": "fd2a246afaa5ab82aedd91dea928e3ad2529ef262a5e179d672f63d199e31ffc"
     },
     {
       "path": "amiga_reversing/tools/copperline_session.py",
-      "size": 42248,
-      "sha256": "f69fe2047fa68fe7d719f7bad1efc8e30bd09fe783086b8e788012a2af38b6ed"
+      "size": 46663,
+      "sha256": "3d663eeedf3ee5f48fd27fd625a96d413e342a973e489dfc4108b9fd7750e6d0"
     },
     {
       "path": "amiga_reversing/tools/direct_payload_adapter.py",
@@ -628,13 +628,18 @@
     },
     {
       "path": "amiga_reversing/tools/foft_original_media_boot.py",
-      "size": 14880,
-      "sha256": "f306957cc489d7945860bf7c3c6635f29c48fa0c10c1b91b8ddf340e27535367"
+      "size": 18342,
+      "sha256": "c38abfea50333358669e512ebde20e772c19f276f90506c7c5677eb819a79974"
     },
     {
       "path": "amiga_reversing/tools/foft_original_media_inputs.py",
       "size": 1196,
       "sha256": "adb5fcad2f8535b8437de29e46c4f003bfaf53810fcd7ce8c3282f1651ffa9df"
+    },
+    {
+      "path": "amiga_reversing/tools/foft_original_media_prefix.py",
+      "size": 6997,
+      "sha256": "5faceb38aa60447027354ce54e1fc6824fa788c96e624651a65ae25c290fb255"
     },
     {
       "path": "amiga_reversing/tools/game_catalog.py",
@@ -688,8 +693,8 @@
     },
     {
       "path": "amiga_reversing/tools/original_media_prefix.py",
-      "size": 4342,
-      "sha256": "d205d2bb7707d2e2b69ebdb81f4c79a4e044618803480fb8513431ed4490c916"
+      "size": 5002,
+      "sha256": "86b22a4f1633956221dcda758693d3c36469981091e76d2155acf5edbea7e94b"
     },
     {
       "path": "amiga_reversing/tools/original_media_preflight.py",
@@ -988,8 +993,13 @@
     },
     {
       "path": "amiga_reversing/tools/runtime_analysis.py",
-      "size": 1323,
-      "sha256": "a065b0cc05f8e9765d5310ba5d3fbb93e3698d895aba91d8d38f26b7f2541816"
+      "size": 4760,
+      "sha256": "e919af53df957251e30d238914b8d077b10591331906485efb88ecb7d5fc5bfa"
+    },
+    {
+      "path": "amiga_reversing/tools/runtime_identity.py",
+      "size": 6692,
+      "sha256": "8870591bd8ef27aa0e7acbdc9681fa5115854e86c747ef5f3bbe0d36a5c40cd9"
     },
     {
       "path": "amiga_reversing/tools/runtime_symbols.py",
@@ -1325,6 +1335,11 @@
       "path": "recipes/starglider2/st_novella_protection_decode.json",
       "size": 1494,
       "sha256": "d63530061f828f298045b99d11cfb3fc137400cad3c9640ae6657c6c50d3a1cf"
+    },
+    {
+      "path": "runtime/scenarios/foft-original-title-draw.json",
+      "size": 3103,
+      "sha256": "e394b2ad4997f2949cd37b6ecf58cd53c73bd21efca094413083ad2b320ebaef"
     },
     {
       "path": "src/README.md",

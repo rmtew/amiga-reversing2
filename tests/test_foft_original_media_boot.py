@@ -245,3 +245,38 @@ def test_near_draw_search_shares_one_wall_budget(empty_attempt,monkeypatch):
     ticks=iter([0,1,2,121]);monkeypatch.setattr(boot.time,'monotonic',lambda:next(ticks))
     with pytest.raises(ValueError,match='wall budget'):boot.find_near_draw(client,main,report,lambda:None)
     assert len(report['empty_depth_attempts'])==1
+
+
+@pytest.fixture
+def canonical():
+    main=b'ABCD';row={'kind':'instruction','start_offset':0,'section_index':0,'stable_key':'s0:00000000:instruction'}
+    items=[{'provenance':'accepted_instruction','source_offset':0,'size':2,'bytes':'4142'},
+        {'provenance':'accepted_instruction','source_offset':2,'size':2,'bytes':'4344'}]
+    page={'items':items,'has_more':False}
+    artifact=SimpleNamespace(_runtime_member_subject={'target_id':'amiga_raw_foft','analysis_member_id':'main',
+        'artifact_sha256':hashlib.sha256(main).hexdigest(),'context':{'load_address':0x800}},
+        _runtime_member_revision='current',row_for_source_identity=lambda **kw:row,
+        query_payload=lambda *a,**kw:page)
+    token=boot._canonical_artifact.set(artifact)
+    try:yield main,artifact,row,page
+    finally:boot._canonical_artifact.reset(token)
+
+
+def test_native_canonical_window_carries_member_revision_and_stable_key(canonical):
+    main,_,_,_=canonical
+    assert boot.canonical_window(main,0x800,4)=={'canonical_stable_key':'s0:00000000:instruction',
+        'canonical_member_revision':'current','canonical_member_id':'main'}
+
+
+@pytest.mark.parametrize('change',['member','hash','context','data','interior','gap','bytes','truncated'])
+def test_canonical_window_does_not_promote_other_members_data_or_broken_code_spans(canonical,change):
+    main,a,row,page=canonical
+    if change=='member':a._runtime_member_subject['analysis_member_id']='music-5'
+    elif change=='hash':a._runtime_member_subject['artifact_sha256']='0'*64
+    elif change=='context':a._runtime_member_subject['context']['load_address']=0x1000
+    elif change=='data':row['kind']='data'
+    elif change=='interior':row['start_offset']=1
+    elif change=='gap':page['items'].pop()
+    elif change=='bytes':page['items'][0]['bytes']='5858'
+    elif change=='truncated':page['has_more']=True
+    with pytest.raises(ValueError,match='Canonical|Runtime anchor'):boot.canonical_window(main,0x800,4)

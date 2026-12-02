@@ -38,13 +38,12 @@ another mode. `--run`, scenarios, host/direct/derived mounts, observations,
 checkpoints, state directories and nondefault run budgets are rejected in this
 mode. User-provided hashes and runtime/source addresses are not accepted.
 
-The live original-media registry still admits only its existing SGII prefix;
-SGII behavior and authenticated 1.0.0/protocol-1 negotiation are unchanged. A
-FoFT recipe must separately add scoped disk-set-member scenario compilation and
-qualify a cold original-media boot and normal input, with loaded-byte checks and
-cleanup. Do not use the generic raw-binary project resolver or a matching PC as
-proof of that handoff. The current unresolved input/qualification boundary is
-recorded in [FoFT runner engineering](validation/foft-runtime-input-preflight.md).
+The live original-media registry admits the existing SGII prefix and the
+separately qualified FoFT prefix below. SGII behavior and authenticated
+1.0.0/protocol-1 negotiation are unchanged. Host preflight alone still cannot
+admit either route: the live FoFT route verifies complete loaded bytes before
+canonical phases. The generic raw-binary project resolver and a matching PC
+alone are insufficient evidence.
 
 ## Reproduce in this cloud environment
 
@@ -95,10 +94,9 @@ the wider samples, which include other writable storage. These private
 observations do not establish allocation, callback target closure,
 universal preservation, a complete frame order or the 12/10 scenery handoff.
 
-This route is qualification of a fixed original-media prefix, not admission of
-FoFT to the general canonical scenario registry. `--original-media-prefix foft`
-still refuses. The existing SGII prefix, launch restrictions, handshake and
-scenario policy are unchanged. Receipts keep `scenario_prefix_admitted: false`,
+This fixed route remains separate from the member-scoped canonical prefix
+below. The existing SGII prefix, launch restrictions and handshake are unchanged.
+Fixed-recipe receipts keep `scenario_prefix_admitted: false`,
 `media_rebuild_verified: false` and `all_placement_coverage: null`. Original-media
 boot is not a rebuilt-image test. Keep receipts, sampled memory, ROM and IPF in
 private scratch; publish only the reproducible recipe and filtered evidence.
@@ -107,6 +105,45 @@ Private receipts record the actual mounted path, pinned-original input role and
 write-protected configuration independently of the image hash. A byte-identical
 source-built image is not inferred to have run merely because its digest equals
 the original; paired original/source-built runs require distinct mount receipts.
+
+### Canonical FoFT original-media scenarios
+
+```sh
+python -m amiga_reversing.tools.copperline_session \
+  --target amiga_raw_foft --original-media-prefix foft \
+  --rom /private/kick13.rom --floppy0 /private/FederationOfFreeTraders.ipf \
+  --copperline /private/copperline-1.0.0 \
+  --state-directory /private/fresh-foft-title \
+  --scenario runtime/scenarios/foft-original-title-draw.json --run
+```
+
+The prefix recovers the normal disk-set owner, binds its independently owned
+`main` member to native analysis, and compiles exact canonical instruction keys
+under that member identity and revision. Fresh source bytes and revision are
+checked at each analysis borrow. Embedded member aliases are not independent
+owners. Cold boot compares all boot and main bytes before scenario input;
+no PC, register, memory or checkpoint injection is admitted.
+
+An identity sample may expand through contiguous native-accepted instructions,
+up to the existing 256-byte matching budget, including preceding code when the
+following bytes are mutable data. It never fills a sample with unowned data or
+crosses a code gap. The sixteen-byte minimum and unique-match requirement remain
+unchanged. A repeated 36-byte model prefix needs a unique 64-byte sample in the
+observed Protector case. Final member PC mapping additionally requires the exact
+full loaded-member handoff, member hash, source offset, base and accepted row;
+it is session-local evidence, not a persisted static runtime view or code edge.
+
+`avoid_breakpoint_stable_keys` names at most eight other accepted instructions
+in the same canonical view. Owned breakpoints stop a phase on an unwanted caller
+return and are removed on all exits. They do not select or change guest flow.
+This keeps the near draw observation within the selected title invocation.
+Normal input holds are released on success and failure. Disabled scenarios remain
+refused. Original-media scenarios reject mixed direct/derived/host/checkpoint
+launch modes, and runtime receipts make no media rebuild or placement claim.
+
+The [filtered canonical observation](analysis/foft-canonical-title-observation.json)
+records the successful title chain. It does not establish ordinary scenery,
+uninterrupted IRQ/DMA order, visible parity or a source-built image execution.
 See [FoFT original-boot qualification](analysis/foft-original-boot-qualification.md)
 for the bounded observed title invocation and separate source-build proof.
 

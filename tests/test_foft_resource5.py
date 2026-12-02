@@ -116,18 +116,19 @@ def test_resource5_has_its_own_voice_type_and_shared_relative_long_aliases():
     assert len(load_target_metadata(TARGET).seeded_code_entrypoints) >= 3
 
 
-def test_review_plan_is_inert_and_existing_prefix_guard_still_refuses_foft(tmp_path):
+def test_review_plan_is_inert_and_qualified_prefix_remains_owner_scoped(tmp_path):
     plan = json.loads(PLAN.read_bytes())
     assert (
         plan["execution_enabled"] is False
         and "phases" not in plan
         and "identifier" not in plan
     )
-    with pytest.raises(ValueError, match="non-empty identifier"):
+    with pytest.raises(ValueError, match="disabled"):
         compile_scenario("amiga_raw_foft", PLAN, tmp_path / "not-created.json")
     assert not (tmp_path / "not-created.json").exists()
+    validate_prefix_target("foft", "amiga_raw_foft")
     with pytest.raises(ValueError, match="Original-media"):
-        validate_prefix_target("foft", "amiga_raw_foft")
+        validate_prefix_target("foft", "amiga_raw_foft_music_resource5")
     import hashlib
 
     evidence = plan["source_build_evidence"]

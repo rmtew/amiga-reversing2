@@ -1,0 +1,127 @@
+{
+  "schema": "foft-canonical-title-observation-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "scenario": "runtime/scenarios/foft-original-title-draw.json",
+  "scenario_sha256": "e394b2ad4997f2949cd37b6ecf58cd53c73bd21efca094413083ad2b320ebaef",
+  "private_receipt_sha256": "8c7ab28ac32bc0a9fa32031c7d8369407e72b9a9c768c0acce35eea5cdfc7a9a",
+  "machine_profile": "a500ocs_512k",
+  "loaded_payloads": [
+    {
+      "member": "boot",
+      "runtime_base": 491520,
+      "source_offset": 0,
+      "byte_exact": true,
+      "size": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1"
+    },
+    {
+      "member": "main",
+      "runtime_base": 2048,
+      "source_offset": 0,
+      "byte_exact": true,
+      "size": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+    }
+  ],
+  "mount_role": "pinned_original_input",
+  "write_protected": true,
+  "guest_memory_writes": 0,
+  "guest_register_writes": 0,
+  "phases": [
+    {
+      "name": "keyboard_wait",
+      "stable_key": "s0:00000174:instruction",
+      "status": "hit",
+      "identity_sample_size": 16,
+      "source_offset": 372
+    },
+    {
+      "name": "english_selected",
+      "stable_key": "s0:00000182:instruction",
+      "status": "hit",
+      "identity_sample_size": 16,
+      "source_offset": 386
+    },
+    {
+      "name": "main_frame",
+      "stable_key": "s0:000002A0:instruction",
+      "status": "hit",
+      "identity_sample_size": 16,
+      "source_offset": 672
+    },
+    {
+      "name": "seventh_title_helper",
+      "stable_key": "s0:0000DEE8:instruction",
+      "status": "hit",
+      "identity_sample_size": 16,
+      "source_offset": 57064
+    },
+    {
+      "name": "near_draw_call",
+      "stable_key": "s0:0000E00E:instruction",
+      "status": "hit",
+      "identity_sample_size": 16,
+      "source_offset": 57358
+    },
+    {
+      "name": "protector_entry",
+      "stable_key": "s0:00022F88:instruction",
+      "status": "hit",
+      "identity_sample_size": 64,
+      "source_offset": 143240
+    },
+    {
+      "name": "draw_return",
+      "stable_key": "s0:0000E010:instruction",
+      "status": "hit",
+      "identity_sample_size": 16,
+      "source_offset": 57360
+    },
+    {
+      "name": "restore_count",
+      "stable_key": "s0:0000DF7E:instruction",
+      "status": "hit",
+      "identity_sample_size": 16,
+      "source_offset": 57214
+    },
+    {
+      "name": "restore_first_copy",
+      "stable_key": "s0:0000DF80:instruction",
+      "status": "hit",
+      "identity_sample_size": 16,
+      "source_offset": 57216
+    },
+    {
+      "name": "restore_complete",
+      "stable_key": "s0:0000DF8C:instruction",
+      "status": "hit",
+      "identity_sample_size": 16,
+      "source_offset": 57228
+    },
+    {
+      "name": "title_caller_return",
+      "stable_key": "s0:0002B84C:instruction",
+      "status": "hit",
+      "identity_sample_size": 32,
+      "source_offset": 178252
+    }
+  ],
+  "checks": {
+    "all_canonical_phases_hit": true,
+    "protector_unique_64_byte_identity": true,
+    "saved_64_equals_input": true,
+    "callback_preserves_saved_64": true,
+    "callback_preserves_saved_frame": true,
+    "callback_preserves_sp": true,
+    "reload_count_four": true,
+    "dbf_starts_three": true,
+    "restore_and_caller_equal_input": true,
+    "final_pc_canonically_mapped": true
+  },
+  "observation_scope": "One natural title invocation; not ordinary scenery or whole-frame parity",
+  "media_rebuild_verified": false,
+  "all_placement_coverage": null,
+  "source_built_media_ran": false
+}

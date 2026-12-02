@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from contextvars import ContextVar
 from pathlib import Path
 
 from amiga_reversing.disasm.disk_set import DiskSet
@@ -16,6 +17,12 @@ from .copperline_control import CopperlineProcess
 from .copperline_runtime import wait_for_pc
 from .foft_original_media_inputs import CONTRACT
 from .original_media_preflight import inspect_file, preflight_inputs
+from .runtime_analysis import (
+    build_project_listing_artifact_profile,
+    member_analysis_scope,
+)
+
+_canonical_artifact = ContextVar('foft_qualification_canonical_artifact', default=None)
 
 
 def validate_request(args):
@@ -39,9 +46,12 @@ def source_stop(client, main, address, name, report, save, *, width=16, wait_sec
     offset = address - 0x800
     if width not in {2, 4, 6, 16} or not 0 <= offset <= len(main) - width:
         raise ValueError("Fixed source anchor is outside the authenticated main member")
+    canonical = canonical_window(main, address, width)
     observation = wait_for_pc(client, address, wait_seconds)
     step = {"name": name, "runtime_address": address, "source_offset": offset,
             "observation": observation, "source_window_verified": False}
+    if canonical is not None:
+        step.update(canonical)
     report["steps"].append(step)
     save()
     if observation["status"] != "hit":
@@ -52,6 +62,36 @@ def source_stop(client, main, address, name, report, save, *, width=16, wait_sec
     step.update(source_window_verified=True, source_window_size=width,
                 source_window_sha256=hashlib.sha256(sample).hexdigest())
     save()
+
+
+def canonical_window(main, address, width):
+    """A member-scoped native row, not a pointer-value-based code admission."""
+    artifact = _canonical_artifact.get()
+    if artifact is None:
+        return None  # Pure helper tests; public first-draw CLI always binds it.
+    subject = artifact._runtime_member_subject
+    if (subject['target_id'] != CONTRACT.target or subject['analysis_member_id'] != 'main'
+            or subject['context']['load_address'] != 0x800
+            or subject['artifact_sha256'] != hashlib.sha256(main).hexdigest()):
+        raise ValueError('Canonical runtime member subject differs')
+    offset = address - subject['context']['load_address']
+    row = artifact.row_for_source_identity(section_index=0, offset=offset, kind='instruction')
+    if (row is None or row.get('kind') != 'instruction' or row.get('start_offset') != offset
+            or row.get('section_index') != 0 or not row.get('stable_key')):
+        raise ValueError('Runtime anchor is not an accepted canonical member instruction')
+    page = artifact.query_payload('instructions', section_index=0, source_offset=offset,
+                                  end_offset=offset+width, offset=0, limit=32)
+    cursor = offset
+    for inst in page['items']:
+        if (inst['provenance'] != 'accepted_instruction' or inst['source_offset'] != cursor
+                or main[cursor:cursor+inst['size']] != bytes.fromhex(inst['bytes'])):
+            raise ValueError('Canonical source window loses instruction ownership or bytes')
+        cursor += inst['size']
+    if page.get('has_more') or cursor < offset+width:
+        raise ValueError('Canonical source window crosses data or an unrecognized gap')
+    return {'canonical_stable_key': row['stable_key'],
+            'canonical_member_revision': artifact._runtime_member_revision,
+            'canonical_member_id': subject['analysis_member_id']}
 
 
 def draw_snapshot(client, *, row_address=None, frame_address=None):
@@ -218,6 +258,25 @@ def cli_boot(args, *, project_root: Path, binary_path: Path):
         data = values[source.member]
         if len(data) != source.size or hashlib.sha256(data).hexdigest() != source.sha256:
             raise ValueError("Recovered boot source changed after preflight")
+    if args.verify_original_boot == 'foft-first-draw':
+        with member_analysis_scope(owner, 'main', values):
+            artifact = build_project_listing_artifact_profile(CONTRACT.target)[2]
+            token = _canonical_artifact.set(artifact)
+            try:
+                for address, width in [(0x800, 16), (0x974, 16), (0x982, 16),
+                        (0xAA0, 16), (0xE6E8, 2), (0xE80E, 2), (0xE810, 4),
+                        (0xE778, 6), (0xE77E, 2), (0xE780, 2), (0xE78C, 2), (0x2C04C, 16)]:
+                    canonical_window(values['main'], address, width)
+                return run_boot(args, out, owner, values, preflight, binary_path)
+            finally:
+                _canonical_artifact.reset(token)
+                artifact.close()
+    return run_boot(args, out, owner, values, preflight, binary_path)
+
+
+def run_boot(args, out, owner, values, preflight, binary_path):
+    if args.verify_original_boot == 'foft-first-draw' and _canonical_artifact.get() is None:
+        raise ValueError('First-draw qualification requires canonical member analysis')
     out.mkdir(parents=True, exist_ok=False)
     report = {"kind": "foft_original_media_boot_qualification", "status": "incomplete",
         "revision": owner.revision, "preflight": preflight, "steps": [],
@@ -233,6 +292,8 @@ def cli_boot(args, *, project_root: Path, binary_path: Path):
         "guest_memory_writes": 0, "guest_register_writes": 0, "input_events": 0,
         "limits": ["Cold original IPF boot; only fixed recipe-defined observations and normal input",
                 "No gameplay, callback, frame-order or rebuilt-media parity claim"]}
+    if _canonical_artifact.get() is not None:
+        report['canonical_member_subject'] = _canonical_artifact.get()._runtime_member_subject
 
     def save():
         (out / "receipt.json").write_text(json.dumps(report, indent=2) + "\n")

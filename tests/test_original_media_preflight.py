@@ -82,8 +82,11 @@ def test_independent_dos_ndos_owner_recovers_exact_inputs_without_runtime_author
     )
     assert p["all_placement_coverage"] is None
     assert all(not v["live_mapping_verified"] for v in p["source_contracts"])
+    # Host checks still grant no authority; the separately qualified prefix is
+    # scoped to its canonical owner, never this independent synthetic target.
+    validate_prefix_target("foft", "amiga_raw_foft")
     with pytest.raises(ValueError, match="not registered"):
-        validate_prefix_target("foft", "amiga_raw_foft")
+        validate_prefix_target("foft", "amiga_disk_fixture")
 
 
 @pytest.mark.parametrize("role", ["rom", "runtime", "media"])

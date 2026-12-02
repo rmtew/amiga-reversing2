@@ -13,13 +13,22 @@ from pathlib import Path
 
 
 def validate_prefix_target(prefix, target_id):
-    if prefix != "starglider2" or target_id != "amiga_raw_starglider2_game":
+    if (prefix, target_id) not in {
+        ("starglider2", "amiga_raw_starglider2_game"),
+        ("foft", "amiga_raw_foft"),
+    }:
         raise ValueError("Original-media prefix is not registered for this target")
 
 
 def prefix_source_view(prefix, target_id):
     """Expected loader coordinates; the live recipe must still verify the copy."""
     validate_prefix_target(prefix, target_id)
+    if prefix == 'foft':
+        from .foft_original_media_inputs import CONTRACT
+        main = next(s for s in CONTRACT.sources if s.member == 'main')
+        return dict(section_index=0, source_start=0, source_end=main.size,
+                    base_addr=main.load_address, mapping_source='reviewed_original_media_recipe',
+                    analysis_member_id='main', requires_loaded_byte_identity=True)
     from .starglider2_extract import SPANS
     _, _, size, load, _ = next(s for s in SPANS if s[0] == "game_copy")
     return dict(section_index=0, source_start=0, source_end=size, base_addr=load,
@@ -46,6 +55,9 @@ def run_original_media_session(session):
         raise ValueError('Original-media handoff needs compiled canonical source phases')
     if any(p.get('transition', 'continue') != 'continue' for p in phases):
         raise ValueError('Original-media scenarios do not inject function calls')
+    if session.original_media_prefix == 'foft':
+        from .foft_original_media_prefix import run_foft_original_media_session
+        return run_foft_original_media_session(session, scenario)
     from .starglider2_extract import extract
     from .starglider2_flight_probe import main as run_flight
 

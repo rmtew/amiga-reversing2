@@ -61,6 +61,13 @@ loaded payloads before canonical phases. It performs no guest memory/register
 writes and refuses injected function entry, checkpoints and mixed launch modes.
 See `docs/copperline-runtime.md` for the Painting entry scenario and its limits.
 
+For pinned FoFT SPS 0613, `--original-media-prefix foft` cold-boots the original
+read-only IPF and compares complete boot/main bytes before member-scoped
+canonical scenarios. Declare `analysis_member_id: main` and use accepted source
+instruction keys. Use a fresh private state directory; no checkpoint or mixed
+launch mode is admitted. See the documented title scenario and its narrower
+observation scope. A title invocation does not prove ordinary scenery ordering.
+
 ```sh
 python -m amiga_reversing.tools.copperline_session \
   --target <target-id> --rom <legal-rom> --copperline <binary> \

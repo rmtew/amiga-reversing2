@@ -1,0 +1,119 @@
+"""Native-owned code windows for byte identity beside mutable data.
+
+The existing sixteen-byte identity threshold and affine source mapping remain
+unchanged. A short basic block can borrow preceding contiguous accepted code;
+it cannot borrow data or an unrecognized gap merely to fill the identity sample.
+"""
+
+
+def canonical_code_identity_view(artifact, row, view):
+    start, end, base = (view.get(k) for k in ('source_start', 'source_end', 'base_addr'))
+    offset = row['start_offset']
+    if (row['kind'] != 'instruction' or row['section_index'] != view.get('section_index', 0)
+            or any(type(v) is not int for v in (start, end, base, offset))
+            or not 0 <= start <= offset < end):
+        raise ValueError('Canonical code identity requires a containing source view')
+    items = []
+    # payload_at_pc expands ambiguous samples up to 256 bytes. Preserve that
+    # budget within native-owned code instead of capping repeated prefixes at
+    # a 32-byte lookahead. Pagination remains bounded independently of content.
+    for _ in range(8):
+        page = artifact.query_payload('instructions', section_index=row['section_index'],
+            source_offset=max(start, offset-256), end_offset=min(end, offset+256),
+            offset=len(items), limit=64)
+        batch = page['items']
+        if (not batch or len(batch) > 64 or (items and
+                batch[0]['source_offset'] < items[-1]['source_offset']+items[-1]['size'])):
+            raise ValueError('Canonical code identity query did not progress')
+        items.extend(batch)
+        if not page.get('has_more'):
+            break
+    else:
+        raise ValueError('Canonical code identity query exceeds its bounded budget')
+    if not items:
+        raise ValueError('Canonical code identity query is incomplete')
+    for index, item in enumerate(items):
+        lo, size = item['source_offset'], item['size']
+        if (item['provenance'] != 'accepted_instruction' or type(lo) is not int
+                or type(size) is not int or size <= 0 or not start <= lo < lo+size <= end
+                or (index and items[index-1]['source_offset']+items[index-1]['size'] > lo)):
+            raise ValueError('Canonical code identity contains invalid instruction ownership')
+    selected = [i for i, item in enumerate(items) if item['source_offset'] == offset]
+    if len(selected) != 1:
+        raise ValueError('Canonical code identity has no unique anchor instruction')
+    left = right = selected[0]
+    while left and items[left-1]['source_offset']+items[left-1]['size'] == items[left]['source_offset']:
+        left -= 1
+    while right+1 < len(items) and items[right]['source_offset']+items[right]['size'] == items[right+1]['source_offset']:
+        right += 1
+    lo, hi = items[left]['source_offset'], items[right]['source_offset']+items[right]['size']
+    if hi-lo < 16:
+        raise ValueError('Canonical code run is shorter than the sixteen-byte identity requirement')
+    return {'section_index': row['section_index'], 'source_start': lo, 'source_end': hi,
+        'base_addr': base+lo-start, 'mapping_source': 'canonical_accepted_code_window'}
+
+
+def phase_identity_view(phase):
+    identity = phase.get('identity_view')
+    if identity is None:
+        return phase.get('runtime_view')
+    view = phase.get('runtime_view')
+    if not isinstance(view, dict) or not isinstance(identity, dict):
+        raise ValueError('Code identity needs its canonical source view')
+    values = [v.get(k) for v in (view, identity) for k in ('source_start', 'source_end', 'base_addr')]
+    offset, address = phase.get('source_offset'), phase.get('breakpoint_address')
+    if any(type(v) is not int for v in (*values, offset, address)):
+        raise ValueError('Code identity source coordinates must be integers')
+    start, end, base, lo, hi, code_base = values
+    if (not start <= lo <= offset < hi <= end or hi-lo < 16
+            or code_base-lo != base-start or address != base+offset-start
+            or identity.get('section_index', 0) != view.get('section_index', 0)):
+        raise ValueError('Code identity conflicts with the canonical mapping or extent')
+    return identity
+
+
+def verified_member_runtime_row(artifact, target_id, pc, payload, observation):
+    """Map an observed PC only after exact original-media member handoff.
+
+    This is a session-local observation. It neither persists a runtime view nor
+    admits code, and cannot use a child payload or a claimed load address alone.
+    """
+    subject = getattr(artifact, '_runtime_member_subject', None)
+    size = getattr(artifact, '_runtime_member_size', None)
+    if not isinstance(subject, dict) or subject.get('target_id') != target_id or type(size) is not int:
+        return None
+    context = subject.get('context', {})
+    if not isinstance(context, dict):
+        return None
+    base = context.get('load_address')
+    handoff = observation.get('original_media_handoff', {})
+    if (not isinstance(handoff, dict) or context.get('address_model') != 'runtime_absolute' or type(base) is not int
+            or handoff.get('kind') != 'normal_input' or handoff.get('member_subject') != subject
+            or payload.get('status') != 'pc_matched'
+            or payload.get('payload_sha256') != subject.get('artifact_sha256')):
+        return None
+    try:
+        offset = int(payload['payload_offset'], 0)
+        runtime_base = int(payload['runtime_base'], 0)
+    except (KeyError, TypeError, ValueError):
+        return None
+    if runtime_base != base or not 0 <= offset < size or pc != base+offset:
+        return None
+    loaded = handoff.get('loaded_payloads', [])
+    if not isinstance(loaded, list):
+        return None
+    matching = [p for p in loaded
+        if isinstance(p, dict) and p.get('member') == subject['analysis_member_id'] and p.get('byte_exact') is True
+        and p.get('size') == size and p.get('sha256') == subject['artifact_sha256']
+        and p.get('runtime_base') == base and p.get('source_offset') == 0]
+    if len(matching) != 1:
+        return None
+    row = artifact.row_for_source_identity(section_index=0, offset=offset, kind='instruction')
+    if (row is None or row.get('kind') != 'instruction' or row.get('section_index') != 0
+            or row.get('start_offset') != offset or row.get('runtime_address', pc) != pc):
+        return None
+    return {**row, 'runtime_address': pc, 'runtime_observation_view': {
+        'section_index': 0, 'source_start': 0, 'source_end': size, 'base_addr': base,
+        'analysis_member_id': subject['analysis_member_id'],
+        'subject_revision': artifact._runtime_member_revision,
+        'mapping_source': 'verified_original_media_member_handoff'}}

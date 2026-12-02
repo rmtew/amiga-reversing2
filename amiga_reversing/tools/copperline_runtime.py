@@ -556,6 +556,39 @@ def _run_scenario_phase(
     client, phase, payload_path, symbols, function, *, depart_current=False, trace_directory=None,
     start_event=None,
 ):
+    guards = phase.get('avoid_breakpoints', [])
+    if not isinstance(guards, list) or len(guards) > 8:
+        raise ValueError('Avoid breakpoint list exceeds its bounded contract')
+    addresses = []
+    view = phase.get('runtime_view') or {}
+    for guard in guards:
+        if not isinstance(guard, dict) or set(guard) != {'stable_key', 'source_offset', 'runtime_address'}:
+            raise ValueError('Invalid canonical avoid breakpoint')
+        offset, address = guard['source_offset'], guard['runtime_address']
+        if (not isinstance(guard['stable_key'], str) or type(offset) is not int or type(address) is not int
+                or any(type(view.get(k)) is not int for k in ('source_start', 'source_end', 'base_addr'))
+                or not view['source_start'] <= offset < view['source_end']
+                or address != view['base_addr']+offset-view['source_start']
+                or not 0 <= address <= 0xFFFFFF or address == phase.get('breakpoint_address')
+                or address in addresses):
+            raise ValueError('Avoid breakpoint conflicts with canonical coordinates or target')
+        addresses.append(address)
+    owned = []
+    try:
+        for address in addresses:
+            owned.append(client.add_breakpoint(address))
+        return _run_scenario_phase_impl(client, phase, payload_path, symbols, function,
+            depart_current=depart_current, trace_directory=trace_directory, start_event=start_event)
+    finally:
+        for ident in reversed(owned):
+            with suppress(CopperlineError):
+                client.remove_breakpoint(ident)
+
+
+def _run_scenario_phase_impl(
+    client, phase, payload_path, symbols, function, *, depart_current=False, trace_directory=None,
+    start_event=None,
+):
     address, seconds = phase.get("breakpoint_address"), phase.get("wait_seconds")
     occurrences = phase.get("occurrences", 1)
     capture_first = phase.get("capture_first", False)
@@ -634,7 +667,8 @@ def _run_scenario_phase(
                 item["diagnostic_payload"] = payload_at_pc(client, payload_path, client.registers()["pc"])
                 item["frame_limit"] = frame_limit
             break
-        detection = payload_at_pc(client, payload_path, address, runtime_view=phase.get("runtime_view"))
+        from .runtime_identity import phase_identity_view
+        detection = payload_at_pc(client, payload_path, address, runtime_view=phase_identity_view(phase))
         item["payload"] = detection
         offset = phase.get("source_offset")
         if detection["status"] != "pc_matched" or (

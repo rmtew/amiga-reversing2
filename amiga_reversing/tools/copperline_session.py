@@ -16,6 +16,7 @@ import shutil
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from types import SimpleNamespace
 
 from amiga_reversing.disasm.project_paths import resolve_project_paths
 from amiga_reversing.tools.copperline_bus_trace import validate_bus_trace
@@ -106,9 +107,11 @@ def _resolve_breakpoint_stable_key_from_artifact(
         )
     section_index = int(match.group("section"))
     source_offset = int(match.group("offset"), 16)
-    row = artifact.row_for_source_offset(
-        section_index=section_index, offset=source_offset
-    )
+    kind = stable_key.split(':')[2]
+    if kind in {'instruction', 'label', 'data'} and hasattr(artifact, 'row_for_source_identity'):
+        row = artifact.row_for_source_identity(section_index=section_index, offset=source_offset, kind=kind)
+    else:
+        row = artifact.row_for_source_offset(section_index=section_index, offset=source_offset)
     observation_views = getattr(artifact, "_runtime_observation_views", ())
     if row is None or row.get("stable_key") != stable_key:
         raise ValueError(
@@ -213,6 +216,10 @@ def compile_scenario(
         raise ValueError("Scenario must be a schema_version 1 JSON object.")
     if scenario.get("target_id") != target_id:
         raise ValueError("Scenario target_id does not match --target.")
+    if scenario.get('enabled') is False or scenario.get('execution_enabled') is False:
+        raise ValueError('Scenario is explicitly disabled')
+    if scenario.get('original_media_prefix') == 'foft' and scenario.get('analysis_member_id') != 'main':
+        raise ValueError('FoFT canonical scenarios require analysis_member_id main')
     identifier = scenario.get("identifier")
     phases = scenario.get("phases")
     input_events = scenario.get("input_events", [])
@@ -234,6 +241,8 @@ def compile_scenario(
             raise ValueError("Scenario phase names must be unique non-empty strings.")
         names.add(name)
         if index == 0:
+            if 'avoid_breakpoint_stable_keys' in phase:
+                raise ValueError('Avoid breakpoints require a canonical source-row phase')
             if "memory_access_watch" in phase:
                 raise ValueError("Memory access watch requires a canonical source-row phase.")
             if 'chip_bus_trace' in phase:
@@ -256,6 +265,10 @@ def compile_scenario(
         if phases[0].get('observable') == 'original_media_handoff' and transition != 'continue':
             raise ValueError('Original-media scenarios permit normal execution only, not function injection')
         capture = phase.get("capture", {})
+        avoid = phase.get('avoid_breakpoint_stable_keys', [])
+        if (not isinstance(avoid, list) or len(avoid) > 8 or len(set(str(v) for v in avoid)) != len(avoid)
+                or any(not isinstance(v, str) or v == stable_key for v in avoid)):
+            raise ValueError('Avoid breakpoints need at most eight distinct other canonical stable keys')
         occurrences = phase.get("occurrences", 1)
         capture_first = phase.get("capture_first", False)
         validate_phase_occurrences(phase)
@@ -295,6 +308,7 @@ def compile_scenario(
                 "wait_seconds": wait_seconds,
                 "transition": transition,
                 "capture": capture,
+                **({'avoid_breakpoint_stable_keys': avoid} if avoid else {}),
                 **({"max_frames": phase["max_frames"]} if "max_frames" in phase else {}),
                 **({"until_memory": dict(phase["until_memory"])} if "until_memory" in phase else {}),
                 **({"memory_access_watch": dict(phase["memory_access_watch"])}
@@ -351,8 +365,16 @@ def compile_scenario(
             }
         )
     _, _, artifact = build_project_listing_artifact_profile(target_id)
+    member_subject = getattr(artifact, '_runtime_member_subject', None)
+    member_revision = getattr(artifact, '_runtime_member_revision', None)
     excluded_ranges = ()
     try:
+        if scenario.get('original_media_prefix') == 'foft' and (
+                not isinstance(member_subject, dict)
+                or member_subject.get('target_id') != target_id
+                or member_subject.get('analysis_member_id') != 'main'
+                or not isinstance(member_revision, str)):
+            raise ValueError('FoFT scenario lacks canonical member-scoped native analysis')
         needs_regions = derived_manifest is not None or any(
             "region_id" in r
             for p in compiled_phases
@@ -420,6 +442,23 @@ def compile_scenario(
             phase["breakpoint_address"] = address
             phase["source_offset"] = row["start_offset"]
             phase["runtime_view"] = row["runtime_observation_view"]
+            if member_subject is not None and row.get('kind') == 'instruction':
+                from .runtime_identity import canonical_code_identity_view
+                phase['identity_view'] = canonical_code_identity_view(artifact, row, phase['runtime_view'])
+            avoided = []
+            for key in phase.pop('avoid_breakpoint_stable_keys', []):
+                guard = _resolve_breakpoint_stable_key_from_artifact(artifact, key)
+                view = phase['runtime_view']
+                if (guard.get('kind') != 'instruction' or guard['section_index'] != row['section_index']
+                        or not view['source_start'] <= guard['start_offset'] < view['source_end']):
+                    raise ValueError('Avoid breakpoint must be an accepted instruction in the same canonical view')
+                expected = view['base_addr']+guard['start_offset']-view['source_start']
+                if (guard.get('runtime_breakpoint_address', expected) != expected
+                        or guard.get('runtime_address', expected) != expected):
+                    raise ValueError('Avoid breakpoint conflicts with the canonical mapping')
+                avoided.append({'stable_key': key, 'source_offset': guard['start_offset'], 'runtime_address': expected})
+            if avoided:
+                phase['avoid_breakpoints'] = avoided
         symbols = (
             generate_runtime_symbol_artifact(
                 target_id, symbol_directory, artifact=artifact,
@@ -440,6 +479,9 @@ def compile_scenario(
         "phases": compiled_phases,
         "input_events": compiled_events,
     }
+    if member_subject is not None:
+        compiled.update(analysis_member_id=member_subject['analysis_member_id'],
+                        member_subject=member_subject, member_revision=member_revision)
     if symbols is not None:
         compiled["symbols"] = symbols
     for phase in compiled_phases:
@@ -497,6 +539,9 @@ def resolve_paused_pc(
     _, _, artifact = build_project_listing_artifact_profile(target_id)
     try:
         row = artifact.row_for_runtime_address(address=pc)
+        if row is None:
+            from .runtime_identity import verified_member_runtime_row
+            row = verified_member_runtime_row(artifact, target_id, pc, payload, observation)
     finally:
         artifact.close()
     if row is None:
@@ -682,8 +727,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--target", required=True)
     parser.add_argument("--rom", required=True, type=Path)
     parser.add_argument("--floppy0", type=Path)
-    parser.add_argument("--original-media-prefix", choices=["starglider2"],
-                        help="Reviewed normal-media prefix; SGII reads/types its selected protection answer using normal keys, then runs canonical phases")
+    parser.add_argument("--original-media-prefix", choices=["starglider2", "foft"],
+                        help="Reviewed original-media prefix: SGII normal protection input or FoFT pinned cold boot, then canonical phases")
     parser.add_argument(
         "--host-directory", type=Path, help="read-only host directory mounted as DH0:"
     )
@@ -738,8 +783,29 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+def _validate_original_launch(args):
+    from .original_media_prefix import validate_prefix_target
+    validate_prefix_target(args.original_media_prefix, args.target)
+    if (not args.scenario or not args.floppy0 or not args.state_directory
+            or args.verify_original_boot or args.preflight_original_media
+            or args.direct_payload_contract or args.host_directory or args.derived_artifact
+            or args.checkpoint_load or args.checkpoint_save or args.loadseg_watch_seconds
+            or args.breakpoint_stable_key or args.observation_memory_address is not None
+            or args.observation_memory_equals is not None or args.observation_memory_write_watch):
+        raise ValueError('Original-media prefix requires its floppy, canonical scenario and private state directory; no direct/derived payload, host mount, checkpoint or standalone observation')
+    declaration = json.loads(args.scenario.read_text())
+    phases = declaration.get('phases')
+    if (declaration.get('enabled') is False or declaration.get('execution_enabled') is False
+            or declaration.get('original_media_prefix') != args.original_media_prefix
+            or not isinstance(phases, list) or not phases or not isinstance(phases[0], dict)
+            or phases[0].get('observable') != 'original_media_handoff'):
+        raise ValueError('Scenario original-media handoff does not match the selected prefix or is disabled')
+    if args.original_media_prefix == 'foft' and declaration.get('analysis_member_id') != 'main':
+        raise ValueError('FoFT canonical scenarios require analysis_member_id main')
+
+
+def _main(argv: list[str] | None = None, *, parsed_args=None, prepared_source=None) -> int:
+    args = parsed_args if parsed_args is not None else build_parser().parse_args(argv)
     if args.verify_original_boot:
         from .foft_original_media_boot import cli_boot
         report = cli_boot(args, project_root=ROOT, binary_path=resolve_binary(args.copperline))
@@ -795,21 +861,7 @@ def _main(argv: list[str] | None = None) -> int:
     if args.scenario and args.breakpoint_stable_key:
         raise ValueError("Choose a scenario or a single breakpoint, not both.")
     if args.original_media_prefix:
-        from .original_media_prefix import validate_prefix_target
-        validate_prefix_target(args.original_media_prefix, args.target)
-        if (not args.scenario or not args.floppy0 or not args.state_directory or
-                args.direct_payload_contract or args.host_directory or args.derived_artifact or
-                args.checkpoint_load or args.checkpoint_save or args.loadseg_watch_seconds or
-                args.breakpoint_stable_key or args.observation_memory_address is not None or
-                args.observation_memory_equals is not None or args.observation_memory_write_watch):
-            raise ValueError("Original-media prefix requires its floppy, canonical scenario and private state directory; no direct/derived payload, host mount, checkpoint or standalone observation")
-        declaration = json.loads(args.scenario.read_text())
-        declared_phases = declaration.get('phases')
-        if (declaration.get('original_media_prefix') != args.original_media_prefix or
-                not isinstance(declared_phases, list) or not declared_phases or
-                not isinstance(declared_phases[0], dict) or
-                declared_phases[0].get('observable') != 'original_media_handoff'):
-            raise ValueError("Scenario original-media handoff does not match the selected prefix")
+        _validate_original_launch(args)
     if args.scenario and not (args.direct_payload_contract or args.original_media_prefix):
         raise ValueError(
             "--scenario requires --direct-payload-contract so input cannot run before a verified handoff."
@@ -822,7 +874,8 @@ def _main(argv: list[str] | None = None) -> int:
         raise ValueError(
             "--derived-artifact requires a verified direct-payload contract"
         )
-    paths = resolve_project_paths(args.target)
+    paths = (resolve_project_paths(args.target) if prepared_source is None
+             else SimpleNamespace(binary_source=prepared_source))
     direct_payload = None
     floppy0 = args.floppy0
     observation_memory_address = args.observation_memory_address
@@ -951,7 +1004,13 @@ def _main(argv: list[str] | None = None) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     with analysis_scope():
-        return _main(argv)
+        args = build_parser().parse_args(argv)
+        if args.original_media_prefix == 'foft':
+            from .foft_original_media_prefix import foft_analysis_source
+            _validate_original_launch(args)
+            with foft_analysis_source(args, project_root=ROOT, binary=resolve_binary(args.copperline)) as source:
+                return _main(argv, parsed_args=args, prepared_source=source)
+        return _main(argv, parsed_args=args)
 
 
 if __name__ == "__main__":
