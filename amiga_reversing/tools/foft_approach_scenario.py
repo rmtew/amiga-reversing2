@@ -244,18 +244,98 @@ def build_scenery_callback_scenario():
     return result
 
 
+def build_levelled_scenery_scenario():
+    """Level by ordinary input and observe a multi-row call and actual restore.
+
+    Pitch zero is observed after the original IRQ decrement, never written.
+    The measured Variant3 entry is conditional; return/exit guards refuse a
+    different path. The later reload/init/cursor captures establish actual M
+    independently of the current count sampled at the callback.
+    """
+    result = build_scenery_callback_scenario()
+    phases = result['phases']
+
+    def key(pc):
+        return f's0:{pc-0x800:08X}:instruction'
+
+    def relative(register, offset, size):
+        return {'base_register': register, 'offset': offset, 'size': size}
+
+    exits = [key(pc) for pc in (0x49AD4, 0x49C36, 0x4E0B0)]
+    state = [_read(a, n) for a, n in (
+        (0x25A4E, 6), (0x49458, 2), (0x4E2AA, 26), (0x4E0AC, 4),
+        (0x495B8, 2), (0x49748, 2), (0x2F7DA, 2))]
+
+    def phase(name, pc, reads, **options):
+        return {'name': name, 'breakpoint_stable_key': key(pc),
+            'wait_seconds': 120, 'avoid_breakpoint_stable_keys': exits,
+            'capture': {'registers': ['d7', 'a0', 'a1', 'a7'], 'memory_reads': reads},
+            **options}
+
+    phases.append(phase('descent_level_region', 0x4744C, state,
+        occurrences=256, max_frames=2048, capture_first=True,
+        until_memory=_read(0x49458, 2, expect_unsigned_range=[(-3200)&65535, (-3000)&65535])))
+    phases.append(phase('pitch_zero_after_down_irq', 0x10992,
+        [*state, relative('a0', -4, 2)], occurrences=16, max_frames=64,
+        capture_first=True, until_memory=_read(0x25A50, 2, expect_hex='0000')))
+    result['input_events'].append({'after_phase': 'descent_level_region',
+        'control': 'port1 down', 'release_after_phase': 'pitch_zero_after_down_irq'})
+    phases.append(phase('level_settled', 0x4744C,
+        [*state, _read(0x25A50, 2, expect_hex='0000')], occurrences=2, capture_first=True))
+    phases.append(phase('level_stable', 0x4744C,
+        [*state, _read(0x25A50, 2, expect_hex='0000'), _read(0x4E2AC, 2, expect_hex='0000')],
+        occurrences=2, capture_first=True))
+    backup = [_read(0xEB16+offset, 64) for offset in (0, 64, 128, 192)]
+    views = [_read(0xE816+offset, 64) for offset in (0, 64, 128, 192)]
+    call_reads = [_read(0x4E726, 2), _read(0xE816, 64), *backup,
+        relative('a7', 0, 64), relative('a7', 64, 8), _read(0x25A4E, 6),
+        _read(0x49458, 2), _read(0x4E2AA, 26), _read(0x4E0AC, 4),
+        _read(0x49748, 2), _read(0x2F7DA, 2), relative('a1', 0, 64)]
+    phases.append(phase('level_multirow_call', 0xE80E, call_reads,
+        occurrences=512, max_frames=3600, capture_first=True,
+        until_memory=_read(0x4E726, 2, expect_unsigned_range=[2, 15])))
+    phases[-1]['capture']['registers'] = ['d6', 'd7', 'a0', 'a1', 'a6', 'a7']
+    phases.append({'name': 'level_variant3_entry',
+        'breakpoint_stable_key': 's0:00027880:instruction', 'wait_seconds': 30,
+        'avoid_breakpoint_stable_keys': ['s0:0000E010:instruction',
+            's0:0004A6B2:instruction', 's0:0004A762:instruction'],
+        'capture': {'registers': ['d7', 'a0', 'a1', 'a7'], 'memory_reads': [
+            _read(0x4E726, 2), relative('a7', 0, 4), relative('a7', 4, 64),
+            relative('a7', 68, 8), *backup, _read(0x25A4E, 6),
+            _read(0x49458, 2), _read(0x4E2AA, 26), _read(0x4E0AC, 4)]}})
+    phases.append(phase('level_multirow_return', 0xE810, call_reads[:-1]))
+    phases[-1].update(wait_seconds=30,
+        avoid_breakpoint_stable_keys=[key(0x4AEB2), key(0x4AF62)])
+    restore_reads = [_read(0x4E726, 2, expect_unsigned_range=[1, 15]),
+        *views, *backup, _read(0x25A4E, 6), _read(0x49458, 2),
+        _read(0x4E2AA, 26), _read(0x4E0AC, 4), _read(0x49748, 2),
+        _read(0x2F7DA, 2), relative('a7', 0, 4)]
+    for name, pc in [('level_restore_count_reload', 0xE778),
+                     ('level_restore_copy_init', 0xE780),
+                     ('level_restore_complete', 0xE78C),
+                     ('level_multirow_enclosing_return', 0x4AEB2)]:
+        phases.append(phase(name, pc, restore_reads))
+        phases[-1].update(wait_seconds=30, avoid_breakpoint_stable_keys=[key(0x4AF62)])
+        if pc != 0x4AEB2:
+            phases[-1]['avoid_breakpoint_stable_keys'].append(key(0x4AEB2))
+    result.update(identifier='foft-original-levelled-variant3-entry',
+        description='Normal level-off and multirow scenery call, accepted Variant3 entry, natural return, actual restore reload/init/copy-end and enclosing return; no forced state or entry.')
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--stage', choices=['alignment', 'scenery', 'cull-counts',
-        'lateral-scenery', 'scenery-callback'], default='alignment')
+        'lateral-scenery', 'scenery-callback', 'levelled-scenery'], default='alignment')
     args = parser.parse_args()
     # Do not silently replace an existing evidence recipe.
     with args.output.open('x') as output:
         builder = {'alignment': build_scenario, 'scenery': build_scenery_scenario,
                    'cull-counts': build_cull_counts_scenario,
                    'lateral-scenery': build_lateral_scenery_scenario,
-                   'scenery-callback': build_scenery_callback_scenario}[args.stage]
+                   'scenery-callback': build_scenery_callback_scenario,
+                   'levelled-scenery': build_levelled_scenery_scenario}[args.stage]
         output.write(json.dumps(builder(), indent=2)+'\n')
 
 

@@ -628,8 +628,8 @@
     },
     {
       "path": "amiga_reversing/tools/foft_approach_scenario.py",
-      "size": 15318,
-      "sha256": "d490b1613c92ac2227ec24e9ffcf9171d718fa7e7d587bb2dd5950c99b1074d8"
+      "size": 19973,
+      "sha256": "14da99a09575da0c2d3fe412a3467657f5c9767fca0daead297eb7a36ad0a5cd"
     },
     {
       "path": "amiga_reversing/tools/foft_original_media_boot.py",

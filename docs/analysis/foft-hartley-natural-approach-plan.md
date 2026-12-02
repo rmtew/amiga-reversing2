@@ -380,6 +380,23 @@ altitude or count. For an authenticated multi-row restore width, also capture
 the actual count reload and DBF initialization, rather than infer initial N or
 reload M from the global count at a later callback or return.
 
+## Later levelled multi-row witness
+
+The [normal level-off and callback report](foft-levelled-multirow-callback.md)
+now supplies that concrete missing witness. The original IRQ decrement reaches
+pitch zero after seven normal down-input visits. Residual movement settles at
+vertical offset -3152; the checked pitch and vertical step stay zero. A later
+call naturally reaches Variant3 (`$28080`) with current count 2, then the
+accepted callee entry, `$E810` return and the actual restore reload/init/end.
+M=2 is measured from D7 initialization, both cursors advance 32 and the copied
+view matches the backup. A fresh confirmation agrees with the first run.
+
+This closes the specific levelled multi-row call/restore prerequisite, not
+the unobserved initial N, a universal M=N invariant, all writable-target
+provenance or IRQ/DMA/lifetime closure. The earlier negative flights remain
+bounded negatives for their different inputs. The new recipe is available as
+`foft_approach_scenario --stage levelled-scenery`; exports remain unchanged.
+
 ## Independent source and disk check
 
 The normal Restore `build` entry point was rerun with the original IPF at the

@@ -12,6 +12,7 @@ from amiga_reversing.tools.copperline_session import validate_capture
 from amiga_reversing.tools.foft_approach_scenario import (
     build_cull_counts_scenario,
     build_lateral_scenery_scenario,
+    build_levelled_scenery_scenario,
     build_scenario,
     build_scenery_callback_scenario,
     build_scenery_scenario,
@@ -204,5 +205,53 @@ def test_scenery_callback_cli_matches_the_executed_cold_recipe(tmp_path, monkeyp
     # Golden digest of the actually executed, source-qualified declaration.
     assert hashlib.sha256(path.read_bytes()).hexdigest() == '392f6dbf6ca88749e0f1be516b2c3d3942e18910600eb7d79c2716e0d965a7c0'
     assert json.loads(path.read_text()) == build_scenery_callback_scenario()
+    with pytest.raises(FileExistsError):
+        main()
+
+
+def test_levelled_scenery_uses_original_pitch_decrement_and_explicit_restore_points():
+    recipe = build_levelled_scenery_scenario()
+    prefix = build_scenery_callback_scenario()
+    phases = recipe['phases']
+    assert phases[:len(prefix['phases'])] == prefix['phases']
+    names = [p['name'] for p in phases]
+    assert len(names) == len(set(names)) == 223
+    assert len(recipe['input_events']) == 100
+    assert recipe['input_events'][-1] == {'after_phase': 'descent_level_region',
+        'control': 'port1 down', 'release_after_phase': 'pitch_zero_after_down_irq'}
+    for event in recipe['input_events']:
+        assert names.index(event['after_phase']) < names.index(event['release_after_phase'])
+    by_name = {p['name']: p for p in phases}
+    zero = by_name['pitch_zero_after_down_irq']
+    assert zero['breakpoint_stable_key'] == 's0:00010192:instruction'
+    assert zero['until_memory'] == {'address': 0x25A50, 'size': 2, 'expect_hex': '0000'}
+    assert zero['occurrences'] == 16 and zero['max_frames'] == 64
+    stable = by_name['level_stable']
+    assert stable['capture_first'] is True and stable['occurrences'] == 2
+    assert stable['capture']['memory_reads'][-1] == {'address': 0x4E2AC, 'size': 2, 'expect_hex': '0000'}
+    entry = by_name['level_variant3_entry']
+    assert entry['breakpoint_stable_key'] == 's0:00027880:instruction'
+    assert 's0:0000E010:instruction' in entry['avoid_breakpoint_stable_keys']
+    for name, key in [('level_restore_count_reload', 's0:0000DF78:instruction'),
+                      ('level_restore_copy_init', 's0:0000DF80:instruction'),
+                      ('level_restore_complete', 's0:0000DF8C:instruction')]:
+        p = by_name[name]
+        assert p['breakpoint_stable_key'] == key
+        assert p['capture']['memory_reads'][0]['expect_unsigned_range'] == [1, 15]
+        assert 's0:0004A6B2:instruction' in p['avoid_breakpoint_stable_keys']
+    for p in phases[1:]:
+        validate_capture(p.get('capture', {}))
+        validate_phase_occurrences(p)
+        assert p.get('transition', 'continue') == 'continue'
+        if 'until_memory' in p:
+            validate_memory_goal(p['until_memory'])
+
+
+def test_levelled_scenery_cli_reproduces_the_confirmed_original_run(tmp_path, monkeypatch):
+    path = tmp_path/'levelled.json'
+    monkeypatch.setattr('sys.argv', ['foft_approach_scenario', '--stage', 'levelled-scenery', '--output', str(path)])
+    main()
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == '4aba8ebff5344f78a506b359208b53710af87e4e33f95977477e936e523c80ad'
+    assert json.loads(path.read_text()) == build_levelled_scenery_scenario()
     with pytest.raises(FileExistsError):
         main()

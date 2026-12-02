@@ -1,0 +1,339 @@
+{
+  "schema": "foft-levelled-multirow-entry-observation-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "runtime_publication_base": "375126805b01d32f89ac1e76f398915b34633c43",
+  "private_receipt_sha256": "41e0ab23ff0402611ca2ce6003ac581d4103652ba47a3ce4db8586f301816f2f",
+  "scenario_sha256": "4aba8ebff5344f78a506b359208b53710af87e4e33f95977477e936e523c80ad",
+  "status": "ok",
+  "first_failed_phase": null,
+  "level_qualification": {
+    "descent_level_region": {
+      "status": "hit",
+      "visits": 94,
+      "first": {
+        "vertical_offset": -5144,
+        "control_words": [
+          0,
+          7,
+          30
+        ],
+        "vertical_step": 21,
+        "column_row_selectors": [
+          14,
+          0
+        ],
+        "failure_word": 0,
+        "landing_selected": 0,
+        "automatic_takeoff": 0,
+        "page_row_column_words": [
+          32,
+          8
+        ]
+      },
+      "last": {
+        "vertical_offset": -3191,
+        "control_words": [
+          0,
+          7,
+          30
+        ],
+        "vertical_step": 21,
+        "column_row_selectors": [
+          8,
+          1
+        ],
+        "failure_word": 0,
+        "landing_selected": 0,
+        "automatic_takeoff": 0,
+        "page_row_column_words": [
+          38,
+          9
+        ]
+      }
+    },
+    "pitch_zero_after_down_irq": {
+      "status": "hit",
+      "visits": 7,
+      "first": {
+        "vertical_offset": -3191,
+        "control_words": [
+          0,
+          6,
+          30
+        ],
+        "vertical_step": 21,
+        "column_row_selectors": [
+          8,
+          1
+        ],
+        "failure_word": 0,
+        "landing_selected": 0,
+        "automatic_takeoff": 0,
+        "page_row_column_words": [
+          38,
+          9
+        ]
+      },
+      "last": {
+        "vertical_offset": -3170,
+        "control_words": [
+          0,
+          0,
+          30
+        ],
+        "vertical_step": 18,
+        "column_row_selectors": [
+          8,
+          1
+        ],
+        "failure_word": 0,
+        "landing_selected": 0,
+        "automatic_takeoff": 0,
+        "page_row_column_words": [
+          38,
+          9
+        ]
+      }
+    },
+    "level_settled": {
+      "status": "hit",
+      "visits": 2,
+      "first": {
+        "vertical_offset": -3170,
+        "control_words": [
+          0,
+          0,
+          30
+        ],
+        "vertical_step": 18,
+        "column_row_selectors": [
+          8,
+          1
+        ],
+        "failure_word": 0,
+        "landing_selected": 0,
+        "automatic_takeoff": 0,
+        "page_row_column_words": [
+          38,
+          9
+        ]
+      },
+      "last": {
+        "vertical_offset": -3152,
+        "control_words": [
+          0,
+          0,
+          30
+        ],
+        "vertical_step": 0,
+        "column_row_selectors": [
+          8,
+          0
+        ],
+        "failure_word": 0,
+        "landing_selected": 0,
+        "automatic_takeoff": 0,
+        "page_row_column_words": [
+          38,
+          9
+        ]
+      }
+    },
+    "level_stable": {
+      "status": "hit",
+      "visits": 2,
+      "first": {
+        "vertical_offset": -3152,
+        "control_words": [
+          0,
+          0,
+          30
+        ],
+        "vertical_step": 0,
+        "column_row_selectors": [
+          8,
+          0
+        ],
+        "failure_word": 0,
+        "landing_selected": 0,
+        "automatic_takeoff": 0,
+        "page_row_column_words": [
+          38,
+          9
+        ]
+      },
+      "last": {
+        "vertical_offset": -3152,
+        "control_words": [
+          0,
+          0,
+          30
+        ],
+        "vertical_step": 0,
+        "column_row_selectors": [
+          7,
+          7
+        ],
+        "failure_word": 0,
+        "landing_selected": 0,
+        "automatic_takeoff": 0,
+        "page_row_column_words": [
+          39,
+          9
+        ]
+      }
+    }
+  },
+  "multirow_call_verified": true,
+  "restore_verified": true,
+  "callback_entry_pc_observed": true,
+  "debug_memory_writes": 0,
+  "debug_register_writes": 0,
+  "original_inputs_after_verified": true,
+  "media_rebuild_verified": false,
+  "all_placement_coverage": null,
+  "source_built_media_runtime": "not tested",
+  "stable_level_verified": true,
+  "callback_checks": {
+    "target_recognized": true,
+    "target_prefix_matches_pinned_main": true,
+    "call_return_sp_equal": true,
+    "saved64_equal": true,
+    "caller_tail_equal": true,
+    "current_count_equal": true,
+    "sampled_backup_prefix_equal": true
+  },
+  "current_call_count": 2,
+  "actual_target": 163968,
+  "target_name": "DrawSceneryVariant3",
+  "source_return_addresses": [
+    59218,
+    306866
+  ],
+  "current_d7_word": 12,
+  "backup_prefix_bytes_compared": 32,
+  "call_frame": 10472,
+  "callback_return_frame": 10472,
+  "call_state": {
+    "vertical_offset": -3152,
+    "control_words": [
+      0,
+      0,
+      30
+    ],
+    "count": 2,
+    "vertical_step": 0,
+    "column_row_selectors": [
+      12,
+      6
+    ],
+    "failure_word": 0,
+    "landing_selected": 0,
+    "automatic_takeoff": 0,
+    "page_row_column_words": [
+      51,
+      12
+    ]
+  },
+  "call_visits": 192,
+  "initial_helper_input_count_not_directly_captured": true,
+  "restore_checks": {
+    "load_global_equals_actual_init_M": true,
+    "reload_sp_equals_init_sp": true,
+    "backup_cursor_delta_16M": true,
+    "view_cursor_delta_16M": true,
+    "final_dbf_word_FFFF": true,
+    "view_prefix_equals_init_backup": true,
+    "backup_prefix_equal_across_copy": true,
+    "enclosing_view_prefix_equal": true,
+    "copy_stack_return_is_scenery": true,
+    "complete_sp_unchanged": true,
+    "enclosing_sp_delta4": true,
+    "call_to_enclosing_sp_delta72": true
+  },
+  "actual_restore_M": 2,
+  "copy_bytes_verified": 32,
+  "observed_call_count_equals_restore_M": true,
+  "enclosing_state": {
+    "vertical_offset": -3152,
+    "control_words": [
+      0,
+      0,
+      30
+    ],
+    "count": 2,
+    "vertical_step": 0,
+    "column_row_selectors": [
+      12,
+      6
+    ],
+    "failure_word": 0,
+    "landing_selected": 0,
+    "automatic_takeoff": 0,
+    "page_row_column_words": [
+      51,
+      12
+    ]
+  },
+  "entry_checks": {
+    "entry_pc_equals_actual_target": true,
+    "entry_a1_matches_call_value": true,
+    "entry_sp_delta_minus4": true,
+    "entry_return_pc_E810": true,
+    "saved64_at_entry_matches_call": true,
+    "caller_tail_at_entry_matches_call": true,
+    "entry_count_matches_call": true,
+    "entry_backup_prefix_matches_call": true
+  },
+  "entry_frame": 10472,
+  "verified_call_entry_return_restore": true,
+  "singleton_comparison": {
+    "reference_observation": "foft-scenery-variant0-entry-lifetime.json",
+    "singleton_target": "DrawSceneryVariant0",
+    "singleton_current_count": 1,
+    "singleton_saved_frame_bytes": 64,
+    "singleton_backup_prefix_bytes": 16,
+    "singleton_enclosing_sp_delta": 68,
+    "singleton_source_skips_restore_loop": true,
+    "multirow_target": "DrawSceneryVariant3",
+    "multirow_current_count": 2,
+    "multirow_saved_frame_bytes": 64,
+    "multirow_backup_prefix_bytes": 32,
+    "multirow_enclosing_sp_delta": 72,
+    "multirow_restore_M": 2,
+    "multirow_restore_bytes": 32,
+    "scope": "Two sampled original natural call paths; no universal all-input callback or M=N invariant."
+  },
+  "signed_current_view_xyz": [
+    926,
+    -2806,
+    5304
+  ],
+  "scenario_generator": "amiga_reversing.tools.foft_approach_scenario --stage levelled-scenery",
+  "generator_sha256_at_publication": "14da99a09575da0c2d3fe412a3467657f5c9767fca0daead297eb7a36ad0a5cd",
+  "complete_original_boot_main_bytes_verified": true,
+  "all_222_source_phase_identities_verified": true,
+  "physical_control_only": true,
+  "qualification_endpoints_not_continuous_state_trace": true,
+  "scope": "Two original cold runs of the measured level-off, with the second adding a recognized callee-entry stop. One multirow callback and actual restore interval; not complete writable-target provenance, initial helper N, all callbacks/inputs, universal M=N, IRQ/DMA/audio, outer3200 ownership or source-built-media runtime.",
+  "first_run_confirmation": {
+    "private_receipt_sha256": "c9c434e9776bfb404261d65884c09f21bcf6bbc37f9778867e1b9ce5cd08ed6b",
+    "scenario_sha256": "a9f40e710299630cf36692779b25a1869214a5d347b9b59098c2fb79b2cde5ab",
+    "callback_entry_pc_observed": false,
+    "multirow_call_verified": true,
+    "restore_verified": true,
+    "core_qualification_and_restore_results_equal": true
+  },
+  "restore_observations": {
+    "reload_global_word": 2,
+    "init_d7_word": 1,
+    "initial_backup_cursor": 60182,
+    "initial_view_cursor": 59414,
+    "complete_d7_word": 65535,
+    "complete_backup_cursor": 60214,
+    "complete_view_cursor": 59446
+  },
+  "input_events_acknowledged": 202
+}

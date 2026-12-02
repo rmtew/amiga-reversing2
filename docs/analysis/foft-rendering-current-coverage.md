@@ -12,7 +12,7 @@ for the edited member revision.
 | Procedural scenery to display | Source-page, point/style, marker/connection paths; selector window/page shifts/glyph reader; 12/10-byte crosswalk with one natural two-row draw/restore/scan witness | Wider callback/lifetime and interrupt/device effects beyond that sampled invocation |
 | HUD/glyph/status output | Mode/escape/category selectors, numeric labels, both CPU glyph paths; repair field-mask clear and ordinary four-plane border callers | Current draw-bank identity, timing and visible result |
 | Buffers/panel/sprite/Copper presentation | Existing frame/panel/sprite/IRQ audits and source-installed vector relations | Active Copper list, DMA/IRQ order, dynamic alias lifetimes |
-| Dynamic callbacks and cross-phase state | Accepted target fragments and caller-specific certificates; one natural Variant0 row/A1/entry/return and singleton frame/count/backup endpoint witness | Complete writable-target provenance, competing writes, all other inputs/callbacks and interrupt/device preservation |
+| Dynamic callbacks and cross-phase state | Accepted fragments/certificates; natural Variant0 singleton and levelled Variant3 multi-row entry/return witnesses; actual M=2 restore with 32-byte cursor/data checks | Initial N for the later call, complete writable-target provenance, competing writes, other inputs/callbacks and interrupt/device preservation |
 
 ## Scope and recheck
 
@@ -136,9 +136,17 @@ tail-entry path and **does not execute the backup-restore loop**.
 The first count-filtered call search was negative at its 256-visit budget.
 The later separate multi-row search stops at the original Hartley abort guard
 after 257 visits before reaching its goal. No actual multi-row callback or
-restore-count reload is thereby verified. The next concrete normal-play
-prerequisite is a visible multi-object view held before mode exit, followed by
-actual reload/DBF/copy-end observations; forced altitude or count is not evidence.
+restore-count reload is thereby verified for that earlier search.
+The subsequent [levelled witness](foft-levelled-multirow-callback.md) closes
+that concrete prerequisite through normal controls. Pitch reaches zero in the
+original IRQ, movement settles at -3152, and a later Variant3 call/entry/return
+has current count 2. Actual reload/init/end observations establish M=2 and
+32-byte cursor deltas/data equality. Two original cold runs agree on the core
+qualification and restore results, with the second also checking callee entry.
+The singleton skips restoration; the multi-row path executes it. These are
+particular different inputs/callbacks, not all-input equivalence or proof that
+the later unobserved initial N always equals M. The downstream scan was not
+re-observed after this new invocation. No altitude, count or PC was forced.
 Live Copper/IRQ/DMA order, enabled music domains, other callback sets, wider
 aliases and source-built-media runtime remain separate open questions.
 Fresh normal Restore native/vasm and all-five-placement IPF reconstruction
