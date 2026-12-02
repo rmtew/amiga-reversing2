@@ -1,0 +1,102 @@
+{
+  "schema": "foft-weapon-quad-ingress-v1",
+  "main_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "accepted_instructions": 63,
+  "laser": {
+    "runtime_start": 186626,
+    "runtime_end": 186718,
+    "source_quads": [
+      186746,
+      186762
+    ],
+    "record_size": 16,
+    "source_first_points": [
+      [
+        158,
+        72
+      ],
+      [
+        162,
+        72
+      ]
+    ],
+    "pre_draw_first_point": [
+      160,
+      64
+    ],
+    "installed_style": 14
+  },
+  "plasma": {
+    "table_runtime_start": 189660,
+    "table_runtime_end": 189724,
+    "rows": 8,
+    "stride": 8,
+    "columns": [
+      0,
+      4
+    ],
+    "pointer_width": 4,
+    "pool_runtime_start": 189724,
+    "pool_runtime_end": 189980,
+    "record_count": 16,
+    "record_size": 16,
+    "fields_per_record": 8,
+    "record_field_width": 2,
+    "initial_pointer_pairs": [
+      [
+        189724,
+        189852
+      ],
+      [
+        189740,
+        189868
+      ],
+      [
+        189756,
+        189884
+      ],
+      [
+        189772,
+        189900
+      ],
+      [
+        189788,
+        189916
+      ],
+      [
+        189804,
+        189932
+      ],
+      [
+        189820,
+        189948
+      ],
+      [
+        189836,
+        189964
+      ]
+    ],
+    "pool_sha256": "f620c6339fcb5f16a179b5fd07d83a174b19a97c13774d92b14a45243f5be760",
+    "current_pointer_constness_or_frame_bound": false,
+    "runtime_start": 189248,
+    "runtime_end": 189368,
+    "installed_style": 8,
+    "table_cursor_saved_across_first_call": true
+  },
+  "shared_submission": {
+    "destination": 99724,
+    "long_copies_per_quad": 4,
+    "vertex_count": 4,
+    "rasterizer": 89696,
+    "second_call_style_or_current_receiver_closure": false
+  },
+  "axis_aligned_reset": {
+    "runtime_start": 64766,
+    "runtime_end": 64830,
+    "off_diagonal": 0,
+    "diagonal": 16383,
+    "exact_unit_identity_or_angle_reset": false
+  },
+  "runtime_executed": false,
+  "disk_placements_checked": false
+}

@@ -1,0 +1,257 @@
+{
+  "schema": "foft-frame-field-contract-v1",
+  "main_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "new_source_chain_instructions": 186,
+  "existing_initial_drive_path_instructions": 29,
+  "clear": {
+    "runtime_start": 120248,
+    "runtime_end": 120480,
+    "rows": 96,
+    "planes": 4,
+    "plane_stride": 8192,
+    "row_stride": 40,
+    "origin": 1018,
+    "zero_fields": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        11,
+        1
+      ],
+      [
+        12,
+        1
+      ],
+      [
+        14,
+        2
+      ],
+      [
+        16,
+        1
+      ]
+    ],
+    "partial_masks": {
+      "0": 240,
+      "6": 15
+    },
+    "untouched_bytes": [
+      7,
+      10,
+      13,
+      17
+    ],
+    "restores_A0": false
+  },
+  "horizontal": {
+    "runtime_start": 121036,
+    "runtime_end": 121112,
+    "ordered_nonzero_span": "end exclusive",
+    "clips": false
+  },
+  "vertical": {
+    "runtime_start": 121112,
+    "runtime_end": 121184,
+    "ordered_nonzero_span": "end exclusive",
+    "clips": false
+  },
+  "drive_records": {
+    "runtime_start": 320252,
+    "runtime_end": 320276,
+    "count": 6,
+    "stride": 4,
+    "fields": {
+      "gradeWord": 0,
+      "damageWord": 2
+    },
+    "selection": "first nonzero grade among first five, otherwise sixth even if zero",
+    "global_grade_damage_or_irq_bound": false
+  },
+  "derived_outputs": {
+    "translation_limit_word": 321284,
+    "turn_step_word": 320306,
+    "course_range_word": 321178,
+    "initial_path_ignores_damage": true,
+    "ordinary_update_applies_damage": true
+  },
+  "direct_callers": {
+    "120248": [
+      117150
+    ],
+    "121036": [
+      117874,
+      117914
+    ],
+    "121112": [
+      117894,
+      117932
+    ],
+    "192370": [
+      192056
+    ]
+  },
+  "direct_output_reads": {
+    "321284": [
+      48644,
+      48654,
+      48688,
+      48698,
+      48776,
+      48790,
+      48828,
+      48838
+    ],
+    "320306": [
+      48614,
+      48624,
+      48746,
+      48756,
+      49280,
+      49356,
+      49410,
+      49466,
+      49544,
+      49600
+    ],
+    "321178": [
+      123042,
+      123466
+    ]
+  },
+  "conditional_leaf_write_domains": [
+    {
+      "runtime": 192370,
+      "span": [
+        192658,
+        192660
+      ],
+      "width": 2
+    },
+    {
+      "runtime": 192376,
+      "span": [
+        192658,
+        192660
+      ],
+      "width": 2
+    },
+    {
+      "runtime": 192386,
+      "span": [
+        192658,
+        192660
+      ],
+      "width": 2
+    },
+    {
+      "runtime": 192430,
+      "span": [
+        320290,
+        320292
+      ],
+      "width": 2
+    },
+    {
+      "runtime": 192498,
+      "span": [
+        321478,
+        321528
+      ],
+      "width": 2
+    },
+    {
+      "runtime": 192630,
+      "span": [
+        321284,
+        321286
+      ],
+      "width": 2
+    },
+    {
+      "runtime": 192638,
+      "span": [
+        320306,
+        320308
+      ],
+      "width": 2
+    },
+    {
+      "runtime": 192650,
+      "span": [
+        321178,
+        321180
+      ],
+      "width": 2
+    }
+  ],
+  "leaf_write_domain_excludes_known_count_saved_and_view_prefixes": true,
+  "cargo_probed_words": 25,
+  "cargo_commodity_ownership_or_async_preservation_proved": false,
+  "purchase_and_repair_source_crosswalk": [
+    {
+      "slot_index": 0,
+      "grade_address": 320252,
+      "damage_address": 320254,
+      "purchase_title": "Ion Drives",
+      "repair_glyph_label": "ION DRIVE",
+      "repair_caller": 117410
+    },
+    {
+      "slot_index": 1,
+      "grade_address": 320256,
+      "damage_address": 320258,
+      "purchase_title": "Plasma Drives",
+      "repair_glyph_label": "PLASMA DRIVE",
+      "repair_caller": 117446
+    },
+    {
+      "slot_index": 2,
+      "grade_address": 320260,
+      "damage_address": 320262,
+      "purchase_title": "Fusion Plants",
+      "repair_glyph_label": "FUSION DRIVE",
+      "repair_caller": 117482
+    },
+    {
+      "slot_index": 5,
+      "grade_address": 320272,
+      "damage_address": 320274,
+      "purchase_title": "Star Drives",
+      "repair_glyph_label": "PHOTON DRIVE",
+      "repair_caller": 117518
+    },
+    {
+      "slot_index": 3,
+      "grade_address": 320264,
+      "damage_address": 320266,
+      "purchase_title": "Photon Drives",
+      "repair_glyph_label": "ANTIMAT DRIVE",
+      "repair_caller": 117554
+    },
+    {
+      "slot_index": 4,
+      "grade_address": 320268,
+      "damage_address": 320270,
+      "purchase_title": "Matter/Antimatter Drives",
+      "repair_glyph_label": "STAR DRIVE",
+      "repair_caller": 117590
+    }
+  ],
+  "repair_title_state_mapping_differs_for_slots": [
+    3,
+    4,
+    5
+  ],
+  "runtime_executed": false,
+  "disk_placements_checked": false
+}

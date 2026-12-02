@@ -1,0 +1,130 @@
+{
+  "schema": "foft-native-render-transfer-envelope-v1",
+  "main_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "cpu_source_contract": "68000",
+  "current_cpu_or_vector_state_observed": false,
+  "roots_runtime": {
+    "HartleyControlViewIteration": 291916,
+    "RunHartleyControlView": 291566,
+    "UpdateViewStateAndDrawOverlays": 49704,
+    "ShowGalaxyNavigationMap": 121184,
+    "RunSystemStatusPanel": 116814,
+    "RunShipLossTransition": 192720,
+    "RunPanelInwardShift": 26774,
+    "RunPanelOutwardShift": 27872,
+    "fShipsCommand": 75926,
+    "source_vector_6c_target_10880": 67712,
+    "source_vector_68_target_10ae4": 68324,
+    "source_vector_70_target_4f458": 324696,
+    "source_vector_70_target_584de": 361694
+  },
+  "source_vector_installations": [
+    {
+      "runtime": 67482,
+      "vector": 108,
+      "target": 67712
+    },
+    {
+      "runtime": 67490,
+      "vector": 104,
+      "target": 68324
+    },
+    {
+      "runtime": 324992,
+      "vector": 112,
+      "target": 324696
+    },
+    {
+      "runtime": 363312,
+      "vector": 112,
+      "target": 361694
+    }
+  ],
+  "current_vector_values_or_dynamic_writers_closed": false,
+  "accepted_graph_instructions": 20690,
+  "visited_native_blocks": 3693,
+  "anonymous_called_or_jmp_targets": [],
+  "unresolved_native_transfers": [
+    {
+      "runtime": 59406,
+      "mnemonic": "jsr",
+      "native_target_offset": 4294967295
+    },
+    {
+      "runtime": 361424,
+      "mnemonic": "jsr",
+      "native_target_offset": 4294967295
+    }
+  ],
+  "register_or_index_carried_transfer_sites": [
+    {
+      "runtime": 59406,
+      "mnemonic": "jsr",
+      "native_accepted_targets": [
+        104710,
+        105778,
+        106690,
+        130790,
+        131570,
+        132824,
+        133524,
+        134142,
+        135658,
+        136416,
+        136848,
+        137214,
+        137844,
+        138886,
+        139272,
+        140286,
+        141474,
+        142752,
+        143680,
+        144442,
+        145288,
+        145700,
+        146498,
+        148082,
+        149330,
+        149770,
+        150736,
+        151504,
+        152228,
+        153032,
+        153618,
+        154196,
+        155814,
+        156420,
+        157436,
+        161012,
+        162592,
+        163228,
+        163968,
+        164860,
+        166430,
+        167322,
+        168728
+      ],
+      "current_runtime_target_closure": false
+    },
+    {
+      "runtime": 361424,
+      "mnemonic": "jsr",
+      "native_accepted_targets": [
+        361478,
+        361544,
+        361560
+      ],
+      "current_runtime_target_closure": false
+    }
+  ],
+  "includes_fallthrough_branch_call_and_jump_edges": true,
+  "unconditional_bra_not_misclassified_as_anonymous_function": true,
+  "function_ownership_path_feasibility_or_runtime_completeness_proved": false,
+  "comparison": {
+    "baseline_framework_commit": "4502627739895960a8f07b08dd87e7d5a4e7bb5b",
+    "baseline_anonymous_callable_or_jmp_targets": 10,
+    "current_anonymous_callable_or_jmp_targets": 0,
+    "instruction_or_edge_admission_changed": false
+  }
+}

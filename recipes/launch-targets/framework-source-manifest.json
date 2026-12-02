@@ -3122,6 +3122,11 @@
       "sha256": "79a81de834aae1d623b8a9231a3333fa0505e90de5bec85f2a1021d4f84ff15c"
     },
     {
+      "path": "tools/foft_frame_field_audit.py",
+      "size": 12087,
+      "sha256": "f3ee6b4ea849b7ed772a71d3c009140c7888a4e76d44f468a62259abaeeb190f"
+    },
+    {
       "path": "tools/foft_frame_panel_audit.py",
       "size": 12785,
       "sha256": "6acd84c94a505c798127a754ddd336735f755ad635b3b0c5584390f117b0381e"
@@ -3138,8 +3143,8 @@
     },
     {
       "path": "tools/foft_interrupt_frame_audit.py",
-      "size": 17117,
-      "sha256": "c5273ccba5d2756ebc90fe67b10c6e08efe1e8ac6065884477148971a1eb703d"
+      "size": 17380,
+      "sha256": "90e482ed39c659f38c92b721abf380d6ce9e0f331cdbd6ad60e93b4ea4cdadcd"
     },
     {
       "path": "tools/foft_irq_write_audit.py",
@@ -3202,6 +3207,11 @@
       "sha256": "0117ca580624a0e3d72f2fab32c765bb6e3392363a866835b73198de08b7c2b5"
     },
     {
+      "path": "tools/foft_render_transfer_audit.py",
+      "size": 5761,
+      "sha256": "5c469bd9250aae530b0d9f8034210d65684e9f4d17bc9f5ff12dc8f8c3c3e149"
+    },
+    {
       "path": "tools/foft_reply_audit.py",
       "size": 7570,
       "sha256": "22f26ab56fd6ee5bfc6febc90956c0fd6bf7b719e6e294926a45c16b497b8a5c"
@@ -3217,6 +3227,11 @@
       "sha256": "82385ef1aa97e21fe0f5c0a0bf4ad80be6c1f7423e75152f9b47b065fbcfab8b"
     },
     {
+      "path": "tools/foft_scenery_window_audit.py",
+      "size": 9023,
+      "sha256": "19108c804008e518ffb110d63d875db56c047eb7b2afd8ab767f906a342c099e"
+    },
+    {
       "path": "tools/foft_ship_specs_audit.py",
       "size": 9924,
       "sha256": "1aff60fa74505496bef2f41c4376b8adade56d768589a216d7cd4a295d73ef59"
@@ -3230,6 +3245,11 @@
       "path": "tools/foft_trig_view_audit.py",
       "size": 12654,
       "sha256": "3f986b70a1f3fd54326b2aca76bc3ab4bfb27cd4e714cc6d5dc24d41a69c9e3d"
+    },
+    {
+      "path": "tools/foft_weapon_quad_audit.py",
+      "size": 7264,
+      "sha256": "5bfa1c8b4adae7b66bc382520855e8b6a2073dca51ba658a34fc08b46ed36f12"
     },
     {
       "path": "tools/import_foft_boot_loader.py",

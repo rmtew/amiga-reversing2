@@ -1,0 +1,348 @@
+{
+  "schema": "foft-scenery-window-v1",
+  "main_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "accepted_instructions": 426,
+  "existing_selector_wrap_instructions": 37,
+  "window": {
+    "runtime_start": 292522,
+    "runtime_end": 292554,
+    "physical_rows": 4,
+    "words_per_row": 4,
+    "displayed_words": 12,
+    "active_page_indices": [
+      1,
+      2,
+      5,
+      6
+    ],
+    "direct_page_selector_reads": [
+      {
+        "runtime": 300586,
+        "address": 292526,
+        "width": 2
+      },
+      {
+        "runtime": 300602,
+        "address": 292524,
+        "width": 2
+      },
+      {
+        "runtime": 300790,
+        "address": 292526,
+        "width": 2
+      },
+      {
+        "runtime": 300806,
+        "address": 292524,
+        "width": 2
+      },
+      {
+        "runtime": 302702,
+        "address": 292524,
+        "width": 2
+      },
+      {
+        "runtime": 302718,
+        "address": 292526,
+        "width": 2
+      },
+      {
+        "runtime": 302734,
+        "address": 292532,
+        "width": 2
+      },
+      {
+        "runtime": 302750,
+        "address": 292534,
+        "width": 2
+      },
+      {
+        "runtime": 310284,
+        "address": 292524,
+        "width": 2
+      },
+      {
+        "runtime": 310302,
+        "address": 292526,
+        "width": 2
+      },
+      {
+        "runtime": 310320,
+        "address": 292532,
+        "width": 2
+      },
+      {
+        "runtime": 310338,
+        "address": 292534,
+        "width": 2
+      },
+      {
+        "runtime": 314810,
+        "address": 292532,
+        "width": 2
+      },
+      {
+        "runtime": 314834,
+        "address": 292534,
+        "width": 2
+      },
+      {
+        "runtime": 314844,
+        "address": 292534,
+        "width": 2
+      },
+      {
+        "runtime": 314858,
+        "address": 292532,
+        "width": 2
+      },
+      {
+        "runtime": 315108,
+        "address": 292526,
+        "width": 2
+      },
+      {
+        "runtime": 315126,
+        "address": 292534,
+        "width": 2
+      },
+      {
+        "runtime": 315140,
+        "address": 292534,
+        "width": 2
+      },
+      {
+        "runtime": 315154,
+        "address": 292526,
+        "width": 2
+      },
+      {
+        "runtime": 315406,
+        "address": 292524,
+        "width": 2
+      },
+      {
+        "runtime": 315424,
+        "address": 292532,
+        "width": 2
+      },
+      {
+        "runtime": 315438,
+        "address": 292524,
+        "width": 2
+      },
+      {
+        "runtime": 315452,
+        "address": 292532,
+        "width": 2
+      }
+    ]
+  },
+  "glyphs": {
+    "runtime_start": 304040,
+    "runtime_end": 305064,
+    "count": 32,
+    "record_bytes": 32,
+    "long_rows": 8,
+    "retained_row_type": "InterleavedPlaneByteRecord",
+    "row_records": 256,
+    "row_record_size": 4,
+    "plane_byte_order": "high to low -> planes 0..3",
+    "sha256": "3625fe25f14786973a58ee703e0b46bcd0f19a6d7a6abf91be586e72b392f4a4"
+  },
+  "display": {
+    "runtime_start": 303392,
+    "runtime_end": 304040,
+    "cells": [
+      {
+        "selector_offset": 0,
+        "destination_offset": 6618
+      },
+      {
+        "selector_offset": 2,
+        "destination_offset": 6619
+      },
+      {
+        "selector_offset": 4,
+        "destination_offset": 6620
+      },
+      {
+        "selector_offset": 6,
+        "destination_offset": 6621
+      },
+      {
+        "selector_offset": 8,
+        "destination_offset": 6298
+      },
+      {
+        "selector_offset": 10,
+        "destination_offset": 6299
+      },
+      {
+        "selector_offset": 12,
+        "destination_offset": 6300
+      },
+      {
+        "selector_offset": 14,
+        "destination_offset": 6301
+      },
+      {
+        "selector_offset": 16,
+        "destination_offset": 5978
+      },
+      {
+        "selector_offset": 18,
+        "destination_offset": 5979
+      },
+      {
+        "selector_offset": 20,
+        "destination_offset": 5980
+      },
+      {
+        "selector_offset": 22,
+        "destination_offset": 5981
+      }
+    ],
+    "planes": 4,
+    "plane_spacing": 8192,
+    "row_stride": 40,
+    "screen_rectangle_under_canonical_bank": [
+      144,
+      149,
+      32,
+      24
+    ],
+    "global_selector_or_bank_invariant": false
+  },
+  "shifts": {
+    "row": {
+      "runtime_start": 314612,
+      "runtime_end": 314880,
+      "copy_bytes": 24,
+      "source_offset": 8,
+      "destination_offset": 0,
+      "row_increment": 1
+    },
+    "previous_column": {
+      "runtime_start": 314880,
+      "runtime_end": 315174,
+      "column_increment": -1
+    },
+    "next_column": {
+      "runtime_start": 315174,
+      "runtime_end": 315472,
+      "column_increment": 1
+    }
+  },
+  "direct_producer_calls": {
+    "314612": [
+      {
+        "runtime": 314660,
+        "target": 302762
+      },
+      {
+        "runtime": 314668,
+        "target": 302762
+      },
+      {
+        "runtime": 314676,
+        "target": 302762
+      },
+      {
+        "runtime": 314684,
+        "target": 302762
+      },
+      {
+        "runtime": 314820,
+        "target": 310350
+      },
+      {
+        "runtime": 314840,
+        "target": 310350
+      },
+      {
+        "runtime": 314854,
+        "target": 303254
+      },
+      {
+        "runtime": 314868,
+        "target": 303254
+      }
+    ],
+    "314880": [
+      {
+        "runtime": 314962,
+        "target": 302864
+      },
+      {
+        "runtime": 314976,
+        "target": 302762
+      },
+      {
+        "runtime": 314984,
+        "target": 302762
+      },
+      {
+        "runtime": 314992,
+        "target": 302762
+      },
+      {
+        "runtime": 315118,
+        "target": 310350
+      },
+      {
+        "runtime": 315136,
+        "target": 310350
+      },
+      {
+        "runtime": 315150,
+        "target": 303254
+      },
+      {
+        "runtime": 315164,
+        "target": 303254
+      }
+    ],
+    "315174": [
+      {
+        "runtime": 315258,
+        "target": 302864
+      },
+      {
+        "runtime": 315274,
+        "target": 302762
+      },
+      {
+        "runtime": 315282,
+        "target": 302762
+      },
+      {
+        "runtime": 315290,
+        "target": 302762
+      },
+      {
+        "runtime": 315416,
+        "target": 310350
+      },
+      {
+        "runtime": 315434,
+        "target": 310350
+      },
+      {
+        "runtime": 315448,
+        "target": 303254
+      },
+      {
+        "runtime": 315462,
+        "target": 303254
+      }
+    ]
+  },
+  "rng_explicit_register_writes": [
+    "D0",
+    "D1"
+  ],
+  "rng_implicit_address_updates": false,
+  "runtime_executed": false,
+  "disk_placements_checked": false
+}

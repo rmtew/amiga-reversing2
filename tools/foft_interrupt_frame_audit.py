@@ -106,6 +106,36 @@ def keyboard_domains_under_preserved_maps(section):
     return result
 
 
+def direct_vector_installations(rows):
+    """Source-bound direct vector producers; never a current-vector closure."""
+    vectors=[]
+    expected_vectors={0x1079A:(0x6C,0x10880),0x107A2:(0x68,0x10AE4),
+                      0x4F580:(0x70,0x4F458),0x58B30:(0x70,0x584DE)}
+    for r in rows:
+        pc=r['source_offset']+0x800
+        for p in r['operand_facts']:
+            if p.get('absolute_address') not in (0x68,0x6C,0x70) or p.get('access') not in ('memory_write','memory_read_write'):
+                continue
+            require(pc in expected_vectors and p.get('width_bytes')==4
+                    and not p.get('indexed') and not p.get('base_register')
+                    and not p.get('bulk_transfer'), 'direct vector writer differs')
+            require(r['mnemonic']=='move','direct vector store is not MOVE')
+            address,target=expected_vectors[pc]
+            require(p['absolute_address']==address, 'vector receiver differs')
+            if pc!=0x58B30:
+                require(r['operand_facts'][0].get('immediate_value')==target, 'vector value differs')
+            else:
+                pair=window(rows,0x58B2C,0x58B34);q=pair[0]['operand_facts'][0]
+                require(pair[0]['mnemonic']=='lea' and q.get('pc_relative')
+                        and q.get('displacement_known') and q.get('displacement')==target-0x58B2E,
+                        'bank vector address producer differs')
+                operand(pair[0],1,register='A0',width=4)
+                operand(pair[1],0,register='A0',width=4)
+            vectors.append({'runtime':pc,'vector':address,'target':target})
+    require(len(vectors)==4,'missing direct vector writer')
+    return vectors
+
+
 def check_source(rows, analysis, data):
     require(len(data) == 489472 and hashlib.sha256(data).hexdigest() == MAIN_SHA256,
             'whole main identity differs')
@@ -120,30 +150,7 @@ def check_source(rows, analysis, data):
     bypc = {r['source_offset']+0x800:r for r in rows}
     require(bypc[0x80E]['operand_facts'][0].get('immediate_value') == 0xB3CE, 'initial stack top differs')
     operand(bypc[0x80E], 1, register='A7', width=4)
-    vectors=[]
-    expected_vectors={0x1079A:(0x6C,0x10880),0x107A2:(0x68,0x10AE4),
-                      0x4F580:(0x70,0x4F458),0x58B30:(0x70,0x584DE)}
-    for r in rows:
-        pc=r['source_offset']+0x800
-        for p in r['operand_facts']:
-            if p.get('absolute_address') not in (0x68,0x6C,0x70) or p.get('access') not in ('memory_write','memory_read_write'):
-                continue
-            require(pc in expected_vectors and p.get('width_bytes')==4
-                    and not p.get('indexed') and not p.get('base_register')
-                    and not p.get('bulk_transfer'), 'direct vector writer differs')
-            address,target=expected_vectors[pc]
-            require(p['absolute_address']==address, 'vector receiver differs')
-            if pc!=0x58B30:
-                require(r['operand_facts'][0].get('immediate_value')==target, 'vector value differs')
-            else:
-                pair=window(rows,0x58B2C,0x58B34);q=pair[0]['operand_facts'][0]
-                require(pair[0]['mnemonic']=='lea' and q.get('pc_relative')
-                        and q.get('displacement_known') and q.get('displacement')==target-0x58B2E,
-                        'bank vector address producer differs')
-                operand(pair[0],1,register='A0',width=4)
-                operand(pair[1],0,register='A0',width=4)
-            vectors.append({'runtime':pc,'vector':address,'target':target})
-    require(len(vectors)==4,'missing direct vector writer')
+    vectors=direct_vector_installations(rows)
     frames = []
     for save, restore, regs, name in [
         (0xE7B6, 0xE810, REGS15 | {'A7'}, 'draw_callback'),
