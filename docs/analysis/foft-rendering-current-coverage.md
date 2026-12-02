@@ -64,3 +64,33 @@ These specific remaining premises prevent whole-slice closure; they do not undo
 the independent static chains above. No further anonymous callable family was
 found in the audited accepted render/interrupt envelope; unrelated parser or
 shopping work is not used to manufacture rendering progress.
+
+## Natural flight entry after canonical prefix qualification
+
+The [filtered flight-entry observation](foft-natural-flight-entry-observation.json)
+continues a fresh original-media boot with normal English selection, Space at
+the first frame and Backspace after the title returns. It observes `$2BCAC`
+after the title flag clears, `$AA0`, actual panel departure `$6CE0`, and `$AA0`
+again. Mode bits 4/5/6 were respectively 1/1/0 after title exit, 1/0/1 at
+departure and 0/0/0 after the shift. The landing-selected and Hartley orientation
+flags were clear at all three observations. All successful phases had unique
+loaded-byte identity and canonical source-offset agreement.
+
+The subsequent 120-second wait for `RunHartleyControlView` at `$472EE` timed out;
+the scenery-row phase was never executed. The final paused PC `$1AB38` still
+mapped to the authenticated main member. This is a bounded negative result,
+not evidence of an unreachable entry or a gameplay fault. The source's outward
+shift sets approach-pending only when landing-selected is already nonzero; the
+observed clear flag does not provide that bridge. A normal planet approach and
+its original pending-transition gates must be reached before claiming the
+multi-row scenery witness. No PC, callback, count or flag was forced, and all
+input holds were released.
+
+The runner regression suite passed 459 tests with two opt-in synthetic transport
+tests skipped. Eleven other resource-5 tests passed; the inert-plan test still
+fails because `docs/validation/plans/foft-natural-music-resource5.json` is absent.
+The same missing-file failure was reproduced using the test at preimage
+`639be32b`; it precedes this runtime change. No scalar-footprint or alias/ORG
+baseline was modified. Public export identities and all three FoFT vasm builds
+remain exact, with all 37 INCBINs unchanged. These runtime-only changes do not
+alter the member revision or promote a runtime receipt to disk-level proof.

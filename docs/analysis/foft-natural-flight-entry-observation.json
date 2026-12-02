@@ -1,0 +1,142 @@
+{
+  "schema": "foft-natural-flight-entry-observation-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "status": "flight_entry_verified_scenery_not_observed",
+  "private_receipt_sha256": "51cc6a37a36e207b78fec95c1492af21cef6aa263de673a99a201e2cdbdf5403",
+  "private_scenario_sha256": "2df394a2892dd169b6b28e3e3e51e7e6601cd97de500a42a0abb5a8f17d9978c",
+  "machine_profile": "a500ocs_512k",
+  "inputs": [
+    {
+      "control": "key 1",
+      "after_phase": "keyboard_wait",
+      "release_after_phase": "english_selected"
+    },
+    {
+      "control": "key 64",
+      "after_phase": "main_frame",
+      "release_after_phase": "space_title_exit"
+    },
+    {
+      "control": "key 65",
+      "after_phase": "after_title_frame",
+      "release_after_phase": "panel_departure"
+    }
+  ],
+  "phases": [
+    {
+      "name": "keyboard_wait",
+      "stable_key": "s0:00000174:instruction",
+      "status": "hit",
+      "termination": "breakpoint_hit"
+    },
+    {
+      "name": "english_selected",
+      "stable_key": "s0:00000182:instruction",
+      "status": "hit",
+      "termination": "breakpoint_hit"
+    },
+    {
+      "name": "main_frame",
+      "stable_key": "s0:000002A0:instruction",
+      "status": "hit",
+      "termination": "breakpoint_hit"
+    },
+    {
+      "name": "space_title_exit",
+      "stable_key": "s0:0002B4AC:instruction",
+      "status": "hit",
+      "termination": "breakpoint_hit"
+    },
+    {
+      "name": "after_title_frame",
+      "stable_key": "s0:000002A0:instruction",
+      "status": "hit",
+      "termination": "breakpoint_hit"
+    },
+    {
+      "name": "panel_departure",
+      "stable_key": "s0:000064E0:instruction",
+      "status": "hit",
+      "termination": "breakpoint_hit"
+    },
+    {
+      "name": "after_panel_frame",
+      "stable_key": "s0:000002A0:instruction",
+      "status": "hit",
+      "termination": "breakpoint_hit"
+    },
+    {
+      "name": "hartley_entry",
+      "stable_key": "s0:00046AEE:instruction",
+      "status": "timeout",
+      "termination": "deadline_interrupt"
+    }
+  ],
+  "mode_observations": [
+    {
+      "phase": "after_title_frame",
+      "mode_bits": {
+        "4": true,
+        "5": true,
+        "6": false
+      },
+      "landing_selected": false,
+      "hartley_orientation_enabled": false
+    },
+    {
+      "phase": "panel_departure",
+      "mode_bits": {
+        "4": true,
+        "5": false,
+        "6": true
+      },
+      "landing_selected": false,
+      "hartley_orientation_enabled": false
+    },
+    {
+      "phase": "after_panel_frame",
+      "mode_bits": {
+        "4": false,
+        "5": false,
+        "6": false
+      },
+      "landing_selected": false,
+      "hartley_orientation_enabled": false
+    }
+  ],
+  "last_pc_mapping": {
+    "status": "mapped",
+    "pc": 109368,
+    "stable_key": "s0:0001A338:instruction"
+  },
+  "hartley_entry_deadline_seconds": 120,
+  "first_scenery_row_phase_executed": false,
+  "loaded_payloads": [
+    {
+      "member": "boot",
+      "runtime_base": 491520,
+      "source_offset": 0,
+      "byte_exact": true,
+      "size": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1"
+    },
+    {
+      "member": "main",
+      "runtime_base": 2048,
+      "source_offset": 0,
+      "byte_exact": true,
+      "size": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+    }
+  ],
+  "guest_memory_writes": 0,
+  "guest_register_writes": 0,
+  "mount_role": "pinned_original_input",
+  "write_protected": true,
+  "inputs_after_verified": true,
+  "scenery_handoff_verified": false,
+  "media_rebuild_verified": false,
+  "all_placement_coverage": null
+}
