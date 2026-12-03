@@ -1,0 +1,675 @@
+{
+  "schema": "foft-natural-music-irq-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "publication_base": "d3ca7bcc7af19fc241ae5dcc926eb56c2ec16b94",
+  "status": "ok",
+  "cpu": "68000",
+  "private_receipt_sha256": "f282c56c5f7658ef56fdb814ab54b5ffdb8658291389f33d1264e3d3b446c70c",
+  "all_phase_identities_match": true,
+  "successful_source_phases": 241,
+  "guest_memory_writes": 0,
+  "guest_register_writes": 0,
+  "frame": {
+    "saved_gpr_bytes": 60,
+    "hardware_frame_bytes": 6,
+    "saved_sr": 8196,
+    "saved_pc": 89696,
+    "save_frame_sp": 45868,
+    "hardware_frame_sp": 45928,
+    "saved_gpr_values": {
+      "d0": 9,
+      "d1": 4215341336,
+      "d2": 60,
+      "d3": 130,
+      "d4": 72,
+      "d5": 0,
+      "d6": 16,
+      "d7": 4294901764,
+      "a0": 306180,
+      "a1": 89040,
+      "a2": 99724,
+      "a3": 318828,
+      "a4": 317556,
+      "a5": 305988,
+      "a6": 305604
+    },
+    "frame_sha256": "1d9fda80a0fc4e4a455dfce9f0cbf6cc0fd0edf14792f1dd832bc685882b2464",
+    "unchanged_across_tick_and_until_movem": true,
+    "all_15_restored_gprs_match": true,
+    "hardware_frame_unchanged_until_rte": true,
+    "pre_save_gprs_observed": true,
+    "exact_post_rte_pc_observed": true,
+    "post_rte_sp": 45934,
+    "post_rte_sr": 8196,
+    "retired_instructions_rte_to_successor": 1
+  },
+  "observations": [
+    {
+      "name": "music_irq_before_register_save",
+      "pc": 67750,
+      "frame": 10473,
+      "cck": 744117224,
+      "retired_instructions": 123097734,
+      "registers": {
+        "d0": 9,
+        "d1": 4215341336,
+        "d2": 60,
+        "d3": 130,
+        "d4": 72,
+        "d5": 0,
+        "d6": 16,
+        "d7": 4294901764,
+        "a0": 306180,
+        "a1": 89040,
+        "a2": 99724,
+        "a3": 318828,
+        "a4": 317556,
+        "a5": 305988,
+        "a6": 305604,
+        "a7": 45928,
+        "sr": 8960
+      },
+      "count_word": 2
+    },
+    {
+      "name": "music_tick_irq_call",
+      "pc": 67866,
+      "frame": 10473,
+      "cck": 744117352,
+      "retired_instructions": 123097744,
+      "registers": {
+        "d0": 873,
+        "d1": 4215341336,
+        "d2": 60,
+        "d3": 130,
+        "d4": 72,
+        "d5": 0,
+        "d6": 16,
+        "d7": 4294901764,
+        "a0": 306180,
+        "a1": 89040,
+        "a2": 99724,
+        "a3": 318828,
+        "a4": 317556,
+        "a5": 305988,
+        "a6": 305604,
+        "a7": 45868,
+        "sr": 8964
+      },
+      "count_word": 2,
+      "wait_word": 0,
+      "custom_registers": {
+        "0x002": {
+          "name": "DMACONR",
+          "off": 2,
+          "value": 2031
+        },
+        "0x01c": {
+          "name": "INTENAR",
+          "off": 28,
+          "value": 17912
+        },
+        "0x01e": {
+          "name": "INTREQR",
+          "off": 30,
+          "value": 512
+        },
+        "0x0a0": {
+          "name": "AUD0LCH",
+          "off": 160,
+          "value": 5
+        },
+        "0x0a2": {
+          "name": "AUD0LCL",
+          "off": 162,
+          "value": 37298
+        },
+        "0x0a4": {
+          "name": "AUD0LEN",
+          "off": 164,
+          "value": 1000
+        },
+        "0x0a6": {
+          "name": "AUD0PER",
+          "off": 166,
+          "value": 474
+        },
+        "0x0a8": {
+          "name": "AUD0VOL",
+          "off": 168,
+          "value": 49
+        }
+      }
+    },
+    {
+      "name": "music_one_shot_entry",
+      "pc": 361560,
+      "frame": 10473,
+      "cck": 744117544,
+      "retired_instructions": 123097772,
+      "registers": {
+        "d0": 160,
+        "d1": 4215341336,
+        "d2": 60,
+        "d3": 130,
+        "d4": 72,
+        "d5": 0,
+        "d6": 16,
+        "d7": 4294901764,
+        "a0": 361560,
+        "a1": 14676128,
+        "a2": 364752,
+        "a3": 360952,
+        "a4": 317556,
+        "a5": 305988,
+        "a6": 14675968,
+        "a7": 45852,
+        "sr": 8960
+      },
+      "count_word": 2,
+      "wait_word": 0,
+      "custom_registers": {
+        "0x002": {
+          "name": "DMACONR",
+          "off": 2,
+          "value": 2031
+        },
+        "0x01c": {
+          "name": "INTENAR",
+          "off": 28,
+          "value": 17912
+        },
+        "0x01e": {
+          "name": "INTREQR",
+          "off": 30,
+          "value": 512
+        },
+        "0x0a0": {
+          "name": "AUD0LCH",
+          "off": 160,
+          "value": 5
+        },
+        "0x0a2": {
+          "name": "AUD0LCL",
+          "off": 162,
+          "value": 37298
+        },
+        "0x0a4": {
+          "name": "AUD0LEN",
+          "off": 164,
+          "value": 1000
+        },
+        "0x0a6": {
+          "name": "AUD0PER",
+          "off": 166,
+          "value": 474
+        },
+        "0x0a8": {
+          "name": "AUD0VOL",
+          "off": 168,
+          "value": 49
+        }
+      }
+    },
+    {
+      "name": "music_tick_irq_return",
+      "pc": 67872,
+      "frame": 10473,
+      "cck": 744118949,
+      "retired_instructions": 123097999,
+      "registers": {
+        "d0": 1023,
+        "d1": 4215341336,
+        "d2": 60,
+        "d3": 130,
+        "d4": 72,
+        "d5": 0,
+        "d6": 16,
+        "d7": 4294901764,
+        "a0": 360456,
+        "a1": 361054,
+        "a2": 364780,
+        "a3": 362400,
+        "a4": 363196,
+        "a5": 305988,
+        "a6": 14675968,
+        "a7": 45868,
+        "sr": 8960
+      },
+      "count_word": 2,
+      "wait_word": 0,
+      "custom_registers": {
+        "0x002": {
+          "name": "DMACONR",
+          "off": 2,
+          "value": 2031
+        },
+        "0x01c": {
+          "name": "INTENAR",
+          "off": 28,
+          "value": 17912
+        },
+        "0x01e": {
+          "name": "INTREQR",
+          "off": 30,
+          "value": 512
+        },
+        "0x0a0": {
+          "name": "AUD0LCH",
+          "off": 160,
+          "value": 5
+        },
+        "0x0a2": {
+          "name": "AUD0LCL",
+          "off": 162,
+          "value": 37298
+        },
+        "0x0a4": {
+          "name": "AUD0LEN",
+          "off": 164,
+          "value": 1000
+        },
+        "0x0a6": {
+          "name": "AUD0PER",
+          "off": 166,
+          "value": 474
+        },
+        "0x0a8": {
+          "name": "AUD0VOL",
+          "off": 168,
+          "value": 49
+        }
+      }
+    },
+    {
+      "name": "music_irq_restore_begin",
+      "pc": 68240,
+      "frame": 10473,
+      "cck": 744119403,
+      "retired_instructions": 123098061,
+      "registers": {
+        "d0": 28,
+        "d1": 4215341056,
+        "d2": 0,
+        "d3": 130,
+        "d4": 72,
+        "d5": 0,
+        "d6": 16,
+        "d7": 4294901764,
+        "a0": 69140,
+        "a1": 361054,
+        "a2": 364780,
+        "a3": 362400,
+        "a4": 363196,
+        "a5": 305988,
+        "a6": 14675968,
+        "a7": 45868,
+        "sr": 8968
+      },
+      "count_word": 2,
+      "wait_word": 0,
+      "custom_registers": {
+        "0x002": {
+          "name": "DMACONR",
+          "off": 2,
+          "value": 2031
+        },
+        "0x01c": {
+          "name": "INTENAR",
+          "off": 28,
+          "value": 17912
+        },
+        "0x01e": {
+          "name": "INTREQR",
+          "off": 30,
+          "value": 512
+        },
+        "0x0a0": {
+          "name": "AUD0LCH",
+          "off": 160,
+          "value": 5
+        },
+        "0x0a2": {
+          "name": "AUD0LCL",
+          "off": 162,
+          "value": 37298
+        },
+        "0x0a4": {
+          "name": "AUD0LEN",
+          "off": 164,
+          "value": 1000
+        },
+        "0x0a6": {
+          "name": "AUD0PER",
+          "off": 166,
+          "value": 474
+        },
+        "0x0a8": {
+          "name": "AUD0VOL",
+          "off": 168,
+          "value": 49
+        }
+      }
+    },
+    {
+      "name": "music_irq_registers_restored",
+      "pc": 68244,
+      "frame": 10473,
+      "cck": 744119469,
+      "retired_instructions": 123098062,
+      "registers": {
+        "d0": 9,
+        "d1": 4215341336,
+        "d2": 60,
+        "d3": 130,
+        "d4": 72,
+        "d5": 0,
+        "d6": 16,
+        "d7": 4294901764,
+        "a0": 306180,
+        "a1": 89040,
+        "a2": 99724,
+        "a3": 318828,
+        "a4": 317556,
+        "a5": 305988,
+        "a6": 305604,
+        "a7": 45928,
+        "sr": 8968
+      },
+      "count_word": 2,
+      "wait_word": 0,
+      "custom_registers": {
+        "0x002": {
+          "name": "DMACONR",
+          "off": 2,
+          "value": 2031
+        },
+        "0x01c": {
+          "name": "INTENAR",
+          "off": 28,
+          "value": 17912
+        },
+        "0x01e": {
+          "name": "INTREQR",
+          "off": 30,
+          "value": 512
+        },
+        "0x0a0": {
+          "name": "AUD0LCH",
+          "off": 160,
+          "value": 5
+        },
+        "0x0a2": {
+          "name": "AUD0LCL",
+          "off": 162,
+          "value": 37298
+        },
+        "0x0a4": {
+          "name": "AUD0LEN",
+          "off": 164,
+          "value": 1000
+        },
+        "0x0a6": {
+          "name": "AUD0PER",
+          "off": 166,
+          "value": 474
+        },
+        "0x0a8": {
+          "name": "AUD0VOL",
+          "off": 168,
+          "value": 49
+        }
+      }
+    },
+    {
+      "name": "music_irq_rte",
+      "pc": 68250,
+      "frame": 10473,
+      "cck": 744119479,
+      "retired_instructions": 123098063,
+      "registers": {
+        "d0": 9,
+        "d1": 4215341336,
+        "d2": 60,
+        "d3": 130,
+        "d4": 72,
+        "d5": 0,
+        "d6": 16,
+        "d7": 4294901764,
+        "a0": 306180,
+        "a1": 89040,
+        "a2": 99724,
+        "a3": 318828,
+        "a4": 317556,
+        "a5": 305988,
+        "a6": 305604,
+        "a7": 45928,
+        "sr": 8964
+      },
+      "count_word": 2,
+      "wait_word": 0,
+      "custom_registers": {
+        "0x002": {
+          "name": "DMACONR",
+          "off": 2,
+          "value": 2031
+        },
+        "0x01c": {
+          "name": "INTENAR",
+          "off": 28,
+          "value": 17912
+        },
+        "0x01e": {
+          "name": "INTREQR",
+          "off": 30,
+          "value": 512
+        },
+        "0x0a0": {
+          "name": "AUD0LCH",
+          "off": 160,
+          "value": 5
+        },
+        "0x0a2": {
+          "name": "AUD0LCL",
+          "off": 162,
+          "value": 37298
+        },
+        "0x0a4": {
+          "name": "AUD0LEN",
+          "off": 164,
+          "value": 1000
+        },
+        "0x0a6": {
+          "name": "AUD0PER",
+          "off": 166,
+          "value": 474
+        },
+        "0x0a8": {
+          "name": "AUD0VOL",
+          "off": 168,
+          "value": 49
+        }
+      }
+    },
+    {
+      "name": "music_irq_natural_return",
+      "pc": 89696,
+      "frame": 10473,
+      "cck": 744119489,
+      "retired_instructions": 123098064,
+      "registers": {
+        "d0": 9,
+        "d1": 4215341336,
+        "d2": 60,
+        "d3": 130,
+        "d4": 72,
+        "d5": 0,
+        "d6": 16,
+        "d7": 4294901764,
+        "a0": 306180,
+        "a1": 89040,
+        "a2": 99724,
+        "a3": 318828,
+        "a4": 317556,
+        "a5": 305988,
+        "a6": 305604,
+        "a7": 45934,
+        "sr": 8196
+      },
+      "count_word": 2
+    },
+    {
+      "name": "music_following_frame_iteration",
+      "pc": 291916,
+      "frame": 10478,
+      "cck": 744475145,
+      "retired_instructions": 123156187,
+      "registers": {
+        "d0": 2961198709,
+        "d1": 65527,
+        "d2": 100,
+        "d3": 65535,
+        "d4": 800,
+        "d5": 6,
+        "d6": 0,
+        "d7": 65535,
+        "a0": 463586,
+        "a1": 454692,
+        "a2": 68686,
+        "a3": 317716,
+        "a4": 317716,
+        "a5": 111332,
+        "a6": 305924,
+        "a7": 46026,
+        "sr": 8196
+      },
+      "count_word": 1,
+      "wait_word": 0,
+      "custom_registers": {
+        "0x002": {
+          "name": "DMACONR",
+          "off": 2,
+          "value": 2031
+        },
+        "0x01c": {
+          "name": "INTENAR",
+          "off": 28,
+          "value": 16760
+        },
+        "0x01e": {
+          "name": "INTREQR",
+          "off": 30,
+          "value": 1664
+        },
+        "0x0a0": {
+          "name": "AUD0LCH",
+          "off": 160,
+          "value": 5
+        },
+        "0x0a2": {
+          "name": "AUD0LCL",
+          "off": 162,
+          "value": 37298
+        },
+        "0x0a4": {
+          "name": "AUD0LEN",
+          "off": 164,
+          "value": 1000
+        },
+        "0x0a6": {
+          "name": "AUD0PER",
+          "off": 166,
+          "value": 423
+        },
+        "0x0a8": {
+          "name": "AUD0VOL",
+          "off": 168,
+          "value": 64
+        }
+      }
+    }
+  ],
+  "sampled_preservation": [
+    {
+      "address": 321318,
+      "bytes": 2,
+      "sha256": "fcf0a6c700dd13e274b6fba8deea8dd9b26e4eedde3495717cac8408c9c5177f"
+    },
+    {
+      "address": 59414,
+      "bytes": 64,
+      "sha256": "3d1615a25e93726433229208f4a3dee05313c10bfff96071d61db5018a9db92c"
+    },
+    {
+      "address": 60182,
+      "bytes": 64,
+      "sha256": "3d1615a25e93726433229208f4a3dee05313c10bfff96071d61db5018a9db92c"
+    },
+    {
+      "address": 154190,
+      "bytes": 6,
+      "sha256": "ad9a82375c69337f9e3c05629135de60409d6665cd9fd58421886c6722544fa6"
+    }
+  ],
+  "instrument_zero": {
+    "header": 364752,
+    "header_bytes_compared": 28,
+    "table_base": 364720,
+    "sample": 364978,
+    "length_bytes": 2000,
+    "asset": "audioInstrument0Sample.bin",
+    "asset_sha256": "a826371a9c0fdb1fef42afc557e54708b384065abe6dca7988706151ce640b1f",
+    "direct_dma_observed": false
+  },
+  "limits": [
+    "Saved-frame endpoint equality is not continuous memory-write exclusion.",
+    "Exact immediate RTE successor and restored registers/SR/SP were observed for this interrupt.",
+    "This is one observed current bank/tick, not complete writable-target or IRQ/DMA closure.",
+    "The 66-byte IRQ frame excludes nested call and exception stack depth."
+  ],
+  "pre_save_and_successor_memory_samples": [
+    {
+      "address": 321318,
+      "bytes": 2,
+      "both_equal_tick_call": true
+    },
+    {
+      "address": 59414,
+      "bytes": 64,
+      "both_equal_tick_call": true
+    },
+    {
+      "address": 60182,
+      "bytes": 64,
+      "both_equal_tick_call": true
+    },
+    {
+      "address": 154190,
+      "bytes": 6,
+      "both_equal_tick_call": true
+    }
+  ],
+  "member_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "full_loaded_members_match": true,
+  "runtime_input_identities": {
+    "rom": {
+      "status": "verified",
+      "size": 524288,
+      "sha256": "1d68ba18412501d2a4b307a0a632b94a50b839c2c7c5ff2df6de2c38b99a921f"
+    },
+    "runtime": {
+      "status": "verified",
+      "size": 90446009,
+      "sha256": "e92e5d527369ae7565e8d8b16f978da7c6868f41aa4b0d8e01a9e7f4956eea3c"
+    },
+    "media": {
+      "status": "verified",
+      "size": 995846,
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    }
+  },
+  "full_mutable_live_bank_hash_verified": false,
+  "scenario_sha256": "201df7b86968fa2ee318d726850b826c21556a5e2aec9f4aa296876c834b7e6b"
+}

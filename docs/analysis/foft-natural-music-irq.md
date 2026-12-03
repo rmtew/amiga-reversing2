@@ -94,3 +94,8 @@ IPF rebuild. All 37 existing INCBINs and target exports are unchanged. Known
 unrelated baseline failures are listed separately; rebuilt-media gameplay was
 not run. The audio-DMA recipe is bounded and tested as an authoring contract;
 this first observation does not claim its bus result.
+
+The [subsequent cold replay](foft-natural-audio-dma.md) now verifies the
+immediate successor and bounded sample-fetch result. Its separate receipt
+adds the pre-save/return and bus observations; the first receipt above remains
+an accurate record of its narrower captures.

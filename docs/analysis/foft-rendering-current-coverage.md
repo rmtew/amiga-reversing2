@@ -68,15 +68,26 @@ continuation `$10920`. Current target code matches 64 original bytes, voice 0's
 34-byte record agrees across its callback, and sampled count/view/backup/pose
 agree across the five tick stops. This is stronger than a suppression-flag
 inference, but not complete live bank identity, all-voice target closure,
-continuous memory exclusion or the full IRQ/RTE and DMA lifetime.
+continuous memory exclusion or an all-input IRQ/DMA lifetime.
 
 The [complete-frame replay](foft-natural-music-irq.md) now observes actual
 `$58458` entry and the 66 saved bytes through the enabled tick to `$10A90`.
 All fifteen restored registers match, the six-byte SR/PC frame agrees at RTE,
 and ordinary frame execution follows. Its saved PC is the recognized polygon
-raster entry `$15E60`, with restored D7.W=4. That replay does not yet stop at
-the immediate RTE successor or directly measure audio DMA; the published
-receipt preserves those distinctions.
+raster entry `$15E60`, with restored D7.W=4. A
+[following fresh replay](foft-natural-audio-dma.md) now checks the pre-save
+registers and immediate RTE successor: all fifteen GPRs, SR and SP agree, with
+one instruction retired from RTE to that entry. The foreground return LONG
+identifies `DrawProjectedPolygonFaces`' `$198A6` call. The first receipt is
+retained without retroactively adding those later observations.
+
+The same later replay records 332 channel-zero WORD fetches in the initialized
+instrument-zero PCM window, all matching the existing asset, and no recorded
+write in that selected window. Eleven recorded voice WORD writes touch +6,
++14, +20 and +22; none touch the callback LONG or first six header bytes.
+Only the four retained native slot files and selected ranges are covered.
+This is actual bounded buffer use, not audible parity, full channel domains,
+sample completion/drain, bank-replacement safety or universal cell preservation.
 
 The actual indirect calls at `$E80E` and `$583D0` retain unresolved native edges
 alongside their accepted candidates. Initial callback values cannot establish
@@ -84,7 +95,7 @@ current writable targets or their complete memory effects. Four model-derived
 candidates still need a sound mutable count/state domain and record transport
 through the actual reload. Enabled music now has one actual voice callback
 and sampled preservation witness; wider bank identity, bounded pattern indexes
-and complete callback/IRQ preservation remain unproved.
+and all-input callback/IRQ preservation remain unproved.
 The later Variant0 call/entry/return below supplies one observed current value;
 it does not close those native target sets or grant a universal memory summary.
 
