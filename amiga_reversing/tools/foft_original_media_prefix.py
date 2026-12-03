@@ -91,6 +91,10 @@ def run_foft_original_media_session(session, scenario):
             result = run_scenario(client, scenario, session.target_payload_path,
                                   lambda: boundary, trace_directory=output,
                                   **({'loaded_member_observer': observer} if observer else {}))
+            # A rejected terminal mapping must not discard the actual earlier
+            # stop/observer failure. This is diagnostic data, not an identity.
+            report['observation'] = {'status': 'incomplete', 'scenario': result}
+            save()
             regs = client.registers()
             selected_payload = session.target_payload_path
             terminal_member = None

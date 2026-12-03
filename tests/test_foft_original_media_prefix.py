@@ -218,3 +218,25 @@ def test_terminal_native_window_is_reread_without_trusting_cached_phase(fixture,
         assert (0x810, 16) in reads
         assert result['observation']['active_execution']['payload']['payload_offset'] == '0x1c'
         assert result['observation']['active_execution']['identity_view']['source_end'] == 32
+
+
+def test_retired_terminal_mapping_keeps_actual_partial_scenario_and_never_reuses_main(fixture, monkeypatch):
+    session, scenario, _, _, _ = fixture
+    scenario['phases'][0]['loaded_member'] = {'action': 'verify', 'member_id': 'bank'}
+    from amiga_reversing.tools import runtime_loaded_member
+    class Observer:
+        def __init__(self, *a):
+            pass
+        def guard(self, phase):
+            raise ValueError('Root code identity overlaps a retired loaded-member mapping')
+    monkeypatch.setattr(runtime_loaded_member, 'LoadedMemberObserver', Observer)
+    partial = {'phases': [{'name': 'bus', 'status': 'not_hit',
+                          'termination': 'chip_bus_trace_not_hit'}]}
+    monkeypatch.setattr(prefix, 'run_scenario', lambda *a, **kw: partial)
+    monkeypatch.setattr(prefix, 'payload_at_pc', lambda *a, **kw: pytest.fail('Retired main was sampled'))
+    result = prefix.run_foft_original_media_session(session, scenario)
+    assert result['status'] == 'failed' and 'retired' in result['error']
+    assert result['observation']['scenario'] == partial
+    assert 'active_execution' not in result['observation']
+    saved = json.loads((session.state_directory/'foft-original-media/receipt.json').read_text())
+    assert saved['observation']['scenario'] == partial
