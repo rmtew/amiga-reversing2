@@ -146,12 +146,14 @@ four-candidate count/record-transport proof, continuous shared-header freshness,
 other modes and wider CPU/IRQ/DMA effects remain separate obligations.
 
 The next executable boundary is inside this now naturally reached receiver:
-observe its real target entry and connect its matrix/projection/raster calls
+connect its real target entry and matrix/projection/raster calls
 back to the retained outer frame. `$26D7C` is still raw source and has no
 accepted instruction key for a canonical entry breakpoint. Do not invent one
-or treat this receipt as static admission. A checked actual-indirect-target
-observation, or a sound improvement to the existing native record-transport
-proof, is needed to cross that boundary. No new disk or ROM input is missing.
+or treat this receipt as static admission. The subsequent
+[actual-entry observation](foft-object-entry.md) uses the existing JSR stack
+access observer and closes that sampled entry without inventing a breakpoint.
+The native record-transport/admission and broader memory-effect obligations
+remain. No new disk or ROM input is missing.
 
 The [verification receipt](foft-object-header-verification.json) records fresh
 deterministic regeneration, both assemblers, every disk placement, unchanged

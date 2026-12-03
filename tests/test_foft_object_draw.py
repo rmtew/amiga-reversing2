@@ -1,11 +1,13 @@
 """Synthetic lineage checks; no game bytes, runtime state or media fixtures."""
 import copy
+import hashlib
 import json
 
 import pytest
 
 from amiga_reversing.tools.foft_approach_scenario import build_scenario as approach
 from amiga_reversing.tools.foft_object_draw_receipt import (
+    callback_entry_evidence,
     callback_return_evidence,
     producer_relation,
     summarize,
@@ -139,3 +141,78 @@ def test_return_frame_is_checked_but_count_samples_are_not_global_invariants(cha
         assert not evidence['outer_movem_restore_independently_observed']
         assert not evidence['backup_preservation_across_callback_observed']
         assert evidence['count_samples_before_after']['0x4e726'] == [2, 1 if change == 'count' else 2]
+
+
+def entry_fixture():
+    source = bytearray(b'\xaa'*0xE100)
+    source[32:96] = bytes(range(64))
+    sha = hashlib.sha256(source).hexdigest()
+    call = {'capture': {'registers': {'a0': 0xE816, 'a1': 0x820, 'a7': 0x1000}},
+        'payload': {'payload_sha256': sha}, 'stop_event': {'retired_instructions': 100}}
+    call['memory_access_watch'] = {
+        'status': 'hit', 'filter_confirmed': True,
+        'writer_qualification': {'status': 'verified', 'source_offset': 0xE00E, 'runtime_address': 0xE80E},
+        'payload_at_access': {'status': 'pc_matched', 'payload_sha256': sha,
+                              'runtime_base': 0x800, 'payload_offset': 0xE00E},
+        'payload_at_stop': {'status': 'pc_matched', 'payload_sha256': sha,
+            'runtime_base': 0x800, 'payload_offset': 32, 'matching_offsets': ['0x20']},
+        'stop_event': {'reason': 'mmio', 'pc': 0x820, 'frame': 10, 'cck': 200,
+            'retired_instructions': 101, 'access': {'pc': 0xE80E, 'addr': 0xFFE,
+                'size': 2, 'value': 0xE810, 'access': 'write'}},
+        'registers': {'pc': 0x820, 'a0': 0xE816, 'a1': 0x820, 'a7': 0xFFC},
+        'capture': {'registers': {'a0': 0xE816, 'a1': 0x820, 'a7': 0xFFC},
+            'memory_reads': [
+                {'address': 0x820, 'base_register': 'a1', 'offset': 0, 'bytes': bytes(range(64)).hex()},
+                {'address': 0xFFC, 'base_register': 'a7', 'offset': 0,
+                 'bytes': (bytes.fromhex('0000e810')+bytes(range(60))).hex()}]}}
+    return call, bytes(source)
+
+
+@pytest.mark.parametrize('kind', ['low_word', 'long'])
+def test_actual_stack_write_exposes_a_unique_raw_target_without_code_admission(kind):
+    call, source = entry_fixture()
+    if kind == 'long':
+        call['memory_access_watch']['stop_event']['access'].update(addr=0xFFC, size=4)
+    entry = callback_entry_evidence(call, source)
+    assert entry['pc'] == 0x820 and entry['source_offset'] == 32
+    assert entry['entry_sp'] == 0xFFC and entry['pushed_return_pc'] == 0xE810
+    assert entry['one_instruction_retired'] and not entry['code_admission']
+    assert not entry['all_targets_or_continuous_preservation_proved']
+
+
+@pytest.mark.parametrize('change', ['writer', 'address', 'width', 'value', 'entry',
+    'sp', 'retired', 'capture', 'high_return_word', 'source', 'domain', 'ambiguous'])
+def test_entry_is_not_inferred_from_a_callback_value_or_one_stack_word_alone(change):
+    call, source = entry_fixture()
+    w = call['memory_access_watch']
+    if change == 'writer': w['writer_qualification']['runtime_address'] += 2
+    elif change == 'address': w['stop_event']['access']['addr'] -= 2
+    elif change == 'width': w['stop_event']['access']['size'] = 4
+    elif change == 'value': w['stop_event']['access']['value'] = 0xE80E
+    elif change == 'entry': w['stop_event']['pc'] = 0x10900
+    elif change == 'sp': w['registers']['a7'] -= 2
+    elif change == 'retired': w['stop_event']['retired_instructions'] += 1
+    elif change == 'capture': w['capture']['registers']['a1'] += 2
+    elif change == 'high_return_word':
+        read = w['capture']['memory_reads'][1]
+        read['bytes'] = 'ffff'+read['bytes'][4:]
+    elif change == 'source': source = bytes(len(source))
+    elif change == 'domain': w['payload_at_stop']['runtime_base'] = 0x58000
+    else:
+        source = bytearray(source);source[256:320] = source[32:96];source = bytes(source)
+        sha = hashlib.sha256(source).hexdigest()
+        for p in (call['payload'], w['payload_at_access'], w['payload_at_stop']): p['payload_sha256'] = sha
+    with pytest.raises(ValueError, match='entry|Entry'):
+        callback_entry_evidence(call, source)
+
+
+def test_entry_watch_is_only_the_original_callers_cpu_stack_write():
+    ordinary = build_scenario(aligned=True, extra_pitch=64)
+    observed = build_scenario(aligned=True, extra_pitch=64, observe_entry=True)
+    assert ordinary['input_events'] == observed['input_events']
+    changed = next(p for p in observed['phases'] if p['name'] == 'object_callback_call')
+    watch = changed.pop('memory_access_watch')
+    assert changed.pop('access_writer_stable_key') == 's0:0000E00E:instruction'
+    assert watch == {'address': {'base_register': 'a7', 'offset': -2},
+        'engine': 'cpu', 'access': 'write', 'length': 2, 'wait_seconds': 10}
+    assert observed == ordinary

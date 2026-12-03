@@ -1,0 +1,63 @@
+{
+  "kind": "foft_actual_object_entry_observation",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "scope": "one_original_unforced_indirect_call_with_fresh_cold_boot_repeat",
+  "recipe_sha256": "fc9ce46f875a66a493dc261518f9475b67de89ae013b2539ac1ace9f02be45f6",
+  "actual_entry": {
+    "scope": "sampled_actual_indirect_target_entry",
+    "pc": 159100,
+    "source_offset": 157052,
+    "root_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "entry_sp": 45958,
+    "pushed_return_pc": 59408,
+    "target_window_sha256": "62ae3b619b6a35986e9c783b1da722b6948b831b14a8c820d6c94732fc432aff",
+    "target_window_size": 64,
+    "actual_return_stack_write": {
+      "pc": 59406,
+      "addr": 45958,
+      "size": 4,
+      "value": 59408
+    },
+    "entry_frame": 6293,
+    "entry_cck": 447184882,
+    "one_instruction_retired": true,
+    "code_admission": false,
+    "all_targets_or_continuous_preservation_proved": false
+  },
+  "retained_phase_captures": 321,
+  "all_captures_equal_to_previous_cold_run": true,
+  "canonical_capture_aggregate_sha256": "73784c3a85e6f1eef7500135386c292c70e4f1e86228f1c3c9342dd48e17cd19",
+  "prior_lineage_receipt": "foft-object-header-draw.json",
+  "prior_lineage_receipt_sha256": "6ffdaae8bb193bfa77b26b79b77e5a8590c735ee90d250a3d5cc1f2648b4a094",
+  "count_samples_before_after": {
+    "0x4f218": [
+      12,
+      12
+    ],
+    "0x2f094": [
+      12,
+      12
+    ],
+    "0x4e726": [
+      1,
+      1
+    ]
+  },
+  "saved_frame_equal_at_return": true,
+  "saved_frame_sha256": "fef01ad1c2ffd5433972805ed3ba4f88be6108945d3cbaf7552e345f7ab241cc",
+  "returned_pc": 59408,
+  "raw_code_admission_or_target_set_closure": false,
+  "backup_preservation_verified": false,
+  "unchanged_build_verification": "foft-object-header-verification.json",
+  "unchanged_build_verification_sha256": "d06d90cadaa278487829f513709d0c350f53ab30f248e22289f188745eafdaa5",
+  "member_or_asset_bytes_changed": false,
+  "target_exports_changed": false,
+  "private_runtime_result_sha256": "614bea110c69ad923e6be568fc23de8f487bac5b65f5f32c50ddbe26c07cbea9",
+  "tests": {
+    "passed": 1789,
+    "optional_skipped": 2,
+    "preexisting_missing_plan_excluded": 1,
+    "excluded_test": "tests/test_foft_resource5.py::test_review_plan_is_inert_and_qualified_prefix_remains_owner_scoped",
+    "historical_scalar_footprint_and_alias_org": "unchanged, outside this focused/broad selection"
+  }
+}

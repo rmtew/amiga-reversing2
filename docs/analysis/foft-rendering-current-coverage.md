@@ -46,6 +46,14 @@ matrix/projection/raster effects to the intact outer frame without inventing
 code admission or a global lifetime rule. No original input is missing for
 this next boundary.
 
+The [following actual-entry observation](foft-object-entry.md) now watches the
+original `$E80E` JSR's return-stack write. Exactly one instruction retires to
+PC `$26D7C`, with SP-minus-four, complete return LONG `$E810` and a unique
+64-byte root-owner window. All 321 earlier phase captures repeat on this fresh
+cold boot. No raw-entry seed or native target-set closure is introduced. Next
+measure the view/backup `16*N` prefixes across this callback and turn the
+qualified runtime edge into source through the normal checked analysis path.
+
 The [count ownership map](foft-scenery-count-ownership.md) now separates the
 eight named direct count stores, input N, the ordering cursor, reloaded M,
 small backup and outer scenery window. It rechecks the existing source

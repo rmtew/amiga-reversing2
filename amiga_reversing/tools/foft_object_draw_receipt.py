@@ -54,6 +54,57 @@ def callback_return_evidence(call, returned):
         'backup_preservation_across_callback_observed': False}
 
 
+def callback_entry_evidence(call, source):
+    """An actual JSR stack write can expose a raw PC without admitting code."""
+    watch = call.get('memory_access_watch', {})
+    stop = watch.get('stop_event') or {}
+    access = stop.get('access') or {}
+    writer, payload = watch.get('writer_qualification', {}), watch.get('payload_at_access', {})
+    target, sp = _reg(call, 'a1'), _reg(call, 'a7')
+    sha = hashlib.sha256(source).hexdigest()
+    if (watch.get('status') != 'hit' or watch.get('filter_confirmed') is not True
+            or access.get('pc') != 0xE80E or access.get('access') != 'write'
+            or (access.get('addr'), access.get('size'), access.get('value'))
+                not in {(sp-2, 2, 0xE810), (sp-4, 4, 0xE810)}
+            or writer.get('status') != 'verified' or writer.get('source_offset') != 0xE00E
+            or writer.get('runtime_address') != 0xE80E
+            or payload.get('status') != 'pc_matched' or payload.get('payload_sha256') != sha
+            or _integer(payload.get('runtime_base')) != 0x800
+            or _integer(payload.get('payload_offset')) != 0xE00E
+            or call['payload']['payload_sha256'] != sha):
+        raise ValueError('Target entry requires the exact qualified JSR return-stack write')
+    registers = watch.get('registers', {})
+    before = call.get('stop_event', {}).get('retired_instructions')
+    after = stop.get('retired_instructions')
+    if (stop.get('reason') != 'mmio' or stop.get('pc') != target
+            or registers.get('pc') != target or registers.get('a7') != sp-4
+            or registers.get('a1') != target or registers.get('a0') != _reg(call, 'a0')
+            or type(before) is not int or type(after) is not int or after != before+1):
+        raise ValueError('Target entry lacks the same single-instruction transfer and stack delta')
+    capture = watch.get('capture', {})
+    if any(_integer(capture.get('registers', {}).get(r)) != registers.get(r) for r in ('a0', 'a1', 'a7')):
+        raise ValueError('Entry capture register roots differ from its actual stopped state')
+    stack = assemble_record_reads(capture.get('memory_reads'), 'a7', sp-4, 0, 64)
+    window = assemble_record_reads(capture.get('memory_reads'), 'a1', target, 0, 64)
+    offset = target-0x800
+    detected = watch.get('payload_at_stop', {})
+    if (stack[:4] != (0xE810).to_bytes(4, 'big')
+            or not 0 <= offset < offset+64 <= len(source) or source[offset:offset+64] != window
+            or source.find(window) != offset or source.find(window, offset+1) != -1
+            or detected.get('status') != 'pc_matched' or detected.get('payload_sha256') != sha
+            or _integer(detected.get('runtime_base')) != 0x800
+            or _integer(detected.get('payload_offset')) != offset
+            or detected.get('matching_offsets') != [hex(offset)]):
+        raise ValueError('Entry stack or uniquely mapped current target bytes differ')
+    return {'scope': 'sampled_actual_indirect_target_entry', 'pc': target, 'source_offset': offset,
+        'root_sha256': sha, 'entry_sp': sp-4, 'pushed_return_pc': 0xE810,
+        'target_window_sha256': hashlib.sha256(window).hexdigest(), 'target_window_size': 64,
+        'actual_return_stack_write': {k: access[k] for k in ('pc', 'addr', 'size', 'value')},
+        'entry_frame': stop['frame'], 'entry_cck': stop['cck'],
+        'one_instruction_retired': True, 'code_admission': False,
+        'all_targets_or_continuous_preservation_proved': False}
+
+
 def producer_relation(phases, records):
     """Caller-scoped cursor/count equations, not an invariant for all state."""
     entry = phases['object_builder_entry']
@@ -115,9 +166,9 @@ def producer_relation(phases, records):
         'global_count_bound_or_continuous_preservation_proved': False}
 
 
-def summarize(document, recipe_bytes, owner, member_path, *, aligned=False, extra_pitch=0):
+def summarize(document, recipe_bytes, owner, member_path, *, aligned=False, extra_pitch=0, observe_entry=False):
     recipe = json.loads(recipe_bytes)
-    if recipe != build_scenario(aligned=aligned, extra_pitch=extra_pitch):
+    if recipe != build_scenario(aligned=aligned, extra_pitch=extra_pitch, observe_entry=observe_entry):
         raise ValueError('Object receipt requires its exact normal-control recipe')
     runner = document['runner']
     phases = runner.get('observation', {}).get('scenario', {}).get('phases', [])
@@ -218,6 +269,10 @@ def summarize(document, recipe_bytes, owner, member_path, *, aligned=False, extr
             same_row_as_observed_producer=(values['stateOffsetOrMarker'] == relation['source_byte_key']
                 and values['drawAddress'] == relation['copied_and_reloaded_model']),
             callee_entry_independently_observed=False)
+        if observe_entry:
+            selected['actual_entry'] = callback_entry_evidence(call, source)
+            c._check()
+            selected['callee_entry_independently_observed'] = True
         if 'object_callback_return' in observed:
             returned = observed['object_callback_return']
             selected.update(callback_return_evidence(call, returned))
@@ -245,10 +300,12 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--aligned', action='store_true')
     parser.add_argument('--extra-pitch', type=int, default=0)
+    parser.add_argument('--observe-entry', action='store_true')
     args = parser.parse_args()
     owner = DiskSet.load(args.target, project_root=Path.cwd())
     result = summarize(json.loads(args.result.read_bytes()), args.scenario.read_bytes(),
-                       owner, args.member_path, aligned=args.aligned, extra_pitch=args.extra_pitch)
+                       owner, args.member_path, aligned=args.aligned, extra_pitch=args.extra_pitch,
+                       observe_entry=args.observe_entry)
     args.output.write_text(json.dumps(result, indent=2)+'\n')
 
 

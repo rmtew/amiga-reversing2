@@ -9,7 +9,7 @@ from pathlib import Path
 from .foft_approach_scenario import build_scenario as approach_scenario
 
 
-def build_scenario(*, aligned=False, extra_pitch=0):
+def build_scenario(*, aligned=False, extra_pitch=0, observe_entry=False):
     if type(extra_pitch) is not int or not 0 <= extra_pitch <= 64 or extra_pitch and not aligned:
         raise ValueError('Extra pitch is a bounded 0..64 continuation of the normal alignment controls')
     result = approach_scenario()
@@ -68,7 +68,13 @@ def build_scenario(*, aligned=False, extra_pitch=0):
     def draw_reads():
         return [*counts, read('a0', 12), read('a1', 6, -6), read('a1', 64), read('a7', 64)]
     phase('object_callback_loaded', 0xE7B6, draw_reads(), (0x2A662, 0xE814))
-    phase('object_callback_call', 0xE80E, draw_reads(), (0x2A662, 0xE804, 0xE810))
+    call = phase('object_callback_call', 0xE80E, draw_reads(), (0x2A662, 0xE804, 0xE810))
+    if observe_entry:
+        # Observe the low return-PC WORD written by the original JSR. The
+        # resulting paused PC can be raw; no entry breakpoint/seed is invented.
+        call['memory_access_watch'] = {'address': {'base_register': 'a7', 'offset': -2},
+            'engine': 'cpu', 'access': 'write', 'length': 2, 'wait_seconds': 10}
+        call['access_writer_stable_key'] = call['breakpoint_stable_key']
     phase('object_callback_return', 0xE810, draw_reads(), (0x2A662, 0xE6E8))
     result.update(identifier='foft-original-object-header-draw',
         description='Normal flight object pass through callback copy/reload, three shared orientation WORD stores, packed selection and the same near draw call/return. Bounded guards, no forced row or guest state.')
@@ -80,8 +86,10 @@ def main():
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--aligned', action='store_true')
     p.add_argument('--extra-pitch', type=int, default=0)
+    p.add_argument('--observe-entry', action='store_true')
     args = p.parse_args()
-    args.output.write_text(json.dumps(build_scenario(aligned=args.aligned, extra_pitch=args.extra_pitch), indent=2)+'\n')
+    args.output.write_text(json.dumps(build_scenario(aligned=args.aligned, extra_pitch=args.extra_pitch,
+        observe_entry=args.observe_entry), indent=2)+'\n')
 
 
 if __name__ == '__main__':
