@@ -190,3 +190,67 @@ def test_ambiguous_or_incompatible_placement_is_not_guessed(change):
         layout.elements *= 2
     with pytest.raises(ValueError, match='incompatible|ambiguous'):
         c.locate(0x1000, 'Voice')
+
+
+def split_reads(data, *, base=0x1200, offset=0):
+    return [{'base_register': 'a3', 'offset': offset+i, 'address': hex(base+offset+i),
+             'bytes': data[i:i+64].hex()} for i in range(0, len(data), 64)]
+
+
+def test_complete_split_record_keeps_declared_field_widths_unknown_gaps_and_order(fixture):
+    catalog, phase, _ = fixture
+    large = replace(shape(), size=71, fields=(*shape().fields, Field('tail', 'byte', 70, 1)))
+    catalog.metadata = replace(catalog.metadata, custom_structs=(large,))
+    raw = DATA+b'\0'*(70-len(DATA))+b'\x85'
+    phase['capture']['memory_reads'] = list(reversed(split_reads(raw)))
+    r = catalog.capture(phase, 'Voice', 'a3', ['instrument', 'tail'])
+    assert r['size'] == 71 and r['fields']['tail']['value'] == 0x85
+    assert r['fields']['instrument']['value'] == 0x1000
+    assert r['record_sha256'] == hashlib.sha256(raw).hexdigest()
+    assert r['unknown_spans'][-1]['offset'] == 11 and r['unknown_spans'][-1]['size'] == 59
+    assert r['analysis_owner'] == 'overlay' and not r['receiver_ownership_proved']
+
+
+@pytest.mark.parametrize('change', ['gap', 'overlap', 'duplicate', 'address', 'root', 'overread', 'digest', 'missing', 'budget', 'huge'])
+def test_split_record_requires_exact_full_same_root_coverage_without_raising_cli_limits(change):
+    from amiga_reversing.tools.runtime_record_observation import assemble_record_reads
+    raw = bytes(range(71))
+    rows = split_reads(raw)
+    if change == 'gap':
+        rows[0]['bytes'] = rows[0]['bytes'][:-2]
+    elif change == 'overlap':
+        rows[1].update(offset=63, address=hex(0x1200+63))
+    elif change == 'duplicate':
+        rows.append(dict(rows[0]))
+    elif change == 'address':
+        rows[1]['address'] = hex(0x1200+65)
+    elif change == 'root':
+        rows[1]['base_register'] = 'a4'
+    elif change == 'overread':
+        rows[1]['bytes'] += '00'
+    elif change == 'digest':
+        rows[0]['bytes'] = hashlib.sha256(raw).hexdigest()
+    elif change == 'missing':
+        rows[1].pop('bytes')
+    elif change == 'budget':
+        rows *= 9
+    else:
+        rows[0]['bytes'] += '00'
+    with pytest.raises(ValueError, match='read|byte-bearing|bounded'):
+        assemble_record_reads(rows, 'a3', 0x1200, 0, 71)
+
+
+def test_split_record_offset_and_existing_total_ceiling_are_checked():
+    from amiga_reversing.tools.runtime_record_observation import (
+        MAX_RECORD_BYTES,
+        assemble_record_reads,
+    )
+    raw = bytes(range(64))*16
+    rows = split_reads(raw, base=0x1000, offset=2)
+    assert assemble_record_reads(rows, 'a3', 0x1000, 2, MAX_RECORD_BYTES) == raw
+    for base, offset, size in ((0x1000, 2, MAX_RECORD_BYTES+1),
+                              (0xFFFFFF, 0, 2), (0, -1, 2), (True, 0, 1)):
+        with pytest.raises(ValueError, match='bounded'):
+            assemble_record_reads(rows, 'a3', base, offset, size)
+    with pytest.raises(ValueError, match='exact bounded bytes'):
+        project_record(replace(shape(), size=MAX_RECORD_BYTES+1), raw+b'\0', ['phase'])

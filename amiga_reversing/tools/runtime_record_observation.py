@@ -13,6 +13,10 @@ from dataclasses import asdict
 from amiga_reversing.disasm.disk_set import DiskSet
 from amiga_reversing.disasm.target_metadata import TargetMetadata
 
+# The public scenario API permits sixteen reads of at most 64 bytes each.
+# This projection ceiling composes that existing budget; it admits no new reads.
+MAX_RECORD_BYTES = 16*64
+
 
 def _digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -25,7 +29,7 @@ def _integer(value):
 def project_record(shape, data, selected_fields):
     """Flat BYTE/WORD/LONG records; gaps are retained as hashes, not guessed."""
     if (shape.base_struct is not None or type(shape.base_offset) is not int or shape.base_offset != 0
-            or type(shape.size) is not int or not 0 < shape.size <= 64
+            or type(shape.size) is not int or not 0 < shape.size <= MAX_RECORD_BYTES
             or type(data) is not bytes or len(data) != shape.size):
         raise ValueError('Record projection requires exact bounded bytes and a flat type')
     covered = set()
@@ -104,12 +108,9 @@ class MemberRecordCatalog:
         base = _integer(phase.get('capture', {}).get('registers', {}).get(register))
         if type(base) is not int or not 0 <= base+offset < base+offset+shapes[0].size <= 0x1000000:
             raise ValueError('Record capture address is unavailable or exceeds runtime bounds')
-        reads = [r for r in phase['capture'].get('memory_reads', [])
-                 if r.get('base_register') == register and r.get('offset', 0) == offset
-                 and _integer(r.get('address')) == base+offset]
-        if len(reads) != 1 or not isinstance(reads[0].get('bytes'), str):
-            raise ValueError('Record capture requires one actual byte-bearing read')
-        result = project_record(shapes[0], bytes.fromhex(reads[0]['bytes']), selected_fields)
+        data = assemble_record_reads(phase['capture'].get('memory_reads', []),
+                                     register, base, offset, shapes[0].size)
+        result = project_record(shapes[0], data, selected_fields)
         self._check()
         return {**result, **expected, 'load_epoch': subject['epoch'], 'address': base+offset}
 
@@ -124,7 +125,7 @@ class MemberRecordCatalog:
         _, bias = self.owner.owner(self.member)
         base = member['context']['load_address']
         if (member['context']['address_model'] != 'runtime_absolute'
-                or type(shape.size) is not int or not 0 < shape.size <= 64
+                or type(shape.size) is not int or not 0 < shape.size <= MAX_RECORD_BYTES
                 or shape.base_struct is not None or shape.base_offset != 0):
             raise ValueError('Record placement requires a bounded flat absolute member view')
         source = address-base+bias
@@ -157,3 +158,43 @@ class MemberRecordCatalog:
             raise ValueError('Record placement is ambiguous across declared bindings')
         self._check()
         return found[0] if found else None
+
+
+def assemble_record_reads(reads, register, base, offset, size):
+    """Require complete, nonoverlapping bytes at one captured register root.
+
+    Read order does not affect byte order. Nothing is filled or inferred from
+    source bytes, duplicate observations or another register's matching address.
+    Unrelated nonintersecting reads may coexist in the same phase.
+    """
+    if (not isinstance(reads, list) or len(reads) > 16
+            or any(not isinstance(r, dict) for r in reads)
+            or register not in {f'a{i}' for i in range(8)}
+            or type(base) is not int or type(offset) is not int
+            or type(size) is not int or not 0 < size <= MAX_RECORD_BYTES
+            or not 0 <= base <= 0xFFFFFF
+            or not 0 <= base+offset < base+offset+size <= 0x1000000):
+        raise ValueError('Record capture exceeds the existing bounded read budget')
+    result, covered = bytearray(size), set()
+    for read in reads:
+        if read.get('base_register') != register:
+            continue
+        start = read.get('offset', 0)
+        if type(start) is not int or not isinstance(read.get('bytes'), str):
+            raise ValueError('Record capture requires actual byte-bearing reads with integer offsets')
+        data = bytes.fromhex(read['bytes'])
+        end = start+len(data)
+        if not 1 <= len(data) <= 64:
+            raise ValueError('Record capture requires actual byte-bearing reads of 1..64 bytes')
+        if end <= offset or start >= offset+size:
+            continue
+        span = set(range(start-offset, end-offset))
+        if (not offset <= start < end <= offset+size
+                or _integer(read.get('address')) != base+start
+                or covered.intersection(span)):
+            raise ValueError('Record byte-bearing reads overlap or disagree with the bounded register view')
+        result[start-offset:end-offset] = data
+        covered.update(span)
+    if len(covered) != size:
+        raise ValueError('Record capture lacks complete byte-bearing read coverage')
+    return bytes(result)

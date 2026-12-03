@@ -20,14 +20,22 @@ placement = catalog.locate(voice['address'], 'Bank5Voice')
 ```
 
 The phase must carry the matching loaded member, analysis owner, revision and
-positive load epoch, plus its fresh owner-code match. Its register-relative read
-must exist exactly once with actual bytes of the declared width. Missing bytes,
+positive load epoch, plus its fresh owner-code match. Its register-relative reads
+must cover the declared width exactly once with actual bytes. Missing bytes,
 digest assertions, wrong member/owner, stale revision, ambiguous reads and
 wrong widths fail. This does not independently authenticate the whole session;
 consumers still check its original-media/load receipts and scenario provenance.
 
-The first implementation handles flat BYTE/WORD/LONG fields in records within
-the existing 64-byte capture-read bound. It does not flatten inherited, nested,
+The projector handles flat BYTE/WORD/LONG fields. A larger record may compose
+up to sixteen existing reads of 1..64 bytes, within the public API's unchanged
+1,024-byte total ceiling. Fragments must have the same captured register root,
+correct effective addresses and complete nonoverlapping coverage of the requested
+record view. Read order does not affect byte order. Gaps, duplicates, partial
+overlaps, overreads and another register's matching address cannot fill the
+record. Unrelated nonintersecting reads may coexist. This adds postprocessing
+coverage, not larger runtime reads or additional capture permissions.
+
+It does not flatten inherited, nested,
 array-valued, overlapping or contradictory fields. Values are unsigned big-endian
 quantities; signed interpretation needs separate evidence. Pointer kinds and
 address domains remain as declared and pointer values stay numeric. Unknown
@@ -53,3 +61,13 @@ The FoFT original-media adapter also saves the actual returned partial scenario 
 attempting terminal identity. A retired root mapping is still rejected; that
 rejection no longer discards an earlier negative observer result. No unverified
 fallback payload or replacement code admission is introduced.
+
+The split-record regression reproduces the old 64-byte projection rejection
+against pinned preimage `6db12301`. Positive coverage includes an independently
+scoped 71-byte record with its tail field and unknown gaps, reversed fragment
+order, nonzero view offsets and the existing 16×64-byte ceiling. Negative cases
+reject missing bytes, digest substitution, holes, overlap, duplicates, wrong
+addresses/register roots, overreads and excess budgets. Existing one-read FoFT
+note evidence reproduces identically after the change. The affected suite passes
+1,652 cases, with two optional skips and the separately recorded missing-plan
+case excluded; this projection change claims no new runtime or disk coverage.
