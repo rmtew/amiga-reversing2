@@ -238,6 +238,21 @@ def compile_scenario(
             raise ValueError("Scenario phase must be an object.")
         if 'access_writer_identity' in phase:
             raise ValueError('Compiled access writer identity cannot be supplied by a scenario')
+        if any(k in phase for k in ('runtime_member_plan', 'runtime_member_subject')):
+            raise ValueError('Compiled overlay identity cannot be supplied by a scenario')
+        if 'runtime_member_id' in phase and (index == 0 or not isinstance(phase['runtime_member_id'], str)
+                or not phase['runtime_member_id'] or 'loaded_member' in phase
+                or scenario.get('original_media_prefix') != 'foft'):
+            raise ValueError('Overlay code requires a canonical natural-execution member phase')
+        if 'loaded_member_plan' in phase:
+            raise ValueError('Compiled loaded-member plan cannot be supplied by a scenario')
+        if 'loaded_member' in phase:
+            from .runtime_loaded_member import validate_action
+            validate_action(phase['loaded_member'])
+            if (index == 0 or scenario.get('original_media_prefix') != 'foft'
+                    or phase.get('occurrences', 1) != 1
+                    or any(k in phase for k in ('memory_access_watch', 'chip_bus_trace', 'until_memory'))):
+                raise ValueError('Loaded-member observation requires a single canonical natural stop')
         name = phase.get("name")
         if not isinstance(name, str) or not name or name in names:
             raise ValueError("Scenario phase names must be unique non-empty strings.")
@@ -317,6 +332,8 @@ def compile_scenario(
                 "wait_seconds": wait_seconds,
                 "transition": transition,
                 "capture": capture,
+                **({'runtime_member_id': phase['runtime_member_id']} if 'runtime_member_id' in phase else {}),
+                **({'loaded_member': dict(phase['loaded_member'])} if 'loaded_member' in phase else {}),
                 **({'avoid_breakpoint_stable_keys': avoid} if avoid else {}),
                 **({"max_frames": phase["max_frames"]} if "max_frames" in phase else {}),
                 **({"until_memory": dict(phase["until_memory"])} if "until_memory" in phase else {}),
@@ -416,7 +433,22 @@ def compile_scenario(
                     manifest["placement"]["runtime_address"],
                     manifest["region"]["size"],
                 )
+        root_artifact = artifact
+        verified_member = pending_member = None
         for phase in compiled_phases:
+            artifact = root_artifact
+            if 'runtime_member_id' in phase:
+                from .runtime_analysis import loaded_member_code_profile
+                if phase['runtime_member_id'] != verified_member:
+                    raise ValueError('Overlay code requires a preceding verified member load')
+                (_, _, artifact), plan = loaded_member_code_profile(target_id, verified_member)
+                phase['runtime_member_plan'] = plan
+                phase['runtime_member_subject'] = artifact._runtime_member_subject
+                if any('region_id' in r for r in phase['capture'].get('memory_reads', [])):
+                    raise ValueError('Overlay capture requires explicit bounded addresses rather than root regions')
+            if 'loaded_member' in phase:
+                from .runtime_analysis import loaded_member_plan
+                phase['loaded_member_plan'] = loaded_member_plan(target_id, phase['loaded_member']['member_id'])
             for read in phase["capture"].get("memory_reads", []):
                 if "region_id" in read:
                     placement = placements.get(read["region_id"])
@@ -433,7 +465,11 @@ def compile_scenario(
             row = _resolve_breakpoint_stable_key_from_artifact(artifact, str(phase["stable_key"]))
             if phases[0]['observable'] == 'original_media_handoff':
                 from .original_media_prefix import prefix_source_view
-                view = prefix_source_view(scenario['original_media_prefix'], target_id)
+                plan = phase.get('runtime_member_plan')
+                view = ({'section_index': 0, 'source_start': plan['source_start'],
+                         'source_end': plan['source_end'], 'base_addr': plan['runtime_base'],
+                         'mapping_source': 'observed_whole_member_load'} if plan else
+                        prefix_source_view(scenario['original_media_prefix'], target_id))
                 offset = row['start_offset']
                 if (row['section_index'] != view['section_index'] or
                         not view['source_start'] <= offset < view['source_end']):
@@ -480,6 +516,16 @@ def compile_scenario(
                 avoided.append({'stable_key': key, 'source_offset': guard['start_offset'], 'runtime_address': expected})
             if avoided:
                 phase['avoid_breakpoints'] = avoided
+            if 'loaded_member' in phase:
+                action = phase['loaded_member']
+                if action['action'] == 'begin':
+                    pending_member = action['member_id']
+                    verified_member = None
+                else:
+                    if pending_member != action['member_id']:
+                        raise ValueError('Member verification requires its preceding observed load start')
+                    verified_member, pending_member = pending_member, None
+        artifact = root_artifact
         symbols = (
             generate_runtime_symbol_artifact(
                 target_id, symbol_directory, artifact=artifact,
@@ -558,13 +604,24 @@ def resolve_paused_pc(
         }
 
     _, _, artifact = build_project_listing_artifact_profile(target_id)
+    root_artifact = artifact
     try:
-        row = artifact.row_for_runtime_address(address=pc)
-        if row is None:
-            from .runtime_identity import verified_member_runtime_row
-            row = verified_member_runtime_row(artifact, target_id, pc, payload, observation)
+        runtime_plan = active_execution.get('runtime_member_plan')
+        if runtime_plan is not None:
+            from .runtime_analysis import loaded_member_code_profile
+            from .runtime_identity import verified_loaded_member_runtime_row
+            (_, _, artifact), plan = loaded_member_code_profile(target_id, runtime_plan['member_id'])
+            row = (verified_loaded_member_runtime_row(artifact, root_artifact, target_id,
+                    pc, payload, observation, plan) if runtime_plan == plan else None)
+        else:
+            row = artifact.row_for_runtime_address(address=pc)
+            if row is None:
+                from .runtime_identity import verified_member_runtime_row
+                row = verified_member_runtime_row(artifact, target_id, pc, payload, observation)
     finally:
         artifact.close()
+        if artifact is not root_artifact:
+            root_artifact.close()
     if row is None:
         return {
             "status": "unmapped_runtime_address",

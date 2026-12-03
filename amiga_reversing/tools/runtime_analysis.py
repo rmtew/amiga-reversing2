@@ -108,7 +108,8 @@ def member_analysis_scope(owner, member_id, values):
     subject = {'target_id': target, 'analysis_member_id': member_id,
         'artifact_sha256': member['sha256'], 'context': copy.deepcopy(member['context'])}
     binding = {'owner': owner, 'member': member_id, 'revision': owner.revision,
-        'source': source, 'metadata': metadata, 'subject': subject, 'size': member['size']}
+        'source': source, 'metadata': metadata, 'subject': subject, 'size': member['size'],
+        'values': dict(values)}
     _check_member_revision(binding)
     token = _member_bindings.set({**bindings, target: binding})
     try:
@@ -116,3 +117,43 @@ def member_analysis_scope(owner, member_id, values):
     finally:
         _member_bindings.reset(token)
         _check_member_revision(binding)
+
+
+def loaded_member_plan(target_id, member_id):
+    """Compile from the checked invocation's bytes, never authored digests."""
+    binding = (_member_bindings.get() or {}).get(target_id)
+    if binding is None:
+        raise ValueError('Loaded-member plan requires a canonical member binding')
+    _check_member_revision(binding)
+    from .runtime_loaded_member import checked_plan
+    return checked_plan(binding['owner'], binding['values'], binding['member'],
+                        member_id, revision=binding['revision'])[0]
+
+
+def loaded_member_code_profile(target_id, member_id):
+    """Borrow the native owner for a canonical load without rebinding main."""
+    root = (_member_bindings.get() or {}).get(target_id)
+    cache = _current.get()
+    if root is None or cache is None:
+        raise ValueError('Loaded-member code requires the owning canonical analysis scope')
+    plan = loaded_member_plan(target_id, member_id)
+    member = plan['analysis_owner']
+    if member == root['member']:
+        profile = build_project_listing_artifact_profile(target_id)
+    else:
+        owner = root['owner']
+        spec = owner.members[member]
+        if not spec.get('analysis'):
+            raise ValueError('Loaded member has no canonical native analysis owner')
+        source, metadata = owner._analysis_input(member, root['values'])
+        binding = {'owner': owner, 'member': member, 'revision': root['revision'],
+            'source': source, 'metadata': metadata, 'size': spec['size'],
+            'subject': {'target_id': target_id, 'analysis_member_id': member,
+                        'artifact_sha256': spec['sha256'], 'context': copy.deepcopy(spec['context'])}}
+        _check_member_revision(binding)
+        key = (target_id, member, root['revision'])
+        if key not in cache:
+            cache[key] = _build_member_profile(binding)
+        native = cache[key]
+        profile = native[0], native[1], _BorrowedArtifact(native[2])
+    return profile, plan

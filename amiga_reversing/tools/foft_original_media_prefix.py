@@ -84,21 +84,41 @@ def run_foft_original_media_session(session, scenario):
                 save()
             boundary = {'kind': 'normal_media_prefix', 'memory_write': None,
                 'register_write': None, 'reverse_anchor': None, 'replay_across_prefix': False}
+            observer = None
+            if any('loaded_member' in p for p in scenario['phases']):
+                from .runtime_loaded_member import LoadedMemberObserver
+                observer = LoadedMemberObserver(owner, values, 'main', expected_revision)
             result = run_scenario(client, scenario, session.target_payload_path,
-                                  lambda: boundary, trace_directory=output)
+                                  lambda: boundary, trace_directory=output,
+                                  **({'loaded_member_observer': observer} if observer else {}))
             regs = client.registers()
+            selected_payload = session.target_payload_path
+            terminal_member = None
+            expected_base = 0x800
             view = {'source_start': 0, 'source_end': len(values['main']), 'base_addr': 0x800}
+            last = scenario['phases'][-1]
+            if (observer and last.get('runtime_member_plan') is not None
+                    and len(result['phases']) == len(scenario['phases'])
+                    and all(p['status'] == 'hit' for p in result['phases'])):
+                selected_payload = observer.payload_path(last, selected_payload)
+                terminal_member = last['runtime_member_plan']
+                view = last['runtime_view']
+                expected_base = view['base_addr']-view['source_start']
             from .runtime_identity import terminal_identity_view
             view = terminal_identity_view(scenario, result, regs['pc'], view)
-            identity = payload_at_pc(client, session.target_payload_path, regs['pc'], runtime_view=view)
+            if observer:
+                observer.guard(last if terminal_member is not None else {'runtime_view': view})
+            identity = payload_at_pc(client, selected_payload, regs['pc'], runtime_view=view)
             complete = (len(result['phases']) == len(scenario['phases'])
                 and all(p['status'] == 'hit' for p in result['phases'])
                 and identity['status'] == 'pc_matched'
-                and int(identity['runtime_base'], 0) == 0x800)
+                and int(identity['runtime_base'], 0) == expected_base)
             report.update(status='ok' if complete else 'incomplete', backend='copperline',
                 observation={'status': 'ok' if complete else 'incomplete', 'pc': hex(regs['pc']),
                     'sp': hex(regs['sp']), 'memory_pc': client.read_memory(regs['pc'],16).hex(),
-                    'scenario': result, 'active_execution': {'payload': identity, 'identity_view': view},
+                    'scenario': result, 'active_execution': {'payload': identity, 'identity_view': view,
+                        **({'runtime_member_plan': last['runtime_member_plan']}
+                           if terminal_member is not None else {})},
                     'reverse_boundary': boundary,
                     'original_media_handoff': {'kind': 'normal_input',
                         'loaded_payloads': report['loaded_payloads'], 'member_subject': subject}})

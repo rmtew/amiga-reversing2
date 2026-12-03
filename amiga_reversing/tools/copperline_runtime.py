@@ -840,7 +840,8 @@ def phase_stop_event(item):
     return item.get("stop_event")
 
 
-def run_scenario(client, scenario, payload_path, release=None, *, trace_directory=None, phase_runner=None):
+def run_scenario(client, scenario, payload_path, release=None, *, trace_directory=None, phase_runner=None,
+                 loaded_member_observer=None):
     # Internal observation seam; declarative input, guards and cleanup still
     # belong to this runner. CLI/MCP scenarios cannot supply executable hooks.
     phase_runner = _run_scenario_phase if phase_runner is None else phase_runner
@@ -856,6 +857,8 @@ def run_scenario(client, scenario, payload_path, release=None, *, trace_director
             f"Scenario requires 1..{MAX_SCENARIO_PHASES} compiled phases and at most {MAX_SCENARIO_INPUT_EVENTS} input events"
         )
     names = [p.get("name") for p in phases if isinstance(p, dict)]
+    if any(any(k in p for k in ('loaded_member', 'loaded_member_plan', 'runtime_member_plan', 'runtime_member_id')) for p in phases) and loaded_member_observer is None:
+        raise ValueError('Loaded-member actions require the checked original-media coordinator')
     if (
         len(names) != len(phases)
         or any(not isinstance(n, str) or not n for n in names)
@@ -894,6 +897,9 @@ def run_scenario(client, scenario, payload_path, release=None, *, trace_director
         return response
     try:
         for index, phase in enumerate(phases):
+            phase_payload = payload_path
+            if loaded_member_observer is not None:
+                phase_payload = loaded_member_observer.payload_path(phase, payload_path)
             address, transition = (
                 phase.get("breakpoint_address"),
                 phase.get("transition", "continue"),
@@ -916,17 +922,24 @@ def run_scenario(client, scenario, payload_path, release=None, *, trace_director
             item = phase_runner(
                 client,
                 phase,
-                payload_path,
+                phase_payload,
                 symbols,
                 function,
                 depart_current=depart_current,
                 trace_directory=trace_directory,
                 start_event=phase_stop_event(previous),
             )
+            if 'runtime_member_plan' in phase:
+                item['runtime_member'] = {'member_id': phase['runtime_member_plan']['member_id'],
+                    'analysis_owner': phase['runtime_member_plan']['analysis_owner'],
+                    'epoch': loaded_member_observer.epoch, 'revision': phase['runtime_member_plan']['revision']}
             result.append(item)
             input_anchor = {"phase": phase["name"], "stop": phase_stop_event(item)}
             if item["status"] != "hit":
                 break
+            if 'loaded_member' in phase:
+                item['loaded_member_observation'] = loaded_member_observer.observe(
+                    client, phase['loaded_member'], phase['loaded_member_plan'])
             confirmed = True
             next_held = {1: {}, 2: {}}
             next_keys = set()

@@ -159,3 +159,69 @@ def verified_member_runtime_row(artifact, target_id, pc, payload, observation):
         'analysis_member_id': subject['analysis_member_id'],
         'subject_revision': artifact._runtime_member_revision,
         'mapping_source': 'verified_original_media_member_handoff'}}
+
+
+def verified_loaded_member_runtime_row(artifact, root_artifact, target_id, pc, payload, observation, plan):
+    """Resolve only a fresh code match linked to the latest whole-load epoch."""
+    root = getattr(root_artifact, '_runtime_member_subject', None)
+    subject = getattr(artifact, '_runtime_member_subject', None)
+    handoff = observation.get('original_media_handoff', {})
+    if (not isinstance(root, dict) or not isinstance(subject, dict)
+            or root.get('target_id') != target_id or subject.get('target_id') != target_id
+            or plan.get('target_id') != target_id
+            or root.get('analysis_member_id') != plan['source_member']
+            or subject.get('analysis_member_id') != plan['analysis_owner']
+            or subject.get('artifact_sha256') != plan['owner_sha256']
+            or getattr(root_artifact, '_runtime_member_revision', None) != plan['revision']
+            or getattr(artifact, '_runtime_member_revision', None) != plan['revision']
+            or handoff.get('kind') != 'normal_input' or handoff.get('member_subject') != root
+            or payload.get('status') != 'pc_matched'
+            or payload.get('payload_sha256') != plan['owner_sha256']):
+        return None
+    loaded = handoff.get('loaded_payloads', [])
+    if not isinstance(loaded, list) or len([p for p in loaded if isinstance(p, dict)
+            and p.get('member') == root['analysis_member_id'] and p.get('byte_exact') is True
+            and p.get('sha256') == root['artifact_sha256']
+            and p.get('size') == getattr(root_artifact, '_runtime_member_size', None)
+            and p.get('runtime_base') == root['context']['load_address']
+            and p.get('source_offset') == 0]) != 1:
+        return None
+    phases = observation.get('scenario', {}).get('phases', [])
+    if not isinstance(phases, list) or not phases:
+        return None
+    receipts = [p['loaded_member_observation'] for p in phases
+                if isinstance(p, dict) and isinstance(p.get('loaded_member_observation'), dict)]
+    if len(receipts) < 2:
+        return None
+    begin, verified = receipts[-2:]
+    if (begin.get('status') != 'load_started' or verified.get('status') != 'member_bytes_matched'
+            or type(verified.get('epoch')) is not int or verified['epoch'] < 1
+            or begin.get('epoch') != verified['epoch']
+            or any(r.get('kind') != 'loaded_member_observation'
+                   or r.get('scope') != 'sampled_runtime_member'
+                   or any(r.get(k) != v for k, v in plan.items() if k != 'kind')
+                   for r in (begin, verified))):
+        return None
+    last = phases[-1]
+    if (last.get('status') != 'hit' or last.get('runtime_member') != {
+            'member_id': plan['member_id'], 'analysis_owner': plan['analysis_owner'],
+            'epoch': verified['epoch'], 'revision': plan['revision']}):
+        return None
+    try:
+        offset = int(payload['payload_offset'], 0)
+        base = int(payload['runtime_base'], 0)
+        stopped_pc = int(last['pc'], 0)
+    except (KeyError, TypeError, ValueError):
+        return None
+    if (not plan['source_start'] <= offset < plan['source_end']
+            or base != plan['runtime_base']-plan['source_start'] or pc != base+offset or stopped_pc != pc):
+        return None
+    row = artifact.row_for_source_identity(section_index=0, offset=offset, kind='instruction')
+    if (row is None or row.get('kind') != 'instruction' or row.get('section_index') != 0
+            or row.get('start_offset') != offset or row.get('runtime_address', pc) != pc):
+        return None
+    return {**row, 'runtime_address': pc, 'runtime_observation_view': {
+        'section_index': 0, 'source_start': plan['source_start'], 'source_end': plan['source_end'],
+        'base_addr': plan['runtime_base'], 'runtime_member_id': plan['member_id'],
+        'analysis_member_id': plan['analysis_owner'], 'subject_revision': plan['revision'],
+        'load_epoch': verified['epoch'], 'mapping_source': 'verified_loaded_member_observation'}}

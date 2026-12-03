@@ -2060,3 +2060,17 @@ code even when the preceding phase claimed success; the preimage fails the
 valid-code/changed-following-data regression and retains the changed-code
 rejection. See `test_runtime_terminal_identity.py` and
 `test_terminal_native_window_is_reread_without_trusting_cached_phase`.
+
+### Replacement-member observations
+
+The main bootstrap cannot identify a replacement member merely because it uses
+an existing runtime address. [Loaded-member observations](runtime-loaded-members.md)
+add a checked, canonical-relation-derived descriptor/load epoch and complete
+pre-initialization RAM comparison. The first admitted route is the normal FoFT
+HELP/Space/music-choice-9/Return path authored by
+`amiga_reversing.tools.foft_music_load_scenario`. It retires old main mappings in
+the overwritten interval and emits a separate sampled-member receipt. This
+operation can qualify explicitly selected overlay phases against their accepted
+native owner and fresh code bytes; it does not certify disk placement or audible
+playback.
+Existing boot, SGII, direct-payload and checkpoint contracts remain unchanged.
