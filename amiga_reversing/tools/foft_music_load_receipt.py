@@ -19,7 +19,11 @@ def summarize(document, recipe_bytes):
 def _summarize(document, recipe_bytes, expected_recipe, terminal_offset):
     base = build_scenario()
     recipe = json.loads(recipe_bytes)
-    if (recipe != expected_recipe or recipe['phases'][:len(base['phases'])] != base['phases']
+    # A known continuation may observe inside a tick, before its normal return.
+    # Every protected phase must still occur unchanged, exactly once, in order.
+    base_names = {p['name'] for p in base['phases']}
+    retained = [p for p in recipe['phases'] if p['name'] in base_names]
+    if (recipe != expected_recipe or retained != base['phases']
             or recipe['input_events'] != base['input_events']):
         raise ValueError('Receipt requires the exact supported normal-load recipe')
     runner = document['runner']

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "kind": "foft_bank5_note_build_and_evidence_verification",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "regeneration": {
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true
+    },
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true
+    }
+  },
+  "independent_native_and_vasm_exact": true,
+  "shared_music9_from_main": true,
+  "direct_placements": 4,
+  "embedded_placements": 1,
+  "coverage_complete": true,
+  "regenerated_sectors": 287,
+  "whole_ipf_exact": true,
+  "ipf_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+  "unchanged_incbin_assets": 37,
+  "public_target_builds_exact": true,
+  "target_exports_changed": false,
+  "original_media_execution_only": true,
+  "rebuilt_media_execution_verified": false,
+  "tests": {
+    "passed": 1640,
+    "optional_skipped": 2,
+    "preexisting_missing_plan_excluded": 1,
+    "excluded_test": "tests/test_foft_resource5.py::test_review_plan_is_inert_and_qualified_prefix_remains_owner_scoped"
+  },
+  "private_verifier_result_sha256": "1cbeb77e56209d8e3c7ae8c5e526a94d084823e2a3b1953ebf9afaba3fbd3896",
+  "private_note_result_sha256": "b27a3ca87c69badfb4e1a067cd6a486ded4f97ee90051679325f2dc2f3033d2a",
+  "analysis_base_commit": "b7964803e9c2a79a4868ca9d69d2194e0c7db8bf"
+}

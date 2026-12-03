@@ -277,3 +277,12 @@ Live Copper/IRQ/DMA order, enabled music domains, other callback sets, wider
 aliases and source-built-media runtime remain separate open questions.
 Fresh normal Restore native/vasm and all-five-placement IPF reconstruction
 passed at unchanged member revision; all 37 assets and public exports are exact.
+
+The [bank-5 first-note bridge](foft-bank5-note-start.md) now ties an ordinary
+pattern caller to its typed instrument and voice, LC/LEN setup, stored callback
+and exact synthetic 68000 SR/PC return. All 35 original-media anchors pass;
+actual LC high-WORD and LEN writers are qualified, with complete LC readbacks
+kept separate from the unretained low-WORD bus event. This closes the note-setup
+question for one natural first note, not broader pattern/map bounds, callback
+closure, continuous alias exclusion or audible output. The next source-to-runtime
+link is the mutable instrument map and 71-byte track prefix into this caller.

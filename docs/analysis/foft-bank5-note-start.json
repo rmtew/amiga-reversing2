@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "kind": "foft_bank5_note_start_observation",
+  "scope": "one_natural_first_pattern_note",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "recipe_sha256": "0cbcaed5d181bc54bd3184e4a06a3f7ca0ca8765944aac7e99e89762426ac03b",
+  "phases_hit": 35,
+  "member_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+  "load_epoch": 1,
+  "receiver": {
+    "layout_id": "foft-bank5-voices",
+    "type_name": "Bank5Voice",
+    "binding_id": "foft-bank5-voices:0:160:custom_struct:Bank5Voice",
+    "record_index": 0,
+    "record_count": 4,
+    "stride": 40,
+    "source_offset": 504,
+    "address": 360952,
+    "size": 40,
+    "scope": "declared_record_match",
+    "allocation_lifetime_proved": false
+  },
+  "instrument": {
+    "layout_id": "foft-bank5-instruments",
+    "type_name": "AudioInstrument",
+    "binding_id": "foft-bank5-instruments:0:196:custom_struct:AudioInstrument",
+    "record_index": 6,
+    "record_count": 7,
+    "stride": 28,
+    "source_offset": 5800,
+    "address": 366248,
+    "size": 28,
+    "scope": "declared_record_match",
+    "allocation_lifetime_proved": false
+  },
+  "receiver_schema_sha256": "ea7692af5ddf9d3a53c671aee4a1bedc7d2078d3bca1695b5f9c0064a05664b3",
+  "instrument_schema_sha256": "12c914b2d9089b5194a945685809f74c31a0e49de90e534a5d5ac195956558dc",
+  "sample": {
+    "runtime_base": 385696,
+    "source_offset": 25248,
+    "size": 4328,
+    "asset_name": "bank5Sample5",
+    "sha256": "6ff74fe9b54b886960a6a15eb6c2cdbf0ea40757fb3b162cf47575c31dd11b1f"
+  },
+  "voice_after": {
+    "dma_mask": 1,
+    "irq_mask": 128,
+    "custom_offset": 160,
+    "playback_phase": 2,
+    "base_period": 530,
+    "period_slide_offset": 0,
+    "period_modulation_offset": 0,
+    "volume": 255,
+    "hold_ticks": 144,
+    "update_callback": 361584,
+    "instrument_pointer": 366248
+  },
+  "return_frame": {
+    "cpu": "68000",
+    "pattern_return_pc": 365026,
+    "parent_return_pc": 67872,
+    "entry_sp": 45952,
+    "frame_sp": 45950,
+    "returned_sp": 45956,
+    "saved_sr": 8980,
+    "restored_sr": 8980,
+    "all_retained_frame_samples_match": true,
+    "continuous_preservation_proved": false,
+    "other_cpu_frame_formats_verified": false
+  },
+  "paula_publication": {
+    "actual_source_qualified_accesses": [
+      {
+        "pc": 361148,
+        "addr": 14676128,
+        "size": 2,
+        "value": 5,
+        "cck": 194751823
+      },
+      {
+        "pc": 361150,
+        "addr": 14676132,
+        "size": 2,
+        "value": 2164,
+        "cck": 194751835
+      }
+    ],
+    "complete_lc_readback_matches": true,
+    "length_readback_matches": true,
+    "both_lc_bus_words_independently_observed": false,
+    "dma_fetch_or_audible_output_verified": false
+  },
+  "all_note_or_callback_paths_closed": false,
+  "disk_verification_claimed": false
+}

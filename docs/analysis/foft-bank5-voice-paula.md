@@ -133,3 +133,10 @@ two MMIO bus words; check the actual event widths and successor before claiming
 a complete pointer write. Do not infer it from the already verified later DMA
 reads or force a new note. Wider callback closure and audible-output evidence
 remain independent work.
+
+That next note-setup step is now covered by the
+[normal first-note observation](foft-bank5-note-start.md), including the actual
+LC high-WORD/LEN writers, complete pointer readbacks, typed stores and exact
+68000 SR/SP return. Its low-WORD bus event remains explicitly outside the
+single-access capture. The next producer question is the mutable map/track
+header and note parameters, rather than repeating this receiver sample.

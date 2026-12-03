@@ -134,13 +134,52 @@ def build_voice_dma_scenario():
     return result
 
 
+def build_note_start_scenario():
+    """Observe the first ordinary pattern note before its enclosing tick returns."""
+    result = build_scenario()
+    additions = []
+    for name, pc in (
+        ('note_start_entry', 0x58298), ('note_saved_sr', 0x582A0),
+        ('note_irq_masked', 0x582A4), ('note_lc_write', 0x582BC),
+        ('note_len_write', 0x582BE), ('note_length_written', 0x582C4),
+        ('note_instrument_stored', 0x582CC), ('note_hold_stored', 0x582D0),
+        ('note_callback_set', 0x58352), ('note_rte', 0x58358),
+        ('note_return', 0x591E2),
+    ):
+        item = {'name': name, 'runtime_member_id': 'music-5',
+            'breakpoint_stable_key': f's0:{pc-0x58000:08X}:instruction',
+            'wait_seconds': 30,
+            'capture': {'registers': ['d0', 'd1', 'd2', 'd3', 'd4', 'd5',
+                                     'a0', 'a1', 'a2', 'a3', 'a4', 'a6', 'a7', 'sr'],
+                        'memory_reads': [
+                            {'base_register': reg, 'offset': 0, 'size': size}
+                            for reg, size in (('a0', 28), ('a1', 40), ('a7', 6))],
+                        'custom_registers': [0xA0, 0xA2, 0xA4, 0xA6, 0xA8,
+                                             'DMACONR', 'INTENAR', 'INTREQR']}}
+        if pc != 0x58298:
+            item['avoid_breakpoint_stable_keys'] = ['s0:00000298:instruction']
+        if pc in (0x582BC, 0x582BE):
+            item['memory_access_watch'] = {'address': 0xDFF0A0 if pc == 0x582BC else 0xDFF0A4,
+                'length': 4 if pc == 0x582BC else 2, 'engine': 'cpu',
+                'access': 'write', 'wait_seconds': 10}
+            item['access_writer_stable_key'] = item['breakpoint_stable_key']
+        additions.append(item)
+    phases = result['phases']
+    index = next(i for i, p in enumerate(phases) if p['name'] == 'replacement_tick_body')+1
+    phases[index:index] = additions
+    result.update(identifier='foft-original-music-five-note-start',
+        description='Normal bank-5 first pattern note, LC/LEN publications, voice fields and synthetic 68000 SR/PC return frame. No forced state or audible-output claim.')
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--stage', choices=('load', 'voice', 'voice-dma'), default='load')
+    parser.add_argument('--stage', choices=('load', 'voice', 'voice-dma', 'note-start'), default='load')
     args = parser.parse_args()
     scenario = {'load': build_scenario, 'voice': build_voice_scenario,
-                'voice-dma': build_voice_dma_scenario}[args.stage]()
+                'voice-dma': build_voice_dma_scenario,
+                'note-start': build_note_start_scenario}[args.stage]()
     args.output.write_text(json.dumps(scenario, indent=2)+'\n')
 
 
