@@ -9,7 +9,11 @@ from pathlib import Path
 from .foft_approach_scenario import build_scenario as approach_scenario
 
 
-def build_scenario():
+def build_scenario(*, choice=9):
+    if type(choice) is not int or choice not in (9, 17):
+        raise ValueError('Only the two source-proved resource-five menu choices are supported')
+    subsong = {9: 1, 17: 0}[choice]
+    choice_name = 'choice_nine' if choice == 9 else 'choice_seventeen'
     result = approach_scenario()
     result['phases'] = result['phases'][:8]
     result['input_events'] = result['input_events'][:3]
@@ -22,11 +26,11 @@ def build_scenario():
             'wait_seconds': 120, 'capture': {'registers': ['d0', 'd1', 'a0', 'a1', 'a3'],
                                            'memory_reads': list(reads)}}
 
-    selection = read(0x46DDA, 2, expect_hex='0009')
+    selection = read(0x46DDA, 2, expect_hex=f'{choice:04x}')
     work = read(0x46DCA, 16)
-    goal = phase('choice_nine', 0x46F50, [read(0x46DDA, 2)])
+    goal = phase(choice_name, 0x46F50, [read(0x46DDA, 2)])
     goal.update(occurrences=128, max_frames=512,
-                until_memory={'address': 0x46DDA, 'size': 2, 'expect_hex': '0009'})
+                until_memory={'address': 0x46DDA, 'size': 2, 'expect_hex': f'{choice:04x}'})
     result['phases'].extend([
         phase('music_menu_entry', 0x46DDC),
         phase('disc_prompt_wait', 0x46E2A),
@@ -35,7 +39,7 @@ def build_scenario():
         goal,
         phase('choice_settled', 0x46F50, [selection]),
         phase('load_selected_resource', 0x46F7A,
-              [selection, read(0x46FEA, 2, expect_hex='0001')]),
+              [selection, read(0x46FEA, 2, expect_hex=f'{subsong:04x}')]),
         {**phase('selected_descriptor', 0x46D58),
          'loaded_member': {'action': 'begin', 'member_id': 'music-5', 'descriptor_register': 'a0'}},
         phase('descriptor_copied', 0x46D5E, [work]),
@@ -62,10 +66,10 @@ def build_scenario():
         for a, b, key in (
             ('after_panel_frame', 'music_menu_entry', 'key 95'),
             ('disc_prompt_wait', 'music_choices', 'key 64'),
-            ('menu_neutral', 'choice_nine', 'key 77'),
+            ('menu_neutral', choice_name, 'key 77'),
             ('choice_settled', 'load_selected_resource', 'key 68'))])
     result.update(identifier='foft-original-music-five-load',
-        description='Cold normal HELP/Space/down-to-choice-9/Return; compare the complete canonical replacement bank before initialization, then follow accepted replacement start/tick code and IRQ return. No audible playback claim.')
+        description=f'Cold normal HELP/Space/down-to-choice-{choice}/Return; compare the complete canonical replacement bank before initialization, then follow accepted replacement start/tick code and IRQ return. No audible playback claim.')
     return result
 
 
@@ -205,15 +209,54 @@ def build_note_producer_scenario():
     return result
 
 
+def build_loop_repeat_scenario(*, choice=17):
+    """Wait for a normal phase-one looped receiver, then follow its own return."""
+    result = build_scenario(choice=choice)
+    for name, pc in (
+        ('loop_ready_entry', 0x5841E), ('loop_dma_enable', 0x5843E),
+        ('loop_phase_decremented', 0x58446), ('loop_repeat_selected', 0x5844E),
+        ('loop_lc_write', 0x58456), ('loop_len_write', 0x58458),
+        ('loop_repeat_installed', 0x5845E), ('loop_callback_return', 0x583EC),
+    ):
+        item = {'name': name, 'runtime_member_id': 'music-5',
+            'breakpoint_stable_key': f's0:{pc-0x58000:08X}:instruction',
+            'wait_seconds': 30,
+            'capture': {'registers': ['d0', 'd1', 'a0', 'a1', 'a2', 'a3', 'a6', 'a7', 'sr'],
+                'memory_reads': [{'base_register': r, 'offset': 0, 'size': n}
+                                 for r, n in (('a2', 28), ('a3', 40), ('a7', 4))],
+                'custom_registers': [off for channel in range(4)
+                                     for off in (0xA0+channel*16, 0xA2+channel*16, 0xA4+channel*16)]
+                                    + ['DMACONR', 'INTENAR', 'INTREQR']}}
+        if name == 'loop_ready_entry':
+            item.update(wait_seconds=90 if choice == 17 else 30, occurrences=32,
+                max_frames=1800 if choice == 17 else 128, capture_first=True,
+                until_memory={'base_register': 'a3', 'offset': 6, 'size': 2, 'expect_hex': '0001'})
+        else:
+            item['avoid_breakpoint_stable_keys'] = ['s0:0000041E:instruction']
+            if name != 'loop_callback_return':
+                item['avoid_breakpoint_stable_keys'].append('s0:000003EC:instruction')
+        if name in ('loop_dma_enable', 'loop_lc_write', 'loop_len_write'):
+            item['memory_access_watch'] = {'address': 0xDFF096 if name == 'loop_dma_enable'
+                else {'base_register': 'a1', 'offset': 4 if name == 'loop_len_write' else 0},
+                'length': 4 if name == 'loop_lc_write' else 2,
+                'engine': 'cpu', 'access': 'write', 'wait_seconds': 10}
+            item['access_writer_stable_key'] = item['breakpoint_stable_key']
+        result['phases'].append(item)
+    result.update(identifier='foft-original-music-five-loop-repeat',
+        description='Normal bank-5 phase-one looped callback through DMA enable, repeat pointer/length installation and its own return. Receiver-relative bounded wait; no voice/phase injection or audible-output claim.')
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--stage', choices=('load', 'voice', 'voice-dma', 'note-start', 'note-producer'), default='load')
+    parser.add_argument('--stage', choices=('load', 'voice', 'voice-dma', 'note-start', 'note-producer', 'loop-repeat'), default='load')
     args = parser.parse_args()
     scenario = {'load': build_scenario, 'voice': build_voice_scenario,
                 'voice-dma': build_voice_dma_scenario,
                 'note-start': build_note_start_scenario,
-                'note-producer': build_note_producer_scenario}[args.stage]()
+                'note-producer': build_note_producer_scenario,
+                'loop-repeat': build_loop_repeat_scenario}[args.stage]()
     args.output.write_text(json.dumps(scenario, indent=2)+'\n')
 
 

@@ -151,8 +151,8 @@ call/return, and qualified DMA/VOL/PER writes. A later two-file bus interval
 independently verifies 134 contiguous channel-zero WORD reads from the existing
 sample asset, offsets 136..402. The generic record projector reuses member-owned
 types and bounded record bindings; no bank-9 layout or new code seed is borrowed.
-The distinct remaining producer observation is the first note's `$58298` LC/LEN
-programmer and 68000 return. Full sample completion, other voices/targets,
+That producer is now observed through the [first-note LC/LEN programmer and
+68000 return](foft-bank5-note-start.md), and the [map/track producer](foft-bank5-map-track-note.md). Full sample completion, other voices/targets,
 continuous lifetime and audible output remain unproved.
 
 In the original main/initial-bank context, the actual indirect calls at `$E80E`
@@ -294,5 +294,18 @@ and reloaded header, note snapshot, unsigned volume arithmetic and tail-branch
 arguments. The original 35 anchors and captures repeat exactly. Split-read
 projection reuses the existing capture budget and changes no output bytes. The
 next distinct replacement-bank branch is looped-voice repeat setup at
-`$58420`/`$58456`/`$58458`; broader mutable-map writes, pattern domains and
+`$5841E`/`$58456`/`$58458`; broader mutable-map writes, pattern domains and
 audible drain remain open rather than inferred from this first-note chain.
+
+The [natural bank-5 repeat observation](foft-bank5-loop-repeat.md) now checks
+index 17/subsong 0, receiver row/channel 2, header row 3, the existing head/repeat
+assets and the actual `$5841E` → `$58456/$58458` → `$583EC` invocation. Phase
+1 becomes zero then FFFF, with every other declared voice field retained across
+samples. Actual writer order and complete LC/LEN readbacks are kept separate
+from a new enable edge, the unretained LC low-WORD event, internal Paula reload,
+repeat DMA fetch or audible output. A shorter index-9 control missed the entry
+and remains a bounded negative. The representative producer/repeat question is
+coherent; next prioritize the [object-state/model-header/packed callback
+boundary](foft-next-rendering-boundary.md), preserving the four unresolved native
+model-derived target/count/transport obligations rather than claiming audio
+evidence closed them.

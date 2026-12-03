@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "kind": "foft_bank5_loop_repeat_observation",
+  "scope": "one_natural_looped_callback_invocation",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "recipe_sha256": "6d79e05314b62bccfdaa14a1701c6735f7aca45edf11c68e66ef0ef39bccdd97",
+  "phases_hit": 32,
+  "member_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+  "load_epoch": 1,
+  "visits_to_phase_one_goal": 2,
+  "menu_choice": 17,
+  "subsong": 0,
+  "receiver": {
+    "layout_id": "foft-bank5-voices",
+    "type_name": "Bank5Voice",
+    "binding_id": "foft-bank5-voices:0:160:custom_struct:Bank5Voice",
+    "record_index": 2,
+    "record_count": 4,
+    "stride": 40,
+    "source_offset": 584,
+    "address": 361032,
+    "size": 40,
+    "scope": "declared_record_match",
+    "allocation_lifetime_proved": false
+  },
+  "instrument": {
+    "layout_id": "foft-bank5-instruments",
+    "type_name": "AudioInstrument",
+    "binding_id": "foft-bank5-instruments:0:196:custom_struct:AudioInstrument",
+    "record_index": 3,
+    "record_count": 7,
+    "stride": 28,
+    "source_offset": 5716,
+    "address": 366164,
+    "size": 28,
+    "scope": "declared_record_match",
+    "allocation_lifetime_proved": false
+  },
+  "receiver_schema_sha256": "ea7692af5ddf9d3a53c671aee4a1bedc7d2078d3bca1695b5f9c0064a05664b3",
+  "instrument_schema_sha256": "12c914b2d9089b5194a945685809f74c31a0e49de90e534a5d5ac195956558dc",
+  "head": {
+    "source_offset": 5830,
+    "size": 1992,
+    "runtime_base": 366278,
+    "asset_name": "bank5Sample2_7",
+    "sha256": "40ad9b1c2d67870985042bc62919a85d01ead5f9e664a638f255c31843ea5fe8"
+  },
+  "repeat": {
+    "source_offset": 7822,
+    "size": 6130,
+    "runtime_base": 368270,
+    "asset_name": "bank5Repeat2_7",
+    "sha256": "9d799bfa966dd89a24af6eba21e4567e60a464ec201d1e4329dc5855cbf22067"
+  },
+  "proof": {
+    "channel": 2,
+    "phase_sequence": [
+      1,
+      1,
+      0,
+      65535,
+      65535,
+      65535,
+      65535,
+      65535
+    ],
+    "callback": 361502,
+    "callback_return": 361452,
+    "entry_sp": 45944,
+    "returned_sp": 45948,
+    "voice_fields_except_phase_retained": {
+      "dma_mask": 4,
+      "irq_mask": 512,
+      "custom_offset": 192,
+      "base_period": 378,
+      "volume": 31,
+      "update_callback": 361502,
+      "instrument_pointer": 366164,
+      "period_slide_offset": 0,
+      "volume_step_interval": 0,
+      "volume_step_delta": 0,
+      "volume_step_countdown": 0,
+      "hold_ticks": 58,
+      "initial_period_steps_left": 65535,
+      "initial_period_step": 0,
+      "alternating_period_steps_left": 0,
+      "period_modulation_offset": 0,
+      "alternating_period_step": 0
+    },
+    "actual_source_qualified_accesses": [
+      {
+        "pc": 361534,
+        "addr": 14676118,
+        "size": 2,
+        "value": 32772,
+        "cck": 288183815
+      },
+      {
+        "pc": 361558,
+        "addr": 14676160,
+        "size": 2,
+        "value": 5,
+        "cck": 288183854
+      },
+      {
+        "pc": 361560,
+        "addr": 14676164,
+        "size": 2,
+        "value": 3065,
+        "cck": 288183866
+      }
+    ],
+    "head_to_repeat_register_transition": true,
+    "repeat_length_words": 3065,
+    "dma_enabled_at_entry_and_return": [
+      true,
+      true
+    ],
+    "fresh_dma_enable_edge_verified": false,
+    "both_lc_bus_words_independently_observed": false,
+    "working_pointer_reload_or_dma_reads_verified": false,
+    "audible_output_verified": false,
+    "all_callbacks_or_continuous_preservation_proved": false
+  },
+  "disk_verification_claimed": false
+}

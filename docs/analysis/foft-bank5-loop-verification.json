@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "kind": "foft_bank5_loop_repeat_build_and_evidence_verification",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "framework_commit": "f285bb6a63854eba7922458d4cf67b3c2f90487c",
+  "regeneration": {
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true
+    },
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true
+    }
+  },
+  "native_and_vasm_exact": true,
+  "shared_music9_from_main": true,
+  "direct_placements": 4,
+  "embedded_placements": 1,
+  "coverage_complete": true,
+  "regenerated_sectors": 287,
+  "whole_ipf_exact": true,
+  "ipf_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+  "unchanged_incbin_assets": 37,
+  "normal_public_target_builds_exact": true,
+  "target_exports_changed": false,
+  "runtime_scope": "one original-media resource-five/subsong-zero looped invocation",
+  "successful_anchors": 32,
+  "rebuilt_media_execution_verified": false,
+  "audible_output_verified": false,
+  "first_bounded_attempt": {
+    "menu_choice": 9,
+    "subsong": 1,
+    "phase": "loop_ready_entry",
+    "status": "not_hit",
+    "termination": "frame_budget_exhausted",
+    "first_frame": 2742,
+    "frame_limit": 2870,
+    "entry_visits_observed": 0,
+    "repeat_verified": false,
+    "recipe_sha256": "d6bcc3a3cd17873932aff7e5bd135a84aed095b6f0c6d0d686afa6589a2ec71e",
+    "private_result_sha256": "82010c6b398bc3edbbed0ebf6d6112a242c2057e55d59c2507322d1a65309d69",
+    "limit": "No entry in this 128-frame window; not a claim about the complete subsong."
+  },
+  "tests": {
+    "passed": 1700,
+    "optional_skipped": 2,
+    "preexisting_missing_plan_excluded": 1,
+    "excluded_test": "tests/test_foft_resource5.py::test_review_plan_is_inert_and_qualified_prefix_remains_owner_scoped",
+    "historical_scalar_footprint_and_alias_org": "not fixed or reclassified"
+  },
+  "private_verifier_result_sha256": "1cbeb77e56209d8e3c7ae8c5e526a94d084823e2a3b1953ebf9afaba3fbd3896",
+  "private_positive_result_sha256": "82c5acf6298a72d3cc41572f7c8479d1eda8c90e7346b7aa4eff44b79373fbc0"
+}

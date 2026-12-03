@@ -16,8 +16,9 @@ def summarize(document, recipe_bytes):
     return _summarize(document, recipe_bytes, build_scenario(), 0x11AE)
 
 
-def _summarize(document, recipe_bytes, expected_recipe, terminal_offset):
-    base = build_scenario()
+def _summarize(document, recipe_bytes, expected_recipe, terminal_offset, *, choice=9):
+    base = build_scenario(choice=choice)
+    subsong = {9: 1, 17: 0}[choice]
     recipe = json.loads(recipe_bytes)
     # A known continuation may observe inside a tick, before its normal return.
     # Every protected phase must still occur unchanged, exactly once, in order.
@@ -83,14 +84,14 @@ def _summarize(document, recipe_bytes, expected_recipe, terminal_offset):
             or begin['destination_sha256_before_load'] == BANK_SHA256):
         raise ValueError('Replacement identity, change or load epoch is not established')
     if (register('load_selected_resource', 'd0') & 0xFFFF != 5
-            or register('replacement_before_init', 'd0') & 0xFF != 1
-            or register('replacement_initializer', 'd0') & 0xFF != 1
+            or register('replacement_before_init', 'd0') & 0xFF != subsong
+            or register('replacement_initializer', 'd0') & 0xFF != subsong
             or register('selected_descriptor', 'a0') != 0x403F0
             or register('selected_descriptor', 'a1') != 0x46DCA
             or register('selected_descriptor', 'a3') != 0x46DCA
             or register('selected_descriptor', 'd1') & 0xFFFF != 15
-            or memory('replacement_before_init', 0x46DDA, 2) != b'\x00\x09'
-            or memory('load_selected_resource', 0x46FEA, 2) != b'\x00\x01'):
+            or memory('replacement_before_init', 0x46DDA, 2) != choice.to_bytes(2, 'big')
+            or memory('load_selected_resource', 0x46FEA, 2) != subsong.to_bytes(2, 'big')):
         raise ValueError('Normal choice/subsong/descriptor contract differs')
     def work(name):
         raw = memory(name, 0x46DCA, 16)
@@ -133,8 +134,8 @@ def _summarize(document, recipe_bytes, expected_recipe, terminal_offset):
         'runtime_base': 0x58000, 'runtime_end': 0x5F38A,
         'previous_destination_sha256': begin['destination_sha256_before_load'],
         'descriptor_runtime_address': 0x403F0, 'copied_reader_fields': copied,
-        'returned_reader_fields': returned, 'menu_choice': 9, 'subsong': 1,
-        'initializer_subsong_argument_low_byte': 1,
+        'returned_reader_fields': returned, 'menu_choice': choice, 'subsong': subsong,
+        'initializer_subsong_argument_low_byte': subsong,
         'replacement_code': code, 'normal_tick_return_pc': 0x10920,
         'guest_memory_writes': 0, 'guest_register_writes': 0,
         'media_rebuild_verified_by_this_run': False, 'audible_playback_verified': False,

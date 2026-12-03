@@ -102,11 +102,11 @@ alias/ORG issues remain separate and are not claimed fixed.
 
 ## Next material branch
 
-The next distinct bank-5 path is `Bank5UpdateLoopedVoice` `$58420`. Existing
+The next distinct bank-5 path is `Bank5UpdateLoopedVoice` `$5841E`. Existing
 physical headers at `$59654` and `$59670` have nonzero WORD `volume_delta` and
 3,065-WORD repeats; this is a source-backed reason to look for that callback,
 not proof that a given natural replay selects either one. Extend the same normal
-load replay to an actual `$58420` entry, identify its A3 voice/A2 instrument/A1
+load replay to an actual `$5841E` entry, identify its A3 voice/A2 instrument/A1
 channel through the existing types, then follow its ordinary phase progression
 to repeat LC/LEN at `$58456/$58458` and return `$583EC`. Keep first-enable and
 repeat-pointer installation on separate callback invocations. Do not force a
@@ -116,3 +116,9 @@ Mutable-map writes at `$59282`, wider pattern-index ranges, other banks/subsongs
 all-callback closure, continuous alias/IRQ preservation and audible drain remain
 independent obligations. The first note's LC low-WORD bus event also remains
 explicitly unretained; the complete pointer readback is not relabeled as it.
+
+The [subsequent natural repeat observation](foft-bank5-loop-repeat.md) now
+checks that callback on channel 2, including its own phase-one LC/LEN installation
+and return. The corrected entry is `$5841E`, not the operand WORD `$58420`
+previously cited as a next-step coordinate. See the linked synthesis for the
+distinct subsong route and the remaining hardware/audible limits.
