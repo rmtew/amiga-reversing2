@@ -1,0 +1,759 @@
+{
+  "schema": "foft-staged-drone-activation-v1",
+  "runtime_release": "1.3.0",
+  "revision": "7647ec33a47186ad7eff1f4ab6267e824fd452a28f4ddadb1f2e7dc984f487ab",
+  "baseline_receipt_sha256": "3b210443dd197685230753fcbec7e46266a8ca51df176a23938a224091fb35c0",
+  "member_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "control": {
+    "origin": "unedited_checkpoint_resume",
+    "tertiary_type": -1,
+    "stock": 0,
+    "selection": 4,
+    "observed_dispatch_d0_low_word": 65535,
+    "outcome": "negative-type rejection; not installed-type-6 stock-zero control",
+    "phases": [
+      {
+        "name": "docked_checkpoint_ready",
+        "source_key": "s0:000002A0:instruction",
+        "status": "hit",
+        "frame": 2228,
+        "cck": 158304640
+      },
+      {
+        "name": "docked_transition_settled",
+        "source_key": "s0:000002A0:instruction",
+        "status": "hit",
+        "frame": 2229,
+        "cck": 158375685
+      },
+      {
+        "name": "panel_departure",
+        "source_key": "s0:000064E0:instruction",
+        "status": "hit",
+        "frame": 2231,
+        "cck": 158517693
+      },
+      {
+        "name": "flight_checkpoint_ready",
+        "source_key": "s0:000002A0:instruction",
+        "status": "hit",
+        "frame": 2501,
+        "cck": 177741540
+      },
+      {
+        "name": "tertiary_selected",
+        "source_key": "s0:00000E28:instruction",
+        "status": "hit",
+        "frame": 2505,
+        "cck": 178036807
+      },
+      {
+        "name": "selection_key_released",
+        "source_key": "s0:000002A0:instruction",
+        "status": "hit",
+        "frame": 2509,
+        "cck": 178321519
+      },
+      {
+        "name": "activation_dispatch",
+        "source_key": "s0:0002CEF2:instruction",
+        "status": "hit",
+        "frame": 2516,
+        "cck": 178821023
+      },
+      {
+        "name": "empty_tertiary_test",
+        "source_key": "s0:0002CF38:instruction",
+        "status": "hit",
+        "frame": 2516,
+        "cck": 178821142
+      },
+      {
+        "name": "empty_dispatch_return",
+        "source_key": "s0:0002CF40:instruction",
+        "status": "hit",
+        "frame": 2516,
+        "cck": 178821147
+      },
+      {
+        "name": "control_fire_released",
+        "source_key": "s0:000002A0:instruction",
+        "status": "hit",
+        "frame": 2517,
+        "cck": 178889718
+      }
+    ]
+  },
+  "equipped": {
+    "origin": "edited_state_experiment",
+    "edit": {
+      "field": "gCreditBalance",
+      "before": 150,
+      "after": 3000,
+      "guest_scalar_writes": 1,
+      "guest_register_writes": 0,
+      "entity_injection": false
+    },
+    "purchase": {
+      "credits_after": 980,
+      "tertiary_type": 6,
+      "stock_after": 2
+    },
+    "deployment": {
+      "frame": 2915,
+      "entry_count": 5,
+      "state_byte_offset": 100,
+      "state_address": 321660,
+      "local_position": [
+        457,
+        400,
+        256
+      ],
+      "view_origin_words": [
+        2594,
+        200,
+        26336
+      ],
+      "view_origin_source": 62902,
+      "category": 8,
+      "model_pointer": 170774,
+      "orientation_address": 178630,
+      "orientation_words": [
+        0,
+        0,
+        0,
+        13,
+        8
+      ],
+      "action_address": 322940,
+      "action_words": [
+        0,
+        0,
+        0,
+        20,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "stock_after": 1,
+      "count_after": 6,
+      "active_word_after": 65280,
+      "target_view_key": 65535,
+      "saved_offset_after": 100,
+      "request_after_return": 0
+    },
+    "clean_baseline_reload": {
+      "status": "restored",
+      "receipt_sha256": "3b210443dd197685230753fcbec7e46266a8ca51df176a23938a224091fb35c0",
+      "snapshot_sha256": "36c745f89c3af5574cceae1eb62c5b1ba732a5fb499e2a7306c818f92b3785c2",
+      "root_verification": "inherited_from_saved_execution",
+      "reverse_anchor": "after_state_load",
+      "replay_across_load": false,
+      "credit_balance": 150,
+      "guest_memory_writes_after_reload": 0,
+      "snapshot_unchanged": true
+    },
+    "phases": [
+      {
+        "name": "docked_checkpoint_ready",
+        "source_key": "s0:000002A0:instruction",
+        "status": "hit",
+        "frame": 2228,
+        "cck": 158304640
+      },
+      {
+        "name": "docked_transition_settled",
+        "source_key": "s0:000002A0:instruction",
+        "status": "hit",
+        "frame": 2229,
+        "cck": 158375685
+      },
+      {
+        "name": "edi_entry",
+        "source_key": "s0:0002F7BE:instruction",
+        "status": "hit",
+        "frame": 2255,
+        "cck": 160222407
+      },
+      {
+        "name": "edi_ready",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2261,
+        "cck": 160690025
+      },
+      {
+        "name": "galnet_entry_char_1",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2263,
+        "cck": 160826739
+      },
+      {
+        "name": "galnet_entry_key_up_1",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2269,
+        "cck": 161232697
+      },
+      {
+        "name": "galnet_entry_char_2",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2271,
+        "cck": 161369832
+      },
+      {
+        "name": "galnet_entry_key_up_2",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2276,
+        "cck": 161773196
+      },
+      {
+        "name": "galnet_entry_char_3",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2278,
+        "cck": 161909946
+      },
+      {
+        "name": "galnet_entry_key_up_3",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2284,
+        "cck": 162315453
+      },
+      {
+        "name": "galnet_entry",
+        "source_key": "s0:0002FB26:instruction",
+        "status": "hit",
+        "frame": 2286,
+        "cck": 162453247
+      },
+      {
+        "name": "galnet_logon_ready",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2292,
+        "cck": 162899661
+      },
+      {
+        "name": "new_user_name_char_1",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2294,
+        "cck": 163036779
+      },
+      {
+        "name": "new_user_name_key_up_1",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2300,
+        "cck": 163441906
+      },
+      {
+        "name": "new_user_name_char_2",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2302,
+        "cck": 163578859
+      },
+      {
+        "name": "new_user_name_key_up_2",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2307,
+        "cck": 163983039
+      },
+      {
+        "name": "new_user_name_char_3",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2309,
+        "cck": 164119500
+      },
+      {
+        "name": "new_user_name_key_up_3",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2315,
+        "cck": 164524676
+      },
+      {
+        "name": "new_user_name_char_4",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2317,
+        "cck": 164662059
+      },
+      {
+        "name": "new_user_name_key_up_4",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2323,
+        "cck": 165067324
+      },
+      {
+        "name": "new_user_name",
+        "source_key": "s0:0002FB86:instruction",
+        "status": "hit",
+        "frame": 2397,
+        "cck": 170321127
+      },
+      {
+        "name": "name_ready",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2400,
+        "cck": 170591071
+      },
+      {
+        "name": "new_game_choice_char_1",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2402,
+        "cck": 170728195
+      },
+      {
+        "name": "new_game_choice_key_up_1",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2408,
+        "cck": 171133174
+      },
+      {
+        "name": "new_game_choice_char_2",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2410,
+        "cck": 171269995
+      },
+      {
+        "name": "new_game_choice_key_up_2",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2416,
+        "cck": 171676712
+      },
+      {
+        "name": "new_game_choice_char_3",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2418,
+        "cck": 171813772
+      },
+      {
+        "name": "new_game_choice_key_up_3",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2423,
+        "cck": 172217032
+      },
+      {
+        "name": "new_game_choice_char_4",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2425,
+        "cck": 172354383
+      },
+      {
+        "name": "new_game_choice_key_up_4",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2431,
+        "cck": 172759072
+      },
+      {
+        "name": "new_game_choice",
+        "source_key": "s0:0002FD5E:instruction",
+        "status": "hit",
+        "frame": 2480,
+        "cck": 176265540
+      },
+      {
+        "name": "identity_without_reset",
+        "source_key": "s0:0002FBBA:instruction",
+        "status": "hit",
+        "frame": 2482,
+        "cck": 176400466
+      },
+      {
+        "name": "galnet_commands_ready",
+        "source_key": "s0:0002FC66:instruction",
+        "status": "hit",
+        "frame": 2535,
+        "cck": 180116803
+      },
+      {
+        "name": "standard_market_entry",
+        "source_key": "s0:000316AA:instruction",
+        "status": "hit",
+        "frame": 2537,
+        "cck": 180259047
+      },
+      {
+        "name": "standard_market_ready",
+        "source_key": "s0:000316C4:instruction",
+        "status": "hit",
+        "frame": 2544,
+        "cck": 180755789
+      },
+      {
+        "name": "central_stores_entry",
+        "source_key": "s0:00031B04:instruction",
+        "status": "hit",
+        "frame": 2546,
+        "cck": 180897916
+      },
+      {
+        "name": "central_stores_ready",
+        "source_key": "s0:00031B16:instruction",
+        "status": "hit",
+        "frame": 2552,
+        "cck": 181324917
+      },
+      {
+        "name": "weaponry_entry",
+        "source_key": "s0:00031B4C:instruction",
+        "status": "hit",
+        "frame": 2553,
+        "cck": 181457595
+      },
+      {
+        "name": "weaponry_ready",
+        "source_key": "s0:00031B5E:instruction",
+        "status": "hit",
+        "frame": 2560,
+        "cck": 181911994
+      },
+      {
+        "name": "drone_menu_entry",
+        "source_key": "s0:000326D8:instruction",
+        "status": "hit",
+        "frame": 2562,
+        "cck": 182047103
+      },
+      {
+        "name": "drone_menu_ready",
+        "source_key": "s0:000326E8:instruction",
+        "status": "hit",
+        "frame": 2568,
+        "cck": 182521191
+      },
+      {
+        "name": "purchase_entry",
+        "source_key": "s0:000326FA:instruction",
+        "status": "hit",
+        "frame": 2570,
+        "cck": 182656317
+      },
+      {
+        "name": "funds_debited",
+        "source_key": "s0:00032752:instruction",
+        "status": "hit",
+        "frame": 2570,
+        "cck": 182656481
+      },
+      {
+        "name": "slot_prompt_ready",
+        "source_key": "s0:0003275A:instruction",
+        "status": "hit",
+        "frame": 2574,
+        "cck": 182939589
+      },
+      {
+        "name": "empty_tertiary_selected",
+        "source_key": "s0:00032800:instruction",
+        "status": "hit",
+        "frame": 2576,
+        "cck": 183073938
+      },
+      {
+        "name": "purchase_returned",
+        "source_key": "s0:00031B4C:instruction",
+        "status": "hit",
+        "frame": 2576,
+        "cck": 183074075
+      },
+      {
+        "name": "weaponry_after_purchase_ready",
+        "source_key": "s0:00031B5E:instruction",
+        "status": "hit",
+        "frame": 2579,
+        "cck": 183259193
+      },
+      {
+        "name": "exit_weaponry",
+        "source_key": "s0:00031B04:instruction",
+        "status": "hit",
+        "frame": 2581,
+        "cck": 183394559
+      },
+      {
+        "name": "exit_weaponry_released",
+        "source_key": "s0:00031B16:instruction",
+        "status": "hit",
+        "frame": 2583,
+        "cck": 183552386
+      },
+      {
+        "name": "exit_central",
+        "source_key": "s0:000316AA:instruction",
+        "status": "hit",
+        "frame": 2585,
+        "cck": 183687029
+      },
+      {
+        "name": "exit_central_released",
+        "source_key": "s0:000316C4:instruction",
+        "status": "hit",
+        "frame": 2588,
+        "cck": 183886435
+      },
+      {
+        "name": "exit_market",
+        "source_key": "s0:0002FC66:instruction",
+        "status": "hit",
+        "frame": 2591,
+        "cck": 184145485
+      },
+      {
+        "name": "exit_market_released",
+        "source_key": "s0:0002FC66:instruction",
+        "status": "hit",
+        "frame": 2594,
+        "cck": 184308832
+      },
+      {
+        "name": "galnet_quit",
+        "source_key": "s0:000315C2:instruction",
+        "status": "hit",
+        "frame": 2596,
+        "cck": 184451193
+      },
+      {
+        "name": "edi_after_net_ready",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2598,
+        "cck": 184596631
+      },
+      {
+        "name": "quit_char_1",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2599,
+        "cck": 184731562
+      },
+      {
+        "name": "quit_key_up_1",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2605,
+        "cck": 185137613
+      },
+      {
+        "name": "quit_char_2",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2607,
+        "cck": 185274733
+      },
+      {
+        "name": "quit_key_up_2",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2613,
+        "cck": 185679916
+      },
+      {
+        "name": "quit_char_3",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2615,
+        "cck": 185817223
+      },
+      {
+        "name": "quit_key_up_3",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2620,
+        "cck": 186220889
+      },
+      {
+        "name": "quit_char_4",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2622,
+        "cck": 186358054
+      },
+      {
+        "name": "quit_key_up_4",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2628,
+        "cck": 186762833
+      },
+      {
+        "name": "edi_quit",
+        "source_key": "s0:0002FB04:instruction",
+        "status": "hit",
+        "frame": 2630,
+        "cck": 186900785
+      },
+      {
+        "name": "docked_after_quit",
+        "source_key": "s0:000002A0:instruction",
+        "status": "hit",
+        "frame": 2637,
+        "cck": 187366563
+      },
+      {
+        "name": "purchased_departure",
+        "source_key": "s0:000064E0:instruction",
+        "status": "hit",
+        "frame": 2639,
+        "cck": 187506499
+      },
+      {
+        "name": "purchased_flight_ready",
+        "source_key": "s0:000002A0:instruction",
+        "status": "hit",
+        "frame": 2896,
+        "cck": 205833876
+      },
+      {
+        "name": "tertiary_selected",
+        "source_key": "s0:00000E28:instruction",
+        "status": "hit",
+        "frame": 2903,
+        "cck": 206301814
+      },
+      {
+        "name": "selection_key_released",
+        "source_key": "s0:000002A0:instruction",
+        "status": "hit",
+        "frame": 2908,
+        "cck": 206646591
+      },
+      {
+        "name": "activation_dispatch",
+        "source_key": "s0:0002CEF2:instruction",
+        "status": "hit",
+        "frame": 2915,
+        "cck": 207153643
+      },
+      {
+        "name": "type6_dispatch_call",
+        "source_key": "s0:0002CF4E:instruction",
+        "status": "hit",
+        "frame": 2915,
+        "cck": 207153789
+      },
+      {
+        "name": "type6_entry",
+        "source_key": "s0:0002D65E:instruction",
+        "status": "hit",
+        "frame": 2915,
+        "cck": 207153797
+      },
+      {
+        "name": "type6_slot_selected",
+        "source_key": "s0:0002D690:instruction",
+        "status": "hit",
+        "frame": 2915,
+        "cck": 207153885
+      },
+      {
+        "name": "type6_state_initialized",
+        "source_key": "s0:0002D6E6:instruction",
+        "status": "hit",
+        "frame": 2915,
+        "cck": 207154000
+      },
+      {
+        "name": "type6_orientation_initialized",
+        "source_key": "s0:0002D708:instruction",
+        "status": "hit",
+        "frame": 2915,
+        "cck": 207154054
+      },
+      {
+        "name": "type6_action_initialized",
+        "source_key": "s0:0002D71C:instruction",
+        "status": "hit",
+        "frame": 2915,
+        "cck": 207154107
+      },
+      {
+        "name": "type6_published",
+        "source_key": "s0:0002D732:instruction",
+        "status": "hit",
+        "frame": 2915,
+        "cck": 207154139
+      },
+      {
+        "name": "type6_after_sound_reload",
+        "source_key": "s0:0002D74E:instruction",
+        "status": "hit",
+        "frame": 2915,
+        "cck": 207154197
+      },
+      {
+        "name": "type6_dispatch_return",
+        "source_key": "s0:0002CF50:instruction",
+        "status": "hit",
+        "frame": 2915,
+        "cck": 207154261
+      },
+      {
+        "name": "type6_model_call",
+        "source_key": "s0:0000E00E:instruction",
+        "status": "not_hit",
+        "frame": 3171,
+        "cck": 225310540
+      }
+    ]
+  },
+  "bounded_negative": {
+    "phase": "type6_model_call",
+    "pc": 59406,
+    "register": "A1",
+    "requested_visits": 128,
+    "observed_visits": 0,
+    "frame_budget": 256,
+    "start_frame": 2915,
+    "end_frame": 3171,
+    "result": "frame_budget_exhausted",
+    "claim": "No E80E visit at all in this interval; no proof that Drone draw code ran or could never run."
+  },
+  "recipe_scope": "Published equipped recipe is the verified prefix through dispatch return, extracted without code-byte goal or raw captures. The longer private run included a unique 64-byte pinned receiver comparison and two subsequent return phases, neither reached. Standalone termination of the shortened prefix was not rerun.",
+  "new_source_build_or_disk_proof": false,
+  "game_source_assets_and_exports_changed": false,
+  "limits": [
+    "Staged funding is not naturally earned credit or natural purchase reachability.",
+    "Endpoint row agreement across PlaySound is not continuous write exclusion.",
+    "One row-5 witness does not prove global counts or orientation allocation extent.",
+    "No draw callback admission, visibility, hardware output or whole-callback-set closure."
+  ],
+  "timing": {
+    "runs": [
+      {
+        "scenario_compile_wall_seconds": 440.30427298299765,
+        "emulator_session_wall_seconds": 11.808558017000905
+      },
+      {
+        "scenario_compile_wall_seconds": 1.503725377995579,
+        "emulator_session_wall_seconds": 27.566335600000457
+      }
+    ],
+    "total_wall_seconds": 497.4347742500031,
+    "native_artifacts": 1,
+    "fresh_emulator_per_run": true,
+    "failed_retries": 0
+  }
+}
