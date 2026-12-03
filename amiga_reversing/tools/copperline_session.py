@@ -251,7 +251,8 @@ def compile_scenario(
             validate_action(phase['loaded_member'])
             if (index == 0 or scenario.get('original_media_prefix') != 'foft'
                     or phase.get('occurrences', 1) != 1
-                    or any(k in phase for k in ('memory_access_watch', 'chip_bus_trace', 'until_memory'))):
+                    or any(k in phase for k in ('memory_access_watch', 'chip_bus_trace', 'until_memory',
+                                               'source_window_hashes'))):
                 raise ValueError('Loaded-member observation requires a single canonical natural stop')
         name = phase.get("name")
         if not isinstance(name, str) or not name or name in names:
@@ -266,6 +267,8 @@ def compile_scenario(
                 raise ValueError("Memory access watch requires a canonical source-row phase.")
             if 'chip_bus_trace' in phase:
                 raise ValueError('Chip-bus trace requires a canonical source-row phase.')
+            if 'source_window_hashes' in phase:
+                raise ValueError('Source window hashes require a canonical source-row phase.')
             if "occurrences" in phase or "capture_first" in phase:
                 raise ValueError(
                     "Occurrence capture requires a canonical source-row phase."
@@ -321,6 +324,8 @@ def compile_scenario(
             validate_bus_trace(phase['chip_bus_trace'])
             if 'memory_access_watch' in phase:
                 raise ValueError('Chip-bus trace requires its own canonical source-row phase')
+        if 'source_window_hashes' in phase:
+            validate_bus_trace({'frames': 1, 'wait_seconds': 1, 'ranges': phase['source_window_hashes']})
         if transition not in {"continue", "enter_function"}:
             raise ValueError(
                 "Scenario phase transition must be continue or enter_function."
@@ -343,6 +348,8 @@ def compile_scenario(
                    if 'access_writer_stable_key' in phase else {}),
                 **({'chip_bus_trace': dict(phase['chip_bus_trace'])}
                    if 'chip_bus_trace' in phase else {}),
+                **({'source_window_hashes': phase['source_window_hashes']}
+                   if 'source_window_hashes' in phase else {}),
                 **({"occurrences": occurrences} if "occurrences" in phase else {}),
                 **(
                     {"capture_first": capture_first} if "capture_first" in phase else {}

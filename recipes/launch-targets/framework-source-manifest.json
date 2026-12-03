@@ -593,18 +593,18 @@
     },
     {
       "path": "amiga_reversing/tools/copperline_coverage.py",
-      "size": 6305,
-      "sha256": "c5d6453a13a1ec271293714ea84d14310a1fcda8e7c4978eeb84f91f85b34a79"
+      "size": 8040,
+      "sha256": "c29ebbe8cf810ce45fbaa5cf2d516c36167f3afb9086210b919889b492115440"
     },
     {
       "path": "amiga_reversing/tools/copperline_runtime.py",
-      "size": 64790,
-      "sha256": "b119124bbfa63183c46f1045d85dad5d339d7ec3c09c3688778c5ab298300a1e"
+      "size": 65490,
+      "sha256": "2c551adcea44e4505209f10bc2bdfcf02bb5c5fe56f0bba3e174411069a1a974"
     },
     {
       "path": "amiga_reversing/tools/copperline_session.py",
-      "size": 52184,
-      "sha256": "d54736ab6388e983e6825f02865896f82de3f831f68299f614efc33174ef3dad"
+      "size": 52687,
+      "sha256": "c49ab14aedd8290c93dc94069ccc3233aeb4fc8e80d89a991b2005ead475b728"
     },
     {
       "path": "amiga_reversing/tools/direct_payload_adapter.py",

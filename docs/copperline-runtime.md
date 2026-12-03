@@ -2081,3 +2081,23 @@ operation can qualify explicitly selected overlay phases against their accepted
 native owner and fresh code bytes; it does not certify disk placement or audible
 playback.
 Existing boot, SGII, direct-payload and checkpoint contracts remain unchanged.
+
+### Paused source-window hashes
+
+A canonical source-row phase can request `source_window_hashes`, a list of
+`{name, address, length}` windows using the same absolute or A-register-relative
+address forms as `chip_bus_trace.ranges`. This reuses the profiling path's
+bounds: one to four named windows, each 1..4096 bytes, wholly inside both the
+qualified single-member file view and the configured 512 KiB Chip RAM. It is
+not a raw capture extension; the sixteen-read/64-byte raw snapshot limits are
+unchanged. Handoff-only and simultaneous loaded-member observations refuse it.
+
+After fresh code/owner qualification, the hook checks the byte-bearing source
+file against the anchor's SHA-256, hashes the paused RAM windows, then checks
+that source again. The result contains source coordinates, source and observed
+hashes and an explicit match flag, without guest bytes. Register-relative
+windows resolve at this exact pause. A source mismatch is retained for mutable
+or initialized data; it does not claim a new source mapping or a decode error.
+The hook does not run, profile, inject state, infer allocation or establish
+preservation. If a phase also requests an observer, these hashes precede it.
+Use the actual profile/write evidence separately for a lifetime claim.

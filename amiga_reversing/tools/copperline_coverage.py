@@ -84,6 +84,36 @@ def before_coverage(client, payload_path, view, ranges):
     return binding, windows
 
 
+def capture_source_window_hashes(client, payload_path, view, ranges, expected_sha256):
+    """Hash bounded source-owned Chip RAM at an already qualified pause.
+
+    Reuse the profiling window bounds and source binding. This returns no guest
+    bytes and does not run, inject state, or establish an intervening lifetime.
+    """
+    from .copperline_bus_trace import validate_bus_trace
+    validate_bus_trace({'frames': 1, 'wait_seconds': 1, 'ranges': ranges})
+    binding = bind_coverage_view(payload_path, view)
+    if (not isinstance(expected_sha256, str) or len(expected_sha256) != 64
+            or binding['payload_sha256'] != expected_sha256):
+        raise CopperlineError('Source window payload changed since its qualified anchor')
+    regs, resolved = client.registers(), []
+    for item in ranges:
+        address = item['address']
+        if isinstance(address, dict):
+            address = regs[address['base_register']] + address['offset']
+        resolved.append(dict(item, address=address))
+    observed_binding, windows = before_coverage(client, payload_path, view, resolved)
+    if (observed_binding != binding
+            or hashlib.sha256(Path(payload_path).read_bytes()).hexdigest() != expected_sha256):
+        raise CopperlineError('Source window payload changed during capture')
+    return {'kind': 'paused_source_window_hashes', 'scope': 'paused_snapshot_only',
+        'runtime_binding': binding,
+        'windows': [{k: w[k] for k in ('name', 'address', 'size', 'source_start', 'source_sha256')}
+                    | {'observed_sha256': w['before_sha256'], 'matches_source': w['before_matches']}
+                    for w in windows],
+        'continuous_preservation_or_runtime_ownership_proved': False}
+
+
 def finish_coverage(client, output, payload_path, binding, windows, bus_profile):
     LOADED_SOURCE.require_current()
     raw = Path(payload_path).read_bytes()

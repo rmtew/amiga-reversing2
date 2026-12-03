@@ -659,6 +659,11 @@ def _run_scenario_phase_impl(
         validate_bus_trace(phase['chip_bus_trace'])
         if not isinstance(phase.get('stable_key'), str) or 'memory_access_watch' in phase:
             raise ValueError('Chip-bus trace requires its own canonical source-row phase')
+    if 'source_window_hashes' in phase:
+        from .copperline_bus_trace import validate_bus_trace
+        validate_bus_trace({'frames': 1, 'wait_seconds': 1, 'ranges': phase['source_window_hashes']})
+        if not isinstance(phase.get('stable_key'), str):
+            raise ValueError('Source window hashes require a canonical source-row phase')
     validate_phase_occurrences(phase)
     if type(capture_first) is not bool:
         raise ValueError("Scenario capture_first must be boolean")
@@ -773,6 +778,11 @@ def _run_scenario_phase_impl(
         if counted and time.monotonic() > deadline:
             item.update(status="timeout", termination="phase_deadline")
             break
+    if item.get('status') == 'hit' and 'source_window_hashes' in phase:
+        from .copperline_coverage import capture_source_window_hashes
+        item['source_window_hashes'] = capture_source_window_hashes(
+            client, payload_path, phase.get('runtime_view'), phase['source_window_hashes'],
+            item['payload']['payload_sha256'])
     if item.get("status") == "hit" and "memory_access_watch" in phase:
         watch = wait_for_memory_access(
             client, phase["memory_access_watch"], start_event=item.get("stop_event")
