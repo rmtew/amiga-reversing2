@@ -2038,3 +2038,25 @@ access or arbitrary active-game CPU fault. Four fixed input/image/high-mask/
 display claims remain; six allocator-selected workspaces do not establish fully
 allocation-selected loading. The original eight-CCK timing discrepancy is still
 unresolved; no original pre-entry clock identity is required of this OS loader.
+
+
+### Terminal native-code identity beside writable data
+
+The FoFT original-media adapter now reuses the compiled terminal instruction's
+accepted contiguous code window for its final **fresh** identity read. This is
+only selected when the complete scenario ends at that exact plain anchor, with
+matching key, name and PC, and no terminal access watch or bus profile. The
+window must remain inside the authenticated member with the same section and
+source/runtime mapping. Partial or different stops retain the ordinary member
+view. The existing sixteen-byte minimum, full boot/main verification, revision,
+source offsets and unchanged-input checks remain in force; cached phase success
+never substitutes for reading current RAM.
+
+This fixes a real final stop at `$4AF7C`: its forward sample crossed `$4AF80`,
+the mutable outer scenery backup. Native code ends before that data. The new
+sample is `$4AF70..$4AF80`. A cold replay of the identical recipe completed all
+228 anchors with unchanged captures. Synthetic tests reject changed current
+code even when the preceding phase claimed success; the preimage fails the
+valid-code/changed-following-data regression and retains the changed-code
+rejection. See `test_runtime_terminal_identity.py` and
+`test_terminal_native_window_is_reread_without_trusting_cached_phase`.

@@ -84,6 +84,36 @@ def canonical_access_writer_identity(artifact, row, view, stable_key):
             'identity_view': identity}
 
 
+def terminal_identity_view(scenario, result, pc, default_view):
+    """Select a plain terminal anchor's native window for a fresh PC read.
+
+    Do not reuse a cached byte verdict, a partial scenario, or an anchor left
+    behind by an access watch/profile. The caller must still read current RAM
+    and verify its source offset/base and the original member/input bindings.
+    """
+    phases, observed = scenario.get('phases', []), result.get('phases', [])
+    if not phases or len(phases) != len(observed):
+        return default_view
+    last, stop = phases[-1], observed[-1]
+    try:
+        stopped_pc = int(stop['pc'], 0) if isinstance(stop.get('pc'), str) else stop.get('pc')
+    except ValueError:
+        return default_view
+    if (type(pc) is not int or last.get('breakpoint_address') != pc or stopped_pc != pc
+            or stop.get('status') != 'hit' or stop.get('name') != last.get('name')
+            or not isinstance(last.get('stable_key'), str)
+            or stop.get('stable_key') != last['stable_key']
+            or any(k in last for k in ('memory_access_watch', 'chip_bus_trace'))
+            or last.get('identity_view', {}).get('mapping_source') != 'canonical_accepted_code_window'):
+        return default_view
+    identity = phase_identity_view(last)
+    if (not default_view['source_start'] <= identity['source_start'] < identity['source_end'] <= default_view['source_end']
+            or identity['base_addr']-identity['source_start'] != default_view['base_addr']-default_view['source_start']
+            or identity.get('section_index', 0) != default_view.get('section_index', 0)):
+        raise ValueError('Terminal code identity conflicts with the authenticated member view')
+    return identity
+
+
 def verified_member_runtime_row(artifact, target_id, pc, payload, observation):
     """Map an observed PC only after exact original-media member handoff.
 

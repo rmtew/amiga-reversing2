@@ -648,8 +648,8 @@
     },
     {
       "path": "amiga_reversing/tools/foft_original_media_prefix.py",
-      "size": 6997,
-      "sha256": "5faceb38aa60447027354ce54e1fc6824fa788c96e624651a65ae25c290fb255"
+      "size": 7163,
+      "sha256": "f88144ca87bc3dc314f002fda11a381c25416c32b19826201ffb839d69c241b3"
     },
     {
       "path": "amiga_reversing/tools/game_catalog.py",
@@ -1008,8 +1008,8 @@
     },
     {
       "path": "amiga_reversing/tools/runtime_identity.py",
-      "size": 7391,
-      "sha256": "295d704fafde2f817f879977d4ab929abef9eeefc1409c031adfdfbf9ec2a124"
+      "size": 9122,
+      "sha256": "160c2b64276ce2a3edd6356adfd3d0c039f1b88afcb053827c1c6764500f1a0f"
     },
     {
       "path": "amiga_reversing/tools/runtime_symbols.py",

@@ -176,3 +176,45 @@ def test_generic_guard_declarations_fail_before_listing_on_bad_shape(tmp_path,mo
          'avoid_breakpoint_stable_keys':guards}]}
     p=tmp_path/'scenario.json';p.write_text(json.dumps(spec))
     with pytest.raises(ValueError,match='Avoid breakpoints'):cli.compile_scenario('independent',p,tmp_path/'out.json')
+
+
+@pytest.mark.parametrize('changed_code', [False, True])
+def test_terminal_native_window_is_reread_without_trusting_cached_phase(fixture, monkeypatch, changed_code):
+    from amiga_reversing.tools.copperline_runtime import payload_at_pc
+    from amiga_reversing.tools.runtime_identity import canonical_code_identity_view
+
+    session, scenario, _, values, _ = fixture
+    view = {'section_index': 0, 'source_start': 0, 'source_end': 64, 'base_addr': 0x800}
+    row = {'kind': 'instruction', 'section_index': 0, 'start_offset': 28}
+    artifact = SimpleNamespace(query_payload=lambda *a, **kw: {
+        'items': [{'source_offset': i, 'size': 4, 'provenance': 'accepted_instruction'}
+                  for i in range(0, 32, 4)], 'has_more': False})
+    phase = {'name': 'one', 'transition': 'continue', 'stable_key': 's0:0000001C:instruction',
+             'breakpoint_address': 0x81C, 'source_offset': 28, 'runtime_view': view,
+             'identity_view': canonical_code_identity_view(artifact, row, view)}
+    scenario['phases'] = [phase]
+    live = bytearray(values['main'])
+    reads = []
+    class Client:
+        def read_memory(self, address, size):
+            reads.append((address, size))
+            return values['boot'] if address == 0x78000 else bytes(live[address-0x800:address-0x800+size])
+        def registers(self):
+            return {'pc': 0x81C, 'sp': 0x1000}
+    class Process:
+        def __init__(self, *a, **kw): self.client = Client()
+        def __enter__(self): return self
+        def __exit__(self, *a): pass
+    def run(*a, **kw):
+        live[32:] = b'X'*32
+        if changed_code: live[28] ^= 255
+        return {'phases': [{'name': 'one', 'stable_key': phase['stable_key'], 'status': 'hit', 'pc': '0x81c'}]}
+    monkeypatch.setattr(prefix, 'CopperlineProcess', Process)
+    monkeypatch.setattr(prefix, 'run_scenario', run)
+    monkeypatch.setattr(prefix, 'payload_at_pc', payload_at_pc)
+    result = prefix.run_foft_original_media_session(session, scenario)
+    assert result['status'] == ('incomplete' if changed_code else 'ok')
+    if not changed_code:
+        assert (0x810, 16) in reads
+        assert result['observation']['active_execution']['payload']['payload_offset'] == '0x1c'
+        assert result['observation']['active_execution']['identity_view']['source_end'] == 32

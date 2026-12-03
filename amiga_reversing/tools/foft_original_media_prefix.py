@@ -88,6 +88,8 @@ def run_foft_original_media_session(session, scenario):
                                   lambda: boundary, trace_directory=output)
             regs = client.registers()
             view = {'source_start': 0, 'source_end': len(values['main']), 'base_addr': 0x800}
+            from .runtime_identity import terminal_identity_view
+            view = terminal_identity_view(scenario, result, regs['pc'], view)
             identity = payload_at_pc(client, session.target_payload_path, regs['pc'], runtime_view=view)
             complete = (len(result['phases']) == len(scenario['phases'])
                 and all(p['status'] == 'hit' for p in result['phases'])
@@ -96,7 +98,7 @@ def run_foft_original_media_session(session, scenario):
             report.update(status='ok' if complete else 'incomplete', backend='copperline',
                 observation={'status': 'ok' if complete else 'incomplete', 'pc': hex(regs['pc']),
                     'sp': hex(regs['sp']), 'memory_pc': client.read_memory(regs['pc'],16).hex(),
-                    'scenario': result, 'active_execution': {'payload': identity},
+                    'scenario': result, 'active_execution': {'payload': identity, 'identity_view': view},
                     'reverse_boundary': boundary,
                     'original_media_handoff': {'kind': 'normal_input',
                         'loaded_payloads': report['loaded_payloads'], 'member_subject': subject}})
