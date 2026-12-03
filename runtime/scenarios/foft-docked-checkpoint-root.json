@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "identifier": "foft-clean-docked-checkpoint",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "original_media_prefix": "foft",
+  "description": "Unedited naturally reached docked base, neutral input and 150-credit factual guard.",
+  "phases": [
+    {
+      "name": "original_boot",
+      "observable": "original_media_handoff"
+    },
+    {
+      "name": "keyboard_wait",
+      "breakpoint_stable_key": "s0:00000174:instruction",
+      "wait_seconds": 120
+    },
+    {
+      "name": "english_selected",
+      "breakpoint_stable_key": "s0:00000182:instruction",
+      "wait_seconds": 30
+    },
+    {
+      "name": "main_frame",
+      "breakpoint_stable_key": "s0:000002A0:instruction",
+      "wait_seconds": 120,
+      "capture": {
+        "memory_reads": [
+          {
+            "address": 69518,
+            "size": 1,
+            "expect_hex": "ff"
+          }
+        ]
+      }
+    },
+    {
+      "name": "space_title_exit",
+      "breakpoint_stable_key": "s0:0002B4AC:instruction",
+      "wait_seconds": 120,
+      "capture": {
+        "memory_reads": [],
+        "registers": []
+      }
+    },
+    {
+      "name": "after_title_frame",
+      "breakpoint_stable_key": "s0:000002A0:instruction",
+      "wait_seconds": 120,
+      "capture": {
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1,
+            "expect_hex": "10",
+            "expect_mask_hex": "10"
+          },
+          {
+            "address": 321372,
+            "size": 4,
+            "expect_hex": "00000096"
+          },
+          {
+            "address": 320248,
+            "size": 4,
+            "expect_hex": "0000ffff"
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          }
+        ],
+        "registers": []
+      }
+    },
+    {
+      "name": "docked_checkpoint_ready",
+      "breakpoint_stable_key": "s0:000002A0:instruction",
+      "wait_seconds": 120,
+      "capture": {
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1,
+            "expect_hex": "10",
+            "expect_mask_hex": "10"
+          },
+          {
+            "address": 321372,
+            "size": 4,
+            "expect_hex": "00000096"
+          },
+          {
+            "address": 320248,
+            "size": 4,
+            "expect_hex": "0000ffff"
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 66298,
+            "size": 2,
+            "expect_hex": "ffff"
+          },
+          {
+            "address": 66408,
+            "size": 2,
+            "expect_hex": "ffff"
+          }
+        ]
+      },
+      "occurrences": 3,
+      "max_frames": 8
+    }
+  ],
+  "input_events": [
+    {
+      "after_phase": "keyboard_wait",
+      "control": "key 1",
+      "release_after_phase": "english_selected"
+    },
+    {
+      "after_phase": "main_frame",
+      "control": "key 64",
+      "release_after_phase": "space_title_exit"
+    }
+  ]
+}

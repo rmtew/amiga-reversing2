@@ -233,6 +233,18 @@ def test_foft_example_does_not_weaken_original_media_admission(flag, tmp_path):
         ]
     )
     with pytest.raises(
-        ValueError, match="no direct/derived payload, host mount, checkpoint"
+        ValueError, match="handoff does not match"
     ):
         session._validate_original_launch(args)
+
+
+def test_foft_clean_checkpoint_suffix_waits_for_panel_then_uses_source_mapped_f8():
+    root = SKILL.parents[2]
+    scenario=json.loads((root/'runtime/scenarios/foft-docked-checkpoint-resume-edi.json').read_text())
+    assert scenario['phases'][0]['observable']=='verified_checkpoint'
+    saved, settled=scenario['phases'][1:3]
+    assert saved['occurrences']==1 and saved['breakpoint_stable_key']=='s0:000002A0:instruction'
+    assert settled['until_memory']=={'address':0x4E37C,'size':1,'expect_hex':'10','expect_mask_hex':'30'}
+    assert scenario['input_events']==[{'after_phase':'docked_transition_settled',
+        'control':'key 87','release_after_phase':'edi_entry'}]
+    assert scenario.get('checkpoint_experiment') is None

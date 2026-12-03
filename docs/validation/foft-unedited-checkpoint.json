@@ -1,0 +1,219 @@
+{
+  "schema": "foft-unedited-checkpoint-qualification-v1",
+  "runtime_release": "1.3.0",
+  "revision": "7647ec33a47186ad7eff1f4ab6267e824fd452a28f4ddadb1f2e7dc984f487ab",
+  "emulator_sha256": "5020fe4c72fea47020964605622ff8cf4c423a54117ab850783968a0c03512b5",
+  "root_receipt_sha256": "329f84ad86df5b4910a030366787acd3a769442d7fc5af496ade212f5c2d86c9",
+  "checkpoint_receipt_sha256": "3b210443dd197685230753fcbec7e46266a8ca51df176a23938a224091fb35c0",
+  "snapshot_sha256": "36c745f89c3af5574cceae1eb62c5b1ba732a5fb499e2a7306c818f92b3785c2",
+  "root": {
+    "execution_origin": "original_media_cold_boot",
+    "status": "ok",
+    "loaded_members": [
+      {
+        "member": "boot",
+        "runtime_base": 491520,
+        "source_offset": 0,
+        "byte_exact": true,
+        "size": 4000,
+        "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1"
+      },
+      {
+        "member": "main",
+        "runtime_base": 2048,
+        "source_offset": 0,
+        "byte_exact": true,
+        "size": 489472,
+        "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+      }
+    ],
+    "phases": [
+      {
+        "name": "keyboard_wait",
+        "source_key": "s0:00000174:instruction",
+        "status": "hit",
+        "frame": 2119,
+        "cck": 150618073
+      },
+      {
+        "name": "english_selected",
+        "source_key": "s0:00000182:instruction",
+        "status": "hit",
+        "frame": 2119,
+        "cck": 150620007
+      },
+      {
+        "name": "main_frame",
+        "source_key": "s0:000002A0:instruction",
+        "status": "hit",
+        "frame": 2220,
+        "cck": 157736986
+      },
+      {
+        "name": "space_title_exit",
+        "source_key": "s0:0002B4AC:instruction",
+        "status": "hit",
+        "frame": 2221,
+        "cck": 157808401
+      },
+      {
+        "name": "after_title_frame",
+        "source_key": "s0:000002A0:instruction",
+        "status": "hit",
+        "frame": 2221,
+        "cck": 157868838
+      },
+      {
+        "name": "docked_checkpoint_ready",
+        "source_key": "s0:000002A0:instruction",
+        "status": "hit",
+        "frame": 2228,
+        "cck": 158304640
+      }
+    ]
+  },
+  "resume": {
+    "execution_origin": "checkpoint_resume",
+    "status": "ok",
+    "kind": "foft_checkpoint_resume_scenario",
+    "new_loaded_handoffs": 0,
+    "checkpoint_restore": "restored",
+    "all_cpu_registers_equal_on_load": true,
+    "selected_memory_reads_equal": 10,
+    "same_frame_and_cck": true,
+    "retired_counter_continuity": false,
+    "phases": [
+      {
+        "name": "docked_checkpoint_ready",
+        "source_key": "s0:000002A0:instruction",
+        "status": "hit",
+        "frame": 2228,
+        "cck": 158304640
+      },
+      {
+        "name": "docked_transition_settled",
+        "source_key": "s0:000002A0:instruction",
+        "status": "hit",
+        "frame": 2229,
+        "cck": 158375685
+      },
+      {
+        "name": "edi_entry",
+        "source_key": "s0:0002F7BE:instruction",
+        "status": "hit",
+        "frame": 2255,
+        "cck": 160222407
+      },
+      {
+        "name": "edi_ready",
+        "source_key": "s0:00035EE6:instruction",
+        "status": "hit",
+        "frame": 2261,
+        "cck": 160690025
+      }
+    ]
+  },
+  "selected_unchanged_fields": [
+    {
+      "address": "0x0004e37c",
+      "width": 1,
+      "value_unsigned_be": 16
+    },
+    {
+      "address": "0x0004e75c",
+      "width": 4,
+      "value_unsigned_be": 150
+    },
+    {
+      "address": "0x0004e2f8",
+      "width": 4,
+      "value_unsigned_be": 65535
+    },
+    {
+      "address": "0x0004e2ea",
+      "width": 6,
+      "value_unsigned_be": 0
+    },
+    {
+      "address": "0x0004e6a0",
+      "width": 6,
+      "value_unsigned_be": 0
+    },
+    {
+      "address": "0x0004e334",
+      "width": 2,
+      "value_unsigned_be": 8
+    },
+    {
+      "address": "0x0004e760",
+      "width": 2,
+      "value_unsigned_be": 1
+    },
+    {
+      "address": "0x0003317c",
+      "width": 4,
+      "value_unsigned_be": 0
+    },
+    {
+      "address": "0x000102fa",
+      "width": 2,
+      "value_unsigned_be": 65535
+    },
+    {
+      "address": "0x00010368",
+      "width": 2,
+      "value_unsigned_be": 65535
+    }
+  ],
+  "failed_suffix_attempt": {
+    "status": "incomplete",
+    "raw_key": 66,
+    "result": "EDI not reached within 256 frames",
+    "cause": "Wrong raw input: Tab maps to logical 15, EDI requires logical 66. Corrected input is raw87/F8 in English map.",
+    "checkpoint_restore_was_valid": true
+  },
+  "timing_method": "Zero-byte stderr creation to compiled scenario mtime; compiled scenario to final private receipt mtime. Includes wrapper overhead.",
+  "timing": {
+    "docked-cp-root-130": {
+      "compilation_wall_seconds": 427.43,
+      "runtime_through_receipt_wall_seconds": 69.95
+    },
+    "docked-cp-resume-130": {
+      "compilation_wall_seconds": 408.65,
+      "runtime_through_receipt_wall_seconds": 9.33
+    },
+    "docked-cp-resume-f8-130": {
+      "compilation_wall_seconds": 428.68,
+      "runtime_through_receipt_wall_seconds": 6.65
+    }
+  },
+  "unchanged_source_builds": {
+    "native_assembly": [
+      {
+        "id": "foft-main",
+        "size": 489472,
+        "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+      },
+      {
+        "id": "foft-boot",
+        "size": 4000,
+        "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1"
+      },
+      {
+        "id": "foft-music-5",
+        "size": 29578,
+        "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190"
+      }
+    ],
+    "seconds": 1.4420047780004097
+  },
+  "vasm_all_three_exact": true,
+  "unchanged_incbin_count": 37,
+  "new_disk_rebuild_performed": false,
+  "previous_same_revision_five_placement_gate_reused": true,
+  "limits": [
+    "Trusted local receipts, not signed external state authentication.",
+    "One fresh-process F8 suffix; no edited guest state.",
+    "No source-built-media execution or general checkpoint/timing equivalence claim."
+  ]
+}

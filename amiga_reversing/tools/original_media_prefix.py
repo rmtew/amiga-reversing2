@@ -38,15 +38,15 @@ def prefix_source_view(prefix, target_id):
 def run_original_media_session(session):
     if (session.floppy0 is None or session.state_directory is None or session.scenario_path is None or
             session.direct_payload_contract is not None or session.host_directory is not None or
-            session.derived_artifact_manifest is not None or session.checkpoint_load is not None or
-            session.checkpoint_save is not None or session.loadseg_watch_seconds is not None or
+            session.derived_artifact_manifest is not None or
+            ((session.checkpoint_load is not None or session.checkpoint_save is not None) and session.original_media_prefix != 'foft') or session.loadseg_watch_seconds is not None or
             session.breakpoint_runtime_address is not None or session.breakpoint_source_offset is not None or
             session.observation_memory_address is not None or session.observation_memory_equals is not None or
             session.observation_memory_write_watch):
         raise ValueError("Original-media prefix needs an isolated normal-media scenario")
     scenario = json.loads(session.scenario_path.read_text())
     validate_prefix_target(session.original_media_prefix, scenario.get("target_id"))
-    if (scenario.get("start_observable") != "original_media_handoff" or
+    if (scenario.get("start_observable") != ("verified_checkpoint" if session.checkpoint_load else "original_media_handoff") or
             scenario.get("original_media_prefix") != session.original_media_prefix or
             scenario.get("direct_payload_contract") is not None):
         raise ValueError("Compiled scenario does not select this original-media prefix")

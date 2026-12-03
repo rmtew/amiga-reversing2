@@ -583,8 +583,8 @@
     },
     {
       "path": "amiga_reversing/tools/copperline_checkpoint.py",
-      "size": 6316,
-      "sha256": "6a0074c3c799bf3322872cba9283633a3493d667cbed1128ac775bcc541a036d"
+      "size": 8653,
+      "sha256": "90d2060a6b6200a978f32d97bf54251a95a30900cccf78865b9729a385827eec"
     },
     {
       "path": "amiga_reversing/tools/copperline_control.py",
@@ -613,8 +613,8 @@
     },
     {
       "path": "amiga_reversing/tools/copperline_session.py",
-      "size": 52951,
-      "sha256": "e21aaaeee4c5ac6ab52bdc205a3ba292d27ceb9698f7debfd5adaf96251459b1"
+      "size": 53229,
+      "sha256": "bb8e9b602955190f4c53dcfec4c1f88cd4814f3fec1e798539471aaee642697b"
     },
     {
       "path": "amiga_reversing/tools/direct_payload_adapter.py",
@@ -658,8 +658,8 @@
     },
     {
       "path": "amiga_reversing/tools/foft_original_media_prefix.py",
-      "size": 8694,
-      "sha256": "b294061daf1073b5f0d6d1aa9402530041696131f2f2a8419fdb23d913a7770b"
+      "size": 11491,
+      "sha256": "215923626bbdb6a105cb1d6a5c0b43b82eecdffeaa9b8db2a39cb612473f61cd"
     },
     {
       "path": "amiga_reversing/tools/foft_system_activation_receipt.py",
@@ -723,8 +723,8 @@
     },
     {
       "path": "amiga_reversing/tools/original_media_prefix.py",
-      "size": 5002,
-      "sha256": "86b22a4f1633956221dcda758693d3c36469981091e76d2155acf5edbea7e94b"
+      "size": 5106,
+      "sha256": "420a16bf24e7ce3f72cb950c0b6a5507bf2992df2b10aa43a0f15c6cf39af615"
     },
     {
       "path": "amiga_reversing/tools/original_media_preflight.py",
@@ -1370,6 +1370,16 @@
       "path": "runtime/copperline/releases.json",
       "size": 1140,
       "sha256": "9d3e9956ad2c7132b3aabacaef73952479b16d06378804caff1e887eb82ad1ae"
+    },
+    {
+      "path": "runtime/scenarios/foft-docked-checkpoint-resume-edi.json",
+      "size": 5632,
+      "sha256": "f88c10dc2a06f6f7c757d161cca68210d2b42e84611a454eb5cde54e2414ced2"
+    },
+    {
+      "path": "runtime/scenarios/foft-docked-checkpoint-root.json",
+      "size": 3651,
+      "sha256": "0395ff37c8a66d6db83d92c73ad000925fcb80d72451f4b6d00ac5e8441d3a8a"
     },
     {
       "path": "runtime/scenarios/foft-original-title-draw.json",
@@ -3045,6 +3055,26 @@
       "path": "src/util_arena.h",
       "size": 2785,
       "sha256": "38ac738f5f8048ade383ce26414eb2353e72e994ae000691da3c861954e73a1c"
+    },
+    {
+      "path": "tests/test_copperline_checkpoint.py",
+      "size": 10767,
+      "sha256": "c0d0bac52c0f9dc32d6f625e80c5980b40e61ecf926ef9ccc05236b0da3bb28e"
+    },
+    {
+      "path": "tests/test_copperline_game_reversing_skill.py",
+      "size": 9730,
+      "sha256": "00cac0b1ce701c6951da4b71bf09aec4509492fee597dbee842d5c2fbd8fbd76"
+    },
+    {
+      "path": "tests/test_foft_original_media_prefix.py",
+      "size": 18248,
+      "sha256": "dc52ad25bb1adc396d98776cb0d33ef7691769dcf5efe09cd8f468c150872913"
+    },
+    {
+      "path": "tests/test_runtime_root_records.py",
+      "size": 12131,
+      "sha256": "c11fa771efd7edabe0a4a916f097b2e04bfc0bddb63cc9dc735f6fa9b3476786"
     },
     {
       "path": "tools/.gitkeep",

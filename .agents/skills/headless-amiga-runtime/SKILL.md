@@ -68,8 +68,10 @@ See `docs/copperline-runtime.md` for the Painting entry scenario and its limits.
 For pinned FoFT SPS 0613, `--original-media-prefix foft` cold-boots the original
 read-only IPF and compares complete boot/main bytes before member-scoped
 canonical scenarios. Declare `analysis_member_id: main` and use accepted source
-instruction keys. Use a fresh private state directory; no checkpoint or mixed
-launch mode is admitted. See the documented title scenario and its narrower
+instruction keys. Use a fresh private state directory; mixed launch modes remain rejected.
+FoFT main-member unedited checkpoints use the separately labelled
+[original-media checkpoint workflow](../../../docs/runtime/foft-checkpoints.md);
+a resumed process inherits its saved cold root and cannot qualify as a fresh boot. See the documented title scenario and its narrower
 observation scope. A title invocation does not prove ordinary scenery ordering.
 
 ```sh

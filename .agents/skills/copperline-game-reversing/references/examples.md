@@ -31,7 +31,7 @@ with named press/release boundaries **after** restore, and load the same clean
 root for each suffix. State load discards queued input. Do not advertise a
 raw `state.load` result as a qualified receipt.
 
-## FoFT: missing prerequisite, then an illustrative counterfactual
+## FoFT: clean docked checkpoint, then a separate counterfactual
 
 One cold original-disk attempt stayed at the initial dock after English/Space.
 At frame 2221 / CCK 157868838 it captured mode `$30`, credits 150, secondary 0,
@@ -43,7 +43,9 @@ This observation narrows the blocker to funding, not docking. It is not a failed
 purchase or proof that normal play cannot earn funds. The bounded trial stopped;
 no extra funding search or deployment attempt followed.
 
-A natural next baseline needs legitimately acquired funds or an authenticated
+The [clean docked checkpoint and EDI suffix](../../../../docs/runtime/foft-checkpoints.md)
+reuse that unedited docked state without funding or a purchase. Its inherited-root
+receipt is distinct from a fresh cold boot. A natural funded baseline still needs legitimately acquired funds or an authenticated
 player save, ordinary store entry and observed installed slot/stock. Use the
 [acquisition contract](../../../../docs/analysis/foft-drone-acquisition.md), not
 an injected balance, to qualify a later natural deployment.

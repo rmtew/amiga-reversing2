@@ -7,8 +7,9 @@ import hashlib
 import json
 from pathlib import Path
 
-from .copperline_control import CopperlineError
 from amiga_reversing.disasm.behaviour_validation import LoadedSource
+
+from .copperline_control import CopperlineError
 
 LOADED_SOURCE=LoadedSource(__file__)
 
@@ -47,16 +48,13 @@ def read_checkpoint(path, expected):
     LOADED_SOURCE.require_current()
     path=Path(path); record=json.loads(path.read_text())
     snapshot=snapshot_path(path)
-    if (record.get('schema_version')!=1 or record.get('binding')!=expected
+    if (record.get('schema_version') != (2 if expected.get('launch_kind') == 'original_media' else 1) or record.get('binding')!=expected
             or record.get('inputs_released') is not True
             or record.get('snapshot_sha256')!=digest(snapshot)):
         raise CopperlineError('Checkpoint identity, context or snapshot digest mismatch')
-    root=record.get('root',{})
-    if (root.get('handoff',{}).get('status')!='verified'
-            or root.get('handoff',{}).get('payload_sha256')!=expected['payload_sha256']
-            or root.get('reverse_boundary',{}).get('materialization',{}).get('status')!='verified'
-            or record.get('payload',{}).get('status')!='pc_matched'):
-        raise CopperlineError('Checkpoint has no verified root or canonical stopped PC')
+    validate_root(record.get('root', {}), expected)
+    if record.get('payload', {}).get('status') != 'pc_matched':
+        raise CopperlineError('Checkpoint has no canonical stopped PC')
     return record
 
 
@@ -68,6 +66,8 @@ def restore(client, path, record, scenario, payload_path, identify):
             or first.get('breakpoint_address')!=record['registers']['pc']
             or first.get('runtime_view')!=record['runtime_view']):
         raise CopperlineError('Resume scenario must begin at the saved canonical source PC')
+    if digest(snapshot_path(path)) != record['snapshot_sha256']:
+        raise CopperlineError('Checkpoint snapshot changed before restore')
     client.request('state.load',{'path':str(snapshot_path(path).resolve())})
     regs=client.registers()
     if regs!=record['registers']:
@@ -82,7 +82,7 @@ def restore(client, path, record, scenario, payload_path, identify):
             'reverse_anchor':'after_state_load','replay_across_load':False}
 
 
-def save(client,path,context,scenario,result,handoff,boundary,*,parent=None,identify,payload_path):
+def save(client,path,context,scenario,result,handoff,boundary,*,parent=None,identify,payload_path,media_root=None):
     path=Path(path);snapshot=snapshot_path(path)
     if path.exists() or snapshot.exists():
         raise CopperlineError('Checkpoint destination already exists; choose a fresh name')
@@ -96,16 +96,14 @@ def save(client,path,context,scenario,result,handoff,boundary,*,parent=None,iden
             or int(detection['payload_offset'],0)!=last['source_offset']
             or regs['pc']!=last['breakpoint_address']):
         raise CopperlineError('Checkpoint needs exact final canonical source identity')
-    root=parent['root'] if parent else {'handoff':handoff,'reverse_boundary':boundary}
-    if (root.get('handoff',{}).get('status')!='verified'
-            or root.get('handoff',{}).get('payload_sha256')!=context['payload_sha256']
-            or root.get('reverse_boundary',{}).get('materialization',{}).get('status')!='verified'):
-        raise CopperlineError('Checkpoint requires matching root handoff and materialization provenance')
+    root = parent['root'] if parent else (media_root if media_root is not None else
+        {'handoff': handoff, 'reverse_boundary': boundary})
+    validate_root(root, context)
     path.parent.mkdir(parents=True,exist_ok=True)
     client.request('state.save',{'path':str(snapshot.resolve())})
     if client.registers()!=regs:
         raise CopperlineError('State changed while saving checkpoint')
-    record={'schema_version':1,'binding':context,'inputs_released':True,
+    record={'schema_version':2 if context.get('launch_kind') == 'original_media' else 1,'binding':context,'inputs_released':True,
             'snapshot_sha256':digest(snapshot),'stable_key':last['stable_key'],
             'runtime_view':last.get('runtime_view'),'registers':regs,'payload':detection,
             'root':root,'parent_snapshot_sha256':parent['snapshot_sha256'] if parent else None,
@@ -114,3 +112,39 @@ def save(client,path,context,scenario,result,handoff,boundary,*,parent=None,iden
     path.write_text(json.dumps(record,indent=2)+'\n')
     return {'status':'saved','receipt':str(path),'receipt_sha256':digest(path),
             'snapshot_sha256':record['snapshot_sha256'],'stable_key':last['stable_key']}
+
+
+def media_binding(session, scenario, preflight, subject, revision):
+    """Authenticate actual bytes and scope; no direct-adapter equivalence."""
+    if session.host_directory is not None or session.derived_artifact_manifest is not None:
+        raise CopperlineError('Original checkpoint requires fixed read-only original media')
+    return {'launch_kind': 'original_media', 'profile': PROFILE,
+        'target_id': scenario['target_id'], 'prefix': scenario['original_media_prefix'],
+        'payload_sha256': digest(session.target_payload_path),
+        'rom_sha256': digest(session.rom_path), 'emulator_sha256': digest(session.binary_path),
+        'floppy_sha256': digest(session.floppy0), 'member_subject': subject,
+        'member_revision': revision, 'source_contracts': preflight['source_contracts'],
+        'runtime_view': scenario['phases'][0]['runtime_view']}
+
+
+def validate_root(root, context):
+    if context.get('launch_kind') == 'original_media':
+        sources = context['source_contracts']
+        loads = root.get('loaded_payloads', [])
+        if (root.get('kind') != 'original_media_cold_boot'
+                or root.get('binding') != context or root.get('status') != 'ok'
+                or root.get('guest_memory_writes') != 0 or root.get('guest_register_writes') != 0
+                or root.get('mount_provenance', {}).get('contract_role') != 'pinned_original_input'
+                or root.get('mount_provenance', {}).get('write_protected') is not True
+                or len(loads) != len(sources)):
+            raise CopperlineError('Checkpoint requires matching complete original-media cold root')
+        for load, source in zip(loads, sources, strict=True):
+            if (load.get('byte_exact') is not True or load.get('observation', {}).get('status') != 'hit'
+                    or load.get('member') != source['member_id'] or load.get('source_offset') != 0
+                    or load.get('size') != source['source_end']-source['source_start'] or load.get('sha256') != source['sha256']
+                    or load.get('runtime_base') != source['runtime_base']):
+                raise CopperlineError('Checkpoint root is missing a complete original loaded member')
+    elif (root.get('handoff', {}).get('status') != 'verified'
+            or root.get('handoff', {}).get('payload_sha256') != context['payload_sha256']
+            or root.get('reverse_boundary', {}).get('materialization', {}).get('status') != 'verified'):
+        raise CopperlineError('Checkpoint requires matching root handoff and materialization provenance')

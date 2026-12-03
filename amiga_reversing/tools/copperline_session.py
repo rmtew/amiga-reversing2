@@ -286,7 +286,7 @@ def compile_scenario(
         stable_key = phase.get("breakpoint_stable_key")
         wait_seconds = phase.get("wait_seconds")
         transition = phase.get("transition", "continue")
-        if phases[0].get('observable') == 'original_media_handoff' and transition != 'continue':
+        if scenario.get('original_media_prefix') and transition != 'continue':
             raise ValueError('Original-media scenarios permit normal execution only, not function injection')
         capture = phase.get("capture", {})
         avoid = phase.get('avoid_breakpoint_stable_keys', [])
@@ -472,7 +472,7 @@ def compile_scenario(
                     del read["region_id"]
                     read.pop("offset", None)
             row = _resolve_breakpoint_stable_key_from_artifact(artifact, str(phase["stable_key"]))
-            if phases[0]['observable'] == 'original_media_handoff':
+            if scenario.get('original_media_prefix'):
                 from .original_media_prefix import prefix_source_view
                 plan = phase.get('runtime_member_plan')
                 view = ({'section_index': 0, 'source_start': plan['source_start'],
@@ -540,7 +540,7 @@ def compile_scenario(
                 target_id, symbol_directory, artifact=artifact,
                 **({'excluded_ranges': excluded_ranges} if excluded_ranges else {}),
             )
-            if symbol_directory is not None and phases[0]['observable'] != 'original_media_handoff'
+            if symbol_directory is not None and not scenario.get('original_media_prefix')
             else None
         )
     finally:
@@ -878,7 +878,7 @@ def _validate_original_launch(args):
     if (not args.scenario or not args.floppy0 or not args.state_directory
             or args.verify_original_boot or args.preflight_original_media
             or args.direct_payload_contract or args.host_directory or args.derived_artifact
-            or args.checkpoint_load or args.checkpoint_save or args.loadseg_watch_seconds
+            or ((args.checkpoint_load or args.checkpoint_save) and args.original_media_prefix != 'foft') or args.loadseg_watch_seconds
             or args.breakpoint_stable_key or args.observation_memory_address is not None
             or args.observation_memory_equals is not None or args.observation_memory_write_watch):
         raise ValueError('Original-media prefix requires its floppy, canonical scenario and private state directory; no direct/derived payload, host mount, checkpoint or standalone observation')
@@ -887,7 +887,7 @@ def _validate_original_launch(args):
     if (declaration.get('enabled') is False or declaration.get('execution_enabled') is False
             or declaration.get('original_media_prefix') != args.original_media_prefix
             or not isinstance(phases, list) or not phases or not isinstance(phases[0], dict)
-            or phases[0].get('observable') != 'original_media_handoff'):
+            or phases[0].get('observable') != ('verified_checkpoint' if args.checkpoint_load else 'original_media_handoff')):
         raise ValueError('Scenario original-media handoff does not match the selected prefix or is disabled')
     if args.original_media_prefix == 'foft' and declaration.get('analysis_member_id') != 'main':
         raise ValueError('FoFT canonical scenarios require analysis_member_id main')
@@ -956,7 +956,7 @@ def _main(argv: list[str] | None = None, *, parsed_args=None, prepared_source=No
             "--scenario requires --direct-payload-contract so input cannot run before a verified handoff."
         )
     if (args.checkpoint_save or args.checkpoint_load) and (
-        not args.scenario or not args.direct_payload_contract or args.loadseg_watch_seconds
+        not args.scenario or not (args.direct_payload_contract or args.original_media_prefix == 'foft') or args.loadseg_watch_seconds
     ):
         raise ValueError("Checkpoints require a direct-payload scenario without LoadSeg watching")
     if args.derived_artifact and not args.direct_payload_contract:
@@ -1006,7 +1006,9 @@ def _main(argv: list[str] | None = None, *, parsed_args=None, prepared_source=No
             "Scenario direct_payload_contract does not match selected contract."
         )
     if compiled_scenario and (
-        (compiled_scenario['start_observable'] == 'original_media_handoff') != bool(args.original_media_prefix)
+        (bool(args.original_media_prefix) and compiled_scenario['start_observable'] !=
+            ('verified_checkpoint' if args.checkpoint_load else 'original_media_handoff'))
+        or (not args.original_media_prefix and compiled_scenario['start_observable'] == 'original_media_handoff')
         or compiled_scenario.get('original_media_prefix') != args.original_media_prefix
     ):
         raise ValueError('Scenario handoff kind does not match the selected launch mode')

@@ -51,8 +51,10 @@ Do not use raw RPC to work around a missing runner operation.
    handoff; it does not become an original-media cold boot. Restore checks exact
    registers and PC bytes as well as input/profile/media bindings.
 5. If checkpoint admission is unavailable for that target, replay its bounded
-   normal prefix. **FoFT original-disk mode currently rejects checkpoint save,
-   load and state injection.** Do not copy Pandora flags into that mode.
+   normal prefix. **FoFT original-disk mode now supports unedited main-member checkpoint save/load**
+   through the [distinct original-media root/resume contract](../../../docs/runtime/foft-checkpoints.md).
+   SGII admission is unchanged. A resume inherits a cold root; it is not another cold boot.
+   Do not copy direct-adapter root claims into original-media receipts.
 
 Use the [short examples](references/examples.md). The Pandora chain is a proven
 repository workflow, but its historical route files and target are not shipped
@@ -121,6 +123,11 @@ Report three separate evidence classes:
 - **Source/rebuild proof:** durable checked annotations and deterministic assembly
   or physical placements actually verified at that revision. Do not copy an old
   disk receipt onto a new member edit or infer disk proof from a member receipt.
+
+After reconstruction, test intentional changes with the same versioned input suffix
+and separate expected differences. Preserve the original baseline; a changed
+payload needs its own qualified root. Do not reuse an original checkpoint to
+claim source-rebuilt parity or natural reachability of an edited-state result.
 
 Keep ROM/media, endpoint tokens, raw RAM/register dumps, states and captures in
 ignored private storage. Publish only reproducible recipes, filtered evidence

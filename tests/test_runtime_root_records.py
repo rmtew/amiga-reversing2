@@ -203,3 +203,12 @@ def test_active_array_prefix_may_use_larger_real_chunks_only_inside_canonical_de
     phase['capture']['memory_reads'][1]['bytes'] = (DATA*4+b'\0').hex()
     with pytest.raises(ValueError, match='span'):
         catalog(fixture).capture_array(phase, 'Voice', 0x1010, 2, ['phase'])
+
+
+def test_resumed_original_checkpoint_cannot_satisfy_fresh_cold_root_qualifier(fixture):
+    owner, path, runner, _ = fixture
+    runner['kind'] = 'foft_checkpoint_resume_scenario'
+    runner['execution_origin'] = 'checkpoint_resume'
+    # Even copying valid inherited loads into the envelope cannot qualify a resume.
+    with pytest.raises(ValueError, match='uninjected original-media owner'):
+        RootMemberRecordCatalog(owner, 'main', path, revision=owner.revision, runner=runner)

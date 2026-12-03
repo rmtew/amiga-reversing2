@@ -6,7 +6,7 @@
   "natural_reachability_admissible": false,
   "original_media_admission": false,
   "target": "amiga_raw_foft",
-  "baseline": "Proposed naturally reached docked Drone-menu baseline; no admitted FoFT checkpoint exists in the current runner. Bind actual receipt/revision and verify the original value before any experiment.",
+  "baseline": "Use the qualified unedited docked main-frame checkpoint, then ordinary menu input. Bind its actual receipt/revision and verify the original value. The separate edited-state adapter remains unimplemented in this plan.",
   "one_edit": {
     "kind": "RAM",
     "address": 321372,

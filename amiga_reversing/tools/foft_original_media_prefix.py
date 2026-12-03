@@ -42,7 +42,7 @@ def foft_analysis_source(args, *, project_root, binary):
 def run_foft_original_media_session(session, scenario):
     from .copperline_session import ROOT
     if (scenario.get('target_id') != CONTRACT.target or scenario.get('original_media_prefix') != 'foft'
-            or scenario.get('start_observable') != 'original_media_handoff'
+            or scenario.get('start_observable') != ('verified_checkpoint' if getattr(session, 'checkpoint_load', None) else 'original_media_handoff')
             or scenario.get('direct_payload_contract') is not None
             or not scenario.get('phases')
             or any(p.get('transition', 'continue') != 'continue' for p in scenario['phases'])):
@@ -55,10 +55,25 @@ def run_foft_original_media_session(session, scenario):
             or scenario.get('member_revision') != expected_revision
             or session.target_payload_path.read_bytes() != values['main']):
         raise ValueError('Compiled FoFT scenario differs from its canonical main member/revision')
+    from . import copperline_checkpoint as checkpoints
+    load_path = getattr(session, 'checkpoint_load', None)
+    save_path = getattr(session, 'checkpoint_save', None)
+    resume = load_path is not None
+    checkpoint_context = (checkpoints.media_binding(session, scenario, preflight, subject, expected_revision)
+                          if load_path or save_path else None)
+    checkpoint_record = (checkpoints.read_checkpoint(load_path, checkpoint_context)
+                         if resume else None)
+    if (load_path or save_path) and any(
+            'loaded_member' in p or 'runtime_member_plan' in p for p in scenario['phases']):
+        raise ValueError('Original-media checkpoints currently bind only the canonical main member')
+    if save_path and (save_path.exists() or
+            checkpoints.snapshot_path(save_path).exists()):
+        raise ValueError('Checkpoint destination already exists')
     output = session.state_directory / 'foft-original-media'
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
-    report = {'kind': 'foft_original_media_scenario', 'status': 'incomplete',
+    report = {'kind': 'foft_checkpoint_resume_scenario' if resume else 'foft_original_media_scenario', 'status': 'incomplete',
         'revision': expected_revision, 'member_subject': subject, 'preflight': preflight,
+        'execution_origin': 'checkpoint_resume' if resume else 'original_media_cold_boot',
         'loaded_payloads': [], 'machine_profile': 'a500ocs_512k',
         'mount_provenance': {'contract_role': 'pinned_original_input',
             'actual_path': str(session.floppy0.resolve()), 'write_protected': True},
@@ -73,17 +88,25 @@ def run_foft_original_media_session(session, scenario):
         with CopperlineProcess(str(session.binary_path), rom=str(session.rom_path),
                 floppy=str(session.floppy0), machine_profile='a500ocs_512k') as process:
             client = process.client
-            for source in CONTRACT.sources:
-                stop = wait_for_pc(client, source.load_address, 120)
-                report['loaded_payloads'].append({'member': source.member, 'observation': stop,
-                    'runtime_base': source.load_address, 'source_offset': 0, 'byte_exact': False})
-                save()
-                if stop['status'] != 'hit' or client.read_memory(source.load_address, source.size) != values[source.member]:
-                    raise ValueError('FoFT natural loaded-byte handoff failed: '+source.member)
-                report['loaded_payloads'][-1].update(byte_exact=True, size=source.size, sha256=source.sha256)
-                save()
-            boundary = {'kind': 'normal_media_prefix', 'memory_write': None,
-                'register_write': None, 'reverse_anchor': None, 'replay_across_prefix': False}
+            if resume:
+                report['checkpoint'] = {'load': checkpoints.restore(client, load_path,
+                    checkpoint_record, scenario, session.target_payload_path, payload_at_pc)}
+                boundary = {'kind': 'original_media_checkpoint_resume', 'memory_write': None,
+                    'register_write': None, 'reverse_anchor': 'after_state_load',
+                    'replay_across_prefix': False}
+                report['inherited_root'] = checkpoint_record['root']
+            else:
+                for source in CONTRACT.sources:
+                    stop = wait_for_pc(client, source.load_address, 120)
+                    report['loaded_payloads'].append({'member': source.member, 'observation': stop,
+                        'runtime_base': source.load_address, 'source_offset': 0, 'byte_exact': False})
+                    save()
+                    if stop['status'] != 'hit' or client.read_memory(source.load_address, source.size) != values[source.member]:
+                        raise ValueError('FoFT natural loaded-byte handoff failed: '+source.member)
+                    report['loaded_payloads'][-1].update(byte_exact=True, size=source.size, sha256=source.sha256)
+                    save()
+                boundary = {'kind': 'normal_media_prefix', 'memory_write': None,
+                    'register_write': None, 'reverse_anchor': None, 'replay_across_prefix': False}
             observer = None
             if any('loaded_member' in p for p in scenario['phases']):
                 from .runtime_loaded_member import LoadedMemberObserver
@@ -124,8 +147,22 @@ def run_foft_original_media_session(session, scenario):
                         **({'runtime_member_plan': last['runtime_member_plan']}
                            if terminal_member is not None else {})},
                     'reverse_boundary': boundary,
-                    'original_media_handoff': {'kind': 'normal_input',
+                    ('checkpoint_handoff' if resume else 'original_media_handoff'): {'kind': 'checkpoint_resume' if resume else 'normal_input',
                         'loaded_payloads': report['loaded_payloads'], 'member_subject': subject}})
+            if save_path:
+                if complete:
+                    from .copperline_runtime import confirm_checkpoint_input_release
+                    confirm_checkpoint_input_release(client, scenario)
+                    root = {'kind': 'original_media_cold_boot', 'status': 'ok',
+                        'binding': checkpoint_context, 'loaded_payloads': report['loaded_payloads'],
+                        'mount_provenance': report['mount_provenance'],
+                        'guest_memory_writes': 0, 'guest_register_writes': 0}
+                    saved = checkpoints.save(client, save_path, checkpoint_context,
+                        scenario, result, None, boundary, parent=checkpoint_record,
+                        identify=payload_at_pc, payload_path=session.target_payload_path, media_root=root)
+                    report.setdefault('checkpoint', {})['save'] = saved
+                else:
+                    report.setdefault('checkpoint', {})['save'] = {'status': 'not_saved', 'reason': 'scenario_incomplete'}
     except Exception as exc:
         report.update(status='failed', error=str(exc))
     finally:

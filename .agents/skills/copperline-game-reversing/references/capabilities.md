@@ -27,6 +27,15 @@ that is this platform's executable, not a universal release-file hash.
 The peeled v1.0.0 source is `1a284cde0ff5ff6e460e906dbc98cf5b903e7c87`.
 No current-main or 1.1.0 capability is assumed.
 
+## Original-media checkpoint extension
+
+The [FoFT main-member checkpoint workflow](../../../../docs/runtime/foft-checkpoints.md)
+extends the same checkpoint service with a distinct original-media root. It is
+not a direct-payload adapter or fresh cold boot on resume. The retained 1.0.0
+audit table below describes the historical baseline; its FoFT checkpoint
+restriction is superseded only by this reviewed unedited path. Edited-state
+experiments still require a separate adapter.
+
 ## Question → supported path
 
 | Workflow | Canonical runner today | Native pin / separate scratch | Integration or evidence limit |
@@ -117,3 +126,22 @@ synthetic condition control failed because `d0` was a hex immediate; filter
 readback and pinned parser inspection identified it, and the positive control
 uses an explicit memory predicate. Equal-store coverage comes from the CPU watch,
 not last-writer. Schedule input after load and preserve root launch roles.
+
+## Measured FoFT checkpoint workflow
+
+The [1.3.0 checkpoint qualification](../../../../docs/runtime/foft-checkpoints.md#qualified-130-result-and-cost)
+measured cold compilation/runtime 427.43/69.95 seconds and fresh resumed
+compilation/runtime 428.68/6.65 seconds. The checkpoint removes gameplay lead-in;
+it does not remove native compilation. Check the process's CPU activity and the
+compiled-scenario file before classifying that interval as an emulator stall.
+Do not repeat pending materialization or cache around proof invalidation.
+
+One failed Tab suffix (408.65/9.33 seconds) exposed a useful source-first check:
+translate raw keycode → layout index → active logical index → actual reader.
+The EDI WORD at keyboard offset `$84` is logical `$42`, not raw Tab `$42`;
+English maps raw F8 `$57` to that logical index. The corrected input passed.
+Treat draft control sequences as unverified until their mapping is checked.
+
+The highest-value follow-up is a checked native compilation-reuse contract with
+complete dependency/invalidation keys and fresh live-byte checks. It is not an
+implemented technique or permission to reuse stale analysis.

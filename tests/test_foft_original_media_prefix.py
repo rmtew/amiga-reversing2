@@ -109,7 +109,8 @@ def test_final_changed_owner_or_input_revokes_scenario_success(fixture):
     assert r['status']=='failed'and 'changed'in r['error']and events[-1]==('closed',)
 
 
-def test_compile_requires_explicit_member_and_binds_native_member_subject(tmp_path,monkeypatch):
+@pytest.mark.parametrize('observable', ['original_media_handoff', 'verified_checkpoint'])
+def test_compile_requires_explicit_member_and_binds_native_member_subject(tmp_path,monkeypatch,observable):
     subject={'target_id':'amiga_raw_foft','analysis_member_id':'main','artifact_sha256':'f'*64,
         'context':{'load_address':0x800}}
     row={'stable_key':'s0:00000010:instruction','kind':'instruction','section_index':0,'start_offset':16}
@@ -121,7 +122,7 @@ def test_compile_requires_explicit_member_and_binds_native_member_subject(tmp_pa
     monkeypatch.setattr(cli,'build_project_listing_artifact_profile',lambda *a:(0,{},artifact))
     spec={'schema_version':1,'target_id':'amiga_raw_foft','identifier':'fixture',
         'original_media_prefix':'foft','analysis_member_id':'main',
-        'phases':[{'name':'boot','observable':'original_media_handoff'},
+        'phases':[{'name':'boot','observable':observable},
             {'name':'next','breakpoint_stable_key':row['stable_key'],'wait_seconds':1}]}
     p=tmp_path/'scenario.json';p.write_text(json.dumps(spec))
     result=cli.compile_scenario('amiga_raw_foft',p,tmp_path/'compiled.json')
@@ -154,7 +155,7 @@ def test_explicit_kind_resolves_instruction_beside_a_data_or_label_row():
 
 
 @pytest.mark.parametrize('extra',[
-    ['--direct-payload-contract','foft'],['--checkpoint-load','state.json'],
+    ['--direct-payload-contract','foft'],
     ['--host-directory','host'],['--observation-memory-address','0'],
     ['--verify-original-boot','foft'],['--preflight-original-media','foft']])
 def test_public_foft_prefix_rejects_mixed_modes_before_binding(tmp_path,monkeypatch,extra):
@@ -240,3 +241,55 @@ def test_retired_terminal_mapping_keeps_actual_partial_scenario_and_never_reuses
     assert 'active_execution' not in result['observation']
     saved = json.loads((session.state_directory/'foft-original-media/receipt.json').read_text())
     assert saved['observation']['scenario'] == partial
+
+
+@pytest.mark.parametrize(('load','observable','accepted'), [
+    (False, 'original_media_handoff', True), (True, 'verified_checkpoint', True),
+    (True, 'original_media_handoff', False), (False, 'verified_checkpoint', False)])
+def test_foft_checkpoint_mode_requires_explicit_matching_observable(tmp_path, load, observable, accepted):
+    path = tmp_path/'scenario.json'
+    path.write_text(json.dumps({'original_media_prefix': 'foft', 'analysis_member_id': 'main',
+        'phases': [{'name': 'origin', 'observable': observable}]}))
+    args = cli.build_parser().parse_args(['--target', 'amiga_raw_foft', '--rom', 'rom',
+        '--floppy0', 'disk', '--original-media-prefix', 'foft', '--scenario', str(path),
+        '--state-directory', str(tmp_path/'state'),
+        *(['--checkpoint-load', 'checkpoint.json'] if load else [])])
+    if accepted: cli._validate_original_launch(args)
+    else:
+        with pytest.raises(ValueError, match='handoff'): cli._validate_original_launch(args)
+
+
+def test_resume_uses_existing_scenario_engine_but_never_claims_new_loaded_handoffs(fixture, monkeypatch):
+    from amiga_reversing.tools import copperline_checkpoint as checkpoints
+    session, scenario, _, _, events = fixture
+    session.checkpoint_load = session.rom_path.parent/'checkpoint.json'
+    session.checkpoint_save = None
+    scenario['start_observable'] = 'verified_checkpoint'
+    monkeypatch.setattr(checkpoints, 'media_binding', lambda *a: {'launch_kind': 'original_media'})
+    root = {'kind': 'original_media_cold_boot', 'loaded_payloads': [{'member': 'main'}]}
+    monkeypatch.setattr(checkpoints, 'read_checkpoint', lambda *a: {'root': root})
+    monkeypatch.setattr(checkpoints, 'restore', lambda *a: {'status': 'restored',
+        'root_verification': 'inherited_from_saved_execution'})
+    monkeypatch.setattr(prefix, 'wait_for_pc', lambda *a: pytest.fail('Cold handoff attempted during resume'))
+    report = prefix.run_foft_original_media_session(session, scenario)
+    assert report['status'] == 'ok'
+    assert report['kind'] == 'foft_checkpoint_resume_scenario'
+    assert report['execution_origin'] == 'checkpoint_resume'
+    assert report['loaded_payloads'] == [] and report['inherited_root'] == root
+    assert 'original_media_handoff' not in report['observation']
+    assert report['observation']['checkpoint_handoff']['kind'] == 'checkpoint_resume'
+    assert any(e[0] == 'scenario' for e in events)
+    assert report['guest_memory_writes'] == report['guest_register_writes'] == 0
+
+
+def test_resumed_foft_scenario_still_rejects_function_injection_before_native_analysis(tmp_path, monkeypatch):
+    monkeypatch.setattr(cli, 'build_project_listing_artifact_profile',
+        lambda *a: pytest.fail('Native analysis reached for injected checkpoint'))
+    path=tmp_path/'scenario.json'
+    path.write_text(json.dumps({'schema_version':1,'target_id':'amiga_raw_foft',
+        'identifier':'bad-resume','original_media_prefix':'foft','analysis_member_id':'main',
+        'phases':[{'name':'saved','observable':'verified_checkpoint'},
+            {'name':'forced','breakpoint_stable_key':'s0:000002A0:instruction',
+             'wait_seconds':1,'transition':'enter_function'}]}))
+    with pytest.raises(ValueError, match='normal execution only'):
+        cli.compile_scenario('amiga_raw_foft',path,tmp_path/'compiled.json')

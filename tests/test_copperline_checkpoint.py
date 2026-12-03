@@ -121,3 +121,79 @@ def test_original_root_cannot_be_saved_as_another_payload_layout(tmp_path):
     with pytest.raises(CopperlineError,match='matching root'):
         cp.save(c,destination,dict(ctx,payload_sha256='e'*64),s,r,None,None,parent=parent,identify=identify,payload_path=Path('unused'))
     assert c.calls==before and not destination.exists()
+
+
+def media_fixture(tmp_path):
+    c, s, p, _, ctx, result, identify, path = fixture(tmp_path)
+    source = {'member_id': 'main', 'source_start': 0, 'source_end': 32,
+              'runtime_base': 0x10000, 'sha256': 'a'*64}
+    ctx.update(launch_kind='original_media', member_revision='current', emulator_sha256='c'*64,
+               floppy_sha256='d'*64, runtime_view=s['phases'][0]['runtime_view'],
+               member_subject={'analysis_member_id': 'main'}, source_contracts=[source])
+    root = {'kind': 'original_media_cold_boot', 'status': 'ok', 'binding': deepcopy(ctx),
+            'guest_memory_writes': 0, 'guest_register_writes': 0,
+            'mount_provenance': {'contract_role': 'pinned_original_input', 'write_protected': True},
+            'loaded_payloads': [{'member': 'main', 'source_offset': 0, 'size': 32,
+                'runtime_base': 0x10000, 'sha256': 'a'*64, 'byte_exact': True,
+                'observation': {'status': 'hit'}}]}
+    cp.save(c, path, ctx, s, result, None, None, identify=identify,
+            payload_path=Path('unused'), media_root=root)
+    return c, s, p, root, ctx, result, identify, path
+
+
+def test_original_media_checkpoint_has_distinct_root_and_schema(tmp_path):
+    c, s, _, root, ctx, _, identify, path = media_fixture(tmp_path)
+    record = cp.read_checkpoint(path, ctx)
+    assert record['schema_version'] == 2 and record['root'] == root
+    assert cp.restore(c, path, record, s, Path('unused'), identify)['status'] == 'restored'
+    direct = {k:v for k,v in ctx.items() if k != 'launch_kind'}
+    with pytest.raises(CopperlineError): cp.read_checkpoint(path, direct)
+
+
+@pytest.mark.parametrize('damage', ['member_revision', 'member_subject', 'rom_sha256',
+    'emulator_sha256', 'floppy_sha256', 'runtime_view', 'payload_sha256',
+    'missing_boot', 'failed_load', 'partial_load', 'edited', 'writable_media',
+    'derived_role', 'root_kind', 'same_size_snapshot'])
+def test_original_checkpoint_rejects_wrong_bytes_scope_or_incomplete_root_before_load(tmp_path, damage):
+    c, _, _, _, ctx, _, _, path = media_fixture(tmp_path)
+    record = json.loads(path.read_text()); expected = deepcopy(ctx)
+    if damage in ctx: expected[damage] = 'other'
+    elif damage == 'missing_boot': record['root']['loaded_payloads'] = []
+    elif damage == 'failed_load': record['root']['loaded_payloads'][0]['observation']['status'] = 'not_hit'
+    elif damage == 'partial_load': record['root']['loaded_payloads'][0]['size'] -= 1
+    elif damage == 'edited': record['root']['guest_memory_writes'] = 1
+    elif damage == 'writable_media': record['root']['mount_provenance']['write_protected'] = False
+    elif damage == 'derived_role': record['root']['mount_provenance']['contract_role'] = 'source_built'
+    elif damage == 'root_kind': record['root']['kind'] = 'direct_payload'
+    elif damage == 'same_size_snapshot':
+        snap = cp.snapshot_path(path); snap.write_bytes(b'X'*snap.stat().st_size)
+    path.write_text(json.dumps(record))
+    with pytest.raises(CopperlineError): cp.read_checkpoint(path, expected)
+    assert c.calls == ['state.save']
+
+
+def test_original_binding_hashes_actual_media_not_a_receipt_assertion(tmp_path):
+    from types import SimpleNamespace
+    paths = {}
+    for name in ('rom', 'emulator', 'floppy', 'payload'):
+        paths[name] = tmp_path/name; paths[name].write_bytes(name.encode())
+    session = SimpleNamespace(host_directory=None, derived_artifact_manifest=None,
+        floppy0=paths['floppy'], rom_path=paths['rom'], binary_path=paths['emulator'],
+        target_payload_path=paths['payload'])
+    scenario = {'target_id': 'target', 'original_media_prefix': 'recipe',
+                'phases': [{'runtime_view': {'base_addr': 0x800}}]}
+    args = (session, scenario, {'source_contracts': []}, {'analysis_member_id': 'main'}, 'rev')
+    before = cp.media_binding(*args)
+    paths['floppy'].write_bytes(b'X'*len(b'floppy'))
+    assert cp.media_binding(*args)['floppy_sha256'] != before['floppy_sha256']
+    paths['payload'].unlink()
+    with pytest.raises(FileNotFoundError): cp.media_binding(*args)
+
+
+def test_snapshot_changed_after_validation_refused_at_restore(tmp_path):
+    c, s, _, _, ctx, _, identify, path = saved(tmp_path)
+    record = cp.read_checkpoint(path, ctx)
+    cp.snapshot_path(path).write_bytes(b'changed-after-validation')
+    with pytest.raises(CopperlineError, match='changed before restore'):
+        cp.restore(c, path, record, s, Path('unused'), identify)
+    assert c.calls == ['state.save']

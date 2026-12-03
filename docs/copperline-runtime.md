@@ -2110,3 +2110,15 @@ or initialized data; it does not claim a new source mapping or a decode error.
 The hook does not run, profile, inject state, infer allocation or establish
 preservation. If a phase also requests an observer, these hashes precede it.
 Use the actual profile/write evidence separately for a lifetime claim.
+
+
+## Unedited FoFT original-media checkpoints
+
+The reviewed main-member save/resume extension is documented in
+[FoFT checkpoints](runtime/foft-checkpoints.md). It reuses the existing checkpoint
+service and scenario CLI with a distinct schema-2 original-media root. A fresh
+process resume inherits that root, has no newly observed boot/main handoffs, and
+cannot satisfy the existing fresh original-media record qualifier. SGII's
+checkpoint admission and direct-payload schema-1 roots are unchanged. Snapshots
+and raw receipts stay private; source-only root/suffix recipes are in
+`runtime/scenarios/foft-docked-checkpoint-*.json`.
