@@ -674,6 +674,14 @@ def listing_element_action_catalog(
                     )
                 )
     if element_kind == "label":
+        # The label selection and its containing zero-width label row have
+        # the same source point. Reuse the existing code-entry action, not a
+        # range override or a new decoding path.
+        if row.get("kind") == "label":
+            actions.append(_context_log_action(
+                "row.seed.code", "Classify code entry", "create_manual_seed",
+                context, {"seed_kind": "code"},
+            ))
         actions.append(
             _context_log_action(
                 "label.rename",
@@ -2376,6 +2384,10 @@ def _row_seed_payload(row: Mapping[str, object], params: Mapping[str, object]) -
         encoding = params.get("encoding")
         if isinstance(encoding, str) and encoding:
             seed["encoding"] = encoding
+    elif row.get("kind") == "label":
+        name = row.get("canonical_label") or row.get("label")
+        if isinstance(name, str) and name.strip():
+            seed["name"] = name
     return seed
 
 

@@ -725,6 +725,8 @@ def inspect_member(owner, member, body, *, artifact=None):
                 context.update(kind="element", element_id=label["element_id"])
                 commands = listing_element_action_catalog(row, label)
         supported = {"comment.edit", "label.rename"}
+        if row["kind"] == "label" and _member_code_entry_available(owner, member, row, artifact):
+            supported.add("row.seed.code")
         if row["kind"] == "data" and row.get("suppressible_seeded_items"):
             supported.add("correction.suppress_seeded_item.seeded_entity")
         if row["kind"] == "data" and row.get("active_data_block_layout"):
@@ -989,6 +991,14 @@ def _prepare_member_interpretation(owner, member, body, *, artifact=None, source
             )
     from .disk_set import file_at
     for kind, payload in actions:
+        if command == "row.seed.code":
+            seed = payload.get("seed", {})
+            if (kind != "create_manual_seed" or seed.get("kind") != "code"
+                    or seed.get("hunk") != 0 or seed.get("addr") != offset
+                    or seed.get("end") is not None
+                    or body.get("parameters") not in ({}, None)
+                    or not _member_code_entry_available(owner, member, rows[0], artifact)):
+                raise ValueError("code entry must be one unowned inspected label point")
         if kind == "declare_manual_record_list":
             from .record_arrays import record_shape
             from .record_lists import validate_record_list
@@ -1127,6 +1137,45 @@ def _prepare_member_interpretation(owner, member, body, *, artifact=None, source
             },
         }
     return actions
+
+
+def _member_code_entry_available(owner, member, row, artifact):
+    """A point classification, with normal native decode and build gates later.
+
+    This supplies an explicitly reviewed entry, not a closed indirect target
+    set or register premise. Structured ownership and existing classifications
+    cannot be displaced merely because they have an interior label.
+    """
+    analysis_member, bias = owner.owner(member)
+    start = row.get("start_offset")
+    if (analysis_member != member or row.get("kind") != "label" or type(start) is not int
+            or row.get("end_offset") != start or row.get("section_index") != 0
+            or row.get("canonical_label_address_domain") != "source"
+            or row.get("canonical_label_hunk") != 0 or row.get("canonical_label_address") != start
+            or row.get("canonical_label_ambiguous")
+            or str(row.get("label") or "").startswith('.')
+            or '\\' in str(row.get("canonical_label") or "")
+            or start % 2 or not bias <= start < bias+owner.members[member]["size"]
+            or artifact.row_for_source_identity(section_index=0, offset=start, kind="instruction") is not None):
+        return False
+    if any(d["source_start"] <= start < d["source_end"] for d in _member_layouts(owner, member)):
+        return False
+    path = owner.root / owner.members[analysis_member]["analysis"]["metadata"]["path"]
+    metadata = json.loads(path.read_bytes())
+    # A name-only import is not a data classification. Scalar/string/asset or
+    # typed contracts remain protected; explicit reclassification is separate.
+    for item in metadata.get("seeded_entities", ()):
+        at = item.get("addr")
+        end = item.get("end", at)
+        if end is None:
+            end = at
+        if (item.get("hunk", 0) == 0 and type(at) is int and type(end) is int
+                and (at == start or at <= start < end)
+                and any(item.get(k) is not None for k in (
+                    "type", "subtype", "unit", "encoding", "c_type", "struct_name",
+                    "field_name", "field_type", "value_kind", "value_domain", "pointer_struct"))):
+            return False
+    return True
 
 
 def _validate_member_data_seeds(actions, span, *, role):

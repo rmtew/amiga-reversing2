@@ -365,6 +365,35 @@ precedence without inventing a new owner or dropping the inherited facts.
 This is derived analysis over existing record declarations, not another manual
 reference or an inferred array extent from an AND/shift sequence.
 
+## Classifying a proven member code entry
+
+An independent disk-set analysis owner can use the existing `row.seed.code`
+catalog action on one inspected, global source label. This is an explicit
+authored classification: cite the actual control-flow evidence, rather than
+assuming an address-looking value or RTS word is executable. Native analysis
+then discovers instruction/control boundaries from that point with unknown
+incoming register state. The action does not declare an entire byte range or a
+closed indirect-target set.
+
+The selected label must be an even, zero-width source point inside its owner,
+not an existing instruction, local label or runtime-only alias. Linked views
+must select their analysis owner for this graph-expanding operation. Any
+overlapping declared data layout or scalar/string/type/value contract keeps
+ownership; a name-only import does not itself classify data. The action takes
+no address/name/range override parameters and preserves the existing label.
+Revision, locator, member identity and source-byte checks remain mandatory.
+
+This reuses the existing Manual Action Log code-entry fact and native decode,
+ownership, exact regeneration and independent assembly gates. A truncated entry
+or failed candidate is refused before publication. History, review, undo and
+redo use the normal paths. Member-only verification still makes no disk claim.
+No runtime entry is forced and no native permission/ownership check is disabled.
+
+`tests/test_scoped_code_entry.py` covers an independent synthetic member,
+protected scalar/string/record/layout owners, adjacent header boundaries,
+already-code/odd points, stale and other-member locators, same-size wrong owner
+bytes, native refusal, receipt scope and append-only replay/undo.
+
 ## Known indirect jump destinations
 
 Typed flow consumes the same accepted, source-bound, same-section indirect-JUMP
