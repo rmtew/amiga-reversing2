@@ -1,0 +1,97 @@
+{
+  "schema": "foft-scenery-count-source-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "main_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "source_audit": "tools.foft_draw_lifetime_audit.check_source",
+  "source_audit_sha256": "062ae8d59e5c7171adaa60d40e7488412098fdbb45f0dec99a7aaa707a1f405b",
+  "accepted_instructions_checked_against_member_bytes": 30616,
+  "count_word": [
+    321318,
+    321320
+  ],
+  "direct_count_writers": [
+    {
+      "runtime": 3854,
+      "width": 2,
+      "address": 321318,
+      "role": "ordinary_flight_post_cull"
+    },
+    {
+      "runtime": 50758,
+      "width": 2,
+      "address": 321318,
+      "role": "overlay_rebuild_post_cull"
+    },
+    {
+      "runtime": 180234,
+      "width": 2,
+      "address": 321318,
+      "role": "title_round_pre_cull"
+    },
+    {
+      "runtime": 180870,
+      "width": 2,
+      "address": 321318,
+      "role": "title_contracting_pre_cull"
+    },
+    {
+      "runtime": 292164,
+      "width": 2,
+      "address": 321318,
+      "role": "hartley_own_model_post_cull"
+    },
+    {
+      "runtime": 302026,
+      "width": 2,
+      "address": 321318,
+      "role": "automatic_takeoff_post_cull"
+    },
+    {
+      "runtime": 302254,
+      "width": 2,
+      "address": 321318,
+      "role": "automatic_landing_post_cull"
+    },
+    {
+      "runtime": 306854,
+      "width": 2,
+      "address": 321318,
+      "role": "scenery_post_cull"
+    }
+  ],
+  "source_protocol": {
+    "scenery_count_store": 306854,
+    "depth_call": 306860,
+    "depth_entry": 59112,
+    "input_count_register": "D7.W",
+    "small_snapshot_source": 59414,
+    "small_snapshot_backup": 60182,
+    "copy_bytes_per_count": 16,
+    "restore_count_load": 59256,
+    "restore_count_source": 321318,
+    "restore_copy_start": 59264,
+    "restore_copy_end": 59276,
+    "downstream_count_reload": 306872,
+    "outer_window": [
+      86148,
+      89348
+    ],
+    "outer_backup": [
+      307072,
+      310272
+    ],
+    "outer_saved_register_bytes": 60,
+    "draw_saved_register_bytes": 64
+  },
+  "scope": {
+    "original_member_bytes_checked": true,
+    "new_guest_run": false,
+    "all_alias_writers_closed": false,
+    "complete_callback_target_set_closed": false,
+    "universal_input_equals_restore_count": false,
+    "outer_backup_preservation_from_small_backup_implied": false,
+    "record_stride_changed": false
+  }
+}

@@ -33,6 +33,12 @@ all feasible paths, current vectors, function ownership or unknown callbacks.
 
 ## Concrete remaining proof inputs
 
+The [count ownership map](foft-scenery-count-ownership.md) now separates the
+eight named direct count stores, input N, the ordering cursor, reloaded M,
+small backup and outer scenery window. It rechecks the existing source
+certificates without turning named direct writers into full alias closure.
+The Variant3 observation still does not capture initial N for that invocation.
+
 The actual indirect calls at `$E80E` and `$583D0` retain unresolved native edges
 alongside their accepted candidates. Initial callback values cannot establish
 current writable targets or their complete memory effects. Four model-derived
