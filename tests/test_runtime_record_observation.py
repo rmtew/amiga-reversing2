@@ -254,3 +254,16 @@ def test_split_record_offset_and_existing_total_ceiling_are_checked():
             assemble_record_reads(rows, 'a3', base, offset, size)
     with pytest.raises(ValueError, match='exact bounded bytes'):
         project_record(replace(shape(), size=MAX_RECORD_BYTES+1), raw+b'\0', ['phase'])
+
+
+@pytest.mark.parametrize(('alias', 'width'), [('BYTE', 1), ('UBYTE', 1), ('WORD', 2),
+    ('UWORD', 2), ('LONG', 4), ('ULONG', 4), ('APTR', 4)])
+def test_canonical_record_scalar_aliases_use_the_existing_checked_widths(alias, width):
+    field = Field('value', alias, 0, width)
+    s = replace(shape(), size=width, fields=(field,))
+    result = project_record(s, b'\xff'*width, ['value'])
+    assert result['fields']['value']['value'] == (1 << (width*8))-1
+    assert not result['code_or_disk_admission'] and not result['receiver_ownership_proved']
+    with pytest.raises(ValueError, match='fields overlap'):
+        project_record(replace(s, size=width+1, fields=(replace(field, size=width+1),)),
+                       b'\0'*(width+1), ['value'])

@@ -11,6 +11,7 @@ import json
 from dataclasses import asdict
 
 from amiga_reversing.disasm.disk_set import DiskSet
+from amiga_reversing.disasm.record_arrays import _WIDTHS as RECORD_SCALAR_WIDTHS
 from amiga_reversing.disasm.target_metadata import TargetMetadata
 
 # The public scenario API permits sixteen reads of at most 64 bytes each.
@@ -36,8 +37,9 @@ def project_record(shape, data, selected_fields):
     fields = {}
     for field in shape.fields:
         if (not field.name or field.name in fields or field.struct is not None
-                or field.type not in {'byte', 'word', 'long'}
-                or type(field.size) is not int or field.size != {'byte': 1, 'word': 2, 'long': 4}.get(field.type)
+                or not isinstance(field.type, str)
+                or field.type.upper() not in RECORD_SCALAR_WIDTHS
+                or type(field.size) is not int or field.size != RECORD_SCALAR_WIDTHS.get(field.type.upper())
                 or type(field.offset) is not int or not 0 <= field.offset < field.offset+field.size <= shape.size
                 or covered.intersection(range(field.offset, field.offset+field.size))):
             raise ValueError('Record fields overlap, exceed extent or have unsupported widths')
