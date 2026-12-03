@@ -75,6 +75,15 @@ source-qualified watch identifies the first later write as `$2A6D2`, the next
 This closes the first reuse attribution; other subsequent writers and broader
 mutable/IRQ domains remain distinct obligations.
 
+The [ordinary-object store closure](foft-ordinary-object-store-bounds.md) now
+checks the remaining four indexed sites for this caller: a 16-byte point span
+and nine 28-byte scale blocks. Retained original profiles contain exactly 126
+scale WORD writes and 40 ordered point WORD writes, matching all five selected
+quads from the captured inputs. This completes the ordinary sample's local
+scale/face-to-raster chain without asserting general callback or IRQ purity.
+The next concrete source unit is the shared fifteen edge pairs at `$2727A`,
+currently emitted as anonymous WORD runs, and their two recognized consumers.
+
 The [count ownership map](foft-scenery-count-ownership.md) now separates the
 eight named direct count stores, input N, the ordering cursor, reloaded M,
 small backup and outer scenery window. It rechecks the existing source

@@ -260,3 +260,22 @@ def test_buffer_recipe_adds_only_eight_bounded_reads_to_call_and_return():
             assert reads[:7] == a['capture']['memory_reads']
             b['capture']['memory_reads'] = reads[:7]
         assert a == b
+
+
+@pytest.mark.parametrize('last_status', ['hit','timeout'])
+def test_complete_receipt_keeps_phase_status_after_shared_qualification(monkeypatch,last_status):
+    from amiga_reversing.tools import foft_object_draw_receipt as module
+    names=('object_builder_entry','object_pointer_copy','object_model_reload','object_model_loaded',
+        'object_header_word0','object_header_word1','object_header_word2','object_header_written')
+    observed={n:{'name':n,'status':'hit'}for n in names}
+    phases=list(observed.values())+[{'name':'next_target','status':last_status}]
+    runner={'revision':'fixture','status':'ok','observation':{'scenario':{'phases':phases}}}
+    class Catalog:
+        def capture(self,p,shape,*args,**kwargs):return {'address':0x1000,'type_name':shape}
+        def locate(self,*args):return {}
+    monkeypatch.setattr(module,'qualify_original_recipe',lambda *args:(Catalog(),observed,runner))
+    monkeypatch.setattr(module,'producer_relation',lambda *args:{})
+    result=module.summarize({},b'{}',None,None)
+    assert result['retained_hit_phases']==len(names)
+    assert result['next_unreached_phase']==('next_target'if last_status!='hit'else None)
+    assert result['last_retained_hit']=='object_header_written'

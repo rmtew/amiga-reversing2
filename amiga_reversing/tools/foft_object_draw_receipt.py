@@ -287,6 +287,7 @@ def summarize(document, recipe_bytes, owner, member_path, *, aligned=False, extr
     c, observed, runner = qualify_original_recipe(document, recipe_bytes,
         build_scenario(aligned=aligned, extra_pitch=extra_pitch, observe_entry=observe_entry,
                        capture_buffers=capture_buffers, trace_raster=trace_raster), owner, member_path)
+    phases = runner['observation']['scenario']['phases']
     required = ('object_builder_entry', 'object_pointer_copy', 'object_model_reload', 'object_model_loaded',
                 'object_header_word0', 'object_header_word1', 'object_header_word2', 'object_header_written')
     if any(name not in observed for name in required):
