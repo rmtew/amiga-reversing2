@@ -24,6 +24,26 @@ KINDS = {0: 'idle', 1: 'refresh', 2: 'cpu', 3: 'copper', 4: 'audio',
 MAX_MATCHES = 4096
 
 
+def _address_access(kind, reg, flags, address):
+    """Direction at addr, distinct from the raw action/write flag.
+
+    Pinned Copperline v1.0.0 src/bus/dma_slots.rs step_copper_eligible_slot
+    records MOVE with the second instruction-word address and flags=1 for
+    its custom-register action. It does not write that instruction word.
+    src/bus.rs custom_read/custom_write both use CpuBusAccessKind::Custom;
+    annotate_pending_cpu_access only sets bit 0 for Kind::Write. Consequently
+    a zero-flag CPU custom access does not distinguish a read from a write.
+    Retain raw flags and do not infer direction from the register's purpose.
+    """
+    if kind == 3:
+        return 'read'
+    custom_cpu = kind == 2 and (
+        0x1000 < reg <= 0x11FE or 0xDFF000 <= address < 0xE00000)
+    if custom_cpu and not flags & 1:
+        return 'unknown'
+    return 'write' if flags & 1 else 'read'
+
+
 def validate_bus_trace(spec):
     if (not isinstance(spec, dict) or set(spec) - {'retired_coverage'} != {'frames', 'wait_seconds', 'ranges'}
             or type(spec.get('retired_coverage', False)) is not bool
@@ -90,16 +110,27 @@ def read_bus_profile(directory, ranges, max_frames):
                      if address < r['address']+r['length'] and address+size > r['address']]
             if not names:
                 continue
-            engine, access = KINDS.get(kind, 'unknown'), 'write' if flags & 1 else 'read'
+            engine = KINDS.get(kind, 'unknown')
+            access = _address_access(kind, reg, flags, address)
             matched += 1
             for label in names:
                 counts[(label, engine, access)] += 1
             if len(records) < MAX_MATCHES:
-                records.append(dict(frame=frame['frame'], row=index//columns, hpos=index%columns,
-                                    ranges=names, kind=kind, engine=engine, subtype=subtype,
-                                    size=size, address=address, data=f'0x{data:016x}', reg=reg,
-                                    ipl=ipl, flags=flags, events=events, access=access))
-    return dict(profile_summary={k: summary.get(k) for k in
+                record = {'frame': frame['frame'], 'row': index//columns, 'hpos': index%columns,
+                          'ranges': names, 'kind': kind, 'engine': engine, 'subtype': subtype,
+                          'size': size, 'address': address, 'data': f'0x{data:016x}', 'reg': reg,
+                          'ipl': ipl, 'flags': flags, 'events': events, 'access': access,
+                          'raw_access': 'write' if flags & 1 else 'read'}
+                if kind == 3 and flags & 1:
+                    # This precedes copper_can_write_custom in the producer:
+                    # record an attempt, not guaranteed application. Filtering
+                    # remains by addr (source), not by this distinct endpoint.
+                    record['custom_write_attempt'] = {
+                        'address': 0xDFF000+reg if reg <= 0x1FE and not reg & 1 else None,
+                        'size': size, 'register': reg}
+                records.append(record)
+    return dict(access_semantics='copperline-1.0.0-address-v2',
+                profile_summary={k: summary.get(k) for k in
                                 ['version', 'started', 'ended', 'frames_written', 'samples_dropped']},
                 frames=coverage, scanned_slots=scanned, matching_transfers=matched,
                 records=records, omitted_matching_records=matched-len(records),
@@ -131,7 +162,7 @@ def read_bus_partitions(directory, partitions, max_frames, *, max_total=8192):
         part=read_bus_profile(directory,ranges,max_frames)
         if part['omitted_matching_records'] or part['profile_summary'].get('samples_dropped')!=0:
             raise CopperlineError('Omitted or dropped records in an analysis partition')
-        signature={k:part[k] for k in ('frames','profile_summary','scanned_slots')}
+        signature={k:part[k] for k in ('frames','profile_summary','scanned_slots','access_semantics')}
         if reference is not None and signature!=reference:
             raise CopperlineError('Full sidecars changed between analysis partitions')
         reference=signature;sizes.append(part['matching_transfers'])

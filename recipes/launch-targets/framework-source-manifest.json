@@ -578,8 +578,8 @@
     },
     {
       "path": "amiga_reversing/tools/copperline_bus_trace.py",
-      "size": 12022,
-      "sha256": "65a3f5b9c92f47bba698f0ecf9dda561358f12022a5e67135d98d0f3505704b2"
+      "size": 13624,
+      "sha256": "ffd17b39549e9c525e9aa7566fbe446c92a29cd4882ef7bdbae0eddc367de23a"
     },
     {
       "path": "amiga_reversing/tools/copperline_checkpoint.py",
@@ -593,8 +593,8 @@
     },
     {
       "path": "amiga_reversing/tools/copperline_coverage.py",
-      "size": 6005,
-      "sha256": "2e1b4d9776bd1736be34df8af6cf9b67bd47131c4756034f8269db960554d833"
+      "size": 6305,
+      "sha256": "c5d6453a13a1ec271293714ea84d14310a1fcda8e7c4978eeb84f91f85b34a79"
     },
     {
       "path": "amiga_reversing/tools/copperline_runtime.py",

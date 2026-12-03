@@ -83,6 +83,49 @@ def test_write_flag_and_crossing_transfer_keep_actual_bus_address(tmp_path):
     assert result['records'][0]['flags'] == 1
 
 
+def test_copper_move_flag_is_not_a_write_to_its_instruction_source(tmp_path):
+    profile(tmp_path)
+    p = tmp_path/'profile.jsonl'
+    frames = [json.loads(line) for line in p.read_text().splitlines()]
+    for frame in frames:
+        records = [
+            # Real 1.0.0 MOVE form: addr is the instruction's second WORD;
+            # reg is the custom destination. The RAM word is read, not written.
+            (0xE0, 3, 0, 2, 0, 1, 0x6F002, 7, 0),
+            (0x8C, 3, 0, 2, 0, 0, 0x6F004, 0xE2, 0),
+            # Skipped MOVE records do not report an applied register write.
+            (0xE2, 3, 2, 2, 0, 0, 0x6F006, 0x8000, 0),
+            (0xFFFF, 0, 0, 0, 0, 0, 0, 0, 0),
+        ]
+        (tmp_path/frame['slots_file']).write_bytes(b''.join(bus.SLOT.pack(*r) for r in records))
+    result = bus.read_bus_profile(tmp_path, [{'name': 'list', 'address': 0x6F000, 'length': 8}], 2)
+    assert result['counts'] == [{'range': 'list', 'engine': 'copper', 'access': 'read', 'transfers': 6}]
+    move, fetch, skipped = result['records'][:3]
+    assert move['access'] == 'read' and move['raw_access'] == 'write'
+    assert move['custom_write_attempt'] == {'address': 0xDFF0E0, 'size': 2, 'register': 0xE0}
+    assert 'custom_write_attempt' not in fetch and 'custom_write_attempt' not in skipped
+    assert move['address'] == 0x6F002 and move['flags'] == 1
+
+
+def test_cpu_custom_zero_flag_does_not_prove_a_read(tmp_path):
+    profile(tmp_path)
+    p = tmp_path/'profile.jsonl'
+    frames = [json.loads(line) for line in p.read_text().splitlines()]
+    for frame in frames:
+        records = [
+            (0x109C, 2, 1, 2, 0, 0, 0xDFF09C, 0x20, 0),
+            (0x1000, 2, 1, 2, 0, 0, 0xDFF000, 0, 0),
+            (0x1000, 2, 1, 2, 0, 0, 0x1000, 0, 0),
+            (0xFFFF, 0, 0, 0, 0, 0, 0, 0, 0),
+        ]
+        (tmp_path/frame['slots_file']).write_bytes(b''.join(bus.SLOT.pack(*r) for r in records))
+    result = bus.read_bus_profile(tmp_path, [{'name': 'custom', 'address': 0xDFF000, 'length': 512}], 2)
+    assert result['counts'] == [{'range': 'custom', 'engine': 'cpu', 'access': 'unknown', 'transfers': 4}]
+    assert all(r['raw_access'] == 'read' for r in result['records'])
+    ordinary = bus.read_bus_profile(tmp_path, [{'name': 'ram', 'address': 0x1000, 'length': 2}], 2)
+    assert ordinary['counts'] == [{'range': 'ram', 'engine': 'cpu', 'access': 'read', 'transfers': 2}]
+
+
 @pytest.mark.parametrize('change', [
     {'frames': True}, {'frames': 0}, {'frames': 5}, {'wait_seconds': 31},
     {'ranges': []}, {'extra': 'command'},

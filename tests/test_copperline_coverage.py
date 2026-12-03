@@ -99,6 +99,18 @@ def test_missing_canonical_view_refuses_before_profile_start(tmp_path):
     assert not any(method == 'profile.start' for method, *_ in c.calls)
 
 
+def test_unknown_bus_direction_cannot_certify_stable_source_bytes(tmp_path):
+    raw, view, _ = binding(tmp_path)
+    c = Client()
+    c.read_memory = lambda address, size: raw.read_bytes()[:size]
+    bound, windows = coverage.before_coverage(c, raw, view, spec()['ranges'])
+    sidecar(tmp_path/'coverage.bin')
+    observed = coverage.finish_coverage(c, tmp_path, raw, bound, windows,
+        {'counts': [{'range': 'region', 'access': 'unknown', 'transfers': 1}]})
+    assert not observed['windows'][0]['source_bytes_stable']
+    assert observed['windows'][0]['bus_unknown_accesses'] == 1
+
+
 def test_changed_canonical_payload_is_rejected(tmp_path):
     raw, view, _ = binding(tmp_path)
     c = Client(); c.read_memory = lambda address,size: bytes(range(size))

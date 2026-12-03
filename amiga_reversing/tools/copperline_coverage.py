@@ -97,10 +97,13 @@ def finish_coverage(client, output, payload_path, binding, windows, bus_profile)
         item['after_matches'] = item['after_sha256'] == item['source_sha256']
         item['bus_writes'] = sum(row['transfers'] for row in bus_profile['counts']
                                 if row['range'] == item['name'] and row['access'] == 'write')
+        item['bus_unknown_accesses'] = sum(row['transfers'] for row in bus_profile['counts']
+                                if row['range'] == item['name'] and row['access'] not in ('read', 'write'))
         item['retired_instructions'] = sum(n for pc, n in counters.items()
                                           if item['address'] <= pc < item['address']+item['size'])
         item['distinct_pcs'] = sum(item['address'] <= pc < item['address']+item['size'] for pc in counters)
-        item['source_bytes_stable'] = item['before_matches'] and item['after_matches'] and not item['bus_writes']
+        item['source_bytes_stable'] = (item['before_matches'] and item['after_matches']
+                                      and not item['bus_writes'] and not item['bus_unknown_accesses'])
     result.update(runtime_binding=binding, windows=windows,
-                  identity_scope='only matching windows without bus writes; other PCs are discovery candidates')
+                  identity_scope='only matching windows without bus writes or unknown directions; other PCs are discovery candidates')
     return result

@@ -411,6 +411,40 @@ the nested hook contains the later stop and capture. Phase status/termination
 report the overall result. CPU slot records do not identify the accessing
 instruction; use a separate CPU range event for that context. A snapshot is still not a transfer event.
 
+### Address direction versus action flags in pinned 1.0.0 records
+
+Decoded profiles now declare `access_semantics: copperline-1.0.0-address-v2`.
+`access` and range counts describe direction **at the record's `addr`**;
+`raw_access` retains the previous interpretation of raw flag bit 0. Neither
+the range filter nor `addr` is retargeted to a different hardware endpoint.
+
+Copper MOVE records carry the second instruction-word source address, a
+custom-register destination in `reg`, and a write flag for the register action.
+They read their source word rather than write Copper-list RAM. The decoder
+therefore reports `access: read` and a separate `custom_write_attempt` containing
+the register endpoint. It does not infer that an attempted forbidden register
+write was applied. Skipped MOVE and ordinary fetch records do not gain that
+attempt. See the pinned
+[Copper slot emitter](https://github.com/CopperlineHQ/Copperline/blob/v1.0.0/src/bus/dma_slots.rs#L519-L587).
+
+The pinned CPU emitter marks both custom-register reads and writes as
+`CpuBusAccessKind::Custom`, while its flag test only marks `Kind::Write`.
+A zero-flag CPU custom record consequently has `access: unknown`, not a proved
+read. Ordinary RAM directions remain unchanged. See
+[CPU record emission](https://github.com/CopperlineHQ/Copperline/blob/v1.0.0/src/bus.rs#L8907-L8930),
+[custom read](https://github.com/CopperlineHQ/Copperline/blob/v1.0.0/src/bus.rs#L9454-L9460)
+and [custom write](https://github.com/CopperlineHQ/Copperline/blob/v1.0.0/src/bus.rs#L9575-L9591).
+Unknown directions also prevent a source-stable retired-coverage claim even
+when the before/after bytes agree. No runtime or source-admission check is disabled.
+
+Historical receipts lacking this semantics marker retain their original raw
+flag-derived counts; do not silently reinterpret them as corrected evidence.
+Re-decode their retained full sidecars when available. The three new regressions
+all fail with the implementations at `d5ca6ad9` and pass with this correction:
+`test_copper_move_flag_is_not_a_write_to_its_instruction_source`,
+`test_cpu_custom_zero_flag_does_not_prove_a_read`, and
+`test_unknown_bus_direction_cannot_certify_stable_source_bytes`.
+
 The [unknown-span tracing record](../runtime/observations/pandora-unknown-span-tracing.json)
 contains a live B-source positive control with 40 validated blitter reads. This
 independently validates the profiler path; it does not repair or validate the
