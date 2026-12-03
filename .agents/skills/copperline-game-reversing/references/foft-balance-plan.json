@@ -1,12 +1,12 @@
 {
-  "schema": "illustrative-experiment-plan-not-a-runner-scenario-v1",
-  "status": "not_implemented_in_canonical_foft_runner",
-  "executed": false,
+  "schema": "reviewed-one-scalar-experiment-plan-v1",
+  "status": "verified_in_canonical_foft_runner",
+  "executed": true,
   "evidence_class": "edited_state_experiment",
   "natural_reachability_admissible": false,
   "original_media_admission": false,
   "target": "amiga_raw_foft",
-  "baseline": "Use the qualified unedited docked main-frame checkpoint, then ordinary menu input. Bind its actual receipt/revision and verify the original value. The separate edited-state adapter remains unimplemented in this plan.",
+  "baseline": "Qualified unedited docked main-frame checkpoint, actual credit LONG150 and source field binding checked before edit.",
   "one_edit": {
     "kind": "RAM",
     "address": 321372,
@@ -16,6 +16,19 @@
     "changed": 3000
   },
   "suffix": "Normal EDI/GalNet/Stores selection and Standard Drone purchase; no reset or deployment",
-  "comparisons": ["Clean root + suffix", "Reload root + one edit + same suffix", "Reload clean root + same suffix"],
-  "requirements": ["Reviewed separate experiment adapter", "Actual checkpoint and expected-byte verification", "Readback and new reverse boundary", "Immutable natural baseline", "Never submit the edited fork as original-media evidence"]
+  "comparisons": [
+    "Clean fresh-process F8/EDI suffix verified",
+    "One-edit normal shop suffix verified",
+    "Untouched base reloaded; CPU registers/source PC and150credits verified",
+    "Full identical shop suffix without credit edit not run"
+  ],
+  "requirements": [
+    "Reviewed separate experiment adapter",
+    "Actual checkpoint and expected-byte verification",
+    "Readback and new reverse boundary",
+    "Immutable natural baseline",
+    "Never submit the edited fork as original-media evidence"
+  ],
+  "runner_selector": "foft-credit-3000",
+  "scenario": "runtime/scenarios/foft-edited-balance-drone-purchase.json"
 }

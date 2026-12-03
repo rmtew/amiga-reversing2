@@ -59,6 +59,14 @@ def run_foft_original_media_session(session, scenario):
     load_path = getattr(session, 'checkpoint_load', None)
     save_path = getattr(session, 'checkpoint_save', None)
     resume = load_path is not None
+    experiment = getattr(session, 'checkpoint_experiment', None)
+    if (experiment != scenario.get('checkpoint_experiment') or
+            (experiment is not None and (experiment != 'foft-credit-3000' or not resume or save_path))):
+        raise ValueError('FoFT edited experiment needs explicit clean checkpoint load, no save')
+    experiment_field = None
+    if experiment:
+        from .foft_balance_experiment import source_field
+        experiment_field = source_field(owner, values, expected_revision)
     checkpoint_context = (checkpoints.media_binding(session, scenario, preflight, subject, expected_revision)
                           if load_path or save_path else None)
     checkpoint_record = (checkpoints.read_checkpoint(load_path, checkpoint_context)
@@ -71,14 +79,19 @@ def run_foft_original_media_session(session, scenario):
         raise ValueError('Checkpoint destination already exists')
     output = session.state_directory / 'foft-original-media'
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
-    report = {'kind': 'foft_checkpoint_resume_scenario' if resume else 'foft_original_media_scenario', 'status': 'incomplete',
+    report = {'kind': ('foft_edited_checkpoint_experiment' if experiment else
+                  'foft_checkpoint_resume_scenario' if resume else 'foft_original_media_scenario'), 'status': 'incomplete',
         'revision': expected_revision, 'member_subject': subject, 'preflight': preflight,
-        'execution_origin': 'checkpoint_resume' if resume else 'original_media_cold_boot',
+        'execution_origin': ('edited_state_experiment' if experiment else
+                             'checkpoint_resume' if resume else 'original_media_cold_boot'),
         'loaded_payloads': [], 'machine_profile': 'a500ocs_512k',
         'mount_provenance': {'contract_role': 'pinned_original_input',
             'actual_path': str(session.floppy0.resolve()), 'write_protected': True},
         'guest_memory_writes': 0, 'guest_register_writes': 0,
         'media_rebuild_verified': False, 'all_placement_coverage': None}
+
+    if experiment:
+        report.update(natural_reachability_admissible=False, original_media_admission=False)
 
     def save():
         (output/'receipt.json').write_text(json.dumps(report, indent=2)+'\n')
@@ -95,6 +108,16 @@ def run_foft_original_media_session(session, scenario):
                     'register_write': None, 'reverse_anchor': 'after_state_load',
                     'replay_across_prefix': False}
                 report['inherited_root'] = checkpoint_record['root']
+                if experiment:
+                    from .foft_balance_experiment import apply
+                    report['experiment'] = {}
+                    try:
+                        apply(client, experiment_field, receipt=report['experiment'])
+                    finally:
+                        report['guest_memory_writes'] = int('old_value' in report['experiment'])
+                    boundary = {'kind': 'edited_checkpoint_fork', 'memory_write': report['experiment'],
+                        'register_write': None, 'reverse_anchor': 'after_single_balance_edit',
+                        'replay_across_prefix': False}
             else:
                 for source in CONTRACT.sources:
                     stop = wait_for_pc(client, source.load_address, 120)
@@ -163,6 +186,16 @@ def run_foft_original_media_session(session, scenario):
                     report.setdefault('checkpoint', {})['save'] = saved
                 else:
                     report.setdefault('checkpoint', {})['save'] = {'status': 'not_saved', 'reason': 'scenario_incomplete'}
+            if experiment:
+                # Observations above belong to the fork, not to this clean reload.
+                report['observation']['recorded_before_clean_baseline_reload'] = True
+                clean = checkpoints.restore(client, load_path, checkpoint_record, scenario,
+                    session.target_payload_path, payload_at_pc)
+                balance = int.from_bytes(client.read_memory(0x4E75C, 4), 'big')
+                if balance != 150:
+                    raise ValueError('Clean baseline balance differs after experiment reload')
+                report['clean_baseline_reload'] = {**clean, 'credit_balance': balance,
+                    'guest_memory_writes_after_reload': 0, 'snapshot_unchanged': True}
     except Exception as exc:
         report.update(status='failed', error=str(exc))
     finally:

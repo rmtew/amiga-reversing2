@@ -115,3 +115,31 @@ Native and vasm assembly still exactly reproduce all three independent exports;
 all 37 assets are unchanged. No member/journal/listing changed, so no new target
 export is needed. The earlier complete five-placement gate is at the same source
 revision; it was not rerun or inferred from this checkpoint.
+
+## Separate one-balance experiment
+
+The registered `--checkpoint-experiment foft-credit-3000` adapter requires the
+explicit same selector in its scenario, a clean checkpoint load, and no save.
+It checks the effective source's `gCreditBalance` LONG at source `$4DF5C` /
+runtime `$4E75C`, current owner/revision, actual stopped PC `$AA0`, docked mode,
+and actual old value 150. It writes exactly 3,000, re-reads it, starts a new
+reverse-history boundary and labels the entire fork `edited_state_experiment`.
+There is no arbitrary-address/value or register-edit command. Original cold-boot
+admission is unchanged; an experiment cannot save a contaminated clean root.
+
+Use the same CLI invocation as the unedited resume, adding
+`--checkpoint-experiment foft-credit-3000` and selecting
+`runtime/scenarios/foft-edited-balance-drone-purchase.json` in a fresh directory.
+The normal F8 → NET → new identity without reset → Trading → Stores → Standard
+Drone → tertiary input suffix passed all 46 canonical phases. The
+[filtered result](../validation/foft-balance-purchase-experiment.json) records the
+one edit, source binding and observed debit 2,020 (2,000 + 20 fee), balance 980,
+tertiary type 6 and stock 2/grade 1. The same process then loaded the untouched
+base again, checked all saved CPU registers/source PC and re-read balance 150.
+Other memory fields after this final reload were not separately sampled.
+
+This answers whether the reconstructed shop code's conditional arithmetic and
+initialization agree with this controlled input. It does not prove naturally
+earned funds, a natural purchase/deployment, audible/visible output, or changed
+source parity. It changes no game source, output or assets. A failed suffix
+retains its failure; an isolated fork can be discarded without altering the base.

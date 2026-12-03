@@ -45,6 +45,8 @@ def run_original_media_session(session):
             session.observation_memory_write_watch):
         raise ValueError("Original-media prefix needs an isolated normal-media scenario")
     scenario = json.loads(session.scenario_path.read_text())
+    if scenario.get('checkpoint_experiment') != getattr(session, 'checkpoint_experiment', None):
+        raise ValueError('Compiled edited-state experiment differs from selected session')
     validate_prefix_target(session.original_media_prefix, scenario.get("target_id"))
     if (scenario.get("start_observable") != ("verified_checkpoint" if session.checkpoint_load else "original_media_handoff") or
             scenario.get("original_media_prefix") != session.original_media_prefix or

@@ -50,13 +50,13 @@ player save, ordinary store entry and observed installed slot/stock. Use the
 [acquisition contract](../../../../docs/analysis/foft-drone-acquisition.md), not
 an injected balance, to qualify a later natural deployment.
 
-The [alternate-balance plan](foft-balance-plan.json) illustrates a *separate*
-150→3,000 credit RAM experiment at `$4E75C`, width four, big-endian. It is
-**inert and not implemented in the canonical FoFT runner**. It is not scenario
-JSON and has no command to execute. A future reviewed adapter would compare
-clean / one-edit / clean-reload suffixes and record actual old/new values. A
-conditional shop outcome after that edit would not demonstrate natural funding,
-original-media admission, deployment reachability or a byte-exact rebuild.
+The [qualified alternate-balance experiment](foft-balance-plan.json) uses the
+separate `--checkpoint-experiment foft-credit-3000` selector and
+[reviewed source-only scenario](../../../../runtime/scenarios/foft-edited-balance-drone-purchase.json).
+It verifies the existing source LONG, actual150→3,000, normal shop inputs, then
+reloads the untouched base. The observed2,020 debit,980 balance,tertiary type6
+and stock2 agree with this reconstructed path. It proves no natural funding or
+deployment. Read the [contract and limits](../../../../docs/runtime/foft-checkpoints.md#separate-one-balance-experiment).
 
 ## Reproduce the representative synthetic audit
 

@@ -91,9 +91,11 @@ Use the protocol below **only with an explicitly supported, separately reviewed
 experimental adapter**. The pin can edit RAM/registers, but the current canonical
 game runner exposes no general edited-checkpoint experiment operation. The
 synthetic test linked below validates engine mechanics, not a game adapter.
-For FoFT, prepare the inert [alternate-balance plan](references/foft-balance-plan.json)
-and report the missing adapter; do not execute it through raw RPC, alter a
-`.clstate`, or weaken original-media checks.
+FoFT now has one [reviewed fixed balance adapter](../../../docs/runtime/foft-checkpoints.md#separate-one-balance-experiment),
+selected explicitly by `--checkpoint-experiment foft-credit-3000`. It has no
+arbitrary edit surface and cannot save a descendant. The
+[qualified plan](references/foft-balance-plan.json) is separate from clean execution.
+Do not edit a `.clstate`, use raw RPC or weaken original-media checks.
 
 1. Reload a fresh copy of the qualified baseline into an isolated scratch
    process. Record root/snapshot/receipt, payload, ROM, emulator and profile

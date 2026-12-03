@@ -66,6 +66,7 @@ class HeadlessCopperlineSession:
     checkpoint_save: Path | None = None
     checkpoint_load: Path | None = None
     original_media_prefix: str | None = None
+    checkpoint_experiment: str | None = None
 
     def plan(self) -> dict[str, object]:
         from .copperline_releases import identify
@@ -84,6 +85,7 @@ class HeadlessCopperlineSession:
             else None,
             "direct_payload_contract": self.direct_payload_contract,
             "original_media_prefix": self.original_media_prefix,
+            "checkpoint_experiment": self.checkpoint_experiment,
             "checkpoint_save": str(self.checkpoint_save) if self.checkpoint_save else None,
             "checkpoint_load": str(self.checkpoint_load) if self.checkpoint_load else None,
         }
@@ -233,6 +235,11 @@ def compile_scenario(
         )
     if not isinstance(input_events, list) or len(input_events) > MAX_SCENARIO_INPUT_EVENTS:
         raise ValueError("Scenario input_events must be a list.")
+    experiment = scenario.get('checkpoint_experiment')
+    if experiment is not None and (experiment != 'foft-credit-3000'
+            or scenario.get('original_media_prefix') != 'foft'
+            or phases[0].get('observable') != 'verified_checkpoint'):
+        raise ValueError('Edited-state experiment requires its registered checkpoint recipe')
     compiled_phases: list[dict[str, object]] = []
     names: set[str] = set()
     for index, phase in enumerate(phases):
@@ -551,6 +558,7 @@ def compile_scenario(
         "target_id": target_id,
         "direct_payload_contract": scenario.get("direct_payload_contract"),
         "original_media_prefix": scenario.get("original_media_prefix"),
+        "checkpoint_experiment": scenario.get("checkpoint_experiment"),
         "start_observable": phases[0]["observable"],
         "phases": compiled_phases,
         "input_events": compiled_events,
@@ -851,6 +859,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="stop early when the observed diagnostic longword equals this eight-hex-digit value",
     )
     parser.add_argument("--state-directory", type=Path)
+    parser.add_argument("--checkpoint-experiment", choices=['foft-credit-3000'],
+        help="Separate fixed one-scalar experiment; requires an unedited FoFT checkpoint, forbids save")
     parser.add_argument("--checkpoint-save", type=Path, help="Save a local verified checkpoint receipt after a completed scenario")
     parser.add_argument("--checkpoint-load", type=Path, help="Resume a content-bound local checkpoint at its canonical PC")
     parser.add_argument(
@@ -882,7 +892,12 @@ def _validate_original_launch(args):
             or args.breakpoint_stable_key or args.observation_memory_address is not None
             or args.observation_memory_equals is not None or args.observation_memory_write_watch):
         raise ValueError('Original-media prefix requires its floppy, canonical scenario and private state directory; no direct/derived payload, host mount, checkpoint or standalone observation')
+    experiment = getattr(args, 'checkpoint_experiment', None)
+    if experiment and (args.original_media_prefix != 'foft' or not args.checkpoint_load or args.checkpoint_save):
+        raise ValueError('Edited-state experiment requires FoFT checkpoint load and forbids save')
     declaration = json.loads(args.scenario.read_text())
+    if declaration.get('checkpoint_experiment') != experiment:
+        raise ValueError('Scenario edited-state experiment does not match the explicit selector')
     phases = declaration.get('phases')
     if (declaration.get('enabled') is False or declaration.get('execution_enabled') is False
             or declaration.get('original_media_prefix') != args.original_media_prefix
@@ -947,6 +962,8 @@ def _main(argv: list[str] | None = None, *, parsed_args=None, prepared_source=No
         raise ValueError("Observation address must fit the 24-bit memory space.")
     if args.loadseg_watch_seconds and (args.scenario or args.breakpoint_stable_key):
         raise ValueError("LoadSeg watching requires a standalone observation.")
+    if args.checkpoint_experiment and args.original_media_prefix != 'foft':
+        raise ValueError('Edited-state experiment requires the FoFT checkpoint recipe')
     if args.scenario and args.breakpoint_stable_key:
         raise ValueError("Choose a scenario or a single breakpoint, not both.")
     if args.original_media_prefix:
@@ -1054,6 +1071,7 @@ def _main(argv: list[str] | None = None, *, parsed_args=None, prepared_source=No
         checkpoint_save=args.checkpoint_save,
         checkpoint_load=args.checkpoint_load,
         original_media_prefix=args.original_media_prefix,
+        checkpoint_experiment=args.checkpoint_experiment,
     )
     if not args.run:
         print(

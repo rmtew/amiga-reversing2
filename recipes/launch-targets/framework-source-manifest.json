@@ -613,8 +613,8 @@
     },
     {
       "path": "amiga_reversing/tools/copperline_session.py",
-      "size": 53229,
-      "sha256": "bb8e9b602955190f4c53dcfec4c1f88cd4814f3fec1e798539471aaee642697b"
+      "size": 54605,
+      "sha256": "361dd732e875811869de4dc0a182c9b82554b26d3e45e5286805ddf3a4fbd17e"
     },
     {
       "path": "amiga_reversing/tools/direct_payload_adapter.py",
@@ -642,6 +642,11 @@
       "sha256": "14da99a09575da0c2d3fe412a3467657f5c9767fca0daead297eb7a36ad0a5cd"
     },
     {
+      "path": "amiga_reversing/tools/foft_balance_experiment.py",
+      "size": 2996,
+      "sha256": "8fa371bb93c3e7b5f81702ed43eb2d3cd7768f41412fce99032c9bd1159e36df"
+    },
+    {
       "path": "amiga_reversing/tools/foft_count_ownership_scenario.py",
       "size": 33066,
       "sha256": "82e49cd92d6a8d6399faf94264c5a564d36fd3363d10efb9b0201c32c8045c5e"
@@ -658,8 +663,8 @@
     },
     {
       "path": "amiga_reversing/tools/foft_original_media_prefix.py",
-      "size": 11491,
-      "sha256": "215923626bbdb6a105cb1d6a5c0b43b82eecdffeaa9b8db2a39cb612473f61cd"
+      "size": 13631,
+      "sha256": "68361d7546e16186952d5833fdfcc9285bfcae7ae46faddbec5133a2f4a322ab"
     },
     {
       "path": "amiga_reversing/tools/foft_system_activation_receipt.py",
@@ -723,8 +728,8 @@
     },
     {
       "path": "amiga_reversing/tools/original_media_prefix.py",
-      "size": 5106,
-      "sha256": "420a16bf24e7ce3f72cb950c0b6a5507bf2992df2b10aa43a0f15c6cf39af615"
+      "size": 5294,
+      "sha256": "0e58aba479e28f2df60647acb098be6435ecce253bbc89d98f75cce4f5803984"
     },
     {
       "path": "amiga_reversing/tools/original_media_preflight.py",
@@ -1380,6 +1385,11 @@
       "path": "runtime/scenarios/foft-docked-checkpoint-root.json",
       "size": 3651,
       "sha256": "0395ff37c8a66d6db83d92c73ad000925fcb80d72451f4b6d00ac5e8441d3a8a"
+    },
+    {
+      "path": "runtime/scenarios/foft-edited-balance-drone-purchase.json",
+      "size": 56731,
+      "sha256": "e1ca9e72b3f5838fcb5fb150e8bd3943f456572b1c78bf0f53b1497860f7c7b7"
     },
     {
       "path": "runtime/scenarios/foft-original-title-draw.json",
@@ -3063,8 +3073,13 @@
     },
     {
       "path": "tests/test_copperline_game_reversing_skill.py",
-      "size": 9730,
-      "sha256": "00cac0b1ce701c6951da4b71bf09aec4509492fee597dbee842d5c2fbd8fbd76"
+      "size": 9722,
+      "sha256": "75babe2fadb85f401be8da1be70773a313ba55d1abb183276a8abec8ed60102a"
+    },
+    {
+      "path": "tests/test_foft_balance_experiment.py",
+      "size": 3971,
+      "sha256": "0932b167e9973303c072538bb13a313a4f1277c98b2435ac4be2a4d85913028c"
     },
     {
       "path": "tests/test_foft_original_media_prefix.py",

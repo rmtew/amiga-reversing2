@@ -29,10 +29,10 @@ def test_repo_skill_metadata_and_inert_experiment_are_explicit():
     assert "$copperline-game-reversing" in ui["default_prompt"]
     assert 25 <= len(ui["short_description"]) <= 64
     plan = json.loads((SKILL / "references/foft-balance-plan.json").read_text())
-    assert plan["executed"] is False
+    assert plan["executed"] is True
     assert plan["natural_reachability_admissible"] is False
     assert plan["original_media_admission"] is False
-    assert plan["status"] == "not_implemented_in_canonical_foft_runner"
+    assert plan["status"] == "verified_in_canonical_foft_runner"
     assert plan["one_edit"] == {
         "kind": "RAM",
         "address": 0x4E75C,
