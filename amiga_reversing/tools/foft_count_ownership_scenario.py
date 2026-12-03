@@ -1,4 +1,4 @@
-"""Reproduce the natural scenery count store, restore and bounded bus interval.
+"""Author natural scenery count, restore and frame-presentation observations.
 
 Author only; execute through copperline_session with --original-media-prefix
 foft, the pinned original inputs and a fresh private state directory.
@@ -55,12 +55,51 @@ def build_count_ownership_scenario():
     return result
 
 
+def build_presentation_scenario():
+    result = build_count_ownership_scenario()
+
+    def key(pc):
+        return f's0:{pc-0x800:08X}:instruction'
+
+    # The copied/template list has a proven 76-byte form. Preserve that extent
+    # with legal 64+12 reads; do not raise the per-read capture limit.
+    reads = [{'address': address, 'size': size} for address, size in (
+        (0x16E2, 6), (0x4E726, 2), (0x49AD2, 2), (0x102F0, 2),
+        (0x25A4E, 6), (0x49458, 2), (0x6C, 4),
+        (0x6F000, 64), (0x6F040, 12), (0x10C2A, 64), (0x10C6A, 12))]
+    reads.append({'base_register': 'a7', 'offset': 0, 'size': 12})
+    exits = [key(pc) for pc in (0x49AD4, 0x49C36, 0x4E0B0)]
+    for name, pc in (
+        ('present_wait_entry', 0xB422), ('present_irq_wait', 0xB428),
+        ('present_bank_switch', 0xB430), ('present_next_iteration', 0x4744C),
+    ):
+        phase = {'name': name, 'breakpoint_stable_key': key(pc), 'wait_seconds': 60,
+            'avoid_breakpoint_stable_keys': exits,
+            'capture': {'registers': ['d0', 'd7', 'a0', 'a1', 'a7'], 'memory_reads': reads}}
+        if name in ('present_wait_entry', 'present_irq_wait'):
+            phase['memory_access_watch'] = {'address': 0x16E6, 'length': 2,
+                'access': 'write', 'engine': 'cpu', 'wait_seconds': 10}
+            phase['access_writer_stable_key'] = key(0xB422 if name == 'present_wait_entry' else 0x10A94)
+        if name == 'present_bank_switch':
+            phase['chip_bus_trace'] = {'frames': 4, 'wait_seconds': 10, 'ranges': [
+                {'name': label, 'address': address, 'length': length}
+                for label, address, length in (
+                    ('draw_bank_wait', 0x16E2, 6), ('copper_copy', 0x6F000, 76),
+                    ('copper_template', 0x10C2A, 76), ('custom', 0xDFF000, 512))]}
+        result['phases'].append(phase)
+    result.update(identifier='foft-original-scenery-frame-presentation',
+        description='Natural levelled scenery/count prefix, next ordinary Hartley presentation wait set, IRQ clear, bank switch and bounded bus handoff; no guest injection.')
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--stage', choices=('count', 'presentation'), default='count')
     args = parser.parse_args()
     with args.output.open('x') as output:
-        output.write(json.dumps(build_count_ownership_scenario(), indent=2)+'\n')
+        builder = build_presentation_scenario if args.stage == 'presentation' else build_count_ownership_scenario
+        output.write(json.dumps(builder(), indent=2)+'\n')
 
 
 if __name__ == '__main__':

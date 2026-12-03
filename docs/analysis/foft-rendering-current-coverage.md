@@ -11,7 +11,7 @@ for the edited member revision.
 | Object/model to raster | 32-model/face audits, projection/clip/mask/plane paths; both laser quads and sixteen Plasma quads into the existing raster receiver | Mutable selector domains and callback effects beyond the proved callers |
 | Procedural scenery to display | Source-page, point/style, marker/connection paths; selector window/page shifts/glyph reader; 12/10-byte crosswalk with one natural two-row draw/restore/scan witness | Wider callback/lifetime and interrupt/device effects beyond that sampled invocation |
 | HUD/glyph/status output | Mode/escape/category selectors, numeric labels, both CPU glyph paths; repair field-mask clear and ordinary four-plane border callers | Current draw-bank identity, timing and visible result |
-| Buffers/panel/sprite/Copper presentation | Existing frame/panel/sprite/IRQ audits and source-installed vector relations | Active Copper list, DMA/IRQ order, dynamic alias lifetimes |
+| Buffers/panel/sprite/Copper presentation | Frame/panel/sprite/IRQ audits, source-installed vectors, natural Hartley wait/IRQ/bank/list/DMA handshake | Other modes/COP2, wider timing/alias lifetimes and visible output |
 | Dynamic callbacks and cross-phase state | Accepted fragments/certificates; natural Variant0 singleton and levelled Variant3 multi-row entry/return witnesses; actual M=2 restore with 32-byte cursor/data checks | Initial N for the later call, complete writable-target provenance, competing writes, other inputs/callbacks and interrupt/device preservation |
 
 ## Scope and recheck
@@ -48,8 +48,19 @@ The [following presentation interval](foft-scenery-following-presentation-bus.md
 now records three early Copper-list fetches, 240 selected first-row bitplane
 reads and separate draw-bank/vector/wait-flag observations. The list supplies
 the `$70000` plane set while observed draw-bank reads are `$8000`. It includes
-no bank flip, list copy or interior COP2 fetch. The actual foreground wait-set,
-IRQ clear and bank-toggle handshake remains the next specific live proof.
+no bank flip, list copy or interior COP2 fetch. A subsequent
+[source-qualified handshake](foft-natural-presentation-handshake.md) now follows
+the actual BYTE wait set, IRQ WORD clear and six-byte 68000 frame through bank
+`$8000`→0, a 36-byte copy completed before Copper reads, and 320 selected
+new-plane DMA WORD reads. All 233 captures and eight sidecar hashes repeat the
+preceding run; the new native writer qualification changes no sampled guest
+execution. This closes that Hartley case, not other modes or global effects.
+
+The next concrete links are the successful Variant3 callback's own first two
+ten-byte scanner groups (only if the first naturally misses), and the current
+enabled music entry/`$583D0` callback with frame/count effects. The observed zero
+suppression flag is not a tick/bank identity proof. The outer 3,200-byte snapshot
+and complete writable-target provenance remain separate obligations.
 
 The actual indirect calls at `$E80E` and `$583D0` retain unresolved native edges
 alongside their accepted candidates. Initial callback values cannot establish

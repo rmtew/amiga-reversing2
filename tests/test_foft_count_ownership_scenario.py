@@ -9,6 +9,7 @@ from amiga_reversing.tools.copperline_session import validate_capture
 from amiga_reversing.tools.foft_approach_scenario import build_levelled_scenery_scenario
 from amiga_reversing.tools.foft_count_ownership_scenario import (
     build_count_ownership_scenario,
+    build_presentation_scenario,
     main,
 )
 
@@ -66,6 +67,41 @@ def test_count_recipe_cli_is_deterministic_and_refuses_overwriting_evidence(tmp_
     monkeypatch.setattr('sys.argv', ['foft_count_ownership_scenario', '--output', str(path)])
     main()
     expected = (json.dumps(build_count_ownership_scenario(), indent=2)+'\n').encode()
+    assert path.read_bytes() == expected
+    with pytest.raises(FileExistsError):
+        main()
+    assert path.read_bytes() == expected
+
+
+def test_presentation_probe_keeps_normal_prefix_and_chunks_both_proven_lists():
+    base = build_count_ownership_scenario()
+    recipe = build_presentation_scenario()
+    assert recipe['phases'][:len(base['phases'])] == base['phases']
+    assert recipe['input_events'] == base['input_events']
+    extra = recipe['phases'][len(base['phases']):]
+    assert [p['name'] for p in extra] == ['present_wait_entry', 'present_irq_wait',
+                                        'present_bank_switch', 'present_next_iteration']
+    for p in extra:
+        validate_capture(p['capture'])
+        reads = {r['address']: r['size'] for r in p['capture']['memory_reads'] if 'address' in r}
+        assert (reads[0x6F000], reads[0x6F040]) == (64, 12)
+        assert (reads[0x10C2A], reads[0x10C6A]) == (64, 12)
+        assert all(1 <= r['size'] <= 64 for r in p['capture']['memory_reads'])
+        assert p.get('transition', 'continue') == 'continue'
+    for p in extra[:2]:
+        assert p['memory_access_watch'] == {'address': 0x16E6, 'length': 2,
+            'access': 'write', 'engine': 'cpu', 'wait_seconds': 10}
+    assert [p['access_writer_stable_key'] for p in extra[:2]] == [
+        's0:0000AC22:instruction', 's0:00010294:instruction']
+    validate_bus_trace(extra[2]['chip_bus_trace'])
+
+
+def test_presentation_stage_emits_the_same_declarative_recipe(tmp_path, monkeypatch):
+    path = tmp_path/'presentation.json'
+    monkeypatch.setattr('sys.argv', ['foft_count_ownership_scenario', '--stage',
+                                   'presentation', '--output', str(path)])
+    main()
+    expected = (json.dumps(build_presentation_scenario(), indent=2)+'\n').encode()
     assert path.read_bytes() == expected
     with pytest.raises(FileExistsError):
         main()
