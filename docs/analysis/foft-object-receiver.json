@@ -1,0 +1,239 @@
+{
+  "kind": "foft_checked_model_receiver_reconstruction",
+  "runtime_revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "source_revision": "2b80333f226489ba29fc32e9a5022930ff63c7ec9286925dd4828351dd8ccf35",
+  "main_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "runtime_result_sha256": "8faac4ce461a63f11f0fa713d79c928dbfd8afa3f05bdeb1931f84a21b24ae5d",
+  "recipe_sha256": "458b6dbef336d855d0da2b41754f6f3bf6e3f830d40800e2c13a562739ba1184",
+  "retained_hit_phases": 321,
+  "actual_entry": {
+    "scope": "sampled_actual_indirect_target_entry",
+    "pc": 159100,
+    "source_offset": 157052,
+    "root_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "entry_sp": 45958,
+    "pushed_return_pc": 59408,
+    "target_window_sha256": "62ae3b619b6a35986e9c783b1da722b6948b831b14a8c820d6c94732fc432aff",
+    "target_window_size": 64,
+    "actual_return_stack_write": {
+      "pc": 59406,
+      "addr": 45958,
+      "size": 4,
+      "value": 59408
+    },
+    "entry_frame": 6293,
+    "entry_cck": 447184882,
+    "one_instruction_retired": true,
+    "code_admission": false,
+    "all_targets_or_continuous_preservation_proved": false
+  },
+  "buffer_endpoints": {
+    "scope": "sampled_callback_buffer_endpoints",
+    "counts_before_after": [
+      1,
+      1
+    ],
+    "counts_equal": true,
+    "entry_count_copy_bytes": 16,
+    "return_count_copy_bytes": 16,
+    "capture_window_bytes": 256,
+    "view_root": 59414,
+    "backup_root": 60182,
+    "view_prefix_sha256_before_after": [
+      "f301e66e3f02d940b0cbccf31266872fad42094441981fdcb9253547e5f8f7f2",
+      "f301e66e3f02d940b0cbccf31266872fad42094441981fdcb9253547e5f8f7f2"
+    ],
+    "backup_prefix_sha256_before_after": [
+      "f301e66e3f02d940b0cbccf31266872fad42094441981fdcb9253547e5f8f7f2",
+      "f301e66e3f02d940b0cbccf31266872fad42094441981fdcb9253547e5f8f7f2"
+    ],
+    "view_prefix_equal": true,
+    "backup_prefix_equal": true,
+    "captured_view_window_equal": true,
+    "captured_backup_window_equal": true,
+    "captured_window_sha256_before_after": [
+      [
+        "9a23204f8a308b7d4d2f7d5e0d29a875f23dbbb2cf52d55de19c80dd5f0e008b",
+        "9a23204f8a308b7d4d2f7d5e0d29a875f23dbbb2cf52d55de19c80dd5f0e008b"
+      ],
+      [
+        "9a23204f8a308b7d4d2f7d5e0d29a875f23dbbb2cf52d55de19c80dd5f0e008b",
+        "9a23204f8a308b7d4d2f7d5e0d29a875f23dbbb2cf52d55de19c80dd5f0e008b"
+      ]
+    ],
+    "view_equals_backup_at_each_endpoint": [
+      true,
+      true
+    ],
+    "view_changed_offsets": [],
+    "backup_changed_offsets": [],
+    "continuous_preservation_or_global_bound_proved": false
+  },
+  "entry_to_return_buffer_endpoints": {
+    "scope": "sampled_callback_buffer_endpoints",
+    "counts_before_after": [
+      1,
+      1
+    ],
+    "counts_equal": true,
+    "entry_count_copy_bytes": 16,
+    "return_count_copy_bytes": 16,
+    "capture_window_bytes": 256,
+    "view_root": 59414,
+    "backup_root": 60182,
+    "view_prefix_sha256_before_after": [
+      "f301e66e3f02d940b0cbccf31266872fad42094441981fdcb9253547e5f8f7f2",
+      "f301e66e3f02d940b0cbccf31266872fad42094441981fdcb9253547e5f8f7f2"
+    ],
+    "backup_prefix_sha256_before_after": [
+      "f301e66e3f02d940b0cbccf31266872fad42094441981fdcb9253547e5f8f7f2",
+      "f301e66e3f02d940b0cbccf31266872fad42094441981fdcb9253547e5f8f7f2"
+    ],
+    "view_prefix_equal": true,
+    "backup_prefix_equal": true,
+    "captured_view_window_equal": true,
+    "captured_backup_window_equal": true,
+    "captured_window_sha256_before_after": [
+      [
+        "9a23204f8a308b7d4d2f7d5e0d29a875f23dbbb2cf52d55de19c80dd5f0e008b",
+        "9a23204f8a308b7d4d2f7d5e0d29a875f23dbbb2cf52d55de19c80dd5f0e008b"
+      ],
+      [
+        "9a23204f8a308b7d4d2f7d5e0d29a875f23dbbb2cf52d55de19c80dd5f0e008b",
+        "9a23204f8a308b7d4d2f7d5e0d29a875f23dbbb2cf52d55de19c80dd5f0e008b"
+      ]
+    ],
+    "view_equals_backup_at_each_endpoint": [
+      true,
+      true
+    ],
+    "view_changed_offsets": [],
+    "backup_changed_offsets": [],
+    "continuous_preservation_or_global_bound_proved": false
+  },
+  "classification": {
+    "action_id": "manual-c6747b28977040fa89ead9da22b18aa2",
+    "command_id": "row.seed.code",
+    "source_offset": 157052,
+    "runtime_address": 159100,
+    "name": "fShipUnknown1",
+    "incoming_register_state": "unknown",
+    "native_exact": true,
+    "vasm_exact": true
+  },
+  "source_chain": {
+    "instruction_lines": 476,
+    "root": "fShipUnknown1",
+    "helpers": [
+      159188,
+      159814,
+      160438
+    ],
+    "coefficient_builder": "BuildModelViewCoefficients",
+    "scale_builder": "BuildModelSignedScaleTable",
+    "projection": "ProjectViewCoordinateRecords",
+    "polygon_output": "DrawProjectedPolygonFaces",
+    "line_output": "DrawClippedLineOnFourPlanes",
+    "projection_last_record_offset": 110,
+    "projected_row_stride": 10,
+    "face_table": {
+      "address": 159694,
+      "bytes": 120,
+      "records": 10
+    },
+    "edge_table": {
+      "address": 160378,
+      "bytes": 60,
+      "records": 15,
+      "shared_by": [
+        159814,
+        160438
+      ]
+    }
+  },
+  "continuous_preservation_or_global_count_bound_proved": false,
+  "all_callback_targets_proved": false,
+  "verification": {
+    "revision": "2b80333f226489ba29fc32e9a5022930ff63c7ec9286925dd4828351dd8ccf35",
+    "regeneration": {
+      "boot": {
+        "files": 7,
+        "whole_source_package_exact": true
+      },
+      "main": {
+        "files": 41,
+        "whole_source_package_exact": true
+      },
+      "music-5": {
+        "files": 10,
+        "whole_source_package_exact": true
+      }
+    },
+    "assembled_members": {
+      "boot": {
+        "bytes": 4000,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "source": "boot.s",
+        "vasm_exact": true
+      },
+      "main": {
+        "bytes": 489472,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "source": "main.s",
+        "vasm_exact": true
+      },
+      "music-5": {
+        "bytes": 29578,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "source": "music-5.s",
+        "vasm_exact": true
+      },
+      "music-9": {
+        "bytes": 50000,
+        "kind": "assembled_owner_slice",
+        "offset": 358400,
+        "owner": "main",
+        "separate_analysis_owner": false,
+        "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50"
+      }
+    },
+    "coverage_complete": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "whole_ipf_exact": true,
+    "ipf_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "unchanged_incbin_assets": 37,
+    "normal_public_target_builds_exact": true,
+    "private_verify_receipt_sha256": "f2c5e79a7b87d7e15b860287f1aa7c82088587ddee57814037d7ca387aab56e2",
+    "runtime_is_separate_from_build_verification": true,
+    "regenerated_sectors": 287,
+    "independent_redecode": true,
+    "untouched_bytes_preserved": true
+  },
+  "fact_refresh": {
+    "target_id": "amiga_raw_foft",
+    "revision": "2b80333f226489ba29fc32e9a5022930ff63c7ec9286925dd4828351dd8ccf35",
+    "changed_templates": [
+      "targets/amiga_raw_foft/analysis/main.manual_actions.jsonl",
+      "targets/amiga_raw_foft/manifest.json",
+      "targets/amiga_raw_foft/source-package-manifest.json"
+    ],
+    "fact_manifest_sha256": "3fa68d89a13ca80e615c084a4d4329dd2adcadaafe1e699842a62192a8ad40ac",
+    "fresh_materialization_and_derived_checkpoints_exact": true
+  },
+  "tests": {
+    "focused_passed": 68,
+    "broad_passed": 1814,
+    "optional_skipped": 2,
+    "preexisting_missing_plan_excluded": 1,
+    "excluded_test": "tests/test_foft_resource5.py::test_review_plan_is_inert_and_qualified_prefix_remains_owner_scoped",
+    "historical_scalar_footprint_and_alias_org": "unchanged, outside this focused/broad selection",
+    "fact_refresh_and_checkpoint_passed": 34
+  }
+}

@@ -7,6 +7,7 @@ import pytest
 
 from amiga_reversing.tools.foft_approach_scenario import build_scenario as approach
 from amiga_reversing.tools.foft_object_draw_receipt import (
+    callback_buffer_evidence,
     callback_entry_evidence,
     callback_return_evidence,
     producer_relation,
@@ -216,3 +217,46 @@ def test_entry_watch_is_only_the_original_callers_cpu_stack_write():
     assert watch == {'address': {'base_register': 'a7', 'offset': -2},
         'engine': 'cpu', 'access': 'write', 'length': 2, 'wait_seconds': 10}
     assert observed == ordinary
+
+
+@pytest.mark.parametrize('change', [None, 'view', 'backup', 'outside_prefix', 'count', 'missing', 'large'])
+def test_callback_buffers_keep_differences_and_do_not_promote_samples_to_preservation(change):
+    reads = [{'address': 0x4E726, 'bytes': '0001'},
+        *[{'address': base+i, 'bytes': bytes(range(i, i+64)).hex()}
+          for base in (0xE816, 0xEB16) for i in range(0, 256, 64)]]
+    before = {'capture': {'memory_reads': reads}}
+    after = copy.deepcopy(before)
+    if change in {'view', 'backup', 'outside_prefix'}:
+        index = 1 if change == 'view' else 5 if change == 'backup' else 4
+        data = bytearray.fromhex(after['capture']['memory_reads'][index]['bytes'])
+        data[0] ^= 0xFF
+        after['capture']['memory_reads'][index]['bytes'] = data.hex()
+    elif change == 'count': after['capture']['memory_reads'][0]['bytes'] = '0002'
+    elif change == 'large': after['capture']['memory_reads'][0]['bytes'] = '0011'
+    elif change == 'missing': after['capture']['memory_reads'].pop()
+    if change in {'large', 'missing'}:
+        with pytest.raises(ValueError, match='window|coverage'):
+            callback_buffer_evidence(before, after)
+    else:
+        result = callback_buffer_evidence(before, after)
+        assert result['entry_count_copy_bytes'] == 16
+        assert result['return_count_copy_bytes'] == (32 if change == 'count' else 16)
+        assert result['view_changed_offsets'] == ([0] if change == 'view' else [])
+        assert result['backup_changed_offsets'] == ([0] if change == 'backup' else [])
+        assert result['captured_view_window_equal'] is (change not in {'view', 'outside_prefix'})
+        assert result['captured_backup_window_equal'] is (change != 'backup')
+        assert not result['continuous_preservation_or_global_bound_proved']
+        assert result['counts_equal'] is (change != 'count')
+
+
+def test_buffer_recipe_adds_only_eight_bounded_reads_to_call_and_return():
+    base = build_scenario(aligned=True, extra_pitch=64, observe_entry=True)
+    measured = build_scenario(aligned=True, extra_pitch=64, observe_entry=True, capture_buffers=True)
+    assert base['input_events'] == measured['input_events']
+    for a, b in zip(base['phases'], measured['phases'], strict=True):
+        if a['name'] in {'object_callback_call', 'object_callback_return'}:
+            reads = b['capture']['memory_reads']
+            assert len(reads) == 15 and all(r['size'] <= 64 for r in reads)
+            assert reads[:7] == a['capture']['memory_reads']
+            b['capture']['memory_reads'] = reads[:7]
+        assert a == b

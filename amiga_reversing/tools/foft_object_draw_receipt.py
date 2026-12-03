@@ -105,6 +105,31 @@ def callback_entry_evidence(call, source):
         'all_targets_or_continuous_preservation_proved': False}
 
 
+def callback_buffer_evidence(call, returned):
+    """Compare captured 16*N prefixes, retaining differences and count changes."""
+    counts = [int.from_bytes(_literal(p, 0x4E726, 2), 'big') for p in (call, returned)]
+    if any(not 0 < n <= 16 for n in counts):
+        raise ValueError('Observed buffer prefix exceeds the captured 256-byte windows')
+    samples = [[_literal(p, a, 256) for a in (0xE816, 0xEB16)] for p in (call, returned)]
+    extent = 16*counts[0]
+    before, after = [tuple(raw[:extent] for raw in row) for row in samples]
+    return {'scope': 'sampled_callback_buffer_endpoints', 'counts_before_after': counts,
+        'counts_equal': counts[0] == counts[1], 'entry_count_copy_bytes': extent,
+        'return_count_copy_bytes': 16*counts[1], 'capture_window_bytes': 256,
+        'view_root': 0xE816, 'backup_root': 0xEB16,
+        'view_prefix_sha256_before_after': [hashlib.sha256(row[0]).hexdigest() for row in (before, after)],
+        'backup_prefix_sha256_before_after': [hashlib.sha256(row[1]).hexdigest() for row in (before, after)],
+        'view_prefix_equal': before[0] == after[0], 'backup_prefix_equal': before[1] == after[1],
+        'captured_view_window_equal': samples[0][0] == samples[1][0],
+        'captured_backup_window_equal': samples[0][1] == samples[1][1],
+        'captured_window_sha256_before_after': [[hashlib.sha256(raw).hexdigest() for raw in row]
+                                               for row in samples],
+        'view_equals_backup_at_each_endpoint': [a == b for a, b in (before, after)],
+        'view_changed_offsets': [i for i, (a, b) in enumerate(zip(before[0], after[0], strict=True)) if a != b],
+        'backup_changed_offsets': [i for i, (a, b) in enumerate(zip(before[1], after[1], strict=True)) if a != b],
+        'continuous_preservation_or_global_bound_proved': False}
+
+
 def producer_relation(phases, records):
     """Caller-scoped cursor/count equations, not an invariant for all state."""
     entry = phases['object_builder_entry']
@@ -166,9 +191,11 @@ def producer_relation(phases, records):
         'global_count_bound_or_continuous_preservation_proved': False}
 
 
-def summarize(document, recipe_bytes, owner, member_path, *, aligned=False, extra_pitch=0, observe_entry=False):
+def summarize(document, recipe_bytes, owner, member_path, *, aligned=False, extra_pitch=0,
+              observe_entry=False, capture_buffers=False):
     recipe = json.loads(recipe_bytes)
-    if recipe != build_scenario(aligned=aligned, extra_pitch=extra_pitch, observe_entry=observe_entry):
+    if recipe != build_scenario(aligned=aligned, extra_pitch=extra_pitch,
+                               observe_entry=observe_entry, capture_buffers=capture_buffers):
         raise ValueError('Object receipt requires its exact normal-control recipe')
     runner = document['runner']
     phases = runner.get('observation', {}).get('scenario', {}).get('phases', [])
@@ -276,6 +303,11 @@ def summarize(document, recipe_bytes, owner, member_path, *, aligned=False, extr
         if 'object_callback_return' in observed:
             returned = observed['object_callback_return']
             selected.update(callback_return_evidence(call, returned))
+            if capture_buffers:
+                selected['buffer_endpoints'] = callback_buffer_evidence(call, returned)
+                if observe_entry:
+                    selected['entry_to_return_buffer_endpoints'] = callback_buffer_evidence(
+                        call['memory_access_watch'], returned)
             selected['return_receiver_declarations'] = {
                 reg: c.locate(_reg(returned, reg), shape) for reg, shape in (
                     ('a0', 'SignedHalfScaleBlock'), ('a1', 'ProjectedVertexRecord'))}
@@ -301,11 +333,12 @@ def main():
     parser.add_argument('--aligned', action='store_true')
     parser.add_argument('--extra-pitch', type=int, default=0)
     parser.add_argument('--observe-entry', action='store_true')
+    parser.add_argument('--capture-buffers', action='store_true')
     args = parser.parse_args()
     owner = DiskSet.load(args.target, project_root=Path.cwd())
     result = summarize(json.loads(args.result.read_bytes()), args.scenario.read_bytes(),
                        owner, args.member_path, aligned=args.aligned, extra_pitch=args.extra_pitch,
-                       observe_entry=args.observe_entry)
+                       observe_entry=args.observe_entry, capture_buffers=args.capture_buffers)
     args.output.write_text(json.dumps(result, indent=2)+'\n')
 
 

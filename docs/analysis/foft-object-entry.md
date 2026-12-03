@@ -67,3 +67,10 @@ room for two 256-byte windows (eight reads) alongside the current seven reads;
 this requires a fresh normal replay, not a fabricated addition to old captures.
 Then connect the observed raw receiver through its transform/projection/raster
 calls using normal native analysis. No disk/ROM input blocker remains.
+
+## Subsequent checked reconstruction
+
+The [receiver pass](foft-object-receiver.md) has now performed the two next steps
+above: fresh three-endpoint view/backup capture and normal native classification
+of this entry. The original receipt remains bound to its original runtime
+revision; it is not retroactively a code-admission or whole-disk receipt.

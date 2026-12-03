@@ -138,8 +138,8 @@
     },
     {
       "path": "amiga_reversing/disasm/disk_set_state.py",
-      "size": 74947,
-      "sha256": "315a97f3fe009db1aaa37cc15fcf0d42dd327d03c2c549e8aacd04ba89bcd982"
+      "size": 77791,
+      "sha256": "f0ea11962a9abcf4e1b1ddf7ddf340b1920313358b1abc695272da35a8000b94"
     },
     {
       "path": "amiga_reversing/disasm/effective_metadata.py",
@@ -293,8 +293,8 @@
     },
     {
       "path": "amiga_reversing/disasm/manual_action_catalog.py",
-      "size": 318059,
-      "sha256": "a7cce7e0452f558c5b3865417a62f18d58aa9a16767029147c0d3ca874e144a1"
+      "size": 318670,
+      "sha256": "6585de1641c2432b4ab84addb518b534b62755824ed7e4567e16e18557dba012"
     },
     {
       "path": "amiga_reversing/disasm/manual_actions.py",
@@ -598,13 +598,13 @@
     },
     {
       "path": "amiga_reversing/tools/copperline_runtime.py",
-      "size": 62795,
-      "sha256": "38a5d16e6eaf9706c8d4617c66eeaf4c40dad8d21e4602b69a3adc9d1927101c"
+      "size": 64790,
+      "sha256": "b119124bbfa63183c46f1045d85dad5d339d7ec3c09c3688778c5ab298300a1e"
     },
     {
       "path": "amiga_reversing/tools/copperline_session.py",
-      "size": 48230,
-      "sha256": "7a1e34f51cc6176be4a37fc7161ae1727bdb44bc7597251967c438c2fc91d69f"
+      "size": 52184,
+      "sha256": "d54736ab6388e983e6825f02865896f82de3f831f68299f614efc33174ef3dad"
     },
     {
       "path": "amiga_reversing/tools/direct_payload_adapter.py",
@@ -648,8 +648,8 @@
     },
     {
       "path": "amiga_reversing/tools/foft_original_media_prefix.py",
-      "size": 7163,
-      "sha256": "f88144ca87bc3dc314f002fda11a381c25416c32b19826201ffb839d69c241b3"
+      "size": 8694,
+      "sha256": "b294061daf1073b5f0d6d1aa9402530041696131f2f2a8419fdb23d913a7770b"
     },
     {
       "path": "amiga_reversing/tools/game_catalog.py",
@@ -1003,13 +1003,13 @@
     },
     {
       "path": "amiga_reversing/tools/runtime_analysis.py",
-      "size": 4760,
-      "sha256": "e919af53df957251e30d238914b8d077b10591331906485efb88ecb7d5fc5bfa"
+      "size": 6769,
+      "sha256": "0b0b2277918f945b05d11e5a5befb78209c7780e2b4e427618e9b30b95d3d94d"
     },
     {
       "path": "amiga_reversing/tools/runtime_identity.py",
-      "size": 9122,
-      "sha256": "160c2b64276ce2a3edd6356adfd3d0c039f1b88afcb053827c1c6764500f1a0f"
+      "size": 13167,
+      "sha256": "c20f08e31c80c061b97c8721e611b84fa0d0187043054edb2eac03431cbfe4d7"
     },
     {
       "path": "amiga_reversing/tools/runtime_symbols.py",

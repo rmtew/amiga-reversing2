@@ -41,18 +41,17 @@ bytes agree; count endpoints remain 12/12/1. Two normal-control routes reject
 the row before the call and retain that negative evidence. Existing types are
 reused, including the explicitly unbound ten-byte orientation view. This closes
 one sampled lineage, not the four general native target/transport obligations.
-The receiver at `$26D7C` remains raw; next connect its actual entry and
-matrix/projection/raster effects to the intact outer frame without inventing
-code admission or a global lifetime rule. No original input is missing for
-this next boundary.
-
-The [following actual-entry observation](foft-object-entry.md) now watches the
-original `$E80E` JSR's return-stack write. Exactly one instruction retires to
-PC `$26D7C`, with SP-minus-four, complete return LONG `$E810` and a unique
-64-byte root-owner window. All 321 earlier phase captures repeat on this fresh
-cold boot. No raw-entry seed or native target-set closure is introduced. Next
-measure the view/backup `16*N` prefixes across this callback and turn the
-qualified runtime edge into source through the normal checked analysis path.
+The [checked receiver reconstruction](foft-object-receiver.md) now converts the
+observed `$26D7C` entry and its direct geometry helpers through normal scoped
+Restore. It recovers 476 instruction lines, reuses orientation/scale/vertex
+fields, and joins twelve-row projection to ten polygon faces and a shared
+fifteen-edge line list. A new cold boot measures both 256-byte view/backup
+windows before JSR, at actual entry and at return: all agree, with N=1 and
+matching sixteen-byte prefixes. This closes the sampled receiver's source
+chain and endpoint comparison, not continuous memory exclusion, general
+callback transport, scratch ownership or a global count bound. Next compose
+its accepted call effects with the existing raster/IRQ domains; do not infer
+those effects from equality at endpoints.
 
 The [count ownership map](foft-scenery-count-ownership.md) now separates the
 eight named direct count stores, input N, the ordering cursor, reloaded M,

@@ -9,7 +9,7 @@ from pathlib import Path
 from .foft_approach_scenario import build_scenario as approach_scenario
 
 
-def build_scenario(*, aligned=False, extra_pitch=0, observe_entry=False):
+def build_scenario(*, aligned=False, extra_pitch=0, observe_entry=False, capture_buffers=False):
     if type(extra_pitch) is not int or not 0 <= extra_pitch <= 64 or extra_pitch and not aligned:
         raise ValueError('Extra pitch is a bounded 0..64 continuation of the normal alignment controls')
     result = approach_scenario()
@@ -67,15 +67,18 @@ def build_scenario(*, aligned=False, extra_pitch=0, observe_entry=False):
         {'address': 0x4E726, 'size': 2}], (0x2A662, 0xE814))
     def draw_reads():
         return [*counts, read('a0', 12), read('a1', 6, -6), read('a1', 64), read('a7', 64)]
+    def buffer_reads():
+        return [{'address': base+i, 'size': 64}
+                for base in (0xE816, 0xEB16) for i in range(0, 256, 64)] if capture_buffers else []
     phase('object_callback_loaded', 0xE7B6, draw_reads(), (0x2A662, 0xE814))
-    call = phase('object_callback_call', 0xE80E, draw_reads(), (0x2A662, 0xE804, 0xE810))
+    call = phase('object_callback_call', 0xE80E, [*draw_reads(), *buffer_reads()], (0x2A662, 0xE804, 0xE810))
     if observe_entry:
         # Observe the low return-PC WORD written by the original JSR. The
         # resulting paused PC can be raw; no entry breakpoint/seed is invented.
         call['memory_access_watch'] = {'address': {'base_register': 'a7', 'offset': -2},
             'engine': 'cpu', 'access': 'write', 'length': 2, 'wait_seconds': 10}
         call['access_writer_stable_key'] = call['breakpoint_stable_key']
-    phase('object_callback_return', 0xE810, draw_reads(), (0x2A662, 0xE6E8))
+    phase('object_callback_return', 0xE810, [*draw_reads(), *buffer_reads()], (0x2A662, 0xE6E8))
     result.update(identifier='foft-original-object-header-draw',
         description='Normal flight object pass through callback copy/reload, three shared orientation WORD stores, packed selection and the same near draw call/return. Bounded guards, no forced row or guest state.')
     return result
@@ -87,9 +90,10 @@ def main():
     p.add_argument('--aligned', action='store_true')
     p.add_argument('--extra-pitch', type=int, default=0)
     p.add_argument('--observe-entry', action='store_true')
+    p.add_argument('--capture-buffers', action='store_true')
     args = p.parse_args()
     args.output.write_text(json.dumps(build_scenario(aligned=args.aligned, extra_pitch=args.extra_pitch,
-        observe_entry=args.observe_entry), indent=2)+'\n')
+        observe_entry=args.observe_entry, capture_buffers=args.capture_buffers), indent=2)+'\n')
 
 
 if __name__ == '__main__':
