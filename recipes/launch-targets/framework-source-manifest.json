@@ -598,13 +598,13 @@
     },
     {
       "path": "amiga_reversing/tools/copperline_runtime.py",
-      "size": 61035,
-      "sha256": "5786b90b5416ae1a0259c6661298addc76ec31f6ac60a90cc45aa842e53bf064"
+      "size": 62795,
+      "sha256": "38a5d16e6eaf9706c8d4617c66eeaf4c40dad8d21e4602b69a3adc9d1927101c"
     },
     {
       "path": "amiga_reversing/tools/copperline_session.py",
-      "size": 46700,
-      "sha256": "d315a6b443401a0e9f26d4b74545b0e6ae46407730abbf89dcbc0c326f99aa34"
+      "size": 48230,
+      "sha256": "7a1e34f51cc6176be4a37fc7161ae1727bdb44bc7597251967c438c2fc91d69f"
     },
     {
       "path": "amiga_reversing/tools/direct_payload_adapter.py",
@@ -1008,8 +1008,8 @@
     },
     {
       "path": "amiga_reversing/tools/runtime_identity.py",
-      "size": 6692,
-      "sha256": "8870591bd8ef27aa0e7acbdc9681fa5115854e86c747ef5f3bbe0d36a5c40cd9"
+      "size": 7391,
+      "sha256": "295d704fafde2f817f879977d4ab929abef9eeefc1409c031adfdfbf9ec2a124"
     },
     {
       "path": "amiga_reversing/tools/runtime_symbols.py",

@@ -236,11 +236,15 @@ def compile_scenario(
     for index, phase in enumerate(phases):
         if not isinstance(phase, dict):
             raise ValueError("Scenario phase must be an object.")
+        if 'access_writer_identity' in phase:
+            raise ValueError('Compiled access writer identity cannot be supplied by a scenario')
         name = phase.get("name")
         if not isinstance(name, str) or not name or name in names:
             raise ValueError("Scenario phase names must be unique non-empty strings.")
         names.add(name)
         if index == 0:
+            if 'access_writer_stable_key' in phase:
+                raise ValueError('Access writer identity requires a canonical CPU watch phase')
             if 'avoid_breakpoint_stable_keys' in phase:
                 raise ValueError('Avoid breakpoints require a canonical source-row phase')
             if "memory_access_watch" in phase:
@@ -293,6 +297,11 @@ def compile_scenario(
                 raise ValueError("Memory goal requires explicit frame and visit budgets")
         if "memory_access_watch" in phase:
             validate_memory_access_watch(phase["memory_access_watch"])
+        if ('access_writer_stable_key' in phase
+                and (not isinstance(phase['access_writer_stable_key'], str)
+                     or not phase['access_writer_stable_key']
+                     or phase.get('memory_access_watch', {}).get('engine') != 'cpu')):
+            raise ValueError('Access writer identity requires a canonical CPU watch phase')
         if 'chip_bus_trace' in phase:
             validate_bus_trace(phase['chip_bus_trace'])
             if 'memory_access_watch' in phase:
@@ -313,6 +322,8 @@ def compile_scenario(
                 **({"until_memory": dict(phase["until_memory"])} if "until_memory" in phase else {}),
                 **({"memory_access_watch": dict(phase["memory_access_watch"])}
                    if "memory_access_watch" in phase else {}),
+                **({'access_writer_stable_key': phase['access_writer_stable_key']}
+                   if 'access_writer_stable_key' in phase else {}),
                 **({'chip_bus_trace': dict(phase['chip_bus_trace'])}
                    if 'chip_bus_trace' in phase else {}),
                 **({"occurrences": occurrences} if "occurrences" in phase else {}),
@@ -445,6 +456,16 @@ def compile_scenario(
             if member_subject is not None and row.get('kind') == 'instruction':
                 from .runtime_identity import canonical_code_identity_view
                 phase['identity_view'] = canonical_code_identity_view(artifact, row, phase['runtime_view'])
+            if 'access_writer_stable_key' in phase:
+                from .runtime_identity import canonical_access_writer_identity
+                key = phase.pop('access_writer_stable_key')
+                writer = _resolve_breakpoint_stable_key_from_artifact(artifact, key)
+                bound = canonical_access_writer_identity(artifact, writer, phase['runtime_view'], key)
+                identity = bound['identity_view']
+                if any(identity['source_start'] < end and start < identity['source_end']
+                       for start, end in excluded_ranges):
+                    raise ValueError('Access writer identity overlaps an optional patch')
+                phase['access_writer_identity'] = bound
             avoided = []
             for key in phase.pop('avoid_breakpoint_stable_keys', []):
                 guard = _resolve_breakpoint_stable_key_from_artifact(artifact, key)

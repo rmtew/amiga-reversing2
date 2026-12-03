@@ -72,6 +72,18 @@ def phase_identity_view(phase):
     return identity
 
 
+def canonical_access_writer_identity(artifact, row, view, stable_key):
+    """Bind an observational writer hint to this member's accepted code only."""
+    identity = canonical_code_identity_view(artifact, row, view)
+    address = view['base_addr'] + row['start_offset'] - view['source_start']
+    if (row.get('runtime_address', address) != address
+            or row.get('runtime_breakpoint_address', address) != address):
+        raise ValueError('Access writer conflicts with the canonical runtime mapping')
+    return {'stable_key': stable_key, 'source_offset': row['start_offset'],
+            'breakpoint_address': address, 'runtime_view': dict(view),
+            'identity_view': identity}
+
+
 def verified_member_runtime_row(artifact, target_id, pc, payload, observation):
     """Map an observed PC only after exact original-media member handoff.
 

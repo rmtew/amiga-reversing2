@@ -219,6 +219,35 @@ def payload_at_pc(client, path, pc, *, runtime_view=None):
     return detected
 
 
+def qualify_access_writer(client, path, watch, writer):
+    """Verify a compiled canonical writer hint without steering execution."""
+    from .runtime_identity import phase_identity_view
+
+    access = (watch.get('stop_event') or {}).get('access')
+    pc = access.get('pc') if isinstance(access, dict) else None
+    if watch.get('status') != 'hit':
+        watch['writer_qualification'] = {'status': 'not_observed', 'stable_key': writer['stable_key']}
+        return
+    if type(pc) is not int or not 0 <= pc <= 0xFFFFFF or pc != writer['breakpoint_address']:
+        watch.update(status='not_hit', termination='access_writer_mismatch')
+        watch['writer_qualification'] = {'status': 'writer_mismatch', 'stable_key': writer['stable_key']}
+        return
+    view = phase_identity_view(writer)
+    if 'payload_at_access' in watch:
+        watch['unqualified_payload_at_access'] = watch['payload_at_access']
+    detected = payload_at_pc(client, path, pc, runtime_view=view)
+    watch['payload_at_access'] = detected
+    matched = (detected['status'] == 'pc_matched'
+        and int(detected['payload_offset'], 0) == writer['source_offset']
+        and int(detected['runtime_base'], 0) == writer['runtime_view']['base_addr']-writer['runtime_view']['source_start'])
+    watch['writer_qualification'] = {
+        'status': 'verified' if matched else 'identity_mismatch',
+        'stable_key': writer['stable_key'], 'source_offset': writer['source_offset'],
+        'runtime_address': pc, 'identity_view': view}
+    if not matched:
+        watch.update(status='not_hit', termination='access_writer_identity_mismatch')
+
+
 def validate_memory_expectation(read):
     """Validate exact bytes or an unsigned big-endian scalar range."""
     if 'expect_unsigned_range' in read:
@@ -748,6 +777,8 @@ def _run_scenario_phase_impl(
             # The paused PC can follow the accessing instruction. Verify the
             # event's instruction address independently rather than conflating them.
             watch["payload_at_access"] = payload_at_pc(client, payload_path, access["pc"])
+        if 'access_writer_identity' in phase:
+            qualify_access_writer(client, payload_path, watch, phase['access_writer_identity'])
         watch["capture"] = capture_scenario_state(client, phase.get("capture", {}))
         if watch["status"] != "hit":
             item.update(status=watch["status"], termination=watch["termination"])

@@ -411,6 +411,32 @@ the nested hook contains the later stop and capture. Phase status/termination
 report the overall result. CPU slot records do not identify the accessing
 instruction; use a separate CPU range event for that context. A snapshot is still not a transfer event.
 
+### Canonical identity for an expected CPU access writer
+
+A CPU watch phase may declare `access_writer_stable_key` beside
+`memory_access_watch`. This is an identity expectation, not a breakpoint or
+execution target. Compilation resolves the key through the selected artifact's
+accepted native instructions, requires the same reviewed source/runtime view,
+and derives the existing native-owned code window. Data, unknown gaps, another
+member/section, conflicting runtime coordinates and excluded optional patches
+cannot supply the identity bytes. Scenarios cannot provide a compiled
+`access_writer_identity` or their own replacement window.
+
+On a real watch hit, the event's instruction PC must equal the declared writer.
+Its bytes must independently match the canonical source offset and affine base.
+The existing minimum sixteen-byte identity requirement is unchanged; a writer
+next to mutable data can borrow preceding contiguous accepted code instead of
+comparing that data. A different writer yields `access_writer_mismatch`;
+changed or ambiguous code yields `access_writer_identity_mismatch`. Timeouts
+remain timeouts with `writer_qualification.status: not_observed`.
+
+The qualified payload and `writer_qualification` are retained separately from
+`unqualified_payload_at_access`, preserving the original diagnostic forward
+sample. The paused PC can still follow the accessing instruction. No guest
+state is written and no extra execution breakpoint is installed at the writer.
+Legacy watches without a hint retain their existing status and diagnostic
+behavior; a watch hit alone is not a claim that its instruction bytes matched.
+
 ### Address direction versus action flags in pinned 1.0.0 records
 
 Decoded profiles now declare `access_semantics: copperline-1.0.0-address-v2`.
