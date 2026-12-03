@@ -89,6 +89,14 @@ Only the four retained native slot files and selected ranges are covered.
 This is actual bounded buffer use, not audible parity, full channel domains,
 sample completion/drain, bank-replacement safety or universal cell preservation.
 
+The [natural instrument selection](foft-natural-instrument-index.md) now
+observes track 1's current base 8, selector 3, map index 11 and offset-table
+index 12 through actual header `$59124` publication. Its reference resolves to
+the existing instrument-3 sample span. The next measured note is track 0,
+so that first receipt does not conflate its sample programming with consumption
+of track 1's selection. Current index/base snapshots and matching packet/table
+windows do not prove all future domains or a full mutable bank hash.
+
 The actual indirect calls at `$E80E` and `$583D0` retain unresolved native edges
 alongside their accepted candidates. Initial callback values cannot establish
 current writable targets or their complete memory effects. Four model-derived

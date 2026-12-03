@@ -1,0 +1,352 @@
+{
+  "schema": "foft-natural-instrument-index-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "member_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "status": "ok",
+  "successful_source_phases": 244,
+  "all_phase_identities_match": true,
+  "guest_memory_writes": 0,
+  "guest_register_writes": 0,
+  "private_receipt_sha256": "f9d36ec4c5866c6ac3e4c9efdb6e51e6880224e2974fca1e57da8662b350ee3b",
+  "map_read": {
+    "track": 363060,
+    "voice": 360986,
+    "base_word": 8,
+    "packet": 362078,
+    "opcode": 131,
+    "packet_boundary": {
+      "pattern": 7,
+      "event_offset": 77,
+      "width": 1
+    },
+    "index_word": 11,
+    "full_d0": 2961178635,
+    "effective_address": 363275,
+    "map_byte": 12,
+    "map_matches_initializer": true,
+    "map_sha256": "81ea18ad22da379b875e04c5418e7f3278a1b75f32b769bc656e9a9374607443"
+  },
+  "offset_read": {
+    "index_word": 12,
+    "full_d0": 2961178636,
+    "effective_address": 364732,
+    "relative_long": 116,
+    "table_matches_pinned_source": true,
+    "table_sha256": "738b51d753233c86a5f0b247ee11a426c18406e863905de667b105ee03281974"
+  },
+  "track_publication": {
+    "address": 363074,
+    "old_header": 364864,
+    "new_header": 364836,
+    "source_width": 4
+  },
+  "selected_resource": {
+    "header": 364836,
+    "sample": 390242,
+    "sample_bytes": 1000,
+    "repeat_offset": 0,
+    "repeat_bytes": 0,
+    "volume_delta": 0,
+    "asset": "assets/audioInstrument3Sample.bin",
+    "asset_sha256": "d3c8e33c8aa204754af2c49fb240c12ac7c918b34baebbdcc0b514095678976d",
+    "asset_offset": 0
+  },
+  "next_note_resource": {
+    "header": 364752,
+    "sample": 364978,
+    "sample_bytes": 2000,
+    "repeat_offset": 0,
+    "repeat_bytes": 0,
+    "volume_delta": 0,
+    "asset": "assets/audioInstrument0Sample.bin",
+    "asset_sha256": "a826371a9c0fdb1fef42afc557e54708b384065abe6dca7988706151ce640b1f",
+    "asset_offset": 0
+  },
+  "same_track_and_header_consumed": false,
+  "next_note": {
+    "track": 362992,
+    "voice": 360952,
+    "channel_custom_offset": 160,
+    "callback": 361560,
+    "published_phase": 2,
+    "programmed_lc": 364978,
+    "programmed_length_words": 1000
+  },
+  "observations": [
+    {
+      "name": "index_map_read",
+      "pc": 364230,
+      "frame": 10502,
+      "retired_instructions": 123431528,
+      "registers": {
+        "d0": 2961178635,
+        "d1": 65527,
+        "d2": 100,
+        "d3": 65535,
+        "d4": 800,
+        "d5": 6,
+        "d6": 0,
+        "d7": 65535,
+        "a0": 363264,
+        "a1": 360986,
+        "a2": 364780,
+        "a3": 362079,
+        "a4": 363060,
+        "a5": 111332,
+        "a6": 14675968,
+        "a7": 45944,
+        "sr": 8960
+      }
+    },
+    {
+      "name": "index_offset_read",
+      "pc": 364238,
+      "frame": 10502,
+      "retired_instructions": 123431530,
+      "registers": {
+        "d0": 2961178636,
+        "d1": 65527,
+        "d2": 100,
+        "d3": 65535,
+        "d4": 800,
+        "d5": 6,
+        "d6": 0,
+        "d7": 65535,
+        "a0": 364720,
+        "a1": 360986,
+        "a2": 364780,
+        "a3": 362079,
+        "a4": 363060,
+        "a5": 111332,
+        "a6": 14675968,
+        "a7": 45944,
+        "sr": 8960
+      }
+    },
+    {
+      "name": "index_header_store",
+      "pc": 364242,
+      "frame": 10502,
+      "retired_instructions": 123431531,
+      "registers": {
+        "d0": 2961178636,
+        "d1": 65527,
+        "d2": 100,
+        "d3": 65535,
+        "d4": 800,
+        "d5": 6,
+        "d6": 0,
+        "d7": 65535,
+        "a0": 364836,
+        "a1": 360986,
+        "a2": 364780,
+        "a3": 362079,
+        "a4": 363060,
+        "a5": 111332,
+        "a6": 14675968,
+        "a7": 45944,
+        "sr": 8960
+      }
+    },
+    {
+      "name": "index_header_published",
+      "pc": 364246,
+      "frame": 10502,
+      "retired_instructions": 123431532,
+      "registers": {
+        "d0": 2961178636,
+        "d1": 65527,
+        "d2": 100,
+        "d3": 65535,
+        "d4": 800,
+        "d5": 6,
+        "d6": 0,
+        "d7": 65535,
+        "a0": 364836,
+        "a1": 360986,
+        "a2": 364780,
+        "a3": 362079,
+        "a4": 363060,
+        "a5": 111332,
+        "a6": 14675968,
+        "a7": 45944,
+        "sr": 8960
+      }
+    },
+    {
+      "name": "index_next_note_receiver",
+      "pc": 364174,
+      "frame": 10513,
+      "retired_instructions": 123558854,
+      "registers": {
+        "d0": 131623,
+        "d1": 12,
+        "d2": 2467827461,
+        "d3": 759559343,
+        "d4": 0,
+        "d5": 4029,
+        "d6": 0,
+        "d7": 12,
+        "a0": 360456,
+        "a1": 360952,
+        "a2": 364780,
+        "a3": 362217,
+        "a4": 362992,
+        "a5": 306020,
+        "a6": 14675968,
+        "a7": 45804,
+        "sr": 8960
+      }
+    },
+    {
+      "name": "index_voice_start",
+      "pc": 361088,
+      "frame": 10513,
+      "retired_instructions": 123558862,
+      "registers": {
+        "d0": 131623,
+        "d1": 12,
+        "d2": 4278190335,
+        "d3": 759559343,
+        "d4": 0,
+        "d5": 4029,
+        "d6": 0,
+        "d7": 12,
+        "a0": 364752,
+        "a1": 360952,
+        "a2": 364780,
+        "a3": 362217,
+        "a4": 362992,
+        "a5": 306020,
+        "a6": 14675968,
+        "a7": 45804,
+        "sr": 8964
+      }
+    },
+    {
+      "name": "index_sample_pointer_ready",
+      "pc": 361124,
+      "frame": 10513,
+      "retired_instructions": 123558871,
+      "registers": {
+        "d0": 131623,
+        "d1": 12,
+        "d2": 4278190335,
+        "d3": 759559343,
+        "d4": 0,
+        "d5": 160,
+        "d6": 0,
+        "d7": 12,
+        "a0": 364752,
+        "a1": 360952,
+        "a2": 14676128,
+        "a3": 364978,
+        "a4": 362992,
+        "a5": 306020,
+        "a6": 14675968,
+        "a7": 45802,
+        "sr": 9984
+      }
+    },
+    {
+      "name": "index_sample_programmed",
+      "pc": 361132,
+      "frame": 10513,
+      "retired_instructions": 123558873,
+      "registers": {
+        "d0": 131623,
+        "d1": 12,
+        "d2": 4278190335,
+        "d3": 759559343,
+        "d4": 0,
+        "d5": 160,
+        "d6": 0,
+        "d7": 12,
+        "a0": 364752,
+        "a1": 360952,
+        "a2": 14676128,
+        "a3": 364978,
+        "a4": 362992,
+        "a5": 306020,
+        "a6": 14675968,
+        "a7": 45802,
+        "sr": 9984
+      }
+    },
+    {
+      "name": "index_callback_ready",
+      "pc": 361268,
+      "frame": 10513,
+      "retired_instructions": 123558916,
+      "registers": {
+        "d0": 2735211060,
+        "d1": 0,
+        "d2": 4278190144,
+        "d3": 759559343,
+        "d4": 0,
+        "d5": 160,
+        "d6": 0,
+        "d7": 12,
+        "a0": 364752,
+        "a1": 360952,
+        "a2": 14676128,
+        "a3": 361560,
+        "a4": 362992,
+        "a5": 306020,
+        "a6": 14675968,
+        "a7": 45802,
+        "sr": 9984
+      }
+    },
+    {
+      "name": "index_voice_published",
+      "pc": 361278,
+      "frame": 10513,
+      "retired_instructions": 123558918,
+      "registers": {
+        "d0": 2735211060,
+        "d1": 0,
+        "d2": 4278190144,
+        "d3": 759559343,
+        "d4": 0,
+        "d5": 160,
+        "d6": 0,
+        "d7": 12,
+        "a0": 364752,
+        "a1": 360952,
+        "a2": 14676128,
+        "a3": 361560,
+        "a4": 362992,
+        "a5": 306020,
+        "a6": 14675968,
+        "a7": 45802,
+        "sr": 9984
+      }
+    }
+  ],
+  "limits": [
+    "Observed index bounds do not prove all future map/base/cursor values.",
+    "Only selected packet/table/header/prefix windows match; no full mutable live-bank hash.",
+    "Next note is linked to the selection only when both current track and header agree.",
+    "No new static code admission or callback-target closure."
+  ],
+  "runtime_input_identities": {
+    "rom": {
+      "status": "verified",
+      "size": 524288,
+      "sha256": "1d68ba18412501d2a4b307a0a632b94a50b839c2c7c5ff2df6de2c38b99a921f"
+    },
+    "runtime": {
+      "status": "verified",
+      "size": 90446009,
+      "sha256": "e92e5d527369ae7565e8d8b16f978da7c6868f41aa4b0d8e01a9e7f4956eea3c"
+    },
+    "media": {
+      "status": "verified",
+      "size": 995846,
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    }
+  }
+}

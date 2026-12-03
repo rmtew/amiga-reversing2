@@ -252,10 +252,101 @@ def build_music_dma_scenario(*, return_pc):
     return result
 
 
+def build_music_index_scenario():
+    """Observe current map/table indices and the next ordinary voice setup."""
+    result = build_music_callback_scenario()
+
+    def key(pc):
+        return f's0:{pc-0x800:08X}:instruction'
+
+    registers = [f'{kind}{i}' for kind in ('d', 'a') for i in range(8)]+['sr']
+    for name, pc in (
+        ('index_map_read', 0x58EC6), ('index_offset_read', 0x58ECE),
+        ('index_header_store', 0x58ED2), ('index_header_published', 0x58ED6),
+        ('index_next_note_receiver', 0x58E8E), ('index_voice_start', 0x58280),
+        ('index_sample_pointer_ready', 0x582A4), ('index_sample_programmed', 0x582AC),
+        ('index_callback_ready', 0x58334), ('index_voice_published', 0x5833E),
+        ('index_tick_return', 0x10920),
+    ):
+        reads = [{'address': address, 'size': size} for address, size in (
+            (0x58B00, 32), (0x590B0, 32), (0x4E726, 2),
+            (0xE816, 64), (0xEB16, 64))]
+        reads += [{'base_register': 'a4', 'offset': 0, 'size': 64},
+                  {'base_register': 'a4', 'offset': 64, 'size': 4},
+                  {'base_register': 'a1', 'offset': 0, 'size': 34},
+                  {'base_register': 'a7', 'offset': 0, 'size': 24}]
+        if pc in (0x58EC6, 0x58ECE, 0x58ED2, 0x58ED6, 0x58E8E):
+            reads.append({'base_register': 'a3', 'offset': -1, 'size': 32})
+        if pc in (0x58ED2, 0x58ED6, 0x58280, 0x582A4, 0x582AC, 0x58334, 0x5833E):
+            reads.append({'base_register': 'a0', 'offset': 0, 'size': 28})
+        if pc in (0x582A4, 0x582AC):
+            reads.append({'base_register': 'a3', 'offset': 0, 'size': 64})
+        phase = {'name': name, 'breakpoint_stable_key': key(pc),
+            'wait_seconds': 30, 'capture': {'registers': registers, 'memory_reads': reads,
+                'custom_registers': [0x2, 0x1C, 0x1E, 0xA0, 0xA2, 0xA4, 0xB0,
+                                     0xB2, 0xB4, 0xC0, 0xC2, 0xC4, 0xD0, 0xD2, 0xD4]}}
+        if pc in (0x58EC6, 0x58E8E):
+            # Wait across ordinary ticks for an actual command/note, without
+            # selecting an opcode, voice, register value or index ourselves.
+            phase['max_frames'] = 512
+        elif pc != 0x10920:
+            phase['avoid_breakpoint_stable_keys'] = [key(0x10920), key(0x58EC6)]
+        result['phases'].append(phase)
+    result.update(identifier='foft-original-music-instrument-index',
+        description='Natural instrument map BYTE read, offset LONG read and track-pointer publication, then the next ordinary note/voice/sample/callback setup. Receiver identity must be checked before linking them; no guest injection.')
+    return result
+
+
+def build_music_index_follow_scenario():
+    """Follow the observed track-one selection at its natural due-row caller."""
+    result = build_music_index_scenario()
+    start = next(i for i, p in enumerate(result['phases']) if p['name'] == 'index_next_note_receiver')
+    tail = result['phases'][start:-1]
+    template = next(p for p in tail if p['name'] == 'index_voice_published')['capture']
+    due = {'name': 'selected_track_due_caller',
+        'breakpoint_stable_key': 's0:000584D2:instruction', 'wait_seconds': 30,
+        'occurrences': 128, 'max_frames': 512, 'capture_first': True,
+        'until_memory': {'address': 0x58A49, 'size': 1, 'expect_hex': '01'},
+        'capture': template}
+    for phase in tail:
+        phase['avoid_breakpoint_stable_keys'] = [
+            's0:000584D6:instruction', 's0:000586C6:instruction']
+    result['phases'] = result['phases'][:start]+[due]+tail
+    ranges = [{'name': name, 'address': address, 'length': length}
+              for name, address, length in (
+                  ('selected_sample', 0x5F462, 1000), ('selected_voice', 0x5821A, 34),
+                  ('custom', 0xDFF000, 512), ('draw_count', 0x4E726, 2))]
+    result['phases'].append({'name': 'selected_track_return',
+        'breakpoint_stable_key': 's0:000584D6:instruction', 'wait_seconds': 30,
+        'capture': template, 'chip_bus_trace': {'frames': 4, 'wait_seconds': 10, 'ranges': ranges}})
+    irq_reads = [{'address': address, 'size': size} for address, size in (
+        (0x70, 4), (0x581F8, 34), (0x5821A, 34), (0x5823C, 34), (0x5825E, 34),
+        (0x59124, 28), (0x4E726, 2), (0xE816, 64), (0xEB16, 64))]
+    irq_capture = {'registers': template['registers'], 'memory_reads': irq_reads+[
+        {'base_register': 'a7', 'offset': 0, 'size': 8}],
+        'custom_registers': template['custom_registers']}
+    result['phases'].append({'name': 'selected_audio_dma_disable',
+        'breakpoint_stable_key': 's0:00057CFE:instruction', 'wait_seconds': 30,
+        'max_frames': 512, 'capture': irq_capture,
+        'memory_access_watch': {'address': 0xDFF096, 'length': 2,
+                                'access': 'write', 'engine': 'cpu', 'wait_seconds': 10},
+        'access_writer_stable_key': 's0:00057CFE:instruction'})
+    result['phases'].append({'name': 'selected_audio_irq_rte',
+        'breakpoint_stable_key': 's0:00057D06:instruction', 'wait_seconds': 30,
+        'capture': irq_capture,
+        'chip_bus_trace': {'frames': 4, 'wait_seconds': 10, 'ranges': ranges}})
+    result['phases'].append({'name': 'selected_post_audio_frame',
+        'breakpoint_stable_key': 's0:00046C4C:instruction', 'wait_seconds': 30,
+        'capture': irq_capture})
+    result.update(identifier='foft-original-selected-instrument-lifetime',
+        description='Observe the track-one map selection, qualify its ordinary due-row caller, then sample/callback setup, bounded PCM reads and a source-qualified natural audio DMA-disable with a following bus interval. Channel masks and receiver continuity must be checked; no guest injection.')
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
-    parser.add_argument('--stage', choices=('count', 'presentation', 'return-scanner', 'music-callback', 'music-irq', 'music-dma'), default='count')
+    parser.add_argument('--stage', choices=('count', 'presentation', 'return-scanner', 'music-callback', 'music-irq', 'music-dma', 'music-index', 'music-index-follow'), default='count')
     parser.add_argument('--return-pc', type=lambda s: int(s, 0))
     args = parser.parse_args()
     if args.return_pc is not None and args.stage not in ('music-irq', 'music-dma'):
@@ -268,7 +359,9 @@ def main():
                    'return-scanner': build_return_scanner_scenario,
                    'music-callback': build_music_callback_scenario,
                    'music-irq': lambda: build_music_irq_scenario(return_pc=args.return_pc),
-                   'music-dma': lambda: build_music_dma_scenario(return_pc=args.return_pc)}[args.stage]
+                   'music-dma': lambda: build_music_dma_scenario(return_pc=args.return_pc),
+                   'music-index': build_music_index_scenario,
+                   'music-index-follow': build_music_index_follow_scenario}[args.stage]
         output.write(json.dumps(builder(), indent=2)+'\n')
 
 

@@ -12,6 +12,8 @@ from amiga_reversing.tools.foft_count_ownership_scenario import (
     build_count_ownership_scenario,
     build_music_callback_scenario,
     build_music_dma_scenario,
+    build_music_index_follow_scenario,
+    build_music_index_scenario,
     build_music_irq_scenario,
     build_presentation_scenario,
     build_return_scanner_scenario,
@@ -279,6 +281,96 @@ def test_music_dma_cli_preserves_the_observed_anchor_and_file(tmp_path, monkeypa
     main()
     expected = (json.dumps(build_music_dma_scenario(return_pc=0x15E60), indent=2)+'\n').encode()
     assert path.read_bytes() == expected
+    with pytest.raises(FileExistsError):
+        main()
+    assert path.read_bytes() == expected
+
+
+def test_music_index_probe_preserves_controls_and_only_observes_current_indices():
+    base = build_music_callback_scenario()
+    recipe = build_music_index_scenario()
+    assert recipe['input_events'] == base['input_events']
+    assert recipe['phases'][:len(base['phases'])] == base['phases']
+    extra = recipe['phases'][len(base['phases']):]
+    assert [p['breakpoint_stable_key'] for p in extra] == [
+        f's0:{pc-0x800:08X}:instruction' for pc in (
+            0x58EC6, 0x58ECE, 0x58ED2, 0x58ED6, 0x58E8E, 0x58280,
+            0x582A4, 0x582AC, 0x58334, 0x5833E, 0x10920)]
+    for phase in extra:
+        validate_capture(phase['capture'])
+        assert set(phase) <= {'name', 'breakpoint_stable_key', 'wait_seconds',
+                             'capture', 'max_frames', 'avoid_breakpoint_stable_keys'}
+        assert phase['wait_seconds'] == 30
+    for phase in (extra[0], extra[4]):
+        assert phase['max_frames'] == 512
+        assert 'avoid_breakpoint_stable_keys' not in phase
+    for phase in extra[1:4]+extra[5:-1]:
+        assert phase['avoid_breakpoint_stable_keys'] == [
+            's0:00010120:instruction', 's0:000586C6:instruction']
+
+
+def test_music_index_packet_and_pcm_windows_have_distinct_phase_roles():
+    phases = {p['name']: p for p in build_music_index_scenario()['phases']}
+    for name in ('index_map_read', 'index_offset_read', 'index_header_store', 'index_header_published'):
+        reads = phases[name]['capture']['memory_reads']
+        assert {'base_register': 'a3', 'offset': -1, 'size': 32} in reads
+        assert {'address': 0x58B00, 'size': 32} in reads
+        assert {'address': 0x590B0, 'size': 32} in reads
+    for name in ('index_sample_pointer_ready', 'index_sample_programmed'):
+        reads = phases[name]['capture']['memory_reads']
+        assert {'base_register': 'a3', 'offset': 0, 'size': 64} in reads
+        assert {'base_register': 'a3', 'offset': -1, 'size': 32} not in reads
+        assert len(phases[name]['capture']['custom_registers']) == 15
+
+
+def test_music_index_cli_is_reproducible_and_preserves_existing_output(tmp_path, monkeypatch):
+    path = tmp_path/'index.json'
+    monkeypatch.setattr('sys.argv', ['probe', '--stage', 'music-index', '--output', str(path)])
+    main()
+    expected = (json.dumps(build_music_index_scenario(), indent=2)+'\n').encode()
+    assert path.read_bytes() == expected
+    assert hashlib.sha256(expected).hexdigest() == '7898de85c8d929d781af653e045cd7abfeec248e2f3c54acfc42539b2c92e6e9'
+    with pytest.raises(FileExistsError):
+        main()
+    assert path.read_bytes() == expected
+
+
+def test_selected_instrument_uses_the_real_track_caller_and_due_countdown():
+    recipe = build_music_index_follow_scenario()
+    phases = {p['name']: p for p in recipe['phases']}
+    due = phases['selected_track_due_caller']
+    assert due['breakpoint_stable_key'] == 's0:000584D2:instruction'
+    assert due['until_memory'] == {'address': 0x58A49, 'size': 1, 'expect_hex': '01'}
+    validate_memory_goal(due['until_memory'])
+    assert (due['occurrences'], due['max_frames'], due['capture_first']) == (128, 512, True)
+    assert phases['index_next_note_receiver']['avoid_breakpoint_stable_keys'] == [
+        's0:000584D6:instruction', 's0:000586C6:instruction']
+    for phase in recipe['phases']:
+        validate_capture(phase.get('capture', {}))
+        if 'chip_bus_trace' in phase:
+            validate_bus_trace(phase['chip_bus_trace'])
+
+
+def test_selected_irq_watches_the_original_writer_and_allows_later_normal_irqs():
+    phases = {p['name']: p for p in build_music_index_follow_scenario()['phases']}
+    writer = phases['selected_audio_dma_disable']
+    assert writer['breakpoint_stable_key'] == writer['access_writer_stable_key'] == 's0:00057CFE:instruction'
+    assert writer['memory_access_watch'] == {'address': 0xDFF096, 'length': 2,
+        'access': 'write', 'engine': 'cpu', 'wait_seconds': 10}
+    assert 'avoid_breakpoint_stable_keys' not in phases['selected_audio_irq_rte']
+    for name in ('selected_track_return', 'selected_audio_irq_rte'):
+        trace = phases[name]['chip_bus_trace']
+        assert trace['frames'] == 4
+        assert trace['ranges'][0] == {'name': 'selected_sample', 'address': 0x5F462, 'length': 1000}
+
+
+def test_selected_index_cli_is_stable_and_does_not_replace_evidence(tmp_path, monkeypatch):
+    path = tmp_path/'selected.json'
+    monkeypatch.setattr('sys.argv', ['probe', '--stage', 'music-index-follow', '--output', str(path)])
+    main()
+    expected = (json.dumps(build_music_index_follow_scenario(), indent=2)+'\n').encode()
+    assert path.read_bytes() == expected
+    assert hashlib.sha256(expected).hexdigest() == '00f2e3a418b5c265ec8224b27bec3b200187ab749e10f15ed4af794743a428f4'
     with pytest.raises(FileExistsError):
         main()
     assert path.read_bytes() == expected

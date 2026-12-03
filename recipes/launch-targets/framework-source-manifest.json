@@ -633,8 +633,8 @@
     },
     {
       "path": "amiga_reversing/tools/foft_count_ownership_scenario.py",
-      "size": 15301,
-      "sha256": "41d08fffbc8b4164d8ddb49b109ddeda60d705625695e8c9d247e184315650f8"
+      "size": 21192,
+      "sha256": "910f181a9615066bc2dcc416b358cb308f4457b723f34dd527c61eaf4cd22557"
     },
     {
       "path": "amiga_reversing/tools/foft_original_media_boot.py",
