@@ -709,6 +709,7 @@ def inspect_member(owner, member, body, *, artifact=None):
                              *(e for e in projected.get("seeded_entities", ()) if e.get("name"))]
             annotate_source_label_identity(row, source_labels, projected.get("absolute_code_labels", ()),
                                            projected.get("data_block_layouts", ()))
+            row['_scoped_source_global_declaration_available'] = _member_source_global_declaration_available(owner, member, row)
         locator = _member_locator(owner, member, row)
         context = {"kind": "row", "locator": locator}
         commands = listing_row_action_catalog(row)
@@ -725,6 +726,8 @@ def inspect_member(owner, member, body, *, artifact=None):
                 context.update(kind="element", element_id=label["element_id"])
                 commands = listing_element_action_catalog(row, label)
         supported = {"comment.edit", "label.rename"}
+        if _member_source_global_declaration_available(owner, member, row):
+            supported.add("label.declare_source_global")
         if row["kind"] == "label" and _member_code_entry_available(owner, member, row, artifact):
             supported.add("row.seed.code")
         if row["kind"] == "data" and row.get("suppressible_seeded_items"):
@@ -967,6 +970,8 @@ def _prepare_member_interpretation(owner, member, body, *, artifact=None, source
                 parameters=body.get("parameters"),
             )
         ]
+    if command == "label.declare_source_global":
+        _validate_member_source_global_declaration(owner, member, actions[0][1]["label"])
     if command in {"range.seed.data.string", "range.seed.data.opaque_data"}:
         role = command.rsplit(".", 1)[1]
         _validate_member_data_seeds(actions, context["source_span"], role=role)
@@ -1137,6 +1142,35 @@ def _prepare_member_interpretation(owner, member, body, *, artifact=None, source
             },
         }
     return actions
+
+
+def _member_source_global_declaration_available(owner, member, row):
+    from .manual_action_catalog import source_global_declaration_available
+
+    analysis_member, bias = owner.owner(member)
+    at = row.get("start_offset")
+    return (analysis_member == member and source_global_declaration_available(row)
+            and row.get("section_index") == 0
+            and bias <= at < bias + owner.members[member]["size"])
+
+
+def _validate_member_source_global_declaration(owner, member, label):
+    """Do not let a point declaration silently move an imported name."""
+    analysis_member, _ = owner.owner(member)
+    path = owner.root / owner.members[analysis_member]["analysis"]["metadata"]["path"]
+    metadata = json.loads(path.read_bytes())
+    name, hunk, at = label["name"], label["hunk"], label["addr"]
+    for item in [*metadata.get("seeded_code_labels", ()), *metadata.get("seeded_entities", ())]:
+        if (item.get("name") and (item.get("hunk", 0), item.get("addr")) == (hunk, at)
+                and item["name"] != name):
+            raise ValueError("source-global declaration collides with the existing source identity at this point")
+        if item.get("name") == name and (item.get("hunk", 0), item.get("addr")) != (hunk, at):
+            raise ValueError("source-global declaration collides with an existing source name")
+    for item in metadata.get("absolute_code_labels", ()):
+        if item.get("name") == name:
+            raise ValueError("source-global declaration collides with a runtime alias; use a distinct source name")
+    if any(item.get("name") == name for item in metadata.get("target_equates", ())):
+        raise ValueError("source-global declaration collides with an existing equate")
 
 
 def _member_code_entry_available(owner, member, row, artifact):

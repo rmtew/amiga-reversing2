@@ -34,6 +34,7 @@ def editable(
     source_labels=None,
     owner_tail=b"",
     entry_comments=(),
+    reference_entry=False,
 ):
     from amiga_reversing.disasm import restoration, server
 
@@ -85,6 +86,10 @@ def editable(
         extra = {"main_data": bytes.fromhex("70074e75") + record_data,
                  "main_text": " SECTION code,code\n ORG $1000\n moveq #7,d0\n rts\n dc.b "
                  + ",".join(f"${value:02X}" for value in record_data) + "\n"}
+    if reference_entry:
+        assert not extra
+        extra = {"main_data": bytes.fromhex("60024e7541fa00044e7570094e75"),
+                 "main_text": " SECTION code,code\n ORG $1000\n bra.b useReference\n rts\nuseReference:\n lea.l candidate(pc),a0\n rts\ncandidate:\n dc.b $70,$09,$4e,$75\n"}
     if owner_tail:
         assert owner_scope and isinstance(owner_tail, bytes)
         extra["main_data"] += owner_tail
@@ -94,7 +99,7 @@ def editable(
     metadata = json.loads(metadata_path.read_bytes())
     metadata.setdefault("entry_comments", []).extend(entry_comments)
     if record_imports:
-        assert record_data is not None
+        assert record_data is not None or reference_entry
         metadata.setdefault("seeded_entities", []).extend(record_imports)
     if record_label is not None:
         assert record_data is not None

@@ -674,6 +674,13 @@ def listing_element_action_catalog(
                     )
                 )
     if element_kind == "label":
+        if row.get('_scoped_source_global_declaration_available') and source_global_declaration_available(row):
+            actions.append(_context_log_action(
+                "label.declare_source_global", "Declare source-global identity",
+                "create_manual_label", context, {},
+                {"type": "object", "properties": {"name": {"type": "string"}},
+                 "required": ["name"], "additionalProperties": False},
+            ))
         # The label selection and its containing zero-width label row have
         # the same source point. Reuse the existing code-entry action, not a
         # range override or a new decoding path.
@@ -2210,6 +2217,8 @@ def listing_catalog_manual_payload(
             raise ValueError("remove_manual_seed requires seed_id")
         return "remove_manual_seed", {"seed_id": seed_id}
     if ui_action == "create_manual_label":
+        if action_id == "label.declare_source_global":
+            return "create_manual_label", {"label": _row_source_global_declaration_payload(row, params)}
         manual_label_id = row.get("manual_label_id")
         name = params.get("name")
         if isinstance(manual_label_id, str) and manual_label_id and isinstance(name, str) and name.strip():
@@ -5323,6 +5332,24 @@ def _data_seed_name(params: Mapping[str, object]) -> str | None:
     if not isinstance(name, str) or not name.strip():
         raise ValueError("create_manual_seed requires parameter name")
     return name.strip()
+
+
+def source_global_declaration_available(row: Mapping[str, object]) -> bool:
+    """An explicit name at an inspected point, never implicit alias promotion."""
+    at, hunk = row.get("start_offset"), row.get("section_index")
+    return (row.get("kind") == "label" and type(at) is int and at >= 0
+            and row.get("end_offset") == at and type(hunk) is int and hunk >= 0
+            and row.get("canonical_label_address_domain") in (None, "runtime")
+            and not row.get("canonical_label_ambiguous")
+            and not str(row.get("label") or "").startswith('.')
+            and '\\' not in str(row.get("canonical_label") or row.get("label") or ""))
+
+
+def _row_source_global_declaration_payload(row, params):
+    if not source_global_declaration_available(row) or set(params) != {"name"}:
+        raise ValueError("source-global declaration requires one inspected unnamed source point and only a name")
+    return _target_code_label_payload({"hunk": row["section_index"],
+        "addr": row["start_offset"], "name": params["name"], "scope": "global"})
 
 
 def _row_label_payload(

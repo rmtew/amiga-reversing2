@@ -365,6 +365,30 @@ precedence without inventing a new owner or dropping the inherited facts.
 This is derived analysis over existing record declarations, not another manual
 reference or an inferred array extent from an AND/shift sequence.
 
+## Explicit source-global points in disk members
+
+An independent member's generated or runtime-only global label can use
+`label.declare_source_global` with only `name`. This explicitly records the
+inspected section/source point through the existing Manual Action Log label
+fact. It does not rename or convert a runtime alias, accept address/range
+parameters, classify any bytes, seed registers or close indirect targets.
+Already declared source globals use normal rename instead. Locals, ambiguous
+points, linked views and points outside the selected owner are refused.
+Imported/manual source names, runtime aliases and equates
+remain namespace conflicts; the operation cannot silently move those facts.
+
+This point-only action requires a distinct source spelling when a runtime alias
+already owns the requested name. It does not establish alias bindings from a
+load offset or guess their meaning across execution views. Existing explicit
+source/runtime binding workflows are separate.
+
+Normal scoped revision, byte-bearing member, candidate-build and atomic history
+checks apply. Undo/redo retains the original declarations and provenance. A
+fresh inspection can offer the separate existing code-entry action only after
+the source identity exists; its instruction/data ownership and native admission
+checks are unchanged. A protected scalar/string/record remains data even when
+an explicit source name is added. Member-only receipts still make no disk claim.
+
 ## Classifying a proven member code entry
 
 An independent disk-set analysis owner can use the existing `row.seed.code`
