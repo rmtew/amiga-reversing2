@@ -147,7 +147,7 @@ uninterrupted IRQ/DMA order, visible parity or a source-built image execution.
 
 ### Scalar range observations
 
-An absolute memory goal or bounded memory capture can use
+A checked memory goal or bounded memory capture can use
 `"expect_unsigned_range": [2, 15]` instead of `expect_hex`. It interprets exactly
 one, two or four bytes as an unsigned big-endian scalar and includes both bounds.
 The bounds must be integers fitting that width; booleans, negative/reversed or
@@ -158,8 +158,15 @@ retain their behavior.
 For example, `{"address": 8192, "size": 2, "expect_unsigned_range": [2, 15]}`
 observes any value from 2 through 15, including values omitted by a single-bit
 mask. It does not write or constrain the guest's value, infer a field type, or
-admit a code target. Memory goals retain their absolute-address requirement,
-explicit visit/frame/wall budgets and normal payload/source-identity gates.
+admit a code target. Memory goals support either an absolute address or one captured address register
+plus integer offset, using the same capture-read validator. A receiver-relative
+example is `{"base_register":"a3","offset":6,"size":2,"expect_hex":"0001"}`.
+Its effective address is resolved anew at each verified-PC visit, rather than
+freezing the first receiver. The existing 1..64-byte read and runtime 24-bit
+address checks, explicit visit/frame/wall budgets and payload/source-identity
+gates remain unchanged. Ambiguous address-plus-register shapes, unsupported
+registers, unresolved region IDs and invalid expectations are refused. This
+samples a predicate; it does not set the receiver state or admit a code edge.
 See [FoFT original-boot qualification](analysis/foft-original-boot-qualification.md)
 for the bounded observed title invocation and separate source-build proof.
 

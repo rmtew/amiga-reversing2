@@ -822,9 +822,9 @@ def validate_phase_frame_budget(value):
 
 
 def validate_memory_goal(value):
-    if (not isinstance(value, dict) or "address" not in value
+    if (not isinstance(value, dict) or not ({'address', 'base_register'} & value.keys())
             or not ({'expect_hex', 'expect_unsigned_range'} & value.keys())):
-        raise ValueError("Memory goal requires an absolute capture read and expectation")
+        raise ValueError("Memory goal requires an absolute or register-relative capture read and expectation")
     # Reuse exactly the capture read schema and expectation semantics.
     from .copperline_session import validate_capture
     validate_capture({"memory_reads": [value]})

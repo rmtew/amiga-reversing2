@@ -589,13 +589,17 @@ def test_capture_expectation_preserves_register_and_region_addressing():
         copperline_session.validate_capture({'memory_reads': [dict(size=1, expect_hex='00', expect_mask_hex='06', **address)]})
 
 
-def test_state_goal_and_frame_budget_compile_through_shared_service(monkeypatch,tmp_path):
+@pytest.mark.parametrize('goal', [
+    {'address': 0x6000, 'size': 1, 'expect_hex': '03'},
+    {'base_register': 'a3', 'offset': 6, 'size': 2, 'expect_hex': '0001'},
+])
+def test_state_goal_and_frame_budget_compile_through_shared_service(monkeypatch,tmp_path,goal):
     row={'stable_key':'s0:00000004:instruction','start_offset':4}
     artifact=_FakeArtifact(row)
     artifact._runtime_observation_views=({'base_addr':0x10000,'source_start':0,'source_end':16},)
     monkeypatch.setattr(copperline_session,'build_project_listing_artifact_profile',lambda _:(0,{},artifact))
     p={'name':'goal','breakpoint_stable_key':row['stable_key'],'wait_seconds':1,
-       'occurrences':1024,'max_frames':12,'until_memory':{'address':0x6000,'size':1,'expect_hex':'03'}}
+       'occurrences':1024,'max_frames':12,'until_memory':goal}
     s={'schema_version':1,'identifier':'goal','target_id':'fixture','phases':[
         {'name':'boot','observable':'direct_payload_handoff'},
         {'name':'anchor','breakpoint_stable_key':row['stable_key'],'wait_seconds':1},p]}
