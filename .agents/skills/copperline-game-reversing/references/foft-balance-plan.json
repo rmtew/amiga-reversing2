@@ -1,0 +1,21 @@
+{
+  "schema": "illustrative-experiment-plan-not-a-runner-scenario-v1",
+  "status": "not_implemented_in_canonical_foft_runner",
+  "executed": false,
+  "evidence_class": "edited_state_experiment",
+  "natural_reachability_admissible": false,
+  "original_media_admission": false,
+  "target": "amiga_raw_foft",
+  "baseline": "Proposed naturally reached docked Drone-menu baseline; no admitted FoFT checkpoint exists in the current runner. Bind actual receipt/revision and verify the original value before any experiment.",
+  "one_edit": {
+    "kind": "RAM",
+    "address": 321372,
+    "width_bytes": 4,
+    "endianness": "big",
+    "expected_original": 150,
+    "changed": 3000
+  },
+  "suffix": "Normal EDI/GalNet/Stores selection and Standard Drone purchase; no reset or deployment",
+  "comparisons": ["Clean root + suffix", "Reload root + one edit + same suffix", "Reload clean root + same suffix"],
+  "requirements": ["Reviewed separate experiment adapter", "Actual checkpoint and expected-byte verification", "Readback and new reverse boundary", "Immutable natural baseline", "Never submit the edited fork as original-media evidence"]
+}

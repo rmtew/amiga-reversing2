@@ -1,0 +1,4 @@
+interface:
+  display_name: "Copperline Game Reversing"
+  short_description: "Investigate game behavior with bounded replay"
+  default_prompt: "Use $copperline-game-reversing to choose and validate the quickest bounded experiment for this game-source question."

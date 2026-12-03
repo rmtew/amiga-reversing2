@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "identifier": "pandora-skill-rifle-idle-suffix",
+  "target_id": "amiga_disk_pandora-1988-firebird__amiga_raw_pandora_3e1ee0f1_bk_00_000000e8",
+  "direct_payload_contract": "pandora",
+  "phases": [
+    {"name": "checkpoint", "observable": "verified_checkpoint"},
+    {"name": "anchor", "breakpoint_stable_key": "s0:000005CA:instruction", "wait_seconds": 5,
+     "capture": {"memory_reads": [{"address": 377682, "size": 4, "expect_hex": "04cc036a"}, {"address": 377704, "size": 1, "expect_hex": "12"}]}},
+    {"name": "idle", "breakpoint_stable_key": "s0:000005CA:instruction", "wait_seconds": 5, "occurrences": 1,
+     "capture": {"memory_reads": [{"address": 377682, "size": 4, "expect_hex": "04cc036a"}, {"address": 377704, "size": 1, "expect_hex": "12"}]}}
+  ],
+  "input_events": []
+}
