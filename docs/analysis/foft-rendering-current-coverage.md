@@ -101,9 +101,14 @@ The [same-track follow-up](foft-selected-instrument-consumption.md) qualifies
 track 1's due row and closes consumption of that selected header through
 channel-1 LC/LEN/callback publication and 108 source-matching PCM WORD fetches.
 Its later source-qualified audio-IRQ clear is mask 8, channel 3, so it does not
-certify selected-channel completion or drain. The remaining exact edge is
-the selected voice's next ordinary note replacement and its own DMA-clear,
-not a presumed association with whichever audio IRQ occurs next.
+certify selected-channel completion or drain. That required the selected
+voice's next ordinary note replacement and its own DMA-clear, rather than
+an association with whichever audio IRQ occurs next. The
+[same-voice retrigger](foft-natural-retrigger.md) now observes that clear:
+mask 2, old header `$59124`, new header `$59140`, matching programmed LC/LEN
+at the later frame. Its one partial slot file contains no old/new PCM reads.
+The exact remaining fetch edge is the new channel-1 read after re-enable;
+the proposed two-frame interval can measure it without altering controls.
 
 The actual indirect calls at `$E80E` and `$583D0` retain unresolved native edges
 alongside their accepted candidates. Initial callback values cannot establish

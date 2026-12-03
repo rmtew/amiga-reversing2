@@ -1,0 +1,293 @@
+{
+  "schema": "foft-natural-same-voice-retrigger-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "status": "ok",
+  "successful_source_phases": 251,
+  "guest_memory_writes": 0,
+  "guest_register_writes": 0,
+  "all_phase_identities_match": true,
+  "private_receipt_sha256": "76a250ac258c6b865c4368f1cda27fafe380678796fc982f0b02db81941717c1",
+  "scenario_sha256": "01f0fece2b5b228e02eb58bd7e62224aa42e9f320436a0d8d2802da76d272158",
+  "retrigger": {
+    "due_visits": 12,
+    "frame": 10537,
+    "track": 363060,
+    "voice": 360986,
+    "old_latched_instrument": 364836,
+    "new_track_and_entry_instrument": 364864,
+    "old_phase_word": 32768,
+    "old_hold_ticks": 0
+  },
+  "dma_clear": {
+    "access": {
+      "access": "write",
+      "addr": 14676118,
+      "pc": 361106,
+      "position": {
+        "cck": 748666812,
+        "frame": 10537,
+        "hpos": 155,
+        "seconds": 211.0766774883384,
+        "vpos": 10
+      },
+      "size": 2,
+      "value": 2
+    },
+    "qualification": {
+      "status": "verified",
+      "stable_key": "s0:00057A92:instruction",
+      "source_offset": 359058,
+      "runtime_address": 361106,
+      "identity_view": {
+        "section_index": 0,
+        "source_start": 359040,
+        "source_end": 359314,
+        "base_addr": 361088,
+        "mapping_source": "canonical_accepted_code_window"
+      }
+    },
+    "backend_filter_confirmed": true,
+    "dmaconr_before": 2030,
+    "dmaconr_after": 2028,
+    "matches_selected_voice": true,
+    "watch_stop": {
+      "access": {
+        "access": "write",
+        "addr": 14676118,
+        "pc": 361106,
+        "position": {
+          "cck": 748666812,
+          "frame": 10537,
+          "hpos": 155,
+          "seconds": 211.0766774883384,
+          "vpos": 10
+        },
+        "size": 2,
+        "value": 2
+      },
+      "cck": 748666814,
+      "detail": "MMIO write $DFF096.W = $0002 (pc $058292, f10537 v10 h155, cck 748666812)",
+      "frame": 10537,
+      "hpos": 157,
+      "pc": 361110,
+      "reason": "mmio",
+      "retired_instructions": 123837821,
+      "seconds": 211.07667805221186,
+      "vpos": 10
+    },
+    "profile_anchor": {
+      "cck": 748666814,
+      "detail": "pc $058296",
+      "frame": 10537,
+      "hpos": 157,
+      "pc": 361110,
+      "reason": "target",
+      "retired_instructions": 123837821,
+      "seconds": 211.07667805221186,
+      "vpos": 10
+    },
+    "intervening_retired_instructions": 0,
+    "write_to_arm_cck": 2,
+    "no_channel_one_slot_in_write_to_arm_gap": true,
+    "slot_basis": "Pinned v1.0.0 dma_slots.rs: audio_dma_channel_at maps channel one to hpos 0xF."
+  },
+  "observations": [
+    {
+      "name": "retrigger_due_caller",
+      "pc": 363730,
+      "frame": 10537,
+      "registers": {
+        "d0": 2735211060,
+        "d1": 0,
+        "d2": 4278190144,
+        "d3": 3765,
+        "d4": 180,
+        "d5": 160,
+        "d6": 3,
+        "d7": 3265,
+        "a0": 364752,
+        "a1": 360986,
+        "a2": 14676128,
+        "a3": 361560,
+        "a4": 363060,
+        "a5": 306020,
+        "a6": 14675968,
+        "a7": 45948,
+        "sr": 8964
+      }
+    },
+    {
+      "name": "retrigger_voice_start",
+      "pc": 361088,
+      "frame": 10537,
+      "registers": {
+        "d0": 2735211026,
+        "d1": 12,
+        "d2": 4278190335,
+        "d3": 3765,
+        "d4": 180,
+        "d5": 160,
+        "d6": 3,
+        "d7": 3265,
+        "a0": 364864,
+        "a1": 360986,
+        "a2": 14676128,
+        "a3": 362084,
+        "a4": 363060,
+        "a5": 306020,
+        "a6": 14675968,
+        "a7": 45944,
+        "sr": 8964
+      }
+    },
+    {
+      "name": "retrigger_dma_clear",
+      "pc": 361106,
+      "frame": 10537,
+      "registers": {
+        "d0": 2735211026,
+        "d1": 12,
+        "d2": 4278190335,
+        "d3": 3765,
+        "d4": 180,
+        "d5": 160,
+        "d6": 3,
+        "d7": 3265,
+        "a0": 364864,
+        "a1": 360986,
+        "a2": 14676128,
+        "a3": 362084,
+        "a4": 363060,
+        "a5": 306020,
+        "a6": 14675968,
+        "a7": 45942,
+        "sr": 9984
+      }
+    },
+    {
+      "name": "retrigger_program_resume",
+      "pc": 361110,
+      "frame": 10537,
+      "registers": {
+        "d0": 2735211026,
+        "d1": 12,
+        "d2": 4278190335,
+        "d3": 3765,
+        "d4": 180,
+        "d5": 160,
+        "d6": 3,
+        "d7": 3265,
+        "a0": 364864,
+        "a1": 360986,
+        "a2": 14676128,
+        "a3": 362084,
+        "a4": 363060,
+        "a5": 306020,
+        "a6": 14675968,
+        "a7": 45942,
+        "sr": 9984
+      }
+    },
+    {
+      "name": "retrigger_following_frame",
+      "pc": 291916,
+      "frame": 10542,
+      "registers": {
+        "d0": 2961198709,
+        "d1": 65527,
+        "d2": 100,
+        "d3": 65535,
+        "d4": 800,
+        "d5": 6,
+        "d6": 0,
+        "d7": 65535,
+        "a0": 463586,
+        "a1": 454692,
+        "a2": 68686,
+        "a3": 317716,
+        "a4": 317716,
+        "a5": 111332,
+        "a6": 305924,
+        "a7": 46026,
+        "sr": 8196
+      }
+    }
+  ],
+  "profile": {
+    "independent_redecode_equal": true,
+    "frames": [
+      {
+        "frame": 10538,
+        "seconds": 211.10170557628572,
+        "retired": 12922,
+        "pc": "0x00015E9A",
+        "traced": true,
+        "partial": true,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "slots_sha256": "fc2171bd71aba5832619d7af4f068d66372ca61fb2b65cebfa9b012d31b01681",
+        "slots_bytes": 1705224,
+        "blit_count": 0
+      }
+    ],
+    "counts": [
+      {
+        "range": "custom",
+        "engine": "cpu",
+        "access": "unknown",
+        "transfers": 23
+      },
+      {
+        "range": "voice_one",
+        "engine": "cpu",
+        "access": "read",
+        "transfers": 2
+      },
+      {
+        "range": "voice_one",
+        "engine": "cpu",
+        "access": "write",
+        "transfers": 10
+      }
+    ],
+    "scanned_slots": 71051,
+    "omitted_matching_records": 0,
+    "samples_dropped": 0,
+    "samples": [
+      {
+        "role": "old_sample",
+        "address": 390242,
+        "length_bytes": 1000,
+        "asset": "audioInstrument3Sample.bin",
+        "sha256": "d3c8e33c8aa204754af2c49fb240c12ac7c918b34baebbdcc0b514095678976d",
+        "audio_word_reads": 0,
+        "recorded_writes": 0
+      },
+      {
+        "role": "new_sample",
+        "address": 391242,
+        "length_bytes": 3350,
+        "asset": "audioInstrument4Sample.bin",
+        "sha256": "4bb8d8dd6c424198821d4205590e0f95d242a7f0991cc44cd1550dd4c7635506",
+        "audio_word_reads": 0,
+        "recorded_writes": 0
+      }
+    ]
+  },
+  "following_frame": {
+    "frame": 10542,
+    "programmed_lc": 391242,
+    "programmed_length_words": 1675,
+    "voice_instrument": 364864,
+    "dmaconr": 2030
+  },
+  "limits": [
+    "Only the retained partial bus file is covered; the final normal-frame pause occurs later.",
+    "No first new-sample DMA fetch was observed in this file. No audible drain or full future old-buffer lifetime is proved.",
+    "The two-cycle gap excludes an audio-channel-one slot under the pinned emulator schedule, not all other engines or real hardware.",
+    "Bank replacement, all callback writers and full mutable bank identity remain separate."
+  ]
+}

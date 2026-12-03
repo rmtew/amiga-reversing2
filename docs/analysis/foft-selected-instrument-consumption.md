@@ -84,3 +84,9 @@ the stock `$58292` DMA-clear before new LC/LEN programming. Its one-frame
 old/new sample window starts at `$58296`, after that watched write. Even a
 zero-read result there would not cover the write-to-arm gap or establish
 universal bank-replacement safety. No sample ending, note or IRQ is forced.
+
+That [retrigger follow-up](foft-natural-retrigger.md) now records mask 2 for
+the correct voice and the old/new programmed references. Its measured
+two-CCK write-to-arm gap has no channel-1 slot under the pinned emitter;
+the single partial bus file has no old/new fetch. The first fetch after
+re-enable is still a separate missing observation.
