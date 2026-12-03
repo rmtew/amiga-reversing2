@@ -1,0 +1,207 @@
+{
+  "schema": "foft-unedited-inflight-checkpoint-v1",
+  "runtime_release": "1.3.0",
+  "revision": "7647ec33a47186ad7eff1f4ab6267e824fd452a28f4ddadb1f2e7dc984f487ab",
+  "scope": "Unedited descendant of authenticated original-media root; no fresh cold boot or edited-state experiment",
+  "checkpoint": {
+    "receipt_sha256": "082f84e16d1dae66bb7f01d36bb5d1fae02142383deced9fa113adbb60d8c9f7",
+    "snapshot_sha256": "f2847b7c62eafd276cde7f5a28f44a5616dfbf6211101dbf4e5780397f26349a",
+    "parent_snapshot_sha256": "36c745f89c3af5574cceae1eb62c5b1ba732a5fb499e2a7306c818f92b3785c2",
+    "original_cold_root_preserved": true,
+    "inputs_released": true,
+    "source_key": "s0:000002A0:instruction",
+    "frame": 2501,
+    "cck": 177741540,
+    "mode_byte": 8,
+    "translation_step": 20,
+    "credits": 150,
+    "phases": [
+      {
+        "name": "docked_checkpoint_ready",
+        "source_key": "s0:000002A0:instruction",
+        "pc": "0x00000aa0",
+        "status": "hit",
+        "frame": 2228,
+        "cck": 158304640
+      },
+      {
+        "name": "docked_transition_settled",
+        "source_key": "s0:000002A0:instruction",
+        "pc": "0x00000aa0",
+        "status": "hit",
+        "frame": 2229,
+        "cck": 158375685
+      },
+      {
+        "name": "panel_departure",
+        "source_key": "s0:000064E0:instruction",
+        "pc": "0x00006ce0",
+        "status": "hit",
+        "frame": 2231,
+        "cck": 158517693
+      },
+      {
+        "name": "flight_checkpoint_ready",
+        "source_key": "s0:000002A0:instruction",
+        "pc": "0x00000aa0",
+        "status": "hit",
+        "frame": 2501,
+        "cck": 177741540
+      }
+    ]
+  },
+  "fresh_restore": {
+    "status": "restored",
+    "exact_cpu_registers_checked": true,
+    "same_frame_and_cck": true,
+    "matching_before_after_memory_reads": 8,
+    "phases": [
+      {
+        "name": "flight_saved_anchor",
+        "source_key": "s0:000002A0:instruction",
+        "pc": "0x00000aa0",
+        "status": "hit",
+        "frame": 2501,
+        "cck": 177741540
+      },
+      {
+        "name": "flight_neutral_frames",
+        "source_key": "s0:000002A0:instruction",
+        "pc": "0x00000aa0",
+        "status": "hit",
+        "frame": 2513,
+        "cck": 178604652
+      }
+    ]
+  },
+  "normal_alt_test": {
+    "status": "ok",
+    "guest_memory_writes": 0,
+    "guest_register_writes": 0,
+    "request_word_before": 0,
+    "request_word_after_store": 65280,
+    "translation_step_before": 20,
+    "translation_step_after_first_decrease": 19,
+    "ramp_before": 0,
+    "ramp_after_first_decrease": 1,
+    "translation_step_at_release": 17,
+    "translation_step_at_reset": 17,
+    "ramp_at_reset": 0,
+    "phases": [
+      {
+        "name": "flight_saved_anchor",
+        "source_key": "s0:000002A0:instruction",
+        "pc": "0x00000aa0",
+        "status": "hit",
+        "frame": 2501,
+        "cck": 177741540
+      },
+      {
+        "name": "decrease_input_writer",
+        "source_key": "s0:00000DA4:instruction",
+        "pc": "0x000015a4",
+        "status": "hit",
+        "frame": 2505,
+        "cck": 178036710
+      },
+      {
+        "name": "decrease_request_stored",
+        "source_key": "s0:00000DAA:instruction",
+        "pc": "0x000015aa",
+        "status": "hit",
+        "frame": 2505,
+        "cck": 178036720
+      },
+      {
+        "name": "first_decrease_entry",
+        "source_key": "s0:0000B6A8:instruction",
+        "pc": "0x0000bea8",
+        "status": "hit",
+        "frame": 2509,
+        "cck": 178320032
+      },
+      {
+        "name": "first_decrease_complete",
+        "source_key": "s0:0000B6D6:instruction",
+        "pc": "0x0000bed6",
+        "status": "hit",
+        "frame": 2509,
+        "cck": 178320075
+      },
+      {
+        "name": "alt_release_observed",
+        "source_key": "s0:000002A0:instruction",
+        "pc": "0x00000aa0",
+        "status": "hit",
+        "frame": 2513,
+        "cck": 178604702
+      },
+      {
+        "name": "zero_request_ramp_clear",
+        "source_key": "s0:0000B64E:instruction",
+        "pc": "0x0000be4e",
+        "status": "hit",
+        "frame": 2517,
+        "cck": 178887978
+      },
+      {
+        "name": "neutral_ramp_reset_complete",
+        "source_key": "s0:0000B6D6:instruction",
+        "pc": "0x0000bed6",
+        "status": "hit",
+        "frame": 2517,
+        "cck": 178887994
+      }
+    ]
+  },
+  "retained_failed_guard": {
+    "runner_status": "incomplete",
+    "phase": "released_neutral_frames",
+    "termination": "capture_expectation_mismatch",
+    "requested_visits": 3,
+    "observed_visits": 1,
+    "frame": 2509,
+    "keyboard_word": 0,
+    "ramp": 1,
+    "cause": "Capture expectations apply at every visit; the first return was still in frame2509 before queued key-up was observed. Not a failed restore or proof of lost input."
+  },
+  "timing": {
+    "departure": {
+      "compilation_wall_seconds": 446.47,
+      "execution_through_receipt_wall_seconds": 10.22
+    },
+    "initial_group": [
+      {
+        "timings": {
+          "scenario_compile_wall_seconds": 422.57531636099884,
+          "emulator_session_wall_seconds": 4.804016809997847
+        },
+        "native_artifacts_owned": 1
+      },
+      {
+        "timings": {
+          "scenario_compile_wall_seconds": 0.3958884530002251,
+          "emulator_session_wall_seconds": 4.775982733001001
+        },
+        "native_artifacts_owned": 1
+      }
+    ],
+    "corrected_release_goal": {
+      "compilation_wall_seconds": 478.97,
+      "execution_through_receipt_wall_seconds": 5.87
+    },
+    "method": "Standalone timestamps include wrapper overhead; grouped fields are monotonic runner measurements."
+  },
+  "checks_not_repeated": [
+    "prior balance trial",
+    "native/vasm assembly",
+    "five disk placements"
+  ],
+  "game_source_assets_and_exports_changed": false,
+  "new_disk_level_proof": false,
+  "limits": [
+    "Sampled source-supported path, not complete writer/IRQ closure.",
+    "Visit counts do not imply elapsed frames or processed keyboard release.",
+    "No direct relocation, spawning, source-built parity or physical hardware claim."
+  ]
+}

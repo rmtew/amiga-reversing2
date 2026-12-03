@@ -1,0 +1,360 @@
+{
+  "schema_version": 1,
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "original_media_prefix": "foft",
+  "identifier": "foft-inflight-first-alt-deceleration",
+  "description": "Fresh unedited flight checkpoint; ordinary Alt input to source first-decrease branch, observe20 to19 before request clear, then release and observe neutral ramp reset. No edited state or general input bound claim. Wait for actual keyboard release, then the zero-request ramp clear; do not assume counted visits imply processed release.",
+  "phases": [
+    {
+      "name": "saved_state",
+      "observable": "verified_checkpoint"
+    },
+    {
+      "name": "flight_saved_anchor",
+      "breakpoint_stable_key": "s0:000002A0:instruction",
+      "wait_seconds": 30,
+      "capture": {
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1,
+            "expect_hex": "00",
+            "expect_mask_hex": "70"
+          },
+          {
+            "address": 49662,
+            "size": 2,
+            "expect_hex": "0014"
+          },
+          {
+            "address": 49678,
+            "size": 8
+          },
+          {
+            "address": 49670,
+            "size": 6
+          },
+          {
+            "address": 324344,
+            "size": 6
+          },
+          {
+            "address": 85478,
+            "size": 6
+          },
+          {
+            "address": 320306,
+            "size": 2
+          },
+          {
+            "address": 321284,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4,
+            "expect_hex": "00000096"
+          },
+          {
+            "address": 66322,
+            "size": 2,
+            "expect_hex": "ffff"
+          },
+          {
+            "address": 66406,
+            "size": 2,
+            "expect_hex": "ffff"
+          }
+        ]
+      }
+    },
+    {
+      "name": "decrease_input_writer",
+      "breakpoint_stable_key": "s0:00000DA4:instruction",
+      "wait_seconds": 30,
+      "max_frames": 64,
+      "capture": {
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1,
+            "expect_hex": "00",
+            "expect_mask_hex": "74"
+          },
+          {
+            "address": 66406,
+            "size": 2,
+            "expect_hex": "0000"
+          },
+          {
+            "address": 49684,
+            "size": 2,
+            "expect_hex": "0000"
+          },
+          {
+            "address": 49662,
+            "size": 2,
+            "expect_hex": "0014"
+          }
+        ]
+      }
+    },
+    {
+      "name": "decrease_request_stored",
+      "breakpoint_stable_key": "s0:00000DAA:instruction",
+      "wait_seconds": 30,
+      "max_frames": 64,
+      "capture": {
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1,
+            "expect_hex": "00",
+            "expect_mask_hex": "74"
+          },
+          {
+            "address": 66406,
+            "size": 2,
+            "expect_hex": "0000"
+          },
+          {
+            "address": 49684,
+            "size": 2,
+            "expect_hex": "ff00"
+          },
+          {
+            "address": 49662,
+            "size": 2,
+            "expect_hex": "0014"
+          }
+        ]
+      }
+    },
+    {
+      "name": "first_decrease_entry",
+      "breakpoint_stable_key": "s0:0000B6A8:instruction",
+      "wait_seconds": 30,
+      "max_frames": 64,
+      "capture": {
+        "memory_reads": [
+          {
+            "address": 49662,
+            "size": 2,
+            "expect_hex": "0014"
+          },
+          {
+            "address": 49680,
+            "size": 2,
+            "expect_hex": "0000"
+          },
+          {
+            "address": 49682,
+            "size": 2,
+            "expect_hex": "0000"
+          },
+          {
+            "address": 49684,
+            "size": 2,
+            "expect_hex": "ff00"
+          },
+          {
+            "address": 66406,
+            "size": 2,
+            "expect_hex": "0000"
+          },
+          {
+            "address": 320380,
+            "size": 1,
+            "expect_hex": "00",
+            "expect_mask_hex": "74"
+          },
+          {
+            "address": 321284,
+            "size": 2
+          },
+          {
+            "address": 320306,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4,
+            "expect_hex": "00000096"
+          }
+        ]
+      }
+    },
+    {
+      "name": "first_decrease_complete",
+      "breakpoint_stable_key": "s0:0000B6D6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 8,
+      "capture": {
+        "memory_reads": [
+          {
+            "address": 49662,
+            "size": 2,
+            "expect_hex": "0013"
+          },
+          {
+            "address": 49680,
+            "size": 2,
+            "expect_hex": "0001"
+          },
+          {
+            "address": 49684,
+            "size": 2,
+            "expect_hex": "ff00"
+          },
+          {
+            "address": 320380,
+            "size": 1,
+            "expect_hex": "00",
+            "expect_mask_hex": "74"
+          },
+          {
+            "address": 321284,
+            "size": 2
+          },
+          {
+            "address": 320306,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4,
+            "expect_hex": "00000096"
+          }
+        ]
+      }
+    },
+    {
+      "name": "alt_release_observed",
+      "breakpoint_stable_key": "s0:000002A0:instruction",
+      "wait_seconds": 30,
+      "occurrences": 64,
+      "max_frames": 64,
+      "capture": {
+        "memory_reads": [
+          {
+            "address": 49662,
+            "size": 2
+          },
+          {
+            "address": 49678,
+            "size": 8
+          },
+          {
+            "address": 49680,
+            "size": 2
+          },
+          {
+            "address": 66406,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1,
+            "expect_hex": "00",
+            "expect_mask_hex": "74"
+          },
+          {
+            "address": 321284,
+            "size": 2
+          },
+          {
+            "address": 320306,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4,
+            "expect_hex": "00000096"
+          }
+        ]
+      },
+      "until_memory": {
+        "address": 66406,
+        "size": 2,
+        "expect_hex": "ffff"
+      }
+    },
+    {
+      "name": "zero_request_ramp_clear",
+      "breakpoint_stable_key": "s0:0000B64E:instruction",
+      "wait_seconds": 30,
+      "max_frames": 64,
+      "capture": {
+        "memory_reads": [
+          {
+            "address": 49662,
+            "size": 2
+          },
+          {
+            "address": 49680,
+            "size": 2
+          },
+          {
+            "address": 49684,
+            "size": 2,
+            "expect_hex": "0000"
+          },
+          {
+            "address": 66406,
+            "size": 2,
+            "expect_hex": "ffff"
+          },
+          {
+            "address": 320380,
+            "size": 1,
+            "expect_hex": "00",
+            "expect_mask_hex": "74"
+          }
+        ]
+      }
+    },
+    {
+      "name": "neutral_ramp_reset_complete",
+      "breakpoint_stable_key": "s0:0000B6D6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 8,
+      "capture": {
+        "memory_reads": [
+          {
+            "address": 49662,
+            "size": 2
+          },
+          {
+            "address": 49680,
+            "size": 2,
+            "expect_hex": "0000"
+          },
+          {
+            "address": 49684,
+            "size": 2,
+            "expect_hex": "0000"
+          },
+          {
+            "address": 66406,
+            "size": 2,
+            "expect_hex": "ffff"
+          },
+          {
+            "address": 320380,
+            "size": 1,
+            "expect_hex": "00",
+            "expect_mask_hex": "74"
+          }
+        ]
+      }
+    }
+  ],
+  "input_events": [
+    {
+      "after_phase": "flight_saved_anchor",
+      "control": "key 100",
+      "release_after_phase": "first_decrease_entry"
+    }
+  ]
+}

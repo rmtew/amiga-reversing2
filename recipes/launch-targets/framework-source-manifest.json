@@ -1397,9 +1397,24 @@
       "sha256": "e1ca9e72b3f5838fcb5fb150e8bd3943f456572b1c78bf0f53b1497860f7c7b7"
     },
     {
+      "path": "runtime/scenarios/foft-inflight-alt-first-decrease.json",
+      "size": 8245,
+      "sha256": "5b943e8e7b563acde6fabca7bc399d495b446cf8070b2207f083a3f4c1adc1ab"
+    },
+    {
+      "path": "runtime/scenarios/foft-inflight-clean-neutral.json",
+      "size": 3049,
+      "sha256": "7b8f8068524e3fd3098eec3599ead969fe778f25c429de97c8912c960997ecc6"
+    },
+    {
       "path": "runtime/scenarios/foft-original-title-draw.json",
       "size": 3103,
       "sha256": "e394b2ad4997f2949cd37b6ecf58cd53c73bd21efca094413083ad2b320ebaef"
+    },
+    {
+      "path": "runtime/scenarios/foft-unedited-departure-checkpoint.json",
+      "size": 5067,
+      "sha256": "4b8a758b05e64a34eedd24c8869eca858fbf71cb37070f5e1448a57d1a751f07"
     },
     {
       "path": "src/README.md",
@@ -3090,6 +3105,11 @@
       "path": "tests/test_foft_balance_experiment.py",
       "size": 3971,
       "sha256": "0932b167e9973303c072538bb13a313a4f1277c98b2435ac4be2a4d85913028c"
+    },
+    {
+      "path": "tests/test_foft_flight_checkpoints.py",
+      "size": 3852,
+      "sha256": "ec2f191ed236814db41e1b88915763199b0485690c25c0613ac16b4c201a9a48"
     },
     {
       "path": "tests/test_foft_original_media_prefix.py",

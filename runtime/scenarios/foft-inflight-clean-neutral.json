@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "original_media_prefix": "foft",
+  "identifier": "foft-inflight-clean-neutral-suffix",
+  "description": "Fresh inherited unedited in-flight checkpoint; match source/frame controls and observe three ordinary neutral frame-loop visits. No new cold boot or guest edit.",
+  "phases": [
+    {
+      "name": "saved_state",
+      "observable": "verified_checkpoint"
+    },
+    {
+      "name": "flight_saved_anchor",
+      "breakpoint_stable_key": "s0:000002A0:instruction",
+      "wait_seconds": 30,
+      "capture": {
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1,
+            "expect_hex": "00",
+            "expect_mask_hex": "70"
+          },
+          {
+            "address": 49662,
+            "size": 2,
+            "expect_hex": "0014"
+          },
+          {
+            "address": 49678,
+            "size": 8
+          },
+          {
+            "address": 49670,
+            "size": 6
+          },
+          {
+            "address": 324344,
+            "size": 6
+          },
+          {
+            "address": 85478,
+            "size": 6
+          },
+          {
+            "address": 320306,
+            "size": 2
+          },
+          {
+            "address": 321284,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4,
+            "expect_hex": "00000096"
+          },
+          {
+            "address": 66322,
+            "size": 2,
+            "expect_hex": "ffff"
+          },
+          {
+            "address": 66406,
+            "size": 2,
+            "expect_hex": "ffff"
+          }
+        ]
+      }
+    },
+    {
+      "name": "flight_neutral_frames",
+      "breakpoint_stable_key": "s0:000002A0:instruction",
+      "wait_seconds": 30,
+      "occurrences": 3,
+      "max_frames": 64,
+      "capture": {
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1,
+            "expect_hex": "00",
+            "expect_mask_hex": "70"
+          },
+          {
+            "address": 49662,
+            "size": 2,
+            "expect_hex": "0014"
+          },
+          {
+            "address": 49678,
+            "size": 8
+          },
+          {
+            "address": 49670,
+            "size": 6
+          },
+          {
+            "address": 324344,
+            "size": 6
+          },
+          {
+            "address": 85478,
+            "size": 6
+          },
+          {
+            "address": 320306,
+            "size": 2
+          },
+          {
+            "address": 321284,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4,
+            "expect_hex": "00000096"
+          },
+          {
+            "address": 66322,
+            "size": 2,
+            "expect_hex": "ffff"
+          },
+          {
+            "address": 66406,
+            "size": 2,
+            "expect_hex": "ffff"
+          }
+        ]
+      }
+    }
+  ],
+  "input_events": []
+}

@@ -78,6 +78,13 @@ while a measured group is in flight; source fingerprint changes invalidate it.
   fresh result directory and a fixed input schedule with releases. Start with
   one breakpoint and the smallest useful captures; add one watch or short trace
   only when it separates the explanations. Avoid all-RAM/all-bus tracing by default.
+- Wait for an asynchronous state with a bounded goal, not an assumed number of
+  breakpoint visits. Capture expectations apply at every visit before goal
+  evaluation. Keep changing predicates in `until_memory`, retain invariant
+  checks, then verify the actual consumer. The
+  [in-flight release case](../../../docs/runtime/foft-inflight-checkpoint.md)
+  demonstrated a same-frame visit before queued key-up, followed by a successful
+  observed-release/zero-request-clear suffix.
 - Bound wall seconds, visits and frames independently. Verify source identity
   on each retained canonical stop. Leave a failed guard failed; preserve why it
   stopped and do not quietly continue into later phases.
