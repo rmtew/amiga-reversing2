@@ -1,0 +1,277 @@
+{
+  "schema": "foft-natural-terminal-dma-window-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "status": "ok",
+  "successful_source_phases": 253,
+  "guest_memory_writes": 0,
+  "guest_register_writes": 0,
+  "all_phase_identities_match": true,
+  "private_receipt_sha256": "b22bf8740f40a03a8489e3382e0fa8eb86603dae4a3a75479f242e9b8b9f21a7",
+  "scenario_sha256": "6d09c3115cffcee9864082ae01a6cee70fb52d70c3817b552b4abbe3f99da189",
+  "same_qualification_capture_and_event_as_irq_run": true,
+  "qualification": {
+    "cck": 757903524,
+    "detail": "Breakpoint at $058CE6",
+    "frame": 10667,
+    "hpos": 10,
+    "pc": 363750,
+    "reason": "breakpoint",
+    "retired_instructions": 125354401,
+    "seconds": 213.68084592298334,
+    "vpos": 11
+  },
+  "sample": {
+    "address": 366978,
+    "length_bytes": 19000,
+    "asset": "audioInstrument1Sample.bin",
+    "sha256": "c3d0a840380e909ed7543b53e94d2f7f82fd431c150e65983981548a0a73a258"
+  },
+  "bus": {
+    "independent_redecode_equal": true,
+    "frames": [
+      {
+        "frame": 10668,
+        "seconds": 213.71199260198003,
+        "retired": 18947,
+        "pc": "0x00015EA8",
+        "traced": true,
+        "partial": true,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "slots_sha256": "cc6fa5fe23a3a7d32f2221f7ef3addc1e4c69d077f191a1ac28a63ab2e9176f0",
+        "slots_bytes": 1705224,
+        "blit_count": 0
+      },
+      {
+        "frame": 10669,
+        "seconds": 213.72805989464024,
+        "retired": 9806,
+        "pc": "0x0001B348",
+        "traced": true,
+        "partial": false,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "slots_sha256": "044295e97de38b6547315a7496343ffe3f733edb4e4d5220e195556af611db4c",
+        "slots_bytes": 1705224,
+        "blit_count": 0
+      },
+      {
+        "frame": 10670,
+        "seconds": 213.7441283150474,
+        "retired": 9285,
+        "pc": "0x0004ADFE",
+        "traced": true,
+        "partial": false,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "slots_sha256": "7ba3244a7114cc147b5ff34d0c4b4e0446c67686432705c9ef51c568571eb401",
+        "slots_bytes": 1705224,
+        "blit_count": 0
+      },
+      {
+        "frame": 10671,
+        "seconds": 213.76026919319574,
+        "retired": 8854,
+        "pc": "0x0001B362",
+        "traced": true,
+        "partial": false,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "slots_sha256": "ec3bbb79e0578e8e7d6270bba0dee2e59edfb8af58fc820c4cd26916f8b4784f",
+        "slots_bytes": 1705224,
+        "blit_count": 0
+      }
+    ],
+    "counts": [
+      {
+        "range": "custom",
+        "engine": "cpu",
+        "access": "unknown",
+        "transfers": 142
+      },
+      {
+        "range": "sample_one_head",
+        "engine": "audio",
+        "access": "read",
+        "transfers": 4
+      },
+      {
+        "range": "sample_one_tail",
+        "engine": "audio",
+        "access": "read",
+        "transfers": 81
+      },
+      {
+        "range": "voice_three",
+        "engine": "cpu",
+        "access": "read",
+        "transfers": 53
+      },
+      {
+        "range": "voice_three",
+        "engine": "cpu",
+        "access": "write",
+        "transfers": 18
+      }
+    ],
+    "scanned_slots": 284204,
+    "omitted_matching_records": 0,
+    "samples_dropped": 0,
+    "tail_words": 81,
+    "tail_first_offset": 18838,
+    "tail_last_offset": 18998,
+    "tail_contiguous": true,
+    "all_values_equal_asset": true,
+    "tail_address_word_stream_sha256": "35224d6dcdec05cff0b0267dfe744f804651ef9d2243cfa49a1a730da71148fd",
+    "head_offsets": [
+      0,
+      2,
+      0,
+      2
+    ],
+    "recorded_sample_writes": 0
+  },
+  "ordered_boundaries": {
+    "last_tail_read": {
+      "native_file": 10669,
+      "row": 202,
+      "hpos": 19,
+      "derived_cck": 758017941
+    },
+    "vector_reads": [
+      {
+        "native_file": 10669,
+        "row": 208,
+        "hpos": 76,
+        "derived_cck": 758019360,
+        "address": 112,
+        "value": 5,
+        "ipl": 4
+      },
+      {
+        "native_file": 10669,
+        "row": 208,
+        "hpos": 78,
+        "derived_cck": 758019362,
+        "address": 114,
+        "value": 34014,
+        "ipl": 4
+      }
+    ],
+    "irq_dma_custom_event": {
+      "native_file": 10669,
+      "row": 208,
+      "hpos": 140,
+      "derived_cck": 758019424,
+      "value": 8,
+      "access": "unknown"
+    },
+    "first_head_read": {
+      "native_file": 10669,
+      "row": 209,
+      "hpos": 19,
+      "derived_cck": 758019530
+    },
+    "next_note_hold_192_store": {
+      "native_file": 10670,
+      "row": 14,
+      "hpos": 132,
+      "derived_cck": 758046429
+    },
+    "next_dma_enable_custom_event": {
+      "native_file": 10671,
+      "row": 4,
+      "hpos": 180,
+      "derived_cck": 758115258,
+      "value": 32776,
+      "access": "unknown"
+    },
+    "next_start_head_reads": [
+      {
+        "native_file": 10671,
+        "row": 5,
+        "hpos": 19,
+        "derived_cck": 758115324,
+        "offset": 2
+      },
+      {
+        "native_file": 10671,
+        "row": 6,
+        "hpos": 19,
+        "derived_cck": 758115551,
+        "offset": 0
+      },
+      {
+        "native_file": 10671,
+        "row": 7,
+        "hpos": 19,
+        "derived_cck": 758115778,
+        "offset": 2
+      }
+    ]
+  },
+  "additional_projection": {
+    "ranges": [
+      {
+        "name": "irq_vector",
+        "address": 112,
+        "length": 4
+      },
+      {
+        "name": "irq_code",
+        "address": 361694,
+        "length": 42
+      },
+      {
+        "name": "irq_stack",
+        "address": 45990,
+        "length": 8
+      }
+    ],
+    "independent_same_sidecars": true,
+    "omitted_matching_records": 0,
+    "vector_target": 361694,
+    "hardware_frame_matches_other_run": true,
+    "irq_code_reads_match_owner": true,
+    "irq_code_recorded_writes": 0,
+    "same_row_and_mask_as_source_qualified_other_run": true,
+    "watch_event_minus_profile_event_cck": 2,
+    "access_timing_limit": "The writer watch reports two CCK later than the bus custom event; these are distinct event models and distinct cold runs, not identical per-slot PC observations."
+  },
+  "classification": "Terminal source-address fetch, level-four vector/handler traffic and head restart precede the next note programming and its observed DMA-enable/startup head pattern. Original enable and all 9500 WORDs were not captured; full-iteration and audible-drain claims remain open.",
+  "limits": [
+    "The native file label is not silently treated as the CPU stop frame. Positions derive from start-event geometry; both are preserved.",
+    "CPU custom-register direction is unknown in this emitter; source-qualified actual mask-8 write belongs to the separate IRQ witness.",
+    "Prefetch/data reads of handler bytes alone do not establish instruction retirement; vector/frame traffic and separate source-qualified stops provide distinct evidence.",
+    "The old note's original DMA-enable edge, current attachment state and full waveform lifetime remain unrecorded. No audible drain or all-writer closure."
+  ],
+  "verification": {
+    "source_build_result_sha256": "dacd9dc918aba42ba04d5490db3aa0b4a0c43fa2019a4a5e87fa623a201f04d0",
+    "disk_build_receipt_sha256": "99d072ef8712297c23ae3af9ce891883579470ce4c6610e05bc284ea3283911e",
+    "native_exact": true,
+    "vasm_exact": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "rebuilt_ipf_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "whole_ipf_exact": true,
+    "unchanged_assets": 37,
+    "target_exports_changed": false,
+    "tests": {
+      "passed": 717,
+      "optional_skipped": 2,
+      "known_unrelated_baselines_not_rerun": [
+        "scalar-footprint [partial]",
+        "alias/ORG",
+        "missing inert music-review plan"
+      ]
+    }
+  }
+}

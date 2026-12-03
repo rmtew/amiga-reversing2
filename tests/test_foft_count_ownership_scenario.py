@@ -417,3 +417,62 @@ def test_retrigger_cli_emits_a_stable_observation_without_overwriting(tmp_path, 
     with pytest.raises(FileExistsError):
         main()
     assert path.read_bytes() == expected
+
+
+def test_completion_candidate_keeps_natural_prefix_and_rejects_intervening_note():
+    from amiga_reversing.tools.foft_count_ownership_scenario import (
+        build_music_completion_scenario,
+    )
+    base = build_music_retrigger_scenario()
+    recipe = build_music_completion_scenario()
+    assert recipe['phases'][:len(base['phases'])] == base['phases']
+    assert recipe['input_events'] == base['input_events']
+    tail = recipe['phases'][len(base['phases']):]
+    goal = tail[0]
+    assert goal['until_memory'] == {'address': 0x5826C, 'size': 2, 'expect_hex': '0002'}
+    assert (goal['occurrences'], goal['max_frames']) == (256, 512)
+    validate_memory_goal(goal['until_memory'])
+    for phase in tail:
+        validate_capture(phase['capture'])
+        assert 'memory_access_watch' not in phase or 'chip_bus_trace' not in phase
+    for phase in tail[1:4]:
+        assert phase['avoid_breakpoint_stable_keys'] == ['s0:00057A80:instruction']
+    assert tail[3]['access_writer_stable_key'] == 's0:00057CFE:instruction'
+    validate_bus_trace(tail[4]['chip_bus_trace'])
+    ranges = tail[4]['chip_bus_trace']['ranges']
+    assert ranges[0] == {'name': 'sample_one_head', 'address': 0x59982, 'length': 64}
+    assert ranges[1]['address'] + ranges[1]['length'] == 0x5E3BA
+
+
+def test_completion_bus_complement_retains_qualification_not_irq_assumptions():
+    from amiga_reversing.tools.foft_count_ownership_scenario import (
+        build_music_completion_bus_scenario,
+        build_music_completion_scenario,
+    )
+    recipe = build_music_completion_bus_scenario()
+    base = build_music_completion_scenario()
+    pos = next(i for i, p in enumerate(base['phases']) if p['name'] == 'completion_voice_three_hold_two')
+    assert recipe['phases'][:pos] == base['phases'][:pos]
+    qualified = recipe['phases'][pos]
+    assert {k:v for k,v in qualified.items() if k != 'chip_bus_trace'} == base['phases'][pos]
+    trace = qualified['chip_bus_trace']
+    validate_bus_trace(trace)
+    assert trace['frames'] == 4 and 'retired_coverage' not in trace
+    assert recipe['input_events'] == base['input_events']
+    assert len(recipe['phases']) == pos + 2
+    assert not any('memory_access_watch' in p for p in recipe['phases'][pos:])
+
+
+@pytest.mark.parametrize('stage', ['music-completion', 'music-completion-bus'])
+def test_completion_stages_emit_checked_recipes(tmp_path, monkeypatch, stage):
+    from amiga_reversing.tools.foft_count_ownership_scenario import (
+        build_music_completion_bus_scenario,
+        build_music_completion_scenario,
+    )
+    path = tmp_path/'completion.json'
+    monkeypatch.setattr('sys.argv', ['probe', '--stage', stage, '--output', str(path)])
+    main()
+    builder = build_music_completion_scenario if stage == 'music-completion' else build_music_completion_bus_scenario
+    assert path.read_bytes() == (json.dumps(builder(), indent=2)+'\n').encode()
+    with pytest.raises(FileExistsError):
+        main()

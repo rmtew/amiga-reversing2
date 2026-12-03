@@ -102,7 +102,7 @@ has not thereby been executed.
 | Selected instrument consumer | `foft-selected-instrument-consumption.md` | Same track's due row reaches voice 1 and programs sample `$5F462`, 500 WORDs; 108 source-matching PCM WORD fetches. |
 | Replacement and selected-channel clear | `foft-natural-retrigger.md` | Next normal track-1 note selects `$59140`; actual `$58292` WORD mask 2 clears channel 1. Current headers and old/new asset spans match the pinned owner. |
 | Replacement DMA consumption | This two-file capture | Actual old offset 786, then new offsets 0..148. New 150-byte prefix is contiguous; completion and future exclusion remain unproved. |
-| Completion and drain | Still open | Need the same voice's own completion IRQ and last fetch, distinguished from normal note preemption. A later channel-3 clear does not satisfy this. DMA fetch completion also differs from final audible output. |
+| Terminal IRQ and drain | [Later channel-three pair](foft-natural-terminal-dma-window.md) | Channel three now has ordered terminal-tail/vector/handler and later-note evidence. This does not retroactively complete channel one; original enable/full-iteration and audible drain remain open. |
 | Bank replacement and display/IRQ coupling | Still open | No complete live-bank hash, all-writer closure or proof that every replacement is safe. A pinned callback invocation and source-exact build do not supply those facts. |
 
 The next concrete question should change the evidence domain: qualify an actual
@@ -111,3 +111,9 @@ clear, and retain the last sample-read interval across that event. Another
 short replay of already captured initial fetches would not close completion.
 Any such case must occur naturally; bounded failure to observe it is a negative
 result for that search, not permission to force a phase, count or IRQ.
+
+The [subsequent paired IRQ/bus pass](foft-natural-terminal-dma-window.md)
+advances a different, naturally reached channel-three note through its final
+source-address reads and interrupt traffic before the next note. The same
+voice's earlier enable/request-clear sequence is the concrete remaining proof;
+this does not turn the channel-one replacement prefix into completion evidence.

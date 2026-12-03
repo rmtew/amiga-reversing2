@@ -114,6 +114,18 @@ retained interval. Immediate drain at the DMA-clear is therefore disproved
 for this replay; full completion, audible drain and future exclusion remain
 unproved. The linked audio map separates those obligations.
 
+The [natural IRQ-versus-note witness](foft-natural-completion-irq.md) now
+qualifies channel three at hold 2, observes its previously clear request bit
+become enabled/pending, and source-qualifies the handler's DMA mask-8 clear
+without an intervening note start. Its DAT latch matches the unique final
+asset WORD, but the preceding terminal bus address and initial enable edge
+were not captured. The [complementary terminal bus replay](foft-natural-terminal-dma-window.md)
+records 81 final tail WORDs, level-four vector traffic, mask-8 custom event,
+head restart and later note publications in that order. Both qualification
+captures match exactly across cold runs. The original enable edge, complete
+9,500-WORD iteration and audible output remain unrecorded; the report names
+the earlier selectors and control stores needed to close that chain.
+
 The actual indirect calls at `$E80E` and `$583D0` retain unresolved native edges
 alongside their accepted candidates. Initial callback values cannot establish
 current writable targets or their complete memory effects. Four model-derived

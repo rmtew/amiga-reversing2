@@ -1,0 +1,421 @@
+{
+  "schema": "foft-natural-audio-irq-versus-note-v1",
+  "status": "ok",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "successful_source_phases": 257,
+  "guest_memory_writes": 0,
+  "guest_register_writes": 0,
+  "all_phase_identities_match": true,
+  "scenario_sha256": "f92e32d4107238c34c8ebae17f6bd18e513163dc5b576d443f2ca978559bbcd7",
+  "private_receipt_sha256": "b162946edea17c696cb9f10444dfb06bcf41314bb40ec60fa844a105d5fa23bb",
+  "qualification": {
+    "visits": 125,
+    "maximum_visits": 256,
+    "maximum_frames": 512,
+    "voice_hold_word": 2,
+    "no_intervening_note_start": true,
+    "guarded_original_entry": 361088
+  },
+  "observations": [
+    {
+      "name": "completion_voice_three_hold_two",
+      "pc": 363750,
+      "frame": 10667,
+      "stop_event": {
+        "cck": 757903524,
+        "detail": "Breakpoint at $058CE6",
+        "frame": 10667,
+        "hpos": 10,
+        "pc": 363750,
+        "reason": "breakpoint",
+        "retired_instructions": 125354401,
+        "seconds": 213.68084592298334,
+        "vpos": 11
+      },
+      "d0": 1239679605,
+      "sp": 45952,
+      "sr": 8960,
+      "phase": 65535,
+      "hold_ticks": 2,
+      "callback": 361560,
+      "instrument": 364780,
+      "custom_registers": {
+        "0x002": 2028,
+        "0x01c": 18040,
+        "0x01e": 128,
+        "0x0d0": 5,
+        "0x0d2": 39298,
+        "0x0d4": 9500,
+        "0x0d6": 713,
+        "0x0d8": 64
+      }
+    },
+    {
+      "name": "completion_audio_irq_entry",
+      "pc": 361694,
+      "frame": 10668,
+      "stop_event": {
+        "cck": 758019370,
+        "detail": "Breakpoint at $0584DE",
+        "frame": 10668,
+        "hpos": 86,
+        "pc": 361694,
+        "reason": "breakpoint",
+        "retired_instructions": 125374160,
+        "seconds": 213.713507166127,
+        "vpos": 208
+      },
+      "d0": 7,
+      "sp": 45992,
+      "sr": 9216,
+      "phase": 32768,
+      "hold_ticks": 1,
+      "callback": 361560,
+      "instrument": 364780,
+      "custom_registers": {
+        "0x002": 2031,
+        "0x01c": 18040,
+        "0x01e": 1408,
+        "0x0d0": 5,
+        "0x0d2": 39298,
+        "0x0d4": 9500,
+        "0x0d6": 713,
+        "0x0d8": 64
+      }
+    },
+    {
+      "name": "completion_enabled_irq_mask",
+      "pc": 361712,
+      "frame": 10668,
+      "stop_event": {
+        "cck": 758019394,
+        "detail": "Breakpoint at $0584F0",
+        "frame": 10668,
+        "hpos": 110,
+        "pc": 361712,
+        "reason": "breakpoint",
+        "retired_instructions": 125374164,
+        "seconds": 213.71351393260866,
+        "vpos": 208
+      },
+      "d0": 1024,
+      "sp": 45990,
+      "sr": 9216,
+      "phase": 32768,
+      "hold_ticks": 1,
+      "callback": 361560,
+      "instrument": 364780,
+      "custom_registers": {
+        "0x002": 2031,
+        "0x01c": 18040,
+        "0x01e": 1408,
+        "0x0d0": 5,
+        "0x0d2": 39298,
+        "0x0d4": 9500,
+        "0x0d6": 713,
+        "0x0d8": 64
+      }
+    },
+    {
+      "name": "completion_audio_dma_clear",
+      "pc": 361726,
+      "frame": 10668,
+      "stop_event": {
+        "cck": 758019420,
+        "detail": "Breakpoint at $0584FE",
+        "frame": 10668,
+        "hpos": 136,
+        "pc": 361726,
+        "reason": "breakpoint",
+        "retired_instructions": 125374167,
+        "seconds": 213.7135212629638,
+        "vpos": 208
+      },
+      "d0": 8,
+      "sp": 45990,
+      "sr": 9216,
+      "phase": 32768,
+      "hold_ticks": 1,
+      "callback": 361560,
+      "instrument": 364780,
+      "custom_registers": {
+        "0x002": 2031,
+        "0x01c": 17016,
+        "0x01e": 384,
+        "0x0d0": 5,
+        "0x0d2": 39298,
+        "0x0d4": 9500,
+        "0x0d6": 713,
+        "0x0d8": 64
+      }
+    },
+    {
+      "name": "completion_audio_rte",
+      "pc": 361734,
+      "frame": 10668,
+      "stop_event": {
+        "cck": 758019432,
+        "detail": "Breakpoint at $058506",
+        "frame": 10668,
+        "hpos": 148,
+        "pc": 361734,
+        "reason": "breakpoint",
+        "retired_instructions": 125374169,
+        "seconds": 213.71352464620463,
+        "vpos": 208
+      },
+      "d0": 7,
+      "sp": 45992,
+      "sr": 9216,
+      "phase": 32768,
+      "hold_ticks": 1,
+      "callback": 361560,
+      "instrument": 364780,
+      "custom_registers": {
+        "0x002": 2023,
+        "0x01c": 17016,
+        "0x01e": 384,
+        "0x0d0": 5,
+        "0x0d2": 39298,
+        "0x0d4": 9500,
+        "0x0d6": 713,
+        "0x0d8": 64
+      }
+    },
+    {
+      "name": "completion_following_frame",
+      "pc": 291916,
+      "frame": 10680,
+      "stop_event": {
+        "cck": 758827374,
+        "detail": "Breakpoint at $04744C",
+        "frame": 10680,
+        "hpos": 197,
+        "pc": 291916,
+        "reason": "breakpoint",
+        "retired_instructions": 125508106,
+        "seconds": 213.94131317673626,
+        "vpos": 11
+      },
+      "d0": 2961198709,
+      "sp": 46026,
+      "sr": 8196,
+      "phase": 65535,
+      "hold_ticks": 181,
+      "callback": 361560,
+      "instrument": 364780,
+      "custom_registers": {
+        "0x002": 2031,
+        "0x01c": 18296,
+        "0x01e": 128,
+        "0x0d0": 5,
+        "0x0d2": 39298,
+        "0x0d4": 9500,
+        "0x0d6": 57214,
+        "0x0d8": 64
+      }
+    }
+  ],
+  "actual_dma_clear": {
+    "access": {
+      "access": "write",
+      "addr": 14676118,
+      "pc": 361726,
+      "position": {
+        "cck": 758019426,
+        "frame": 10668,
+        "hpos": 142,
+        "seconds": 213.71352295458422,
+        "vpos": 208
+      },
+      "size": 2,
+      "value": 8
+    },
+    "writer_qualification": {
+      "status": "verified",
+      "stable_key": "s0:00057CFE:instruction",
+      "source_offset": 359678,
+      "runtime_address": 361726,
+      "identity_view": {
+        "section_index": 0,
+        "source_start": 359424,
+        "source_end": 359688,
+        "base_addr": 361472,
+        "mapping_source": "canonical_accepted_code_window"
+      }
+    },
+    "backend_filter_confirmed": true,
+    "dmaconr_after": 2023
+  },
+  "interrupt_frame": {
+    "entry_equals_rte": true,
+    "sr": 8192,
+    "return_pc": 104510,
+    "d0_restored": true,
+    "sp_restored_to_frame": true
+  },
+  "sample": {
+    "address": 366978,
+    "length_bytes": 19000,
+    "asset": "audioInstrument1Sample.bin",
+    "sha256": "c3d0a840380e909ed7543b53e94d2f7f82fd431c150e65983981548a0a73a258",
+    "live_header_head_tail_match": true,
+    "irq_dat_latch_equals_unique_last_asset_word": true,
+    "unique_word_offset": 18998
+  },
+  "post_irq_bus": {
+    "independent_redecode_equal": true,
+    "frames": [
+      {
+        "frame": 10669,
+        "seconds": 213.72805989464024,
+        "retired": 8985,
+        "pc": "0x0001B348",
+        "traced": true,
+        "partial": true,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "slots_sha256": "afec005f4fc271a3a2d6f311c729b55357898e0adb2864c8e6d33bf5fcbebd70",
+        "slots_bytes": 1705224,
+        "blit_count": 0
+      },
+      {
+        "frame": 10670,
+        "seconds": 213.7441283150474,
+        "retired": 9285,
+        "pc": "0x0004ADFE",
+        "traced": true,
+        "partial": false,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "slots_sha256": "7ba3244a7114cc147b5ff34d0c4b4e0446c67686432705c9ef51c568571eb401",
+        "slots_bytes": 1705224,
+        "blit_count": 0
+      },
+      {
+        "frame": 10671,
+        "seconds": 213.76026919319574,
+        "retired": 8854,
+        "pc": "0x0001B362",
+        "traced": true,
+        "partial": false,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "slots_sha256": "ec3bbb79e0578e8e7d6270bba0dee2e59edfb8af58fc820c4cd26916f8b4784f",
+        "slots_bytes": 1705224,
+        "blit_count": 0
+      },
+      {
+        "frame": 10672,
+        "seconds": 213.7926510370338,
+        "retired": 18639,
+        "pc": "0x0001B34E",
+        "traced": true,
+        "partial": false,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "slots_sha256": "66080eac0e6c50a80f21bcedc491d204d42025ddc7d81f4609b2d5848c068ecf",
+        "slots_bytes": 1705224,
+        "blit_count": 44
+      }
+    ],
+    "counts": [
+      {
+        "range": "custom",
+        "engine": "cpu",
+        "access": "unknown",
+        "transfers": 670
+      },
+      {
+        "range": "sample_one_head",
+        "engine": "audio",
+        "access": "read",
+        "transfers": 5
+      },
+      {
+        "range": "voice_three",
+        "engine": "cpu",
+        "access": "read",
+        "transfers": 54
+      },
+      {
+        "range": "voice_three",
+        "engine": "cpu",
+        "access": "write",
+        "transfers": 19
+      }
+    ],
+    "scanned_slots": 284204,
+    "omitted_matching_records": 0,
+    "samples_dropped": 0,
+    "audio_reads": [
+      {
+        "frame": 10669,
+        "row": 209,
+        "hpos": 19,
+        "offset": 0
+      },
+      {
+        "frame": 10671,
+        "row": 5,
+        "hpos": 19,
+        "offset": 2
+      },
+      {
+        "frame": 10671,
+        "row": 6,
+        "hpos": 19,
+        "offset": 0
+      },
+      {
+        "frame": 10671,
+        "row": 7,
+        "hpos": 19,
+        "offset": 2
+      },
+      {
+        "frame": 10672,
+        "row": 198,
+        "hpos": 19,
+        "offset": 4
+      }
+    ],
+    "first_head_read_before_any_recorded_voice_write": true,
+    "sample_writes": 0
+  },
+  "classification": "Natural channel-three enabled IRQ and DMA clear without an intervening note start; terminal DAT latch matches the source. Final-fetch timing and startup-versus-rollover causality are not established by this post-IRQ profile alone.",
+  "limits": [
+    "No working DMA pointer or length-counter readout; final source-word latch is not a captured terminal bus address.",
+    "ADKCON attachment state and the earlier DMA-enable edge were not captured. No audible drain or global bank/writer closure.",
+    "Later head reads and voice writes include the following natural note; they must not be described as uninterrupted continuation or drain."
+  ],
+  "verification": {
+    "source_build_result_sha256": "dacd9dc918aba42ba04d5490db3aa0b4a0c43fa2019a4a5e87fa623a201f04d0",
+    "disk_build_receipt_sha256": "99d072ef8712297c23ae3af9ce891883579470ce4c6610e05bc284ea3283911e",
+    "native_exact": true,
+    "vasm_exact": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "rebuilt_ipf_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "whole_ipf_exact": true,
+    "unchanged_assets": 37,
+    "target_exports_changed": false,
+    "tests": {
+      "passed": 717,
+      "optional_skipped": 2,
+      "known_unrelated_baselines_not_rerun": [
+        "scalar-footprint [partial]",
+        "alias/ORG",
+        "missing inert music-review plan"
+      ]
+    }
+  }
+}

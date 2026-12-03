@@ -387,10 +387,120 @@ def build_music_retrigger_scenario():
     return result
 
 
+def build_music_completion_scenario():
+    """Qualify a natural channel-three IRQ; do not presume its cause."""
+    r = build_music_retrigger_scenario()
+    regs = [f"{k}{i}" for k in ("d", "a") for i in range(8)] + ["sr"]
+    reads = [
+        {"address": a, "size": s}
+        for a, s in [
+            (0x70, 4),
+            (0x5825E, 34),
+            (0x58ABC, 64),
+            (0x590EC, 28),
+            (0x59982, 64),
+            (0x5E37A, 64),
+            (0x5821A, 34),
+        ]
+    ]
+    cap = {
+        "registers": regs,
+        "memory_reads": reads + [{"base_register": "a7", "offset": 0, "size": 24}],
+        "custom_registers": [2, 0x1C, 0x1E, 0xD0, 0xD2, 0xD4, 0xD6, 0xD8, 0xDA],
+    }
+    key = lambda pc: f"s0:{pc - 0x800:08X}:instruction"
+    r["phases"].append(
+        {
+            "name": "completion_voice_three_hold_two",
+            "breakpoint_stable_key": key(0x58CE6),
+            "wait_seconds": 30,
+            "occurrences": 256,
+            "max_frames": 512,
+            "capture_first": True,
+            "until_memory": {"address": 0x5826C, "size": 2, "expect_hex": "0002"},
+            "capture": cap,
+        }
+    )
+    for name, pc in [
+        ("completion_audio_irq_entry", 0x584DE),
+        ("completion_enabled_irq_mask", 0x584F0),
+        ("completion_audio_dma_clear", 0x584FE),
+    ]:
+        phase = {
+            "name": name,
+            "breakpoint_stable_key": key(pc),
+            "wait_seconds": 30,
+            "max_frames": 64,
+            "capture": cap,
+            "avoid_breakpoint_stable_keys": [key(0x58280)],
+        }
+        if pc == 0x584FE:
+            phase["memory_access_watch"] = {
+                "address": 0xDFF096,
+                "length": 2,
+                "access": "write",
+                "engine": "cpu",
+                "wait_seconds": 10,
+            }
+            phase["access_writer_stable_key"] = key(pc)
+        r["phases"].append(phase)
+    r["phases"].append(
+        {
+            "name": "completion_audio_rte",
+            "breakpoint_stable_key": key(0x58506),
+            "wait_seconds": 30,
+            "capture": cap,
+            "chip_bus_trace": {
+                "frames": 4,
+                "wait_seconds": 10,
+                "ranges": [
+                    {"name": n, "address": a, "length": s}
+                    for n, a, s in [
+                        ("sample_one_head", 0x59982, 64),
+                        ("sample_one_tail", 0x5D3BA, 4096),
+                        ("voice_three", 0x5825E, 34),
+                        ("custom", 0xDFF000, 512),
+                    ]
+                ],
+            },
+        }
+    )
+    r["phases"].append(
+        {
+            "name": "completion_following_frame",
+            "breakpoint_stable_key": key(0x4744C),
+            "wait_seconds": 30,
+            "capture": cap,
+        }
+    )
+    r.update(
+        identifier="foft-original-voice-three-completion-candidate",
+        description="Natural voice-three hold-two qualification, next audio IRQ guarded against any intervening note programmer, actual enabled mask and DMA-clear, then bounded head/tail bus window. No forced state or assumed terminal fetch/audible drain.",
+    )
+    return r
+
+def build_music_completion_bus_scenario():
+    """Complement the IRQ witness with a bounded terminal-window bus trace."""
+    result = build_music_completion_scenario()
+    pos = next(i for i, p in enumerate(result['phases']) if p['name'] == 'completion_voice_three_hold_two')
+    result['phases'] = result['phases'][:pos+1]
+    result['phases'][-1]['chip_bus_trace'] = {
+        'frames': 4, 'wait_seconds': 10,
+        'ranges': [{'name': name, 'address': address, 'length': length} for name, address, length in (
+            ('sample_one_head', 0x59982, 64), ('sample_one_tail', 0x5D3BA, 4096),
+            ('voice_three', 0x5825E, 34), ('custom', 0xDFF000, 512))]}
+    result['phases'].append({'name': 'completion_bus_following_frame',
+        'breakpoint_stable_key': 's0:00046C4C:instruction', 'wait_seconds': 30,
+        'capture': result['phases'][-1]['capture']})
+    result.update(identifier='foft-original-voice-three-terminal-bus-window',
+        description='Same natural hold-two qualification as the IRQ witness, followed by a four-file head/tail/voice/custom bus interval. No assumed IRQ cause, injection or exclusion of the next note.')
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
-    parser.add_argument('--stage', choices=('count', 'presentation', 'return-scanner', 'music-callback', 'music-irq', 'music-dma', 'music-index', 'music-index-follow', 'music-retrigger'), default='count')
+    parser.add_argument('--stage', choices=('count', 'presentation', 'return-scanner', 'music-callback', 'music-irq', 'music-dma', 'music-index', 'music-index-follow', 'music-retrigger', 'music-completion', 'music-completion-bus'), default='count')
     parser.add_argument('--return-pc', type=lambda s: int(s, 0))
     args = parser.parse_args()
     if args.return_pc is not None and args.stage not in ('music-irq', 'music-dma'):
@@ -406,7 +516,9 @@ def main():
                    'music-dma': lambda: build_music_dma_scenario(return_pc=args.return_pc),
                    'music-index': build_music_index_scenario,
                    'music-index-follow': build_music_index_follow_scenario,
-                   'music-retrigger': build_music_retrigger_scenario}[args.stage]
+                   'music-retrigger': build_music_retrigger_scenario,
+                   'music-completion': build_music_completion_scenario,
+                   'music-completion-bus': build_music_completion_bus_scenario}[args.stage]
         output.write(json.dumps(builder(), indent=2)+'\n')
 
 
