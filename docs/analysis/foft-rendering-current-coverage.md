@@ -122,9 +122,21 @@ asset WORD, but the preceding terminal bus address and initial enable edge
 were not captured. The [complementary terminal bus replay](foft-natural-terminal-dma-window.md)
 records 81 final tail WORDs, level-four vector traffic, mask-8 custom event,
 head restart and later note publications in that order. Both qualification
-captures match exactly across cold runs. The original enable edge, complete
-9,500-WORD iteration and audible output remain unrecorded; the report names
-the earlier selectors and control stores needed to close that chain.
+captures match exactly across cold runs. Those earlier receipts lacked the initial enable/cleanup sequence; the
+same-run follow-up below supplies it. Full waveform values and audible output
+remain unrecorded.
+
+The [same-run startup/terminal synthesis](foft-audio-startup-terminal-synthesis.md)
+now records actual channel-three enable, pending request clear and interrupt
+activation before its known terminal window. The request is already set before
+fresh enable, so its newly generated startup edge is not isolated. First-head
+and last-asset reads are 13,544,182 CCK apart; all 180 retained early/tail
+WORD timestamps and values fit the pinned normal-DMA pipeline. The late
+qualification and four full bus-file hashes repeat exactly. This closes the
+representative initial-player ordering case, not audible drain or other banks.
+The next named audio/project gap is member-aware identity after a normal bank
+replacement at the shared address, preserving current main-only admission until
+its replacement-resource contract is implemented and verified.
 
 The actual indirect calls at `$E80E` and `$583D0` retain unresolved native edges
 alongside their accepted candidates. Initial callback values cannot establish

@@ -497,10 +497,125 @@ def build_music_completion_bus_scenario():
     return result
 
 
+def build_music_startup_scenario():
+    """Observe natural note startup, request clearing and terminal timing."""
+    r = build_music_callback_scenario()
+    key = lambda pc: f"s0:{pc - 0x800:08X}:instruction"
+    reads = [
+        {"address": a, "size": n}
+        for a, n in [
+            (0x70, 4),
+            (0x5825E, 34),
+            (0x58ABC, 64),
+            (0x58AFC, 4),
+            (0x590EC, 28),
+            (0x59982, 64),
+            (0x5E37A, 64),
+        ]
+    ]
+    cap = {
+        "registers": [f"{k}{i}" for k in ("d", "a") for i in range(8)] + ["sr"],
+        "memory_reads": reads + [{"base_register": "a7", "offset": 0, "size": 24}],
+        "custom_registers": [2, 0x10, 0x1C, 0x1E, 0xD0, 0xD2, 0xD4, 0xD6, 0xD8, 0xDA],
+    }
+
+    def phase(name, pc, *, guard=(), **extra):
+        x = {
+            "name": name,
+            "breakpoint_stable_key": key(pc),
+            "wait_seconds": 30,
+            "capture": cap,
+        }
+        if guard:
+            x["avoid_breakpoint_stable_keys"] = [key(x) for x in guard]
+        x.update(extra)
+        r["phases"].append(x)
+        return x
+
+    def watch(name, pc, address, engine="cpu", access="write", guard=()):
+        w = {"address": address, "access": access, "engine": engine, "wait_seconds": 10}
+        if engine == "cpu":
+            w["length"] = 2
+        extra = {"memory_access_watch": w}
+        if engine == "cpu":
+            extra["access_writer_stable_key"] = key(pc)
+        return phase(name, pc, guard=guard, **extra)
+
+    phase(
+        "startup_track_three_due",
+        0x58CE6,
+        occurrences=64,
+        max_frames=128,
+        capture_first=True,
+        until_memory={"address": 0x58AD1, "size": 1, "expect_hex": "01"},
+    )
+    phase("startup_voice_entry", 0x58280, guard=(0x10920,))
+    watch("startup_note_dma_clear", 0x58292, 0xDFF096, guard=(0x10920,))
+    phase("startup_sample_programmed", 0x582AC, guard=(0x10920,))
+    phase("startup_voice_published", 0x5833E, guard=(0x10920,))
+    phase(
+        "startup_voice_three_phase_two",
+        0x583A6,
+        occurrences=64,
+        max_frames=128,
+        capture_first=True,
+        until_memory={"address": 0x58264, "size": 2, "expect_hex": "0002"},
+    )
+    watch("startup_dma_enable", 0x58488, 0xDFF096, guard=(0x583D2, 0x10920))
+    watch(
+        "startup_first_head_fetch",
+        0x5848C,
+        0x59982,
+        engine="aud3",
+        access="read",
+        guard=(0x58280,),
+    )
+    phase(
+        "startup_voice_three_phase_one",
+        0x583A6,
+        occurrences=64,
+        max_frames=128,
+        capture_first=True,
+        until_memory={"address": 0x58264, "size": 2, "expect_hex": "0001"},
+    )
+    watch("startup_request_clear", 0x58496, 0xDFF09C, guard=(0x583D2, 0x10920))
+    watch("startup_irq_enable", 0x5849E, 0xDFF09A, guard=(0x583D2, 0x10920))
+    ranges = [
+        {"name": n, "address": a, "length": s}
+        for n, a, s in [
+            ("sample_one_head", 0x59982, 4096),
+            ("sample_one_tail", 0x5D3BA, 4096),
+            ("voice_three", 0x5825E, 34),
+            ("custom", 0xDFF000, 512),
+        ]
+    ]
+    phase(
+        "startup_irq_return",
+        0x584A2,
+        chip_bus_trace={"frames": 2, "wait_seconds": 10, "ranges": ranges},
+    )
+    phase("startup_early_following_frame", 0x4744C)
+    phase(
+        "startup_late_hold_two",
+        0x58CE6,
+        occurrences=256,
+        max_frames=512,
+        capture_first=True,
+        until_memory={"address": 0x5826C, "size": 2, "expect_hex": "0002"},
+        chip_bus_trace={"frames": 4, "wait_seconds": 10, "ranges": ranges},
+    )
+    phase("startup_terminal_following_frame", 0x4744C)
+    r.update(
+        identifier="foft-original-voice-three-startup-through-terminal",
+        description="Natural due track-three note, actual programmer clear and channel enable, first head DMA read, startup request clear and interrupt enable, then bounded early and terminal bus windows. No guest injection, forced flags or assumed audible drain.",
+    )
+    return r
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
-    parser.add_argument('--stage', choices=('count', 'presentation', 'return-scanner', 'music-callback', 'music-irq', 'music-dma', 'music-index', 'music-index-follow', 'music-retrigger', 'music-completion', 'music-completion-bus'), default='count')
+    parser.add_argument('--stage', choices=('count', 'presentation', 'return-scanner', 'music-callback', 'music-irq', 'music-dma', 'music-index', 'music-index-follow', 'music-retrigger', 'music-completion', 'music-completion-bus', 'music-startup'), default='count')
     parser.add_argument('--return-pc', type=lambda s: int(s, 0))
     args = parser.parse_args()
     if args.return_pc is not None and args.stage not in ('music-irq', 'music-dma'):
@@ -518,7 +633,8 @@ def main():
                    'music-index-follow': build_music_index_follow_scenario,
                    'music-retrigger': build_music_retrigger_scenario,
                    'music-completion': build_music_completion_scenario,
-                   'music-completion-bus': build_music_completion_bus_scenario}[args.stage]
+                   'music-completion-bus': build_music_completion_bus_scenario,
+                   'music-startup': build_music_startup_scenario}[args.stage]
         output.write(json.dumps(builder(), indent=2)+'\n')
 
 

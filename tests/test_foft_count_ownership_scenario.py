@@ -476,3 +476,79 @@ def test_completion_stages_emit_checked_recipes(tmp_path, monkeypatch, stage):
     assert path.read_bytes() == (json.dumps(builder(), indent=2)+'\n').encode()
     with pytest.raises(FileExistsError):
         main()
+
+
+def test_startup_recipe_preserves_normal_prefix_and_bounds_qualifiers():
+    from amiga_reversing.tools.foft_count_ownership_scenario import (
+        build_music_startup_scenario,
+    )
+    base = build_music_callback_scenario()
+    recipe = build_music_startup_scenario()
+    assert recipe['phases'][:len(base['phases'])] == base['phases']
+    assert recipe['input_events'] == base['input_events']
+    extra = recipe['phases'][len(base['phases']):]
+    for phase in extra:
+        validate_capture(phase['capture'])
+        assert phase.get('transition', 'continue') == 'continue'
+        assert 0x10 in phase['capture']['custom_registers']
+        if 'until_memory' in phase:
+            validate_memory_goal(phase['until_memory'])
+            assert phase['occurrences'] <= 256 and phase['max_frames'] <= 512
+        assert not ('memory_access_watch' in phase and 'chip_bus_trace' in phase)
+    assert extra[0]['until_memory'] == {'address': 0x58AD1, 'size': 1, 'expect_hex': '01'}
+    late = next(p for p in extra if p['name'] == 'startup_late_hold_two')
+    assert late['until_memory'] == {'address': 0x5826C, 'size': 2, 'expect_hex': '0002'}
+    validate_bus_trace(late['chip_bus_trace'])
+    assert late['chip_bus_trace']['frames'] == 4
+
+
+def test_startup_recipe_distinguishes_actual_writers_and_dma_read_watch():
+    from amiga_reversing.tools.copperline_runtime import validate_memory_access_watch
+    from amiga_reversing.tools.foft_count_ownership_scenario import (
+        build_music_startup_scenario,
+    )
+    phases = {p['name']: p for p in build_music_startup_scenario()['phases']}
+    for name, pc, endpoint in [
+        ('startup_note_dma_clear', 0x58292, 0xDFF096),
+        ('startup_dma_enable', 0x58488, 0xDFF096),
+        ('startup_request_clear', 0x58496, 0xDFF09C),
+        ('startup_irq_enable', 0x5849E, 0xDFF09A),
+    ]:
+        p = phases[name]
+        assert p['access_writer_stable_key'] == f's0:{pc-0x800:08X}:instruction'
+        w = p['memory_access_watch']
+        validate_memory_access_watch(w)
+        assert w['address'] == endpoint and w['engine'] == 'cpu' and w['length'] == 2
+    head = phases['startup_first_head_fetch']
+    w = head['memory_access_watch']
+    validate_memory_access_watch(w)
+    assert w == {'address': 0x59982, 'access': 'read', 'engine': 'aud3', 'wait_seconds': 10}
+    assert 'access_writer_stable_key' not in head
+    assert head['avoid_breakpoint_stable_keys'] == ['s0:00057A80:instruction']
+    trace = phases['startup_irq_return']['chip_bus_trace']
+    validate_bus_trace(trace)
+    assert trace['frames'] == 2 and trace['ranges'][0]['length'] == 4096
+    assert trace['ranges'][1]['address'] + trace['ranges'][1]['length'] == 0x5E3BA
+
+
+def test_startup_cli_is_reproducible_and_preserves_existing_evidence(tmp_path, monkeypatch):
+    from amiga_reversing.tools.foft_count_ownership_scenario import (
+        build_music_startup_scenario,
+    )
+    path = tmp_path/'startup.json'
+    monkeypatch.setattr('sys.argv', ['probe', '--stage', 'music-startup', '--output', str(path)])
+    main()
+    expected = (json.dumps(build_music_startup_scenario(), indent=2)+'\n').encode()
+    assert path.read_bytes() == expected
+    assert hashlib.sha256(expected).hexdigest() == '71e89f686f971441a34393d1f039c68c72d3d48c401b41a4d9a1c89b18fb9d88'
+    with pytest.raises(FileExistsError):
+        main()
+    assert path.read_bytes() == expected
+
+
+def test_startup_cli_has_no_return_pc_override(tmp_path, monkeypatch):
+    path = tmp_path/'not-created.json'
+    monkeypatch.setattr('sys.argv', ['probe', '--stage', 'music-startup', '--output', str(path), '--return-pc', '0x800'])
+    with pytest.raises(SystemExit):
+        main()
+    assert not path.exists()

@@ -104,7 +104,7 @@ Recorded unrelated scalar-footprint `[partial]`, alias/ORG and missing inert-pla
 baselines were not rerun. No rebuilt-media execution is inferred from byte
 identity. Raw sidecars, ROM, disk and PCM values remain private.
 
-## Remaining concrete proof
+## Follow-up plan at this checkpoint
 
 To turn the conditional whole-iteration interpretation into a recorded chain,
 start from the earlier natural channel-three note rather than repeat this
@@ -121,3 +121,10 @@ request, counter or input state should be forced to obtain this chain.
 That is the next useful evidence domain. Audible drain requires a separate
 output observation and a defined output criterion; another IRQ-only or
 first-fetch replay would not settle it.
+
+The [subsequent same-run startup/terminal proof](foft-audio-startup-terminal-synthesis.md)
+now observes the earlier control sequence and measures a length-consistent
+DMA-fetch span, with 180 retained timestamps checked. The pre-enable request
+was already set, so its origin and fresh startup edge remain unisolated;
+audible output was not measured. That report supersedes repeating the
+enable-edge proposal as the next standalone task.
