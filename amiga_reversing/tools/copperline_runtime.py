@@ -365,7 +365,7 @@ def capture_scenario_state(client, capture):
     return result
 
 
-def wait_for_pc(client, address, seconds, *, frame_limit=None):
+def wait_for_pc(client, address, seconds, *, frame_limit=None, current_stop=None):
     if (
         type(address) is not int
         or not 0 <= address <= 0xFFFFFF
@@ -379,20 +379,28 @@ def wait_for_pc(client, address, seconds, *, frame_limit=None):
     ident = client.add_breakpoint(address)
     try:
         try:
-            stop = client.run_until(
+            # An access observer can finish exactly at the next requested PC.
+            # Resuming toward a frame limit skips that already-paused instruction
+            # on Copperline. Reuse only the actual immediately preceding stop;
+            # the caller still performs its fresh source/payload qualification.
+            paused = (frame_limit is not None and isinstance(current_stop, dict)
+                and current_stop.get('pc') == address
+                and type(current_stop.get('frame')) is int
+                and client.registers()['pc'] == address)
+            stop = dict(current_stop) if paused else client.run_until(
                 {"frame": frame_limit} if frame_limit is not None else {"pc": address},
                 timeout=seconds,
             )
             regs = client.registers()
             hit = (
-                stop.get("reason") in ("target", "breakpoint") and regs["pc"] == address
+                (paused or stop.get("reason") in ("target", "breakpoint")) and regs["pc"] == address
             )
             if frame_limit is not None and type(stop.get("frame")) is int and stop["frame"] >= frame_limit:
                 hit = False
             status, termination = (
-                ("hit", "breakpoint_hit") if hit else ("not_hit", "unexpected_stop")
+                ("hit", "paused_at_target" if paused else "breakpoint_hit") if hit else ("not_hit", "unexpected_stop")
             )
-            if (not hit and frame_limit is not None and stop.get("reason") == "target"
+            if (not hit and frame_limit is not None and (paused or stop.get("reason") == "target")
                     and stop.get("frame") == frame_limit):
                 termination = "frame_budget_exhausted"
         except CopperlineTimeout:
@@ -406,7 +414,8 @@ def wait_for_pc(client, address, seconds, *, frame_limit=None):
             "address": f"0x{address:08x}",
             "status": status,
             "termination": termination,
-            "stop_reason": "breakpoint-hit" if status == "hit" else stop.get("reason"),
+            "stop_reason": ("already-paused-at-target" if termination == "paused_at_target"
+                            else "breakpoint-hit" if status == "hit" else stop.get("reason")),
             "stop_event": stop if status != "timeout" else None,
             "pc": f"0x{regs['pc']:08x}",
             "sp": f"0x{regs['sp']:08x}",
@@ -704,6 +713,8 @@ def _run_scenario_phase_impl(
             item.update(status="timeout", termination="phase_deadline")
             break
         kwargs = {"frame_limit": frame_limit} if frame_limit is not None else {}
+        if frame_limit is not None and visit == 0 and not depart_current:
+            kwargs['current_stop'] = start_event
         item.update(wait_for_pc(client, address, remaining if counted else seconds, **kwargs))
         if item["status"] != "hit":
             if frame_limit is not None:
