@@ -97,6 +97,14 @@ so that first receipt does not conflate its sample programming with consumption
 of track 1's selection. Current index/base snapshots and matching packet/table
 windows do not prove all future domains or a full mutable bank hash.
 
+The [same-track follow-up](foft-selected-instrument-consumption.md) qualifies
+track 1's due row and closes consumption of that selected header through
+channel-1 LC/LEN/callback publication and 108 source-matching PCM WORD fetches.
+Its later source-qualified audio-IRQ clear is mask 8, channel 3, so it does not
+certify selected-channel completion or drain. The remaining exact edge is
+the selected voice's next ordinary note replacement and its own DMA-clear,
+not a presumed association with whichever audio IRQ occurs next.
+
 The actual indirect calls at `$E80E` and `$583D0` retain unresolved native edges
 alongside their accepted candidates. Initial callback values cannot establish
 current writable targets or their complete memory effects. Four model-derived

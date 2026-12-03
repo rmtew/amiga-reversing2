@@ -343,10 +343,54 @@ def build_music_index_follow_scenario():
     return result
 
 
+def build_music_retrigger_scenario():
+    """Observe the same voice's next natural note replacing its old sample."""
+    result = build_music_index_follow_scenario()
+    pos = next(i for i, p in enumerate(result['phases']) if p['name'] == 'selected_track_return')
+    result['phases'] = result['phases'][:pos]
+    template = next(p for p in result['phases'] if p['name'] == 'index_voice_published')['capture']
+    result['phases'].append({'name': 'retrigger_previous_track_return',
+        'breakpoint_stable_key': 's0:000584D6:instruction', 'wait_seconds': 30, 'capture': template})
+    due = next(p for p in result['phases'] if p['name'] == 'selected_track_due_caller')
+    result['phases'].append({**due, 'name': 'retrigger_due_caller'})
+    for name, pc, source in (
+        ('retrigger_note_receiver', 0x58E8E, 'index_next_note_receiver'),
+        ('retrigger_voice_start', 0x58280, 'index_voice_start'),
+    ):
+        capture = next(p['capture'] for p in result['phases'] if p['name'] == source)
+        result['phases'].append({'name': name, 'breakpoint_stable_key': f's0:{pc-0x800:08X}:instruction',
+            'wait_seconds': 30, 'capture': capture,
+            'avoid_breakpoint_stable_keys': ['s0:000584D6:instruction', 's0:000586C6:instruction']})
+    reads = [{'address': address, 'size': size} for address, size in (
+        (0x5821A, 34), (0x58A34, 64), (0x58A74, 4),
+        (0x59124, 28), (0x59140, 28), (0x4E726, 2), (0xE816, 64), (0xEB16, 64))]
+    fixed = {'registers': template['registers'], 'memory_reads': reads+[
+        {'base_register': 'a7', 'offset': 0, 'size': 24}],
+        'custom_registers': template['custom_registers']}
+    result['phases'].append({'name': 'retrigger_dma_clear',
+        'breakpoint_stable_key': 's0:00057A92:instruction', 'wait_seconds': 30,
+        'capture': fixed, 'avoid_breakpoint_stable_keys': ['s0:000584D6:instruction'],
+        'memory_access_watch': {'address': 0xDFF096, 'length': 2,
+            'access': 'write', 'engine': 'cpu', 'wait_seconds': 10},
+        'access_writer_stable_key': 's0:00057A92:instruction'})
+    result['phases'].append({'name': 'retrigger_program_resume',
+        'breakpoint_stable_key': 's0:00057A96:instruction', 'wait_seconds': 30,
+        'capture': fixed, 'chip_bus_trace': {'frames': 1, 'wait_seconds': 10,
+            'ranges': [{'name': name, 'address': address, 'length': length}
+                       for name, address, length in (
+                           ('old_sample', 0x5F462, 1000), ('new_sample', 0x5F84A, 3350),
+                           ('voice_one', 0x5821A, 34), ('custom', 0xDFF000, 512))]}})
+    result['phases'].append({'name': 'retrigger_following_frame',
+        'breakpoint_stable_key': 's0:00046C4C:instruction', 'wait_seconds': 30, 'capture': fixed})
+    result.update(identifier='foft-original-track-one-note-retrigger',
+        description='Observe selected track-one note, its next naturally due note, source-qualified same-voice DMA clear and a bounded one-frame old/new-sample bus interval. No state injection or assumed completion.')
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
-    parser.add_argument('--stage', choices=('count', 'presentation', 'return-scanner', 'music-callback', 'music-irq', 'music-dma', 'music-index', 'music-index-follow'), default='count')
+    parser.add_argument('--stage', choices=('count', 'presentation', 'return-scanner', 'music-callback', 'music-irq', 'music-dma', 'music-index', 'music-index-follow', 'music-retrigger'), default='count')
     parser.add_argument('--return-pc', type=lambda s: int(s, 0))
     args = parser.parse_args()
     if args.return_pc is not None and args.stage not in ('music-irq', 'music-dma'):
@@ -361,7 +405,8 @@ def main():
                    'music-irq': lambda: build_music_irq_scenario(return_pc=args.return_pc),
                    'music-dma': lambda: build_music_dma_scenario(return_pc=args.return_pc),
                    'music-index': build_music_index_scenario,
-                   'music-index-follow': build_music_index_follow_scenario}[args.stage]
+                   'music-index-follow': build_music_index_follow_scenario,
+                   'music-retrigger': build_music_retrigger_scenario}[args.stage]
         output.write(json.dumps(builder(), indent=2)+'\n')
 
 

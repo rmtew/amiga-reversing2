@@ -15,6 +15,7 @@ from amiga_reversing.tools.foft_count_ownership_scenario import (
     build_music_index_follow_scenario,
     build_music_index_scenario,
     build_music_irq_scenario,
+    build_music_retrigger_scenario,
     build_presentation_scenario,
     build_return_scanner_scenario,
     main,
@@ -371,6 +372,48 @@ def test_selected_index_cli_is_stable_and_does_not_replace_evidence(tmp_path, mo
     expected = (json.dumps(build_music_index_follow_scenario(), indent=2)+'\n').encode()
     assert path.read_bytes() == expected
     assert hashlib.sha256(expected).hexdigest() == '00f2e3a418b5c265ec8224b27bec3b200187ab749e10f15ed4af794743a428f4'
+    with pytest.raises(FileExistsError):
+        main()
+    assert path.read_bytes() == expected
+
+
+def test_retrigger_qualifies_the_same_caller_again_and_watches_its_real_clear():
+    recipe = build_music_retrigger_scenario()
+    phases = {p['name']: p for p in recipe['phases']}
+    assert recipe['input_events'] == build_music_index_scenario()['input_events']
+    due = phases['retrigger_due_caller']
+    assert due['until_memory'] == {'address': 0x58A49, 'size': 1, 'expect_hex': '01'}
+    assert due['breakpoint_stable_key'] == 's0:000584D2:instruction'
+    assert due['occurrences'] == 128 and due['max_frames'] == 512
+    watch = phases['retrigger_dma_clear']
+    assert watch['breakpoint_stable_key'] == watch['access_writer_stable_key'] == 's0:00057A92:instruction'
+    assert watch['memory_access_watch']['address'] == 0xDFF096
+    assert watch['memory_access_watch']['access'] == 'write'
+
+
+def test_retrigger_post_clear_profile_has_bounded_fixed_old_and_new_windows():
+    recipe = build_music_retrigger_scenario()
+    phase = next(p for p in recipe['phases'] if p['name'] == 'retrigger_program_resume')
+    assert phase['breakpoint_stable_key'] == 's0:00057A96:instruction'
+    assert phase['chip_bus_trace']['frames'] == 1
+    assert phase['chip_bus_trace']['ranges'][:2] == [
+        {'name': 'old_sample', 'address': 0x5F462, 'length': 1000},
+        {'name': 'new_sample', 'address': 0x5F84A, 'length': 3350}]
+    for p in recipe['phases']:
+        validate_capture(p.get('capture', {}))
+        if 'chip_bus_trace' in p:
+            validate_bus_trace(p['chip_bus_trace'])
+    assert all(r.get('base_register') in (None, 'a7') for r in phase['capture']['memory_reads'])
+    assert recipe['phases'][-1]['name'] == 'retrigger_following_frame'
+
+
+def test_retrigger_cli_emits_a_stable_observation_without_overwriting(tmp_path, monkeypatch):
+    path = tmp_path/'retrigger.json'
+    monkeypatch.setattr('sys.argv', ['probe', '--stage', 'music-retrigger', '--output', str(path)])
+    main()
+    expected = (json.dumps(build_music_retrigger_scenario(), indent=2)+'\n').encode()
+    assert path.read_bytes() == expected
+    assert hashlib.sha256(expected).hexdigest() == '01f0fece2b5b228e02eb58bd7e62224aa42e9f320436a0d8d2802da76d272158'
     with pytest.raises(FileExistsError):
         main()
     assert path.read_bytes() == expected
