@@ -1,0 +1,281 @@
+{
+  "kind": "foft_auxiliary_model_geometry_tables",
+  "main_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "pair_data": {
+    "records": 15,
+    "stride": 4,
+    "fields": [
+      {
+        "name": "firstRowOffset",
+        "offset": 0,
+        "size": 2
+      },
+      {
+        "name": "secondRowOffset",
+        "offset": 2,
+        "size": 2
+      }
+    ],
+    "data_sha256": "28560ad021ea1134ebbae0b3c5b5b9c6e9f2d875d01394839b845e22a4d1292b",
+    "referenced_row_offsets": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90,
+      100,
+      110
+    ],
+    "encoded_values_are_scalar_row_byte_offsets_not_pointers": true
+  },
+  "consumers": [
+    {
+      "entry": 159814,
+      "edge_loop_start": 160332,
+      "line_call": 160362,
+      "projection_producer": {
+        "entry": 159814,
+        "projection_call": 160320,
+        "explicit_xyz_word_stores": 36,
+        "rows": 12,
+        "stride": 10,
+        "receiver_span": [
+          89040,
+          89160
+        ],
+        "backing_allocation_or_intervening_async_preservation_proved": false
+      },
+      "source_span": [
+        160378,
+        160438
+      ],
+      "iterations": 15,
+      "word_reads_per_iteration": 2,
+      "ordinary_stack_and_saved_cursor_premise_required": true
+    },
+    {
+      "entry": 160438,
+      "edge_loop_start": 160956,
+      "line_call": 160986,
+      "projection_producer": {
+        "entry": 160438,
+        "projection_call": 160944,
+        "explicit_xyz_word_stores": 36,
+        "rows": 12,
+        "stride": 10,
+        "receiver_span": [
+          89040,
+          89160
+        ],
+        "backing_allocation_or_intervening_async_preservation_proved": false
+      },
+      "source_span": [
+        160378,
+        160438
+      ],
+      "iterations": 15,
+      "word_reads_per_iteration": 2,
+      "ordinary_stack_and_saved_cursor_premise_required": true
+    }
+  ],
+  "new_code_admission": false,
+  "ship_identity_or_global_alias_closure_proved": false,
+  "retained_profile": {
+    "cpu_word_reads": 61,
+    "complete_ordered_thirty_word_scans": 2,
+    "additional_read_address": 160378,
+    "additional_read_purpose_proved": false,
+    "all_read_values_match_pinned_source": true,
+    "recorded_writes": 0,
+    "unknown_directions": 0,
+    "all_time_constness_proved": false,
+    "slot_frames": [
+      {
+        "frame": 6294,
+        "partial": true,
+        "slots_sha256": "2d4bce066eac9a7f989c934780d84ccdd3f85e3e05974c6717f3644792233337",
+        "slots_bytes": 1705224
+      },
+      {
+        "frame": 6295,
+        "partial": false,
+        "slots_sha256": "6688a753f7d18423c7866cb4ad4a9fa746eadfc69edd6ce8f373a2a81cfac2d3",
+        "slots_bytes": 1705224
+      },
+      {
+        "frame": 6296,
+        "partial": false,
+        "slots_sha256": "5ddd641b7ca5bc412451dc2853ac44a74a7ebb0dcf3aa2d7d0504598f67ce5ac",
+        "slots_bytes": 1705224
+      },
+      {
+        "frame": 6297,
+        "partial": false,
+        "slots_sha256": "43c5ec9db4960d5704f8031f72a5ab4058c7610bd67c5500d01763de33f25695",
+        "slots_bytes": 1705224
+      }
+    ]
+  },
+  "source_snapshot_revision": "2b80333f226489ba29fc32e9a5022930ff63c7ec9286925dd4828351dd8ccf35",
+  "reconstruction": {
+    "member": "main",
+    "revision": "cac7966e8ee8a8a8ceec4d15278798828c017838c7789da5c7485b60a97ff822",
+    "scoped_actions_added": 10,
+    "record_arrays_added": 2,
+    "record_count": 25,
+    "record_bytes": 180,
+    "helper_names_added": 3,
+    "per_cell_manual_references_added": 0,
+    "code_entry_seeds_added": 0,
+    "generated_loop_labels_retained": 2,
+    "assets": 37,
+    "asset_bytes_unchanged": true,
+    "all_prior_journal_prefixes_retained": true,
+    "boot_and_music5_journals_unchanged": true,
+    "game_execution_this_pass": false,
+    "edge_pair_count": 15,
+    "edge_pair_stride": 4,
+    "quad_face_count": 10,
+    "quad_face_stride": 12,
+    "existing_quad_type_unchanged": true,
+    "code_entry_seeds_unchanged": true,
+    "manual_runtime_address_refs_unchanged": true,
+    "record_types": [
+      {
+        "name": "ProjectedEdgeOffsetPair",
+        "count": 15,
+        "stride": 4,
+        "field_types": [
+          "WORD",
+          "WORD"
+        ]
+      },
+      {
+        "name": "QuadFaceRecord",
+        "count": 10,
+        "stride": 12,
+        "field_types": [
+          "UWORD",
+          "UWORD",
+          "UWORD",
+          "UWORD",
+          "UWORD",
+          "UWORD"
+        ]
+      }
+    ],
+    "shared_data_anchors_named": 2
+  },
+  "quad_faces": {
+    "caller_counter_word": 9,
+    "reader": 104484,
+    "producer": {
+      "entry": 159188,
+      "projection_call": 159676,
+      "explicit_xyz_word_stores": 36,
+      "rows": 12,
+      "stride": 10,
+      "receiver_span": [
+        89040,
+        89160
+      ],
+      "backing_allocation_or_intervening_async_preservation_proved": false
+    },
+    "faces": {
+      "record_type": "QuadFaceRecord",
+      "records": 10,
+      "stride": 12,
+      "source_span": [
+        159694,
+        159814
+      ],
+      "data_sha256": "bd594a9964b154aaefef5d4a67852d35409884ed35928ad29f042915f43e3df1",
+      "projection_stride": 10,
+      "projection_max_row_offset": 110,
+      "style_count_bound": 32,
+      "all_time_constness_proved": false
+    },
+    "premise": "Ordinary unchanged caller/reader and stack; no asynchronous input mutation"
+  },
+  "verification": {
+    "revision": "cac7966e8ee8a8a8ceec4d15278798828c017838c7789da5c7485b60a97ff822",
+    "members": {
+      "boot": {
+        "bytes": 4000,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "source": "boot.s",
+        "vasm_exact": true
+      },
+      "main": {
+        "bytes": 489472,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "source": "main.s",
+        "vasm_exact": true
+      },
+      "music-5": {
+        "bytes": 29578,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "source": "music-5.s",
+        "vasm_exact": true
+      },
+      "music-9": {
+        "bytes": 50000,
+        "kind": "assembled_owner_slice",
+        "offset": 358400,
+        "owner": "main",
+        "separate_analysis_owner": false,
+        "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50"
+      }
+    },
+    "deterministic_regeneration": {
+      "boot": {
+        "files": 7,
+        "whole_source_package_exact": true
+      },
+      "main": {
+        "files": 41,
+        "whole_source_package_exact": true
+      },
+      "music-5": {
+        "files": 10,
+        "whole_source_package_exact": true
+      }
+    },
+    "placement_coverage_complete": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "regenerated_sectors": 287,
+    "independent_redecode": true,
+    "original_and_rebuilt_ipf_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "whole_ipf_exact": true,
+    "unchanged_assets": 37,
+    "runtime_this_pass": "not performed; existing natural-control sidecars reused",
+    "focused_tests_passed": 56,
+    "broad_tests_passed": 1964,
+    "separately_reproduced_baseline_failure": "tests/test_scoped_scalar_arrays.py::test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "broad_deselected": [
+      "tests/test_foft_resource5.py::test_review_plan_is_inert_and_qualified_prefix_remains_owner_scoped",
+      "tests/test_scoped_scalar_arrays.py::test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]"
+    ],
+    "historical_alias_org_baseline": "not rerun or changed"
+  },
+  "publication_recipe": {
+    "fact_manifest_sha256": "dd72c922142a47fd72b58c5d777b1d349367dbf66d861b825353af9ade952184",
+    "fresh_materialization_and_derived_checkpoints_exact": true,
+    "normal_entry_points_tested": [
+      "Restore inspect/interpret_batch/verify",
+      "exports build.py"
+    ]
+  }
+}

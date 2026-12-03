@@ -79,14 +79,15 @@ one allocation, record stride or lifetime.
 | Exact old-tail replay and first subsequent producer attribution | Every later count/backup writer; IRQ stack effects, arbitrary indexed writes, active DMA quiescence and hardware-visible output |
 
 Another broad trace of the same invocation would not settle those general
-premises. The next concrete source improvement is the **shared 15-pair edge list
-at `$2727A..$272B6`** and its two accepted geometry consumers at
-`$27246..$27278` and `$274B6..$274E8`. It remains a mixture of anonymous WORD runs in the export, although
-both consumers load two row-offset WORDs, save A6/D7 around the line call and
-iterate fifteen times. Inspect the normal scoped data catalog, preserve the
-original WORD leaves and independent boundaries, and use the existing checked
-record/list representation if compatible. Do not invent a ship identity,
-code entry or per-cell pointer override to clear this source gap.
+premises. The [following auxiliary geometry source unit](foft-auxiliary-model-geometry.md)
+now reconstructs the **15-pair list at `$2727A..$272B6`**, the **ten quads at
+`$26FCE..$27046`**, their admitted readers and the receiver's three geometry
+sections through normal scoped declarations. The encoded vertex/endpoint
+indices are scalar projected-row byte offsets. The next
+unreconstructed auxiliary receiver is `fShip_29b16`, with explicit object-field
+writers at `$2A0D4` and `$2DED4`; a qualified normal call must establish its
+entry before native admission. No ship identity or general callback closure
+follows from the immediate LONG values alone.
 
 ## Verification and reproduction
 

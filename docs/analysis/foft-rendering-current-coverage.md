@@ -81,8 +81,27 @@ and nine 28-byte scale blocks. Retained original profiles contain exactly 126
 scale WORD writes and 40 ordered point WORD writes, matching all five selected
 quads from the captured inputs. This completes the ordinary sample's local
 scale/face-to-raster chain without asserting general callback or IRQ purity.
-The next concrete source unit is the shared fifteen edge pairs at `$2727A`,
-currently emitted as anonymous WORD runs, and their two recognized consumers.
+The [auxiliary model geometry source unit](foft-auxiliary-model-geometry.md)
+now gives that 60-byte span one `ProjectedEdgeOffsetPair[15]` declaration, and reuses the
+existing `QuadFaceRecord[10]` for the same renderer's separate 120-byte face stream. Two shared
+data anchors join both arrays to their readers. The three geometry sections
+have distinct twelve-row XYZ producers that reuse the same temporary projection
+window. Both edge sections read the same bounded scalar row offsets and call
+the common four-plane line clipper; the face section supplies count-minus-one
+nine and its exact anchor to the polygon reader. Three helper names expose
+the receiver's two possible section orders without assigning a ship identity. Original WORD leaves, old
+journals and all assets are retained. Runtime helper aliases do not substitute
+for explicit source-global owners: the two generated loop labels remain.
+This closes the sampled ordinary receiver's known face/edge source family;
+it does not turn bounded transfers into global callback/IRQ alias exclusion.
+
+The next concrete auxiliary-model gap is `fShip_29b16`. Accepted writers at
+`$2A0D4` and `$2DED4` store that LONG value into object field +16, but the
+receiver remains raw. A normal qualified model-header/packed-view witness
+can establish which actual call reaches it before any native code promotion;
+those stores alone do not admit code or prove count bounds. Broad writable
+callback sets, active interrupt/device effects and continuous scratch lifetimes
+remain distinct obligations, not reasons to repeat this completed receiver.
 
 The [count ownership map](foft-scenery-count-ownership.md) now separates the
 eight named direct count stores, input N, the ordering cursor, reloaded M,
