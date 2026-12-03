@@ -286,3 +286,13 @@ kept separate from the unretained low-WORD bus event. This closes the note-setup
 question for one natural first note, not broader pattern/map bounds, callback
 closure, continuous alias exclusion or audible output. The next source-to-runtime
 link is the mutable instrument map and 71-byte track prefix into this caller.
+
+The [bank-5 map/track/note producer](foft-bank5-map-track-note.md) now adds seven
+natural stops to that first-note route. It checks selected map index 5 → LONG
+byte offset 20 → header `$596A8`, complete typed 71-byte track prefixes, stored
+and reloaded header, note snapshot, unsigned volume arithmetic and tail-branch
+arguments. The original 35 anchors and captures repeat exactly. Split-read
+projection reuses the existing capture budget and changes no output bytes. The
+next distinct replacement-bank branch is looped-voice repeat setup at
+`$58420`/`$58456`/`$58458`; broader mutable-map writes, pattern domains and
+audible drain remain open rather than inferred from this first-note chain.

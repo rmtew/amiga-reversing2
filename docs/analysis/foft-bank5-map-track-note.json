@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "kind": "foft_bank5_map_track_note_observation",
+  "scope": "one_natural_first_pattern_instrument_and_note",
+  "note_setup": {
+    "schema_version": 1,
+    "kind": "foft_bank5_note_start_observation",
+    "scope": "one_natural_first_pattern_note",
+    "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+    "recipe_sha256": "cff045c08dc1a887b6bad2a3f16417985562c9cdb3de76d55c7a8db00cf444b7",
+    "phases_hit": 42,
+    "member_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+    "load_epoch": 1,
+    "receiver": {
+      "layout_id": "foft-bank5-voices",
+      "type_name": "Bank5Voice",
+      "binding_id": "foft-bank5-voices:0:160:custom_struct:Bank5Voice",
+      "record_index": 0,
+      "record_count": 4,
+      "stride": 40,
+      "source_offset": 504,
+      "address": 360952,
+      "size": 40,
+      "scope": "declared_record_match",
+      "allocation_lifetime_proved": false
+    },
+    "instrument": {
+      "layout_id": "foft-bank5-instruments",
+      "type_name": "AudioInstrument",
+      "binding_id": "foft-bank5-instruments:0:196:custom_struct:AudioInstrument",
+      "record_index": 6,
+      "record_count": 7,
+      "stride": 28,
+      "source_offset": 5800,
+      "address": 366248,
+      "size": 28,
+      "scope": "declared_record_match",
+      "allocation_lifetime_proved": false
+    },
+    "receiver_schema_sha256": "ea7692af5ddf9d3a53c671aee4a1bedc7d2078d3bca1695b5f9c0064a05664b3",
+    "instrument_schema_sha256": "12c914b2d9089b5194a945685809f74c31a0e49de90e534a5d5ac195956558dc",
+    "sample": {
+      "runtime_base": 385696,
+      "source_offset": 25248,
+      "size": 4328,
+      "asset_name": "bank5Sample5",
+      "sha256": "6ff74fe9b54b886960a6a15eb6c2cdbf0ea40757fb3b162cf47575c31dd11b1f"
+    },
+    "voice_after": {
+      "dma_mask": 1,
+      "irq_mask": 128,
+      "custom_offset": 160,
+      "playback_phase": 2,
+      "base_period": 530,
+      "period_slide_offset": 0,
+      "period_modulation_offset": 0,
+      "volume": 255,
+      "hold_ticks": 144,
+      "update_callback": 361584,
+      "instrument_pointer": 366248
+    },
+    "return_frame": {
+      "cpu": "68000",
+      "pattern_return_pc": 365026,
+      "parent_return_pc": 67872,
+      "entry_sp": 45952,
+      "frame_sp": 45950,
+      "returned_sp": 45956,
+      "saved_sr": 8980,
+      "restored_sr": 8980,
+      "all_retained_frame_samples_match": true,
+      "continuous_preservation_proved": false,
+      "other_cpu_frame_formats_verified": false
+    },
+    "paula_publication": {
+      "actual_source_qualified_accesses": [
+        {
+          "pc": 361148,
+          "addr": 14676128,
+          "size": 2,
+          "value": 5,
+          "cck": 194751823
+        },
+        {
+          "pc": 361150,
+          "addr": 14676132,
+          "size": 2,
+          "value": 2164,
+          "cck": 194751835
+        }
+      ],
+      "complete_lc_readback_matches": true,
+      "length_readback_matches": true,
+      "both_lc_bus_words_independently_observed": false,
+      "dma_fetch_or_audible_output_verified": false
+    },
+    "all_note_or_callback_paths_closed": false,
+    "disk_verification_claimed": false
+  },
+  "track": {
+    "layout_id": "foft-bank5-track-prefix-0",
+    "type_name": "Bank5PatternTrackPrefix",
+    "binding_id": "foft-bank5-track-prefix-0:0:71:custom_struct:Bank5PatternTrackPrefix",
+    "record_index": 0,
+    "record_count": 1,
+    "stride": 71,
+    "source_offset": 3830,
+    "address": 364278,
+    "size": 71,
+    "scope": "declared_record_match",
+    "allocation_lifetime_proved": false
+  },
+  "track_schema_sha256": "1686c7a1501ee13501f90b4a3a2607bbd91b2208089cf030bd7a0dc36ec6e36b",
+  "track_record_samples": {
+    "note_map_index": "4e32a204a481a3ede464a3a8442c8014409e37cd16eb2e9172a5ab1abe84f5e0",
+    "note_offset_index": "4e32a204a481a3ede464a3a8442c8014409e37cd16eb2e9172a5ab1abe84f5e0",
+    "note_header_resolved": "4e32a204a481a3ede464a3a8442c8014409e37cd16eb2e9172a5ab1abe84f5e0",
+    "note_header_saved": "69c3719a6e35f08de858a1b6abfaa385b3d54312bcfe2f20033587d65a953fdb",
+    "note_track_header_reload": "cf88ed3e95d5a1cc290128de4c88ced73016c157e9455ebe49a59f9f07c25f90",
+    "note_track_header_loaded": "cf88ed3e95d5a1cc290128de4c88ced73016c157e9455ebe49a59f9f07c25f90",
+    "note_parameters_ready": "bdd336b42a7e8979f0c6af069fccfe05c89e5ca817512bfdcc334ee5ae3bf774",
+    "note_start_entry": "bdd336b42a7e8979f0c6af069fccfe05c89e5ca817512bfdcc334ee5ae3bf774"
+  },
+  "producer": {
+    "map_address": 364565,
+    "initialized_map_extent": 32,
+    "observed_map_index": 5,
+    "observed_map_byte_and_long_byte_offset": 20,
+    "instrument_offset_table_address": 366048,
+    "logical_offset_entry": 5,
+    "offset_table_sha256": "dea53f994ba3467ad872008d94f89f2b86be9538fe9b2cd0f42e88ed91f71ffc",
+    "resolved_header": 366248,
+    "stored_reloaded_note_header_agree": true,
+    "tail_branch_selected_fields_and_registers_match": true,
+    "note": 6,
+    "hold_ticks": 144,
+    "volume": {
+      "header_base": 64,
+      "track_scale": 65535,
+      "unsigned_product": 4194240,
+      "swapped": 4290773055,
+      "rotated_d2": 4278190335,
+      "stored_word": 255
+    },
+    "all_map_writers_or_pattern_indices_bounded": false,
+    "continuous_preservation_proved": false
+  },
+  "tail_branch_full_record_samples_match": true,
+  "audible_output_verified": false,
+  "disk_verification_claimed": false,
+  "repeatability": {
+    "common_phase_positions_exact": 35,
+    "prior_register_custom_and_memory_captures_exact": 35,
+    "position_fields": [
+      "pc",
+      "frame",
+      "cck",
+      "hpos",
+      "vpos",
+      "retired_instructions"
+    ],
+    "claim": "Only retained anchors and captures; no continuous or audible parity.",
+    "original_result_sha256": "b27a3ca87c69badfb4e1a067cd6a486ded4f97ee90051679325f2dc2f3033d2a",
+    "producer_result_sha256": "2d24adbddc4ba8fa220f72541845710da27c55e024dd05053ca67eaa3d4fbd75"
+  }
+}

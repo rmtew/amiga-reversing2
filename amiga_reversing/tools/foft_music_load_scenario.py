@@ -172,14 +172,48 @@ def build_note_start_scenario():
     return result
 
 
+def build_note_producer_scenario():
+    """Join a naturally selected mutable-map entry to the complete track prefix."""
+    result = build_note_start_scenario()
+    prefix_reads = [{'base_register': 'a4', 'offset': offset, 'size': size}
+                    for offset, size in ((0, 64), (64, 7))]
+    entry = next(p for p in result['phases'] if p['name'] == 'note_start_entry')
+    entry['capture']['memory_reads'].extend(copy.deepcopy(prefix_reads))
+    additions = []
+    for name, pc in (
+        ('note_map_index', 0x593D4), ('note_offset_index', 0x593DC),
+        ('note_header_resolved', 0x593E0), ('note_header_saved', 0x593E4),
+        ('note_track_header_reload', 0x59394), ('note_track_header_loaded', 0x59398),
+        ('note_parameters_ready', 0x593B4),
+    ):
+        item = copy.deepcopy(entry)
+        item.update(name=name, breakpoint_stable_key=f's0:{pc-0x58000:08X}:instruction')
+        reads = copy.deepcopy(prefix_reads)
+        if pc in (0x593D4, 0x593DC):
+            reads.append({'base_register': 'a0', 'offset': 0, 'size': 32})
+        elif pc in (0x593E0, 0x593E4, 0x59398, 0x593B4):
+            reads.append({'base_register': 'a0', 'offset': 0, 'size': 28})
+        item['capture']['memory_reads'] = reads
+        if pc != 0x593D4:
+            item['avoid_breakpoint_stable_keys'] = [
+                's0:000013D4:instruction', 's0:00000298:instruction']
+        additions.append(item)
+    index = result['phases'].index(entry)
+    result['phases'][index:index] = additions
+    result.update(identifier='foft-original-music-five-note-producer',
+        description='Normal bank-5 mutable instrument-map selection through a complete two-read 71-byte track prefix, header reload, note parameters, LC/LEN and normal 68000 return. No state injection or all-pattern bound claim.')
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--stage', choices=('load', 'voice', 'voice-dma', 'note-start'), default='load')
+    parser.add_argument('--stage', choices=('load', 'voice', 'voice-dma', 'note-start', 'note-producer'), default='load')
     args = parser.parse_args()
     scenario = {'load': build_scenario, 'voice': build_voice_scenario,
                 'voice-dma': build_voice_dma_scenario,
-                'note-start': build_note_start_scenario}[args.stage]()
+                'note-start': build_note_start_scenario,
+                'note-producer': build_note_producer_scenario}[args.stage]()
     args.output.write_text(json.dumps(scenario, indent=2)+'\n')
 
 

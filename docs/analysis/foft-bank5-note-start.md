@@ -53,7 +53,8 @@ all retained masked stages agree. The frame is unchanged at every retained
 setup stop through RTE `$58358`. Actual return reaches `$591E2` with SP `$B384`
 and SR restored exactly to `$2314`; the next stack LONG is the enclosing
 `$10920` return. This is a synthetic SR/PC frame used for an ordinary call,
-not an observed hardware exception at `Bank5StartVoice`.
+not an observed hardware exception at `Bank5StartVoice`. It returns inside the
+tracker's IRQ3 path, separately from the outer foreground interrupt return.
 
 The receipt does not assert continuous preservation between samples, other
 callers/callback values, or the different 68010+ exception-frame format. This
@@ -85,7 +86,7 @@ rejects incorrect PC/member/epoch, frame, writer, width, value or readback.
 The next substantive producer gap is the mutable instrument map at
 `$593CA..$593E4`, the stored track header at +14 and its reload at `$59394`,
 followed by the note-tail parameters. The accepted `Bank5PatternTrackPrefix`
-is 71 bytes; the current record projector supports one read of at most 64.
+is 71 bytes; at that checkpoint the record projector supported one read of at most 64.
 The normal CLI already supports sixteen bounded reads, so a checked complete
 multi-read projection can address this representation gap without changing
 runtime permissions or guessing a shorter type. Unknown map writes and broader
@@ -104,3 +105,7 @@ The affected suite passes 1,640 cases, with two optional skips and the previousl
 recorded absent-plan test excluded:
 `tests/test_foft_resource5.py::test_review_plan_is_inert_and_qualified_prefix_remains_owner_scoped`.
 The older scalar-footprint and alias/ORG baseline issues are not claimed fixed.
+
+The [subsequent producer observation](foft-bank5-map-track-note.md) now closes
+that immediate map/header/note-tail chain for one natural first note, using the
+checked split-read projector. Broader mutable-map and pattern bounds remain open.

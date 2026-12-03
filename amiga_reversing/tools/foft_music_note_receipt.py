@@ -106,7 +106,11 @@ def publication_evidence(by_name, sha, sample, length):
 
 
 def summarize(document, recipe_bytes, owner, member_path):
-    load = _summarize(document, recipe_bytes, build_note_start_scenario(), 0x11AE)
+    return _summarize_note(document, recipe_bytes, owner, member_path, build_note_start_scenario())
+
+
+def _summarize_note(document, recipe_bytes, owner, member_path, expected_recipe):
+    load = _summarize(document, recipe_bytes, expected_recipe, 0x11AE)
     runner = document['runner']
     catalog = MemberRecordCatalog(owner, 'music-5', member_path, revision=runner['revision'])
     by_name = {p['name']: p for p in runner['observation']['scenario']['phases']}

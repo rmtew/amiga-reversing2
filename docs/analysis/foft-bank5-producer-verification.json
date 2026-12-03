@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "kind": "foft_bank5_producer_evidence_verification",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "framework_commit": "1f375a9ad377881291e84a694700fb350bfc5126",
+  "reconstruction_receipt": "foft-bank5-note-verification.json",
+  "reconstruction_receipt_revision_still_current": true,
+  "source_packages_and_assets_changed": false,
+  "target_exports_changed": false,
+  "fresh_reconstruction_in_this_turn": {
+    "deterministic_packages_exact": {
+      "boot": {
+        "files": 7,
+        "whole_source_package_exact": true
+      },
+      "main": {
+        "files": 41,
+        "whole_source_package_exact": true
+      },
+      "music-5": {
+        "files": 10,
+        "whole_source_package_exact": true
+      }
+    },
+    "native_and_vasm_exact": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "regenerated_sectors": 287,
+    "whole_ipf_exact": true,
+    "ipf_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "private_verifier_result_sha256": "1cbeb77e56209d8e3c7ae8c5e526a94d084823e2a3b1953ebf9afaba3fbd3896"
+  },
+  "unchanged_incbin_assets_checked": 37,
+  "normal_public_target_builds_exact": true,
+  "producer_anchors_hit": 42,
+  "prior_anchors_and_captures_exact": 35,
+  "original_media_execution_only": true,
+  "rebuilt_media_execution_verified": false,
+  "audible_output_verified": false,
+  "tests": {
+    "passed": 1668,
+    "optional_skipped": 2,
+    "preexisting_missing_plan_excluded": 1,
+    "excluded_test": "tests/test_foft_resource5.py::test_review_plan_is_inert_and_qualified_prefix_remains_owner_scoped",
+    "historical_scalar_footprint_and_alias_org": "not fixed or reclassified by this pass"
+  },
+  "private_producer_result_sha256": "2d24adbddc4ba8fa220f72541845710da27c55e024dd05053ca67eaa3d4fbd75"
+}
