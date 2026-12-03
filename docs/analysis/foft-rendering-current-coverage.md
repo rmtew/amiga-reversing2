@@ -62,6 +62,19 @@ matching endpoint hashes. The post-profile paused endpoint includes an explicitl
 This closes recorded-slot write exclusion, not global alias,
 current-vector, target-set, table-constness or hardware behavior obligations.
 
+The [face/span and specific-tail follow-up](foft-face-span-tail.md) now qualifies
+all ten live face records, twelve projected rows and the full initialized
+2,560-byte span table at the shared reader. A later normal replay records the
+exact previously missing interval: sixteen view WORD writes and one count
+WORD write, after the actual callback return; no backup transfer in that
+interval. The overlapping full-slot suffix is identical across three runs.
+This closes that sample/recording gap while demonstrating why endpoint equality
+must not be promoted into continuous next-frame preservation. A separate
+source-qualified watch identifies the first later write as `$2A6D2`, the next
+`BuildPackedObjectViewRecords` invocation writing row 0 from state slot 3.
+This closes the first reuse attribution; other subsequent writers and broader
+mutable/IRQ domains remain distinct obligations.
+
 The [count ownership map](foft-scenery-count-ownership.md) now separates the
 eight named direct count stores, input N, the ordering cursor, reloaded M,
 small backup and outer scenery window. It rechecks the existing source

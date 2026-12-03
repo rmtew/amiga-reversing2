@@ -130,20 +130,20 @@ def callback_buffer_evidence(call, returned):
         'continuous_preservation_or_global_bound_proved': False}
 
 
-def raster_interval_evidence(call):
+def profile_interval_evidence(call, expected_ranges, *, scope):
     """Retain complete range counts, never turn a profile into a callee summary."""
     trace = call['chip_bus_trace']
-    expected = {'frames': 4, 'wait_seconds': 30, 'ranges': RASTER_TRACE_RANGES,
+    expected = {'frames': 4, 'wait_seconds': 30, 'ranges': expected_ranges,
                 'retired_coverage': True}
     if (trace.get('status') != 'captured' or trace.get('requested_trace') != expected
-            or trace.get('ranges') != RASTER_TRACE_RANGES):
+            or trace.get('ranges') != expected_ranges):
         raise ValueError('Raster interval is not the exact captured four-range profile')
     profile, coverage = trace['profile'], trace['retired_coverage']
     windows = coverage['windows']
     if (len(profile['frames']) != 4 or len(windows) != 4
             or coverage['runtime_binding']['payload_sha256'] != CONTRACT.sources[1].sha256
             or [(w['name'], w['address'], w['size']) for w in windows] !=
-            [(r['name'], r['address'], r['length']) for r in RASTER_TRACE_RANGES]):
+            [(r['name'], r['address'], r['length']) for r in expected_ranges]):
         raise ValueError('Raster profile owner, windows or frame coverage differs')
     counts = profile['counts']
     start, stop = trace['start_event'], trace['stop_event']
@@ -151,7 +151,7 @@ def raster_interval_evidence(call):
     if (any(type(n) is not int or n < 0 for n in retired)
             or retired[1] - retired[0] < coverage['total_retired']):
         raise ValueError('Raster profile retirement bounds differ')
-    return {'scope': 'bounded_profile_from_original_jsr_including_following_execution',
+    return {'scope': scope,
         'draw_bank_at_call': int.from_bytes(_literal(call, 0x16E2, 4), 'big'),
         'draw_bank_after_interval': int.from_bytes(_literal(trace, 0x16E2, 4), 'big'),
         'draw_count_before_after_interval': [int.from_bytes(_literal(p, 0x4E726, 2), 'big')
@@ -176,6 +176,11 @@ def raster_interval_evidence(call):
         'endpoint_snapshots_are_not_exact_profile_boundaries': True,
         'exact_callback_exit_captured': False,
         'callee_only_continuous_preservation_or_global_bound_proved': False}
+
+
+def raster_interval_evidence(call):
+    return profile_interval_evidence(call, RASTER_TRACE_RANGES,
+        scope='bounded_profile_from_original_jsr_including_following_execution')
 
 
 def producer_relation(phases, records):
@@ -239,12 +244,10 @@ def producer_relation(phases, records):
         'global_count_bound_or_continuous_preservation_proved': False}
 
 
-def summarize(document, recipe_bytes, owner, member_path, *, aligned=False, extra_pitch=0,
-              observe_entry=False, capture_buffers=False, trace_raster=False):
+def qualify_original_recipe(document, recipe_bytes, expected_recipe, owner, member_path):
+    """Qualify an explicitly selected FoFT recipe and its actual retained phases."""
     recipe = json.loads(recipe_bytes)
-    if recipe != build_scenario(aligned=aligned, extra_pitch=extra_pitch,
-                               observe_entry=observe_entry, capture_buffers=capture_buffers,
-                               trace_raster=trace_raster):
+    if recipe != expected_recipe:
         raise ValueError('Object receipt requires its exact normal-control recipe')
     runner = document['runner']
     phases = runner.get('observation', {}).get('scenario', {}).get('phases', [])
@@ -276,6 +279,14 @@ def summarize(document, recipe_bytes, owner, member_path, *, aligned=False, extr
         if p['name'].startswith('object_') and not p['name'].startswith('object_pitch_'):
             c._qualify(p)
         observed[p['name']] = p
+    return c, observed, runner
+
+
+def summarize(document, recipe_bytes, owner, member_path, *, aligned=False, extra_pitch=0,
+              observe_entry=False, capture_buffers=False, trace_raster=False):
+    c, observed, runner = qualify_original_recipe(document, recipe_bytes,
+        build_scenario(aligned=aligned, extra_pitch=extra_pitch, observe_entry=observe_entry,
+                       capture_buffers=capture_buffers, trace_raster=trace_raster), owner, member_path)
     required = ('object_builder_entry', 'object_pointer_copy', 'object_model_reload', 'object_model_loaded',
                 'object_header_word0', 'object_header_word1', 'object_header_word2', 'object_header_written')
     if any(name not in observed for name in required):

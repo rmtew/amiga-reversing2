@@ -1,0 +1,866 @@
+{
+  "kind": "foft_face_span_tail_evidence_v1",
+  "revision": "2b80333f226489ba29fc32e9a5022930ff63c7ec9286925dd4828351dd8ccf35",
+  "framework_commit": "0e47b9870efdd27ff8de461d26b6e2e55eea31d1",
+  "input_main_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "natural_face_input": {
+    "recipe_sha256": "172636bbac56fef595909305b1639f1b5d9340e1b0e80edf26dbc90c128f765c",
+    "observed_phases": 321,
+    "actual_model_entry": {
+      "scope": "sampled_actual_indirect_target_entry",
+      "pc": 159100,
+      "source_offset": 157052,
+      "root_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "entry_sp": 45958,
+      "pushed_return_pc": 59408,
+      "target_window_sha256": "62ae3b619b6a35986e9c783b1da722b6948b831b14a8c820d6c94732fc432aff",
+      "target_window_size": 64,
+      "actual_return_stack_write": {
+        "pc": 59406,
+        "addr": 45958,
+        "size": 4,
+        "value": 59408
+      },
+      "entry_frame": 6293,
+      "entry_cck": 447184882,
+      "one_instruction_retired": true,
+      "code_admission": false,
+      "all_targets_or_continuous_preservation_proved": false
+    },
+    "face_return_word": 159182,
+    "face_records": {
+      "bytes": 120,
+      "count": 10,
+      "vertex_count_histogram": {
+        "4": 10
+      },
+      "sha256": "bd594a9964b154aaefef5d4a67852d35409884ed35928ad29f042915f43e3df1"
+    },
+    "projection_source_contract": {
+      "entry": 64830,
+      "caller_initial_D0_word": 110,
+      "row_offsets": [
+        110,
+        100,
+        90,
+        80,
+        70,
+        60,
+        50,
+        40,
+        30,
+        20,
+        10,
+        0
+      ],
+      "screen_word_stores_if_completed": 24,
+      "receiver_span": [
+        89040,
+        89160
+      ],
+      "premises": [
+        "The checked caller supplies D0.W=110",
+        "Ordinary execution; no intervening register/base/code changes",
+        "Division and returns complete without an exception"
+      ],
+      "general_caller_bound_or_exception_effects_closed": false
+    },
+    "projection_sample": {
+      "rows_checked": 12,
+      "stride": 10,
+      "sha256": "cc5c49adab3eab94beecf9f5ab7542e92c6270eeb2e5e0fe207f2231c8f8c4e6",
+      "z_range": [
+        696,
+        824
+      ],
+      "screen_x_range": [
+        219,
+        277
+      ],
+      "screen_y_range": [
+        52,
+        73
+      ],
+      "allocation_or_all_caller_bounds_proved": false
+    },
+    "span_initializer": {
+      "entry": 102644,
+      "rows": 320,
+      "stride": 8,
+      "written_word_offsets": [
+        0,
+        2,
+        4
+      ],
+      "skipped_word_offset": 6,
+      "current_table_constness_or_padding_meaning_proved": false
+    },
+    "span_hashes": {
+      "kind": "paused_source_window_hashes",
+      "scope": "paused_snapshot_only",
+      "runtime_binding": {
+        "base": 2048,
+        "size": 489472,
+        "source_start": 0,
+        "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+      },
+      "windows": [
+        {
+          "name": "faces",
+          "address": 159694,
+          "size": 120,
+          "source_start": 157646,
+          "source_sha256": "bd594a9964b154aaefef5d4a67852d35409884ed35928ad29f042915f43e3df1",
+          "observed_sha256": "bd594a9964b154aaefef5d4a67852d35409884ed35928ad29f042915f43e3df1",
+          "matches_source": true
+        },
+        {
+          "name": "spans",
+          "address": 100084,
+          "size": 2560,
+          "source_start": 98036,
+          "source_sha256": "8ce8ba8e726ee8925e6560d86ac35be1097691d1cfac888e6bd20e804ea9eb15",
+          "observed_sha256": "247445d18d46e0e18757c2ee94d953ee3c6e96d4dd156061b492d24c84c548e5",
+          "matches_source": false
+        },
+        {
+          "name": "view_and_backup",
+          "address": 59414,
+          "size": 1024,
+          "source_start": 57366,
+          "source_sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+          "observed_sha256": "ea221c136da855da8599d0619e36151d53d4732fbcffdfd24d91407726643fcc",
+          "matches_source": false
+        },
+        {
+          "name": "draw_count",
+          "address": 321318,
+          "size": 2,
+          "source_start": 319270,
+          "source_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "observed_sha256": "b413f47d13ee2fe6c845b2ee141af81de858df4ec549a58b7970bb96645bc8d2",
+          "matches_source": false
+        }
+      ],
+      "continuous_preservation_or_runtime_ownership_proved": false
+    },
+    "span_matches_checked_initializer": true,
+    "gap_word_semantics_proved": false,
+    "all_input_bounds_or_continuous_lifetime_proved": false
+  },
+  "tail_recipe_sha256": "d13782270c1c3501080e490aeb2629111905c5f3d6e8051f2b5e2717f7ed0a85",
+  "normal_return": {
+    "return_pc": 59408,
+    "saved_frame_sha256": "fef01ad1c2ffd5433972805ed3ba4f88be6108945d3cbaf7552e345f7ab241cc",
+    "saved_frame_equal_at_return": true,
+    "count_samples_before_after": {
+      "0x4f218": [
+        12,
+        12
+      ],
+      "0x2f094": [
+        12,
+        12
+      ],
+      "0x4e726": [
+        1,
+        1
+      ]
+    },
+    "receiver_register_samples": {
+      "a0": [
+        59414,
+        485832
+      ],
+      "a1": [
+        159100,
+        89040
+      ],
+      "a7": [
+        45962,
+        45962
+      ]
+    },
+    "outer_movem_restore_independently_observed": false,
+    "backup_preservation_across_callback_observed": false
+  },
+  "bank_flip": {
+    "writer_stable_key": "s0:0000AC30:instruction",
+    "writer_pc": 46128,
+    "source_offset": 44080,
+    "bank_before_after": [
+      0,
+      32768
+    ],
+    "observed_bus_width": 2,
+    "observed_bus_address": 5860,
+    "write_cck": 447339444,
+    "paused_pc": 46138,
+    "paused_cck": 447339446
+  },
+  "face_profile": {
+    "scope": "recorded_face_reader_profile",
+    "draw_bank_at_call": 0,
+    "draw_bank_after_interval": 32768,
+    "draw_count_before_after_interval": [
+      1,
+      1
+    ],
+    "ranges": [
+      {
+        "name": "faces",
+        "address": 159694,
+        "length": 120
+      },
+      {
+        "name": "spans",
+        "address": 100084,
+        "length": 2560
+      },
+      {
+        "name": "view_and_backup",
+        "address": 59414,
+        "length": 1024
+      },
+      {
+        "name": "draw_count",
+        "address": 321318,
+        "length": 2
+      }
+    ],
+    "counts": [
+      {
+        "range": "draw_count",
+        "engine": "cpu",
+        "access": "read",
+        "transfers": 2
+      },
+      {
+        "range": "draw_count",
+        "engine": "cpu",
+        "access": "write",
+        "transfers": 1
+      },
+      {
+        "range": "faces",
+        "engine": "cpu",
+        "access": "read",
+        "transfers": 75
+      },
+      {
+        "range": "spans",
+        "engine": "cpu",
+        "access": "read",
+        "transfers": 192
+      },
+      {
+        "range": "view_and_backup",
+        "engine": "cpu",
+        "access": "read",
+        "transfers": 23
+      },
+      {
+        "range": "view_and_backup",
+        "engine": "cpu",
+        "access": "write",
+        "transfers": 16
+      }
+    ],
+    "frames": [
+      {
+        "frame": 6295,
+        "seconds": 126.10493234223172,
+        "retired": 9752,
+        "pc": "0x0001B36A",
+        "traced": true,
+        "partial": true,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "slots_sha256": "4c9c60dddc023e7a5d6608c4664f83ee5c600c5d9736a72c87ed49b3efc9a5ea",
+        "slots_bytes": 1705224,
+        "blit_count": 64
+      },
+      {
+        "frame": 6296,
+        "seconds": 126.12084569743395,
+        "retired": 10067,
+        "pc": "0x000583B6",
+        "traced": true,
+        "partial": false,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "slots_sha256": "5ddd641b7ca5bc412451dc2853ac44a74a7ebb0dcf3aa2d7d0504598f67ce5ac",
+        "slots_bytes": 1705224,
+        "blit_count": 16
+      },
+      {
+        "frame": 6297,
+        "seconds": 126.15322838708222,
+        "retired": 13682,
+        "pc": "0x0001B346",
+        "traced": true,
+        "partial": false,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "slots_sha256": "43c5ec9db4960d5704f8031f72a5ab4058c7610bd67c5500d01763de33f25695",
+        "slots_bytes": 1705224,
+        "blit_count": 4
+      },
+      {
+        "frame": 6298,
+        "seconds": 126.16943946747789,
+        "retired": 9467,
+        "pc": "0x0000D630",
+        "traced": true,
+        "partial": false,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "slots_sha256": "ff7d4c83978de415521d7fb6be093c2a0a5d56ca45d48de4bd6535a73b6a0cf0",
+        "slots_bytes": 1705224,
+        "blit_count": 0
+      }
+    ],
+    "matching_transfers": 309,
+    "omitted_matching_records": 0,
+    "critical_observed_writes": [
+      {
+        "range": "draw_count",
+        "engine": "cpu",
+        "access": "write",
+        "transfers": 1
+      },
+      {
+        "range": "view_and_backup",
+        "engine": "cpu",
+        "access": "write",
+        "transfers": 16
+      }
+    ],
+    "critical_unknown_directions": [],
+    "retired_windows": [
+      {
+        "name": "faces",
+        "address": 159694,
+        "size": 120,
+        "source_start": 157646,
+        "source_sha256": "bd594a9964b154aaefef5d4a67852d35409884ed35928ad29f042915f43e3df1",
+        "before_sha256": "bd594a9964b154aaefef5d4a67852d35409884ed35928ad29f042915f43e3df1",
+        "before_matches": true,
+        "after_sha256": "bd594a9964b154aaefef5d4a67852d35409884ed35928ad29f042915f43e3df1",
+        "after_matches": true,
+        "bus_writes": 0,
+        "bus_unknown_accesses": 0,
+        "retired_instructions": 0,
+        "distinct_pcs": 0,
+        "source_bytes_stable": true
+      },
+      {
+        "name": "spans",
+        "address": 100084,
+        "size": 2560,
+        "source_start": 98036,
+        "source_sha256": "8ce8ba8e726ee8925e6560d86ac35be1097691d1cfac888e6bd20e804ea9eb15",
+        "before_sha256": "247445d18d46e0e18757c2ee94d953ee3c6e96d4dd156061b492d24c84c548e5",
+        "before_matches": false,
+        "after_sha256": "247445d18d46e0e18757c2ee94d953ee3c6e96d4dd156061b492d24c84c548e5",
+        "after_matches": false,
+        "bus_writes": 0,
+        "bus_unknown_accesses": 0,
+        "retired_instructions": 0,
+        "distinct_pcs": 0,
+        "source_bytes_stable": false
+      },
+      {
+        "name": "view_and_backup",
+        "address": 59414,
+        "size": 1024,
+        "source_start": 57366,
+        "source_sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "before_sha256": "ea221c136da855da8599d0619e36151d53d4732fbcffdfd24d91407726643fcc",
+        "before_matches": false,
+        "after_sha256": "ea221c136da855da8599d0619e36151d53d4732fbcffdfd24d91407726643fcc",
+        "after_matches": false,
+        "bus_writes": 16,
+        "bus_unknown_accesses": 0,
+        "retired_instructions": 0,
+        "distinct_pcs": 0,
+        "source_bytes_stable": false
+      },
+      {
+        "name": "draw_count",
+        "address": 321318,
+        "size": 2,
+        "source_start": 319270,
+        "source_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "before_sha256": "b413f47d13ee2fe6c845b2ee141af81de858df4ec549a58b7970bb96645bc8d2",
+        "before_matches": false,
+        "after_sha256": "b413f47d13ee2fe6c845b2ee141af81de858df4ec549a58b7970bb96645bc8d2",
+        "after_matches": false,
+        "bus_writes": 1,
+        "bus_unknown_accesses": 0,
+        "retired_instructions": 0,
+        "distinct_pcs": 0,
+        "source_bytes_stable": false
+      }
+    ],
+    "retired_coverage_sha256": "283ec6e516467f8f90e0be54a7daf0718acab2570f66c94f0d127128f8d317c9",
+    "inside_retired": 42968,
+    "outside_retired": 0,
+    "arming_stop": {
+      "cck": 447215805,
+      "detail": "Breakpoint at $019824",
+      "frame": 6294,
+      "hpos": 154,
+      "pc": 104484,
+      "reason": "breakpoint",
+      "retired_instructions": 72065224,
+      "seconds": 126.086564445804,
+      "vpos": 91
+    },
+    "post_profile_stop": {
+      "cck": 447567500,
+      "detail": "frame 6299",
+      "frame": 6299,
+      "hpos": 226,
+      "pc": 67720,
+      "reason": "target",
+      "retired_instructions": 72116559,
+      "seconds": 126.18572018624741,
+      "vpos": 75
+    },
+    "profile_summary": {
+      "version": 1,
+      "started": {
+        "frame": 6294,
+        "seconds": 126.086564445804
+      },
+      "ended": {
+        "frame": 6299,
+        "seconds": 126.18572018624741
+      },
+      "frames_written": 4,
+      "samples_dropped": 0
+    },
+    "retired_since_arming": 51335,
+    "profile_retired_total": 42968,
+    "retired_outside_recorded_profile": 8367,
+    "endpoint_snapshots_are_not_exact_profile_boundaries": true,
+    "exact_callback_exit_captured": false,
+    "callee_only_continuous_preservation_or_global_bound_proved": false
+  },
+  "tail_profile": {
+    "scope": "recorded_later_bank_flip_profile",
+    "draw_bank_at_call": 32768,
+    "draw_bank_after_interval": 0,
+    "draw_count_before_after_interval": [
+      1,
+      1
+    ],
+    "ranges": [
+      {
+        "name": "view_and_backup",
+        "address": 59414,
+        "length": 1024
+      },
+      {
+        "name": "draw_count",
+        "address": 321318,
+        "length": 2
+      },
+      {
+        "name": "spans",
+        "address": 100084,
+        "length": 2560
+      },
+      {
+        "name": "bank_code",
+        "address": 46128,
+        "length": 64
+      }
+    ],
+    "counts": [
+      {
+        "range": "bank_code",
+        "engine": "cpu",
+        "access": "read",
+        "transfers": 17
+      },
+      {
+        "range": "draw_count",
+        "engine": "cpu",
+        "access": "write",
+        "transfers": 1
+      },
+      {
+        "range": "spans",
+        "engine": "cpu",
+        "access": "read",
+        "transfers": 192
+      },
+      {
+        "range": "view_and_backup",
+        "engine": "cpu",
+        "access": "read",
+        "transfers": 36
+      },
+      {
+        "range": "view_and_backup",
+        "engine": "cpu",
+        "access": "write",
+        "transfers": 24
+      }
+    ],
+    "frames": [
+      {
+        "frame": 6297,
+        "seconds": 126.15322838708222,
+        "retired": 13384,
+        "pc": "0x0001B346",
+        "traced": true,
+        "partial": true,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "slots_sha256": "00bd2d535e6e6d565f0f8410440c6be5dcb8806d9bbd69eacaa204a8a34bd3a1",
+        "slots_bytes": 1705224,
+        "blit_count": 4
+      },
+      {
+        "frame": 6298,
+        "seconds": 126.16943946747789,
+        "retired": 9467,
+        "pc": "0x0000D630",
+        "traced": true,
+        "partial": false,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "slots_sha256": "ff7d4c83978de415521d7fb6be093c2a0a5d56ca45d48de4bd6535a73b6a0cf0",
+        "slots_bytes": 1705224,
+        "blit_count": 0
+      },
+      {
+        "frame": 6299,
+        "seconds": 126.18572018624741,
+        "retired": 8367,
+        "pc": "0x00010888",
+        "traced": true,
+        "partial": false,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "slots_sha256": "df050206c1d0be0f84ce7a6e5506ee8562861f7fe46cc2e8ad56065ed19e4a5b",
+        "slots_bytes": 1705224,
+        "blit_count": 5
+      },
+      {
+        "frame": 6300,
+        "seconds": 126.20203473742527,
+        "retired": 8335,
+        "pc": "0x000191CE",
+        "traced": true,
+        "partial": false,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "slots_sha256": "10b2ecc0535a0c197058083e988e9bc90dc69f37881c6eedcb6023efe9ae5b7f",
+        "slots_bytes": 1705224,
+        "blit_count": 64
+      }
+    ],
+    "matching_transfers": 270,
+    "omitted_matching_records": 0,
+    "critical_observed_writes": [
+      {
+        "range": "draw_count",
+        "engine": "cpu",
+        "access": "write",
+        "transfers": 1
+      },
+      {
+        "range": "view_and_backup",
+        "engine": "cpu",
+        "access": "write",
+        "transfers": 24
+      }
+    ],
+    "critical_unknown_directions": [],
+    "retired_windows": [
+      {
+        "name": "view_and_backup",
+        "address": 59414,
+        "size": 1024,
+        "source_start": 57366,
+        "source_sha256": "5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+        "before_sha256": "ea221c136da855da8599d0619e36151d53d4732fbcffdfd24d91407726643fcc",
+        "before_matches": false,
+        "after_sha256": "ea221c136da855da8599d0619e36151d53d4732fbcffdfd24d91407726643fcc",
+        "after_matches": false,
+        "bus_writes": 24,
+        "bus_unknown_accesses": 0,
+        "retired_instructions": 0,
+        "distinct_pcs": 0,
+        "source_bytes_stable": false
+      },
+      {
+        "name": "draw_count",
+        "address": 321318,
+        "size": 2,
+        "source_start": 319270,
+        "source_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "before_sha256": "b413f47d13ee2fe6c845b2ee141af81de858df4ec549a58b7970bb96645bc8d2",
+        "before_matches": false,
+        "after_sha256": "b413f47d13ee2fe6c845b2ee141af81de858df4ec549a58b7970bb96645bc8d2",
+        "after_matches": false,
+        "bus_writes": 1,
+        "bus_unknown_accesses": 0,
+        "retired_instructions": 0,
+        "distinct_pcs": 0,
+        "source_bytes_stable": false
+      },
+      {
+        "name": "spans",
+        "address": 100084,
+        "size": 2560,
+        "source_start": 98036,
+        "source_sha256": "8ce8ba8e726ee8925e6560d86ac35be1097691d1cfac888e6bd20e804ea9eb15",
+        "before_sha256": "247445d18d46e0e18757c2ee94d953ee3c6e96d4dd156061b492d24c84c548e5",
+        "before_matches": false,
+        "after_sha256": "247445d18d46e0e18757c2ee94d953ee3c6e96d4dd156061b492d24c84c548e5",
+        "after_matches": false,
+        "bus_writes": 0,
+        "bus_unknown_accesses": 0,
+        "retired_instructions": 0,
+        "distinct_pcs": 0,
+        "source_bytes_stable": false
+      },
+      {
+        "name": "bank_code",
+        "address": 46128,
+        "size": 64,
+        "source_start": 44080,
+        "source_sha256": "ed94dac58b125fdb86f10335b54a8d26c3ffc3c87ec384ea19edd1471b73a67e",
+        "before_sha256": "ed94dac58b125fdb86f10335b54a8d26c3ffc3c87ec384ea19edd1471b73a67e",
+        "before_matches": true,
+        "after_sha256": "ed94dac58b125fdb86f10335b54a8d26c3ffc3c87ec384ea19edd1471b73a67e",
+        "after_matches": true,
+        "bus_writes": 0,
+        "bus_unknown_accesses": 0,
+        "retired_instructions": 6,
+        "distinct_pcs": 6,
+        "source_bytes_stable": true
+      }
+    ],
+    "retired_coverage_sha256": "e97cb4bccc6c04f81ba72a612e2eb9c753202cf3fc50c97117718a07988b32c9",
+    "inside_retired": 39553,
+    "outside_retired": 0,
+    "arming_stop": {
+      "access": {
+        "access": "write",
+        "addr": 5860,
+        "pc": 46128,
+        "position": {
+          "cck": 447339444,
+          "frame": 6296,
+          "hpos": 78,
+          "seconds": 126.12142282193298,
+          "vpos": 10
+        },
+        "size": 2,
+        "value": 32768
+      },
+      "cck": 447339446,
+      "detail": "MMIO write $0016E4.W = $8000 (pc $00B430, f6296 v10 h78, cck 447339444)",
+      "frame": 6296,
+      "hpos": 80,
+      "pc": 46138,
+      "reason": "mmio",
+      "retired_instructions": 72085341,
+      "seconds": 126.12142338580647,
+      "vpos": 10
+    },
+    "post_profile_stop": {
+      "cck": 447739488,
+      "detail": "frame 6301",
+      "frame": 6301,
+      "hpos": 148,
+      "pc": 109350,
+      "reason": "target",
+      "retired_instructions": 72141997,
+      "seconds": 126.23420992163568,
+      "vpos": 207
+    },
+    "profile_summary": {
+      "version": 1,
+      "started": {
+        "frame": 6296,
+        "seconds": 126.12142338580647
+      },
+      "ended": {
+        "frame": 6301,
+        "seconds": 126.23420992163568
+      },
+      "frames_written": 4,
+      "samples_dropped": 0
+    },
+    "retired_since_arming": 56656,
+    "profile_retired_total": 39553,
+    "retired_outside_recorded_profile": 17103,
+    "endpoint_snapshots_are_not_exact_profile_boundaries": true,
+    "exact_callback_exit_captured": false,
+    "callee_only_continuous_preservation_or_global_bound_proved": false
+  },
+  "specific_old_tail": {
+    "kind": "foft_natural_replay_of_previous_profile_tail",
+    "old_tail_replayed": {
+      "cck_start_inclusive": 447408147,
+      "cck_end_exclusive": 447509754,
+      "counts": [
+        {
+          "range": "count",
+          "engine": "cpu",
+          "access": "write",
+          "transfers": 1
+        },
+        {
+          "range": "view",
+          "engine": "cpu",
+          "access": "read",
+          "transfers": 20
+        },
+        {
+          "range": "view",
+          "engine": "cpu",
+          "access": "write",
+          "transfers": 16
+        }
+      ],
+      "first_write_cck": 447439061,
+      "write_transfers": 17,
+      "unknown_accesses": 0,
+      "replay_sample_only_not_original_run_tail_capture": true
+    },
+    "old_vs_later_shared_suffix": {
+      "container_frame": 6297,
+      "native_start_cck": 447339446,
+      "bytes_compared": 1648824,
+      "sha256": [
+        "4cd12117f082587c8d175eec8e5ae89e9d83a15dcb7cb3312f955b36b914c733",
+        "4cd12117f082587c8d175eec8e5ae89e9d83a15dcb7cb3312f955b36b914c733"
+      ],
+      "equal": true
+    },
+    "face_vs_later_shared_suffix": {
+      "container_frame": 6297,
+      "native_start_cck": 447339446,
+      "bytes_compared": 1648824,
+      "sha256": [
+        "4cd12117f082587c8d175eec8e5ae89e9d83a15dcb7cb3312f955b36b914c733",
+        "4cd12117f082587c8d175eec8e5ae89e9d83a15dcb7cb3312f955b36b914c733"
+      ],
+      "equal": true
+    },
+    "later_own_stop_tail_also_recorded": false,
+    "all_callback_or_future_execution_preservation_proved": false
+  },
+  "verification": {
+    "owner_revision": "2b80333f226489ba29fc32e9a5022930ff63c7ec9286925dd4828351dd8ccf35",
+    "native_owners_exact": true,
+    "vasm_owners_exact": true,
+    "assembly_owners": [
+      "main",
+      "boot",
+      "music-5"
+    ],
+    "shared_music_9_exact": true,
+    "placements": 5,
+    "regenerated_sectors_redecoded": 287,
+    "original_ipf_exact": true,
+    "incbins_hashed_unchanged": 37,
+    "source_package_changed": false,
+    "regeneration_receipt": "Existing exact deterministic regeneration at identical owner revision; not rerun by build operation",
+    "original_media_or_raw_captures_published": false,
+    "tests": {
+      "selected_broad_passed": 1905,
+      "optional_skips": 2,
+      "preexisting_missing_review_document_deselected": 1,
+      "historical_scalar_footprint_and_alias_org_baselines": "Not rerun; unchanged and outside the selected suite"
+    }
+  },
+  "first_post_return_writer": {
+    "kind": "foft_natural_first_post_return_view_writer",
+    "revision": "2b80333f226489ba29fc32e9a5022930ff63c7ec9286925dd4828351dd8ccf35",
+    "recipe_sha256": "5e69fced9d591ed309c22c7043bce86ff13774d9289ee60df716da9b6f6cbb8b",
+    "session_status": "ok",
+    "observed_phases": 324,
+    "normal_return": {
+      "return_pc": 59408,
+      "saved_frame_sha256": "fef01ad1c2ffd5433972805ed3ba4f88be6108945d3cbaf7552e345f7ab241cc",
+      "saved_frame_equal_at_return": true,
+      "count_samples_before_after": {
+        "0x4f218": [
+          12,
+          12
+        ],
+        "0x2f094": [
+          12,
+          12
+        ],
+        "0x4e726": [
+          1,
+          1
+        ]
+      },
+      "receiver_register_samples": {
+        "a0": [
+          59414,
+          485832
+        ],
+        "a1": [
+          159100,
+          89040
+        ],
+        "a7": [
+          45962,
+          45962
+        ]
+      },
+      "outer_movem_restore_independently_observed": false,
+      "backup_preservation_across_callback_observed": false
+    },
+    "bank_flip": {
+      "writer_stable_key": "s0:0000AC30:instruction",
+      "writer_pc": 46128,
+      "source_offset": 44080,
+      "bank_before_after": [
+        0,
+        32768
+      ],
+      "observed_bus_width": 2,
+      "observed_bus_address": 5860,
+      "write_cck": 447339444,
+      "paused_pc": 46138,
+      "paused_cck": 447339446
+    },
+    "first_write": {
+      "writer_pc": 173778,
+      "source_offset": 171730,
+      "source_symbol": "BuildPackedObjectViewRecords",
+      "unique_code_sample_bytes": 16,
+      "access_address": 59414,
+      "access_width": 2,
+      "access_value": 938,
+      "access_cck": 447439063,
+      "paused_cck": 447439065,
+      "paused_pc": 173782,
+      "state_row_index_observed": 3,
+      "view_row_index_observed": 0,
+      "global_count_or_all_following_writers_closed": false
+    },
+    "continuous_preservation_or_all_input_proof": false
+  }
+}
