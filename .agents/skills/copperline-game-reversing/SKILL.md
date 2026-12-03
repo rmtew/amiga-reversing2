@@ -60,6 +60,18 @@ Use the [short examples](references/examples.md). The Pandora chain is a proven
 repository workflow, but its historical route files and target are not shipped
 in every checkout. Check dependencies before spending time on compilation.
 
+## Reuse preparation for several unchanged-state questions
+
+For two to four planned FoFT main-member checkpoint suffixes, use the existing
+CLI's [bounded session group](../../../docs/runtime/copperline-session-groups.md).
+It borrows one existing invocation-owned native artifact but starts a fresh
+emulator and rechecks inputs, revision and live source identity for every case.
+The measured first/subsequent compilation was 415.69/1.00 seconds; emulator time
+was measured separately. This is not a new daemon or a persistent cache across
+commands. Changing source/member/revision invalidates the group. Never keep a
+stale owner merely to avoid preparation. Keep critical runner files unchanged
+while a measured group is in flight; source fingerprint changes invalidate it.
+
 ## Iterate one suffix
 
 - Reload the clean baseline separately for each comparison. Give each suffix a

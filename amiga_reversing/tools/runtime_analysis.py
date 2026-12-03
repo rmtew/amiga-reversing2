@@ -42,7 +42,8 @@ def build_project_listing_artifact_profile(target_id):
     )
     cache = _current.get()
     binding = (_member_bindings.get() or {}).get(target_id)
-    key = target_id if binding is None else (target_id, binding['member'], binding['revision'])
+    key = target_id if binding is None else (str(binding['owner'].root.resolve()), target_id,
+        binding['member'], binding['revision'], binding['metadata_sha256'])
     if binding is not None:
         _check_member_revision(binding)
         def build(_):
@@ -60,6 +61,8 @@ def _check_member_revision(binding):
     owner = binding['owner']
     if DiskSet.load(owner.root, project_root=owner.project_root).revision != binding['revision']:
         raise ValueError('Disk-set runtime analysis revision changed')
+    if hashlib.sha256(binding['metadata'].read_bytes()).hexdigest() != binding['metadata_sha256']:
+        raise ValueError('Disk-set runtime metadata bytes changed')
     data = binding['source'].path.read_bytes()
     if len(data) != binding['size'] or hashlib.sha256(data).hexdigest() != binding['subject']['artifact_sha256']:
         raise ValueError('Disk-set runtime source bytes changed')
@@ -109,7 +112,7 @@ def member_analysis_scope(owner, member_id, values):
         'artifact_sha256': member['sha256'], 'context': copy.deepcopy(member['context'])}
     binding = {'owner': owner, 'member': member_id, 'revision': owner.revision,
         'source': source, 'metadata': metadata, 'subject': subject, 'size': member['size'],
-        'values': dict(values)}
+        'values': dict(values), 'metadata_sha256': hashlib.sha256(metadata.read_bytes()).hexdigest()}
     _check_member_revision(binding)
     token = _member_bindings.set({**bindings, target: binding})
     try:
@@ -148,12 +151,19 @@ def loaded_member_code_profile(target_id, member_id):
         source, metadata = owner._analysis_input(member, root['values'])
         binding = {'owner': owner, 'member': member, 'revision': root['revision'],
             'source': source, 'metadata': metadata, 'size': spec['size'],
+            'metadata_sha256': hashlib.sha256(metadata.read_bytes()).hexdigest(),
             'subject': {'target_id': target_id, 'analysis_member_id': member,
                         'artifact_sha256': spec['sha256'], 'context': copy.deepcopy(spec['context'])}}
         _check_member_revision(binding)
-        key = (target_id, member, root['revision'])
+        key = (str(owner.root.resolve()), target_id, member, root['revision'], binding['metadata_sha256'])
         if key not in cache:
             cache[key] = _build_member_profile(binding)
         native = cache[key]
         profile = native[0], native[1], _BorrowedArtifact(native[2])
     return profile, plan
+
+
+def artifact_count():
+    """Diagnostics only; no artifact escapes its owning invocation."""
+    cache = _current.get()
+    return len(cache) if cache is not None else 0

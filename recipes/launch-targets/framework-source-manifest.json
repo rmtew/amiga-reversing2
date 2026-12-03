@@ -613,8 +613,13 @@
     },
     {
       "path": "amiga_reversing/tools/copperline_session.py",
-      "size": 54605,
-      "sha256": "361dd732e875811869de4dc0a182c9b82554b26d3e45e5286805ddf3a4fbd17e"
+      "size": 55374,
+      "sha256": "c93316a8f743e9305cae114c0db5f2b7c4e631233d2a2c4a62ad22390446bca1"
+    },
+    {
+      "path": "amiga_reversing/tools/copperline_session_group.py",
+      "size": 4568,
+      "sha256": "2828982ddcf070a0df2b502a4f278f59fec313e68fd37fa23f0d85f0909896d2"
     },
     {
       "path": "amiga_reversing/tools/direct_payload_adapter.py",
@@ -1028,8 +1033,8 @@
     },
     {
       "path": "amiga_reversing/tools/runtime_analysis.py",
-      "size": 6769,
-      "sha256": "0b0b2277918f945b05d11e5a5befb78209c7780e2b4e427618e9b30b95d3d94d"
+      "size": 7389,
+      "sha256": "8e90d825c639d6e681c866c840c3d3b0dbce1191152d74682a4a5de14d8eb247"
     },
     {
       "path": "amiga_reversing/tools/runtime_identity.py",
@@ -3077,6 +3082,11 @@
       "sha256": "75babe2fadb85f401be8da1be70773a313ba55d1abb183276a8abec8ed60102a"
     },
     {
+      "path": "tests/test_copperline_session_group.py",
+      "size": 5127,
+      "sha256": "da0f8ea1cb09e94903b8beffe7cb19a30106441aae7339bcccb16daf81ac6982"
+    },
+    {
       "path": "tests/test_foft_balance_experiment.py",
       "size": 3971,
       "sha256": "0932b167e9973303c072538bb13a313a4f1277c98b2435ac4be2a4d85913028c"
@@ -3085,6 +3095,11 @@
       "path": "tests/test_foft_original_media_prefix.py",
       "size": 18248,
       "sha256": "dc52ad25bb1adc396d98776cb0d33ef7691769dcf5efe09cd8f468c150872913"
+    },
+    {
+      "path": "tests/test_runtime_member_analysis.py",
+      "size": 6691,
+      "sha256": "79ba67c2aad39df1400cfe4ccd33d3f6010a32752abfc43bd62134d0fbecf8c3"
     },
     {
       "path": "tests/test_runtime_root_records.py",

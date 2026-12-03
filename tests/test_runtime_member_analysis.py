@@ -23,7 +23,7 @@ def fixture(tmp_path,monkeypatch,request):
         'context':{'address_model':'runtime_absolute','load_address':0x800}}for key in ['main','other','alias']}
     owner.owner=lambda key:('main',4)if key=='alias'else(key,0)
     def source(member,values):
-        p=tmp_path/(member+'.bin');p.write_bytes(values[member]);return SimpleNamespace(path=p),tmp_path/(member+'.json')
+        p=tmp_path/(member+'.bin');p.write_bytes(values[member]);metadata=tmp_path/(member+'.json');metadata.write_text('{}');return SimpleNamespace(path=p),metadata
     owner._analysis_input=source
     monkeypatch.setattr(DiskSet,'load',lambda *a,**k:owner)
     def build(source,**kw):
@@ -121,3 +121,14 @@ def test_real_synthetic_dos_ndos_owner_uses_the_same_member_source_path(tmp_path
         assert source.path.read_bytes()==values['main']
     assert len(seen)==1 and seen[0][0]=='amiga-raw'and seen[0][1]==values['main']
     assert seen[0][2].is_file()
+
+
+def test_same_size_metadata_change_invalidates_borrow_before_reuse(fixture):
+    owner,data,built,_=fixture
+    with analysis_scope():
+        with pytest.raises(ValueError,match='metadata bytes changed'):
+            with member_analysis_scope(owner,'main',{'main':data}):
+                build_project_listing_artifact_profile(owner.manifest['id'])[2].close()
+                (owner.root/'main.json').write_text('[]')
+                build_project_listing_artifact_profile(owner.manifest['id'])
+    assert built==['main']

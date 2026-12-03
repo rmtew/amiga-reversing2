@@ -145,3 +145,18 @@ Treat draft control sequences as unverified until their mapping is checked.
 The highest-value follow-up is a checked native compilation-reuse contract with
 complete dependency/invalidation keys and fresh live-byte checks. It is not an
 implemented technique or permission to reuse stale analysis.
+
+
+## Validated preparation reuse
+
+The [session-group workflow](../../../../docs/runtime/copperline-session-groups.md)
+now implements the narrow in-process reuse follow-up. It uses `runtime_analysis`'s
+existing immutable owner, not a persistent cache or new server. On the actual
+clean/edited pair, compilation was 415.69/1.00 seconds and emulator time 5.66/11.95.
+One artifact served both fresh processes; all original-media, source-window,
+revision, snapshot and experiment distinctions remain checked. Disk-set Restore
+currently dispatches through `execute_owner`/member query rather than the legacy
+server listing projection; cross-HTTP runtime borrowing remains unimplemented.
+For multiple unchanged-state hypotheses, group suffixes rather than repeatedly
+invoke the full preparation. Do not generalize this to changed facts or other
+admission paths not supported by the group.

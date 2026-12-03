@@ -908,7 +908,7 @@ def _validate_original_launch(args):
         raise ValueError('FoFT canonical scenarios require analysis_member_id main')
 
 
-def _main(argv: list[str] | None = None, *, parsed_args=None, prepared_source=None) -> int:
+def _main(argv: list[str] | None = None, *, parsed_args=None, prepared_source=None, timings=None) -> int:
     args = parsed_args if parsed_args is not None else build_parser().parse_args(argv)
     if args.verify_original_boot:
         from .foft_original_media_boot import cli_boot
@@ -1008,6 +1008,8 @@ def _main(argv: list[str] | None = None, *, parsed_args=None, prepared_source=No
     scenario_output = None
     if args.scenario:
         scenario_output = args.state_directory / "runtime-scenario.json"
+        import time
+        compile_started = time.monotonic()
         compiled_scenario = compile_scenario(
             args.target,
             args.scenario,
@@ -1035,6 +1037,8 @@ def _main(argv: list[str] | None = None, *, parsed_args=None, prepared_source=No
         raise ValueError(
             "Checkpoint save requires a final canonical source anchor after any access watch."
         )
+    if timings is not None and args.scenario:
+        timings['scenario_compile_wall_seconds'] = time.monotonic()-compile_started
     breakpoint_row = (
         resolve_breakpoint_stable_key(args.target, args.breakpoint_stable_key)
         if args.breakpoint_stable_key
@@ -1088,7 +1092,11 @@ def _main(argv: list[str] | None = None, *, parsed_args=None, prepared_source=No
             )
         )
         return 0
+    import time
+    run_started = time.monotonic()
     report = run_session(session)
+    if timings is not None:
+        timings['emulator_session_wall_seconds'] = time.monotonic()-run_started
     scenario_summary = None
     if isinstance(compiled_scenario, dict):
         symbols = compiled_scenario.get("symbols")
@@ -1111,15 +1119,24 @@ def _main(argv: list[str] | None = None, *, parsed_args=None, prepared_source=No
     return 0 if report.get("status") == "ok" else 1
 
 
+def _execute_parsed(args, argv, *, timings=None):
+    if args.original_media_prefix == 'foft':
+        from .foft_original_media_prefix import foft_analysis_source
+        _validate_original_launch(args)
+        with foft_analysis_source(args, project_root=ROOT, binary=resolve_binary(args.copperline)) as source:
+            return _main(argv, parsed_args=args, prepared_source=source, timings=timings)
+    return _main(argv, parsed_args=args, timings=timings)
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == '--session-group':
+        if len(argv) != 2:
+            raise ValueError('--session-group takes one local JSON recipe')
+        from .copperline_session_group import run_group
+        return run_group(Path(argv[1]), _execute_parsed)
     with analysis_scope():
-        args = build_parser().parse_args(argv)
-        if args.original_media_prefix == 'foft':
-            from .foft_original_media_prefix import foft_analysis_source
-            _validate_original_launch(args)
-            with foft_analysis_source(args, project_root=ROOT, binary=resolve_binary(args.copperline)) as source:
-                return _main(argv, parsed_args=args, prepared_source=source)
-        return _main(argv, parsed_args=args)
+        return _execute_parsed(build_parser().parse_args(argv), argv)
 
 
 if __name__ == "__main__":
