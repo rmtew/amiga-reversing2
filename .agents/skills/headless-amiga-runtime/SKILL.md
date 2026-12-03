@@ -23,7 +23,11 @@ Read `docs/agents/reversing-loop.md` before target interpretation work.
 
 ## Implementation
 
-- `amiga_reversing/tools/copperline_control.py`: pinned Copperline 1.0.0 native
+Use the [reviewed provisioning pin](../../../docs/copperline-provisioning.md)
+(current default 1.3.0; historical 1.0.0 retained). Exact authenticated hello
+and release fingerprints remain mandatory. Do not reuse cross-version receipts.
+
+- `amiga_reversing/tools/copperline_control.py`: hash-selected reviewed Copperline native
   JSON-RPC, authenticated ephemeral loopback endpoint, owned process lifecycle.
 - `amiga_reversing/tools/copperline_runtime.py`: bounded observations, marker
   verification, scenario execution, capture and joystick state cleanup.

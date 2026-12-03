@@ -6,6 +6,19 @@
 - [Ranked follow-ups](#ranked-follow-ups-outside-this-skill-change)
 - [Review corrections](#review-corrections)
 
+## 1.3.0 qualification update
+
+The project provisioning pin is now 1.3.0; see the
+[separate qualification](../../../../docs/copperline-provisioning.md). Fresh
+reverse history is explicitly armed, and the synthetic native D0-condition
+control now reads D0 correctly. The original-media docked-state comparison has
+matching selected fields and the same failed funding guard; retired-instruction
+counts differ. The final focused suite passes 331 tests on each release,
+including three real-emulator fixture cases per version. No old states or
+screenshots were reused. The table below is the
+retained **1.0.0 baseline audit**, not a claim that its parser trap persists in
+1.3.0. Its workflow and evidence separation remain applicable.
+
 Audit the executable and integration separately. This review used Copperline
 **1.0.0**, protocol 1, A500OCS/PAL/68000, 512K chip +512K slow. The local
 executable SHA-256 was

@@ -1,0 +1,265 @@
+{
+  "scope": "bounded_expected_negative_scenario_runtime_release_comparison",
+  "revision": "7647ec33a47186ad7eff1f4ab6267e824fd452a28f4ddadb1f2e7dc984f487ab",
+  "versions": [
+    {
+      "release": "1.0.0",
+      "executable_sha256": "e92e5d527369ae7565e8d8b16f978da7c6868f41aa4b0d8e01a9e7f4956eea3c",
+      "result_sha256": "e0929b64faa41359230ade2347b901dacfaafa61c2e9cd19b072267df3220a4a",
+      "runner_status": "incomplete",
+      "loaded_members": [
+        {
+          "member": "boot",
+          "runtime_base": 491520,
+          "source_offset": 0,
+          "byte_exact": true,
+          "size": 4000,
+          "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1"
+        },
+        {
+          "member": "main",
+          "runtime_base": 2048,
+          "source_offset": 0,
+          "byte_exact": true,
+          "size": 489472,
+          "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+        }
+      ],
+      "phases": [
+        {
+          "name": "keyboard_wait",
+          "source_key": "s0:00000174:instruction",
+          "status": "hit",
+          "pc": 2420,
+          "frame": 2119,
+          "cck": 150618073,
+          "retired_instructions": 26868904
+        },
+        {
+          "name": "english_selected",
+          "source_key": "s0:00000182:instruction",
+          "status": "hit",
+          "pc": 2434,
+          "frame": 2119,
+          "cck": 150620007,
+          "retired_instructions": 26869198
+        },
+        {
+          "name": "main_frame",
+          "source_key": "s0:000002A0:instruction",
+          "status": "hit",
+          "pc": 2720,
+          "frame": 2220,
+          "cck": 157736986,
+          "retired_instructions": 27921591
+        },
+        {
+          "name": "space_title_exit",
+          "source_key": "s0:0002B4AC:instruction",
+          "status": "hit",
+          "pc": 179372,
+          "frame": 2221,
+          "cck": 157808401,
+          "retired_instructions": 27932151
+        },
+        {
+          "name": "after_title_frame",
+          "source_key": "s0:000002A0:instruction",
+          "status": "not_hit",
+          "pc": 2720,
+          "frame": 2221,
+          "cck": 157868838,
+          "retired_instructions": 27944682
+        }
+      ],
+      "observed_scalars": [
+        {
+          "address": 320380,
+          "width": 1,
+          "value": 48
+        },
+        {
+          "address": 321372,
+          "width": 4,
+          "value": 150
+        },
+        {
+          "address": 320248,
+          "width": 4,
+          "value": 65535
+        },
+        {
+          "address": 320234,
+          "width": 6,
+          "value": 0
+        },
+        {
+          "address": 321184,
+          "width": 6,
+          "value": 0
+        },
+        {
+          "address": 320308,
+          "width": 2,
+          "value": 8
+        },
+        {
+          "address": 321376,
+          "width": 2,
+          "value": 1
+        },
+        {
+          "address": 209276,
+          "width": 4,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "release": "1.3.0",
+      "executable_sha256": "5020fe4c72fea47020964605622ff8cf4c423a54117ab850783968a0c03512b5",
+      "result_sha256": "32353c165044bdeab21baf1406b10952ab9ba4959a88b41bc49597f2e9aa5548",
+      "runner_status": "incomplete",
+      "loaded_members": [
+        {
+          "member": "boot",
+          "runtime_base": 491520,
+          "source_offset": 0,
+          "byte_exact": true,
+          "size": 4000,
+          "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1"
+        },
+        {
+          "member": "main",
+          "runtime_base": 2048,
+          "source_offset": 0,
+          "byte_exact": true,
+          "size": 489472,
+          "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+        }
+      ],
+      "phases": [
+        {
+          "name": "keyboard_wait",
+          "source_key": "s0:00000174:instruction",
+          "status": "hit",
+          "pc": 2420,
+          "frame": 2119,
+          "cck": 150618073,
+          "retired_instructions": 26868825
+        },
+        {
+          "name": "english_selected",
+          "source_key": "s0:00000182:instruction",
+          "status": "hit",
+          "pc": 2434,
+          "frame": 2119,
+          "cck": 150620007,
+          "retired_instructions": 26869119
+        },
+        {
+          "name": "main_frame",
+          "source_key": "s0:000002A0:instruction",
+          "status": "hit",
+          "pc": 2720,
+          "frame": 2220,
+          "cck": 157736986,
+          "retired_instructions": 27921512
+        },
+        {
+          "name": "space_title_exit",
+          "source_key": "s0:0002B4AC:instruction",
+          "status": "hit",
+          "pc": 179372,
+          "frame": 2221,
+          "cck": 157808401,
+          "retired_instructions": 27932072
+        },
+        {
+          "name": "after_title_frame",
+          "source_key": "s0:000002A0:instruction",
+          "status": "not_hit",
+          "pc": 2720,
+          "frame": 2221,
+          "cck": 157868838,
+          "retired_instructions": 27944603
+        }
+      ],
+      "observed_scalars": [
+        {
+          "address": 320380,
+          "width": 1,
+          "value": 48
+        },
+        {
+          "address": 321372,
+          "width": 4,
+          "value": 150
+        },
+        {
+          "address": 320248,
+          "width": 4,
+          "value": 65535
+        },
+        {
+          "address": 320234,
+          "width": 6,
+          "value": 0
+        },
+        {
+          "address": 321184,
+          "width": 6,
+          "value": 0
+        },
+        {
+          "address": 320308,
+          "width": 2,
+          "value": 8
+        },
+        {
+          "address": 321376,
+          "width": 2,
+          "value": 1
+        },
+        {
+          "address": 209276,
+          "width": 4,
+          "value": 0
+        }
+      ]
+    }
+  ],
+  "semantic_input_trace_equal": true,
+  "excluded_trace_metadata": [
+    "anchor.stop.retired_instructions"
+  ],
+  "retired_instruction_delta_new_minus_old": -79,
+  "selected_state_equal": true,
+  "funded_purchase_proved": false,
+  "natural_success_receipt": false,
+  "general_timing_parity": false,
+  "cross_version_checkpoint_reused": false,
+  "new_source_built_media_runtime_proof": false,
+  "disk_placements_rerun": false,
+  "original_media_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+  "rom_sha256": "1d68ba18412501d2a4b307a0a632b94a50b839c2c7c5ff2df6de2c38b99a921f",
+  "protocol": 1,
+  "fresh_reverse_fixture": {
+    "1.0.0": "armed by default",
+    "1.3.0": "initially false; explicit reverse_anchor then true"
+  },
+  "upstream_asset_sha256": "a1f9c6b8139c1ec59ff4c7d60569f3bdb90218d20e1ea8077c3b25db45033b03",
+  "upstream_sums_sha256": "dc4abd45bc10f7c1a0b5be9bb6689d40a4b6b65e79761eb4e47109550b69e3db",
+  "focused_tests": {
+    "1.0.0": 331,
+    "1.3.0": 331,
+    "real_emulator_cases_per_release": 3,
+    "publication_fact_tests": 34
+  },
+  "unchanged_game_assets": 37,
+  "export_listing_changed": false,
+  "registered_host_preflight": {
+    "required_runtime": "copperline 1.3.0 / authenticated protocol 1",
+    "input_contract_satisfied": true
+  }
+}

@@ -588,13 +588,23 @@
     },
     {
       "path": "amiga_reversing/tools/copperline_control.py",
-      "size": 16040,
-      "sha256": "96a93b9f6032a8233b956ae50f52dfb168e0ed7a0c2a6c89e10af85ad7d5b3d8"
+      "size": 16415,
+      "sha256": "f1c55c70c3b26f74f25252d74219f9b4d434c4aec6e486817a24b2d26126cc29"
     },
     {
       "path": "amiga_reversing/tools/copperline_coverage.py",
       "size": 8040,
       "sha256": "c29ebbe8cf810ce45fbaa5cf2d516c36167f3afb9086210b919889b492115440"
+    },
+    {
+      "path": "amiga_reversing/tools/copperline_install.py",
+      "size": 4869,
+      "sha256": "fdad58447937f43df57344f93e7e81deb6c2bffd551940d7e31bf1affc5ffa13"
+    },
+    {
+      "path": "amiga_reversing/tools/copperline_releases.py",
+      "size": 1899,
+      "sha256": "59577d573de282e595cb6668009aa9c48eb597f2e7ef702ceb2c0a01f5ca6f66"
     },
     {
       "path": "amiga_reversing/tools/copperline_runtime.py",
@@ -603,8 +613,8 @@
     },
     {
       "path": "amiga_reversing/tools/copperline_session.py",
-      "size": 52687,
-      "sha256": "c49ab14aedd8290c93dc94069ccc3233aeb4fc8e80d89a991b2005ead475b728"
+      "size": 52951,
+      "sha256": "e21aaaeee4c5ac6ab52bdc205a3ba292d27ceb9698f7debfd5adaf96251459b1"
     },
     {
       "path": "amiga_reversing/tools/direct_payload_adapter.py",
@@ -643,8 +653,8 @@
     },
     {
       "path": "amiga_reversing/tools/foft_original_media_inputs.py",
-      "size": 1196,
-      "sha256": "adb5fcad2f8535b8437de29e46c4f003bfaf53810fcd7ce8c3282f1651ffa9df"
+      "size": 1356,
+      "sha256": "12b9100cc77370e9253de1e315d8b4141d44b2358eba419e93f197d9c77212e2"
     },
     {
       "path": "amiga_reversing/tools/foft_original_media_prefix.py",
@@ -718,8 +728,8 @@
     },
     {
       "path": "amiga_reversing/tools/original_media_preflight.py",
-      "size": 8087,
-      "sha256": "753b8ba95213f48ec8e8a4f9217b70a128e0f0ccf6037b92d30410f90ee6d7c2"
+      "size": 8157,
+      "sha256": "f8f783b4f913c78230e37c766bc6cdfe85e3164438a6cb2c7b5179617d128f63"
     },
     {
       "path": "amiga_reversing/tools/orphan_link_report.py",
@@ -1355,6 +1365,11 @@
       "path": "recipes/starglider2/st_novella_protection_decode.json",
       "size": 1494,
       "sha256": "d63530061f828f298045b99d11cfb3fc137400cad3c9640ae6657c6c50d3a1cf"
+    },
+    {
+      "path": "runtime/copperline/releases.json",
+      "size": 1140,
+      "sha256": "9d3e9956ad2c7132b3aabacaef73952479b16d06378804caff1e887eb82ad1ae"
     },
     {
       "path": "runtime/scenarios/foft-original-title-draw.json",

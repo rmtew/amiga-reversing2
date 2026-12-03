@@ -68,8 +68,10 @@ class HeadlessCopperlineSession:
     original_media_prefix: str | None = None
 
     def plan(self) -> dict[str, object]:
+        from .copperline_releases import identify
+
         return {
-            "emulator": "copperline 1.0.0",
+            "emulator": "copperline " + identify(self.binary_path)[0],
             "binary": str(self.binary_path),
             "rom": str(self.rom_path),
             "profile": "A500OCS PAL 68000 512K chip + 512K slow",
@@ -718,12 +720,13 @@ def resolve_binary(explicit: Path | None) -> Path:
 
     candidate = explicit or os.environ.get("COPPERLINE_BINARY")
     if not candidate:
+        from .copperline_releases import installed_default
         candidate = runtime_tool_record("copperline").get(
             "resolved_path"
-        ) or shutil.which("copperline")
+        ) or installed_default() or shutil.which("copperline")
     if not candidate or not Path(candidate).is_file():
         raise ValueError(
-            "Provide Copperline 1.0.0 with --copperline, COPPERLINE_BINARY or tool registry."
+            "Provide a reviewed Copperline executable with --copperline, COPPERLINE_BINARY or tool registry; provision with python -m amiga_reversing.tools.copperline_install."
         )
     return Path(candidate).resolve()
 
@@ -858,7 +861,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--copperline",
         type=Path,
-        help="Copperline 1.0.0 executable (or COPPERLINE_BINARY / configured runtime / PATH)",
+        help="Reviewed Copperline executable (or COPPERLINE_BINARY / configured runtime / provisioned pin / PATH)",
     )
     parser.add_argument("--breakpoint-stable-key")
     parser.add_argument(

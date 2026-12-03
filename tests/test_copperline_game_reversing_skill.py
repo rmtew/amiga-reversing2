@@ -65,6 +65,9 @@ loop:
         os.environ["COPPERLINE_BINARY"], rom=os.environ.get("COPPERLINE_ROM")
     ) as process:
         c = process.client
+        if process.runtime_release == "1.3.0":
+            assert process.reverse_before_anchor is False
+        assert c.request("status")["tt_armed"] is True
         assert c.request(
             "mem.write", {"addr": code, "data": program.hex(), "encoding": "hex"}
         )["replay_unsafe"]
@@ -144,9 +147,15 @@ loop:
             entry = next(
                 b for b in c.request("break.list")["breaks"] if b["id"] == ambiguous
             )
-            assert entry["cond"] == "$D0 GE $2D"  # Parsed as hex immediate, NOT D0.
+            if process.runtime_release == "1.0.0":
+                assert entry["cond"] == "$D0 GE $2D"  # Historical immediate-parse trap.
+            else:
+                assert entry["cond"] == "D0 GE $2D"
+                stop = c.run_until({"pc": code + 0x100}, timeout=3)
+                assert stop["pc"] == loop and c.registers()["d0"] == 45
         finally:
             c.remove_breakpoint(ambiguous)
+        reload()
         conditional = c.request(
             "break.add",
             {

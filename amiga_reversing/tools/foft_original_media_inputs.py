@@ -21,6 +21,8 @@ CONTRACT = InputContract(
         (
             "9ab3e2ecc89beb25344bd1b0d8aa3dcf9370ade8f3b08fdec2fb37e59461f55d",
             "e92e5d527369ae7565e8d8b16f978da7c6868f41aa4b0d8e01a9e7f4956eea3c",
+            "a1f9c6b8139c1ec59ff4c7d60569f3bdb90218d20e1ea8077c3b25db45033b03",
+            "5020fe4c72fea47020964605622ff8cf4c423a54117ab850783968a0c03512b5",
         ),
     ),
     sources=(

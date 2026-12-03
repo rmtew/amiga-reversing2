@@ -1,5 +1,14 @@
 # Copperline native runtime
 
+## Current qualified release
+
+Repository provisioning now defaults to reviewed **1.3.0**. See
+[Copperline provisioning and qualification](copperline-provisioning.md) for the
+one-command setup, exact version/hash negotiation and bounded FoFT comparison.
+The older observations below retain their original **1.0.0** provenance; do not
+reuse their states, screenshots or timing across versions by assumption.
+
+
 The active runtime uses Copperline 1.0.0's native JSON-RPC control protocol.
 Patched WinUAE, Windows PowerShell, GDB/MI and generated ELF symbols are retired.
 The UI remains the static-analysis/reassembly workspace; runtime sessions run

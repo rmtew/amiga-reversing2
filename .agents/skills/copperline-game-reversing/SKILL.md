@@ -1,6 +1,6 @@
 ---
 name: copperline-game-reversing
-description: Investigate Amiga game code and behavior with pinned Copperline 1.0.0. Use for fast repeated input suffixes, canonical checkpoints, field-writer questions, rare branches, bounded timing or original/reconstructed comparisons, and explicitly separate edited-state experiments.
+description: Investigate Amiga game code and behavior with a reviewed Copperline release. Use for fast repeated input suffixes, canonical checkpoints, field-writer questions, rare branches, bounded timing or original/reconstructed comparisons, and explicitly separate edited-state experiments.
 ---
 
 # Copperline game reversing
@@ -11,6 +11,10 @@ Use this question-driven loop with the existing runner. Read
 [normal reconstruction workflow](../target-reversing-workflow/SKILL.md) for
 source changes. This skill adds investigation strategy, not another launcher,
 protocol endpoint or admission policy.
+
+Use [repo-managed provisioning](../../../docs/copperline-provisioning.md) for the
+current 1.3.0 pin and its qualified scope; retain 1.0.0 for old receipts. Stage
+future releases beside the pin and qualify them before switching defaults.
 
 ## Choose the cheapest discriminating observation
 

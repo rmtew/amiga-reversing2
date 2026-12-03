@@ -1,4 +1,4 @@
-"""Bounded, owned headless Copperline 1.0.0 control transport.
+"""Bounded, owned headless control transport for hash-selected Copperline releases.
 
 This internal layer deliberately knows nothing about target/source identities.
 Memory writes invalidate reverse-history assumptions; callers must record that
@@ -354,14 +354,17 @@ class CopperlineProcess:
                 {"token": info["token"]},
                 timeout=max(0.001, deadline - time.monotonic()),
             )
-            if (
-                hello.get("proto") != 1
-                or hello.get("emulator") != "copperline 1.0.0"
-                or hello.get("authed") is not True
-            ):
-                raise CopperlineError(
-                    "Expected authenticated Copperline 1.0.0 protocol 1"
-                )
+            from .copperline_releases import qualify_hello
+            try:
+                release, release_spec = qualify_hello(self.binary, hello)
+            except ValueError as exc:
+                raise CopperlineError(str(exc)) from None
+            self.runtime_release = release
+            if release_spec["arm_reverse_on_connect"]:
+                self.reverse_before_anchor = self.client.request("status").get("tt_armed")
+                self.client.request("reverse_anchor")
+                if self.client.request("status").get("tt_armed") is not True:
+                    raise CopperlineError("Reverse history did not arm at the fresh runtime boundary")
             self.endpoint = (host, port)
             return self
         except Exception:

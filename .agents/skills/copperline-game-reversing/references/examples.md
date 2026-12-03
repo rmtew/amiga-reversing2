@@ -13,7 +13,7 @@ are historical dependencies, not guaranteed files in this checkout. The bundled
 schema example for an already qualified rifle-bearing `$5CA` checkpoint. It is
 not the full original route and was not live-run here. No checkpoint bytes ship
 with the skill. From the repository root, after checking the target/contract,
-legal ROM, 1.0.0 binary and saved receipt are present:
+legal ROM, matching historical binary and saved receipt are present:
 
 ```sh
 python -m amiga_reversing.tools.copperline_session \
@@ -59,7 +59,7 @@ original-media admission, deployment reachability or a byte-exact rebuild.
 ## Reproduce the representative synthetic audit
 
 This is the existing owned test launcher, not a new game runner. Supply the
-already verified legal ROM and pinned binary; no game payload is used:
+already verified legal ROM and reviewed binary; no game payload is used:
 
 ```sh
 COPPERLINE_BINARY="$COPPERLINE_BINARY" COPPERLINE_ROM="$COPPERLINE_ROM" \
@@ -72,7 +72,8 @@ game control flow. A CPU access watch observes both stores of WORD 42;
 `last_writer` finds only the first change from zero. The test then reloads one
 baseline for three identical suffixes: clean D0 42→43, one experimental D0
 42→99 followed by 100, and clean reload again yielding 43. It tests a memory
-condition and checks the native `"d0"` immediate-parse trap by readback.
+condition and checks the version-specific native `"d0"` condition readback (the immediate-parse trap in
+1.0.0, corrected register behavior in 1.3.0).
 
 Run the existing `test_copperline_control`, `test_copperline_runtime`,
 `test_copperline_session`, and `test_copperline_checkpoint` suites for the shared

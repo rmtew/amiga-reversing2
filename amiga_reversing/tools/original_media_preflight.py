@@ -10,6 +10,8 @@ import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 
+from .copperline_releases import identify
+
 from amiga_reversing.disasm.disk_set import DiskSet
 
 
@@ -176,7 +178,7 @@ def preflight_inputs(
         "live_handoff_verified": False,
         "media_rebuild_verified": False,
         "all_placement_coverage": None,
-        "required_runtime": "copperline 1.0.0 / authenticated protocol 1",
+        "required_runtime": "copperline " + identify(binary_path)[0] + " / authenticated protocol 1",
         "next_gate": "A qualified original-media recipe and live loaded-byte verification are still required",
     }
     if any(f["status"] != "verified" for f in files.values()):
