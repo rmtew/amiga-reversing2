@@ -105,8 +105,11 @@ registered type 6, its inactive/stock guards and the shared activation request.
 One natural cold boot reached the prerequisite sample with stock zero and no
 installed tertiary system; failed source-default hypotheses stopped the trial
 before F4/fire. No deployment or new callback was witnessed. The next concrete
-dependency is the ordinary type-6 installation/restocking route, not another
-unchanged approach search. Broad writable
+dependency is now a funded/docked natural Drone purchase and observed installed
+slot/stock, not another unchanged approach search. The [acquisition pass](foft-drone-acquisition.md)
+recovers the complete 82-instruction ordinary purchase body, including fees,
+replacement/refund, stock-two reset and display-template copy. The model callback
+remains raw and no live purchase/deployment is claimed. Broad writable
 callback sets, active interrupt/device effects and continuous scratch lifetimes
 remain distinct obligations, not reasons to repeat this completed receiver.
 

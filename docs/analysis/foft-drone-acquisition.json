@@ -1,0 +1,111 @@
+{
+  "all_indirect_targets_closed": false,
+  "body": {
+    "broader_choice_and_old_grade_bounds_proved": false,
+    "bytes": 320,
+    "choice_plus_one_word": 320236,
+    "cleared_word": 320238,
+    "display_copy_bytes": 28,
+    "display_copy_width": 4,
+    "display_destination_roots": [
+      320314,
+      320342
+    ],
+    "display_source_roots": [
+      209032,
+      209060
+    ],
+    "generated_main_sha256": "a033e85d6c199e1326e8ea511973d3584a1a6e4c600d41c349b2a11372a42e2d",
+    "incoming_register_seeds": false,
+    "instructions": 82,
+    "opposite_slot_type6_rejection": "Shared debit refund; no raw callback admitted",
+    "remaining_units_write": {
+      "address": 320234,
+      "operation": "overwrite_not_increment",
+      "value": 2,
+      "width": 2
+    },
+    "runtime_span": [
+      208634,
+      208954
+    ],
+    "same_slot_repurchase": "Source path conditional on valid prior state and price index; not observed",
+    "saved_choice_word": 209030,
+    "selected_system_type": 6,
+    "separate_active_state_guard": 321184,
+    "source_span": [
+      206586,
+      206906
+    ]
+  },
+  "callback_load": 208624,
+  "caller": 208600,
+  "callsite": 208628,
+  "code_classification": "One authored source entry; native analysis starts with unknown registers",
+  "discarded_bsr_return_bytes": 4,
+  "dispatcher": 215150,
+  "fact_manifest_sha256": "977435a54976f6617e2829094494efabb86039162710a5dbcb303edef6bfd9ae",
+  "initial_choice_counter_word": 3,
+  "main_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "menu_nonzero_display_records": 6,
+  "menu_runtime_span": [
+    211914,
+    211942
+  ],
+  "native_snapshot": {
+    "byte_checked_against_pinned_main": true,
+    "fresh_source_identity_inspection_revision": "dc1433d1c9253cc42f66cc906c3cb9308c25442d5e0bf3c5b46dd2448e2eeea7",
+    "recorded_revision": "2b80333f226489ba29fc32e9a5022930ff63c7ec9286925dd4828351dd8ccf35",
+    "rows_sha256": "666242ee5eb07b7db79bf33f2f917dead95246b318a6369496eb28d7b1879b9a"
+  },
+  "premise": "Original ordinary call/stack and unchanged code/registers; not an IRQ lifetime proof",
+  "prior_revision": "3408a2998508e20b706d9656831e900788d8289a3aba5342b1991b7732acf30c",
+  "register_seeds_supplied": false,
+  "revision": "7647ec33a47186ad7eff1f4ab6267e824fd452a28f4ddadb1f2e7dc984f487ab",
+  "runtime_observed": false,
+  "schema": "foft-drone-acquisition-v1",
+  "scope": "offline_source_contract_not_runtime_witness",
+  "selection_tail_jump": 215196,
+  "source_established_entry": 208634,
+  "source_handoff_audit_scope": "Existing byte-checked accepted caller and dispatcher; body below is separate native-admitted source review",
+  "source_identity_revision": "dc1433d1c9253cc42f66cc906c3cb9308c25442d5e0bf3c5b46dd2448e2eeea7",
+  "timing_seconds": {
+    "accepted_code_classification": 1041.5175112020006,
+    "accepted_identity_batch": 1045.3827,
+    "analysis_and_framework_development": "Not separately instrumented; do not infer exclusive wall-time totals",
+    "broader_tests_parallel_wall": 186.65260377800223,
+    "failed_target_retries": 0,
+    "final_full_media_gate": 458.0981927590001,
+    "fresh_source_identity_inspection": 434.9516652630009,
+    "initial_inspection": 563.3044050280005
+  },
+  "verification": {
+    "broader_tests_passed": 654,
+    "deterministic_members": [
+      "boot",
+      "main",
+      "music-5"
+    ],
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "ipf_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "known_deselected_test": "tests/test_scoped_scalar_arrays.py::test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "native_and_vasm_exact": true,
+    "new_code_entries": 1,
+    "new_runtime_replay": false,
+    "new_scoped_actions": 5,
+    "new_source_global_declarations": 1,
+    "new_types": 0,
+    "prior_journal_prefixes_preserved": true,
+    "prior_types_layouts_references_register_seeds_preserved": true,
+    "publication_tests_passed": 34,
+    "regenerated_sectors": 287,
+    "revision": "7647ec33a47186ad7eff1f4ab6267e824fd452a28f4ddadb1f2e7dc984f487ab",
+    "target_specific_tests_passed": 14,
+    "unchanged_incbin_assets": 37,
+    "verification_result_sha256": "7fa0f6ef1191525de91db40d2054506abedf6452ef4c7b92a56ff1d2dc4d2941",
+    "whole_ipf_exact": true
+  },
+  "zero_sentinel_consumed": false
+}

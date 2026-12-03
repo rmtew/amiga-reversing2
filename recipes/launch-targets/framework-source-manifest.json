@@ -3157,6 +3157,11 @@
       "sha256": "cfeef2cb1d394d53f0bda6b3d5d767d21cda999986f80f993c0e6d517ac02aa3"
     },
     {
+      "path": "tools/foft_drone_acquisition_audit.py",
+      "size": 5327,
+      "sha256": "45080505689e4b1b399dbfcb1c00f6198802e29c236015385ba03e404cb9367d"
+    },
+    {
       "path": "tools/foft_flight_motion_audit.py",
       "size": 12946,
       "sha256": "79a81de834aae1d623b8a9231a3333fa0505e90de5bec85f2a1021d4f84ff15c"

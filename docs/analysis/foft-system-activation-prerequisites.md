@@ -83,14 +83,15 @@ added.
 
 ## Next executable step
 
-Trace the ordinary Stores installation/restocking route for numeric type 6,
-including its menu dispatch, account/slot checks, stock writer and return.
-Only after observing an actual installed type-6 slot and nonzero stock should a
-normal activation replay follow `$2DE5E` → state +16 → header writes → packed
-selection → the original `$E80E` JSR. The currently raw `$32EFA` shop body is a
-lead, not an admitted entry or a proven end-to-end purchase route. If the checked
-source workflow cannot establish that route, retain it as the precise missing
-prerequisite; do not force a deployment or repeat an unchanged view-angle search.
+The [Drone acquisition reconstruction](foft-drone-acquisition.md) now closes
+the ordinary Stores menu → selected-key dispatcher → `$32EFA` purchase route.
+It recovers the fee/debit/refund and S/T replacement logic and the stock-two
+initializer without a live purchase. The next runtime prerequisite is an
+actually funded, docked ordinary purchase followed by observed type-6
+installation, nonzero stock and inactive state. Only then should normal
+activation follow `$2DE5E` → state +16 → header writes → packed selection →
+the original `$E80E` JSR. `$29B16` remains raw; no deployment is inferred from
+reconstructing the shop, and the unchanged empty-start trial is not repeated.
 
 ## Verification
 
