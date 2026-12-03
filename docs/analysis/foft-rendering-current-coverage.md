@@ -38,6 +38,11 @@ eight named direct count stores, input N, the ordering cursor, reloaded M,
 small backup and outer scenery window. It rechecks the existing source
 certificates without turning named direct writers into full alias closure.
 The Variant3 observation still does not capture initial N for that invocation.
+A [subsequent natural invocation](foft-scenery-count-ownership-observation.json)
+now observes N=M=2 with its actual 32-byte snapshot and restoration, and a
+separate attributed WORD store changing the global from 2 to 1. Its following
+four-frame bus interval excludes non-CPU transfers only in the selected
+count/view/backup windows. None of these samples is a global preservation rule.
 
 The actual indirect calls at `$E80E` and `$583D0` retain unresolved native edges
 alongside their accepted candidates. Initial callback values cannot establish

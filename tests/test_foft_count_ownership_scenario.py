@@ -1,0 +1,72 @@
+"""The ownership probe observes counts; it cannot assign a count or target."""
+import json
+
+import pytest
+
+from amiga_reversing.tools.copperline_bus_trace import validate_bus_trace
+from amiga_reversing.tools.copperline_runtime import validate_memory_goal
+from amiga_reversing.tools.copperline_session import validate_capture
+from amiga_reversing.tools.foft_approach_scenario import build_levelled_scenery_scenario
+from amiga_reversing.tools.foft_count_ownership_scenario import (
+    build_count_ownership_scenario,
+    main,
+)
+
+
+def test_ownership_probe_preserves_natural_prefix_and_only_extends_observations():
+    base = build_levelled_scenery_scenario()
+    recipe = build_count_ownership_scenario()
+    assert recipe['phases'][:len(base['phases'])] == base['phases']
+    assert recipe['input_events'] == base['input_events']
+    assert recipe['analysis_member_id'] == 'main'
+    assert recipe['original_media_prefix'] == 'foft'
+    extra = recipe['phases'][len(base['phases']):]
+    assert [p['name'] for p in extra] == [
+        'next_count_store', 'next_depth_input', 'next_snapshot_complete',
+        'next_restore_reload', 'next_restore_init', 'next_restore_done',
+        'next_enclosing_return']
+    for p in extra:
+        validate_capture(p['capture'])
+        assert p.get('transition', 'continue') == 'continue'
+        assert all(not any(k.startswith('expect') for k in r)
+                   for r in p['capture']['memory_reads'])
+        assert set(p) <= {'name', 'breakpoint_stable_key', 'wait_seconds', 'capture',
+                          'avoid_breakpoint_stable_keys', 'memory_access_watch',
+                          'occurrences', 'max_frames', 'capture_first',
+                          'until_memory', 'chip_bus_trace'}
+
+
+def test_ownership_probe_allows_normal_row_return_only_between_invocations():
+    phases = {p['name']: p for p in build_count_ownership_scenario()['phases']}
+    outer = 's0:0004A762:instruction'
+    enclosing = 's0:0004A6B2:instruction'
+    for name in ('next_count_store', 'next_depth_input'):
+        assert outer not in phases[name]['avoid_breakpoint_stable_keys']
+    for name in ('next_snapshot_complete', 'next_restore_reload',
+                 'next_restore_init', 'next_restore_done'):
+        assert outer in phases[name]['avoid_breakpoint_stable_keys']
+        assert enclosing in phases[name]['avoid_breakpoint_stable_keys']
+    watch = phases['next_count_store']['memory_access_watch']
+    assert watch == {'address': 0x4E726, 'length': 2, 'access': 'write',
+                     'engine': 'cpu', 'wait_seconds': 10}
+    selection = phases['next_depth_input']
+    validate_memory_goal(selection['until_memory'])
+    assert selection['until_memory']['expect_unsigned_range'] == [2, 15]
+    assert selection['occurrences'] == 128 and selection['max_frames'] == 512
+    # This is a later qualified invocation, not a claim that the watched row
+    # had the same count. No debugger mutation or implicit input transition.
+    trace = phases['next_enclosing_return']['chip_bus_trace']
+    validate_bus_trace(trace)
+    assert trace['frames'] == 4 and len(trace['ranges']) == 4
+    assert trace['ranges'][0] == {'name': 'count', 'address': 0x4E726, 'length': 2}
+
+
+def test_count_recipe_cli_is_deterministic_and_refuses_overwriting_evidence(tmp_path, monkeypatch):
+    path = tmp_path/'count.json'
+    monkeypatch.setattr('sys.argv', ['foft_count_ownership_scenario', '--output', str(path)])
+    main()
+    expected = (json.dumps(build_count_ownership_scenario(), indent=2)+'\n').encode()
+    assert path.read_bytes() == expected
+    with pytest.raises(FileExistsError):
+        main()
+    assert path.read_bytes() == expected

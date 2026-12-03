@@ -64,19 +64,75 @@ this count map converts that physical layout. The previously observed +10
 cross-boundary scan and the later actual Variant3 callback are distinct sampled
 invocations until linked by a new observation.
 
-## Next bounded observations
+## Subsequent natural count and snapshot witness
 
-Follow the established natural level-off route to its Variant3 restore, then
-observe the next original `$4AEA6` count store, the actual `$E6E8` input, and
-the following restore reload/init/completion without admitting a different
-enclosing return. A CPU access watch can attribute that actual store; matching
-snapshot values alone cannot.
+The [filtered observation](foft-scenery-count-ownership-observation.json)
+records 229 successful canonical phases from a fresh original-media boot.
+The actual Variant3 prefix repeats. At frame 10473 the next `$4AEA6` stop has
+D7.W=1 while the old global still holds 2. A confirmed CPU range watch records
+the original **WORD store of 1** at `$4E726`, attributed to PC `$4AEA6`;
+the paused PC is `$4AEAC`. Both PCs match pinned source bytes. The subsequent
+capture reads global 1. This is a real writer observation, not a value inferred
+from a matching endpoint.
 
-A separate four-frame full chip-bus interval after the enclosing return can
-distinguish real CPU, Copper and other DMA activity in the selected count,
-view, backup and custom-register windows. Its negative results apply only to
-those windows and frames. It cannot establish the complete earlier callback
-lifetime, every display mode or a universal interrupt/DMA order.
+The following helper's first capture has count 1. The bounded search then
+qualifies its third visit at frame 10480 with D7.W=N=2 and global 2. It does
+not pretend this is the same invocation as the first watched store:
+
+| Stop | Actual result |
+| --- | --- |
+| `$E6E8`, helper input | N=2, SP=`$B382`, return LONG=`$4AEB2` |
+| `$E706`, snapshot complete | D6.W=2; source/destination advanced 32 bytes; backup equals input view |
+| `$E778`, restore reload | Global M=2; same helper SP and enclosing return |
+| `$E780`, restore start | D7.W=1, A0=`$EB16`, A1=`$E816` |
+| `$E78C`, restore complete | Both cursors advanced 32 bytes; restored view equals input |
+| `$4AEB2`, enclosing return | SP=`$B386`; checked backup and restored view still agree |
+
+This closes **sampled N=M=2** and actual snapshot/copyback for that later
+invocation. It neither recovers the unobserved input of the earlier Variant3
+invocation nor proves which callbacks the later invocation actually calls.
+The checked 32-byte prefix fits within the 64-byte captures. The helper's source
+and backing views are not retyped as sixteen-byte objects.
+
+## Following four-frame bus interval
+
+After the enclosing return at frame 10480, the profiler commits frames
+10481–10484, the first marked partial, and stops at 10485. These labels are
+retained separately from the arming stop. All 284,204 slots and their sidecar
+extents pass the existing parser; no matching records are omitted and the
+profile reports no dropped samples. The public summary uses corrected
+`copperline-1.0.0-address-v2` semantics, independently re-decoded from the
+retained sidecars after the framework fix.
+
+The selected count/view/backup windows contain only CPU accesses in this
+interval: two count reads, one WORD count write of 1, nine view WORD writes,
+and eight backup WORD writes. Those eight physical writes cover sixteen
+bytes, not eight architectural LONGs. This observes normal reuse of the small
+snapshot after the checked restoration; it does not make that snapshot immutable
+across frames. No non-CPU transfer intersects these three bounded windows in
+the recorded interval. The 98 CPU custom-register records have **unknown
+direction** under the pinned emitter; they are not reported as proved reads.
+
+This interval begins after the earlier callback and restoration. It cannot
+establish their continuous memory preservation, outer 3,200-byte backup
+survival, all-input callback behavior or universal interrupt/DMA ordering.
+
+## Reproduction and probe correction
+
+Generate a fresh private recipe with
+`python -m amiga_reversing.tools.foft_count_ownership_scenario --output <fresh.json>`.
+Its JSON SHA-256 is
+`b7c9a13b8d4f82f50f5fe506f06a6b7e19a3e98f04be2e50bf1fc09742c0d255`.
+Run it through the documented `copperline_session --original-media-prefix foft`
+command with the pinned original inputs and a fresh state directory. It adds
+no input events or state injection to the existing levelled recipe.
+
+The first draft unnecessarily guarded `$4AF62` while searching for a new row
+invocation. It repeated all 222 prefix phases, then stopped at that normal
+work-window return before arming a watch. The corrected probe permits ordinary
+row returns between invocations while retaining the abort/mode guards and
+strict enclosing-return guards inside the qualified snapshot/restore. A focused
+regression preserves that distinction. No runner guard or permission is relaxed.
 
 ## Recheck at this checkpoint
 

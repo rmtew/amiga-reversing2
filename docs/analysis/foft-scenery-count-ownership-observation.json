@@ -1,0 +1,213 @@
+{
+  "schema": "foft-count-ownership-observation-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "runtime_publication_base": "d5ca6ad9e33124120173918b618e82a6690d520e",
+  "decoder_commit": "a80d8e1155c517fcbf6243ae8d326324e4c52d34",
+  "private_receipt_sha256": "5efd6647d9ee27b261ebaf4295ee7080c2c816ffb885892202cfb937b8558a51",
+  "scenario_sha256": "b7c9a13b8d4f82f50f5fe506f06a6b7e19a3e98f04be2e50bf1fc09742c0d255",
+  "status": "ok",
+  "successful_source_phases": 229,
+  "all_phase_identities_match": true,
+  "full_boot_main_bytes_match": true,
+  "input_acknowledgments": 202,
+  "guest_memory_writes": 0,
+  "guest_register_writes": 0,
+  "original_input_identities_after": {
+    "rom": {
+      "status": "verified",
+      "size": 524288,
+      "sha256": "1d68ba18412501d2a4b307a0a632b94a50b839c2c7c5ff2df6de2c38b99a921f"
+    },
+    "runtime": {
+      "status": "verified",
+      "size": 90446009,
+      "sha256": "e92e5d527369ae7565e8d8b16f978da7c6868f41aa4b0d8e01a9e7f4956eea3c"
+    },
+    "media": {
+      "status": "verified",
+      "size": 995846,
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    }
+  },
+  "count_store": {
+    "anchor": "s0:0004A6A6:instruction",
+    "writer_pc": 306854,
+    "stopped_pc": 306860,
+    "frame": 10473,
+    "address": 321318,
+    "width": 2,
+    "old_global": 2,
+    "d7_word": 1,
+    "written_value": 1,
+    "new_global": 1,
+    "filter_confirmed": true,
+    "writer_and_stopped_pc_identity_match": true
+  },
+  "qualified_helper": {
+    "anchor": "s0:0000DEE8:instruction",
+    "frame": 10480,
+    "visit": 3,
+    "first_input_count": 1,
+    "input_N": 2,
+    "current_global": 2,
+    "return_address": 306866,
+    "same_invocation_as_first_watched_store": false,
+    "snapshot_bytes": 32,
+    "snapshot_source": 59414,
+    "snapshot_destination": 60182,
+    "snapshot_cursor_deltas": [
+      32,
+      32
+    ],
+    "snapshot_matches_input": true,
+    "restore_M": 2,
+    "restore_bytes": 32,
+    "restore_cursor_deltas": [
+      32,
+      32
+    ],
+    "backup_matches_at_checked_stops": true,
+    "restored_view_matches_input": true,
+    "helper_sp": 45954,
+    "enclosing_sp": 45958,
+    "sampled_N_equals_M": true,
+    "universal_N_equals_M": false
+  },
+  "following_bus_window": {
+    "access_semantics": "copperline-1.0.0-address-v2",
+    "arming_anchor_frame": 10480,
+    "final_stop_frame": 10485,
+    "frames": [
+      {
+        "frame": 10481,
+        "seconds": 209.95769172755325,
+        "retired": 7243,
+        "pc": "0x0004ADFE",
+        "traced": true,
+        "partial": true,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "blits": [],
+        "slots_sha256": "85792b096b70bc9501692ab2148c0385d6b62638f492705b3d2273a0d1dfef10",
+        "slots_bytes": 1705224
+      },
+      {
+        "frame": 10482,
+        "seconds": 209.98998673487657,
+        "retired": 18112,
+        "pc": "0x000198A6",
+        "traced": true,
+        "partial": false,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "blits": [],
+        "slots_sha256": "7b5efd6eb5282dce0c6bb5ada7906c12fc72daa4eea5b4f40d3436e65e7490b6",
+        "slots_bytes": 1705224
+      },
+      {
+        "frame": 10483,
+        "seconds": 210.00602132287537,
+        "retired": 9980,
+        "pc": "0x0000FD64",
+        "traced": true,
+        "partial": false,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "blits": [],
+        "slots_sha256": "333e8f0ad74bbe799ad6a099e14d10bb9e5736048ef406d398eba5fff66f4255",
+        "slots_bytes": 1705224
+      },
+      {
+        "frame": 10484,
+        "seconds": 210.02209002521923,
+        "retired": 9030,
+        "pc": "0x0000FD50",
+        "traced": true,
+        "partial": false,
+        "rows": 313,
+        "line_cck": 227,
+        "cck_length": 71051,
+        "blits": [],
+        "slots_sha256": "345638e4ab71e43dfb4e216420f0f9f0618a169d1ee1ca51352014b5a8e0df38",
+        "slots_bytes": 1705224
+      }
+    ],
+    "scanned_slots": 284204,
+    "matching_transfers": 151,
+    "omitted_matching_records": 0,
+    "ranges": [
+      {
+        "name": "count",
+        "address": 321318,
+        "length": 2
+      },
+      {
+        "name": "view_prefix",
+        "address": 59414,
+        "length": 256
+      },
+      {
+        "name": "backup_prefix",
+        "address": 60182,
+        "length": 256
+      },
+      {
+        "name": "custom",
+        "address": 14675968,
+        "length": 512
+      }
+    ],
+    "counts": [
+      {
+        "range": "backup_prefix",
+        "engine": "cpu",
+        "access": "write",
+        "transfers": 8
+      },
+      {
+        "range": "count",
+        "engine": "cpu",
+        "access": "read",
+        "transfers": 2
+      },
+      {
+        "range": "count",
+        "engine": "cpu",
+        "access": "write",
+        "transfers": 1
+      },
+      {
+        "range": "custom",
+        "engine": "cpu",
+        "access": "unknown",
+        "transfers": 98
+      },
+      {
+        "range": "view_prefix",
+        "engine": "cpu",
+        "access": "read",
+        "transfers": 33
+      },
+      {
+        "range": "view_prefix",
+        "engine": "cpu",
+        "access": "write",
+        "transfers": 9
+      }
+    ],
+    "non_cpu_transfers_in_count_view_backup": 0,
+    "scope": "After the sampled restore, not during that callback or the restore itself; first profile frame is partial. CPU custom directions are unknown."
+  },
+  "scope": {
+    "complete_writable_target_provenance": false,
+    "continuous_callback_memory_preservation": false,
+    "outer_3200_byte_backup_proved": false,
+    "whole_slice_complete": false,
+    "source_built_media_runtime": false
+  }
+}
