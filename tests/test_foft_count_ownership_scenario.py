@@ -9,7 +9,9 @@ from amiga_reversing.tools.copperline_session import validate_capture
 from amiga_reversing.tools.foft_approach_scenario import build_levelled_scenery_scenario
 from amiga_reversing.tools.foft_count_ownership_scenario import (
     build_count_ownership_scenario,
+    build_music_callback_scenario,
     build_presentation_scenario,
+    build_return_scanner_scenario,
     main,
 )
 
@@ -106,3 +108,57 @@ def test_presentation_stage_emits_the_same_declarative_recipe(tmp_path, monkeypa
     with pytest.raises(FileExistsError):
         main()
     assert path.read_bytes() == expected
+
+
+def test_return_scanner_preserves_controls_and_guards_the_natural_miss():
+    base = build_levelled_scenery_scenario()
+    recipe = build_return_scanner_scenario()
+    assert recipe['phases'][:len(base['phases'])] == base['phases']
+    assert recipe['input_events'] == base['input_events']
+    extra = recipe['phases'][len(base['phases']):]
+    assert [p['breakpoint_stable_key'] for p in extra] == [
+        f's0:{pc-0x800:08X}:instruction' for pc in
+        (0x4AECE, 0x4AF5A, 0x4AF5E, 0x4AECE, 0x4AF74, 0x4AF7C)]
+    for phase in extra:
+        validate_capture(phase['capture'])
+        assert phase['wait_seconds'] == 30
+        assert set(phase) == {'name', 'breakpoint_stable_key', 'wait_seconds',
+                              'avoid_breakpoint_stable_keys', 'capture'}
+    for phase in extra[:4]:
+        assert phase['avoid_breakpoint_stable_keys'] == ['s0:0004A762:instruction']
+    for phase, root in zip(extra[4:], (0x4AF80, 0x15BD0), strict=True):
+        assert 's0:0004A762:instruction' not in phase['avoid_breakpoint_stable_keys']
+        reads = phase['capture']['memory_reads']
+        assert reads[:8] == [{'address': root+i, 'size': 64} for i in range(0, 512, 64)]
+        assert reads[8:] == [{'address': 0x4E726, 'size': 2}]
+
+
+def test_return_scanner_cli_is_deterministic_and_preserves_existing_file(tmp_path, monkeypatch):
+    path = tmp_path/'scanner.json'
+    monkeypatch.setattr('sys.argv', ['foft_count_ownership_scenario', '--stage',
+                                   'return-scanner', '--output', str(path)])
+    main()
+    expected = (json.dumps(build_return_scanner_scenario(), indent=2)+'\n').encode()
+    assert path.read_bytes() == expected
+    with pytest.raises(FileExistsError):
+        main()
+    assert path.read_bytes() == expected
+
+
+def test_music_callback_attempt_is_bounded_by_the_same_ticks_normal_return():
+    base = build_return_scanner_scenario()
+    recipe = build_music_callback_scenario()
+    assert recipe['phases'][:len(base['phases'])] == base['phases']
+    assert recipe['input_events'] == base['input_events']
+    extra = recipe['phases'][len(base['phases']):]
+    assert [p['breakpoint_stable_key'] for p in extra] == [
+        f's0:{pc-0x800:08X}:instruction' for pc in
+        (0x1091A, 0x58C96, 0x583D0, 0x583D2, 0x10920)]
+    for phase in extra:
+        validate_capture(phase['capture'])
+        assert phase['wait_seconds'] == 30
+        assert set(phase) <= {'name', 'breakpoint_stable_key', 'wait_seconds',
+                             'capture', 'avoid_breakpoint_stable_keys'}
+    for phase in extra[1:4]:
+        assert phase['avoid_breakpoint_stable_keys'] == ['s0:00010120:instruction']
+    assert all('avoid_breakpoint_stable_keys' not in phase for phase in (extra[0], extra[-1]))

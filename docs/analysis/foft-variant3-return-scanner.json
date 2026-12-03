@@ -1,0 +1,200 @@
+{
+  "schema": "foft-variant3-return-scanner-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "runtime_publication_base": "c966a08d7c3b5a18c04634676c86525808fcfc07",
+  "status": "ok",
+  "private_receipt_sha256": "009c916ca93a0bcd4491c3864c283146f76df2ae563212a8f6e30ce26680c045",
+  "scenario_sha256": "cbe2a89d638ff03135bb51cf62946a37909d79fa3408e7929ad51e07120634df",
+  "successful_source_phases": 228,
+  "all_phase_identities_match": true,
+  "guest_memory_writes": 0,
+  "guest_register_writes": 0,
+  "full_loaded_members_match": true,
+  "observations": [
+    {
+      "name": "variant3_first_probe_loaded",
+      "pc": 306894,
+      "frame": 10472,
+      "registers": {
+        "d0": 196335,
+        "d1": 62639,
+        "d2": 2467828920,
+        "d7": 1,
+        "a0": 59414,
+        "a7": 45958
+      },
+      "count_word": 2
+    },
+    {
+      "name": "variant3_first_probe_missed",
+      "pc": 307034,
+      "frame": 10472,
+      "registers": {
+        "d0": 4233625671,
+        "d1": 4008247157,
+        "d2": 203,
+        "d7": 1,
+        "a0": 59414,
+        "a7": 45958
+      },
+      "count_word": 2
+    },
+    {
+      "name": "variant3_first_probe_advanced",
+      "pc": 307038,
+      "frame": 10472,
+      "registers": {
+        "d0": 4233625671,
+        "d1": 4008247157,
+        "d2": 203,
+        "d7": 1,
+        "a0": 59424,
+        "a7": 45958
+      },
+      "count_word": 2
+    },
+    {
+      "name": "variant3_second_probe_loaded",
+      "pc": 306894,
+      "frame": 10472,
+      "registers": {
+        "d0": 4233625600,
+        "d1": 4008182686,
+        "d2": 62730,
+        "d7": 0,
+        "a0": 59424,
+        "a7": 45958
+      },
+      "count_word": 2
+    },
+    {
+      "name": "variant3_outer_restore_begin",
+      "pc": 307060,
+      "frame": 10472,
+      "registers": {
+        "d0": 399,
+        "d7": 4805,
+        "a0": 307072,
+        "a1": 89040,
+        "a7": 46018
+      },
+      "count_word": 2
+    },
+    {
+      "name": "variant3_outer_restore_done",
+      "pc": 307068,
+      "frame": 10472,
+      "registers": {
+        "d0": 65535,
+        "d7": 4805,
+        "a0": 310272,
+        "a1": 92240,
+        "a7": 46018
+      },
+      "count_word": 2
+    }
+  ],
+  "restored_rows": [
+    {
+      "offset": 0,
+      "xyz": [
+        -273,
+        -2897,
+        5304
+      ],
+      "callback": 168728,
+      "tail_word": 0
+    },
+    {
+      "offset": 12,
+      "xyz": [
+        926,
+        -2806,
+        5304
+      ],
+      "callback": 163968,
+      "tail_word": 0
+    }
+  ],
+  "actual_variant3_call_selected_restored_row": 1,
+  "scanner_load_widths_from_verified_source": [
+    2,
+    2,
+    2
+  ],
+  "first_scanner_xyz": [
+    -273,
+    -2897,
+    5304
+  ],
+  "cached_xy": [
+    76,
+    85
+  ],
+  "first_miss_x_delta_word": 71,
+  "second_scanner_xyz": [
+    0,
+    926,
+    -2806
+  ],
+  "scanner_cursor_delta": 10,
+  "scanner_dbf_low_word": [
+    1,
+    1,
+    0
+  ],
+  "small_restored_prefix_bytes": 32,
+  "outer_restore": {
+    "source": 307072,
+    "destination": 89040,
+    "cursor_delta": 3200,
+    "compared_prefix_bytes": 512,
+    "prefix_sha256": "817da42ca4a3e360432f5be766b0fff8fa02fcffe2d85448e6205584ff822150",
+    "prefix_equal": true,
+    "full_window_compared": false,
+    "outer_register_pop_bytes": 60
+  },
+  "replay": {
+    "previous_receipt_status": "incomplete",
+    "previous_successful_source_phases": 228,
+    "all_captures_identical": true,
+    "previous_finalization_issue": "forward identity sample entered writable backup at 0x4af80",
+    "fresh_final_identity": {
+      "payload": {
+        "payload_name": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b.bin",
+        "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "sample_size": 16,
+        "matching_offsets": [
+          "0x4a77c"
+        ],
+        "status": "pc_matched",
+        "payload_offset": "0x4a77c",
+        "runtime_base": "0x00000800",
+        "sample_address": "0x0004af70"
+      },
+      "identity_view": {
+        "section_index": 0,
+        "source_start": 304764,
+        "source_end": 305024,
+        "base_addr": 306812,
+        "mapping_source": "canonical_accepted_code_window"
+      }
+    },
+    "all_phase_stop_positions_identical": true,
+    "compared_position_fields": [
+      "frame",
+      "cck",
+      "hpos",
+      "vpos",
+      "retired_instructions"
+    ]
+  },
+  "limits": [
+    "Only sampled callback and boundary state; no continuous write or all-callback closure.",
+    "The optional tag load and fourth probe were not observed.",
+    "Initial N for this invocation was not captured.",
+    "Outer prefix equality does not establish all 3200 bytes or uninterrupted preservation."
+  ]
+}

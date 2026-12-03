@@ -56,18 +56,27 @@ new-plane DMA WORD reads. All 233 captures and eight sidecar hashes repeat the
 preceding run; the new native writer qualification changes no sampled guest
 execution. This closes that Hartley case, not other modes or global effects.
 
-The next concrete links are the successful Variant3 callback's own first two
-ten-byte scanner groups (only if the first naturally misses), and the current
-enabled music entry/`$583D0` callback with frame/count effects. The observed zero
-suppression flag is not a tick/bank identity proof. The outer 3,200-byte snapshot
-and complete writable-target provenance remain separate obligations.
+The [successful Variant3 return](foft-variant3-return-scanner.md) now reaches
+its own natural first miss and second ten-byte scanner group. The selected
+Variant3 draw row matches restored row 1; scanner row 0 is distinct. All 228
+anchors repeat with identical captures, and the outer copy advances 3,200
+bytes with 512 destination bytes equal to the preceding backup prefix. The
+remaining outer bytes and continuous preservation are not thereby proved.
+The [following enabled music tick](foft-natural-music-callback.md) now reaches
+`$58C96`, actual `$583D0` target `$58458`, its `$583D2` return and IRQ
+continuation `$10920`. Current target code matches 64 original bytes, voice 0's
+34-byte record agrees across its callback, and sampled count/view/backup/pose
+agree across the five tick stops. This is stronger than a suppression-flag
+inference, but not complete live bank identity, all-voice target closure,
+continuous memory exclusion or the full IRQ/RTE and DMA lifetime.
 
 The actual indirect calls at `$E80E` and `$583D0` retain unresolved native edges
 alongside their accepted candidates. Initial callback values cannot establish
 current writable targets or their complete memory effects. Four model-derived
 candidates still need a sound mutable count/state domain and record transport
-through the actual reload. Enabled music needs the loaded bank's current
-identity, bounded pattern indexes and the callback/IRQ preservation witness.
+through the actual reload. Enabled music now has one actual voice callback
+and sampled preservation witness; wider bank identity, bounded pattern indexes
+and complete callback/IRQ preservation remain unproved.
 The later Variant0 call/entry/return below supplies one observed current value;
 it does not close those native target sets or grant a universal memory summary.
 
@@ -174,8 +183,10 @@ has current count 2. Actual reload/init/end observations establish M=2 and
 qualification and restore results, with the second also checking callee entry.
 The singleton skips restoration; the multi-row path executes it. These are
 particular different inputs/callbacks, not all-input equivalence or proof that
-the later unobserved initial N always equals M. The downstream scan was not
-re-observed after this new invocation. No altitude, count or PC was forced.
+the later unobserved initial N always equals M. The
+[subsequent linked replay](foft-variant3-return-scanner.md) now observes that
+invocation's downstream first miss and +10 second group. No altitude, count
+or PC was forced.
 Live Copper/IRQ/DMA order, enabled music domains, other callback sets, wider
 aliases and source-built-media runtime remain separate open questions.
 Fresh normal Restore native/vasm and all-five-placement IPF reconstruction

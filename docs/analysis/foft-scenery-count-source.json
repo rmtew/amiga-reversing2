@@ -75,8 +75,8 @@
     "restore_copy_end": 59276,
     "downstream_count_reload": 306872,
     "outer_window": [
-      86148,
-      89348
+      89040,
+      92240
     ],
     "outer_backup": [
       307072,
@@ -93,5 +93,30 @@
     "universal_input_equals_restore_count": false,
     "outer_backup_preservation_from_small_backup_implied": false,
     "record_stride_changed": false
+  },
+  "outer_window_recheck": {
+    "source_audit": "tools.foft_near_scenery_audit.check_source",
+    "private_receipt_sha256": "976db16a1eaf1f178a68ba4a9a40c5ddaeb1f50b7a15bb67f287f0d96d704cd4",
+    "source": [
+      89040,
+      92240
+    ],
+    "backup": [
+      307072,
+      310272
+    ],
+    "bytes": 3200,
+    "longs": 800,
+    "explicit_copy_sites": [
+      306686,
+      306688,
+      307060,
+      307062
+    ],
+    "replaces_incorrect_summary_source": [
+      86148,
+      89348
+    ],
+    "source_code_and_annotations_changed": false
   }
 }

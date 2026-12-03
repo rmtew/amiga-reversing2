@@ -13,7 +13,7 @@ No instructions, typed record ownership or game behavior are changed.
 | Ordering cursor | `$E6EE` retains N in D6 during the call-free snapshot; later D7 becomes `12*(N-1)` | The callback's D7 is a byte offset. It cannot recover input N after arbitrary callback effects. |
 | Restore M | `$E778` rereads the mutable WORD at `$4E726`; `$E780..$E78A` copies four LONGs per iteration | The helper does not restore from retained N. M must be established separately; it is not an argument saved in the 64-byte register frame. |
 | Small snapshot | `$E6FA..$E702` copies `16*N` bytes from `$E816` to `$EB16`; the multi-row epilogue copies `16*M` back | A shared snapshot view, not a recursive allocation, immutable object or sixteen-byte packed record format. N=1 bypasses copyback. |
-| Outer work snapshot | Scenery copies 3,200 bytes from `$15084` to `$4AF80` before the outer 60-byte register save, restoring them after the scan | Distinct source, backup and frame from the small snapshot. Its survival is not implied by checking the small backup. |
+| Outer work snapshot | Scenery copies 3,200 bytes from `$15BD0` to `$4AF80` before the outer 60-byte register save, restoring them after the scan | Distinct source, backup and frame from the small snapshot. Its survival is not implied by checking the small backup. |
 
 The helper tests signed N before the backup. M is later decremented and used by
 a body-first DBF loop without the same positive check. Thus a reloaded zero has
@@ -62,7 +62,9 @@ The downstream scanner reloads the global again at `$4AEB8`; it reads XYZ
 through a twelve-byte window and advances ten on a miss. Neither copyback nor
 this count map converts that physical layout. The previously observed +10
 cross-boundary scan and the later actual Variant3 callback are distinct sampled
-invocations until linked by a new observation.
+invocations. The subsequent [linked Variant3 replay](foft-variant3-return-scanner.md)
+now follows that later callback through its own first miss and second group;
+it preserves the physical twelve-byte versus ten-byte distinction.
 
 ## Subsequent natural count and snapshot witness
 
@@ -152,3 +154,15 @@ All 37 existing INCBINs and public export identities remain unchanged. This is
 source/media equivalence, not runtime testing of rebuilt media. The unrelated
 recorded scalar-footprint and alias/ORG baselines were not changed or rerun by
 this focused check.
+
+## Corrected outer-window source address
+
+A subsequent operand recheck caught an error in this summary and its compact
+JSON: the source starts at `$15BD0`, ending at `$16850`, not `$15084..$15D04`.
+Both LEAs at `$4ADF0/$4AF6A` select `$15BD0`; `$4ADF6/$4AF66` select the
+backup `$4AF80`. The existing `tools.foft_near_scenery_audit` already checked
+those roots correctly and was rerun against the pinned complete member and
+byte-matching native rows. The receipt now derives this span from that checked
+result. No game instruction, original annotation, or mesh-translation receiver
+facts at instruction PC `$15084` are changed. This corrects the summary; it is
+not a newly found game buffer defect or an alias-lifetime proof.

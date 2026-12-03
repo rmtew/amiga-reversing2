@@ -92,13 +92,90 @@ def build_presentation_scenario():
     return result
 
 
+def build_return_scanner_scenario():
+    """Follow the actual Variant3 return; a miss is observed, never imposed."""
+    result = build_levelled_scenery_scenario()
+
+    def key(pc):
+        return f's0:{pc-0x800:08X}:instruction'
+
+    reads = [{'address': address, 'size': size} for address, size in (
+        (0x4E726, 2), (0xE816, 64), (0xEB16, 64), (0x49B62, 4),
+        (0x25A4E, 6), (0x49458, 2))]
+    reads += [{'base_register': 'a0', 'offset': 0, 'size': 12},
+              {'base_register': 'a7', 'offset': 0, 'size': 8}]
+    for name, pc in (
+        ('variant3_first_probe_loaded', 0x4AECE),
+        ('variant3_first_probe_missed', 0x4AF5A),
+        ('variant3_first_probe_advanced', 0x4AF5E),
+        ('variant3_second_probe_loaded', 0x4AECE),
+    ):
+        result['phases'].append({'name': name, 'breakpoint_stable_key': key(pc),
+            'wait_seconds': 30, 'avoid_breakpoint_stable_keys': [key(0x4AF62)],
+            'capture': {'registers': ['d0', 'd1', 'd2', 'd7', 'a0', 'a7'],
+                        'memory_reads': reads}})
+    for name, pc, root in (
+        ('variant3_outer_restore_begin', 0x4AF74, 0x4AF80),
+        ('variant3_outer_restore_done', 0x4AF7C, 0x15BD0),
+    ):
+        # Check a bounded prefix plus the full copy's cursors. This is not a
+        # claim that the unsampled remainder of the 3,200-byte window agrees.
+        result['phases'].append({'name': name, 'breakpoint_stable_key': key(pc),
+            'wait_seconds': 30,
+            'avoid_breakpoint_stable_keys': [key(a) for a in (0x49AD4, 0x49C36, 0x4E0B0)],
+            'capture': {'registers': ['d0', 'd7', 'a0', 'a1', 'a7'],
+                'memory_reads': [{'address': root+i, 'size': 64} for i in range(0, 512, 64)]
+                                + [{'address': 0x4E726, 'size': 2}]}})
+    result.update(identifier='foft-original-variant3-return-scanner',
+        description='Natural qualified Variant3 return into first miss and +10 second scanner group, then bounded outer restore prefix and cursors. No forced miss, count or state.')
+    return result
+
+
+def build_music_callback_scenario():
+    """A bounded next tick/callback attempt after the natural scanner route."""
+    result = build_return_scanner_scenario()
+
+    def key(pc):
+        return f's0:{pc-0x800:08X}:instruction'
+
+    reads = [{'address': address, 'size': size} for address, size in (
+        (0x102F0, 2), (0x58000, 16), (0x4E726, 2), (0xE816, 64),
+        (0xEB16, 64), (0x25A4E, 6),
+        (0x581F8, 34), (0x5821A, 34), (0x5823C, 34), (0x5825E, 34))]
+    reads.append({'base_register': 'a7', 'offset': 0, 'size': 24})
+    for name, pc in (
+        ('music_tick_irq_call', 0x1091A), ('music_song_tick_entry', 0x58C96),
+        ('music_voice_callback_call', 0x583D0),
+        ('music_voice_callback_return', 0x583D2), ('music_tick_irq_return', 0x10920),
+    ):
+        capture_reads = list(reads)
+        if pc in (0x583D0, 0x583D2):
+            capture_reads.append({'base_register': 'a3', 'offset': 0, 'size': 34})
+        if pc == 0x583D0:
+            capture_reads.append({'base_register': 'a0', 'offset': 0, 'size': 64})
+        phase = {'name': name, 'breakpoint_stable_key': key(pc), 'wait_seconds': 30,
+            'capture': {'registers': ['d0', 'd7', 'a0', 'a1', 'a2', 'a3', 'a6', 'a7'],
+                        'memory_reads': capture_reads}}
+        # Failure at the tick's ordinary return is a bounded negative, not a
+        # request to wait across unrelated ticks or create an active voice.
+        if pc in (0x58C96, 0x583D0, 0x583D2):
+            phase['avoid_breakpoint_stable_keys'] = [key(0x10920)]
+        result['phases'].append(phase)
+    result.update(identifier='foft-original-scenery-following-music-callback',
+        description='Natural scanner/restore prefix followed by the next enabled IRQ tick and a bounded actual voice callback attempt. No music selection, state injection or callback assignment.')
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
-    parser.add_argument('--stage', choices=('count', 'presentation'), default='count')
+    parser.add_argument('--stage', choices=('count', 'presentation', 'return-scanner', 'music-callback'), default='count')
     args = parser.parse_args()
     with args.output.open('x') as output:
-        builder = build_presentation_scenario if args.stage == 'presentation' else build_count_ownership_scenario
+        builder = {'count': build_count_ownership_scenario,
+                   'presentation': build_presentation_scenario,
+                   'return-scanner': build_return_scanner_scenario,
+                   'music-callback': build_music_callback_scenario}[args.stage]
         output.write(json.dumps(builder(), indent=2)+'\n')
 
 

@@ -1,0 +1,355 @@
+{
+  "schema": "foft-natural-music-callback-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "runtime_publication_base": "c966a08d7c3b5a18c04634676c86525808fcfc07",
+  "status": "ok",
+  "successful_source_phases": 233,
+  "private_receipt_sha256": "7884687753b1f1c50a6d59458c946efbfff587779519c2f02e35410382a5b5e2",
+  "scenario_sha256": "c2aba5e0d15bfef86de857dc789bbdea0dda6ae5f4c3bc9390f6a88da928a8af",
+  "all_phase_identities_match": true,
+  "full_loaded_members_match": true,
+  "guest_memory_writes": 0,
+  "guest_register_writes": 0,
+  "observations": [
+    {
+      "name": "music_tick_irq_call",
+      "pc": 67866,
+      "frame": 10473,
+      "cck": 744117352,
+      "registers": {
+        "d0": 873,
+        "d7": 4294901764,
+        "a0": 306180,
+        "a1": 89040,
+        "a2": 99724,
+        "a3": 318828,
+        "a6": 305604,
+        "a7": 45868
+      },
+      "count_word": 2,
+      "music_suppression_word": 0,
+      "voices": [
+        {
+          "address": 360952,
+          "dma_mask": 1,
+          "custom_offset": 160,
+          "playback_phase_signed": -1,
+          "hold_ticks": 3,
+          "callback": 361560,
+          "instrument": 364752,
+          "record_sha256": "c97dcb1007113de2fbcc769d9f6db8f818ad92ccd906f64e39ba30a4448cdedc"
+        },
+        {
+          "address": 360986,
+          "dma_mask": 2,
+          "custom_offset": 176,
+          "playback_phase_signed": -1,
+          "hold_ticks": 29,
+          "callback": 361560,
+          "instrument": 364864,
+          "record_sha256": "63d7e10b7fff0541b1b1f7a9df754b85c3e5b4b16938811046f3a81644559564"
+        },
+        {
+          "address": 361020,
+          "dma_mask": 4,
+          "custom_offset": 192,
+          "playback_phase_signed": -1,
+          "hold_ticks": 173,
+          "callback": 361478,
+          "instrument": 364892,
+          "record_sha256": "788b40a5f5e3f11a8c8ed31076824f9c3147dfe36f511a853df5a4c5b196d680"
+        },
+        {
+          "address": 361054,
+          "dma_mask": 8,
+          "custom_offset": 208,
+          "playback_phase_signed": -1,
+          "hold_ticks": 5,
+          "callback": 361560,
+          "instrument": 364780,
+          "record_sha256": "2ec25a04e55ac13d09d1d77f252c179ae8d314cc4e3ee3b1cdf9448d3b5077ab"
+        }
+      ]
+    },
+    {
+      "name": "music_song_tick_entry",
+      "pc": 363670,
+      "frame": 10473,
+      "cck": 744117368,
+      "registers": {
+        "d0": 873,
+        "d7": 4294901764,
+        "a0": 306180,
+        "a1": 89040,
+        "a2": 99724,
+        "a3": 318828,
+        "a6": 305604,
+        "a7": 45864
+      },
+      "count_word": 2,
+      "music_suppression_word": 0,
+      "voices": [
+        {
+          "address": 360952,
+          "dma_mask": 1,
+          "custom_offset": 160,
+          "playback_phase_signed": -1,
+          "hold_ticks": 3,
+          "callback": 361560,
+          "instrument": 364752,
+          "record_sha256": "c97dcb1007113de2fbcc769d9f6db8f818ad92ccd906f64e39ba30a4448cdedc"
+        },
+        {
+          "address": 360986,
+          "dma_mask": 2,
+          "custom_offset": 176,
+          "playback_phase_signed": -1,
+          "hold_ticks": 29,
+          "callback": 361560,
+          "instrument": 364864,
+          "record_sha256": "63d7e10b7fff0541b1b1f7a9df754b85c3e5b4b16938811046f3a81644559564"
+        },
+        {
+          "address": 361020,
+          "dma_mask": 4,
+          "custom_offset": 192,
+          "playback_phase_signed": -1,
+          "hold_ticks": 173,
+          "callback": 361478,
+          "instrument": 364892,
+          "record_sha256": "788b40a5f5e3f11a8c8ed31076824f9c3147dfe36f511a853df5a4c5b196d680"
+        },
+        {
+          "address": 361054,
+          "dma_mask": 8,
+          "custom_offset": 208,
+          "playback_phase_signed": -1,
+          "hold_ticks": 5,
+          "callback": 361560,
+          "instrument": 364780,
+          "record_sha256": "2ec25a04e55ac13d09d1d77f252c179ae8d314cc4e3ee3b1cdf9448d3b5077ab"
+        }
+      ]
+    },
+    {
+      "name": "music_voice_callback_call",
+      "pc": 361424,
+      "frame": 10473,
+      "cck": 744117536,
+      "registers": {
+        "d0": 160,
+        "d7": 4294901764,
+        "a0": 361560,
+        "a1": 14676128,
+        "a2": 364752,
+        "a3": 360952,
+        "a6": 14675968,
+        "a7": 45856
+      },
+      "count_word": 2,
+      "music_suppression_word": 0,
+      "voices": [
+        {
+          "address": 360952,
+          "dma_mask": 1,
+          "custom_offset": 160,
+          "playback_phase_signed": -1,
+          "hold_ticks": 2,
+          "callback": 361560,
+          "instrument": 364752,
+          "record_sha256": "8f0c7663112f47597d67ef620b0e1294bc4f559bc3f2cc6c477d83450d59d412"
+        },
+        {
+          "address": 360986,
+          "dma_mask": 2,
+          "custom_offset": 176,
+          "playback_phase_signed": -1,
+          "hold_ticks": 29,
+          "callback": 361560,
+          "instrument": 364864,
+          "record_sha256": "63d7e10b7fff0541b1b1f7a9df754b85c3e5b4b16938811046f3a81644559564"
+        },
+        {
+          "address": 361020,
+          "dma_mask": 4,
+          "custom_offset": 192,
+          "playback_phase_signed": -1,
+          "hold_ticks": 173,
+          "callback": 361478,
+          "instrument": 364892,
+          "record_sha256": "788b40a5f5e3f11a8c8ed31076824f9c3147dfe36f511a853df5a4c5b196d680"
+        },
+        {
+          "address": 361054,
+          "dma_mask": 8,
+          "custom_offset": 208,
+          "playback_phase_signed": -1,
+          "hold_ticks": 5,
+          "callback": 361560,
+          "instrument": 364780,
+          "record_sha256": "2ec25a04e55ac13d09d1d77f252c179ae8d314cc4e3ee3b1cdf9448d3b5077ab"
+        }
+      ]
+    },
+    {
+      "name": "music_voice_callback_return",
+      "pc": 361426,
+      "frame": 10473,
+      "cck": 744117591,
+      "registers": {
+        "d0": 1,
+        "d7": 4294901764,
+        "a0": 361560,
+        "a1": 14676128,
+        "a2": 364752,
+        "a3": 360952,
+        "a6": 14675968,
+        "a7": 45856
+      },
+      "count_word": 2,
+      "music_suppression_word": 0,
+      "voices": [
+        {
+          "address": 360952,
+          "dma_mask": 1,
+          "custom_offset": 160,
+          "playback_phase_signed": -1,
+          "hold_ticks": 2,
+          "callback": 361560,
+          "instrument": 364752,
+          "record_sha256": "8f0c7663112f47597d67ef620b0e1294bc4f559bc3f2cc6c477d83450d59d412"
+        },
+        {
+          "address": 360986,
+          "dma_mask": 2,
+          "custom_offset": 176,
+          "playback_phase_signed": -1,
+          "hold_ticks": 29,
+          "callback": 361560,
+          "instrument": 364864,
+          "record_sha256": "63d7e10b7fff0541b1b1f7a9df754b85c3e5b4b16938811046f3a81644559564"
+        },
+        {
+          "address": 361020,
+          "dma_mask": 4,
+          "custom_offset": 192,
+          "playback_phase_signed": -1,
+          "hold_ticks": 173,
+          "callback": 361478,
+          "instrument": 364892,
+          "record_sha256": "788b40a5f5e3f11a8c8ed31076824f9c3147dfe36f511a853df5a4c5b196d680"
+        },
+        {
+          "address": 361054,
+          "dma_mask": 8,
+          "custom_offset": 208,
+          "playback_phase_signed": -1,
+          "hold_ticks": 5,
+          "callback": 361560,
+          "instrument": 364780,
+          "record_sha256": "2ec25a04e55ac13d09d1d77f252c179ae8d314cc4e3ee3b1cdf9448d3b5077ab"
+        }
+      ]
+    },
+    {
+      "name": "music_tick_irq_return",
+      "pc": 67872,
+      "frame": 10473,
+      "cck": 744118949,
+      "registers": {
+        "d0": 1023,
+        "d7": 4294901764,
+        "a0": 360456,
+        "a1": 361054,
+        "a2": 364780,
+        "a3": 362400,
+        "a6": 14675968,
+        "a7": 45868
+      },
+      "count_word": 2,
+      "music_suppression_word": 0,
+      "voices": [
+        {
+          "address": 360952,
+          "dma_mask": 1,
+          "custom_offset": 160,
+          "playback_phase_signed": -1,
+          "hold_ticks": 2,
+          "callback": 361560,
+          "instrument": 364752,
+          "record_sha256": "8f0c7663112f47597d67ef620b0e1294bc4f559bc3f2cc6c477d83450d59d412"
+        },
+        {
+          "address": 360986,
+          "dma_mask": 2,
+          "custom_offset": 176,
+          "playback_phase_signed": -1,
+          "hold_ticks": 28,
+          "callback": 361560,
+          "instrument": 364864,
+          "record_sha256": "976c131889ded61b8f63852c44e8c92294374684eb1f3991db2cc234fe2fff4b"
+        },
+        {
+          "address": 361020,
+          "dma_mask": 4,
+          "custom_offset": 192,
+          "playback_phase_signed": -1,
+          "hold_ticks": 172,
+          "callback": 361478,
+          "instrument": 364892,
+          "record_sha256": "9d1988dcc3b34d85732daf9c69b54854bb7a2ca279b5719b1cd1bd76fa63c513"
+        },
+        {
+          "address": 361054,
+          "dma_mask": 8,
+          "custom_offset": 208,
+          "playback_phase_signed": -1,
+          "hold_ticks": 4,
+          "callback": 361560,
+          "instrument": 364780,
+          "record_sha256": "2f627a4152ce16c013d2fd021d8ffd49806f90f216cbe39f05d86a68772f5661"
+        }
+      ]
+    }
+  ],
+  "actual_callback_target": 361560,
+  "callback_code_source_offset": 359512,
+  "callback_current_bytes_compared": 64,
+  "callback_code_sha256": "5cbaa2a9ba5f4e12f208770ea5727c5303588b19a287d6fa40199701004bc589",
+  "source_code_prefix_exact": true,
+  "callback_voice_record_unchanged_bytes": 34,
+  "callback_stack_pointer_equal": true,
+  "tick_stack_pointer_equal": true,
+  "sampled_tick_preservation": [
+    {
+      "address": 59414,
+      "bytes": 64,
+      "sha256": "3d1615a25e93726433229208f4a3dee05313c10bfff96071d61db5018a9db92c"
+    },
+    {
+      "address": 60182,
+      "bytes": 64,
+      "sha256": "3d1615a25e93726433229208f4a3dee05313c10bfff96071d61db5018a9db92c"
+    },
+    {
+      "address": 154190,
+      "bytes": 6,
+      "sha256": "ad9a82375c69337f9e3c05629135de60409d6665cd9fd58421886c6722544fa6"
+    }
+  ],
+  "count_at_all_five_stops": 2,
+  "full_live_bank_hash_verified": false,
+  "direct_audio_dma_trace": false,
+  "limits": [
+    "Only voice zero callback call/return was bracketed; the other three callback pointers are sampled values.",
+    "No explicit callee-entry breakpoint or continuous write trace was taken.",
+    "Initial full boot/main identity plus current code windows is not a hash of the mutable live music bank.",
+    "This tick ends before subsequent VBlank input/orientation work and the hardware RTE.",
+    "Equal sampled count/backup/pose values are not an all-input or intervening-write exclusion."
+  ],
+  "prior_228_phase_captures_identical": true,
+  "song_entry_stack_return": 67872,
+  "sampled_d7_equal": true
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "foft-return-scanner-verification-v1",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "build_receipt_sha256": "dacd9dc918aba42ba04d5490db3aa0b4a0c43fa2019a4a5e87fa623a201f04d0",
+  "repeat_build_receipts_identical": true,
+  "members": {
+    "boot": {
+      "bytes": 4000,
+      "kind": "independent_assembly",
+      "native_exact": true,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "source": "boot.s",
+      "vasm_exact": true
+    },
+    "main": {
+      "bytes": 489472,
+      "kind": "independent_assembly",
+      "native_exact": true,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "source": "main.s",
+      "vasm_exact": true
+    },
+    "music-5": {
+      "bytes": 29578,
+      "kind": "independent_assembly",
+      "native_exact": true,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "source": "music-5.s",
+      "vasm_exact": true
+    },
+    "music-9": {
+      "bytes": 50000,
+      "kind": "assembled_owner_slice",
+      "offset": 358400,
+      "owner": "main",
+      "separate_analysis_owner": false,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50"
+    }
+  },
+  "all_placements_complete": true,
+  "direct_placements": 4,
+  "embedded_placements": 1,
+  "rebuilt_ipf_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+  "whole_file_exact": true,
+  "independently_redecoded": true,
+  "regenerated_sectors": 287,
+  "unchanged_incbin_files": 37,
+  "target_export_changed": false,
+  "source_analysis_changed": false,
+  "focused_tests": {
+    "passed": 627,
+    "skipped": 2,
+    "includes": [
+      "runtime/transport/session/identity and target-aware source mapping",
+      "FoFT approaches, count/presentation/scanner/music authoring",
+      "near-scenery and scenery-lifetime source audits"
+    ],
+    "preimage_regression": {
+      "base": "c966a08d7c3b5a18c04634676c86525808fcfc07",
+      "test": "tests/test_foft_original_media_prefix.py::test_terminal_native_window_is_reread_without_trusting_cached_phase",
+      "failed_valid_code_changed_following_data": 1,
+      "passed_changed_code_rejection": 1
+    },
+    "known_unrelated_baselines_not_rerun": [
+      "tests/test_scoped_scalar_arrays.py::test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+      "previously recorded alias/ORG expectation",
+      "missing inert music review plan in the split checkout"
+    ]
+  },
+  "scope": [
+    "Original-media natural runtime evidence is recorded separately from source-built-media equivalence.",
+    "No rebuilt-media gameplay run was performed.",
+    "Public export builds also reproduce all three independent member hashes."
+  ]
+}
