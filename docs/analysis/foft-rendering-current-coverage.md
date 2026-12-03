@@ -70,6 +70,14 @@ agree across the five tick stops. This is stronger than a suppression-flag
 inference, but not complete live bank identity, all-voice target closure,
 continuous memory exclusion or the full IRQ/RTE and DMA lifetime.
 
+The [complete-frame replay](foft-natural-music-irq.md) now observes actual
+`$58458` entry and the 66 saved bytes through the enabled tick to `$10A90`.
+All fifteen restored registers match, the six-byte SR/PC frame agrees at RTE,
+and ordinary frame execution follows. Its saved PC is the recognized polygon
+raster entry `$15E60`, with restored D7.W=4. That replay does not yet stop at
+the immediate RTE successor or directly measure audio DMA; the published
+receipt preserves those distinctions.
+
 The actual indirect calls at `$E80E` and `$583D0` retain unresolved native edges
 alongside their accepted candidates. Initial callback values cannot establish
 current writable targets or their complete memory effects. Four model-derived

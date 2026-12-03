@@ -166,16 +166,109 @@ def build_music_callback_scenario():
     return result
 
 
+def build_music_irq_scenario(*, return_pc=None):
+    """Observe the existing tick through MOVEM/RTE, without executing a return.
+
+    An optional return PC is an observation breakpoint, authenticated by the
+    canonical compiler like every other anchor. Supply it only after reading
+    a natural exception frame; it is never assigned to a guest register.
+    """
+    if return_pc is not None and (type(return_pc) is not int or not 0x800 <= return_pc < 0x78000):
+        raise ValueError('Observed return PC must lie inside the pinned main member')
+    result = build_music_callback_scenario()
+
+    def key(pc):
+        return f's0:{pc-0x800:08X}:instruction'
+
+    registers = [f'{kind}{i}' for kind in ('d', 'a') for i in range(8)]+['sr']
+    reads = [{'address': address, 'size': size} for address, size in (
+        (0x102F0, 2), (0x4E726, 2), (0xE816, 64), (0xEB16, 64),
+        (0x25A4E, 6), (0x16E6, 2), (0x581F8, 34), (0x590D0, 28))]
+    custom = [0x2, 0x1C, 0x1E, 0xA0, 0xA2, 0xA4, 0xA6, 0xA8]
+
+    def capture(frame):
+        # 60-byte MOVEM frame + six-byte 68000 SR/PC. Chunking preserves
+        # the existing 64-byte per-read cap; no wider capture is introduced.
+        stack = ([{'base_register': 'a7', 'offset': 0, 'size': 64},
+                  {'base_register': 'a7', 'offset': 64, 'size': 2}]
+                 if frame else [{'base_register': 'a7', 'offset': 0, 'size': 6}])
+        return {'registers': registers, 'memory_reads': reads+stack,
+                'custom_registers': custom}
+
+    for phase in result['phases']:
+        if phase['name'] in ('music_tick_irq_call', 'music_tick_irq_return'):
+            phase['capture'] = capture(True)
+    pos = next(i for i, p in enumerate(result['phases']) if p['name'] == 'music_voice_callback_return')
+    result['phases'].insert(pos, {'name': 'music_one_shot_entry',
+        'breakpoint_stable_key': key(0x58458), 'wait_seconds': 30,
+        'avoid_breakpoint_stable_keys': [key(0x583D2), key(0x10920)],
+        'capture': {'registers': registers, 'memory_reads': reads+[
+            {'base_register': 'a3', 'offset': 0, 'size': 34},
+            {'base_register': 'a7', 'offset': 0, 'size': 24}],
+            'custom_registers': custom}})
+    stops = [('music_irq_restore_begin', 0x10A90, True),
+             ('music_irq_registers_restored', 0x10A94, False),
+             ('music_irq_rte', 0x10A9A, False)]
+    if return_pc is not None:
+        stops.append(('music_irq_natural_return', return_pc, False))
+    for name, pc, frame in stops:
+        result['phases'].append({'name': name, 'breakpoint_stable_key': key(pc),
+            'wait_seconds': 30, 'capture': capture(frame),
+            'avoid_breakpoint_stable_keys': [key(0x10880)]})
+    result['phases'].append({'name': 'music_following_frame_iteration',
+        'breakpoint_stable_key': key(0x4744C), 'wait_seconds': 30,
+        'capture': capture(False)})
+    result.update(identifier='foft-original-music-irq-return',
+        description='Natural active music callback entry and tick, full 68000 VBlank saved frame, MOVEM/RTE and following normal frame. Optional observed return breakpoint; no return or register injection.')
+    return result
+
+
+def build_music_dma_scenario(*, return_pc):
+    """Join the observed IRQ successor to a bounded instrument-zero bus view."""
+    result = build_music_irq_scenario(return_pc=return_pc)
+    if return_pc is None:
+        raise ValueError('Music DMA observation needs a previously observed return PC')
+    template = next(p for p in result['phases'] if p['name'] == 'music_irq_registers_restored')
+    before = {'name': 'music_irq_before_register_save',
+        'breakpoint_stable_key': 's0:000100A6:instruction', 'wait_seconds': 30,
+        'capture': template['capture'],
+        'avoid_breakpoint_stable_keys': ['s0:0001011A:instruction']}
+    pos = next(i for i, p in enumerate(result['phases']) if p['name'] == 'music_tick_irq_call')
+    result['phases'].insert(pos, before)
+    # This source-backed window fits the existing limit: instrument zero's
+    # bank-relative sample offset + two times its WORD length = 2,000 bytes.
+    # Actual register/header agreement and bus data still need to be checked.
+    result['phases'][-1]['chip_bus_trace'] = {'frames': 4, 'wait_seconds': 10,
+        'ranges': [{'name': name, 'address': address, 'length': length}
+                   for name, address, length in (
+                       ('instrument_zero_sample', 0x591B2, 2000),
+                       ('custom', 0xDFF000, 512),
+                       ('voice_zero', 0x581F8, 34), ('draw_count', 0x4E726, 2))]}
+    result['phases'].append({'name': 'music_post_audio_interval_frame',
+        'breakpoint_stable_key': 's0:00046C4C:instruction', 'wait_seconds': 30,
+        'capture': template['capture']})
+    result.update(identifier='foft-original-music-irq-and-audio-dma',
+        description='Natural active music tick with pre-save and exact observed RTE-successor anchors, then a bounded four-frame instrument-zero audio DMA window and ordinary frame continuation. No guest injection.')
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
-    parser.add_argument('--stage', choices=('count', 'presentation', 'return-scanner', 'music-callback'), default='count')
+    parser.add_argument('--stage', choices=('count', 'presentation', 'return-scanner', 'music-callback', 'music-irq', 'music-dma'), default='count')
+    parser.add_argument('--return-pc', type=lambda s: int(s, 0))
     args = parser.parse_args()
+    if args.return_pc is not None and args.stage not in ('music-irq', 'music-dma'):
+        parser.error('--return-pc belongs only to the music-irq/music-dma observation')
+    if args.stage == 'music-dma' and args.return_pc is None:
+        parser.error('--music-dma needs the return PC read from a natural exception frame')
     with args.output.open('x') as output:
         builder = {'count': build_count_ownership_scenario,
                    'presentation': build_presentation_scenario,
                    'return-scanner': build_return_scanner_scenario,
-                   'music-callback': build_music_callback_scenario}[args.stage]
+                   'music-callback': build_music_callback_scenario,
+                   'music-irq': lambda: build_music_irq_scenario(return_pc=args.return_pc),
+                   'music-dma': lambda: build_music_dma_scenario(return_pc=args.return_pc)}[args.stage]
         output.write(json.dumps(builder(), indent=2)+'\n')
 
 
