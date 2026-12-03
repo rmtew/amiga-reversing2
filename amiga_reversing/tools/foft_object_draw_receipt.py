@@ -8,7 +8,7 @@ from pathlib import Path
 
 from amiga_reversing.disasm.disk_set import DiskSet
 
-from .foft_object_draw_scenario import build_scenario
+from .foft_object_draw_scenario import RASTER_TRACE_RANGES, build_scenario
 from .foft_original_media_inputs import CONTRACT
 from .runtime_record_observation import _integer, assemble_record_reads
 from .runtime_root_records import RootMemberRecordCatalog, absolute_capture_bytes
@@ -130,6 +130,54 @@ def callback_buffer_evidence(call, returned):
         'continuous_preservation_or_global_bound_proved': False}
 
 
+def raster_interval_evidence(call):
+    """Retain complete range counts, never turn a profile into a callee summary."""
+    trace = call['chip_bus_trace']
+    expected = {'frames': 4, 'wait_seconds': 30, 'ranges': RASTER_TRACE_RANGES,
+                'retired_coverage': True}
+    if (trace.get('status') != 'captured' or trace.get('requested_trace') != expected
+            or trace.get('ranges') != RASTER_TRACE_RANGES):
+        raise ValueError('Raster interval is not the exact captured four-range profile')
+    profile, coverage = trace['profile'], trace['retired_coverage']
+    windows = coverage['windows']
+    if (len(profile['frames']) != 4 or len(windows) != 4
+            or coverage['runtime_binding']['payload_sha256'] != CONTRACT.sources[1].sha256
+            or [(w['name'], w['address'], w['size']) for w in windows] !=
+            [(r['name'], r['address'], r['length']) for r in RASTER_TRACE_RANGES]):
+        raise ValueError('Raster profile owner, windows or frame coverage differs')
+    counts = profile['counts']
+    start, stop = trace['start_event'], trace['stop_event']
+    retired = [e.get('retired_instructions') for e in (start, stop)]
+    if (any(type(n) is not int or n < 0 for n in retired)
+            or retired[1] - retired[0] < coverage['total_retired']):
+        raise ValueError('Raster profile retirement bounds differ')
+    return {'scope': 'bounded_profile_from_original_jsr_including_following_execution',
+        'draw_bank_at_call': int.from_bytes(_literal(call, 0x16E2, 4), 'big'),
+        'draw_bank_after_interval': int.from_bytes(_literal(trace, 0x16E2, 4), 'big'),
+        'draw_count_before_after_interval': [int.from_bytes(_literal(p, 0x4E726, 2), 'big')
+                                            for p in (call, trace)],
+        'ranges': trace['ranges'], 'counts': counts,
+        'frames': [{**{k: f.get(k) for k in ('frame', 'seconds', 'retired', 'pc', 'traced',
+            'partial', 'rows', 'line_cck', 'cck_length', 'slots_sha256', 'slots_bytes')},
+            'blit_count': len(f.get('blits') or [])} for f in profile['frames']],
+        'matching_transfers': profile['matching_transfers'],
+        'omitted_matching_records': profile['omitted_matching_records'],
+        'critical_observed_writes': [c for c in counts if c['range'] in
+            {'view_and_backup', 'draw_count'} and c['access'] == 'write'],
+        'critical_unknown_directions': [c for c in counts if c['range'] in
+            {'view_and_backup', 'draw_count'} and c['access'] not in {'read', 'write'}],
+        'retired_windows': windows, 'retired_coverage_sha256': coverage['sha256'],
+        'inside_retired': coverage['inside_retired'], 'outside_retired': coverage['outside_retired'],
+        'arming_stop': start, 'post_profile_stop': stop,
+        'profile_summary': profile['profile_summary'],
+        'retired_since_arming': retired[1] - retired[0],
+        'profile_retired_total': coverage['total_retired'],
+        'retired_outside_recorded_profile': retired[1] - retired[0] - coverage['total_retired'],
+        'endpoint_snapshots_are_not_exact_profile_boundaries': True,
+        'exact_callback_exit_captured': False,
+        'callee_only_continuous_preservation_or_global_bound_proved': False}
+
+
 def producer_relation(phases, records):
     """Caller-scoped cursor/count equations, not an invariant for all state."""
     entry = phases['object_builder_entry']
@@ -192,10 +240,11 @@ def producer_relation(phases, records):
 
 
 def summarize(document, recipe_bytes, owner, member_path, *, aligned=False, extra_pitch=0,
-              observe_entry=False, capture_buffers=False):
+              observe_entry=False, capture_buffers=False, trace_raster=False):
     recipe = json.loads(recipe_bytes)
     if recipe != build_scenario(aligned=aligned, extra_pitch=extra_pitch,
-                               observe_entry=observe_entry, capture_buffers=capture_buffers):
+                               observe_entry=observe_entry, capture_buffers=capture_buffers,
+                               trace_raster=trace_raster):
         raise ValueError('Object receipt requires its exact normal-control recipe')
     runner = document['runner']
     phases = runner.get('observation', {}).get('scenario', {}).get('phases', [])
@@ -298,6 +347,8 @@ def summarize(document, recipe_bytes, owner, member_path, *, aligned=False, extr
             callee_entry_independently_observed=False)
         if observe_entry:
             selected['actual_entry'] = callback_entry_evidence(call, source)
+        if trace_raster:
+            selected['raster_interval'] = raster_interval_evidence(call)
             c._check()
             selected['callee_entry_independently_observed'] = True
         if 'object_callback_return' in observed:
@@ -334,11 +385,13 @@ def main():
     parser.add_argument('--extra-pitch', type=int, default=0)
     parser.add_argument('--observe-entry', action='store_true')
     parser.add_argument('--capture-buffers', action='store_true')
+    parser.add_argument('--trace-raster', action='store_true')
     args = parser.parse_args()
     owner = DiskSet.load(args.target, project_root=Path.cwd())
     result = summarize(json.loads(args.result.read_bytes()), args.scenario.read_bytes(),
                        owner, args.member_path, aligned=args.aligned, extra_pitch=args.extra_pitch,
-                       observe_entry=args.observe_entry, capture_buffers=args.capture_buffers)
+                       observe_entry=args.observe_entry, capture_buffers=args.capture_buffers,
+                       trace_raster=args.trace_raster)
     args.output.write_text(json.dumps(result, indent=2)+'\n')
 
 

@@ -52,6 +52,15 @@ chain and endpoint comparison, not continuous memory exclusion, general
 callback transport, scratch ownership or a global count bound. Next compose
 its accepted call effects with the existing raster/IRQ domains; do not infer
 those effects from equality at endpoints.
+The [following write-frontier and natural-profile pass](foft-object-raster-writes.md)
+now walks 1,308 accepted instructions from that entry, bounds all three twelve-row
+XYZ producers and their projection loop, and separates fixed stores from open
+register/index/stack effects and the IRQ `$583D0` frontier. Four complete profile
+sidecars record actual framebuffer writes and a bank change while the 1,024-byte
+view/backup window and count have no recorded writes or unknown directions and
+matching endpoint hashes. The post-profile paused endpoint includes an explicitly unrecorded tail.
+This closes recorded-slot write exclusion, not global alias,
+current-vector, target-set, table-constness or hardware behavior obligations.
 
 The [count ownership map](foft-scenery-count-ownership.md) now separates the
 eight named direct count stores, input N, the ordering cursor, reloaded M,

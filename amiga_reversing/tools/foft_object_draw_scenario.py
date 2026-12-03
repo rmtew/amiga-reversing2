@@ -8,8 +8,18 @@ from pathlib import Path
 
 from .foft_approach_scenario import build_scenario as approach_scenario
 
+RASTER_TRACE_RANGES = [
+    {'name': 'view_and_backup', 'address': 0xE816, 'length': 1024},
+    {'name': 'draw_count', 'address': 0x4E726, 'length': 2},
+    {'name': 'raster_code', 'address': 0x15E60, 'length': 0x230},
+    {'name': 'plane_zero_slice', 'address': 0x70280, 'length': 4096},
+]
 
-def build_scenario(*, aligned=False, extra_pitch=0, observe_entry=False, capture_buffers=False):
+
+def build_scenario(*, aligned=False, extra_pitch=0, observe_entry=False, capture_buffers=False,
+                   trace_raster=False):
+    if trace_raster and (observe_entry or not capture_buffers):
+        raise ValueError('Raster trace requires buffer capture and its original JSR anchor, without an entry watch')
     if type(extra_pitch) is not int or not 0 <= extra_pitch <= 64 or extra_pitch and not aligned:
         raise ValueError('Extra pitch is a bounded 0..64 continuation of the normal alignment controls')
     result = approach_scenario()
@@ -78,7 +88,16 @@ def build_scenario(*, aligned=False, extra_pitch=0, observe_entry=False, capture
         call['memory_access_watch'] = {'address': {'base_register': 'a7', 'offset': -2},
             'engine': 'cpu', 'access': 'write', 'length': 2, 'wait_seconds': 10}
         call['access_writer_stable_key'] = call['breakpoint_stable_key']
-    phase('object_callback_return', 0xE810, [*draw_reads(), *buffer_reads()], (0x2A662, 0xE6E8))
+    if trace_raster:
+        # The preceding producer/selection phases retain their visit guards.
+        # This interval intentionally crosses the ordinary return and following
+        # execution; return/rejection guards would stop the requested profile.
+        call.pop('avoid_breakpoint_stable_keys')
+        call['capture']['memory_reads'].append({'address': 0x16E2, 'size': 4})
+        call['chip_bus_trace'] = {'frames': 4, 'wait_seconds': 30,
+            'ranges': copy.deepcopy(RASTER_TRACE_RANGES), 'retired_coverage': True}
+    else:
+        phase('object_callback_return', 0xE810, [*draw_reads(), *buffer_reads()], (0x2A662, 0xE6E8))
     result.update(identifier='foft-original-object-header-draw',
         description='Normal flight object pass through callback copy/reload, three shared orientation WORD stores, packed selection and the same near draw call/return. Bounded guards, no forced row or guest state.')
     return result
@@ -91,9 +110,11 @@ def main():
     p.add_argument('--extra-pitch', type=int, default=0)
     p.add_argument('--observe-entry', action='store_true')
     p.add_argument('--capture-buffers', action='store_true')
+    p.add_argument('--trace-raster', action='store_true')
     args = p.parse_args()
     args.output.write_text(json.dumps(build_scenario(aligned=args.aligned, extra_pitch=args.extra_pitch,
-        observe_entry=args.observe_entry, capture_buffers=args.capture_buffers), indent=2)+'\n')
+        observe_entry=args.observe_entry, capture_buffers=args.capture_buffers,
+        trace_raster=args.trace_raster), indent=2)+'\n')
 
 
 if __name__ == '__main__':
