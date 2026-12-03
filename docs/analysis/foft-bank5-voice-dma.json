@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "kind": "foft_bank5_voice_paula_observation",
+  "scope": "one_normal_cold_load_and_receiver",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "recipe_sha256": "2bf7bcf74a97b050af251778104d009a1ae6002a33def366fe09495b220f2608",
+  "phases_hit": 37,
+  "member_id": "music-5",
+  "member_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+  "receiver": {
+    "layout_id": "foft-bank5-voices",
+    "type_name": "Bank5Voice",
+    "binding_id": "foft-bank5-voices:0:160:custom_struct:Bank5Voice",
+    "record_index": 0,
+    "record_count": 4,
+    "stride": 40,
+    "source_offset": 504,
+    "address": 360952,
+    "size": 40,
+    "scope": "declared_record_match",
+    "allocation_lifetime_proved": false
+  },
+  "receiver_schema_sha256": "ea7692af5ddf9d3a53c671aee4a1bedc7d2078d3bca1695b5f9c0064a05664b3",
+  "instrument": {
+    "layout_id": "foft-bank5-instruments",
+    "type_name": "AudioInstrument",
+    "binding_id": "foft-bank5-instruments:0:196:custom_struct:AudioInstrument",
+    "record_index": 6,
+    "record_count": 7,
+    "stride": 28,
+    "source_offset": 5800,
+    "address": 366248,
+    "size": 28,
+    "scope": "declared_record_match",
+    "allocation_lifetime_proved": false
+  },
+  "instrument_schema_sha256": "12c914b2d9089b5194a945685809f74c31a0e49de90e534a5d5ac195956558dc",
+  "callback_target": 361584,
+  "callback_entry_observed": true,
+  "playback_phase_before_after": [
+    2,
+    1
+  ],
+  "hold_before_after_helpers": [
+    144,
+    143
+  ],
+  "sample": {
+    "runtime_base": 385696,
+    "size": 4328,
+    "source_offset": 25248,
+    "asset_name": "bank5Sample5",
+    "sha256": "6ff74fe9b54b886960a6a15eb6c2cdbf0ea40757fb3b162cf47575c31dd11b1f"
+  },
+  "paula": {
+    "channel": 0,
+    "custom_base": 14676128,
+    "dma_mask": 1,
+    "irq_mask": 128,
+    "length_words": 2164,
+    "voice_volume": 255,
+    "published_volume": 64,
+    "period_before": 15,
+    "published_period": 530,
+    "dma_enabled_before_after_callback": [
+      false,
+      true
+    ]
+  },
+  "sampled_a1_a2_a3_preserved_across_return": true,
+  "all_voices_or_callbacks_closed": false,
+  "continuous_preservation_proved": false,
+  "audible_output_verified": false,
+  "disk_verification_claimed": false,
+  "source_qualified_writes": [
+    {
+      "phase": "voice_dma_enable",
+      "pc": 361632,
+      "address": 14676118,
+      "size": 2,
+      "value": 32769,
+      "cck": 194822262
+    },
+    {
+      "phase": "voice_volume_write",
+      "pc": 361480,
+      "address": 14676136,
+      "size": 2,
+      "value": 64,
+      "cck": 194822298
+    },
+    {
+      "phase": "voice_period_write",
+      "pc": 361496,
+      "address": 14676134,
+      "size": 2,
+      "value": 530,
+      "cck": 194822322
+    }
+  ],
+  "selected_sample_dma": {
+    "channel": 0,
+    "register": 170,
+    "transfers": 134,
+    "first_offset": 136,
+    "last_offset": 402,
+    "contiguous_selected_sequence": true,
+    "all_words_match_existing_asset": true,
+    "independent_redecode_exact": true,
+    "omitted_matching_records": 0,
+    "frames": [
+      {
+        "frame": 2744,
+        "partial": true,
+        "slots_sha256": "5df09c4582938e9951827255155198f458dca0a54af580760deb75d84d977c60",
+        "slots_bytes": 1705224
+      },
+      {
+        "frame": 2745,
+        "partial": false,
+        "slots_sha256": "6fdfa1ee599ea939a618b32478973972c1c8c8228d62c1cf61309b219db07221",
+        "slots_bytes": 1705224
+      }
+    ]
+  },
+  "full_sample_completion_verified": false,
+  "audible_drain_verified": false
+}

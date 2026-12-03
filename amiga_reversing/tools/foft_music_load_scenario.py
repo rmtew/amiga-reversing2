@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 from pathlib import Path
 
@@ -68,11 +69,79 @@ def build_scenario():
     return result
 
 
+def build_voice_scenario():
+    """Follow one receiver through the existing bank-specific typed contract."""
+    result = build_scenario()
+    for name, pc in (
+        ('voice_receiver_entry', 0x583C0), ('voice_active_receiver', 0x583C8),
+        ('voice_instrument_reloaded', 0x583CC), ('voice_callback_call', 0x583EA),
+        ('voice_callback_return', 0x583EC), ('voice_volume_write', 0x58408),
+        ('voice_volume_written', 0x5840C), ('voice_period_write', 0x58418),
+        ('voice_period_written', 0x5841C),
+    ):
+        reads = [{'base_register': 'a3', 'offset': 0, 'size': 40},
+                 {'base_register': 'a7', 'offset': 0, 'size': 4}]
+        if pc >= 0x583CC:
+            reads.append({'base_register': 'a2', 'offset': 0, 'size': 28})
+        item = {'name': name, 'runtime_member_id': 'music-5',
+            'breakpoint_stable_key': f's0:{pc-0x58000:08X}:instruction',
+            'wait_seconds': 30,
+            'capture': {'registers': ['d0', 'd1', 'a0', 'a1', 'a2', 'a3', 'a6', 'a7', 'sr'],
+                        'memory_reads': reads,
+                        'custom_registers': [0xA0, 0xA2, 0xA4, 0xA6, 0xA8,
+                                             'DMACONR', 'INTENAR', 'INTREQR']}}
+        if pc != 0x583C0:
+            item['avoid_breakpoint_stable_keys'] = ['s0:000003C0:instruction']
+        result['phases'].append(item)
+    result.update(identifier='foft-original-music-five-voice',
+        description='Verified original normal bank-5 load, then one active 40-byte voice receiver, instrument reload, callback call/return and Paula volume/period publications. A next receiver ends the attempt; no forced state or audible-output claim.')
+    return result
+
+
+def build_voice_dma_scenario():
+    """Qualify the observed callback, actual publications and a short DMA view."""
+    result = build_voice_scenario()
+    phases = result['phases']
+    template = next(p for p in phases if p['name'] == 'voice_callback_call')
+    insert = phases.index(template)+1
+    additions = []
+    for name, pc in (('voice_callback_entry', 0x58470), ('voice_dma_enable', 0x584A0)):
+        item = copy.deepcopy(template)
+        item.update(name=name, breakpoint_stable_key=f's0:{pc-0x58000:08X}:instruction')
+        item['avoid_breakpoint_stable_keys'].append('s0:000003EC:instruction')
+        additions.append(item)
+    phases[insert:insert] = additions
+    for name, pc, address in (('voice_dma_enable', 0x584A0, 0xDFF096),
+            ('voice_volume_write', 0x58408, 0xDFF0A8), ('voice_period_write', 0x58418, 0xDFF0A6)):
+        item = next(p for p in phases if p['name'] == name)
+        item['memory_access_watch'] = {'address': address, 'length': 2,
+            'engine': 'cpu', 'access': 'write', 'wait_seconds': 10}
+        item['access_writer_stable_key'] = f's0:{pc-0x58000:08X}:instruction'
+    bus = copy.deepcopy(template)
+    bus.update(name='sample_bus_tick', breakpoint_stable_key='s0:000011AE:instruction')
+    bus.pop('avoid_breakpoint_stable_keys')
+    bus['capture']['memory_reads'] = [{'base_register': 'a7', 'offset': 0, 'size': 4}]
+    bus['chip_bus_trace'] = {'frames': 2, 'wait_seconds': 10, 'ranges': [
+        {'name': name, 'address': address, 'length': size} for name, address, size in (
+            ('sample_head', 0x5E2A0, 4096), ('sample_tail', 0x5F2A0, 232), ('voices', 0x581F8, 160), ('custom', 0xDFF000, 512))]}
+    end = copy.deepcopy(template)
+    end.update(name='after_voice_dma_tick', breakpoint_stable_key='s0:000011AE:instruction')
+    end.pop('avoid_breakpoint_stable_keys')
+    end['capture']['memory_reads'] = [{'base_register': 'a7', 'offset': 0, 'size': 4}]
+    phases.extend([bus, end])
+    result.update(identifier='foft-original-music-five-voice-dma',
+        description='Normal bank-5 voice-0 callback qualification, source-qualified DMA/VOL/PER writes, then two-frame selected-sample bus observation. No state injection, other-bank or audible-output claim.')
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--stage', choices=('load', 'voice', 'voice-dma'), default='load')
     args = parser.parse_args()
-    args.output.write_text(json.dumps(build_scenario(), indent=2)+'\n')
+    scenario = {'load': build_scenario, 'voice': build_voice_scenario,
+                'voice-dma': build_voice_dma_scenario}[args.stage]()
+    args.output.write_text(json.dumps(scenario, indent=2)+'\n')
 
 
 if __name__ == '__main__':

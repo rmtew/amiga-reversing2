@@ -141,10 +141,19 @@ actual descriptor, all 29,578 installed bytes match before initialization, and
 its initializer and two tick bodies are freshly matched to its own native owner.
 The new generic loaded-member contract retains main as the boot subject,
 invalidates the overwritten root mapping and qualifies overlay code by member,
-source window and load epoch. The next named audio gap is bank 5's own
-pattern/voice-to-Paula path; the initial-bank layouts and callback offsets are
-not inherited merely because both banks load at `$58000`. Audible output and
+source window and load epoch. The bank-5 voice-to-Paula continuation is described below; initial-bank layouts
+and callback offsets are not inherited merely because both banks load at `$58000`. Audible output and
 other banks/subsongs remain unverified.
+
+The [bank-5 typed voice continuation](foft-bank5-voice-paula.md) now links
+actual receiver row 0, declared header row 6, callback `$58470`, its normal
+call/return, and qualified DMA/VOL/PER writes. A later two-file bus interval
+independently verifies 134 contiguous channel-zero WORD reads from the existing
+sample asset, offsets 136..402. The generic record projector reuses member-owned
+types and bounded record bindings; no bank-9 layout or new code seed is borrowed.
+The distinct remaining producer observation is the first note's `$58298` LC/LEN
+programmer and 68000 return. Full sample completion, other voices/targets,
+continuous lifetime and audible output remain unproved.
 
 In the original main/initial-bank context, the actual indirect calls at `$E80E`
 and `$583D0` retain unresolved native edges

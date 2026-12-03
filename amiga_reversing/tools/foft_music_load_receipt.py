@@ -13,8 +13,14 @@ BANK_SHA256 = '3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190'
 
 
 def summarize(document, recipe_bytes):
+    return _summarize(document, recipe_bytes, build_scenario(), 0x11AE)
+
+
+def _summarize(document, recipe_bytes, expected_recipe, terminal_offset):
+    base = build_scenario()
     recipe = json.loads(recipe_bytes)
-    if recipe != build_scenario():
+    if (recipe != expected_recipe or recipe['phases'][:len(base['phases'])] != base['phases']
+            or recipe['input_events'] != base['input_events']):
         raise ValueError('Receipt requires the exact supported normal-load recipe')
     runner = document['runner']
     phases = runner.get('observation', {}).get('scenario', {}).get('phases', [])
@@ -111,7 +117,7 @@ def summarize(document, recipe_bytes):
                      'return_pc': return_pc, 'frame': p['stop_event']['frame']})
     resolution = document.get('pc_resolution', {})
     if (resolution.get('status') != 'mapped'
-            or resolution.get('canonical_row', {}).get('source_offset') != 0x11AE
+            or resolution.get('canonical_row', {}).get('source_offset') != terminal_offset
             or resolution.get('runtime_observation_view', {}).get('mapping_source') != 'verified_loaded_member_observation'):
         raise ValueError('Terminal PC is not mapped to the observed replacement owner')
     return {'schema_version': 1, 'kind': 'foft_normal_replacement_bank_observation',

@@ -111,3 +111,29 @@ def test_receipt_rejects_failed_goal_stale_mapping_or_false_scope():
         by_name[name][field] = value
         with pytest.raises(ValueError, match='qualified|identity|code'):
             summarize(document, recipe)
+
+
+def test_voice_stages_keep_member_scope_receiver_guards_and_existing_capture_budgets():
+    from amiga_reversing.tools.copperline_bus_trace import validate_bus_trace
+    from amiga_reversing.tools.copperline_runtime import validate_memory_access_watch
+    from amiga_reversing.tools.copperline_session import validate_capture
+    from amiga_reversing.tools.foft_music_load_scenario import (
+        build_voice_dma_scenario,
+        build_voice_scenario,
+    )
+    for builder in (build_voice_scenario, build_voice_dma_scenario):
+        scenario = builder()
+        for p in scenario['phases']:
+            validate_capture(p.get('capture', {}))
+            if 'memory_access_watch' in p:
+                validate_memory_access_watch(p['memory_access_watch'])
+                assert p['access_writer_stable_key'] == p['breakpoint_stable_key']
+            if 'chip_bus_trace' in p:
+                validate_bus_trace(p['chip_bus_trace'])
+        voices = [p for p in scenario['phases'] if p['name'].startswith('voice_')]
+        assert all(p['runtime_member_id'] == 'music-5' for p in voices)
+        for p in voices[1:]:
+            assert 's0:000003C0:instruction' in p['avoid_breakpoint_stable_keys']
+    dma = build_voice_dma_scenario()
+    assert len([p for p in dma['phases'] if 'memory_access_watch' in p]) == 3
+    assert dma['phases'][-1]['name'] == 'after_voice_dma_tick'

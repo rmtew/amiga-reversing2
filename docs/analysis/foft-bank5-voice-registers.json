@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "kind": "foft_bank5_voice_paula_observation",
+  "scope": "one_normal_cold_load_and_receiver",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "recipe_sha256": "408bd913f544b520b26ef410465cd2a916d32a931c1c05b97fddbca46c34f2dc",
+  "phases_hit": 33,
+  "member_id": "music-5",
+  "member_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+  "receiver": {
+    "layout_id": "foft-bank5-voices",
+    "type_name": "Bank5Voice",
+    "binding_id": "foft-bank5-voices:0:160:custom_struct:Bank5Voice",
+    "record_index": 0,
+    "record_count": 4,
+    "stride": 40,
+    "source_offset": 504,
+    "address": 360952,
+    "size": 40,
+    "scope": "declared_record_match",
+    "allocation_lifetime_proved": false
+  },
+  "receiver_schema_sha256": "ea7692af5ddf9d3a53c671aee4a1bedc7d2078d3bca1695b5f9c0064a05664b3",
+  "instrument": {
+    "layout_id": "foft-bank5-instruments",
+    "type_name": "AudioInstrument",
+    "binding_id": "foft-bank5-instruments:0:196:custom_struct:AudioInstrument",
+    "record_index": 6,
+    "record_count": 7,
+    "stride": 28,
+    "source_offset": 5800,
+    "address": 366248,
+    "size": 28,
+    "scope": "declared_record_match",
+    "allocation_lifetime_proved": false
+  },
+  "instrument_schema_sha256": "12c914b2d9089b5194a945685809f74c31a0e49de90e534a5d5ac195956558dc",
+  "callback_target": 361584,
+  "callback_entry_observed": false,
+  "playback_phase_before_after": [
+    2,
+    1
+  ],
+  "hold_before_after_helpers": [
+    144,
+    143
+  ],
+  "sample": {
+    "runtime_base": 385696,
+    "size": 4328,
+    "source_offset": 25248,
+    "asset_name": "bank5Sample5",
+    "sha256": "6ff74fe9b54b886960a6a15eb6c2cdbf0ea40757fb3b162cf47575c31dd11b1f"
+  },
+  "paula": {
+    "channel": 0,
+    "custom_base": 14676128,
+    "dma_mask": 1,
+    "irq_mask": 128,
+    "length_words": 2164,
+    "voice_volume": 255,
+    "published_volume": 64,
+    "period_before": 15,
+    "published_period": 530,
+    "dma_enabled_before_after_callback": [
+      false,
+      true
+    ]
+  },
+  "sampled_a1_a2_a3_preserved_across_return": true,
+  "all_voices_or_callbacks_closed": false,
+  "continuous_preservation_proved": false,
+  "audible_output_verified": false,
+  "disk_verification_claimed": false
+}
