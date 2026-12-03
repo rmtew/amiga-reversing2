@@ -44,6 +44,13 @@ separate attributed WORD store changing the global from 2 to 1. Its following
 four-frame bus interval excludes non-CPU transfers only in the selected
 count/view/backup windows. None of these samples is a global preservation rule.
 
+The [following presentation interval](foft-scenery-following-presentation-bus.md)
+now records three early Copper-list fetches, 240 selected first-row bitplane
+reads and separate draw-bank/vector/wait-flag observations. The list supplies
+the `$70000` plane set while observed draw-bank reads are `$8000`. It includes
+no bank flip, list copy or interior COP2 fetch. The actual foreground wait-set,
+IRQ clear and bank-toggle handshake remains the next specific live proof.
+
 The actual indirect calls at `$E80E` and `$583D0` retain unresolved native edges
 alongside their accepted candidates. Initial callback values cannot establish
 current writable targets or their complete memory effects. Four model-derived

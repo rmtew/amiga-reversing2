@@ -1,0 +1,401 @@
+{
+  "schema": "foft-following-presentation-bus-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "source_observation": "foft-scenery-count-ownership-observation.json",
+  "decoder_commit": "a80d8e1155c517fcbf6243ae8d326324e4c52d34",
+  "access_semantics": "copperline-1.0.0-address-v2",
+  "frames": [
+    {
+      "frame": 10481,
+      "seconds": 209.95769172755325,
+      "retired": 7243,
+      "pc": "0x0004ADFE",
+      "traced": true,
+      "partial": true,
+      "rows": 313,
+      "line_cck": 227,
+      "cck_length": 71051,
+      "blits": [],
+      "slots_sha256": "85792b096b70bc9501692ab2148c0385d6b62638f492705b3d2273a0d1dfef10",
+      "slots_bytes": 1705224
+    },
+    {
+      "frame": 10482,
+      "seconds": 209.98998673487657,
+      "retired": 18112,
+      "pc": "0x000198A6",
+      "traced": true,
+      "partial": false,
+      "rows": 313,
+      "line_cck": 227,
+      "cck_length": 71051,
+      "blits": [],
+      "slots_sha256": "7b5efd6eb5282dce0c6bb5ada7906c12fc72daa4eea5b4f40d3436e65e7490b6",
+      "slots_bytes": 1705224
+    },
+    {
+      "frame": 10483,
+      "seconds": 210.00602132287537,
+      "retired": 9980,
+      "pc": "0x0000FD64",
+      "traced": true,
+      "partial": false,
+      "rows": 313,
+      "line_cck": 227,
+      "cck_length": 71051,
+      "blits": [],
+      "slots_sha256": "333e8f0ad74bbe799ad6a099e14d10bb9e5736048ef406d398eba5fff66f4255",
+      "slots_bytes": 1705224
+    },
+    {
+      "frame": 10484,
+      "seconds": 210.02209002521923,
+      "retired": 9030,
+      "pc": "0x0000FD50",
+      "traced": true,
+      "partial": false,
+      "rows": 313,
+      "line_cck": 227,
+      "cck_length": 71051,
+      "blits": [],
+      "slots_sha256": "345638e4ab71e43dfb4e216420f0f9f0618a169d1ee1ca51352014b5a8e0df38",
+      "slots_bytes": 1705224
+    }
+  ],
+  "scanned_slots": 284204,
+  "partition_ranges": [
+    [
+      {
+        "name": "draw_bank_wait",
+        "address": 5858,
+        "length": 6
+      },
+      {
+        "name": "copper_copy",
+        "address": 454656,
+        "length": 76
+      },
+      {
+        "name": "copper_template",
+        "address": 68650,
+        "length": 76
+      },
+      {
+        "name": "level3_vector",
+        "address": 108,
+        "length": 4
+      }
+    ],
+    [
+      {
+        "name": "plane_1_first_row",
+        "address": 458752,
+        "length": 40
+      },
+      {
+        "name": "plane_2_first_row",
+        "address": 466944,
+        "length": 40
+      },
+      {
+        "name": "plane_3_first_row",
+        "address": 475136,
+        "length": 40
+      },
+      {
+        "name": "plane_4_first_row",
+        "address": 483328,
+        "length": 40
+      }
+    ]
+  ],
+  "matching_transfers": 498,
+  "omitted_matching_records": 0,
+  "counts": [
+    {
+      "range": "copper_copy",
+      "engine": "copper",
+      "access": "read",
+      "transfers": 54
+    },
+    {
+      "range": "draw_bank_wait",
+      "engine": "cpu",
+      "access": "read",
+      "transfers": 195
+    },
+    {
+      "range": "draw_bank_wait",
+      "engine": "cpu",
+      "access": "write",
+      "transfers": 3
+    },
+    {
+      "range": "level3_vector",
+      "engine": "cpu",
+      "access": "read",
+      "transfers": 6
+    },
+    {
+      "range": "plane_1_first_row",
+      "engine": "bitplane",
+      "access": "read",
+      "transfers": 60
+    },
+    {
+      "range": "plane_2_first_row",
+      "engine": "bitplane",
+      "access": "read",
+      "transfers": 60
+    },
+    {
+      "range": "plane_3_first_row",
+      "engine": "bitplane",
+      "access": "read",
+      "transfers": 60
+    },
+    {
+      "range": "plane_4_first_row",
+      "engine": "bitplane",
+      "access": "read",
+      "transfers": 60
+    }
+  ],
+  "copper_programs": [
+    {
+      "frame": 10482,
+      "source_start": 454656,
+      "source_end_exclusive": 454692,
+      "word_transfers": 18,
+      "register_write_attempts": 8,
+      "plane_pointer_values": [
+        458752,
+        466944,
+        475136,
+        483328
+      ],
+      "terminator_words": [
+        65535,
+        65534
+      ]
+    },
+    {
+      "frame": 10483,
+      "source_start": 454656,
+      "source_end_exclusive": 454692,
+      "word_transfers": 18,
+      "register_write_attempts": 8,
+      "plane_pointer_values": [
+        458752,
+        466944,
+        475136,
+        483328
+      ],
+      "terminator_words": [
+        65535,
+        65534
+      ]
+    },
+    {
+      "frame": 10484,
+      "source_start": 454656,
+      "source_end_exclusive": 454692,
+      "word_transfers": 18,
+      "register_write_attempts": 8,
+      "plane_pointer_values": [
+        458752,
+        466944,
+        475136,
+        483328
+      ],
+      "terminator_words": [
+        65535,
+        65534
+      ]
+    }
+  ],
+  "draw_bank": {
+    "all_observed_selector_longs": 32768,
+    "recorded_writes_to_selector": 0,
+    "bank_flip_observed": false
+  },
+  "wait_flag_zero_word_stores": [
+    {
+      "frame": 10482,
+      "row": 10,
+      "hpos": 76,
+      "address": 5862,
+      "size": 2
+    },
+    {
+      "frame": 10483,
+      "row": 12,
+      "hpos": 116,
+      "address": 5862,
+      "size": 2
+    },
+    {
+      "frame": 10484,
+      "row": 10,
+      "hpos": 64,
+      "address": 5862,
+      "size": 2
+    }
+  ],
+  "level3_vector": {
+    "read_word_transfers": 6,
+    "reconstructed_value": 67712,
+    "writer_pc_or_handler_execution_attributed": false
+  },
+  "bitplane_first_rows": [
+    {
+      "channel": 1,
+      "address": 458752,
+      "length": 40,
+      "width": 2,
+      "transfers": 60,
+      "frames": [
+        10482,
+        10483,
+        10484
+      ]
+    },
+    {
+      "channel": 2,
+      "address": 466944,
+      "length": 40,
+      "width": 2,
+      "transfers": 60,
+      "frames": [
+        10482,
+        10483,
+        10484
+      ]
+    },
+    {
+      "channel": 3,
+      "address": 475136,
+      "length": 40,
+      "width": 2,
+      "transfers": 60,
+      "frames": [
+        10482,
+        10483,
+        10484
+      ]
+    },
+    {
+      "channel": 4,
+      "address": 483328,
+      "length": 40,
+      "width": 2,
+      "transfers": 60,
+      "frames": [
+        10482,
+        10483,
+        10484
+      ]
+    }
+  ],
+  "cpu_writes_to_template_or_copy": 0,
+  "sampled_raster_order": [
+    {
+      "frame": 10482,
+      "first_copper_word": [
+        0,
+        2
+      ],
+      "last_copper_pointer_action": [
+        0,
+        32
+      ],
+      "level3_vector_words": [
+        [
+          0,
+          37
+        ],
+        [
+          0,
+          39
+        ]
+      ],
+      "wait_flag_zero_store": [
+        10,
+        76
+      ],
+      "first_selected_bitplane_word": [
+        44,
+        57
+      ]
+    },
+    {
+      "frame": 10483,
+      "first_copper_word": [
+        0,
+        2
+      ],
+      "last_copper_pointer_action": [
+        0,
+        32
+      ],
+      "level3_vector_words": [
+        [
+          0,
+          73
+        ],
+        [
+          0,
+          75
+        ]
+      ],
+      "wait_flag_zero_store": [
+        12,
+        116
+      ],
+      "first_selected_bitplane_word": [
+        44,
+        57
+      ]
+    },
+    {
+      "frame": 10484,
+      "first_copper_word": [
+        0,
+        2
+      ],
+      "last_copper_pointer_action": [
+        0,
+        32
+      ],
+      "level3_vector_words": [
+        [
+          0,
+          25
+        ],
+        [
+          0,
+          27
+        ]
+      ],
+      "wait_flag_zero_store": [
+        10,
+        64
+      ],
+      "first_selected_bitplane_word": [
+        44,
+        57
+      ]
+    }
+  ],
+  "interior_cop2_entry_fetches": 0,
+  "scope": {
+    "source_register_write_attempts_not_ram_writes": true,
+    "actual_bitplane_fetch_addresses_verified": true,
+    "full_frame_or_visible_output": false,
+    "bank_flip_and_copy_observed": false,
+    "COP2_active_elsewhere": null,
+    "global_IRQ_DMA_order": false
+  }
+}
