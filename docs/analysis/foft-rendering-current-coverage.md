@@ -107,8 +107,12 @@ an association with whichever audio IRQ occurs next. The
 [same-voice retrigger](foft-natural-retrigger.md) now observes that clear:
 mask 2, old header `$59124`, new header `$59140`, matching programmed LC/LEN
 at the later frame. Its one partial slot file contains no old/new PCM reads.
-The exact remaining fetch edge is the new channel-1 read after re-enable;
-the proposed two-frame interval can measure it without altering controls.
+The [two-file extension](foft-natural-retrigger-fetch.md) now closes that
+fetch edge: one old-buffer WORD at offset 786 precedes 75 source-matching
+new-buffer WORDs at offsets 0..148. No later old-window read appears in that
+retained interval. Immediate drain at the DMA-clear is therefore disproved
+for this replay; full completion, audible drain and future exclusion remain
+unproved. The linked audio map separates those obligations.
 
 The actual indirect calls at `$E80E` and `$583D0` retain unresolved native edges
 alongside their accepted candidates. Initial callback values cannot establish

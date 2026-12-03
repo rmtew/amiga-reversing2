@@ -80,3 +80,8 @@ the new asset while checking for any old-window fetch. A longer profile
 remains within the existing four-frame limit; no watch/profile combination
 or runner guard change is required. Full live-bank identity and safe bank
 replacement remain separate obligations.
+
+The [completed two-file extension](foft-natural-retrigger-fetch.md) observes
+one old-window WORD followed by the first 150 bytes of the new sample. It
+closes the initial-fetch question and preserves the earlier short-window
+negative result. Natural completion and audible drain remain separate.
