@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "kind": "foft_object_header_draw_build_and_evidence_verification",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "framework_commits": [
+    "e9ab021db5dd70401d6f200103c129e46ef8ecc7",
+    "8be3393e652d4b6bf02cbbe5169bf966f9fb49ea"
+  ],
+  "regeneration": {
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true
+    },
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true
+    }
+  },
+  "assembled_members": {
+    "boot": {
+      "bytes": 4000,
+      "kind": "independent_assembly",
+      "native_exact": true,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "source": "boot.s",
+      "vasm_exact": true
+    },
+    "main": {
+      "bytes": 489472,
+      "kind": "independent_assembly",
+      "native_exact": true,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "source": "main.s",
+      "vasm_exact": true
+    },
+    "music-5": {
+      "bytes": 29578,
+      "kind": "independent_assembly",
+      "native_exact": true,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "source": "music-5.s",
+      "vasm_exact": true
+    },
+    "music-9": {
+      "bytes": 50000,
+      "kind": "assembled_owner_slice",
+      "offset": 358400,
+      "owner": "main",
+      "separate_analysis_owner": false,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50"
+    }
+  },
+  "direct_placements": 4,
+  "embedded_placements": 1,
+  "coverage_complete": true,
+  "independent_redecode": true,
+  "regenerated_sectors": 287,
+  "whole_ipf_exact": true,
+  "ipf_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+  "unchanged_incbin_assets": 37,
+  "normal_public_target_builds_exact": true,
+  "target_exports_changed": false,
+  "target_export_commit": "22708302cbd4c27bbb9a6a69b6fa7247f5d65300",
+  "runtime_scope": "one natural stationary further-turn ordinary-object invocation",
+  "successful_anchors": 321,
+  "rebuilt_media_execution_verified": false,
+  "raw_receiver_entry_independently_observed": false,
+  "general_native_callback_admission_changed": false,
+  "private_verifier_result_sha256": "1cbeb77e56209d8e3c7ae8c5e526a94d084823e2a3b1953ebf9afaba3fbd3896",
+  "private_positive_result_sha256": "14e80d97d619a1e68e193af3fd152bc7b7ced53531eb3b5d96635549a75a2e0e",
+  "tests": {
+    "passed": 1774,
+    "optional_skipped": 2,
+    "preexisting_missing_plan_excluded": 1,
+    "excluded_test": "tests/test_foft_resource5.py::test_review_plan_is_inert_and_qualified_prefix_remains_owner_scoped",
+    "historical_scalar_footprint_and_alias_org": "not fixed or reclassified; not part of this focused/broad selection"
+  },
+  "bounded_controls": [
+    {
+      "route": "immediate_launch",
+      "status": "incomplete",
+      "first_unreached_phase": "object_pointer_copy",
+      "termination": "unexpected_stop",
+      "private_result_sha256": "6b153735246f77f21f1e7d507e879c8f715b61f5fab899a97167a2729b447367",
+      "actual_draw_verified": false
+    },
+    {
+      "route": "observer_successor_pre_fix",
+      "status": "incomplete",
+      "first_unreached_phase": "object_header_word1",
+      "termination": "unexpected_stop",
+      "private_result_sha256": "a507e3df2383559b7920b9b19cdadd1deb3ee6836556d834a0cc46a9f95e1622",
+      "actual_draw_verified": false,
+      "fixed_by": "e9ab021db5dd70401d6f200103c129e46ef8ecc7"
+    },
+    {
+      "route": "unsteered_after_warmup",
+      "status": "incomplete",
+      "first_unreached_phase": "object_selected_row",
+      "termination": "unexpected_stop",
+      "private_result_sha256": "17f7cfc2791bd5b873fbe774eb5754ef390a60de3872cc99bccd93f3fc71e5ea",
+      "actual_draw_verified": false,
+      "signed_draw_xyz": [
+        255,
+        0,
+        -419
+      ],
+      "producer_chain_verified": true,
+      "frame_backup_bytes": 16
+    },
+    {
+      "route": "hartley_alignment",
+      "status": "incomplete",
+      "first_unreached_phase": "object_selected_row",
+      "termination": "unexpected_stop",
+      "private_result_sha256": "e8c6a30faf7226c6a5019a99003f07293c8279b429d31337c6b9368613f990e7",
+      "actual_draw_verified": false,
+      "signed_draw_xyz": [
+        255,
+        -741,
+        -117
+      ],
+      "producer_chain_verified": true,
+      "frame_backup_bytes": 16
+    }
+  ]
+}

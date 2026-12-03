@@ -33,6 +33,19 @@ all feasible paths, current vectors, function ownership or unknown callbacks.
 
 ## Concrete remaining proof inputs
 
+The [ordinary object/header/draw observation](foft-object-header-draw.md) now
+joins state slot 10 through its separate callback copy/reload and three actual
+shared-prefix WORD writes, post-cull packed identity, sixteen-byte singleton
+backup, `$E7B2` selection and `$E80E` → `$E810` call/return. All 64 saved frame
+bytes agree; count endpoints remain 12/12/1. Two normal-control routes reject
+the row before the call and retain that negative evidence. Existing types are
+reused, including the explicitly unbound ten-byte orientation view. This closes
+one sampled lineage, not the four general native target/transport obligations.
+The receiver at `$26D7C` remains raw; next connect its actual entry and
+matrix/projection/raster effects to the intact outer frame without inventing
+code admission or a global lifetime rule. No original input is missing for
+this next boundary.
+
 The [count ownership map](foft-scenery-count-ownership.md) now separates the
 eight named direct count stores, input N, the ordering cursor, reloaded M,
 small backup and outer scenery window. It rechecks the existing source

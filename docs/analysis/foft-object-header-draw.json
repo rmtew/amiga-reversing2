@@ -1,0 +1,635 @@
+{
+  "kind": "foft_object_header_draw_observation",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "scope": "sampled_original_normal_flight",
+  "recipe_sha256": "dcf2242b3c5c4f57708bd4d6fc4b7144ebb56f33e69e8ba08e49248184804eca",
+  "session_status": "ok",
+  "aligned_controls": true,
+  "extra_pitch_taps": 64,
+  "retained_hit_phases": 321,
+  "last_retained_hit": "object_callback_return",
+  "next_unreached_phase": null,
+  "records": {
+    "state": {
+      "type_name": "ObjectStateRecord",
+      "size": 20,
+      "schema_sha256": "c820e456289e5760b0685ce7f7c06ccd1215650d02d21ebc71c147e751e544d6",
+      "record_sha256": "df2cafabb3562d7b4b2087338a4d72dae95b2a1004da8aa23fff5ed47981f4b7",
+      "fields": {
+        "local0": {
+          "value": 0,
+          "offset": 0,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "local1": {
+          "value": 0,
+          "offset": 2,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "local2": {
+          "value": 0,
+          "offset": 4,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "origin0": {
+          "value": 2594,
+          "offset": 6,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "origin1": {
+          "value": 200,
+          "offset": 8,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "origin2": {
+          "value": 26336,
+          "offset": 10,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "marker": {
+          "value": 0,
+          "offset": 12,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "category": {
+          "value": 12,
+          "offset": 14,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "modelAddress": {
+          "value": 159100,
+          "offset": 16,
+          "size": 4,
+          "value_kind": "target_pointer"
+        }
+      },
+      "unknown_spans": [],
+      "scope": "observed_record_interpretation",
+      "receiver_ownership_proved": false,
+      "code_or_disk_admission": false,
+      "member_id": "main",
+      "analysis_owner": "main",
+      "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+      "root_handoff_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "root_mapping_scope": "full_owner_handoff_without_observed_member_load",
+      "session_status": "ok",
+      "load_epoch": null,
+      "address": 321760,
+      "declared_placement": {
+        "layout_id": "catalog-ee22c40c69b846c8bbbcf35df155eb40",
+        "type_name": "ObjectStateRecord",
+        "binding_id": "catalog-ee22c40c69b846c8bbbcf35df155eb40:0:1280:custom_struct:ObjectStateRecord",
+        "record_index": 10,
+        "record_count": 64,
+        "stride": 20,
+        "source_offset": 319712,
+        "address": 321760,
+        "size": 20,
+        "scope": "declared_record_match",
+        "allocation_lifetime_proved": false
+      }
+    },
+    "orientation": {
+      "type_name": "ObjectOrientationRecord",
+      "size": 10,
+      "schema_sha256": "1f108f0effaa157d7b25efe2e62a1a1137a6e0442ae2afdfc3fc42398ae9e738",
+      "record_sha256": "01d448afd928065458cf670b60f5a594d735af0172c8d67f22a81680132681ca",
+      "fields": {
+        "orientation0": {
+          "value": 0,
+          "offset": 0,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "orientation1": {
+          "value": 0,
+          "offset": 2,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "orientation2": {
+          "value": 0,
+          "offset": 4,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "turnStep": {
+          "value": 0,
+          "offset": 6,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "movementShift": {
+          "value": 0,
+          "offset": 8,
+          "size": 2,
+          "value_kind": "scalar"
+        }
+      },
+      "unknown_spans": [],
+      "scope": "observed_record_interpretation",
+      "receiver_ownership_proved": false,
+      "code_or_disk_admission": false,
+      "member_id": "main",
+      "analysis_owner": "main",
+      "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+      "root_handoff_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "root_mapping_scope": "full_owner_handoff_without_observed_member_load",
+      "session_status": "ok",
+      "load_epoch": null,
+      "address": 178680,
+      "declared_placement": null
+    },
+    "action": {
+      "type_name": "ObjectActionRecord",
+      "size": 20,
+      "schema_sha256": "41746efeaec81dc2d6214add1ff6ab98ec5a0e8358c6fb158223f3b9deece918",
+      "record_sha256": "422cb4aaf1748c085d40171b076cccc094598ed4ace8d80a4fa467c2172348c7",
+      "fields": {
+        "hitPool00": {
+          "value": 256,
+          "offset": 0,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "hitPool02": {
+          "value": 256,
+          "offset": 2,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "word04": {
+          "value": 100,
+          "offset": 4,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "hitReserve06": {
+          "value": 1000,
+          "offset": 6,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "word08": {
+          "value": 256,
+          "offset": 8,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "word0A": {
+          "value": 4096,
+          "offset": 10,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "gateWord12": {
+          "value": 0,
+          "offset": 12,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "packedActionWord": {
+          "value": 20609,
+          "offset": 14,
+          "size": 2,
+          "value_kind": "scalar"
+        }
+      },
+      "unknown_spans": [
+        {
+          "offset": 16,
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+        }
+      ],
+      "scope": "observed_record_interpretation",
+      "receiver_ownership_proved": false,
+      "code_or_disk_admission": false,
+      "member_id": "main",
+      "analysis_owner": "main",
+      "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+      "root_handoff_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "root_mapping_scope": "full_owner_handoff_without_observed_member_load",
+      "session_status": "ok",
+      "load_epoch": null,
+      "address": 323040,
+      "declared_placement": {
+        "layout_id": "catalog-28a5bb73a32c4b2d9226303ca4e38173",
+        "type_name": "ObjectActionRecord",
+        "binding_id": "catalog-28a5bb73a32c4b2d9226303ca4e38173:0:1280:custom_struct:ObjectActionRecord",
+        "record_index": 10,
+        "record_count": 64,
+        "stride": 20,
+        "source_offset": 320992,
+        "address": 323040,
+        "size": 20,
+        "scope": "declared_record_match",
+        "allocation_lifetime_proved": false
+      }
+    },
+    "header_after": {
+      "type_name": "ModelOrientationPrefix",
+      "size": 6,
+      "schema_sha256": "ee7c5b94439dff21f9af14cc098f2bd7815f582ac81482328c450a685c8bcbda",
+      "record_sha256": "b0f66adc83641586656866813fd9dd0b8ebb63796075661ba45d1aa8089e1d44",
+      "fields": {
+        "orientation0": {
+          "value": 0,
+          "offset": 0,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "orientation1": {
+          "value": 0,
+          "offset": 2,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "orientation2": {
+          "value": 0,
+          "offset": 4,
+          "size": 2,
+          "value_kind": "scalar"
+        }
+      },
+      "unknown_spans": [],
+      "scope": "observed_record_interpretation",
+      "receiver_ownership_proved": false,
+      "code_or_disk_admission": false,
+      "member_id": "main",
+      "analysis_owner": "main",
+      "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+      "root_handoff_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "root_mapping_scope": "full_owner_handoff_without_observed_member_load",
+      "session_status": "ok",
+      "load_epoch": null,
+      "address": 159094,
+      "declared_placement": {
+        "layout_id": "catalog-9f874633d47140548975005e37e731f8",
+        "type_name": "ModelOrientationPrefix",
+        "binding_id": "catalog-9f874633d47140548975005e37e731f8:0:6:custom_struct:ModelOrientationPrefix",
+        "record_index": 0,
+        "record_count": 1,
+        "stride": 6,
+        "source_offset": 157046,
+        "address": 159094,
+        "size": 6,
+        "scope": "declared_record_match",
+        "allocation_lifetime_proved": false
+      }
+    }
+  },
+  "producer": {
+    "source_index": 10,
+    "output_index": 0,
+    "input_count": 12,
+    "source_byte_key": 200,
+    "copied_and_reloaded_model": 159100,
+    "model_prefix": 159094,
+    "builder_entry_sp": 46026,
+    "actual_word_writes": [
+      {
+        "pc": 173866,
+        "addr": 159094,
+        "size": 2,
+        "value": 0,
+        "cck": 447084939
+      },
+      {
+        "pc": 173870,
+        "addr": 159096,
+        "size": 2,
+        "value": 0,
+        "cck": 447084947
+      },
+      {
+        "pc": 173874,
+        "addr": 159098,
+        "size": 2,
+        "value": 0,
+        "cck": 447084955
+      }
+    ],
+    "global_count_bound_or_continuous_preservation_proved": false
+  },
+  "packed_arrays": {
+    "object_builder_return": {
+      "member_id": "main",
+      "analysis_owner": "main",
+      "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+      "root_handoff_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "root_mapping_scope": "full_owner_handoff_without_observed_member_load",
+      "session_status": "ok",
+      "load_epoch": null,
+      "scope": "bounded_root_array_interpretation",
+      "placement": {
+        "layout_id": "catalog-d8536e60a5454db0924cdb900004f586",
+        "type_name": "PackedObjectViewRecord",
+        "binding_id": "catalog-d8536e60a5454db0924cdb900004f586:0:768:custom_struct:PackedObjectViewRecord",
+        "record_index": 0,
+        "record_count": 64,
+        "stride": 12,
+        "source_offset": 57366,
+        "address": 59414,
+        "size": 12,
+        "scope": "declared_record_match",
+        "allocation_lifetime_proved": false
+      },
+      "address": 59414,
+      "count": 1,
+      "rows": [
+        {
+          "type_name": "PackedObjectViewRecord",
+          "size": 12,
+          "schema_sha256": "3ab3cd7811761e4601ddd7be7a560a0d293dbd582a01a268946f4755c5916682",
+          "record_sha256": "def64e208b0d7f1702147452bca7507749508f3d5d82ae961d76ab549b4ad630",
+          "fields": {
+            "x": {
+              "value": 64775,
+              "offset": 0,
+              "size": 2,
+              "value_kind": "scalar"
+            },
+            "y": {
+              "value": 0,
+              "offset": 2,
+              "size": 2,
+              "value_kind": "scalar"
+            },
+            "z": {
+              "value": 65280,
+              "offset": 4,
+              "size": 2,
+              "value_kind": "scalar"
+            },
+            "drawAddress": {
+              "value": 159100,
+              "offset": 6,
+              "size": 4,
+              "value_kind": "target_pointer"
+            },
+            "stateOffsetOrMarker": {
+              "value": 200,
+              "offset": 10,
+              "size": 2,
+              "value_kind": "scalar"
+            }
+          },
+          "unknown_spans": [],
+          "scope": "observed_record_interpretation",
+          "receiver_ownership_proved": false,
+          "code_or_disk_admission": false
+        }
+      ],
+      "padding": [],
+      "declared_records_from_start": 64,
+      "active_span_sha256": "def64e208b0d7f1702147452bca7507749508f3d5d82ae961d76ab549b4ad630",
+      "global_count_or_allocation_bound_proved": false,
+      "code_or_disk_admission": false
+    },
+    "object_draw_input": {
+      "member_id": "main",
+      "analysis_owner": "main",
+      "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+      "root_handoff_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "root_mapping_scope": "full_owner_handoff_without_observed_member_load",
+      "session_status": "ok",
+      "load_epoch": null,
+      "scope": "bounded_root_array_interpretation",
+      "placement": {
+        "layout_id": "catalog-d8536e60a5454db0924cdb900004f586",
+        "type_name": "PackedObjectViewRecord",
+        "binding_id": "catalog-d8536e60a5454db0924cdb900004f586:0:768:custom_struct:PackedObjectViewRecord",
+        "record_index": 0,
+        "record_count": 64,
+        "stride": 12,
+        "source_offset": 57366,
+        "address": 59414,
+        "size": 12,
+        "scope": "declared_record_match",
+        "allocation_lifetime_proved": false
+      },
+      "address": 59414,
+      "count": 1,
+      "rows": [
+        {
+          "type_name": "PackedObjectViewRecord",
+          "size": 12,
+          "schema_sha256": "3ab3cd7811761e4601ddd7be7a560a0d293dbd582a01a268946f4755c5916682",
+          "record_sha256": "760421b5e6cc1b5a52641135ebf808a7ebd3e321e827f013b49684cbc2d24423",
+          "fields": {
+            "x": {
+              "value": 255,
+              "offset": 0,
+              "size": 2,
+              "value_kind": "scalar"
+            },
+            "y": {
+              "value": 6,
+              "offset": 2,
+              "size": 2,
+              "value_kind": "scalar"
+            },
+            "z": {
+              "value": 760,
+              "offset": 4,
+              "size": 2,
+              "value_kind": "scalar"
+            },
+            "drawAddress": {
+              "value": 159100,
+              "offset": 6,
+              "size": 4,
+              "value_kind": "target_pointer"
+            },
+            "stateOffsetOrMarker": {
+              "value": 200,
+              "offset": 10,
+              "size": 2,
+              "value_kind": "scalar"
+            }
+          },
+          "unknown_spans": [],
+          "scope": "observed_record_interpretation",
+          "receiver_ownership_proved": false,
+          "code_or_disk_admission": false
+        }
+      ],
+      "padding": [],
+      "declared_records_from_start": 64,
+      "active_span_sha256": "760421b5e6cc1b5a52641135ebf808a7ebd3e321e827f013b49684cbc2d24423",
+      "global_count_or_allocation_bound_proved": false,
+      "code_or_disk_admission": false
+    }
+  },
+  "backup": {
+    "count": 1,
+    "copy_size": 16,
+    "source": 59414,
+    "destination": 60182,
+    "sha256": "f301e66e3f02d940b0cbccf31266872fad42094441981fdcb9253547e5f8f7f2",
+    "copy_is_not_packed_record_stride": true
+  },
+  "selection": {
+    "post_cull_identity_pairs": [
+      [
+        159100,
+        200
+      ]
+    ],
+    "row": {
+      "type_name": "PackedObjectViewRecord",
+      "size": 12,
+      "schema_sha256": "3ab3cd7811761e4601ddd7be7a560a0d293dbd582a01a268946f4755c5916682",
+      "record_sha256": "760421b5e6cc1b5a52641135ebf808a7ebd3e321e827f013b49684cbc2d24423",
+      "fields": {
+        "x": {
+          "value": 255,
+          "offset": 0,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "y": {
+          "value": 6,
+          "offset": 2,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "z": {
+          "value": 760,
+          "offset": 4,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "drawAddress": {
+          "value": 159100,
+          "offset": 6,
+          "size": 4,
+          "value_kind": "target_pointer"
+        },
+        "stateOffsetOrMarker": {
+          "value": 200,
+          "offset": 10,
+          "size": 2,
+          "value_kind": "scalar"
+        }
+      },
+      "unknown_spans": [],
+      "scope": "observed_record_interpretation",
+      "receiver_ownership_proved": false,
+      "code_or_disk_admission": false,
+      "member_id": "main",
+      "analysis_owner": "main",
+      "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+      "root_handoff_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "root_mapping_scope": "full_owner_handoff_without_observed_member_load",
+      "session_status": "ok",
+      "load_epoch": null,
+      "address": 59414
+    },
+    "shared_header_at_call": {
+      "type_name": "ModelOrientationPrefix",
+      "size": 6,
+      "schema_sha256": "ee7c5b94439dff21f9af14cc098f2bd7815f582ac81482328c450a685c8bcbda",
+      "record_sha256": "b0f66adc83641586656866813fd9dd0b8ebb63796075661ba45d1aa8089e1d44",
+      "fields": {
+        "orientation0": {
+          "value": 0,
+          "offset": 0,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "orientation1": {
+          "value": 0,
+          "offset": 2,
+          "size": 2,
+          "value_kind": "scalar"
+        },
+        "orientation2": {
+          "value": 0,
+          "offset": 4,
+          "size": 2,
+          "value_kind": "scalar"
+        }
+      },
+      "unknown_spans": [],
+      "scope": "observed_record_interpretation",
+      "receiver_ownership_proved": false,
+      "code_or_disk_admission": false,
+      "member_id": "main",
+      "analysis_owner": "main",
+      "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+      "root_handoff_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "root_mapping_scope": "full_owner_handoff_without_observed_member_load",
+      "session_status": "ok",
+      "load_epoch": null,
+      "address": 159094
+    },
+    "call_pc": 59406,
+    "callback_window_sha256": "62ae3b619b6a35986e9c783b1da722b6948b831b14a8c820d6c94732fc432aff",
+    "same_row_as_observed_producer": true,
+    "callee_entry_independently_observed": false,
+    "return_pc": 59408,
+    "saved_frame_sha256": "fef01ad1c2ffd5433972805ed3ba4f88be6108945d3cbaf7552e345f7ab241cc",
+    "saved_frame_equal_at_return": true,
+    "count_samples_before_after": {
+      "0x4f218": [
+        12,
+        12
+      ],
+      "0x2f094": [
+        12,
+        12
+      ],
+      "0x4e726": [
+        1,
+        1
+      ]
+    },
+    "receiver_register_samples": {
+      "a0": [
+        59414,
+        485832
+      ],
+      "a1": [
+        159100,
+        89040
+      ],
+      "a7": [
+        45962,
+        45962
+      ]
+    },
+    "outer_movem_restore_independently_observed": false,
+    "backup_preservation_across_callback_observed": false,
+    "return_receiver_declarations": {
+      "a0": null,
+      "a1": {
+        "layout_id": "catalog-1f99d0b132df40118d647d7d935680e2",
+        "type_name": "ProjectedVertexRecord",
+        "binding_id": "catalog-1f99d0b132df40118d647d7d935680e2:0:10:custom_struct:ProjectedVertexRecord",
+        "record_index": 0,
+        "record_count": 1,
+        "stride": 10,
+        "source_offset": 86992,
+        "address": 89040,
+        "size": 10,
+        "scope": "declared_record_match",
+        "allocation_lifetime_proved": false
+      }
+    }
+  },
+  "all_callback_bounds_or_header_freshness_proved": false,
+  "continuous_cpu_irq_dma_exclusion_proved": false,
+  "code_admission": false,
+  "media_rebuild_verified": false,
+  "all_placement_coverage": null
+}

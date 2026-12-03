@@ -71,6 +71,10 @@ admission and ownership requirements.
 | Other-mode/COP2 presentation and wider IRQ/DMA aliases | Still open; requires mode-specific provenance and observed ordering, not a universal order borrowed from Hartley |
 | More replacement banks, exhaustive patterns or audible drain | Independent obligations; current audio samples do not justify sweeping closure, but similar samples are lower priority than the object chain |
 
-No new runtime witness or percentage of completion is claimed by this next-step
-assessment. It identifies the next bounded source/runtime dependency and the
-conditions needed to turn it into a meaningful reconstructed contract.
+The subsequent [ordinary-object observation](foft-object-header-draw.md) now
+closes one sampled state-slot/copy/reload/header/packed-selection/call/return
+chain using normal pitch controls. It preserves the negative launch and
+planet-alignment controls, and does not close the four general native callback
+obligations or continuous header lifetime. Its next boundary is the still-raw
+receiver body and its matrix/projection/raster consumers, not another audio
+sample or a guessed entrypoint.
