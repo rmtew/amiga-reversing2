@@ -134,11 +134,20 @@ and last-asset reads are 13,544,182 CCK apart; all 180 retained early/tail
 WORD timestamps and values fit the pinned normal-DMA pipeline. The late
 qualification and four full bus-file hashes repeat exactly. This closes the
 representative initial-player ordering case, not audible drain or other banks.
-The next named audio/project gap is member-aware identity after a normal bank
-replacement at the shared address, preserving current main-only admission until
-its replacement-resource contract is implemented and verified.
+The [normal replacement-bank witness](foft-replacement-music-bank-identity.md)
+now closes that identity gap for choice 9/subsong 1 in two fresh cold boots
+with byte-identical complete runner results: resource 5 is copied from its
+actual descriptor, all 29,578 installed bytes match before initialization, and
+its initializer and two tick bodies are freshly matched to its own native owner.
+The new generic loaded-member contract retains main as the boot subject,
+invalidates the overwritten root mapping and qualifies overlay code by member,
+source window and load epoch. The next named audio gap is bank 5's own
+pattern/voice-to-Paula path; the initial-bank layouts and callback offsets are
+not inherited merely because both banks load at `$58000`. Audible output and
+other banks/subsongs remain unverified.
 
-The actual indirect calls at `$E80E` and `$583D0` retain unresolved native edges
+In the original main/initial-bank context, the actual indirect calls at `$E80E`
+and `$583D0` retain unresolved native edges
 alongside their accepted candidates. Initial callback values cannot establish
 current writable targets or their complete memory effects. Four model-derived
 candidates still need a sound mutable count/state domain and record transport

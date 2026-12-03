@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "kind": "foft_normal_replacement_bank_observation",
+  "scope": "one_cold_original_media_run",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "emulator": "Copperline 1.0.0",
+  "machine_profile": "a500ocs_512k",
+  "input_sha256": {
+    "rom": "1d68ba18412501d2a4b307a0a632b94a50b839c2c7c5ff2df6de2c38b99a921f",
+    "runtime": "e92e5d527369ae7565e8d8b16f978da7c6868f41aa4b0d8e01a9e7f4956eea3c",
+    "media": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+  },
+  "recipe_sha256": "593c139eefb8385e650eabf600196444e3bc645ba71ea4344eb9976c1038b33a",
+  "phases_hit": 24,
+  "member_id": "music-5",
+  "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+  "size": 29578,
+  "runtime_base": 360448,
+  "runtime_end": 390026,
+  "previous_destination_sha256": "d85a6e3adb9f749b11e5a0500bb9ffdf0a452efd09f423e6d88d1bdeaa65d106",
+  "descriptor_runtime_address": 263152,
+  "copied_reader_fields": [
+    360448,
+    132,
+    0,
+    29578
+  ],
+  "returned_reader_fields": [
+    390026,
+    137,
+    0,
+    0
+  ],
+  "menu_choice": 9,
+  "subsong": 1,
+  "initializer_subsong_argument_low_byte": 1,
+  "replacement_code": [
+    {
+      "phase": "replacement_initializer",
+      "pc": 364598,
+      "source_offset": 4150,
+      "return_pc": 290706,
+      "frame": 2740
+    },
+    {
+      "phase": "replacement_tick_body",
+      "pc": 364974,
+      "source_offset": 4526,
+      "return_pc": 67872,
+      "frame": 2741
+    },
+    {
+      "phase": "replacement_following_tick_body",
+      "pc": 364974,
+      "source_offset": 4526,
+      "return_pc": 67872,
+      "frame": 2742
+    }
+  ],
+  "normal_tick_return_pc": 67872,
+  "guest_memory_writes": 0,
+  "guest_register_writes": 0,
+  "media_rebuild_verified_by_this_run": false,
+  "audible_playback_verified": false,
+  "limits": [
+    "Not other banks/subsongs or all-input callback closure.",
+    "Not continuous data preservation or IRQ/DMA/audio-output lifetime.",
+    "Whole-member identity is before initialization; later code stops are fresh code checks.",
+    "Disk reconstruction is independently verified, not proved by this runtime receipt."
+  ]
+}

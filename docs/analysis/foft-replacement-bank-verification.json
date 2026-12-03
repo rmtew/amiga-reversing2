@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "kind": "foft_replacement_bank_build_verification",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "regeneration": {
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true
+    },
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true
+    }
+  },
+  "members": {
+    "boot": {
+      "kind": "independent_assembly",
+      "native_exact": true,
+      "vasm_exact": true
+    },
+    "main": {
+      "kind": "independent_assembly",
+      "native_exact": true,
+      "vasm_exact": true
+    },
+    "music-5": {
+      "kind": "independent_assembly",
+      "native_exact": true,
+      "vasm_exact": true
+    },
+    "music-9": {
+      "kind": "assembled_owner_slice"
+    }
+  },
+  "coverage_complete": true,
+  "direct_placements": 4,
+  "embedded_placements": 1,
+  "whole_ipf_exact": true,
+  "ipf_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+  "regenerated_sectors": 287,
+  "unchanged_incbin_assets": 37,
+  "published_outputs_rebuilt_exact": true,
+  "target_exports_changed": false,
+  "rebuilt_media_execution_verified": false,
+  "private_verifier_result_sha256": "1cbeb77e56209d8e3c7ae8c5e526a94d084823e2a3b1953ebf9afaba3fbd3896",
+  "runtime_framework_commit": "7d1bcb22815e1333df78a8298cc97aac3988059e",
+  "tests": {
+    "passed": 1584,
+    "optional_skipped": 2,
+    "deselected_preexisting_missing_plan": 1,
+    "excluded_test": "tests/test_foft_resource5.py::test_review_plan_is_inert_and_qualified_prefix_remains_owner_scoped"
+  }
+}

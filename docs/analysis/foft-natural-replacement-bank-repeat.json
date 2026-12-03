@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "kind": "foft_replacement_bank_repeatability",
+  "recipe_sha256": "593c139eefb8385e650eabf600196444e3bc645ba71ea4344eb9976c1038b33a",
+  "revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+  "independent_fresh_cold_cli_invocations": 2,
+  "state_provenance": "Two separately launched canonical CLI processes with distinct fresh private state roots; no checkpoint load or injected state.",
+  "qualified_phases_each": 24,
+  "full_private_result_bytes_identical": true,
+  "full_private_result_sha256_each": [
+    "83cc6190eba3fd036f53fd4ae24c00739e4d6f310cbeffc7d3821c1ac26f8385",
+    "83cc6190eba3fd036f53fd4ae24c00739e4d6f310cbeffc7d3821c1ac26f8385"
+  ],
+  "reduced_receipt_bytes_identical": true,
+  "reduced_receipt_sha256": "2a5328a885c613ef5044b4edbcb6a90461a57056eb943f230a55621bd487c1b7",
+  "initializer_and_tick_frames_each": [
+    2740,
+    2741,
+    2742
+  ],
+  "limit": "Digest equality is the comparison result, not proof of separate launches; launch provenance comes from the recorded two canonical CLI invocations."
+}
