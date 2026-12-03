@@ -99,7 +99,14 @@ The next concrete auxiliary-model gap is `fShip_29b16`. Accepted writers at
 `$2A0D4` and `$2DED4` store that LONG value into object field +16, but the
 receiver remains raw. A normal qualified model-header/packed-view witness
 can establish which actual call reaches it before any native code promotion;
-those stores alone do not admit code or prove count bounds. Broad writable
+those stores alone do not admit code or prove count bounds. The
+[source-to-trigger check](foft-system-activation-prerequisites.md) now identifies
+registered type 6, its inactive/stock guards and the shared activation request.
+One natural cold boot reached the prerequisite sample with stock zero and no
+installed tertiary system; failed source-default hypotheses stopped the trial
+before F4/fire. No deployment or new callback was witnessed. The next concrete
+dependency is the ordinary type-6 installation/restocking route, not another
+unchanged approach search. Broad writable
 callback sets, active interrupt/device effects and continuous scratch lifetimes
 remain distinct obligations, not reasons to repeat this completed receiver.
 

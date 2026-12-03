@@ -1,0 +1,144 @@
+{
+  "activation_or_callback_witness": false,
+  "cck": 177187225,
+  "emulated_seconds": 49.95558791562761,
+  "failed_guards": [
+    "0x4e2f8",
+    "0x4e2e4"
+  ],
+  "frame": 2493,
+  "full_media_rebuild_in_this_replay": false,
+  "global_initial_state_invariant": false,
+  "native_request_references": {
+    "address": 7134,
+    "direct_references": [
+      {
+        "access": "memory_read",
+        "mnemonic": "tst",
+        "pc": 3948
+      },
+      {
+        "access": "memory_write",
+        "mnemonic": "move",
+        "pc": 5558
+      },
+      {
+        "access": "memory_write",
+        "mnemonic": "clr",
+        "pc": 5568
+      },
+      {
+        "access": "memory_write",
+        "mnemonic": "clr",
+        "pc": 186734
+      },
+      {
+        "access": "memory_write",
+        "mnemonic": "clr",
+        "pc": 187086
+      },
+      {
+        "access": "memory_write",
+        "mnemonic": "clr",
+        "pc": 187144
+      },
+      {
+        "access": "memory_write",
+        "mnemonic": "clr",
+        "pc": 187586
+      },
+      {
+        "access": "memory_write",
+        "mnemonic": "clr",
+        "pc": 187770
+      },
+      {
+        "access": "memory_write",
+        "mnemonic": "clr",
+        "pc": 187982
+      },
+      {
+        "access": "memory_write",
+        "mnemonic": "clr",
+        "pc": 188300
+      }
+    ],
+    "handler_clears": 7,
+    "indirect_or_asynchronous_alias_closure_proved": false,
+    "polling_writes": 2,
+    "reads": 1,
+    "width": 2
+  },
+  "native_snapshot": {
+    "byte_checked_against_pinned_main": true,
+    "fresh_selected_edit_context_revision": "cac7966e8ee8a8a8ceec4d15278798828c017838c7789da5c7485b60a97ff822",
+    "recorded_revision": "2b80333f226489ba29fc32e9a5022930ff63c7ec9286925dd4828351dd8ccf35",
+    "rows_sha256": "666242ee5eb07b7db79bf33f2f917dead95246b318a6369496eb28d7b1879b9a"
+  },
+  "normal_key_press_release_pairs": 3,
+  "pc": 2720,
+  "phase_status": "not_hit",
+  "recipe_sha256": "87558ffa2d4f55ab4c0c7cd922f671159079554ff70cc91bfa12ff48926a4dc8",
+  "registered_activation_table": {
+    "long_entries": 8,
+    "runtime_span": [
+      186194,
+      186226
+    ],
+    "selector_upper_bound_proved": false,
+    "source_span": [
+      184146,
+      184178
+    ],
+    "type6_activation": 187998,
+    "type6_index": 6,
+    "type6_model_value": 170774,
+    "writable_target_closure_proved": false
+  },
+  "result_scope": "original_media_normal_prefix_with_failed_hypothesis_guards",
+  "result_sha256": "38863533efd300f7899eb8f585b40679918a05d7a72c7cfeb3119d22c4cf8b57",
+  "revision": "cac7966e8ee8a8a8ceec4d15278798828c017838c7789da5c7485b60a97ff822",
+  "root_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "scope": "failed_prerequisite_capture_only",
+  "selection_or_fire_applied": false,
+  "source_edit_verification": {
+    "deterministic_members": [
+      "boot",
+      "main",
+      "music-5"
+    ],
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "focused_tests_passed": 146,
+    "ipf_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "native_and_vasm_exact": true,
+    "new_code_admissions": 0,
+    "new_source_built_media_runtime_proof": false,
+    "new_types": 0,
+    "regenerated_sectors": 287,
+    "request_references_named": 10,
+    "revision": "3408a2998508e20b706d9656831e900788d8289a3aba5342b1991b7732acf30c",
+    "scoped_actions": 5,
+    "unchanged_incbin_assets": 37,
+    "verification_result_sha256": "24a919a0063f2072deed9080b3459259c32341fcb0909f28901c9dec8267a9c9",
+    "whole_ipf_exact": true
+  },
+  "source_initial_data_not_new_game_defaults": {
+    "fusion_charge": 100,
+    "secondary": 0,
+    "tertiary": 5,
+    "type6_stock": 0
+  },
+  "values": {
+    "0x1bde": 0,
+    "0x2de56": 0,
+    "0x2f094": 10,
+    "0x4e2e4": 0,
+    "0x4e2e6": 0,
+    "0x4e2ea": 0,
+    "0x4e2f8": 65535,
+    "0x4e37e": 0,
+    "0x4e6a0": 0,
+    "0x4e726": 0
+  }
+}

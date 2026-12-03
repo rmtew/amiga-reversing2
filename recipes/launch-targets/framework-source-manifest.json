@@ -652,6 +652,16 @@
       "sha256": "b294061daf1073b5f0d6d1aa9402530041696131f2f2a8419fdb23d913a7770b"
     },
     {
+      "path": "amiga_reversing/tools/foft_system_activation_receipt.py",
+      "size": 10193,
+      "sha256": "eca5380c723cdf6ae9ce87738db55a48238b8f9786d0f991dfe85a2c543b70e4"
+    },
+    {
+      "path": "amiga_reversing/tools/foft_system_activation_scenario.py",
+      "size": 3957,
+      "sha256": "735f26be805edc9b745aad33e8ce0a32fb0078d321e5171e685a50c0a0b5c208"
+    },
+    {
       "path": "amiga_reversing/tools/game_catalog.py",
       "size": 1633,
       "sha256": "ae10027053772df25077cdbd8f11ac217263033fb33462d8eccc3eae2878196b"
