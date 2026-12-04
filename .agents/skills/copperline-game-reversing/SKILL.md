@@ -69,13 +69,18 @@ emulator and rechecks inputs, revision and live source identity for every case.
 The measured first/subsequent compilation was 415.69/1.00 seconds; emulator time
 was measured separately. This is not a new daemon or a persistent cache across
 commands. Changing source/member/revision invalidates the group. Never keep a
-stale owner merely to avoid preparation. Group read-only source queries against
-one immutable artifact too: the [Drone face pass](../../../docs/analysis/foft-drone-face-records.md)
-measured 439.12 seconds preparing it and 3.06 seconds for five queries. That reuse
-does not cross the HTTP edit boundary; changed metadata and final independent
-regeneration still need their own checked projections. Keep critical runner files
-unchanged while a measured group is in flight; source fingerprint changes
-invalidate it.
+stale owner merely to avoid preparation.
+
+For source inspection and action preflight, use the normal resident Restore
+interface: it now [borrows the exact immutable pre-edit owner](../../../docs/analysis/resident-disk-member-preflight.md)
+across requests after fresh input/revision checks. The FoFT test measured 471.41
+seconds of cold native preparation and 6.33 seconds for the subsequent edit
+preflight, with no second native construction. Input authentication still ran.
+Batch supported actions at one inspected revision; the owner is released before
+the changed candidate, and candidate assembly and final verification stay fresh.
+This Restore owner is separate from runtime invocation-group preparation; do not
+assume an artifact can cross those lifetimes. Keep critical runner files unchanged
+while a measured group is in flight; source fingerprint changes invalidate it.
 
 ## Iterate one suffix
 

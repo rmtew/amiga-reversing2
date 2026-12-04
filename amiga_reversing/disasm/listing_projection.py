@@ -118,6 +118,12 @@ class ListingProjectionService:
         self._native_navigation_cache.pop(project_id, None)
         self._row_indexes.pop(project_id, None)
 
+    def clear_projects_with_prefix(self, prefix: str) -> None:
+        """Release one namespace while its caller holds the owning target lease."""
+        for project_id in list(self._artifacts):
+            if project_id.startswith(prefix):
+                self.clear_project(project_id)
+
     def invalidate_project_keep_artifact(self, project_id: str) -> None:
         if project_id in self._artifacts:
             self._cache_keys[project_id] = f"__invalidated__:{project_id}"

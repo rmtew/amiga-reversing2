@@ -132,14 +132,19 @@
       "sha256": "f2a157e47c82edfa32b60d88d8057be9503de61dfbeecb01442e3a711fe3080b"
     },
     {
+      "path": "amiga_reversing/disasm/disk_member_artifacts.py",
+      "size": 4695,
+      "sha256": "2947f4200b6b78bfe610e515db46293d4a68b1261f20aed7e46fc62bb7e508ce"
+    },
+    {
       "path": "amiga_reversing/disasm/disk_set.py",
-      "size": 55550,
-      "sha256": "c83ea6d044dcb49df50561a06380524dbd45c69bcb490e1bb39cb6cd3bcfde19"
+      "size": 56179,
+      "sha256": "7f805f61bacafa374b4cdf0927995059e5abc28472447250539b7eee6bf89223"
     },
     {
       "path": "amiga_reversing/disasm/disk_set_state.py",
-      "size": 79919,
-      "sha256": "b98c3893e6b072f9fe8187221266789250a7689c149cd2930723625737012c5e"
+      "size": 81024,
+      "sha256": "e160b6d5df691af482310dc52b50a3e86a8ba46e15478e0c407bda20ba0f636c"
     },
     {
       "path": "amiga_reversing/disasm/effective_metadata.py",
@@ -198,8 +203,8 @@
     },
     {
       "path": "amiga_reversing/disasm/listing_projection.py",
-      "size": 27089,
-      "sha256": "4f7fa819ccb36716df2e1c55e291cdfdadbb348d50a86df01f4558a1f3c49e2c"
+      "size": 27379,
+      "sha256": "136873b9a548779a9606076d4b114e93f86c84e007cb3866a60119d960d44422"
     },
     {
       "path": "amiga_reversing/disasm/macos_asm_container.py",
@@ -423,8 +428,8 @@
     },
     {
       "path": "amiga_reversing/disasm/restoration.py",
-      "size": 34027,
-      "sha256": "670df7a20a8b0e0200398914fb319c98bdbf9566994d592d6b405b9a3c54fc69"
+      "size": 34114,
+      "sha256": "c92442b48abff519a089c05ee7423e022bcbd0dd32f770021a0768c7d331f1a4"
     },
     {
       "path": "amiga_reversing/disasm/restoration_client.py",
@@ -3120,6 +3125,11 @@
       "path": "tests/test_copperline_session_group.py",
       "size": 5127,
       "sha256": "da0f8ea1cb09e94903b8beffe7cb19a30106441aae7339bcccb16daf81ac6982"
+    },
+    {
+      "path": "tests/test_disk_member_artifact_reuse.py",
+      "size": 7513,
+      "sha256": "a985387d93a2008e6ea4ee472b5ee4392a28a4a87fdf57801d52c036ddee3f04"
     },
     {
       "path": "tests/test_foft_balance_experiment.py",

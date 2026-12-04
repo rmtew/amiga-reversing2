@@ -12,6 +12,7 @@ import copy
 import json
 import os
 import tempfile
+import time
 from pathlib import Path
 
 from amiga_reversing.disasm.analysis_state_paths import STATE_FILES, bind_state_paths
@@ -268,11 +269,19 @@ def _artifact(owner, member, media_paths, *, input_body=None):
         build_listing_artifact_profile_from_binary_source,
     )
 
+    started = time.perf_counter()
     values = _input_values(owner, member, input_body or {"media_paths": media_paths})
     source, metadata = owner._analysis_input(member, values)
-    _, _, artifact = build_listing_artifact_profile_from_binary_source(
-        source, metadata_path=metadata, project_root=owner.project_root
-    )
+    authenticated_seconds = time.perf_counter() - started
+    from .disk_member_artifacts import prepare_member_artifact
+
+    def build():
+        return build_listing_artifact_profile_from_binary_source(
+            source, metadata_path=metadata, project_root=owner.project_root
+        )[2]
+
+    artifact = prepare_member_artifact(owner, member, source, metadata, build,
+                                      authenticated_seconds=authenticated_seconds)
     return source, artifact
 
 
@@ -1373,8 +1382,11 @@ def _edit_member_entries(owner, member, body, entries):
         manual_action_kind,
     )
 
+    from .disk_member_artifacts import release_member_preimage
+
     analysis_member, _ = owner.owner(member)
     state_context(owner, analysis_member)  # Refuse sealed imports before media access.
+    preflight_started = time.perf_counter()
     source, artifact = _artifact(owner, member, body.get("media_paths", {}), input_body=body)
     try:
         prepared = [
@@ -1390,6 +1402,8 @@ def _edit_member_entries(owner, member, body, entries):
         ]
     finally:
         artifact.close()
+        release_member_preimage(owner.root)
+    preflight_seconds = time.perf_counter() - preflight_started
 
     def append(root, source):
         from .manual_actions import load_manual_projection
@@ -1409,7 +1423,9 @@ def _edit_member_entries(owner, member, body, entries):
             )
         }
 
-    return _apply_member_change(owner, member, body, append)
+    result = _apply_member_change(owner, member, body, append)
+    result["workflow_profile"]["action_preflight_seconds"] = preflight_seconds
+    return result
 
 
 def rollback_member(owner, member, body):
@@ -1724,16 +1740,19 @@ def _apply_member_change(owner, member, body, append, *, regenerate_all=False):
                 if member_record["source"] is not None
                 and member_record["analysis"] is not None
             }
+        projection_started = time.perf_counter()
         package = compose_source_package(
             candidate.manifest,
             _member_packages(candidate, render_subject, render_source),
         )
         publish_source_package(package, root)
+        candidate_projection_seconds = time.perf_counter() - projection_started
         candidate.manifest["package_sha256"] = package["sha256"]
         (root / "manifest.json").write_text(
             json.dumps(candidate.manifest, indent=2) + "\n"
         )
         candidate = DiskSet.load(root, project_root=owner.project_root)
+        assembly_started = time.perf_counter()
         if body.get("input_mode", "media") == "member":
             proof = candidate.build_member(
                 member, Path(tmp) / "verified", body,
@@ -1745,6 +1764,7 @@ def _apply_member_change(owner, member, body, append, *, regenerate_all=False):
                 body.get("media_paths", {}),
                 vasm=owner.project_root / "tools/vasmm68k_mot.exe",
             )
+        candidate_assembly_seconds = time.perf_counter() - assembly_started
         if (
             DiskSet.load(owner.root, project_root=owner.project_root).revision
             != owner.revision
@@ -1826,4 +1846,8 @@ def _apply_member_change(owner, member, body, append, *, regenerate_all=False):
         "subject_revision": result.revision,
         "scope": {**subject(owner.manifest, analysis_member), "member_id": member},
         "verification": verification,
+        "workflow_profile": {
+            "candidate_projection_seconds": candidate_projection_seconds,
+            "candidate_assembly_seconds": candidate_assembly_seconds,
+        },
     }

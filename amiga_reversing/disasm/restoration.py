@@ -502,7 +502,8 @@ def execute(target_id: str, body: dict) -> dict:
     from amiga_reversing.disasm.disk_set import execute_owner, is_disk_set
     owner = _server().PROJECT_ROOT / "targets" / target_id
     if owner.parent == _server().PROJECT_ROOT / "targets" and is_disk_set(owner):
-        return execute_owner(owner, body, project_root=_server().PROJECT_ROOT)
+        return execute_owner(owner, body, project_root=_server().PROJECT_ROOT,
+                             projection_service=_server()._LISTING_PROJECTION_SERVICE)
     operation = body.get("operation")
     directory = _paths(target_id).target_dir
     snapshot = getattr(_server(), "_listing_read_snapshot", nullcontext)

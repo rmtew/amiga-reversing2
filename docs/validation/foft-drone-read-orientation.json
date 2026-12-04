@@ -1,0 +1,271 @@
+{
+  "schema": "foft-drone-read-orientation-resident-reuse-v1",
+  "scope": "offline_reconstruction_and_resident_preflight_measurement",
+  "prior_revision": "a76cac25c568046a8be2606ecc4129184e50317bbebc8b8c680fdb5fac2b9eee",
+  "revision": "2f59c96b11ea262911dd9af9bd88c3e6505ca3c2d0504c92fd64a47d3334af44",
+  "main_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "record": {
+    "source_start": 168714,
+    "source_end": 168720,
+    "runtime_start": 170762,
+    "runtime_end": 170768,
+    "type": "ModelOrientationPrefix",
+    "size": 6,
+    "count": 1,
+    "field_offsets": [
+      0,
+      2,
+      4
+    ],
+    "field_widths": [
+      2,
+      2,
+      2
+    ],
+    "read_instructions_runtime": [
+      170774,
+      170782,
+      170790
+    ],
+    "destinations": [
+      "gModelOrientation0",
+      "gModelOrientation1",
+      "gModelOrientation2"
+    ],
+    "generic_header_runtime_span": [
+      170768,
+      170774
+    ],
+    "generic_header_is_distinct": true,
+    "native_field_derived_labels": [
+      "droneModelReadAngleWords",
+      "droneModelReadAngleWords_orientation1",
+      "droneModelReadAngleWords_orientation2"
+    ]
+  },
+  "source_review": {
+    "changed_metadata_keys": [
+      "absolute_code_labels",
+      "data_block_layouts",
+      "seeded_entities"
+    ],
+    "modified_existing_layouts": 1,
+    "new_layouts": 0,
+    "new_types": 0,
+    "new_code_entries": 0,
+    "manual_references_unchanged": true,
+    "entry_register_seeds_unchanged": true,
+    "generic_write_header_source_unchanged": true,
+    "other_analysis_owners_unchanged": true,
+    "prior_journal_prefixes_preserved": true,
+    "unchanged_assets": 37,
+    "source_start": 168714,
+    "source_end": 168720,
+    "bytes": 6,
+    "record_count": 1,
+    "record_type": "ModelOrientationPrefix",
+    "generated_main_sha256": "24845f52719f3c22ae32d9b3fa9a3346524a02ce73b36dc8382603f9fac5f61e"
+  },
+  "timings": {
+    "first_inspection": {
+      "query": "prefix",
+      "wall_seconds": 478.318208030003,
+      "workflow_profile": {
+        "operation_seconds": 477.4795695389985,
+        "pre_edit_analysis": [
+          {
+            "authentication_seconds": 4.843936024000868,
+            "identity_seconds": 0.07150103300227784,
+            "native_preparation_seconds": 471.4089159790019,
+            "reused": false
+          }
+        ]
+      }
+    },
+    "four_subsequent_inspections": [
+      {
+        "query": "anchor",
+        "wall_seconds": 6.901450545999978,
+        "workflow_profile": {
+          "operation_seconds": 6.347936471000139,
+          "pre_edit_analysis": [
+            {
+              "authentication_seconds": 5.7784372239984805,
+              "identity_seconds": 0.08437195899750805,
+              "native_preparation_seconds": 2.53900361713022e-06,
+              "reused": true
+            }
+          ]
+        }
+      },
+      {
+        "query": "read0",
+        "wall_seconds": 6.029191670997534,
+        "workflow_profile": {
+          "operation_seconds": 5.625151880005433,
+          "pre_edit_analysis": [
+            {
+              "authentication_seconds": 5.252972563997901,
+              "identity_seconds": 0.04783133899763925,
+              "native_preparation_seconds": 7.38997186999768e-07,
+              "reused": true
+            }
+          ]
+        }
+      },
+      {
+        "query": "read1",
+        "wall_seconds": 5.894176820998837,
+        "workflow_profile": {
+          "operation_seconds": 5.613624767000147,
+          "pre_edit_analysis": [
+            {
+              "authentication_seconds": 5.13368098900537,
+              "identity_seconds": 0.04607868500170298,
+              "native_preparation_seconds": 8.199931471608579e-07,
+              "reused": true
+            }
+          ]
+        }
+      },
+      {
+        "query": "read2",
+        "wall_seconds": 6.304894829001569,
+        "workflow_profile": {
+          "operation_seconds": 6.007617876995937,
+          "pre_edit_analysis": [
+            {
+              "authentication_seconds": 5.635727954002505,
+              "identity_seconds": 0.06263583100371761,
+              "native_preparation_seconds": 9.529976523481309e-07,
+              "reused": true
+            }
+          ]
+        }
+      }
+    ],
+    "two_additional_anchor_inspections": [
+      {
+        "operation_seconds": 6.444011218998639,
+        "pre_edit_analysis": [
+          {
+            "authentication_seconds": 5.8232867650003755,
+            "identity_seconds": 0.061992417999135796,
+            "native_preparation_seconds": 1.0170042514801025e-06,
+            "reused": true
+          }
+        ]
+      },
+      {
+        "operation_seconds": 6.459014104999369,
+        "pre_edit_analysis": [
+          {
+            "authentication_seconds": 5.889509069995256,
+            "identity_seconds": 0.04981573700206354,
+            "native_preparation_seconds": 7.130001904442906e-07,
+            "reused": true
+          }
+        ]
+      }
+    ],
+    "edit_wall_seconds": 525.6153106710044,
+    "edit_workflow_profile": {
+      "action_preflight_seconds": 6.3269863489986164,
+      "candidate_assembly_seconds": 1.3898768650033162,
+      "candidate_projection_seconds": 487.1755481979999,
+      "operation_seconds": 525.2286940090053,
+      "pre_edit_analysis": [
+        {
+          "authentication_seconds": 5.186900220003736,
+          "identity_seconds": 0.05379529100173386,
+          "native_preparation_seconds": 8.540009730495512e-07,
+          "reused": true
+        }
+      ],
+      "preimage_released_before_candidate": true
+    },
+    "final_scoped_full_media_gate_seconds": 491.57707649099757
+  },
+  "verification": {
+    "members": {
+      "boot": {
+        "bytes": 4000,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "source": "boot.s",
+        "vasm_exact": true
+      },
+      "main": {
+        "bytes": 489472,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "source": "main.s",
+        "vasm_exact": true
+      },
+      "music-5": {
+        "bytes": 29578,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "source": "music-5.s",
+        "vasm_exact": true
+      },
+      "music-9": {
+        "bytes": 50000,
+        "kind": "assembled_owner_slice",
+        "offset": 358400,
+        "owner": "main",
+        "separate_analysis_owner": false,
+        "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50"
+      }
+    },
+    "deterministic_packages": {
+      "boot": {
+        "files": 7,
+        "whole_source_package_exact": true
+      },
+      "main": {
+        "files": 41,
+        "whole_source_package_exact": true
+      },
+      "music-5": {
+        "files": 10,
+        "whole_source_package_exact": true
+      }
+    },
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "coverage_complete": true,
+    "regenerated_sectors": 287,
+    "whole_image_exact": true,
+    "ipf_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "member_receipt": {
+      "kind": "disk_set_member_verification",
+      "subject_revision": "2f59c96b11ea262911dd9af9bd88c3e6505ca3c2d0504c92fd64a47d3334af44",
+      "receipt_id": "43a36e59ca4c10ec3a415b968af02c0a95e757346c5e6983a6e4d1e14510c767"
+    },
+    "full_result_sha256": "45c1b0a09333eeb513d172b51a1a0bba2b65f9f43bc1084ff04e1b2fc6b7b2cb",
+    "duplicate_final_verify_member_performed": false,
+    "separate_final_regenerate_performed": false,
+    "new_emulator_run": false
+  },
+  "tests": {
+    "publication_batch_passed": 168,
+    "new_reuse_cases": 8,
+    "known_scalar_footprint_partial_and_alias_org_baselines": "not changed or claimed fixed"
+  },
+  "retries": {
+    "real_target_refusals": 0,
+    "repeated_disk_gates": 0,
+    "local_pre_gate_assertion_corrections": 1,
+    "correction": "Expected explicit interior aliases; corrected to the native field-derived labels before verify was submitted."
+  },
+  "limits": [
+    "Typing establishes a bounded read view, not constant RAM or exclusive allocation.",
+    "Separate generic writable header is not equated to this read prefix.",
+    "No new callback/lifetime/IRQ or live hardware proof."
+  ]
+}

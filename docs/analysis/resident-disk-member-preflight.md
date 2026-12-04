@@ -1,0 +1,87 @@
+# Resident disk-member preflight reuse
+
+The ordinary Restore route now lends an exact immutable pre-edit native artifact
+from the existing `ListingProjectionService`. Disk-member inspection previously
+built and closed a native owner per request; the next edit rebuilt the same
+preimage before constructing its changed candidate. This is process-local owner
+reuse, not another daemon, persisted native cache, byte store or proof shortcut.
+
+## Same interface, checked ownership
+
+UI, CLI and MCP still reach `restoration.execute` and `execute_owner` under the
+canonical target lock. No request parameter selects trusted cached input. Each
+operation authenticates actual media/member bytes and checks journal/metadata
+projection exactly as before. The resident identity includes canonical target
+and project roots, selected member and analysis owner, source context/path,
+revision, source package, freshly hashed source/metadata, loaded native backend,
+loaded Python implementation and renderer stamps. Wrong bytes never become a
+cache hit merely because their size or caller-provided digest matches.
+
+A borrow cannot close the underlying resident owner; the service owns it. Edits
+release all member aliases for that owner immediately after action preflight,
+before allocating the changed candidate. Failed edits also invalidate. Changed
+identities rebuild (or refuse, for unauthenticated/stale inputs); backend or
+implementation changes require process restart. The target lock covers borrow,
+validation and release. A restart or normal cache reset loses preparation.
+
+## Independent checks retained
+
+The changed candidate still constructs its own projection and independently
+assembles native and vasm bytes before atomic publication. The final scoped
+full-media `verify` independently regenerates final packages, assembles every
+required placement, reinserts and re-decodes them, and emits a member receipt at
+that same revision. No subsequent `verify_member` or separate `regenerate` is
+needed solely to repeat that already covered final identity. A distinct review
+policy or different revision would be a different decision, not duplicate work.
+A member-only edit receipt cannot stand in for disk proof.
+
+`workflow_profile` separates pre-edit input authentication, identity checks,
+native preparation/cache hit, whole operation, action preflight, changed
+projection and candidate assembly. Measurements below refer to actual commands;
+uninstrumented internal subphases are not assigned guessed times.
+
+On FoFT main at the recorded immutable revision, ordinary HTTP calls measured:
+
+| Command or phase | Wall seconds | Result |
+| --- | ---: | --- |
+| First inspection, whole request | 478.32 | Cold resident owner |
+| Native preparation within first inspection | 471.41 | One construction |
+| Four following inspection requests | 25.13 total | All reuse; authentication retained |
+| Edit action preflight | 6.33 | Same owner; zero new native constructions |
+| Changed candidate projection/package | 487.18 | Fresh native projection |
+| Candidate assembly/verification | 1.39 | Native and vasm exact |
+| Whole edit request | 525.62 | Atomic accepted revision |
+| Final scoped source/media gate | 491.58 | Separate deterministic/assembly/placement proof |
+
+The cached edit still authenticated inputs in
+5.19 seconds and checked resident identity in
+0.054 seconds. Preparation on that hit was effectively
+zero; the action preflight total includes those checks and native catalog validation.
+The whole-edit remainder includes replay, packaging and atomic publication; it is
+not assigned guessed internal timings. This eliminates the repeated preimage
+construction, not the independently required changed projection or final gate.
+No cache token or workflow timing can satisfy a verification policy.
+
+The [FoFT receipt](../validation/foft-drone-read-orientation.json) binds the
+source/member revision, actual command timings and final full-media member
+receipt. No standalone `verify_member`, extra final `regenerate`, guest run,
+rejected target submission or repeated disk gate occurred. One local assertion
+was corrected to the renderer's field-derived labels before submitting verify.
+
+
+## Regression coverage and evidence limits
+
+The independent synthetic fixture checks repeated inspection/edit reuse, fresh
+candidate verification, preimage release before candidate construction, edit and
+failed/stale invalidation, embedded-view separation, owner-root isolation,
+revision/package/context/metadata changes, same-size wrong bytes, missing bytes,
+renderer changes and stale loaded backend refusal. Existing member-versus-media
+receipt, journaling and scoped type suites remain in force. No guest execution
+or original media is used by those fixtures.
+
+The FoFT usefulness test is the separately proved six-byte Drone read prefix,
+not the adjacent Fusion body. Its three PC-relative WORD loads feed the existing
+orientation-0/1/2 globals. The existing `ModelOrientationPrefix` and bounded owner
+can describe that view without equating it to the generic entry-minus-six
+writable header. This is source reconstruction, not a new runtime lifetime,
+constant-RAM, callback-closure or visibility claim.

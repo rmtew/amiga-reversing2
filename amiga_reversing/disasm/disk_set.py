@@ -1117,7 +1117,22 @@ class DiskSet:
         return receipt
 
 
-def execute_owner(root, body, *, project_root):
+def execute_owner(root, body, *, project_root, projection_service=None):
+    import time
+
+    from .disk_member_artifacts import member_artifact_scope
+    from .target_history import target_lock
+
+    with target_lock(root), member_artifact_scope(projection_service, root, body) as profile:
+        started = time.perf_counter()
+        result = _execute_owner(root, body, project_root=project_root)
+        if profile["pre_edit_analysis"]:
+            profile["operation_seconds"] = time.perf_counter() - started
+            result["workflow_profile"] = {**result.get("workflow_profile", {}), **profile}
+        return result
+
+
+def _execute_owner(root, body, *, project_root):
     """Canonical restoration operations for a disk-set owner (not child targets)."""
     from amiga_reversing.disasm.disk_set_state import MEMBER_OPERATIONS
     from amiga_reversing.disasm.restoration import _envelope, _page, _pagination
