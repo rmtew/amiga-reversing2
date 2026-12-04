@@ -5,6 +5,17 @@ is not a runtime percentage. Byte-exact member builds do not establish physical
 disk placements or live ordering. Historical full-media receipts are not reused
 for the edited member revision.
 
+Review the regenerated source as a human-maintained program: evidence-backed
+subsystem/routine/field/constant names, coherent boundaries and data ownership,
+shared types and named flags, and comments that explain intent or awkward
+invariants rather than restate instructions. Preserve improvements as durable
+Restore facts; byte identity is a required gate, not reconstruction completion.
+Keep intentional opaque media assets separate from unresolved executable
+fragments, rank the latter by maintenance risk, and use a cheap, reproducible
+source baseline in the next source pass rather than an invented completion
+percentage. The deliverable is maintainable source for reliable original-image
+bugfix patches.
+
 | Dependency family | Recovered source chains / bounded observations | Remaining boundary |
 | --- | --- | --- |
 | Frame/control to camera/view | Flight motion/input, angle tables, rotations, clamps, matrix, approach control; drive installation/damage to translation, turn and course range | Current state, intervening writes and visible behavior |
@@ -633,3 +644,15 @@ threshold witness. Row4 inclusion, cull survival and actual callback return
 remain separate gates. All four retained checkpoint receipts bind older member
 revisions; no eligible current title state was found. No401-pass replay, emulator
 run, source edit, build, disk gate or export was performed.
+
+
+### Natural title row-4 callback and line return
+
+The [natural inclusion case](foft-title-row4-line-return.md) observes Z qualifying
+on compare visit 64, next-iteration count 4→5 and XYZ copy, five-view builder/cull
+results, actual `$29AA6` entry, line-helper call and normal `$E810` return.
+Live count returns to four while saved render count remains five. All 31 canonical stops
+match; continuous memory exclusion, global balance and visible output remain
+separate. Final checkpoint save refuses because it uses the broad mapped view
+beside mutable data instead of the already validated code window. No snapshot,
+runner change, cold retry, source edit or repeated build/export gate is claimed.

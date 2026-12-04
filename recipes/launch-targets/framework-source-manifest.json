@@ -1447,6 +1447,11 @@
       "sha256": "d40e75c1da5aa9b87a076917d5c4934b83b94929cbd638df8f30aa759d0c7f8d"
     },
     {
+      "path": "runtime/scenarios/foft-original-title-row4-line-return.json",
+      "size": 24055,
+      "sha256": "5c4dff5b1343eca48478054326f53676b863b691682c0723182eb2b528fe3b58"
+    },
+    {
       "path": "runtime/scenarios/foft-staged-drone-activation.json",
       "size": 106957,
       "sha256": "ffe64ce661f0c08aaa385e3efed24c3ef3ff125850724ef60b6dbceeb8be5309"

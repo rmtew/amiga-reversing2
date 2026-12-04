@@ -1,0 +1,587 @@
+{
+  "schema": "foft-title-row4-line-return-v1",
+  "executed_analysis_commit": "033d44bca625246828c0541bba6cfce92e25f2b1",
+  "member_revision": "e2e1ce3cb2ca3839f8a0389150e345d105648f6af8da12a2cfd59bfcfd9d608d",
+  "scenario": "runtime/scenarios/foft-original-title-row4-line-return.json",
+  "scenario_sha256": "5c4dff5b1343eca48478054326f53676b863b691682c0723182eb2b528fe3b58",
+  "backend": "Copperline 1.3.0",
+  "backend_sha256": "5020fe4c72fea47020964605622ff8cf4c423a54117ab850783968a0c03512b5",
+  "machine_profile": "a500ocs_512k",
+  "original_media_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+  "rom_sha256": "1d68ba18412501d2a4b307a0a632b94a50b839c2c7c5ff2df6de2c38b99a921f",
+  "execution_origin": "original_media_cold_boot",
+  "loaded_members_byte_exact": true,
+  "normal_input": "English key1 selection/release only",
+  "declared_phases_with_original_media_handoff": 32,
+  "canonical_phases_observed": 31,
+  "preflight": {
+    "phase_count": 32,
+    "all_waits_integer_1_120": true,
+    "capture_count_goal_frame_launch_validators": true,
+    "new_source_windows_match": true,
+    "inputs_hashed": true,
+    "qualified_first_motion_z": -35,
+    "motion_goal": "signed positive WORD901..32767 at real compare2C096",
+    "motion_visit_limit": 64,
+    "motion_frame_limit": 1024,
+    "motion_wall_seconds": 120,
+    "next_iteration_count_precondition": 4,
+    "next_iteration_count_postcondition": 5,
+    "checkpoint_kind": "canonical original-media save at final verified callback return only",
+    "mid_scenario_checkpoint": false,
+    "checkpoint_saved_only_if_complete": true,
+    "edits": false,
+    "cold_runs_planned": 1
+  },
+  "observations": {
+    "status": "failed",
+    "revision": "e2e1ce3cb2ca3839f8a0389150e345d105648f6af8da12a2cfd59bfcfd9d608d",
+    "guest_memory_writes": 0,
+    "guest_register_writes": 0,
+    "phases": [
+      {
+        "name": "keyboard_wait",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x00000974",
+        "frame": 2119
+      },
+      {
+        "name": "english_selected",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x00000982",
+        "frame": 2119
+      },
+      {
+        "name": "main_frame",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x00000aa0",
+        "frame": 2220
+      },
+      {
+        "name": "title_map_stage",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bcf8",
+        "frame": 2221
+      },
+      {
+        "name": "title_map_call",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bcfe",
+        "frame": 2221
+      },
+      {
+        "name": "three_completed_map_passes",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bd04",
+        "occurrences_requested": 3,
+        "occurrences_observed": 3,
+        "frame": 2235
+      },
+      {
+        "name": "depth_subtract_before",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bd0a",
+        "frame": 2235
+      },
+      {
+        "name": "depth_branch_after",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bd10",
+        "frame": 2235
+      },
+      {
+        "name": "signed_depth_transition",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bd10",
+        "occurrences_requested": 398,
+        "occurrences_observed": 398,
+        "frame": 4547,
+        "first_capture": {
+          "depth": 1188,
+          "sr": 8192
+        },
+        "capture": {
+          "depth": -3,
+          "sr": 8217
+        }
+      },
+      {
+        "name": "transition_phase_clear",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bd1a",
+        "frame": 4547
+      },
+      {
+        "name": "model_store_before",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bf66",
+        "frame": 4814
+      },
+      {
+        "name": "model_store_after",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bf6e",
+        "frame": 4814
+      },
+      {
+        "name": "first_title_draw_context",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002c046",
+        "frame": 4819
+      },
+      {
+        "name": "row0_z_qualifies",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002c096",
+        "occurrences_requested": 64,
+        "occurrences_observed": 64,
+        "frame": 5238,
+        "first_capture": {
+          "row0_xyz": [
+            50,
+            50,
+            -35
+          ],
+          "phase_latch": 0,
+          "live_count": 4,
+          "copy_flag_word": 0
+        },
+        "capture": {
+          "row0_xyz": [
+            50,
+            50,
+            910
+          ],
+          "phase_latch": 0,
+          "live_count": 4,
+          "copy_flag_word": 0
+        }
+      },
+      {
+        "name": "copy_flag_setter_before",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002c0a2",
+        "frame": 5238,
+        "capture": {
+          "phase_latch": 65280,
+          "live_count": 4,
+          "copy_flag_word": 0
+        }
+      },
+      {
+        "name": "copy_flag_setter_after",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002c0a8",
+        "frame": 5238,
+        "capture": {
+          "phase_latch": 65280,
+          "live_count": 4,
+          "copy_flag_word": 65280
+        }
+      },
+      {
+        "name": "next_iteration_increment_before",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bfe8",
+        "frame": 5243,
+        "capture": {
+          "row0_xyz": [
+            50,
+            47,
+            925
+          ],
+          "live_count": 4,
+          "copy_flag_word": 65280,
+          "source_byte_offset": 12
+        }
+      },
+      {
+        "name": "next_iteration_increment_after",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bfee",
+        "frame": 5243,
+        "capture": {
+          "live_count": 5
+        }
+      },
+      {
+        "name": "row4_xyz_copy_complete",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bffe",
+        "frame": 5243,
+        "capture": {
+          "row0_xyz": [
+            50,
+            47,
+            925
+          ],
+          "row4_state": {
+            "local_xyz": [
+              50,
+              47,
+              925
+            ],
+            "model_runtime": 170662
+          }
+        }
+      },
+      {
+        "name": "included_builder_return",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002c00a",
+        "frame": 5243
+      },
+      {
+        "name": "included_cull_return",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002c016",
+        "frame": 5243
+      },
+      {
+        "name": "included_title_draw_context",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002c046",
+        "frame": 5243,
+        "capture": {
+          "live_count": 5,
+          "saved_render_count": 5,
+          "saved_point_inputs_xyz": [
+            [
+              49,
+              46,
+              924
+            ],
+            [
+              199,
+              69,
+              624
+            ]
+          ]
+        }
+      },
+      {
+        "name": "connection_entry",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x00029aa6",
+        "frame": 5243,
+        "capture": {
+          "live_count": 5,
+          "saved_render_count": 5,
+          "saved_point_inputs_xyz": [
+            [
+              49,
+              46,
+              924
+            ],
+            [
+              199,
+              69,
+              624
+            ]
+          ],
+          "copy_flag_word": 65280
+        }
+      },
+      {
+        "name": "connection_state_stores_complete",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x00029ab6",
+        "frame": 5243,
+        "capture": {
+          "live_count": 4,
+          "saved_render_count": 5,
+          "copy_flag_word": 0
+        }
+      },
+      {
+        "name": "connection_before_projection",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x00029ad6",
+        "frame": 5243
+      },
+      {
+        "name": "connection_after_projection",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x00029adc",
+        "frame": 5243,
+        "capture": {
+          "projected_points": [
+            {
+              "input_xyz": [
+                49,
+                46,
+                924
+              ],
+              "screen_xy": [
+                173,
+                52
+              ]
+            },
+            {
+              "input_xyz": [
+                199,
+                69,
+                624
+              ],
+              "screen_xy": [
+                241,
+                36
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "connection_line_call",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x00029af2",
+        "frame": 5243,
+        "capture": {
+          "line_register_words": [
+            173,
+            52,
+            241,
+            36
+          ]
+        }
+      },
+      {
+        "name": "connection_line_entry",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0001916e",
+        "frame": 5243,
+        "capture": {
+          "line_register_words": [
+            173,
+            52,
+            241,
+            36
+          ]
+        }
+      },
+      {
+        "name": "connection_line_return",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x00029af8",
+        "frame": 5243
+      },
+      {
+        "name": "connection_before_rts",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x00029afc",
+        "frame": 5243
+      },
+      {
+        "name": "connection_caller_return",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0000e810",
+        "frame": 5243,
+        "capture": {
+          "live_count": 4,
+          "saved_render_count": 5,
+          "copy_flag_word": 0,
+          "source_byte_offset": 12
+        }
+      }
+    ],
+    "sampled_return": {
+      "data_address_registers_before_rts_match_entry": true,
+      "data_address_registers_caller_match_entry": true,
+      "sp_before_rts_minus_entry": 0,
+      "sp_after_return_minus_entry": 4,
+      "continuous_memory_preservation_claim": false
+    }
+  },
+  "sampled_contract": {
+    "qualifying_z_visit": 64,
+    "z_before_first_compare": -35,
+    "z_at_qualifying_compare": 910,
+    "count_increment": [
+      4,
+      5
+    ],
+    "row4_xyz_after_copy": [
+      50,
+      47,
+      925
+    ],
+    "saved_point0_xyz": [
+      49,
+      46,
+      924
+    ],
+    "saved_point1_xyz": [
+      199,
+      69,
+      624
+    ],
+    "line_screen_endpoints": [
+      [
+        173,
+        52
+      ],
+      [
+        241,
+        36
+      ]
+    ],
+    "line_entry_runtime": 102766,
+    "line_return_runtime": 170744,
+    "callback_entry_runtime": 170662,
+    "callback_return_runtime": 59408,
+    "callback_frame": 5243,
+    "callback_live_count": [
+      5,
+      4
+    ],
+    "saved_render_count_after_return": 5,
+    "copy_flag_after_return": 0,
+    "source_byte_offset_after_return": 12,
+    "sampled_register_restore": true,
+    "continuous_memory_or_global_count_balance": false,
+    "visible_output_or_live_blitter_proof": false,
+    "source_built_media_runtime_parity": false,
+    "packed_views": {
+      "included_builder_return": {
+        "d7_count": 5,
+        "models": [
+          145288,
+          131570,
+          131570,
+          131570,
+          170662
+        ],
+        "state_byte_offsets": [
+          0,
+          20,
+          40,
+          60,
+          80
+        ]
+      },
+      "included_cull_return": {
+        "d7_count": 5,
+        "models": [
+          145288,
+          131570,
+          131570,
+          131570,
+          170662
+        ],
+        "state_byte_offsets": [
+          0,
+          20,
+          40,
+          60,
+          80
+        ]
+      },
+      "included_title_draw_context": {
+        "d7_count": 5,
+        "models": [
+          145288,
+          131570,
+          131570,
+          131570,
+          170662
+        ],
+        "state_byte_offsets": [
+          0,
+          20,
+          40,
+          60,
+          80
+        ]
+      }
+    }
+  },
+  "checkpoint": {
+    "requested": true,
+    "saved": false,
+    "receipt_exists": false,
+    "snapshot_exists": false,
+    "error": "Checkpoint needs exact final canonical source identity",
+    "divergence_stage": "after all canonical observations and matched terminal identity, before state.save",
+    "canonical_phase_identity_view": {
+      "section_index": 0,
+      "source_start": 57106,
+      "source_end": 57366,
+      "base_addr": 59154,
+      "mapping_source": "canonical_accepted_code_window"
+    },
+    "broad_runtime_view": {
+      "section_index": 0,
+      "source_start": 0,
+      "source_end": 489472,
+      "base_addr": 2048,
+      "mapping_source": "reviewed_original_media_recipe",
+      "analysis_member_id": "main",
+      "requires_loaded_byte_identity": true
+    },
+    "matched_terminal_sample_runtime": 59398,
+    "matched_terminal_sample_size": 16,
+    "immutable_code_end_runtime": 59414,
+    "broad_save_sample_runtime": 59408,
+    "immutable_prefix_bytes_in_broad_sample": 6,
+    "mutable_view_bytes_in_broad_sample": 10,
+    "captured_prefix_matches_source": true,
+    "captured_mutable_tail_differs_from_initial_source": true,
+    "source_call_site": "copperline_checkpoint.save uses last.runtime_view, unlike canonical phase/terminal accepted-code identity",
+    "followup": "compose save and restore with freshly validated canonical code-window identity while retaining member/runtime mapping; keep16-byte uniqueness and all input/revision checks. No patch or retry performed.",
+    "fresh_process_restore_tested": false
+  },
+  "unchanged_reconstruction": {
+    "baseline_receipt_id": "44b732dd78c6dded634412ef44ef8321846050ee4e9eb9a34d1eeb85caa73cd2",
+    "source_package_sha256": "ff68c2adefc6050e7ea88601cc47b082bbda47383321b0ff04bed904026d45ad",
+    "same_main_source_and_member_revision": true,
+    "assets_unchanged": 37,
+    "new_native_vasm_gate_calls": 0,
+    "new_disk_gate_calls": 0,
+    "new_source_export": false
+  },
+  "timing": {
+    "wall_seconds": 594.0512862070027,
+    "start_epoch": 1796405740.9695592,
+    "end_epoch": 1796406335.0207944,
+    "exit_code": 1,
+    "compiled_scenario_written_seconds_after_start": 459.92250394821167,
+    "boundary_note": "CLI start to compiled-file write includes native preparation, input/owner setup and compilation; not a pure native CPU timer"
+  },
+  "actual_cold_runs": 1,
+  "failed_retries": 0,
+  "known_baseline_tests_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ]
+}

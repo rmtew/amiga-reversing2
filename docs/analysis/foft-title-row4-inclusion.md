@@ -134,3 +134,8 @@ existing native/vasm and five-placement proof. No source facts, generated output
 runner controls or permissions change. No emulator session, native preparation,
 assembly, disk gate or export is run. The two known scalar-footprint/address-copy
 baseline failures remain separate and were not rerun or presented as passing.
+
+
+The subsequent [natural witness](foft-title-row4-line-return.md) reaches the
+predicted64th compare, row4 inclusion, actual line call and callback return.
+Its failed final checkpoint save is recorded separately from those observations.

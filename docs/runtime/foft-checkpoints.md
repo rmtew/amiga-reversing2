@@ -146,3 +146,15 @@ initialization agree with this controlled input. It does not prove naturally
 earned funds, a natural purchase/deployment, audible/visible output, or changed
 source parity. It changes no game source, output or assets. A failed suffix
 retains its failure; an isolated fork can be discarded without altering the base.
+
+
+## Accepted-code boundary limitation
+
+The [natural title return](../analysis/foft-title-row4-line-return.md) passed
+all 31 canonical stops but checkpoint save refused at `$E810`. Phase/terminal identity
+uses a fresh native accepted-code window ending at `$E816`; save still uses the
+broad mapped member view and samples adjacent mutable view bytes. No snapshot
+was written. Do not lower the 16-byte uniqueness threshold, rebind a receipt or
+call that run a saved/reload-qualified checkpoint. Save/restore need a separate
+regression-backed composition with the existing canonical identity mechanism;
+the title witness did not change admission or retry the cold root.
