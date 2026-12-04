@@ -78,8 +78,8 @@
     },
     {
       "path": "amiga_reversing/disasm/c_backend.py",
-      "size": 131661,
-      "sha256": "ad8011bd477a5f4cb767db94699a065728b138b05384a8ad7b6eaaba3c7497c3"
+      "size": 132596,
+      "sha256": "2763a5d73af55854048f6554285369610f50e76f33de6f3b50b9481e8a6a8fca"
     },
     {
       "path": "amiga_reversing/disasm/callback_slot_report.py",
@@ -400,6 +400,11 @@
       "path": "amiga_reversing/disasm/purpose_assessments.py",
       "size": 8858,
       "sha256": "035640167f0dde682c32e5c5873934144d40791e14964e3a2f890452109ec164"
+    },
+    {
+      "path": "amiga_reversing/disasm/reconstruction_report.py",
+      "size": 20805,
+      "sha256": "98b28b44f5e19bdbb26a5fb3084e393ca4cb4f1e715e98ea8e40ef824b818827"
     },
     {
       "path": "amiga_reversing/disasm/record_arrays.py",
@@ -1005,6 +1010,16 @@
       "path": "amiga_reversing/tools/progress_scorecard.py",
       "size": 6177,
       "sha256": "7c564c5e8fbe861bff71c621d2e5ed7977b383087849bcd58dc56de6af66dfc6"
+    },
+    {
+      "path": "amiga_reversing/tools/reconstruction_report.py",
+      "size": 6913,
+      "sha256": "5de0aaec2f74386bbb3efe11b41f642debebc5f23d9addc2cbc121ef2ea316ad"
+    },
+    {
+      "path": "amiga_reversing/tools/reconstruction_snapshot.py",
+      "size": 9555,
+      "sha256": "c57400f5542fa28bafa59e6a68f9c010297e5abdb71fd0ef2337582e3d8c1324"
     },
     {
       "path": "amiga_reversing/tools/recover_stx.py",
@@ -3295,6 +3310,21 @@
       "path": "tests/test_native_phase_profiles.py",
       "size": 2967,
       "sha256": "f007abbbac189cf38118cb9516029914d04e45726e9fc719bd86826b970ed378"
+    },
+    {
+      "path": "tests/test_projection_evidence_observer.py",
+      "size": 2816,
+      "sha256": "85ecdd5038025c154680786a5511dc4bada61f0695bf587412b92a3472811c02"
+    },
+    {
+      "path": "tests/test_reconstruction_report.py",
+      "size": 5382,
+      "sha256": "42ee781b76518c4cd98551e3981282aae4ac436c1c993f0bcb1d2bde9fa9bc5c"
+    },
+    {
+      "path": "tests/test_reconstruction_snapshot.py",
+      "size": 4813,
+      "sha256": "db26f7e4820f3da6b359af74c7ecd6eaf51d2209cbd06fecbf4a7c256614e0d7"
     },
     {
       "path": "tests/test_record_runtime_scalar_names.py",

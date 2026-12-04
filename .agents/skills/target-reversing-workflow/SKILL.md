@@ -152,6 +152,25 @@ new batch. Keep failures attached to their failed batch and last verified baseli
   buildable output in their configured repositories; local/private journals,
   media, states and captures stay private. Never broaden an asset policy.
 
+### Publication counts and static maps
+
+For each changed-source publication, pair the exact pre-/post-apply native
+`progress_scorecard` / `source_inventory` identities and report counts, not a
+completion percentage. Reuse the prior publication's retained snapshot only if
+it matches the actual pre-edit member revision, payload, analyzer and metric
+identities. Missing or noncomparable counts remain unavailable; do not infer a
+trend, distribute an aggregate across tiles, or rerun native analysis for a tally.
+Keep scoped names/records/contracts separate from project-wide counts.
+
+The [static-map flow](../../../docs/analysis/reconstruction-publication-maps.md)
+retains facts through an opt-in observer of the **already required** independent
+regeneration, in a private isolated verifier process using the canonical disk-set
+operation and lock. It does not construct another artifact or replace the media
+gate. Native JSON, metadata and inputs stay private; publish only revision-bound
+summary ranges/counts and static maps. Generate those with the normal export
+checkpoint, not skill-only changes or intermediate collection. Show aliases once,
+primitive/semantic limits, control-flow uncertainty and explicit history breaks.
+
 ## Opt-in draft snapshots; promotion remains experimental
 
 The [draft trial](../../../docs/analysis/resident-disk-member-preflight.md#opt-in-immutable-drafts)

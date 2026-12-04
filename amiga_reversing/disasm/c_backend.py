@@ -9,6 +9,7 @@ import time
 import zipfile
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from contextvars import ContextVar
 from ctypes import (
     CDLL,
     CFUNCTYPE,
@@ -547,6 +548,26 @@ def listing_artifact_source_text_with_c_backend_profile(
     return text, profile
 
 
+_PROJECTION_OBSERVER = ContextVar("native_projection_observer", default=None)
+
+
+@contextmanager
+def observe_listing_artifacts(observer):
+    """Observe an already-required native projection; never construct another one.
+
+    Intended for a private, isolated verifier process. Observers must only read
+    the artifact and retain private evidence. They receive no verification verdict.
+    Failure aborts the operation and the artifact still follows normal cleanup.
+    """
+    if not callable(observer) or _PROJECTION_OBSERVER.get() is not None:
+        raise ValueError("one callable projection observer is required")
+    token = _PROJECTION_OBSERVER.set(observer)
+    try:
+        yield
+    finally:
+        _PROJECTION_OBSERVER.reset(token)
+
+
 def listing_artifact_source_projection_with_c_backend_profile(
     binary_source: BinarySource, *, metadata_path: Path | None = None,
     project_root: Path = PROJECT_ROOT, use_persisted_policy: bool = True,
@@ -563,6 +584,9 @@ def listing_artifact_source_projection_with_c_backend_profile(
     transferred = False
     try:
         result = artifact.source_projection_with_profile(use_persisted_policy=use_persisted_policy)
+        observer = _PROJECTION_OBSERVER.get()
+        if observer is not None:
+            observer(artifact, binary_source, metadata_path, project_root)
         if prepared_artifact_sink is not None and not facts_v2_source_refused(result[1]):
             transferred = prepared_artifact_sink(artifact) is True
         return result
