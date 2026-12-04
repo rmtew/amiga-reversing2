@@ -322,7 +322,7 @@ def write_report(output, summary):
                         "",
                     ]
                 )
-    (reports / "ranges.md").write_text("\n".join(ranges) + "\n")
+    (reports / "ranges.md").write_text("\n".join(ranges).rstrip() + "\n")
     (reports / "summary.json").write_text(
         json.dumps(summary, sort_keys=True, indent=2) + "\n"
     )
@@ -483,7 +483,7 @@ def write_report(output, summary):
             f"| [{commit[:8]}](https://github.com/rmtew/amiga-reversing2/commit/{commit}) | {point['metrics']['payload.unclassified_bytes']} | {status} |"
         )
     readme.append("")
-    (output / "README.md").write_text("\n".join(readme) + "\n")
+    (output / "README.md").write_text("\n".join(readme).rstrip() + "\n")
     (reports / "history.svg").write_text(history_svg(summary.get("history", [])))
 
 

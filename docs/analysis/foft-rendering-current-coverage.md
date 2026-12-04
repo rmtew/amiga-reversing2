@@ -1060,3 +1060,29 @@ the overwritten cached course BYTE was found. Arbitrary aliases and a
 player-facing consequence remain unproved; no patch or staged run was justified
 merely by this arithmetic boundary. The original input/output capacities, seed
 width, fuel ordering and all game bytes remain separate preserved contracts.
+
+
+### Coordinate-base records and generated detail attributes
+
+The [connected navigation/data pass](foft-navigation-detail-tables.md) now renders
+the three base sets as 99 packed records with 297 WORD fields, using the shared
+CoordinateTripleWordRecord. Their assembly roots match their owners; all 18
+pointers and the fixed slot-1 reader remain intact. Physical rows versus accessed
+rows stay distinct. No additional direct consumer for sets 0/2 was found, without
+a global unused-content claim.
+
+The same checkpoint follows the six 16-WORD technology adjustment rows, the
+water-index/percentage phase, the stored law WORD versus a discarded temporary
+upper adjustment, and four descriptor-pointer WORD reads into panel-mask
+production. The 192-byte lookup has a bounded named owner; its imported mixed
+packing is preserved rather than forced. These contracts support future patch
+reasoning without inventing intended atmosphere or law behavior.
+
+The [validation receipt](../validation/foft-navigation-detail-tables.json) retains
+current per-member native metrics and map identities. Main has 14,074 unclassified
+bytes in 219 ranges, 12 no-recorded-inbound accepted blocks and 1,546 generic nonlocal
+labels. Boot and music-5 remain separate. Prior-publication full native counts
+were not retained, so its gap/block/label delta is unavailable; accepted
+instructions remain 31,584. These are evidence counts, not completion percentages.
+The first export maps partition 523,050 unique decoded-owner bytes over 511 tiles,
+with music-9 shown as a shared view. Runtime proof remains separate.

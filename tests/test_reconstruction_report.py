@@ -105,6 +105,8 @@ def test_output_relative_links_markers_and_private_fact_filter(tmp_path):
     assert "no comparison line" in (tmp_path / "reports/history.svg").read_text()
     assert json.loads((tmp_path / "reports/summary.json").read_text()) == summary
     assert "/workspace/" not in text
+    assert not text.endswith("\n\n")
+    assert not (tmp_path / "reports/ranges.md").read_text().endswith("\n\n")
 
 
 def test_read_bound_rejects_changed_or_escaping_snapshot(tmp_path):
