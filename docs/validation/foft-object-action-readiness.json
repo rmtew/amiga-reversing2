@@ -1,0 +1,170 @@
+{
+  "schema": "foft-object-action-readiness-v1",
+  "analysis_preimage_commit": "9dffa0a6e3d58faccd5ecf0c1a05cab20efe2d8b",
+  "evidence_class": "static_steering_to_action_admission",
+  "prior_revision": "b3d2f12fa9365a88ca628e3355e28b0a5f7debe4ba5cd52bbe0f809eb73b3328",
+  "revision": "e36f1762b8bb2f18f7498e00e306f91fd7c854fe2978b05221b3d566c7e540b3",
+  "source_changes": {
+    "existing_branch_labels_named": 9,
+    "label_map": [
+      [
+        175448,
+        "ObjectMotionStepFirstGateAngle"
+      ],
+      [
+        175466,
+        "ObjectMotionSubtractFirstGateStep"
+      ],
+      [
+        175478,
+        "ObjectMotionCheckFirstPositiveStep"
+      ],
+      [
+        175490,
+        "ObjectMotionAddFirstGateStep"
+      ],
+      [
+        175500,
+        "ObjectMotionCheckSecondGateAngle"
+      ],
+      [
+        175516,
+        "ObjectMotionStepSecondGateAngle"
+      ],
+      [
+        175540,
+        "ObjectMotionSubtractSecondGateStep"
+      ],
+      [
+        175552,
+        "ObjectMotionCheckSecondPositiveStep"
+      ],
+      [
+        175564,
+        "ObjectMotionAddSecondGateStep"
+      ]
+    ],
+    "comments": 2,
+    "new_code_admissions": 0,
+    "new_types_or_register_seeds": 0
+  },
+  "contracts": {
+    "physical_stride": 20,
+    "state_marker_offset": 12,
+    "state_marker_required": 0,
+    "action_gate_offset": 12,
+    "action_gate_required": 65535,
+    "packed_action_offset": 14,
+    "pass_count": "frozen gObjectActionPassCount",
+    "first_angle_subtract_does_not_or_readiness": true,
+    "category_admission": "0,3,12 or10 with model $26D7C",
+    "other_gates": "nonzero packed action; relative per-axis <=8000; view lookup, random/mode/effect-specific checks remain"
+  },
+  "runtime": {
+    "new_runs": 0,
+    "new_proximity_hit": false,
+    "expiry_replayed": false,
+    "checkpoint_rebound": false,
+    "missing": "qualified current-revision matching origin/local proximity row, followed through actual effect admission"
+  },
+  "locator_preflight": {
+    "all_exact_inspection_contexts": true,
+    "revision_owner_shape_artifact_checked": true,
+    "native_comment_codec_checked": true,
+    "failed_target_requests": 0,
+    "early_preview_shape_guard": "execute_owner before mutation/artifact scope; all original native checks remain"
+  },
+  "tests": {
+    "focused": 39,
+    "disk_set_state": 28,
+    "test": "test_preview_context_rejected_before_artifact_without_losing_preimage",
+    "cases": "single/batch; null/non-null preview field; no artifact access or journal mutation; corrected request retains reuse",
+    "development_test_iterations": [
+      "wrong snapshot helper import corrected",
+      "guard moved before outer failed-mutation cleanup after regression exposed invalidation"
+    ],
+    "known_baselines_not_rerun": [
+      "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+      "test_raw_address_producer_arithmetic_partial_copy_and_join"
+    ]
+  },
+  "preservation": {
+    "prior_revision": "b3d2f12fa9365a88ca628e3355e28b0a5f7debe4ba5cd52bbe0f809eb73b3328",
+    "revision": "e36f1762b8bb2f18f7498e00e306f91fd7c854fe2978b05221b3d566c7e540b3",
+    "changed_metadata_keys": [
+      "absolute_code_labels",
+      "entry_comments"
+    ],
+    "label_map": [
+      [
+        175448,
+        "ObjectMotionStepFirstGateAngle"
+      ],
+      [
+        175466,
+        "ObjectMotionSubtractFirstGateStep"
+      ],
+      [
+        175478,
+        "ObjectMotionCheckFirstPositiveStep"
+      ],
+      [
+        175490,
+        "ObjectMotionAddFirstGateStep"
+      ],
+      [
+        175500,
+        "ObjectMotionCheckSecondGateAngle"
+      ],
+      [
+        175516,
+        "ObjectMotionStepSecondGateAngle"
+      ],
+      [
+        175540,
+        "ObjectMotionSubtractSecondGateStep"
+      ],
+      [
+        175552,
+        "ObjectMotionCheckSecondPositiveStep"
+      ],
+      [
+        175564,
+        "ObjectMotionAddSecondGateStep"
+      ]
+    ],
+    "new_code_admissions": 0,
+    "all_types_layouts_imports_and_register_seeds_preserved": true,
+    "prior_journal_prefixes_preserved": true,
+    "instruction_and_data_text_unchanged_after_symbol_substitution": true,
+    "other_member_sources_unchanged": true,
+    "unchanged_incbins": 37,
+    "source_package_sha256": "8a6c76be2f07a35c73291f8a373c3234a9cf7eb2be33162ae3d8cf71a0b3aefa"
+  },
+  "verification": {
+    "receipt_id": "c4d1eb1820876fd653fab619f2c8c26f9194454d4dc082cb8c29bcf7a133ed1b",
+    "source_package_sha256": "8a6c76be2f07a35c73291f8a373c3234a9cf7eb2be33162ae3d8cf71a0b3aefa",
+    "deterministic_regeneration_exact": true,
+    "native_vasm_all_owners": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "whole_file_exact": true,
+    "regenerated_sectors": 287,
+    "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "unchanged_incbins": 37,
+    "full_gate_calls": 1,
+    "fresh_fact_materialization_exact": true
+  },
+  "timing": {
+    "inspection_seconds": 112.67450779002684,
+    "accepted_validation_seconds": 570.968603633999,
+    "pre_edit_reused": true,
+    "action_preflight_seconds": 9.94493446800334,
+    "candidate_projection_seconds": 503.718092702009,
+    "candidate_assembly_seconds": 1.4285861870012013,
+    "independent_final_seconds": 472.7903050999885,
+    "new_benchmark_runs": 0
+  }
+}

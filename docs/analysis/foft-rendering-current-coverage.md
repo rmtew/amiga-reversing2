@@ -543,3 +543,14 @@ native/vasm, all five placements and unchanged 37 assets pass. There is no
 eligible short proximity checkpoint, no new hit witness and no expiry replay.
 The exact previous comment fallback is documented as single-edit Python and
 native-plan contracts; no guard or caching rewrite is made.
+
+### Steering readiness to nearby-object action admission
+
+The [action consumer chain](foft-object-action-readiness.md) now joins the
+Fusion indexed gate write to the paired state/action consumer and the ordinary
+steering mask producer. State+12 FFFF suppresses a row; action+12 FFFF enables
+further checks. Nine stepping branches expose the two orientation-angle paths,
+including the original first-angle subtract arm's missing readiness OR. The
+frozen pass count, category/model restriction, packed action, displacement and
+later effect gates remain explicit. This is static reconstruction, not a new
+proximity or effect witness; no historical checkpoint is rebound.
