@@ -1,0 +1,145 @@
+{
+  "schema": "disk-member-draft-live-trial-v1",
+  "analysis_baseline_commit": "f538ed72695c81e06b6adf81ff8573cc2ce9721b",
+  "last_accepted_title_analysis_commit": "34dd93fa56d378a68d7103e79337e9a04d3229fa",
+  "last_verified_title_export_commit": "8fadc0230e03ef0717fd5db37fabe2cb12ab92f6",
+  "owner": "amiga_raw_foft",
+  "analysis_member": "main",
+  "parent_revision": "ee8004e977706f7bc6100a6d0e4ec4e574add8316c2b8b3c058827f5054ec096",
+  "draft_revision": "2b33e5a9b06c6b9edcee83bb2ae476ff7ba13b0b942c1ba40428035800c12015",
+  "candidate_revision": "d69bc58ce78c798726796d783ecaf5744243b9c99caeaf4149b355f942a5353c",
+  "candidate_source_package_sha256": "468dc0fa6b2eb5fe068497156bb0d810c57bf553e19878b39db2bb640fa12cac",
+  "candidate_is_current_or_accepted": false,
+  "promotion_supported": false,
+  "proposed_facts": {
+    "scope": "two existing authored comment overwrites; draft only, not published target facts",
+    "source_offsets": [
+      177350,
+      178322
+    ],
+    "texts": [
+      "Gate reads test WORDs; ST.B writes their high byte to $FF, not the scalar value 1. Nine gates are zero-active; leadTurnStarted is the opposite latch.",
+      "After draw, signed row-0 Z>900 sets lead-turn and copy flags for next-iteration row inclusion. It cannot add a line to the draw already completed."
+    ],
+    "catalog_and_native_comment_codec_preflight": true,
+    "journal_replay_exact": true,
+    "parent_contexts_unchanged": true
+  },
+  "stock_and_source_review": {
+    "parent_revision": "ee8004e977706f7bc6100a6d0e4ec4e574add8316c2b8b3c058827f5054ec096",
+    "candidate_revision": "d69bc58ce78c798726796d783ecaf5744243b9c99caeaf4149b355f942a5353c",
+    "source_package_sha256": "468dc0fa6b2eb5fe068497156bb0d810c57bf553e19878b39db2bb640fa12cac",
+    "only_two_existing_comment_texts_changed": true,
+    "other_source_files_and37_assets_unchanged": true,
+    "stock_files_byte_identical": true,
+    "accepted": false,
+    "timing": {
+      "cli_paged_review_seconds": 9.706652892986313,
+      "draft_query_during_projection_seconds": 12.012615473009646,
+      "stock_inspection_during_projection_seconds": 11.376495089003583,
+      "stock_preimage_reused": true,
+      "worker_still_running_after_both_queries": true,
+      "project_cli_wall_seconds": 510.97541159599496,
+      "project_server_wall_seconds": 510.39084015499975
+    }
+  },
+  "live_concurrency": {
+    "entrypoint": "normal local HTTP server through restoration CLI/client",
+    "renderer": {
+      "cli_paged_review_seconds": 9.706652892986313,
+      "draft_query_during_projection_seconds": 12.012615473009646,
+      "stock_inspection_during_projection_seconds": 11.376495089003583,
+      "stock_preimage_reused": true,
+      "worker_still_running_after_both_queries": true,
+      "project_cli_wall_seconds": 510.97541159599496,
+      "project_server_wall_seconds": 510.39084015499975
+    },
+    "independent_verifier": {
+      "draft_query_during_verification_seconds": 20.562200490006944,
+      "stock_ownership_query_during_verification_seconds": 3.5966757880087243,
+      "both_queries_completed_before_worker": true,
+      "no_stock_native_repreparation_requested": true,
+      "verify_cli_wall_seconds": 501.81379728800675,
+      "verify_server_wall_seconds": 500.4563250430074,
+      "preverify_pin_query_seconds": 9.326396856995416
+    },
+    "native_stock_row_equal_to_before": true,
+    "stock_preimage_reused_during_renderer": true,
+    "authored_draft_facts_not_current_native_admission": true,
+    "multiple_native_workers_or_parallel_emulators_qualified": false
+  },
+  "timing": {
+    "initial_cold_inspection_wall_seconds": 461.93283167599293,
+    "following_warm_inspection_wall_seconds": 9.882610576998559,
+    "create_before_projection_wall_seconds": 47.48920124399592,
+    "query_before_projection_wall_seconds": 10.172650410997448,
+    "create_preimage_reused": true,
+    "new_native_preparation_during_create_seconds": 1.043008523993194e-06,
+    "final_project_wall_seconds": 510.97541159599496,
+    "independent_verify_wall_seconds": 501.81379728800675,
+    "interpretation": "interactive blocking is reduced by deferring work; total native work is not claimed faster; no speculative phase reuse"
+  },
+  "independent_media_proof": {
+    "receipt_id": "23e9f377957f2a4dddb859a3e50526e501d1f790ff788613873bc97cffb0ef27",
+    "subject_revision": "d69bc58ce78c798726796d783ecaf5744243b9c99caeaf4149b355f942a5353c",
+    "deterministic_regeneration_exact": true,
+    "native_and_vasm_exact": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "whole_file_exact": true,
+    "original_ipf_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "unchanged_incbins": 37,
+    "candidate_full_media_gate_calls": 1,
+    "stock_proof_replaced": false,
+    "regenerated_sectors": 287
+  },
+  "retained_negative_controls": {
+    "first_direct_domain_test_missed_outer_http_lease": true,
+    "http_preimage_test": "test_http_route_does_not_reacquire_stock_lease_for_pinned_worker",
+    "preimage_failure": "TimeoutError; unchanged server.route_request from f538 with draft foundation present",
+    "preimage_test_seconds": 3.16,
+    "first_real_project_passed_but_query_waited_for_outer_lease": true,
+    "first_real_project_wall_seconds": 464.6826618089981,
+    "first_real_queued_query_server_seconds": 464.524,
+    "fix_scope": "Only canonical disk-set POST restoration draft_project/draft_verify delegates leases to checked snapshot worker; normal leases/snapshots unchanged",
+    "first_draft_stale_after_router_restart": true,
+    "source_metadata_backend_explicit_helper_hashes_matched": true,
+    "opaque_preparation_key_change_contributor_not_retroactively_proven": true,
+    "future_diagnostics": "environment hash and renderer stamps retained separately; no environment values; no automatic repin",
+    "fresh_catalog_revalidation_required": true,
+    "client_first_page_assertion_corrected_without_recreating_draft": true,
+    "unsupported_promote_lock_order": {
+      "test": "test_unsupported_promote_does_not_hold_stock_lease_waiting_for_private_job",
+      "preimage_result": "failed: stock query blocked behind unsupported promotion waiting for private job",
+      "preimage_seconds": 1.87,
+      "fix": "HTTP rejects unsupported promotion before acquiring a stock/private-job lease; projection/verification implementation unchanged",
+      "tested_after_live_gate": true
+    }
+  },
+  "remaining_boundaries": [
+    "Atomic receipt-bound promotion is deliberately unsupported, even for verified private candidates.",
+    "No native catalog contexts are minted from pending draft owners/types.",
+    "Preparation identity conservatively includes full process environment; restart portability is conditional, stale drafts require revalidation.",
+    "No parallel emulator scheduler or persistent ready-stock runtime service added."
+  ],
+  "tests": {
+    "focused_passed": 127,
+    "seconds": 37.48,
+    "live_game_or_emulator_runs": 0,
+    "skill_link_metadata_passed": 2,
+    "skill_link_metadata_seconds": 0.27
+  },
+  "publication": {
+    "framework_and_filtered_evidence_only": true,
+    "accepted_fact_templates_or_journals_changed": false,
+    "target_export_changed": false,
+    "private_inputs_snapshots_raw_captures_added": false
+  },
+  "implementation_file_sha256": {
+    "amiga_reversing/disasm/disk_set_drafts.py": "5c92c7aa6aa382f30a36d338a95ef746fcd0c41333051725dab06ffca58a9f03",
+    "amiga_reversing/disasm/disk_set.py": "105c2bdd6ade4c5f06e24f76441f5b33b47cb7cfc8d22eea67275a02fc0923d0",
+    "amiga_reversing/disasm/server.py": "91621ae9e3ed4dee778bd6a236d177934fd60734da9679cdb291d2f20ded1e1e",
+    "amiga_reversing/tools/restoration.py": "e4eca878229e86097e35d9545dcdd4381b49853ea2820acf4f9fbe3ffda358ff"
+  }
+}

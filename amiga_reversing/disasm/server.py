@@ -3928,6 +3928,21 @@ def route_request(
     if len(parts) >= 3 and parts[:2] == ["api", "projects"] and parts[2] != "create":
         from amiga_reversing.disasm.target_history import target_lock
         directory = Path(get_project(parts[2]).target_dir)
+        # Only immutable draft workers own their short stock pin leases and a
+        # separate private-job lease. All ordinary/current-owner routes retain
+        # this outer lock and its operation-local listing snapshot. Never carry
+        # that cached read snapshot across unlocked worker computation.
+        if (method == "POST" and len(parts) == 4 and parts[3] == "restoration"
+                and isinstance(body, dict)
+                and body.get("operation") in ("draft_project", "draft_verify", "draft_promote")):
+            from amiga_reversing.disasm.disk_set import is_disk_set
+            owner = PROJECT_ROOT / "targets" / parts[2]
+            if owner.resolve() == directory.resolve() and is_disk_set(owner):
+                if body["operation"] == "draft_promote":
+                    # Unsupported promotion must not hold the stock lease while
+                    # waiting for a private job whose final pin check needs it.
+                    raise ValueError("draft promotion unsupported: independent receipt-bound atomic finalization is not implemented")
+                return _route_request_unlocked(method, path, query, body)
         with target_lock(directory), _listing_read_snapshot():
             return _route_request_unlocked(method, path, query, body)
     return _route_request_unlocked(method, path, query, body)

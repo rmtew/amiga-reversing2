@@ -315,3 +315,25 @@ def test_cli_native_allocation_request_keeps_actual_return_and_revision(operatio
         cwd=ROOT,capture_output=True,text=True,timeout=10)
     assert result.returncode==0,result.stderr
     assert requests[-1]==dict(operation='allocation_plan',**parameters)
+
+
+@pytest.mark.parametrize('operation', ['draft_create', 'draft_query', 'draft_project', 'draft_verify', 'draft_promote'])
+def test_draft_cli_preserves_explicit_pins_and_transport_wait(operation_server, tmp_path, operation):
+    """Transport only; domain and unverified-state checks use real draft fixtures."""
+    url, requests = operation_server
+    body = {'member_id':'main','expected_revision':'parent',
+            'draft_id':'a'*32,'expected_draft_revision':'draft','input_mode':'member'}
+    path = tmp_path/'request.json';path.write_text(json.dumps(body))
+    result = subprocess.run([sys.executable,'-m','amiga_reversing.tools.restoration',
+        '--server',url,'--timeout','7200','--target','demo',operation,'--request',str(path)],
+        cwd=ROOT,capture_output=True,text=True,check=True)
+    assert requests[-1] == {'operation':operation,**body}
+    assert json.loads(result.stdout)['request'] == requests[-1]
+
+
+@pytest.mark.parametrize('value', ['0','-1','nan','inf'])
+def test_cli_refuses_nonfinite_or_nonpositive_wait_before_connect(value):
+    result = subprocess.run([sys.executable,'-m','amiga_reversing.tools.restoration',
+        '--timeout',value,'--target','demo','state'],cwd=ROOT,capture_output=True,text=True)
+    assert result.returncode == 2
+    assert 'timeout must be positive and finite' in result.stderr

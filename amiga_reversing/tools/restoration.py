@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -16,11 +17,17 @@ from amiga_reversing.disasm.restoration_client import (
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--server", default="http://127.0.0.1:8123")
+    parser.add_argument("--timeout", type=float, help="Positive HTTP wait seconds; does not change verification limits")
     parser.add_argument("--target", required=True)
     parser.add_argument(
         "operation",
         choices=(
             "state",
+            "draft_create",
+            "draft_query",
+            "draft_project",
+            "draft_verify",
+            "draft_promote",
             "build",
             "export",
             "query",
@@ -96,6 +103,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--member-id")
     args = parser.parse_args(argv)
     try:
+        if args.timeout is not None and (not math.isfinite(args.timeout) or args.timeout <= 0):
+            raise ValueError("timeout must be positive and finite")
         parameters = {}
         if args.request:
             parameters = json.loads(
@@ -133,7 +142,8 @@ def main(argv: list[str] | None = None) -> int:
             value = getattr(args, name)
             if value is not None:
                 parameters[name] = value
-        result = RestorationClient(args.server).call(
+        client_options = {"timeout": args.timeout} if args.timeout is not None else {}
+        result = RestorationClient(args.server, **client_options).call(
             args.target, args.operation, **parameters
         )
     except RestorationClientError as exc:

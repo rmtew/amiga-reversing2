@@ -90,9 +90,11 @@ input is scheduled after restore. The clean comparator and reviewed edited fork
 never share mutable guest state. A changed reconstruction revision can invalidate
 checkpoint admission even when game bytes are identical; never rebind the receipt.
 
-Parallel fork scheduling, a persistent ready stock session, deferred source
-batches and first-divergence orchestration remain **experimental/unimplemented**
-until separately qualified. Test process/output isolation and unchanged source,
+Parallel fork scheduling, a persistent ready stock session, automatic draft
+promotion and first-divergence orchestration remain **experimental/unimplemented**
+until separately qualified. The target skill describes opt-in authored draft
+snapshots and private source jobs; those do not change the stock runtime binding.
+Test process/output isolation and unchanged source,
 ROM/media/emulator/root identities before claiming time saved; parallel native
 work may make CPU-bound preparation slower. Use the existing bounded group first,
 not another daemon or raw RPC. Original-media questions need no rebuild between

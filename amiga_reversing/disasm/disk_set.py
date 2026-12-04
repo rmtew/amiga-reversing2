@@ -1124,6 +1124,10 @@ class DiskSet:
 
 
 def execute_owner(root, body, *, project_root, projection_service=None):
+    from .disk_set_drafts import OPERATIONS, execute as execute_draft
+    if body.get("operation") in OPERATIONS:
+        return execute_draft(root, body, project_root=project_root,
+                             projection_service=projection_service)
     import time
 
     from .disk_member_artifacts import member_artifact_scope
@@ -1153,6 +1157,7 @@ def execute_owner(root, body, *, project_root, projection_service=None):
 
 def _execute_owner(root, body, *, project_root):
     """Canonical restoration operations for a disk-set owner (not child targets)."""
+    from .disk_set_drafts import OPERATIONS as DRAFT_OPERATIONS
     from amiga_reversing.disasm.disk_set_state import MEMBER_OPERATIONS
     from amiga_reversing.disasm.restoration import _envelope, _page, _pagination
     from amiga_reversing.disasm.target_history import target_lock
@@ -1197,6 +1202,8 @@ def _execute_owner(root, body, *, project_root):
                 "ready": True,
                 "kind": "disk_set",
                 "analysis_input_modes": ["media", "member"],
+                "experimental_draft_operations": sorted(DRAFT_OPERATIONS),
+                "draft_promotion_supported": False,
                 "disk_verification_operation": "verify",
                 "member_verification_operation": "verify_member",
                 "members": members,

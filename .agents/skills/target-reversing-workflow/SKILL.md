@@ -121,37 +121,56 @@ new batch. Keep failures attached to their failed batch and last verified baseli
   buildable output in their configured repositories; local/private journals,
   media, states and captures stay private. Never broaden an asset policy.
 
-## Deferred work and concurrency: experimental until qualified
+## Opt-in draft snapshots; promotion remains experimental
 
-The desired loop keeps browsable revisioned analysis in this one server, then
-pins a coherent batch for separate rendering/review/verification while later
-analysis continues. **Deferred member fact commits and off-lock verification are
-not implemented by the current transaction.** Do not label a draft verified or
-replace this limit with a `skip_verify` flag.
+The [draft trial](../../../docs/analysis/resident-disk-member-preflight.md#opt-in-immutable-drafts)
+adds `draft_create`, `draft_query`, `draft_project` and `draft_verify` to the existing
+server/API/CLI. The proven synchronous transaction remains the publication default.
+Drafts are immutable private journal/metadata snapshots, not another canonical
+target or updated accepted C facts. `draft_promote` always refuses in this first
+slice, including after a successful private candidate verification.
 
-The first coupling is `_apply_member_change`: staged replay feeds
-`_member_packages`, package composition and `candidate.build_member/build`, then
-one atomic publication and resident promotion. `execute_owner` holds the target
-lock throughout. A failed candidate is temporary; there is no durable browsable
-member draft revision to resume. A narrow next design needs an explicit pinned,
-unverified batch identity and failure history before moving work off that lock;
-source/receipt pairing must survive later edits. Qualify parity on a real batch
-before making deferred mode the default. Do not add a second analysis server.
+- Create one coherent batch from exact **parent** catalog contexts. Catalog
+  preflight and ordinary journal replay run under the stock owner lock; creation
+  does not project/assemble or change stock facts/package. Retain returned parent
+  and draft revisions. Only canonical editable analysis owners in authenticated
+  member mode are supported initially; embedded views cannot replace owners.
+- Query the draft's authored metadata and actions before projection. `accepted`
+  stays false. Page the selected metadata field; page zero need not contain edits.
+  These queries do not generate new native catalog contexts for pending owners or
+  admit code. Commands depending on new types/owners remain a separate boundary.
+- Project the immutable snapshot with the existing renderer into private isolated
+  output. The stock owner lock is held only for pin checks, not that render.
+  `projected_unverified` means neither assembled nor disk-verified. Supply the exact
+  returned candidate revision and package hash to a separate `draft_verify`, with
+  original media. It uses the existing independent full-media gate, not the
+  renderer's analysis conclusion. A private candidate receipt cannot certify stock.
+- Check status/attempts before retrying. Immutable-file or parent/source/backend/
+  implementation changes refuse work; failures keep their reason and worker PID.
+  Do not reinterpret `working` as a completed result after a transport disconnect.
+  Do not overwrite a failed projection directory or manufacture a newer receipt.
 
-| Role | Proven now | Boundary |
+For long commands, set the CLI's positive finite `--timeout` HTTP wait explicitly;
+its default is 180 seconds. This does not change verification or guest-run limits.
+Exercise the real HTTP/CLI entry point for concurrency: a direct domain call can
+miss an outer request lease. A process restart can invalidate a draft preparation
+pin; inspect named component differences, never rebind it to avoid revalidation.
+The next correctness boundary is receipt-bound **atomic promotion**, followed by
+staged dependent catalogs. Neither a `skip_verify` flag nor copying the private
+candidate over stock is supported. Do not add a second analysis server.
+
+| Role | Supported scope | Boundary |
 | --- | --- | --- |
-| Analyst | Resident queries and checked batches under the owner lock | Same-owner mutations serialize; stale contexts require reinspection. |
-| Source reviewer / reporter | Read an immutable pinned export or retained native snapshot | Identify that revision; mutable live files are not a snapshot. Existing progress tools need no assembly rerun. |
-| Independent verifier | Final normal `verify` on the current revision | It currently holds the target lock. Off-lock verification is experimental until isolated snapshots, outputs, parity and stale-result rejection are tested. |
-| Runtime investigator | Qualified original/checkpoint suffixes in fresh processes; bounded session-group preparation reuse | Follow the runtime skill. Current groups are sequential, not a qualified parallel scheduler or an HTTP artifact facade. |
+| Analyst | Resident queries; checked normal batches; opt-in immutable drafts | Same-owner mutations serialize. Draft queries expose authored metadata, not newly admitted native facts. |
+| Source reviewer / reporter | Pinned exports, retained native snapshots or draft metadata | Identify that revision and evidence class; mutable live files are not a snapshot. Existing progress tools need no assembly rerun. |
+| Renderer / verifier | Private draft snapshot jobs can release the stock lock while working | Pin parent, draft, candidate/package and inputs. Normal current-owner `verify` still holds its lock; private success never promotes itself. |
+| Runtime investigator | Qualified original/checkpoint suffixes in fresh processes; bounded session-group preparation reuse | Follow the runtime skill. Groups are sequential, not a qualified parallel scheduler or HTTP artifact facade. |
 
-Separate immutable inputs and private result/state directories are necessary,
-but do not alone qualify parallel analysis/verifier or emulator cases. Measure
-resource contention and exact identities before enabling them. Never share mutable
-guest state, use staged execution as natural reachability, or transfer a stock
-receipt to changed source. Keep useful original-media runtime questions independent
-of source rebuilding; a changed source binding can still invalidate preparation
-or checkpoint admission.
+Queries alongside one draft worker are distinct from multiple native workers or
+parallel emulator sessions. The latter remain experimental until resource and
+isolation trials qualify them. Never share mutable guest state or transfer a
+stock receipt to changed source. Keep original-media questions independent of
+rebuilding; a changed source binding can still invalidate checkpoint admission.
 
 ## Report the checkpoint
 
