@@ -1,0 +1,110 @@
+{
+  "schema": "foft-title-map-depth-progress-v1",
+  "executed_analysis_commit": "5612866708763a076dbddbc9a43d086a26ba45d1",
+  "member_revision": "e2e1ce3cb2ca3839f8a0389150e345d105648f6af8da12a2cfd59bfcfd9d608d",
+  "source_package_sha256": "ff68c2adefc6050e7ea88601cc47b082bbda47383321b0ff04bed904026d45ad",
+  "scenario": "runtime/scenarios/foft-original-title-map-depth-progress.json",
+  "scenario_sha256": "01e49c0d0984f82794e136b2bc59c55ebd786ab1463d51babd6152c608d06207",
+  "execution_origin": "original_media_cold_boot",
+  "backend": "Copperline 1.3.0",
+  "backend_sha256": "5020fe4c72fea47020964605622ff8cf4c423a54117ab850783968a0c03512b5",
+  "machine_profile": "a500ocs_512k",
+  "original_media_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+  "rom_sha256": "1d68ba18412501d2a4b307a0a632b94a50b839c2c7c5ff2df6de2c38b99a921f",
+  "loaded_members": [
+    {
+      "member": "boot",
+      "byte_exact": true,
+      "size": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "runtime_base": 491520,
+      "source_offset": 0
+    },
+    {
+      "member": "main",
+      "byte_exact": true,
+      "size": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "runtime_base": 2048,
+      "source_offset": 0
+    }
+  ],
+  "normal_input": "key1 press at keyboard_wait; release at english_selected",
+  "guest_memory_writes": 0,
+  "guest_register_writes": 0,
+  "checkpoint_load": false,
+  "model_probes_armed": false,
+  "preflight": {
+    "phase_count": 9,
+    "completed_pass_count_requested": 3,
+    "map_pass_phase_frame_budget": 120,
+    "new_locators_bytes_checked": true,
+    "capture_occurrence_frame_launch_validators_passed": true,
+    "media_rom_backend_hashes_checked": true,
+    "guest_edits": false,
+    "checkpoint": false,
+    "model_probes": false
+  },
+  "observation": {
+    "active_map_arm_runtime": 179448,
+    "active_map_arm_frame": 2221,
+    "active_map_arm_depth": 1200,
+    "completed_map_return_runtime": 179460,
+    "completed_returns_observed": 3,
+    "completed_return_visit_limit": 3,
+    "completed_return_frame_budget": 120,
+    "completed_return_wall_budget_seconds": 20,
+    "first_return_depth": 1200,
+    "third_return_depth": 1194,
+    "third_return_frame": 2235,
+    "intro_word_at_first_and_third_return": [
+      "ff00",
+      "ff00"
+    ],
+    "actual_subtract_runtime": 179466,
+    "actual_subtract_source_offset": 177418,
+    "depth_word_runtime": 123700,
+    "before_word": 1194,
+    "after_word": 1191,
+    "difference": -3,
+    "branch_stop_runtime": 179472,
+    "branch_stop_sr": 8192,
+    "negative_flag_at_branch_stop": false,
+    "branch_instruction_executed_by_probe": false,
+    "negative_depth_transition_observed": false,
+    "connection_model_or_line_callback_observed": false
+  },
+  "scope": {
+    "completed_pass_progress_and_one_subtract_sample": true,
+    "general_per_frame_rate": false,
+    "global_depth_writer_exclusion": false,
+    "later_negative_transition_or_model_setup": false,
+    "point_freshness_or_count_balance": false
+  },
+  "unchanged_byte_proof": {
+    "baseline_receipt_id": "44b732dd78c6dded634412ef44ef8321846050ee4e9eb9a34d1eeb85caa73cd2",
+    "baseline_analysis_commit": "5612866708763a076dbddbc9a43d086a26ba45d1",
+    "same_member_revision": true,
+    "same_source_package": true,
+    "same_main_source": true,
+    "assets_unchanged": 37,
+    "new_native_vasm_gate_calls": 0,
+    "new_disk_gate_calls": 0,
+    "target_export_unchanged": "fa670601b3d37d3cf8d9e34f6378bdcd9027dbb6"
+  },
+  "timing": {
+    "wall_seconds": 542.8105867779959,
+    "start_epoch": 1796402850.1693323,
+    "end_epoch": 1796403392.9798489,
+    "exit_code": 0,
+    "compiled_scenario_written_seconds_after_start": 469.0644495487213,
+    "boundary_note": "CLI start to compiled-file write includes native preparation, input/owner setup and compilation; not a pure native CPU timer"
+  },
+  "attempts": 1,
+  "failed_retries": 0,
+  "known_baseline_tests_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ],
+  "next_question": "Observe the natural signed depth transition at2BD10 with an explicit WORD goal, bounded completed-pass/visit/frame/wall counts; only then arm the later model-store gate."
+}

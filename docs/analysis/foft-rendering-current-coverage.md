@@ -597,3 +597,15 @@ Its stop maps to the first title map stage, so completed-pass depth progression
 is the next minimum live observation, not another arbitrary input search.
 The static view and all five byte-exact placements are complete; callback
 freshness/count balance, live bank/lifetime and visibility remain separate.
+
+
+### Natural title map-pass progress
+
+The [depth progression case](foft-title-map-depth-progress.md) observes three
+completed ordinary map returns: first depth1200, third1194, then the actual
+third-pass subtraction to1191 with N clear at the branch. This closes the
+question of whether the observed initial title map arm advances depth. It does
+not close the signed-negative transition, later model setup or line callback.
+The prior 1,200-frame negative remains intact. One cold run uses normal English
+input, explicit visit/frame/wall limits and no state edits; unchanged source,
+assets, build receipts and target export are reused without new gates.

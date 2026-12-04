@@ -1432,6 +1432,11 @@
       "sha256": "e394b2ad4997f2949cd37b6ecf58cd53c73bd21efca094413083ad2b320ebaef"
     },
     {
+      "path": "runtime/scenarios/foft-original-title-map-depth-progress.json",
+      "size": 5080,
+      "sha256": "01e49c0d0984f82794e136b2bc59c55ebd786ab1463d51babd6152c608d06207"
+    },
+    {
       "path": "runtime/scenarios/foft-original-title-point-connection.json",
       "size": 10650,
       "sha256": "d40e75c1da5aa9b87a076917d5c4934b83b94929cbd638df8f30aa759d0c7f8d"
