@@ -72,6 +72,8 @@ def extend_record_array(element, record, layout):
         updated['type_binding']['record_preserve_scalar_names'] = True
         if requested.get('record_preserve_compatible_scalar_names') is True:
             updated['type_binding']['record_preserve_compatible_scalar_names'] = True
+        if requested.get('record_preserve_runtime_scalar_names') is True:
+            updated['type_binding']['record_preserve_runtime_scalar_names'] = True
     # The old binding has just passed its unchanged validator. Validate the
     # replacement against the same owner and every other existing element.
     other = {**layout, 'elements': [e for e in layout.get('elements', ()) if e is not prior]}
@@ -263,6 +265,10 @@ def validate_record_array(element, record, layout):
     field_presentation = binding.get("record_field_presentation")
     preserve_names = binding.get("record_preserve_scalar_names")
     compatible_names = binding.get("record_preserve_compatible_scalar_names")
+    runtime_names = binding.get("record_preserve_runtime_scalar_names")
+    if runtime_names is not None and not (runtime_names is True and field_presentation is True
+                                         and preserve_names is True):
+        raise ValueError("runtime scalar names require explicit record field presentation")
     if compatible_names is not None and not (compatible_names is True and field_presentation is True):
         raise ValueError("compatible scalar names require explicit record field presentation")
     if ((field_presentation is not None or preserve_names is not None)
@@ -328,6 +334,8 @@ def validate_record_array(element, record, layout):
         element["type_binding"]["record_preserve_scalar_names"] = True
         if compatible_names is True:
             element["type_binding"]["record_preserve_compatible_scalar_names"] = True
+        if runtime_names is True:
+            element["type_binding"]["record_preserve_runtime_scalar_names"] = True
     return shape
 
 

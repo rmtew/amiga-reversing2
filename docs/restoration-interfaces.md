@@ -61,6 +61,20 @@ by new declarations or normal shape-preserving reauthoring. Earlier serialized
 bindings retain their old deterministic projection until such a journaled
 upgrade; the before-snapshot guard is unchanged.
 
+New field-presented record-array declarations also write the versioned
+`record_preserve_runtime_scalar_names: true` contract. A unique existing canonical global runtime
+label can name a scalar field, including the first field, only when an independent
+original scalar proves the exact section, extent/unit and compatible scalar role,
+and complete static execution/descriptor views map the field and address uniquely
+in both directions. No address subtraction heuristic or code admission is added.
+Partial/incompatible leaves, pointer fields and ambiguous/missing views supply no
+name; competing explicit names refuse. Observed overlay views do not authorize
+this static name transfer. Original labels, extents and provenance remain intact.
+
+Historical bindings without this flag keep their previous projection. A normal
+same-shape record declaration upgrades the presentation while retaining binding
+identity, prior provenance, revision checks and ordinary journal undo/redo.
+
 Undo/redo uses the existing journal. False, numeric and string substitutes are
 rejected; this is an explicit opt-in, not a new formatting default.
 

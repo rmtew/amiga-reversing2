@@ -148,8 +148,8 @@
     },
     {
       "path": "amiga_reversing/disasm/effective_metadata.py",
-      "size": 157167,
-      "sha256": "d8b19332e70ef256c20f39831d570792ffa257062760091f076827ca02f15911"
+      "size": 160232,
+      "sha256": "5014da7ccb3fd21fe6fbc3d5dd842a1cb40ed066fcd0c54bce8e1bb21f233247"
     },
     {
       "path": "amiga_reversing/disasm/facts_v2_source_gate.py",
@@ -298,8 +298,8 @@
     },
     {
       "path": "amiga_reversing/disasm/manual_action_catalog.py",
-      "size": 320354,
-      "sha256": "e5e1364c76b585e6f482cdc500cd44b1685b4362b8350f006a706c2fe3b6de21"
+      "size": 320437,
+      "sha256": "91bcfbeea70aa3ea488f9af2b23006b60e8cc9cd9995f9dbbd2d3e44634ab3f5"
     },
     {
       "path": "amiga_reversing/disasm/manual_actions.py",
@@ -398,8 +398,8 @@
     },
     {
       "path": "amiga_reversing/disasm/record_arrays.py",
-      "size": 17720,
-      "sha256": "c30f9207d05be42ec87b2db493df5e62b28386e7af44bf39ca208b9521a0d2ce"
+      "size": 18323,
+      "sha256": "1d3c3e8b5233d63badb1aa3c2797698662d06d1d55fe1e092a3b74d982931c33"
     },
     {
       "path": "amiga_reversing/disasm/record_lists.py",
@@ -3192,6 +3192,11 @@
       "sha256": "f007abbbac189cf38118cb9516029914d04e45726e9fc719bd86826b970ed378"
     },
     {
+      "path": "tests/test_record_runtime_scalar_names.py",
+      "size": 6586,
+      "sha256": "5e662f69bfe71279770f6a38051216cb7f254e3c07f9cf99d8476a39766120ea"
+    },
+    {
       "path": "tests/test_resident_comment_edit.py",
       "size": 7433,
       "sha256": "e70c21aa7aedbf8b784ab452dd8f6f86e0c59690aefaf2e09c9cb4394d596b50"
@@ -3205,6 +3210,11 @@
       "path": "tests/test_runtime_root_records.py",
       "size": 12131,
       "sha256": "c11fa771efd7edabe0a4a916f097b2e04bfc0bddb63cc9dc735f6fa9b3476786"
+    },
+    {
+      "path": "tests/test_scoped_record_typed_names.py",
+      "size": 6416,
+      "sha256": "62f868447ff81fb9205aca28416ed0efe6baae6c97a1505b7867ad3541a765c8"
     },
     {
       "path": "tests/test_typed_index_symbol_compensation.py",

@@ -94,11 +94,12 @@ def _effective_metadata_with_manual_projection(
     cache that could outlive this call or hide a later edit/pending action.
     """
     metadata = load_target_metadata(target_dir)
+    binary_source = binary_source or resolve_target_binary_source(target_dir)
     projection = load_manual_projection(
-        target_dir, binary_source=binary_source or resolve_target_binary_source(target_dir),
+        target_dir, binary_source=binary_source,
         stronger_metadata=metadata, pending_actions=pending_actions,
     )
-    metadata = _apply_manual_seed_projection(target_dir, metadata, projection=projection)
+    metadata = _apply_manual_seed_projection(target_dir, metadata, projection=projection, binary_source=binary_source)
     if include_decision_journal:
         metadata = _apply_decision_journal_projection(target_dir, metadata)
     return metadata, projection
@@ -1557,7 +1558,40 @@ def _record_compatible_scalar_identity(original, field):
                          field.pointer_address_domain, field.pointer_symbol_group)))
 
 
-def _record_list_scalar_names(entities, originals, layout, *, compatible_typed=False):
+def _record_runtime_scalar_names(field, labels, views):
+    """Name-only transfer through a unique complete static source/runtime view."""
+    if field.hunk != 0 or field.end is None or field.value_kind != 'scalar':
+        return set()
+    width = field.end - field.addr
+    if width not in {1, 2, 4} or any(
+            v['source_start'] < field.end and field.addr < v['source_end']
+            and not (v['source_start'] <= field.addr and field.end <= v['source_end'])
+            for v in views):
+        return set()
+    mapped = {v['base_addr'] + field.addr - v['source_start'] for v in views
+              if v['source_start'] <= field.addr and field.end <= v['source_end']}
+    if len(mapped) != 1:
+        return set()
+    address = next(iter(mapped))
+    if not 0 <= address <= 0x100000000 - width or any(
+            v['base_addr'] < address + width
+            and address < v['base_addr'] + v['source_end'] - v['source_start']
+            and not (v['base_addr'] <= address
+                     and address + width <= v['base_addr'] + v['source_end'] - v['source_start'])
+            for v in views):
+        return set()
+    origins = {v['source_start'] + address - v['base_addr'] for v in views
+               if v['base_addr'] <= address
+               and address + width <= v['base_addr'] + v['source_end'] - v['source_start']}
+    if origins != {field.addr}:
+        return set()
+    return {label.name for label in labels if label.addr == address
+            and re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', label.name)
+            and len(label.name.encode('utf-8')) < 64}
+
+
+def _record_list_scalar_names(entities, originals, layout, *, compatible_typed=False,
+                              runtime_labels=(), runtime_views=(), preserve_runtime=False):
     """Keep an exact independent or explicitly compatible scalar identity.
 
     This changes spelling only. Historical contracts keep their independent-
@@ -1566,17 +1600,22 @@ def _record_list_scalar_names(entities, originals, layout, *, compatible_typed=F
     """
     result = []
     for field in entities:
-        matches = {e.name for e in originals
-                   if e.name and e.type == 'data' and e.hunk == field.hunk
+        compatible = [e for e in originals
+                   if e.type == 'data' and e.hunk == field.hunk
                    and (e.addr, e.end, e.unit) == (field.addr, field.end, field.unit)
                    and e.subtype is None
                    and ((e.field_name is None and not any((e.struct_name, e.field_type, e.c_type,
                                 e.pointer_struct, e.value_kind, e.value_domain,
                                 e.pointer_address_domain, e.pointer_symbol_group)))
-                        or (compatible_typed and _record_compatible_scalar_identity(e, field)))}
-        if field.field_name and field.addr > layout.source_start and len(matches) > 1:
+                        or (compatible_typed and _record_compatible_scalar_identity(e, field)))]
+        matches = {e.name for e in compatible if e.name}
+        runtime = (_record_runtime_scalar_names(field, runtime_labels, runtime_views)
+                   if preserve_runtime and compatible else set())
+        matches.update(runtime)
+        eligible = field.field_name and (field.addr > layout.source_start or bool(runtime))
+        if eligible and len(matches) > 1:
             raise ValueError('ambiguous independent scalar names require explicit reconciliation')
-        if field.field_name and field.addr > layout.source_start and len(matches) == 1:
+        if eligible and len(matches) == 1:
             field = replace(field, name=next(iter(matches)))
         result.append(field)
     return tuple(result)
@@ -2464,7 +2503,7 @@ def _manual_execution_view_key(view: dict[str, object]) -> tuple[int, int, int] 
 
 def _apply_manual_seed_projection(
     target_dir: Path, metadata: TargetMetadata | None, *,
-    projection: ManualActionLogProjection,
+    projection: ManualActionLogProjection, binary_source: BinarySource | None = None,
 ) -> TargetMetadata | None:
     conflicted_seed_ids: set[str] = set()
     conflicted_label_ids: set[str] = set()
@@ -2953,6 +2992,19 @@ def _apply_manual_seed_projection(
     # representation. Preserve an explicit symbolic identity of an exact scalar
     # field; broad/partial overlaps and pointer identities keep their owners.
     typed_entities_by_element = {}
+    # Descriptor mapping is the same checked mapping added to the final wire
+    # metadata. Historical record contracts do not opt into this name transfer.
+    runtime_name_views = ()
+    if any((e.type_binding or {}).get('record_preserve_runtime_scalar_names') is True
+           for owner in effective_data_block_layouts for e in owner.elements):
+        name_views = {'execution_views': [asdict(v) for v in execution_views]}
+        for view in execution_view_projections:
+            parsed = _manual_execution_view_to_metadata(view)
+            if parsed is not None:
+                name_views['execution_views'].append(asdict(parsed))
+        _add_source_descriptor_execution_view(target_dir, name_views, binary_source=binary_source)
+        if not projection.runtime_observation_views:
+            runtime_name_views = name_views['execution_views']
     for layout in effective_data_block_layouts:
         from .record_lists import preserved_list_owner_span
         list_owner_span = (preserved_list_owner_span(asdict(layout))
@@ -2986,7 +3038,9 @@ def _apply_manual_seed_projection(
                     or binding.get('record_preserve_scalar_names') is True):
                 typed_entities_by_element[(layout.layout_id, element.offset)] = _record_list_scalar_names(
                     typed_entities_by_element[(layout.layout_id, element.offset)], seeded_entities, layout,
-                    compatible_typed=binding.get('record_preserve_compatible_scalar_names') is True)
+                    compatible_typed=binding.get('record_preserve_compatible_scalar_names') is True,
+                    runtime_labels=absolute_code_labels, runtime_views=runtime_name_views,
+                    preserve_runtime=binding.get('record_preserve_runtime_scalar_names') is True)
 
     scalar_field_spans = {
         (entity.hunk, entity.addr, entity.end)
