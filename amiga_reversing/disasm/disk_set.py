@@ -1129,13 +1129,26 @@ def execute_owner(root, body, *, project_root, projection_service=None):
     from .disk_member_artifacts import member_artifact_scope
     from .target_history import target_lock
 
-    with target_lock(root), member_artifact_scope(projection_service, root, body) as profile:
-        started = time.perf_counter()
-        result = _execute_owner(root, body, project_root=project_root)
-        if profile["pre_edit_analysis"]:
-            profile["operation_seconds"] = time.perf_counter() - started
-            result["workflow_profile"] = {**result.get("workflow_profile", {}), **profile}
-        return result
+    with target_lock(root):
+        # Canonical inspection contexts never contain this preview-only field.
+        # Reject it before entering the mutation scope, whose failure cleanup
+        # must still invalidate any potentially touched native owner.
+        operation = body.get("operation")
+        entries = [body] if operation == "interpret" else body.get("entries", ())
+        if operation in {"interpret", "interpret_batch"} and isinstance(entries, (list, tuple)):
+            for entry in entries:
+                context = entry.get("context") if isinstance(entry, dict) else None
+                if isinstance(context, dict) and "element_kind" in context:
+                    raise ValueError(
+                        "use the exact inspected context, not a command preview context"
+                    )
+        with member_artifact_scope(projection_service, root, body) as profile:
+            started = time.perf_counter()
+            result = _execute_owner(root, body, project_root=project_root)
+            if profile["pre_edit_analysis"]:
+                profile["operation_seconds"] = time.perf_counter() - started
+                result["workflow_profile"] = {**result.get("workflow_profile", {}), **profile}
+            return result
 
 
 def _execute_owner(root, body, *, project_root):

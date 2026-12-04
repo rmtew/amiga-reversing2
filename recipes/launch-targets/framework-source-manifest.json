@@ -138,8 +138,8 @@
     },
     {
       "path": "amiga_reversing/disasm/disk_set.py",
-      "size": 56428,
-      "sha256": "858f735855d6c2f8a34202f4c47f05faf6f65458e5c5fd74ee6195f14c0ebb7d"
+      "size": 57256,
+      "sha256": "3b3cb3ccb2974d01f512482d7a5137e149d958c09b8993b24a278ce009fecebd"
     },
     {
       "path": "amiga_reversing/disasm/disk_set_state.py",
@@ -3188,8 +3188,8 @@
     },
     {
       "path": "tests/test_disk_member_artifact_reuse.py",
-      "size": 14541,
-      "sha256": "4959d82be3df93043982dbedebd96256ac8f6711d11f21c648ccfcd6c234d75d"
+      "size": 16549,
+      "sha256": "c475d319473a10e70f59ab7f2f43b86f6b3187958b2c68a43807f1543b92b460"
     },
     {
       "path": "tests/test_foft_balance_experiment.py",

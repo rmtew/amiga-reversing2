@@ -329,3 +329,48 @@ def test_changed_record_candidate_is_built_once_then_retained_only_at_new_revisi
         assert proof['regeneration']['main']['whole_source_package_exact']
     finally:
         service.reset()
+
+@pytest.mark.parametrize('preview_kind', [None, 'instruction'])
+@pytest.mark.parametrize('batch', [False, True])
+def test_preview_context_rejected_before_artifact_without_losing_preimage(
+    tmp_path, monkeypatch, preview_kind, batch
+):
+    import copy
+    from amiga_reversing.disasm import disk_set_state
+    from tests.test_scoped_scalar_arrays import snapshot
+
+    (_, target, _, call, _), service, built = counted_fixture(tmp_path, monkeypatch)
+    try:
+        inspected = call('inspect', source_offset=0)
+        good = request(inspected)
+        bad = copy.deepcopy(good)
+        bad['context']['element_kind'] = preview_kind
+        before = snapshot(target)
+        resident = service.debug_state()['artifact_projects']
+        original = disk_set_state._artifact
+
+        def forbidden(*args, **kwargs):
+            pytest.fail('invalid preview context reached native preparation')
+
+        with monkeypatch.context() as early:
+            early.setattr(disk_set_state, '_artifact', forbidden)
+            if batch:
+                entries = [
+                    {k: v for k, v in body.items() if k != 'expected_revision'}
+                    for body in (good, bad)
+                ]
+                with pytest.raises(ValueError, match='exact inspected context'):
+                    call('interpret_batch', expected_revision=inspected['revision'], entries=entries)
+            else:
+                with pytest.raises(ValueError, match='exact inspected context'):
+                    call('interpret', **bad)
+        assert snapshot(target) == before
+        assert service.debug_state()['artifact_projects'] == resident
+        assert len(built) == 1
+        assert disk_set_state._artifact is original
+        accepted = call('interpret', **good)
+        assert accepted['workflow_profile']['pre_edit_analysis'][0]['reused']
+        assert accepted['verification']['member_sources_exact']
+        assert accepted['verification']['media_exact'] is None
+    finally:
+        service.reset()

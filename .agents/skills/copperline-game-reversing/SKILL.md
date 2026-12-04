@@ -235,3 +235,10 @@ The [proximity source pass](../../../docs/analysis/foft-fusion-proximity-source.
 confirmed that a refusal can release the resident preimage and make corrected
 preflight cold. A cheap exact-context check prevents that whole repeated setup;
 it does not replace the server's ownership/revision validation.
+
+The disk-set entry point now rejects that preview-only field before entering
+the mutation/artifact scope. Synthetic single/batch cases verify no artifact
+access or journal mutation, retained preimage reuse after correction, and
+unchanged member authentication. This narrow early refusal does not replace
+exact native context checking or alter failed-mutation cleanup. Still compare
+every proposed context with its pinned inspection before sending the batch.
