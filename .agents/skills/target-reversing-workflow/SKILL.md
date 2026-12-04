@@ -14,6 +14,14 @@ Byte identity, structural understanding and runtime witnesses are separate resul
 
 ## Proven default: one resident owner, coherent checked batches
 
+Choose a **subsystem publication checkpoint**, not a commit per discovered name
+or completed transaction: include its producers, layouts, consumers and return
+boundary. Keep private revision-bound evidence while resolving that chain.
+Intermediate checked transactions are local dependency checkpoints; continue the
+planned slice rather than publishing them separately. Freeze the final facts,
+review their projection together, and run one independent final media gate for
+the changed export. Unrelated optional naming does not enlarge that freeze.
+
 Read `AGENTS.md`, [the reversing playbook](../../../docs/agents/reversing-loop.md)
 and the relevant [loop proposal](../../../docs/proposals/010-agentic-reversing-loop.md).
 Use the [shared Restore interface](../../../docs/restoration-interfaces.md) for
@@ -46,17 +54,24 @@ preparation is not a verification receipt.
    `validate_entry_comments_with_c_backend` (currently at most 191 UTF-8 bytes).
    Review additive comment identity/text before submission: changing row kind
    at one offset can create another comment rather than replace the old one.
-4. **Apply one supported batch.** Submit `interpret_batch` at the inspected
+4. **Apply compatible facts together.** Submit `interpret_batch` at the inspected
    revision. Preflight all independent actions together; do not pay one candidate
    analysis per name. A command needing a newly created owner/type may require a
    second transaction and fresh inspection; never fabricate its catalog context.
    Keep semantic evidence and authorship with the durable actions.
-5. **Checkpoint the real result.** Record the returned revision, journal actions,
+   Group every currently compatible action before submission. If exploration
+   expands the scope or genuinely needs a new owner/type, retain the local result
+   and obtain fresh contexts at its returned revision; that is not a publication
+   event. Do cheap prechecks between groups, not another full-media check.
+5. **Freeze the subsystem result.** After the related local groups, record the final revision, journal actions,
    changed metadata/facts and package/source hashes. Review the rendered unit
    against those facts: names, fields, widths, shared/interior references,
    comments, unknown spans and unchanged assets. Do not rerender merely to see
    annotations already available in the catalog. Then run the independent final
    verification described below and publish only that verified checkpoint.
+   Record why each expensive projection/check was triggered. A failed final gate
+   stays attached to the frozen batch and prior verified baseline; it is not
+   cleared by publishing a smaller unverified fragment.
 
 Normal shell entry points accept private, pinned request JSON, for example:
 
@@ -111,6 +126,10 @@ new batch. Keep failures attached to their failed batch and last verified baseli
 - During iteration, use cheap catalog/schema checks and focused regressions.
   Current disk-member edits synchronously project and assemble their candidate
   before atomic facts/journal/package promotion. They are not unverified drafts.
+  This forces a foreground projection per accepted `interpret_batch`, even for
+  an intermediate local group. Resident reuse avoids duplicate pre-edit work,
+  not analysis of changed facts. The [map subsystem pass](../../../docs/analysis/resident-disk-member-preflight.md#subsystem-cadence-and-the-next-draft-seam)
+  records that seam; do not pretend rendering can already be skipped.
 - For changed disk-set output, run one independent final full-media `verify` on
   the final candidate, with original media and isolated private output. Require
   deterministic regeneration, native/vasm identity, every required assembled
@@ -163,6 +182,11 @@ pin; inspect named component differences, never rebind it to avoid revalidation.
 The next correctness boundary is receipt-bound **atomic promotion**, followed by
 staged dependent catalogs. Neither a `skip_verify` flag nor copying the private
 candidate over stock is supported. Do not add a second analysis server.
+Use independent pinned-snapshot inspection while a qualified draft worker runs
+when it answers another question. Normal same-owner edits/queries still serialize;
+do not promise concurrency through that lock. Long native draft iteration is not
+the current default: `draft_query` exposes authored metadata, not an inspectable
+dependent native catalog, and `draft_promote` still refuses.
 
 | Role | Supported scope | Boundary |
 | --- | --- | --- |

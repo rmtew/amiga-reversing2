@@ -163,14 +163,12 @@ Normal current-owner `verify` still holds the target lock. Merely omitting rende
 would change the meaning of accepted state and leave the package/receipt binding
 unsound.
 
-The smallest next boundary to qualify is an explicit pinned, unverified batch
-under the existing owner, retaining its parent revision, exact input/metadata/
-backend dependencies and failure history. Separate rendering/verification must
-read an immutable snapshot, use isolated private outputs, report that batch and
-never certify a newer edit. It must not create a second server or borrow the
-candidate conclusion into the independent media gate. Until a real parity and
-latency trial proves this, deferred fact commits, off-lock verification and
-parallel emulator scheduling remain experimental, not the skill's default.
+That barrier motivated the immutable draft qualification below: pinned parent,
+inputs and implementation, retained failures, isolated projection/verification
+and actual concurrent stock inspection. Atomic promotion and dependent native
+catalogs remain unimplemented. Neither private verification nor qualified
+snapshot concurrency implies deferred accepted facts or parallel emulator
+scheduling; the synchronous checked path remains the publication default.
 
 ## Opt-in immutable drafts
 
@@ -222,13 +220,70 @@ candidate revision; the existing stock review policy rejects it for the parent.
 Full-media success never silently changes the current owner or marks a draft
 accepted.
 
-The remaining promotion boundary needs atomic publication of the already
-independently verified snapshot with a fresh parent/input check, preserving the
-journal IDs and exact candidate identity. Until that path is separately tested,
-this slice intentionally stops at a privately verified candidate. It also does
-not mint dependent catalog contexts for a new draft owner/type. Neither boundary
-can be replaced with relaxed validation, a second server, or manual copying of
-staged files into the canonical target.
+This slice stops at a privately verified candidate. The next subsection gives
+the minimal receipt-bound promotion and conditional dependent-catalog boundary.
+Neither can be replaced with relaxed validation, a second server, or manual
+copying of staged files into the canonical target.
+
+### Subsystem cadence and the next draft seam
+
+The galaxy-map pass uses one publication freeze for the saved/retained matrix
+lifecycle, projection layout and interactive return boundary. Its first local
+group declared two existing 18-byte owners as the existing `WordMatrix3x3` and
+added three comments. That checked member transaction took 528.15 seconds:
+464.09 projection/package and 1.45 assembly, with exact pre-edit preparation
+reused. It was **not published or disk-verified as an intermediate milestone**.
+A local preservation review took no new native preparation.
+
+The scope then expanded to the 257-point projection buffer and appended-reference
+contract. Their owner/type already existed in the original parent. Fresh contexts
+were required because the first normal transaction had advanced the revision,
+not because this example needed a dependent draft type. Had the wider scope been
+known up front, these compatible facts could have shared one ordinary batch.
+The named cursor WORDs remain ordinary scalar globals. A cheap attempt to group
+the marker's existing named scalar contracts refused with `record array overlaps
+an existing element contract`; those valid contracts were retained, not deleted
+to make a new record fit. No expensive failed target request was needed.
+
+The current synchronous seam is
+`execute_owner -> _apply_member_change -> _member_packages -> member assembly ->
+atomic current-state/package publication`. Each accepted ordinary group must
+project its changed facts before it returns. A private local group is therefore
+not a cheap unverified native-facts iteration, even though resident reuse removes
+duplicate pre-edit preparation. Full-media `verify` is separate and is run only
+on the frozen final source. The source case records its matching groups and final
+gate at that subsystem publication freeze. Notes and skill edits trigger no render.
+
+#### Smallest safe next change; not implemented here
+
+First add **receipt-bound atomic `draft_promote`** for an already projected and
+independently verified immutable candidate. Under existing job/target locking,
+recheck the exact parent revision/package, current byte-bearing owner inputs,
+backend/settings/implementation identities, immutable staged files and candidate
+revision/package. Require the matching verification receipt and its scope;
+member proof must never become full-media proof. Publish journal suffixes,
+effective metadata and the exact reviewed package atomically through existing
+history/persistence helpers. Stale inputs, tampering or failed verification must
+leave stock untouched and retain the failed draft. Test crash/failure rollback,
+lock order, stale parent and receipt substitution before enabling the operation.
+Do not copy a private candidate over stock or relax the accept policy.
+
+Only when a batch genuinely creates a new owner/type that another action needs,
+add a **revision-bound dependent draft catalog**. It must inspect the draft's own
+checked native projection, return contexts carrying that immutable draft and
+parent identity, and accept them only into a new immutable draft revision/lineage.
+Stock contexts cannot be relabelled as draft contexts. Changed facts/inputs need
+fresh preparation or conservative fallback, and only the final child candidate's
+receipt may certify promotion. This map pass does not prove that such a feature
+is required for its independent record declarations.
+
+Existing `draft_query` exposes authored metadata, not new C admission or dependent
+catalog facts; `draft_promote` still always refuses. Off-lock private projection
+and verification with concurrent stock inspection were previously qualified over
+real HTTP. Ordinary current-owner edits and verification still serialize; use
+pinned snapshots for independent review rather than claim those locks are gone.
+This pass changes the workflow skill and records the boundary, without adding a
+second analyzer, cache, draft API or another renderer.
 
 ### Real opt-in qualification: same stock owner, separate private jobs
 
