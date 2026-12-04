@@ -1,0 +1,165 @@
+{
+  "schema": "foft-type4-receiver-restoration-v1",
+  "runtime_evidence": "docs/validation/foft-type4-pitch-call-return.json",
+  "runtime_revision": "4cd293d7b37199f7ceed03cae9bc0ff134658d30f0a5a917b3d1bd410f711141",
+  "framework_point_naming_commit": "5ce3fd6b87d52e39e75b057c0278743226b8dfbe",
+  "source_review": {
+    "prior_revision": "4cd293d7b37199f7ceed03cae9bc0ff134658d30f0a5a917b3d1bd410f711141",
+    "revision": "2dcc094051af36d9c4b72d7c6f32e42571402dab655ca42716d646c1684aaee5",
+    "changed_metadata_keys": [
+      "entry_comments",
+      "seeded_code_entrypoints",
+      "seeded_code_labels"
+    ],
+    "source_start": 169464,
+    "next_existing_source_boundary": 169632,
+    "code_bytes": 168,
+    "instructions": 43,
+    "name": "DrawSandDispenserPointCloud",
+    "new_types_or_data_owners": 0,
+    "projected_input_rows": 1,
+    "dbf_initial_word": 50,
+    "point_loop_visits_on_ordinary_completion": 51,
+    "pending_color_byte": 15,
+    "all_existing_types_layouts_imports_and_register_seeds_preserved": true,
+    "prior_journal_prefixes_preserved": true,
+    "other_member_sources_unchanged": true,
+    "unchanged_incbins": 37,
+    "main_source_sha256": "e12172eaa41cea180b045fd4818c6c73696659d797c95b7d20aa334ec248bafd",
+    "metadata_sha256": "2c4ccb0a27efe40bfbf21aeed62d24e24a4dc009ec085ab0f0cef5ea0b43dedb"
+  },
+  "source_actions": {
+    "point_only_declarations": 1,
+    "separate_checked_code_entries": 1,
+    "comments": 2,
+    "forced_ranges_or_register_values": 0,
+    "manual_operand_or_address_references": 0
+  },
+  "source_contract": {
+    "input": "Shared XYZ WORDs copied to existing projection row0; D0=0 projection call",
+    "existing_automatic_field_names": [
+      "ProjectedVertexRecord_x",
+      "ProjectedVertexRecord_y",
+      "ProjectedVertexRecord_z",
+      "ProjectedVertexRecord_screenX",
+      "ProjectedVertexRecord_screenY"
+    ],
+    "existing_projection_bytes": 10,
+    "new_types_or_data_owners": 0,
+    "generic_entry_minus_six_header_read_by_receiver": false,
+    "random_calls_per_ordinary_point_visit": 2,
+    "random_angle_mask": 511,
+    "word_table_byte_offsets": [
+      0,
+      1022
+    ],
+    "table_read_width": 2,
+    "whole_table_ownership_unchanged": true,
+    "quotient_test": "DIVU 0x8000/currentDepth then signed low-WORD compare with5; preserve original branches and widths",
+    "loop_initial_word": 50,
+    "ordinary_point_call_attempts": 51,
+    "attempts_are_not_pixel_stores": true,
+    "pending_color_byte": 15,
+    "accepted_pixel_clip": {
+      "x": [
+        27,
+        294
+      ],
+      "y": [
+        16,
+        127
+      ]
+    },
+    "shared_random_state_side_effects": true
+  },
+  "preservation": {
+    "instruction_texts_outside_body": 31291,
+    "outside_instruction_texts_unchanged_after_entry_name_normalization": true,
+    "all_prior_journal_prefixes_retained": true,
+    "imported_metadata_unchanged": true,
+    "other_member_sources_unchanged": true,
+    "linked_music9_analysis_still_shared": true,
+    "unchanged_incbins": 37
+  },
+  "verification": {
+    "revision": "2dcc094051af36d9c4b72d7c6f32e42571402dab655ca42716d646c1684aaee5",
+    "receipt_id": "9d084aae006cfe7502696b9c0c54bd13708f5d1e98ad03794bd15f61a1622fd2",
+    "source_package_sha256": "0d9012c479a76c5168612d2b47c97fc96bbf1662d824f8a2cbfcdbd40c88b3b7",
+    "deterministic_package_regeneration_exact": true,
+    "native_and_vasm_exact": true,
+    "linked_music9_kind": "assembled_owner_slice",
+    "linked_music9_sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "rebuilt_media_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "original_media_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "whole_file_exact": true,
+    "whole_media_gate_runs": 1,
+    "whole_media_gate_retries": 0
+  },
+  "timing": {
+    "old_server_warm_body_inspection_seconds": 9.440176464995602,
+    "old_server_warm_producer_inspection_seconds": 8.485387168009765,
+    "post_framework_restart_cold_inspection_seconds": 443.12717873600195,
+    "post_point_inspections_seconds": [
+      9.668318921001628,
+      9.110829140001442,
+      10.972897821004153
+    ],
+    "source_stages": {
+      "point": {
+        "wall_seconds": 507.83624186599627,
+        "pre_edit_reused": true,
+        "action_preflight_seconds": 9.600254952994874,
+        "changed_projection_seconds": 452.64467340100964,
+        "candidate_assembly_seconds": 1.41367186800926,
+        "candidate_retained_for_unchanged_inspection": true
+      },
+      "code": {
+        "wall_seconds": 437.7943223309994,
+        "pre_edit_reused": true,
+        "action_preflight_seconds": 9.495489834996988,
+        "changed_projection_seconds": 383.69367733800027,
+        "candidate_assembly_seconds": 1.9028333559981547,
+        "candidate_retained_for_unchanged_inspection": true
+      }
+    },
+    "independent_final_seconds": 439.7852829879994,
+    "new_emulator_runs": 0
+  },
+  "tests": {
+    "scoped_point_source_global_code_entry_passed": 45,
+    "catalog_passed": 92,
+    "scoped_seconds": 15.22,
+    "catalog_seconds": 0.49,
+    "initial_read_only_selection_refusal": "No canonical label existed; canonical data row inspection succeeded. No mutation retry.",
+    "pre_gate_review_helper_corrections": 1,
+    "review_correction": "Skip analysis=None linked member while checking its unchanged owner relation; happened before any media gate.",
+    "existing_renderer_contract_audits_passed": 72,
+    "existing_renderer_contract_audits_seconds": 0.25,
+    "total_focused_cases_passed": 209
+  },
+  "separate_baselines_not_changed_or_rerun": [
+    "tests/test_scoped_scalar_arrays.py::test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "tests/test_runtime_address_constants.py::test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ],
+  "limits": [
+    "Runtime funding was staged; pitch was normal. No new execution or source-built boot claim.",
+    "One witnessed callback does not prove every input, writable target, count or IRQ/alias lifetime.",
+    "Point attempts and source color programming do not prove visible pixels, palette colors or live Blitter behavior.",
+    "Adjacent Fusion receiver remains raw; no admission by similarity."
+  ],
+  "fact_replay": {
+    "target_id": "amiga_raw_foft",
+    "revision": "2dcc094051af36d9c4b72d7c6f32e42571402dab655ca42716d646c1684aaee5",
+    "changed_templates": [
+      "targets/amiga_raw_foft/analysis/main.manual_actions.jsonl",
+      "targets/amiga_raw_foft/manifest.json",
+      "targets/amiga_raw_foft/source-package-manifest.json"
+    ],
+    "fact_manifest_sha256": "635477cb28d0a797a79ebfcbdfaeab1ca593ed8e7b30d1d2dad398cf267ff02b",
+    "fresh_materialization_and_derived_checkpoints_exact": true
+  }
+}

@@ -461,3 +461,13 @@ not just selected pointer transport. General callback bounds, continuous memory
 preservation and visible output remain open. The receiver body at `$295F8` is
 still a concrete checked source-recovery task; no target classification changed
 as a side effect of this evidence-only experiment.
+
+The subsequent [Sand Dispenser source reconstruction](foft-sand-dispenser-point-cloud.md)
+recovers that receiver through normal scoped naming and separate code admission:
+43 instructions / 168 bytes, one existing projected row, bounded sine/cosine
+lookups and 51 ordinary clipped-point attempts with color BYTE 15. Five existing
+projection field names render automatically; no new type, owner or manual
+address reference is needed. The generic entry-6 header remains a separate
+write view and is not read by this body. The Fusion sibling, complete writable
+callback provenance, continuous IRQ/alias lifetimes and visible output remain
+separate gaps. See the linked receipt for the final exact source/media gate.
