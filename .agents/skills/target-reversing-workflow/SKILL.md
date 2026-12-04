@@ -12,15 +12,18 @@ original-layout source: proved names, routine boundaries, shared types and data
 ownership, with comments explaining invariants rather than instructions.
 Byte identity, structural understanding and runtime witnesses are separate results.
 
-## Proven default: one resident owner, coherent checked batches
+## Proven default: collect first, finalize one subsystem
 
-Choose a **subsystem publication checkpoint**, not a commit per discovered name
-or completed transaction: include its producers, layouts, consumers and return
-boundary. Keep private revision-bound evidence while resolving that chain.
-Intermediate checked transactions are local dependency checkpoints; continue the
-planned slice rather than publishing them separately. Freeze the final facts,
-review their projection together, and run one independent final media gate for
-the changed export. Unrelated optional naming does not enlarge that freeze.
+Choose a **subsystem analysis session**, not an apply per discovered name or
+completed investigation: include its producers, layouts, consumers and return
+boundary. Keep discovery read-only. Collect proposed facts, evidence, unresolved
+questions and action dependencies in one private resumable record pinned to the
+accepted owner/revision and input identity. Collection is not accepted analysis
+and needs no render, assembly, verification or publication checkpoint.
+Freeze when the coherent pass is ready; submit all compatible changes in one
+checked apply, review their projection together, and run one independent final
+media gate for the changed export. Unrelated optional naming does not enlarge
+that freeze.
 
 Read `AGENTS.md`, [the reversing playbook](../../../docs/agents/reversing-loop.md)
 and the relevant [loop proposal](../../../docs/proposals/010-agentic-reversing-loop.md).
@@ -54,16 +57,20 @@ preparation is not a verification receipt.
    `validate_entry_comments_with_c_backend` (currently at most 191 UTF-8 bytes).
    Review additive comment identity/text before submission: changing row kind
    at one offset can create another comment rather than replace the old one.
-4. **Apply compatible facts together.** Submit `interpret_batch` at the inspected
-   revision. Preflight all independent actions together; do not pay one candidate
-   analysis per name. A command needing a newly created owner/type may require a
-   second transaction and fresh inspection; never fabricate its catalog context.
-   Keep semantic evidence and authorship with the durable actions.
-   Group every currently compatible action before submission. If exploration
-   expands the scope or genuinely needs a new owner/type, retain the local result
-   and obtain fresh contexts at its returned revision; that is not a publication
-   event. Do cheap prechecks between groups, not another full-media check.
-5. **Freeze the subsystem result.** After the related local groups, record the final revision, journal actions,
+4. **Collect without applying.** Record proposed commands and their exact parent
+   catalog contexts alongside evidence and dependencies. Keep inspecting the
+   accepted revision; do not call `interpret_batch`, project, assemble or verify
+   merely to checkpoint this collection. A proposal depending on an unapplied
+   owner/type is explicitly pending, not a context you may manufacture. Continue
+   independent discovery and carry that proposal forward when practical.
+5. **Freeze, then apply once.** At the coherent review boundary, run the cheap
+   prechecks and submit all compatible facts through one `interpret_batch` at the
+   inspected revision. A dependency transition is exceptional: only if a newly
+   accepted owner/type is indispensable to finish the subsystem, record why,
+   make the one justified checked transition and obtain fresh native contexts.
+   It is not permission to resume routine intermediate applies or publication.
+
+6. **Review and verify the final result.** Record the final revision, journal actions,
    changed metadata/facts and package/source hashes. Review the rendered unit
    against those facts: names, fields, widths, shared/interior references,
    comments, unknown spans and unchanged assets. Do not rerender merely to see
@@ -85,9 +92,9 @@ python -m amiga_reversing.tools.restoration --target "$TARGET" verify --request 
 Use the request contracts for that target kind; these commands do not manufacture
 an admissible context or media receipt. The
 [title-control batch and tally](../../../docs/analysis/foft-rendering-current-coverage.md)
-is a real example: 23 owner/name/comment actions, then one dependent record action,
-with one independent final gate. Its second transaction is a current dependency
-limit, not a reason to split every independent annotation.
+is a historical example: 23 owner/name/comment actions, then one dependent record
+action, with one independent final gate. It does not authorize intermediate
+applies during the current collect-first workflow.
 
 ## Reuse, wider analysis and failure diagnosis
 
@@ -126,9 +133,9 @@ new batch. Keep failures attached to their failed batch and last verified baseli
 - During iteration, use cheap catalog/schema checks and focused regressions.
   Current disk-member edits synchronously project and assemble their candidate
   before atomic facts/journal/package promotion. They are not unverified drafts.
-  This forces a foreground projection per accepted `interpret_batch`, even for
-  an intermediate local group. Resident reuse avoids duplicate pre-edit work,
-  not analysis of changed facts. The [map subsystem pass](../../../docs/analysis/resident-disk-member-preflight.md#subsystem-cadence-and-the-next-draft-seam)
+  Therefore reserve `interpret_batch` for finalization; each call forces a
+  foreground projection. Resident reuse avoids duplicate pre-edit work, not
+  analysis of changed facts. The [map subsystem pass](../../../docs/analysis/resident-disk-member-preflight.md#subsystem-cadence-and-the-next-draft-seam)
   records that seam; do not pretend rendering can already be skipped.
 - For changed disk-set output, run one independent final full-media `verify` on
   the final candidate, with original media and isolated private output. Require
@@ -149,7 +156,10 @@ new batch. Keep failures attached to their failed batch and last verified baseli
 
 The [draft trial](../../../docs/analysis/resident-disk-member-preflight.md#opt-in-immutable-drafts)
 adds `draft_create`, `draft_query`, `draft_project` and `draft_verify` to the existing
-server/API/CLI. The proven synchronous transaction remains the publication default.
+server/API/CLI. The final checked synchronous transaction remains the publication default.
+Prefer the lightweight private collection record during discovery. An immutable
+draft can freeze compatible parent-context proposals for private review, but it
+cannot replace a mutable collection or supply dependent native contexts.
 Drafts are immutable private journal/metadata snapshots, not another canonical
 target or updated accepted C facts. `draft_promote` always refuses in this first
 slice, including after a successful private candidate verification.
@@ -190,7 +200,7 @@ dependent native catalog, and `draft_promote` still refuses.
 
 | Role | Supported scope | Boundary |
 | --- | --- | --- |
-| Analyst | Resident queries; checked normal batches; opt-in immutable drafts | Same-owner mutations serialize. Draft queries expose authored metadata, not newly admitted native facts. |
+| Analyst | Read-only resident discovery and private collection; one final checked apply; opt-in immutable drafts | Same-owner mutations serialize. Draft queries expose authored metadata, not newly admitted native facts. |
 | Source reviewer / reporter | Pinned exports, retained native snapshots or draft metadata | Identify that revision and evidence class; mutable live files are not a snapshot. Existing progress tools need no assembly rerun. |
 | Renderer / verifier | Private draft snapshot jobs can release the stock lock while working | Pin parent, draft, candidate/package and inputs. Normal current-owner `verify` still holds its lock; private success never promotes itself. |
 | Runtime investigator | Qualified original/checkpoint suffixes in fresh processes; bounded session-group preparation reuse | Follow the runtime skill. Groups are sequential, not a qualified parallel scheduler or HTTP artifact facade. |
