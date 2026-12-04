@@ -1,0 +1,130 @@
+{
+  "schema": "foft-time-stopped-background-source/v1",
+  "source": {
+    "prior_revision": "ee8004e977706f7bc6100a6d0e4ec4e574add8316c2b8b3c058827f5054ec096",
+    "revision": "6b0b386774b48e98aae67557cdb21f43512d4813d407f554ae52f160e8d50a60",
+    "source_package_sha256": "5c27d52356589160ca5c8ab1220971dbbfbec50dfa5f389091ce68044cb0932b",
+    "changed_metadata_keys": [
+      "absolute_code_labels",
+      "entry_comments"
+    ],
+    "instructions_and_data_unchanged_except_symbols_and_comments": true,
+    "instructions": 31584,
+    "source_global_names": 4,
+    "new_code_admissions": 0,
+    "new_layouts": 0,
+    "new_types": 0,
+    "new_manual_address_references": 0,
+    "existing_384_byte_word_packing_preserved": true,
+    "purpose_comments_added": 3,
+    "other_member_sources_unchanged": true,
+    "unchanged_incbins": 37,
+    "journal_prefixes_and_imports_preserved": true,
+    "main_source_sha256": "8c3f568332dbda47d768b6d5cb59562529f8ec835f888bf41e01faac2bc47868"
+  },
+  "source_unit": {
+    "restore_source_span": [
+      41380,
+      41464
+    ],
+    "save_source_span": [
+      41464,
+      41548
+    ],
+    "word_buffer_source_span": [
+      41548,
+      41932
+    ],
+    "state_word_source_span": [
+      41932,
+      41934
+    ],
+    "runtime_view_bias": 2048,
+    "rows": 8,
+    "word_columns": 6,
+    "planes": 4,
+    "plane_stride": 8192,
+    "destination_row_pitch": 40,
+    "saved_bytes": 384,
+    "state_protocol": {
+      "0": "inactive, not a buffer erase",
+      "1": "saved patch",
+      "FFFF": "restore requested"
+    },
+    "save_captures_first_destination_only": true,
+    "save_clears_both_destinations": true,
+    "restore_copies_saved_words_to_both": true,
+    "caller_owns_state_stores": true,
+    "already_accepted_code_bytes": 168,
+    "primitive_word_array_already_correct": true
+  },
+  "workflow": {
+    "normal_scoped_actions": 7,
+    "source_names": 4,
+    "purpose_comments": 3,
+    "cheap_catalog_and_native_comment_codec_preflight": true,
+    "failed_target_submissions": 0,
+    "target_retries": 0,
+    "repeated_native_preparation_for_local_script_errors": 0,
+    "local_reporting_script_errors": [
+      "Range inspection result has rows, not row; saved result retained, only remaining flag inspections run.",
+      "Backup needs canonical owner directory name; private copy moved under amiga_raw_foft before source review. No native gate had started."
+    ],
+    "source_or_journal_hand_edits": false,
+    "default_checked_transaction": true,
+    "draft_promotion_used": false,
+    "fresh_fact_materialization_exact": true
+  },
+  "verification": {
+    "receipt_id": "2d6a8a7f48bfe1a285f6d96f9750fc602ba2cfc5ea02fd859e8059de2ee647c0",
+    "source_package_sha256": "5c27d52356589160ca5c8ab1220971dbbfbec50dfa5f389091ce68044cb0932b",
+    "deterministic_regeneration_exact": true,
+    "native_and_vasm_all_independent_owners_exact": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "whole_file_exact": true,
+    "unchanged_incbins": 37,
+    "full_media_gate_calls": 1,
+    "duplicate_standalone_member_verify_calls": 0
+  },
+  "tests": {
+    "passed": 51,
+    "skipped": 1,
+    "seconds": 0.8,
+    "files": [
+      "tests/test_source_worklist.py",
+      "tests/test_source_inventory.py",
+      "tests/test_function_facts.py",
+      "tests/test_copperline_game_reversing_skill.py"
+    ],
+    "skip_reason": "Optional pinned-emulator fixture; COPPERLINE_BINARY not set; no runtime test was requested or run.",
+    "known_baselines_not_rerun": [
+      "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+      "test_raw_address_producer_arithmetic_partial_copy_and_join"
+    ]
+  },
+  "timing": {
+    "candidate_transaction_seconds": 534.9209234360023,
+    "action_preflight_seconds": 9.14451948000351,
+    "candidate_projection_seconds": 476.1115403700096,
+    "candidate_assembly_seconds": 1.7179946780088358,
+    "pre_edit_native_artifact_reused": true,
+    "independent_final_seconds": 531.1815259479918,
+    "reporting_only_native_or_disk_runs": 0
+  },
+  "runtime": {
+    "new_runs": 0,
+    "prior_title_or_meteorite_case_replayed": false,
+    "new_visible_output_claim": false,
+    "global_alias_irq_or_dma_lifetime_claim": false
+  },
+  "remaining": [
+    "No new pause gameplay witness or continuous display-bank preservation claim.",
+    "WORD buffer remains correctly packed primitive data; no new record type was necessary for this bounded naming/lifecycle pass.",
+    "The quarter-turn/inverse pair around galaxy-map preparation remains the next separate source question, not a blocker for this publication."
+  ]
+}

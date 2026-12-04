@@ -850,3 +850,36 @@ reference, semantic byte change or opaque asset is introduced. The current
 source proof is independent; the earlier natural witness remains pinned to its
 executed revision. The normal output export is refreshed only because rendered
 source changed.
+
+
+### Time Stopped background save/restore lifecycle
+
+The optional native work-list trial selected a real paired source unit, not a
+raw-code coverage increase: two already accepted anonymous routines become
+`SaveAndClearTimeStoppedBackground` and `RestoreTimeStoppedBackground`.
+Their 384-byte `timeStoppedBackgroundWords` array retains its native WORD packing.
+The two DBFs prove eight rows and six WORD columns, each containing four plane
+WORDs. Literal plane stride is `$2000`; six two-byte advances plus the final
+`LEA $1C` give a 40-byte destination row pitch.
+
+Save reads only the first destination into that snapshot and clears both
+fixed destinations. Restore writes the same saved words to both. The frame caller
+checks a negative `gTimeStoppedBackgroundState` before the other pause gates,
+restores and clears the state. Under its existing pause/input gates it saves,
+writes state 1, then draws `Time Stopped`. The recognized mode-toggle path writes
+`$FFFF` to request restoration. Zero is the inactive protocol state, not evidence
+that the buffer contents were erased. The snapshot is not a capture of both banks,
+and their previous equality or global runtime lifetime is not inferred.
+
+[The source receipt](../validation/foft-time-stopped-background.json) binds the
+seven normal scoped actions, preserved prior journals and imports, four semantic
+names and three comments. Instruction/data text differs only by those symbols
+and comments. There are no new code entries, manual address overrides or guessed
+allocation owners. [The work-list trial](source-worklist-trial.md) separately
+records its modest lookup benefit and lack of measured speedup.
+
+This closes the local static buffer/state/caller contract. It does not add a
+pause gameplay witness, certify continuous alias/IRQ exclusion or close the wider
+rendering slice. The next bounded unnamed pair is the existing row-1/row-2
+quarter-turn/inverse around galaxy-map frame preparation at runtime `$2D41E` and
+`$2D46E`; their actual matrix role and caller contract must precede naming.

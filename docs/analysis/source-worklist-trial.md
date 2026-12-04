@@ -36,7 +36,7 @@ semantic type is not reported as unclassified bytes.
 The [filtered receipt](../validation/foft-source-worklist-trial.json) pins the
 unchanged stock source revision, retained native snapshot and backend. One cold
 resident-owner setup took 479.67 seconds; both comparison questions then used the
-same warm owner. The baseline startup-display helper at source `$A1A4` required
+same warm owner. The baseline display-background helper at source `$A1A4` required
 inventory, CFG and catalog lookups. The other previously unread helper at source
 `$A1F8` used the joined report and catalog: two logical lookups instead of three.
 Only their addresses and direct-call existence were known beforehand.
