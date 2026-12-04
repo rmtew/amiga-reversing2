@@ -138,8 +138,13 @@
     },
     {
       "path": "amiga_reversing/disasm/disk_set.py",
-      "size": 57256,
-      "sha256": "3b3cb3ccb2974d01f512482d7a5137e149d958c09b8993b24a278ce009fecebd"
+      "size": 57697,
+      "sha256": "105c2bdd6ade4c5f06e24f76441f5b33b47cb7cfc8d22eea67275a02fc0923d0"
+    },
+    {
+      "path": "amiga_reversing/disasm/disk_set_drafts.py",
+      "size": 18794,
+      "sha256": "5c92c7aa6aa382f30a36d338a95ef746fcd0c41333051725dab06ffca58a9f03"
     },
     {
       "path": "amiga_reversing/disasm/disk_set_state.py",
@@ -443,8 +448,8 @@
     },
     {
       "path": "amiga_reversing/disasm/server.py",
-      "size": 195086,
-      "sha256": "d29e61e61f474fd032839209705d0812a73df6e91b1e3522bc4957231af6081d"
+      "size": 196242,
+      "sha256": "91621ae9e3ed4dee778bd6a236d177934fd60734da9679cdb291d2f20ded1e1e"
     },
     {
       "path": "amiga_reversing/disasm/shared_record_fields.py",
@@ -458,8 +463,8 @@
     },
     {
       "path": "amiga_reversing/disasm/source_inventory.py",
-      "size": 15250,
-      "sha256": "66470e3074aa4ad0e6c2127946a5fd12ca2a7ad7952c2105007c53ee032abed7"
+      "size": 19074,
+      "sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710"
     },
     {
       "path": "amiga_reversing/disasm/source_label_identity.py",
@@ -1018,8 +1023,8 @@
     },
     {
       "path": "amiga_reversing/tools/restoration.py",
-      "size": 4800,
-      "sha256": "e19996d682ab6c72191e686fe239bda007574ef919ad7dff8578b8a585678025"
+      "size": 5343,
+      "sha256": "e4eca878229e86097e35d9545dcdd4381b49853ea2820acf4f9fbe3ffda358ff"
     },
     {
       "path": "amiga_reversing/tools/restoration_accounting.py",
@@ -1063,8 +1068,8 @@
     },
     {
       "path": "amiga_reversing/tools/source_inventory.py",
-      "size": 2969,
-      "sha256": "a4c89a24215742f65ee2b125682d36133971ca6832984309443f87903cf44082"
+      "size": 4886,
+      "sha256": "f4c4f54752b416125462490ee50c25728d896eae8ca5acdc221ed633ee1ec6dc"
     },
     {
       "path": "amiga_reversing/tools/starglider2_disk_audio.py",
@@ -3198,8 +3203,8 @@
     },
     {
       "path": "tests/test_copperline_game_reversing_skill.py",
-      "size": 9722,
-      "sha256": "75babe2fadb85f401be8da1be70773a313ba55d1abb183276a8abec8ed60102a"
+      "size": 9792,
+      "sha256": "2992b1e584cb09b7c9063bd35a6680bb2b485389d209982fb36ffc1e78083e98"
     },
     {
       "path": "tests/test_copperline_session_group.py",
@@ -3210,6 +3215,11 @@
       "path": "tests/test_disk_member_artifact_reuse.py",
       "size": 16549,
       "sha256": "c475d319473a10e70f59ab7f2f43b86f6b3187958b2c68a43807f1543b92b460"
+    },
+    {
+      "path": "tests/test_disk_set_drafts.py",
+      "size": 18026,
+      "sha256": "ddbbddf174e55e03be246c9eecdd6dc57f3c9f1b48ba3cb0dba80ea327997f19"
     },
     {
       "path": "tests/test_foft_balance_experiment.py",
@@ -3315,6 +3325,11 @@
       "path": "tests/test_scoped_record_typed_names.py",
       "size": 6416,
       "sha256": "62f868447ff81fb9205aca28416ed0efe6baae6c97a1505b7867ad3541a765c8"
+    },
+    {
+      "path": "tests/test_source_worklist.py",
+      "size": 4077,
+      "sha256": "f2137099279bb5b099b01cbde9a07dd95a76235c3682adf9c9a2432e2c292707"
     },
     {
       "path": "tests/test_typed_index_symbol_compensation.py",
