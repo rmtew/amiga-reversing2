@@ -67,6 +67,8 @@ of this new analysis revision. No new emulator run was needed.
 The body writes projection inputs and pending color; its known callees update
 projection results and shared random state. Accepted point output additionally
 depends on the existing bank and framebuffer contract. The recovered source does not establish continuous count/backup
-preservation against every interrupt, arbitrary bank or other writer. The
-adjacent Fusion receiver at runtime `$29D3C` remains raw and is a distinct next
-source boundary, not admitted by similarity to this one.
+preservation against every interrupt, arbitrary bank or other writer. At this
+checkpoint the adjacent Fusion receiver at runtime `$29D3C` remained raw.
+The subsequent [Fusion source pass](foft-fusion-point-cloud.md) uses its own
+launch/model provenance; this Sand Dispenser witness is not Fusion execution
+evidence.

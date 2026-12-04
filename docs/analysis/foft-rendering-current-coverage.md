@@ -471,3 +471,11 @@ address reference is needed. The generic entry-6 header remains a separate
 write view and is not read by this body. The Fusion sibling, complete writable
 callback provenance, continuous IRQ/alias lifetimes and visible output remain
 separate gaps. See the linked receipt for the final exact source/media gate.
+
+The [distinct Fusion receiver](foft-fusion-point-cloud.md) is now reconstructed
+from its own slot-5 launch/model-field provenance as a reviewed static entry:
+45 instructions / 176 bytes, with random color selection inside each of the 51
+ordinary point attempts. Sand Dispenser's type-4 execution witness is not used
+as Fusion execution evidence. Both Fusion headers and the following untyped
+six-byte gap remain intact. The live Fusion count/row-to-call witness is still
+missing; complete mutable-target, IRQ/alias and visible-output claims remain open.

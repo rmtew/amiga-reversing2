@@ -1,0 +1,205 @@
+{
+  "schema": "foft-fusion-receiver-restoration-v1",
+  "prior_analysis_commit": "0676a8d7bdfd29e8e83f4b5558b655c0db41ab87",
+  "evidence_class": "explicit_static_source_entry_classification",
+  "own_static_provenance": {
+    "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "activation_table_source_offset": 184146,
+    "activation_table_entries": 8,
+    "fusion_activation_slot": 5,
+    "registered_handler_runtime": 187786,
+    "recognized_handler": "TryLaunchFusionProjectile",
+    "handler_source_offset": 185738,
+    "producer_source_key": "s0:0002D600:instruction",
+    "stored_model_runtime": 171324,
+    "reviewed_entry_source_offset": 169276,
+    "state_field_offset": 16,
+    "packed_view_field_offset": 6,
+    "known_copy_source_key": "s0:00029F1A:instruction",
+    "known_near_indirect_call_source_key": "s0:0000E00E:instruction",
+    "valid_row_routing_is_a_condition_not_an_observation": true,
+    "successful_fusion_count_or_callback_observed": false,
+    "new_authored_indirect_edges": 0,
+    "sand_dispenser_runtime_model": 171512,
+    "sand_dispenser_witness_is_fusion_evidence": false,
+    "launch_header_source_span": [
+      169264,
+      169270
+    ],
+    "generic_header_source_span": [
+      169270,
+      169276
+    ]
+  },
+  "source_review": {
+    "prior_revision": "2dcc094051af36d9c4b72d7c6f32e42571402dab655ca42716d646c1684aaee5",
+    "revision": "ccb73b7c583fe582695ebb0188b474dbfba71b3ca2ecab68789e56db8b166f61",
+    "changed_metadata_keys": [
+      "entry_comments",
+      "seeded_code_entrypoints",
+      "seeded_code_labels"
+    ],
+    "source_start": 169276,
+    "first_retained_data_boundary": 169452,
+    "code_bytes": 176,
+    "instructions": 45,
+    "name": "DrawFusionPointCloud",
+    "new_types_or_data_owners": 0,
+    "projected_input_rows": 1,
+    "dbf_initial_word": 50,
+    "point_loop_visits_on_ordinary_completion": 51,
+    "pending_color_mask": 15,
+    "random_calls_per_point_visit": 3,
+    "static_classification_not_runtime_witness": true,
+    "all_existing_types_layouts_imports_and_register_seeds_preserved": true,
+    "prior_journal_prefixes_preserved": true,
+    "other_member_sources_unchanged": true,
+    "unchanged_incbins": 37,
+    "main_source_sha256": "92b7b1c89c93f52be598380ebddc79a069742794209a3dd887ae0d03a086716d",
+    "metadata_sha256": "39f30eba1548a328ef030691f374d6e302cc3bc37327621e90040494faf098e4",
+    "outside_body_instruction_texts_unchanged": 31334
+  },
+  "authored_actions": {
+    "source_point_names": 1,
+    "separate_code_entries": 1,
+    "comments": 2,
+    "forced_ranges_or_register_values": 0,
+    "new_indirect_edges": 0,
+    "new_operand_or_address_references": 0
+  },
+  "source_contract": {
+    "existing_automatic_projection_fields": [
+      "ProjectedVertexRecord_x",
+      "ProjectedVertexRecord_y",
+      "ProjectedVertexRecord_z",
+      "ProjectedVertexRecord_screenX",
+      "ProjectedVertexRecord_screenY"
+    ],
+    "projected_rows": 1,
+    "projection_call_d0": 0,
+    "dbf_initial_word": 50,
+    "ordinary_point_attempts": 51,
+    "random_color_mask": 15,
+    "color_selection_inside_point_loop": true,
+    "random_calls_per_point_visit": 3,
+    "sand_dispenser_fixed_color_byte": 15,
+    "random_angle_mask": 511,
+    "word_table_byte_offsets": [
+      0,
+      1022
+    ],
+    "word_table_read_width": 2,
+    "data_owners_unchanged": true,
+    "fusion_launch_header_source_span": [
+      169264,
+      169270
+    ],
+    "generic_header_source_span": [
+      169270,
+      169276
+    ],
+    "following_data_gap_source_span": [
+      169452,
+      169458
+    ],
+    "headers_read_by_this_body": false,
+    "next_gap_interpreted_or_owned": false,
+    "source_clip": {
+      "x": [
+        27,
+        294
+      ],
+      "y": [
+        16,
+        127
+      ]
+    },
+    "point_attempts_are_not_pixel_stores": true
+  },
+  "runtime": {
+    "new_runs": 0,
+    "fusion_successful_count_observed": false,
+    "fusion_actual_call_or_return_observed": false,
+    "sand_witness_used_as_fusion_proof": false,
+    "minimum_missing_observation": "Successful Fusion charge100 firing: actual post-sound count/A6 row, model store and selected view+6 through actual call/return. No invariant count or arbitrary state injection."
+  },
+  "verification": {
+    "revision": "ccb73b7c583fe582695ebb0188b474dbfba71b3ca2ecab68789e56db8b166f61",
+    "receipt_id": "01947f0724f57753269cee0397188783d1722d8f20d9e1d980f99f6d849e8502",
+    "source_package_sha256": "de0c7f3f64f072e1f39434cf8efe9a00987ea9758b1890a21e63bfc6a7606763",
+    "deterministic_package_regeneration_exact": true,
+    "native_and_vasm_independent_owners_exact": true,
+    "music9_kind": "assembled_owner_slice",
+    "music9_sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "original_media_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "rebuilt_media_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "whole_file_exact": true,
+    "whole_media_gate_runs": 1,
+    "whole_media_gate_retries": 0,
+    "unchanged_incbins": 37
+  },
+  "focused_checks": {
+    "own_activation_slot_from_pinned_member": true,
+    "model_literal_from_accepted_native_instruction": true,
+    "protected_types_layouts_imports_and_journal_prefixes_retained": true,
+    "source_loop_has_three_random_calls_and_color_mask_before_draw": true,
+    "unchanged_outside_instruction_texts": 31334,
+    "unchanged_framework_or_sand_tests_rerun": false,
+    "target_submission_retries": 0,
+    "new_framework_changes": false
+  },
+  "timing": {
+    "initial_warm_inspections_seconds": [
+      10.454533046999131,
+      10.39867167500779
+    ],
+    "post_point_inspections_seconds": [
+      11.972385447996203,
+      9.874430320007377,
+      13.217626996003673
+    ],
+    "stages": {
+      "point": {
+        "wall_seconds": 499.3500399199984,
+        "pre_edit_reused": true,
+        "action_preflight_seconds": 8.655490382996504,
+        "candidate_projection_seconds": 448.08860479800205,
+        "candidate_assembly_seconds": 1.3000597860082053,
+        "candidate_retained": true
+      },
+      "code": {
+        "wall_seconds": 470.4104829879943,
+        "pre_edit_reused": true,
+        "action_preflight_seconds": 11.045137875000364,
+        "candidate_projection_seconds": 414.02273318500374,
+        "candidate_assembly_seconds": 1.483250098011922,
+        "candidate_retained": true
+      }
+    },
+    "independent_final_seconds": 480.7554909360042
+  },
+  "known_baselines_not_changed_or_rerun": [
+    "tests/test_scoped_scalar_arrays.py::test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "tests/test_runtime_address_constants.py::test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ],
+  "limits": [
+    "Source-role classification does not prove a live Fusion launch, actual count or closed callback set.",
+    "Point attempts and random color programming do not establish visible pixels, palette distribution or live Blitter behavior.",
+    "Continuous IRQ/device/alias preservation remains separate."
+  ],
+  "fact_replay": {
+    "target_id": "amiga_raw_foft",
+    "revision": "ccb73b7c583fe582695ebb0188b474dbfba71b3ca2ecab68789e56db8b166f61",
+    "changed_templates": [
+      "targets/amiga_raw_foft/analysis/main.manual_actions.jsonl",
+      "targets/amiga_raw_foft/manifest.json",
+      "targets/amiga_raw_foft/source-package-manifest.json"
+    ],
+    "fact_manifest_sha256": "32f65b30b1db751d36007371aac756481cc8fd2efcff2d73250fdbb252941f96",
+    "fresh_materialization_and_derived_checkpoints_exact": true
+  }
+}

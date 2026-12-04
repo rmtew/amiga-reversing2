@@ -1,5 +1,13 @@
 # Fusion launch and mutable object-effect face data
 
+Current distinction: the later witnessed type-4 model `$29DF8` is the
+[Sand Dispenser](foft-sand-dispenser-point-cloud.md). It does not prove execution
+of Fusion's distinct type-5 model `$29D3C`. The subsequent
+[Fusion receiver reconstruction](foft-fusion-point-cloud.md) uses Fusion's own
+registered launch/model-field provenance for an explicitly reviewed static
+entry; its actual successful count and callback remain unobserved. The earlier
+raw-entry limitations below describe this document's original checkpoint.
+
 The source boundary immediately following the Drone faces is now reconstructed
 through its recognized producers. `TryLaunchFusionProjectile` copies logical
 orientation 0/1/2 from the physically reversed shared spawn tuple at source
@@ -59,7 +67,7 @@ No emulator run or original media/capture publication occurred.
 
 The [receipt](../validation/foft-fusion-effect-data.json) records exact spans,
 input hashes, provenance and measured work. The [native profiling finding](native-analysis-stage-profile.md)
-keeps coarse timings distinct from partial CPU stage counters. Next, the raw
-Fusion `$29D3C` (and neighboring type-4 `$29DF8`) draw boundary still needs a
-supported source entry or qualified receiver proof. Do not manufacture one by
-changing a label or assuming an initialized object count is invariant.
+keeps coarse timings distinct from partial CPU stage counters. At that checkpoint,
+Fusion `$29D3C` and neighboring type-4 `$29DF8` still needed independently supported
+entry interpretations. Later work resolves their source roles separately, as
+linked above, without assuming the initialized object count is invariant.
