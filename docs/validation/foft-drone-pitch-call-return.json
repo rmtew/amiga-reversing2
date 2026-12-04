@@ -1,0 +1,487 @@
+{
+  "schema": "foft-drone-pitch-call-return-v1",
+  "runtime_release": "1.3.0",
+  "runtime_revision": "7647ec33a47186ad7eff1f4ab6267e824fd452a28f4ddadb1f2e7dc984f487ab",
+  "runtime_input_member_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "evidence_origin": "Each fresh process resumes the same unedited authenticated original-media root, then applies the reviewed balance-only edit and normal purchase/departure/activation. Not natural funding or a new cold boot.",
+  "only_host_edit": {
+    "field": "gCreditBalance",
+    "old": 150,
+    "new": 3000,
+    "width": 4
+  },
+  "comparison": [
+    {
+      "status": "ok",
+      "timings": {
+        "scenario_compile_wall_seconds": 487.5973228130024,
+        "emulator_session_wall_seconds": 29.404529639999964
+      },
+      "clean_reload": {
+        "status": "restored",
+        "receipt_sha256": "3b210443dd197685230753fcbec7e46266a8ca51df176a23938a224091fb35c0",
+        "snapshot_sha256": "36c745f89c3af5574cceae1eb62c5b1ba732a5fb499e2a7306c818f92b3785c2",
+        "root_verification": "inherited_from_saved_execution",
+        "reverse_anchor": "after_state_load",
+        "replay_across_load": false,
+        "credit_balance": 150,
+        "guest_memory_writes_after_reload": 0,
+        "snapshot_unchanged": true
+      },
+      "phases": [
+        {
+          "name": "negative_depth_flags",
+          "source_key": "s0:0000DF92:instruction",
+          "pc": 59282,
+          "frame": 2919,
+          "cck": 207441410,
+          "status": "hit",
+          "object_count": 6,
+          "registers": {
+            "d0": 131548,
+            "d1": 32770,
+            "d2": 1836908525,
+            "a0": 59414,
+            "a1": 60214,
+            "a7": 46022,
+            "sr": 8200
+          },
+          "joy_bits": 0,
+          "view_xyz": [
+            0,
+            399,
+            -19
+          ]
+        },
+        {
+          "name": "negative_depth_return",
+          "source_key": "s0:0000E014:instruction",
+          "pc": 59412,
+          "frame": 2919,
+          "cck": 207441416,
+          "status": "hit",
+          "object_count": 6,
+          "registers": {
+            "d0": 131548,
+            "d1": 32770,
+            "d2": 1836908525,
+            "a0": 59414,
+            "a1": 60214,
+            "a7": 46022,
+            "sr": 8200
+          },
+          "joy_bits": 0,
+          "view_xyz": [
+            0,
+            399,
+            -19
+          ]
+        }
+      ]
+    },
+    {
+      "status": "ok",
+      "timings": {
+        "scenario_compile_wall_seconds": 1.375279193998722,
+        "emulator_session_wall_seconds": 30.214087257001665
+      },
+      "clean_reload": {
+        "status": "restored",
+        "receipt_sha256": "3b210443dd197685230753fcbec7e46266a8ca51df176a23938a224091fb35c0",
+        "snapshot_sha256": "36c745f89c3af5574cceae1eb62c5b1ba732a5fb499e2a7306c818f92b3785c2",
+        "root_verification": "inherited_from_saved_execution",
+        "reverse_anchor": "after_state_load",
+        "replay_across_load": false,
+        "credit_balance": 150,
+        "guest_memory_writes_after_reload": 0,
+        "snapshot_unchanged": true
+      },
+      "phases": [
+        {
+          "name": "negative_depth_flags",
+          "source_key": "s0:0000DF92:instruction",
+          "pc": 59282,
+          "frame": 2919,
+          "cck": 207441410,
+          "status": "hit",
+          "object_count": 6,
+          "registers": {
+            "d0": 131548,
+            "d1": 32770,
+            "d2": 1836908525,
+            "a0": 59414,
+            "a1": 60214,
+            "a7": 46022,
+            "sr": 8200
+          },
+          "joy_bits": 0,
+          "view_xyz": [
+            0,
+            399,
+            -19
+          ]
+        },
+        {
+          "name": "negative_depth_return",
+          "source_key": "s0:0000E014:instruction",
+          "pc": 59412,
+          "frame": 2919,
+          "cck": 207441416,
+          "status": "hit",
+          "object_count": 6,
+          "registers": {
+            "d0": 131548,
+            "d1": 32770,
+            "d2": 1836908525,
+            "a0": 59414,
+            "a1": 60214,
+            "a7": 46022,
+            "sr": 8200
+          },
+          "joy_bits": 0,
+          "view_xyz": [
+            0,
+            399,
+            -19
+          ]
+        },
+        {
+          "name": "positive_pitch_increment",
+          "source_key": "s0:0000B99E:instruction",
+          "pc": 49566,
+          "frame": 2928,
+          "cck": 208081932,
+          "status": "hit",
+          "object_count": 6,
+          "registers": {
+            "d0": 3,
+            "d1": 20,
+            "d2": 4294901776,
+            "a0": 64742,
+            "a1": 357872,
+            "a7": 46026,
+            "sr": 8192
+          },
+          "joy_bits": 2,
+          "pitch_increment": 1
+        },
+        {
+          "name": "drone_near_callback",
+          "source_key": "s0:0000E00E:instruction",
+          "pc": 59406,
+          "frame": 2983,
+          "cck": 211993630,
+          "status": "hit",
+          "object_count": 6,
+          "registers": {
+            "d0": 131369,
+            "d1": 0,
+            "d2": 1836843305,
+            "a0": 59414,
+            "a1": 170774,
+            "a7": 45958,
+            "sr": 8201
+          },
+          "joy_bits": 2,
+          "view_xyz": [
+            0,
+            243,
+            297
+          ],
+          "cpu_read": {
+            "pc": 170774,
+            "addr": 170762,
+            "size": 2,
+            "value": 0,
+            "position": {
+              "cck": 211993642,
+              "frame": 2983,
+              "hpos": 158,
+              "seconds": 59.76879552397238,
+              "vpos": 213
+            }
+          },
+          "watch_filter_confirmed": true,
+          "access_payload_match": {
+            "status": "pc_matched",
+            "sample_size": 64,
+            "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+            "payload_offset": "0x29316",
+            "runtime_base": "0x00000800"
+          },
+          "paused_pc_after_access": 170782
+        },
+        {
+          "name": "drone_callback_return",
+          "source_key": "s0:0000E010:instruction",
+          "pc": 59408,
+          "frame": 2983,
+          "cck": 212002893,
+          "status": "hit",
+          "object_count": 6,
+          "registers": {
+            "d0": 65535,
+            "d1": 4276158514,
+            "d2": 96,
+            "a0": 171216,
+            "a1": 89040,
+            "a7": 45958,
+            "sr": 8192
+          },
+          "joy_bits": 2,
+          "first_six_projected_rows": [
+            [
+              -16,
+              250,
+              293,
+              147,
+              -154
+            ],
+            [
+              -16,
+              236,
+              301,
+              147,
+              -136
+            ],
+            [
+              -8,
+              230,
+              306,
+              154,
+              -128
+            ],
+            [
+              -8,
+              243,
+              305,
+              154,
+              -139
+            ],
+            [
+              -8,
+              251,
+              301,
+              154,
+              -149
+            ],
+            [
+              -8,
+              256,
+              288,
+              153,
+              -163
+            ]
+          ]
+        },
+        {
+          "name": "drone_draw_registers_restored",
+          "source_key": "s0:0000E014:instruction",
+          "pc": 59412,
+          "frame": 2983,
+          "cck": 212002963,
+          "status": "hit",
+          "object_count": 6,
+          "registers": {
+            "d0": 131315,
+            "d1": 0,
+            "d2": 1836843305,
+            "a0": 59414,
+            "a1": 170774,
+            "a7": 46022,
+            "sr": 8192
+          },
+          "joy_bits": 2,
+          "view_xyz": [
+            0,
+            243,
+            297
+          ]
+        }
+      ]
+    }
+  ],
+  "saved_frame": {
+    "bytes": 64,
+    "captured_registers_matching_frame": [
+      "d0",
+      "d1",
+      "d2",
+      "d3",
+      "d4",
+      "d5",
+      "d6",
+      "d7",
+      "a0",
+      "a1",
+      "a2",
+      "a3",
+      "a4",
+      "a6",
+      "a7"
+    ],
+    "a5_not_captured_after_restore": true,
+    "sr_not_part_of_movem_frame": true,
+    "d0_at_call": 131369,
+    "d0_restored": 131315,
+    "explanation": "The snapshot precedes the depth load into D0; compare restore to saved frame, not blindly to call-site registers."
+  },
+  "draw_call_interval_cck": 9263,
+  "group_wall_seconds": 568.5018231540016,
+  "fresh_emulator_per_run": true,
+  "native_artifacts_owned": 1,
+  "cheap_authoring_failures": 2,
+  "emulator_retries": 0,
+  "source_reconstruction": {
+    "revision": "dae44344091d573151d6f26f218e908426feae0b9af45e596e8ef7b9750d9a57",
+    "symbol": "DrawDroneModel",
+    "runtime_start": 170774,
+    "runtime_end": 171216,
+    "source_start": 168726,
+    "source_end": 169168,
+    "code_bytes": 442,
+    "rendered_instructions": 117,
+    "face_start": 171216,
+    "face_end": 171312,
+    "face_bytes": 96,
+    "read_prefix": [
+      170762,
+      170768
+    ],
+    "write_prefix": [
+      170768,
+      170774
+    ],
+    "incbins_unchanged": 37,
+    "journal_prefixes_preserved": true,
+    "other_analysis_owners_unchanged": true,
+    "read_prefix_container_name": "droneModelReadAngleWords",
+    "existing_read_prefix_assembly_anchors_preserved": true,
+    "member_native_exact": true,
+    "member_vasm_exact": true,
+    "entry_register_seeds_unchanged": true,
+    "scoped_batch_validation_wall_seconds": 1033.4036711989975,
+    "local_comment_codec_failures_before_submission": 1,
+    "target_submission_retries": 0,
+    "full_gate_local_precheck_corrections": 1,
+    "face_audit": {
+      "views": [
+        {
+          "start_runtime": 171216,
+          "end_runtime": 171312,
+          "face_count": 8,
+          "sha256": "cc5b03497a14fff27eb62ed6cad662b537c8c4543c91f76428f15598069d4737",
+          "record_starts": [
+            171216,
+            171228,
+            171240,
+            171252,
+            171262,
+            171272,
+            171284,
+            171296
+          ],
+          "referenced_projection_offsets": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "vertex_count_histogram": {
+            "4": 5,
+            "3": 2,
+            "6": 1
+          }
+        }
+      ],
+      "unique_physical_records": 8,
+      "covered_spans": [
+        {
+          "start_runtime": 171216,
+          "end_runtime": 171312
+        }
+      ],
+      "covered_bytes": 96,
+      "shared_record_starts": [],
+      "control_flow_or_ownership_inferred": false
+    }
+  },
+  "new_disk_level_proof": true,
+  "limits": [
+    "One staged-funded deployment and normal orientation suffix, not all callback targets, callers, lifetimes or IRQ writers.",
+    "The CPU read identifies actual receiver execution; sampled projected rows do not establish visible hardware output.",
+    "Physical allocation and wider scratch ownership remain unchanged."
+  ],
+  "disk_verification": {
+    "revision": "dae44344091d573151d6f26f218e908426feae0b9af45e596e8ef7b9750d9a57",
+    "receipt_sha256": "2bf5fea15a6d9c22513f2a4ba74a1b6b1242d9acdf4d70ea0d75b764b563e9bb",
+    "members": {
+      "boot": {
+        "bytes": 4000,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "source": "boot.s",
+        "vasm_exact": true
+      },
+      "main": {
+        "bytes": 489472,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "source": "main.s",
+        "vasm_exact": true
+      },
+      "music-5": {
+        "bytes": 29578,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "source": "music-5.s",
+        "vasm_exact": true
+      },
+      "music-9": {
+        "bytes": 50000,
+        "kind": "assembled_owner_slice",
+        "offset": 358400,
+        "owner": "main",
+        "separate_analysis_owner": false,
+        "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50"
+      }
+    },
+    "deterministic_regeneration": {
+      "boot": {
+        "files": 7,
+        "whole_source_package_exact": true
+      },
+      "main": {
+        "files": 41,
+        "whole_source_package_exact": true
+      },
+      "music-5": {
+        "files": 10,
+        "whole_source_package_exact": true
+      }
+    },
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "coverage_complete": true,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "whole_image_exact": true,
+    "image_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "untouched_bytes_preserved": true,
+    "runtime": "not tested",
+    "full_gate_wall_seconds": 508.554048234997
+  },
+  "publication_preflight_corrections": [
+    "A local assertion incorrectly expected a layout container name to replace existing assembly anchors; corrected before verify was called.",
+    "Fact refresh initially used member-local keys; corrected to the existing bundle namespace and complete authenticated member map before any template write."
+  ]
+}

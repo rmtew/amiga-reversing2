@@ -88,6 +88,12 @@ while a measured group is in flight; source fingerprint changes invalidate it.
 - Bound wall seconds, visits and frames independently. Verify source identity
   on each retained canonical stop. Leave a failed guard failed; preserve why it
   stopped and do not quietly continue into later phases.
+- For a raw indirect receiver, stop at the accepted call site and watch a narrow
+  CPU data-read region used by the receiver. Check the access PC and
+  `payload_at_access`, then the canonical return. This establishes sampled
+  execution without first admitting the raw target as code; pointer selection
+  alone does not. The [Drone comparison](../../../docs/runtime/foft-drone-pitch-call-return.md)
+  exercised this path with normal input.
 - For a writer watch, resolve the live base/register-relative address while
   paused; retain the armed ID, filter readback, access PC/address/width/value and
   event position. Remove owned watches on every exit. Run a known writer control

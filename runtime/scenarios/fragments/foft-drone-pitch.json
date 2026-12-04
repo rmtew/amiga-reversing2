@@ -1,0 +1,403 @@
+{
+  "schema": "foft-checked-comparison-suffix-v1",
+  "base_fragment": "runtime/scenarios/fragments/foft-drone-visibility.json",
+  "base_fragment_sha256": "161e67843f911befecf4c590976f3e4abc7ce148195af3bfdeda6c0edfa07c3e",
+  "control_phases": [
+    {
+      "name": "negative_depth_flags",
+      "breakpoint_stable_key": "s0:0000DF92:instruction",
+      "wait_seconds": 30,
+      "max_frames": 128,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 49670,
+            "size": 6
+          },
+          {
+            "address": 67318,
+            "size": 1
+          },
+          {
+            "address": 62198,
+            "size": 6
+          },
+          {
+            "address": 89040,
+            "size": 64
+          },
+          {
+            "base_register": "a0",
+            "offset": 0,
+            "size": 12
+          }
+        ]
+      }
+    },
+    {
+      "name": "negative_depth_return",
+      "breakpoint_stable_key": "s0:0000E014:instruction",
+      "wait_seconds": 30,
+      "max_frames": 128,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 49670,
+            "size": 6
+          },
+          {
+            "address": 67318,
+            "size": 1
+          },
+          {
+            "address": 62198,
+            "size": 6
+          },
+          {
+            "address": 89040,
+            "size": 64
+          },
+          {
+            "base_register": "a0",
+            "offset": 0,
+            "size": 12
+          }
+        ]
+      }
+    }
+  ],
+  "turn_phases": [
+    {
+      "name": "positive_pitch_increment",
+      "breakpoint_stable_key": "s0:0000B99E:instruction",
+      "wait_seconds": 30,
+      "max_frames": 128,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 49670,
+            "size": 6
+          },
+          {
+            "address": 67318,
+            "size": 1
+          },
+          {
+            "address": 62198,
+            "size": 6
+          },
+          {
+            "address": 89040,
+            "size": 64
+          },
+          {
+            "address": 49674,
+            "size": 2,
+            "expect_unsigned_range": [
+              1,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "drone_near_callback",
+      "breakpoint_stable_key": "s0:0000E00E:instruction",
+      "wait_seconds": 30,
+      "max_frames": 128,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 49670,
+            "size": 6
+          },
+          {
+            "address": 67318,
+            "size": 1
+          },
+          {
+            "address": 62198,
+            "size": 6
+          },
+          {
+            "address": 89040,
+            "size": 64
+          },
+          {
+            "base_register": "a0",
+            "offset": 0,
+            "size": 12
+          },
+          {
+            "base_register": "a1",
+            "offset": -12,
+            "size": 12
+          }
+        ]
+      },
+      "occurrences": 256,
+      "until_memory": {
+        "base_register": "a0",
+        "offset": 6,
+        "size": 4,
+        "expect_hex": "00029b16"
+      },
+      "memory_access_watch": {
+        "address": 170762,
+        "length": 12,
+        "engine": "cpu",
+        "access": "read",
+        "wait_seconds": 30,
+        "frames": 2
+      }
+    },
+    {
+      "name": "drone_callback_return",
+      "breakpoint_stable_key": "s0:0000E010:instruction",
+      "wait_seconds": 30,
+      "max_frames": 128,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 49670,
+            "size": 6
+          },
+          {
+            "address": 67318,
+            "size": 1
+          },
+          {
+            "address": 62198,
+            "size": 6
+          },
+          {
+            "address": 89040,
+            "size": 64
+          },
+          {
+            "base_register": "a7",
+            "offset": 0,
+            "size": 64
+          }
+        ]
+      }
+    },
+    {
+      "name": "drone_draw_registers_restored",
+      "breakpoint_stable_key": "s0:0000E014:instruction",
+      "wait_seconds": 30,
+      "max_frames": 128,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 49670,
+            "size": 6
+          },
+          {
+            "address": 67318,
+            "size": 1
+          },
+          {
+            "address": 62198,
+            "size": 6
+          },
+          {
+            "address": 89040,
+            "size": 64
+          },
+          {
+            "base_register": "a0",
+            "offset": 0,
+            "size": 12
+          }
+        ]
+      }
+    }
+  ],
+  "turn_input": {
+    "after_phase": "negative_depth_return",
+    "control": "port1 down",
+    "release_after_phase": "drone_near_callback"
+  }
+}

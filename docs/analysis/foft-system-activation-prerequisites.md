@@ -1,5 +1,12 @@
 # Selected-system activation and the next auxiliary model
 
+Follow-up, 2026-12-04: this is the earlier prerequisite audit. The
+[normal-stick comparison](../runtime/foft-drone-pitch-call-return.md) now records
+an actual `$29B16` data read and return after the balance-staged purchase, and
+checked Restore reconstructs that receiver as `DrawDroneModel`. The empty-start
+negative result below remains valid for its original state; natural funding,
+all callback bounds and hardware visibility remain separate questions.
+
 This is a source-to-trigger check for `TryDeploySystemType6` (`$2DE5E`) and
 its stored model address `$29B16`. The raw model remains unadmitted. The
 previous ordinary object's face/edge reconstruction is complete and is not
