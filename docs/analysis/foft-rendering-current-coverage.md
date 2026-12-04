@@ -554,3 +554,17 @@ including the original first-angle subtract arm's missing readiness OR. The
 frozen pass count, category/model restriction, packed action, displacement and
 later effect gates remain explicit. This is static reconstruction, not a new
 proximity or effect witness; no historical checkpoint is rebound.
+
+### Meteorite model body restored
+
+The [meteorite model pass](foft-meteorite-model.md) admits the producer-backed
+`$296FE` entry through normal scoped Restore and reconstructs its 186-instruction,
+706-byte body. Its actual entry-minus-twelve angle view is separate from the
+generic entry-minus-six header. Sixteen complete XYZ rows feed the existing
+projection helper and a tail dispatch over 21 bounded faces (14 triangles and
+7 quads); six trailing bytes and the distinct `$29AA6` callback remain separate.
+This closes an unclassified model-to-projection/raster source chain, not natural
+meteorite reachability, mission progress, mutable count bounds or live header/
+IRQ preservation. The eight-record/count-plus-seven producer is unchanged.
+The nearby `$29AA6` raw callback has an existing model-store writer and remains
+a concrete source candidate; the qualified-short-proximity live gate is parked.

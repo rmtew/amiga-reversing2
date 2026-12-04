@@ -1,0 +1,202 @@
+{
+  "schema": "foft-meteorite-model-restoration-v1",
+  "analysis_preimage_commit": "fa3e9f181145851a834bcf6c39d698d8c1c794dd",
+  "evidence_class": "static_entry_provenance_native_body_and_bounded_geometry",
+  "source": {
+    "prior_revision": "e36f1762b8bb2f18f7498e00e306f91fd7c854fe2978b05221b3d566c7e540b3",
+    "revision": "563837a32b399325cf0f1ec7f1fd5f7d4bbd0347a53e032e499024b1b957cc9d",
+    "changed_metadata_keys": [
+      "seeded_code_entrypoints",
+      "seeded_entities",
+      "entry_comments"
+    ],
+    "runtime_entry": 169726,
+    "source_entry": 167678,
+    "native_instruction_lines_in_model": 186,
+    "code_bytes": 706,
+    "face_bytes": 224,
+    "faces": 21,
+    "projection_rows": 16,
+    "orientation_read_advance_runtime": [
+      169714,
+      169716,
+      169718
+    ],
+    "generic_header_runtime": [
+      169720,
+      169726
+    ],
+    "trailing_bytes_kept_separate": 6,
+    "old_instruction_text_outside_body_unchanged_after_entry_rename": true,
+    "prior_journal_prefixes_preserved": true,
+    "other_members_types_layouts_imports_register_seeds_preserved": true,
+    "unchanged_incbins": 37,
+    "source_package_sha256": "30111e29f13f41a7877e23a3eafb8d87a4585985bd59b14517546763f6270a5a",
+    "all_previous_comments_preserved": true,
+    "current_entry_comments": 1
+  },
+  "entry_provenance": {
+    "producer": "PopulateMeteoriteMissionRecords",
+    "runtime_target": 169726,
+    "field": "state+16",
+    "category": 11,
+    "physical_records_written": 8,
+    "later_count_increment": 7,
+    "count_discrepancy_preserved": true
+  },
+  "body_contract": {
+    "instructions": 186,
+    "code_bytes": 706,
+    "read_advanced_orientation_start_runtime": 169714,
+    "generic_header_start_runtime": 169720,
+    "distinct_views": true,
+    "increments": [
+      5,
+      10,
+      7
+    ],
+    "angle_mask": 511,
+    "xyz_rows": 16,
+    "projection_stride": 10,
+    "last_projection_offset": 150,
+    "face_count_minus_one": 20,
+    "face_stream_start_runtime": 170432,
+    "face_stream_end_runtime": 170656,
+    "face_histogram": {
+      "triangles": 14,
+      "quads": 7
+    },
+    "trailing_bytes_uninterpreted": 6
+  },
+  "face_audit": {
+    "views": [
+      {
+        "start_runtime": 170432,
+        "end_runtime": 170656,
+        "face_count": 21,
+        "sha256": "716c96bc5d5c712547fdd70b1c0153f5c82213fb14d4b6e4938d0de379ef1ef5",
+        "record_starts": [
+          170432,
+          170442,
+          170452,
+          170462,
+          170472,
+          170482,
+          170492,
+          170502,
+          170512,
+          170522,
+          170532,
+          170542,
+          170552,
+          170562,
+          170572,
+          170584,
+          170596,
+          170608,
+          170620,
+          170632,
+          170644
+        ],
+        "referenced_projection_offsets": [
+          0,
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70,
+          80,
+          90,
+          100,
+          110,
+          120,
+          130,
+          140,
+          150
+        ],
+        "vertex_count_histogram": {
+          "3": 14,
+          "4": 7
+        }
+      }
+    ],
+    "unique_physical_records": 21,
+    "covered_spans": [
+      {
+        "start_runtime": 170432,
+        "end_runtime": 170656
+      }
+    ],
+    "covered_bytes": 224,
+    "shared_record_starts": [],
+    "control_flow_or_ownership_inferred": false
+  },
+  "runtime": {
+    "new_runs": 0,
+    "new_meteorite_callback_observed": false,
+    "proximity_or_expiry_replayed": false,
+    "limits": [
+      "natural callback selection",
+      "mutable count and row bounds",
+      "read-view initialization and competing writers",
+      "header freshness and IRQ/device domains",
+      "visibility and mission progress"
+    ]
+  },
+  "preflight": {
+    "exact_current_catalog_contexts": true,
+    "label_data_shapes_and_owner_checked": true,
+    "catalog_parameters_and_comment_codec_checked": true,
+    "failed_target_requests": 0
+  },
+  "source_review_correction": {
+    "description": "Native review proved entry-12 reads rather than entry-6. The instruction-row correction was additive to the data-row annotation; normal journal undo removes that obsolete comment. The final revision has exactly one correct entry comment, and its intermediate gate receipt is not reused.",
+    "comment_projection": {
+      "eligible": false,
+      "used": false
+    },
+    "obsolete_data_row_comment_undone_by_action_id": true,
+    "intermediate_gate_not_reused_as_final": true
+  },
+  "tests": {
+    "scoped_code_entry_and_projected_face_audit": 36,
+    "known_baselines_not_rerun": [
+      "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+      "test_raw_address_producer_arithmetic_partial_copy_and_join"
+    ]
+  },
+  "verification": {
+    "receipt_id": "af1c2bb0f668b2c5f4f8273543d77f9cb6bbac128f35ec1901b49cd50c62dbd8",
+    "source_package_sha256": "30111e29f13f41a7877e23a3eafb8d87a4585985bd59b14517546763f6270a5a",
+    "deterministic_regeneration_exact": true,
+    "native_vasm_all_owners": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "whole_file_exact": true,
+    "unchanged_incbins": 37,
+    "full_gate_calls": 2,
+    "final_revision_gate_calls": 1,
+    "fresh_fact_materialization_exact": true
+  },
+  "timing": {
+    "first_native_inspection_seconds": 487.17967585800216,
+    "second_inspection_seconds": 10.377127451996785,
+    "accepted_body_seconds": 593.756261167,
+    "candidate_projection_seconds": 532.097321460009,
+    "candidate_assembly_seconds": 1.60067771699687,
+    "necessary_comment_correction_seconds": 540.2859842649923,
+    "obsolete_comment_undo_seconds_including_lock_wait": 916.2969496179867,
+    "undo_candidate_projection_seconds": 576.8143279859942,
+    "undo_assembly_seconds": 1.6411681930039776,
+    "intermediate_gate_seconds": 480.61055015299644,
+    "independent_final_seconds": 575.6784315120021,
+    "focused_tests_seconds": 7.08,
+    "new_benchmarks": 0
+  }
+}

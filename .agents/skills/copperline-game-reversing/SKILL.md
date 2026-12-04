@@ -242,3 +242,10 @@ access or journal mutation, retained preimage reuse after correction, and
 unchanged member authentication. This narrow early refusal does not replace
 exact native context checking or alter failed-mutation cleanup. Still compare
 every proposed context with its pinned inspection before sending the batch.
+
+When admitting a raw body, separate producer-proven entry facts from contracts
+that still need decoded operand review. After a data-to-instruction change,
+check all rendered comments and their authored IDs: `comment.edit` is additive,
+and row kind is part of its identity. Editing at the same offset can create a
+second comment. Undo an obsolete annotation by its original history action,
+then verify that only the intended comment remains before the final gate.
