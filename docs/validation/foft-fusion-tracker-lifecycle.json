@@ -1,0 +1,117 @@
+{
+  "schema": "foft-fusion-tracker-lifecycle-v1",
+  "analysis_preimage_commit": "480ca30886449639d68997b210bcb0c281eac6c1",
+  "member_revision": "ccb73b7c583fe582695ebb0188b474dbfba71b3ca2ecab68789e56db8b166f61",
+  "member_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "evidence_class": "edited_state_experiment",
+  "natural_reachability_admissible": false,
+  "original_media_admission": false,
+  "only_host_edit": {
+    "field": "gCreditBalance",
+    "width_bytes": 4,
+    "old": 150,
+    "new": 4040
+  },
+  "launch": {
+    "count_loaded": 5,
+    "row": "0x4e87c",
+    "model": "0x29d3c"
+  },
+  "first_update": {
+    "source_key": "s0:0002DEFA:instruction",
+    "runtime_pc": "0x2e6fa",
+    "slots": [
+      1,
+      0,
+      5
+    ],
+    "recharge_countdown_before": 11,
+    "recharge_countdown_after": 10,
+    "recharge_tick": false,
+    "grade": 1,
+    "lifetime_before": 200,
+    "lifetime_after": 200,
+    "tracker_address_matches_launch_row": true,
+    "scan_a0": "0x4e87c",
+    "scan_a1": "0x4e818",
+    "live_count": 6,
+    "scan_d7_word": 5,
+    "scan_d6_word": 0,
+    "scan_tracker_origins": [
+      2594,
+      200,
+      26336
+    ],
+    "scan_first_state_origins": [
+      2591,
+      203,
+      26335
+    ],
+    "first_origin_equality_input": false,
+    "stack_return_address": "0x2dfe2"
+  },
+  "outcome": {
+    "kind": "bounded_no_active_clear",
+    "termination": "frame_budget_completed_no_access",
+    "frames_budget": 600,
+    "active_word_at_endpoint": 65280,
+    "lifetime_at_endpoint": 193,
+    "count_at_endpoint": 6,
+    "start_frame": 2912,
+    "stop_frame": 3512,
+    "tracker_address_at_endpoint": "0x4e87c",
+    "charge_at_endpoint": 7
+  },
+  "clean_control": {
+    "fresh_process_preceded_staged_run": true,
+    "status": "ok",
+    "post_experiment_reload": {
+      "status": "restored",
+      "receipt_sha256": "9583b23266754d5a4b68b76db40a6413b9f9df5699fa203c952fa1a77cf8d050",
+      "snapshot_sha256": "5dc6c7a8221976a2be57d2e941e9211bfaf8eea8e7639c5f65820e1e225aec67",
+      "root_verification": "inherited_from_saved_execution",
+      "reverse_anchor": "after_state_load",
+      "replay_across_load": false,
+      "credit_balance": 150,
+      "guest_memory_writes_after_reload": 0,
+      "snapshot_unchanged": true
+    }
+  },
+  "timings": [
+    {
+      "scenario_compile_wall_seconds": 506.3950440240005,
+      "emulator_session_wall_seconds": 5.664073555992218
+    },
+    {
+      "scenario_compile_wall_seconds": 1.200372023988166,
+      "emulator_session_wall_seconds": 32.36683292100497
+    }
+  ],
+  "group_wall_seconds": 561.636414787994,
+  "source_inspection_seconds": 484.13844513799995,
+  "return_anchor_inspection_seconds": 11.598926888007554,
+  "native_execution_retries": 0,
+  "recipe_fragment_sha256": "47cc771f5a5ad187ccae9ea9de4d05a370878f2d543e1cfece4d8079f07c7659",
+  "composed_scenario_sha256": "7708ee07cef11602418974bd93f1e847efe676ef9398c4f25a9fdcd51470df80",
+  "limits": [
+    "One staged-funding launch; no natural earned-funds claim.",
+    "No callback replay, global tracker/alias lifetime, visibility or source-built parity claim.",
+    "No changed target facts, assembly, payload, assets or export; no repeated native/vasm/disk gate.",
+    "No CPU write to this active WORD in the armed interval; other engines and other fields are not covered.",
+    "The first origin mismatch is a captured predicate input, not a separately traced branch.",
+    "Lifetime 200 to 193 and charge 0 to 7 are endpoints, not seven individually captured recharge ticks."
+  ],
+  "watch_filter_confirmed": true,
+  "watch_start_cck": 206944322,
+  "watch_stop_cck": 249535130,
+  "ordinary_update_return_observed": false,
+  "canonical_scenario_status": "incomplete",
+  "test": {
+    "path": "tests/test_foft_fusion_tracker_recipe.py",
+    "passed": 1,
+    "seconds": 0.57
+  },
+  "cheap_preflight_corrections": 1,
+  "cheap_preflight_correction": "The preflight initially disallowed all watched expectations, including the unchanged purchase price. Narrowed the check to changing fields before native preparation; probe declaration unchanged.",
+  "interpretation": "bounded_negative_removal_observation"
+}

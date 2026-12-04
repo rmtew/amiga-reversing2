@@ -1,0 +1,278 @@
+{
+  "schema": "foft-checked-comparison-suffix-v1",
+  "base_recipe": "runtime/scenarios/foft-staged-fusion-launch-call-return.json",
+  "base_recipe_sha256": "97d25874e7ac7a8c73ff992c8a9f1a79a06315dc9e762a2e72cef576255e6fe6",
+  "retain_through_phase": "fusion_dispatch_return",
+  "input_policy": "retain_only_events_whose_both_endpoints_survive",
+  "scenario_identifier": "foft-fusion-first-tracker-update-v1",
+  "description": "Existing Fusion-only 4040-credit funding fork and normal launch, then first system update/scan and one 600-frame CPU write watch over its active WORD. No callback replay, pitch input, object/count/tracker edit or timer forcing.",
+  "phases": [
+    {
+      "name": "fusion_first_system_update",
+      "breakpoint_stable_key": "s0:0002DEFA:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 190602,
+            "size": 2
+          },
+          {
+            "address": 320246,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 321560,
+            "size": 20
+          },
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "base_register": "a7",
+            "offset": 0,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_first_active_test",
+      "breakpoint_stable_key": "s0:0002DF52:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 190602,
+            "size": 2
+          },
+          {
+            "address": 320246,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 321560,
+            "size": 20
+          },
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 320380,
+            "size": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_first_scan_and_removal_watch",
+      "breakpoint_stable_key": "s0:0002DF72:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 190602,
+            "size": 2
+          },
+          {
+            "address": 320246,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 321560,
+            "size": 20
+          },
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "base_register": "a0",
+            "offset": 0,
+            "size": 20
+          },
+          {
+            "base_register": "a1",
+            "offset": 0,
+            "size": 20
+          }
+        ]
+      },
+      "memory_access_watch": {
+        "address": 187996,
+        "length": 2,
+        "access": "write",
+        "engine": "cpu",
+        "frames": 600,
+        "wait_seconds": 120
+      }
+    },
+    {
+      "name": "fusion_tracker_update_return",
+      "breakpoint_stable_key": "s0:0002D7E2:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 190602,
+            "size": 2
+          },
+          {
+            "address": 320246,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 321560,
+            "size": 20
+          },
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 320380,
+            "size": 1
+          }
+        ]
+      }
+    }
+  ]
+}

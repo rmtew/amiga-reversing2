@@ -98,3 +98,8 @@ ordinary return. Funding alone is staged 150→4,040; no object or callback is
 injected. This supersedes the historical unobserved status above only for the
 sampled chain. It does not change source bytes, establish natural funding,
 visible output or general callback/IRQ lifetime bounds.
+
+The [subsequent tracker pass](../runtime/foft-fusion-tracker-lifecycle.md) now
+links this launch to the first ordinary update and bounds the two removal paths.
+It observes no active-word CPU write in 600 frames and leaves the actual removal
+transition explicitly open; source-only lifetime 200 is not 200 frames.

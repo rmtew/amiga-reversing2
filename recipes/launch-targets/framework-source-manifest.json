@@ -1472,6 +1472,11 @@
       "sha256": "161e67843f911befecf4c590976f3e4abc7ce148195af3bfdeda6c0edfa07c3e"
     },
     {
+      "path": "runtime/scenarios/fragments/foft-fusion-tracker.json",
+      "size": 5835,
+      "sha256": "47cc771f5a5ad187ccae9ea9de4d05a370878f2d543e1cfece4d8079f07c7659"
+    },
+    {
       "path": "runtime/scenarios/fragments/foft-type4-pitch.json",
       "size": 9591,
       "sha256": "4dea3ec9fb8f06c7a5dc4d322eca8253c33e2698df053fbc1fc0d7eddb57a5ba"
@@ -3220,6 +3225,11 @@
       "path": "tests/test_foft_fusion_runtime_recipe.py",
       "size": 3055,
       "sha256": "d52d5e10531b5faf8c4f52963708b3467f1924996d01870f8724fee1cbc8446c"
+    },
+    {
+      "path": "tests/test_foft_fusion_tracker_recipe.py",
+      "size": 2591,
+      "sha256": "7a87177fa2438c98fc5a39f61305377375956b8333618dcedb019b6284fce36f"
     },
     {
       "path": "tests/test_foft_original_media_prefix.py",

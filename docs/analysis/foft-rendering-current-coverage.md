@@ -491,3 +491,17 @@ clean control pass. It is separate from type-4 Sand Dispenser evidence; the view
 was already eligible before any demonstrated pitch change. No source/export or
 asset changes occur. General mutable-target/IRQ/alias bounds and visible output
 remain open; the nearest concrete follow-up is Fusion tracker update/removal.
+
+### Fusion tracker first-update ownership and bounded removal gap
+
+The [tracker lifecycle pass](../runtime/foft-fusion-tracker-lifecycle.md) follows
+the same launched row into the first ordinary type-5 update: saved pointer
+`$4E87C`, stack return `$2DFE2`, countdown 11→10, lifetime 200, and first scan
+A0=`$4E87C` / held A1=`$4E818`, live count six. The first origin-equality input
+differs. A filter-confirmed 600-frame CPU watch sees no write to the active WORD;
+endpoint lifetime is 193, so removal is not witnessed. Source distinguishes
+saved-row expiry from current-A0 proximity marking, held-A1 category writes
+and D6-selected action/removal storage. The exact remaining live edge is the
+actual `$2E740→$2E74C` expiry or `$2E7DC→$2E7E2` proximity transition, with its
+receiver and predicate inputs. No arbitrary wait extension, callback replay,
+new source/export or global pointer-lifetime claim is made.
