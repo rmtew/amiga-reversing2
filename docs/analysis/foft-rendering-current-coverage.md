@@ -530,3 +530,16 @@ Restore and independently exact-built/reinserted. There is no retained
 post-expiry checkpoint, no repeat of 201 visits and no new live reuse claim.
 The remaining live edge is the actual next scan/overwrite of $4E87C, with writer,
 source row, count and mode identified rather than inferred from count alone.
+
+### Fusion proximity receiver chain restored
+
+The [proximity source pass](foft-fusion-proximity-source.md) names the whole
+comparison-to-hit handling chain and keeps four receivers distinct: advancing
+cursor state, fixed first-state category, D6-indexed action and D6-indexed
+bookkeeping state. Signed WORD side/debit/remainder behavior and conditional
+next motion selection are explicit. Eight existing labels and one existing
+comment change; no new code/type/seed/target admission occurs. Independent
+native/vasm, all five placements and unchanged 37 assets pass. There is no
+eligible short proximity checkpoint, no new hit witness and no expiry replay.
+The exact previous comment fallback is documented as single-edit Python and
+native-plan contracts; no guard or caching rewrite is made.

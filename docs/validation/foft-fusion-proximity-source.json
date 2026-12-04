@@ -1,0 +1,157 @@
+{
+  "schema": "foft-fusion-proximity-source-v1",
+  "analysis_preimage_commit": "c5e57ccb6666e4fc1d86e4b7a7a029194296ac03",
+  "evidence_class": "static_proximity_control_and_receiver_reconstruction",
+  "prior_revision": "81c21760ae28ba05562f0584029fa9184cc1d171ab4b3105a8deadcad898c2cb",
+  "revision": "b3d2f12fa9365a88ca628e3355e28b0a5f7debe4ba5cd52bbe0f809eb73b3328",
+  "member_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "source_changes": {
+    "existing_branch_labels_named": 8,
+    "label_map": [
+      [
+        190300,
+        "FusionBeginProximityScan"
+      ],
+      [
+        190322,
+        "FusionCompareCursorAgainstFirstState"
+      ],
+      [
+        190454,
+        "FusionCheckFirstStateCategoryOne"
+      ],
+      [
+        190466,
+        "FusionSelectIndexedActionRecord"
+      ],
+      [
+        190510,
+        "FusionDebitPoolBySignedSide"
+      ],
+      [
+        190558,
+        "FusionApplyNegativePoolRemainder"
+      ],
+      [
+        190578,
+        "FusionAdvanceProximityCursor"
+      ],
+      [
+        190600,
+        "FusionHitHandlingReturn"
+      ]
+    ],
+    "existing_comment_text_edits": 1,
+    "new_code_admissions": 0,
+    "all_types_layouts_imports_and_register_seeds_preserved": true,
+    "prior_journal_prefixes_preserved": true,
+    "instruction_and_data_text_unchanged_after_symbol_substitution": true,
+    "other_member_sources_unchanged": true,
+    "unchanged_incbins": 37
+  },
+  "receiver_relations": {
+    "R": "saved tracker state address",
+    "B": "first physical state root",
+    "k": "misses taken in this direct comparison loop",
+    "matched_cursor": "R + 20*k",
+    "first_category_receiver": "B",
+    "action_receiver": "action_root + sign16(low16(20*k))",
+    "conditional_bookkeeping_state": "B + sign16(low16(20*k))",
+    "tracker_active_cleared_on_match": true,
+    "first_category_updates": {
+      "7": 0,
+      "1": 3
+    },
+    "action_special_tests_use_original_category": true,
+    "negative_side_action_pool_offset": 0,
+    "nonnegative_side_action_pool_offset": 2,
+    "reserve_word_offset": 6,
+    "debit": "low16(grade << 5), original WORD/sign behavior retained",
+    "only_negative_pool_remainder_reaches_reserve": true,
+    "next_motion_selection_conditional": {
+      "category0": "ObjectMotionSteerToReference",
+      "category3": "ObjectMotionTurnCategory3",
+      "requires": "marker remains zero and ordinary dispatch reaches this row"
+    }
+  },
+  "runtime": {
+    "new_runs": 0,
+    "new_proximity_hit_observed": false,
+    "expiry_replayed": false,
+    "checkpoint_rebound": false,
+    "short_checkpoint_problem": "Known Fusion docked and historical flight roots bind older member revisions; no qualified short proximity state in the established local setup.",
+    "minimum_missing": "Matching origins/local WORD predicate with cursor/first-state/D6 recorded, then actual row/category/action effects and return."
+  },
+  "previous_comment_batch_fallback": {
+    "old_actions": 3,
+    "old_profile": {
+      "eligible": false,
+      "used": false
+    },
+    "reason": "multiple edits; single-edit retention and projection contracts",
+    "moved_anchors": false,
+    "provenance_changed": false,
+    "layers": [
+      "disk_member_artifacts.existing_authored_comment_edit requires len(prepared)==1",
+      "CListingArtifact.comment_projection_payload requires len(changes)==1",
+      "native comment_projection_json_alloc accepts one section/offset/before/after and replaces one frozen-plan row"
+    ],
+    "new_benchmarks": 0,
+    "code_or_guard_changes": false,
+    "why_not_trivial": "Native multi-row projection and exact compiled-policy/provenance parity are required; separate single-edit packages do not safely compose."
+  },
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "receipt_id": "ff53964c9bded2be4f16535891dadb1a6eb6152fe0ff7bc33c0bf0723ce47ac9",
+    "revision": "b3d2f12fa9365a88ca628e3355e28b0a5f7debe4ba5cd52bbe0f809eb73b3328",
+    "source_package_sha256": "0e03c89db3f5a725d919bc580d42a08cd12fc41f13f91cd0504f1f4ffe6541d6",
+    "deterministic_regeneration_exact": true,
+    "native_vasm_all_owners": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "whole_file_exact": true,
+    "full_gate_calls": 1,
+    "full_gate_retries": 0,
+    "fresh_fact_materialization_exact": true
+  },
+  "timing": {
+    "inspection_server_operation_seconds": [
+      9.812975343011203,
+      9.397695681996993,
+      9.908272197004408,
+      9.441422344985767,
+      9.16634395699657,
+      10.821211287999176,
+      10.55666933300381,
+      10.712469170000986,
+      8.689580232996377
+    ],
+    "accepted_validation_wall_seconds": 999.217964623007,
+    "cold_pre_edit_native_seconds": 472.4567225990031,
+    "candidate_projection_seconds": 466.9478212319955,
+    "candidate_assembly_seconds": 1.5283063109964132,
+    "independent_final_wall_seconds": 463.9514944659895,
+    "new_benchmark_runs": 0
+  },
+  "request_correction": {
+    "rejected_target_requests": 1,
+    "reason": "Used command preview context with extra element_kind:null instead of exact inspection context",
+    "target_state_changed_by_rejection": false,
+    "actual_revision_checked_before_resubmit": true,
+    "corrected_context_from_same_pinned_inspections": true,
+    "rejected_request_seconds_estimate": 10.959,
+    "estimate_method": "same-host request/log file modification timestamps",
+    "consequence": "Failed request released retained preimage; corrected preflight rebuilt it. No validation check disabled."
+  },
+  "cheap_preflight_corrections": [
+    "Comment shortened to satisfy existing191-byte native codec limit before RPC."
+  ],
+  "known_baselines_not_rerun": [
+    "tests/test_scoped_scalar_arrays.py::test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "tests/test_runtime_address_constants.py::test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ]
+}

@@ -224,3 +224,14 @@ another same-PC phase could step past the very write being investigated.
 Keep changing fields factual in the shared pre/post-watch capture, and preserve
 the earlier bounded negative as a separate result. This is an observation
 workflow, not permission to rebind stale checkpoints or introduce a state edit.
+
+### Preserve the scoped inspection context
+
+Submit `inspection["context"]` unchanged for a scoped edit. A command's preview
+`target_context` can contain display-only `element_kind: null`; forwarding it
+fails exact context equality. After a refusal, verify the actual revision and
+journal before using saved inspections; changed revisions require reinspection.
+The [proximity source pass](../../../docs/analysis/foft-fusion-proximity-source.md)
+confirmed that a refusal can release the resident preimage and make corrected
+preflight cold. A cheap exact-context check prevents that whole repeated setup;
+it does not replace the server's ownership/revision validation.

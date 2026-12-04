@@ -113,3 +113,7 @@ The [marked-row storage pass](foft-fusion-storage-ownership.md) now distinguishe
 view rejection and motion suppression from state compaction or free-list reuse.
 The next append is count-indexed; actual post-expiry overwrite remains outside
 the retained runtime evidence. Only three existing source comments change.
+
+The [separate proximity control pass](foft-fusion-proximity-source.md) restores
+the branch/receiver chain without treating expiry as a hit witness. Its fixed
+first-state and indexed action/bookkeeping effects remain source-conditional.
