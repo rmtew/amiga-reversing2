@@ -422,3 +422,18 @@ mask. This closes a static source contract; it does not close raw Fusion/type-4
 admission, palette/visibility, live draw-bank ownership or IRQ alias lifetimes.
 The precise first missing Fusion/type-4 edge remains the bounded count-derived
 producer row and callback transport to the actual indirect call.
+
+## Face-style lookup to four-plane color controls
+
+The [polygon color-program pass](foft-polygon-color-program.md) exposes all 64
+WORD roles in the existing sixteen `PolygonPlaneControls` records, preserving
+their type, binding identity and primitive-array provenance. The existing
+32-entry face-style lookup is reused and named for its color mapping. The
+source selector's AND 15 and three WORD doubles keep all 65,536 input patterns
+within the 128-byte control owner; this does not bound the earlier face-style
+lookup. A bounded data audit checks 512 mask/background/color minterm cases
+against parsed NDK constants and the recognized reader sequence. Live Blitter
+quiescence and palette visibility remain outside that proof. The finite
+Fusion/type-4 pass stopped at the actual successful-launch count and row/copy/
+reload lineage: no retained qualified activation provides that witness, and no
+raw model entry or synthetic reachability is substituted.

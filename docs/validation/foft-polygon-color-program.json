@@ -1,0 +1,213 @@
+{
+  "schema": "foft-polygon-color-program-validation-v1",
+  "prior_revision": "06d4611731676944ebffd7c7f1b6a37c96901f3f185c72035335b0b96ae72af3",
+  "revision": "4cd293d7b37199f7ceed03cae9bc0ff134658d30f0a5a917b3d1bd410f711141",
+  "normal_scoped_actions": 6,
+  "source_review": {
+    "prior_revision": "06d4611731676944ebffd7c7f1b6a37c96901f3f185c72035335b0b96ae72af3",
+    "revision": "4cd293d7b37199f7ceed03cae9bc0ff134658d30f0a5a917b3d1bd410f711141",
+    "changed_metadata_keys": [
+      "data_block_layouts",
+      "entry_comments",
+      "seeded_code_labels",
+      "seeded_entities"
+    ],
+    "new_types": 0,
+    "new_owners": 0,
+    "existing_control_records": 16,
+    "newly_presented_word_fields": 64,
+    "existing_style_entries": 32,
+    "old_binding_identity_and_provenance_preserved": true,
+    "record_declaration_action_advanced": {
+      "from": "manual-a215b506cc7644b2be637f63e999bd5b",
+      "to": "manual-eae29d03c34148708ede49bdf2d85c96",
+      "matches_new_journal_action": true
+    },
+    "all_other_types_and_layouts_preserved": true,
+    "instruction_texts_equal_after_explicit_label_rename": true,
+    "instruction_text_count": 31291,
+    "journal_prefixes_and_import_preserved": true,
+    "other_member_sources_unchanged": true,
+    "unchanged_incbin_assets": 37,
+    "metadata_sha256": "9d91cb67ad98a8af126fbf83c18b31faade6b03ec6f5b081dbf59995cdb7f25d",
+    "main_source_sha256": "6da35c6450cb6b3ad57e1d5be0b25967ad61ade2c3fb82780aa71a2a266d9e83",
+    "data_audit_seconds": 0.10556006200204138
+  },
+  "data_and_reader_audit": {
+    "schema": "foft-polygon-color-data-audit-v1",
+    "main_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "source_spans": {
+      "style_map": [
+        102592,
+        102656
+      ],
+      "controls": [
+        97534,
+        97662
+      ]
+    },
+    "existing_layout_ids": [
+      "foft-collection-ship_word_lookup",
+      "catalog-633c46f9c37b4c789bd4d1b37614b1bc"
+    ],
+    "style_entries": 32,
+    "initial_color_min": 0,
+    "initial_color_max": 15,
+    "effect_style_initial_colors": {
+      "6": 3,
+      "16": 8,
+      "27": 14,
+      "30": 13
+    },
+    "record_field_presentation": true,
+    "selector_arithmetic": {
+      "input_word_patterns": 65536,
+      "row_offsets": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        40,
+        48,
+        56,
+        64,
+        72,
+        80,
+        88,
+        96,
+        104,
+        112,
+        120
+      ],
+      "four_word_read_envelope": [
+        0,
+        128
+      ],
+      "scope": "Conditional on separately checked AND15/three WORD doubles/ADDA.W; not IRQ stability"
+    },
+    "control_contract": {
+      "color_rows": 16,
+      "plane_fields": 64,
+      "boolean_cases_checked": 512,
+      "channels": [
+        "BC0F_SRCA",
+        "BC0F_SRCB",
+        "BC0F_DEST"
+      ],
+      "formula": "(B AND NOT A) OR (A AND selected_color_plane_bit)",
+      "C_independent": true
+    },
+    "limits": [
+      "Initial authenticated data, not constant RAM or complete writer closure",
+      "Data truth table, not live Blitter ordering or visible palette output",
+      "Existing bounded owners only; no code or pointer discovery"
+    ],
+    "reader_source": {
+      "selector_operations_matched": true,
+      "control_word_reads": 4,
+      "destination_plane_stride": 8192,
+      "listing_sha256": "6da35c6450cb6b3ad57e1d5be0b25967ad61ade2c3fb82780aa71a2a266d9e83",
+      "limit": "Source pattern requires separate byte-exact assembly proof"
+    },
+    "knowledge_sha256": "9876e698b2e13bb4970bc8ca1b28563cc4a6b0fa9e7e96367756480a986a47cd"
+  },
+  "what_was_already_typed": {
+    "face_style_lookup_words": 32,
+    "plane_control_records": 16,
+    "record_size": 8,
+    "new_types": 0,
+    "new_owners": 0
+  },
+  "what_changed": {
+    "newly_presented_word_fields": 64,
+    "lookup_symbol": "polygonFaceStyleColorIndices",
+    "concrete_comment_contracts": 4
+  },
+  "fusion_type4_frontier": {
+    "actual_successful_count_observed": false,
+    "conditional_physical_slots": [
+      0,
+      63
+    ],
+    "conditional_is_not_actual_count_proof": true,
+    "state_row_formula": "0x4E818 + sign16(low16(unsigned(N)*20))",
+    "orientation_row_formula": "0x2B994 + sign16(low16(unsigned(N)*10))",
+    "type4_runtime_stops": [
+      187660,
+      187674,
+      187722,
+      187728
+    ],
+    "fusion_runtime_stops": [
+      187842,
+      187856,
+      187904,
+      187910
+    ],
+    "consumer_boundaries_runtime": [
+      173850,
+      173856,
+      173860,
+      59406
+    ],
+    "retained_route_result": "No checked qualified successful Fusion/type4 activation; earlier startup slot/charge hypotheses failed before firing",
+    "new_callback_admissions": 0,
+    "new_runtime_or_edited_state_runs": 0,
+    "minimum_next_question": "Observe the successful producer N/A6 and completed row, then qualify its separate copy/reload/header/call lineage"
+  },
+  "timing": {
+    "initial_inspection_wall_seconds": 481.9586220350029,
+    "following_catalog_inspections_wall_seconds": 57.24969617999159,
+    "edit_wall_seconds": 501.1061231539934,
+    "unchanged_preimage_reused": true,
+    "action_preflight_seconds": 10.158910501995706,
+    "changed_projection_seconds": 444.6097829009959,
+    "candidate_assembly_seconds": 1.477337164003984,
+    "data_reader_audit_seconds": 0.10556006200204138,
+    "independent_final_wall_seconds": 428.19614636700135,
+    "no_extra_reuse_benchmark_or_semantic_cache": true,
+    "unmeasured_remainder_not_attributed": true
+  },
+  "verification": {
+    "receipt_id": "4b1518dec55056519139e1f287c22af08688b8892f5592e9f74cde01790ae766",
+    "source_package_sha256": "691e40273d406b5748efd49eff128b1bf84a7313127a1b3f5030d3eff7dd00fd",
+    "independent_package_regeneration_exact": true,
+    "native_and_vasm_exact": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "original_and_rebuilt_media_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "whole_file_exact": true,
+    "unchanged_incbin_assets": 37,
+    "whole_media_gate_runs": 1,
+    "whole_media_gate_retries": 0,
+    "runtime": "not run"
+  },
+  "tests": {
+    "unique_final_cases_passed": 38,
+    "existing_scoped_record_and_root_cases": 28,
+    "new_audit_cases": 10,
+    "scoped_and_first_audit_run_passed": 33,
+    "scoped_and_first_audit_seconds": 16.91,
+    "final_audit_run_passed": 10,
+    "final_audit_seconds": 0.25,
+    "normal_audit_cli_passed": true,
+    "target_submission_failures_or_retries": 0,
+    "local_comment_preflight_length_corrections": 1,
+    "read_only_pre_gate_review_assertion_corrections": 1,
+    "test_environment_correction": "Initial9 fixture failures lacked AMIGA_C_BACKEND_DLL_ROOT; corrected before rerun, not native failures"
+  },
+  "separate_known_baselines_not_changed_or_rerun": [
+    "tests/test_scoped_scalar_arrays.py::test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "tests/test_runtime_address_constants.py::test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ],
+  "limits": [
+    "Initial data/matched source programming, not constant RAM or complete writer closure",
+    "Word selector bound does not bound the earlier face-style lookup",
+    "No hardware quiescence, active DMA/palette visibility or fresh runtime proof",
+    "Existing fourteen-byte raster state remains primitive; no overlapping replacement record",
+    "Actual Fusion/type4 producer count and callback transport remain open"
+  ]
+}

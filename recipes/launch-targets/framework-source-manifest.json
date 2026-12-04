@@ -3187,6 +3187,11 @@
       "sha256": "dc52ad25bb1adc396d98776cb0d33ef7691769dcf5efe09cd8f468c150872913"
     },
     {
+      "path": "tests/test_foft_polygon_color_audit.py",
+      "size": 2448,
+      "sha256": "f993ced9e14347f998f3774e2808d92e0941a3faeaab02096f0d1fa2a4f518ee"
+    },
+    {
       "path": "tests/test_native_phase_profiles.py",
       "size": 2967,
       "sha256": "f007abbbac189cf38118cb9516029914d04e45726e9fc719bd86826b970ed378"
@@ -3425,6 +3430,11 @@
       "path": "tools/foft_pattern_audit.py",
       "size": 5238,
       "sha256": "601d35dab75fe93b82162bdabf8dc7a68e04ef574fe7e69323b914c02d868b0e"
+    },
+    {
+      "path": "tools/foft_polygon_color_audit.py",
+      "size": 6838,
+      "sha256": "4614e85b6ba055cc858a58e7019b28dbbce529063e578340f2c23d54424d4c0b"
     },
     {
       "path": "tools/foft_projectile_state_audit.py",
