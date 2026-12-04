@@ -391,6 +391,17 @@ points, linked views and points outside the selected owner are refused.
 Imported/manual source names, runtime aliases and equates
 remain namespace conflicts; the operation cannot silently move those facts.
 
+The same point-only command is offered at an anonymous canonical **data-row
+start**, when no native label already exists there. Its inspected data locator
+and extent remain unchanged; the authored fact names only the start, not the
+row's bytes or type. Interior offsets without a native row, arbitrary address
+parameters and linked analysis views are refused. A protected scalar, string or
+record still owns its bytes. Code classification is not offered on the data row:
+after regeneration, inspect the new source label and use the separate existing
+code-entry action only if its unchanged ownership/admission checks allow it.
+`tests/test_scoped_data_point_declaration.py` covers naming/replay/undo, separate
+native classification, retained scalar ownership and stale/scope/offset refusals.
+
 This point-only action requires a distinct source spelling when a runtime alias
 already owns the requested name. It does not establish alias bindings from a
 load offset or guess their meaning across execution views. Existing explicit

@@ -143,8 +143,8 @@
     },
     {
       "path": "amiga_reversing/disasm/disk_set_state.py",
-      "size": 83919,
-      "sha256": "daa62c77b9cf1dfe3de37dd0484bcacabb2cefd38b37d71a6fde8b390a2efdc1"
+      "size": 84434,
+      "sha256": "7dd08dfc1d4a273aa33e09ced795de4d5e4b8c920f5bfe9eb1c67e4f2f7ac7d7"
     },
     {
       "path": "amiga_reversing/disasm/effective_metadata.py",
@@ -298,8 +298,8 @@
     },
     {
       "path": "amiga_reversing/disasm/manual_action_catalog.py",
-      "size": 320437,
-      "sha256": "91bcfbeea70aa3ea488f9af2b23006b60e8cc9cd9995f9dbbd2d3e44634ab3f5"
+      "size": 321053,
+      "sha256": "651915ec21d92ba745f9083bfeff58f673211861ac88d06560709761a88d5f81"
     },
     {
       "path": "amiga_reversing/disasm/manual_actions.py",
@@ -3245,6 +3245,11 @@
       "path": "tests/test_runtime_root_records.py",
       "size": 12131,
       "sha256": "c11fa771efd7edabe0a4a916f097b2e04bfc0bddb63cc9dc735f6fa9b3476786"
+    },
+    {
+      "path": "tests/test_scoped_data_point_declaration.py",
+      "size": 4812,
+      "sha256": "87fa4e38f8c15f7141d96b1e89a5c335fd6e3ce7d83f6ad4b36378826266a0e3"
     },
     {
       "path": "tests/test_scoped_record_typed_names.py",

@@ -690,6 +690,13 @@ def inspect_member(owner, member, body, *, artifact=None):
             raise ValueError("canonical row crosses the member view boundary")
         if row["kind"] == "data":
             row = _member_data_layout_row(owner, member, row)
+            # Name only this existing native row boundary. A source label is a
+            # separate point fact, not a replacement for the data's extent or
+            # interpretation. Existing label points use the label catalog.
+            row['_scoped_source_global_declaration_available'] = (
+                _member_source_global_declaration_available(owner, member, row)
+                and artifact.row_for_source_identity(
+                    section_index=0, offset=offset + bias, kind='label') is None)
         from .disk_set import file_at
         from .imported_comments import annotate_imported_comments
 

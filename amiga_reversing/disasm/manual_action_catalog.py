@@ -462,6 +462,15 @@ def listing_row_action_catalog(
             {"seed_kind": "data", "unit": "long"},
         ),
     ]
+    if (row.get('kind') == 'data'
+            and row.get('_scoped_source_global_declaration_available')
+            and source_global_declaration_available(row)):
+        actions.append(_context_log_action(
+            "label.declare_source_global", "Declare source-global identity",
+            "create_manual_label", context, {},
+            {"type": "object", "properties": {"name": {"type": "string"}},
+             "required": ["name"], "additionalProperties": False},
+        ))
     actions.extend(_data_symbol_actions(context, row))
     actions.extend(_a5_hardware_ref_actions(context, row))
     actions.extend(_suppress_seeded_item_actions(context, row))
@@ -5337,9 +5346,11 @@ def _data_seed_name(params: Mapping[str, object]) -> str | None:
 
 def source_global_declaration_available(row: Mapping[str, object]) -> bool:
     """An explicit name at an inspected point, never implicit alias promotion."""
-    at, hunk = row.get("start_offset"), row.get("section_index")
-    return (row.get("kind") == "label" and type(at) is int and at >= 0
-            and row.get("end_offset") == at and type(hunk) is int and hunk >= 0
+    at, hunk, end = row.get("start_offset"), row.get("section_index"), row.get("end_offset")
+    boundary = (row.get('kind') == 'label' and end == at) or (
+        row.get('kind') == 'data' and type(end) is int and type(at) is int and end > at)
+    return (boundary and type(at) is int and at >= 0
+            and type(hunk) is int and hunk >= 0
             and row.get("canonical_label_address_domain") in (None, "runtime")
             and not row.get("canonical_label_ambiguous")
             and not str(row.get("label") or "").startswith('.')
