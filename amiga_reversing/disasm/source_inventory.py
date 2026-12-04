@@ -12,6 +12,67 @@ from amiga_reversing.disasm.operand_bindings import memory_operand_binding_audit
 GENERIC = re.compile(r'(?:abs|loc|sub|data|table|string|unknown)_\d+_[0-9A-Fa-f]+\Z')
 
 
+def source_worklist(analysis, inventory, *, owner_id, member_id, source_version,
+                    evidence_links=None):
+    """Small read-only join of existing inventory and exploratory CFG facts.
+
+    Ranges remain native blocks, not next-label function extents. Context links
+    are supplied by the reviewer and never establish reachability or admission.
+    This initial view covers accepted-code questions only; raw/mixed data and
+    incomplete type contracts remain in the ordinary inventory/catalog.
+    """
+    from amiga_reversing.disasm.function_facts import analysis_function_facts
+
+    if not all(isinstance(v, str) and v.strip()
+               for v in (owner_id, member_id, source_version)):
+        raise ValueError('Worklist requires explicit owner, member and source version.')
+    section_index = inventory['section_index']
+    section = next(s for s in analysis['sections'] if s['section_index'] == section_index)
+    functions = {f['source_offset']: f for f in
+                 analysis_function_facts(owner_id, analysis)['functions']
+                 if f['section_index'] == section_index}
+    blocks = {b['start_offset']: b for b in section['blocks']}
+    selected = defaultdict(list)
+    names = defaultdict(set)
+    for row in inventory['generic_labels']:
+        if row['ownership'] == 'code' and row['code_role'] in ('called_entry', 'explicit_entry'):
+            selected[row['source_offset']].append('generic_callable_candidate')
+            names[row['source_offset']].add(row['name'])
+    for offset in inventory['blocks_without_inbound']:
+        selected[offset].append('no_recorded_synchronous_inbound')
+    items = []
+    for offset, reasons in sorted(selected.items()):
+        block = blocks.get(offset)
+        if block is None:
+            continue  # Interior labels do not establish a block or routine root.
+        function = functions.get(offset)
+        items.append(dict(
+            work_id=f'{owner_id}/{member_id}/{section_index}:{offset:x}-{block["end_offset"]:x}',
+            owner_id=owner_id, member_id=member_id, source_version=source_version,
+            section_index=section_index, start_offset=offset, end_offset=block['end_offset'],
+            range_kind='native_entry_basic_block', reasons=sorted(set(reasons)),
+            names=sorted(names[offset] | set(function['names'] if function else [])),
+            native_function_candidate=function,
+            entry_evidence=[r for r in section['code_start_refs'] if r['offset'] == offset],
+            inbound_references=[r for r in section['rendered_symbol_accesses']
+                if r.get('target_section_index') == section_index and r.get('target_offset') == offset
+                and r['access_kind'] in ('operand', 'branch_target')],
+            reviewer_evidence_links=list((evidence_links or {}).get(offset, [])),
+            next_action=('Review the existing witness/context first; resolve the missing static inbound '
+                         'or mutable-target contract. No inbound does not mean dead or unexecuted.'
+                         if 'no_recorded_synchronous_inbound' in reasons else
+                         'Inspect current catalog and caller/callee operands; prove the role before naming.'),
+            status='review_candidate_not_admission',
+        ))
+    return dict(schema='native-source-worklist/v1', items=items,
+                scope='accepted generic callable candidates and no-inbound blocks only',
+                limits=['caller_supplied_identity_verify_snapshot_receipt',
+                        'native_function_ranges_are_exploratory',
+                        'no_inbound_is_not_dead_or_runtime_unseen',
+                        'reviewer_links_are_context_not_native_proof',
+                        'unclassified_bytes_and_incomplete_typing_not_classified_here'])
+
+
 def control_reference_audit(analysis, *, section_index=0):
     """Audit native source-bound control operands, without parsing assembly.
 

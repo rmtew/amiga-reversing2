@@ -1,0 +1,86 @@
+{
+  "schema": "foft-source-worklist-trial/v1",
+  "preimage_source_version": "ee8004e977706f7bc6100a6d0e4ec4e574add8316c2b8b3c058827f5054ec096",
+  "snapshot_sha256": "a46a8125e718f060e5bd0dda6f49b2060e7d13fe055f7bcb8806197f68f189f4",
+  "native_backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
+  "scope": "accepted-code questions only; caller-bound retained snapshot, current resident catalog confirmation",
+  "work_items": 30,
+  "controls": [
+    {
+      "source_offset": 168614,
+      "runtime_address": 170662,
+      "prior_natural_callback_observed": true,
+      "evidence": "docs/analysis/foft-title-row4-line-return.md",
+      "static_gap_unchanged": true
+    },
+    {
+      "source_offset": 167678,
+      "runtime_address": 169726,
+      "prior_natural_callback_observed": false,
+      "evidence": "docs/analysis/foft-meteorite-model.md",
+      "static_gap_unchanged": true
+    }
+  ],
+  "comparison": {
+    "case_a_source_offset": 41380,
+    "case_b_source_offset": 41464,
+    "both_fresh_before_trial": true,
+    "pre_known": "addresses and existence of direct calls only; unrelated quarter-turn pair was already read and excluded from timing",
+    "baseline": {
+      "inventory_lookup_seconds": 0.04198105500836391,
+      "function_lookup_seconds": 0.03849140400416218,
+      "catalog_inspection_seconds": 9.688993685005698
+    },
+    "joined": {
+      "cli_generation_seconds": 3.801918896002462,
+      "catalog_inspection_seconds": 9.170877185999416
+    },
+    "baseline_logical_lookups": 3,
+    "joined_logical_lookups": 2,
+    "baseline_preexisting_reports_reused": true,
+    "baseline_function_projection_setup_seconds": 1.144706959996256,
+    "owner_cold_setup_seconds": 479.67091362399515,
+    "lookup_question": "Does the generic called label have accepted blocks, known caller and unresolved transfers, and what is the current source locator?",
+    "findings": "Both are accepted caller-owned helper chains with no listed unresolved transfer; boundaries remain exploratory until source operands are checked.",
+    "speedup_claim": false,
+    "limits": [
+      "different helpers, sequential order and cross-learning; no controlled human decision latency benchmark",
+      "baseline already had inventory and function reports, whereas joined case includes full CLI generation",
+      "catalog timing differences are not attributed to the view",
+      "native source names and runtime addresses are distinct; no runtime observation in this trial"
+    ]
+  },
+  "keep_decision": "Retain optional compact triage join: one fewer manual report lookup, 30 focused candidates, and the paired source review recovered the Time Stopped patch lifecycle. It is not a faster default catalog or new progress classifier.",
+  "source_payoff": {
+    "function_source_spans": [
+      [
+        41380,
+        41464
+      ],
+      [
+        41464,
+        41548
+      ]
+    ],
+    "saved_word_source_span": [
+      41548,
+      41932
+    ],
+    "state_word_source_span": [
+      41932,
+      41934
+    ],
+    "geometry": {
+      "rows": 8,
+      "word_columns": 6,
+      "planes": 4,
+      "saved_bytes": 384,
+      "plane_stride": 8192,
+      "destination_row_pitch": 40
+    },
+    "native_word_packing_already_correct": true,
+    "new_record_type_or_code_admission": false
+  },
+  "extra_emulator_runs": 0,
+  "report_only_assembly_or_disk_runs": 0
+}

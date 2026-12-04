@@ -27,6 +27,11 @@ preparation is not a verification receipt.
    with producers and consumers. State what becomes readable and the first
    uncertain edge. Name only proved roles; preserve ambiguous bytes and callbacks.
    Prefer shared record/list declarations over repeated element annotations.
+   For an open-ended accepted-code question, the optional existing inventory
+   [work-list view](../../../docs/analysis/source-worklist-trial.md) joins candidate
+   blocks and CFG contracts. Check its snapshot receipt and confirm selected rows
+   in the current catalog. It removes manual joins, not analysis cost; no-inbound
+   is neither dead nor runtime-unseen. Skip it for an already-defined question.
 2. **Inspect once per immutable revision.** Group compact member-scoped reads.
    Use `inspect` for native rows and catalog context; a convenient `query` route
    need not borrow the resident artifact. Pin target, analysis owner/member,
