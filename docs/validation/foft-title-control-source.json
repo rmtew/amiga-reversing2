@@ -1,0 +1,173 @@
+{
+  "schema": "foft-title-control-source-v1",
+  "analysis_preimage_commit": "cae84a7e64aa1ae25aa98d692335bdaba2303ecb",
+  "source": {
+    "prior_revision": "e2e1ce3cb2ca3839f8a0389150e345d105648f6af8da12a2cfd59bfcfd9d608d",
+    "revision": "ee8004e977706f7bc6100a6d0e4ec4e574add8316c2b8b3c058827f5054ec096",
+    "changed_metadata_keys": [
+      "custom_structs",
+      "data_block_layouts",
+      "entry_comments",
+      "seeded_code_labels",
+      "seeded_entities"
+    ],
+    "new_layouts": 1,
+    "new_record_types": 1,
+    "typed_control_word_fields": 10,
+    "owned_bytes": 20,
+    "source_global_names": 19,
+    "callable_roots_named": 1,
+    "branch_entries_named": 8,
+    "stage_flags_named": 10,
+    "purpose_comments_added": 3,
+    "new_code_entries": 0,
+    "new_manual_references": 0,
+    "new_equates": 0,
+    "original_import_base_and_journals_preserved": true,
+    "effective_primitive_words_refined": 10,
+    "other_effective_entities_preserved": true,
+    "old_comment_entries_preserved": true,
+    "all_old_types_layouts_and_register_seeds_preserved": true,
+    "other_member_sources_unchanged": true,
+    "instructions_unchanged_except_symbols": true,
+    "accepted_main_instruction_lines": 31584,
+    "unchanged_incbins": 37,
+    "main_source_sha256": "5be84ae422eca016966ae9df9bc7f037e6836289f3da145e6521f802ebe759e2",
+    "baseline_counts_after": {
+      "custom_record_types": 139,
+      "bounded_layouts": 800
+    },
+    "remaining_identifiers": [
+      {
+        "runtime_addresses": [
+          111654,
+          111656
+        ],
+        "known": "WORD increment/decrement in title loop",
+        "missing": "external reader/writer role and ownership not assigned from this caller alone"
+      },
+      {
+        "kind": "immediate constants",
+        "missing": "owner-scoped equate/use-site catalog support; no generated-source edit workaround"
+      }
+    ]
+  },
+  "semantic_contract": {
+    "runtime_data_start": 184064,
+    "runtime_data_end": 184084,
+    "type": "TitleStageControlWords",
+    "fields": [
+      "expandRoundGate",
+      "objectSequenceGate",
+      "leadTurnStarted",
+      "counterTurnGate",
+      "splitTurnGate",
+      "lastShipGate",
+      "returnTurnGate",
+      "contractRoundGate",
+      "captureBackgroundGate",
+      "restoreBackgroundGate"
+    ],
+    "gate_word_polarity": "zero selects each stage gate; leadTurnStarted is a nonzero latch",
+    "byte_setters_and_word_tests_preserved": true,
+    "nine_control_entry_names": [
+      [
+        179324,
+        "RunTitlePresentationLoop"
+      ],
+      [
+        179398,
+        "TitleDispatchPresentationStage"
+      ],
+      [
+        180316,
+        "TitleAdvanceObjectSequence"
+      ],
+      [
+        180392,
+        "TitleAdvanceLeadShipTurn"
+      ],
+      [
+        180446,
+        "TitleFinishLeadShipTurnIfWrapped"
+      ],
+      [
+        180492,
+        "TitleAdvanceCounterTurns"
+      ],
+      [
+        180600,
+        "TitleAdvanceSplitTurns"
+      ],
+      [
+        180684,
+        "TitleAdvanceLastShipExit"
+      ],
+      [
+        180762,
+        "TitleAdvanceReturnTurn"
+      ]
+    ],
+    "branch_entries_not_claimed_as_functions": true,
+    "code_entry_admissions": 0,
+    "equates_or_manual_address_overrides": 0,
+    "layout_is_not_exclusive_allocation_or_global_lifetime": true
+  },
+  "workflow": {
+    "normal_scoped_owner_actions": 23,
+    "normal_scoped_record_actions": 1,
+    "source_catalog_and_comment_codec_preflight": true,
+    "same_revision_preimages_reused": true,
+    "source_or_journal_hand_edits": false,
+    "failed_target_requests": 0,
+    "review_assertion_retries": 0,
+    "source_history_undo": false,
+    "original_import_and_prior_journal_preserved": true,
+    "fresh_ordered_fact_materialization_exact": true
+  },
+  "tests": {
+    "focused_record_tests": 36,
+    "seconds": 33.36,
+    "known_baselines_not_rerun": [
+      "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+      "test_raw_address_producer_arithmetic_partial_copy_and_join"
+    ]
+  },
+  "verification": {
+    "receipt_id": "d63d923c808afa37f9e3f07b2d4dcc924dba5e4c6b378355a4cef88f82742646",
+    "source_package_sha256": "e97e4a82bf3455d2bf3e8809841218118e88075d9d05d348d9dee14ca360b267",
+    "deterministic_regeneration_exact": true,
+    "native_vasm_all_owners": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "whole_file_exact": true,
+    "unchanged_incbins": 37,
+    "independent_final_gate_calls": 1,
+    "duplicate_standalone_member_verify_calls": 0
+  },
+  "runtime": {
+    "new_game_or_emulator_runs": 0,
+    "prior_natural_evidence": "cae84a7e / revisione2e1ce3cb2ca3839f8a0389150e345d105648f6af8da12a2cfd59bfcfd9d608d",
+    "prior_receipt_rebound_to_new_revision": false,
+    "checkpoint_guard_fix_or_retry": false,
+    "visible_output_or_global_callback_lifetime_claim": false
+  },
+  "timing": {
+    "initial_inspections_total_seconds": 241.4029136030149,
+    "initial_inspections": 22,
+    "extra_dispatch_inspection_seconds": 9.75079734501196,
+    "owner_names_comments_seconds": 597.7045641409932,
+    "owner_action_preflight_seconds": 14.910752316005528,
+    "owner_candidate_projection_seconds": 524.4982405070041,
+    "owner_candidate_assembly_seconds": 1.3860750629974063,
+    "type_transaction_seconds": 539.2761360289878,
+    "type_candidate_projection_seconds": 478.9540337899962,
+    "type_candidate_assembly_seconds": 1.7538746680074837,
+    "independent_final_seconds": 466.4609755729907,
+    "extra_benchmarks": 0
+  }
+}

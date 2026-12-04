@@ -1,0 +1,263 @@
+{
+  "schema": "foft-maintainability-baseline-v1",
+  "analysis_preimage_commit": "cae84a7e64aa1ae25aa98d692335bdaba2303ecb",
+  "owner_id": "amiga_raw_foft",
+  "member_revision": "e2e1ce3cb2ca3839f8a0389150e345d105648f6af8da12a2cfd59bfcfd9d608d",
+  "source_package_sha256": "ff68c2adefc6050e7ea88601cc47b082bbda47383321b0ff04bed904026d45ad",
+  "source_hashes": {
+    "main.s": "0ba8684fe308e63820b4129319c0d1be37ded3c5662b53736bcae5984f294429",
+    "boot.s": "1ed41ce4113264d3962a77902b98dabc6cbdcfc695dc8e02320592b974f6297c",
+    "music-5.s": "8bc8b728a753d6ada2b797b779b0199ae05cf5111dea98b15a722e223e212724"
+  },
+  "method": {
+    "inputs": "existing package/metadata/asset manifest plus exact resident native summary and rendered source",
+    "new_native_constructions": 0,
+    "new_game_runs": 0,
+    "placeholder_labels_counted_as_functions": false,
+    "disjoint_semantic_byte_partition_or_completion_percentage": false
+  },
+  "known_code": {
+    "rendered_instruction_lines_by_owner": {
+      "main.s": 31584,
+      "boot.s": 367,
+      "music-5.s": 575
+    },
+    "main_native_accepted_instructions": 31584,
+    "native_metadata_sha256": "4e9a0a5308ac4cd9fa1d5d554ea65bcf6acf8791d2c10d601d4241d4f6ee40bf",
+    "scope": "accepted graph and rendered statements; not all feasible paths or semantic completeness",
+    "quality_diagnostics": 0,
+    "zero_diagnostics_is_not_completion": true,
+    "assembly_owners": [
+      "main",
+      "boot",
+      "music-5"
+    ],
+    "music9": "50000-byte linked main view, not another analysis owner"
+  },
+  "typed_defined_data": {
+    "custom_record_types": 138,
+    "bounded_layouts": 799,
+    "counts_are_not_disjoint_or_all_understood": true,
+    "existing_records_reused": [
+      "ObjectStateRecord",
+      "ObjectOrientationRecord",
+      "PackedObjectViewRecord",
+      "ProjectedVertexRecord"
+    ],
+    "primitive_declaration_is_not_semantic_understanding": true
+  },
+  "deliberately_opaque_assets": {
+    "files": 37,
+    "classes": {
+      "opaque_data": {
+        "files": 14,
+        "bytes": 79863
+      },
+      "sound_sample": {
+        "files": 23,
+        "bytes": 99198
+      }
+    },
+    "authority": "existing approved source-package asset records",
+    "new_assets": 0,
+    "not_counted_as_raw_executable_work": true,
+    "asset_semantics_not_assumed_complete": true
+  },
+  "unresolved_executable_or_mixed": {
+    "global_raw_executable_total": null,
+    "reason": "raw directives and imported labels do not prove reachability; no invented all-game census",
+    "tracked_anchors": [
+      {
+        "anchor": "E80E/E810 and shared model header2A720",
+        "classification": "accepted code with incomplete general mutable-target/write-domain/lifetime proof",
+        "impact": "cross-subsystem changes can alias orientation, counts and scratch"
+      },
+      {
+        "anchor": "scenery12-byte producer/10-byte scanner",
+        "classification": "recognized mixed protocol; byte grouping retained, intent and all runtime domains not closed",
+        "impact": "normalizing layout can change original behavior"
+      },
+      {
+        "anchor": "title2BC7C..2C248 plus2CF00..2CF14",
+        "classification": "reachable accepted control and unowned primitive WORD block before this pass",
+        "impact": "flag polarity and temporary row4/count are easily misread; selected bounded improvement"
+      }
+    ]
+  },
+  "selected_unit_before": {
+    "runtime_code_start": 179324,
+    "runtime_code_end_for_swath": 180808,
+    "not_whole_function_ownership": true,
+    "instruction_lines": 268,
+    "runtime_data_start": 184064,
+    "runtime_data_end": 184084,
+    "data_bytes": 20,
+    "primitive_word_rows": 10,
+    "typed_owner": false,
+    "stage_symbol_uses_excluding_definitions": {
+      "abs_0_0002CF00": 3,
+      "abs_0_0002CF02": 2,
+      "abs_0_0002CF04": 3,
+      "abs_0_0002CF06": 3,
+      "abs_0_0002CF08": 3,
+      "abs_0_0002CF0A": 3,
+      "abs_0_0002CF0C": 3,
+      "abs_0_0002CF0E": 3,
+      "abs_0_0002CF10": 3,
+      "abs_0_0002CF12": 2
+    },
+    "stage_symbol_uses_total": 28,
+    "control_entries_to_name": 9,
+    "callable_vs_state_entry": "one existing direct-JSR loop root; eight branch-only entries; no new code admission",
+    "natural_evidence": "cae84a7e31canonical title line stops, bound to its executed preimage"
+  },
+  "ranked_patch_risks": [
+    {
+      "rank": 1,
+      "unit": "title state control and temporary line row",
+      "reason": "bounded and witnessed; prior row misattribution demonstrates maintenance risk; clear flags/types/entry roles are actionable now"
+    },
+    {
+      "rank": 2,
+      "unit": "general mutable callbacks, headers, counts and backup lifetime",
+      "reason": "widest cross-subsystem patch risk; sampled endpoints do not close all writer domains"
+    },
+    {
+      "rank": 3,
+      "unit": "other-mode Copper/IRQ/DMA presentation",
+      "reason": "mode-specific timing and aliases can invalidate an apparently local change"
+    },
+    {
+      "rank": 4,
+      "unit": "candidate-image regression and checkpoint identity composition",
+      "reason": "modified media needs separate admission; checkpoint save currently samples mutable data instead of the accepted code window"
+    }
+  ],
+  "first_patch_readiness": {
+    "defect_or_fix_proposed": false,
+    "title_hidden_row_is_not_a_demonstrated_game_bug": true,
+    "remaining_prerequisites": [
+      "pin an original defect and intended difference",
+      "human-readable ownership/flags/constants for the selected patch envelope",
+      "bound relevant competing writers and affected callers",
+      "qualify original-versus-intentionally-modified image execution independently of byte-exact rebuild"
+    ],
+    "scoped_constant_authoring_gap": "ordinary target.equate.add is not exposed by member inspect; no handwritten assembly or global numeric substitution workaround used",
+    "checkpoint_followup": "save/restore need fresh native code-window identity, unchanged16-byte uniqueness and full member mapping; no fix or rerun here"
+  },
+  "prospective_patch_candidates": [
+    {
+      "candidate": "standard-market debit before capacity refusal",
+      "user_value_rank": 1,
+      "user_value": "high: ordinary shop refusal can apparently retain a debit; needs an actual normal transaction before gameplay judgment",
+      "source_facts": [
+        "MarketDebitBuyCost subtracts computed LONG total before the capacity test",
+        "insufficient funds restores that same debit",
+        "MarketCheckBuyCapacity overwrites D2 low WORD with capacity before comparing quantity",
+        "capacity failure has sound6/return and no local refund"
+      ],
+      "round_trip_complexity_rank": 2,
+      "round_trip_complexity": "higher: retain the original debit amount or change control order safely; adding back D2 at refusal is unsound after its low WORD is overwritten",
+      "required_evidence": [
+        "ordinary funded buy with stock sufficient but capacity short",
+        "credit/fee/quantity/stock/cargo effects on both refusal and success",
+        "preserve insufficient-funds and minimum/percentage fee paths"
+      ],
+      "verified_gameplay_fix": false
+    },
+    {
+      "candidate": "GalNet strict funds comparison at equality",
+      "user_value_rank": 2,
+      "user_value": "medium: exact-balance conversation purchase refusal, only if the actual shared positive offer reaches this checker",
+      "source_facts": [
+        "CheckConversationPurchaseFunds reads shared offer LONG, not displayed ask",
+        "signed strict comparison rejects offer equal to credits",
+        "cargo gate requires at least10 before settlement"
+      ],
+      "round_trip_complexity_rank": 1,
+      "round_trip_complexity": "lower: a same-width inclusive branch is a candidate, not an approved or verified change",
+      "required_evidence": [
+        "positive numeric counteroffer actually populates shared offer",
+        "balance one credit below, equal to and one above that positive offer",
+        "free cargo9 versus10",
+        "separate displayed amount from actual settlement inputs"
+      ],
+      "verified_gameplay_fix": false
+    }
+  ],
+  "derived_image_boundary": {
+    "stock_rebuild_resources": "accepts only exact original resources; retain unchanged",
+    "copperline_derived_artifact": "verified direct-payload contract only, not a disk-image patch path",
+    "future_opt_in_requirements": [
+      "exact source/build fingerprint and byte-bearing original identity",
+      "expected old bytes and bounded equal-length edits",
+      "per-member extraction/re-decode and all required placement provenance",
+      "distinct derived-media hash/role and preserved unknown/special tracks",
+      "independent natural cold-boot loaded-member comparison against the intended candidate",
+      "stock verification and original-media admission remain strict"
+    ],
+    "implemented_or_released_here": false
+  },
+  "selected_unit_after": {
+    "prior_revision": "e2e1ce3cb2ca3839f8a0389150e345d105648f6af8da12a2cfd59bfcfd9d608d",
+    "revision": "ee8004e977706f7bc6100a6d0e4ec4e574add8316c2b8b3c058827f5054ec096",
+    "changed_metadata_keys": [
+      "custom_structs",
+      "data_block_layouts",
+      "entry_comments",
+      "seeded_code_labels",
+      "seeded_entities"
+    ],
+    "new_layouts": 1,
+    "new_record_types": 1,
+    "typed_control_word_fields": 10,
+    "owned_bytes": 20,
+    "source_global_names": 19,
+    "callable_roots_named": 1,
+    "branch_entries_named": 8,
+    "stage_flags_named": 10,
+    "purpose_comments_added": 3,
+    "new_code_entries": 0,
+    "new_manual_references": 0,
+    "new_equates": 0,
+    "original_import_base_and_journals_preserved": true,
+    "effective_primitive_words_refined": 10,
+    "other_effective_entities_preserved": true,
+    "old_comment_entries_preserved": true,
+    "all_old_types_layouts_and_register_seeds_preserved": true,
+    "other_member_sources_unchanged": true,
+    "instructions_unchanged_except_symbols": true,
+    "accepted_main_instruction_lines": 31584,
+    "unchanged_incbins": 37,
+    "main_source_sha256": "5be84ae422eca016966ae9df9bc7f037e6836289f3da145e6521f802ebe759e2",
+    "baseline_counts_after": {
+      "custom_record_types": 139,
+      "bounded_layouts": 800
+    },
+    "remaining_identifiers": [
+      {
+        "runtime_addresses": [
+          111654,
+          111656
+        ],
+        "known": "WORD increment/decrement in title loop",
+        "missing": "external reader/writer role and ownership not assigned from this caller alone"
+      },
+      {
+        "kind": "immediate constants",
+        "missing": "owner-scoped equate/use-site catalog support; no generated-source edit workaround"
+      }
+    ]
+  },
+  "verification": {
+    "revision": "ee8004e977706f7bc6100a6d0e4ec4e574add8316c2b8b3c058827f5054ec096",
+    "source_package_sha256": "e97e4a82bf3455d2bf3e8809841218118e88075d9d05d348d9dee14ca360b267",
+    "full_media_receipt_id": "d63d923c808afa37f9e3f07b2d4dcc924dba5e4c6b378355a4cef88f82742646",
+    "deterministic_native_vasm_and_all_placements": true,
+    "independent_redecode": true,
+    "whole_ipf_exact": true,
+    "changed_game_behavior": false,
+    "natural_case_rerun": false,
+    "checkpoint_retry": false
+  }
+}
