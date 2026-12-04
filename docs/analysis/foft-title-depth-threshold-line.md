@@ -109,3 +109,8 @@ was refused by the CLI's existing 120-second limit in 5.68 seconds, before nativ
 preparation or emulator launch. Cheap preflight also caught the existing
 3,600-frame cap. The corrected case retained both limits; one actual cold run
 was performed. Neither refusal caused an expensive preparation retry.
+
+
+The subsequent [source inclusion audit](foft-title-row4-inclusion.md) resolves
+the caller-specific order and conditional motion arithmetic without replaying
+this cold prefix. It retains the missing live-Z/setter observation explicitly.

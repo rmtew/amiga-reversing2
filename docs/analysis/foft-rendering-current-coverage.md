@@ -621,3 +621,15 @@ count4 excludes it. The copy-flag/count-five admission and its row0 local-Z>900
 setter are the next concrete gate. Callback entry was not seen in128frames;
 line/return phases remain unexecuted. No source, assets or byte-proof revision
 changes; no unchanged builds or placements were rerun.
+
+
+### Source-backed title row-4 inclusion
+
+The [inclusion protocol](foft-title-row4-inclusion.md) joins the post-draw signed
+row0-Z>900 setter to the following iteration's flag/count/XYZ-copy/build/cull/
+point-snapshot/draw chain. Initial category6 motion conditionally adds15 from
+Z=-50, with895 at update63 and910 at64; these are updates, not frames or a live
+threshold witness. Row4 inclusion, cull survival and actual callback return
+remain separate gates. All four retained checkpoint receipts bind older member
+revisions; no eligible current title state was found. No401-pass replay, emulator
+run, source edit, build, disk gate or export was performed.

@@ -1,0 +1,180 @@
+{
+  "schema": "foft-title-row4-inclusion-v1",
+  "analysis_preimage_commit": "f65dd480ba61955967792d4fbf99c117468ade6c",
+  "member_revision": "e2e1ce3cb2ca3839f8a0389150e345d105648f6af8da12a2cfd59bfcfd9d608d",
+  "member_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "source_package_sha256": "ff68c2adefc6050e7ea88601cc47b082bbda47383321b0ff04bed904026d45ad",
+  "scope": "static caller-scoped source proof and local checkpoint eligibility audit; no new execution",
+  "checked_source_instruction_windows": [
+    {
+      "runtime_pc": 180370,
+      "source_offset": 178322,
+      "length": 4,
+      "sha256": "a5dd78fc93651afc36aa34bdb00d9727c853fbc5e89385bd38362c04df174fd7"
+    },
+    {
+      "runtime_pc": 180374,
+      "source_offset": 178326,
+      "length": 4,
+      "sha256": "8b24059427074a0d98f9cde45dad7ae599fa460c8077ac178eb4003e261b7568"
+    },
+    {
+      "runtime_pc": 180378,
+      "source_offset": 178330,
+      "length": 2,
+      "sha256": "bc5c18014e5608b620a0cfd415b8aa6e447ed7bac9be6c4ed09645036438ddb5"
+    },
+    {
+      "runtime_pc": 180380,
+      "source_offset": 178332,
+      "length": 6,
+      "sha256": "568dfff11042b632d7541093ed6c6df7b967a55c1c2cb91eeefb7fdc8d0124c9"
+    },
+    {
+      "runtime_pc": 180386,
+      "source_offset": 178338,
+      "length": 6,
+      "sha256": "57f2a2d2497fc8f9869ea02008442ddf08b73a63b94d20d2b09a8dda5fb3a162"
+    },
+    {
+      "runtime_pc": 170666,
+      "source_offset": 168618,
+      "length": 6,
+      "sha256": "06f8af1281a9f3f278c7511ee81312ff90052e97d644fc024bab4e4b42d853ff"
+    }
+  ],
+  "checkpoint_audit": {
+    "stores": "canonical private FoFT run/checkpoint store and current runtime-state store",
+    "retained_receipts": [
+      {
+        "local_role": "docked-130",
+        "anchor_stable_key": "s0:000002A0:instruction",
+        "member_revision": "7647ec33a47186ad7eff1f4ab6267e824fd452a28f4ddadb1f2e7dc984f487ab",
+        "current_revision_match": false,
+        "eligible_for_current_title_observation": false
+      },
+      {
+        "local_role": "fusion-clean-root",
+        "anchor_stable_key": "s0:000002A0:instruction",
+        "member_revision": "ccb73b7c583fe582695ebb0188b474dbfba71b3ca2ecab68789e56db8b166f61",
+        "current_revision_match": false,
+        "eligible_for_current_title_observation": false
+      },
+      {
+        "local_role": "inflight-130",
+        "anchor_stable_key": "s0:000002A0:instruction",
+        "member_revision": "7647ec33a47186ad7eff1f4ab6267e824fd452a28f4ddadb1f2e7dc984f487ab",
+        "current_revision_match": false,
+        "eligible_for_current_title_observation": false
+      },
+      {
+        "local_role": "type4-clean-root",
+        "anchor_stable_key": "s0:000002A0:instruction",
+        "member_revision": "4cd293d7b37199f7ceed03cae9bc0ff134658d30f0a5a917b3d1bd410f711141",
+        "current_revision_match": false,
+        "eligible_for_current_title_observation": false
+      }
+    ],
+    "recent_title_runs_saved_checkpoint": false,
+    "eligible_title_checkpoint_found": false,
+    "new_cold_boots": 0,
+    "new_emulator_sessions": 0,
+    "checkpoint_admission_bypassed": false
+  },
+  "transaction": {
+    "compare_runtime": 180374,
+    "row0_local_z_runtime": 321564,
+    "comparison": "signed WORD greater than900; BLE skips the setters",
+    "phase_latch_runtime": 184068,
+    "phase_latch_store": "ST.B",
+    "copy_flag_runtime": 183984,
+    "copy_flag_store_runtime": 180386,
+    "copy_flag_store": "ST.B sets high byte; later TST.W tests full WORD",
+    "setter_phase": "after current frame draw",
+    "inclusion_phase": "following title iteration, after object actions",
+    "live_count_runtime": 324120,
+    "live_count_operation": "ADDQ.W #1 to current count; no forced assignment5",
+    "row0_base_runtime": 321560,
+    "row4_base_runtime": 321640,
+    "xyz_copy_fields": [
+      {
+        "from_offset": 0,
+        "to_offset": 80,
+        "width": 4
+      },
+      {
+        "from_offset": 4,
+        "to_offset": 84,
+        "width": 2
+      }
+    ],
+    "model_field_runtime": 321656,
+    "initialized_model_runtime": 170662,
+    "count_five_condition": "requires live count4 to persist up to this increment",
+    "builder_and_cull_can_reject": true,
+    "saved_render_count_runtime": 321318,
+    "saved_count_is_pre_cull": true,
+    "point_snapshot_phase": "after transform/cull; before depth draw; conditioned on copy flag",
+    "callback_effect": "if invoked, clears flag WORD and subtracts1 from live count; entry and return not observed here",
+    "global_count_balance": false
+  },
+  "conditional_initial_motion": {
+    "category": 6,
+    "initial_orientation_words": [
+      0,
+      0,
+      0
+    ],
+    "movement_shift_word": 11,
+    "initial_local_z": -50,
+    "sine0_source_offset": 354798,
+    "sine0": 0,
+    "cosine0_source_offset": 355824,
+    "cosine0": 32767,
+    "positive_q15_product": 32766,
+    "word_z_delta_per_qualifying_update": 15,
+    "after63_updates": 895,
+    "after64_updates": 910,
+    "first_signed_greater_than900_update": 64,
+    "premises": [
+      "initial title subphase: CF0C/CF0A/CF08/CF06 nonzero and CF04 zero",
+      "recognized category6 dispatch arm with marker zero",
+      "initial orientation0/1 remain zero until first phase latch",
+      "movement shift stays11",
+      "no competing state/orientation writes",
+      "ordinary arithmetic and caller/return path"
+    ],
+    "not_claimed": [
+      "PAL frames per update",
+      "runtime observation of local Z or threshold setter",
+      "global writer exclusion",
+      "row4 survives builder/cull or reaches callback"
+    ]
+  },
+  "next_observation": {
+    "first_anchor_runtime": 180374,
+    "reads": [
+      "A0 row base",
+      "D0 low WORD / row0 local2",
+      "phase latch2CF04",
+      "copy flag2CEB0",
+      "live count4F218"
+    ],
+    "next_anchor_runtime": 180386,
+    "then": "observe flag store and next-iteration count increment, row4 XYZ copy, packed prefix and draw entry/return if actually reached",
+    "prerequisite": "current-revision qualified unedited title checkpoint; no401-pass replay in this pass"
+  },
+  "unchanged_byte_proof": {
+    "baseline_receipt_id": "44b732dd78c6dded634412ef44ef8321846050ee4e9eb9a34d1eeb85caa73cd2",
+    "member_and_package_identity_match": true,
+    "assets_unchanged": 37,
+    "new_native_vasm_gate_calls": 0,
+    "new_disk_gate_calls": 0,
+    "new_source_export": false
+  },
+  "known_baseline_tests_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ],
+  "audit_wall_seconds": 0.8579461479966994
+}
