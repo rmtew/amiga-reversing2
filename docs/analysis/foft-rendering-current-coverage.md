@@ -936,3 +936,98 @@ behavior change is made. The existing natural title evidence supplies caller
 context; this source pass adds no new helper-entry/return runtime witness.
 The [receipt](../validation/foft-view-quarter-turn.json) binds the changed source
 and its independent exact reconstruction. The work-list trial was not rerun.
+
+
+### Galaxy-map subsystem: transforms, projection and restore
+
+The two existing 18-byte owners now each bind one existing `WordMatrix3x3` record:
+`galaxyMapSavedTransformWords` at main source `$1F6BC..$1F6CE` and
+`galaxyMapTransformWords` at `$1F6CE..$1F6E0` (runtime `$1FEBC` and `$1FECE`).
+Their nine `m00..m22` WORD fields replace fragmented scalar presentation through
+normal record rendering. Owner identity, prior imports, compatible symbols and
+original bytes are preserved. This is incomplete logical typing repaired inside
+already-owned data, not newly discovered code or a new allocation. The existing
+matrix type is reused unchanged; no per-field alias edits are needed.
+
+| State | Initialization / producer | Consumers and boundary |
+| --- | --- | --- |
+| Saved orientation | Zero-filled in the image; `ShowGalaxyNavigationMap` copies shared orientation **after** `RunPanelZoomTransition` returns, at source `$1D18A` | Reloaded for ordinary frame overlays at `$1D7B4`, animated-view overlays at `$1EC66`, and the close arm at `$1D938`; recognized working-copy clamps do not update this saved source |
+| Retained map orientation | Image default rows `(3FFF,0,0)`, `(0,0,C001)`, `(0,3FFF,0)` | Load/update/save at `$1D21A/$1D252`, and at `$1E900/$1E948` in the existing animated continuation; recognized entry and close do not reset it |
+| Shared working orientation | `viewOrientationWords`, already typed separately | Receives either matrix; rotation/clamping and derived basis/table construction operate here, not in the saved matrix |
+
+Every complete copy is four LONGs followed by one WORD: starts `m00`, `m02`,
+`m11`, `m20`, `m22`. The second LONG spans `m02/m10`; these are copy chunks, not
+five matrix fields or three aligned LONG rows. All 18 bytes are accounted for.
+The image defaults are not runtime invariants. “Retained” here is a RAM lifecycle,
+not a claim about save-file inclusion, constness or every possible alias writer.
+
+`GalaxyMapBeginFrame` loads retained state, applies the ordinary rotation/clamp
+builder, stores the updated result back, then expands its basis for projection.
+Its nonzero title-mode return does not use the interactive entry snapshot.
+The separate animated continuation at runtime `$1F0EE` also loads/updates/saves
+the retained matrix, explicitly setting both turn increments to five for that
+update. These remain distinct paths, not a universal frame order.
+
+The ordinary frame's input tail then reloads the saved orientation for overlays.
+It saves current pitch/roll increments on the stack, clears both for the builder,
+restores them, builds the scale table and calls the overlay updater. The animated
+continuation instead clears the increments before its saved-orientation overlay
+builder. In either source sequence the clamp affects the shared working matrix;
+it does not write the clamped result back to the distinct saved matrix.
+No continuous exclusion of overlay, IRQ or alias writes follows from that fact.
+
+The zero close-key arm clears the map request, reloads the exact saved WORDs,
+clears selection, performs its existing conditional flag update and returns.
+It does **not** restore the retained matrix, pitch/roll increments, doubled basis
+or signed scale table, nor call a builder before that RTS. The snapshot is post-zoom,
+not a bit-for-bit snapshot from before entering `ShowGalaxyNavigationMap`.
+
+The flight caller then tests its terminal gate. On the ordinary scene path it
+clears the view and rebuilds basis/scale, but mode bit 4 bypasses that path and
+active hyperspace takes the fill branch. Terminal return has its own overlay/body
+branches. Therefore close itself is not an all-render-state restoration contract
+and an immediate unconditional refresh must not be inferred.
+
+[The source receipt](../validation/foft-galaxy-map-subsystem.json) binds the
+normal record declarations, three purpose comments, preservation review and
+independent exact reconstruction. No title/emulator replay, new raw-code entry,
+manual address override or gameplay change was used. The transitive post-close basis consumers on terminal/hyperspace bypasses
+remain outside this freeze; their caller guards are covered without claiming a
+full derived-state lifetime.
+
+#### Projection, selection and the extra reference row
+
+The final group also binds the already-owned `$1DB66..$1DF6A` buffer as
+`ScreenPointRecord[257]`: 1,028 bytes, two WORD fields per four-byte record.
+It keeps the original compact zero initializer. Existing
+`SystemCoordinateTriplet[256]` input, depth table, named cursor WORDs and
+reference-marker WORDs are reused, not counted as new reconstruction. The marker
+owner already has two valid named scalar contracts; regrouping them as a new
+record was rejected cheaply and neither contract was removed. Cursor variables
+also remain ordinary named scalars rather than a forced new allocation.
+
+The normal coordinate generator stores last index N in 101..255 and writes N+1
+three-BYTE catalogue rows. The map then appends the current-system coordinates
+at input index N+1 and projects N+2 points. Its A3 output advances four bytes after
+storing screen X/Y. Cursor matching scans only N+1 catalogue points with A6+4;
+the final extra point supplies the current-reference marker. Its screen position
+minus (8,8) is stored separately and the connection reader adds that back.
+Stored screen points precede pixel/glyph visibility tests; they do not prove
+that a dot, glyph or line was visible. Existing magnification masks and course
+range/fuel checks retain their original order and are not new global bounds.
+
+For the normal generated index range, the 257-point output capacity fits the
+largest N+2 projection. This does **not** extend the 256-triplet input owner.
+At the conditional N=255, the append's BYTE stores at base+3*N+3/4/5 are source
+`$4DE86/$4DE87/$4DE88` (runtime `$4E686/$4E687/$4E688`): the following selector WORD
+and the high BYTE of `gLockedCourseCoord0`. The triplet type is deliberately not
+expanded over those distinct fields to hide that boundary. Arbitrary externally
+loaded indices remain unbounded here, and an AND mask alone does not establish
+that a legitimate galaxy seed reaches 255. No state was forced and no player-facing
+fault is claimed or patched.
+
+The next highest-value question is the actual allowed seed/count route to
+N=255, followed by consumers of those three adjacent bytes before rewriting.
+Establish that route from source before choosing any runtime case. The separate
+post-close basis-consumer boundary described above remains open. Neither is
+closed by type declarations or exact reassembly.

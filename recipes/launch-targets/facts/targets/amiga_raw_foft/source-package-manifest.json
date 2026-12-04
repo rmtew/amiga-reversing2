@@ -25,7 +25,7 @@
         "size": 5888,
         "source_offset": 280400,
         "source_row_count": 3,
-        "source_row_id": 52148,
+        "source_row_id": 52160,
         "source_section_index": 0
       },
       {
@@ -43,7 +43,7 @@
         "size": 3692,
         "source_offset": 290686,
         "source_row_count": 252,
-        "source_row_id": 53347,
+        "source_row_id": 53359,
         "source_section_index": 0
       },
       {
@@ -61,7 +61,7 @@
         "size": 3692,
         "source_offset": 294378,
         "source_row_count": 241,
-        "source_row_id": 53600,
+        "source_row_id": 53612,
         "source_section_index": 0
       },
       {
@@ -79,7 +79,7 @@
         "size": 13488,
         "source_offset": 439120,
         "source_row_count": 566,
-        "source_row_id": 70180,
+        "source_row_id": 70192,
         "source_section_index": 0
       },
       {
@@ -97,7 +97,7 @@
         "size": 2000,
         "source_offset": 362930,
         "source_row_count": 125,
-        "source_row_id": 65659,
+        "source_row_id": 65671,
         "source_section_index": 0
       },
       {
@@ -115,7 +115,7 @@
         "size": 19000,
         "source_offset": 364930,
         "source_row_count": 1188,
-        "source_row_id": 65785,
+        "source_row_id": 65797,
         "source_section_index": 0
       },
       {
@@ -133,7 +133,7 @@
         "size": 3064,
         "source_offset": 384940,
         "source_row_count": 192,
-        "source_row_id": 67040,
+        "source_row_id": 67052,
         "source_section_index": 0
       },
       {
@@ -151,7 +151,7 @@
         "size": 996,
         "source_offset": 383944,
         "source_row_count": 63,
-        "source_row_id": 66976,
+        "source_row_id": 66988,
         "source_section_index": 0
       },
       {
@@ -169,7 +169,7 @@
         "size": 1000,
         "source_offset": 388194,
         "source_row_count": 66,
-        "source_row_id": 67246,
+        "source_row_id": 67258,
         "source_section_index": 0
       },
       {
@@ -187,7 +187,7 @@
         "size": 3350,
         "source_offset": 389194,
         "source_row_count": 227,
-        "source_row_id": 67313,
+        "source_row_id": 67325,
         "source_section_index": 0
       },
       {
@@ -205,7 +205,7 @@
         "size": 2412,
         "source_offset": 395878,
         "source_row_count": 151,
-        "source_row_id": 67753,
+        "source_row_id": 67765,
         "source_section_index": 0
       },
       {
@@ -223,7 +223,7 @@
         "size": 3332,
         "source_offset": 392544,
         "source_row_count": 209,
-        "source_row_id": 67541,
+        "source_row_id": 67553,
         "source_section_index": 0
       },
       {
@@ -241,7 +241,7 @@
         "size": 1744,
         "source_offset": 398296,
         "source_row_count": 112,
-        "source_row_id": 67907,
+        "source_row_id": 67919,
         "source_section_index": 0
       },
       {
@@ -259,7 +259,7 @@
         "size": 7148,
         "source_offset": 400040,
         "source_row_count": 447,
-        "source_row_id": 68020,
+        "source_row_id": 68032,
         "source_section_index": 0
       },
       {
@@ -367,7 +367,7 @@
         "size": 256,
         "source_offset": 218628,
         "source_row_count": 17,
-        "source_row_id": 47633,
+        "source_row_id": 47645,
         "source_section_index": 0
       },
       {
@@ -457,7 +457,7 @@
         "size": 5014,
         "source_offset": 322994,
         "source_row_count": 314,
-        "source_row_id": 61229,
+        "source_row_id": 61241,
         "source_section_index": 0
       },
       {
@@ -475,7 +475,7 @@
         "size": 3720,
         "source_offset": 343704,
         "source_row_count": 233,
-        "source_row_id": 62548,
+        "source_row_id": 62560,
         "source_section_index": 0
       },
       {
@@ -493,7 +493,7 @@
         "size": 3480,
         "source_offset": 347424,
         "source_row_count": 218,
-        "source_row_id": 62782,
+        "source_row_id": 62794,
         "source_section_index": 0
       },
       {
@@ -511,7 +511,7 @@
         "size": 3884,
         "source_offset": 350906,
         "source_row_count": 243,
-        "source_row_id": 63002,
+        "source_row_id": 63014,
         "source_section_index": 0
       },
       {
@@ -529,7 +529,7 @@
         "size": 2302,
         "source_offset": 341402,
         "source_row_count": 144,
-        "source_row_id": 62403,
+        "source_row_id": 62415,
         "source_section_index": 0
       },
       {
@@ -547,7 +547,7 @@
         "size": 8012,
         "source_offset": 328008,
         "source_row_count": 515,
-        "source_row_id": 61544,
+        "source_row_id": 61556,
         "source_section_index": 0
       },
       {
@@ -565,7 +565,7 @@
         "size": 1078,
         "source_offset": 340322,
         "source_row_count": 68,
-        "source_row_id": 62333,
+        "source_row_id": 62345,
         "source_section_index": 0
       },
       {
@@ -583,7 +583,7 @@
         "size": 4296,
         "source_offset": 336020,
         "source_row_count": 269,
-        "source_row_id": 62060,
+        "source_row_id": 62072,
         "source_section_index": 0
       },
       {
@@ -673,7 +673,7 @@
         "size": 30720,
         "source_offset": 408400,
         "source_row_count": 1634,
-        "source_row_id": 68545,
+        "source_row_id": 68557,
         "source_section_index": 0
       },
       {
@@ -781,8 +781,8 @@
           "main"
         ],
         "path": "main.s",
-        "sha256": "3112a7885360f18b18afd0901ad6be4a3b57f373134249794f09718f600c8e64",
-        "size": 2223758
+        "sha256": "b0ce451af065ee839db7d7f62e37d3c51addeae4f68bd9211346f05765f9a9bb",
+        "size": 2225254
       },
       {
         "kind": "source",
@@ -794,7 +794,7 @@
         "size": 69939
       }
     ],
-    "metadata_hash": "b146d4cb25cd0e37e4f0337ee246af93e6848b05d820c74d4ada1c51e6bd3ca8",
+    "metadata_hash": "011658ae4daa0601acf3899363e3d073d847360bae708bb863b3d943b23a9b65",
     "policy": {
       "id": "native-evidenced-opaque-v1",
       "minimum_asset_size": 256
@@ -802,7 +802,7 @@
     "schema": "amiga-reversing-source-package-v1",
     "source": "main.s",
     "target": "amiga_raw_foft",
-    "target_identity_sha256": "4afe1158517998268f03e8925deb50c842b78b9cf50012263e9bde03fbe002d0"
+    "target_identity_sha256": "d43fd610cad4f1a2e66153477147b25210cb682e9c79b4c36ef4fda6ce430d28"
   },
-  "sha256": "bf5899c3e57781ef8b5d4677bef5ed96aa9575bb42bcc698fce2ad1650360e19"
+  "sha256": "7935b424211570be57a4e21d27701f104d4497d8af3117d3b648b012db0cca05"
 }

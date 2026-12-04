@@ -1,0 +1,191 @@
+{
+  "schema": "foft-galaxy-map-subsystem/v1",
+  "analysis_preimage_commit": "5a9c5e79508e05545175345bfcbfa5a2eb3bb377",
+  "target_preimage_commit": "515c2d37ce3cb5fc55f665a6c0f22be8e0f91b1b",
+  "scope": [
+    "matrix image initialization and post-zoom snapshot",
+    "retained-map frame and animated-continuation load/update/save",
+    "catalogue to projection to cursor/reference consumers",
+    "interactive close and conditional flight-rebuild boundary",
+    "subsystem freeze and current draft-iteration seam"
+  ],
+  "source": {
+    "prior_revision": "7698e07bf22da1297b99b9453b6052af657e581fffbf00b0611550c04dac822d",
+    "revision": "b56e34b93654cedb5c3c81a5297cf99b6e05e2c7d287b05fac2b5f1142b641d3",
+    "source_package_sha256": "7935b424211570be57a4e21d27701f104d4497d8af3117d3b648b012db0cca05",
+    "changed_metadata_keys": [
+      "data_block_layouts",
+      "entry_comments",
+      "seeded_entities"
+    ],
+    "bounded_record_bindings": 3,
+    "record_types": [
+      "WordMatrix3x3",
+      "ScreenPointRecord"
+    ],
+    "new_custom_types": 0,
+    "new_layouts": 0,
+    "matrix_word_fields": 18,
+    "projected_screen_point_capacity": 257,
+    "owned_bytes": 1064,
+    "automatic_operand_symbol_mappings": {
+      "abs_0_0001FEC0": "galaxyMapSavedTransformWords_m02",
+      "abs_0_0001FEC4": "galaxyMapSavedTransformWords_m11",
+      "abs_0_0001FEC8": "galaxyMapSavedTransformWords_m20",
+      "abs_0_0001FECC": "galaxyMapSavedTransformWords_m22",
+      "abs_0_0001FED2": "galaxyMapTransformWords_m02",
+      "abs_0_0001FED6": "galaxyMapTransformWords_m11",
+      "abs_0_0001FEDA": "galaxyMapTransformWords_m20",
+      "abs_0_0001FEDE": "galaxyMapTransformWords_m22"
+    },
+    "new_manual_address_references": 0,
+    "new_code_admissions": 0,
+    "purpose_comments_added": 4,
+    "instructions": 31584,
+    "instructions_unchanged_except_automatic_field_symbols": true,
+    "data_changes_confined_to_typed_presentation": true,
+    "other_member_sources_unchanged": true,
+    "unchanged_incbins": 37,
+    "import_base_and_journal_prefixes_preserved": true,
+    "main_source_sha256": "b0ce451af065ee839db7d7f62e37d3c51addeae4f68bd9211346f05765f9a9bb"
+  },
+  "reused_already_reconstructed": [
+    "ShowGalaxyNavigationMap and ordinary frame/key routines",
+    "SystemCoordinateTriplet[256] and normal catalogue generator",
+    "coordinate last-index and cursor WORDs",
+    "magnification/depth table and course/fuel checks",
+    "WordMatrix3x3 and ScreenPointRecord type definitions"
+  ],
+  "new_facts": {
+    "record_bindings": 3,
+    "matrix_records": 2,
+    "screen_point_capacity": 257,
+    "typed_owned_bytes": 1064,
+    "new_types": 0,
+    "new_owners": 0,
+    "comments": 4,
+    "new_code_admissions": 0,
+    "new_manual_references": 0,
+    "marker_named_scalar_contracts_preserved": true,
+    "cursor_named_scalar_globals_preserved": true,
+    "compact_point_initialization_preserved": true
+  },
+  "projection_contract": {
+    "input_catalogue_capacity": 256,
+    "input_record_bytes": 3,
+    "output_point_capacity": 257,
+    "output_record_bytes": 4,
+    "normal_producer_last_index_range": [
+      101,
+      255
+    ],
+    "normal_catalogue_rows": "N+1",
+    "extra_reference_input_index": "N+1",
+    "projection_rows": "N+2",
+    "cursor_scan_rows": "N+1",
+    "reference_marker": "last projected XY minus8, connection reader adds8",
+    "point_stores_do_not_prove_visibility": true,
+    "loaded_state_index_closure_proved": false
+  },
+  "conditional_append_boundary": {
+    "condition": "N=255 on a normal generated-count path; actual seed reachability not established",
+    "append_source_addresses": [
+      319110,
+      319111,
+      319112
+    ],
+    "append_runtime_addresses": [
+      321158,
+      321159,
+      321160
+    ],
+    "adjacent_fields": [
+      "following selector WORD high BYTE",
+      "following selector WORD low BYTE",
+      "gLockedCourseCoord0 high BYTE"
+    ],
+    "input_owner_expanded": false,
+    "natural_witness": false,
+    "gameplay_bug_claim": false,
+    "guest_state_forced": false,
+    "next_question": "Establish an allowed seed/count route to255, then the adjacent bytes first consumers before rewriting. Do not manufacture the state or infer effects from the mask."
+  },
+  "workflow": {
+    "groups": [
+      {
+        "name": "matrix snapshot and retained state",
+        "revision": "7dc037f8d2aef250e508a5d3f5c816e9fe45c707d8d9b8ec20c6b7d4870f4696",
+        "actions": 5,
+        "accepted_seconds": 528.1483645300032,
+        "pre_edit_reused": true,
+        "action_preflight_seconds": 12.180775812012143,
+        "changed_projection_seconds": 464.08837057100027,
+        "member_assembly_seconds": 1.4502268649957841,
+        "trigger": "Normal checked edit requires changed-fact projection and member assembly before accepting the local group.",
+        "intermediate_publication": false,
+        "intermediate_independent_media_check": false
+      },
+      {
+        "name": "projection buffer and reference append",
+        "revision": "b56e34b93654cedb5c3c81a5297cf99b6e05e2c7d287b05fac2b5f1142b641d3",
+        "actions": 2,
+        "accepted_seconds": 508.3627078499994,
+        "pre_edit_reused": true,
+        "action_preflight_seconds": 10.203720769000938,
+        "changed_projection_seconds": 452.43179188999056,
+        "member_assembly_seconds": 1.3678618270059815,
+        "trigger": "The expanded subsystem scope required fresh contexts at the current revision. All owners/types pre-existed; this was not a newly created owner/type dependency.",
+        "intermediate_publication": false,
+        "intermediate_independent_media_check": false
+      }
+    ],
+    "source_actions": 7,
+    "publication_freezes": 1,
+    "independent_media_gate_calls": 1,
+    "intermediate_full_media_calls": 0,
+    "duplicate_standalone_member_verify_calls": 0,
+    "failed_target_submissions": 0,
+    "cheap_optional_scalar_regroup_rejections": 1,
+    "local_review_accessor_error_corrected_without_native_retry": true,
+    "source_or_journal_hand_edits": false,
+    "draft_api_or_fake_promotion_used": false,
+    "worklist_or_title_replay_rerun": false
+  },
+  "verification": {
+    "receipt_id": "7bc0a78849792e0e4c889ba01124fece2e02d57a5c2551c0e9aac7caa00fd694",
+    "source_package_sha256": "7935b424211570be57a4e21d27701f104d4497d8af3117d3b648b012db0cca05",
+    "deterministic_regeneration_exact": true,
+    "native_vasm_all_independent_members_exact": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "whole_file_exact": true,
+    "unchanged_incbins": 37,
+    "fresh_fact_materialization_exact": true,
+    "independent_final_seconds": 423.1246062749997
+  },
+  "skill_checks": {
+    "existing_metadata_and_link_tests_passed": 2,
+    "seconds": 0.31,
+    "unchanged_runtime_cases_deselected": 5,
+    "target_skill_metadata_links_and_cadence_checked": true
+  },
+  "runtime": {
+    "new_runs": 0,
+    "global_alias_irq_or_dma_exclusion": false,
+    "post_close_immediate_unconditional_basis_refresh": false
+  },
+  "draft_follow_up": {
+    "first": "Receipt-bound atomic draft promotion with fresh parent/input/implementation checks, exact candidate/package and proof scope, journal preservation and rollback.",
+    "dependent_catalog": "Only for a genuinely new owner/type dependency: native draft inspection and immutable child contexts bound to that draft and stock parent.",
+    "implemented": false,
+    "second_server_or_blanket_cache": false
+  },
+  "known_baselines_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ]
+}
