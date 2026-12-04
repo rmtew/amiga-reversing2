@@ -8,7 +8,7 @@ Fusion and Sand Dispenser have separate activation and rendering identities:
 | Successful-launch guard | Inactive tracker; charge exactly 100 | Inactive tracker; nonzero stock |
 | Launch debit | Clear charge | Decrement stock |
 | Model stored in state +16 | `$29D3C` | `$29DF8` |
-| Current evidence | Own source-backed, explicitly reviewed entry | Separate sampled call/read/return after normal pitch in the funding-only fork |
+| Current evidence | Own source-backed entry and funding-only launch/call/return witness | Separate sampled call/read/return after normal pitch in the funding-only fork |
 
 The [Sand Dispenser observation](../runtime/foft-type4-pitch-call-return.md)
 does not prove a Fusion launch, row count, selected callback or execution.
@@ -88,3 +88,13 @@ The remaining live Fusion question is precise: observe a successful charged
 launch's actual count and row, then carry its model through view copy/reload to
 the actual call and return. The source entry classification does not discharge
 that question, broader writable-target/IRQ alias bounds or visible rendering.
+
+## Subsequent live qualification
+
+The [Fusion-specific experiment](../runtime/foft-fusion-launch-call-return.md)
+now observes its own price/fee, type-5 installation, charged launch, count-five
+row, `$29D3C` view copy/reload, actual 128-byte-qualified receiver entry and
+ordinary return. Funding alone is staged 150→4,040; no object or callback is
+injected. This supersedes the historical unobserved status above only for the
+sampled chain. It does not change source bytes, establish natural funding,
+visible output or general callback/IRQ lifetime bounds.

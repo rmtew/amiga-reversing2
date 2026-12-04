@@ -1407,6 +1407,16 @@
       "sha256": "8ad21061a1aaf2c70a678811cc750eb5dc250195e9d04ee6cf270a1197ddcf52"
     },
     {
+      "path": "runtime/scenarios/foft-fusion-clean-control.json",
+      "size": 1673,
+      "sha256": "7a63375d3e3a9d96d5a449d32679e8db3755be7eda09575d6168aced0e3c712b"
+    },
+    {
+      "path": "runtime/scenarios/foft-fusion-clean-root.json",
+      "size": 3956,
+      "sha256": "8aa9e35f1b564b48a87e7946c1290cbb08877c2c24348ff8d90c1cbe4f2215df"
+    },
+    {
       "path": "runtime/scenarios/foft-inflight-alt-first-decrease.json",
       "size": 8245,
       "sha256": "5b943e8e7b563acde6fabca7bc399d495b446cf8070b2207f083a3f4c1adc1ab"
@@ -1425,6 +1435,11 @@
       "path": "runtime/scenarios/foft-staged-drone-activation.json",
       "size": 106957,
       "sha256": "ffe64ce661f0c08aaa385e3efed24c3ef3ff125850724ef60b6dbceeb8be5309"
+    },
+    {
+      "path": "runtime/scenarios/foft-staged-fusion-launch-call-return.json",
+      "size": 113410,
+      "sha256": "97d25874e7ac7a8c73ff992c8a9f1a79a06315dc9e762a2e72cef576255e6fe6"
     },
     {
       "path": "runtime/scenarios/foft-staged-type4-launch.json",
@@ -3200,6 +3215,11 @@
       "path": "tests/test_foft_fusion_effect_records.py",
       "size": 2765,
       "sha256": "a2bfa79b2fe6c5f9460d217e14ac7c10f24ea2c7c366e8ea9d264e5e680733cc"
+    },
+    {
+      "path": "tests/test_foft_fusion_runtime_recipe.py",
+      "size": 3055,
+      "sha256": "d52d5e10531b5faf8c4f52963708b3467f1924996d01870f8724fee1cbc8446c"
     },
     {
       "path": "tests/test_foft_original_media_prefix.py",

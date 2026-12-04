@@ -1,0 +1,197 @@
+{
+  "schema": "foft-fusion-launch-call-return-v1",
+  "analysis_preimage_commit": "4dd25720a8b195c8e5afd1423a19a80e433c2ead",
+  "member_revision": "ccb73b7c583fe582695ebb0188b474dbfba71b3ca2ecab68789e56db8b166f61",
+  "member_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "runtime_release": "1.3.0",
+  "evidence_class": "edited_state_experiment",
+  "only_host_edit": {
+    "field": "gCreditBalance",
+    "width_bytes": 4,
+    "old": 150,
+    "new": 4040
+  },
+  "purchase": {
+    "price": 4000,
+    "fee": 40,
+    "balance_after": 0,
+    "tertiary_type": 5,
+    "charge": 100,
+    "grade": 1,
+    "damage": 0,
+    "debit_cpu_pc": "0x327ae",
+    "debit_access_address": "0x4e75e",
+    "debit_bus_width_bytes": 2
+  },
+  "producer": {
+    "count_loaded": 5,
+    "state_row": "0x4e87c",
+    "orientation_row": "0x2b9c6",
+    "model": "0x29d3c",
+    "count_after": 6,
+    "constructed_view": "0xe822",
+    "reloaded_a3": "0x29d3c",
+    "charge_after": 0,
+    "tracker_lifetime": 200,
+    "tracker_active_word": 65280
+  },
+  "callback": {
+    "call_pc": "0xe80e",
+    "entry_pc": "0x29d3c",
+    "return_pc": "0xe810",
+    "xyz": [
+      0,
+      0,
+      88
+    ],
+    "pitch_increment": 0,
+    "joy1_bits": 2,
+    "call_sp": "0xb386",
+    "entry_sp": "0xb382",
+    "stack_return": "0xe810",
+    "entry_saved_frame_equal": true,
+    "return_saved_frame_equal": true,
+    "restored_registers_equal_saved_frame": [
+      "d0",
+      "d1",
+      "d2",
+      "d3",
+      "d4",
+      "d5",
+      "d6",
+      "d7",
+      "a0",
+      "a1",
+      "a2",
+      "a3",
+      "a4",
+      "a5",
+      "a6",
+      "a7"
+    ],
+    "sr_in_saved_frame": false,
+    "call": {
+      "frame": 2916,
+      "cck": 207227924
+    },
+    "entry": {
+      "frame": 2916,
+      "cck": 207227932
+    },
+    "return": {
+      "frame": 2917,
+      "cck": 207270532
+    },
+    "after_restore": {
+      "frame": 2917,
+      "cck": 207270602
+    },
+    "entry_payload_identity": {
+      "payload_name": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b.bin",
+      "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "sample_size": 128,
+      "matching_offsets": [
+        "0x2953c"
+      ],
+      "status": "pc_matched",
+      "payload_offset": "0x2953c",
+      "runtime_base": "0x00000800"
+    }
+  },
+  "clean_baseline_reload": {
+    "status": "restored",
+    "receipt_sha256": "9583b23266754d5a4b68b76db40a6413b9f9df5699fa203c952fa1a77cf8d050",
+    "snapshot_sha256": "5dc6c7a8221976a2be57d2e941e9211bfaf8eea8e7639c5f65820e1e225aec67",
+    "root_verification": "inherited_from_saved_execution",
+    "reverse_anchor": "after_state_load",
+    "replay_across_load": false,
+    "credit_balance": 150,
+    "guest_memory_writes_after_reload": 0,
+    "snapshot_unchanged": true
+  },
+  "fresh_clean_control_status": "ok",
+  "timings": [
+    {
+      "scenario_compile_wall_seconds": 453.6353658379958,
+      "emulator_session_wall_seconds": 20.655350177010405
+    },
+    {
+      "scenario_compile_wall_seconds": 0.4284769410005538,
+      "emulator_session_wall_seconds": 5.428656682008295
+    }
+  ],
+  "group_wall_seconds": 493.3944985029957,
+  "recipe_hashes": {
+    "foft-staged-fusion-launch-call-return.json": "97d25874e7ac7a8c73ff992c8a9f1a79a06315dc9e762a2e72cef576255e6fe6",
+    "foft-fusion-clean-root.json": "8aa9e35f1b564b48a87e7946c1290cbb08877c2c24348ff8d90c1cbe4f2215df",
+    "foft-fusion-clean-control.json": "7a63375d3e3a9d96d5a449d32679e8db3755be7eda09575d6168aced0e3c712b"
+  },
+  "limits": [
+    "Funding is edited state, not naturally earned credits.",
+    "One sampled call and return; no general callback/IRQ/DMA or continuous preservation guarantee.",
+    "No visible output, audible output, source-built execution parity or new disk build claimed.",
+    "No game source, metadata, assets or exported listing changed."
+  ],
+  "natural_reachability_admissible": false,
+  "original_media_admission": false,
+  "input_sha256": {
+    "ipf": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "rom": "1d68ba18412501d2a4b307a0a632b94a50b839c2c7c5ff2df6de2c38b99a921f",
+    "copperline": "5020fe4c72fea47020964605622ff8cf4c423a54117ab850783968a0c03512b5"
+  },
+  "instrumentation_retry": {
+    "count": 1,
+    "termination": "watch_capture_expectation_mismatch",
+    "reason": "Shared capture incorrectly required pre-debit balance after the watched debit. Corrected to factual reads and post-run pre/post assertions.",
+    "observed_debit_cpu_pc": "0x327ae",
+    "observed_balance_after": 0,
+    "scenario_compile_wall_seconds": 455.5357725720096,
+    "emulator_session_wall_seconds": 12.253468661991064,
+    "group_wall_seconds": 473.9664439490007,
+    "clean_base_restored": true
+  },
+  "unchanged_target_verification": {
+    "rerun": false,
+    "reason": "No target facts, metadata, source, payload, asset or output changed.",
+    "reference": "docs/validation/foft-fusion-receiver-restoration.json",
+    "target_export_commit": "3436dbcec234d016f7861f4c6d4d6b162d7294cc",
+    "incbin_count": 37,
+    "new_export": false
+  },
+  "tests": {
+    "existing_changed_runner_suite": {
+      "passed": 113,
+      "seconds": 0.89,
+      "paths": [
+        "tests/test_foft_balance_experiment.py",
+        "tests/test_foft_original_media_prefix.py",
+        "tests/test_copperline_session_group.py",
+        "tests/test_copperline_session.py"
+      ]
+    },
+    "new_recipe_suite": {
+      "passed": 2,
+      "seconds": 0.26,
+      "path": "tests/test_foft_fusion_runtime_recipe.py"
+    },
+    "known_unrelated_baselines_not_rerun": [
+      "tests/test_scoped_scalar_arrays.py::test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+      "tests/test_runtime_address_constants.py::test_raw_address_producer_arithmetic_partial_copy_and_join"
+    ]
+  },
+  "source_field": {
+    "member_id": "main",
+    "member_revision": "ccb73b7c583fe582695ebb0188b474dbfba71b3ca2ecab68789e56db8b166f61",
+    "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "section_index": 0,
+    "source_offset": 319324,
+    "name": "gCreditBalance",
+    "width_bytes": 4,
+    "endianness": "big",
+    "metadata_sha256": "39f30eba1548a328ef030691f374d6e302cc3bc37327621e90040494faf098e4"
+  },
+  "host_write_counts": {
+    "memory": 1,
+    "registers": 0
+  }
+}

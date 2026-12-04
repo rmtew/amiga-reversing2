@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "identifier": "foft-fusion-clean-docked-control-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "original_media_prefix": "foft",
+  "description": "Fresh unedited checkpoint comparison. Selected field expectations come from the authenticated current-revision cold root, not source initializers.",
+  "phases": [
+    {
+      "name": "saved_state",
+      "observable": "verified_checkpoint"
+    },
+    {
+      "name": "clean_fusion_baseline",
+      "breakpoint_stable_key": "s0:000002A0:instruction",
+      "wait_seconds": 30,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1,
+            "expect_hex": "10"
+          },
+          {
+            "address": 321372,
+            "size": 4,
+            "expect_hex": "00000096"
+          },
+          {
+            "address": 320248,
+            "size": 4,
+            "expect_hex": "0000ffff"
+          },
+          {
+            "address": 320228,
+            "size": 6,
+            "expect_hex": "000000000000"
+          },
+          {
+            "address": 187990,
+            "size": 8,
+            "expect_hex": "0000000000000000"
+          },
+          {
+            "address": 324120,
+            "size": 2,
+            "expect_hex": "000b"
+          }
+        ]
+      }
+    }
+  ],
+  "input_events": []
+}

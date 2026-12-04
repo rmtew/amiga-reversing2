@@ -132,7 +132,9 @@ experimental adapter**. The pin can edit RAM/registers, but the current canonica
 game runner exposes no general edited-checkpoint experiment operation. The
 synthetic test linked below validates engine mechanics, not a game adapter.
 FoFT now has one [reviewed fixed balance adapter](../../../docs/runtime/foft-checkpoints.md#separate-one-balance-experiment),
-selected explicitly by `--checkpoint-experiment foft-credit-3000`. It has no
+with fixed selectors `foft-credit-3000` and `foft-credit-4040`, each selected
+explicitly in both CLI and scenario. Inspect the actual item price and fee before
+choosing a preset; a larger arbitrary balance is not exposed. It has no
 arbitrary edit surface and cannot save a descendant. The
 [qualified plan](references/foft-balance-plan.json) is separate from clean execution.
 Do not edit a `.clstate`, use raw RPC or weaken original-media checks.
@@ -197,3 +199,16 @@ Restore owner may now prove and use a frozen-plan view. Check
 non-comment dependencies still take the full path. Preserve the inspected revision
 and journal identity rather than requesting a skip. The final verifier remains
 independent. See the [checked transition](../../../docs/analysis/resident-comment-edit.md).
+
+### Capture preconditions at the right stop
+
+A phase's `capture` also runs after its memory-access watch. If the watched
+instruction changes a field, a pre-write `expect_hex` cannot simultaneously be
+its post-write expectation. Keep that field as a factual read and check both
+snapshots against the source operation, or split the canonical phases. The
+[Fusion purchase replay](../../../docs/runtime/foft-fusion-launch-call-return.md)
+exercised this: 4,040 before debit and zero afterward, with the CPU access PC
+qualified separately. Check live root fields rather than assuming initial source
+data survived initialization. Its clean comparison reused preparation in 0.43 s
+versus 453.64 s for the first case; a failed group invoked again still pays cold
+preparation, so cheap recipe checks should precede the run.

@@ -1,0 +1,5758 @@
+{
+  "schema_version": 1,
+  "identifier": "foft-fusion-minimum-funded-launch-call-return-v1",
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "original_media_prefix": "foft",
+  "description": "Exactly one source-bound balance150->4040 edit, then ordinary Fusion MkI purchase/tertiary install/departure/fire and one bounded normal positive-pitch hold if needed by the selected view. No charge/slot/object/count/register injection; not natural funding.",
+  "phases": [
+    {
+      "name": "saved_state",
+      "observable": "verified_checkpoint"
+    },
+    {
+      "name": "docked_checkpoint_ready",
+      "breakpoint_stable_key": "s0:000002A0:instruction",
+      "wait_seconds": 120,
+      "capture": {
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1,
+            "expect_hex": "10",
+            "expect_mask_hex": "10"
+          },
+          {
+            "address": 321372,
+            "size": 4,
+            "expect_hex": "00000fc8"
+          },
+          {
+            "address": 320248,
+            "size": 4,
+            "expect_hex": "0000ffff"
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 66298,
+            "size": 2,
+            "expect_hex": "ffff"
+          },
+          {
+            "address": 66408,
+            "size": 2,
+            "expect_hex": "ffff"
+          }
+        ]
+      },
+      "occurrences": 1
+    },
+    {
+      "name": "docked_transition_settled",
+      "breakpoint_stable_key": "s0:000002A0:instruction",
+      "wait_seconds": 120,
+      "capture": {
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1,
+            "expect_hex": "10",
+            "expect_mask_hex": "30"
+          },
+          {
+            "address": 321372,
+            "size": 4,
+            "expect_hex": "00000fc8"
+          },
+          {
+            "address": 320248,
+            "size": 4,
+            "expect_hex": "0000ffff"
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 66298,
+            "size": 2,
+            "expect_hex": "ffff"
+          },
+          {
+            "address": 66408,
+            "size": 2,
+            "expect_hex": "ffff"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "max_frames": 256,
+      "until_memory": {
+        "address": 320380,
+        "size": 1,
+        "expect_hex": "10",
+        "expect_mask_hex": "30"
+      }
+    },
+    {
+      "name": "edi_entry",
+      "breakpoint_stable_key": "s0:0002F7BE:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 321302,
+            "size": 2
+          },
+          {
+            "address": 66426,
+            "size": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "edi_ready",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0000"
+          },
+          {
+            "address": 321302,
+            "size": 2
+          },
+          {
+            "address": 66426,
+            "size": 2
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "galnet_entry_char_1",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0001"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 223530,
+        "size": 2,
+        "expect_hex": "0001"
+      }
+    },
+    {
+      "name": "galnet_entry_key_up_1",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0001"
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "galnet_entry_char_2",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0002"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 223530,
+        "size": 2,
+        "expect_hex": "0002"
+      }
+    },
+    {
+      "name": "galnet_entry_key_up_2",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0002"
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "galnet_entry_char_3",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0003"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 223530,
+        "size": 2,
+        "expect_hex": "0003"
+      }
+    },
+    {
+      "name": "galnet_entry_key_up_3",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0003"
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "galnet_entry",
+      "breakpoint_stable_key": "s0:0002FB26:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "galnet_logon_ready",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0000"
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "new_user_name_char_1",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0001"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 223530,
+        "size": 2,
+        "expect_hex": "0001"
+      }
+    },
+    {
+      "name": "new_user_name_key_up_1",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0001"
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "new_user_name_char_2",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0002"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 223530,
+        "size": 2,
+        "expect_hex": "0002"
+      }
+    },
+    {
+      "name": "new_user_name_key_up_2",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0002"
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "new_user_name_char_3",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0003"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 223530,
+        "size": 2,
+        "expect_hex": "0003"
+      }
+    },
+    {
+      "name": "new_user_name_key_up_3",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0003"
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "new_user_name_char_4",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0004"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 223530,
+        "size": 2,
+        "expect_hex": "0004"
+      }
+    },
+    {
+      "name": "new_user_name_key_up_4",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0004"
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "new_user_name",
+      "breakpoint_stable_key": "s0:0002FB86:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "name_ready",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0000"
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "new_game_choice_char_1",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0001"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 223530,
+        "size": 2,
+        "expect_hex": "0001"
+      }
+    },
+    {
+      "name": "new_game_choice_key_up_1",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0001"
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "new_game_choice_char_2",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0002"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 223530,
+        "size": 2,
+        "expect_hex": "0002"
+      }
+    },
+    {
+      "name": "new_game_choice_key_up_2",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0002"
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "new_game_choice_char_3",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0003"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 223530,
+        "size": 2,
+        "expect_hex": "0003"
+      }
+    },
+    {
+      "name": "new_game_choice_key_up_3",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0003"
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "new_game_choice_char_4",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0004"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 223530,
+        "size": 2,
+        "expect_hex": "0004"
+      }
+    },
+    {
+      "name": "new_game_choice_key_up_4",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 223530,
+            "size": 2,
+            "expect_hex": "0004"
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "new_game_choice",
+      "breakpoint_stable_key": "s0:0002FD5E:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "identity_without_reset",
+      "breakpoint_stable_key": "s0:0002FBBA:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "galnet_commands_ready",
+      "breakpoint_stable_key": "s0:0002FC66:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          },
+          {
+            "address": 320380,
+            "size": 1,
+            "expect_hex": "10",
+            "expect_mask_hex": "10"
+          },
+          {
+            "address": 321372,
+            "size": 4,
+            "expect_unsigned_range": [
+              2020,
+              2147483647
+            ]
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "standard_market_entry",
+      "breakpoint_stable_key": "s0:000316AA:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "standard_market_ready",
+      "breakpoint_stable_key": "s0:000316C4:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "central_stores_entry",
+      "breakpoint_stable_key": "s0:00031B04:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "central_stores_ready",
+      "breakpoint_stable_key": "s0:00031B16:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "weaponry_entry",
+      "breakpoint_stable_key": "s0:00031B4C:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "weaponry_ready",
+      "breakpoint_stable_key": "s0:00031B5E:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a7"
+        ],
+        "memory_reads": [
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 320234,
+            "size": 6
+          },
+          {
+            "address": 321184,
+            "size": 6
+          },
+          {
+            "address": 320308,
+            "size": 2
+          },
+          {
+            "address": 321376,
+            "size": 2
+          },
+          {
+            "address": 209276,
+            "size": 4
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "fusion_menu_entry",
+      "breakpoint_stable_key": "s0:00031F4E:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_menu_ready",
+      "breakpoint_stable_key": "s0:00031F5E:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 213000,
+            "size": 4,
+            "expect_hex": "00000fa0"
+          }
+        ]
+      },
+      "until_memory": {
+        "address": 66302,
+        "size": 2,
+        "expect_hex": "ffff"
+      },
+      "occurrences": 64
+    },
+    {
+      "name": "fusion_purchase_handler",
+      "breakpoint_stable_key": "s0:00031F70:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 213000,
+            "size": 4,
+            "expect_hex": "00000fa0"
+          }
+        ]
+      },
+      "memory_access_watch": {
+        "address": 321372,
+        "length": 4,
+        "access": "write",
+        "engine": "cpu",
+        "frames": 4,
+        "wait_seconds": 30
+      }
+    },
+    {
+      "name": "fusion_slot_ready",
+      "breakpoint_stable_key": "s0:0000B4AA:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 321372,
+            "size": 4,
+            "expect_hex": "00000000"
+          }
+        ]
+      },
+      "until_memory": {
+        "address": 66298,
+        "size": 2,
+        "expect_hex": "ffff"
+      },
+      "occurrences": 128
+    },
+    {
+      "name": "purchase_returned",
+      "breakpoint_stable_key": "s0:00031B4C:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320250,
+            "size": 2,
+            "expect_hex": "0005"
+          },
+          {
+            "address": 320228,
+            "size": 6,
+            "expect_hex": "006400010000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "weaponry_after_purchase_ready",
+      "breakpoint_stable_key": "s0:00031B5E:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320250,
+            "size": 2,
+            "expect_hex": "0005"
+          },
+          {
+            "address": 320228,
+            "size": 6,
+            "expect_hex": "006400010000"
+          }
+        ]
+      },
+      "until_memory": {
+        "address": 66334,
+        "size": 2,
+        "expect_hex": "ffff"
+      },
+      "occurrences": 64
+    },
+    {
+      "name": "exit_weaponry",
+      "breakpoint_stable_key": "s0:00031B04:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "exit_weaponry_released",
+      "breakpoint_stable_key": "s0:00031B16:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 66326,
+        "size": 2,
+        "expect_hex": "ffff"
+      }
+    },
+    {
+      "name": "exit_central",
+      "breakpoint_stable_key": "s0:000316AA:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "exit_central_released",
+      "breakpoint_stable_key": "s0:000316C4:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 66326,
+        "size": 2,
+        "expect_hex": "ffff"
+      }
+    },
+    {
+      "name": "exit_market",
+      "breakpoint_stable_key": "s0:0002FC66:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "exit_market_released",
+      "breakpoint_stable_key": "s0:0002FC66:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 66326,
+        "size": 2,
+        "expect_hex": "ffff"
+      }
+    },
+    {
+      "name": "galnet_quit",
+      "breakpoint_stable_key": "s0:000315C2:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "edi_after_net_ready",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 66326,
+        "size": 2,
+        "expect_hex": "ffff"
+      }
+    },
+    {
+      "name": "quit_char_1",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 223530,
+        "size": 2,
+        "expect_hex": "0001"
+      }
+    },
+    {
+      "name": "quit_key_up_1",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "quit_char_2",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 223530,
+        "size": 2,
+        "expect_hex": "0002"
+      }
+    },
+    {
+      "name": "quit_key_up_2",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "quit_char_3",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 223530,
+        "size": 2,
+        "expect_hex": "0003"
+      }
+    },
+    {
+      "name": "quit_key_up_3",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "quit_char_4",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 223530,
+        "size": 2,
+        "expect_hex": "0004"
+      }
+    },
+    {
+      "name": "quit_key_up_4",
+      "breakpoint_stable_key": "s0:00035EE6:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      },
+      "occurrences": 3
+    },
+    {
+      "name": "edi_quit",
+      "breakpoint_stable_key": "s0:0002FB04:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "docked_after_quit",
+      "breakpoint_stable_key": "s0:000002A0:instruction",
+      "wait_seconds": 30,
+      "max_frames": 512,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 320380,
+        "size": 1,
+        "expect_hex": "10",
+        "expect_mask_hex": "30"
+      }
+    },
+    {
+      "name": "purchased_departure",
+      "breakpoint_stable_key": "s0:000064E0:instruction",
+      "wait_seconds": 30,
+      "max_frames": 512,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "purchased_flight_ready",
+      "breakpoint_stable_key": "s0:000002A0:instruction",
+      "wait_seconds": 30,
+      "max_frames": 1024,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320380,
+            "size": 1,
+            "expect_hex": "00",
+            "expect_mask_hex": "10"
+          },
+          {
+            "address": 320250,
+            "size": 2,
+            "expect_hex": "0005"
+          },
+          {
+            "address": 320228,
+            "size": 6,
+            "expect_hex": "006400010000"
+          },
+          {
+            "address": 187996,
+            "size": 2,
+            "expect_hex": "0000"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 320380,
+        "size": 1,
+        "expect_hex": "00",
+        "expect_mask_hex": "70"
+      }
+    },
+    {
+      "name": "tertiary_selected",
+      "breakpoint_stable_key": "s0:00000E28:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "selection_key_released",
+      "breakpoint_stable_key": "s0:000002A0:instruction",
+      "wait_seconds": 30,
+      "max_frames": 128,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320380,
+            "size": 1,
+            "expect_hex": "00",
+            "expect_mask_hex": "10"
+          },
+          {
+            "address": 320250,
+            "size": 2,
+            "expect_hex": "0005"
+          },
+          {
+            "address": 320228,
+            "size": 6,
+            "expect_hex": "006400010000"
+          },
+          {
+            "address": 187996,
+            "size": 2,
+            "expect_hex": "0000"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "until_memory": {
+        "address": 66418,
+        "size": 2,
+        "expect_hex": "ffff"
+      }
+    },
+    {
+      "name": "activation_dispatch",
+      "breakpoint_stable_key": "s0:0002CEF2:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_launch_guard",
+      "breakpoint_stable_key": "s0:0002D58A:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 320228,
+            "size": 2,
+            "expect_hex": "0064"
+          },
+          {
+            "address": 187996,
+            "size": 2,
+            "expect_hex": "0000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_launch_success",
+      "breakpoint_stable_key": "s0:0002D5A0:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_count_before",
+      "breakpoint_stable_key": "s0:0002D5C2:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 324120,
+            "size": 2,
+            "expect_unsigned_range": [
+              0,
+              63
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_count_loaded",
+      "breakpoint_stable_key": "s0:0002D5C8:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_row_pointer",
+      "breakpoint_stable_key": "s0:0002D5D0:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "base_register": "a6",
+            "offset": 0,
+            "size": 20
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_model_stored",
+      "breakpoint_stable_key": "s0:0002D606:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "base_register": "a6",
+            "offset": -16,
+            "size": 20
+          },
+          {
+            "base_register": "a6",
+            "offset": 0,
+            "size": 4,
+            "expect_hex": "00029d3c"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_count_published",
+      "breakpoint_stable_key": "s0:0002D60C:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_orientation_initialized",
+      "breakpoint_stable_key": "s0:0002D630:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "base_register": "a6",
+            "offset": -8,
+            "size": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_launch_headers_copied",
+      "breakpoint_stable_key": "s0:0002D64E:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 171312,
+            "size": 6
+          },
+          {
+            "address": 171318,
+            "size": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_dispatch_return",
+      "breakpoint_stable_key": "s0:0002CF50:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_state_to_view",
+      "breakpoint_stable_key": "s0:00029F1A:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "base_register": "a0",
+            "offset": 0,
+            "size": 20
+          },
+          {
+            "base_register": "a1",
+            "offset": 0,
+            "size": 12
+          },
+          {
+            "base_register": "a2",
+            "offset": 0,
+            "size": 10
+          }
+        ]
+      },
+      "until_memory": {
+        "base_register": "a0",
+        "offset": 16,
+        "size": 4,
+        "expect_hex": "00029d3c"
+      },
+      "occurrences": 1024
+    },
+    {
+      "name": "fusion_model_copied",
+      "breakpoint_stable_key": "s0:00029F20:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "base_register": "a0",
+            "offset": 0,
+            "size": 20
+          },
+          {
+            "base_register": "a1",
+            "offset": 0,
+            "size": 12
+          },
+          {
+            "base_register": "a1",
+            "offset": 6,
+            "size": 4,
+            "expect_hex": "00029d3c"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_model_reloaded",
+      "breakpoint_stable_key": "s0:00029F24:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "base_register": "a1",
+            "offset": 0,
+            "size": 12
+          },
+          {
+            "address": 171312,
+            "size": 6
+          },
+          {
+            "address": 171318,
+            "size": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_header_written",
+      "breakpoint_stable_key": "s0:00029F36:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "base_register": "a2",
+            "offset": 0,
+            "size": 10
+          },
+          {
+            "address": 171312,
+            "size": 6
+          },
+          {
+            "address": 171318,
+            "size": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_selected_view",
+      "breakpoint_stable_key": "s0:0000DF8E:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "base_register": "a0",
+            "offset": 0,
+            "size": 12
+          }
+        ]
+      },
+      "until_memory": {
+        "base_register": "a0",
+        "offset": 6,
+        "size": 4,
+        "expect_hex": "00029d3c"
+      },
+      "occurrences": 1024
+    },
+    {
+      "name": "fusion_actual_call",
+      "breakpoint_stable_key": "s0:0000E00E:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "base_register": "a0",
+            "offset": 0,
+            "size": 12
+          },
+          {
+            "base_register": "a7",
+            "offset": 0,
+            "size": 64
+          },
+          {
+            "address": 89690,
+            "size": 6
+          },
+          {
+            "address": 49674,
+            "size": 2
+          },
+          {
+            "address": 67318,
+            "size": 1
+          }
+        ]
+      },
+      "until_memory": {
+        "base_register": "a0",
+        "offset": 6,
+        "size": 4,
+        "expect_hex": "00029d3c"
+      },
+      "occurrences": 1024
+    },
+    {
+      "name": "fusion_actual_entry",
+      "breakpoint_stable_key": "s0:0002953C:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "base_register": "a7",
+            "offset": 0,
+            "size": 4
+          },
+          {
+            "base_register": "a7",
+            "offset": 4,
+            "size": 64
+          },
+          {
+            "address": 89690,
+            "size": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_actual_return",
+      "breakpoint_stable_key": "s0:0000E010:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "base_register": "a7",
+            "offset": 0,
+            "size": 64
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_frame_restored",
+      "breakpoint_stable_key": "s0:0000E014:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "base_register": "a7",
+            "offset": -64,
+            "size": 64
+          },
+          {
+            "base_register": "a0",
+            "offset": 0,
+            "size": 12
+          }
+        ]
+      }
+    }
+  ],
+  "input_events": [
+    {
+      "after_phase": "docked_transition_settled",
+      "control": "key 87",
+      "release_after_phase": "edi_entry"
+    },
+    {
+      "after_phase": "edi_ready",
+      "control": "key 54",
+      "release_after_phase": "galnet_entry_char_1"
+    },
+    {
+      "after_phase": "galnet_entry_key_up_1",
+      "control": "key 18",
+      "release_after_phase": "galnet_entry_char_2"
+    },
+    {
+      "after_phase": "galnet_entry_key_up_2",
+      "control": "key 20",
+      "release_after_phase": "galnet_entry_char_3"
+    },
+    {
+      "after_phase": "galnet_entry_key_up_3",
+      "control": "key 68",
+      "release_after_phase": "galnet_entry"
+    },
+    {
+      "after_phase": "galnet_logon_ready",
+      "control": "key 37",
+      "release_after_phase": "new_user_name_char_1"
+    },
+    {
+      "after_phase": "new_user_name_key_up_1",
+      "control": "key 18",
+      "release_after_phase": "new_user_name_char_2"
+    },
+    {
+      "after_phase": "new_user_name_key_up_2",
+      "control": "key 40",
+      "release_after_phase": "new_user_name_char_3"
+    },
+    {
+      "after_phase": "new_user_name_key_up_3",
+      "control": "key 25",
+      "release_after_phase": "new_user_name_char_4"
+    },
+    {
+      "after_phase": "new_user_name_key_up_4",
+      "control": "key 68",
+      "release_after_phase": "new_user_name"
+    },
+    {
+      "after_phase": "name_ready",
+      "control": "key 35",
+      "release_after_phase": "new_game_choice_char_1"
+    },
+    {
+      "after_phase": "new_game_choice_key_up_1",
+      "control": "key 24",
+      "release_after_phase": "new_game_choice_char_2"
+    },
+    {
+      "after_phase": "new_game_choice_key_up_2",
+      "control": "key 35",
+      "release_after_phase": "new_game_choice_char_3"
+    },
+    {
+      "after_phase": "new_game_choice_key_up_3",
+      "control": "key 20",
+      "release_after_phase": "new_game_choice_char_4"
+    },
+    {
+      "after_phase": "new_game_choice_key_up_4",
+      "control": "key 68",
+      "release_after_phase": "new_game_choice"
+    },
+    {
+      "after_phase": "new_game_choice",
+      "control": "key 54",
+      "release_after_phase": "identity_without_reset"
+    },
+    {
+      "after_phase": "galnet_commands_ready",
+      "control": "key 18",
+      "release_after_phase": "standard_market_entry"
+    },
+    {
+      "after_phase": "standard_market_ready",
+      "control": "key 7",
+      "release_after_phase": "central_stores_entry"
+    },
+    {
+      "after_phase": "central_stores_ready",
+      "control": "key 1",
+      "release_after_phase": "weaponry_entry"
+    },
+    {
+      "after_phase": "weaponry_ready",
+      "control": "key 3",
+      "release_after_phase": "fusion_menu_entry"
+    },
+    {
+      "after_phase": "fusion_menu_ready",
+      "control": "key 1",
+      "release_after_phase": "fusion_purchase_handler"
+    },
+    {
+      "after_phase": "fusion_slot_ready",
+      "control": "key 20",
+      "release_after_phase": "purchase_returned"
+    },
+    {
+      "after_phase": "weaponry_after_purchase_ready",
+      "control": "key 16",
+      "release_after_phase": "exit_weaponry"
+    },
+    {
+      "after_phase": "exit_weaponry_released",
+      "control": "key 16",
+      "release_after_phase": "exit_central"
+    },
+    {
+      "after_phase": "exit_central_released",
+      "control": "key 16",
+      "release_after_phase": "exit_market"
+    },
+    {
+      "after_phase": "exit_market_released",
+      "control": "key 16",
+      "release_after_phase": "galnet_quit"
+    },
+    {
+      "after_phase": "edi_after_net_ready",
+      "control": "key 16",
+      "release_after_phase": "quit_char_1"
+    },
+    {
+      "after_phase": "quit_key_up_1",
+      "control": "key 22",
+      "release_after_phase": "quit_char_2"
+    },
+    {
+      "after_phase": "quit_key_up_2",
+      "control": "key 23",
+      "release_after_phase": "quit_char_3"
+    },
+    {
+      "after_phase": "quit_key_up_3",
+      "control": "key 20",
+      "release_after_phase": "quit_char_4"
+    },
+    {
+      "after_phase": "quit_key_up_4",
+      "control": "key 68",
+      "release_after_phase": "edi_quit"
+    },
+    {
+      "after_phase": "docked_after_quit",
+      "control": "key 65",
+      "release_after_phase": "purchased_departure"
+    },
+    {
+      "after_phase": "purchased_flight_ready",
+      "control": "key 83",
+      "release_after_phase": "tertiary_selected"
+    },
+    {
+      "after_phase": "selection_key_released",
+      "control": "port1 fire",
+      "release_after_phase": "activation_dispatch"
+    },
+    {
+      "after_phase": "fusion_selected_view",
+      "control": "port1 down",
+      "release_after_phase": "fusion_actual_call"
+    }
+  ],
+  "checkpoint_experiment": "foft-credit-4040"
+}

@@ -479,3 +479,15 @@ ordinary point attempts. Sand Dispenser's type-4 execution witness is not used
 as Fusion execution evidence. Both Fusion headers and the following untyped
 six-byte gap remain intact. The live Fusion count/row-to-call witness is still
 missing; complete mutable-target, IRQ/alias and visible-output claims remain open.
+
+### Fusion-specific launch and receiver witness
+
+The [own-item Fusion replay](../runtime/foft-fusion-launch-call-return.md)
+closes the previously unobserved type-5 launch/model chain for one controlled
+funding fork: charged installation, count 5→6, state `$4E87C`, orientation
+`$2B9C6`, model `$29D3C`, copied/reloaded view, actual qualified entry and return,
+and sixteen-register wrapper restoration. Both baseline reload and a fresh
+clean control pass. It is separate from type-4 Sand Dispenser evidence; the view
+was already eligible before any demonstrated pitch change. No source/export or
+asset changes occur. General mutable-target/IRQ/alias bounds and visible output
+remain open; the nearest concrete follow-up is Fusion tracker update/removal.
