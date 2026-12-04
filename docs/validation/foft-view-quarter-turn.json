@@ -1,0 +1,179 @@
+{
+  "schema": "foft-view-quarter-turn-source/v1",
+  "analysis_preimage_commit": "a783e0b3ffaea793fdbf5da7717fc3d4b2b20896",
+  "target_preimage_commit": "b45c894bdfae695f01d3b72a6479d62d398c1725",
+  "source": {
+    "prior_revision": "6b0b386774b48e98aae67557cdb21f43512d4813d407f554ae52f160e8d50a60",
+    "revision": "7698e07bf22da1297b99b9453b6052af657e581fffbf00b0611550c04dac822d",
+    "source_package_sha256": "bf5899c3e57781ef8b5d4677bef5ed96aa9575bb42bcc698fce2ad1650360e19",
+    "changed_metadata_keys": [
+      "absolute_code_labels",
+      "entry_comments"
+    ],
+    "instructions_and_data_unchanged_except_symbols_and_comments": true,
+    "instructions": 31584,
+    "source_global_names": 2,
+    "new_code_admissions": 0,
+    "new_layouts": 0,
+    "new_types": 0,
+    "new_manual_address_references": 0,
+    "existing_matrix_fields_and_packing_preserved": true,
+    "purpose_comments_added": 4,
+    "other_member_sources_unchanged": true,
+    "unchanged_incbins": 37,
+    "journal_prefixes_and_imports_preserved": true,
+    "main_source_sha256": "3112a7885360f18b18afd0901ad6be4a3b57f373134249794f09718f600c8e64"
+  },
+  "unit": {
+    "forward_name": "QuarterTurnViewOrientationRows12",
+    "inverse_name": "InverseQuarterTurnViewOrientationRows12",
+    "forward_source_span": [
+      183326,
+      183406
+    ],
+    "inverse_source_span": [
+      183406,
+      183486
+    ],
+    "runtime_view_bias": 2048,
+    "existing_record_type": "WordMatrix3x3",
+    "shared_orientation_source_span": [
+      62676,
+      62694
+    ],
+    "forward_rows": [
+      "r0",
+      "-r2",
+      "r1"
+    ],
+    "inverse_rows": [
+      "r0",
+      "r2",
+      "-r1"
+    ],
+    "word_modulus": 65536,
+    "negation_8000_fixed": true,
+    "inverse_scope": "Six WORD cells only, with no intervening competing write; not D0/D1 or CCR.",
+    "formal_left_matrix": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        -1
+      ],
+      [
+        0,
+        1,
+        0
+      ]
+    ],
+    "formal_row_input_remap": [
+      "c0",
+      "c2",
+      "-c1"
+    ],
+    "inverse_formal_row_input_remap": [
+      "c0",
+      "-c2",
+      "c1"
+    ],
+    "formal_mapping_is_not_quantized_pixel_equivalence": true,
+    "physical_pitch_roll_or_world_handedness_claim": false
+  },
+  "handoff": {
+    "callers": [
+      "TitleDispatchPresentationStage",
+      "TitleIncreaseMapDepthAndCaptureBackground"
+    ],
+    "map_entry_source": 119306,
+    "map_transform_source_span": [
+      128718,
+      128736
+    ],
+    "all_nine_shared_words_reloaded": true,
+    "copy_widths_bytes": [
+      4,
+      4,
+      4,
+      4,
+      2
+    ],
+    "updated_map_matrix_retained": true,
+    "basis_built_before_inverse": true,
+    "scale_table_built_before_inverse": true,
+    "inverse_refreshes_derived_basis_or_scale": false,
+    "entry_orientation_snapshot_restored": false,
+    "first_writes_deadness_or_removal_claim": false,
+    "interactive_map_saved_matrix_exits_kept_distinct": true
+  },
+  "workflow": {
+    "normal_scoped_actions": 6,
+    "source_names": 2,
+    "purpose_comments": 4,
+    "cheap_catalog_and_native_comment_codec_preflight": true,
+    "failed_target_submissions": 0,
+    "target_retries": 0,
+    "local_comment_codec_rejections_before_submission": 1,
+    "local_launcher_shadow_error_before_any_server_request": true,
+    "pre_edit_native_artifact_reused": true,
+    "source_or_journal_hand_edits": false,
+    "new_record_or_code_admission": false,
+    "new_manual_address_references": false,
+    "fresh_fact_materialization_exact": true,
+    "worklist_trial_rerun": false,
+    "unchanged_framework_tests_or_old_media_gate_rerun": false
+  },
+  "verification": {
+    "receipt_id": "c879b9a2b414d2dc12fbe8ba9b57886817cba559c0c711ad3a14fa4a2658beb5",
+    "source_package_sha256": "bf5899c3e57781ef8b5d4677bef5ed96aa9575bb42bcc698fce2ad1650360e19",
+    "deterministic_regeneration_exact": true,
+    "native_and_vasm_all_independent_owners_exact": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "whole_file_exact": true,
+    "unchanged_incbins": 37,
+    "full_media_gate_calls": 1,
+    "duplicate_standalone_member_verify_calls": 0
+  },
+  "timing": {
+    "inspections_seconds": {
+      "forward-label": 13.314131228005863,
+      "inverse-label": 11.38719215299352,
+      "forward": 13.178472762010642,
+      "inverse": 13.218072254996514,
+      "title-map-call": 24.838703617991996,
+      "capture-map-call": 12.94837192101113,
+      "map-entry": 19.674815749007394
+    },
+    "candidate_transaction_seconds": 534.6407797049906,
+    "action_preflight_seconds": 13.799843018990941,
+    "candidate_projection_seconds": 466.18798058001266,
+    "candidate_assembly_seconds": 2.0938799110008404,
+    "independent_final_seconds": 458.2236559220037,
+    "new_benchmark_runs": 0
+  },
+  "runtime": {
+    "new_emulator_runs": 0,
+    "new_helper_entry_return_witness": false,
+    "prior_title_context": "docs/analysis/foft-title-row4-line-return.md",
+    "prior_receipts_rebound_to_new_revision": false
+  },
+  "limits": [
+    "No global IRQ, DMA or alias exclusion is established.",
+    "No snapshot-preservation conclusion follows from the bracketing source calls.",
+    "Formal row algebra is distinct from finite-precision map projection and visible output.",
+    "The pre-reload stores are retained; no global deadness or optimization claim."
+  ],
+  "known_baselines_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ]
+}

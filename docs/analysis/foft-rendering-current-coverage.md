@@ -880,6 +880,59 @@ records its modest lookup benefit and lack of measured speedup.
 
 This closes the local static buffer/state/caller contract. It does not add a
 pause gameplay witness, certify continuous alias/IRQ exclusion or close the wider
-rendering slice. The next bounded unnamed pair is the existing row-1/row-2
-quarter-turn/inverse around galaxy-map frame preparation at runtime `$2D41E` and
-`$2D46E`; their actual matrix role and caller contract must precede naming.
+rendering slice. The adjoining row-1/row-2 quarter-turn pair at runtime `$2D41E` and `$2D46E`
+is now covered by the [map-handoff source unit](#view-orientation-quarter-turn-and-map-handoff)
+below; its inverse does not restore an original caller snapshot.
+
+
+### View-orientation quarter-turn and map handoff
+
+The paired 80-byte helpers at runtime `$2D41E` and `$2D46E` (main source
+`$2CC1E` and `$2CC6E`) are now `QuarterTurnViewOrientationRows12` and
+`InverseQuarterTurnViewOrientationRows12`. They reuse the existing
+`WordMatrix3x3` field names on `viewOrientationWords`. No new code admission,
+manual reference, matrix allocation or guessed physical pitch/roll name is needed.
+
+For the stored rows `r0,r1,r2`, the first gives `(r0,-r2,r1)` and the second
+`(r0,r2,-r1)`. All six changed cells are WORDs. This is exact modular row algebra,
+including `$8000`, not a floating-point orthonormality assertion. The two functions
+are mutual inverses on those cells in the absence of an intervening write; they
+do not restore D0/D1 or CCR. Neither updates the three row-zero cells, angle
+increments, doubled/transposed basis or signed scale table.
+
+With `M` in existing row-major field order, the first operation is `Q*M`, where
+`Q=((1,0,0),(0,0,-1),(0,1,0))`; the second is `Q^-1*M`. The map's scale writer and
+bit reader select columns 0/1/2 into view X/Y/Z. In that formal row-input
+coefficient convention, the first corresponds to `(c0,c2,-c1)` and the inverse to
+`(c0,-c2,c1)` before multiplication by M. Coordinate 0 is fixed. This defines the
+sign without claiming a world/camera handedness or a physical ship pitch/roll.
+The doubled WORD basis, arithmetic-shift tables and later projection keep their
+original quantization; the coefficient identity is not a promise of exact
+rotated pixels or a live visible result. For a successful signed division,
+`ProjectViewCoordinateRecords` stores screen X as `160 + (viewX<<8)/viewZ`
+and screen Y as `64 - (viewY<<8)/viewZ`, retaining WORD arithmetic. This identifies
+the projection sign convention; it does not establish a valid divisor or a
+camera/world axis identity for every input.
+
+Both recognized title call sites bracket `GalaxyMapBeginFrame` with these
+helpers. **The entry orientation is not saved/restored by this sequence.** The
+map frame clears its rectangle, loads all nine shared orientation WORDs from
+`galaxyMapTransformWords` (four LONG copies plus one WORD), rotates/clamps,
+retains that result, then derives the signed scale table from its doubled basis.
+On the nonzero title-mode gate's RTS, the inverse therefore changes the returned
+shared matrix, not the caller's original one. The retained map matrix and derived
+basis/scale terms are not rebuilt by that inverse. The normal interactive map's
+other continuations and saved-matrix exit paths remain distinct.
+
+The original map matrix initializer has rows `(3FFF,0,0)`, `(0,0,C001)`,
+`(0,3FFF,0)`: it is the first operation's result on the stored axis-aligned
+initializer. This is an initial-value cross-check, not an invariant of the mutable
+map state. Later column rotations and clamping retain their original order.
+
+The first helper's values are overwritten by the synchronous map reload, but
+that does not justify deleting it: asynchronous observations, arbitrary alias
+writes and all alternate lifetimes are not closed here. No optimization or
+behavior change is made. The existing natural title evidence supplies caller
+context; this source pass adds no new helper-entry/return runtime witness.
+The [receipt](../validation/foft-view-quarter-turn.json) binds the changed source
+and its independent exact reconstruction. The work-list trial was not rerun.
