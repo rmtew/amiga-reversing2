@@ -3132,6 +3132,11 @@
       "sha256": "5760b43ffb17cc2345a546ff9fc95bc4b765473529a289f69a80b90d4a07080a"
     },
     {
+      "path": "tests/test_foft_drone_face_records.py",
+      "size": 3472,
+      "sha256": "3ba52e3abc57b22fd06e0fbb5a47a688187ced924334219e03845e30a9df6625"
+    },
+    {
       "path": "tests/test_foft_drone_pitch.py",
       "size": 4417,
       "sha256": "23df9c6058136c4754a5754dc923a2b1dccc16009a1960e72365ba0221f82cea"

@@ -69,8 +69,13 @@ emulator and rechecks inputs, revision and live source identity for every case.
 The measured first/subsequent compilation was 415.69/1.00 seconds; emulator time
 was measured separately. This is not a new daemon or a persistent cache across
 commands. Changing source/member/revision invalidates the group. Never keep a
-stale owner merely to avoid preparation. Keep critical runner files unchanged
-while a measured group is in flight; source fingerprint changes invalidate it.
+stale owner merely to avoid preparation. Group read-only source queries against
+one immutable artifact too: the [Drone face pass](../../../docs/analysis/foft-drone-face-records.md)
+measured 439.12 seconds preparing it and 3.06 seconds for five queries. That reuse
+does not cross the HTTP edit boundary; changed metadata and final independent
+regeneration still need their own checked projections. Keep critical runner files
+unchanged while a measured group is in flight; source fingerprint changes
+invalidate it.
 
 ## Iterate one suffix
 

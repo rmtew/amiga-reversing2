@@ -134,3 +134,9 @@ The first local precheck stopped before full verification was invoked; that full
 gate ran once. Fact refresh then authenticated the complete existing input map,
 changed only FoFT templates and verified fresh materialization plus ordered
 journal replay. No other live target or experiment was changed.
+
+## Subsequent source-only data pass
+
+The [counted face reconstruction](../analysis/foft-drone-face-records.md) later
+typed the eight inline faces using the existing shared records. Its separate
+revision and source/media checks do not extend this historical runtime sample.

@@ -1,0 +1,194 @@
+{
+  "schema": "foft-drone-counted-face-records-v1",
+  "scope": "offline_source_reconstruction_no_new_runtime",
+  "source_member": {
+    "id": "main",
+    "bytes": 489472,
+    "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+  },
+  "prior_revision": "dae44344091d573151d6f26f218e908426feae0b9af45e596e8ef7b9750d9a57",
+  "owner_revision": "cd8e8872784170215cfe1d88e894dd085c97fa7bcc5699903255cfad753691e9",
+  "revision": "a76cac25c568046a8be2606ecc4129184e50317bbebc8b8c680fdb5fac2b9eee",
+  "stream": {
+    "source_start": 169168,
+    "source_end": 169264,
+    "runtime_start": 171216,
+    "runtime_end": 171312,
+    "bytes": 96,
+    "faces": 8,
+    "words": 48,
+    "termination": "caller D0=7 and DBF; no sentinel",
+    "reader_runtime": 104484,
+    "header_bytes": 4,
+    "stride_formula": "4 + 2 * vertexCount",
+    "projection_row_stride": 10,
+    "maximum_projected_byte_offset": 90,
+    "style_count": 32,
+    "vertex_offsets_are_pointers": false
+  },
+  "runs": [
+    {
+      "type": "QuadFaceRecord",
+      "offset": 0,
+      "bytes": 36,
+      "count": 3,
+      "stride": 12
+    },
+    {
+      "type": "TriangleFaceRecord",
+      "offset": 36,
+      "bytes": 20,
+      "count": 2,
+      "stride": 10
+    },
+    {
+      "type": "QuadFaceRecord",
+      "offset": 56,
+      "bytes": 24,
+      "count": 2,
+      "stride": 12
+    },
+    {
+      "type": "HexagonFaceRecord",
+      "offset": 80,
+      "bytes": 16,
+      "count": 1,
+      "stride": 16
+    }
+  ],
+  "actions": {
+    "owner_batch": 3,
+    "record_batch": 4,
+    "record_operation": "range.data_block.records.declare",
+    "new_custom_types": 0,
+    "new_code_entries": 0,
+    "temporary_primitive_array_revision": false
+  },
+  "source_review": {
+    "changed_metadata_keys": [
+      "absolute_code_labels",
+      "data_block_layouts",
+      "entry_comments",
+      "seeded_entities"
+    ],
+    "existing_layouts_preserved": true,
+    "new_layouts": 1,
+    "new_record_types": 0,
+    "new_code_entries": 0,
+    "entry_register_seeds_unchanged": true,
+    "journal_prefixes_preserved": [
+      "main.manual_actions.jsonl",
+      "boot.manual_actions.jsonl",
+      "music-5.manual_actions.jsonl",
+      "music-5.decision_journal.jsonl",
+      "main.original-manual_actions.jsonl",
+      "music-5.original-manual_actions.jsonl"
+    ],
+    "other_analysis_owners_unchanged": true,
+    "unchanged_assets": 37,
+    "face_words": 48,
+    "face_bytes": 96,
+    "generated_main_sha256": "b20bd79947e5ad8894f1ed592d8d5cf282770dbb49591a1bed194b415d8facef"
+  },
+  "verification": {
+    "members": {
+      "boot": {
+        "bytes": 4000,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "source": "boot.s",
+        "vasm_exact": true
+      },
+      "main": {
+        "bytes": 489472,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "source": "main.s",
+        "vasm_exact": true
+      },
+      "music-5": {
+        "bytes": 29578,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "source": "music-5.s",
+        "vasm_exact": true
+      },
+      "music-9": {
+        "bytes": 50000,
+        "kind": "assembled_owner_slice",
+        "offset": 358400,
+        "owner": "main",
+        "separate_analysis_owner": false,
+        "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50"
+      }
+    },
+    "deterministic_regeneration": {
+      "boot": {
+        "files": 7,
+        "whole_source_package_exact": true
+      },
+      "main": {
+        "files": 41,
+        "whole_source_package_exact": true
+      },
+      "music-5": {
+        "files": 10,
+        "whole_source_package_exact": true
+      }
+    },
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "coverage_complete": true,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "whole_image_exact": true,
+    "image_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "receipt_sha256": "d02f86814c1f8e270e7542c687ea2e1a7464977f9af863d16d1f1da29e52bc88",
+    "new_runtime": false
+  },
+  "timing_seconds": {
+    "initial_six_query_inspection_total": 476.934489913001,
+    "owner_edit": 949.8903016559998,
+    "run_inspection": {
+      "native_preparation_wall_seconds": 439.11821217800025,
+      "queries": [
+        {
+          "name": "all",
+          "wall_seconds": 1.0413054520031437
+        },
+        {
+          "name": "quad_first",
+          "wall_seconds": 0.4316612710026675
+        },
+        {
+          "name": "triangles",
+          "wall_seconds": 0.35044724300678354
+        },
+        {
+          "name": "quad_last",
+          "wall_seconds": 0.9062143499977537
+        },
+        {
+          "name": "hexagon",
+          "wall_seconds": 0.3273487229962484
+        }
+      ],
+      "total_wall_seconds": 442.78019243200106
+    },
+    "four_run_edit": 1054.3084410230003,
+    "final_full_gate": 481.28451110999595
+  },
+  "limits": [
+    "Historical callback-return agreement is not a fresh capture of all face words or hardware output.",
+    "No constant-RAM, lifetime, global alias exclusion or callback-target closure claim.",
+    "Following fusionLaunchHeaderWords remains separate; no additional adjacent ownership inferred."
+  ],
+  "tests": {
+    "focused_passed": 104,
+    "synthetic_game_bytes": false,
+    "known_scalar_footprint_partial_and_alias_org_baselines": "not rerun or changed"
+  }
+}
