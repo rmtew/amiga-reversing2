@@ -76,6 +76,34 @@ def release_member_preimage(root):
         scope[1]["preimage_released_before_candidate"] = True
 
 
+def existing_authored_comment_edit(owner, member, prepared):
+    """Only an ordinary overwrite with the same canonical authorship identity.
+
+    This is a retention eligibility check, not projection admission. The staged
+    effective document and compiled policy must still pass the native projector.
+    """
+    from dataclasses import asdict
+
+    from .disk_set import checked_file
+    from .effective_metadata import _manual_comment_to_entry_comment
+
+    if len(prepared) != 1 or prepared[0][0] != "create_manual_comment":
+        return False
+    comment = prepared[0][1].get("comment", {})
+    if "replaces_imported_comment" in comment:
+        return False
+    entry = _manual_comment_to_entry_comment(comment)
+    if entry is None:
+        return False
+    expected = asdict(entry)
+    metadata = json.loads(checked_file(owner.root, owner.members[member]["analysis"]["metadata"]))
+    matches = [item for item in metadata.get("entry_comments", ())
+               if item.get("citation") == expected["citation"]]
+    return len(matches) == 1 and matches[0].get("comment") != expected["comment"] and {
+        k: v for k, v in matches[0].items() if k != "comment"
+    } == {k: v for k, v in expected.items() if k != "comment"}
+
+
 class _BorrowedArtifact:
     def __init__(self, artifact):
         self._artifact = artifact

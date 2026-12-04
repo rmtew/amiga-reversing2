@@ -1,0 +1,206 @@
+{
+  "schema": "resident-comment-edit-validation-v1",
+  "operation": "ordinary_scoped_restore_comment_edit",
+  "prior_revision": "14b2c5c8f3f9e3d97dd4328c9dd002237de6ecaae3596a63150de75191fd339c",
+  "revision": "01fc3b92558af6c7d9c99cbf81d683db39d583374eb889c8e4908e78f6e64686",
+  "source_point": {
+    "analysis_member_id": "main",
+    "section_index": 0,
+    "source_offset": 102078
+  },
+  "comment": {
+    "before": {
+      "addr": 102078,
+      "citation": "manual_action_log:catalog-comment-h0-00018EBE-sk-s0_00018EBE_instruction",
+      "comment": "Screen WORD endpoints are D0/D1 and D2/D3. Inclusive bounds are X=26..295, Y=16..127. This helper returns D7=0 on acceptance and -1 on common-side rejection; it may exchange the endpoints.",
+      "hunk": 0,
+      "review_status": "seeded",
+      "seed_origin": "manual_analysis",
+      "source_id": "manual_action_log",
+      "source_locator": "ManualComment:catalog-comment-h0-00018EBE-sk-s0_00018EBE_instruction",
+      "source_path": null
+    },
+    "after": {
+      "addr": 102078,
+      "citation": "manual_action_log:catalog-comment-h0-00018EBE-sk-s0_00018EBE_instruction",
+      "comment": "Screen WORD endpoints are D0/D1 and D2/D3. Signed inclusive bounds: X=26..295, Y=16..127. D7=0 accepts; -1 rejects a common side. The helper may exchange endpoints.",
+      "hunk": 0,
+      "review_status": "seeded",
+      "seed_origin": "manual_analysis",
+      "source_id": "manual_action_log",
+      "source_locator": "ManualComment:catalog-comment-h0-00018EBE-sk-s0_00018EBE_instruction",
+      "source_path": null
+    }
+  },
+  "metadata_before": {
+    "backend_sha256": "c6792856b44a5c7827b137acf88850e683b070cc16f973d9a4f58f33e831bc4c",
+    "metadata_sha256": "4014de5464904a556af33fe07d83f5db1e984298de85a0f7d662260886007880",
+    "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+  },
+  "metadata_after": {
+    "backend_sha256": "c6792856b44a5c7827b137acf88850e683b070cc16f973d9a4f58f33e831bc4c",
+    "metadata_sha256": "0af09a573f6368c1263b7e9a861191a650e263ec1d037af68293678cd2163dd0",
+    "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+  },
+  "authorship_identity_preserved": true,
+  "only_existing_comment_text_changed": true,
+  "unchanged_assets": 37,
+  "other_member_sources_unchanged": true,
+  "timing": {
+    "inspection_wall_seconds": 405.08364744000573,
+    "warm_edit_wall_seconds": 41.94293886899686,
+    "independent_final_wall_seconds": 501.2804005700018
+  },
+  "workflow_profile": {
+    "action_preflight_seconds": 4.96977343600156,
+    "candidate_assembly_seconds": 1.8138386060018092,
+    "candidate_projection_seconds": 12.998343242004921,
+    "comment_projection": {
+      "admission_and_projection_seconds": 12.811384423999698,
+      "changed_rows": 1,
+      "eligible": true,
+      "reason": "comment_text_only",
+      "seconds": 8.540215,
+      "semantic_analysis_runs": 0,
+      "used": true
+    },
+    "operation_seconds": 41.56609801599552,
+    "preimage_released_before_candidate": true
+  },
+  "owner_preparation": {
+    "construction_count": 1,
+    "initial_server_inspection_wall_seconds": 474.939,
+    "native_source_cpu_seconds": 466.958221,
+    "resumed_read_wait_seconds": 405.08364744000573,
+    "native_preparation_restarted": false,
+    "read_client_reconnected_before_any_mutation": true,
+    "target_edit_retries": 0
+  },
+  "clean_reference": {
+    "all_source_packages_exact": true,
+    "main_native_timing": {
+      "source_emit_seconds": 0.013047,
+      "source_seconds": 470.700967,
+      "total_seconds": 470.714014
+    },
+    "main_phase_seconds": {
+      "decode_seconds": 4e-06,
+      "fixed_point_data_span_seconds": 0.00081,
+      "fixed_point_index_seconds": 0.001368,
+      "fixed_point_invariant_seconds": 8e-05,
+      "fixed_point_materialize_labels_seconds": 5.380542,
+      "fixed_point_opcode_relocation_conflict_seconds": 0.000209,
+      "fixed_point_reachable_accept_seconds": 0.0,
+      "fixed_point_reachable_decode_seconds": 0.0,
+      "fixed_point_reachable_fallthrough_seconds": 0.0,
+      "fixed_point_reachable_relocation_seconds": 0.0,
+      "fixed_point_reachable_seconds": 8.125862,
+      "fixed_point_reachable_target_seconds": 0.0,
+      "fixed_point_reachable_validate_seconds": 0.0,
+      "fixed_point_rebuild_accepted_seconds": 0.030668,
+      "fixed_point_relocation_anchor_seconds": 0.000248,
+      "fixed_point_required_label_conflict_seconds": 2.5e-05,
+      "fixed_point_required_label_materialize_seconds": 3.128562,
+      "fixed_point_runtime_address_ref_seconds": 2.25198,
+      "fixed_point_seconds": 13.539732,
+      "platform_analysis_app_slot_seconds": 15.233131,
+      "platform_analysis_base_slot_seconds": 0.049649,
+      "platform_analysis_call_comment_seconds": 1e-06,
+      "platform_analysis_call_summary_seconds": 0.078762,
+      "platform_analysis_generic_data_seconds": 0.0,
+      "platform_analysis_hardware_data_seconds": 0.0,
+      "platform_analysis_pass_seconds": 89.016238,
+      "platform_analysis_runtime_data_seconds": 0.0,
+      "platform_analysis_typed_callback_seconds": 57.841412,
+      "platform_analysis_typed_flow_seconds": 7.60979,
+      "platform_analysis_typed_graph_seconds": 8.057836,
+      "platform_analysis_typed_ref_seconds": 73.630208,
+      "platform_analysis_typed_summary_seconds": 0.121164,
+      "render_ir_footer_seconds": 4.048709,
+      "render_ir_header_seconds": 16.734509,
+      "render_ir_lookup_seconds": 0.825855,
+      "render_ir_seconds": 29.373112,
+      "render_ir_walk_seconds": 8.58928,
+      "seed_seconds": 0.002902,
+      "source_analysis_build_seconds": 14.940568,
+      "source_analysis_finalize_seconds": 19.222917,
+      "source_analysis_typed_target_seconds": 0.001398,
+      "source_render_seconds": 0.0
+    },
+    "matching_semantic_counters": {
+      "accepted_instructions": 31291,
+      "decoded_candidates": 26634,
+      "queue_iterations": 47866,
+      "code_start_control_targets": 10683,
+      "unresolved_labels": 0,
+      "source_quality_blockers": 0,
+      "interior_conflicts": 0
+    },
+    "counter_equality_is_not_a_dependency_fingerprint": true
+  },
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "receipt_id": "6303512cbe6e75c8f56f90b4822fb85d16336a1e302f8a17ec24835d1df7cf7d",
+    "subject_revision": "01fc3b92558af6c7d9c99cbf81d683db39d583374eb889c8e4908e78f6e64686",
+    "source_package_sha256": "4d86b303802533be3d734730d3d3676a858c190b01ca202e4bf8fa3ad1814cc2",
+    "members": {
+      "boot": {
+        "bytes": 4000,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "source": "boot.s",
+        "vasm_exact": true
+      },
+      "main": {
+        "bytes": 489472,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "source": "main.s",
+        "vasm_exact": true
+      },
+      "music-5": {
+        "bytes": 29578,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "source": "music-5.s",
+        "vasm_exact": true
+      },
+      "music-9": {
+        "bytes": 50000,
+        "kind": "assembled_owner_slice",
+        "offset": 358400,
+        "owner": "main",
+        "separate_analysis_owner": false,
+        "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50"
+      }
+    },
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "media_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "whole_file_exact": true
+  },
+  "tests": {
+    "passed": 99,
+    "wall_seconds": 35.55,
+    "suite_scope": "resident comment, primitive projection, member reuse/inputs, journal/receipt, scoped state and Restore web"
+  },
+  "output_policy_selection": {
+    "persisted_member_minimum_asset_size": 256,
+    "package_minimum_asset_size": 256,
+    "recorded_call_identical_for_this_case": true,
+    "generic_member_policy_selection_tested": true
+  },
+  "limits": [
+    "Independent final verification is not shortened or replaced by the view.",
+    "Only qualifying existing authored overwrites use this path; type edits remain full.",
+    "No new semantic artifact is manufactured after editing; a later native inspection may require new preparation.",
+    "No emulator or game run; no artifact serialization or persistent cache.",
+    "Timings have different scopes; native CPU timers are nested and incomplete.",
+    "Member output-policy selection was corrected during this run; both arguments are 256 for FoFT."
+  ]
+}

@@ -69,3 +69,7 @@ The subsequent [bounded comment-view experiment](incremental-comment-projection.
 proves reuse of the finished immutable plan for one presentation-only metadata
 change. It does not yet reuse type-dependent convergence state or alter the
 normal Restore transaction path.
+
+The [resident comment transition](resident-comment-edit.md) subsequently integrates
+that primitive for a strict existing-authored overwrite. Other edits and the final
+independent verifier still construct full analysis; no type graph is cached.

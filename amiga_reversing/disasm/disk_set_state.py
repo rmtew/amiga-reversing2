@@ -841,7 +841,7 @@ def plan_member_local_scopes(owner, member, body, *, artifact=None):
             artifact.close()
 
 
-def _member_packages(owner, changed, source):
+def _member_packages(owner, changed, source, *, comment_projection=None):
     from amiga_reversing.disasm.c_backend import (
         listing_artifact_source_projection_with_c_backend_profile,
     )
@@ -852,6 +852,8 @@ def _member_packages(owner, changed, source):
         validate_source_package,
     )
 
+    if comment_projection is not None and changed == "*":
+        raise ValueError("comment projection requires one selected analysis owner")
     old = validate_source_package(owner.package)
     packages = {}
     for name, member in owner.members.items():
@@ -878,24 +880,27 @@ def _member_packages(owner, changed, source):
         if name == changed or (changed == "*" and member["analysis"] is not None):
             from amiga_reversing.disasm.disk_set import file_at
 
-            text, profile, native = (
-                listing_artifact_source_projection_with_c_backend_profile(
-                    source[name] if changed == "*" else source,
-                    metadata_path=file_at(
-                        owner.root, member["analysis"]["metadata"]["path"]
-                    ),
-                    project_root=owner.project_root,
-                    use_persisted_policy=True,
+            if comment_projection is not None:
+                text, native = comment_projection
+            else:
+                text, profile, native = (
+                    listing_artifact_source_projection_with_c_backend_profile(
+                        source[name] if changed == "*" else source,
+                        metadata_path=file_at(
+                            owner.root, member["analysis"]["metadata"]["path"]
+                        ),
+                        project_root=owner.project_root,
+                        use_persisted_policy=True,
+                    )
                 )
-            )
-            if facts_v2_source_refused(profile):
-                raise ValueError("member edit source projection refused")
-            from .disk_member_artifacts import record_candidate_native_profile
-            record_candidate_native_profile(
-                name, profile, source[name] if changed == "*" else source,
-                file_at(owner.root, member["analysis"]["metadata"]["path"]),
-                owner.project_root,
-            )
+                if facts_v2_source_refused(profile):
+                    raise ValueError("member edit source projection refused")
+                from .disk_member_artifacts import record_candidate_native_profile
+                record_candidate_native_profile(
+                    name, profile, source[name] if changed == "*" else source,
+                    file_at(owner.root, member["analysis"]["metadata"]["path"]),
+                    owner.project_root,
+                )
             payload = {
                 "filename": member["source"],
                 "source_text": text,
@@ -1388,12 +1393,16 @@ def _edit_member_entries(owner, member, body, entries):
         manual_action_kind,
     )
 
-    from .disk_member_artifacts import release_member_preimage
+    from .disk_member_artifacts import (
+        existing_authored_comment_edit,
+        release_member_preimage,
+    )
 
     analysis_member, _ = owner.owner(member)
     state_context(owner, analysis_member)  # Refuse sealed imports before media access.
     preflight_started = time.perf_counter()
     source, artifact = _artifact(owner, member, body.get("media_paths", {}), input_body=body)
+    retain = False
     try:
         prepared = [
             action
@@ -1406,9 +1415,11 @@ def _edit_member_entries(owner, member, body, entries):
                 source=source,
             )
         ]
+        retain = existing_authored_comment_edit(owner, analysis_member, prepared)
     finally:
-        artifact.close()
-        release_member_preimage(owner.root)
+        if not retain:
+            artifact.close()
+            release_member_preimage(owner.root)
     preflight_seconds = time.perf_counter() - preflight_started
 
     def append(root, source):
@@ -1429,7 +1440,13 @@ def _edit_member_entries(owner, member, body, entries):
             )
         }
 
-    result = _apply_member_change(owner, member, body, append)
+    try:
+        result = _apply_member_change(owner, member, body, append,
+                                      comment_artifact=artifact if retain else None)
+    finally:
+        if retain:
+            artifact.close()
+            release_member_preimage(owner.root)
     result["workflow_profile"]["action_preflight_seconds"] = preflight_seconds
     return result
 
@@ -1679,7 +1696,7 @@ def regenerate_member(owner, member, body):
     )
 
 
-def _apply_member_change(owner, member, body, append, *, regenerate_all=False):
+def _apply_member_change(owner, member, body, append, *, regenerate_all=False, comment_artifact=None):
     from amiga_reversing.disasm.disk_set import DiskSet, compose_source_package, file_at
     from amiga_reversing.disasm.effective_metadata import effective_metadata_text
     from amiga_reversing.disasm.source_package import validate_source_package
@@ -1747,9 +1764,29 @@ def _apply_member_change(owner, member, body, append, *, regenerate_all=False):
                 and member_record["analysis"] is not None
             }
         projection_started = time.perf_counter()
+        comment_projection = None
+        comment_report = {"eligible": comment_artifact is not None, "used": False}
+        if comment_artifact is not None:
+            from .disk_member_artifacts import release_member_preimage
+            try:
+                view = comment_artifact.comment_projection_payload(
+                    json.loads(metadata), comment_artifact.source_output_policy.minimum_asset_size)
+                comment_report.update(reason=view.get("reason"), used=view.get("status") == "ok")
+                if view.get("status") == "ok":
+                    inline = comment_artifact.source_output_policy.mode == "inline"
+                    comment_projection = (
+                        view["canonical_source_text"] if inline else view["package"]["source_text"],
+                        None if inline else view["package"],
+                    )
+                    comment_report.update(view["projection"])
+            finally:
+                # No native preimage survives fallback analysis or assembly.
+                comment_artifact.close()
+                release_member_preimage(owner.root)
+            comment_report["admission_and_projection_seconds"] = time.perf_counter() - projection_started
         package = compose_source_package(
             candidate.manifest,
-            _member_packages(candidate, render_subject, render_source),
+            _member_packages(candidate, render_subject, render_source, comment_projection=comment_projection),
         )
         publish_source_package(package, root)
         candidate_projection_seconds = time.perf_counter() - projection_started
@@ -1853,6 +1890,7 @@ def _apply_member_change(owner, member, body, append, *, regenerate_all=False):
         "scope": {**subject(owner.manifest, analysis_member), "member_id": member},
         "verification": verification,
         "workflow_profile": {
+            "comment_projection": comment_report,
             "candidate_projection_seconds": candidate_projection_seconds,
             "candidate_assembly_seconds": candidate_assembly_seconds,
         },

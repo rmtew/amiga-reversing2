@@ -17,9 +17,11 @@ revision, source package, freshly hashed source/metadata, loaded native backend,
 loaded Python implementation and renderer stamps. Wrong bytes never become a
 cache hit merely because their size or caller-provided digest matches.
 
-A borrow cannot close the underlying resident owner; the service owns it. Edits
-release all member aliases for that owner immediately after action preflight,
-before allocating the changed candidate. Failed edits also invalidate. Changed
+A borrow cannot close the underlying resident owner; the service owns it. Ordinary edits release all member aliases for that owner after action preflight,
+before allocating a full native candidate. A qualifying existing authored comment
+may retain the borrow through metadata staging and its strictly checked immutable
+view, then releases it before assembly or full fallback; see the
+[comment transition](resident-comment-edit.md). Failed edits also invalidate. Changed
 identities rebuild (or refuse, for unauthenticated/stale inputs); backend or
 implementation changes require process restart. The target lock covers borrow,
 validation and release. A restart or normal cache reset loses preparation.

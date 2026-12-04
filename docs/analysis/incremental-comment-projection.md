@@ -1,5 +1,9 @@
 # Bounded incremental presentation experiment
 
+The subsequent [resident Restore integration](resident-comment-edit.md) now uses
+this primitive for qualifying existing authored overwrites. The measurements and
+unintegrated status below describe the original experiment.
+
 This experiment reuses one immutable native source plan for one existing authored
 comment's text. It is a low-level read-only projection, **not** an incremental
 Restore transaction, new semantic artifact or acceptance receipt. Production

@@ -888,9 +888,10 @@ def test_regenerate_refreshes_all_owned_sources_without_annotations(
     original = disk_set_state._member_packages
     visits = []
 
-    def render(owner, changed, sources):
+    def render(owner, changed, sources, **kwargs):
+        assert kwargs.get("comment_projection") is None
         visits.append((changed, set(sources)))
-        return original(owner, changed, sources)
+        return original(owner, changed, sources, **kwargs)
 
     monkeypatch.setattr(disk_set_state, "_member_packages", render)
     result = call("regenerate", expected_revision=state["revision"])

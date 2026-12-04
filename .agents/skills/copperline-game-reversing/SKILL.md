@@ -185,3 +185,10 @@ loops, and `decode_seconds` can measure section setup rather than instruction
 decoding. Reuse only an exact resident artifact or a dependency-proved phase
 product. Keep changed-candidate checks and independent final verification distinct.
 See the measured [native-stage finding](../../../docs/analysis/native-analysis-stage-profile.md).
+
+For an ordinary overwrite of an existing authored source comment, the normal
+Restore owner may now prove and use a frozen-plan view. Check
+`workflow_profile.comment_projection.used`; additions, imported replacements and
+non-comment dependencies still take the full path. Preserve the inspected revision
+and journal identity rather than requesting a skip. The final verifier remains
+independent. See the [checked transition](../../../docs/analysis/resident-comment-edit.md).
