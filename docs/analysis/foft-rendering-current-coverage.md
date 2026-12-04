@@ -1026,8 +1026,37 @@ loaded indices remain unbounded here, and an AND mask alone does not establish
 that a legitimate galaxy seed reaches 255. No state was forced and no player-facing
 fault is claimed or patched.
 
-The next highest-value question is the actual allowed seed/count route to
-N=255, followed by consumers of those three adjacent bytes before rewriting.
-Establish that route from source before choosing any runtime case. The separate
-post-close basis-consumer boundary described above remains open. Neither is
-closed by type declarations or exact reassembly.
+The next pass below follows the source seed/count route and credible consumers
+of those three adjacent bytes. The separate post-close basis-consumer boundary
+described above remains open; type declarations or exact reassembly alone do
+not close it.
+
+
+### Navigation seed, catalogue ownership and arrival
+
+The [navigation-state pass](foft-navigation-seed-lifecycle.md) joins the saved
+LONG galaxy seed, two-step catalogue generation, its base tables, map reference
+append, ordinary/galactic course lock and destination refresh. It collects at the
+accepted revision and freezes one compatible checked apply, rather than applying
+local groups while discovering the lifecycle. The
+[validation receipt](../validation/foft-navigation-seed-lifecycle.json) pins the
+final facts, source and independent whole-media result.
+
+The original increment is `$00010001` per completed galactic jump. Source
+arithmetic gives N=255 at seed `$007E007E`; this is not a played 126-jump route.
+The adjacent selector is a stored candidate overridden by literal 1 before
+selection. The catalogue base spans now have distinct named WORD owners,
+retaining the existing 18-pointer sharing and 33 physical triples per set.
+Normal generation selects set 1 and consumes at most its first 32 triples.
+Their shared record binding is explicitly dependent on accepted-owner context
+and is carried forward, without an intermediate apply. Owner creation does not
+rename their existing assembly symbols; that separate presentation work also
+remains pending.
+
+The three adjacent bytes are in the real reset/save/load spans. Successful load
+regenerates the candidate and restores loaded current-system selection; arrival
+reads catalogue coordinates through destination*3. No direct navigation read of
+the overwritten cached course BYTE was found. Arbitrary aliases and a
+player-facing consequence remain unproved; no patch or staged run was justified
+merely by this arithmetic boundary. The original input/output capacities, seed
+width, fuel ordering and all game bytes remain separate preserved contracts.

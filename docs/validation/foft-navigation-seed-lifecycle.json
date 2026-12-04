@@ -1,0 +1,200 @@
+{
+  "schema": "foft-navigation-seed-lifecycle/v1",
+  "analysis_preimage_commit": "edc5ab3f8164ae01914d03f6368b01284bdc89cb",
+  "target_preimage_commit": "2334bd072662324d181841dde4f92c80ba0e7a69",
+  "collect_first_skill_commit": "b628dae26abc192eb30679b8badca8bb89f77162",
+  "scope": [
+    "saved galaxy seed and actual refresh timing",
+    "two-step procedural generation and base ownership",
+    "map reference append and adjacent BYTE consumers",
+    "map close/course lock to flight/jump/arrival",
+    "bounded reset/save/load copy inclusion"
+  ],
+  "source": {
+    "prior_revision": "b56e34b93654cedb5c3c81a5297cf99b6e05e2c7d287b05fac2b5f1142b641d3",
+    "revision": "a0f1a1170e7dac4bb776ef9cda8c7c5b84b819585714ba8ffadd87b98ee1cb0a",
+    "source_package_sha256": "5623a7ddb9d47044a0ba1573361c01b52aae4c849d345eca94bb086a13a1b60d",
+    "main_source_sha256": "2fabc64df043db80405a461dfdc11246fa2cb7f1ea9e60efb785ba10988bddb6",
+    "changed_metadata_keys": [
+      "absolute_code_labels",
+      "data_block_layouts",
+      "entry_comments",
+      "seeded_code_labels",
+      "seeded_entities"
+    ],
+    "new_layouts": 3,
+    "owned_existing_word_bytes": 594,
+    "previously_imported_word_typing": true,
+    "new_record_bindings": 0,
+    "new_types": 0,
+    "explicit_label_renames": 5,
+    "automatic_owner_labels": 0,
+    "owner_names_not_assembly_renames": true,
+    "purpose_comment_edits": 9,
+    "new_code_admissions": 0,
+    "new_manual_address_references": 0,
+    "instructions": 31584,
+    "source_unchanged_except_reviewed_names_comments": true,
+    "other_member_sources_unchanged": true,
+    "unchanged_incbins": 37,
+    "prior_imports_layouts_and_journal_prefixes_preserved": true,
+    "mapping": {
+      "abs_0_0004E380": "gGalaxySeed",
+      "abs_0_0004E686": "gCatalogueLayoutCandidate",
+      "tableTripletPointers_1CD2": "systemCoordinateBaseSetPointers",
+      "abs_0_0001E09A": "GalaxyMapCheckGalacticJumpKey",
+      "abs_0_0001E0F0": "GalaxyMapLockGalacticJump"
+    }
+  },
+  "arithmetic": {
+    "method": "WORD-modular source arithmetic for SeedProceduralSequenceAndNext/NextProceduralValue; not guest execution",
+    "seed0": {
+      "i": 0,
+      "seed": 0,
+      "first_return": 251152,
+      "second_return": 453048,
+      "last_index": 184
+    },
+    "seed007E007E": {
+      "i": 126,
+      "seed": 8257662,
+      "first_return": 8476130,
+      "second_return": 16950527,
+      "last_index": 255
+    },
+    "first_ff_ladder_step": 126,
+    "normal_max_base_index": 31
+  },
+  "copy_ranges": [
+    {
+      "operation": "reset",
+      "start": 320198,
+      "end": 324376,
+      "bytes": 4178,
+      "includes_seed_and_three_adjacent_bytes": true
+    },
+    {
+      "operation": "save",
+      "start": 320196,
+      "end": 326196,
+      "bytes": 6000,
+      "includes_seed_and_three_adjacent_bytes": true
+    },
+    {
+      "operation": "load",
+      "start": 320196,
+      "end": 325316,
+      "bytes": 5120,
+      "includes_seed_and_three_adjacent_bytes": true
+    }
+  ],
+  "adjacent_bytes": [
+    {
+      "runtime_address": 321158,
+      "current_coordinate": 0,
+      "field": "candidate high BYTE"
+    },
+    {
+      "runtime_address": 321159,
+      "current_coordinate": 1,
+      "field": "candidate low BYTE"
+    },
+    {
+      "runtime_address": 321160,
+      "current_coordinate": 2,
+      "field": "gLockedCourseCoord0 high BYTE"
+    }
+  ],
+  "navigation_contract": {
+    "galaxy_seed_increment": 65537,
+    "galactic_seed_range_invariant": false,
+    "refresh_order": [
+      "catalogue bit1",
+      "destination bit0"
+    ],
+    "refresh_on_every_frame_proved": false,
+    "effective_base_set": 1,
+    "candidate_used_for_pointer_selection": false,
+    "normal_last_index_range": [
+      101,
+      255
+    ],
+    "maximum_consumed_base_group_index": 31,
+    "physical_base_triples": 33,
+    "course_coordinates_are_high_bytes": true,
+    "arrival_coordinate_source": "catalogue + destination*3",
+    "direct_navigation_read_of_course_cache_found": false,
+    "global_alias_closure": false,
+    "extra_output_point_fits": true,
+    "input_owner_expanded": false,
+    "galactic_selected_range_distinct_from_locked_fuel_cost": true
+  },
+  "workflow": {
+    "read_only_collection_pinned": true,
+    "inspect_requests": 24,
+    "actions": 17,
+    "checked_apply_calls": 1,
+    "intermediate_applies": 0,
+    "intermediate_publications": 0,
+    "independent_final_media_gate_calls": 1,
+    "duplicate_standalone_member_verify_calls": 0,
+    "failed_target_submissions": 0,
+    "cheap_comment_codec_refusals": 2,
+    "local_source_review_assumptions_corrected_without_native_rerun": true,
+    "pre_edit_reused": true,
+    "accepted_seconds": 480.88656563698896,
+    "action_preflight_seconds": 12.903978535003262,
+    "changed_projection_seconds": 408.16834006599674,
+    "member_assembly_seconds": 1.6085542270011501,
+    "independent_final_seconds": 466.9573810459988,
+    "expensive_apply_reason": "Finalization of one frozen navigation subsystem collection; normal checked API projects and assembles changed facts before atomic acceptance.",
+    "expensive_independent_gate_reason": "Changed buildable source needs independent native/vasm regeneration and exact original-media proof before publication.",
+    "source_or_journal_hand_edits": false,
+    "second_server_or_cache": false
+  },
+  "deferred": [
+    {
+      "proposal": "Bind each base owner as CoordinateTripleWordRecord[33]",
+      "missing": "At collection parent, the three imported WORD spans had no authored owners. The final apply creates them; record binding now needs fresh native contexts at the accepted revision.",
+      "decision": "Carry forward; not indispensable to close seed/navigation lifecycle, no intermediate apply.",
+      "next_action": "In a later coherent collected pass, inspect the accepted198-byte owners and declare CoordinateTripleWordRecord[33] where normal validation permits."
+    },
+    {
+      "proposal": "Explicit base-table assembly label renames",
+      "missing": "Owner creation has metadata identity but does not itself rename existing rendered labels.",
+      "decision": "Carried forward with record presentation; no second target apply. This is separate from the owner-dependent record context."
+    }
+  ],
+  "verification": {
+    "receipt_id": "5aceaecdcec03fc4a71efef3627d7eb43b4af3d3f62d7ebb73dc56de80c494d7",
+    "source_package_sha256": "5623a7ddb9d47044a0ba1573361c01b52aae4c849d345eca94bb086a13a1b60d",
+    "deterministic_regeneration_exact": true,
+    "native_vasm_all_independent_members_exact": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "whole_file_exact": true,
+    "unchanged_incbins": 37,
+    "fresh_fact_materialization_exact": true
+  },
+  "runtime": {
+    "new_runs": 0,
+    "natural_seed007E007E_reachability_witness": false,
+    "staged_seed_case": false,
+    "player_visible_bug_claim": false,
+    "gameplay_patch": false,
+    "decision": "No functional cache consumer or source/patch decision justified a staged run of the arithmetic boundary."
+  },
+  "skill_checks": {
+    "metadata_and_local_links_checked": true,
+    "git_diff_check": true,
+    "target_render_or_media_gate_for_skill_only_commit": false
+  },
+  "known_baselines_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ]
+}
