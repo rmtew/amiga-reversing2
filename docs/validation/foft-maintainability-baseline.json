@@ -259,5 +259,12 @@
     "changed_game_behavior": false,
     "natural_case_rerun": false,
     "checkpoint_retry": false
+  },
+  "post_source_progress_report": {
+    "path": "docs/validation/foft-maintainer-progress.json",
+    "source_commit": "34dd93fa56d378a68d7103e79337e9a04d3229fa",
+    "member_revision": "ee8004e977706f7bc6100a6d0e4ec4e574add8316c2b8b3c058827f5054ec096",
+    "current_native_only_tally": true,
+    "preimage_baseline_above_unchanged": true
   }
 }

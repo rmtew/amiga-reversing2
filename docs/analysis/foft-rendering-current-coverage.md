@@ -16,6 +16,90 @@ source baseline in the next source pass rather than an invented completion
 percentage. The deliverable is maintainable source for reliable original-image
 bugfix patches.
 
+## Existing progress tally, pinned after the source pass (2026-12-04)
+
+The [machine-readable report](../validation/foft-maintainer-progress.json) runs
+existing `progress_scorecard` and `source_inventory`, not a parallel analyzer.
+It is pinned to analysis commit `34dd93fa`, member revision
+`ee8004e977706f7bc6100a6d0e4ec4e574add8316c2b8b3c058827f5054ec096`
+and buildable export `8fadc023`. The maintainer baseline below remains its preimage.
+Three authenticated member snapshots were needed because the full current
+native JSON was not retained by the resident inspect route; this tally does
+not rerun assembly, placements, or the successful title witness.
+
+Counts below are records/blocks followed by union bytes. Ownership records can
+be adjacent or overlap: their count is not a count of logical game objects.
+Defined data includes accepted structured-data and table ownership; the JSON
+also breaks tables out. Text is reported separately; main has 75 bytes of
+overlapping accepted data/text views, so the columns must not be summed.
+Unowned intervals are unknown mixed bytes, not confirmed unanalysed code or
+confirmed unanalysed data.
+
+| Owner | Accepted CFG blocks / code bytes | Defined-data records / bytes | Text records / bytes | Unowned blocks / bytes | Accepted no-inbound blocks / bytes | Outstanding generic nonlocal labels | Intentional assets / bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| main | 7,478 / 124,332 | 19,873 / 325,168 | 1,036 / 25,973 | 219 / 14,074 | 12 / 386 | 625 | 32 / 155,695 |
+| boot | 133 / 1,456 | 5 / 72 | 0 / 0 | 6 / 2,472 | 0 / 0 | 23 | 0 / 0 |
+| music-5 | 148 / 1,984 | 1,212 / 26,971 | 0 / 0 | 12 / 623 | 4 / 72 | 6 | 5 / 23,366 |
+
+Bank 9 is a 50,000-byte linked view at main source `$57800`; it is included
+in main above and never counted as another owner. Assets are excluded from
+the outstanding label and suspected-executable byte inventories. Defined-data
+bytes include assets; the JSON also gives the asset-subtracted data union.
+A primitive width or imported BYTE span is not evidence that its semantics are
+understood; the separate primitive-only proxy is not an unanalysed-data total.
+
+“Orphan” means unowned or lacking a known inbound reference in the stated
+native domain, not dead or unused. Entry-zero disconnection is reported in the
+scorecards separately and is not a debt total: music's tick/stop and other
+explicit entries can be disconnected from its initial stub. All twelve main and all four music-5
+no-inbound blocks have explicit manual-entry or asynchronous-vector provenance.
+No claim of all feasible indirect callers or dynamic callback closure follows.
+
+The existing generic-label policy recognizes address-derived
+`abs/loc/sub/data/table/string/unknown_<section>_<address>` identities. Ordinary
+branch/fallthrough labels, `loc_` identities, canonical private/local scopes and
+intentional asset labels are excluded from the outstanding column. This is a
+reproducible syntactic debt floor, not a claim that every other English name is
+accurate. Labels have no established owned byte extent; inventing a label byte
+total would misrepresent the data. The JSON retains the raw counts and roles.
+
+### Raw executable candidates and earlier context
+
+- main: 11 non-return-only decode signals covering 136 non-asset/non-code candidate bytes; separately 12 return-only probes covering 24 bytes. Candidate extents/origins remain unproved.
+- boot: 0 non-return-only decode signals covering 0 non-asset/non-code candidate bytes; separately 16 return-only probes covering 32 bytes. Candidate extents/origins remain unproved.
+- music-5: 1 non-return-only decode signals covering 26 non-asset/non-code candidate bytes; separately 2 return-only probes covering 4 bytes. Candidate extents/origins remain unproved.
+
+The retained earlier main snapshot is revision
+`2b80333f226489ba29fc32e9a5022930ff63c7ec9286925dd4828351dd8ccf35`
+([receiver source checkpoint](foft-object-receiver.md)); the same current report
+policy was run against it. Its original analyzer fingerprint was not retained,
+so the formal comparison correctly refuses a controlled delta. These are
+historical snapshot counts, not changes attributed solely to source restoration:
+
+| Main measure | Earlier snapshot | Current snapshot |
+| --- | ---: | ---: |
+| Accepted instructions | 31,092 | 31,584 |
+| Accepted code bytes | 122,432 | 124,332 |
+| Unowned intervals | 222 | 219 |
+| Unowned bytes | 17,342 | 14,074 |
+| Outstanding generic nonlocal labels | 658 | 625 |
+
+The title-control preimage comparison is narrower and stronger: unchanged 268
+accepted instructions, nineteen new evidence-backed globals and one twenty-byte,
+ten-field record. Neither byte identity, a typed declaration nor a sampled
+runtime witness substitutes for the other evidence dimensions. No overall
+completion percentage is asserted. The existing report tests passed: 16/16.
+The prior source checkpoint's full native/vasm and five-placement receipt is
+unchanged, not newly rerun by this documentation follow-up.
+
+The next workflow investigation is deferred until this source/tally publication:
+measure identities/dependencies of the three control-read proof collection passes
+(330.668 of 522.318 CPU seconds on the real record edit). Preserve the independently
+measured cold preparation versus unchanged-revision reuse (528 versus 9 seconds).
+Identify repeated proof inputs before proposing a narrow parity-tested change;
+keep the independent final media gate. Presentation comparisons with other
+projects are not a reason to add another analyzer or count unproved names as work.
+
 ## Maintainer baseline and selected source unit (2026-12-04)
 
 The [pinned baseline](../validation/foft-maintainability-baseline.json) uses the

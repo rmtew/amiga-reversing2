@@ -1,0 +1,2627 @@
+{
+  "analysis_commit": "34dd93fa56d378a68d7103e79337e9a04d3229fa",
+  "comparison": {
+    "after": {
+      "analysis_sha256": "a46a8125e718f060e5bd0dda6f49b2060e7d13fe055f7bcb8806197f68f189f4",
+      "analyzer": {
+        "native_backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
+        "source_revision": "34dd93fa56d378a68d7103e79337e9a04d3229fa"
+      },
+      "metadata_sha256": "1f4062d177afff60db69816c02aa4d2072bfa4b2a8099204c08180594ece2583",
+      "package_manifest_sha256": "b0e42af220cc54eef227a18520ff9c1f99bdcc7207702b260dccc4c5af48907c",
+      "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
+      "source_version": "ee8004e977706f7bc6100a6d0e4ec4e574add8316c2b8b3c058827f5054ec096",
+      "target": "amiga_raw_foft/main"
+    },
+    "availability_changes": [],
+    "before": {
+      "analysis_sha256": "8a1a8f369c70a71a4a0d1e8eb3c18c4a521790b24dc112c3ce84875f6bf0273a",
+      "analyzer": {
+        "availability": "not retained with historical snapshot; do not infer current backend",
+        "native_backend_sha256": null,
+        "source_revision": null
+      },
+      "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
+      "source_version": "2b80333f226489ba29fc32e9a5022930ff63c7ec9286925dd4828351dd8ccf35",
+      "target": "amiga_raw_foft/main"
+    },
+    "changed": [],
+    "comparable": false,
+    "excluded_measures": [
+      "assets.confirmed_bytes",
+      "assets.confirmed_ranges",
+      "control.accepted_cfg_blocks",
+      "control.asynchronous_entry_blocks",
+      "control.blocks_without_inbound",
+      "control.disconnected_accepted_blocks",
+      "control.disconnected_asynchronous_blocks",
+      "control.disconnected_both_conditional_and_asynchronous_blocks",
+      "control.disconnected_components",
+      "control.disconnected_conditional_blocks",
+      "control.disconnected_only_asynchronous_blocks",
+      "control.disconnected_only_conditional_blocks",
+      "control.disconnected_unexplained_blocks",
+      "control.entry_connected_blocks",
+      "control.raw_terminal_candidates",
+      "labels.generic",
+      "labels.generic_by_ownership",
+      "labels.generic_by_role",
+      "labels.semantic_locals",
+      "payload.unclassified_bytes",
+      "payload.unclassified_intervals",
+      "text.confirmed_bytes",
+      "text.confirmed_control_stream_ranges",
+      "text.confirmed_ranges",
+      "typed.both_resolved_and_unresolved",
+      "typed.multiple_resolved_contracts",
+      "typed.reported_conflicts",
+      "typed.resolved",
+      "typed.unresolved",
+      "typed.unresolved_by_classification"
+    ],
+    "input_changes": {
+      "analysis_sha256": {
+        "after": "a46a8125e718f060e5bd0dda6f49b2060e7d13fe055f7bcb8806197f68f189f4",
+        "before": "8a1a8f369c70a71a4a0d1e8eb3c18c4a521790b24dc112c3ce84875f6bf0273a"
+      },
+      "analyzer": {
+        "after": {
+          "native_backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
+          "source_revision": "34dd93fa56d378a68d7103e79337e9a04d3229fa"
+        },
+        "before": {
+          "availability": "not retained with historical snapshot; do not infer current backend",
+          "native_backend_sha256": null,
+          "source_revision": null
+        }
+      },
+      "metadata_sha256": {
+        "after": "1f4062d177afff60db69816c02aa4d2072bfa4b2a8099204c08180594ece2583",
+        "before": null
+      },
+      "native_policy": {
+        "after": {
+          "entry_point_count": 140,
+          "max_cpu": 5,
+          "sha256": "ad4f34130ba2870b1cac4fc916f6ed04ff7f82747933a459598794be4286d4a1",
+          "structured_data_item_count": 21055
+        },
+        "before": {
+          "entry_point_count": 134,
+          "max_cpu": 5,
+          "sha256": "09b1f4f0923f8426df1d3e67f2c1dfc684ac6081f6c81e546d8798bf3f1a344d",
+          "structured_data_item_count": 20220
+        }
+      },
+      "package_manifest_sha256": {
+        "after": "b0e42af220cc54eef227a18520ff9c1f99bdcc7207702b260dccc4c5af48907c",
+        "before": null
+      },
+      "source_version": {
+        "after": "ee8004e977706f7bc6100a6d0e4ec4e574add8316c2b8b3c058827f5054ec096",
+        "before": "2b80333f226489ba29fc32e9a5022930ff63c7ec9286925dd4828351dd8ccf35"
+      }
+    },
+    "reasons": [
+      "Missing before analyzer identity"
+    ],
+    "schema": "native-progress-comparison/v1"
+  },
+  "member_revision": "ee8004e977706f7bc6100a6d0e4ec4e574add8316c2b8b3c058827f5054ec096",
+  "members": {
+    "boot": {
+      "accepted_blocks_without_inbound": {
+        "blocks": 0,
+        "starts": [],
+        "union_bytes": 0,
+        "union_intervals": 0
+      },
+      "accepted_code": {
+        "cfg_blocks": 133,
+        "instructions": 367,
+        "runs": 30,
+        "union_bytes": 1456,
+        "union_intervals": 5
+      },
+      "accepted_ownership_by_kind": {
+        "code": 5,
+        "structured_data": 5
+      },
+      "accepted_tables": {
+        "records": 0,
+        "union_bytes": 0,
+        "union_intervals": 0
+      },
+      "accepted_text": {
+        "records": 0,
+        "union_bytes": 0,
+        "union_intervals": 0
+      },
+      "all_accepted_ownership_union_bytes": 1528,
+      "cross_category_overlap_bytes": {
+        "code_data": 0,
+        "code_text": 0,
+        "data_text": 0
+      },
+      "defined_data": {
+        "accepted_ownership_records": 5,
+        "excluding_intentional_assets": {
+          "union_bytes": 72,
+          "union_intervals": 4
+        },
+        "union_bytes": 72,
+        "union_intervals": 4
+      },
+      "entry0_disconnected_accepted": {
+        "asynchronous_only_blocks": 0,
+        "blocks": 0,
+        "groups": 0,
+        "unexplained_blocks": 0,
+        "union_bytes": 0,
+        "union_intervals": 0
+      },
+      "generic_labels": {
+        "all_native": 60,
+        "canonical_semantic_locals": 0,
+        "excluded_intentional_asset_labels": 0,
+        "excluded_ordinary_branch_or_fallthrough": 37,
+        "excluded_other_loc_labels": 0,
+        "label_byte_total": null,
+        "outstanding_code_roles": {
+          "called_entry": 6,
+          "explicit_entry": 1,
+          "jump_destination": 7
+        },
+        "outstanding_data_or_unknown": {
+          "structured_data": 3,
+          "unclassified": 6
+        },
+        "outstanding_nonlocal_candidates": 23,
+        "reason": "label identities have no independently established byte extent"
+      },
+      "intentional_assets": {
+        "files": 0,
+        "union_bytes": 0,
+        "union_intervals": 0
+      },
+      "native_analysis_policy_counts": {
+        "entry_point_count": 11,
+        "max_cpu": 5,
+        "structured_data_item_count": 5
+      },
+      "native_snapshot_sha256": "8072800a3581a7621c931eb9f95473ae036b3ca11486bf80ef06e6ee8124a292",
+      "payload_bytes": 4000,
+      "primitive_only_policy_data": {
+        "meaning": "width-defined primitive items lacking struct/semantic role, not proof of unanalysed data",
+        "records": 3,
+        "union_bytes": 8,
+        "union_intervals": 2
+      },
+      "scorecard_counts": {
+        "control.accepted_cfg_blocks": 133,
+        "control.asynchronous_entry_blocks": 1,
+        "control.blocks_without_inbound": 0,
+        "control.disconnected_accepted_blocks": 0,
+        "control.disconnected_asynchronous_blocks": 0,
+        "control.disconnected_both_conditional_and_asynchronous_blocks": 0,
+        "control.disconnected_components": 0,
+        "control.disconnected_conditional_blocks": 0,
+        "control.disconnected_only_asynchronous_blocks": 0,
+        "control.disconnected_only_conditional_blocks": 0,
+        "control.disconnected_unexplained_blocks": 0,
+        "control.entry_connected_blocks": 133,
+        "control.raw_terminal_candidates": 16,
+        "labels.generic": 60,
+        "labels.generic_by_ownership": {
+          "code": 51,
+          "structured_data": 3,
+          "unclassified": 6
+        },
+        "labels.generic_by_role": {
+          "branch_destination": 36,
+          "called_entry": 6,
+          "explicit_entry": 1,
+          "fallthrough_or_other": 1,
+          "jump_destination": 7
+        },
+        "labels.semantic_locals": 0,
+        "payload.unclassified_bytes": 2472,
+        "payload.unclassified_intervals": 6,
+        "typed.both_resolved_and_unresolved": 0,
+        "typed.multiple_resolved_contracts": 0,
+        "typed.reported_conflicts": 0,
+        "typed.resolved": 10,
+        "typed.unresolved": 1,
+        "typed.unresolved_by_classification": {
+          "indexed_dynamic": 1
+        }
+      },
+      "unaccepted_decode_candidates": {
+        "all": {
+          "native_signals_before_asset_code_exclusion": 16,
+          "signals": 16,
+          "union_bytes": 32,
+          "union_intervals": 16
+        },
+        "multi_instruction_or_other_nonterminal_probe": {
+          "native_signals_before_asset_code_exclusion": 0,
+          "signals": 0,
+          "union_bytes": 0,
+          "union_intervals": 0
+        },
+        "return_probes_only": {
+          "native_signals_before_asset_code_exclusion": 16,
+          "signals": 16,
+          "union_bytes": 32,
+          "union_intervals": 16
+        }
+      },
+      "unowned_unknown_mixed": {
+        "blocks": 6,
+        "bytes": 2472,
+        "ranges": [
+          [
+            798,
+            1250
+          ],
+          [
+            1720,
+            2024
+          ],
+          [
+            2200,
+            2202
+          ],
+          [
+            2206,
+            2210
+          ],
+          [
+            2226,
+            2266
+          ],
+          [
+            2330,
+            4000
+          ]
+        ]
+      }
+    },
+    "earlier-main": {
+      "accepted_blocks_without_inbound": {
+        "blocks": 6,
+        "starts": [
+          65664,
+          66276,
+          101400,
+          157052,
+          322648,
+          359646
+        ],
+        "union_bytes": 168,
+        "union_intervals": 6
+      },
+      "accepted_code": {
+        "cfg_blocks": 7417,
+        "instructions": 31092,
+        "runs": 1215,
+        "union_bytes": 122432,
+        "union_intervals": 325
+      },
+      "accepted_ownership_by_kind": {
+        "code": 325,
+        "structured_data": 18307,
+        "table": 728,
+        "text": 1036
+      },
+      "accepted_tables": {
+        "records": 728,
+        "union_bytes": 3616,
+        "union_intervals": 56
+      },
+      "accepted_text": {
+        "records": 1036,
+        "union_bytes": 25973,
+        "union_intervals": 700
+      },
+      "defined_data": {
+        "accepted_ownership_records": 19035,
+        "excluding_intentional_assets": {
+          "union_bytes": 168105,
+          "union_intervals": 1018
+        },
+        "union_bytes": 323800,
+        "union_intervals": 1011
+      },
+      "entry0_disconnected_accepted": {
+        "asynchronous_only_blocks": 217,
+        "blocks": 245,
+        "groups": 6,
+        "unexplained_blocks": 28,
+        "union_bytes": 4304,
+        "union_intervals": 15
+      },
+      "generic_labels": {
+        "all_native": 1617,
+        "canonical_semantic_locals": 936,
+        "excluded_intentional_asset_labels": 4,
+        "excluded_ordinary_branch_or_fallthrough": 955,
+        "excluded_other_loc_labels": 0,
+        "label_byte_total": null,
+        "outstanding_code_roles": {
+          "called_entry": 21,
+          "explicit_entry": 1,
+          "jump_destination": 160
+        },
+        "outstanding_data_or_unknown": {
+          "structured_data": 408,
+          "text": 1,
+          "unclassified": 67
+        },
+        "outstanding_nonlocal_candidates": 658,
+        "reason": "label identities have no independently established byte extent"
+      },
+      "intentional_assets": {
+        "files": 32,
+        "union_bytes": 155695,
+        "union_intervals": 19
+      },
+      "native_analysis_policy_counts": {
+        "entry_point_count": 134,
+        "max_cpu": 5,
+        "structured_data_item_count": 20220
+      },
+      "native_snapshot_sha256": "8a1a8f369c70a71a4a0d1e8eb3c18c4a521790b24dc112c3ce84875f6bf0273a",
+      "payload_bytes": 489472,
+      "primitive_only_policy_data": {
+        "meaning": "width-defined primitive items lacking struct/semantic role, not proof of unanalysed data",
+        "records": 3531,
+        "union_bytes": 83998,
+        "union_intervals": 1064
+      },
+      "scorecard_counts": {
+        "control.accepted_cfg_blocks": 7417,
+        "control.asynchronous_entry_blocks": 6,
+        "control.blocks_without_inbound": 6,
+        "control.disconnected_accepted_blocks": 245,
+        "control.disconnected_asynchronous_blocks": 217,
+        "control.disconnected_both_conditional_and_asynchronous_blocks": 0,
+        "control.disconnected_components": 6,
+        "control.disconnected_conditional_blocks": 0,
+        "control.disconnected_only_asynchronous_blocks": 217,
+        "control.disconnected_only_conditional_blocks": 0,
+        "control.disconnected_unexplained_blocks": 28,
+        "control.entry_connected_blocks": 7172,
+        "control.raw_terminal_candidates": 28,
+        "labels.generic": 1617,
+        "labels.generic_by_ownership": {
+          "code": 1137,
+          "structured_data": 412,
+          "text": 1,
+          "unclassified": 67
+        },
+        "labels.generic_by_role": {
+          "branch_destination": 953,
+          "called_entry": 21,
+          "explicit_entry": 1,
+          "fallthrough_or_other": 2,
+          "jump_destination": 160
+        },
+        "labels.semantic_locals": 936,
+        "payload.unclassified_bytes": 17342,
+        "payload.unclassified_intervals": 222,
+        "typed.both_resolved_and_unresolved": 0,
+        "typed.multiple_resolved_contracts": 0,
+        "typed.reported_conflicts": 0,
+        "typed.resolved": 6658,
+        "typed.unresolved": 209,
+        "typed.unresolved_by_classification": {
+          "auto_update_cursor": 12,
+          "field_gap": 11,
+          "indexed_dynamic": 186
+        }
+      },
+      "unaccepted_decode_candidates": {
+        "all": {
+          "native_signals_before_asset_code_exclusion": 28,
+          "signals": 26,
+          "union_bytes": 166,
+          "union_intervals": 26
+        },
+        "multi_instruction_or_other_nonterminal_probe": {
+          "native_signals_before_asset_code_exclusion": 12,
+          "signals": 11,
+          "union_bytes": 136,
+          "union_intervals": 11
+        },
+        "return_probes_only": {
+          "native_signals_before_asset_code_exclusion": 16,
+          "signals": 15,
+          "union_bytes": 30,
+          "union_intervals": 15
+        }
+      },
+      "unowned_unknown_mixed": {
+        "blocks": 222,
+        "bytes": 17342,
+        "ranges": [
+          [
+            22314,
+            22318
+          ],
+          [
+            51770,
+            51772
+          ],
+          [
+            65278,
+            65290
+          ],
+          [
+            66766,
+            66774
+          ],
+          [
+            70756,
+            70778
+          ],
+          [
+            84984,
+            84986
+          ],
+          [
+            108754,
+            108770
+          ],
+          [
+            109250,
+            109274
+          ],
+          [
+            110346,
+            110394
+          ],
+          [
+            113032,
+            113612
+          ],
+          [
+            114032,
+            114612
+          ],
+          [
+            117504,
+            117520
+          ],
+          [
+            117600,
+            117616
+          ],
+          [
+            118732,
+            118734
+          ],
+          [
+            118736,
+            118738
+          ],
+          [
+            118740,
+            118742
+          ],
+          [
+            121526,
+            121536
+          ],
+          [
+            121548,
+            121558
+          ],
+          [
+            121606,
+            121624
+          ],
+          [
+            121650,
+            121652
+          ],
+          [
+            121672,
+            121674
+          ],
+          [
+            121680,
+            121682
+          ],
+          [
+            124400,
+            124404
+          ],
+          [
+            124426,
+            124428
+          ],
+          [
+            124638,
+            124640
+          ],
+          [
+            124664,
+            124670
+          ],
+          [
+            125082,
+            125090
+          ],
+          [
+            126188,
+            126980
+          ],
+          [
+            128144,
+            128174
+          ],
+          [
+            128178,
+            128336
+          ],
+          [
+            128452,
+            128484
+          ],
+          [
+            128574,
+            128644
+          ],
+          [
+            128694,
+            128700
+          ],
+          [
+            133108,
+            133494
+          ],
+          [
+            145336,
+            145916
+          ],
+          [
+            156234,
+            156924
+          ],
+          [
+            167678,
+            168706
+          ],
+          [
+            168708,
+            168712
+          ],
+          [
+            168726,
+            169264
+          ],
+          [
+            169276,
+            169452
+          ],
+          [
+            169464,
+            169632
+          ],
+          [
+            176528,
+            176532
+          ],
+          [
+            176582,
+            177044
+          ],
+          [
+            177056,
+            177064
+          ],
+          [
+            177066,
+            177126
+          ],
+          [
+            182060,
+            183326
+          ],
+          [
+            185104,
+            185106
+          ],
+          [
+            185552,
+            185560
+          ],
+          [
+            188152,
+            188154
+          ],
+          [
+            191853,
+            191854
+          ],
+          [
+            191953,
+            191954
+          ],
+          [
+            195020,
+            195032
+          ],
+          [
+            195288,
+            195332
+          ],
+          [
+            195668,
+            195672
+          ],
+          [
+            195986,
+            195990
+          ],
+          [
+            196089,
+            196090
+          ],
+          [
+            196126,
+            196130
+          ],
+          [
+            196477,
+            196478
+          ],
+          [
+            196562,
+            196566
+          ],
+          [
+            196588,
+            196590
+          ],
+          [
+            196612,
+            196616
+          ],
+          [
+            196640,
+            196644
+          ],
+          [
+            196668,
+            196672
+          ],
+          [
+            196692,
+            196696
+          ],
+          [
+            197824,
+            197848
+          ],
+          [
+            198368,
+            198400
+          ],
+          [
+            198404,
+            198436
+          ],
+          [
+            198440,
+            198472
+          ],
+          [
+            198476,
+            198540
+          ],
+          [
+            198776,
+            198804
+          ],
+          [
+            198900,
+            198964
+          ],
+          [
+            199320,
+            199492
+          ],
+          [
+            200681,
+            200682
+          ],
+          [
+            201316,
+            201362
+          ],
+          [
+            201392,
+            201398
+          ],
+          [
+            201556,
+            201558
+          ],
+          [
+            202158,
+            202178
+          ],
+          [
+            202279,
+            202280
+          ],
+          [
+            202313,
+            202314
+          ],
+          [
+            204525,
+            204526
+          ],
+          [
+            204620,
+            204622
+          ],
+          [
+            204976,
+            204979
+          ],
+          [
+            205013,
+            205017
+          ],
+          [
+            205052,
+            205054
+          ],
+          [
+            205496,
+            205499
+          ],
+          [
+            205533,
+            205537
+          ],
+          [
+            205572,
+            205574
+          ],
+          [
+            205984,
+            205987
+          ],
+          [
+            206021,
+            206025
+          ],
+          [
+            206060,
+            206062
+          ],
+          [
+            206152,
+            206423
+          ],
+          [
+            206457,
+            206461
+          ],
+          [
+            206496,
+            206552
+          ],
+          [
+            206586,
+            206909
+          ],
+          [
+            206944,
+            206947
+          ],
+          [
+            206984,
+            207040
+          ],
+          [
+            208064,
+            208070
+          ],
+          [
+            208125,
+            208129
+          ],
+          [
+            208157,
+            208158
+          ],
+          [
+            208325,
+            208326
+          ],
+          [
+            208356,
+            208372
+          ],
+          [
+            208376,
+            208379
+          ],
+          [
+            208396,
+            208399
+          ],
+          [
+            208450,
+            208506
+          ],
+          [
+            209320,
+            209344
+          ],
+          [
+            209457,
+            209458
+          ],
+          [
+            210809,
+            210810
+          ],
+          [
+            210852,
+            210856
+          ],
+          [
+            210873,
+            210878
+          ],
+          [
+            210900,
+            210903
+          ],
+          [
+            210926,
+            210930
+          ],
+          [
+            210996,
+            211018
+          ],
+          [
+            211129,
+            211130
+          ],
+          [
+            211156,
+            211159
+          ],
+          [
+            211182,
+            211185
+          ],
+          [
+            211208,
+            211211
+          ],
+          [
+            211234,
+            211237
+          ],
+          [
+            211260,
+            211280
+          ],
+          [
+            211329,
+            211330
+          ],
+          [
+            211359,
+            211360
+          ],
+          [
+            211389,
+            211390
+          ],
+          [
+            211454,
+            211458
+          ],
+          [
+            211503,
+            211504
+          ],
+          [
+            211533,
+            211534
+          ],
+          [
+            211563,
+            211576
+          ],
+          [
+            211613,
+            211614
+          ],
+          [
+            211660,
+            211663
+          ],
+          [
+            211681,
+            211685
+          ],
+          [
+            211700,
+            211703
+          ],
+          [
+            211713,
+            211717
+          ],
+          [
+            211726,
+            211729
+          ],
+          [
+            211748,
+            211751
+          ],
+          [
+            212051,
+            212052
+          ],
+          [
+            212063,
+            212064
+          ],
+          [
+            212066,
+            212067
+          ],
+          [
+            212092,
+            212095
+          ],
+          [
+            212117,
+            212121
+          ],
+          [
+            212140,
+            212143
+          ],
+          [
+            212161,
+            212162
+          ],
+          [
+            212184,
+            212187
+          ],
+          [
+            212204,
+            212207
+          ],
+          [
+            212228,
+            212231
+          ],
+          [
+            212249,
+            212253
+          ],
+          [
+            212264,
+            212267
+          ],
+          [
+            212312,
+            212353
+          ],
+          [
+            212368,
+            212371
+          ],
+          [
+            212388,
+            212391
+          ],
+          [
+            212410,
+            212413
+          ],
+          [
+            212428,
+            212457
+          ],
+          [
+            212477,
+            212481
+          ],
+          [
+            212496,
+            212499
+          ],
+          [
+            212512,
+            212515
+          ],
+          [
+            212524,
+            212527
+          ],
+          [
+            212536,
+            212565
+          ],
+          [
+            212585,
+            212589
+          ],
+          [
+            212609,
+            212613
+          ],
+          [
+            212628,
+            212631
+          ],
+          [
+            212649,
+            212653
+          ],
+          [
+            213963,
+            213964
+          ],
+          [
+            214824,
+            214826
+          ],
+          [
+            216548,
+            216550
+          ],
+          [
+            216554,
+            216564
+          ],
+          [
+            216712,
+            216714
+          ],
+          [
+            216953,
+            216954
+          ],
+          [
+            217056,
+            217060
+          ],
+          [
+            217908,
+            217912
+          ],
+          [
+            221478,
+            221482
+          ],
+          [
+            221618,
+            221620
+          ],
+          [
+            222386,
+            222394
+          ],
+          [
+            222828,
+            222832
+          ],
+          [
+            225656,
+            225658
+          ],
+          [
+            226700,
+            226701
+          ],
+          [
+            226791,
+            226796
+          ],
+          [
+            227023,
+            227026
+          ],
+          [
+            227027,
+            227156
+          ],
+          [
+            227158,
+            230362
+          ],
+          [
+            230758,
+            231078
+          ],
+          [
+            240193,
+            240194
+          ],
+          [
+            240276,
+            240436
+          ],
+          [
+            240517,
+            240518
+          ],
+          [
+            241079,
+            241080
+          ],
+          [
+            241408,
+            241410
+          ],
+          [
+            247979,
+            247980
+          ],
+          [
+            248745,
+            248746
+          ],
+          [
+            248836,
+            248837
+          ],
+          [
+            248915,
+            248916
+          ],
+          [
+            249135,
+            249136
+          ],
+          [
+            257181,
+            257182
+          ],
+          [
+            257203,
+            257204
+          ],
+          [
+            257225,
+            257226
+          ],
+          [
+            257289,
+            257290
+          ],
+          [
+            257775,
+            260014
+          ],
+          [
+            260016,
+            260176
+          ],
+          [
+            286756,
+            286822
+          ],
+          [
+            288435,
+            288456
+          ],
+          [
+            288678,
+            288680
+          ],
+          [
+            298406,
+            298408
+          ],
+          [
+            298422,
+            298424
+          ],
+          [
+            299860,
+            299870
+          ],
+          [
+            309236,
+            310132
+          ],
+          [
+            318192,
+            318204
+          ],
+          [
+            318228,
+            318230
+          ],
+          [
+            318232,
+            318242
+          ],
+          [
+            318246,
+            318258
+          ],
+          [
+            318260,
+            318266
+          ],
+          [
+            318334,
+            318336
+          ],
+          [
+            319118,
+            319130
+          ],
+          [
+            319132,
+            319136
+          ],
+          [
+            319142,
+            319166
+          ],
+          [
+            319170,
+            319176
+          ],
+          [
+            319180,
+            319234
+          ],
+          [
+            319250,
+            319270
+          ],
+          [
+            319378,
+            319380
+          ],
+          [
+            319428,
+            319430
+          ],
+          [
+            319478,
+            319480
+          ],
+          [
+            322078,
+            322092
+          ],
+          [
+            322302,
+            322312
+          ],
+          [
+            322316,
+            322322
+          ],
+          [
+            358410,
+            358414
+          ],
+          [
+            359692,
+            359694
+          ],
+          [
+            360860,
+            360928
+          ],
+          [
+            362350,
+            362508
+          ]
+        ]
+      }
+    },
+    "main": {
+      "accepted_blocks_without_inbound": {
+        "blocks": 12,
+        "starts": [
+          65664,
+          66276,
+          101400,
+          157052,
+          167678,
+          168614,
+          168726,
+          169276,
+          169464,
+          206586,
+          322648,
+          359646
+        ],
+        "union_bytes": 386,
+        "union_intervals": 12
+      },
+      "accepted_code": {
+        "cfg_blocks": 7478,
+        "instructions": 31584,
+        "runs": 1226,
+        "union_bytes": 124332,
+        "union_intervals": 329
+      },
+      "accepted_ownership_by_kind": {
+        "code": 329,
+        "structured_data": 19138,
+        "table": 735,
+        "text": 1036
+      },
+      "accepted_tables": {
+        "records": 735,
+        "union_bytes": 3644,
+        "union_intervals": 56
+      },
+      "accepted_text": {
+        "records": 1036,
+        "union_bytes": 25973,
+        "union_intervals": 700
+      },
+      "all_accepted_ownership_union_bytes": 475398,
+      "cross_category_overlap_bytes": {
+        "code_data": 0,
+        "code_text": 0,
+        "data_text": 75
+      },
+      "defined_data": {
+        "accepted_ownership_records": 19873,
+        "excluding_intentional_assets": {
+          "union_bytes": 169473,
+          "union_intervals": 1018
+        },
+        "union_bytes": 325168,
+        "union_intervals": 1011
+      },
+      "entry0_disconnected_accepted": {
+        "asynchronous_only_blocks": 217,
+        "blocks": 306,
+        "groups": 12,
+        "unexplained_blocks": 89,
+        "union_bytes": 6204,
+        "union_intervals": 21
+      },
+      "generic_labels": {
+        "all_native": 1570,
+        "canonical_semantic_locals": 936,
+        "excluded_intentional_asset_labels": 4,
+        "excluded_ordinary_branch_or_fallthrough": 941,
+        "excluded_other_loc_labels": 0,
+        "label_byte_total": null,
+        "outstanding_code_roles": {
+          "called_entry": 17,
+          "explicit_entry": 1,
+          "jump_destination": 158
+        },
+        "outstanding_data_or_unknown": {
+          "structured_data": 383,
+          "text": 1,
+          "unclassified": 65
+        },
+        "outstanding_nonlocal_candidates": 625,
+        "reason": "label identities have no independently established byte extent"
+      },
+      "intentional_assets": {
+        "files": 32,
+        "union_bytes": 155695,
+        "union_intervals": 19
+      },
+      "native_analysis_policy_counts": {
+        "entry_point_count": 140,
+        "max_cpu": 5,
+        "structured_data_item_count": 21055
+      },
+      "native_snapshot_sha256": "a46a8125e718f060e5bd0dda6f49b2060e7d13fe055f7bcb8806197f68f189f4",
+      "payload_bytes": 489472,
+      "primitive_only_policy_data": {
+        "meaning": "width-defined primitive items lacking struct/semantic role, not proof of unanalysed data",
+        "records": 3478,
+        "union_bytes": 83874,
+        "union_intervals": 1063
+      },
+      "scorecard_counts": {
+        "control.accepted_cfg_blocks": 7478,
+        "control.asynchronous_entry_blocks": 6,
+        "control.blocks_without_inbound": 12,
+        "control.disconnected_accepted_blocks": 306,
+        "control.disconnected_asynchronous_blocks": 217,
+        "control.disconnected_both_conditional_and_asynchronous_blocks": 0,
+        "control.disconnected_components": 12,
+        "control.disconnected_conditional_blocks": 0,
+        "control.disconnected_only_asynchronous_blocks": 217,
+        "control.disconnected_only_conditional_blocks": 0,
+        "control.disconnected_unexplained_blocks": 89,
+        "control.entry_connected_blocks": 7172,
+        "control.raw_terminal_candidates": 25,
+        "labels.generic": 1570,
+        "labels.generic_by_ownership": {
+          "code": 1117,
+          "structured_data": 387,
+          "text": 1,
+          "unclassified": 65
+        },
+        "labels.generic_by_role": {
+          "branch_destination": 939,
+          "called_entry": 17,
+          "explicit_entry": 1,
+          "fallthrough_or_other": 2,
+          "jump_destination": 158
+        },
+        "labels.semantic_locals": 936,
+        "payload.unclassified_bytes": 14074,
+        "payload.unclassified_intervals": 219,
+        "typed.both_resolved_and_unresolved": 0,
+        "typed.multiple_resolved_contracts": 0,
+        "typed.reported_conflicts": 0,
+        "typed.resolved": 6872,
+        "typed.unresolved": 210,
+        "typed.unresolved_by_classification": {
+          "auto_update_cursor": 13,
+          "field_gap": 11,
+          "indexed_dynamic": 186
+        }
+      },
+      "unaccepted_decode_candidates": {
+        "all": {
+          "native_signals_before_asset_code_exclusion": 25,
+          "signals": 23,
+          "union_bytes": 160,
+          "union_intervals": 23
+        },
+        "multi_instruction_or_other_nonterminal_probe": {
+          "native_signals_before_asset_code_exclusion": 12,
+          "signals": 11,
+          "union_bytes": 136,
+          "union_intervals": 11
+        },
+        "return_probes_only": {
+          "native_signals_before_asset_code_exclusion": 13,
+          "signals": 12,
+          "union_bytes": 24,
+          "union_intervals": 12
+        }
+      },
+      "unowned_unknown_mixed": {
+        "blocks": 219,
+        "bytes": 14074,
+        "ranges": [
+          [
+            22314,
+            22318
+          ],
+          [
+            51770,
+            51772
+          ],
+          [
+            65278,
+            65290
+          ],
+          [
+            66766,
+            66774
+          ],
+          [
+            70756,
+            70778
+          ],
+          [
+            84984,
+            84986
+          ],
+          [
+            108754,
+            108770
+          ],
+          [
+            109250,
+            109274
+          ],
+          [
+            110346,
+            110394
+          ],
+          [
+            113032,
+            113612
+          ],
+          [
+            114032,
+            114612
+          ],
+          [
+            117504,
+            117520
+          ],
+          [
+            117600,
+            117616
+          ],
+          [
+            118732,
+            118734
+          ],
+          [
+            118736,
+            118738
+          ],
+          [
+            118740,
+            118742
+          ],
+          [
+            121526,
+            121536
+          ],
+          [
+            121548,
+            121558
+          ],
+          [
+            121606,
+            121624
+          ],
+          [
+            121650,
+            121652
+          ],
+          [
+            121672,
+            121674
+          ],
+          [
+            121680,
+            121682
+          ],
+          [
+            124400,
+            124404
+          ],
+          [
+            124426,
+            124428
+          ],
+          [
+            124638,
+            124640
+          ],
+          [
+            124664,
+            124670
+          ],
+          [
+            125082,
+            125090
+          ],
+          [
+            126188,
+            126980
+          ],
+          [
+            128144,
+            128174
+          ],
+          [
+            128178,
+            128336
+          ],
+          [
+            128452,
+            128484
+          ],
+          [
+            128574,
+            128644
+          ],
+          [
+            128694,
+            128700
+          ],
+          [
+            133108,
+            133494
+          ],
+          [
+            145336,
+            145916
+          ],
+          [
+            156234,
+            156924
+          ],
+          [
+            168384,
+            168614
+          ],
+          [
+            168702,
+            168706
+          ],
+          [
+            168708,
+            168712
+          ],
+          [
+            176528,
+            176532
+          ],
+          [
+            176582,
+            177044
+          ],
+          [
+            177056,
+            177064
+          ],
+          [
+            177066,
+            177126
+          ],
+          [
+            185104,
+            185106
+          ],
+          [
+            185552,
+            185560
+          ],
+          [
+            188152,
+            188154
+          ],
+          [
+            191853,
+            191854
+          ],
+          [
+            191953,
+            191954
+          ],
+          [
+            195020,
+            195032
+          ],
+          [
+            195288,
+            195332
+          ],
+          [
+            195668,
+            195672
+          ],
+          [
+            195986,
+            195990
+          ],
+          [
+            196089,
+            196090
+          ],
+          [
+            196126,
+            196130
+          ],
+          [
+            196477,
+            196478
+          ],
+          [
+            196562,
+            196566
+          ],
+          [
+            196588,
+            196590
+          ],
+          [
+            196612,
+            196616
+          ],
+          [
+            196640,
+            196644
+          ],
+          [
+            196668,
+            196672
+          ],
+          [
+            196692,
+            196696
+          ],
+          [
+            197824,
+            197848
+          ],
+          [
+            198368,
+            198400
+          ],
+          [
+            198404,
+            198436
+          ],
+          [
+            198440,
+            198472
+          ],
+          [
+            198476,
+            198540
+          ],
+          [
+            198776,
+            198804
+          ],
+          [
+            198900,
+            198964
+          ],
+          [
+            199320,
+            199492
+          ],
+          [
+            200681,
+            200682
+          ],
+          [
+            201316,
+            201362
+          ],
+          [
+            201392,
+            201398
+          ],
+          [
+            201556,
+            201558
+          ],
+          [
+            202158,
+            202178
+          ],
+          [
+            202279,
+            202280
+          ],
+          [
+            202313,
+            202314
+          ],
+          [
+            204525,
+            204526
+          ],
+          [
+            204620,
+            204622
+          ],
+          [
+            204976,
+            204979
+          ],
+          [
+            205013,
+            205017
+          ],
+          [
+            205052,
+            205054
+          ],
+          [
+            205496,
+            205499
+          ],
+          [
+            205533,
+            205537
+          ],
+          [
+            205572,
+            205574
+          ],
+          [
+            205984,
+            205987
+          ],
+          [
+            206021,
+            206025
+          ],
+          [
+            206060,
+            206062
+          ],
+          [
+            206152,
+            206423
+          ],
+          [
+            206457,
+            206461
+          ],
+          [
+            206496,
+            206552
+          ],
+          [
+            206906,
+            206909
+          ],
+          [
+            206944,
+            206947
+          ],
+          [
+            206984,
+            207040
+          ],
+          [
+            208064,
+            208070
+          ],
+          [
+            208125,
+            208129
+          ],
+          [
+            208157,
+            208158
+          ],
+          [
+            208325,
+            208326
+          ],
+          [
+            208356,
+            208372
+          ],
+          [
+            208376,
+            208379
+          ],
+          [
+            208396,
+            208399
+          ],
+          [
+            208450,
+            208506
+          ],
+          [
+            209320,
+            209344
+          ],
+          [
+            209457,
+            209458
+          ],
+          [
+            210809,
+            210810
+          ],
+          [
+            210852,
+            210856
+          ],
+          [
+            210873,
+            210878
+          ],
+          [
+            210900,
+            210903
+          ],
+          [
+            210926,
+            210930
+          ],
+          [
+            210996,
+            211018
+          ],
+          [
+            211129,
+            211130
+          ],
+          [
+            211156,
+            211159
+          ],
+          [
+            211182,
+            211185
+          ],
+          [
+            211208,
+            211211
+          ],
+          [
+            211234,
+            211237
+          ],
+          [
+            211260,
+            211280
+          ],
+          [
+            211329,
+            211330
+          ],
+          [
+            211359,
+            211360
+          ],
+          [
+            211389,
+            211390
+          ],
+          [
+            211454,
+            211458
+          ],
+          [
+            211503,
+            211504
+          ],
+          [
+            211533,
+            211534
+          ],
+          [
+            211563,
+            211576
+          ],
+          [
+            211613,
+            211614
+          ],
+          [
+            211660,
+            211663
+          ],
+          [
+            211681,
+            211685
+          ],
+          [
+            211700,
+            211703
+          ],
+          [
+            211713,
+            211717
+          ],
+          [
+            211726,
+            211729
+          ],
+          [
+            211748,
+            211751
+          ],
+          [
+            212051,
+            212052
+          ],
+          [
+            212063,
+            212064
+          ],
+          [
+            212066,
+            212067
+          ],
+          [
+            212092,
+            212095
+          ],
+          [
+            212117,
+            212121
+          ],
+          [
+            212140,
+            212143
+          ],
+          [
+            212161,
+            212162
+          ],
+          [
+            212184,
+            212187
+          ],
+          [
+            212204,
+            212207
+          ],
+          [
+            212228,
+            212231
+          ],
+          [
+            212249,
+            212253
+          ],
+          [
+            212264,
+            212267
+          ],
+          [
+            212312,
+            212353
+          ],
+          [
+            212368,
+            212371
+          ],
+          [
+            212388,
+            212391
+          ],
+          [
+            212410,
+            212413
+          ],
+          [
+            212428,
+            212457
+          ],
+          [
+            212477,
+            212481
+          ],
+          [
+            212496,
+            212499
+          ],
+          [
+            212512,
+            212515
+          ],
+          [
+            212524,
+            212527
+          ],
+          [
+            212536,
+            212565
+          ],
+          [
+            212585,
+            212589
+          ],
+          [
+            212609,
+            212613
+          ],
+          [
+            212628,
+            212631
+          ],
+          [
+            212649,
+            212653
+          ],
+          [
+            213963,
+            213964
+          ],
+          [
+            214824,
+            214826
+          ],
+          [
+            216548,
+            216550
+          ],
+          [
+            216554,
+            216564
+          ],
+          [
+            216712,
+            216714
+          ],
+          [
+            216953,
+            216954
+          ],
+          [
+            217056,
+            217060
+          ],
+          [
+            217908,
+            217912
+          ],
+          [
+            221478,
+            221482
+          ],
+          [
+            221618,
+            221620
+          ],
+          [
+            222386,
+            222394
+          ],
+          [
+            222828,
+            222832
+          ],
+          [
+            225656,
+            225658
+          ],
+          [
+            226700,
+            226701
+          ],
+          [
+            226791,
+            226796
+          ],
+          [
+            227023,
+            227026
+          ],
+          [
+            227027,
+            227156
+          ],
+          [
+            227158,
+            230362
+          ],
+          [
+            230758,
+            231078
+          ],
+          [
+            240193,
+            240194
+          ],
+          [
+            240276,
+            240436
+          ],
+          [
+            240517,
+            240518
+          ],
+          [
+            241079,
+            241080
+          ],
+          [
+            241408,
+            241410
+          ],
+          [
+            247979,
+            247980
+          ],
+          [
+            248745,
+            248746
+          ],
+          [
+            248836,
+            248837
+          ],
+          [
+            248915,
+            248916
+          ],
+          [
+            249135,
+            249136
+          ],
+          [
+            257181,
+            257182
+          ],
+          [
+            257203,
+            257204
+          ],
+          [
+            257225,
+            257226
+          ],
+          [
+            257289,
+            257290
+          ],
+          [
+            257775,
+            260014
+          ],
+          [
+            260016,
+            260176
+          ],
+          [
+            286756,
+            286822
+          ],
+          [
+            288435,
+            288456
+          ],
+          [
+            288678,
+            288680
+          ],
+          [
+            298406,
+            298408
+          ],
+          [
+            298422,
+            298424
+          ],
+          [
+            299860,
+            299870
+          ],
+          [
+            309236,
+            310132
+          ],
+          [
+            318198,
+            318204
+          ],
+          [
+            318228,
+            318230
+          ],
+          [
+            318232,
+            318242
+          ],
+          [
+            318246,
+            318258
+          ],
+          [
+            318260,
+            318266
+          ],
+          [
+            318334,
+            318336
+          ],
+          [
+            319118,
+            319130
+          ],
+          [
+            319132,
+            319136
+          ],
+          [
+            319142,
+            319166
+          ],
+          [
+            319170,
+            319176
+          ],
+          [
+            319180,
+            319234
+          ],
+          [
+            319250,
+            319270
+          ],
+          [
+            319378,
+            319380
+          ],
+          [
+            319428,
+            319430
+          ],
+          [
+            319478,
+            319480
+          ],
+          [
+            322078,
+            322092
+          ],
+          [
+            322302,
+            322312
+          ],
+          [
+            322316,
+            322322
+          ],
+          [
+            358410,
+            358414
+          ],
+          [
+            359692,
+            359694
+          ],
+          [
+            360860,
+            360928
+          ],
+          [
+            362350,
+            362508
+          ]
+        ]
+      }
+    },
+    "music-5": {
+      "accepted_blocks_without_inbound": {
+        "blocks": 4,
+        "starts": [
+          4,
+          14,
+          1120,
+          1296
+        ],
+        "union_bytes": 72,
+        "union_intervals": 4
+      },
+      "accepted_code": {
+        "cfg_blocks": 148,
+        "instructions": 575,
+        "runs": 45,
+        "union_bytes": 1984,
+        "union_intervals": 5
+      },
+      "accepted_ownership_by_kind": {
+        "code": 5,
+        "structured_data": 1212
+      },
+      "accepted_tables": {
+        "records": 0,
+        "union_bytes": 0,
+        "union_intervals": 0
+      },
+      "accepted_text": {
+        "records": 0,
+        "union_bytes": 0,
+        "union_intervals": 0
+      },
+      "all_accepted_ownership_union_bytes": 28955,
+      "cross_category_overlap_bytes": {
+        "code_data": 0,
+        "code_text": 0,
+        "data_text": 0
+      },
+      "defined_data": {
+        "accepted_ownership_records": 1212,
+        "excluding_intentional_assets": {
+          "union_bytes": 3605,
+          "union_intervals": 8
+        },
+        "union_bytes": 26971,
+        "union_intervals": 11
+      },
+      "entry0_disconnected_accepted": {
+        "asynchronous_only_blocks": 1,
+        "blocks": 139,
+        "groups": 4,
+        "unexplained_blocks": 138,
+        "union_bytes": 1536,
+        "union_intervals": 6
+      },
+      "generic_labels": {
+        "all_native": 56,
+        "canonical_semantic_locals": 0,
+        "excluded_intentional_asset_labels": 0,
+        "excluded_ordinary_branch_or_fallthrough": 50,
+        "excluded_other_loc_labels": 0,
+        "label_byte_total": null,
+        "outstanding_code_roles": {
+          "explicit_entry": 1,
+          "jump_destination": 5
+        },
+        "outstanding_data_or_unknown": {},
+        "outstanding_nonlocal_candidates": 6,
+        "reason": "label identities have no independently established byte extent"
+      },
+      "intentional_assets": {
+        "files": 5,
+        "union_bytes": 23366,
+        "union_intervals": 3
+      },
+      "native_analysis_policy_counts": {
+        "entry_point_count": 15,
+        "max_cpu": 5,
+        "structured_data_item_count": 1212
+      },
+      "native_snapshot_sha256": "776cd7421e1b1b7ffb23ead502bd42c906b8d9c5d950b351c2f89b1fee2f8b5b",
+      "payload_bytes": 29578,
+      "primitive_only_policy_data": {
+        "meaning": "width-defined primitive items lacking struct/semantic role, not proof of unanalysed data",
+        "records": 261,
+        "union_bytes": 1009,
+        "union_intervals": 223
+      },
+      "scorecard_counts": {
+        "control.accepted_cfg_blocks": 148,
+        "control.asynchronous_entry_blocks": 1,
+        "control.blocks_without_inbound": 4,
+        "control.disconnected_accepted_blocks": 139,
+        "control.disconnected_asynchronous_blocks": 1,
+        "control.disconnected_both_conditional_and_asynchronous_blocks": 0,
+        "control.disconnected_components": 4,
+        "control.disconnected_conditional_blocks": 0,
+        "control.disconnected_only_asynchronous_blocks": 1,
+        "control.disconnected_only_conditional_blocks": 0,
+        "control.disconnected_unexplained_blocks": 138,
+        "control.entry_connected_blocks": 9,
+        "control.raw_terminal_candidates": 3,
+        "labels.generic": 56,
+        "labels.generic_by_ownership": {
+          "code": 56
+        },
+        "labels.generic_by_role": {
+          "branch_destination": 49,
+          "explicit_entry": 1,
+          "fallthrough_or_other": 1,
+          "jump_destination": 5
+        },
+        "labels.semantic_locals": 0,
+        "payload.unclassified_bytes": 623,
+        "payload.unclassified_intervals": 12,
+        "typed.both_resolved_and_unresolved": 0,
+        "typed.multiple_resolved_contracts": 0,
+        "typed.reported_conflicts": 0,
+        "typed.resolved": 218,
+        "typed.unresolved": 3,
+        "typed.unresolved_by_classification": {
+          "field_gap": 3
+        }
+      },
+      "unaccepted_decode_candidates": {
+        "all": {
+          "native_signals_before_asset_code_exclusion": 3,
+          "signals": 3,
+          "union_bytes": 30,
+          "union_intervals": 3
+        },
+        "multi_instruction_or_other_nonterminal_probe": {
+          "native_signals_before_asset_code_exclusion": 1,
+          "signals": 1,
+          "union_bytes": 26,
+          "union_intervals": 1
+        },
+        "return_probes_only": {
+          "native_signals_before_asset_code_exclusion": 2,
+          "signals": 2,
+          "union_bytes": 4,
+          "union_intervals": 2
+        }
+      },
+      "unowned_unknown_mixed": {
+        "blocks": 12,
+        "bytes": 623,
+        "ranges": [
+          [
+            8,
+            14
+          ],
+          [
+            3439,
+            3440
+          ],
+          [
+            3760,
+            3830
+          ],
+          [
+            3901,
+            3902
+          ],
+          [
+            3973,
+            3974
+          ],
+          [
+            4045,
+            4046
+          ],
+          [
+            4149,
+            4150
+          ],
+          [
+            5278,
+            5436
+          ],
+          [
+            5828,
+            5830
+          ],
+          [
+            13952,
+            14330
+          ],
+          [
+            25246,
+            25248
+          ],
+          [
+            29576,
+            29578
+          ]
+        ]
+      }
+    }
+  },
+  "method": {
+    "historical_analyzer": "not retained: historical counts use same current reporting method but formal controlled delta unavailable",
+    "historical_assets": "same current approved per-member asset selector applied to both snapshots; original payload identical",
+    "labels_do_not_own_bytes": true,
+    "linked_music9": "50000 bytes at main source 0x57800; already included in main, not a fourth analysis owner",
+    "native_snapshot_wall_seconds": {
+      "boot": 1.7423970169911627,
+      "main": 520.0855381919973,
+      "music-5": 0.9933840169978794
+    },
+    "native_snapshots": "fresh authenticated byte-bearing members; no assembly or emulator run for tally",
+    "new_assembly_or_media_verification_runs": 0,
+    "new_game_runs": 0,
+    "ordinary_root_source_offset": 0,
+    "orphan": "unowned range or no known native synchronous inbound edge, separately reported; not dead code",
+    "policy": "native-progress-evidence-v1 / native-synchronous-cfg-and-canonical-scopes-v2",
+    "primary_tools": [
+      "amiga_reversing.tools.progress_scorecard",
+      "amiga_reversing.tools.source_inventory"
+    ],
+    "supplement": "byte unions from the same native ranges/CFG block extents; asset exclusions from existing validated combined package members; no new decoder",
+    "unanalysed_code": "no exhaustive confirmed count exists; report unaccepted decode signals with unproved extent separately from accepted CFG",
+    "unanalysed_data": "unknown unowned intervals may be code/data/padding; width-defined primitive-only data is a separate review proxy, not semantic understanding",
+    "unnamed": "existing native generic-label spelling policy; exclude intentional asset labels and ordinary branch/fallthrough and loc_ labels from outstanding; scoped/private locals are separate, never renamed just to reduce tally"
+  },
+  "private_data": "Native snapshots, package content, media, ROM and captures remain private; only metrics, ranges and hashes are committed.",
+  "schema": "foft-maintainer-progress-supplement-v1",
+  "target_export_commit": "8fadc0230e03ef0717fd5db37fabe2cb12ab92f6",
+  "tests": {
+    "passed": 16,
+    "seconds": 0.35,
+    "selection": [
+      "tests/test_source_inventory.py",
+      "tests/test_progress_scorecard.py"
+    ]
+  }
+}

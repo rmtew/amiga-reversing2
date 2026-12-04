@@ -1,0 +1,1157 @@
+{
+  "counting_policy": {
+    "control_policy": {
+      "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+      "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+      "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+      "ordinary_roots": [
+        {
+          "section_index": 0,
+          "source_offset": 0
+        }
+      ],
+      "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+      "supplemental_synchronous_evidence": [
+        "direct_control_target",
+        "dispatch_table_control_target",
+        "initial_pointer_control_target",
+        "initial_record_control_target",
+        "runtime_control_target",
+        "staged_record_control_target"
+      ]
+    },
+    "duplicate_policy": "exact records deduplicated; typed operands keyed by section/offset/operand; byte measures union half-open ranges",
+    "id": "native-progress-evidence-v1",
+    "ordinary_roots": [
+      {
+        "section_index": 0,
+        "source_offset": 0
+      }
+    ],
+    "payload_bytes": 29578,
+    "section_index": 0,
+    "unknown_policy": "unavailable is distinct from measured zero",
+    "workspace_evidence": "reviewed declared ancestry subset, not persistent physical-owner proof",
+    "workspace_members": null,
+    "workspace_roots": []
+  },
+  "identity": {
+    "analysis_sha256": "776cd7421e1b1b7ffb23ead502bd42c906b8d9c5d950b351c2f89b1fee2f8b5b",
+    "analyzer": {
+      "native_backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
+      "source_revision": "34dd93fa56d378a68d7103e79337e9a04d3229fa"
+    },
+    "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+    "package_manifest_sha256": "b0e42af220cc54eef227a18520ff9c1f99bdcc7207702b260dccc4c5af48907c",
+    "payload_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+    "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
+    "source_version": "ee8004e977706f7bc6100a6d0e4ec4e574add8316c2b8b3c058827f5054ec096",
+    "target": "amiga_raw_foft/music-5"
+  },
+  "metrics": {
+    "assets.candidate_ranges": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": "exporter eligibility and source-coordinate emission",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "unavailable",
+      "status": "unavailable",
+      "unavailable_reason": "Native exporter row eligibility/refusal and inline-emission facts are not exported; accepted roles and package coverage alone do not establish other eligible inline assets or candidates.",
+      "unit": "ranges",
+      "value": null
+    },
+    "assets.confirmed_bytes": {
+      "denominator": 29578,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "accepted_roles": [
+            "bitmap",
+            "opaque_data",
+            "sound_sample"
+          ]
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "bytes",
+      "value": 23366
+    },
+    "assets.confirmed_bytes_not_packaged": {
+      "denominator": 23366,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "accepted_roles": [
+            "bitmap",
+            "opaque_data",
+            "sound_sample"
+          ]
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "accepted asset-role ranges minus package coverage; not an eligibility claim",
+      "evidence_level": "unavailable",
+      "status": "unavailable",
+      "unavailable_reason": "A matching complete source-package manifest is unavailable.",
+      "unit": "bytes",
+      "value": null
+    },
+    "assets.confirmed_inline_assets": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": "exporter eligibility and source-coordinate emission",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "unavailable",
+      "status": "unavailable",
+      "unavailable_reason": "Native exporter row eligibility/refusal and inline-emission facts are not exported; accepted roles and package coverage alone do not establish other eligible inline assets or candidates.",
+      "unit": "ranges",
+      "value": null
+    },
+    "assets.confirmed_inline_eligible_bytes": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": "exporter eligibility and source-coordinate emission",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "unavailable",
+      "status": "unavailable",
+      "unavailable_reason": "Native exporter row eligibility/refusal and inline-emission facts are not exported; accepted roles and package coverage alone do not establish other eligible inline assets or candidates.",
+      "unit": "bytes",
+      "value": null
+    },
+    "assets.confirmed_ranges": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "accepted_roles": [
+            "bitmap",
+            "opaque_data",
+            "sound_sample"
+          ]
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "ranges",
+      "value": 5
+    },
+    "assets.incbin_bytes": {
+      "denominator": 29578,
+      "domain": {
+        "section_index": 0,
+        "selection": "union of source-package asset ranges",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "validated package metadata",
+      "evidence_level": "unavailable",
+      "status": "unavailable",
+      "unavailable_reason": "A matching complete source-package manifest is unavailable.",
+      "unit": "bytes",
+      "value": null
+    },
+    "assets.packaged_ranges": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": "source-package asset records",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "validated package metadata",
+      "evidence_level": "unavailable",
+      "status": "unavailable",
+      "unavailable_reason": "A matching complete source-package manifest is unavailable.",
+      "unit": "ranges",
+      "value": null
+    },
+    "control.accepted_cfg_blocks": {
+      "denominator": 148,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+          "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+          "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+          "ordinary_roots": [
+            {
+              "section_index": 0,
+              "source_offset": 0
+            }
+          ],
+          "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+          "supplemental_synchronous_evidence": [
+            "direct_control_target",
+            "dispatch_table_control_target",
+            "initial_pointer_control_target",
+            "initial_record_control_target",
+            "runtime_control_target",
+            "staged_record_control_target"
+          ]
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "accepted CFG and explicit control evidence; installation is not execution",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "blocks",
+      "value": 148
+    },
+    "control.asynchronous_entry_blocks": {
+      "denominator": 148,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+          "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+          "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+          "ordinary_roots": [
+            {
+              "section_index": 0,
+              "source_offset": 0
+            }
+          ],
+          "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+          "supplemental_synchronous_evidence": [
+            "direct_control_target",
+            "dispatch_table_control_target",
+            "initial_pointer_control_target",
+            "initial_record_control_target",
+            "runtime_control_target",
+            "staged_record_control_target"
+          ]
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "accepted CFG and explicit control evidence; installation is not execution",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "blocks",
+      "value": 1
+    },
+    "control.blocks_without_inbound": {
+      "denominator": 148,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+          "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+          "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+          "ordinary_roots": [
+            {
+              "section_index": 0,
+              "source_offset": 0
+            }
+          ],
+          "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+          "supplemental_synchronous_evidence": [
+            "direct_control_target",
+            "dispatch_table_control_target",
+            "initial_pointer_control_target",
+            "initial_record_control_target",
+            "runtime_control_target",
+            "staged_record_control_target"
+          ]
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "accepted CFG and explicit control evidence; installation is not execution",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "blocks",
+      "value": 4
+    },
+    "control.disconnected_accepted_blocks": {
+      "denominator": 148,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+          "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+          "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+          "ordinary_roots": [
+            {
+              "section_index": 0,
+              "source_offset": 0
+            }
+          ],
+          "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+          "supplemental_synchronous_evidence": [
+            "direct_control_target",
+            "dispatch_table_control_target",
+            "initial_pointer_control_target",
+            "initial_record_control_target",
+            "runtime_control_target",
+            "staged_record_control_target"
+          ]
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "accepted CFG and explicit control evidence; installation is not execution",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "blocks",
+      "value": 139
+    },
+    "control.disconnected_asynchronous_blocks": {
+      "denominator": 148,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+          "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+          "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+          "ordinary_roots": [
+            {
+              "section_index": 0,
+              "source_offset": 0
+            }
+          ],
+          "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+          "supplemental_synchronous_evidence": [
+            "direct_control_target",
+            "dispatch_table_control_target",
+            "initial_pointer_control_target",
+            "initial_record_control_target",
+            "runtime_control_target",
+            "staged_record_control_target"
+          ]
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "accepted CFG and explicit control evidence; installation is not execution",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "blocks",
+      "value": 1
+    },
+    "control.disconnected_both_conditional_and_asynchronous_blocks": {
+      "denominator": 148,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+          "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+          "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+          "ordinary_roots": [
+            {
+              "section_index": 0,
+              "source_offset": 0
+            }
+          ],
+          "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+          "supplemental_synchronous_evidence": [
+            "direct_control_target",
+            "dispatch_table_control_target",
+            "initial_pointer_control_target",
+            "initial_record_control_target",
+            "runtime_control_target",
+            "staged_record_control_target"
+          ]
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "accepted CFG and explicit control evidence; installation is not execution",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "blocks",
+      "value": 0
+    },
+    "control.disconnected_components": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+          "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+          "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+          "ordinary_roots": [
+            {
+              "section_index": 0,
+              "source_offset": 0
+            }
+          ],
+          "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+          "supplemental_synchronous_evidence": [
+            "direct_control_target",
+            "dispatch_table_control_target",
+            "initial_pointer_control_target",
+            "initial_record_control_target",
+            "runtime_control_target",
+            "staged_record_control_target"
+          ]
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "accepted CFG and explicit control evidence; installation is not execution",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "groups",
+      "value": 4
+    },
+    "control.disconnected_conditional_blocks": {
+      "denominator": 148,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+          "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+          "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+          "ordinary_roots": [
+            {
+              "section_index": 0,
+              "source_offset": 0
+            }
+          ],
+          "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+          "supplemental_synchronous_evidence": [
+            "direct_control_target",
+            "dispatch_table_control_target",
+            "initial_pointer_control_target",
+            "initial_record_control_target",
+            "runtime_control_target",
+            "staged_record_control_target"
+          ]
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "accepted CFG and explicit control evidence; installation is not execution",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "blocks",
+      "value": 0
+    },
+    "control.disconnected_only_asynchronous_blocks": {
+      "denominator": 148,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+          "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+          "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+          "ordinary_roots": [
+            {
+              "section_index": 0,
+              "source_offset": 0
+            }
+          ],
+          "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+          "supplemental_synchronous_evidence": [
+            "direct_control_target",
+            "dispatch_table_control_target",
+            "initial_pointer_control_target",
+            "initial_record_control_target",
+            "runtime_control_target",
+            "staged_record_control_target"
+          ]
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "accepted CFG and explicit control evidence; installation is not execution",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "blocks",
+      "value": 1
+    },
+    "control.disconnected_only_conditional_blocks": {
+      "denominator": 148,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+          "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+          "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+          "ordinary_roots": [
+            {
+              "section_index": 0,
+              "source_offset": 0
+            }
+          ],
+          "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+          "supplemental_synchronous_evidence": [
+            "direct_control_target",
+            "dispatch_table_control_target",
+            "initial_pointer_control_target",
+            "initial_record_control_target",
+            "runtime_control_target",
+            "staged_record_control_target"
+          ]
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "accepted CFG and explicit control evidence; installation is not execution",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "blocks",
+      "value": 0
+    },
+    "control.disconnected_unexplained_blocks": {
+      "denominator": 148,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+          "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+          "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+          "ordinary_roots": [
+            {
+              "section_index": 0,
+              "source_offset": 0
+            }
+          ],
+          "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+          "supplemental_synchronous_evidence": [
+            "direct_control_target",
+            "dispatch_table_control_target",
+            "initial_pointer_control_target",
+            "initial_record_control_target",
+            "runtime_control_target",
+            "staged_record_control_target"
+          ]
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "accepted CFG and explicit control evidence; installation is not execution",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "blocks",
+      "value": 138
+    },
+    "control.entry_connected_blocks": {
+      "denominator": 148,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+          "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+          "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+          "ordinary_roots": [
+            {
+              "section_index": 0,
+              "source_offset": 0
+            }
+          ],
+          "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+          "supplemental_synchronous_evidence": [
+            "direct_control_target",
+            "dispatch_table_control_target",
+            "initial_pointer_control_target",
+            "initial_record_control_target",
+            "runtime_control_target",
+            "staged_record_control_target"
+          ]
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "accepted CFG and explicit control evidence; installation is not execution",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "blocks",
+      "value": 9
+    },
+    "control.raw_terminal_candidates": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "async_roots": "vector_store_control_target; excluded from ordinary reachability",
+          "conditional_roots": "admitted conditional_controls; excluded from ordinary reachability",
+          "id": "native-synchronous-cfg-and-canonical-scopes-v2",
+          "ordinary_roots": [
+            {
+              "section_index": 0,
+              "source_offset": 0
+            }
+          ],
+          "scoped_labels": "unique canonical native symbol-origin identity/address; missing origins are unknown",
+          "supplemental_synchronous_evidence": [
+            "direct_control_target",
+            "dispatch_table_control_target",
+            "initial_pointer_control_target",
+            "initial_record_control_target",
+            "runtime_control_target",
+            "staged_record_control_target"
+          ]
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native terminal decode candidates",
+      "evidence_level": "candidate",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "unaccepted candidates",
+      "value": 3
+    },
+    "labels.generic": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": "native source label/address bindings",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "identities",
+      "value": 56
+    },
+    "labels.generic_by_ownership": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": "native source label/address bindings",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "identities by role",
+      "value": {
+        "code": 56
+      }
+    },
+    "labels.generic_by_role": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": "native source label/address bindings",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "identities by role",
+      "value": {
+        "branch_destination": 49,
+        "explicit_entry": 1,
+        "fallthrough_or_other": 1,
+        "jump_destination": 5
+      }
+    },
+    "labels.semantic_locals": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": "canonical native scope identity/address",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "identities",
+      "value": 0
+    },
+    "payload.unclassified_bytes": {
+      "denominator": 29578,
+      "domain": {
+        "section_index": 0,
+        "selection": "complement of union of accepted ownership",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "bytes",
+      "value": 623
+    },
+    "payload.unclassified_intervals": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": "complement of union of accepted ownership",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "intervals",
+      "value": 12
+    },
+    "text.confirmed_bytes": {
+      "denominator": 29578,
+      "domain": {
+        "section_index": 0,
+        "selection": "union of accepted text ownership",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "bytes",
+      "value": 0
+    },
+    "text.confirmed_control_stream_ranges": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": "accepted string_control_stream ownership",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "ranges",
+      "value": 0
+    },
+    "text.confirmed_ranges": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": "accepted text ownership",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "ranges",
+      "value": 0
+    },
+    "text.confirmed_raw_bytes": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": "accepted text joined to raw source emission",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "unavailable",
+      "status": "unavailable",
+      "unavailable_reason": "No source-coordinate text-emission facts distinguish quoted, numeric control and wholly raw bytes.",
+      "unit": "bytes",
+      "value": null
+    },
+    "text.control_stream_numeric_bytes": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "emission": "source-mapped complete literal BYTE data statements; known numeric lower bound",
+          "owners": "accepted string_control_stream union",
+          "policy": "accepted-control-text-numeric-emission/v1"
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "accepted native control-text ownership joined to the retained frozen source plan",
+      "evidence_level": "unavailable",
+      "status": "unavailable",
+      "unavailable_reason": "No retained native source plan supplied for control-text emission.",
+      "unit": "bytes",
+      "value": null
+    },
+    "text.control_stream_unresolved_numeric_emission_bytes": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "emission": "source-mapped complete literal BYTE data statements; known numeric lower bound",
+          "owners": "accepted string_control_stream union",
+          "policy": "accepted-control-text-numeric-emission/v1"
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "accepted native control-text ownership joined to the retained frozen source plan",
+      "evidence_level": "unavailable",
+      "status": "unavailable",
+      "unavailable_reason": "No retained native source plan supplied for control-text emission.",
+      "unit": "bytes",
+      "value": null
+    },
+    "text.control_stream_wholly_numeric_ranges": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "emission": "source-mapped complete literal BYTE data statements; known numeric lower bound",
+          "owners": "accepted string_control_stream union",
+          "policy": "accepted-control-text-numeric-emission/v1"
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "accepted native control-text ownership joined to the retained frozen source plan",
+      "evidence_level": "unavailable",
+      "status": "unavailable",
+      "unavailable_reason": "No retained native source plan supplied for control-text emission.",
+      "unit": "ranges",
+      "value": null
+    },
+    "text.suspected_control_coded_ranges": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": "native candidate bounds and consumer evidence",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "unavailable",
+      "status": "unavailable",
+      "unavailable_reason": "No native suspected-text ranges with plain/control-coded classification and consumer evidence are exported; printable scans are insufficient.",
+      "unit": "ranges",
+      "value": null
+    },
+    "text.suspected_plain_ranges": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": "native candidate bounds and consumer evidence",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "unavailable",
+      "status": "unavailable",
+      "unavailable_reason": "No native suspected-text ranges with plain/control-coded classification and consumer evidence are exported; printable scans are insufficient.",
+      "unit": "ranges",
+      "value": null
+    },
+    "typed.both_resolved_and_unresolved": {
+      "denominator": 221,
+      "domain": {
+        "section_index": 0,
+        "selection": "unique native source operand",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "operands",
+      "value": 0
+    },
+    "typed.multiple_resolved_contracts": {
+      "denominator": 221,
+      "domain": {
+        "section_index": 0,
+        "selection": "unique native source operand",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "operands",
+      "value": 0
+    },
+    "typed.reported_conflicts": {
+      "denominator": 221,
+      "domain": {
+        "section_index": 0,
+        "selection": "unique native source operand",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "operands",
+      "value": 0
+    },
+    "typed.resolved": {
+      "denominator": 221,
+      "domain": {
+        "section_index": 0,
+        "selection": "unique native source operand",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "operands",
+      "value": 218
+    },
+    "typed.unresolved": {
+      "denominator": 221,
+      "domain": {
+        "section_index": 0,
+        "selection": "unique native source operand",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "operands",
+      "value": 3
+    },
+    "typed.unresolved_by_classification": {
+      "denominator": 221,
+      "domain": {
+        "section_index": 0,
+        "selection": "unique native source operand",
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "native_fact",
+      "status": "measured",
+      "unavailable_reason": null,
+      "unit": "operands by native classification",
+      "value": {
+        "field_gap": 3
+      }
+    },
+    "workspace.both_resolved_and_unresolved": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "kind": "unique native source operand",
+          "workspace_members": null
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "unavailable",
+      "status": "unavailable",
+      "unavailable_reason": "No reviewed workspace root selector supplied.",
+      "unit": "operands",
+      "value": null
+    },
+    "workspace.multiple_resolved_contracts": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "kind": "unique native source operand",
+          "workspace_members": null
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "unavailable",
+      "status": "unavailable",
+      "unavailable_reason": "No reviewed workspace root selector supplied.",
+      "unit": "operands",
+      "value": null
+    },
+    "workspace.reported_conflicts": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "kind": "unique native source operand",
+          "workspace_members": null
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "unavailable",
+      "status": "unavailable",
+      "unavailable_reason": "No reviewed workspace root selector supplied.",
+      "unit": "operands",
+      "value": null
+    },
+    "workspace.resolved": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "kind": "unique native source operand",
+          "workspace_members": null
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "unavailable",
+      "status": "unavailable",
+      "unavailable_reason": "No reviewed workspace root selector supplied.",
+      "unit": "operands",
+      "value": null
+    },
+    "workspace.unresolved": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "kind": "unique native source operand",
+          "workspace_members": null
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "unavailable",
+      "status": "unavailable",
+      "unavailable_reason": "No reviewed workspace root selector supplied.",
+      "unit": "operands",
+      "value": null
+    },
+    "workspace.unresolved_by_classification": {
+      "denominator": null,
+      "domain": {
+        "section_index": 0,
+        "selection": {
+          "kind": "unique native source operand",
+          "workspace_members": null
+        },
+        "source_end": 29578,
+        "source_start": 0
+      },
+      "evidence": "native accepted facts",
+      "evidence_level": "unavailable",
+      "status": "unavailable",
+      "unavailable_reason": "No reviewed workspace root selector supplied.",
+      "unit": "operands by native classification",
+      "value": null
+    }
+  },
+  "native_policy": {
+    "entry_point_count": 15,
+    "max_cpu": 5,
+    "sha256": "f839ab50e1027b62e56d0be74cc7715386482d1eb0fdb4a95dbffc9fc8bacb4a",
+    "structured_data_item_count": 1212
+  },
+  "platform_backend_kind": 1,
+  "roots": {
+    "analysis_seeds": [
+      {
+        "evidence": "manual_action_log_entry_point",
+        "source_offset": 0
+      },
+      {
+        "evidence": "raw_image_entry",
+        "source_offset": 0
+      },
+      {
+        "evidence": "manual_action_log_entry_point",
+        "source_offset": 4
+      },
+      {
+        "evidence": "manual_action_log_entry_point",
+        "source_offset": 14
+      },
+      {
+        "evidence": "manual_action_log_entry_point",
+        "source_offset": 664
+      },
+      {
+        "evidence": "manual_action_log_entry_point",
+        "source_offset": 858
+      },
+      {
+        "evidence": "manual_action_log_entry_point",
+        "source_offset": 926
+      },
+      {
+        "evidence": "manual_action_log_entry_point",
+        "source_offset": 960
+      },
+      {
+        "evidence": "manual_action_log_entry_point",
+        "source_offset": 1054
+      },
+      {
+        "evidence": "manual_action_log_entry_point",
+        "source_offset": 1120
+      },
+      {
+        "evidence": "manual_action_log_entry_point",
+        "source_offset": 1136
+      },
+      {
+        "evidence": "manual_action_log_entry_point",
+        "source_offset": 4150
+      },
+      {
+        "evidence": "manual_action_log_entry_point",
+        "source_offset": 4526
+      },
+      {
+        "evidence": "manual_action_log_entry_point",
+        "source_offset": 5058
+      },
+      {
+        "evidence": "manual_action_log_entry_point",
+        "source_offset": 5436
+      },
+      {
+        "evidence": "manual_action_log_entry_point",
+        "source_offset": 5520
+      }
+    ],
+    "asynchronous": [
+      1296
+    ],
+    "conditional": []
+  },
+  "schema": "native-progress-scorecard/v1"
+}
