@@ -436,4 +436,18 @@ against parsed NDK constants and the recognized reader sequence. Live Blitter
 quiescence and palette visibility remain outside that proof. The finite
 Fusion/type-4 pass stopped at the actual successful-launch count and row/copy/
 reload lineage: no retained qualified activation provides that witness, and no
-raw model entry or synthetic reachability is substituted.
+raw model entry or synthetic reachability is substituted. The subsequent
+bounded runtime result below supersedes that sampled-count gap for Type 4.
+
+## Type-4 sampled producer-to-view update
+
+The [bounded Type-4 experiment](../runtime/foft-type4-launch-lineage.md) now
+observes a successful count load N=5, its twenty-byte row `$4E87C`, model
+`$29DF8`, count publication 5→6 and ten-byte orientation row `$2B9C6`. The same
+row/model is observed at state-to-view copy, A3 reload, six-byte header writes
+and later packed-view selection (state offset 100). This closes the previously
+missing sampled producer/count transport, not a general static count bound.
+The selected XYZ was `(0,0,-19)`; the 256-frame actual-call search failed with
+zero visits. Receiver execution/return, broader callback closure and visible
+output remain open. Funding alone was staged; no entity, count, orientation or
+callback value was injected. Target source and assets are unchanged.

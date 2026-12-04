@@ -1427,6 +1427,21 @@
       "sha256": "ffe64ce661f0c08aaa385e3efed24c3ef3ff125850724ef60b6dbceeb8be5309"
     },
     {
+      "path": "runtime/scenarios/foft-staged-type4-launch.json",
+      "size": 109137,
+      "sha256": "c346b810a1cf89edcba7f5fbc69f141028734c894683d9c96614fea939093af5"
+    },
+    {
+      "path": "runtime/scenarios/foft-type4-clean-control.json",
+      "size": 1870,
+      "sha256": "8be4144a6a459f6e2a128d5de8c71ece7b452846908fbe78ed8c22d4aa50f23f"
+    },
+    {
+      "path": "runtime/scenarios/foft-type4-clean-root.json",
+      "size": 3953,
+      "sha256": "5ba09ca00c331a3e64c58ab4e0dc6069e3e1499207cac7d98903bfe2432a83f1"
+    },
+    {
       "path": "runtime/scenarios/foft-unedited-departure-checkpoint.json",
       "size": 5067,
       "sha256": "4b8a758b05e64a34eedd24c8869eca858fbf71cb37070f5e1448a57d1a751f07"
@@ -3190,6 +3205,11 @@
       "path": "tests/test_foft_polygon_color_audit.py",
       "size": 2448,
       "sha256": "f993ced9e14347f998f3774e2808d92e0941a3faeaab02096f0d1fa2a4f518ee"
+    },
+    {
+      "path": "tests/test_foft_type4_launch.py",
+      "size": 5885,
+      "sha256": "44fbfbe601221c6a81e6bb7af9528d6601c36a0015644006a477342d4aee7832"
     },
     {
       "path": "tests/test_native_phase_profiles.py",

@@ -1,0 +1,208 @@
+{
+  "schema": "foft-type4-launch-lineage-v1",
+  "analysis_commit": "179fc2ffe8c2a7304d65fe7bdfd4a9edae622121",
+  "runtime_release": "1.3.0",
+  "member_revision": "4cd293d7b37199f7ceed03cae9bc0ff134658d30f0a5a917b3d1bd410f711141",
+  "member_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "root_receipt_sha256": "046df8d5140c75b7be33f01b146c4f82a4b29bf05eeab60c5e764ca1c00fef6f",
+  "root_snapshot_sha256": "2659d40385cb6830dac18e8fde4eb6b4e6b8ee882539dc36251d2f7729e178cb",
+  "evidence_class": "edited_state_experiment",
+  "natural_funding_or_unedited_reachability": false,
+  "host_edit": {
+    "field": "gCreditBalance",
+    "address": 321372,
+    "width": 4,
+    "old": 150,
+    "new": 3000
+  },
+  "clean_control": {
+    "status": "ok",
+    "type4_units": 0,
+    "tracker_active": 0,
+    "credit_balance": 150,
+    "object_count": 11
+  },
+  "purchase": {
+    "observed_cpu_access": {
+      "access": "write",
+      "addr": 321374,
+      "pc": 208218,
+      "position": {
+        "cck": 182368382,
+        "frame": 2566,
+        "hpos": 214,
+        "seconds": 51.41634641002906,
+        "vpos": 226
+      },
+      "size": 2,
+      "value": 2798
+    },
+    "payload_source_offset": "0x3255a",
+    "debit_d0": 202,
+    "balance_after": 2798,
+    "type4_words": [
+      100,
+      1,
+      0
+    ],
+    "tertiary_slot": 4
+  },
+  "launch": {
+    "loaded_count": 5,
+    "state_row": 321660,
+    "state_stride": 20,
+    "count_after": 6,
+    "model": 171512,
+    "tracker_row": 321660,
+    "units_after": 99,
+    "orientation_row": 178630,
+    "orientation_stride": 10,
+    "orientation_words": [
+      32766,
+      0,
+      0,
+      0,
+      16
+    ]
+  },
+  "transport": {
+    "copied_from_state": 321660,
+    "copied_to_view": 59426,
+    "reloaded_a3": 171512,
+    "header_words": [
+      32766,
+      0,
+      0
+    ],
+    "selected_view": 59414,
+    "selected_model": 171512,
+    "selected_state_byte_offset": 100,
+    "selected_view_xyz": [
+      0,
+      0,
+      -19
+    ],
+    "continuous_preservation_proved": false
+  },
+  "phases": {
+    "type4_count_loaded": {
+      "status": "hit",
+      "source_key": "s0:0002D512:instruction",
+      "pc": 187666,
+      "frame": 2908,
+      "cck": 206656123
+    },
+    "type4_row_pointer": {
+      "status": "hit",
+      "source_key": "s0:0002D51A:instruction",
+      "pc": 187674,
+      "frame": 2908,
+      "cck": 206656153
+    },
+    "type4_model_stored": {
+      "status": "hit",
+      "source_key": "s0:0002D550:instruction",
+      "pc": 187728,
+      "frame": 2908,
+      "cck": 206656245
+    },
+    "type4_count_published": {
+      "status": "hit",
+      "source_key": "s0:0002D556:instruction",
+      "pc": 187734,
+      "frame": 2908,
+      "cck": 206656255
+    },
+    "type4_orientation_initialized": {
+      "status": "hit",
+      "source_key": "s0:0002D57A:instruction",
+      "pc": 187770,
+      "frame": 2908,
+      "cck": 206656332
+    },
+    "type4_state_to_view": {
+      "status": "hit",
+      "source_key": "s0:00029F1A:instruction",
+      "pc": 173850,
+      "frame": 2911,
+      "cck": 206857267
+    },
+    "type4_model_copied": {
+      "status": "hit",
+      "source_key": "s0:00029F20:instruction",
+      "pc": 173856,
+      "frame": 2911,
+      "cck": 206857281
+    },
+    "type4_model_reloaded": {
+      "status": "hit",
+      "source_key": "s0:00029F24:instruction",
+      "pc": 173860,
+      "frame": 2911,
+      "cck": 206857289
+    },
+    "type4_header_written": {
+      "status": "hit",
+      "source_key": "s0:00029F36:instruction",
+      "pc": 173878,
+      "frame": 2911,
+      "cck": 206857321
+    },
+    "type4_selected_view": {
+      "status": "hit",
+      "source_key": "s0:0000DF8E:instruction",
+      "pc": 59278,
+      "frame": 2912,
+      "cck": 206943515
+    }
+  },
+  "callback": {
+    "status": "not_hit",
+    "termination": "frame_budget_exhausted",
+    "source_key": "s0:0000E00E:instruction",
+    "frame_budget": 256,
+    "start_frame": 2912,
+    "end_frame": 3168,
+    "occurrences_observed": 0,
+    "actual_receiver_or_return_verified": false,
+    "terminal_tracker_lifetime": 135
+  },
+  "clean_reload": {
+    "status": "restored",
+    "receipt_sha256": "046df8d5140c75b7be33f01b146c4f82a4b29bf05eeab60c5e764ca1c00fef6f",
+    "snapshot_sha256": "2659d40385cb6830dac18e8fde4eb6b4e6b8ee882539dc36251d2f7729e178cb",
+    "root_verification": "inherited_from_saved_execution",
+    "reverse_anchor": "after_state_load",
+    "replay_across_load": false,
+    "credit_balance": 150,
+    "guest_memory_writes_after_reload": 0,
+    "snapshot_unchanged": true
+  },
+  "third_clean_session": "not_run_group_stopped_on_incomplete_fork",
+  "timings": {
+    "group_wall_seconds": 460.39784372999566,
+    "sessions": [
+      {
+        "scenario_compile_wall_seconds": 419.85469880000164,
+        "emulator_session_wall_seconds": 5.209586196011514
+      },
+      {
+        "scenario_compile_wall_seconds": 1.0578925919980975,
+        "emulator_session_wall_seconds": 22.347285726995324
+      }
+    ],
+    "failed_preparation_attempts_before_group": 1,
+    "failed_attempt_reason": "First checkpoint source phase incorrectly had max_frames; compile rejected before emulator. Removed from clean control; no failed gameplay retry."
+  },
+  "recipes": {
+    "foft-type4-clean-root.json": "5ba09ca00c331a3e64c58ab4e0dc6069e3e1499207cac7d98903bfe2432a83f1",
+    "foft-type4-clean-control.json": "8be4144a6a459f6e2a128d5de8c71ece7b452846908fbe78ed8c22d4aa50f23f",
+    "foft-staged-type4-launch.json": "c346b810a1cf89edcba7f5fbc69f141028734c894683d9c96614fea939093af5"
+  },
+  "verification_scope": {
+    "target_analysis_or_output_changed": false,
+    "new_assembly_or_disk_verification": false,
+    "unchanged_incbins": 37,
+    "prior_output_commit": "3a8a3ff9096e139a3ca661cceeb27d99ede9660e"
+  }
+}
