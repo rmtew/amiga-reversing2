@@ -78,8 +78,8 @@
     },
     {
       "path": "amiga_reversing/disasm/c_backend.py",
-      "size": 130073,
-      "sha256": "00549743405779e6f69385217f03e2cda0137d0b868ee44494cd640c3f5d7956"
+      "size": 131661,
+      "sha256": "ad8011bd477a5f4cb767db94699a065728b138b05384a8ad7b6eaaba3c7497c3"
     },
     {
       "path": "amiga_reversing/disasm/callback_slot_report.py",
@@ -133,8 +133,8 @@
     },
     {
       "path": "amiga_reversing/disasm/disk_member_artifacts.py",
-      "size": 7638,
-      "sha256": "ea0d9762e926ffd0dd551eea8eb3f0657b55e04d979a9ca8eb2773255c5cc3fe"
+      "size": 10730,
+      "sha256": "eac833236d4fad8744fa72c35cd60445a231532663896bde91f38ed3c402daad"
     },
     {
       "path": "amiga_reversing/disasm/disk_set.py",
@@ -143,8 +143,8 @@
     },
     {
       "path": "amiga_reversing/disasm/disk_set_state.py",
-      "size": 83444,
-      "sha256": "01eaaf02c03a332c770c83cfc9f3a23c28be59a933ec02bebc15f0bd4201a67e"
+      "size": 83919,
+      "sha256": "daa62c77b9cf1dfe3de37dd0484bcacabb2cefd38b37d71a6fde8b390a2efdc1"
     },
     {
       "path": "amiga_reversing/disasm/effective_metadata.py",
@@ -3143,8 +3143,8 @@
     },
     {
       "path": "tests/test_disk_member_artifact_reuse.py",
-      "size": 7575,
-      "sha256": "feacedfaec05b8e266b7357237f4a2ef90a9c2ab455663ea824240d25c19d70e"
+      "size": 14541,
+      "sha256": "4959d82be3df93043982dbedebd96256ac8f6711d11f21c648ccfcd6c234d75d"
     },
     {
       "path": "tests/test_foft_balance_experiment.py",

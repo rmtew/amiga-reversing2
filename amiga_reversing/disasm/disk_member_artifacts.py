@@ -122,16 +122,23 @@ class _BorrowedArtifact:
 @contextmanager
 def member_artifact_scope(service, root, body):
     profile = {"pre_edit_analysis": []}
-    token = _SCOPE.set((service, profile))
+    pending = {"artifact": None, "promoted": False, "body": body}
+    token = _SCOPE.set((service, profile, pending))
+    succeeded = False
     try:
         yield profile
+        succeeded = True
     finally:
+        artifact = pending['artifact']
+        if artifact is not None:
+            artifact.close()
         # Failed edits invalidate too: never preserve a potentially touched owner.
         member = body.get("member_id")
         if (
             service is not None
             and isinstance(member, str)
             and body.get("operation") in _MUTATIONS
+            and not (succeeded and pending['promoted'])
         ):
             service.clear_projects_with_prefix(member_project_prefix(root))
         _SCOPE.reset(token)
@@ -143,19 +150,45 @@ def prepare_member_artifact(
     scope = _SCOPE.get()
     if scope is None or scope[0] is None:
         return build()
+    service, profile = scope[:2]
+    identity_started = time.perf_counter()
+    try:
+        project_id, key = _member_artifact_key(owner, member, source, metadata)
+    except BaseException:
+        service.clear_project(member_project_id(owner.root, member))
+        raise
+    identity_seconds = time.perf_counter() - identity_started
+    artifact = service.valid_artifact(project_id, key)
+    reused = artifact is not None
+    started = time.perf_counter()
+    if artifact is None:
+        artifact = build()
+        service.set_artifact(project_id=project_id, cache_key=key, artifact=artifact)
+    profile["pre_edit_analysis"].append(
+        {
+            "reused": reused,
+            "authentication_seconds": authenticated_seconds,
+            "identity_seconds": identity_seconds,
+            "native_preparation_seconds": time.perf_counter() - started,
+            "artifact_construction_profile": native_profile_for_source(
+                artifact.summary_payload()[1], source, metadata, owner.project_root
+            ),
+        }
+    )
+    return _BorrowedArtifact(artifact)
+
+
+def _member_artifact_key(owner, member, source, metadata):
     from .binary_source import read_binary_source_bytes
     from .c_backend import LOADED_SOURCE as BACKEND_SOURCE
-    from .c_backend import native_backend_identity
+    from .c_backend import native_backend_identity, _projection_environment_identity
     from .disk_codecs import digest
     from .reproduction import source_renderer_tool_stamps
 
-    service, profile = scope
     project_id = member_project_id(owner.root, member)
-    identity_started = time.perf_counter()
     raw = read_binary_source_bytes(source)
     record = owner.members[owner.owner(member)[0]]
     if len(raw) != record["size"] or digest(raw) != record["sha256"]:
-        service.clear_project(project_id)
         raise ValueError("member bytes changed before resident artifact borrowing")
     # Actual bytes and validated loaded backend identity, never a caller digest.
     key = digest(
@@ -176,26 +209,56 @@ def prepare_member_artifact(
                 "implementation": LOADED_SOURCE.require_current(),
                 "backend_source": BACKEND_SOURCE.require_current(),
                 "renderer": source_renderer_tool_stamps(owner.project_root),
+                "environment": _projection_environment_identity(),
             },
             sort_keys=True,
         ).encode()
     )
-    identity_seconds = time.perf_counter() - identity_started
-    artifact = service.valid_artifact(project_id, key)
-    reused = artifact is not None
-    started = time.perf_counter()
-    if artifact is None:
-        artifact = build()
-        service.set_artifact(project_id=project_id, cache_key=key, artifact=artifact)
-    profile["pre_edit_analysis"].append(
-        {
-            "reused": reused,
-            "authentication_seconds": authenticated_seconds,
-            "identity_seconds": identity_seconds,
-            "native_preparation_seconds": time.perf_counter() - started,
-            "artifact_construction_profile": native_profile_for_source(
-                artifact.summary_payload()[1], source, metadata, owner.project_root
-            ),
-        }
-    )
-    return _BorrowedArtifact(artifact)
+    return project_id, key
+
+
+def candidate_artifact_sink(owner, member, source, metadata):
+    """Keep only the newly analysed raw candidate, never a changed preimage."""
+    scope = _SCOPE.get()
+    if scope is None or scope[0] is None:
+        return None
+    pending = scope[2]
+    body = pending['body']
+    if (body.get('operation') not in {'interpret', 'interpret_batch'}
+            or body.get('input_mode') != 'member' or body.get('member_id') != member):
+        return None
+    from .c_backend import LOADED_SOURCE as BACKEND_SOURCE
+    from .reproduction import source_renderer_tool_stamps
+    from .c_backend import _projection_environment_identity
+    stamp = (LOADED_SOURCE.require_current(), BACKEND_SOURCE.require_current(),
+             source_renderer_tool_stamps(owner.project_root), _projection_environment_identity())
+    def capture(artifact):
+        if not artifact.matches_prepared_inputs(source, metadata, owner.project_root):
+            return False
+        pending.update(artifact=artifact, member=member, stamp=stamp)
+        return True
+    return capture
+
+
+def promote_candidate(owner, member, source):
+    """Transfer ownership only after checked assembly and atomic publication."""
+    scope = _SCOPE.get()
+    if scope is None or scope[0] is None or scope[2]['artifact'] is None:
+        return
+    service, profile, pending = scope
+    artifact = pending['artifact']
+    from .c_backend import LOADED_SOURCE as BACKEND_SOURCE
+    from .c_backend import _projection_environment_identity
+    from .reproduction import source_renderer_tool_stamps
+    metadata = owner.root / owner.members[member]['analysis']['metadata']['path']
+    stamp = (LOADED_SOURCE.require_current(), BACKEND_SOURCE.require_current(),
+             source_renderer_tool_stamps(owner.project_root), _projection_environment_identity())
+    if (member != pending['member'] or stamp != pending['stamp']
+            or not artifact.matches_prepared_inputs(source, metadata, owner.project_root)):
+        profile['candidate_retention'] = {'promoted': False, 'reason': 'input_identity_changed'}
+        return
+    project_id, key = _member_artifact_key(owner, member, source, metadata)
+    service.set_artifact(project_id=project_id, cache_key=key, artifact=artifact)
+    pending.update(artifact=None, promoted=True)
+    profile['candidate_retention'] = {'promoted': True, 'revision': owner.revision,
+                                      'verification_scope': 'unchanged_preparation_only'}

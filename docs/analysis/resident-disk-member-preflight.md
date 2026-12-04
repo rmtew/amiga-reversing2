@@ -87,3 +87,36 @@ orientation-0/1/2 globals. The existing `ModelOrientationPrefix` and bounded own
 can describe that view without equating it to the generic entry-minus-six
 writable header. This is source reconstruction, not a new runtime lifetime,
 constant-RAM, callback-closure or visibility claim.
+
+## Retain the checked candidate for its unchanged revision
+
+A second avoidable preparation remained after an edit: the changed candidate was
+built and assembled, then destroyed; the next inspection rebuilt the same final
+input. The normal member-mode `interpret`/`interpret_batch` path now transfers
+that candidate to the **existing** resident owner after successful native/vasm
+assembly and atomic publication. It is a preparation product, never a receipt.
+
+The transfer is restricted to the selected raw analysis owner, not an embedded
+child as a substitute for its owner. It checks the frozen metadata document,
+source descriptor and freshly hashed bytes, backend, renderer/implementation
+stamps and environment before using the new revision/package key. Runtime-view
+and runtime-data-range attachments that the candidate constructor does not carry
+are declined. Staging paths are not rebound: the native owner already owns its
+metadata and analysis. Failure closes pending state; stale or failed mutations
+invalidate aliases as before. Source, member, owner, revision, package, mapping,
+metadata, backend, renderer, implementation or environment changes cannot borrow
+this product under an old key. No new persistent cache or public request switch
+is added.
+
+This is **not semantic incremental analysis**. A type/owner/name change still
+releases the preimage and builds the changed candidate in full. Subsequent reads
+and preflight can reuse only that unchanged candidate. The ordinary qualifying
+comment projection remains separate and clears its owner as before. Full-media
+and standalone verification still construct independent artifacts; retaining an
+owner cannot satisfy their proof or review policies.
+
+The [colored-point validation receipt](../validation/foft-colored-point-renderer.json)
+records the real changed FoFT candidate and following unchanged inspection,
+alongside the independent final check. Synthetic regressions additionally cover
+new record construction followed by reuse, staging cleanup, assembly failure,
+wrong same-size bytes, environment/renderer changes and independent verification.

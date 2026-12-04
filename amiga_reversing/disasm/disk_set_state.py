@@ -883,6 +883,10 @@ def _member_packages(owner, changed, source, *, comment_projection=None):
             if comment_projection is not None:
                 text, native = comment_projection
             else:
+                from .disk_member_artifacts import candidate_artifact_sink
+                sink = candidate_artifact_sink(owner, name, source, file_at(
+                    owner.root, member["analysis"]["metadata"]["path"])) if changed != "*" else None
+                extra = {"prepared_artifact_sink": sink} if sink is not None else {}
                 text, profile, native = (
                     listing_artifact_source_projection_with_c_backend_profile(
                         source[name] if changed == "*" else source,
@@ -890,7 +894,7 @@ def _member_packages(owner, changed, source, *, comment_projection=None):
                             owner.root, member["analysis"]["metadata"]["path"]
                         ),
                         project_root=owner.project_root,
-                        use_persisted_policy=True,
+                        use_persisted_policy=True, **extra,
                     )
                 )
                 if facts_v2_source_refused(profile):
@@ -1855,6 +1859,8 @@ def _apply_member_change(owner, member, body, append, *, regenerate_all=False, c
             for name in obsolete:
                 file_at(owner.root, name).unlink()
             result = DiskSet.load(owner.root, project_root=owner.project_root)
+            from .disk_member_artifacts import promote_candidate
+            promote_candidate(result, analysis_member, source)
         except BaseException:
             for name, data in old.items():
                 p = file_at(owner.root, name)

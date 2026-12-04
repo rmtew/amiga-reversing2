@@ -117,3 +117,21 @@ instructions even with unchanged bytes (`demote_required_label_conflicts` and
 its existing synthetic regression). Until dependency closure and clean parity
 are established, changed types continue through full analysis. The strict
 existing-comment path remains the only integrated shortcut for changed metadata.
+
+## Unchanged post-edit preparation is now retained
+
+The next real colored-point edit demonstrated a narrower solution than semantic
+incremental analysis. Its changed candidate used 460.975 s for full projection
+and 1.882 s for assembly; ordinary action preflight reused the preimage in
+11.995 s. After atomic acceptance, inspection of that exact candidate's new
+revision took 9.277 s with no native reconstruction. Its source, metadata and
+backend hashes match the candidate profile exactly. The cold initial inspection
+was 528.221 s. These are different operations, not a claimed change to analysis
+of typed metadata or a repeated cold benchmark on the changed revision.
+
+The [existing resident-owner contract](resident-disk-member-preflight.md) now
+covers that final-input lifetime. Changed candidates and independent final
+verification still do their own work. The native discovery/dependency boundary
+for semantic type reuse remains open; no frozen interpretation is carried across
+a type change. See the [receipt](../validation/foft-colored-point-renderer.json)
+for command-level timings, scope and final independent proof.

@@ -76,8 +76,13 @@ interface: it now [borrows the exact immutable pre-edit owner](../../../docs/ana
 across requests after fresh input/revision checks. The FoFT test measured 471.41
 seconds of cold native preparation and 6.33 seconds for the subsequent edit
 preflight, with no second native construction. Input authentication still ran.
-Batch supported actions at one inspected revision; the owner is released before
+Batch supported actions at one inspected revision; the preimage is released before
 the changed candidate, and candidate assembly and final verification stay fresh.
+After a successful raw-owner member edit, the validated candidate can now serve
+the next unchanged-revision inspection: the colored-point case measured 9.28 s
+versus 528.22 s cold. Check `candidate_retention` and the next `reused` flag;
+this avoids rebuilding the same final input, not analysis of a changed type.
+Full-media verification still constructs its own independent artifact.
 This Restore owner is separate from runtime invocation-group preparation; do not
 assume an artifact can cross those lifetimes. Keep critical runner files unchanged
 while a measured group is in flight; source fingerprint changes invalidate it.

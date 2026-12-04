@@ -26,7 +26,7 @@ def counted_fixture(tmp_path, monkeypatch):
     return fixture, service, built
 
 
-def test_inspection_edit_reuses_only_preimage_and_invalidates(tmp_path, monkeypatch):
+def test_inspection_edit_reuses_preimage_and_verified_unchanged_candidate(tmp_path, monkeypatch):
     (_, target, _, call, _), service, built = counted_fixture(tmp_path, monkeypatch)
     try:
         first = call("inspect", source_offset=0)
@@ -53,9 +53,11 @@ def test_inspection_edit_reuses_only_preimage_and_invalidates(tmp_path, monkeypa
         assert edited["verification"]["media_exact"] is None
         assert edited["workflow_profile"]["candidate_projection_seconds"] > 0
         assert edited["workflow_profile"]["candidate_assembly_seconds"] > 0
-        assert service.debug_state()["artifact_projects"] == []
+        assert len(service.debug_state()["artifact_projects"]) == 1
+        assert edited['workflow_profile']['candidate_retention']['promoted']
         after = call("inspect", source_offset=0)
-        assert not after["workflow_profile"]["pre_edit_analysis"][0]["reused"]
+        assert after["workflow_profile"]["pre_edit_analysis"][0]["reused"]
+        assert len(built) == 1
         with pytest.raises(ValueError, match="stale_revision"):
             call("interpret", **request(first))
         assert service.debug_state()["artifact_projects"] == []
@@ -109,7 +111,9 @@ def test_member_alias_is_separate_and_edit_releases_whole_owner(tmp_path, monkey
         assert len(built) == 2
         assert len(service.debug_state()["artifact_projects"]) == 2
         call("interpret", **request(first))
-        assert service.debug_state()["artifact_projects"] == []
+        assert len(service.debug_state()["artifact_projects"]) == 1
+        assert call('inspect', source_offset=0)['workflow_profile']['pre_edit_analysis'][0]['reused']
+        assert not call('inspect', member_id='return_view', source_offset=0)['workflow_profile']['pre_edit_analysis'][0]['reused']
     finally:
         service.reset()
 
@@ -196,3 +200,132 @@ def test_identity_changes_cannot_borrow_old_artifact(tmp_path, monkeypatch):
     finally:
         service.reset()
     assert all(a.closed for a in made)
+
+
+def test_published_candidate_survives_staging_cleanup_but_not_independent_verify(tmp_path, monkeypatch):
+    (_, target, _, call, _), service, _ = counted_fixture(tmp_path, monkeypatch)
+    original = c_backend.CListingArtifact.create
+    constructed = []
+    def create(cls, *args, **kwargs):
+        result = original(*args, **kwargs)
+        constructed.append(result)
+        return result
+    monkeypatch.setattr(c_backend.CListingArtifact, 'create', classmethod(create))
+    try:
+        initial = call('inspect', source_offset=0)
+        changed = call('interpret', **request(initial))
+        assert len(constructed) == 2
+        after = call('inspect', source_offset=0)
+        assert after['workflow_profile']['pre_edit_analysis'][0]['reused']
+        assert len(constructed) == 2
+        held = constructed[-1]
+        assert held.query_payload('instructions', limit=100)['items']
+        checked = call('verify_member', expected_revision=changed['revision'],
+                       output=str(tmp_path/'independent'))
+        assert checked['verification']['kind'] == 'disk_set_member_source_verification'
+        assert len(constructed) > 2
+        assert held._handle.value
+    finally:
+        service.reset()
+    assert all(not item._handle.value for item in constructed)
+
+
+def test_candidate_assembly_failure_closes_prepared_state_and_keeps_target(tmp_path, monkeypatch):
+    from amiga_reversing.disasm.disk_set import DiskSet
+    from tests.test_scoped_scalar_arrays import snapshot
+    (_, target, _, call, _), service, _ = counted_fixture(tmp_path, monkeypatch)
+    try:
+        selected = call('inspect', source_offset=0)
+        before = snapshot(target)
+        def reject(*args, **kwargs):
+            raise ValueError('candidate assembly refused')
+        monkeypatch.setattr(DiskSet, 'build_member', reject)
+        with pytest.raises(ValueError, match='candidate assembly refused'):
+            call('interpret', **request(selected))
+        assert service.debug_state()['artifact_projects'] == []
+        assert snapshot(target) == before
+    finally:
+        service.reset()
+
+
+def test_environment_changed_before_promotion_declines_retention(tmp_path, monkeypatch):
+    from amiga_reversing.disasm.disk_set import DiskSet
+    (_, _, _, call, _), service, _ = counted_fixture(tmp_path, monkeypatch)
+    original = DiskSet.build_member
+    try:
+        selected = call('inspect', source_offset=0)
+        def changed(*args, **kwargs):
+            proof = original(*args, **kwargs)
+            monkeypatch.setenv('TEST_PREPARED_STATE_EPOCH', 'changed')
+            return proof
+        monkeypatch.setattr(DiskSet, 'build_member', changed)
+        result = call('interpret', **request(selected))
+        assert result['verification']['member_sources_exact']
+        assert not result['workflow_profile']['candidate_retention']['promoted']
+        assert service.debug_state()['artifact_projects'] == []
+    finally:
+        service.reset()
+
+
+@pytest.mark.parametrize('change', ['wrong_bytes', 'environment', 'renderer'])
+def test_retained_candidate_still_reauthenticates_each_read(tmp_path, monkeypatch, change):
+    (_, _, member, call, _), service, _ = counted_fixture(tmp_path, monkeypatch)
+    try:
+        selected = call('inspect', source_offset=0)
+        changed = call('interpret', **request(selected))
+        assert changed['workflow_profile']['candidate_retention']['promoted']
+        if change == 'wrong_bytes':
+            raw = bytearray(member.read_bytes())
+            raw[0] ^= 1
+            member.write_bytes(raw)
+            with pytest.raises(ValueError, match='SHA-256|hash|identity|digest'):
+                call('inspect', source_offset=0)
+        else:
+            if change == 'environment':
+                monkeypatch.setenv('TEST_RETAINED_CANDIDATE_EPOCH', 'changed')
+            else:
+                from amiga_reversing.disasm import reproduction
+                monkeypatch.setattr(reproduction, 'source_renderer_tool_stamps',
+                                    lambda root: {'changed': 'yes'})
+            inspected = call('inspect', source_offset=0)
+            assert not inspected['workflow_profile']['pre_edit_analysis'][0]['reused']
+    finally:
+        service.reset()
+
+
+def test_changed_record_candidate_is_built_once_then_retained_only_at_new_revision(tmp_path, monkeypatch):
+    from amiga_reversing.disasm import restoration
+    from amiga_reversing.disasm.disk_set import DiskSet
+    from tests.test_disk_set_state import editable, data_request
+    from tests.test_scoped_record_arrays import FIELDS
+    service = ListingProjectionService()
+    monkeypatch.setattr(server, '_LISTING_PROJECTION_SERVICE', service)
+    project, target, paths, _ = editable(tmp_path, monkeypatch, scalar_array=True)
+    value = DiskSet.load(target, project_root=project).recover(paths)[0]['main']
+    extracted = tmp_path/'main.bin'
+    extracted.write_bytes(value)
+    def call(operation, **body):
+        return restoration.execute(target.name, dict(operation=operation,
+            member_id='main', input_mode='member', member_paths={'main':str(extracted)}, **body))
+    try:
+        selected = call('inspect', source_offset=4, end_offset=32, row_kind='data')
+        created = call('interpret', **data_request(selected, 'range.data_block.layout.create',
+                                                 {'name':'records', 'default_unit':'word'}))
+        assert created['workflow_profile']['candidate_retention']['promoted']
+        owned = call('inspect', source_offset=4, end_offset=32, row_kind='data')
+        assert owned['workflow_profile']['pre_edit_analysis'][0]['reused']
+        declared = call('interpret', **data_request(owned, 'range.data_block.records.declare',
+            dict(record_type='Pair', record_size=4, record_count=7, record_stride=4,
+                 fields=FIELDS, field_presentation=True)))
+        assert declared['workflow_profile']['preimage_released_before_candidate']
+        assert declared['workflow_profile']['candidate_retention']['promoted']
+        fresh = call('inspect', source_offset=4, end_offset=32, row_kind='data')
+        assert fresh['revision'] != created['revision']
+        assert fresh['workflow_profile']['pre_edit_analysis'][0]['reused']
+        text = (target/'main.s').read_text()
+        assert 'category' in text and 'actionWord14' in text
+        proof = call('verify_member', expected_revision=declared['revision'],
+                     output=str(tmp_path/'record-proof'))
+        assert proof['regeneration']['main']['whole_source_package_exact']
+    finally:
+        service.reset()

@@ -550,6 +550,7 @@ def listing_artifact_source_text_with_c_backend_profile(
 def listing_artifact_source_projection_with_c_backend_profile(
     binary_source: BinarySource, *, metadata_path: Path | None = None,
     project_root: Path = PROJECT_ROOT, use_persisted_policy: bool = True,
+    prepared_artifact_sink=None,
 ) -> tuple[str, dict[str, object], dict[str, object] | None]:
     metadata_text = _metadata_path_text(metadata_path)
     with _source_file_for_c_backend(binary_source, project_root=project_root) as source_file:
@@ -559,10 +560,15 @@ def listing_artifact_source_projection_with_c_backend_profile(
             include_dir=str(_platform_include_dir_for_listing(source_file.platform_name, project_root)),
             project_root=project_root,
         )
+    transferred = False
     try:
-        return artifact.source_projection_with_profile(use_persisted_policy=use_persisted_policy)
+        result = artifact.source_projection_with_profile(use_persisted_policy=use_persisted_policy)
+        if prepared_artifact_sink is not None and not facts_v2_source_refused(result[1]):
+            transferred = prepared_artifact_sink(artifact) is True
+        return result
     finally:
-        artifact.close()
+        if not transferred:
+            artifact.close()
 
 
 def listing_artifact_source_package_with_c_backend(
@@ -2300,6 +2306,24 @@ class CListingArtifact:
         finally:
             if error.value:
                 dll.platform_file_free_text(error)
+
+    def matches_prepared_inputs(self, source, metadata_path, project_root):
+        """Check a raw immutable product; no metadata path or policy is rebound."""
+        if not isinstance(source, RawBinarySource) or not self._handle.value:
+            return False
+        if (project_root != getattr(self, '_projection_project_root', None)
+                or _projection_environment_identity() != getattr(self, '_projection_environment_hash', None)
+                or metadata_path.read_bytes() != getattr(self, '_projection_metadata_raw', None)
+                or _runtime_observation_views_from_metadata_path(metadata_path)
+                or _runtime_data_ranges_from_metadata_path(metadata_path)):
+            return False
+        _require_loaded_native_identity(self._dll)
+        with _source_file_for_c_backend(source, project_root=project_root) as current:
+            expected = getattr(self, '_projection_source_file', None)
+            return (expected is not None
+                    and (current.path, current.platform_name, current.entry_offset, current.runtime_load_address)
+                    == (expected.path, expected.platform_name, expected.entry_offset, expected.runtime_load_address)
+                    and hashlib.sha256(current.path.read_bytes()).hexdigest() == self._projection_source_hash)
 
     def analysis_payload(self) -> tuple[dict[str, object], dict[str, object]]:
         combined = cast(
