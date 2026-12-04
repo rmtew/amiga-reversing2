@@ -584,3 +584,16 @@ with no authored comment actions, new record ownership or register values.
 All prior analysis and assets are preserved. Natural invocation, current point
 freshness/selected-row bounds, count/cull equality and wider device/alias lifetime
 remain open; no prior meteorite or proximity evidence was replayed.
+
+
+### Title four-plane saved background
+
+The [title background pass](foft-title-background.md) binds the complete
+1,280-byte capture/restore view to 160 four-UWORD records, joins seven stage,
+loop and storage names, and preserves imported base and prior journals.
+The original cold title trial passed source/media admission but did not reach
+the connection-model writer in 1,200 frames; callback phases were never armed.
+Its stop maps to the first title map stage, so completed-pass depth progression
+is the next minimum live observation, not another arbitrary input search.
+The static view and all five byte-exact placements are complete; callback
+freshness/count balance, live bank/lifetime and visibility remain separate.
