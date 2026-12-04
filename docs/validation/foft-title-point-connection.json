@@ -1,0 +1,207 @@
+{
+  "schema": "foft-title-point-connection-v1",
+  "analysis_preimage_commit": "c1a143d47c10bdfdd1b639bd86cffedb4bbd4e79",
+  "evidence_class": "static_title_model_writer_saved_points_projection_line_reader",
+  "source": {
+    "prior_revision": "563837a32b399325cf0f1ec7f1fd5f7d4bbd0347a53e032e499024b1b957cc9d",
+    "revision": "be4e6008decf744fdc0ee469753e9ef71b8879dd7f883e89455bda1de0092f72",
+    "changed_metadata_keys": [
+      "seeded_code_entrypoints",
+      "seeded_code_labels"
+    ],
+    "label_map": [
+      [
+        "entry",
+        170662,
+        "DrawTitlePointConnection"
+      ],
+      [
+        "point0xy",
+        170750,
+        "gTitleConnectionPoint0XY"
+      ],
+      [
+        "point0z",
+        170754,
+        "gTitleConnectionPoint0Z"
+      ],
+      [
+        "point1xy",
+        170756,
+        "gTitleConnectionPoint1XY"
+      ],
+      [
+        "point1z",
+        170760,
+        "gTitleConnectionPoint1Z"
+      ],
+      [
+        "flag",
+        183984,
+        "gTitleConnectionCopyFlag"
+      ],
+      [
+        "offset",
+        183986,
+        "gTitleConnectionSourceByteOffset"
+      ]
+    ],
+    "code_runtime": [
+      170662,
+      170750
+    ],
+    "code_bytes": 88,
+    "instructions": 19,
+    "code_sha256": "bb1209ac6cdee0f7446d91711f2a52e36a231664758b07d2df81b5da10ec66a9",
+    "saved_points_runtime": [
+      170750,
+      170762
+    ],
+    "saved_point_sizes": [
+      6,
+      6
+    ],
+    "direct_header_read": false,
+    "register_seeds_added": 0,
+    "types_or_layouts_changed": false,
+    "old_instruction_text_outside_body_unchanged_after_symbol_substitution": true,
+    "all_prior_comments_and_imports_preserved": true,
+    "prior_journal_prefixes_preserved": true,
+    "other_member_sources_unchanged": true,
+    "unchanged_incbins": 37,
+    "source_package_sha256": "e2e94a7b2ef6e609cf78095c16e24b1fc68c6661f3390b8cbec23adc35a13055",
+    "authored_comments_added": 0
+  },
+  "record_contract": {
+    "source_points": 2,
+    "source_xyz_bytes_each": 6,
+    "source_reads": [
+      {
+        "offset": 0,
+        "width": 4
+      },
+      {
+        "offset": 4,
+        "width": 2
+      },
+      {
+        "offset": 6,
+        "width": 4
+      },
+      {
+        "offset": 10,
+        "width": 2
+      }
+    ],
+    "projection_stride": 10,
+    "projection_last_byte_offset": 10,
+    "projection_destination_offsets": [
+      0,
+      4,
+      10,
+      14
+    ],
+    "screen_word_reads": [
+      6,
+      8,
+      16,
+      18
+    ],
+    "direct_generic_entry_minus_six_read": false,
+    "direct_model_angle_view_read": false,
+    "no_new_record_owner_or_layout": true
+  },
+  "direct_control_effects": {
+    "clear_copy_flag_word_runtime": 183984,
+    "decrement_live_count_word_runtime": 324120,
+    "count_arithmetic": "original WORD subtraction; no new bound or balance premise",
+    "render_count_runtime_distinct": 321318,
+    "register_list_saved_and_restored": "D0-D7/A0-A6",
+    "register_bytes": 60,
+    "sr_ccr_saved_by_body": false
+  },
+  "caller": {
+    "initializer": "TitleExpandingRoundFrame",
+    "model_state_row": 3,
+    "initial_assigned_count": 4,
+    "category": 6,
+    "frame": "TitleRoundObjectFrame",
+    "flag_conditioned_extra_count_and_copy_row": 4,
+    "snapshot_phase": "after cull, before depth draw",
+    "second_snapshot_source": "viewBase + 12 + signExtend(WORD sourceByteOffset)",
+    "observed_direct_offset_assignments": [
+      0,
+      12,
+      24
+    ],
+    "global_index_or_count_invariant": false
+  },
+  "workflow": {
+    "reviewed_source_points": 7,
+    "code_entry_classifications": 1,
+    "authored_comment_actions": 0,
+    "unavailable_code_action_caught_by_catalog_before_request": true,
+    "post_declaration_code_catalog_reinspected": true,
+    "contexts_from_exact_inspections": true,
+    "catalog_parameter_codec_checked": true,
+    "failed_target_requests": 0,
+    "journal_undo_or_correction": false,
+    "new_framework_or_guest_state_changes": false
+  },
+  "runtime": {
+    "new_runs": 0,
+    "new_callback_or_visibility_observation": false,
+    "meteorite_evidence_repeated": false,
+    "proximity_route_replayed": false,
+    "open": [
+      "natural callback selection and return",
+      "current saved-point freshness and selected row bounds",
+      "live count balance and cull/render count equality",
+      "shared-helper, stack, IRQ/device alias lifetimes and visibility"
+    ]
+  },
+  "tests": {
+    "scoped_code_entry": 17,
+    "seconds": 5.02,
+    "known_baselines_not_rerun": [
+      "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+      "test_raw_address_producer_arithmetic_partial_copy_and_join"
+    ]
+  },
+  "verification": {
+    "receipt_id": "ae2eed4c543213aa36a2e91abcd3e45d0159ad9b99217313708e2c555bef4711",
+    "source_package_sha256": "e2e94a7b2ef6e609cf78095c16e24b1fc68c6661f3390b8cbec23adc35a13055",
+    "deterministic_regeneration_exact": true,
+    "native_vasm_all_owners": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "whole_file_exact": true,
+    "unchanged_incbins": 37,
+    "independent_final_gate_calls": 1,
+    "fresh_fact_materialization_exact": true
+  },
+  "timing": {
+    "inspection_seconds": [
+      454.0809666599962,
+      9.926357327989535,
+      9.313576967993868,
+      8.67087011699914,
+      9.233842046989594,
+      9.267604120992473,
+      9.71037341299234
+    ],
+    "inspection_total_seconds": 510.20359065395314,
+    "reviewed_points_validation_seconds": 471.0714283109992,
+    "reviewed_points_projection_seconds": 414.4126337209891,
+    "code_admission_seconds": 492.75126396999985,
+    "code_projection_seconds": 439.86606767299236,
+    "code_assembly_seconds": 1.6507006499887211,
+    "pre_edit_artifacts_reused": true,
+    "independent_final_seconds": 484.3812114940083,
+    "new_benchmark_runs": 0
+  }
+}

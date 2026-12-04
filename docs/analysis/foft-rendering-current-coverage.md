@@ -566,5 +566,21 @@ projection helper and a tail dispatch over 21 bounded faces (14 triangles and
 This closes an unclassified model-to-projection/raster source chain, not natural
 meteorite reachability, mission progress, mutable count bounds or live header/
 IRQ preservation. The eight-record/count-plus-seven producer is unchanged.
-The nearby `$29AA6` raw callback has an existing model-store writer and remains
-a concrete source candidate; the qualified-short-proximity live gate is parked.
+The subsequent [title saved-point connection pass](foft-title-point-connection.md)
+restores `$29AA6`; its mode-specific input/count limits remain separate from
+meteorite mission execution. The qualified-short-proximity live gate is parked.
+
+
+### Title saved-point connection restored
+
+The [title connection callback](foft-title-point-connection.md) is now nineteen
+instructions / 88 bytes, linked to its recognized row-3 model store and flagged
+point-copy writers. It reads two saved six-byte XYZ values after the body, not
+an orientation header, and builds two ten-byte projection rows before the shared
+clipped line call. It clears the copy flag and decrements the separate live state
+count; no balance with the caller's conditional increment or saved render count
+is inferred. Seven reviewed source-global points precede normal code admission,
+with no authored comment actions, new record ownership or register values.
+All prior analysis and assets are preserved. Natural invocation, current point
+freshness/selected-row bounds, count/cull equality and wider device/alias lifetime
+remain open; no prior meteorite or proximity evidence was replayed.
