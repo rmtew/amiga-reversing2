@@ -1,0 +1,1104 @@
+{
+  "schema": "foft-checked-comparison-suffix-v1",
+  "base_recipe": "runtime/scenarios/foft-staged-fusion-launch-call-return.json",
+  "base_recipe_sha256": "97d25874e7ac7a8c73ff992c8a9f1a79a06315dc9e762a2e72cef576255e6fe6",
+  "retain_through_phase": "fusion_dispatch_return",
+  "input_policy": "retain_only_events_whose_both_endpoints_survive",
+  "scenario_identifier": "foft-fusion-natural-expiry-v1",
+  "description": "Funding-only 150->4040 fork and normal Fusion launch; seven bounded natural lifetime goals, actual zero-to-negative decrement, saved-row marker store and ordinary return. No timer/object/count/register edits, callback replay or repeated 600-frame watch.",
+  "phases": [
+    {
+      "name": "fusion_lifetime_goal_170",
+      "breakpoint_stable_key": "s0:0002DF30:instruction",
+      "wait_seconds": 120,
+      "max_frames": 3600,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 187994,
+            "size": 2
+          },
+          {
+            "address": 190602,
+            "size": 2
+          },
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 320246,
+            "size": 6
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 187990,
+            "size": 4,
+            "expect_hex": "0004e87c"
+          },
+          {
+            "address": 187996,
+            "size": 2,
+            "expect_hex": "ff00"
+          },
+          {
+            "address": 321676,
+            "size": 4,
+            "expect_hex": "00029d3c"
+          },
+          {
+            "address": 321672,
+            "size": 2,
+            "expect_hex": "0000"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "capture_first": true,
+      "until_memory": {
+        "address": 187994,
+        "size": 2,
+        "expect_unsigned_range": [
+          0,
+          170
+        ]
+      }
+    },
+    {
+      "name": "fusion_lifetime_goal_140",
+      "breakpoint_stable_key": "s0:0002DF30:instruction",
+      "wait_seconds": 120,
+      "max_frames": 3600,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 187994,
+            "size": 2
+          },
+          {
+            "address": 190602,
+            "size": 2
+          },
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 320246,
+            "size": 6
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 187990,
+            "size": 4,
+            "expect_hex": "0004e87c"
+          },
+          {
+            "address": 187996,
+            "size": 2,
+            "expect_hex": "ff00"
+          },
+          {
+            "address": 321676,
+            "size": 4,
+            "expect_hex": "00029d3c"
+          },
+          {
+            "address": 321672,
+            "size": 2,
+            "expect_hex": "0000"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "capture_first": true,
+      "until_memory": {
+        "address": 187994,
+        "size": 2,
+        "expect_unsigned_range": [
+          0,
+          140
+        ]
+      }
+    },
+    {
+      "name": "fusion_lifetime_goal_110",
+      "breakpoint_stable_key": "s0:0002DF30:instruction",
+      "wait_seconds": 120,
+      "max_frames": 3600,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 187994,
+            "size": 2
+          },
+          {
+            "address": 190602,
+            "size": 2
+          },
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 320246,
+            "size": 6
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 187990,
+            "size": 4,
+            "expect_hex": "0004e87c"
+          },
+          {
+            "address": 187996,
+            "size": 2,
+            "expect_hex": "ff00"
+          },
+          {
+            "address": 321676,
+            "size": 4,
+            "expect_hex": "00029d3c"
+          },
+          {
+            "address": 321672,
+            "size": 2,
+            "expect_hex": "0000"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "capture_first": true,
+      "until_memory": {
+        "address": 187994,
+        "size": 2,
+        "expect_unsigned_range": [
+          0,
+          110
+        ]
+      }
+    },
+    {
+      "name": "fusion_lifetime_goal_80",
+      "breakpoint_stable_key": "s0:0002DF30:instruction",
+      "wait_seconds": 120,
+      "max_frames": 3600,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 187994,
+            "size": 2
+          },
+          {
+            "address": 190602,
+            "size": 2
+          },
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 320246,
+            "size": 6
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 187990,
+            "size": 4,
+            "expect_hex": "0004e87c"
+          },
+          {
+            "address": 187996,
+            "size": 2,
+            "expect_hex": "ff00"
+          },
+          {
+            "address": 321676,
+            "size": 4,
+            "expect_hex": "00029d3c"
+          },
+          {
+            "address": 321672,
+            "size": 2,
+            "expect_hex": "0000"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "capture_first": true,
+      "until_memory": {
+        "address": 187994,
+        "size": 2,
+        "expect_unsigned_range": [
+          0,
+          80
+        ]
+      }
+    },
+    {
+      "name": "fusion_lifetime_goal_50",
+      "breakpoint_stable_key": "s0:0002DF30:instruction",
+      "wait_seconds": 120,
+      "max_frames": 3600,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 187994,
+            "size": 2
+          },
+          {
+            "address": 190602,
+            "size": 2
+          },
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 320246,
+            "size": 6
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 187990,
+            "size": 4,
+            "expect_hex": "0004e87c"
+          },
+          {
+            "address": 187996,
+            "size": 2,
+            "expect_hex": "ff00"
+          },
+          {
+            "address": 321676,
+            "size": 4,
+            "expect_hex": "00029d3c"
+          },
+          {
+            "address": 321672,
+            "size": 2,
+            "expect_hex": "0000"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "capture_first": true,
+      "until_memory": {
+        "address": 187994,
+        "size": 2,
+        "expect_unsigned_range": [
+          0,
+          50
+        ]
+      }
+    },
+    {
+      "name": "fusion_lifetime_goal_20",
+      "breakpoint_stable_key": "s0:0002DF30:instruction",
+      "wait_seconds": 120,
+      "max_frames": 3600,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 187994,
+            "size": 2
+          },
+          {
+            "address": 190602,
+            "size": 2
+          },
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 320246,
+            "size": 6
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 187990,
+            "size": 4,
+            "expect_hex": "0004e87c"
+          },
+          {
+            "address": 187996,
+            "size": 2,
+            "expect_hex": "ff00"
+          },
+          {
+            "address": 321676,
+            "size": 4,
+            "expect_hex": "00029d3c"
+          },
+          {
+            "address": 321672,
+            "size": 2,
+            "expect_hex": "0000"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "capture_first": true,
+      "until_memory": {
+        "address": 187994,
+        "size": 2,
+        "expect_unsigned_range": [
+          0,
+          20
+        ]
+      }
+    },
+    {
+      "name": "fusion_lifetime_goal_0",
+      "breakpoint_stable_key": "s0:0002DF30:instruction",
+      "wait_seconds": 120,
+      "max_frames": 3600,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 187994,
+            "size": 2
+          },
+          {
+            "address": 190602,
+            "size": 2
+          },
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 320246,
+            "size": 6
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 187990,
+            "size": 4,
+            "expect_hex": "0004e87c"
+          },
+          {
+            "address": 187996,
+            "size": 2,
+            "expect_hex": "ff00"
+          },
+          {
+            "address": 321676,
+            "size": 4,
+            "expect_hex": "00029d3c"
+          },
+          {
+            "address": 321672,
+            "size": 2,
+            "expect_hex": "0000"
+          }
+        ]
+      },
+      "occurrences": 64,
+      "capture_first": true,
+      "until_memory": {
+        "address": 187994,
+        "size": 2,
+        "expect_unsigned_range": [
+          0,
+          0
+        ]
+      },
+      "memory_access_watch": {
+        "address": 187994,
+        "length": 2,
+        "access": "write",
+        "engine": "cpu",
+        "frames": 2,
+        "wait_seconds": 30
+      }
+    },
+    {
+      "name": "fusion_expiry_negative",
+      "breakpoint_stable_key": "s0:0002DF3A:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 187994,
+            "size": 2
+          },
+          {
+            "address": 190602,
+            "size": 2
+          },
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 320246,
+            "size": 6
+          },
+          {
+            "address": 320380,
+            "size": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_expiry_lifetime_cleared",
+      "breakpoint_stable_key": "s0:0002DF40:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 187994,
+            "size": 2
+          },
+          {
+            "address": 190602,
+            "size": 2
+          },
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 320246,
+            "size": 6
+          },
+          {
+            "address": 320380,
+            "size": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_expiry_active_cleared",
+      "breakpoint_stable_key": "s0:0002DF46:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 187994,
+            "size": 2
+          },
+          {
+            "address": 190602,
+            "size": 2
+          },
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 320246,
+            "size": 6
+          },
+          {
+            "address": 320380,
+            "size": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_expiry_row_marker",
+      "breakpoint_stable_key": "s0:0002DF4C:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 187994,
+            "size": 2
+          },
+          {
+            "address": 190602,
+            "size": 2
+          },
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 320246,
+            "size": 6
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "base_register": "a0",
+            "offset": 0,
+            "size": 20
+          }
+        ]
+      },
+      "memory_access_watch": {
+        "address": {
+          "base_register": "a0",
+          "offset": 12
+        },
+        "length": 2,
+        "access": "write",
+        "engine": "cpu",
+        "frames": 2,
+        "wait_seconds": 30
+      }
+    },
+    {
+      "name": "fusion_expiry_inactive_test",
+      "breakpoint_stable_key": "s0:0002DF52:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 187994,
+            "size": 2
+          },
+          {
+            "address": 190602,
+            "size": 2
+          },
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 320246,
+            "size": 6
+          },
+          {
+            "address": 320380,
+            "size": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_expiry_rts",
+      "breakpoint_stable_key": "s0:0002DF5A:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 187994,
+            "size": 2
+          },
+          {
+            "address": 190602,
+            "size": 2
+          },
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 320246,
+            "size": 6
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "base_register": "a7",
+            "offset": 0,
+            "size": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "fusion_expiry_dispatcher_return",
+      "breakpoint_stable_key": "s0:0002D7E2:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 187990,
+            "size": 8
+          },
+          {
+            "address": 187994,
+            "size": 2
+          },
+          {
+            "address": 190602,
+            "size": 2
+          },
+          {
+            "address": 320228,
+            "size": 6
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 321660,
+            "size": 20
+          },
+          {
+            "address": 320246,
+            "size": 6
+          },
+          {
+            "address": 320380,
+            "size": 1
+          }
+        ]
+      }
+    }
+  ]
+}

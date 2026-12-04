@@ -1,0 +1,218 @@
+{
+  "schema": "foft-fusion-natural-expiry-v1",
+  "analysis_preimage_commit": "d5331d8d1b1c66fe7097cef93a418b0329ab86ac",
+  "member_revision": "ccb73b7c583fe582695ebb0188b474dbfba71b3ca2ecab68789e56db8b166f61",
+  "member_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "evidence_class": "edited_state_experiment",
+  "natural_reachability_admissible": false,
+  "original_media_admission": false,
+  "only_host_edit": {
+    "field": "gCreditBalance",
+    "old": 150,
+    "new": 4040,
+    "width_bytes": 4
+  },
+  "timer_host_edits": 0,
+  "launch": {
+    "count_loaded": 5,
+    "row": "0x4e87c",
+    "model": "0x29d3c"
+  },
+  "canonical_status": "ok",
+  "milestones": [
+    {
+      "goal": 170,
+      "first_lifetime": 200,
+      "observed_qualifying_visits": 31,
+      "charge": 31,
+      "frame": 4880,
+      "cck": 346772869
+    },
+    {
+      "goal": 140,
+      "first_lifetime": 169,
+      "observed_qualifying_visits": 30,
+      "charge": 61,
+      "frame": 6230,
+      "cck": 442692892
+    },
+    {
+      "goal": 110,
+      "first_lifetime": 139,
+      "observed_qualifying_visits": 30,
+      "charge": 91,
+      "frame": 7580,
+      "cck": 538610675
+    },
+    {
+      "goal": 80,
+      "first_lifetime": 109,
+      "observed_qualifying_visits": 30,
+      "charge": 100,
+      "frame": 8930,
+      "cck": 634529847
+    },
+    {
+      "goal": 50,
+      "first_lifetime": 79,
+      "observed_qualifying_visits": 30,
+      "charge": 100,
+      "frame": 10281,
+      "cck": 730517719
+    },
+    {
+      "goal": 20,
+      "first_lifetime": 49,
+      "observed_qualifying_visits": 30,
+      "charge": 100,
+      "frame": 11631,
+      "cck": 826438237
+    },
+    {
+      "goal": 0,
+      "first_lifetime": 19,
+      "observed_qualifying_visits": 20,
+      "charge": 100,
+      "frame": 12531,
+      "cck": 890382775
+    }
+  ],
+  "timings": [
+    {
+      "scenario_compile_wall_seconds": 463.51459445599176,
+      "emulator_session_wall_seconds": 5.585247158000129
+    },
+    {
+      "scenario_compile_wall_seconds": 1.2456424179981695,
+      "emulator_session_wall_seconds": 195.00573915099085
+    }
+  ],
+  "group_wall_seconds": 680.1194598389993,
+  "fresh_clean_control_status": "ok",
+  "clean_baseline_reload": {
+    "status": "restored",
+    "receipt_sha256": "9583b23266754d5a4b68b76db40a6413b9f9df5699fa203c952fa1a77cf8d050",
+    "snapshot_sha256": "5dc6c7a8221976a2be57d2e941e9211bfaf8eea8e7639c5f65820e1e225aec67",
+    "root_verification": "inherited_from_saved_execution",
+    "reverse_anchor": "after_state_load",
+    "replay_across_load": false,
+    "credit_balance": 150,
+    "guest_memory_writes_after_reload": 0,
+    "snapshot_unchanged": true
+  },
+  "recipe_fragment_sha256": "76ece2529159d4210122bd82efe81e3c4efa4d98ca2fb1531ad43c69a338978b",
+  "composed_scenario_sha256": "3f51931a2d8e5630a541f8166f3d218e9bdaee9d85a383dbd324c9321e958ec5",
+  "expiry": {
+    "observed_qualifying_visits": 201,
+    "zero_decrement": {
+      "cpu_pc": "0x2e730",
+      "address": "0x2de5a",
+      "width_bytes": 2,
+      "old_value": 0,
+      "new_value": 65535,
+      "position": {
+        "cck": 890382785,
+        "frame": 12531,
+        "hpos": 28,
+        "seconds": 251.03161638559922,
+        "vpos": 188
+      },
+      "payload_identity": {
+        "payload_name": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b.bin",
+        "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "sample_size": 16,
+        "matching_offsets": [
+          "0x2df30"
+        ],
+        "status": "pc_matched",
+        "payload_offset": "0x2df30",
+        "runtime_base": "0x00000800"
+      }
+    },
+    "saved_row_write": {
+      "cpu_pc": "0x2e74c",
+      "address": "0x4e888",
+      "width_bytes": 2,
+      "new_value": 65535,
+      "position": {
+        "cck": 890382827,
+        "frame": 12531,
+        "hpos": 70,
+        "seconds": 251.03162822694216,
+        "vpos": 188
+      },
+      "payload_identity": {
+        "payload_name": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b.bin",
+        "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "sample_size": 16,
+        "matching_offsets": [
+          "0x2df4c"
+        ],
+        "status": "pc_matched",
+        "payload_offset": "0x2df4c",
+        "runtime_base": "0x00000800"
+      },
+      "pre_capture_value": 0
+    },
+    "final_tracker_address": "0x4e87c",
+    "final_lifetime": 0,
+    "final_active_word": 0,
+    "final_row_marker": 65535,
+    "count_at_return": 6,
+    "ordinary_return_pc": "0x2dfe2",
+    "rts_sp": "0xb38a",
+    "return_sp": "0xb38e",
+    "return": {
+      "frame": 12531,
+      "cck": 890382849
+    },
+    "both_filters_confirmed": true,
+    "clear_order": [
+      {
+        "phase": "fusion_expiry_negative",
+        "lifetime": 65535,
+        "active_word": 65280
+      },
+      {
+        "phase": "fusion_expiry_lifetime_cleared",
+        "lifetime": 0,
+        "active_word": 65280
+      },
+      {
+        "phase": "fusion_expiry_active_cleared",
+        "lifetime": 0,
+        "active_word": 0
+      }
+    ]
+  },
+  "limits": [
+    "Normal expiry after funding-only staging, not naturally earned funding or an entirely unedited run.",
+    "No lifetime/charge/object/count/register staging.",
+    "No proximity proof, physical deallocation/compaction, visible effect, global alias or continuous entity-lifetime guarantee.",
+    "No target source/assets/export changed; no repeated native/vasm or disk gate."
+  ],
+  "timer_staged": false,
+  "native_execution_retries": 0,
+  "new_native_source_queries": 0,
+  "source_field": {
+    "member_id": "main",
+    "member_revision": "ccb73b7c583fe582695ebb0188b474dbfba71b3ca2ecab68789e56db8b166f61",
+    "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "section_index": 0,
+    "source_offset": 319324,
+    "name": "gCreditBalance",
+    "width_bytes": 4,
+    "endianness": "big",
+    "metadata_sha256": "39f30eba1548a328ef030691f374d6e302cc3bc37327621e90040494faf098e4"
+  },
+  "test": {
+    "path": "tests/test_foft_fusion_expiry_recipe.py",
+    "passed": 1,
+    "seconds": 0.27
+  },
+  "input_sha256": {
+    "ipf": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "rom": "1d68ba18412501d2a4b307a0a632b94a50b839c2c7c5ff2df6de2c38b99a921f",
+    "copperline": "5020fe4c72fea47020964605622ff8cf4c423a54117ab850783968a0c03512b5"
+  }
+}

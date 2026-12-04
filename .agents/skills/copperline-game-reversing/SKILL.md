@@ -212,3 +212,15 @@ qualified separately. Check live root fields rather than assuming initial source
 data survived initialization. Its clean comparison reused preparation in 0.43 s
 versus 453.64 s for the first case; a failed group invoked again still pays cold
 preparation, so cheap recipe checks should precede the run.
+
+### Follow a natural counter without editing it
+
+Use monotone source-counter goals with separate visit/frame/wall budgets when
+an ordinary timeout is predictable. The [Fusion expiry case](../../../docs/runtime/foft-fusion-natural-expiry.md)
+used seven milestones and reached all 201 qualifying visits without a timer
+edit. Put the decisive write watch on the zero-goal phase itself: the runner
+arms it after the goal matches and before executing that instruction. Starting
+another same-PC phase could step past the very write being investigated.
+Keep changing fields factual in the shared pre/post-watch capture, and preserve
+the earlier bounded negative as a separate result. This is an observation
+workflow, not permission to rebind stale checkpoints or introduce a state edit.

@@ -505,3 +505,14 @@ and D6-selected action/removal storage. The exact remaining live edge is the
 actual `$2E740→$2E74C` expiry or `$2E7DC→$2E7E2` proximity transition, with its
 receiver and predicate inputs. No arbitrary wait extension, callback replay,
 new source/export or global pointer-lifetime claim is made.
+
+### Fusion normal-timer expiry observed
+
+The [bounded expiry continuation](../runtime/foft-fusion-natural-expiry.md)
+closes the saved-row expiry edge after 201 qualifying visits, without a timer
+edit: actual `$2E730` writes lifetime zero→`$FFFF`, ordinary clear/load steps
+follow, and `$2E74C` writes `$FFFF` to saved row `$4E87C` +12. The inactive path
+returns to `$2DFE2` with lifetime/active zero, pointer retained and count six.
+Funding remains the sole staged field. The old 600-frame negative is preserved;
+proximity, later compaction/reuse and broad alias lifetimes remain separate.
+No source, asset or export changes and no repeated build/placement gate occur.

@@ -103,3 +103,8 @@ The [subsequent tracker pass](../runtime/foft-fusion-tracker-lifecycle.md) now
 links this launch to the first ordinary update and bounds the two removal paths.
 It observes no active-word CPU write in 600 frames and leaves the actual removal
 transition explicitly open; source-only lifetime 200 is not 200 frames.
+
+The [later normal expiry replay](../runtime/foft-fusion-natural-expiry.md) now
+observes the 201st qualifying decrement and the saved-row marker write, followed
+by the inactive ordinary return. It adds no timer staging and does not qualify
+the separate proximity path or later physical row reuse.
