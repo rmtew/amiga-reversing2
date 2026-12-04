@@ -41,8 +41,8 @@ also does not mean rendering is free. See `m68k_facts_v2` construction in
 null profiling stats, collects proofs, then destroys the lookup. Callback
 discovery invokes it inside a convergence loop. Later final rendering runs the
 platform pass again with stats. The existing fixed-point accumulator omits that
-untimed discovery work. Its iteration count and aggregate cost have not been
-measured, so the 91.504 s final pass is the largest **exposed** stage, not an
+untimed discovery work. At that checkpoint, its iteration count and aggregate cost had not been
+measured, so the 91.504 s final pass was the largest **exposed** stage, not an
 attribution of the entire 476 s.
 
 A bounded next experiment should record aggregate time, iterations and dependency
@@ -73,3 +73,47 @@ normal Restore transaction path.
 The [resident comment transition](resident-comment-edit.md) subsequently integrates
 that primitive for a strict existing-authored overwrite. Other edits and the final
 independent verifier still construct full analysis; no type graph is cached.
+
+
+## Measured control-read discovery in a real record edit
+
+The [installed-system record slice](foft-installed-system-records.md) uses the
+new additive [control-proof diagnostics](control-proof-discovery-profile.md).
+No extra FoFT cold run was made merely for timing. In the independent final
+run, native source construction takes 522.318 CPU seconds. Converged control
+discovery takes 337.579 seconds, including 330.668 in three proof-collection
+passes: about 63% of source CPU time in that nested collector. The six pointer
+and 180 selector proofs are summed work counts, not unique facts or code edges.
+The later final platform pass is separately timed. Counters still do not form a
+complete partition and must not be added indiscriminately.
+
+The [receipt](../validation/foft-installed-system-records.json) retains initial
+inspection, owner candidate, later inspection, record candidate, name-upgrade
+inspection/candidate and independent-final profiles. Source bytes remain pinned;
+metadata differs where the record interpretation changes. Candidate and final
+record source/metadata/backend hashes match, and the final packages and both
+assemblers independently reproduce the original bytes. Timing variation between
+these runs is not attributed to an optimization.
+
+The next inspection of the published owner repeats native preparation despite
+matching the prior candidate's **recorded** source, metadata and backend hashes:
+533 seconds wall, after the candidate's 443-second projection. Both subsequent
+mutations reuse their own inspected preimage normally. This identifies concrete
+work to remove, but those three hashes alone are not a complete artifact key.
+A safe candidate-to-resident promotion would need committed owner/revision,
+package, source context, source/metadata paths and bytes, implementation/backend,
+renderer/settings checks under the existing owner lock. In particular, the
+candidate artifact's staged metadata path and lifetime must be rebound safely
+after atomic publication; keeping a pointer to a deleted staging tree is not
+reuse. No promotion, second server or persistent cache was added here.
+
+For semantic type incrementality, `collect_control_read_proofs` still consumes a
+whole temporary lookup, accepted starts/facts, labels, typed roots and callee
+summaries. The loop changes reachable inputs before later label materialization.
+There is no checked per-routine input/callee dependency product or proof that a
+changed type's effects cannot escape its roots. That is the first missing
+semantic invalidation boundary. Required interior labels can withdraw accepted
+instructions even with unchanged bytes (`demote_required_label_conflicts` and
+its existing synthetic regression). Until dependency closure and clean parity
+are established, changed types continue through full analysis. The strict
+existing-comment path remains the only integrated shortcut for changed metadata.

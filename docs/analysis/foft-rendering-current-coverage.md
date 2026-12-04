@@ -10,7 +10,7 @@ for the edited member revision.
 | Frame/control to camera/view | Flight motion/input, angle tables, rotations, clamps, matrix, approach control; drive installation/damage to translation, turn and course range | Current state, intervening writes and visible behavior |
 | Object/model to raster | 32-model/face audits, projection/clip/mask/plane paths; both laser quads and sixteen Plasma quads into the existing raster receiver | Mutable selector domains and callback effects beyond the proved callers |
 | Procedural scenery to display | Source-page, point/style, marker/connection paths; selector window/page shifts/glyph reader; 12/10-byte crosswalk with one natural two-row draw/restore/scan witness | Wider callback/lifetime and interrupt/device effects beyond that sampled invocation |
-| HUD/glyph/status output | Mode/escape/category selectors, numeric labels, both CPU glyph paths; repair field-mask clear and ordinary four-plane border callers | Current draw-bank identity, timing and visible result |
+| HUD/glyph/status output | Mode/escape/category selectors, numeric labels, both CPU glyph paths; eight installed-system state records join damage, repair service and status bindings; repair field-mask clear and ordinary four-plane border callers | Current draw-bank identity, timing and visible result |
 | Buffers/panel/sprite/Copper presentation | Frame/panel/sprite/IRQ audits, source-installed vectors, natural Hartley wait/IRQ/bank/list/DMA handshake | Other modes/COP2, wider timing/alias lifetimes and visible output |
 | Dynamic callbacks and cross-phase state | Accepted fragments/certificates; natural Variant0 singleton and levelled Variant3 multi-row entry/return witnesses; actual M=2 restore with 32-byte cursor/data checks | Initial N for the later call, complete writable-target provenance, competing writes, other inputs/callbacks and interrupt/device preservation |
 
@@ -399,3 +399,14 @@ action and polygon reader. Existing mixed ownership and primitive provenance
 are retained. Raw Fusion entry `$29D3C` and type-4 `$29DF8` still need checked
 entry/receiver evidence; this type-only pass does not admit callbacks or claim
 runtime closure. Native/vasm and all five placements are exact, assets unchanged.
+
+
+The [installed-system record pass](foft-installed-system-records.md) closes the
+static 48-byte state view shared by ordinary condition updates, purchases,
+repair service/panel and status drawing. Eight six-byte records retain thirteen
+meaningful globals; seven physical damage pointers are automatically symbolic.
+The record-7 identity and mutable selected-slot upper bound remain unknown, and
+the following marker/selector/drive stores remain distinct. This is source
+framing and static producer/consumer linkage, not allocation, continuous IRQ
+preservation or a newly observed display result. No raw Fusion/type-4 receiver
+is admitted by these data declarations.
