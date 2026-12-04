@@ -60,8 +60,9 @@ def run_foft_original_media_session(session, scenario):
     save_path = getattr(session, 'checkpoint_save', None)
     resume = load_path is not None
     experiment = getattr(session, 'checkpoint_experiment', None)
+    from .foft_balance_experiment import BALANCES
     if (experiment != scenario.get('checkpoint_experiment') or
-            (experiment is not None and (experiment != 'foft-credit-3000' or not resume or save_path))):
+            (experiment is not None and (not isinstance(experiment, str) or experiment not in BALANCES or not resume or save_path))):
         raise ValueError('FoFT edited experiment needs explicit clean checkpoint load, no save')
     experiment_field = None
     if experiment:
@@ -112,7 +113,7 @@ def run_foft_original_media_session(session, scenario):
                     from .foft_balance_experiment import apply
                     report['experiment'] = {}
                     try:
-                        apply(client, experiment_field, receipt=report['experiment'])
+                        apply(client, experiment_field, receipt=report['experiment'], selector=experiment)
                     finally:
                         report['guest_memory_writes'] = int('old_value' in report['experiment'])
                     boundary = {'kind': 'edited_checkpoint_fork', 'memory_write': report['experiment'],

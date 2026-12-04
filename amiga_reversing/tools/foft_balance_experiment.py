@@ -1,4 +1,4 @@
-"""One reviewed counterfactual, never natural reachability or media admission.
+"""Fixed one-field counterfactuals, never reachability or media admission.
 
 The clean checkpoint service does not call this module. A separate explicit
 experiment selector must authenticate and restore an unedited root first.
@@ -9,6 +9,7 @@ import hashlib
 import json
 
 EXPERIMENT = 'foft-credit-3000'
+BALANCES = {EXPERIMENT: 3000, 'foft-credit-4040': 4040}
 ADDRESS = 0x4E75C
 SOURCE_OFFSET = ADDRESS-0x800
 
@@ -32,8 +33,11 @@ def source_field(owner, values, revision):
         'endianness': 'big', 'metadata_sha256': hashlib.sha256(data).hexdigest()}
 
 
-def apply(client, field, *, receipt):
+def apply(client, field, *, receipt, selector=EXPERIMENT):
     """One expected-value edit at the immutable docked base; never execute code."""
+    if not isinstance(selector, str) or selector not in BALANCES:
+        raise ValueError('Balance experiment requires a registered fixed selector')
+    value = BALANCES[selector]
     if client.registers()['pc'] != 0xAA0:
         raise ValueError('Balance experiment requires the saved frame-loop anchor')
     old = client.read_memory(ADDRESS, 4)
@@ -44,13 +48,13 @@ def apply(client, field, *, receipt):
     # Record the attempted write before calling the transport: an exception
     # cannot leave a partial experiment classified as an unedited execution.
     receipt.update(kind='edited_state_experiment', status='write_attempted',
-        experiment=EXPERIMENT, natural_reachability_admissible=False,
+        experiment=selector, natural_reachability_admissible=False,
         original_media_admission=False, source_field=field, address=ADDRESS,
-        old_value=150, new_value=3000, width_bytes=4, endianness='big')
-    client.request('mem.write', {'addr': ADDRESS, 'data': '00000bb8', 'encoding': 'hex'})
+        old_value=150, new_value=value, width_bytes=4, endianness='big')
+    client.request('mem.write', {'addr': ADDRESS, 'data': value.to_bytes(4, 'big').hex(), 'encoding': 'hex'})
     actual = client.read_memory(ADDRESS, 4)
     receipt['readback_value'] = int.from_bytes(actual, 'big')
-    if actual != (3000).to_bytes(4, 'big'):
+    if actual != value.to_bytes(4, 'big'):
         raise ValueError('Balance experiment readback differs')
     client.request('reverse_anchor')
     receipt.update(status='applied', reverse_anchor='after_single_balance_edit',

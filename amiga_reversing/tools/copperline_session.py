@@ -236,7 +236,8 @@ def compile_scenario(
     if not isinstance(input_events, list) or len(input_events) > MAX_SCENARIO_INPUT_EVENTS:
         raise ValueError("Scenario input_events must be a list.")
     experiment = scenario.get('checkpoint_experiment')
-    if experiment is not None and (experiment != 'foft-credit-3000'
+    from .foft_balance_experiment import BALANCES
+    if experiment is not None and (not isinstance(experiment, str) or experiment not in BALANCES
             or scenario.get('original_media_prefix') != 'foft'
             or phases[0].get('observable') != 'verified_checkpoint'):
         raise ValueError('Edited-state experiment requires its registered checkpoint recipe')
@@ -859,7 +860,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="stop early when the observed diagnostic longword equals this eight-hex-digit value",
     )
     parser.add_argument("--state-directory", type=Path)
-    parser.add_argument("--checkpoint-experiment", choices=['foft-credit-3000'],
+    from .foft_balance_experiment import BALANCES
+    parser.add_argument("--checkpoint-experiment", choices=sorted(BALANCES),
         help="Separate fixed one-scalar experiment; requires an unedited FoFT checkpoint, forbids save")
     parser.add_argument("--checkpoint-save", type=Path, help="Save a local verified checkpoint receipt after a completed scenario")
     parser.add_argument("--checkpoint-load", type=Path, help="Resume a content-bound local checkpoint at its canonical PC")

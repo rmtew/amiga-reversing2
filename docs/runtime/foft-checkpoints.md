@@ -118,11 +118,14 @@ revision; it was not rerun or inferred from this checkpoint.
 
 ## Separate one-balance experiment
 
-The registered `--checkpoint-experiment foft-credit-3000` adapter requires the
+The registered balance adapter has two fixed selectors: `foft-credit-3000`
+(3,000 credits) and `foft-credit-4040` (4,040, the Fusion Mk I price of 4,000
+plus its 40-credit fee). Each requires the
 explicit same selector in its scenario, a clean checkpoint load, and no save.
 It checks the effective source's `gCreditBalance` LONG at source `$4DF5C` /
 runtime `$4E75C`, current owner/revision, actual stopped PC `$AA0`, docked mode,
-and actual old value 150. It writes exactly 3,000, re-reads it, starts a new
+and actual old value 150. It writes exactly the selected fixed balance, re-reads
+it, starts a new
 reverse-history boundary and labels the entire fork `edited_state_experiment`.
 There is no arbitrary-address/value or register-edit command. Original cold-boot
 admission is unchanged; an experiment cannot save a contaminated clean root.

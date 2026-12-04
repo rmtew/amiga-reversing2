@@ -618,8 +618,8 @@
     },
     {
       "path": "amiga_reversing/tools/copperline_session.py",
-      "size": 55374,
-      "sha256": "c93316a8f743e9305cae114c0db5f2b7c4e631233d2a2c4a62ad22390446bca1"
+      "size": 55499,
+      "sha256": "1621793894c9559891680411b5f74f27705762dc534d4f672fe9b373b4282484"
     },
     {
       "path": "amiga_reversing/tools/copperline_session_group.py",
@@ -653,8 +653,8 @@
     },
     {
       "path": "amiga_reversing/tools/foft_balance_experiment.py",
-      "size": 2996,
-      "sha256": "8fa371bb93c3e7b5f81702ed43eb2d3cd7768f41412fce99032c9bd1159e36df"
+      "size": 3268,
+      "sha256": "42f5f56e5829d14c1a3ab35314f87a97e655079bdcf79ad0995db760dc3822c0"
     },
     {
       "path": "amiga_reversing/tools/foft_count_ownership_scenario.py",
@@ -673,8 +673,8 @@
     },
     {
       "path": "amiga_reversing/tools/foft_original_media_prefix.py",
-      "size": 13631,
-      "sha256": "68361d7546e16186952d5833fdfcc9285bfcae7ae46faddbec5133a2f4a322ab"
+      "size": 13731,
+      "sha256": "a9b0427668f87c1f1bfcc36066e356f93df891a2971fa70eea144157746a3972"
     },
     {
       "path": "amiga_reversing/tools/foft_system_activation_receipt.py",
@@ -3168,8 +3168,8 @@
     },
     {
       "path": "tests/test_foft_balance_experiment.py",
-      "size": 3971,
-      "sha256": "0932b167e9973303c072538bb13a313a4f1277c98b2435ac4be2a4d85913028c"
+      "size": 6440,
+      "sha256": "e126d23eae4ff1aae75a29651232d369fe07b5744cd890a13411bcb0796ed15f"
     },
     {
       "path": "tests/test_foft_drone_deployment.py",

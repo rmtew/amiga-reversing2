@@ -77,3 +77,42 @@ def test_explicit_experiment_is_separate_load_only_and_never_savable(tmp_path,lo
     if accepted:cli._validate_original_launch(args)
     else:
         with pytest.raises(ValueError,match='experiment'):cli._validate_original_launch(args)
+
+
+@pytest.mark.parametrize(('selector','amount'), [('foft-credit-3000',3000),('foft-credit-4040',4040)])
+def test_registered_presets_keep_exact_one_long_write_and_readback(selector,amount):
+    c=Client();receipt={}
+    experiment.apply(c,{'name':'gCreditBalance'},receipt=receipt,selector=selector)
+    assert receipt['experiment']==selector and receipt['new_value']==receipt['readback_value']==amount
+    assert not receipt['natural_reachability_admissible'] and not receipt['original_media_admission']
+    assert c.calls==[('mem.write',{'addr':experiment.ADDRESS,'data':amount.to_bytes(4,'big').hex(),'encoding':'hex'}),('reverse_anchor',None)]
+
+
+@pytest.mark.parametrize('args',[{'balance':151},{'docked':False},{'pc':0xAB0}])
+def test_fusion_preset_cannot_bypass_existing_live_guards(args):
+    c=Client(**args)
+    with pytest.raises(ValueError,match='Balance experiment'):
+        experiment.apply(c,{},receipt={},selector='foft-credit-4040')
+    assert c.calls==[]
+
+
+@pytest.mark.parametrize('selector',['foft-credit-5000',5000,{'amount':4040}])
+def test_unknown_amount_selector_cannot_write(selector):
+    c=Client();receipt={}
+    with pytest.raises(ValueError,match='registered fixed selector'):
+        experiment.apply(c,{},receipt=receipt,selector=selector)
+    assert c.calls==[] and receipt=={}
+
+
+@pytest.mark.parametrize(('declared','selected','save','accepted'),[
+    ('foft-credit-4040','foft-credit-4040',False,True),
+    ('foft-credit-4040','foft-credit-3000',False,False),
+    ('foft-credit-3000','foft-credit-4040',False,False),
+    ('foft-credit-4040','foft-credit-4040',True,False)])
+def test_fusion_preset_requires_matching_explicit_load_only_recipe(tmp_path,declared,selected,save,accepted):
+    from amiga_reversing.tools import copperline_session as cli
+    p=tmp_path/'scenario.json';p.write_text(json.dumps({'original_media_prefix':'foft','analysis_member_id':'main','checkpoint_experiment':declared,'phases':[{'name':'saved','observable':'verified_checkpoint'}]}))
+    args=cli.build_parser().parse_args(['--target','amiga_raw_foft','--rom','rom','--floppy0','disk','--original-media-prefix','foft','--scenario',str(p),'--state-directory',str(tmp_path/'fresh'),'--checkpoint-load','root.json','--checkpoint-experiment',selected,*(['--checkpoint-save','next.json']if save else[])])
+    if accepted:cli._validate_original_launch(args)
+    else:
+        with pytest.raises(ValueError,match='experiment'):cli._validate_original_launch(args)
