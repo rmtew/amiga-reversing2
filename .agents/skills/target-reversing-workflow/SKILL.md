@@ -3,89 +3,161 @@ name: target-reversing-workflow
 description: Restore an Amiga reversing target through durable framework analysis facts and actions. Use when selecting and reversing the next target subsystem, classifying code or data, recovering tables or record layouts, improving the analysis command surface, regenerating target source, or verifying exact reassembly.
 ---
 
-# Target Reversing Workflow
+# Target reversing workflow
 
-Reconstruct the original absolute-address source image. The target is complete
-when code and data are accounted for by durable analysis facts, the rendered
-source is human-readable where evidence permits, and it reassembles to the
-original binary exactly. Relocatable or re-entrant output is a later pass.
+Own the server/facts/source loop here; use
+[Copperline game reversing](../copperline-game-reversing/SKILL.md) for runtime
+strategy and its required headless runner. Reconstruct human-maintainable,
+original-layout source: proved names, routine boundaries, shared types and data
+ownership, with comments explaining invariants rather than instructions.
+Byte identity, structural understanding and runtime witnesses are separate results.
 
-## Shared restoration interface
+## Proven default: one resident owner, coherent checked batches
 
-Use `docs/restoration-interfaces.md` for the current UI/CLI/MCP operations.
-Prefer compact native symbol/function/reference/field queries over whole
-navigation payloads. Carry the inspected revision through mutation; a stale
-refusal requires reinspection, not automatic retry. Record interpretation
-evidence through catalog actions, then verify the generated source and review
-using the existing Decision Journal. Historical annotations remain preserved;
-legacy/unassessed is not a claim that they are wrong. Undo/redo appends history.
+Read `AGENTS.md`, [the reversing playbook](../../../docs/agents/reversing-loop.md)
+and the relevant [loop proposal](../../../docs/proposals/010-agentic-reversing-loop.md).
+Use the [shared Restore interface](../../../docs/restoration-interfaces.md) for
+UI/CLI/MCP, not private journal edits or generated `.s` edits. Preserve legacy
+analysis, journal prefixes and unrelated work. Keep one existing Restore server
+running; restart only after a loaded implementation/backend change. Resident
+preparation is not a verification receipt.
 
-## Start and preserve state
+1. **Choose a dependency chain.** Start from the current coverage/gap report and
+   native xrefs: one routine with its helpers/data, or a bounded record family
+   with producers and consumers. State what becomes readable and the first
+   uncertain edge. Name only proved roles; preserve ambiguous bytes and callbacks.
+   Prefer shared record/list declarations over repeated element annotations.
+2. **Inspect once per immutable revision.** Group compact member-scoped reads.
+   Use `inspect` for native rows and catalog context; a convenient `query` route
+   need not borrow the resident artifact. Pin target, analysis owner/member,
+   revision, source window and authenticated input bytes. Wrong/stale inputs
+   must refuse or rebuild. Use the original/full owner for an embedded view.
+3. **Run cheap prechecks before submission.** Keep `inspection["context"]`
+   unchanged, including exact locator kind/shape, source extent and ownership.
+   Do not submit a preview's `target_context` or display-only `element_kind`.
+   Require the command to be enabled in that pinned catalog; use the existing
+   `listing_catalog_manual_payload` / `listing_range_catalog_manual_payload`
+   parameter validators. Validate proposed comment text with
+   `validate_entry_comments_with_c_backend` (currently at most 191 UTF-8 bytes).
+   Review additive comment identity/text before submission: changing row kind
+   at one offset can create another comment rather than replace the old one.
+4. **Apply one supported batch.** Submit `interpret_batch` at the inspected
+   revision. Preflight all independent actions together; do not pay one candidate
+   analysis per name. A command needing a newly created owner/type may require a
+   second transaction and fresh inspection; never fabricate its catalog context.
+   Keep semantic evidence and authorship with the durable actions.
+5. **Checkpoint the real result.** Record the returned revision, journal actions,
+   changed metadata/facts and package/source hashes. Review the rendered unit
+   against those facts: names, fields, widths, shared/interior references,
+   comments, unknown spans and unchanged assets. Do not rerender merely to see
+   annotations already available in the catalog. Then run the independent final
+   verification described below and publish only that verified checkpoint.
 
-1. Read `AGENTS.md`, `docs/agents/reversing-loop.md`, and the relevant parts
-   of `docs/proposals/010-agentic-reversing-loop.md`.
-2. Treat C analysis facts and the target Manual Action Log as the source of
-   truth. Never edit generated target `.s` files directly.
-3. Open the listing/analysis server once and keep it running for a reversing
-   swath. Reopen or refresh the target projection after a target action; only
-   rebuild/restart the server when its implementation or loaded C backend has
-   changed.
-4. Preserve unrelated worktree changes. Do not commit timestamp-only target
-   `.project.json` changes.
+Normal shell entry points accept private, pinned request JSON, for example:
 
-## Select useful work
-
-Choose a connected, evidence-backed swath rather than isolated labels:
-
-- a routine with its direct helpers, tables, and call/data consumers;
-- a game subsystem and its shared state/record fields;
-- a data family with its bounds, element roles, and all known consumers.
-
-Prioritize unresolved control flow, unclassified data, repeated anonymous
-field accesses, indirect dispatch/table bounds, and high-xref anonymous
-objects. Inspect xrefs before naming or classifying anything.
-
-## Apply facts through commands
-
-Use the normal listing command surface to create durable facts: labels and
-function names; code/data/range classification and table bounds; data-block
-layouts, elements, fields, types, and interpreted references; and app/RSSET
-slots plus callback/indirect-call evidence.
-
-Name fields only when repeated uses establish their meaning. Preserve unknown
-bytes as explicit raw, padding, or review state; do not invent structure solely
-to eliminate `dc.b` output. Recover one shared layout where evidence proves
-one, rather than independently naming equivalent offsets.
-
-For a missing capability, implement the smallest general command-path feature,
-give it a durable Manual Action representation and focused regression test,
-then resume the same swath. Do not use a framework gap as a reason to defer
-otherwise supported reversing work or to hand-edit output.
-
-## Verify and commit every slice
-
-After every output-affecting slice, regenerate and require full exactness:
-
-```powershell
-$env:UV_CACHE_DIR='C:\Data\R\git\claude-repos\amiga-reversing2\.uv-cache'
-uv run python -m amiga_reversing.tools.rendered_source_roundtrip_report `
-  --target <target-id> --update-rendered-source --no-write-report --json
+```sh
+python -m amiga_reversing.tools.restoration --target "$TARGET" state
+python -m amiga_reversing.tools.restoration --target "$TARGET" inspect --request "$PRIVATE_INSPECT_REQUEST"
+python -m amiga_reversing.tools.restoration --target "$TARGET" interpret_batch --request "$PRIVATE_BATCH_REQUEST"
+python -m amiga_reversing.tools.restoration --target "$TARGET" verify --request "$PRIVATE_VERIFY_REQUEST"
 ```
 
-Require `rendered_source_full_file_exact: 1`. Run focused tests for framework
-changes; run the appropriate broader suite when the change crosses renderer,
-analysis, or command-server boundaries. Commit the changed framework code and
-tests together with the target's `manual_actions.jsonl` and regenerated `.s`.
+Use the request contracts for that target kind; these commands do not manufacture
+an admissible context or media receipt. The
+[title-control batch and tally](../../../docs/analysis/foft-rendering-current-coverage.md)
+is a real example: 23 owner/name/comment actions, then one dependent record action,
+with one independent final gate. Its second transaction is a current dependency
+limit, not a reason to split every independent annotation.
 
-## Use runtime evidence narrowly
+## Reuse, wider analysis and failure diagnosis
 
-Use `$headless-amiga-runtime` only to resolve a concrete static ambiguity:
-reachability, an unpacked payload mapping, dynamic state, or a disputed field.
-Keep Copperline strictly headless. Convert useful observations into normal static
-facts and still pass exact round-trip verification.
+The [resident member owner](../../../docs/analysis/resident-disk-member-preflight.md)
+reuses exact pre-edit preparation and may retain a checked candidate for its new
+unchanged revision. Check `pre_edit_analysis[].reused` and `candidate_retention`;
+do not request a skip or keep a stale owner. Input bytes, owner/member, revision,
+package, metadata, backend, renderer and implementation identities still matter.
+A restart discards preparation. The measured 528-second cold / 9-second warm
+inspection is reuse, not faster analysis of changed facts.
 
-## Report progress
+One existing authored comment text overwrite can use the
+[checked frozen-plan path](../../../docs/analysis/resident-comment-edit.md).
+Check `workflow_profile.comment_projection.used`. Additions, imported replacements,
+multiple comments, types, owners, labels/interpretations, seeds or changed bytes
+still take the full path. Unchanged bytes alone do not preserve interpretation:
+an interior required label can withdraw accepted code. Unknown dependency closure
+requires wider analysis; do not force entries or infer callback closure.
 
-State the subsystem completed, durable facts added, framework gaps fixed,
-verification result, and the next connected unresolved swath. Distinguish
-evidence from remaining hypotheses.
+If a command is slow, inspect the pending result/revision/history before retrying.
+Separate input authentication, inspection/preflight, changed native projection,
+assembly, final verification and actual failed retries. Nested native CPU counters
+are not wall-time partitions. Use the retained
+[native profile](../../../docs/analysis/native-analysis-stage-profile.md), not an
+extra unchanged cold run for timing. When a prerequisite is absent, record its
+first exact failure and cheap detection; fix a demonstrated general gap with a
+focused regression, then resume the same source chain.
+
+## Pair facts, rendered source and verification
+
+A checkpoint must bind the exact owner/member and facts revision, actual source
+bytes, metadata/backend/settings identities, package hash and rendered source
+hash. A later edit makes an earlier success historical; it cannot certify the
+new batch. Keep failures attached to their failed batch and last verified baseline.
+
+- During iteration, use cheap catalog/schema checks and focused regressions.
+  Current disk-member edits synchronously project and assemble their candidate
+  before atomic facts/journal/package promotion. They are not unverified drafts.
+- For changed disk-set output, run one independent final full-media `verify` on
+  the final candidate, with original media and isolated private output. Require
+  deterministic regeneration, native/vasm identity, every required assembled
+  placement and independent re-decode. Its same-revision member receipt need not
+  be duplicated by another member-only gate unless a distinct decision needs it.
+- Hash-authenticated member mode permits scoped source work and member proof;
+  it does not authenticate physical placements or whole-disk equality. Missing
+  original media remains an explicit disk-proof limit. For other target kinds,
+  follow their existing exact round-trip verifier in the shared interface.
+- Review/accept only with the matching receipt and evidence scope. Preserve
+  source/rebuild proof separately from original-natural, staged and rebuilt
+  runtime evidence. Publish analysis/framework facts and matching generated
+  buildable output in their configured repositories; local/private journals,
+  media, states and captures stay private. Never broaden an asset policy.
+
+## Deferred work and concurrency: experimental until qualified
+
+The desired loop keeps browsable revisioned analysis in this one server, then
+pins a coherent batch for separate rendering/review/verification while later
+analysis continues. **Deferred member fact commits and off-lock verification are
+not implemented by the current transaction.** Do not label a draft verified or
+replace this limit with a `skip_verify` flag.
+
+The first coupling is `_apply_member_change`: staged replay feeds
+`_member_packages`, package composition and `candidate.build_member/build`, then
+one atomic publication and resident promotion. `execute_owner` holds the target
+lock throughout. A failed candidate is temporary; there is no durable browsable
+member draft revision to resume. A narrow next design needs an explicit pinned,
+unverified batch identity and failure history before moving work off that lock;
+source/receipt pairing must survive later edits. Qualify parity on a real batch
+before making deferred mode the default. Do not add a second analysis server.
+
+| Role | Proven now | Boundary |
+| --- | --- | --- |
+| Analyst | Resident queries and checked batches under the owner lock | Same-owner mutations serialize; stale contexts require reinspection. |
+| Source reviewer / reporter | Read an immutable pinned export or retained native snapshot | Identify that revision; mutable live files are not a snapshot. Existing progress tools need no assembly rerun. |
+| Independent verifier | Final normal `verify` on the current revision | It currently holds the target lock. Off-lock verification is experimental until isolated snapshots, outputs, parity and stale-result rejection are tested. |
+| Runtime investigator | Qualified original/checkpoint suffixes in fresh processes; bounded session-group preparation reuse | Follow the runtime skill. Current groups are sequential, not a qualified parallel scheduler or an HTTP artifact facade. |
+
+Separate immutable inputs and private result/state directories are necessary,
+but do not alone qualify parallel analysis/verifier or emulator cases. Measure
+resource contention and exact identities before enabling them. Never share mutable
+guest state, use staged execution as natural reachability, or transfer a stock
+receipt to changed source. Keep useful original-media runtime questions independent
+of source rebuilding; a changed source binding can still invalidate preparation
+or checkpoint admission.
+
+## Report the checkpoint
+
+State the source chain improved, durable facts, residual risks and exact published
+IDs. Use existing `progress_scorecard` / `source_inventory` with pinned snapshots:
+separate accepted code, unknown mixed ranges, typed data and intentional assets;
+exclude ordinary local/private labels from outstanding naming work. Orphan means
+unowned/no known reference, not dead. Show comparable counts and provenance limits,
+not an invented completion percentage. Record the next executable action.

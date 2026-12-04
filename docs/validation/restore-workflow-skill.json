@@ -1,0 +1,86 @@
+{
+  "schema": "restore-workflow-skill-qualification-v1",
+  "reviewed_analysis_commit": "0de2b8c109514e7c974d16cbb5c53294d3357374",
+  "member_revision": "ee8004e977706f7bc6100a6d0e4ec4e574add8316c2b8b3c058827f5054ec096",
+  "scope": "documentation/current-default qualification; no new fact mutation, runner or draft mode",
+  "canonical_owner": "amiga_raw_foft",
+  "analysis_member": "main",
+  "fresh_cli_inspection": {
+    "entry_point": "python -m amiga_reversing.tools.restoration --target amiga_raw_foft inspect --request PRIVATE_JSON",
+    "wall_seconds": 12.218011449993355,
+    "revision": "ee8004e977706f7bc6100a6d0e4ec4e574add8316c2b8b3c058827f5054ec096",
+    "reused": true,
+    "native_preparation_seconds": 7.990020094439387e-07,
+    "authentication_seconds": 9.268923633004306,
+    "operation_seconds": 11.736958567998954,
+    "writes_performed": false
+  },
+  "real_batch_reused_evidence": {
+    "source_commit": "34dd93fa56d378a68d7103e79337e9a04d3229fa",
+    "source_receipt": "docs/validation/foft-title-control-source.json",
+    "actions": [
+      23,
+      1
+    ],
+    "independent_final_gate_calls": 1,
+    "independent_final_gate_wall_seconds": 466.4615,
+    "failed_target_requests": 0,
+    "transactions": [
+      {
+        "case": "owner_names_comments",
+        "revision": "49be353fd553e0464c92bf7b95dd2482ab14d2163798a7b213c7283eaa7be212",
+        "client_wall_seconds": 597.7045641409932,
+        "server_operation_seconds": 597.3006146799889,
+        "candidate_projection_seconds": 524.4982405070041,
+        "candidate_assembly_seconds": 1.3860750629974063,
+        "preflight_artifact_reused": true,
+        "preflight_native_preparation_seconds": 8.079950930550694e-07,
+        "candidate_promoted": true
+      },
+      {
+        "case": "dependent_record",
+        "revision": "ee8004e977706f7bc6100a6d0e4ec4e574add8316c2b8b3c058827f5054ec096",
+        "client_wall_seconds": 539.2761360289878,
+        "server_operation_seconds": 538.7864475759998,
+        "candidate_projection_seconds": 478.9540337899962,
+        "candidate_assembly_seconds": 1.7538746680074837,
+        "preflight_artifact_reused": true,
+        "preflight_native_preparation_seconds": 1.010994310490787e-06,
+        "candidate_promoted": true
+      }
+    ],
+    "new_unchanged_assembly_or_media_runs": 0
+  },
+  "tested_existing_contracts": [
+    "resident preimage/candidate identity and invalidation",
+    "early preview-context rejection before artifact preparation",
+    "comment transition eligibility and fallback",
+    "member receipt cannot provide disk scope",
+    "synthetic sequential-session orchestration, isolated output and stale/owner separation",
+    "skill metadata/examples/link resolution"
+  ],
+  "tests": {
+    "passed": 64,
+    "skipped": 1,
+    "seconds": 17.19,
+    "optional_live_synthetic_emulator_not_run": true
+  },
+  "current_blocker": {
+    "entry": "execute_owner -> _apply_member_change",
+    "held_scope": "target_lock, from authenticated preflight through candidate projection/build and atomic publication",
+    "first_coupling": "staged journal/effective metadata -> _member_packages -> compose/publish source package -> candidate.build_member/build -> atomic state/package swap -> promote_candidate",
+    "durable_browsable_draft_supported": false,
+    "off_lock_current_verify_supported": false,
+    "parallel_runtime_group_supported": false,
+    "next_narrow_boundary": "explicit immutable unverified batch identity plus parent/source/backend/metadata provenance and failed-batch retention before separate rendering/verifier promotion; do not skip current verification",
+    "performance_limit": "330.668/522.318 CPU seconds in three control-read proof collections on the pinned real record edit; rendering decoupling alone is not proof of eliminating that analysis cost"
+  },
+  "review": {
+    "canonical_source_workflow_skill": "target-reversing-workflow",
+    "runtime_strategy_links_back": true,
+    "obsolete_private_journal_generated_source_commit_advice_replaced": true,
+    "draft_and_parallel_modes_marked_experimental": true,
+    "source_export_unchanged": true,
+    "assets_media_states_captures_added": false
+  }
+}

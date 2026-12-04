@@ -71,21 +71,43 @@ was measured separately. This is not a new daemon or a persistent cache across
 commands. Changing source/member/revision invalidates the group. Never keep a
 stale owner merely to avoid preparation.
 
-For source inspection and action preflight, use the normal resident Restore
-interface: it now [borrows the exact immutable pre-edit owner](../../../docs/analysis/resident-disk-member-preflight.md)
-across requests after fresh input/revision checks. The FoFT test measured 471.41
-seconds of cold native preparation and 6.33 seconds for the subsequent edit
-preflight, with no second native construction. Input authentication still ran.
-Batch supported actions at one inspected revision; the preimage is released before
-the changed candidate, and candidate assembly and final verification stay fresh.
-After a successful raw-owner member edit, the validated candidate can now serve
-the next unchanged-revision inspection: the colored-point case measured 9.28 s
-versus 528.22 s cold. Check `candidate_retention` and the next `reused` flag;
-this avoids rebuilding the same final input, not analysis of a changed type.
-Full-media verification still constructs its own independent artifact.
-This Restore owner is separate from runtime invocation-group preparation; do not
-assume an artifact can cross those lifetimes. Keep critical runner files unchanged
-while a measured group is in flight; source fingerprint changes invalidate it.
+The [target workflow](../target-reversing-workflow/SKILL.md#reuse-wider-analysis-and-failure-diagnosis)
+owns resident Restore inspection/edit reuse, cheap catalog/comment prechecks,
+changed-fact invalidation and source verification. Runtime invocation-group
+preparation is a different lifetime; there is no HTTP native-artifact borrowing
+endpoint. Keep critical runner files and source bindings fixed while a group is
+in flight. Record compile time separately from emulator time; do not repeat
+unchanged preparation merely to benchmark it.
+
+### Ready stock baselines and independent cases
+
+Keep a qualified immutable clean checkpoint ready, with its original root,
+source binding and receipt, rather than replaying boot for each question.
+The current CLI creates/closes a fresh emulator for each case; it is not a
+persistent stock-session service. Existing session groups are **sequential**.
+Each case has its own process, private state/result directory and receipt;
+input is scheduled after restore. The clean comparator and reviewed edited fork
+never share mutable guest state. A changed reconstruction revision can invalidate
+checkpoint admission even when game bytes are identical; never rebind the receipt.
+
+Parallel fork scheduling, a persistent ready stock session, deferred source
+batches and first-divergence orchestration remain **experimental/unimplemented**
+until separately qualified. Test process/output isolation and unchanged source,
+ROM/media/emulator/root identities before claiming time saved; parallel native
+work may make CPU-bound preparation slower. Use the existing bounded group first,
+not another daemon or raw RPC. Original-media questions need no rebuild between
+observations on the same qualified binding. They still cannot certify changed or
+source-rebuilt execution.
+
+Before a long checkpoint-producing prefix, check the final canonical anchor and
+its identity window: `copperline_checkpoint.save` requires a fresh `pc_matched`
+result at the exact final source offset and PC **before** `state.save`. An accepted
+PC alone is insufficient if the sampled window includes mutable adjacent storage.
+The [title case](../../../docs/analysis/foft-title-row4-line-return.md) completed
+all observations but failed that guard; preserve those observations and the exact
+failure, not a fabricated checkpoint. A reviewed code-window improvement is still
+a follow-up; do not replay the long route or weaken fingerprint uniqueness merely
+to obtain a save receipt.
 
 ## Iterate one suffix
 
@@ -185,21 +207,6 @@ For audited examples/tests and remaining implementation work, read
 [examples](references/examples.md). Do not treat documentation or a synthetic
 fixture as evidence that a particular game run completed.
 
-When native preparation dominates a short experiment, retain the existing numeric
-profile and input identities rather than repeat an unchanged run for timing.
-Separate wall time from nested CPU-clock counters; they may omit entire proof
-loops, and `decode_seconds` can measure section setup rather than instruction
-decoding. Reuse only an exact resident artifact or a dependency-proved phase
-product. Keep changed-candidate checks and independent final verification distinct.
-See the measured [native-stage finding](../../../docs/analysis/native-analysis-stage-profile.md).
-
-For an ordinary overwrite of an existing authored source comment, the normal
-Restore owner may now prove and use a frozen-plan view. Check
-`workflow_profile.comment_projection.used`; additions, imported replacements and
-non-comment dependencies still take the full path. Preserve the inspected revision
-and journal identity rather than requesting a skip. The final verifier remains
-independent. See the [checked transition](../../../docs/analysis/resident-comment-edit.md).
-
 ### Capture preconditions at the right stop
 
 A phase's `capture` also runs after its memory-access watch. If the watched
@@ -224,28 +231,3 @@ another same-PC phase could step past the very write being investigated.
 Keep changing fields factual in the shared pre/post-watch capture, and preserve
 the earlier bounded negative as a separate result. This is an observation
 workflow, not permission to rebind stale checkpoints or introduce a state edit.
-
-### Preserve the scoped inspection context
-
-Submit `inspection["context"]` unchanged for a scoped edit. A command's preview
-`target_context` can contain display-only `element_kind: null`; forwarding it
-fails exact context equality. After a refusal, verify the actual revision and
-journal before using saved inspections; changed revisions require reinspection.
-The [proximity source pass](../../../docs/analysis/foft-fusion-proximity-source.md)
-confirmed that a refusal can release the resident preimage and make corrected
-preflight cold. A cheap exact-context check prevents that whole repeated setup;
-it does not replace the server's ownership/revision validation.
-
-The disk-set entry point now rejects that preview-only field before entering
-the mutation/artifact scope. Synthetic single/batch cases verify no artifact
-access or journal mutation, retained preimage reuse after correction, and
-unchanged member authentication. This narrow early refusal does not replace
-exact native context checking or alter failed-mutation cleanup. Still compare
-every proposed context with its pinned inspection before sending the batch.
-
-When admitting a raw body, separate producer-proven entry facts from contracts
-that still need decoded operand review. After a data-to-instruction change,
-check all rendered comments and their authored IDs: `comment.edit` is additive,
-and row kind is part of its identity. Editing at the same offset can create a
-second comment. Undo an obsolete annotation by its original history action,
-then verify that only the intended comment remains before the final gate.

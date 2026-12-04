@@ -120,3 +120,54 @@ records the real changed FoFT candidate and following unchanged inspection,
 alongside the independent final check. Synthetic regressions additionally cover
 new record construction followed by reuse, staging cleanup, assembly failure,
 wrong same-size bytes, environment/renderer changes and independent verification.
+
+## Workflow skill qualification and the next decoupling boundary
+
+The [target workflow skill](../../.agents/skills/target-reversing-workflow/SKILL.md)
+owns the source/server loop; the
+[runtime skill](../../.agents/skills/copperline-game-reversing/SKILL.md) links back
+for catalog prechecks, batching and source verification. The
+[qualification receipt](../validation/restore-workflow-skill.json) binds this
+review to the real title-control batch and a fresh normal CLI inspection, not a
+new unchanged assembly gate or another native benchmark.
+
+At member revision `ee8004e977706f7bc6100a6d0e4ec4e574add8316c2b8b3c058827f5054ec096`,
+`python -m amiga_reversing.tools.restoration ... inspect --request PRIVATE_JSON`
+inspected the existing twenty-byte control owner. It took 12.218 seconds wall,
+including 9.269 seconds of input authentication; `reused` was true and new native
+preparation was below a microsecond. The CLI used the existing server, actual
+pinned member bytes and exact expected revision. No mutation or emulator run was
+performed. Existing skill/link, resident invalidation, member/media-scope,
+comment-fallback and session-group tests passed: 64; the optional synthetic live
+emulator test was skipped. Session-group tests are orchestration controls; the
+previous actual runtime qualification remains separately linked in its guide.
+
+The real title unit grouped 23 independent owner/name/comment actions, then one
+record action that needed the newly created owner and fresh catalog. Both used
+the resident preimage. Client waits were 597.705 and 539.276 seconds; candidate
+projection/package took 524.498 and 478.954 seconds, while candidate assembly took
+1.386 and 1.754 seconds. One independent final gate took 466.462 seconds. These
+are nested components of different operations, not additive CPU attribution.
+They expose why simply deferring assembly cannot eliminate the long wait. The
+retained record profile separately measures 330.668/522.318 CPU seconds in three
+control-read proof collections; unknown dependency changes still require full
+analysis. No changed-fact speedup is claimed by updating the skills.
+
+The exact current barrier to a browsable deferred batch is
+`execute_owner -> _apply_member_change`: the target lock spans staged journal
+replay, effective metadata, `_member_packages`, package composition, candidate
+build, atomic state/package publication and resident promotion. Failed temporary
+candidates are discarded. A canonical member revision currently represents that
+combined transaction; there is no separately durable unverified draft revision,
+and normal `verify` also holds the target lock. Merely omitting rendering/build
+would change the meaning of accepted state and leave the package/receipt binding
+unsound.
+
+The smallest next boundary to qualify is an explicit pinned, unverified batch
+under the existing owner, retaining its parent revision, exact input/metadata/
+backend dependencies and failure history. Separate rendering/verification must
+read an immutable snapshot, use isolated private outputs, report that batch and
+never certify a newer edit. It must not create a second server or borrow the
+candidate conclusion into the independent media gate. Until a real parity and
+latency trial proves this, deferred fact commits, off-lock verification and
+parallel emulator scheduling remain experimental, not the skill's default.

@@ -174,7 +174,8 @@ loop:
 def test_skill_links_resolve_and_no_placeholders_remain():
     import re
 
-    for path in [SKILL / "SKILL.md", *SKILL.glob("references/*.md")]:
+    for path in [SKILL / "SKILL.md", SKILL.parent / "target-reversing-workflow/SKILL.md",
+                 *SKILL.glob("references/*.md")]:
         text = path.read_text()
         assert "TODO" not in text
         for link in re.findall(r"\]\(([^)]+)\)", text):
