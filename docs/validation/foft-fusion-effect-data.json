@@ -1,0 +1,346 @@
+{
+  "schema": "foft-fusion-effect-data-v1",
+  "scope": "offline_source_reconstruction_no_new_runtime",
+  "prior_revision": "2f59c96b11ea262911dd9af9bd88c3e6505ca3c2d0504c92fd64a47d3334af44",
+  "revision": "14b2c5c8f3f9e3d97dd4328c9dd002237de6ecaae3596a63150de75191fd339c",
+  "main_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "source_context": {
+    "address_model": "runtime_absolute",
+    "load_address": 2048,
+    "entrypoint": 2048,
+    "code_start_offset": 0,
+    "phase": "handoff"
+  },
+  "fusion_launch": {
+    "source_span": [
+      169264,
+      169270
+    ],
+    "runtime_span": [
+      171312,
+      171318
+    ],
+    "type": "ModelOrientationPrefix",
+    "producer_source_instructions": [
+      185904,
+      185914,
+      185924
+    ],
+    "following_generic_header_runtime_span": [
+      171318,
+      171324
+    ],
+    "raw_draw_entry_runtime": 171324,
+    "raw_entry_catalog_code_admission": false
+  },
+  "effect_face": {
+    "source_span": [
+      189926,
+      189936
+    ],
+    "runtime_span": [
+      191974,
+      191984
+    ],
+    "independent_scalar_header_offsets": [
+      0,
+      2
+    ],
+    "vertex_component": {
+      "owner_offset": 4,
+      "bytes": 6,
+      "type": "TriangleVertexByteOffsets"
+    },
+    "producer": "DrawCurrentObjectEffectTriangle",
+    "consumer": "DrawProjectedPolygonFaces",
+    "face_count": 1,
+    "vertex_count": 3,
+    "projection_stride": 10,
+    "initial_offsets": [
+      0,
+      10,
+      20
+    ],
+    "scalar_indices_not_pointers": true,
+    "sentinel": false,
+    "complete_initial_face_audit": {
+      "views": [
+        {
+          "start_runtime": 191974,
+          "end_runtime": 191984,
+          "face_count": 1,
+          "sha256": "ffaf59f547b54e079a3d52b5497a18e329e5e0554b5b4518fdba1f98be9cef84",
+          "record_starts": [
+            191974
+          ],
+          "referenced_projection_offsets": [
+            0,
+            10,
+            20
+          ],
+          "vertex_count_histogram": {
+            "3": 1
+          }
+        }
+      ],
+      "unique_physical_records": 1,
+      "covered_spans": [
+        {
+          "start_runtime": 191974,
+          "end_runtime": 191984
+        }
+      ],
+      "covered_bytes": 10,
+      "shared_record_starts": [],
+      "control_flow_or_ownership_inferred": false
+    }
+  },
+  "source_review": {
+    "changed_metadata_keys": [
+      "custom_structs",
+      "data_block_layouts",
+      "seeded_entities"
+    ],
+    "existing_types_preserved": true,
+    "new_types": [
+      "TriangleVertexByteOffsets"
+    ],
+    "modified_layouts": [
+      "currentObjectEffectTriangle",
+      "fusionLaunchHeaderWords"
+    ],
+    "new_layouts": 0,
+    "new_code_entries": 0,
+    "raw_fusion_body_and_generic_prefix_source_unchanged": true,
+    "entry_register_seeds_and_manual_references_unchanged": true,
+    "prior_journal_prefixes_preserved": true,
+    "other_analysis_owners_unchanged": true,
+    "both_primitive_array_witnesses_preserved": true,
+    "unchanged_assets": 37,
+    "initial_metadata_sha256": "1bbe865ef98bac402aea8b7192049fecdc168d6d5be9e5d8ae1387731fe51857",
+    "final_metadata_sha256": "4014de5464904a556af33fe07d83f5db1e984298de85a0f7d662260886007880",
+    "generated_main_sha256": "3f05351c4f7d845d2530fec83e78df2a4b33b8002546e976831632a245616337"
+  },
+  "timing": {
+    "source_inspection": [
+      {
+        "name": "launch_prefix",
+        "wall_seconds": 475.01535764799337,
+        "workflow_profile": {
+          "operation_seconds": 474.1774660020019,
+          "pre_edit_analysis": [
+            {
+              "authentication_seconds": 5.218375231001119,
+              "identity_seconds": 0.08372523399884813,
+              "native_preparation_seconds": 467.71312316499825,
+              "reused": false
+            }
+          ]
+        }
+      },
+      {
+        "name": "raw_entry",
+        "wall_seconds": 6.316105678997701,
+        "workflow_profile": {
+          "operation_seconds": 5.88207408299786,
+          "pre_edit_analysis": [
+            {
+              "authentication_seconds": 5.339707839004404,
+              "identity_seconds": 0.07893060599599266,
+              "native_preparation_seconds": 1.2219970813021064e-06,
+              "reused": true
+            }
+          ]
+        }
+      },
+      {
+        "name": "fusion_launcher",
+        "wall_seconds": 5.694006713005365,
+        "workflow_profile": {
+          "operation_seconds": 5.401983386000211,
+          "pre_edit_analysis": [
+            {
+              "authentication_seconds": 4.991708006004046,
+              "identity_seconds": 0.04752689000451937,
+              "native_preparation_seconds": 7.220005500130355e-07,
+              "reused": true
+            }
+          ]
+        }
+      },
+      {
+        "name": "fusion_update",
+        "wall_seconds": 5.422063803001947,
+        "workflow_profile": {
+          "operation_seconds": 5.131863451999379,
+          "pre_edit_analysis": [
+            {
+              "authentication_seconds": 4.749644128001819,
+              "identity_seconds": 0.0441100469979574,
+              "native_preparation_seconds": 5.780020728707314e-07,
+              "reused": true
+            }
+          ]
+        }
+      },
+      {
+        "name": "effect_triangle",
+        "wall_seconds": 6.192816816997947,
+        "workflow_profile": {
+          "operation_seconds": 5.842885254998691,
+          "pre_edit_analysis": [
+            {
+              "authentication_seconds": 4.982973245998437,
+              "identity_seconds": 0.056141114997444674,
+              "native_preparation_seconds": 6.33997842669487e-07,
+              "reused": true
+            }
+          ]
+        }
+      },
+      {
+        "name": "effect_draw",
+        "wall_seconds": 5.73536586699629,
+        "workflow_profile": {
+          "operation_seconds": 5.343138185999123,
+          "pre_edit_analysis": [
+            {
+              "authentication_seconds": 4.929169615999854,
+              "identity_seconds": 0.046083285997156054,
+              "native_preparation_seconds": 7.62003764975816e-07,
+              "reused": true
+            }
+          ]
+        }
+      }
+    ],
+    "edit_wall_seconds": 575.4465248200067,
+    "edit_workflow_profile": {
+      "action_preflight_seconds": 6.624085910996655,
+      "candidate_assembly_seconds": 1.9438753240028745,
+      "candidate_projection_seconds": 537.0813470830035,
+      "operation_seconds": 574.9911138280004,
+      "pre_edit_analysis": [
+        {
+          "authentication_seconds": 5.099288115998206,
+          "identity_seconds": 0.04433206099929521,
+          "native_preparation_seconds": 5.589972715824842e-07,
+          "reused": true
+        }
+      ],
+      "preimage_released_before_candidate": true
+    },
+    "final_gate_wall_seconds": 505.6690161189981,
+    "inspection_and_candidate_native_substages": "not retained before diagnostics; not reconstructed or rerun"
+  },
+  "final_native_profile": {
+    "inputs": {
+      "backend_sha256": "d388c27c6a86395e93d7b4c516b72b2d203c74c50ed17337fb3cb7a6a0ae7278",
+      "metadata_sha256": "4014de5464904a556af33fe07d83f5db1e984298de85a0f7d662260886007880",
+      "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+    },
+    "clock": "native_cpu_clock_seconds_nested",
+    "coverage_assessment": "Existing counters are nested and do not partition source construction; control-proof platform passes are not timed here.",
+    "facts_v2": {
+      "decode_seconds": 3e-06,
+      "seed_seconds": 0.018601,
+      "fixed_point_seconds": 14.318604,
+      "fixed_point_reachable_seconds": 8.078958,
+      "platform_analysis_pass_seconds": 91.503843,
+      "platform_analysis_typed_ref_seconds": 77.343457,
+      "platform_analysis_typed_callback_seconds": 56.658475,
+      "platform_analysis_typed_graph_seconds": 10.288976,
+      "platform_analysis_typed_flow_seconds": 10.275021,
+      "source_analysis_build_seconds": 13.376348,
+      "source_analysis_finalize_seconds": 19.659084,
+      "render_ir_seconds": 30.421606,
+      "render_ir_lookup_seconds": 0.844937,
+      "source_render_seconds": 0.0
+    },
+    "timing": {
+      "source_emit_seconds": 0.003212,
+      "source_seconds": 476.382614,
+      "total_seconds": 476.385826
+    },
+    "counts": {
+      "accepted_instructions": 31291,
+      "decoded_candidates": 26634,
+      "queue_iterations": 47866,
+      "code_start_control_targets": 10683
+    }
+  },
+  "verification": {
+    "members": {
+      "boot": {
+        "bytes": 4000,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "source": "boot.s",
+        "vasm_exact": true
+      },
+      "main": {
+        "bytes": 489472,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "source": "main.s",
+        "vasm_exact": true
+      },
+      "music-5": {
+        "bytes": 29578,
+        "kind": "independent_assembly",
+        "native_exact": true,
+        "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "source": "music-5.s",
+        "vasm_exact": true
+      },
+      "music-9": {
+        "bytes": 50000,
+        "kind": "assembled_owner_slice",
+        "offset": 358400,
+        "owner": "main",
+        "separate_analysis_owner": false,
+        "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50"
+      }
+    },
+    "deterministic_packages": {
+      "boot": {
+        "files": 7,
+        "whole_source_package_exact": true
+      },
+      "main": {
+        "files": 41,
+        "whole_source_package_exact": true
+      },
+      "music-5": {
+        "files": 10,
+        "whole_source_package_exact": true
+      }
+    },
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "whole_ipf_exact": true,
+    "ipf_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "member_receipt": {
+      "kind": "disk_set_member_verification",
+      "subject_revision": "14b2c5c8f3f9e3d97dd4328c9dd002237de6ecaae3596a63150de75191fd339c",
+      "receipt_id": "c21e2740709b45f101a6f2df3016bf33f6b9fcd2e827e08eed2ccf49f281af07"
+    },
+    "result_sha256": "65faa45acf24c834e9ddb6ec8b3390b25343780c134d00c9ffbf43959419b590",
+    "unchanged_assets": 37,
+    "emulator_run": false,
+    "duplicate_verify_member_or_extra_regenerate": false
+  },
+  "tests": {
+    "publication_batch_passed": 197,
+    "known_scalar_footprint_partial_and_alias_org_baselines": "unchanged; not rerun or claimed fixed"
+  },
+  "limits": [
+    "The raw Fusion callback remains data; no code admission, callback closure or live lifetime claim.",
+    "The effect face is initial typed data plus its recognized writer/reader contract, not immutable RAM or observed output.",
+    "Native stage counters are partial/nested; no total CPU attribution or speed-up beyond resident preflight is claimed."
+  ]
+}

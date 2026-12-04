@@ -3162,6 +3162,11 @@
       "sha256": "ec2f191ed236814db41e1b88915763199b0485690c25c0613ac16b4c201a9a48"
     },
     {
+      "path": "tests/test_foft_fusion_effect_records.py",
+      "size": 2765,
+      "sha256": "a2bfa79b2fe6c5f9460d217e14ac7c10f24ea2c7c366e8ea9d264e5e680733cc"
+    },
+    {
       "path": "tests/test_foft_original_media_prefix.py",
       "size": 18248,
       "sha256": "dc52ad25bb1adc396d98776cb0d33ef7691769dcf5efe09cd8f468c150872913"

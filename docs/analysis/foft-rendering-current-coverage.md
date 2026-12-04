@@ -389,3 +389,13 @@ coherent; next prioritize the [object-state/model-header/packed callback
 boundary](foft-next-rendering-boundary.md), preserving the four unresolved native
 model-derived target/count/transport obligations rather than claiming audio
 evidence closed them.
+
+## Fusion launch tuple and mutable effect face
+
+The [Fusion/effect data pass](foft-fusion-effect-data.md) closes the three-WORD
+launch orientation tuple through its actual copy producers, and the mutable
+triangle style/count plus three vertex-offset WORDs through the ordinary object
+action and polygon reader. Existing mixed ownership and primitive provenance
+are retained. Raw Fusion entry `$29D3C` and type-4 `$29DF8` still need checked
+entry/receiver evidence; this type-only pass does not admit callbacks or claim
+runtime closure. Native/vasm and all five placements are exact, assets unchanged.
