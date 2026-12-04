@@ -11961,6 +11961,11 @@ static int json_builder_append_facts_v2_profile(JsonBuilder *builder, const M68k
     "\"asm_source_first_failure_section\":%u,"
     "\"asm_source_first_failure_offset\":%u,"
     "\"asm_source_first_failure_aux_offset\":%u,"
+    "\"control_discovery_seconds\":%.6f,"
+    "\"control_read_proof_seconds\":%.6f,"
+    "\"control_read_proof_passes\":%u,"
+    "\"control_read_pointer_proofs\":%" PRIu64 ","
+    "\"control_read_selector_proofs\":%" PRIu64 ","
     "\"asm_source_hash\":\"%016" PRIx64 "\""
     "}",
     profile->decode_seconds,
@@ -12123,6 +12128,11 @@ static int json_builder_append_facts_v2_profile(JsonBuilder *builder, const M68k
     (unsigned)profile->asm_source_first_failure_section,
     (unsigned)profile->asm_source_first_failure_offset,
     (unsigned)profile->asm_source_first_failure_aux_offset,
+    profile->control_discovery_seconds,
+    profile->control_read_proof_seconds,
+    (unsigned)profile->control_read_proof_passes,
+    (uint64_t)profile->control_read_pointer_proofs,
+    (uint64_t)profile->control_read_selector_proofs,
     (uint64_t)profile->asm_source_hash);
 }
 

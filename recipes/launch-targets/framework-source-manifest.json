@@ -1638,13 +1638,13 @@
     },
     {
       "path": "src/m68k_analysis_facts_v2.c",
-      "size": 618703,
-      "sha256": "e780c026e415e026c502ae32328524fe3605deb49c0ec199a058ac20373ff2c5"
+      "size": 619209,
+      "sha256": "2625e2e455547750b394fbae914ec9f44516a9e97fd70e92e1b79154b1fb56cc"
     },
     {
       "path": "src/m68k_analysis_facts_v2.h",
-      "size": 12094,
-      "sha256": "b8dc70538d7ca9ebc4fa33f9c0720dc7eab32152d87c71203eb622b2d539a412"
+      "size": 12363,
+      "sha256": "3fba622ebd257937e8d39ab158841229e6e4ca4a5e1dbd0e5a16ffe160fcbf9a"
     },
     {
       "path": "src/m68k_analysis_render_lookup.c",
@@ -2443,8 +2443,8 @@
     },
     {
       "path": "src/platform_file_lib.c",
-      "size": 820043,
-      "sha256": "2157e2451a41301c9c07809de6ecc7810e327d24e8d41ce0a5e926bdc83cd280"
+      "size": 820507,
+      "sha256": "e93e8238cb75ad66d73d7659815a0298b727e2f7d927c3ba67fcfe4e0687a5c9"
     },
     {
       "path": "src/platform_file_lib.h",
@@ -3112,9 +3112,19 @@
       "sha256": "38ac738f5f8048ade383ce26414eb2353e72e994ae000691da3c861954e73a1c"
     },
     {
+      "path": "tests/test_base_candidates.py",
+      "size": 6880,
+      "sha256": "d2f30ede9dd997d155b3be75435f3cf390c1b71bfd2e8f2b17a88956f5d626af"
+    },
+    {
       "path": "tests/test_comment_projection.py",
       "size": 8294,
       "sha256": "de0068ba5896deaaec4fa9f5f4b9bb61e64f56fc40c53a2c70c6914d1ecf2b9b"
+    },
+    {
+      "path": "tests/test_control_selector_proofs.py",
+      "size": 10887,
+      "sha256": "4c9b06f03656df3f438f2b75f2d7b6c673b47072adf3051c34d2e944ed23b737"
     },
     {
       "path": "tests/test_copperline_checkpoint.py",
@@ -3195,6 +3205,11 @@
       "path": "tests/test_runtime_root_records.py",
       "size": 12131,
       "sha256": "c11fa771efd7edabe0a4a916f097b2e04bfc0bddb63cc9dc735f6fa9b3476786"
+    },
+    {
+      "path": "tests/test_typed_index_symbol_compensation.py",
+      "size": 7742,
+      "sha256": "9e2ba699d5451107c2e20d92e1fccc40a10939337c18a7ddc738dbc18d62b171"
     },
     {
       "path": "tools/.gitkeep",

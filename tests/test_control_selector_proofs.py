@@ -44,6 +44,23 @@ second: moveq #9,d0
     return code,{'custom_structs': [{'name': 'Cell','size': 4,'fields': [field]}],'seeded_entities': entities}
 
 
+def assert_control_profile(a):
+    profile = a.summary_payload()[1]['facts_v2']
+    assert profile['control_read_proof_passes'] >= 1
+    assert 0 <= profile['control_read_proof_seconds'] <= profile['control_discovery_seconds'] + 0.000001
+    assert isinstance(profile['control_read_pointer_proofs'], int)
+    assert isinstance(profile['control_read_selector_proofs'], int)
+    return profile
+
+
+def test_control_discovery_profile_without_pointer_proofs(tmp_path):
+    with candidate_artifact(tmp_path, ' rts\n', []) as (a, raw):
+        profile = assert_control_profile(a)
+        assert profile['control_read_pointer_proofs'] == 0
+        assert profile['control_read_selector_proofs'] == 0
+        exact(a, raw, tmp_path)
+
+
 def calls(a):
     rows=a.query_payload('instructions',limit=100)['items'];site=next(r['source_offset']for r in rows if r['mnemonic']=='jsr')
     return a.query_payload('edges',source_offset=site,direction='outgoing',limit=100)['items']
@@ -57,6 +74,9 @@ def test_clamped_source_pointer_selector_reaches_control_discovery(tmp_path, bra
         accesses=a.analysis_payload()[0]['sections'][0]['recovered_platform_typed_accesses']
         source=next(r for r in accesses if r['root_struct_name']=='Cell')
         assert source['word_index']['index_domain']['upper_bound']==32
+        profile = assert_control_profile(a)
+        assert profile['control_read_pointer_proofs'] > 0
+        assert profile['control_read_selector_proofs'] > 0
         edges=calls(a)
         assert len([e for e in edges if e['kind']=='call'and e['status']=='resolved'])==2
         assert any(e['kind']=='call'and e['status']=='unresolved'for e in edges)

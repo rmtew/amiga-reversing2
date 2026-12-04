@@ -198,6 +198,12 @@ typedef struct M68kFactsV2Profile {
   uint32_t asm_source_first_failure_offset;
   uint32_t asm_source_first_failure_aux_offset;
   uint64_t asm_source_hash;
+  /* CPU seconds; proof collection is nested within successful discovery. */
+  double control_discovery_seconds;
+  double control_read_proof_seconds;
+  uint32_t control_read_proof_passes;
+  uint64_t control_read_pointer_proofs;
+  uint64_t control_read_selector_proofs;
 } M68kFactsV2Profile;
 
 typedef int (*M68kFactsV2SourceAnalysisSink)(const M68kSourceAnalysisIR *analysis,

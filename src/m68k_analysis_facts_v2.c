@@ -11719,14 +11719,22 @@ static int facts_v2_collect_profile_internal(const M68kObject *object, const M68
     if (rebuild_accepted_bytes_from_starts(&decode, accepted_start, accepted_bytes,
         &out_profile->accepted_instructions) != 0) goto fail;
   }
+  {
+  clock_t control_discovery_start = clock();
   for (;;) {
     uint32_t callback_field_entry_seeds = 0U;
     uint32_t callback_field_accepted = 0U;
     M68kControlPointerReadProof *reads=NULL;size_t read_count=0U;
     M68kControlWordSelectorProof *selectors=NULL;size_t selector_count=0U;
     fail_stage="converged control selector proofs";
-    if(collect_control_read_proofs(object,&decode,&facts,policy,accepted_start,accepted_bytes,
-        label_lookup.points,label_lookup.point_count,&reads,&read_count,&selectors,&selector_count)!=0) goto fail;
+    clock_t proof_start = clock();
+    int proof_result = collect_control_read_proofs(object,&decode,&facts,policy,accepted_start,accepted_bytes,
+        label_lookup.points,label_lookup.point_count,&reads,&read_count,&selectors,&selector_count);
+    out_profile->control_read_proof_seconds += (double)(clock() - proof_start) / CLOCKS_PER_SEC;
+    out_profile->control_read_proof_passes++;
+    if (proof_result != 0) goto fail;
+    out_profile->control_read_pointer_proofs += read_count;
+    out_profile->control_read_selector_proofs += selector_count;
     fail_stage="callback field indirect target seeding";
     int seeded=seed_callback_field_indirect_targets(&decode,policy,&facts,&relocation_lookup,&queue,
       &runtime_addresses,workflow.arena,accepted_start,accepted_bytes,out_profile,max_cpu,
@@ -11753,6 +11761,9 @@ static int facts_v2_collect_profile_internal(const M68kObject *object, const M68
         goto fail;
       }
     }
+  }
+  out_profile->control_discovery_seconds +=
+    (double)(clock() - control_discovery_start) / CLOCKS_PER_SEC;
   }
   start = clock();
   fail_stage = "required label materialization";
