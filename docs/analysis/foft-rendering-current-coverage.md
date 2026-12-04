@@ -451,3 +451,13 @@ The selected XYZ was `(0,0,-19)`; the 256-frame actual-call search failed with
 zero visits. Receiver execution/return, broader callback closure and visible
 output remain open. Funding alone was staged; no entity, count, orientation or
 callback value was injected. Target source and assets are unchanged.
+
+The subsequent [normal-pitch comparison](../runtime/foft-type4-pitch-call-return.md)
+positively observes the negative return, then an eligible `(0,188,271)` view
+with the same model/key. A CPU read at `$29DFE` uniquely matches source `$295FE`;
+the ordinary callback return and all sixteen saved-register restores pass.
+Thus the sampled Type-4 path now reaches actual receiver execution and return,
+not just selected pointer transport. General callback bounds, continuous memory
+preservation and visible output remain open. The receiver body at `$295F8` is
+still a concrete checked source-recovery task; no target classification changed
+as a side effect of this evidence-only experiment.

@@ -1,0 +1,245 @@
+{
+  "schema": "foft-type4-pitch-call-return-v1",
+  "analysis_preimage_commit": "7e86e1c9f91e1b3ccd43568a69b94be8ed35b07e",
+  "runtime_release": "1.3.0",
+  "member_revision": "4cd293d7b37199f7ceed03cae9bc0ff134658d30f0a5a917b3d1bd410f711141",
+  "member_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "evidence_class": "edited_state_experiment",
+  "only_host_edit": {
+    "field": "gCreditBalance",
+    "width": 4,
+    "old": 150,
+    "new": 3000
+  },
+  "normal_input_suffix": {
+    "control": "port1 down",
+    "from_phase": "type4_negative_depth_return",
+    "release_after_phase": "type4_actual_callback"
+  },
+  "root_receipt_sha256": "046df8d5140c75b7be33f01b146c4f82a4b29bf05eeab60c5e764ca1c00fef6f",
+  "root_snapshot_sha256": "2659d40385cb6830dac18e8fde4eb6b4e6b8ee882539dc36251d2f7729e178cb",
+  "producer": {
+    "count_loaded": 5,
+    "row": 321660,
+    "model": 171512,
+    "count_after": 6,
+    "copied_view": 59426,
+    "reloaded_a3": 171512
+  },
+  "stops": {
+    "type4_negative_depth_flags": {
+      "source_key": "s0:0000DF92:instruction",
+      "pc": 59282,
+      "status": "hit",
+      "frame": 2912,
+      "cck": 206943521,
+      "object_count": 6,
+      "view": {
+        "address": 59414,
+        "xyz": [
+          0,
+          0,
+          -19
+        ],
+        "model": 171512,
+        "state_byte_offset": 100
+      },
+      "d2_word": 65517,
+      "sr": 8200
+    },
+    "type4_negative_depth_return": {
+      "source_key": "s0:0000E014:instruction",
+      "pc": 59412,
+      "status": "hit",
+      "frame": 2912,
+      "cck": 206943527,
+      "object_count": 6,
+      "view": {
+        "address": 59414,
+        "xyz": [
+          0,
+          0,
+          -19
+        ],
+        "model": 171512,
+        "state_byte_offset": 100
+      }
+    },
+    "type4_positive_pitch_increment": {
+      "source_key": "s0:0000B99E:instruction",
+      "pc": 49566,
+      "status": "hit",
+      "frame": 2921,
+      "cck": 207584273,
+      "object_count": 6,
+      "pitch_increment": 1,
+      "joy_bits": 2
+    },
+    "type4_actual_callback": {
+      "source_key": "s0:0000E00E:instruction",
+      "pc": 59406,
+      "status": "hit",
+      "frame": 3033,
+      "cck": 215557491,
+      "object_count": 6,
+      "view": {
+        "address": 59414,
+        "xyz": [
+          0,
+          188,
+          271
+        ],
+        "model": 171512,
+        "state_byte_offset": 100
+      },
+      "pitch_increment": 10,
+      "a1": 171512
+    },
+    "type4_callback_return": {
+      "source_key": "s0:0000E010:instruction",
+      "pc": 59408,
+      "status": "hit",
+      "frame": 3034,
+      "cck": 215584812,
+      "object_count": 6
+    },
+    "type4_draw_registers_restored": {
+      "source_key": "s0:0000E014:instruction",
+      "pc": 59412,
+      "status": "hit",
+      "frame": 3034,
+      "cck": 215584883,
+      "object_count": 6,
+      "view": {
+        "address": 59414,
+        "xyz": [
+          0,
+          188,
+          271
+        ],
+        "model": 171512,
+        "state_byte_offset": 100
+      }
+    }
+  },
+  "actual_receiver_read": {
+    "access": {
+      "access": "read",
+      "addr": 89690,
+      "pc": 171518,
+      "position": {
+        "cck": 215557511,
+        "frame": 3033,
+        "hpos": 127,
+        "seconds": 60.7735811181329,
+        "vpos": 263
+      },
+      "size": 2,
+      "value": 0
+    },
+    "filter_confirmed": true,
+    "payload_at_access": {
+      "status": "pc_matched",
+      "sample_size": 64,
+      "payload_offset": "0x295fe",
+      "runtime_base": "0x00000800",
+      "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+    },
+    "paused_pc_after_access": 171524,
+    "entry_pointer_at_actual_call": 171512,
+    "entry_is_not_an_admitted_static_code_fact": true
+  },
+  "sampled_frame": {
+    "bytes": 64,
+    "call_sp": 45958,
+    "reader_sp": 45954,
+    "return_sp": 45958,
+    "after_restore_sp": 46022,
+    "reader_return_pc": 59408,
+    "call_reader_return_frames_agree": true,
+    "restored_registers_matching_saved_frame": [
+      "d0",
+      "d1",
+      "d2",
+      "d3",
+      "d4",
+      "d5",
+      "d6",
+      "d7",
+      "a0",
+      "a1",
+      "a2",
+      "a3",
+      "a4",
+      "a5",
+      "a6",
+      "a7"
+    ],
+    "sr_not_in_movem_frame": true,
+    "saved_d0": 131260,
+    "d0_at_call": 131343,
+    "draw_call_interval_cck": 27321,
+    "continuous_preservation_proved": false
+  },
+  "clean_reload": {
+    "status": "restored",
+    "receipt_sha256": "046df8d5140c75b7be33f01b146c4f82a4b29bf05eeab60c5e764ca1c00fef6f",
+    "snapshot_sha256": "2659d40385cb6830dac18e8fde4eb6b4e6b8ee882539dc36251d2f7729e178cb",
+    "root_verification": "inherited_from_saved_execution",
+    "reverse_anchor": "after_state_load",
+    "replay_across_load": false,
+    "credit_balance": 150,
+    "guest_memory_writes_after_reload": 0,
+    "snapshot_unchanged": true
+  },
+  "fresh_clean_comparison": {
+    "status": "ok",
+    "credit_balance": 150,
+    "type4_units_install_damage": [
+      0,
+      0,
+      0
+    ],
+    "tracker_words": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "slots": [
+      0,
+      65535
+    ],
+    "root_proof": "inherited_original_media_root_not_a_new_cold_boot"
+  },
+  "recipes": {
+    "fragment_path": "runtime/scenarios/fragments/foft-type4-pitch.json",
+    "fragment_sha256": "4dea3ec9fb8f06c7a5dc4d322eca8253c33e2698df053fbc1fc0d7eddb57a5ba",
+    "composed_scenario_sha256": "a2051e988256e337e10686b8a52d341f53bda66f0542c7da8c2c7604dd3cacf7"
+  },
+  "timings": {
+    "group_wall_seconds": 448.1303392550035,
+    "sessions": [
+      {
+        "scenario_compile_wall_seconds": 405.1378940190043,
+        "emulator_session_wall_seconds": 25.18368278100388
+      },
+      {
+        "scenario_compile_wall_seconds": 0.36551607098954264,
+        "emulator_session_wall_seconds": 5.29222239999217
+      }
+    ],
+    "failed_authoring_or_runtime_retries": 0
+  },
+  "verification_scope": {
+    "source_or_target_output_changed": false,
+    "new_assembly_or_disk_verification": false,
+    "unchanged_incbins": 37,
+    "prior_output_commit": "3a8a3ff9096e139a3ca661cceeb27d99ede9660e"
+  },
+  "limits": [
+    "Funding is staged, not natural funding or unmodified reachability.",
+    "One observed call and frame restore do not close callback targets, all counts, IRQ aliases or continuous memory preservation.",
+    "No visible output, live Blitter behavior or source-built runtime parity is claimed."
+  ]
+}

@@ -1,0 +1,472 @@
+{
+  "schema": "foft-checked-comparison-suffix-v1",
+  "base_recipe": "runtime/scenarios/foft-staged-type4-launch.json",
+  "base_recipe_sha256": "c346b810a1cf89edcba7f5fbc69f141028734c894683d9c96614fea939093af5",
+  "retain_through_phase": "type4_selected_view",
+  "phases": [
+    {
+      "name": "type4_negative_depth_flags",
+      "breakpoint_stable_key": "s0:0000DF92:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320222,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187778,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "base_register": "a0",
+            "offset": 0,
+            "size": 12
+          },
+          {
+            "base_register": "a0",
+            "offset": 6,
+            "size": 4,
+            "expect_hex": "00029df8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "type4_negative_depth_return",
+      "breakpoint_stable_key": "s0:0000E014:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320222,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187778,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "base_register": "a0",
+            "offset": 0,
+            "size": 12
+          },
+          {
+            "base_register": "a0",
+            "offset": 6,
+            "size": 4,
+            "expect_hex": "00029df8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "type4_positive_pitch_increment",
+      "breakpoint_stable_key": "s0:0000B99E:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320222,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187778,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "address": 49674,
+            "size": 2,
+            "expect_unsigned_range": [
+              1,
+              15
+            ]
+          },
+          {
+            "address": 67318,
+            "size": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "type4_actual_callback",
+      "breakpoint_stable_key": "s0:0000E00E:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320222,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187778,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "base_register": "a0",
+            "offset": 0,
+            "size": 12
+          },
+          {
+            "address": 171506,
+            "size": 6
+          },
+          {
+            "base_register": "a7",
+            "offset": 0,
+            "size": 64
+          },
+          {
+            "base_register": "a7",
+            "offset": 4,
+            "size": 64
+          },
+          {
+            "address": 89690,
+            "size": 6
+          },
+          {
+            "address": 49674,
+            "size": 2
+          }
+        ]
+      },
+      "occurrences": 1024,
+      "until_memory": {
+        "base_register": "a0",
+        "offset": 6,
+        "size": 4,
+        "expect_hex": "00029df8"
+      },
+      "memory_access_watch": {
+        "address": 89690,
+        "length": 6,
+        "access": "read",
+        "engine": "cpu",
+        "wait_seconds": 30,
+        "frames": 2
+      }
+    },
+    {
+      "name": "type4_callback_return",
+      "breakpoint_stable_key": "s0:0000E010:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320222,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187778,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "base_register": "a7",
+            "offset": 0,
+            "size": 64
+          }
+        ]
+      }
+    },
+    {
+      "name": "type4_draw_registers_restored",
+      "breakpoint_stable_key": "s0:0000E014:instruction",
+      "wait_seconds": 30,
+      "max_frames": 256,
+      "capture": {
+        "registers": [
+          "d0",
+          "d1",
+          "d2",
+          "d3",
+          "d4",
+          "d5",
+          "d6",
+          "d7",
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 320222,
+            "size": 6
+          },
+          {
+            "address": 320248,
+            "size": 4
+          },
+          {
+            "address": 187778,
+            "size": 8
+          },
+          {
+            "address": 324120,
+            "size": 2
+          },
+          {
+            "address": 320380,
+            "size": 1
+          },
+          {
+            "address": 320382,
+            "size": 1
+          },
+          {
+            "address": 7134,
+            "size": 2
+          },
+          {
+            "address": 321372,
+            "size": 4
+          },
+          {
+            "base_register": "a7",
+            "offset": -64,
+            "size": 64
+          },
+          {
+            "base_register": "a0",
+            "offset": 0,
+            "size": 12
+          }
+        ]
+      }
+    }
+  ],
+  "input_event": {
+    "after_phase": "type4_negative_depth_return",
+    "control": "port1 down",
+    "release_after_phase": "type4_actual_callback"
+  },
+  "description": "One normal positive-pitch hold after the sampled negative-depth return, with unchanged balance-only funding setup. No view/object/count or callback edit.",
+  "scenario_identifier": "foft-type4-normal-positive-pitch-call-return-v1"
+}
