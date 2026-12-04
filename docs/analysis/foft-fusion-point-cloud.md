@@ -108,3 +108,8 @@ The [later normal expiry replay](../runtime/foft-fusion-natural-expiry.md) now
 observes the 201st qualifying decrement and the saved-row marker write, followed
 by the inactive ordinary return. It adds no timer staging and does not qualify
 the separate proximity path or later physical row reuse.
+
+The [marked-row storage pass](foft-fusion-storage-ownership.md) now distinguishes
+view rejection and motion suppression from state compaction or free-list reuse.
+The next append is count-indexed; actual post-expiry overwrite remains outside
+the retained runtime evidence. Only three existing source comments change.

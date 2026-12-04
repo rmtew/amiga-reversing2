@@ -516,3 +516,17 @@ returns to `$2DFE2` with lifetime/active zero, pointer retained and count six.
 Funding remains the sole staged field. The old 600-frame negative is preserved;
 proximity, later compaction/reuse and broad alias lifetimes remain separate.
 No source, asset or export changes and no repeated build/placement gate occur.
+
+### Fusion marked-row storage successor
+
+The [source successor proof](foft-fusion-storage-ownership.md) separates tracker
+active/lifetime, row marker and prefix count. Ordinary view admission rejects
+FFFF and reduces only the stacked view result; motion skips marked rows.
+Twelve-byte packed-view compaction is not physical state compaction. A next
+accepted Fusion append uses the current count; if it remains six, slot six is
+written rather than expired slot five. Missile-countdown and encounter-prefix
+writers remain separate. Three existing comments are corrected through scoped
+Restore and independently exact-built/reinserted. There is no retained
+post-expiry checkpoint, no repeat of 201 visits and no new live reuse claim.
+The remaining live edge is the actual next scan/overwrite of $4E87C, with writer,
+source row, count and mode identified rather than inferred from count alone.

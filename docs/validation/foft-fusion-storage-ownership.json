@@ -1,0 +1,120 @@
+{
+  "schema": "foft-fusion-storage-ownership-v1",
+  "analysis_preimage_commit": "fee3542a1f7a349658e77f0bbe99472317d9ac39",
+  "evidence_class": "static_successor_trace_with_prior_runtime_expiry",
+  "prior_runtime_receipt": "docs/validation/foft-fusion-natural-expiry.json",
+  "prior_revision": "ccb73b7c583fe582695ebb0188b474dbfba71b3ca2ecab68789e56db8b166f61",
+  "revision": "81c21760ae28ba05562f0584029fa9184cc1d171ab4b3105a8deadcad898c2cb",
+  "member_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "source_changes": {
+    "existing_comment_text_edits": 3,
+    "source_offsets": [
+      171682,
+      185856,
+      188208
+    ],
+    "only_existing_comment_text_changed": true,
+    "authorship_identity_and_prior_journals_preserved": true,
+    "noncomment_source_lines_identical": true,
+    "other_member_sources_unchanged": true,
+    "unchanged_incbins": 37
+  },
+  "consumer_chain": {
+    "ordinary_order": [
+      "BuildPackedObjectViewRecords",
+      "DispatchObjectStateActions",
+      "TransformAndCullObjectViewRecords"
+    ],
+    "view_marker_source": 171682,
+    "view_rejection_source": 172590,
+    "motion_marker_source": 172672,
+    "state_marker": 65535,
+    "view_rejection_changes": "stacked returned view count; no physical state compaction or gObjectStateCount decrement on this arm",
+    "motion_nonzero_arm": "write FFFF, skip category movement, advance cursors",
+    "transform_compaction": "three LONGs per 12-byte packed view; not 20-byte state storage"
+  },
+  "next_append_conditional": {
+    "assumption": "global count remains six until the next accepted Fusion append",
+    "count": 6,
+    "state_root": 321560,
+    "stride": 20,
+    "new_row": 321680,
+    "expired_row": 321660,
+    "expired_slot_search": false,
+    "observed_second_launch": false
+  },
+  "other_count_writers": [
+    {
+      "source_offset": 1534,
+      "kind": "missile countdown-zero decrement; does not identify Fusion row"
+    },
+    {
+      "source_offset": 170084,
+      "kind": "encounter-generated base assignment; separate mode/ownership"
+    }
+  ],
+  "runtime": {
+    "new_runs": 0,
+    "post_expiry_checkpoint_retained": false,
+    "prior_edited_process_restored_clean_root": true,
+    "historical_checkpoint_revision": "ccb73b7c583fe582695ebb0188b474dbfba71b3ca2ecab68789e56db8b166f61",
+    "checkpoint_rebound": false,
+    "minimum_missing_observation": "First post-expiry ordinary state scan or actual overwrite of 4E87C with writer/source row/count/mode. No complete state exists to resume; captures are not an injectable checkpoint."
+  },
+  "verification": {
+    "revision": "81c21760ae28ba05562f0584029fa9184cc1d171ab4b3105a8deadcad898c2cb",
+    "receipt_id": "c74dfa29f7fa33f111c3b6a8dad3f616d211e1302f4ca596670b1659693e4b95",
+    "kind": "disk_set_member_verification",
+    "source_package_sha256": "16cd85dc36e58c3bd652d5e861b48f02aeef92364fe5ee1e514adfb1cb0f9ef5",
+    "deterministic_regeneration_exact": true,
+    "independent_native_vasm_all_owners": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "whole_file_exact": true,
+    "full_gate_calls": 1,
+    "full_gate_retries": 0,
+    "fresh_fact_materialization_exact": true
+  },
+  "timing": {
+    "inspections": [
+      {
+        "name": "append",
+        "seconds": 10.979298378006206
+      },
+      {
+        "name": "expiry",
+        "seconds": 8.707973712997045
+      },
+      {
+        "name": "view_marker",
+        "seconds": 9.151897923002252
+      }
+    ],
+    "accepted_validation_seconds": 477.22660307401384,
+    "candidate_assembly_seconds": 1.6198779870028375,
+    "candidate_projection_seconds": 431.4840771559975,
+    "comment_fast_path": {
+      "eligible": false,
+      "used": false
+    },
+    "full_gate_seconds": 486.72794377400714
+  },
+  "cheap_preflight_corrections": [
+    "One 193-byte comment shortened before any target RPC to satisfy the existing191-byte codec limit.",
+    "Private backup directory renamed to the required owner ID before the full-media verification RPC."
+  ],
+  "new_target_submission_retries": 0,
+  "limits": [
+    "No new runtime deletion/compaction/reuse or continuous entity-lifetime proof.",
+    "Physical count alone is not slot identity.",
+    "The comment-only revision does not rebind old runtime checkpoints."
+  ],
+  "known_baselines_not_rerun": [
+    "tests/test_scoped_scalar_arrays.py::test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "tests/test_runtime_address_constants.py::test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ]
+}
