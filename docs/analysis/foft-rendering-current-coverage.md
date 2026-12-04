@@ -410,3 +410,15 @@ the following marker/selector/drive stores remain distinct. This is source
 framing and static producer/consumer linkage, not allocation, continuous IRQ
 preservation or a newly observed display result. No raw Fusion/type-4 receiver
 is admitted by these data declarations.
+
+## Shared colored-point path
+
+The [colored-point pass](foft-colored-point-renderer.md) joins the existing
+map/burst pending-color producers, signed clipping and accepted color transfer,
+four-plane clear/set kernel, and separate contact-instrument stem color/endpoint.
+Three bounded storage cells preserve the stronger pending WORD and neighboring
+unknown bytes. Names now distinguish resulting color bits from a plane-write
+mask. This closes a static source contract; it does not close raw Fusion/type-4
+admission, palette/visibility, live draw-bank ownership or IRQ alias lifetimes.
+The precise first missing Fusion/type-4 edge remains the bounded count-derived
+producer row and callback transport to the actual indirect call.

@@ -1,0 +1,195 @@
+{
+  "schema": "foft-colored-point-renderer-validation-v1",
+  "prior_revision": "95752bc29a1354d99c025aafde7d2237ade6f43c8851aa27dfe1ff319ccb761e",
+  "candidate_revision": "ace2c56d62d0c06c6640603b88980c79d94f15185d383e45c040bc2df19aa484",
+  "revision": "06d4611731676944ebffd7c7f1b6a37c96901f3f185c72035335b0b96ae72af3",
+  "normal_scoped_actions": 16,
+  "source_review": {
+    "prior_revision": "95752bc29a1354d99c025aafde7d2237ade6f43c8851aa27dfe1ff319ccb761e",
+    "revision": "06d4611731676944ebffd7c7f1b6a37c96901f3f185c72035335b0b96ae72af3",
+    "changed_metadata_keys": [
+      "absolute_code_labels",
+      "data_block_layouts",
+      "entry_comments",
+      "seeded_code_labels",
+      "seeded_entities"
+    ],
+    "source_cells": {
+      "clippedPointColorStorage": {
+        "source_start": 102434,
+        "source_end": 102436,
+        "unit": "word"
+      },
+      "pointColorStorage": {
+        "source_start": 51912,
+        "source_end": 51913,
+        "unit": "byte"
+      },
+      "contactStemColorStorage": {
+        "source_start": 51904,
+        "source_end": 51905,
+        "unit": "byte"
+      }
+    },
+    "renamed_symbols": [
+      "DrawClippedColoredPointFourPlanes",
+      "DrawColoredPointFourPlanes",
+      "gClippedPointColorWord",
+      "gPointColorBits",
+      "gContactInstrumentStemColorBits",
+      "gContactInstrumentFlashColorWord"
+    ],
+    "direct_call_references": {
+      "DrawClippedColoredPointFourPlanes": 3,
+      "DrawColoredPointFourPlanes": 5
+    },
+    "all_prior_types_and_layouts_preserved": true,
+    "legacy_qualified_local_identities_retained": [
+      "DrawMaskedPlanePixel\\.done",
+      "DrawMaskedPlanePixel\\.plane2",
+      "DrawMaskedPlanePixel\\.plane3",
+      "DrawMaskedPlanePixel\\.plane4",
+      "DrawMaskedPlanePixel_Mask2\\.exit"
+    ],
+    "stronger_word_packing_preserved": true,
+    "neighboring_unknown_bytes_preserved": true,
+    "journal_prefixes_and_import_preserved": true,
+    "other_member_sources_unchanged": true,
+    "unchanged_incbin_assets": 37,
+    "original_metadata_sha256": "fe9f99d69a62e8dba85549d0c5e4c1485bf068a3acd9654fde68ce4d6d258ff2",
+    "metadata_sha256": "05afc87a7e2dc313ca29e6b5239822391eb58152b3ac2a1694a0848b161ca781",
+    "main_source_sha256": "a528a149f41ca625337a3e808ef407f516b2e6de44eaa4b6633b7578dc56aadf"
+  },
+  "native_preparation_reuse": {
+    "kind": "validated_candidate_unchanged_revision_only",
+    "candidate_retention": {
+      "promoted": true,
+      "revision": "ace2c56d62d0c06c6640603b88980c79d94f15185d383e45c040bc2df19aa484",
+      "verification_scope": "unchanged_preparation_only"
+    },
+    "next_inspection_reused": true,
+    "candidate_and_next_inspection_native_inputs_equal": true,
+    "no_rebinding_of_staged_metadata_or_old_typed_interpretation": true,
+    "no_persistent_cache_or_new_server": true,
+    "fresh_authentication_and_full_identity_checks": true,
+    "selected_analysis_owner_only": true,
+    "independent_verification_not_satisfied_by_retention": true,
+    "candidate_profile": {
+      "inputs": {
+        "backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
+        "metadata_sha256": "a1f04b49dcf53d8bc76675dbc6302c2080c5aed61b897148830c7c080092acf8",
+        "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+      },
+      "timing": {
+        "source_emit_seconds": 0.008066,
+        "source_seconds": 451.21617,
+        "total_seconds": 451.224236
+      },
+      "facts_v2": {
+        "control_discovery_seconds": 290.51337,
+        "control_read_proof_seconds": 282.349512,
+        "control_read_proof_passes": 3,
+        "accepted_instructions": 31291,
+        "decoded_candidates": 26634,
+        "queue_iterations": 47866
+      }
+    },
+    "independent_final_profile": {
+      "inputs": {
+        "backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
+        "metadata_sha256": "05afc87a7e2dc313ca29e6b5239822391eb58152b3ac2a1694a0848b161ca781",
+        "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+      },
+      "timing": {
+        "source_emit_seconds": 0.005087,
+        "source_seconds": 457.673729,
+        "total_seconds": 457.678816
+      },
+      "facts_v2": {
+        "control_discovery_seconds": 265.116116,
+        "control_read_proof_seconds": 258.482604,
+        "control_read_proof_passes": 3,
+        "accepted_instructions": 31291,
+        "decoded_candidates": 26634,
+        "queue_iterations": 47866
+      }
+    }
+  },
+  "timing": {
+    "cold_inspection_wall_seconds": 528.2213021110074,
+    "cold_native_preparation_seconds": 516.463542780999,
+    "following_inspection_native_preparation_seconds": 1.1260126484557986e-06,
+    "following_inspection_authentication_seconds": 8.20122142600303,
+    "initial_following_inspections_wall_seconds": 54.32291269101552,
+    "additional_catalog_inspections_wall_seconds": 101.2342824270454,
+    "real_edit_wall_seconds": 522.5328971080016,
+    "real_edit_action_preflight_seconds": 11.994926236002357,
+    "changed_candidate_projection_seconds": 460.97525118601334,
+    "changed_candidate_assembly_seconds": 1.881948182999622,
+    "new_revision_inspection_wall_seconds": 9.276824522996321,
+    "caller_comment": {
+      "inspection_seconds": 9.440188409003895,
+      "edit_seconds": 55.95530485799827
+    },
+    "caller_comment_workflow": {
+      "action_preflight_seconds": 7.999268235987984,
+      "candidate_projection_seconds": 14.14592126799107,
+      "candidate_assembly_seconds": 1.686883073009085,
+      "comment_projection": {
+        "admission_and_projection_seconds": 13.946779638994485,
+        "changed_rows": 1,
+        "eligible": true,
+        "reason": "comment_text_only",
+        "seconds": 10.577363,
+        "semantic_analysis_runs": 0,
+        "used": true
+      }
+    },
+    "independent_final_wall_seconds": 490.2830206100043,
+    "native_timers_are_nested_cpu_seconds": true,
+    "unmeasured_remainder_not_attributed": true
+  },
+  "verification": {
+    "receipt_id": "10429ffe91671c9851e9624635fc2a1a23fe047c33f978343898fbffce06188e",
+    "source_package_sha256": "93e314381e2313371a65f83c0f56ff7b6d453b40e9cbdcc05505b8e28c8337b5",
+    "member_native_and_vasm_exact": true,
+    "independent_package_regeneration_exact": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "original_and_rebuilt_media_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "whole_file_exact": true,
+    "unchanged_incbin_assets": 37,
+    "whole_media_gate_runs": 1,
+    "whole_media_gate_retries": 0,
+    "runtime": "not run"
+  },
+  "tests": {
+    "broad_passed": 194,
+    "broad_seconds": 66.36,
+    "additional_record_candidate_passed": 1,
+    "additional_record_candidate_seconds": 1.7,
+    "interface_passed": 92,
+    "interface_seconds": 0.58,
+    "unique_final_cases_passed": 287,
+    "target_submission_failures_or_retries": 0,
+    "pre_gate_read_only_local_label_count_assertion_corrections": 1,
+    "synthetic_development_corrections_before_real_edits": [
+      "Source descriptors compare field tuples, not object identity",
+      "Expected retained-cache assertions updated to the new contract",
+      "Wrong-byte refusal assertion accepts the existing SHA-256 diagnostic"
+    ],
+    "one_initial_missing_test_filename_corrected_before_collection": true
+  },
+  "separate_known_baselines_not_changed_or_rerun": [
+    "tests/test_scoped_scalar_arrays.py::test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "tests/test_runtime_address_constants.py::test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ],
+  "remaining": [
+    "Fusion/type-4 count-derived producer-row and callback transport/native-entry proof",
+    "Five imported qualified local labels retain original owner text after global renaming",
+    "Live palette/visibility and draw-bank/IRQ alias lifetimes",
+    "Semantic type-incremental dependency closure remains unproved"
+  ]
+}
