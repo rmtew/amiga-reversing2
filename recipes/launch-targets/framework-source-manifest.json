@@ -1427,6 +1427,11 @@
       "sha256": "4b8a758b05e64a34eedd24c8869eca858fbf71cb37070f5e1448a57d1a751f07"
     },
     {
+      "path": "runtime/scenarios/fragments/foft-drone-visibility.json",
+      "size": 12156,
+      "sha256": "161e67843f911befecf4c590976f3e4abc7ce148195af3bfdeda6c0edfa07c3e"
+    },
+    {
       "path": "src/README.md",
       "size": 4690,
       "sha256": "449bea9b921140ee0f3c53dca445d868cd9bc807d94e2c4a1f8016d205692783"
@@ -3120,6 +3125,11 @@
       "path": "tests/test_foft_drone_deployment.py",
       "size": 2769,
       "sha256": "5760b43ffb17cc2345a546ff9fc95bc4b765473529a289f69a80b90d4a07080a"
+    },
+    {
+      "path": "tests/test_foft_drone_visibility.py",
+      "size": 3113,
+      "sha256": "5974c7d7d71520e67ae63a8d0ef0466c7020e5b6738375358b44a18c70af6e11"
     },
     {
       "path": "tests/test_foft_flight_checkpoints.py",

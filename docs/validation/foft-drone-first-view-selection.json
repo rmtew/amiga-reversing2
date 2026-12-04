@@ -1,0 +1,496 @@
+{
+  "schema": "foft-drone-first-view-selection-v1",
+  "runtime_release": "1.3.0",
+  "revision": "7647ec33a47186ad7eff1f4ab6267e824fd452a28f4ddadb1f2e7dc984f487ab",
+  "member_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "execution_origin": "edited_state_experiment, resumed authenticated original-media baseline",
+  "single_host_edit": "gCreditBalance LONG 150 to 3000; same reviewed purchase route as feeaf81a",
+  "host_entity_position_count_or_register_edits": false,
+  "runner_status": "ok",
+  "phases": [
+    {
+      "name": "first_drone_state_scan",
+      "source_key": "s0:00029EA2:instruction",
+      "pc": 173730,
+      "frame": 2918,
+      "cck": 207354658,
+      "status": "hit",
+      "state": {
+        "local": [
+          457,
+          400,
+          256
+        ],
+        "origin": [
+          2594,
+          200,
+          26336
+        ],
+        "marker": 0,
+        "category": 8,
+        "model_pointer": 170774
+      },
+      "state_count": 6,
+      "view_origin": [
+        2594,
+        200,
+        26336
+      ],
+      "player_local": [
+        476,
+        0,
+        256
+      ],
+      "registers": {
+        "d0": 163840,
+        "d1": 14,
+        "d7": 277086208,
+        "a0": 321660,
+        "a1": 59426,
+        "sr": 8192
+      }
+    },
+    {
+      "name": "first_drone_component0_shift_flags",
+      "source_key": "s0:00029EC0:instruction",
+      "pc": 173760,
+      "frame": 2918,
+      "cck": 207354701,
+      "status": "hit",
+      "state": {
+        "local": [
+          457,
+          400,
+          256
+        ],
+        "origin": [
+          2594,
+          200,
+          26336
+        ],
+        "marker": 0,
+        "category": 8,
+        "model_pointer": 170774
+      },
+      "state_count": 6,
+      "view_origin": [
+        2594,
+        200,
+        26336
+      ],
+      "player_local": [
+        476,
+        0,
+        256
+      ],
+      "registers": {
+        "d0": 131072,
+        "d1": 14,
+        "d7": 277086208,
+        "a0": 321660,
+        "a1": 59426,
+        "sr": 8196
+      }
+    },
+    {
+      "name": "first_packed_build_complete",
+      "source_key": "s0:000006D0:instruction",
+      "pc": 3792,
+      "frame": 2918,
+      "cck": 207355176,
+      "status": "hit",
+      "state": {
+        "local": [
+          457,
+          400,
+          256
+        ],
+        "origin": [
+          2594,
+          200,
+          26336
+        ],
+        "marker": 0,
+        "category": 8,
+        "model_pointer": 170774
+      },
+      "state_count": 6,
+      "view_origin": [
+        2594,
+        200,
+        26336
+      ],
+      "player_local": [
+        476,
+        0,
+        256
+      ],
+      "views": [
+        {
+          "xyz": [
+            -476,
+            0,
+            -256
+          ],
+          "model_pointer": 159100,
+          "state_offset": 60
+        },
+        {
+          "xyz": [
+            -19,
+            400,
+            0
+          ],
+          "model_pointer": 170774,
+          "state_offset": 100
+        }
+      ]
+    },
+    {
+      "name": "first_category8_update",
+      "source_key": "s0:0002A396:instruction",
+      "pc": 174998,
+      "frame": 2918,
+      "cck": 207356251,
+      "status": "hit",
+      "state": {
+        "local": [
+          457,
+          400,
+          256
+        ],
+        "origin": [
+          2594,
+          200,
+          26336
+        ],
+        "marker": 0,
+        "category": 8,
+        "model_pointer": 170774
+      },
+      "state_count": 6,
+      "view_origin": [
+        2594,
+        200,
+        26336
+      ],
+      "player_local": [
+        476,
+        0,
+        256
+      ]
+    },
+    {
+      "name": "first_category8_reposition_complete",
+      "source_key": "s0:0002A406:instruction",
+      "pc": 175110,
+      "frame": 2918,
+      "cck": 207356400,
+      "status": "hit",
+      "state": {
+        "local": [
+          476,
+          400,
+          256
+        ],
+        "origin": [
+          2594,
+          200,
+          26336
+        ],
+        "marker": 0,
+        "category": 8,
+        "model_pointer": 170774
+      },
+      "state_count": 6,
+      "view_origin": [
+        2594,
+        200,
+        26336
+      ],
+      "player_local": [
+        476,
+        0,
+        256
+      ]
+    },
+    {
+      "name": "first_action_pass_complete",
+      "source_key": "s0:000006D6:instruction",
+      "pc": 3798,
+      "frame": 2918,
+      "cck": 207356569,
+      "status": "hit",
+      "state": {
+        "local": [
+          476,
+          400,
+          256
+        ],
+        "origin": [
+          2594,
+          200,
+          26336
+        ],
+        "marker": 0,
+        "category": 8,
+        "model_pointer": 170774
+      },
+      "state_count": 6,
+      "view_origin": [
+        2594,
+        200,
+        26336
+      ],
+      "player_local": [
+        476,
+        0,
+        256
+      ],
+      "views": [
+        {
+          "xyz": [
+            -476,
+            0,
+            -256
+          ],
+          "model_pointer": 159100,
+          "state_offset": 60
+        },
+        {
+          "xyz": [
+            -19,
+            400,
+            0
+          ],
+          "model_pointer": 170774,
+          "state_offset": 100
+        }
+      ]
+    },
+    {
+      "name": "first_transform_complete",
+      "source_key": "s0:00000708:instruction",
+      "pc": 3848,
+      "frame": 2918,
+      "cck": 207357719,
+      "status": "hit",
+      "state": {
+        "local": [
+          476,
+          400,
+          256
+        ],
+        "origin": [
+          2594,
+          200,
+          26336
+        ],
+        "marker": 0,
+        "category": 8,
+        "model_pointer": 170774
+      },
+      "state_count": 6,
+      "view_origin": [
+        2594,
+        200,
+        26336
+      ],
+      "player_local": [
+        476,
+        0,
+        256
+      ],
+      "views": [
+        {
+          "xyz": [
+            255,
+            0,
+            -476
+          ],
+          "model_pointer": 159100,
+          "state_offset": 60
+        },
+        {
+          "xyz": [
+            0,
+            399,
+            -19
+          ],
+          "model_pointer": 170774,
+          "state_offset": 100
+        }
+      ]
+    },
+    {
+      "name": "first_depth_draw_pending",
+      "source_key": "s0:00000724:instruction",
+      "pc": 3876,
+      "frame": 2919,
+      "cck": 207441109,
+      "status": "hit",
+      "state": {
+        "local": [
+          476,
+          400,
+          256
+        ],
+        "origin": [
+          2594,
+          200,
+          26336
+        ],
+        "marker": 0,
+        "category": 8,
+        "model_pointer": 170774
+      },
+      "state_count": 6,
+      "view_origin": [
+        2594,
+        200,
+        26336
+      ],
+      "player_local": [
+        476,
+        0,
+        256
+      ],
+      "views": [
+        {
+          "xyz": [
+            255,
+            0,
+            -476
+          ],
+          "model_pointer": 159100,
+          "state_offset": 60
+        },
+        {
+          "xyz": [
+            0,
+            399,
+            -19
+          ],
+          "model_pointer": 170774,
+          "state_offset": 100
+        }
+      ]
+    },
+    {
+      "name": "drone_draw_selection",
+      "source_key": "s0:0000DF8E:instruction",
+      "pc": 59278,
+      "frame": 2919,
+      "cck": 207441404,
+      "status": "hit",
+      "state": {
+        "local": [
+          476,
+          400,
+          256
+        ],
+        "origin": [
+          2594,
+          200,
+          26336
+        ],
+        "marker": 0,
+        "category": 8,
+        "model_pointer": 170774
+      },
+      "state_count": 6,
+      "view_origin": [
+        2594,
+        200,
+        26336
+      ],
+      "player_local": [
+        476,
+        0,
+        256
+      ],
+      "registers": {
+        "d0": 131548,
+        "d1": 32770,
+        "d7": 12,
+        "a0": 59414,
+        "a1": 60214,
+        "sr": 8196
+      },
+      "selected_view": {
+        "xyz": [
+          0,
+          399,
+          -19
+        ],
+        "model_pointer": 170774,
+        "state_offset": 100
+      }
+    }
+  ],
+  "classification": {
+    "state_scanned": true,
+    "packed_view_accepted": true,
+    "category8_updated": true,
+    "transform_retained": true,
+    "depth_draw_selected": true,
+    "selected_xyz": [
+      0,
+      399,
+      -19
+    ],
+    "source_branch_prediction": "MOVE.W view+4,D2 at E78E then BMI at E792 would return at E814 for the sampled negative depth. This run stopped at E78E; it did not observe the following branch or invoke 29B16.",
+    "draw_receiver_executed_observed": false
+  },
+  "clean_baseline_reload": {
+    "status": "restored",
+    "receipt_sha256": "3b210443dd197685230753fcbec7e46266a8ca51df176a23938a224091fb35c0",
+    "snapshot_sha256": "36c745f89c3af5574cceae1eb62c5b1ba732a5fb499e2a7306c818f92b3785c2",
+    "root_verification": "inherited_from_saved_execution",
+    "reverse_anchor": "after_state_load",
+    "replay_across_load": false,
+    "credit_balance": 150,
+    "guest_memory_writes_after_reload": 0,
+    "snapshot_unchanged": true
+  },
+  "timing": {
+    "total_wall_seconds": 482.11262688699935,
+    "separate_compile_execution_timers_collected": false,
+    "cheap_authoring_errors": 2,
+    "cli_preflight_rejection_before_execution": 1,
+    "successful_emulator_attempts": 1
+  },
+  "source_preimage_checks": {
+    "matching_native_instructions": 115,
+    "runtime_windows": [
+      [
+        173666,
+        173886
+      ],
+      [
+        174638,
+        174668
+      ],
+      [
+        174998,
+        175132
+      ],
+      [
+        3780,
+        3880
+      ],
+      [
+        59278,
+        59318
+      ]
+    ]
+  },
+  "game_source_assets_or_exports_changed": false,
+  "new_disk_level_proof": false,
+  "limits": [
+    "Sampled row 5 and first following frame only; not global lifetime or target closure.",
+    "Packed rows precede this frame action update; endpoint agreement is not continuous preservation.",
+    "Frustum branch is a source-supported prediction from entry values, not a captured post-branch stop.",
+    "No natural funding, source-built runtime parity or physical visibility claim."
+  ]
+}
