@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import cast
 
 from amiga_reversing.disasm.api import ListingWindowPayload
+from amiga_reversing.disasm.behaviour_validation import LoadedSource
 from amiga_reversing.disasm.binary_source import (
     BinarySource,
     BinarySourceKind,
@@ -45,10 +46,24 @@ from amiga_reversing.disasm.facts_v2_source_refusal import (
 from amiga_reversing.disasm.macos_image import read_macos_hfs_image_bytes
 from amiga_reversing.disasm.project_paths import PROJECT_ROOT, resolve_project_paths
 from amiga_reversing.disasm.target_metadata import SourceOutputPolicyMetadata
-from amiga_reversing.disasm.behaviour_validation import LoadedSource
 
 LOADED_SOURCE = LoadedSource(__file__)
 _LOADED_NATIVE_FILES: dict[str, str] = {}
+
+
+def _projection_environment_identity():
+    # Conservatively invalidate even for an unknown/new engine environment
+    # setting. Values stay process-local; no environment is serialized.
+    return hashlib.sha256(json.dumps(dict(os.environ), sort_keys=True).encode()).hexdigest()
+
+
+def _unique_json_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate metadata key")
+        result[key] = value
+    return result
 
 
 class NativeBackendStale(RuntimeError):
@@ -1829,6 +1844,8 @@ def _cached_platform_file_dll(project_root: Path) -> CDLL:
     dll.platform_file_facts_v2_listing_artifact_runtime_allocation_batch_json_alloc.restype = c_int
     dll.platform_file_facts_v2_listing_artifact_layout_projection_json_alloc.argtypes = [c_void_p, c_char_p, c_uint32, POINTER(c_void_p)]
     dll.platform_file_facts_v2_listing_artifact_layout_projection_json_alloc.restype = c_int
+    dll.platform_file_facts_v2_listing_artifact_comment_projection_json_alloc.argtypes = [c_void_p, c_uint32, c_uint32, c_char_p, c_char_p, c_uint32, POINTER(c_void_p)]
+    dll.platform_file_facts_v2_listing_artifact_comment_projection_json_alloc.restype = c_int
     dll.platform_file_facts_v2_listing_artifact_platform_symbols_json_alloc.argtypes = [c_void_p,c_uint32,c_uint32,c_uint32,POINTER(c_void_p)]
     dll.platform_file_facts_v2_listing_artifact_platform_symbols_json_alloc.restype = c_int
     dll.platform_file_facts_v2_listing_artifact_source_package_json_alloc.argtypes = [
@@ -2126,6 +2143,12 @@ class CListingArtifact:
         project_root: Path,
     ) -> CListingArtifact:
         source_output_policy = _source_output_policy_from_metadata_path(metadata_text)
+        # Own the exact input document; a later mutation of its file is not a
+        # new baseline for a frozen-plan experiment.
+        projection_metadata_raw = Path(metadata_text).read_bytes() if metadata_text else b"{}"
+        projection_metadata = json.loads(projection_metadata_raw)
+        projection_source_hash = hashlib.sha256(source_file.path.read_bytes()).hexdigest()
+        projection_environment_hash = _projection_environment_identity()
         dll = _platform_file_dll(project_root)
         artifact = c_void_p()
         error = c_void_p()
@@ -2154,8 +2177,25 @@ class CListingArtifact:
             error_text = string_at(error.value).decode("utf-8", errors="replace") if error.value else ""
             if result != 0 or not artifact.value:
                 raise RuntimeError(f"C backend DLL failed: {error_text}")
-            return cls(dll, artifact, runtime_observation_views=runtime_observation_views, runtime_data_ranges=runtime_data_ranges,
+            try:
+                if (hashlib.sha256(source_file.path.read_bytes()).hexdigest() != projection_source_hash or
+                        _projection_environment_identity() != projection_environment_hash or
+                        (Path(metadata_text).read_bytes() if metadata_text else b"{}") != projection_metadata_raw):
+                    raise RuntimeError("projection input changed during artifact construction")
+            except BaseException:
+                dll.platform_file_facts_v2_listing_artifact_destroy(artifact)
+                raise
+            result_artifact = cls(dll, artifact, runtime_observation_views=runtime_observation_views, runtime_data_ranges=runtime_data_ranges,
                        source_output_policy=source_output_policy)
+            result_artifact._projection_metadata = projection_metadata
+            result_artifact._projection_metadata_raw = projection_metadata_raw
+            result_artifact._projection_source_file = _CBackendSourceFile(
+                source_file.path, source_file.platform_name, source_file.entry_offset,
+                source_file.runtime_load_address)
+            result_artifact._projection_source_hash = projection_source_hash
+            result_artifact._projection_project_root = project_root
+            result_artifact._projection_environment_hash = projection_environment_hash
+            return result_artifact
         finally:
             if error.value:
                 dll.platform_file_free_text(error)
@@ -2409,6 +2449,90 @@ class CListingArtifact:
         return json.loads(self._text_from_artifact_call(
             self._dll.platform_file_facts_v2_listing_artifact_layout_projection_json_alloc,
             json.dumps(overlay,sort_keys=True),minimum_asset_size))
+
+    def comment_projection_payload(self, candidate_metadata: dict, minimum_asset_size: int = 256) -> dict:
+        """Experimental immutable presentation view, never an analysis receipt.
+
+        Only the text of one existing entry comment may differ. Unknown
+        dependencies, location/order/provenance or any other metadata change
+        require full analysis. Production Restore still takes that full path.
+        """
+        LOADED_SOURCE.require_current()
+        self.loaded_backend_identity()  # Refuse a replaced loaded engine.
+        if type(minimum_asset_size) is not int or not 1 <= minimum_asset_size <= 0xFFFFFFFF:
+            raise ValueError("minimum_asset_size must be 1..4294967295")
+        base = getattr(self, "_projection_metadata", None)
+        refused = {"status": "rebuild_required", "reason": "comment_text_only_required"}
+        if _projection_environment_identity() != getattr(self, "_projection_environment_hash", None):
+            return {"status": "rebuild_required", "reason": "analysis_environment_changed"}
+        if not isinstance(base, dict) or not isinstance(candidate_metadata, dict):
+            return refused
+        try:
+            json.loads(self._projection_metadata_raw, object_pairs_hook=_unique_json_pairs)
+        except ValueError:
+            return {"status": "rebuild_required", "reason": "ambiguous_metadata_encoding"}
+        if {k: v for k, v in base.items() if k != "entry_comments"} != {
+            k: v for k, v in candidate_metadata.items() if k != "entry_comments"
+        }:
+            return refused
+        old, new = base.get("entry_comments"), candidate_metadata.get("entry_comments")
+        if not isinstance(old, list) or not isinstance(new, list) or len(old) != len(new):
+            return refused
+        changes = [(a, b) for a, b in zip(old, new, strict=True) if a != b]
+        if len(changes) != 1:
+            return refused
+        before, after = changes[0]
+        if not isinstance(before, dict) or not isinstance(after, dict) or {
+            k: v for k, v in before.items() if k != "comment"
+        } != {k: v for k, v in after.items() if k != "comment"}:
+            return refused
+        section, offset = before.get("hunk", 0), before.get("addr")
+        if any(type(x) is not int or not 0 <= x <= 0xFFFFFFFF for x in (section, offset)):
+            return refused
+        for comment in (before.get("comment"), after.get("comment")):
+            if not isinstance(comment, str) or not comment or any(c in comment for c in "\0\r\n") or len(comment.encode("utf-8")) >= 192:
+                return refused
+        # The metadata loader deduplicates comments from different origins.
+        # A raw-document text diff alone cannot prove a one-comment policy diff.
+        if not self._comment_policy_change_is_exact(candidate_metadata, before, after):
+            return {"status": "rebuild_required", "reason": "compiled_comment_policy_changed"}
+        return json.loads(self._text_from_artifact_call(
+            self._dll.platform_file_facts_v2_listing_artifact_comment_projection_json_alloc,
+            section, offset, before["comment"], after["comment"], minimum_asset_size))
+
+    def _comment_policy_change_is_exact(self, candidate, before, after):
+        source = self._projection_source_file
+        expected = self._projection_source_hash
+        if not source.path.is_file() or hashlib.sha256(source.path.read_bytes()).hexdigest() != expected:
+            return False
+        policies = []
+        with tempfile.TemporaryDirectory(prefix="comment-policy-") as directory:
+            path = Path(directory) / "metadata.json"
+            for raw in (self._projection_metadata_raw, json.dumps(candidate).encode("utf-8")):
+                path.write_bytes(raw)
+                if source.entry_offset is None:
+                    name = "platform_file_effective_policy_path_json_alloc"
+                    args = (source.platform_name, str(source.path), str(path), "")
+                else:
+                    name = "platform_file_effective_policy_raw_path_json_alloc"
+                    args = (source.platform_name, str(source.path), source.entry_offset,
+                            int(source.runtime_load_address is not None), source.runtime_load_address or 0,
+                            str(path), "")
+                policies.append(json.loads(_platform_file_text(name, *args,
+                    project_root=self._projection_project_root))["analysis_policy"])
+        if hashlib.sha256(source.path.read_bytes()).hexdigest() != expected:
+            return False
+        old, new = policies
+        old_comments = old.pop("entry_comments")
+        new_comments = new.pop("entry_comments")
+        if old != new or len(old_comments) != len(new_comments):
+            return False
+        changes = [(a, b) for a, b in zip(old_comments, new_comments, strict=True) if a != b]
+        if len(changes) != 1:
+            return False
+        a, b = changes[0]
+        return a == {"section_index": before.get("hunk", 0), "offset": before["addr"], "comment": before["comment"]} and b == {
+            "section_index": after.get("hunk", 0), "offset": after["addr"], "comment": after["comment"]}
 
     def loaded_backend_identity(self) -> dict[str, str]:
         return _require_loaded_native_identity(self._dll)

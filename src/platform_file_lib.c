@@ -14747,6 +14747,79 @@ cleanup:
   m68k_layout_projection_destroy(&projection);free(view);return rc;
 }
 
+int platform_file_facts_v2_listing_artifact_comment_projection_json_alloc(PlatformFileListingArtifact *artifact,
+    uint32_t section,uint32_t offset,const char *before,const char *after,
+    uint32_t minimum_asset_size,char **out_text) {
+  M68kRenderPlan plan={0};M68kRenderPlanRow *rows=NULL;
+  char *owned=NULL,*package=NULL,*canonical=NULL;JsonBuilder json={0};
+  const char *reason="existing_comment_required";int ok=0,rc=-1;
+  size_t policy_matches=0,row_index=SIZE_MAX,position=0,matches=0;
+  char old_line[256],new_line[256];clock_t started=clock();
+  if(!out_text)return -1;
+  *out_text=NULL;
+  if(!artifact || !before || !after || !minimum_asset_size)return -1;
+  if(artifact->profile.asm_source_refused || !artifact->source_plan.finalized) {
+    reason="frozen_source_plan_refused";goto result;
+  }
+  if(!*before || !*after || strlen(before)>=192 || strlen(after)>=192 ||
+      strpbrk(before,"\r\n") || strpbrk(after,"\r\n")) {
+    reason="single_nonempty_comment_line_required";goto result;
+  }
+  for(size_t i=0;i<artifact->policy.entry_comment_count;i++) {
+    const M68kAnalysisEntryComment *c=&artifact->policy.entry_comments[i];
+    if((!c->has_section_index || c->section_index==section) && c->offset==offset &&
+        !strcmp(c->comment,before))policy_matches++;
+  }
+  if(policy_matches!=1)goto result;
+  snprintf(old_line,sizeof(old_line),"    ; %s\n",before);
+  snprintf(new_line,sizeof(new_line),"    ; %s\n",after);
+  for(size_t i=0;i<artifact->source_plan.row_count;i++) {
+    const M68kRenderPlanRow *r=&artifact->source_plan.rows[i];
+    if(!r->has_source_range || r->source_section_index!=section || r->source_offset!=offset)continue;
+    const char *cursor=r->text;
+    while((cursor=strstr(cursor,old_line))) {
+      if(cursor==r->text || cursor[-1]=='\n') {row_index=i;position=(size_t)(cursor-r->text);matches++;}
+      cursor++;
+    }
+  }
+  if(matches!=1) {reason="unique_authored_comment_row_required";goto result;}
+  if(artifact->source_plan.row_count>SIZE_MAX/sizeof(*rows))goto result;
+  rows=malloc(artifact->source_plan.row_count*sizeof(*rows));
+  if(!rows)goto result;
+  memcpy(rows,artifact->source_plan.rows,artifact->source_plan.row_count*sizeof(*rows));
+  plan=artifact->source_plan;plan.rows=rows;
+  M68kRenderPlanRow *row=&rows[row_index];
+  size_t old_size=strlen(old_line),new_size=strlen(new_line);
+  if(row->byte_count<old_size || row->byte_count-old_size>SIZE_MAX-new_size-1)goto result;
+  size_t size=row->byte_count-old_size+new_size;
+  owned=malloc(size+1);if(!owned)goto result;
+  memcpy(owned,row->text,position);memcpy(owned+position,new_line,new_size);
+  memcpy(owned+position+new_size,row->text+position+old_size,row->byte_count-position-old_size);
+  owned[size]=0;row->text=owned;row->byte_count=size;
+  plan.total_bytes=0;
+  for(size_t i=0;i<plan.row_count;i++) {
+    rows[i].start_byte=plan.total_bytes;
+    if(plan.total_bytes>SIZE_MAX-rows[i].byte_count)goto result;
+    plan.total_bytes+=rows[i].byte_count;
+  }
+  if(m68k_render_plan_emit_all_alloc(&plan,&canonical) ||
+      m68k_source_package_json_alloc(&artifact->object,&plan,minimum_asset_size,&package))goto result;
+  ok=1;reason="comment_text_only";
+result:
+  if(json_builder_create(&json) || json_builder_append(&json,"{\"status\":") ||
+      json_builder_append_json_string(&json,ok ? "ok" : "rebuild_required") ||
+      json_builder_append(&json,",\"reason\":") || json_builder_append_json_string(&json,reason))goto cleanup;
+  if(ok && (json_builder_append(&json,",\"canonical_source_text\":") ||
+      json_builder_append_json_string(&json,canonical) || json_builder_append(&json,",\"package\":") ||
+      json_builder_append(&json,package) || json_builder_appendf(&json,
+        ",\"projection\":{\"semantic_analysis_runs\":0,\"changed_rows\":1,\"seconds\":%.9f}",
+        elapsed_seconds(started,clock()))))goto cleanup;
+  if(json_builder_append(&json,"}"))goto cleanup;
+  *out_text=json_builder_build(&json);rc=*out_text ? 0 : -1;
+cleanup:
+  json_builder_destroy(&json);free(rows);free(owned);free(package);free(canonical);return rc;
+}
+
 int platform_file_facts_v2_listing_artifact_source_text_profile_alloc(PlatformFileListingArtifact *artifact,
     char **out_text, char **out_profile_json) {
   PlatformFileTextResult result;

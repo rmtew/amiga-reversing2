@@ -5420,6 +5420,12 @@ static int test_facts_v2_records_mid_instruction_required_label(void) {
   section.data = bytes;
   added = m68k_object_add_section(&object, &section);
   M68K_C_ASSERT(added.ok);
+  /* Same section bytes, before adding the required relocation label. A byte-
+   * only incremental key must not retain these accepted instructions below. */
+  m68k_analysis_policy_init_default(&policy);
+  M68K_C_ASSERT_INT(0, m68k_facts_v2_collect_profile(&object, &policy, &profile, m68k_diag_sink(NULL)));
+  M68K_C_ASSERT_U32(3U, profile.accepted_instructions);
+  M68K_C_ASSERT_U32(0U, profile.interior_conflicts_resolved_by_demote);
   fixup.section_index = 0U;
   fixup.offset = 10U;
   fixup.kind = M68K_FIXUP_ABS;
@@ -5428,7 +5434,6 @@ static int test_facts_v2_records_mid_instruction_required_label(void) {
   fixup.has_target_section = 1;
   added = m68k_object_add_fixup(&object, &fixup);
   M68K_C_ASSERT(added.ok);
-  m68k_analysis_policy_init_default(&policy);
   M68K_C_ASSERT_INT(0, m68k_facts_v2_collect_profile(&object, &policy, &profile, m68k_diag_sink(NULL)));
   M68K_C_ASSERT_U32(1U, profile.accepted_instructions);
   M68K_C_ASSERT_U32(0U, profile.unresolved_labels);

@@ -64,3 +64,8 @@ whole-media verifier remains independent of candidate conclusions.
 This pass adds diagnostic retention only. It claims no incremental speedup. The
 [actual source batch and verification](foft-fusion-effect-data.md) records the
 separate build, placement and provenance results.
+
+The subsequent [bounded comment-view experiment](incremental-comment-projection.md)
+proves reuse of the finished immutable plan for one presentation-only metadata
+change. It does not yet reuse type-dependent convergence state or alter the
+normal Restore transaction path.

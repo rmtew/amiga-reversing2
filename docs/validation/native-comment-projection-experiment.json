@@ -1,0 +1,124 @@
+{
+  "kind": "experimental_comment_projection_parity",
+  "production_restore": "full_analysis_unchanged",
+  "serialization": "not_used",
+  "timing": {
+    "baseline_preparation_seconds": 453.45752337900194,
+    "warm_projection_seconds": 12.012734708005155,
+    "baseline_outcomes_seconds": 64.3041756370003,
+    "cold_changed_preparation_seconds": 454.9697440739983,
+    "media_authentication_seconds": 1.679488189998665,
+    "assembly_seconds": 1.4982911800034344,
+    "experimental_whole_media_seconds": 10.905089592997683
+  },
+  "base_revision": "14b2c5c8f3f9e3d97dd4328c9dd002237de6ecaae3596a63150de75191fd339c",
+  "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "baseline_metadata_sha256": "4014de5464904a556af33fe07d83f5db1e984298de85a0f7d662260886007880",
+  "candidate_metadata_sha256": "124e5b3397420a014a64fdfff27a221c204c568efd84ebe1eaff66bac8c3fdcd",
+  "backend": "c6792856b44a5c7827b137acf88850e683b070cc16f973d9a4f58f33e831bc4c",
+  "edit": {
+    "section": 0,
+    "source_offset": 102098,
+    "old_comment": "D1>127",
+    "new_comment": "Set Y0-high outcode bit 2 after the signed upper-bound test."
+  },
+  "projection": {
+    "semantic_analysis_runs": 0,
+    "changed_rows": 1,
+    "seconds": 8.669235
+  },
+  "status": "ok",
+  "baseline_analysis_sha256": "ca75f53482632f4f9593a8a4f47b144e088a59cb92463c5529d0311e3a61d961",
+  "dependent_seed_falls_back": true,
+  "parity": {
+    "canonical_analysis_sha256": "ca75f53482632f4f9593a8a4f47b144e088a59cb92463c5529d0311e3a61d961",
+    "semantic_outcomes_equal": true,
+    "canonical_source_equal": true,
+    "native_package_equal": true
+  },
+  "builds": {
+    "main": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "boot": {
+      "kind": "independent_assembly",
+      "bytes": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "boot.s"
+    },
+    "music-5": {
+      "kind": "independent_assembly",
+      "bytes": 29578,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "music-5.s"
+    },
+    "music-9": {
+      "kind": "assembled_owner_slice",
+      "owner": "main",
+      "offset": 358400,
+      "bytes": 50000,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+      "separate_analysis_owner": false
+    }
+  },
+  "media": {
+    "all_placement_coverage": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "exact": true,
+    "scope": "experimental_package_not_accepted_revision"
+  },
+  "canonical_target_unchanged": true,
+  "complete": true,
+  "unchanged_assets": {
+    "total": 37,
+    "main_directly_compared": 32,
+    "other_member_packages_preserved": true
+  },
+  "schema": "native-comment-projection-experiment-v1",
+  "proof_scope": "experimental_package_not_accepted_annotation_revision",
+  "final_admission_check": {
+    "kind": "final_compiled_policy_admission",
+    "passed": true,
+    "seconds": 3.7615808569971705,
+    "base_revision": "14b2c5c8f3f9e3d97dd4328c9dd002237de6ecaae3596a63150de75191fd339c",
+    "backend_sha256": "c6792856b44a5c7827b137acf88850e683b070cc16f973d9a4f58f33e831bc4c",
+    "python_checker_sha256": "00549743405779e6f69385217f03e2cda0137d0b868ee44494cd640c3f5d7956",
+    "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "baseline_metadata_sha256": "4014de5464904a556af33fe07d83f5db1e984298de85a0f7d662260886007880",
+    "candidate_metadata_sha256": "124e5b3397420a014a64fdfff27a221c204c568efd84ebe1eaff66bac8c3fdcd",
+    "semantic_analysis_runs": 0
+  },
+  "failed_harness_attempt": {
+    "reason": "compared_inline_with_packaged_source",
+    "native_preparation_seconds": 466.038673199997,
+    "projection_seconds": 7.815898193002795,
+    "parity_established": false
+  },
+  "tests": {
+    "python_passed": 154,
+    "wall_seconds": 89.11,
+    "focused_native_controls": [
+      "facts_v2_records_mid_instruction_required_label",
+      "facts_v2_asm_source_allows_demoted_interior_label"
+    ],
+    "native_controls_passed": true,
+    "full_native_suite_run": false
+  },
+  "measurement_limits": [
+    "Core native projection and compiled-policy guard measured together; later Python freshness/encoding guards tested separately.",
+    "No production Restore incremental edit timing or type-graph reuse claimed.",
+    "Cold outcome export is a separate comparison cost; remaining reference comparison work was not fully partitioned.",
+    "No artifact serialization; no emulator or game run.",
+    "Whole-media proof is for the explicitly experimental projected package, not a newly accepted target revision."
+  ]
+}

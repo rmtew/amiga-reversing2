@@ -78,8 +78,8 @@
     },
     {
       "path": "amiga_reversing/disasm/c_backend.py",
-      "size": 122458,
-      "sha256": "84f64abf9f0edf5cce3a936e32c30fca54b1e27c30befdc549c4eb1b246a0608"
+      "size": 130073,
+      "sha256": "00549743405779e6f69385217f03e2cda0137d0b868ee44494cd640c3f5d7956"
     },
     {
       "path": "amiga_reversing/disasm/callback_slot_report.py",
@@ -2443,13 +2443,13 @@
     },
     {
       "path": "src/platform_file_lib.c",
-      "size": 815976,
-      "sha256": "1008e054b6b2b3349c46a84c34ef88fd60c6b59385995efb86b0173443ec5117"
+      "size": 820043,
+      "sha256": "2157e2451a41301c9c07809de6ecc7810e327d24e8d41ce0a5e926bdc83cd280"
     },
     {
       "path": "src/platform_file_lib.h",
-      "size": 23436,
-      "sha256": "bf816fc4aee5039584ae28ae7f4ea7dc898e7afd20060de7a60541be8988a223"
+      "size": 23848,
+      "sha256": "0166a83bdecf73116a9b735c5b0e1dfed40ccb136d990573b5e35734968b8431"
     },
     {
       "path": "src/platform_file_platform.c",
@@ -2803,8 +2803,8 @@
     },
     {
       "path": "src/test_m68k_ir.c",
-      "size": 2077113,
-      "sha256": "80ebb6d2b48b5c90f53f51abd9585f7fe5dc2fb2d2392965aa38a1b14a66c517"
+      "size": 2077504,
+      "sha256": "31284008010c86c630bc27fe41b9e04a14bacc21a21a081e41db86357049fd78"
     },
     {
       "path": "src/test_m68k_parse_util.c",
@@ -3110,6 +3110,11 @@
       "path": "src/util_arena.h",
       "size": 2785,
       "sha256": "38ac738f5f8048ade383ce26414eb2353e72e994ae000691da3c861954e73a1c"
+    },
+    {
+      "path": "tests/test_comment_projection.py",
+      "size": 8294,
+      "sha256": "de0068ba5896deaaec4fa9f5f4b9bb61e64f56fc40c53a2c70c6914d1ecf2b9b"
     },
     {
       "path": "tests/test_copperline_checkpoint.py",
