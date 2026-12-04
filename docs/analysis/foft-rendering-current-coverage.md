@@ -609,3 +609,15 @@ not close the signed-negative transition, later model setup or line callback.
 The prior 1,200-frame negative remains intact. One cold run uses normal English
 input, explicit visit/frame/wall limits and no state edits; unchanged source,
 assets, build receipts and target export are reused without new gates.
+
+
+### Natural title threshold, model writer and hidden fifth row
+
+The [threshold case](foft-title-depth-threshold-line.md) reaches depth-3 on
+completed pass401, observes the phase clear and actual29AA6 model store, then
+the first four-row draw prefix. It corrects the prior row3 attribution: five
+physical rows are initialized, the line model is in row4, and the initial live
+count4 excludes it. The copy-flag/count-five admission and its row0 local-Z>900
+setter are the next concrete gate. Callback entry was not seen in128frames;
+line/return phases remain unexecuted. No source, assets or byte-proof revision
+changes; no unchanged builds or placements were rerun.

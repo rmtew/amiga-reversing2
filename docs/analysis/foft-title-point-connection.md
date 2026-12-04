@@ -8,15 +8,17 @@ There is no new runtime observation.
 
 ## Entry and caller
 
-`TitleExpandingRoundFrame` initializes four category-6 state rows and assigns
-`$29AA6` to row 3's model+16 field, then writes live state count four. The known
+`TitleExpandingRoundFrame` initializes five category-6 state rows and assigns
+`$29AA6` to physical row 4's model+16 field, then writes live state count four.
+The initial builder therefore excludes the connection row. The earlier row-3
+attribution is corrected by the [natural threshold case](foft-title-depth-threshold-line.md). The known
 packed builder copies that model field to packed view+6, which the near draw
 arm reloads for its indirect call. This supplies a reviewed static entry, not
 proof that this row is naturally selected or survives culling in a particular run.
 
 In `TitleRoundObjectFrame`, the copy flag at `$2CEB0` controls an additional count
-increment and a copy of row 0's local XYZ to row 4. That arm does not initialize
-all of row 4. The frame then builds packed views, saves the pre-cull render count,
+increment and a copy of row 0's local XYZ to row 4. That per-frame copy changes
+only XYZ; the initializer already supplied row 4's other fields and model. The frame then builds packed views, saves the pre-cull render count,
 culls, conditionally copies the point inputs, and invokes the shared depth draw.
 Do not infer a fixed four/five-row count, valid selected row or balanced increment
 from those instructions alone.

@@ -122,7 +122,7 @@
   },
   "caller": {
     "initializer": "TitleExpandingRoundFrame",
-    "model_state_row": 3,
+    "model_state_row": 4,
     "initial_assigned_count": 4,
     "category": 6,
     "frame": "TitleRoundObjectFrame",
@@ -134,7 +134,8 @@
       12,
       24
     ],
-    "global_index_or_count_invariant": false
+    "global_index_or_count_invariant": false,
+    "initialized_physical_rows": 5
   },
   "workflow": {
     "reviewed_source_points": 7,
@@ -203,5 +204,14 @@
     "pre_edit_artifacts_reused": true,
     "independent_final_seconds": 484.3812114940083,
     "new_benchmark_runs": 0
-  }
+  },
+  "corrections": [
+    {
+      "field": "caller.model_state_row",
+      "previous_value": 3,
+      "corrected_value": 4,
+      "reason": "Five physical20-byte rows are initialized; live count is four. Runtime writerA1=4E868, state base4E818; offset80 identifies row4. Initial four packed rows exclude it. Existing byte/build receipts and prior private journal history are unchanged.",
+      "evidence": "foft-title-depth-threshold-line.json"
+    }
+  ]
 }

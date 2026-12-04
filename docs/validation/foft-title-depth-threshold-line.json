@@ -1,0 +1,432 @@
+{
+  "schema": "foft-title-depth-threshold-line-v1",
+  "executed_analysis_commit": "b4064644e66a7a6a1c920e334bae0cfe99c4dcfd",
+  "member_revision": "e2e1ce3cb2ca3839f8a0389150e345d105648f6af8da12a2cfd59bfcfd9d608d",
+  "scenario": "runtime/scenarios/foft-original-title-depth-threshold-line.json",
+  "scenario_sha256": "f8ce828ba9efb5e13fe1690b5bdc6061a5b2e8167057db0f32818d9ef7fb6755",
+  "backend": "Copperline 1.3.0",
+  "backend_sha256": "5020fe4c72fea47020964605622ff8cf4c423a54117ab850783968a0c03512b5",
+  "machine_profile": "a500ocs_512k",
+  "media_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+  "rom_sha256": "1d68ba18412501d2a4b307a0a632b94a50b839c2c7c5ff2df6de2c38b99a921f",
+  "execution_origin": "original_media_cold_boot",
+  "loaded_members_byte_exact": true,
+  "normal_input": "key1 English selection and release only",
+  "preflight": {
+    "qualifying_initial_depth": 1200,
+    "qualifying_after_three_passes": 1191,
+    "next_visit_departure_verified_in_runner": true,
+    "additional_completed_pass_goal": 398,
+    "predicted_total_pass": 401,
+    "predicted_word_at_goal": "fffd",
+    "goal": "WORD sign bit set at actual BPL",
+    "visit_bound": 398,
+    "frame_budget": 3600,
+    "frame_budget_role": "finite allowance, not a proved per-frame rate; observed3passes/14frames, allowance9frames per remaining pass plus18",
+    "wall_seconds": 120,
+    "expansion_model_writer_frame_bound": 600,
+    "expansion_bound_basis": "Finite600-frame model-store allowance after the signed scale>65 stage. Setup writes LONG1 at record+22 (high WORD0); do not call this initial WORD1 or guarantee a frame/iteration rate.",
+    "all_capture_goal_occurrence_frame_launch_checks": true,
+    "transition_instruction_bytes_checked": true,
+    "media_rom_backend_hashes_checked": true,
+    "state_edits": false,
+    "model_phases_only_after_goal_and_phase_clear": true,
+    "phase_count": 23,
+    "all_phase_wait_seconds_checked_1_120": true,
+    "earlier_cli_wait_refusal_before_native_or_boot": true,
+    "expansion_initial_word_correction_before_publication": true
+  },
+  "result": {
+    "status": "incomplete",
+    "revision": "e2e1ce3cb2ca3839f8a0389150e345d105648f6af8da12a2cfd59bfcfd9d608d",
+    "guest_memory_writes": 0,
+    "guest_register_writes": 0,
+    "phases": [
+      {
+        "name": "keyboard_wait",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x00000974",
+        "frame": 2119
+      },
+      {
+        "name": "english_selected",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x00000982",
+        "frame": 2119
+      },
+      {
+        "name": "main_frame",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x00000aa0",
+        "frame": 2220
+      },
+      {
+        "name": "title_map_stage",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bcf8",
+        "frame": 2221,
+        "capture": {
+          "depth": [
+            1200
+          ],
+          "sr": 8200,
+          "title_phase_word_at_2cf00": [
+            -1
+          ]
+        }
+      },
+      {
+        "name": "title_map_call",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bcfe",
+        "frame": 2221,
+        "capture": {
+          "depth": [
+            1200
+          ],
+          "sr": 8212,
+          "title_phase_word_at_2cf00": [
+            -1
+          ]
+        }
+      },
+      {
+        "name": "three_completed_map_passes",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bd04",
+        "occurrences_requested": 3,
+        "occurrences_observed": 3,
+        "frame": 2235,
+        "first_capture": {
+          "depth": [
+            1200
+          ],
+          "sr": 8200,
+          "title_phase_word_at_2cf00": [
+            -1
+          ]
+        },
+        "capture": {
+          "depth": [
+            1194
+          ],
+          "sr": 8200,
+          "title_phase_word_at_2cf00": [
+            -1
+          ]
+        }
+      },
+      {
+        "name": "depth_subtract_before",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bd0a",
+        "frame": 2235,
+        "capture": {
+          "depth": [
+            1194
+          ],
+          "sr": 8208,
+          "title_phase_word_at_2cf00": [
+            -1
+          ]
+        }
+      },
+      {
+        "name": "depth_branch_after",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bd10",
+        "frame": 2235,
+        "capture": {
+          "depth": [
+            1191
+          ],
+          "sr": 8192,
+          "title_phase_word_at_2cf00": [
+            -1
+          ]
+        }
+      },
+      {
+        "name": "signed_depth_transition",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bd10",
+        "occurrences_requested": 398,
+        "occurrences_observed": 398,
+        "frame": 4547,
+        "first_capture": {
+          "depth": [
+            1188
+          ],
+          "sr": 8192,
+          "title_phase_word_at_2cf00": [
+            -1
+          ]
+        },
+        "capture": {
+          "depth": [
+            -3
+          ],
+          "sr": 8217,
+          "title_phase_word_at_2cf00": [
+            -1
+          ]
+        }
+      },
+      {
+        "name": "transition_phase_clear",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bd1a",
+        "frame": 4547,
+        "capture": {
+          "depth": [
+            -3
+          ],
+          "sr": 8212,
+          "title_phase_word_at_2cf00": [
+            0
+          ]
+        }
+      },
+      {
+        "name": "model_store_before",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bf66",
+        "frame": 4814,
+        "capture": {
+          "copy_flag_and_offset": [
+            0,
+            0
+          ],
+          "live_count": [
+            11
+          ],
+          "saved_render_count": [
+            0
+          ],
+          "saved_xyz_words": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "name": "model_store_after",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002bf6e",
+        "frame": 4814,
+        "capture": {
+          "copy_flag_and_offset": [
+            0,
+            0
+          ],
+          "live_count": [
+            11
+          ],
+          "saved_render_count": [
+            0
+          ],
+          "saved_xyz_words": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "name": "first_title_draw_context",
+        "status": "hit",
+        "termination": "breakpoint_hit",
+        "pc": "0x0002c046",
+        "frame": 4819,
+        "capture": {
+          "copy_flag_and_offset": [
+            0,
+            0
+          ],
+          "live_count": [
+            4
+          ],
+          "saved_render_count": [
+            4
+          ],
+          "saved_xyz_words": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "name": "connection_entry",
+        "status": "not_hit",
+        "termination": "frame_budget_exhausted",
+        "pc": "0x000100b4",
+        "frame": 4947,
+        "diagnostic_capture": {
+          "copy_flag_and_offset": [
+            0,
+            0
+          ],
+          "live_count": [
+            4
+          ],
+          "saved_render_count": [
+            4
+          ],
+          "saved_xyz_words": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "sr": 8200
+        }
+      }
+    ]
+  },
+  "observed_milestones": {
+    "additional_branch_visits": 398,
+    "total_completed_passes": 401,
+    "depth_word_at_goal": -3,
+    "goal_frame": 4547,
+    "n_flag_at_goal": true,
+    "phase_clear_observed": true,
+    "model_store_frame": 4814,
+    "model_row_index": 4,
+    "state_base_runtime": 321560,
+    "model_row_runtime": 321640,
+    "model_field_runtime": 321656,
+    "model_value_runtime": 170662,
+    "first_draw_context_frame": 4819,
+    "first_draw_live_and_saved_count": 4,
+    "first_draw_views": [
+      {
+        "row": 0,
+        "xyz": [
+          49,
+          49,
+          -35
+        ],
+        "model_runtime": 145288,
+        "state_byte_offset": 0
+      },
+      {
+        "row": 1,
+        "xyz": [
+          99,
+          19,
+          -335
+        ],
+        "model_runtime": 131570,
+        "state_byte_offset": 20
+      },
+      {
+        "row": 2,
+        "xyz": [
+          199,
+          69,
+          -335
+        ],
+        "model_runtime": 131570,
+        "state_byte_offset": 40
+      },
+      {
+        "row": 3,
+        "xyz": [
+          299,
+          19,
+          -335
+        ],
+        "model_runtime": 131570,
+        "state_byte_offset": 60
+      }
+    ],
+    "callback_not_observed_frames": 128,
+    "callback_last_pc_runtime": 65716,
+    "callback_last_pc_source_offset": 63668,
+    "callback_last_return_runtime": 65244,
+    "negative_stop_frame": 4947,
+    "later_callback_phase_observations": 0
+  },
+  "source_correction": {
+    "previous_row_index": 3,
+    "correct_row_index": 4,
+    "initialized_physical_rows": 5,
+    "initial_live_count": 4,
+    "normal_first_builder_prefix_rows": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "copy_flag_runtime": 183984,
+    "copy_flag_effect": "increment live count; copy row0 XYZ to already initialized physical row4",
+    "first_local_z_load_runtime": 180370,
+    "first_local_z_compare_runtime": 180374,
+    "signed_threshold": 900,
+    "copy_flag_set_runtime": 180386,
+    "predicate_observed": false,
+    "global_count_balance_or_point_freshness": false,
+    "prior_source_journals_rewritten": false
+  },
+  "scope": {
+    "natural_depth_threshold_and_phase_transition": true,
+    "model_writer": true,
+    "connection_callback_or_line_call": false,
+    "visibility": false,
+    "source_built_media_runtime_parity": false
+  },
+  "unchanged_reconstruction": {
+    "baseline_receipt_id": "44b732dd78c6dded634412ef44ef8321846050ee4e9eb9a34d1eeb85caa73cd2",
+    "source_package_sha256": "ff68c2adefc6050e7ea88601cc47b082bbda47383321b0ff04bed904026d45ad",
+    "native_vasm_and_five_placements_not_repeated": true,
+    "assets_unchanged": 37,
+    "new_native_vasm_gate_calls": 0,
+    "new_disk_gate_calls": 0,
+    "new_source_export": false
+  },
+  "timing": {
+    "wall_seconds": 648.1616629359924,
+    "start_epoch": 1796403852.562215,
+    "end_epoch": 1796404500.723823,
+    "exit_code": 1,
+    "compiled_scenario_written_seconds_after_start": 520.6202208995819,
+    "boundary_note": "CLI start to compiled-file write includes native preparation, input/owner setup and compilation; not a pure native CPU timer"
+  },
+  "earlier_wait_admission_refusal": {
+    "seconds": 5.676494680999895,
+    "reason": "source-row wait180 exceeded1..120",
+    "native_preparation_started": false,
+    "emulator_launched": false
+  },
+  "actual_cold_runs": 1,
+  "known_baseline_tests_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ],
+  "next_exact_observation": "From a qualified title stop, observe row0 localZ at2C096 and the conditional copy-flag set2C0A2; then count5 builder inclusion of physical row4 before draw. Do not just extend a callback wait."
+}
