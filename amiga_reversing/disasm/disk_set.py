@@ -889,7 +889,13 @@ class DiskSet:
                     + ": "
                     + ", ".join(changed)
                 )
-            results[member] = {"files": len(files), "whole_source_package_exact": True}
+            from .disk_member_artifacts import native_profile_for_source
+            results[member] = {
+                "files": len(files), "whole_source_package_exact": True,
+                "native_profile": native_profile_for_source(
+                    profile, source, metadata, self.project_root
+                ),
+            }
         return results
 
     def _private_build_output(self, output):

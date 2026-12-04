@@ -5,6 +5,7 @@ No artifact or proof is persisted here; authentication still precedes borrowing.
 """
 
 import json
+import math
 import time
 
 from .behaviour_validation import LoadedSource
@@ -15,6 +16,48 @@ from contextvars import ContextVar
 
 _SCOPE = ContextVar("disk_member_artifact_scope", default=None)
 _MUTATIONS = {"interpret", "interpret_batch", "rollback", "regenerate", "review"}
+
+
+def native_profile_for_source(profile, source, metadata, project_root):
+    """Retain existing native measurements, never paths or a verification verdict.
+
+    C phase timers are CPU-clock seconds and may overlap/nest. This describes
+    the artifact construction, not work repeated by a later cache hit.
+    """
+    from .c_backend import native_backend_identity
+    from .disk_codecs import digest
+
+    def numbers(value):
+        if not isinstance(value, dict):
+            return {}
+        return {
+            key: item
+            for key, item in value.items()
+            if isinstance(key, str)
+            and (type(item) is int or (type(item) is float and math.isfinite(item)))
+        }
+
+    facts = numbers(profile.get("facts_v2"))
+    return {
+        "available": bool(facts),
+        "clock": "native_cpu_clock_seconds_nested",
+        "coverage": "existing_counters_not_complete_partition",
+        "facts_v2": facts,
+        "timing": numbers(profile.get("timing")),
+        "inputs": {
+            "source_sha256": digest(source.read_bytes()),
+            "metadata_sha256": digest(metadata.read_bytes()),
+            "backend_sha256": native_backend_identity(project_root)["sha256"],
+        },
+    }
+
+
+def record_candidate_native_profile(member, profile, source, metadata, project_root):
+    scope = _SCOPE.get()
+    if scope is not None:
+        scope[1].setdefault("candidate_native_profiles", {})[member] = (
+            native_profile_for_source(profile, source, metadata, project_root)
+        )
 
 
 def member_project_prefix(root):
@@ -122,6 +165,9 @@ def prepare_member_artifact(
             "authentication_seconds": authenticated_seconds,
             "identity_seconds": identity_seconds,
             "native_preparation_seconds": time.perf_counter() - started,
+            "artifact_construction_profile": native_profile_for_source(
+                artifact.summary_payload()[1], source, metadata, owner.project_root
+            ),
         }
     )
     return _BorrowedArtifact(artifact)

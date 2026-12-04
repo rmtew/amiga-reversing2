@@ -890,6 +890,12 @@ def _member_packages(owner, changed, source):
             )
             if facts_v2_source_refused(profile):
                 raise ValueError("member edit source projection refused")
+            from .disk_member_artifacts import record_candidate_native_profile
+            record_candidate_native_profile(
+                name, profile, source[name] if changed == "*" else source,
+                file_at(owner.root, member["analysis"]["metadata"]["path"]),
+                owner.project_root,
+            )
             payload = {
                 "filename": member["source"],
                 "source_text": text,

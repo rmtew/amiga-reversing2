@@ -147,6 +147,9 @@ def test_identity_changes_cannot_borrow_old_artifact(tmp_path, monkeypatch):
     class Artifact:
         closed = False
 
+        def summary_payload(self):
+            return {}, {}
+
         def close(self):
             self.closed = True
 

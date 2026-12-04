@@ -177,3 +177,11 @@ For audited examples/tests and remaining implementation work, read
 [the capability audit](references/capabilities.md) and
 [examples](references/examples.md). Do not treat documentation or a synthetic
 fixture as evidence that a particular game run completed.
+
+When native preparation dominates a short experiment, retain the existing numeric
+profile and input identities rather than repeat an unchanged run for timing.
+Separate wall time from nested CPU-clock counters; they may omit entire proof
+loops, and `decode_seconds` can measure section setup rather than instruction
+decoding. Reuse only an exact resident artifact or a dependency-proved phase
+product. Keep changed-candidate checks and independent final verification distinct.
+See the measured [native-stage finding](../../../docs/analysis/native-analysis-stage-profile.md).
