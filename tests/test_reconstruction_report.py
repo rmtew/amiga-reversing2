@@ -131,6 +131,15 @@ def _history_point(c, unknown=12, *, comparable=True, date=None, layout=10):
         publication_date=date,
         metrics={"payload.unclassified_bytes": unknown},
         comparison={"comparable": comparable},
+        export_partition=None
+        if layout is None
+        else dict(
+            owner_bytes=100,
+            unclassified=unknown,
+            recognized=100 - unknown - 20 - layout,
+            structure=layout,
+            assets=20,
+        ),
         evidence=dict(
             owner_bytes=100,
             unclassified_bytes=unknown,
@@ -235,16 +244,17 @@ def test_history_distinguishes_record_progress_from_unchanged_classification():
         dict(
             analysis_commit=c * 40,
             evidence=e,
+            export_partition={"owner_bytes": 24, **partition},
             metrics={"payload.unclassified_bytes": 8},
             comparison=dict(comparable=True),
         )
-        for c, e in [("a", a), ("b", b)]
+        for c, e, partition in [("a", a, before["totals"]), ("b", b, after["totals"])]
     ]
     svg = ET.fromstring(r.history_svg(points))
     paths = svg.findall("{http://www.w3.org/2000/svg}path")
     layout = next(p for p in paths if p.attrib["data-series"] == "layout")
     classified = next(p for p in paths if p.attrib["data-series"] == "classified")
-    assert layout.attrib["d"] == "M72.00,298.00L1040.00,298.00"
+    assert layout.attrib["d"] == "M72.00,298.00L1040.00,256.33"
     assert classified.attrib["d"] == "M72.00,131.33L1040.00,131.33"
     assert "reviewed source bytes are unavailable" in r.history_svg(points)
 
@@ -263,9 +273,7 @@ def test_history_uses_recorded_date_distances_and_does_not_bridge_missing_series
     text = r.history_svg(points)
     svg = ET.fromstring(text)
     paths = svg.findall("{http://www.w3.org/2000/svg}path")
-    assert [
-        p.attrib["d"] for p in paths if p.attrib["data-series"] == "classified"
-    ] == ["M72.00,78.00L314.00,78.00", "M314.00,78.00L1040.00,78.00"]
+    assert not paths  # Missing exact partition is unavailable for every series.
     assert not any(p.attrib["data-series"] == "layout" for p in paths)
     assert not any(
         p.attrib["data-band"] == "layout"
@@ -338,6 +346,9 @@ def test_export_history_joins_exact_revision_payload_and_metric_identity(tmp_pat
             }
         },
     )
+    old["decoded"]["main"].update(
+        size=100, totals=dict(unclassified=12, recognized=58, structure=10, assets=20)
+    )
     path.write_text(json.dumps(old))
     git("add", ".")
     git("commit", "-m", "Fixture export")
@@ -366,6 +377,9 @@ def test_export_history_joins_exact_revision_payload_and_metric_identity(tmp_pat
     assert summary["history"][0]["export_commit"] == commit
     assert summary["history"][0]["export_commit_time_utc"].endswith("Z")
     assert summary["history"][0]["export_source_package_sha256"] == "b" * 64
+    assert summary["history"][0]["export_partition"] == dict(
+        owner_bytes=100, unclassified=12, recognized=58, structure=10, assets=20
+    )
     assert all(p["export_commit_time_utc"] is None for p in summary["history"][1:])
     for a, b in zip(before["history"], summary["history"]):
         assert a == {k: v for k, v in b.items() if not k.startswith("export_")}
@@ -374,22 +388,39 @@ def test_export_history_joins_exact_revision_payload_and_metric_identity(tmp_pat
     bind_export_history(summary, repo)
     assert summary["history"][0]["export_commit"] == commit
 
+    legacy = copy.deepcopy(old)
+    legacy["revision"] = "f" * 64
+    legacy["decoded"]["main"]["identity"]["source_version"] = "f" * 64
+    legacy["decoded"]["main"].pop("totals")
+    legacy["decoded"]["main"].pop("size")
+    path.write_text(json.dumps(legacy))
+    git("add", ".")
+    git("commit", "-m", "Legacy export")
+    unavailable = {
+        "history": [
+            dict(
+                revision=legacy["revision"],
+                identity=legacy["decoded"]["main"]["identity"],
+            )
+        ]
+    }
+    bind_export_history(unavailable, repo)
+    assert unavailable["history"][0]["export_commit"] is not None
+    assert unavailable["history"][0]["export_partition"] is None
+
 
 def test_history_refuses_overlapping_or_wrong_owner_bands():
     import copy
 
-    for key, value in [
-        ("classified_bytes", 101),
-        ("intentional_asset_bytes", 99),
-        ("supported_record_layout_bytes", 90),
-    ]:
+    for key, value in [("unclassified", -1), ("assets", 99), ("structure", 90)]:
         point = copy.deepcopy(_history_point("a"))
-        point["evidence"][key] = value
+        point["export_partition"][key] = value
         with pytest.raises(ValueError, match="conserve"):
             r.history_svg([point])
     before = _history_point("a")
     after = _history_point("b")
-    after["evidence"].update(owner_bytes=200, classified_bytes=188)
+    after["export_partition"]["owner_bytes"] = 200
+    after["export_partition"]["recognized"] += 100
     assert "<path" not in r.history_svg([before, after])
     assert "unavailable" in r.history_svg(
         [dict(analysis_commit="a" * 40, metrics={"payload.unclassified_bytes": 12})]
@@ -417,22 +448,34 @@ def test_history_bands_share_cumulative_boundaries_and_conserve_owner():
     assert all("fill-opacity" in p.attrib for p in polygons) and "<circle" not in text
 
 
-def test_history_minimum_bands_do_not_assume_unknown_disjoint_from_layout_or_assets():
+def test_history_uses_exact_partition_not_estimates_from_raw_evidence():
     from xml.etree import ElementTree as ET
 
     points = [_history_point("a", 12, layout=20), _history_point("b", 12, layout=30)]
+    points[0]["evidence"]["classified_bytes"] = 999  # Not the chart's authority.
     svg = ET.fromstring(r.history_svg(points))
     layout = next(
         p
         for p in svg.findall("{http://www.w3.org/2000/svg}path")
         if p.attrib["data-series"] == "layout"
     )
-    assert layout.attrib["d"] == "M72.00,278.00L1040.00,253.00"
-    # These raw subsets can intersect native unknown; only their minima count.
-    q = _history_point("c", 80, layout=40)
-    q["evidence"]["intentional_asset_bytes"] = 50
-    text = r.history_svg([q])
-    assert (
-        "Minimum bands = max(0" in text
-        and "remaining classified composition is unmeasured" in text
+    assert layout.attrib["d"] == "M72.00,248.00L1040.00,223.00"
+    del points[0]["export_partition"]
+    assert "<path" not in r.history_svg(points)
+
+
+def test_exact_asset_band_stays_constant_when_classification_changes():
+    from xml.etree import ElementTree as ET
+
+    svg = ET.fromstring(
+        r.history_svg(
+            [_history_point("a", 20, layout=10), _history_point("b", 10, layout=20)]
+        )
     )
+    band = next(
+        p
+        for p in svg.findall("{http://www.w3.org/2000/svg}polygon")
+        if p.attrib["data-band"] == "assets"
+    )
+    pts = [tuple(map(float, v.split(","))) for v in band.attrib["points"].split()]
+    assert pts[0][1] - pts[3][1] == pts[1][1] - pts[2][1] == 50

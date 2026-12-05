@@ -482,7 +482,7 @@ def write_report(output, summary):
             "",
             "Primitive-only versus semantically complete data is not an exported native measure. The maps' record-layout subset is narrower and does not turn the other data into proven primitive-only semantics.",
             "",
-            "The history chart uses one fixed Main-owner scale and cumulative boundary lines. Historical map subsets may intersect native unknown, so the layout and asset bands are conservative classified-intersection minima: max(0, subset bytes minus all native unknown). Remaining classified composition is unmeasured; the unknown band is exact. These disjoint minimum bands are not the raw totals in the table. Layout extents can include unnamed gaps; field-level semantic and reviewed-source byte coverage are unavailable. Classified = owner payload minus native unknown, including the layout and asset subsets; raw totals are not added together. When bound, UTC export commit times supply elapsed spacing and pending times stay unplaced until a later normal publication; otherwise the axis labels its date/order fallback. Identity breaks remain gaps.",
+            "The history chart uses one fixed Main-owner scale and cumulative boundary lines over the exact disjoint Unclassified / Recognized / Record layout / Assets partition in each matched committed export. Missing or mismatched partitions stay unavailable, rather than being estimated from overlapping raw measures. Layout extents can include unnamed gaps; field-level semantic and reviewed-source byte coverage are unavailable. Classified = owner payload minus native unknown, including the layout and asset subsets; raw totals are not added together. When bound, UTC export commit times supply elapsed spacing and pending times stay unplaced until a later normal publication; otherwise the axis labels its date/order fallback. Identity breaks remain gaps.",
             "",
             "| Publication / date | Unclassified B | Classified B | Record-layout B | Asset B | Comparison |",
             "|---|---:|---:|---:|---:|---|",
@@ -557,7 +557,7 @@ def history_svg(points):
         raise ValueError("history requires UTC export commit times")
     known = [d for d in parsed if d is not None]
     elapsed = bool(known) and min(known) != max(known)
-    owners = [p.get("evidence", {}).get("owner_bytes") for p in points]
+    owners = [(p.get("export_partition") or {}).get("owner_bytes") for p in points]
     total = next((v for v in reversed(owners) if type(v) is int and v > 0), None)
     left, right, top, bottom = 72, 1040, 48, 298
 
@@ -577,40 +577,27 @@ def history_svg(points):
 
     values = []
     for p, owner in zip(points, owners):
-        e = p.get("evidence", {})
-        u = e.get(
-            "unclassified_bytes", p.get("metrics", {}).get("payload.unclassified_bytes")
-        )
-        c, a, r = (
-            e.get("classified_bytes"),
-            e.get("intentional_asset_bytes"),
-            e.get("supported_record_layout_bytes"),
-        )
-        valid = (
-            total is not None and owner == total and type(u) is int and type(c) is int
-        )
-        if valid and (
-            u < 0
-            or c < 0
-            or u + c != total
-            or (a is not None and (type(a) is not int or not 0 <= a <= total))
-            or (
-                r is not None and (type(r) is not int or not 0 <= r <= total - (a or 0))
-            )
+        part = p.get("export_partition") or {}
+        keys = ("unclassified", "recognized", "structure", "assets")
+        if not part or not all(k in part for k in keys):
+            values.append(None)
+            continue
+        if (
+            type(owner) is not int
+            or owner <= 0
+            or any(type(part[k]) is not int or part[k] < 0 for k in keys)
+            or sum(part[k] for k in keys) != owner
         ):
             raise ValueError(
                 "history byte bands must conserve the owner without overlap"
             )
-        # Map subsets are disjoint, but historical native-unknown intersections
-        # were not retained. Subtract ALL unknown from each subset: guaranteed
-        # disjoint classified minima, never an invented exact intersection.
         values.append(
             dict(
-                classified=c,
-                assets=None if a is None else max(0, a - u),
-                layout=None if r is None else max(0, r - u),
+                classified=owner - part["unclassified"],
+                assets=part["assets"],
+                layout=part["structure"],
             )
-            if valid
+            if owner == total
             else None
         )
     rows = [
@@ -631,13 +618,13 @@ def history_svg(points):
                 f'<text x="18" y="{yy + 4:.2f}">{percent}%</text>',
             ]
     defs = [
-        ("layout", "Minimum layout/native-classified intersection", "#14866f"),
+        ("layout", "Supported layout spans", "#14866f"),
         (
             "classified",
-            "All native classified bytes (includes assets/layout)",
+            "All map-classified bytes (includes assets/layout)",
             "#1675c7",
         ),
-        ("nonasset", "Classified outside minimum asset band", "#68798b"),
+        ("nonasset", "Classified excluding intentional assets", "#68798b"),
     ]
     for i, v in enumerate(values):
         if v is None or (timed and parsed[i] is None):
@@ -736,8 +723,8 @@ def history_svg(points):
             f'<text x="50" y="{yy}">{escape(title)} (B)</text>',
         ]
     rows += [
-        '<text x="12" y="427">Minimum bands = max(0, map-subset bytes minus all native unknown); remaining classified composition is unmeasured.</text>',
-        '<rect x="14" y="397" width="28" height="10" fill="#999999" fill-opacity=".3"/><text x="50" y="407">Neutral bands: minimum asset/classified intersection; exact unknown above classified. No double count.</text>',
+        '<text x="12" y="427">Exact disjoint bands come from matching pinned exports; missing partitions are unavailable, never estimated.</text>',
+        '<rect x="14" y="397" width="28" height="10" fill="#999999" fill-opacity=".3"/><text x="50" y="407">Neutral bands: intentional assets; unknown above classified. No bytes counted twice.</text>',
         '<text x="12" y="447">Layout spans may include unnamed gaps: field-level semantic coverage and reviewed source bytes are unavailable.</text>',
         f'<text x="12" y="467">X: {"elapsed UTC export commit time" if timed else "publication dates" if elapsed else "revision order (date spacing unavailable or same day)"}. Identity/missing-evidence breaks are not interpolated.</text>',
         f'<text x="12" y="487">{sum(d is None for d in parsed)} export time(s) pending; unplaced points stay in the table. Release proof and runtime proof are separate.</text>'

@@ -181,29 +181,67 @@ def bind_export_history(summary, repository):
 
     def git(*args):
         return subprocess.check_output(
-            ["git", "--no-replace-objects", "-C", str(repository), *args], text=True)
+            ["git", "--no-replace-objects", "-C", str(repository), *args], text=True
+        )
 
     path = "foft-sps0613/reports/summary.json"
     recorded = []
-    for commit in git("log", "--reverse", "--format=%H", "HEAD", "--", path).splitlines():
+    for commit in git(
+        "log", "--reverse", "--format=%H", "HEAD", "--", path
+    ).splitlines():
         old = json.loads(git("show", f"{commit}:{path}"))
         if old.get("schema") != "reconstruction-publication-map/v1":
             continue
-        identity = old.get('decoded', {}).get('main', {}).get('identity', {})
-        if (old.get('revision') != identity.get('source_version')
-                or not isinstance(identity.get('payload_sha256'), str)):
+        identity = old.get("decoded", {}).get("main", {}).get("identity", {})
+        if old.get("revision") != identity.get("source_version") or not isinstance(
+            identity.get("payload_sha256"), str
+        ):
             continue
-        stamp = datetime.fromisoformat(git("show", "-s", "--format=%cI", commit).strip())
+        stamp = datetime.fromisoformat(
+            git("show", "-s", "--format=%cI", commit).strip()
+        )
         if stamp.tzinfo is None:
             raise ValueError("export commit requires an explicit time zone")
-        recorded.append((old, commit, stamp.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")))
+        recorded.append(
+            (
+                old,
+                commit,
+                stamp.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+            )
+        )
     for point in summary["history"]:
-        match = next(((old, commit, stamp) for old, commit, stamp in recorded
-            if old["revision"] == point["revision"]
-            and old["decoded"]["main"]["identity"] == point["identity"]), None)
+        match = next(
+            (
+                (old, commit, stamp)
+                for old, commit, stamp in recorded
+                if old["revision"] == point["revision"]
+                and old["decoded"]["main"]["identity"] == point["identity"]
+            ),
+            None,
+        )
         point["export_commit"] = match[1] if match else None
         point["export_commit_time_utc"] = match[2] if match else None
-        point["export_source_package_sha256"] = match[0]["source_package_sha256"] if match else None
+        point["export_source_package_sha256"] = (
+            match[0]["source_package_sha256"] if match else None
+        )
+        point["export_partition"] = None
+        if match:
+            member = match[0]["decoded"]["main"]
+            totals = member.get("totals", {})
+            keys = ("unclassified", "recognized", "structure", "assets")
+            size = member.get("size")
+            if type(size) is int and size > 0 and all(k in totals for k in keys):
+                if (
+                    any(type(totals[k]) is not int or totals[k] < 0 for k in keys)
+                    or sum(totals[k] for k in keys) != size
+                ):
+                    raise ValueError(
+                        "committed export partition must conserve its owner"
+                    )
+                point["export_partition"] = {
+                    "owner_bytes": size,
+                    **{k: totals[k] for k in keys},
+                }
 
 
 def main():
@@ -214,8 +252,11 @@ def main():
     p.add_argument("--receipt-url", required=True)
     p.add_argument("--preimage", type=Path)
     p.add_argument("--previous", type=Path)
-    p.add_argument("--export-repository", type=Path,
-                   help="Read prior committed FoFT report identities and UTC export times")
+    p.add_argument(
+        "--export-repository",
+        type=Path,
+        help="Read prior committed FoFT report identities and UTC export times",
+    )
     p.add_argument(
         "--publication-date", help="Recorded ISO date; omitted dates stay unavailable"
     )
