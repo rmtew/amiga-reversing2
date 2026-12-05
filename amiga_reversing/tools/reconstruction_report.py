@@ -9,6 +9,7 @@ from amiga_reversing.disasm.reconstruction_report import (
     POLICY,
     alias_inventory,
     comparable,
+    history_evidence,
     member_report,
     write_report,
 )
@@ -31,8 +32,20 @@ def read_bound(root, record):
 
 
 def export_report(
-    bundle_path, output, *, analysis_commit, receipt_url, preimage=None, previous=None
+    bundle_path,
+    output,
+    *,
+    analysis_commit,
+    receipt_url,
+    preimage=None,
+    previous=None,
+    publication_date=None,
 ):
+    if publication_date is not None:
+        from datetime import date
+
+        if date.fromisoformat(publication_date).isoformat() != publication_date:
+            raise ValueError("canonical ISO publication date required")
     bundle_path = Path(bundle_path)
     root = bundle_path.parent
     bundle = json.loads(bundle_path.read_text())
@@ -97,6 +110,7 @@ def export_report(
     summary = dict(
         schema="reconstruction-publication-map/v1",
         analysis_commit=analysis_commit,
+        publication_date=publication_date,
         revision=bundle["revision"],
         decoded=decoded,
         members=bundle["members"],
@@ -115,8 +129,10 @@ def export_report(
     point = dict(
         revision=bundle["revision"],
         analysis_commit=analysis_commit,
+        publication_date=publication_date,
         identity=decoded["main"]["identity"],
         metrics={k: v["value"] for k, v in decoded["main"]["metrics"].items()},
+        evidence=history_evidence(decoded["main"]),
     )
     history = []
     if previous:
@@ -130,6 +146,12 @@ def export_report(
             or old["revision"] != before["identity"]["revision"]
         ):
             raise ValueError("previous report is not the pinned pre-edit revision")
+        # Only the exact preceding report supplies this point's omitted summary.
+        # Never spread an aggregate across older, unrecorded publications.
+        previous_evidence = history_evidence(old["decoded"]["main"])
+        if history[-1].get("evidence", previous_evidence) != previous_evidence:
+            raise ValueError("previous history evidence differs from its report")
+        history[-1]["evidence"] = previous_evidence
         point["comparison"] = comparable(history[-1]["identity"], point["identity"])
         summary["comparison"] = dict(
             before=old["decoded"]["main"]["metrics"],
@@ -153,6 +175,9 @@ def main():
     p.add_argument("--receipt-url", required=True)
     p.add_argument("--preimage", type=Path)
     p.add_argument("--previous", type=Path)
+    p.add_argument(
+        "--publication-date", help="Recorded ISO date; omitted dates stay unavailable"
+    )
     a = p.parse_args()
     result = export_report(
         a.bundle,
@@ -161,6 +186,7 @@ def main():
         receipt_url=a.receipt_url,
         preimage=a.preimage,
         previous=a.previous,
+        publication_date=a.publication_date,
     )
     print(
         json.dumps(

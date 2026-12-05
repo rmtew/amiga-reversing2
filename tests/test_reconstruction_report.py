@@ -105,6 +105,8 @@ def test_output_relative_links_markers_and_private_fact_filter(tmp_path):
     assert "no comparison line" in (tmp_path / "reports/history.svg").read_text()
     assert json.loads((tmp_path / "reports/summary.json").read_text()) == summary
     assert "/workspace/" not in text
+    assert "| Generic labels |" in text
+    assert "Generic nonlocal labels" not in text
     assert not text.endswith("\n\n")
     assert not (tmp_path / "reports/ranges.md").read_text().endswith("\n\n")
 
@@ -144,3 +146,123 @@ def test_alias_inventory_rejects_duplicate_canonical_identity():
         r.alias_inventory([row, row])
     with pytest.raises(ValueError, match="zero"):
         r.alias_inventory([{**row, "owner_offset": 1}])
+
+
+def test_history_scales_unequal_values_and_keeps_identity_break():
+    from xml.etree import ElementTree as ET
+
+    points = [
+        dict(analysis_commit="a" * 40, metrics={"payload.unclassified_bytes": 10}),
+        dict(
+            analysis_commit="b" * 40,
+            metrics={"payload.unclassified_bytes": 30},
+            comparison=dict(comparable=True),
+        ),
+        dict(
+            analysis_commit="c" * 40,
+            metrics={"payload.unclassified_bytes": 20},
+            comparison=dict(comparable=False, reasons=["changed backend"]),
+        ),
+    ]
+    svg = ET.fromstring(r.history_svg(points))
+    ns = {"svg": "http://www.w3.org/2000/svg"}
+    assert [float(x.attrib["cy"]) for x in svg.findall("svg:circle", ns)] == [
+        68,
+        38,
+        53,
+    ]
+    paths = svg.findall("svg:path", ns)
+    assert len(paths) == 1
+    assert paths[0].attrib["d"] == "M40.00,68.00L360.00,38.00"
+    assert "Value range: 10..30 B" in r.history_svg(points)
+
+
+def test_heatmap_has_visible_swatches_and_tiny_gap_key():
+    fixture = runpy.run_path("tests/test_progress_scorecard.py")
+    analysis, options = fixture["inputs"]()
+    report = r.member_report(
+        analysis, options["metadata"], options["package"], options["identity"]
+    )
+    svg = r.heatmap("fixture", report)
+    for category in r.CATEGORIES:
+        assert r.COLORS[category] in svg
+        assert r.LABELS[category] in svg
+    assert "Corner marker: any unclassified bytes, including tiny gaps" in svg
+    assert "A corner triangle marks any unclassified bytes" in svg
+
+
+def test_history_distinguishes_record_progress_from_unchanged_classification():
+    from xml.etree import ElementTree as ET
+
+    fixture = runpy.run_path("tests/test_progress_scorecard.py")
+    analysis, options = fixture["inputs"]()
+    options["package"]["manifest"]["files"] = options["package"]["manifest"]["files"][
+        :1
+    ]
+    before = r.member_report(
+        analysis, options["metadata"], options["package"], options["identity"]
+    )
+    options["metadata"]["data_block_layouts"] = [
+        dict(
+            source_start=18,
+            source_end=22,
+            elements=[
+                dict(offset=0, width=4, type_binding=dict(binding_kind="custom_struct"))
+            ],
+        )
+    ]
+    after = r.member_report(
+        analysis, options["metadata"], options["package"], options["identity"]
+    )
+    a, b = r.history_evidence(before), r.history_evidence(after)
+    assert a["unclassified_bytes"] == b["unclassified_bytes"] == 8
+    assert a["classified_bytes"] == b["classified_bytes"] == 16
+    assert (a["supported_record_layout_bytes"], b["supported_record_layout_bytes"]) == (
+        0,
+        4,
+    )
+    assert a["intentional_asset_bytes"] == b["intentional_asset_bytes"] == 4
+    assert (
+        a["explicitly_reviewed_source_bytes"]
+        is b["explicitly_reviewed_source_bytes"]
+        is None
+    )
+    points = [
+        dict(
+            analysis_commit=c * 40,
+            evidence=e,
+            metrics={"payload.unclassified_bytes": 8},
+            comparison=dict(comparable=True),
+        )
+        for c, e in [("a", a), ("b", b)]
+    ]
+    svg = ET.fromstring(r.history_svg(points))
+    circles = svg.findall("{http://www.w3.org/2000/svg}circle")
+    ys = [float(c.attrib["cy"]) for c in circles]
+    assert len(ys) == 8 and ys[0] == ys[1] and ys[2] == ys[3] and ys[4] > ys[5]
+    assert "reviewed source bytes: unavailable" in r.history_svg(points)
+
+
+def test_history_uses_recorded_date_distances_and_does_not_bridge_missing_series():
+    from xml.etree import ElementTree as ET
+
+    points = [
+        dict(
+            analysis_commit=c * 40,
+            publication_date=d,
+            metrics={"payload.unclassified_bytes": 10},
+            comparison=dict(comparable=True),
+            evidence=dict(supported_record_layout_bytes=v),
+        )
+        for c, d, v in [
+            ("a", "2026-12-01", 0),
+            ("b", "2026-12-02", None),
+            ("c", "2026-12-05", 4),
+        ]
+    ]
+    svg = ET.fromstring(r.history_svg(points))
+    circles = svg.findall("{http://www.w3.org/2000/svg}circle")
+    assert [float(c.attrib["cx"]) for c in circles[:3]] == [40, 200, 680]
+    paths = svg.findall("{http://www.w3.org/2000/svg}path")
+    assert not any(p.attrib["stroke"] == "#14866f" for p in paths)
+    assert "unavailable" in r.history_svg(points)

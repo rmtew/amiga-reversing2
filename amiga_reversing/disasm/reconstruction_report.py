@@ -232,11 +232,11 @@ def member_report(analysis, metadata, package, identity):
 
 def heatmap(member, report):
     rows = (len(report["tiles"]) + 31) // 32
-    height = 54 + rows * 20
+    height = 106 + rows * 20
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="720" height="{height}" viewBox="0 0 720 {height}" role="img" aria-labelledby="title desc">',
         f'<title id="title">{escape(member)} source evidence map</title>',
-        f'<desc id="desc">Offset-aligned tiles. Stacked byte shares for unclassified, recognized, record layout and assets. Full text ranges are linked from the README.</desc>',
+        f'<desc id="desc">Offset-aligned tiles. Stacked byte shares for unclassified, recognized, record layout and assets. A corner triangle marks any unclassified bytes, even a tiny gap. Full text ranges are linked from the README.</desc>',
         "<style>text{fill:#20232a;font:11px monospace}.border{stroke:#56606d;stroke-width:.5}@media(prefers-color-scheme:dark){text{fill:#e3e7ed}.border{stroke:#c0c7d0}}</style>",
         f'<text x="4" y="14">{escape(member)}: {report["size"]} stored bytes; {report["tiles"][0]["end"]} bytes/tile (last may be partial)</text>',
     ]
@@ -264,6 +264,21 @@ def heatmap(member, report):
         )
         if i % 32 == 0:
             out.append(f'<text x="0" y="{y + 12}">{t["start"]:06X}</text>')
+    legend_y = 44 + rows * 20
+    for i, category in enumerate(CATEGORIES):
+        x = 8 + (i % 2) * 350
+        y = legend_y + (i // 2) * 18
+        out.append(
+            f'<rect class="border" x="{x}" y="{y}" width="12" height="12" fill="{COLORS[category]}"/>'
+        )
+        out.append(f'<text x="{x + 18}" y="{y + 10}">{escape(LABELS[category])}</text>')
+    y = legend_y + 38
+    out.append(
+        f'<path d="M8,{y}h8v8z" fill="#21252d" stroke="#ffffff" stroke-width=".6"/>'
+    )
+    out.append(
+        f'<text x="26" y="{y + 8}">Corner marker: any unclassified bytes, including tiny gaps</text>'
+    )
     out.append("</svg>")
     return "\n".join(out) + "\n"
 
@@ -439,7 +454,7 @@ def write_report(output, summary):
         [
             "## Native publication counts",
             "",
-            "| Member | Unclassified ranges | Unclassified bytes | Blocks with no recorded inbound | Generic nonlocal labels |",
+            "| Member | Unclassified ranges | Unclassified bytes | Blocks with no recorded inbound | Generic labels |",
             "|---|---:|---:|---:|---:|",
         ]
     )
@@ -467,8 +482,10 @@ def write_report(output, summary):
             "",
             "Primitive-only versus semantically complete data is not an exported native measure. The maps' record-layout subset is narrower and does not turn the other data into proven primitive-only semantics.",
             "",
-            "| Publication | Main unclassified bytes | Comparison |",
-            "|---|---:|---|",
+            "History uses bytes: classified = fixed owner payload minus native unknown; intentional assets are shown separately. Record layout is narrower evidence, not complete understanding. Reviewed-source bytes are unavailable. These series overlap and are not summed. Dates appear only when recorded; identity breaks remain gaps.",
+            "",
+            "| Publication / date | Unclassified B | Classified B | Record-layout B | Asset B | Comparison |",
+            "|---|---:|---:|---:|---:|---|",
         ]
     )
     for point in summary.get("history", []):
@@ -479,42 +496,148 @@ def write_report(output, summary):
             else "; ".join(comparison.get("reasons", [])) or "first retained point"
         )
         commit = point["analysis_commit"]
+        evidence = point.get("evidence", {})
+        values = [
+            point["metrics"]["payload.unclassified_bytes"],
+            evidence.get("classified_bytes"),
+            evidence.get("supported_record_layout_bytes"),
+            evidence.get("intentional_asset_bytes"),
+        ]
         readme.append(
-            f"| [{commit[:8]}](https://github.com/rmtew/amiga-reversing2/commit/{commit}) | {point['metrics']['payload.unclassified_bytes']} | {status} |"
+            f"| [{commit[:8]}](https://github.com/rmtew/amiga-reversing2/commit/{commit}) / "
+            + (point.get("publication_date") or "date unavailable")
+            + " | "
+            + " | ".join("unavailable" if x is None else str(x) for x in values)
+            + " | "
+            + status
+            + " |"
         )
     readme.append("")
     (output / "README.md").write_text("\n".join(readme).rstrip() + "\n")
     (reports / "history.svg").write_text(history_svg(summary.get("history", [])))
 
 
+def history_evidence(report):
+    """Existing counts only; naming is not a reviewed-code byte measure."""
+    metric = report["metrics"]["payload.unclassified_bytes"]
+    unknown = metric["value"] if metric["status"] == "measured" else None
+    return dict(
+        owner_bytes=report["size"],
+        unclassified_bytes=unknown,
+        classified_bytes=None if unknown is None else report["size"] - unknown,
+        intentional_asset_bytes=report["totals"]["assets"],
+        supported_record_layout_bytes=report["totals"]["structure"],
+        explicitly_reviewed_source_bytes=None,
+    )
+
+
 def history_svg(points):
-    """A publication timeline; connect points only under exact metric identities."""
-    rows = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="720" height="120" role="img" aria-label="Publication history of native unclassified bytes">',
-        "<style>text{fill:#20232a;font:11px sans-serif}@media(prefers-color-scheme:dark){text{fill:#e3e7ed}}</style>",
-        '<text x="8" y="15">Main native unclassified bytes; breaks mean unavailable/noncomparable evidence</text>',
+    """Separate evidence series, with gaps rather than invented understanding."""
+    from datetime import date
+
+    definitions = [
+        ("unclassified_bytes", "Main native unclassified bytes (B)", "#d65d0e"),
+        (
+            "classified_bytes",
+            "Main classified bytes: owner minus native unknown (B)",
+            "#1675c7",
+        ),
+        (
+            "supported_record_layout_bytes",
+            "Main supported record-layout bytes (B)",
+            "#14866f",
+        ),
+        (
+            "intentional_asset_bytes",
+            "Main intentional asset bytes (B); separate from code understanding",
+            "#878787",
+        ),
     ]
-    if not points:
-        rows.append(
-            '<text x="8" y="50">No qualified history point; no comparison line</text>'
-        )
-    for i, point in enumerate(points):
-        x = 40 + i * (640 / max(1, len(points) - 1))
-        if i and point.get("comparison", {}).get("comparable"):
-            old_x = 40 + (i - 1) * (640 / max(1, len(points) - 1))
-            rows.append(
-                f'<path d="M{old_x:.2f},55H{x:.2f}" stroke="#14866f" fill="none"/>'
+
+    def value(point, key):
+        if key == "unclassified_bytes":
+            return point.get("evidence", {}).get(
+                key, point["metrics"].get("payload.unclassified_bytes")
             )
-        rows.extend(
-            [
-                f'<circle cx="{x:.2f}" cy="55" r="5" fill="#14866f"/>',
-                f'<text x="{max(4, x - 30):.2f}" y="80">{point["metrics"]["payload.unclassified_bytes"]} B</text>',
-                f'<text x="{max(4, x - 30):.2f}" y="98">{escape(point["analysis_commit"][:8])}</text>',
+        return point.get("evidence", {}).get(key)
+
+    series = [
+        (key, title, color, [value(p, key) for p in points])
+        for key, title, color in definitions
+    ]
+    series = [
+        s
+        for s in series
+        if s[0] == "unclassified_bytes" or any(v is not None for v in s[3])
+    ]
+    dates = [p.get("publication_date") for p in points]
+    parsed = [date.fromisoformat(d) if d else None for d in dates]
+    dated = (
+        bool(parsed)
+        and all(d is not None for d in parsed)
+        and min(parsed) != max(parsed)
+    )
+
+    def x(index):
+        if dated:
+            return (
+                40
+                + 640
+                * (parsed[index] - min(parsed)).days
+                / (max(parsed) - min(parsed)).days
+            )
+        return 40 + index * (640 / max(1, len(points) - 1))
+
+    height = 128 * len(series) + 54
+    rows = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="720" height="{height}" role="img" aria-label="Publication history by source evidence level">',
+        "<style>text{fill:#20232a;font:11px sans-serif}@media(prefers-color-scheme:dark){text{fill:#e3e7ed}}</style>",
+    ]
+    for panel, (key, title, color, values) in enumerate(series):
+        top = panel * 128
+        known = [v for v in values if v is not None]
+        low, high = min(known, default=0), max(known, default=0)
+
+        def y(v):
+            return top + (55 if low == high else 68 - 30 * (v - low) / (high - low))
+
+        rows += [
+            f'<text x="8" y="{top + 15}">{escape(title)}</text>',
+            f'<text x="8" y="{top + 29}">Value range: {str(low) + ".." + str(high) + " B" if known else "unavailable"}; identity breaks are not connected</text>',
+        ]
+        if not points:
+            rows.append(
+                f'<text x="8" y="{top + 50}">No qualified history point; no comparison line</text>'
+            )
+        for i, point in enumerate(points):
+            v = values[i]
+            left = max(4, min(620, x(i) - 30))
+            if v is not None:
+                if (
+                    i
+                    and values[i - 1] is not None
+                    and point.get("comparison", {}).get("comparable")
+                ):
+                    rows.append(
+                        f'<path d="M{x(i - 1):.2f},{y(values[i - 1]):.2f}L{x(i):.2f},{y(v):.2f}" stroke="{color}" fill="none"/>'
+                    )
+                rows.append(
+                    f'<circle cx="{x(i):.2f}" cy="{y(v):.2f}" r="5" fill="{color}"/>'
+                )
+            rows += [
+                f'<text x="{left:.2f}" y="{top + 80}">{"unavailable" if v is None else str(v) + " B"}</text>',
+                f'<text x="{left:.2f}" y="{top + 98}">{escape(point["analysis_commit"][:8])}</text>',
+                f'<text x="{left:.2f}" y="{top + 112}">{escape(dates[i] or "date unavailable")}</text>',
             ]
-        )
-    if len(points) == 1:
-        rows.append(
-            '<text x="140" y="55">Single qualified point; no comparison line</text>'
-        )
-    rows.append("</svg>")
+        if len(points) == 1:
+            rows.append(
+                f'<text x="140" y="{top + 55}">Single qualified point; no comparison line</text>'
+            )
+    footer = 128 * len(series)
+    rows += [
+        f'<text x="8" y="{footer + 14}">X: {"publication dates" if dated else "revision order (date spacing unavailable or same day)"}. Each series has its own labeled byte scale.</text>',
+        f'<text x="8" y="{footer + 30}">Explicitly reviewed source bytes: unavailable; names are not a byte-understanding measure.</text>',
+        f'<text x="8" y="{footer + 46}">Series overlap; assets are not added again. Release proof and runtime witnesses remain separate.</text>',
+        "</svg>",
+    ]
     return "\n".join(rows) + "\n"

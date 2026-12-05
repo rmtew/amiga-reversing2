@@ -15,6 +15,7 @@ python -m amiga_reversing.tools.reconstruction_snapshot \
 python -m amiga_reversing.tools.reconstruction_report \
   --bundle "$PRIVATE_SNAPSHOT_BUNDLE" --preimage "$PRIVATE_PREIMAGE_DIR" \
   --analysis-commit "$EXACT_ANALYSIS_COMMIT" --receipt-url "$PUBLIC_RECEIPT_URL" \
+  --previous "$PRIOR_PUBLIC_SUMMARY" --publication-date "$RECORDED_ISO_DATE" \
   --output "$TARGET_EXPORT/foft-sps0613"
 python "$TARGET_EXPORT/build.py" --target foft-main --vasm "$VASM"
 ```
@@ -37,6 +38,21 @@ Tiles cover 1,024 source bytes, including exact short tails. Every nonzero
 unclassified share has a corner marker and a Markdown address-detail link.
 Embedded/shared member views do not add bytes to canonical-owner totals.
 Native CFG no-inbound lists are separate and do not mean dead or unexecuted.
+Every SVG contains its own labeled swatches and corner-marker key; the README
+also links accessible exact ranges. The native `labels.generic` column is
+"Generic labels": it includes ordinary generated branch/fallthrough labels and
+must not be compared to the older filtered naming-candidate population.
+
+History separates owner bytes minus native unknown, supported record-layout
+bytes, intentional assets and native unknown bytes. These series overlap; they
+are not additive evidence of complete understanding. Reviewed-source bytes stay
+unavailable instead of being inferred from names. Each series scales its actual
+values, can decrease, and leaves gaps for missing or incompatible evidence.
+Recorded ISO dates space the x-axis when all dates are available and differ;
+otherwise it explicitly uses revision order. Never invent an old publication date.
+The exact preceding report may supply its missing record/asset summary; older
+points without those retained facts stay unavailable. Release and runtime proof
+remain separate from these static series.
 
 The first qualified checkpoint has no exact immediately preceding full native
 snapshot: its per-publication gap/block/label deltas are unavailable. The
