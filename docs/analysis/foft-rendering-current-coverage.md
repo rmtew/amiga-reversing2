@@ -1165,3 +1165,29 @@ ordering is closed; caller-specific diameter freshness, mutable aliases/IRQ
 preservation and actual transition reachability remain bounded questions.
 The [receipt](../validation/foft-generated-state-lifecycle.json) records one
 compatible apply, unchanged assets and one independent final media proof.
+
+
+### Scenery kinds through source-page generation into draw consumers
+
+The [source-page pass](foft-scenery-source-pages.md) closes the previously
+unclassified Main span `[$4B7F4,$4BB74)`: 192 interleaved height/style samples
+and 32 kind-parameter records, 896 bytes and 448 WORD fields. Twenty-five
+accepted row-copy references establish twelve distinct 64-byte template rows.
+The 934-byte generator was already recognized; its phase/dispatch contracts and
+ten caller-owned output-page pairings are now explicit. No instruction, callback
+or new routine root was admitted.
+
+Original kinds 30/31 select unmatched negative modes. Markers are cleared but
+height/style pages retain preceding contents. Three consecutive -5 tests remain
+three -5 tests; only the first can match with unchanged local D5. The two retained
+copy recipes are typed and documented without inventing alternate mode values
+or global deadness. Existing point generation subtracts source height from the
+vertical offset, while quad styling and marker offsets retain separate readers.
+
+One compatible final apply uses checked initial owner/record composition; no
+owner-only target projection or dependent context is manufactured. The
+[receipt](../validation/foft-scenery-source-pages.json) records original-byte proof,
+asset preservation, counts and the authoring-implementation history break.
+Live mutable values, late aliases/IRQ preservation and any undesirable visible
+transition require their own evidence; this source pass includes no game run
+or gameplay patch.

@@ -63,3 +63,14 @@ column paths. No recognized direct reader is invented for it.
 This resolves the retained-row versus displayed-row distinction. It does not
 reinterpret the unrelated 12-byte packed-row producer/ten-byte scanner or close
 writable callbacks and asynchronous preservation.
+
+
+## Source-page fill contract follow-up
+
+The [source-page reconstruction](foft-scenery-source-pages.md) now binds the
+previously raw height/style samples and kind parameters. Calling the generator
+is not a guarantee of filling every height/style page: original kinds 30/31
+select unmatched -7/-8 modes, clear the marker page and retain height/style
+contents. The shift copies above precede those calls and do not blank the
+exposed page stores. These are direct source contracts, not a played visible
+result or a change to the original comparisons.

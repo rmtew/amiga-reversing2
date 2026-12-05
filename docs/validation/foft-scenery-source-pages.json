@@ -1,0 +1,1352 @@
+{
+  "schema": "foft-scenery-source-pages/v1",
+  "analysis_preimage_commit": "059986467fe6f326dd4ec347abcc1d053408f75b",
+  "target_preimage_commit": "1d522f1bb81775c24a3a93b78a1f00939d13c7c6",
+  "framework_implementation_commit": "292856ef92f1a235fa2a6896394217a41c38ec72",
+  "source": {
+    "prior_revision": "9d492246eae0c1e41d723c63430c14153d4df9dec0b2f72cbb889a56033b8cc8",
+    "revision": "0a1b62451025bdc2693b94362399e6816474c7cb69fe946d641a45fe00b5e905",
+    "source_package_sha256": "27cfca56ccd39dd1d429e788346fd703591de37108a989fea3bb464c0f1e937e",
+    "main_source_sha256": "fe0cbdeedb1866b1754e6ba63a3cdea253654bc92f6f8b0c140221eaa72f3213",
+    "commands": 52,
+    "journal_actions": 54,
+    "record_bindings": 2,
+    "new_types": 2,
+    "records": 224,
+    "word_fields": 448,
+    "structured_record_bytes": 896,
+    "explicit_label_renames": 41,
+    "rendered_authored_rename_names": 29,
+    "canonical_typed_row_anchors": 12,
+    "runtime_row_names_retained_in_metadata": true,
+    "purpose_comments": 9,
+    "recognized_generator_bytes_documented": 934,
+    "new_code_admissions": 0,
+    "new_manual_address_references": 0,
+    "instructions": 31584,
+    "instruction_operands_unchanged_after_checked_symbol_mapping": true,
+    "unchanged_incbins": 37,
+    "other_member_sources_unchanged": true,
+    "prior_state_and_journal_prefixes_preserved": true,
+    "all_preexisting_layouts_and_custom_types_unchanged": true,
+    "changed_metadata_keys": [
+      "absolute_code_labels",
+      "custom_structs",
+      "data_block_layouts",
+      "entry_comments",
+      "seeded_entities"
+    ],
+    "automatically_typed_copy_operand_annotations": {
+      "height": 25,
+      "style": 25
+    },
+    "canonical_row_anchor_note": "Native typed field anchors retain12 coordinates and25 source references; requested runtime row names remain in metadata rather than preferred listing names."
+  },
+  "contracts": {
+    "schema": "foft-scenery-source-page-contract/v1",
+    "evidence_revision": "9d492246eae0c1e41d723c63430c14153d4df9dec0b2f72cbb889a56033b8cc8",
+    "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "main_source_sha256": "79a0104db9cd1c8f9e8e8257aebe51c0c7022d4c0490d6b937f5af3280eef99f",
+    "source_runtime_bias": 2048,
+    "generator_source_span": [
+      308302,
+      309236
+    ],
+    "already_recognized_code_bytes": 934,
+    "new_code_admission": 0,
+    "new_data_span": [
+      309236,
+      310132
+    ],
+    "preimage_unclassified_bytes": 896,
+    "template_source_span": [
+      309236,
+      310004
+    ],
+    "template_rows": 12,
+    "samples_per_template_row": 16,
+    "template_sample_stride": 4,
+    "template_height_offset": 0,
+    "template_style_offset": 2,
+    "template_row_copy_references": 25,
+    "parameter_source_span": [
+      310004,
+      310132
+    ],
+    "parameter_count": 32,
+    "parameter_stride": 4,
+    "selector_addressing": "ASL.W2 followed by ADDA.W; in-range only under kind0..31 premise",
+    "parameters": [
+      {
+        "kind": 0,
+        "heightMaskOrPattern": -1,
+        "styleParameter": 0,
+        "path_with_pinned_parameters": "fixed_template",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": false
+      },
+      {
+        "kind": 1,
+        "heightMaskOrPattern": -1,
+        "styleParameter": 0,
+        "path_with_pinned_parameters": "fixed_template",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": false
+      },
+      {
+        "kind": 2,
+        "heightMaskOrPattern": -2,
+        "styleParameter": 0,
+        "path_with_pinned_parameters": "fixed_template",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": false
+      },
+      {
+        "kind": 3,
+        "heightMaskOrPattern": -3,
+        "styleParameter": 0,
+        "path_with_pinned_parameters": "fixed_template",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": false
+      },
+      {
+        "kind": 4,
+        "heightMaskOrPattern": 0,
+        "styleParameter": 17,
+        "path_with_pinned_parameters": "flat_height",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 5,
+        "heightMaskOrPattern": 0,
+        "styleParameter": 17,
+        "path_with_pinned_parameters": "flat_height",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 6,
+        "heightMaskOrPattern": 0,
+        "styleParameter": 17,
+        "path_with_pinned_parameters": "flat_height",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 7,
+        "heightMaskOrPattern": 0,
+        "styleParameter": 17,
+        "path_with_pinned_parameters": "flat_height",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 8,
+        "heightMaskOrPattern": 63,
+        "styleParameter": 17,
+        "path_with_pinned_parameters": "random_height",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 9,
+        "heightMaskOrPattern": 127,
+        "styleParameter": 17,
+        "path_with_pinned_parameters": "random_height",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 10,
+        "heightMaskOrPattern": 127,
+        "styleParameter": 17,
+        "path_with_pinned_parameters": "random_height",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 11,
+        "heightMaskOrPattern": 63,
+        "styleParameter": 17,
+        "path_with_pinned_parameters": "random_height",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 12,
+        "heightMaskOrPattern": 0,
+        "styleParameter": 17,
+        "path_with_pinned_parameters": "flat_height",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 13,
+        "heightMaskOrPattern": 0,
+        "styleParameter": 17,
+        "path_with_pinned_parameters": "flat_height",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 14,
+        "heightMaskOrPattern": 0,
+        "styleParameter": 17,
+        "path_with_pinned_parameters": "flat_height",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 15,
+        "heightMaskOrPattern": 0,
+        "styleParameter": 17,
+        "path_with_pinned_parameters": "flat_height",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 16,
+        "heightMaskOrPattern": 0,
+        "styleParameter": 17,
+        "path_with_pinned_parameters": "flat_height",
+        "marker_randomness_enabled": true,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 17,
+        "heightMaskOrPattern": 0,
+        "styleParameter": 17,
+        "path_with_pinned_parameters": "flat_height",
+        "marker_randomness_enabled": true,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 18,
+        "heightMaskOrPattern": 0,
+        "styleParameter": 17,
+        "path_with_pinned_parameters": "flat_height",
+        "marker_randomness_enabled": true,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 19,
+        "heightMaskOrPattern": 0,
+        "styleParameter": 17,
+        "path_with_pinned_parameters": "flat_height",
+        "marker_randomness_enabled": true,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 20,
+        "heightMaskOrPattern": 0,
+        "styleParameter": -12,
+        "path_with_pinned_parameters": "flat_height",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 21,
+        "heightMaskOrPattern": 0,
+        "styleParameter": -12,
+        "path_with_pinned_parameters": "flat_height",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 22,
+        "heightMaskOrPattern": 0,
+        "styleParameter": -12,
+        "path_with_pinned_parameters": "flat_height",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 23,
+        "heightMaskOrPattern": -4,
+        "styleParameter": -12,
+        "path_with_pinned_parameters": "fixed_template",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": false
+      },
+      {
+        "kind": 24,
+        "heightMaskOrPattern": 15,
+        "styleParameter": 1,
+        "path_with_pinned_parameters": "random_height",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 25,
+        "heightMaskOrPattern": 31,
+        "styleParameter": 1,
+        "path_with_pinned_parameters": "random_height",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 26,
+        "heightMaskOrPattern": 63,
+        "styleParameter": 1,
+        "path_with_pinned_parameters": "random_height",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 27,
+        "heightMaskOrPattern": 15,
+        "styleParameter": 1,
+        "path_with_pinned_parameters": "random_height",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": true
+      },
+      {
+        "kind": 28,
+        "heightMaskOrPattern": -5,
+        "styleParameter": -26,
+        "path_with_pinned_parameters": "fixed_template",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": false
+      },
+      {
+        "kind": 29,
+        "heightMaskOrPattern": -6,
+        "styleParameter": -26,
+        "path_with_pinned_parameters": "fixed_template",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": false
+      },
+      {
+        "kind": 30,
+        "heightMaskOrPattern": -7,
+        "styleParameter": -26,
+        "path_with_pinned_parameters": "marker_clear_only",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": false
+      },
+      {
+        "kind": 31,
+        "heightMaskOrPattern": -8,
+        "styleParameter": -26,
+        "path_with_pinned_parameters": "marker_clear_only",
+        "marker_randomness_enabled": false,
+        "style_parameter_read": false
+      }
+    ],
+    "fixed_cases": [
+      {
+        "mode": -1,
+        "guard_occurrence": 1,
+        "template_row_sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "selected_by_first_matching_stable_mode": true,
+        "explicit_return": true
+      },
+      {
+        "mode": -2,
+        "guard_occurrence": 1,
+        "template_row_sequence": [
+          2,
+          2,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "selected_by_first_matching_stable_mode": true,
+        "explicit_return": false
+      },
+      {
+        "mode": -3,
+        "guard_occurrence": 1,
+        "template_row_sequence": [
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          3,
+          3
+        ],
+        "selected_by_first_matching_stable_mode": true,
+        "explicit_return": true
+      },
+      {
+        "mode": -4,
+        "guard_occurrence": 1,
+        "template_row_sequence": [
+          6,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "selected_by_first_matching_stable_mode": true,
+        "explicit_return": true
+      },
+      {
+        "mode": -5,
+        "guard_occurrence": 1,
+        "template_row_sequence": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "selected_by_first_matching_stable_mode": true,
+        "explicit_return": true
+      },
+      {
+        "mode": -5,
+        "guard_occurrence": 2,
+        "template_row_sequence": [
+          7,
+          8,
+          9,
+          9,
+          9,
+          9,
+          8,
+          7
+        ],
+        "selected_by_first_matching_stable_mode": false,
+        "explicit_return": true
+      },
+      {
+        "mode": -5,
+        "guard_occurrence": 3,
+        "template_row_sequence": [
+          7,
+          10,
+          11,
+          11,
+          11,
+          11,
+          10,
+          7
+        ],
+        "selected_by_first_matching_stable_mode": false,
+        "explicit_return": true
+      },
+      {
+        "mode": -6,
+        "guard_occurrence": 1,
+        "template_row_sequence": [
+          7,
+          8,
+          11,
+          11,
+          11,
+          11,
+          8,
+          7
+        ],
+        "selected_by_first_matching_stable_mode": true,
+        "explicit_return": true
+      }
+    ],
+    "caller_pages": [
+      {
+        "call_source": 308242,
+        "height_style_page": "sceneryHeightStylePage0",
+        "marker_page": "sceneryMarkerFlagPage0"
+      },
+      {
+        "call_source": 308260,
+        "height_style_page": "sceneryHeightStylePage1",
+        "marker_page": "sceneryMarkerFlagPage1"
+      },
+      {
+        "call_source": 308278,
+        "height_style_page": "sceneryHeightStylePage2",
+        "marker_page": "sceneryMarkerFlagPage2"
+      },
+      {
+        "call_source": 308296,
+        "height_style_page": "sceneryHeightStylePage3",
+        "marker_page": "sceneryMarkerFlagPage3"
+      },
+      {
+        "call_source": 312772,
+        "height_style_page": "sceneryHeightStylePage2",
+        "marker_page": "sceneryMarkerFlagPage2"
+      },
+      {
+        "call_source": 312792,
+        "height_style_page": "sceneryHeightStylePage3",
+        "marker_page": "sceneryMarkerFlagPage3"
+      },
+      {
+        "call_source": 313070,
+        "height_style_page": "sceneryHeightStylePage1",
+        "marker_page": "sceneryMarkerFlagPage1"
+      },
+      {
+        "call_source": 313088,
+        "height_style_page": "sceneryHeightStylePage3",
+        "marker_page": "sceneryMarkerFlagPage3"
+      },
+      {
+        "call_source": 313368,
+        "height_style_page": "sceneryHeightStylePage0",
+        "marker_page": "sceneryMarkerFlagPage0"
+      },
+      {
+        "call_source": 313386,
+        "height_style_page": "sceneryHeightStylePage2",
+        "marker_page": "sceneryMarkerFlagPage2"
+      }
+    ],
+    "random_helper_preserved_registers": [
+      "A0",
+      "A1",
+      "D2",
+      "A2",
+      "D3",
+      "A3",
+      "D4",
+      "A4",
+      "D5",
+      "A5",
+      "D6",
+      "A6",
+      "D7",
+      "A7"
+    ],
+    "output_contract": {
+      "height_write_offsets": [
+        0,
+        256
+      ],
+      "style_write_offsets": [
+        256,
+        512
+      ],
+      "marker_write_offsets": [
+        0,
+        256
+      ],
+      "filled_height_words": 128,
+      "filled_style_words": 128,
+      "marker_words": 128,
+      "unhandled_negative_mode_clears_markers_only": true,
+      "allocation_or_global_alias_exclusion_claimed": false
+    },
+    "variant28_choices": [
+      28,
+      29,
+      30,
+      31
+    ],
+    "unmodified_d5_excludes_two_repeated_minus5_bodies": true,
+    "conditional_limits": [
+      "Pinned parameter contents and in-range kind premise, not immutable live values.",
+      "Known caller page roots and intact stack/code/RNG summary, not global alias/IRQ exclusion.",
+      "Kinds30/31 have a source route through variant28, not a played visibility or defect witness.",
+      "Original fixed/duplicate comparisons remain unchanged."
+    ],
+    "runtime": "Not run; this pass resolves static source/storage contracts only.",
+    "final_dispatch_return_also_reached_after_minus2_copy": true
+  },
+  "progress": {
+    "before_revision": "9d492246eae0c1e41d723c63430c14153d4df9dec0b2f72cbb889a56033b8cc8",
+    "after_revision": "0a1b62451025bdc2693b94362399e6816474c7cb69fe946d641a45fe00b5e905",
+    "members": {
+      "boot": {
+        "payload.unclassified_intervals": {
+          "before": 6,
+          "after": 6,
+          "delta": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 2472,
+          "after": 2472,
+          "delta": 0
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 133,
+          "after": 133,
+          "delta": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        "labels.generic": {
+          "before": 60,
+          "after": 60,
+          "delta": 0
+        },
+        "typed.resolved": {
+          "before": 10,
+          "after": 10,
+          "delta": 0
+        },
+        "typed.unresolved": {
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        }
+      },
+      "main": {
+        "payload.unclassified_intervals": {
+          "before": 218,
+          "after": 217,
+          "delta": -1
+        },
+        "payload.unclassified_bytes": {
+          "before": 13810,
+          "after": 12914,
+          "delta": -896
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 7478,
+          "after": 7478,
+          "delta": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 12,
+          "after": 12,
+          "delta": 0
+        },
+        "labels.generic": {
+          "before": 1459,
+          "after": 1418,
+          "delta": -41
+        },
+        "typed.resolved": {
+          "before": 6974,
+          "after": 7024,
+          "delta": 50
+        },
+        "typed.unresolved": {
+          "before": 212,
+          "after": 212,
+          "delta": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 44294,
+          "after": 45190,
+          "delta": 896
+        }
+      },
+      "music-5": {
+        "payload.unclassified_intervals": {
+          "before": 12,
+          "after": 12,
+          "delta": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 623,
+          "after": 623,
+          "delta": 0
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 148,
+          "after": 148,
+          "delta": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 4,
+          "after": 4,
+          "delta": 0
+        },
+        "labels.generic": {
+          "before": 56,
+          "after": 56,
+          "delta": 0
+        },
+        "typed.resolved": {
+          "before": 218,
+          "after": 218,
+          "delta": 0
+        },
+        "typed.unresolved": {
+          "before": 3,
+          "after": 3,
+          "delta": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 2628,
+          "after": 2628,
+          "delta": 0
+        }
+      }
+    },
+    "full_report_identity_comparison": {
+      "comparable": false,
+      "reasons": [
+        "changed identity: analysis_implementation_sha256"
+      ]
+    },
+    "implementation_difference": {
+      "changed": [
+        "amiga_reversing/disasm/disk_set_state.py",
+        "amiga_reversing/disasm/manual_action_catalog.py"
+      ],
+      "added": [],
+      "removed": [],
+      "native_backend_unchanged": true,
+      "metric_definition_sources_unchanged": true
+    },
+    "native_backend_and_metric_definition_sources_unchanged": true,
+    "broader_implementation_break_retained": true,
+    "counts_are_not_completion_or_reviewed_byte_measure": true,
+    "snapshot_reuse": "Exact preceding retained native artifacts and final independent media-gate artifacts; no reporting-only analysis."
+  },
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "0a1b62451025bdc2693b94362399e6816474c7cb69fe946d641a45fe00b5e905",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "load_address": 2048,
+        "entrypoint": 2048,
+        "code_start_offset": 0,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "27cfca56ccd39dd1d429e788346fd703591de37108a989fea3bb464c0f1e937e",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "3f800eb9d0bc9efe24f6a5387f4e925b970c9f0cf02b60ea255b90fb88b4f91f"
+  },
+  "disk_proof": {
+    "complete": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "whole_original_ipf_exact": true,
+    "deterministic_regeneration": {
+      "main": {
+        "files": 41,
+        "whole_source_package_exact": true,
+        "native_profile": {
+          "available": true,
+          "clock": "native_cpu_clock_seconds_nested",
+          "coverage": "existing_counters_not_complete_partition",
+          "facts_v2": {
+            "decode_seconds": 3e-06,
+            "seed_seconds": 0.018778,
+            "fixed_point_seconds": 13.514874,
+            "fixed_point_reachable_seconds": 8.266803,
+            "fixed_point_reachable_decode_seconds": 0.0,
+            "fixed_point_reachable_validate_seconds": 0.0,
+            "fixed_point_reachable_accept_seconds": 0.0,
+            "fixed_point_reachable_target_seconds": 0.0,
+            "fixed_point_reachable_relocation_seconds": 0.0,
+            "fixed_point_reachable_fallthrough_seconds": 0.0,
+            "fixed_point_index_seconds": 0.001071,
+            "fixed_point_required_label_conflict_seconds": 2.4e-05,
+            "fixed_point_opcode_relocation_conflict_seconds": 0.000366,
+            "fixed_point_rebuild_accepted_seconds": 0.022916,
+            "fixed_point_relocation_anchor_seconds": 0.000268,
+            "fixed_point_materialize_labels_seconds": 5.222876,
+            "fixed_point_runtime_address_ref_seconds": 2.262718,
+            "fixed_point_required_label_materialize_seconds": 2.960158,
+            "fixed_point_data_span_seconds": 0.00055,
+            "fixed_point_invariant_seconds": 5.1e-05,
+            "render_ir_seconds": 30.236679,
+            "render_ir_lookup_seconds": 0.646745,
+            "platform_analysis_pass_seconds": 84.894513,
+            "platform_analysis_base_slot_seconds": 0.049221,
+            "platform_analysis_call_summary_seconds": 0.087246,
+            "platform_analysis_typed_ref_seconds": 71.539963,
+            "platform_analysis_typed_summary_seconds": 0.131527,
+            "platform_analysis_typed_graph_seconds": 8.042007,
+            "platform_analysis_typed_flow_seconds": 7.849942,
+            "platform_analysis_typed_callback_seconds": 55.516483,
+            "source_analysis_typed_target_seconds": 0.001578,
+            "source_analysis_build_seconds": 13.598317,
+            "source_analysis_finalize_seconds": 19.217136,
+            "platform_analysis_call_comment_seconds": 1e-06,
+            "platform_analysis_app_slot_seconds": 13.205385,
+            "platform_analysis_runtime_data_seconds": 0.0,
+            "platform_analysis_hardware_data_seconds": 0.0,
+            "platform_analysis_generic_data_seconds": 0.0,
+            "render_ir_header_seconds": 17.831426,
+            "render_ir_walk_seconds": 8.531439,
+            "render_ir_footer_seconds": 3.873459,
+            "source_render_seconds": 0.0,
+            "decoded_candidates": 26927,
+            "accepted_instructions": 31584,
+            "data_spans": 329,
+            "labels_created": 18270,
+            "labels_referenced": 23093,
+            "unresolved_labels": 0,
+            "interior_conflicts": 0,
+            "interior_conflicts_resolved_by_demote": 0,
+            "interior_conflicts_unresolved": 0,
+            "relocation_failures": 0,
+            "first_relocation_failure_section": 0,
+            "first_relocation_failure_offset": 0,
+            "first_relocation_failure_target_section": 0,
+            "first_relocation_failure_width": 0,
+            "first_relocation_failure_raw_value": 0,
+            "first_relocation_failure_computed_target": 0,
+            "relocation_anchors": 0,
+            "first_relocation_anchor_section": 0,
+            "first_relocation_anchor_offset": 0,
+            "first_relocation_anchor_target_section": 0,
+            "first_relocation_anchor_width": 0,
+            "first_relocation_anchor_raw_value": 0,
+            "first_relocation_anchor_addend": 0,
+            "relocation_anchor_instruction_bytes": 0,
+            "relocation_anchor_data_payloads": 0,
+            "relocation_anchor_unknown_contexts": 0,
+            "unassemblable_hunk_data_relocations": 0,
+            "unassemblable_hunk_base_register_relocations": 0,
+            "first_relocation_anchor_instruction_offset": 0,
+            "code_start_facts": 55997,
+            "code_start_section_entries": 0,
+            "code_start_policy_entry_offsets": 0,
+            "code_start_policy_entry_points": 141,
+            "code_start_control_targets": 10708,
+            "code_start_fallthroughs": 45148,
+            "code_start_inline_resumes": 0,
+            "code_start_linkage_api_entries": 0,
+            "code_start_platform_loadseg_entries": 0,
+            "code_start_stack_continuations": 0,
+            "code_start_boundary_api_entries": 0,
+            "platform_loadseg_segment_link_accesses": 0,
+            "platform_loadseg_segment_link_bptr_loads": 0,
+            "platform_loadseg_segment_link_resolved_targets": 0,
+            "first_platform_loadseg_segment_link_section": 0,
+            "first_platform_loadseg_segment_link_offset": 0,
+            "first_platform_loadseg_segment_link_target_section": 0,
+            "runtime_address_ranges": 8,
+            "runtime_address_range_conflicts": 39,
+            "table_target_set_limit_hits": 0,
+            "first_table_target_set_limit_section": 0,
+            "first_table_target_set_limit_offset": 0,
+            "first_table_target_set_limit_capacity": 0,
+            "source_quality_diagnostics": 0,
+            "source_quality_blockers": 0,
+            "first_source_quality_diagnostic_section": 0,
+            "first_source_quality_diagnostic_offset": 0,
+            "runtime_address_view_starts": 53936,
+            "required_instruction_failures": 0,
+            "unsupported_instruction_demotes": 0,
+            "first_required_instruction_failure_section": 0,
+            "first_required_instruction_failure_offset": 0,
+            "first_required_instruction_failure_source_section": 0,
+            "first_required_instruction_failure_source_offset": 0,
+            "first_unsupported_instruction_demote_section": 0,
+            "first_unsupported_instruction_demote_offset": 0,
+            "first_unsupported_instruction_demote_source_section": 0,
+            "first_unsupported_instruction_demote_source_offset": 0,
+            "opcode_relocation_conflicts_resolved_by_demote": 0,
+            "first_opcode_relocation_conflict_section": 0,
+            "first_opcode_relocation_conflict_offset": 0,
+            "first_opcode_relocation_conflict_aux_offset": 0,
+            "queue_iterations": 48167,
+            "workflow_arena_peak_used": 15536848,
+            "workflow_arena_total_blocks": 71,
+            "render_ir_statements": 59116,
+            "render_ir_labels": 5581,
+            "render_ir_instructions": 31584,
+            "render_ir_data_spans": 21951,
+            "preview_source_bytes": 0,
+            "asm_source_bytes": 2817632,
+            "asm_source_lines": 75541,
+            "asm_source_plan_rows": 73834,
+            "asm_source_plan_lines": 75541,
+            "asm_source_plan_bytes": 2817632,
+            "asm_source_relocation_exprs": 0,
+            "asm_source_symbolic_instructions": 31584,
+            "asm_source_numeric_runtime_refs": 4,
+            "asm_source_first_numeric_runtime_ref_section": 0,
+            "asm_source_first_numeric_runtime_ref_offset": 66176,
+            "asm_source_first_numeric_runtime_ref_target_section": 0,
+            "asm_source_first_numeric_runtime_ref_target_offset": 3806,
+            "asm_source_first_numeric_runtime_ref_runtime_address": 14676380,
+            "platform_base_slot_count": 6,
+            "platform_call_count": 0,
+            "platform_effect_count": 0,
+            "asm_source_lossy_numeric_hunk_relocations": 0,
+            "asm_source_instruction_render_failures": 0,
+            "asm_source_instruction_byte_mismatches": 0,
+            "asm_source_instruction_relocation_failures": 0,
+            "asm_source_relocation_anchor_refusals": 0,
+            "asm_source_unassemblable_hunk_data_relocation_refusals": 0,
+            "asm_source_unassemblable_hunk_base_register_relocation_refusals": 0,
+            "asm_source_first_failure_section": 0,
+            "asm_source_first_failure_offset": 0,
+            "asm_source_first_failure_aux_offset": 0,
+            "control_discovery_seconds": 257.576247,
+            "control_read_proof_seconds": 250.706074,
+            "control_read_proof_passes": 3,
+            "control_read_pointer_proofs": 6,
+            "control_read_selector_proofs": 180
+          },
+          "timing": {
+            "source_seconds": 422.503438,
+            "source_emit_seconds": 0.005603,
+            "total_seconds": 422.509041
+          },
+          "inputs": {
+            "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+            "metadata_sha256": "76014bc9d33365a35e47ef2a77a7cd07db3eede872cc68f44071c5d35720edf2",
+            "backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa"
+          }
+        }
+      },
+      "boot": {
+        "files": 7,
+        "whole_source_package_exact": true,
+        "native_profile": {
+          "available": true,
+          "clock": "native_cpu_clock_seconds_nested",
+          "coverage": "existing_counters_not_complete_partition",
+          "facts_v2": {
+            "decode_seconds": 2e-06,
+            "seed_seconds": 2.2e-05,
+            "fixed_point_seconds": 0.003109,
+            "fixed_point_reachable_seconds": 0.0029,
+            "fixed_point_reachable_decode_seconds": 0.0,
+            "fixed_point_reachable_validate_seconds": 0.0,
+            "fixed_point_reachable_accept_seconds": 0.0,
+            "fixed_point_reachable_target_seconds": 0.0,
+            "fixed_point_reachable_relocation_seconds": 0.0,
+            "fixed_point_reachable_fallthrough_seconds": 0.0,
+            "fixed_point_index_seconds": 3e-06,
+            "fixed_point_required_label_conflict_seconds": 0.0,
+            "fixed_point_opcode_relocation_conflict_seconds": 1e-06,
+            "fixed_point_rebuild_accepted_seconds": 8.6e-05,
+            "fixed_point_relocation_anchor_seconds": 0.0,
+            "fixed_point_materialize_labels_seconds": 0.000117,
+            "fixed_point_runtime_address_ref_seconds": 2.3e-05,
+            "fixed_point_required_label_materialize_seconds": 9.4e-05,
+            "fixed_point_data_span_seconds": 2e-06,
+            "fixed_point_invariant_seconds": 0.0,
+            "render_ir_seconds": 0.024296,
+            "render_ir_lookup_seconds": 0.000112,
+            "platform_analysis_pass_seconds": 0.078911,
+            "platform_analysis_base_slot_seconds": 0.000897,
+            "platform_analysis_call_summary_seconds": 0.001245,
+            "platform_analysis_typed_ref_seconds": 0.07645,
+            "platform_analysis_typed_summary_seconds": 0.000743,
+            "platform_analysis_typed_graph_seconds": 0.017397,
+            "platform_analysis_typed_flow_seconds": 0.029019,
+            "platform_analysis_typed_callback_seconds": 0.029287,
+            "source_analysis_typed_target_seconds": 0.0,
+            "source_analysis_build_seconds": 0.00292,
+            "source_analysis_finalize_seconds": 0.004232,
+            "platform_analysis_call_comment_seconds": 0.0,
+            "platform_analysis_app_slot_seconds": 0.000305,
+            "platform_analysis_runtime_data_seconds": 0.0,
+            "platform_analysis_hardware_data_seconds": 1e-06,
+            "platform_analysis_generic_data_seconds": 0.0,
+            "render_ir_header_seconds": 0.021094,
+            "render_ir_walk_seconds": 0.001749,
+            "render_ir_footer_seconds": 0.001445,
+            "source_render_seconds": 0.0,
+            "decoded_candidates": 367,
+            "accepted_instructions": 367,
+            "data_spans": 5,
+            "labels_created": 74,
+            "labels_referenced": 133,
+            "unresolved_labels": 0,
+            "interior_conflicts": 0,
+            "interior_conflicts_resolved_by_demote": 0,
+            "interior_conflicts_unresolved": 0,
+            "relocation_failures": 0,
+            "first_relocation_failure_section": 0,
+            "first_relocation_failure_offset": 0,
+            "first_relocation_failure_target_section": 0,
+            "first_relocation_failure_width": 0,
+            "first_relocation_failure_raw_value": 0,
+            "first_relocation_failure_computed_target": 0,
+            "relocation_anchors": 0,
+            "first_relocation_anchor_section": 0,
+            "first_relocation_anchor_offset": 0,
+            "first_relocation_anchor_target_section": 0,
+            "first_relocation_anchor_width": 0,
+            "first_relocation_anchor_raw_value": 0,
+            "first_relocation_anchor_addend": 0,
+            "relocation_anchor_instruction_bytes": 0,
+            "relocation_anchor_data_payloads": 0,
+            "relocation_anchor_unknown_contexts": 0,
+            "unassemblable_hunk_data_relocations": 0,
+            "unassemblable_hunk_base_register_relocations": 0,
+            "first_relocation_anchor_instruction_offset": 0,
+            "code_start_facts": 453,
+            "code_start_section_entries": 0,
+            "code_start_policy_entry_offsets": 0,
+            "code_start_policy_entry_points": 12,
+            "code_start_control_targets": 86,
+            "code_start_fallthroughs": 355,
+            "code_start_inline_resumes": 0,
+            "code_start_linkage_api_entries": 0,
+            "code_start_platform_loadseg_entries": 0,
+            "code_start_stack_continuations": 0,
+            "code_start_boundary_api_entries": 0,
+            "platform_loadseg_segment_link_accesses": 0,
+            "platform_loadseg_segment_link_bptr_loads": 0,
+            "platform_loadseg_segment_link_resolved_targets": 0,
+            "first_platform_loadseg_segment_link_section": 0,
+            "first_platform_loadseg_segment_link_offset": 0,
+            "first_platform_loadseg_segment_link_target_section": 0,
+            "runtime_address_ranges": 1,
+            "runtime_address_range_conflicts": 0,
+            "table_target_set_limit_hits": 0,
+            "first_table_target_set_limit_section": 0,
+            "first_table_target_set_limit_offset": 0,
+            "first_table_target_set_limit_capacity": 0,
+            "source_quality_diagnostics": 0,
+            "source_quality_blockers": 0,
+            "first_source_quality_diagnostic_section": 0,
+            "first_source_quality_diagnostic_offset": 0,
+            "runtime_address_view_starts": 438,
+            "required_instruction_failures": 0,
+            "unsupported_instruction_demotes": 0,
+            "first_required_instruction_failure_section": 0,
+            "first_required_instruction_failure_offset": 0,
+            "first_required_instruction_failure_source_section": 0,
+            "first_required_instruction_failure_source_offset": 0,
+            "first_unsupported_instruction_demote_section": 0,
+            "first_unsupported_instruction_demote_offset": 0,
+            "first_unsupported_instruction_demote_source_section": 0,
+            "first_unsupported_instruction_demote_source_offset": 0,
+            "opcode_relocation_conflicts_resolved_by_demote": 0,
+            "first_opcode_relocation_conflict_section": 0,
+            "first_opcode_relocation_conflict_offset": 0,
+            "first_opcode_relocation_conflict_aux_offset": 0,
+            "queue_iterations": 420,
+            "workflow_arena_peak_used": 238256,
+            "workflow_arena_total_blocks": 22,
+            "render_ir_statements": 455,
+            "render_ir_labels": 74,
+            "render_ir_instructions": 367,
+            "render_ir_data_spans": 14,
+            "preview_source_bytes": 0,
+            "asm_source_bytes": 18268,
+            "asm_source_lines": 655,
+            "asm_source_plan_rows": 635,
+            "asm_source_plan_lines": 655,
+            "asm_source_plan_bytes": 18268,
+            "asm_source_relocation_exprs": 0,
+            "asm_source_symbolic_instructions": 367,
+            "asm_source_numeric_runtime_refs": 0,
+            "asm_source_first_numeric_runtime_ref_section": 0,
+            "asm_source_first_numeric_runtime_ref_offset": 0,
+            "asm_source_first_numeric_runtime_ref_target_section": 0,
+            "asm_source_first_numeric_runtime_ref_target_offset": 0,
+            "asm_source_first_numeric_runtime_ref_runtime_address": 0,
+            "platform_base_slot_count": 0,
+            "platform_call_count": 0,
+            "platform_effect_count": 0,
+            "asm_source_lossy_numeric_hunk_relocations": 0,
+            "asm_source_instruction_render_failures": 0,
+            "asm_source_instruction_byte_mismatches": 0,
+            "asm_source_instruction_relocation_failures": 0,
+            "asm_source_relocation_anchor_refusals": 0,
+            "asm_source_unassemblable_hunk_data_relocation_refusals": 0,
+            "asm_source_unassemblable_hunk_base_register_relocation_refusals": 0,
+            "asm_source_first_failure_section": 0,
+            "asm_source_first_failure_offset": 0,
+            "asm_source_first_failure_aux_offset": 0,
+            "control_discovery_seconds": 0.000364,
+            "control_read_proof_seconds": 2e-05,
+            "control_read_proof_passes": 1,
+            "control_read_pointer_proofs": 0,
+            "control_read_selector_proofs": 0
+          },
+          "timing": {
+            "source_seconds": 0.114466,
+            "source_emit_seconds": 8e-06,
+            "total_seconds": 0.114474
+          },
+          "inputs": {
+            "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+            "metadata_sha256": "a397b6e54fd39c98dac18ad03cfeeb4fd323fedd68882d66cc0830d02a0a7bb6",
+            "backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa"
+          }
+        }
+      },
+      "music-5": {
+        "files": 10,
+        "whole_source_package_exact": true,
+        "native_profile": {
+          "available": true,
+          "clock": "native_cpu_clock_seconds_nested",
+          "coverage": "existing_counters_not_complete_partition",
+          "facts_v2": {
+            "decode_seconds": 3e-06,
+            "seed_seconds": 9.3e-05,
+            "fixed_point_seconds": 0.004485,
+            "fixed_point_reachable_seconds": 0.004181,
+            "fixed_point_reachable_decode_seconds": 0.0,
+            "fixed_point_reachable_validate_seconds": 0.0,
+            "fixed_point_reachable_accept_seconds": 0.0,
+            "fixed_point_reachable_target_seconds": 0.0,
+            "fixed_point_reachable_relocation_seconds": 0.0,
+            "fixed_point_reachable_fallthrough_seconds": 0.0,
+            "fixed_point_index_seconds": 6e-06,
+            "fixed_point_required_label_conflict_seconds": 1e-06,
+            "fixed_point_opcode_relocation_conflict_seconds": 1e-06,
+            "fixed_point_rebuild_accepted_seconds": 0.000106,
+            "fixed_point_relocation_anchor_seconds": 1e-06,
+            "fixed_point_materialize_labels_seconds": 0.00018,
+            "fixed_point_runtime_address_ref_seconds": 9e-06,
+            "fixed_point_required_label_materialize_seconds": 0.000171,
+            "fixed_point_data_span_seconds": 9e-06,
+            "fixed_point_invariant_seconds": 0.0,
+            "render_ir_seconds": 0.139025,
+            "render_ir_lookup_seconds": 0.001045,
+            "platform_analysis_pass_seconds": 0.133893,
+            "platform_analysis_base_slot_seconds": 0.003076,
+            "platform_analysis_call_summary_seconds": 0.003964,
+            "platform_analysis_typed_ref_seconds": 0.118504,
+            "platform_analysis_typed_summary_seconds": 0.001284,
+            "platform_analysis_typed_graph_seconds": 0.003411,
+            "platform_analysis_typed_flow_seconds": 0.043928,
+            "platform_analysis_typed_callback_seconds": 0.069878,
+            "source_analysis_typed_target_seconds": 3e-06,
+            "source_analysis_build_seconds": 0.021666,
+            "source_analysis_finalize_seconds": 0.034174,
+            "platform_analysis_call_comment_seconds": 1e-06,
+            "platform_analysis_app_slot_seconds": 0.008214,
+            "platform_analysis_runtime_data_seconds": 0.0,
+            "platform_analysis_hardware_data_seconds": 0.0,
+            "platform_analysis_generic_data_seconds": 1e-06,
+            "render_ir_header_seconds": 0.069197,
+            "render_ir_walk_seconds": 0.062605,
+            "render_ir_footer_seconds": 0.007215,
+            "source_render_seconds": 0.0,
+            "decoded_candidates": 575,
+            "accepted_instructions": 575,
+            "data_spans": 5,
+            "labels_created": 463,
+            "labels_referenced": 152,
+            "unresolved_labels": 0,
+            "interior_conflicts": 0,
+            "interior_conflicts_resolved_by_demote": 0,
+            "interior_conflicts_unresolved": 0,
+            "relocation_failures": 0,
+            "first_relocation_failure_section": 0,
+            "first_relocation_failure_offset": 0,
+            "first_relocation_failure_target_section": 0,
+            "first_relocation_failure_width": 0,
+            "first_relocation_failure_raw_value": 0,
+            "first_relocation_failure_computed_target": 0,
+            "relocation_anchors": 0,
+            "first_relocation_anchor_section": 0,
+            "first_relocation_anchor_offset": 0,
+            "first_relocation_anchor_target_section": 0,
+            "first_relocation_anchor_width": 0,
+            "first_relocation_anchor_raw_value": 0,
+            "first_relocation_anchor_addend": 0,
+            "relocation_anchor_instruction_bytes": 0,
+            "relocation_anchor_data_payloads": 0,
+            "relocation_anchor_unknown_contexts": 0,
+            "unassemblable_hunk_data_relocations": 0,
+            "unassemblable_hunk_base_register_relocations": 0,
+            "first_relocation_anchor_instruction_offset": 0,
+            "code_start_facts": 781,
+            "code_start_section_entries": 0,
+            "code_start_policy_entry_offsets": 0,
+            "code_start_policy_entry_points": 16,
+            "code_start_control_targets": 104,
+            "code_start_fallthroughs": 661,
+            "code_start_inline_resumes": 0,
+            "code_start_linkage_api_entries": 0,
+            "code_start_platform_loadseg_entries": 0,
+            "code_start_stack_continuations": 0,
+            "code_start_boundary_api_entries": 0,
+            "platform_loadseg_segment_link_accesses": 0,
+            "platform_loadseg_segment_link_bptr_loads": 0,
+            "platform_loadseg_segment_link_resolved_targets": 0,
+            "first_platform_loadseg_segment_link_section": 0,
+            "first_platform_loadseg_segment_link_offset": 0,
+            "first_platform_loadseg_segment_link_target_section": 0,
+            "runtime_address_ranges": 1,
+            "runtime_address_range_conflicts": 0,
+            "table_target_set_limit_hits": 0,
+            "first_table_target_set_limit_section": 0,
+            "first_table_target_set_limit_offset": 0,
+            "first_table_target_set_limit_capacity": 0,
+            "source_quality_diagnostics": 0,
+            "source_quality_blockers": 0,
+            "first_source_quality_diagnostic_section": 0,
+            "first_source_quality_diagnostic_offset": 0,
+            "runtime_address_view_starts": 756,
+            "required_instruction_failures": 0,
+            "unsupported_instruction_demotes": 0,
+            "first_required_instruction_failure_section": 0,
+            "first_required_instruction_failure_offset": 0,
+            "first_required_instruction_failure_source_section": 0,
+            "first_required_instruction_failure_source_offset": 0,
+            "first_unsupported_instruction_demote_section": 0,
+            "first_unsupported_instruction_demote_offset": 0,
+            "first_unsupported_instruction_demote_source_section": 0,
+            "first_unsupported_instruction_demote_source_offset": 0,
+            "opcode_relocation_conflicts_resolved_by_demote": 0,
+            "first_opcode_relocation_conflict_section": 0,
+            "first_opcode_relocation_conflict_offset": 0,
+            "first_opcode_relocation_conflict_aux_offset": 0,
+            "queue_iterations": 728,
+            "workflow_arena_peak_used": 702720,
+            "workflow_arena_total_blocks": 32,
+            "render_ir_statements": 1950,
+            "render_ir_labels": 158,
+            "render_ir_instructions": 575,
+            "render_ir_data_spans": 1217,
+            "preview_source_bytes": 0,
+            "asm_source_bytes": 171971,
+            "asm_source_lines": 3725,
+            "asm_source_plan_rows": 3618,
+            "asm_source_plan_lines": 3725,
+            "asm_source_plan_bytes": 171971,
+            "asm_source_relocation_exprs": 0,
+            "asm_source_symbolic_instructions": 575,
+            "asm_source_numeric_runtime_refs": 0,
+            "asm_source_first_numeric_runtime_ref_section": 0,
+            "asm_source_first_numeric_runtime_ref_offset": 0,
+            "asm_source_first_numeric_runtime_ref_target_section": 0,
+            "asm_source_first_numeric_runtime_ref_target_offset": 0,
+            "asm_source_first_numeric_runtime_ref_runtime_address": 0,
+            "platform_base_slot_count": 0,
+            "platform_call_count": 0,
+            "platform_effect_count": 0,
+            "asm_source_lossy_numeric_hunk_relocations": 0,
+            "asm_source_instruction_render_failures": 0,
+            "asm_source_instruction_byte_mismatches": 0,
+            "asm_source_instruction_relocation_failures": 0,
+            "asm_source_relocation_anchor_refusals": 0,
+            "asm_source_unassemblable_hunk_data_relocation_refusals": 0,
+            "asm_source_unassemblable_hunk_base_register_relocation_refusals": 0,
+            "asm_source_first_failure_section": 0,
+            "asm_source_first_failure_offset": 0,
+            "asm_source_first_failure_aux_offset": 0,
+            "control_discovery_seconds": 0.258703,
+            "control_read_proof_seconds": 0.256961,
+            "control_read_proof_passes": 1,
+            "control_read_pointer_proofs": 0,
+            "control_read_selector_proofs": 2
+          },
+          "timing": {
+            "source_seconds": 0.594708,
+            "source_emit_seconds": 7.1e-05,
+            "total_seconds": 0.594779
+          },
+          "inputs": {
+            "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+            "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+            "backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa"
+          }
+        }
+      }
+    },
+    "unchanged_assets": 37
+  },
+  "tests": {
+    "distinct_focused_passed": 232,
+    "record_compatibility_and_initial_cases": {
+      "passed": 118,
+      "seconds": 87.49
+    },
+    "additional_forged_owner_and_failed_candidate_controls": {
+      "passed": 2,
+      "seconds": 0.85
+    },
+    "catalog_and_member_input_suites": {
+      "passed": 112,
+      "seconds": 5.94
+    },
+    "development_failures_fixed": [
+      "Refactoring initially checked inferred catalog defaults as if authored parameters; restored the distinction and all record compatibility suites passed.",
+      "A new forged-payload test patched the wrong import namespace; corrected the test and reran both additional controls."
+    ],
+    "collection_only_error": "An initially mistyped test path collected no tests; corrected before the passing suite.",
+    "cheap_exact_catalog_and_comment_codec_preflight": true,
+    "known_baselines_not_rerun": [
+      "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+      "test_raw_address_producer_arithmetic_partial_copy_and_join"
+    ]
+  },
+  "timing": {
+    "read_only_collection_wall_seconds": 1697.8235938549042,
+    "collection_includes_framework_development_tests_and_required_restart_preparation": true,
+    "first_after_restart_native_preparation_seconds": 449.6554803829931,
+    "first_after_restart_authentication_seconds": 9.03132639999967,
+    "checked_apply_wall_seconds": 562.1066570550029,
+    "action_preflight_seconds": 14.855249865999212,
+    "changed_projection_seconds": 469.7423780829995,
+    "candidate_assembly_seconds": 1.6223962340154685,
+    "pre_edit_preparation_reused": true,
+    "pre_edit_preparation_seconds": 5.660112947225571e-07,
+    "final_independent_gate_seconds": 519.612334357982,
+    "static_report_seconds": 7.08820331399329,
+    "candidate_native_control_read_proof_cpu_seconds": 279.011567,
+    "candidate_native_control_read_proof_passes": 3,
+    "cpu_counters_are_nested_not_additive": true,
+    "read_request_durations_can_include_shared_lock_wait": true,
+    "documentation_and_source_review_overlapped_validation": true,
+    "checked_target_mutations": 1,
+    "failed_target_validation_retries": 0,
+    "intermediate_target_projections": 0,
+    "cheap_comment_limit_corrections": 2,
+    "local_apply_launch_refused_before_api_due_to_missing_frozen_request": 1,
+    "tool_transport_reset_before_local_review_command": 1
+  },
+  "limits": [
+    "No game/emulator run or visible-result claim.",
+    "Physical record extents do not prove every mutable selector/table value or constness.",
+    "Repeated-5 recipes remain original conditional source; no global deadness or replacement mode values asserted.",
+    "Kinds30/31 marker-only behavior needs a concrete natural transition to establish visible effect.",
+    "Known caller-owned page roots do not establish global alias, stack or IRQ exclusion.",
+    "Viewer/index/Pages and all unrelated targets remain unchanged."
+  ],
+  "publication_recipe": {
+    "target_id": "amiga_raw_foft",
+    "revision": "0a1b62451025bdc2693b94362399e6816474c7cb69fe946d641a45fe00b5e905",
+    "changed_templates": [
+      "targets/amiga_raw_foft/analysis/main.manual_actions.jsonl",
+      "targets/amiga_raw_foft/manifest.json",
+      "targets/amiga_raw_foft/source-package-manifest.json"
+    ],
+    "fact_manifest_sha256": "98cbbe6c08eea5228c011f7a7e48899fc3d2772f11720dac38c7e5075434a6b7",
+    "fresh_materialization_and_derived_checkpoints_exact": true
+  }
+}
