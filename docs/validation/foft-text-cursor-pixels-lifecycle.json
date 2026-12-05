@@ -1,0 +1,2068 @@
+{
+  "schema": "foft-text-cursor-pixels-lifecycle/v1",
+  "prior_analysis_commit": "98d6734be0eae837db15c137af960f9d3f0901f5",
+  "prior_export_commit": "e9c008a7090e915e9ccfeea192b268b83f6d56cb",
+  "prior_revision": "11155d87fc6b86ba488178f793234a871619ac5a8d76b611053ed1dc504e0a28",
+  "revision": "cd7a375ff2cb7f5dbe7fcc87211dffa3d3cc4c14c59a00ee0ef97f7c2d7cbbd8",
+  "source_review": {
+    "prior_revision": "11155d87fc6b86ba488178f793234a871619ac5a8d76b611053ed1dc504e0a28",
+    "revision": "cd7a375ff2cb7f5dbe7fcc87211dffa3d3cc4c14c59a00ee0ef97f7c2d7cbbd8",
+    "source_package_sha256": "ba94745a838b5061700940f31fd6fcd623d2c4b5fad55f0dcbd3f40087c88037",
+    "main_source_sha256": "250df31b32d83e54770ce2015885dc733238cde5fe1fc325f839f9445b3b1b65",
+    "checked_applies": 1,
+    "ordinary_journal_undo_actions": 1,
+    "source_review_recovery_operations": 1,
+    "target_mutation_retries": 0,
+    "journal_actions": 22,
+    "new_code_roots": 0,
+    "accepted_instruction_count": 32077,
+    "opcode_sequence_unchanged": true,
+    "prior_types_and_unrelated_layouts_preserved": true,
+    "existing_owners_retyped_only_at": [],
+    "prior_comments_alias_storage_representations_and_journal_prefixes_preserved": true,
+    "quoted_text_preserved": true,
+    "boot_music_sources_unchanged": true,
+    "all_37_assets_unchanged": true,
+    "record_bindings": 3,
+    "physical_record_bytes": 10,
+    "records": 3,
+    "new_types": 2,
+    "reused_types": 0,
+    "all_prior_quoted_byte_directives_preserved": 1075,
+    "font_asset_prefix_unchanged": true,
+    "font_asset_bytes": 256,
+    "new_runtime_evidence": false,
+    "native_accepted_code_map_exact": true
+  },
+  "records": [
+    {
+      "owner": "pTextBank0Cursor",
+      "source_start": 218004,
+      "source_end": 218008,
+      "record_type": "TextBankCursorCell",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "pTextBank1Cursor",
+      "source_start": 220676,
+      "source_end": 220680,
+      "record_type": "TextBankCursorCell",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gEDIInputCursorGlyph",
+      "source_start": 217928,
+      "source_end": 217930,
+      "record_type": "TextPollingGlyphWord",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    }
+  ],
+  "source_contracts": {
+    "address_convention": {
+      "offsets": "Main source member offsets",
+      "runtime_base": 2048
+    },
+    "preimage_revision": "11155d87fc6b86ba488178f793234a871619ac5a8d76b611053ed1dc504e0a28",
+    "contracts": {
+      "font": {
+        "revision": "11155d87fc6b86ba488178f793234a871619ac5a8d76b611053ed1dc504e0a28",
+        "main_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "font_source_start": 218628,
+        "font_source_end": 220676,
+        "glyph_count": 256,
+        "glyph_stride": 8,
+        "source_rows_per_glyph": 8,
+        "reader": "ANDI.W255 then LSL.W3 / ADDA.W; DBF7 with BYTE postincrement",
+        "highest_possible_relative_read": 2047,
+        "original_asset_prefix_bytes": 256,
+        "opaque_prefix_records": 32,
+        "asset_untouched": true,
+        "numeric_symbol_codes": [
+          32,
+          45,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57
+        ],
+        "numeric_symbols_zero_eighth_row": true,
+        "wrap_cursor_phase": "X increments before the wrap check. Wrapped path sets X=4, calls MoveCursor, then increments the two pointer LONGs without a second X update. This is source-path behavior, not IRQ/alias closure.",
+        "no_runtime_evidence": true,
+        "cls_cursor_home": {
+          "x": 4,
+          "y": 18,
+          "bank0_root": 459474,
+          "bank1_root": 492242,
+          "independent_of_fill_selector": true
+        }
+      },
+      "cursor_direct_uses": {
+        "construction_LONG_stores": [
+          217984,
+          217996
+        ],
+        "glyph_pointer_LONG_reads": [
+          218238,
+          218242
+        ],
+        "glyph_cursor_LONG_increments": [
+          218272,
+          218278
+        ],
+        "poll_LONG_stack_saves": [
+          195722,
+          195728,
+          220930,
+          220936
+        ],
+        "poll_LONG_stack_restores": [
+          195756,
+          195762,
+          220964,
+          220970
+        ],
+        "trailing_clear_pointer_LONG_reads": [
+          212970,
+          213004,
+          213214,
+          213248,
+          213314,
+          213348,
+          213436,
+          213470
+        ]
+      },
+      "bank_pointer_kind": "Two physically separate runtime-only APTR cells in text-display-runtime group; no pointee type, static relocation, allocation, lifetime or target closure",
+      "coordinate_math": "MoveCursor stores WORD XY first, MULU.W Y by40 then adds0x70000 as LONG; ADD.W(X-2) changes low WORD only. Signed X>38 alone enters its wrap/Y path. Glyph X>=38 wrap stores4 before rebuilding pointers and later advances both cursor LONGs.",
+      "reset": "CLS fills selected V then V xor0x8000 and restores V. Home(4,18) calls MoveCursor and writes702D2/782D2 independently of V. It does not write the polling glyph WORD. Ships later restores its saved selector.",
+      "pixel_layers": "Glyph writes8 BYTE rows in both cursor banks, pitch40; CLS fills4planes with patternA inside its fixed rectangle; gated scroll copies4planes in the opposite selector domain with no bottom-row clear. No universal frame order or live DMA claim.",
+      "clear_contracts": [
+        {
+          "first_cursor_read": 212970,
+          "bank_count": 2,
+          "width": 1,
+          "count": 7,
+          "pitch": 160
+        },
+        {
+          "first_cursor_read": 213214,
+          "bank_count": 2,
+          "width": 1,
+          "count": 7,
+          "pitch": 40
+        },
+        {
+          "first_cursor_read": 213314,
+          "bank_count": 2,
+          "width": 1,
+          "count": 7,
+          "pitch": 40
+        },
+        {
+          "first_cursor_read": 213436,
+          "bank_count": 2,
+          "width": 1,
+          "count": 7,
+          "pitch": 40
+        }
+      ],
+      "polling": "Both GalNet and shared editor save both cursor LONGs and packed XY around DrawCharacter, then restore those fields. Pixel writes/possible scrolling survive. The high glyph BYTE toggles space/underscore and editor branches store space; no measured blink period.",
+      "limits": [
+        "Dynamic aliases and IRQ writers are not globally excluded",
+        "Font format/count does not infer glyph artwork names, visibility or runtime invocation",
+        "No global two-value selector, coordinate or cursor-value bound",
+        "Existing XY owner, unreferenced neighbouring WORDs and all37INCBIN assets remain separate"
+      ]
+    },
+    "references": {
+      "pTextBank0Cursor": [
+        {
+          "offset": 195722,
+          "access_kind": "operand",
+          "target_offset": 218004
+        },
+        {
+          "offset": 195762,
+          "access_kind": "operand",
+          "target_offset": 218004
+        },
+        {
+          "offset": 212970,
+          "access_kind": "operand",
+          "target_offset": 218004
+        },
+        {
+          "offset": 213214,
+          "access_kind": "operand",
+          "target_offset": 218004
+        },
+        {
+          "offset": 213314,
+          "access_kind": "operand",
+          "target_offset": 218004
+        },
+        {
+          "offset": 213436,
+          "access_kind": "operand",
+          "target_offset": 218004
+        },
+        {
+          "offset": 217984,
+          "access_kind": "operand",
+          "target_offset": 218004
+        },
+        {
+          "offset": 218004,
+          "access_kind": "label_statement",
+          "target_offset": 218004
+        },
+        {
+          "offset": 218238,
+          "access_kind": "operand",
+          "target_offset": 218004
+        },
+        {
+          "offset": 218272,
+          "access_kind": "operand",
+          "target_offset": 218004
+        },
+        {
+          "offset": 220930,
+          "access_kind": "operand",
+          "target_offset": 218004
+        },
+        {
+          "offset": 220970,
+          "access_kind": "operand",
+          "target_offset": 218004
+        }
+      ],
+      "pTextBank1Cursor": [
+        {
+          "offset": 195728,
+          "access_kind": "operand",
+          "target_offset": 220676
+        },
+        {
+          "offset": 195756,
+          "access_kind": "operand",
+          "target_offset": 220676
+        },
+        {
+          "offset": 213004,
+          "access_kind": "operand",
+          "target_offset": 220676
+        },
+        {
+          "offset": 213248,
+          "access_kind": "operand",
+          "target_offset": 220676
+        },
+        {
+          "offset": 213348,
+          "access_kind": "operand",
+          "target_offset": 220676
+        },
+        {
+          "offset": 213470,
+          "access_kind": "operand",
+          "target_offset": 220676
+        },
+        {
+          "offset": 217996,
+          "access_kind": "operand",
+          "target_offset": 220676
+        },
+        {
+          "offset": 218242,
+          "access_kind": "operand",
+          "target_offset": 220676
+        },
+        {
+          "offset": 218278,
+          "access_kind": "operand",
+          "target_offset": 220676
+        },
+        {
+          "offset": 220676,
+          "access_kind": "label_statement",
+          "target_offset": 220676
+        },
+        {
+          "offset": 220936,
+          "access_kind": "operand",
+          "target_offset": 220676
+        },
+        {
+          "offset": 220964,
+          "access_kind": "operand",
+          "target_offset": 220676
+        }
+      ],
+      "gEDIInputCursorGlyph": [
+        {
+          "offset": 195698,
+          "access_kind": "operand",
+          "target_offset": 217928
+        },
+        {
+          "offset": 195716,
+          "access_kind": "operand",
+          "target_offset": 217928
+        },
+        {
+          "offset": 195740,
+          "access_kind": "operand",
+          "target_offset": 217928
+        },
+        {
+          "offset": 217928,
+          "access_kind": "label_statement",
+          "target_offset": 217928
+        },
+        {
+          "offset": 220908,
+          "access_kind": "operand",
+          "target_offset": 217928
+        },
+        {
+          "offset": 220924,
+          "access_kind": "operand",
+          "target_offset": 217928
+        },
+        {
+          "offset": 220948,
+          "access_kind": "operand",
+          "target_offset": 217928
+        },
+        {
+          "offset": 221016,
+          "access_kind": "operand",
+          "target_offset": 217928
+        },
+        {
+          "offset": 221088,
+          "access_kind": "operand",
+          "target_offset": 217928
+        },
+        {
+          "offset": 221154,
+          "access_kind": "operand",
+          "target_offset": 217928
+        }
+      ],
+      "MoveCursor": [
+        {
+          "offset": 2080,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 69546,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 70892,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 70918,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 71040,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 71066,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 71210,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 71236,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 71434,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 71592,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 71618,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 71642,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 71700,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 71908,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 71934,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 72056,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 72082,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 72218,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 72244,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 72368,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 72394,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 72520,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 72546,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 72570,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 72628,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 72830,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 72856,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 73056,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 73082,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 73278,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 73304,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 73428,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 73454,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 73574,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 73600,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 73766,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 196766,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 196784,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 196802,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 196824,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 196842,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 196902,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 196980,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 197048,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 197128,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 197240,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 197352,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 197488,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 197602,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 202210,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 202228,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 202246,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 203950,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 204000,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 207352,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 207594,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 207612,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 207646,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 208654,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 212926,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 213186,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 213298,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 213386,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 213412,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 213560,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 214010,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 214032,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 215110,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 215538,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 216298,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 216686,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 216812,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 216850,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 216870,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 217184,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 217270,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 217308,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 217710,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 217932,
+          "access_kind": "label_statement",
+          "target_offset": 217932
+        },
+        {
+          "offset": 218024,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 218092,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 218220,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 220728,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 221080,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 221238,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 224288,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 224328,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 224902,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 239812,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 239878,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 257376,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        },
+        {
+          "offset": 288520,
+          "access_kind": "branch_target",
+          "target_offset": 217932
+        }
+      ],
+      "DrawCharacter": [
+        {
+          "offset": 195746,
+          "access_kind": "branch_target",
+          "target_offset": 218140
+        },
+        {
+          "offset": 216858,
+          "access_kind": "branch_target",
+          "target_offset": 218140
+        },
+        {
+          "offset": 218102,
+          "access_kind": "branch_target",
+          "target_offset": 218140
+        },
+        {
+          "offset": 218140,
+          "access_kind": "label_statement",
+          "target_offset": 218140
+        },
+        {
+          "offset": 218318,
+          "access_kind": "branch_target",
+          "target_offset": 218140
+        },
+        {
+          "offset": 218330,
+          "access_kind": "branch_target",
+          "target_offset": 218140
+        },
+        {
+          "offset": 218378,
+          "access_kind": "branch_target",
+          "target_offset": 218140
+        },
+        {
+          "offset": 218610,
+          "access_kind": "branch_target",
+          "target_offset": 218140
+        },
+        {
+          "offset": 220954,
+          "access_kind": "branch_target",
+          "target_offset": 218140
+        },
+        {
+          "offset": 221172,
+          "access_kind": "branch_target",
+          "target_offset": 218140
+        },
+        {
+          "offset": 221312,
+          "access_kind": "branch_target",
+          "target_offset": 218140
+        },
+        {
+          "offset": 224908,
+          "access_kind": "branch_target",
+          "target_offset": 218140
+        },
+        {
+          "offset": 242760,
+          "access_kind": "branch_target",
+          "target_offset": 218140
+        },
+        {
+          "offset": 242780,
+          "access_kind": "branch_target",
+          "target_offset": 218140
+        },
+        {
+          "offset": 242812,
+          "access_kind": "branch_target",
+          "target_offset": 218140
+        },
+        {
+          "offset": 244976,
+          "access_kind": "branch_target",
+          "target_offset": 218140
+        },
+        {
+          "offset": 288530,
+          "access_kind": "branch_target",
+          "target_offset": 218140
+        }
+      ],
+      "fClsCommand": [
+        {
+          "offset": 68836,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 68984,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 69054,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 69608,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 69944,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 70292,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 70512,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 70870,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 74166,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 194494,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 194762,
+          "access_kind": "operand",
+          "target_offset": 220684
+        },
+        {
+          "offset": 194954,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 195384,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 196706,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 197078,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 197186,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 197298,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 197410,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 197568,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 199128,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 201022,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 201238,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 201256,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 201418,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 202178,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 202326,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 202368,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 202410,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 202516,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 202544,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 202602,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 202660,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 202718,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 202776,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 202834,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 202902,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 203008,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 203114,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 203220,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 203326,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 203432,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 203524,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 203596,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 203706,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 203934,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 204174,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 204622,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 205142,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 205630,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 206118,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 206552,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 207040,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 207232,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 207576,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 208506,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 208600,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 214756,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 217204,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 220684,
+          "access_kind": "label_statement",
+          "target_offset": 220684
+        },
+        {
+          "offset": 224452,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        },
+        {
+          "offset": 240194,
+          "access_kind": "branch_target",
+          "target_offset": 220684
+        }
+      ],
+      "ScrollTextRegionUnlessSuppressed": [
+        {
+          "offset": 217780,
+          "access_kind": "label_statement",
+          "target_offset": 217780
+        },
+        {
+          "offset": 217950,
+          "access_kind": "branch_target",
+          "target_offset": 217780
+        },
+        {
+          "offset": 218068,
+          "access_kind": "branch_target",
+          "target_offset": 217780
+        },
+        {
+          "offset": 218118,
+          "access_kind": "branch_target",
+          "target_offset": 217780
+        },
+        {
+          "offset": 218196,
+          "access_kind": "branch_target",
+          "target_offset": 217780
+        },
+        {
+          "offset": 224492,
+          "access_kind": "branch_target",
+          "target_offset": 217780
+        },
+        {
+          "offset": 225936,
+          "access_kind": "branch_target",
+          "target_offset": 217780
+        },
+        {
+          "offset": 239786,
+          "access_kind": "branch_target",
+          "target_offset": 217780
+        }
+      ],
+      "DrawMarketAccountValueRecords": [
+        {
+          "offset": 202574,
+          "access_kind": "branch_target",
+          "target_offset": 212922
+        },
+        {
+          "offset": 202632,
+          "access_kind": "branch_target",
+          "target_offset": 212922
+        },
+        {
+          "offset": 202690,
+          "access_kind": "branch_target",
+          "target_offset": 212922
+        },
+        {
+          "offset": 202748,
+          "access_kind": "branch_target",
+          "target_offset": 212922
+        },
+        {
+          "offset": 202806,
+          "access_kind": "branch_target",
+          "target_offset": 212922
+        },
+        {
+          "offset": 202864,
+          "access_kind": "branch_target",
+          "target_offset": 212922
+        },
+        {
+          "offset": 202924,
+          "access_kind": "branch_target",
+          "target_offset": 212922
+        },
+        {
+          "offset": 203030,
+          "access_kind": "branch_target",
+          "target_offset": 212922
+        },
+        {
+          "offset": 203136,
+          "access_kind": "branch_target",
+          "target_offset": 212922
+        },
+        {
+          "offset": 203242,
+          "access_kind": "branch_target",
+          "target_offset": 212922
+        },
+        {
+          "offset": 203348,
+          "access_kind": "branch_target",
+          "target_offset": 212922
+        },
+        {
+          "offset": 203454,
+          "access_kind": "branch_target",
+          "target_offset": 212922
+        },
+        {
+          "offset": 212922,
+          "access_kind": "label_statement",
+          "target_offset": 212922
+        },
+        {
+          "offset": 213040,
+          "access_kind": "branch_target",
+          "target_offset": 212922
+        }
+      ],
+      "DrawSelectedMarketItem": [
+        {
+          "offset": 202948,
+          "access_kind": "branch_target",
+          "target_offset": 213162
+        },
+        {
+          "offset": 203054,
+          "access_kind": "branch_target",
+          "target_offset": 213162
+        },
+        {
+          "offset": 203160,
+          "access_kind": "branch_target",
+          "target_offset": 213162
+        },
+        {
+          "offset": 203266,
+          "access_kind": "branch_target",
+          "target_offset": 213162
+        },
+        {
+          "offset": 203372,
+          "access_kind": "branch_target",
+          "target_offset": 213162
+        },
+        {
+          "offset": 203478,
+          "access_kind": "branch_target",
+          "target_offset": 213162
+        },
+        {
+          "offset": 213162,
+          "access_kind": "label_statement",
+          "target_offset": 213162
+        }
+      ]
+    }
+  },
+  "collision_preflight": {
+    "instructions_checked": 32077,
+    "hits": [],
+    "known_40028_packed_scalar_detected": true
+  },
+  "source_package_sha256": "ba94745a838b5061700940f31fd6fcd623d2c4b5fad55f0dcbd3f40087c88037",
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "cd7a375ff2cb7f5dbe7fcc87211dffa3d3cc4c14c59a00ee0ef97f7c2d7cbbd8",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "code_start_offset": 0,
+        "entrypoint": 2048,
+        "load_address": 2048,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "ba94745a838b5061700940f31fd6fcd623d2c4b5fad55f0dcbd3f40087c88037",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "23a752a2c07f7a01e3665f22dc35b3e682847f1e805123e82cb0c96605afca03"
+  },
+  "member_builds": {
+    "main": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "boot": {
+      "kind": "independent_assembly",
+      "bytes": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "boot.s"
+    },
+    "music-5": {
+      "kind": "independent_assembly",
+      "bytes": 29578,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "music-5.s"
+    },
+    "music-9": {
+      "kind": "assembled_owner_slice",
+      "owner": "main",
+      "offset": 358400,
+      "bytes": 50000,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+      "separate_analysis_owner": false
+    }
+  },
+  "regeneration": {
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "metadata_sha256": "7d28dd03410bd936be22988c3f2a5eafdb64f4b9ac575a3b117d72092f7e49d9",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "metadata_sha256": "a24546cfd9112e0eedb002ba43b9aa59ccaa73c44515b3025ab2d81bb7ae4b57",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    }
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287
+      }
+    }
+  },
+  "progress": {
+    "members": {
+      "boot": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 763,
+            "after": 763,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 133,
+            "after": 133,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 32,
+            "after": 32,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 14,
+            "after": 14,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 1717,
+            "after": 1717,
+            "delta": 0
+          }
+        }
+      },
+      "main": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 187,
+            "after": 187,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 3294,
+            "after": 3294,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 7525,
+            "after": 7525,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 16,
+            "after": 16,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 1275,
+            "after": 1271,
+            "delta": -4
+          },
+          "typed.resolved": {
+            "before": 7349,
+            "after": 7349,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 263,
+            "after": 263,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 58104,
+            "after": 58114,
+            "delta": 10
+          }
+        }
+      },
+      "music-5": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 12,
+            "after": 12,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 623,
+            "after": 623,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 148,
+            "after": 148,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 56,
+            "after": 56,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 218,
+            "after": 218,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 2628,
+            "after": 2628,
+            "delta": 0
+          }
+        }
+      }
+    }
+  },
+  "timing": {
+    "collection_wall_seconds": 842.7755165100098,
+    "recorded_inspections_seconds": 260.7924560230167,
+    "recorded_inspections": 18,
+    "checked_apply_wall_seconds": 789.2561901920126,
+    "action_preflight_seconds": 36.716737727983855,
+    "changed_projection_seconds": 673.0457951689896,
+    "candidate_assembly_seconds": 1.5908029910060577,
+    "pre_edit_preparation_reused": true,
+    "pre_edit_preparation_seconds": 1.1420052032917738e-06,
+    "candidate_native_control_discovery_cpu_seconds": 422.532246,
+    "candidate_native_control_read_proof_cpu_seconds": 414.506434,
+    "candidate_native_control_read_proof_passes": 3,
+    "candidate_render_cpu_seconds": 43.140924,
+    "independent_final_gate_seconds": 635.0079767730203,
+    "retained_report_and_git_history_seconds": 5.462729326012777,
+    "target_mutation_retries": 0,
+    "no_native_benchmark": true,
+    "no_conclusion_of_identical_proof_pass_inputs": true,
+    "nested_cpu_counters_not_additive_wall_partitions": true,
+    "initial_apply_subject_failed_asset_review": true,
+    "recovery_projection_seconds": 536.6207438189886,
+    "recovery_assembly_seconds": 1.8313472399895545,
+    "recovery_wall_seconds": 599.4573406779964
+  },
+  "read_only_verifier_overlap": {
+    "revision": "cd7a375ff2cb7f5dbe7fcc87211dffa3d3cc4c14c59a00ee0ef97f7c2d7cbbd8",
+    "operation": "state",
+    "requested_input_mode": "member",
+    "query_seconds": 1.6272435188293457,
+    "query_started_unix": 1796512744.8236432,
+    "query_finished_unix": 1796512746.4508865,
+    "query_finished_while_gate_running": true,
+    "native_inspect_performed": false,
+    "read_only_collection_finished_unix": 1796512964.8426664,
+    "elapsed_read_only_question_window_seconds": 220.01902318000793,
+    "work_advanced": [
+      "Separated polling register preservation from global point-color and shared view/HUD updates",
+      "Identified the first two mode guards for ordinary UI polling and kept input-preload consumption unproved",
+      "Recorded exact grid sample/plot bounds and the next ordinary entry/return question"
+    ],
+    "native_preparation_limit": "Rollback projection is not captured: candidate_artifact_sink accepts interpret/interpret_batch only. A same-revision inspect would require cold preparation; it was not run merely to measure that cost.",
+    "no_extra_apply_render_verify_or_runtime": true
+  },
+  "known_baseline_failures_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join",
+    "facts_v2_copied_range_base_keeps_data_before_internal_entry"
+  ],
+  "remaining": [
+    "No global cursor, coordinate, bank-selector, IRQ or indirect-alias lifetime bound",
+    "The font format declares rows and index bounds, not glyph artwork names or visible output",
+    "Both text-bank slots and XY/polling WORD owners remain physically separate",
+    "Trailing-clear pitches and original finite-width behavior are unchanged",
+    "Static source/byte proof is separate from natural runtime evidence"
+  ],
+  "no_emulator_or_malformed_input_or_gameplay_patch": true,
+  "all_37_assets_unchanged": true,
+  "no_standalone_analysis_markdown": true,
+  "pinned_owner_verification": {
+    "scope": "exact_current_owner_snapshot",
+    "current_subject_checked": true,
+    "revision": "cd7a375ff2cb7f5dbe7fcc87211dffa3d3cc4c14c59a00ee0ef97f7c2d7cbbd8",
+    "source_package_sha256": "ba94745a838b5061700940f31fd6fcd623d2c4b5fad55f0dcbd3f40087c88037",
+    "pin_sha256": "56d1b27380d8a951feec8e11c0a6fe436a2f221a615d83d9db0875dc2915f12f",
+    "initial_stock_lock_seconds": 1.5632931920117699,
+    "final_stock_lock_seconds": 0.5565499649965204,
+    "stock_receipt_installed": false,
+    "draft_promotion": false
+  },
+  "typed_obligation_delta": {
+    "added": [],
+    "removed": []
+  },
+  "failed_font_candidate": {
+    "revision": "bbfd4de944df32d20ab6d8067663443e4fb9c9694b2742e3e5f7ce7ce921abbb",
+    "source_package_sha256": "2a3ea871153b24d640334ad124e89e870bb7862930d5ac091255523d546cffb7",
+    "byte_exact_member_build": true,
+    "review_failure": "Typed font refinement removes retained opaque source asset",
+    "removed_assets": [
+      "assets/dataFontBytes.bin"
+    ],
+    "asset_count_before": 37,
+    "asset_count_candidate": 36,
+    "no_independent_disk_gate_run_on_failed_candidate": true,
+    "withdrawn_action_id": "manual-4cdad50edfd346158abed7f814d58f36",
+    "root_cause": "native-evidenced-opaque-v1 packages native-selected opaque spans; the custom font record refines the full2048-byte primitive array and reclassifies its opaque256-byte prefix. The source policy has only mode/minimum_asset_size; no checked retained-prefix asset declaration is available. No special-case seed, asset reattachment or policy change was used."
+  },
+  "ordinary_recovery": {
+    "operation": "rollback",
+    "result_revision": "cd7a375ff2cb7f5dbe7fcc87211dffa3d3cc4c14c59a00ee0ef97f7c2d7cbbd8",
+    "seconds": 599.4573406779964,
+    "retained_font_primitive_owner": true,
+    "opaque_asset_policy_unchanged": true,
+    "candidate_projection_seconds": 536.6207438189886,
+    "candidate_assembly_seconds": 1.8313472399895545,
+    "operation_seconds": null,
+    "native_cpu": {
+      "control_discovery_seconds": null,
+      "control_read_proof_seconds": null,
+      "control_read_proof_passes": null,
+      "render_ir_seconds": null
+    },
+    "native_cpu_profile_available": false
+  },
+  "catalog_reuse": {
+    "revision": "11155d87fc6b86ba488178f793234a871619ac5a8d76b611053ed1dc504e0a28",
+    "equivalent_retained_inspections": [
+      {
+        "operation": "inspect",
+        "input_mode": "member",
+        "source_offset": 218140,
+        "row_kind": "instruction",
+        "reused": true,
+        "native_catalog_source": "previous final-gate collection",
+        "evidence_only": true
+      }
+    ],
+    "no_broader_query_operation_needed": true,
+    "complete_exact_native_snapshot_reused": true
+  },
+  "normal_inspections": [
+    {
+      "key": "cursor0",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 218004,
+        "end_offset": 218008,
+        "row_kind": "data"
+      },
+      "seconds": 14.81344186901697,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.110073395073414e-07
+        }
+      ]
+    },
+    {
+      "key": "font",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 218628,
+        "end_offset": 220676,
+        "row_kind": "data"
+      },
+      "seconds": 34.370747776993085,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.580085027962923e-07
+        }
+      ]
+    },
+    {
+      "key": "cursor1",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 220676,
+        "end_offset": 220680,
+        "row_kind": "data"
+      },
+      "seconds": 13.023443191981642,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.729984983801842e-07
+        }
+      ]
+    },
+    {
+      "key": "poll-glyph",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 217928,
+        "end_offset": 217930,
+        "row_kind": "data"
+      },
+      "seconds": 13.133521657990059,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 4.860048647969961e-07
+        }
+      ]
+    },
+    {
+      "key": "position-finite",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 217932,
+        "row_kind": "instruction"
+      },
+      "seconds": 12.953399707010249,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.280047379434109e-07
+        }
+      ]
+    },
+    {
+      "key": "cursor0-role",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 218004,
+        "row_kind": "data"
+      },
+      "seconds": 13.860063016007189,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.550130926072598e-07
+        }
+      ]
+    },
+    {
+      "key": "cursor1-role",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 220676,
+        "row_kind": "data"
+      },
+      "seconds": 15.086442371015437,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.210182957351208e-07
+        }
+      ]
+    },
+    {
+      "key": "poll-word",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 217928,
+        "row_kind": "data"
+      },
+      "seconds": 12.553247350995662,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.500057108700275e-07
+        }
+      ]
+    },
+    {
+      "key": "cls-reset",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 220684,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.734499090991449,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0740186553448439e-06
+        }
+      ]
+    },
+    {
+      "key": "account-clear",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 212970,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.661427310988074,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.269838195294142e-07
+        }
+      ]
+    },
+    {
+      "key": "stock-clear",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 213214,
+        "row_kind": "instruction"
+      },
+      "seconds": 12.942619955021655,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0200019460171461e-06
+        }
+      ]
+    },
+    {
+      "key": "galnet-cursor-restore",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 195722,
+        "row_kind": "instruction"
+      },
+      "seconds": 11.963372141006403,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.119968697428703e-07
+        }
+      ]
+    },
+    {
+      "key": "name-account-long",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 212956,
+        "row_kind": "label"
+      },
+      "seconds": 12.60064149601385,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.520153980702162e-07
+        }
+      ]
+    },
+    {
+      "key": "name-account-clear",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 212970,
+        "row_kind": "label"
+      },
+      "seconds": 12.480093505990226,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.570212569087744e-07
+        }
+      ]
+    },
+    {
+      "key": "name-stock-draw",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 213210,
+        "row_kind": "label"
+      },
+      "seconds": 12.142655298986938,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0080111678689718e-06
+        }
+      ]
+    },
+    {
+      "key": "name-cargo-draw",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 213310,
+        "row_kind": "label"
+      },
+      "seconds": 11.923059665015899,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.119968697428703e-07
+        }
+      ]
+    },
+    {
+      "key": "name-fill-text",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 220734,
+        "row_kind": "label"
+      },
+      "seconds": 13.247636137995869,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.809729479253292e-07
+        }
+      ]
+    },
+    {
+      "key": "wrap-cursor-phase",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 218212,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.302144479996059,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.950002327561378e-07
+        }
+      ]
+    }
+  ],
+  "font_format_status": "The existing primitive2048-byte owner and reader still establish256x8 format. The attempted custom record binding is inactive after ordinary undo; no new typed font count is claimed.",
+  "no_new_framework_or_cache_feature": true,
+  "known_presentation_limit": "Custom font records suppress the native-selected opaque prefix asset under native-evidenced-opaque-v1. A checked retained-asset/typed-view boundary is needed before that refinement can be published; current asset policy remains unchanged.",
+  "independent_final_native_cpu": {
+    "control_discovery_seconds": 327.054585,
+    "control_read_proof_seconds": 319.482233,
+    "control_read_proof_passes": 3,
+    "render_ir_seconds": 36.829286
+  }
+}
