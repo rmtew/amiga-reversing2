@@ -1340,3 +1340,8 @@ exact save/load membership are distinct. No seventh drive owner, UI row 18,
 continuation-table callback, code root, global grade bound or gameplay patch is
 invented. All previous accepted code, types, layouts and assets are preserved.
 Boot/Music5 roots/readers and the earlier unreferenced display tail remain open.
+
+
+## SCP storage and editor/file lifecycle
+
+The [SCP storage pass](foft-scp-storage-lifecycle.md) joins the parser's literal-based canonical variable cells and 32-byte string address scale to runtime WORD access, screen/printer consumers, editor commit and NEW/SAVE/LOAD. It separates GalNet's 24-byte clear/copy workspace from its twelve encoded bytes and the variable cells two bytes beyond. Four bindings cover 452 physical bytes: 250 field bytes and 202 deliberately unnamed sparse-record gaps. Ten physical string slots do not prove selector safety; signed inclusive address checks do not prove alignment or loaded-data validity. SAVE includes strings/count/cursor from the text-slot root but excludes earlier variable cells; LOAD uses directory length. NEW resets labels/count/cursor, not all workspaces. No new code root, callback closure, runtime witness or patch is asserted. Next high-value independent paths are the loss/exit mixed-width signal protocol and tokenizer/pronoun expansion capacity; largest unreferenced tails and unsupported Boot/Music5 roots remain explicit.
