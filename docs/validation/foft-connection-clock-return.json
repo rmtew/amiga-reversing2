@@ -1,0 +1,1114 @@
+{
+  "schema": "foft-connection-clock-return/v1",
+  "prior_analysis_commit": "e7e0d4d56224d520a74e4c58d43bcbfd0eb0edf5",
+  "prior_export_commit": "c1315313842edffcf2ddb7033f531398c41f619a",
+  "prior_revision": "d55dbb4827f988ff72014ecf84458da1d3334af7e5c3b2c35e284ebed42699b6",
+  "revision": "e7ae4bb596fa30f8da5a36972dda4aa772e694a7c5d0ba99b16ed245b64c8a79",
+  "source_review": {
+    "prior_revision": "d55dbb4827f988ff72014ecf84458da1d3334af7e5c3b2c35e284ebed42699b6",
+    "revision": "e7ae4bb596fa30f8da5a36972dda4aa772e694a7c5d0ba99b16ed245b64c8a79",
+    "source_package_sha256": "a123ea030b03040d6de865e3415882f7547fea0daca4ebf9aa175d6a4a24a187",
+    "main_source_sha256": "a0740fa2bdae2d47cd5e42432bc90b9693759a1cf82756466f2bee81e619582a",
+    "checked_applies": 1,
+    "target_mutation_retries": 0,
+    "journal_actions": 22,
+    "new_code_roots": 0,
+    "accepted_instruction_count": 32077,
+    "opcode_sequence_unchanged": true,
+    "prior_types_layouts_alias_storage_numeric_representations_and_journal_prefixes_preserved": true,
+    "main_frame_comment_intentionally_updated": true,
+    "byte_text_encoding_facts_unchanged": true,
+    "record_root_spelling_precedence": {
+      "gIrqServiceTickRemainder": "irqServiceTickWords",
+      "gIrqClockSeconds": "irqClockTimeWords"
+    },
+    "real_mail_payload_quoted_text_restored": true,
+    "boot_music_sources_unchanged": true,
+    "all_37_assets_unchanged": true,
+    "record_bindings": 4,
+    "physical_record_bytes": 16,
+    "records": 4,
+    "field_instances": 7,
+    "new_types": 2,
+    "reused_types": 2,
+    "no_wall_clock_global_range_atomic_snapshot_or_irq_alias_claim": true,
+    "new_runtime_evidence": false,
+    "native_accepted_code_map_exact": true
+  },
+  "added_unresolved_typed_accesses": [],
+  "records": [
+    {
+      "owner": "irqClockTimeWords",
+      "source_start": 65272,
+      "source_end": 65278,
+      "record_type": "IrqClockTimeRecord",
+      "record_count": 1,
+      "record_stride": 6,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "irqServiceTickWords",
+      "source_start": 64242,
+      "source_end": 64246,
+      "record_type": "IrqServiceTickWordsRecord",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gIrqClockSubsecondTicks",
+      "source_start": 66204,
+      "source_end": 66206,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gLastIrqCounterSnapshot",
+      "source_start": 3838,
+      "source_end": 3842,
+      "record_type": "LongValueCell",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    }
+  ],
+  "source_contracts": {
+    "prior_revision": "d55dbb4827f988ff72014ecf84458da1d3334af7e5c3b2c35e284ebed42699b6",
+    "source_runtime_delta": 2048,
+    "initial_values": {
+      "counterIrq1000": {
+        "source": 64242,
+        "width": 2,
+        "value": 0
+      },
+      "counterIrq1000s": {
+        "source": 64244,
+        "width": 2,
+        "value": 0
+      },
+      "counterIrqMinute": {
+        "source": 65272,
+        "width": 2,
+        "value": 0
+      },
+      "counterIrqHour": {
+        "source": 65274,
+        "width": 2,
+        "value": 0
+      },
+      "counterIrqHours": {
+        "source": 65276,
+        "width": 2,
+        "value": 0
+      },
+      "counterIrqSecond": {
+        "source": 66204,
+        "width": 2,
+        "value": 0
+      },
+      "abs_0_000016FE": {
+        "source": 3838,
+        "width": 4,
+        "value": 0
+      }
+    },
+    "physical_records": [
+      {
+        "name": "irqClockTimeWords",
+        "start": 65272,
+        "end": 65278,
+        "fields": [
+          {
+            "name": "seconds",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "minutes",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          },
+          {
+            "name": "hours",
+            "type": "WORD",
+            "offset": 4,
+            "size": 2
+          }
+        ]
+      },
+      {
+        "name": "irqServiceTickWords",
+        "start": 64242,
+        "end": 64246,
+        "fields": [
+          {
+            "name": "ticksWithinThousand",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "thousandTickCarry",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ]
+      },
+      {
+        "name": "gIrqClockSubsecondTicks",
+        "start": 66204,
+        "end": 66206,
+        "fields": [
+          {
+            "name": "value",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          }
+        ]
+      },
+      {
+        "name": "gLastIrqCounterSnapshot",
+        "start": 3838,
+        "end": 3842,
+        "fields": [
+          {
+            "name": "value",
+            "type": "LONG",
+            "offset": 0,
+            "size": 4
+          }
+        ]
+      }
+    ],
+    "direct_operand_references": [
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 50,
+        "operand_index": 1,
+        "symbol_name": "counterIrq1000s",
+        "target_offset": 64244,
+        "target_section_index": 0,
+        "target_old_name": "counterIrq1000s"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 672,
+        "operand_index": 0,
+        "symbol_name": "counterIrq1000",
+        "target_offset": 64242,
+        "target_section_index": 0,
+        "target_old_name": "counterIrq1000"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 672,
+        "operand_index": 1,
+        "symbol_name": "abs_0_000016FE",
+        "target_offset": 3838,
+        "target_section_index": 0,
+        "target_old_name": "abs_0_000016FE"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 682,
+        "operand_index": 0,
+        "symbol_name": "counterIrq1000",
+        "target_offset": 64242,
+        "target_section_index": 0,
+        "target_old_name": "counterIrq1000"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 25880,
+        "operand_index": 0,
+        "symbol_name": "counterIrq1000",
+        "target_offset": 64242,
+        "target_section_index": 0,
+        "target_old_name": "counterIrq1000"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 25880,
+        "operand_index": 1,
+        "symbol_name": "abs_0_000016FE",
+        "target_offset": 3838,
+        "target_section_index": 0,
+        "target_old_name": "abs_0_000016FE"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 25890,
+        "operand_index": 1,
+        "symbol_name": "counterIrq1000",
+        "target_offset": 64242,
+        "target_section_index": 0,
+        "target_old_name": "counterIrq1000"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 50628,
+        "operand_index": 0,
+        "symbol_name": "counterIrq1000s",
+        "target_offset": 64244,
+        "target_section_index": 0,
+        "target_old_name": "counterIrq1000s"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 65706,
+        "operand_index": 1,
+        "symbol_name": "counterIrq1000",
+        "target_offset": 64242,
+        "target_section_index": 0,
+        "target_old_name": "counterIrq1000"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 65712,
+        "operand_index": 0,
+        "symbol_name": "counterIrq1000",
+        "target_offset": 64242,
+        "target_section_index": 0,
+        "target_old_name": "counterIrq1000"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 65726,
+        "operand_index": 0,
+        "symbol_name": "counterIrq1000",
+        "target_offset": 64242,
+        "target_section_index": 0,
+        "target_old_name": "counterIrq1000"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 65732,
+        "operand_index": 1,
+        "symbol_name": "counterIrq1000s",
+        "target_offset": 64244,
+        "target_section_index": 0,
+        "target_old_name": "counterIrq1000s"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 65738,
+        "operand_index": 1,
+        "symbol_name": "counterIrqSecond",
+        "target_offset": 66204,
+        "target_section_index": 0,
+        "target_old_name": "counterIrqSecond"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 65744,
+        "operand_index": 1,
+        "symbol_name": "counterIrqSecond",
+        "target_offset": 66204,
+        "target_section_index": 0,
+        "target_old_name": "counterIrqSecond"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 65754,
+        "operand_index": 0,
+        "symbol_name": "counterIrqSecond",
+        "target_offset": 66204,
+        "target_section_index": 0,
+        "target_old_name": "counterIrqSecond"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 65760,
+        "operand_index": 1,
+        "symbol_name": "counterIrqMinute",
+        "target_offset": 65272,
+        "target_section_index": 0,
+        "target_old_name": "counterIrqMinute"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 65766,
+        "operand_index": 1,
+        "symbol_name": "counterIrqMinute",
+        "target_offset": 65272,
+        "target_section_index": 0,
+        "target_old_name": "counterIrqMinute"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 65776,
+        "operand_index": 0,
+        "symbol_name": "counterIrqMinute",
+        "target_offset": 65272,
+        "target_section_index": 0,
+        "target_old_name": "counterIrqMinute"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 65782,
+        "operand_index": 1,
+        "symbol_name": "counterIrqHour",
+        "target_offset": 65274,
+        "target_section_index": 0,
+        "target_old_name": "counterIrqHour"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 65788,
+        "operand_index": 1,
+        "symbol_name": "counterIrqHour",
+        "target_offset": 65274,
+        "target_section_index": 0,
+        "target_old_name": "counterIrqHour"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 65798,
+        "operand_index": 0,
+        "symbol_name": "counterIrqHour",
+        "target_offset": 65274,
+        "target_section_index": 0,
+        "target_old_name": "counterIrqHour"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 65804,
+        "operand_index": 1,
+        "symbol_name": "counterIrqHours",
+        "target_offset": 65276,
+        "target_section_index": 0,
+        "target_old_name": "counterIrqHours"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 116196,
+        "operand_index": 0,
+        "symbol_name": "counterIrq1000s",
+        "target_offset": 64244,
+        "target_section_index": 0,
+        "target_old_name": "counterIrq1000s"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 195366,
+        "operand_index": 0,
+        "symbol_name": "counterIrqHours",
+        "target_offset": 65276,
+        "target_section_index": 0,
+        "target_old_name": "counterIrqHours"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 195372,
+        "operand_index": 0,
+        "symbol_name": "counterIrqHour",
+        "target_offset": 65274,
+        "target_section_index": 0,
+        "target_old_name": "counterIrqHour"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 195378,
+        "operand_index": 0,
+        "symbol_name": "counterIrqMinute",
+        "target_offset": 65272,
+        "target_section_index": 0,
+        "target_old_name": "counterIrqMinute"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 202214,
+        "operand_index": 0,
+        "symbol_name": "counterIrqHours",
+        "target_offset": 65276,
+        "target_section_index": 0,
+        "target_old_name": "counterIrqHours"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 202232,
+        "operand_index": 0,
+        "symbol_name": "counterIrqHour",
+        "target_offset": 65274,
+        "target_section_index": 0,
+        "target_old_name": "counterIrqHour"
+      },
+      {
+        "access_kind": "operand",
+        "access_kind_id": 3,
+        "comment_only": false,
+        "offset": 202250,
+        "operand_index": 0,
+        "symbol_name": "counterIrqMinute",
+        "target_offset": 65272,
+        "target_section_index": 0,
+        "target_old_name": "counterIrqMinute"
+      }
+    ],
+    "game_copy_domains": {
+      "reset": [
+        318150,
+        322328
+      ],
+      "save": [
+        318148,
+        324148
+      ],
+      "resource1_load": [
+        318148,
+        323268
+      ]
+    },
+    "copy_membership": [
+      {
+        "name": "irqClockTimeWords",
+        "included": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "name": "irqServiceTickWords",
+        "included": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "name": "gIrqClockSubsecondTicks",
+        "included": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "name": "gLastIrqCounterSnapshot",
+        "included": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      }
+    ],
+    "contracts": {
+      "vblank_priority": "COPER can skip the VBlank-service counter update after acknowledgement",
+      "thousand_counter": {
+        "physical_words": 2,
+        "word_bytes": 2,
+        "equality_carry": 1000,
+        "entry_carry_written_ffff": true,
+        "long_snapshot_and_clear_callers": [
+          "MainFlightFrameLoop",
+          "RunPanelOutwardShift"
+        ],
+        "repair_consumer": "Compare carry WORD against cached prior WORD; one service sweep per changed value, no elapsed-time catch-up",
+        "long_storage_order": "Big-endian LONG copy: ticks WORD occupies high16, carry WORD occupies low16; this is not one conventional32bit tick count"
+      },
+      "clock": {
+        "subsecond_word_separate": true,
+        "equality_carry": 50,
+        "seconds_to_minutes_equality": 60,
+        "minutes_to_hours_equality": 60,
+        "net_entry_clears": [
+          "hours",
+          "minutes",
+          "seconds"
+        ],
+        "net_entry_does_not_clear": "subsecond WORD",
+        "exit_reads": "Three independent WORD samples separated by drawing calls"
+      },
+      "return_stack": {
+        "outer": "EDI BSR InvokeEDICommand tail-JMPs to fNetCommand",
+        "inner": "GalNet JSR selected handler adds its own continuation",
+        "quit": "After balanced helpers, pop inner LONG continuation; RTS through outer EDI return",
+        "conditional_on": "Ordinary intact helper and IRQ stack returns"
+      }
+    },
+    "limits": [
+      "No general modulo or positivity bound; equality branches do not clamp arbitrary values",
+      "Copy-range exclusions do not prove general persistence behavior",
+      "No direct snapshot reader is recorded; no-inbound is not deadness",
+      "No atomic clock snapshot or measured wall-clock rate",
+      "No global indirect/copy/IRQ alias-write closure"
+    ],
+    "new_runtime_evidence": false,
+    "source_only_no_gameplay_change": true
+  },
+  "scalar_footprint_precheck": [
+    {
+      "owner": "irqClockTimeWords",
+      "existing_leaves": [
+        {
+          "source_start": 65272,
+          "source_end": 65274,
+          "unit": "word",
+          "name": "counterIrqMinute"
+        },
+        {
+          "source_start": 65274,
+          "source_end": 65276,
+          "unit": "word",
+          "name": "counterIrqHour"
+        },
+        {
+          "source_start": 65276,
+          "source_end": 65278,
+          "unit": "word",
+          "name": "counterIrqHours"
+        }
+      ]
+    },
+    {
+      "owner": "irqServiceTickWords",
+      "existing_leaves": [
+        {
+          "source_start": 64242,
+          "source_end": 64244,
+          "unit": "word",
+          "name": "counterIrq1000"
+        },
+        {
+          "source_start": 64244,
+          "source_end": 64246,
+          "unit": "word",
+          "name": "counterIrq1000s"
+        }
+      ]
+    },
+    {
+      "owner": "gIrqClockSubsecondTicks",
+      "existing_leaves": [
+        {
+          "source_start": 66204,
+          "source_end": 66206,
+          "unit": "word",
+          "name": "counterIrqSecond"
+        }
+      ]
+    },
+    {
+      "owner": "gLastIrqCounterSnapshot",
+      "existing_leaves": [
+        {
+          "source_start": 3838,
+          "source_end": 3842,
+          "unit": "long",
+          "name": null
+        }
+      ]
+    }
+  ],
+  "collision_preflight": {
+    "instructions_checked": 32077,
+    "hits": [],
+    "known_40028_packed_scalar_detected": true
+  },
+  "source_package_sha256": "a123ea030b03040d6de865e3415882f7547fea0daca4ebf9aa175d6a4a24a187",
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "e7ae4bb596fa30f8da5a36972dda4aa772e694a7c5d0ba99b16ed245b64c8a79",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "code_start_offset": 0,
+        "entrypoint": 2048,
+        "load_address": 2048,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "a123ea030b03040d6de865e3415882f7547fea0daca4ebf9aa175d6a4a24a187",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "977368a0edf2e0ebde17c2d27b21db97581adf9c78794735e0f118b7eabaed0a"
+  },
+  "member_builds": {
+    "main": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "boot": {
+      "kind": "independent_assembly",
+      "bytes": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "boot.s"
+    },
+    "music-5": {
+      "kind": "independent_assembly",
+      "bytes": 29578,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "music-5.s"
+    },
+    "music-9": {
+      "kind": "assembled_owner_slice",
+      "owner": "main",
+      "offset": 358400,
+      "bytes": 50000,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+      "separate_analysis_owner": false
+    }
+  },
+  "regeneration": {
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "metadata_sha256": "b1ad830fd7c8504b5938b0f08e07ad4e7840afe70644fb3d751b1630bbec0bd6",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "metadata_sha256": "a24546cfd9112e0eedb002ba43b9aa59ccaa73c44515b3025ab2d81bb7ae4b57",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    }
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287
+      }
+    }
+  },
+  "progress": {
+    "members": {
+      "boot": {
+        "comparison": {
+          "comparable": false,
+          "reasons": [
+            "changed identity: backend_sha256",
+            "changed identity: analysis_implementation_sha256"
+          ]
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 763,
+            "after": 763,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 133,
+            "after": 133,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 32,
+            "after": 32,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 14,
+            "after": 14,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 1717,
+            "after": 1717,
+            "delta": 0
+          }
+        }
+      },
+      "main": {
+        "comparison": {
+          "comparable": false,
+          "reasons": [
+            "changed identity: backend_sha256",
+            "changed identity: analysis_implementation_sha256"
+          ]
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 187,
+            "after": 187,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 3296,
+            "after": 3296,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 7525,
+            "after": 7525,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 16,
+            "after": 16,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 1277,
+            "after": 1275,
+            "delta": -2
+          },
+          "typed.resolved": {
+            "before": 7340,
+            "after": 7340,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 262,
+            "after": 262,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 58002,
+            "after": 58018,
+            "delta": 16
+          }
+        }
+      },
+      "music-5": {
+        "comparison": {
+          "comparable": false,
+          "reasons": [
+            "changed identity: backend_sha256",
+            "changed identity: analysis_implementation_sha256"
+          ]
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 12,
+            "after": 12,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 623,
+            "after": 623,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 148,
+            "after": 148,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 56,
+            "after": 56,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 218,
+            "after": 218,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 2628,
+            "after": 2628,
+            "delta": 0
+          }
+        }
+      }
+    }
+  },
+  "timing": {
+    "collection_wall_seconds": 1408.270194530487,
+    "recorded_inspections_seconds": 247.7411692230089,
+    "recorded_inspections": 18,
+    "checked_apply_wall_seconds": 1263.4984087549965,
+    "action_preflight_seconds": 606.0712122530094,
+    "changed_projection_seconds": 581.8248987089901,
+    "candidate_assembly_seconds": 1.8808859220007434,
+    "pre_edit_preparation_reused": false,
+    "pre_edit_preparation_seconds": 586.6602987939841,
+    "candidate_native_control_discovery_cpu_seconds": 353.872843,
+    "candidate_native_control_read_proof_cpu_seconds": 345.491238,
+    "candidate_native_control_read_proof_passes": 3,
+    "candidate_render_cpu_seconds": 41.14176,
+    "independent_final_gate_seconds": 684.9226879699854,
+    "retained_report_and_git_history_seconds": 6.31133542500902,
+    "target_mutation_retries": 0,
+    "stale_binding_read_refusals": 0,
+    "no_native_benchmark": true,
+    "no_conclusion_of_identical_proof_pass_inputs": true,
+    "nested_cpu_counters_not_additive_wall_partitions": true,
+    "first_catalog_seconds": 14.741450924018864,
+    "first_catalog_native_preparation_seconds": 1.3760000001639128e-06,
+    "first_catalog_preparation_reused": true,
+    "later_warm_catalog_seconds": 232.99971829899005,
+    "later_warm_catalog_requests": 17,
+    "later_catalog_preparation_all_reused": true,
+    "collection_wall_includes_framework_engineering_and_focused_tests": true,
+    "action_preflight_includes_pre_edit_preparation": true,
+    "report_preimage_sidecars_recovered_from_exact_retained_bundle": true,
+    "report_sidecar_preparation_refusals": 2,
+    "no_extra_analysis_or_assembly_or_media_run_for_reports": true
+  },
+  "read_only_verifier_overlap": {
+    "status": "resident_inspection_and_pinned_source_collection_completed_during_verification",
+    "revision": "e7ae4bb596fa30f8da5a36972dda4aa772e694a7c5d0ba99b16ed245b64c8a79",
+    "source_sha256": "a0740fa2bdae2d47cd5e42432bc90b9693759a1cf82756466f2bee81e619582a",
+    "independent_gate_seconds": 684.9226879699854,
+    "initial_stock_lock_seconds": 1.3719942809839267,
+    "final_stock_lock_seconds": 0.7290950739989057,
+    "resident_inspect_request_seconds": 14.57028579711914,
+    "resident_inspect_operation_seconds": 13.86658976500621,
+    "resident_inspect_finished_before_gate": true,
+    "resident_inspect_preparation_reused": true,
+    "resident_inspect_native_preparation_seconds": 1.6110134311020374e-06,
+    "resident_inspect_authentication_seconds": 13.193786259012995,
+    "resident_query_overlap_seconds": 14.570285320281982,
+    "source_collection_overlap_seconds": 172.51188278198242,
+    "source_collection_scope": [
+      "Signed WORD versus LONG decimal input contracts",
+      "Actual address/data register preservation boundary",
+      "Shared sign and leading-zero scratch widths",
+      "Five-WORD versus ten-LONG divisor and ten-WORD buffer spans"
+    ],
+    "next_facts_not_in_publication": true,
+    "no_extra_apply_render_verify_for_overlap": true,
+    "default_stock_verifier_locking_unchanged": true,
+    "prior_stock_request_seconds": 740.2904596328735,
+    "prior_request_not_an_identical_query_benchmark": true,
+    "stock_receipt_installed": false,
+    "draft_promotion": false
+  },
+  "reused_focused_fixture_evidence": {
+    "historical_reference": {
+      "reference_commit": "648594aaf48e0076118c110b97d43ab1df9c5684",
+      "reference_receipt": "docs/validation/foft-inventory-display-ownership.json",
+      "distinct_cases_previously_passed": 50,
+      "covered_code_and_test_paths": [
+        "amiga_reversing/disasm",
+        "src",
+        "tests/test_scoped_initial_record_array.py",
+        "tests/test_scoped_record_field_presentation.py",
+        "tests/test_scoped_address_records.py"
+      ],
+      "native_backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
+      "not_rerun_on_this_target_only_change": true,
+      "current_target_checks": [
+        "Pinned9range/9block/7comment catalogs and original scalar widths",
+        "45x34message and20x26bulletin pointer/record identities; distinct byte framing",
+        "9x28template-copy extents, WORD empty test, consumed global versus local counters",
+        "No count seed or pointer/code closure; independent exact member/media proof"
+      ],
+      "final_target_media_gate_still_required": true,
+      "record_reconstruction_sources_tests_and_backend_unchanged": true,
+      "report_only_changes_separately_tested": {
+        "paths": [
+          "amiga_reversing/disasm/reconstruction_report.py",
+          "amiga_reversing/tools/reconstruction_report.py",
+          "tests/test_reconstruction_report.py"
+        ],
+        "normal_entry_point": "python -m pytest -q tests/test_reconstruction_report.py",
+        "distinct_passed": 18,
+        "seconds": 0.62,
+        "changes_classification_or_reconstruction_semantics": false,
+        "all18_archived_partitions_independently_matched_to_exact_git_exports": true,
+        "archived_asset_bytes_constant": 155695,
+        "latest_prior_export_utc": "2026-12-05T18:19:46Z"
+      },
+      "reuse_scope": "Historical 50 fixed-record API cases apply to unchanged record reconstruction modules; current source has independent exact-media verification. New chart presentation is separately tested, not claimed covered by those cases."
+    },
+    "current_backend_proof": "153 affected Python tests passed, one skipped; independent changed-source gate still required",
+    "historical_results_not_claimed_as_new_backend_tests": true
+  },
+  "known_baseline_failures_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ],
+  "remaining": [
+    "Equality50/60/1000 does not establish a global mutable value bound or measured wall-clock rate",
+    "Three display WORD reads are not an atomic time snapshot",
+    "A copied LONG is packed WORD storage, not one32bit elapsed counter",
+    "No direct packed-snapshot reader is recorded; unknown aliases and IRQ writers are not closed",
+    "A snapshot gate certifies only the pinned subject; it installs no stock review receipt or draft promotion"
+  ],
+  "no_emulator_or_malformed_input_or_gameplay_patch": true,
+  "all_37_assets_unchanged": true,
+  "no_standalone_analysis_markdown": true,
+  "framework_commits": {
+    "retained_ascii": "2daec798ffa4e78aa66bcab92b4df560591f6745",
+    "pinned_owner_gate": "e105d52c9826c0fc4eb082616e1a7f9a74db43b6"
+  },
+  "text_presentation": {
+    "existing_ascii_field_counts": {
+      "main": 67,
+      "boot": 0,
+      "music-5": 0
+    },
+    "existing_encoding_and_escape_formatter_only": true,
+    "record_types_originals_provenance_and_manual_representations_unchanged": true,
+    "no_printability_based_type_inference": true,
+    "byte_identity_in_synthetic_fixtures": true,
+    "real_mail_text_restored": true
+  },
+  "pinned_owner_verification": {
+    "scope": "exact_current_owner_snapshot",
+    "current_subject_checked": true,
+    "revision": "e7ae4bb596fa30f8da5a36972dda4aa772e694a7c5d0ba99b16ed245b64c8a79",
+    "source_package_sha256": "a123ea030b03040d6de865e3415882f7547fea0daca4ebf9aa175d6a4a24a187",
+    "pin_sha256": "3b258a6f4298137da4b7a23c16145133e27bdf64442c1f0e6c2f9797c9c2a357",
+    "initial_stock_lock_seconds": 1.3719942809839267,
+    "final_stock_lock_seconds": 0.7290950739989057,
+    "stock_receipt_installed": false,
+    "draft_promotion": false
+  },
+  "tests": {
+    "counts_are_not_additive": true,
+    "affected_python": {
+      "passed": 153,
+      "skipped": 1,
+      "seconds": 53.51
+    },
+    "pinned_snapshot_focused": {
+      "passed": 12,
+      "seconds": 3.5
+    },
+    "native_C": {
+      "preexisting_failed_test": "facts_v2_copied_range_base_keeps_data_before_internal_entry",
+      "preimage_reproduction": {
+        "test": "facts_v2_copied_range_base_keeps_data_before_internal_entry",
+        "preimage_commit": "e7e0d4d56224d520a74e4c58d43bcbfd0eb0edf5",
+        "preimage_render_source_sha256": "88d816ff35b0a1fd74625c901ddbacdeb8846691c9e4d19eefb6e674487a9ecf",
+        "only_renderer_replaced": true,
+        "other_objects_source_tree_unchanged": true,
+        "expected_preexisting_assertion_reproduced": true,
+        "returncode": 1,
+        "seconds": 12.248597269004676,
+        "no_foft_analysis_or_game_run": true
+      }
+    }
+  }
+}
