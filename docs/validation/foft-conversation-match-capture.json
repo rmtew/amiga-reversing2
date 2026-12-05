@@ -1,0 +1,2229 @@
+{
+  "schema": "foft-conversation-match-capture/v1",
+  "scope": "Ordinary rule catalog, shared matcher/capture/retry state and reply output/recovery",
+  "prior_analysis_commit": "2f9fb4ddce8a59936dac53a747ac90924447e04d",
+  "prior_export_commit": "f4c1fa15ae932cc34a65c11f1c6385ccf171989f",
+  "prior_revision": "75857fd64cb226493fcaf1dabffc6c4136f7b67a0bbee1d84972496b50805a2c",
+  "revision": "3b08845aa54aee01e1efa61556e86eb9c8063a827040f9b53eeb1c0bbff226be",
+  "source_review": {
+    "prior_revision": "75857fd64cb226493fcaf1dabffc6c4136f7b67a0bbee1d84972496b50805a2c",
+    "revision": "3b08845aa54aee01e1efa61556e86eb9c8063a827040f9b53eeb1c0bbff226be",
+    "source_package_sha256": "0f96cc7dd136cada5cc590aa53e5c37c7ce877e45043b83d4b18eb4258a2166e",
+    "main_source_sha256": "134235eb6de1008ce4fe43d22b6c959e8d23c2455801e62ab7e149d5d3a6bf75",
+    "checked_applies": 1,
+    "target_retries": 0,
+    "journal_actions": 40,
+    "new_code_roots": 0,
+    "accepted_instruction_count_before": 32077,
+    "accepted_instruction_count_after": 32077,
+    "opcode_sequence_unchanged": true,
+    "record_bindings": 12,
+    "physical_record_bytes": 398,
+    "field_bound_bytes": 337,
+    "unassigned_record_gap_bytes": 61,
+    "prior_unassigned_token_tail_bytes": 66,
+    "records": 12,
+    "field_instances": 21,
+    "new_types": 10,
+    "reused_types": 1,
+    "all_prior_types_layouts_scalar_grids_aliases_numeric_representations_and_journal_prefixes_preserved": true,
+    "boot_music_sources_unchanged": true,
+    "all_37_assets_unchanged": true,
+    "no_global_selector_bound_or_callback_admission": true,
+    "new_runtime_evidence": false,
+    "native_accepted_code_map_exact": true
+  },
+  "record_spans": [
+    {
+      "name": "conversationSharedPointerSlots",
+      "start": 250790,
+      "end": 250806,
+      "record": {
+        "record_type": "ConversationSharedPointerSlotsRecord",
+        "record_size": 16,
+        "record_stride": 16,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "loopStackAddress",
+            "type": "APTR",
+            "offset": 0,
+            "size": 4,
+            "value_kind": "target_pointer",
+            "pointer_address_domain": "runtime_only",
+            "pointer_symbol_group": "conversation-runtime"
+          },
+          {
+            "name": "inputCursorAddress",
+            "type": "APTR",
+            "offset": 4,
+            "size": 4,
+            "value_kind": "target_pointer",
+            "pointer_address_domain": "runtime_only",
+            "pointer_symbol_group": "conversation-runtime"
+          },
+          {
+            "name": "patternCursorAddress",
+            "type": "APTR",
+            "offset": 8,
+            "size": 4,
+            "value_kind": "target_pointer",
+            "pointer_address_domain": "runtime_only",
+            "pointer_symbol_group": "conversation-runtime"
+          },
+          {
+            "name": "entryPatternAddress",
+            "type": "APTR",
+            "offset": 12,
+            "size": 4,
+            "value_kind": "target_pointer",
+            "pointer_address_domain": "runtime_only",
+            "pointer_symbol_group": "conversation-runtime"
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "conversationReplyControlSlots",
+      "start": 239266,
+      "end": 239274,
+      "record": {
+        "record_type": "ConversationReplyControlSlotsRecord",
+        "record_size": 8,
+        "record_stride": 8,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "entryScriptAddress",
+            "type": "APTR",
+            "offset": 0,
+            "size": 4,
+            "value_kind": "target_pointer",
+            "pointer_address_domain": "runtime_only",
+            "pointer_symbol_group": "conversation-runtime"
+          },
+          {
+            "name": "recoveryStackAddress",
+            "type": "APTR",
+            "offset": 4,
+            "size": 4,
+            "value_kind": "target_pointer",
+            "pointer_address_domain": "runtime_only",
+            "pointer_symbol_group": "conversation-runtime"
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "conversationCaptureCursorSlots",
+      "start": 250998,
+      "end": 251006,
+      "record": {
+        "record_type": "ConversationCaptureCursorSlotsRecord",
+        "record_size": 8,
+        "record_stride": 8,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "appendAddress",
+            "type": "APTR",
+            "offset": 0,
+            "size": 4,
+            "value_kind": "target_pointer",
+            "pointer_address_domain": "runtime_only",
+            "pointer_symbol_group": "conversation-runtime"
+          },
+          {
+            "name": "wildcardStartAddress",
+            "type": "APTR",
+            "offset": 4,
+            "size": 4,
+            "value_kind": "target_pointer",
+            "pointer_address_domain": "runtime_only",
+            "pointer_symbol_group": "conversation-runtime"
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "conversationAlternativeRetrySlots",
+      "start": 251560,
+      "end": 251568,
+      "record": {
+        "record_type": "ConversationAlternativeRetrySlotsRecord",
+        "record_size": 8,
+        "record_stride": 8,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "inputStartAddress",
+            "type": "APTR",
+            "offset": 0,
+            "size": 4,
+            "value_kind": "target_pointer",
+            "pointer_address_domain": "runtime_only",
+            "pointer_symbol_group": "conversation-runtime"
+          },
+          {
+            "name": "captureStartAddress",
+            "type": "APTR",
+            "offset": 4,
+            "size": 4,
+            "value_kind": "target_pointer",
+            "pointer_address_domain": "runtime_only",
+            "pointer_symbol_group": "conversation-runtime"
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "conversationWildcardStateWords",
+      "start": 251464,
+      "end": 251468,
+      "record": {
+        "record_type": "ConversationWildcardStateWordsRecord",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "activeWord",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "capturePendingWord",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "conversationAlternativeStateWords",
+      "start": 251554,
+      "end": 251560,
+      "record": {
+        "record_type": "ConversationAlternativeStateWordsRecord",
+        "record_size": 6,
+        "record_stride": 6,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "listEndedWord",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "ordinalWord",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          },
+          {
+            "name": "matchActiveWord",
+            "type": "WORD",
+            "offset": 4,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "flagConvHandlingEnd",
+      "start": 251510,
+      "end": 251512,
+      "record": {
+        "record_type": "WordValueCell",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "value",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "flagConvCopyEnd",
+      "start": 251212,
+      "end": 251214,
+      "record": {
+        "record_type": "WordValueCell",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "value",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "conversationLiteralScratch",
+      "start": 251318,
+      "end": 251342,
+      "record": {
+        "record_type": "ConversationLiteralScratchRecord",
+        "record_size": 24,
+        "record_stride": 24,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "initialCatalogCopyWindow",
+            "type": "BYTE",
+            "offset": 0,
+            "size": 13
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "conversationAlternativeScratch",
+      "start": 250806,
+      "end": 250870,
+      "record": {
+        "record_type": "ConversationAlternativeScratchRecord",
+        "record_size": 64,
+        "record_stride": 64,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "initialCatalogCopyWindow",
+            "type": "BYTE",
+            "offset": 0,
+            "size": 20
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "conversationCaptureBuffer",
+      "start": 250870,
+      "end": 250998,
+      "record": {
+        "record_type": "ConversationCaptureWorkspaceRecord",
+        "record_size": 128,
+        "record_stride": 128,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "initialCatalogRecordWindow",
+            "type": "BYTE",
+            "offset": 0,
+            "size": 122
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "conversationReplyBuffer",
+      "start": 239084,
+      "end": 239212,
+      "record": {
+        "record_type": "ConversationReplyWorkspaceRecord",
+        "record_size": 128,
+        "record_stride": 128,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "outputBytes",
+            "type": "BYTE",
+            "offset": 0,
+            "size": 128
+          }
+        ],
+        "field_presentation": true
+      }
+    }
+  ],
+  "static_evidence": {
+    "scope": "Ordinary GalNet rule selection through matcher/capture and reply output/recovery",
+    "input_revision": "75857fd64cb226493fcaf1dabffc6c4136f7b67a0bbee1d84972496b50805a2c",
+    "new_code_roots": 0,
+    "new_runtime_evidence": false,
+    "original_rule_table": {
+      "owner": "galNetConversationRulePointers",
+      "source_span": [
+        251826,
+        252022
+      ],
+      "count": 48,
+      "negative_long_sentinel": true,
+      "preserved": true
+    },
+    "handler_dispatch": {
+      "source_span": [
+        251006,
+        251022
+      ],
+      "kind": "four original executable BRA.W stubs",
+      "selector_byte_offsets": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "not_a_pointer_list": true,
+      "preserved": true
+    },
+    "bounded_original_catalog": {
+      "literal_copy_including_nul": 13,
+      "alternative_copy_including_nul": 20,
+      "max_successful_alternative_tag": 26,
+      "reply_records": 58,
+      "guarded_reply_records": 10,
+      "nested_alternative_groups": 0,
+      "pattern_trailing_spaces": 0,
+      "conditional_capture_highwater_including_ff": 122,
+      "not_a_general_safety_proof": true
+    },
+    "capture_premises": [
+      "Original48-rule catalog unchanged and nonnested; source words and delimiters preserved",
+      "Previously proved finalized input path with at most94 bytes including negative end marker",
+      "Input/wildcard cursors stay ordered inside that bounded token prefix; literal comparison preserves local cursors and treats negative input as NUL",
+      "Literal/search advancement backs onto the negative marker rather than passing it; alternative end scan may stop earlier",
+      "Alternative retries restore saved input/capture append cursor pair before every attempt; stale bytes are not erased",
+      "No competing alias/IRQ writes to the relevant flags/cursors/scratch; no nested group overwrites shared retry cells",
+      "At most one syntactic *= per checked rule path; successful alternatives clear capture WORD before appending their ordinal/source-pattern record"
+    ],
+    "capture_encoding": [
+      "Wildcard: saved input span with token NULs replaced by spaces, then NUL; span can be empty",
+      "Alternative: ordinal low BYTE then selected source-pattern text and NUL, not captured input text",
+      "FF at final append cursor on wrapper return even for mismatch; retries restore logical cursor, not memory"
+    ],
+    "local_stack_contract": {
+      "subpattern_saved_bytes": 14,
+      "fields": [
+        "pattern pointer LONG",
+        "end WORD",
+        "wildcard WORD",
+        "capture-pending WORD",
+        "wildcard-start LONG"
+      ],
+      "not_saved": [
+        "input cursor",
+        "capture append cursor",
+        "alternative retry pair",
+        "choice scratch/ordinal/mode",
+        "copy-end state"
+      ]
+    },
+    "reply_contract": [
+      "False leading ?flag skips one NUL reply record and restarts, overwriting entry A0/A7 snapshots",
+      "Capture digit0..9 accepted by machine check; zero underflows scan counter and is outside bounded reply audit",
+      "Selected capture first BYTE is skipped unless signed>31; this does not exclude an empty record",
+      "Capture copy stops only at NUL and adds space, so input/capture bound does not prove reply destination bound",
+      "Recovery stops at ! or output+128, writes the triggering byte and NUL, then restores entry A7; NUL input is not a recovery stop",
+      "At output boundary those two stores reach separately named error text; source consequence, no runtime/reachability/visible defect claim"
+    ],
+    "ownership_limits": [
+      "Record owners bind original bounded physical storage/views, not dynamic allocation or exclusive lifetimes",
+      "Ten runtime-only APTR fields preserve address width without static relocations, pointee/target closure or constness",
+      "Literal/choice/capture field windows leave11/44/6 bytes unnamed inside original physical buffers",
+      "Existing variable-length pattern/reply strings and code stubs remain unchanged; no invented uniform list layout"
+    ],
+    "remaining": [
+      "General arbitrary matcher caller bounds and nested-alternative state preservation",
+      "Reply-output append bounds, empty-capture interpretation and general script termination under all callers",
+      "Competing indirect/IRQ aliases and loaded-state provenance",
+      "Separate reviewed residual spans without proved roots/readers, and prior66-byte tokenizer tail remain open"
+    ],
+    "established_chain_entries": {
+      "GalNetConversationLoop": {
+        "source_offset": 240220,
+        "runtime_address": 242268
+      },
+      "ReadConversationInput": {
+        "source_offset": 239664,
+        "runtime_address": 241712
+      },
+      "TokenizeConversationInput": {
+        "source_offset": 240436,
+        "runtime_address": 242484
+      },
+      "GenerateConversationReply": {
+        "source_offset": 240622,
+        "runtime_address": 242670
+      },
+      "ExpandAndDisplayConversationReply": {
+        "source_offset": 240010,
+        "runtime_address": 242058
+      },
+      "DrawWrappedText": {
+        "source_offset": 239838,
+        "runtime_address": 241886
+      },
+      "AdvanceTerminalTextLine": {
+        "source_offset": 239750,
+        "runtime_address": 241798
+      },
+      "MatchConversationPattern": {
+        "source_offset": 251028,
+        "runtime_address": 253076
+      },
+      "MatchConversationSubpattern": {
+        "source_offset": 251082,
+        "runtime_address": 253130
+      },
+      "ConvCalcTableOption": {
+        "source_offset": 251214,
+        "runtime_address": 253262
+      },
+      "MatchConversationAlternatives": {
+        "source_offset": 251568,
+        "runtime_address": 253616
+      },
+      "AppendConversationWildcardCapture": {
+        "source_offset": 251774,
+        "runtime_address": 253822
+      },
+      "ExpandConversationReplyScript": {
+        "source_offset": 239274,
+        "runtime_address": 241322
+      },
+      "CopyReplyTailAndUnwind": {
+        "source_offset": 239232,
+        "runtime_address": 241280
+      },
+      "FindReplyCaptureToken": {
+        "source_offset": 239444,
+        "runtime_address": 241492
+      }
+    },
+    "mixed_width_state_detail": "Wildcard, capture-pending and end cells have BYTE setters/tests with WORD preservation; copy-end has BYTE setters/tests and a WORD clear. Initial ordinal WORD can advance beyond its largest successful low-BYTE tag.",
+    "rendering_limit": "Standard record presentation can choose owner/field canonical labels over prior scalar spellings at the same addresses. Prior name facts are retained; not every old spelling is emitted as an alias. This is not lifetime/alias closure.",
+    "copy_end_access_widths": [
+      "BYTE setters",
+      "BYTE tests",
+      "WORD clear"
+    ]
+  },
+  "preimage_recorded_symbol_operands": {
+    "conversationSharedPointerSlots": {
+      "source_span": [
+        250790,
+        250806
+      ],
+      "recorded_symbol_operands": [
+        {
+          "offset": 240212,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 250790,
+          "symbol_name": "pGalNetConversationLoopStack"
+        },
+        {
+          "offset": 240220,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250790,
+          "symbol_name": "pGalNetConversationLoopStack"
+        },
+        {
+          "offset": 241156,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250790,
+          "symbol_name": "pGalNetConversationLoopStack"
+        },
+        {
+          "offset": 241218,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250790,
+          "symbol_name": "pGalNetConversationLoopStack"
+        },
+        {
+          "offset": 251044,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 250794,
+          "symbol_name": "pConversationInputCursor"
+        },
+        {
+          "offset": 251060,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 250802,
+          "symbol_name": "pConversationInitialPattern"
+        },
+        {
+          "offset": 251082,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250798,
+          "symbol_name": "pConversationPatternCursor"
+        },
+        {
+          "offset": 251102,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 250798,
+          "symbol_name": "pConversationPatternCursor"
+        },
+        {
+          "offset": 251148,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250794,
+          "symbol_name": "pConversationInputCursor"
+        },
+        {
+          "offset": 251198,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 250798,
+          "symbol_name": "pConversationPatternCursor"
+        },
+        {
+          "offset": 251214,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250798,
+          "symbol_name": "pConversationPatternCursor"
+        },
+        {
+          "offset": 251238,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 250798,
+          "symbol_name": "pConversationPatternCursor"
+        },
+        {
+          "offset": 251254,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 250798,
+          "symbol_name": "pConversationPatternCursor"
+        },
+        {
+          "offset": 251290,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 250798,
+          "symbol_name": "pConversationPatternCursor"
+        },
+        {
+          "offset": 251348,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250794,
+          "symbol_name": "pConversationInputCursor"
+        },
+        {
+          "offset": 251358,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 250794,
+          "symbol_name": "pConversationInputCursor"
+        },
+        {
+          "offset": 251368,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250794,
+          "symbol_name": "pConversationInputCursor"
+        },
+        {
+          "offset": 251380,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 250794,
+          "symbol_name": "pConversationInputCursor"
+        },
+        {
+          "offset": 251474,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250794,
+          "symbol_name": "pConversationInputCursor"
+        },
+        {
+          "offset": 251482,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250798,
+          "symbol_name": "pConversationPatternCursor"
+        },
+        {
+          "offset": 251494,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 250798,
+          "symbol_name": "pConversationPatternCursor"
+        },
+        {
+          "offset": 251518,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250794,
+          "symbol_name": "pConversationInputCursor"
+        },
+        {
+          "offset": 251544,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 250794,
+          "symbol_name": "pConversationInputCursor"
+        },
+        {
+          "offset": 251586,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250794,
+          "symbol_name": "pConversationInputCursor"
+        },
+        {
+          "offset": 251602,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 250794,
+          "symbol_name": "pConversationInputCursor"
+        },
+        {
+          "offset": 251618,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250798,
+          "symbol_name": "pConversationPatternCursor"
+        },
+        {
+          "offset": 251678,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 250798,
+          "symbol_name": "pConversationPatternCursor"
+        },
+        {
+          "offset": 251694,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250798,
+          "symbol_name": "pConversationPatternCursor"
+        },
+        {
+          "offset": 251724,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 250798,
+          "symbol_name": "pConversationPatternCursor"
+        },
+        {
+          "offset": 251784,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250794,
+          "symbol_name": "pConversationInputCursor"
+        }
+      ],
+      "not_complete_writer_or_alias_inventory": true
+    },
+    "conversationReplyControlSlots": {
+      "source_span": [
+        239266,
+        239274
+      ],
+      "recorded_symbol_operands": [
+        {
+          "offset": 239260,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 239270,
+          "symbol_name": "pConversationReplyRecoveryStack"
+        },
+        {
+          "offset": 239274,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 239270,
+          "symbol_name": "pConversationReplyRecoveryStack"
+        },
+        {
+          "offset": 239280,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 239266,
+          "symbol_name": "pConversationReplyInitialScript"
+        }
+      ],
+      "not_complete_writer_or_alias_inventory": true
+    },
+    "conversationCaptureCursorSlots": {
+      "source_span": [
+        250998,
+        251006
+      ],
+      "recorded_symbol_operands": [
+        {
+          "offset": 251054,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 250998,
+          "symbol_name": "pConversationCaptureWrite"
+        },
+        {
+          "offset": 251068,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250998,
+          "symbol_name": "pConversationCaptureWrite"
+        },
+        {
+          "offset": 251098,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251002,
+          "symbol_name": "pConversationWildcardStart"
+        },
+        {
+          "offset": 251174,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 251002,
+          "symbol_name": "pConversationWildcardStart"
+        },
+        {
+          "offset": 251474,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 251002,
+          "symbol_name": "pConversationWildcardStart"
+        },
+        {
+          "offset": 251594,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250998,
+          "symbol_name": "pConversationCaptureWrite"
+        },
+        {
+          "offset": 251610,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 250998,
+          "symbol_name": "pConversationCaptureWrite"
+        },
+        {
+          "offset": 251734,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250998,
+          "symbol_name": "pConversationCaptureWrite"
+        },
+        {
+          "offset": 251748,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 250998,
+          "symbol_name": "pConversationCaptureWrite"
+        },
+        {
+          "offset": 251788,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250998,
+          "symbol_name": "pConversationCaptureWrite"
+        },
+        {
+          "offset": 251792,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251002,
+          "symbol_name": "pConversationWildcardStart"
+        },
+        {
+          "offset": 251812,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 250998,
+          "symbol_name": "pConversationCaptureWrite"
+        }
+      ],
+      "not_complete_writer_or_alias_inventory": true
+    },
+    "conversationAlternativeRetrySlots": {
+      "source_span": [
+        251560,
+        251568
+      ],
+      "recorded_symbol_operands": [
+        {
+          "offset": 251586,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 251560,
+          "symbol_name": "pConversationAlternativeInputStart"
+        },
+        {
+          "offset": 251594,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 251564,
+          "symbol_name": "pConversationAlternativeCaptureStart"
+        },
+        {
+          "offset": 251602,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251560,
+          "symbol_name": "pConversationAlternativeInputStart"
+        },
+        {
+          "offset": 251610,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251564,
+          "symbol_name": "pConversationAlternativeCaptureStart"
+        }
+      ],
+      "not_complete_writer_or_alias_inventory": true
+    },
+    "conversationWildcardStateWords": {
+      "source_span": [
+        251464,
+        251468
+      ],
+      "recorded_symbol_operands": [
+        {
+          "offset": 251028,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251464,
+          "symbol_name": "flagConvAsterisk"
+        },
+        {
+          "offset": 251034,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251466,
+          "symbol_name": "flagConvAsteriskEquals"
+        },
+        {
+          "offset": 251090,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251464,
+          "symbol_name": "flagConvAsterisk"
+        },
+        {
+          "offset": 251094,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251466,
+          "symbol_name": "flagConvAsteriskEquals"
+        },
+        {
+          "offset": 251164,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251464,
+          "symbol_name": "flagConvAsterisk"
+        },
+        {
+          "offset": 251180,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 251466,
+          "symbol_name": "flagConvAsteriskEquals"
+        },
+        {
+          "offset": 251186,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 251464,
+          "symbol_name": "flagConvAsterisk"
+        },
+        {
+          "offset": 251386,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251464,
+          "symbol_name": "flagConvAsterisk"
+        },
+        {
+          "offset": 251402,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251464,
+          "symbol_name": "flagConvAsterisk"
+        },
+        {
+          "offset": 251468,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251464,
+          "symbol_name": "flagConvAsterisk"
+        },
+        {
+          "offset": 251500,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251466,
+          "symbol_name": "flagConvAsteriskEquals"
+        },
+        {
+          "offset": 251698,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251466,
+          "symbol_name": "flagConvAsteriskEquals"
+        },
+        {
+          "offset": 251774,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251466,
+          "symbol_name": "flagConvAsteriskEquals"
+        },
+        {
+          "offset": 251818,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251466,
+          "symbol_name": "flagConvAsteriskEquals"
+        }
+      ],
+      "not_complete_writer_or_alias_inventory": true
+    },
+    "conversationAlternativeStateWords": {
+      "source_span": [
+        251554,
+        251560
+      ],
+      "recorded_symbol_operands": [
+        {
+          "offset": 251156,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251558,
+          "symbol_name": "flagConvHandlingOpenBracket"
+        },
+        {
+          "offset": 251522,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251558,
+          "symbol_name": "flagConvHandlingOpenBracket"
+        },
+        {
+          "offset": 251568,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251554,
+          "symbol_name": "flagConvCloseBracket"
+        },
+        {
+          "offset": 251574,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251556,
+          "symbol_name": "gConversationAlternativeOrdinal"
+        },
+        {
+          "offset": 251580,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251558,
+          "symbol_name": "flagConvHandlingOpenBracket"
+        },
+        {
+          "offset": 251626,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 251556,
+          "symbol_name": "gConversationAlternativeOrdinal"
+        },
+        {
+          "offset": 251632,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251554,
+          "symbol_name": "flagConvCloseBracket"
+        },
+        {
+          "offset": 251670,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251554,
+          "symbol_name": "flagConvCloseBracket"
+        },
+        {
+          "offset": 251704,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251554,
+          "symbol_name": "flagConvCloseBracket"
+        },
+        {
+          "offset": 251738,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251556,
+          "symbol_name": "gConversationAlternativeOrdinal"
+        },
+        {
+          "offset": 251754,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251558,
+          "symbol_name": "flagConvHandlingOpenBracket"
+        },
+        {
+          "offset": 251764,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251558,
+          "symbol_name": "flagConvHandlingOpenBracket"
+        }
+      ],
+      "not_complete_writer_or_alias_inventory": true
+    },
+    "flagConvHandlingEnd": {
+      "source_span": [
+        251510,
+        251512
+      ],
+      "recorded_symbol_operands": [
+        {
+          "offset": 251086,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251510,
+          "symbol_name": "flagConvHandlingEnd"
+        },
+        {
+          "offset": 251108,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251510,
+          "symbol_name": "flagConvHandlingEnd"
+        },
+        {
+          "offset": 251128,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251510,
+          "symbol_name": "flagConvHandlingEnd"
+        },
+        {
+          "offset": 251192,
+          "operand_index": 1,
+          "access_kind": "operand",
+          "target_offset": 251510,
+          "symbol_name": "flagConvHandlingEnd"
+        },
+        {
+          "offset": 251512,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251510,
+          "symbol_name": "flagConvHandlingEnd"
+        }
+      ],
+      "not_complete_writer_or_alias_inventory": true
+    },
+    "flagConvCopyEnd": {
+      "source_span": [
+        251212,
+        251214
+      ],
+      "recorded_symbol_operands": [
+        {
+          "offset": 251140,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251212,
+          "symbol_name": "flagConvCopyEnd"
+        },
+        {
+          "offset": 251296,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251212,
+          "symbol_name": "flagConvCopyEnd"
+        },
+        {
+          "offset": 251392,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251212,
+          "symbol_name": "flagConvCopyEnd"
+        },
+        {
+          "offset": 251534,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251212,
+          "symbol_name": "flagConvCopyEnd"
+        }
+      ],
+      "not_complete_writer_or_alias_inventory": true
+    },
+    "conversationLiteralScratch": {
+      "source_span": [
+        251318,
+        251342
+      ],
+      "recorded_symbol_operands": [
+        {
+          "offset": 251264,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251318,
+          "symbol_name": "conversationLiteralScratch"
+        },
+        {
+          "offset": 251342,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 251318,
+          "symbol_name": "conversationLiteralScratch"
+        }
+      ],
+      "not_complete_writer_or_alias_inventory": true
+    },
+    "conversationAlternativeScratch": {
+      "source_span": [
+        250806,
+        250870
+      ],
+      "recorded_symbol_operands": [
+        {
+          "offset": 251622,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250806,
+          "symbol_name": "conversationAlternativeScratch"
+        },
+        {
+          "offset": 251684,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250806,
+          "symbol_name": "conversationAlternativeScratch"
+        },
+        {
+          "offset": 251730,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250806,
+          "symbol_name": "conversationAlternativeScratch"
+        }
+      ],
+      "not_complete_writer_or_alias_inventory": true
+    },
+    "conversationCaptureBuffer": {
+      "source_span": [
+        250870,
+        250998
+      ],
+      "recorded_symbol_operands": [
+        {
+          "offset": 239444,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250870,
+          "symbol_name": "conversationCaptureBuffer"
+        },
+        {
+          "offset": 251050,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 250870,
+          "symbol_name": "conversationCaptureBuffer"
+        }
+      ],
+      "not_complete_writer_or_alias_inventory": true
+    },
+    "conversationReplyBuffer": {
+      "source_span": [
+        239084,
+        239212
+      ],
+      "recorded_symbol_operands": [
+        {
+          "offset": 239232,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 239084,
+          "symbol_name": "conversationReplyBuffer"
+        },
+        {
+          "offset": 239316,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 239084,
+          "symbol_name": "conversationReplyBuffer"
+        },
+        {
+          "offset": 239350,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 239084,
+          "symbol_name": "conversationReplyBuffer"
+        },
+        {
+          "offset": 239364,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 239084,
+          "symbol_name": "conversationReplyBuffer"
+        },
+        {
+          "offset": 240014,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 239084,
+          "symbol_name": "conversationReplyBuffer"
+        },
+        {
+          "offset": 240260,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 239084,
+          "symbol_name": "conversationReplyBuffer"
+        },
+        {
+          "offset": 241476,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 239084,
+          "symbol_name": "conversationReplyBuffer"
+        },
+        {
+          "offset": 242854,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 239084,
+          "symbol_name": "conversationReplyBuffer"
+        },
+        {
+          "offset": 243078,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 239084,
+          "symbol_name": "conversationReplyBuffer"
+        },
+        {
+          "offset": 244948,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 239084,
+          "symbol_name": "conversationReplyBuffer"
+        },
+        {
+          "offset": 244990,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 239084,
+          "symbol_name": "conversationReplyBuffer"
+        },
+        {
+          "offset": 245152,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 239084,
+          "symbol_name": "conversationReplyBuffer"
+        },
+        {
+          "offset": 245246,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 239084,
+          "symbol_name": "conversationReplyBuffer"
+        },
+        {
+          "offset": 245354,
+          "operand_index": 0,
+          "access_kind": "operand",
+          "target_offset": 239084,
+          "symbol_name": "conversationReplyBuffer"
+        }
+      ],
+      "not_complete_writer_or_alias_inventory": true
+    }
+  },
+  "original_catalog_source_audit": {
+    "revision": "75857fd64cb226493fcaf1dabffc6c4136f7b67a0bbee1d84972496b50805a2c",
+    "existing_rule_owner": "galNetConversationRulePointers",
+    "existing_owner_preserved": true,
+    "count": 48,
+    "ordered_pointer_span": [
+      251826,
+      252018
+    ],
+    "negative_marker_span": [
+      252018,
+      252022
+    ],
+    "unique_patterns": 48,
+    "physical_order_differs": true,
+    "max_literal_copy_bytes": 13,
+    "max_alternative_copy_bytes": 20,
+    "max_alternative_ordinal": 26,
+    "max_capture_ops": 1,
+    "max_coarse_capture_write_bound_with_ff": 122,
+    "patterns_with_trailing_spaces": [],
+    "alternatives_with_trailing_spaces": 0,
+    "reply_records": 58,
+    "guarded_reply_records": 10,
+    "not_a_general_parser_or_runtime_witness": true,
+    "coarse_capture_bound_not_yet_a_proof_of_cursor_preservation": true,
+    "all_extra_reply_records_form_leading_guard_chains": true,
+    "rules": [
+      {
+        "rule_index": 0,
+        "pattern_name": "sConvInsults",
+        "pattern_start": 252022,
+        "pattern_end": 252187,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 13,
+        "coarse_capture_write_bound_with_ff": 15
+      },
+      {
+        "rule_index": 1,
+        "pattern_name": "sConvPatternYesItIs",
+        "pattern_start": 253610,
+        "pattern_end": 253620,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 4,
+        "coarse_capture_write_bound_with_ff": 1
+      },
+      {
+        "rule_index": 2,
+        "pattern_name": "sConvPatternNoItIsNot",
+        "pattern_start": 253707,
+        "pattern_end": 253718,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 5,
+        "coarse_capture_write_bound_with_ff": 1
+      },
+      {
+        "rule_index": 3,
+        "pattern_name": "sConvPatternIAm",
+        "pattern_start": 253796,
+        "pattern_end": 253819,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 4,
+        "coarse_capture_write_bound_with_ff": 13
+      },
+      {
+        "rule_index": 4,
+        "pattern_name": "sConvPatternIAmNot",
+        "pattern_start": 253833,
+        "pattern_end": 253852,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 4,
+        "coarse_capture_write_bound_with_ff": 12
+      },
+      {
+        "rule_index": 5,
+        "pattern_name": "sConvPatternGoodSalutation",
+        "pattern_start": 252313,
+        "pattern_end": 252321,
+        "capture_ops": 1,
+        "max_literal_copy_bytes": 5,
+        "coarse_capture_write_bound_with_ff": 96
+      },
+      {
+        "rule_index": 6,
+        "pattern_name": "sConvPatternGreeting",
+        "pattern_start": 252336,
+        "pattern_end": 252404,
+        "capture_ops": 1,
+        "max_literal_copy_bytes": 10,
+        "coarse_capture_write_bound_with_ff": 107
+      },
+      {
+        "rule_index": 7,
+        "pattern_name": "sConvPatternWellbeing",
+        "pattern_start": 252664,
+        "pattern_end": 252734,
+        "capture_ops": 1,
+        "max_literal_copy_bytes": 8,
+        "coarse_capture_write_bound_with_ff": 113
+      },
+      {
+        "rule_index": 8,
+        "pattern_name": "sConvPatternNameQuestion",
+        "pattern_start": 252876,
+        "pattern_end": 252913,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 6,
+        "coarse_capture_write_bound_with_ff": 11
+      },
+      {
+        "rule_index": 9,
+        "pattern_name": "sConvPatternWhereToFind",
+        "pattern_start": 252989,
+        "pattern_end": 253032,
+        "capture_ops": 1,
+        "max_literal_copy_bytes": 6,
+        "coarse_capture_write_bound_with_ff": 110
+      },
+      {
+        "rule_index": 10,
+        "pattern_name": "sConvPatternAffirmative",
+        "pattern_start": 253082,
+        "pattern_end": 253139,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 11,
+        "coarse_capture_write_bound_with_ff": 15
+      },
+      {
+        "rule_index": 11,
+        "pattern_name": "sConvPatternUncertainty",
+        "pattern_start": 253183,
+        "pattern_end": 253232,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 8,
+        "coarse_capture_write_bound_with_ff": 16
+      },
+      {
+        "rule_index": 12,
+        "pattern_name": "sConvPatternWhy",
+        "pattern_start": 253313,
+        "pattern_end": 253319,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 4,
+        "coarse_capture_write_bound_with_ff": 1
+      },
+      {
+        "rule_index": 13,
+        "pattern_name": "sConvPatternAlways",
+        "pattern_start": 253328,
+        "pattern_end": 253354,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 7,
+        "coarse_capture_write_bound_with_ff": 15
+      },
+      {
+        "rule_index": 14,
+        "pattern_name": "sConvPatternProblem",
+        "pattern_start": 253387,
+        "pattern_end": 253399,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 8,
+        "coarse_capture_write_bound_with_ff": 1
+      },
+      {
+        "rule_index": 15,
+        "pattern_name": "sConvPatternPrograms",
+        "pattern_start": 253471,
+        "pattern_end": 253515,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 11,
+        "coarse_capture_write_bound_with_ff": 13
+      },
+      {
+        "rule_index": 16,
+        "pattern_name": "sConvPatternWouldLike",
+        "pattern_start": 253539,
+        "pattern_end": 253567,
+        "capture_ops": 1,
+        "max_literal_copy_bytes": 6,
+        "coarse_capture_write_bound_with_ff": 112
+      },
+      {
+        "rule_index": 17,
+        "pattern_name": "sConvPatternIAmWildcard",
+        "pattern_start": 253864,
+        "pattern_end": 253879,
+        "capture_ops": 1,
+        "max_literal_copy_bytes": 4,
+        "coarse_capture_write_bound_with_ff": 104
+      },
+      {
+        "rule_index": 18,
+        "pattern_name": "sConvPatternThanks",
+        "pattern_start": 253978,
+        "pattern_end": 254018,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 9,
+        "coarse_capture_write_bound_with_ff": 11
+      },
+      {
+        "rule_index": 19,
+        "pattern_name": "sConvPatternEveryone",
+        "pattern_start": 254065,
+        "pattern_end": 254103,
+        "capture_ops": 1,
+        "max_literal_copy_bytes": 10,
+        "coarse_capture_write_bound_with_ff": 107
+      },
+      {
+        "rule_index": 20,
+        "pattern_name": "sConvPatternNoWildcard",
+        "pattern_start": 254144,
+        "pattern_end": 254149,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 3,
+        "coarse_capture_write_bound_with_ff": 1
+      },
+      {
+        "rule_index": 21,
+        "pattern_name": "sConvPatternBecause",
+        "pattern_start": 254153,
+        "pattern_end": 254181,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 8,
+        "coarse_capture_write_bound_with_ff": 11
+      },
+      {
+        "rule_index": 22,
+        "pattern_name": "sConvPatternOh",
+        "pattern_start": 254232,
+        "pattern_end": 254235,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 3,
+        "coarse_capture_write_bound_with_ff": 1
+      },
+      {
+        "rule_index": 23,
+        "pattern_name": "sConvPatternThinkPositive",
+        "pattern_start": 254293,
+        "pattern_end": 254351,
+        "capture_ops": 1,
+        "max_literal_copy_bytes": 6,
+        "coarse_capture_write_bound_with_ff": 122
+      },
+      {
+        "rule_index": 24,
+        "pattern_name": "sConvPatternLikeYou",
+        "pattern_start": 254597,
+        "pattern_end": 254615,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 5,
+        "coarse_capture_write_bound_with_ff": 7
+      },
+      {
+        "rule_index": 25,
+        "pattern_name": "sConvPatternLikeOrEnjoy",
+        "pattern_start": 254400,
+        "pattern_end": 254429,
+        "capture_ops": 1,
+        "max_literal_copy_bytes": 6,
+        "coarse_capture_write_bound_with_ff": 103
+      },
+      {
+        "rule_index": 26,
+        "pattern_name": "sConvPatternSorry",
+        "pattern_start": 254478,
+        "pattern_end": 254486,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 6,
+        "coarse_capture_write_bound_with_ff": 1
+      },
+      {
+        "rule_index": 27,
+        "pattern_name": "sConvPatternIdentityQuestion",
+        "pattern_start": 254541,
+        "pattern_end": 254551,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 4,
+        "coarse_capture_write_bound_with_ff": 1
+      },
+      {
+        "rule_index": 28,
+        "pattern_name": "sConvPatternHateYouOrAliens",
+        "pattern_start": 254648,
+        "pattern_end": 254689,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 7,
+        "coarse_capture_write_bound_with_ff": 20
+      },
+      {
+        "rule_index": 29,
+        "pattern_name": "sConvPatternBigQuestion",
+        "pattern_start": 254757,
+        "pattern_end": 254786,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 5,
+        "coarse_capture_write_bound_with_ff": 13
+      },
+      {
+        "rule_index": 30,
+        "pattern_name": "sConvPatternNumberQuestion",
+        "pattern_start": 254825,
+        "pattern_end": 254864,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 7,
+        "coarse_capture_write_bound_with_ff": 11
+      },
+      {
+        "rule_index": 31,
+        "pattern_name": "sConvPatternFarewell",
+        "pattern_start": 254885,
+        "pattern_end": 254922,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 9,
+        "coarse_capture_write_bound_with_ff": 11
+      },
+      {
+        "rule_index": 32,
+        "pattern_name": "sConvPatternPrivateRelations",
+        "pattern_start": 254966,
+        "pattern_end": 255001,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 10,
+        "coarse_capture_write_bound_with_ff": 20
+      },
+      {
+        "rule_index": 33,
+        "pattern_name": "sConvPatternAppearance",
+        "pattern_start": 255058,
+        "pattern_end": 255107,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 5,
+        "coarse_capture_write_bound_with_ff": 22
+      },
+      {
+        "rule_index": 34,
+        "pattern_name": "sConvPatternWantOrNeed",
+        "pattern_start": 255853,
+        "pattern_end": 255879,
+        "capture_ops": 1,
+        "max_literal_copy_bytes": 7,
+        "coarse_capture_write_bound_with_ff": 104
+      },
+      {
+        "rule_index": 35,
+        "pattern_name": "sConvPatternShipDescription",
+        "pattern_start": 255897,
+        "pattern_end": 255916,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 5,
+        "coarse_capture_write_bound_with_ff": 6
+      },
+      {
+        "rule_index": 36,
+        "pattern_name": "sConvPatternShipNeeds",
+        "pattern_start": 255999,
+        "pattern_end": 256016,
+        "capture_ops": 1,
+        "max_literal_copy_bytes": 6,
+        "coarse_capture_write_bound_with_ff": 96
+      },
+      {
+        "rule_index": 37,
+        "pattern_name": "sConvPatternYourShip",
+        "pattern_start": 256043,
+        "pattern_end": 256057,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 5,
+        "coarse_capture_write_bound_with_ff": 1
+      },
+      {
+        "rule_index": 38,
+        "pattern_name": "sConvPatternAlgolianQuestion",
+        "pattern_start": 256091,
+        "pattern_end": 256120,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 9,
+        "coarse_capture_write_bound_with_ff": 11
+      },
+      {
+        "rule_index": 39,
+        "pattern_name": "sConvPatternClaretOrCigars",
+        "pattern_start": 256152,
+        "pattern_end": 256187,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 9,
+        "coarse_capture_write_bound_with_ff": 9
+      },
+      {
+        "rule_index": 40,
+        "pattern_name": "sConvPatternSeenPirates",
+        "pattern_start": 256426,
+        "pattern_end": 256445,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 8,
+        "coarse_capture_write_bound_with_ff": 1
+      },
+      {
+        "rule_index": 41,
+        "pattern_name": "sConvPatternClaimPirate",
+        "pattern_start": 256482,
+        "pattern_end": 256510,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 8,
+        "coarse_capture_write_bound_with_ff": 10
+      },
+      {
+        "rule_index": 42,
+        "pattern_name": "sConvPatternSawPirates",
+        "pattern_start": 256529,
+        "pattern_end": 256558,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 8,
+        "coarse_capture_write_bound_with_ff": 10
+      },
+      {
+        "rule_index": 43,
+        "pattern_name": "sConvPatternPirates",
+        "pattern_start": 256573,
+        "pattern_end": 256594,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 8,
+        "coarse_capture_write_bound_with_ff": 10
+      },
+      {
+        "rule_index": 44,
+        "pattern_name": "sConvPatternDoingQuestion",
+        "pattern_start": 256643,
+        "pattern_end": 256667,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 6,
+        "coarse_capture_write_bound_with_ff": 6
+      },
+      {
+        "rule_index": 45,
+        "pattern_name": "sConvPatternWantQuestion",
+        "pattern_start": 256694,
+        "pattern_end": 256709,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 5,
+        "coarse_capture_write_bound_with_ff": 1
+      },
+      {
+        "rule_index": 46,
+        "pattern_name": "sConvPatternHelpRequest",
+        "pattern_start": 256729,
+        "pattern_end": 256740,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 5,
+        "coarse_capture_write_bound_with_ff": 1
+      },
+      {
+        "rule_index": 47,
+        "pattern_name": "sConvPatternStandardGoods",
+        "pattern_start": 256774,
+        "pattern_end": 257030,
+        "capture_ops": 0,
+        "max_literal_copy_bytes": 13,
+        "coarse_capture_write_bound_with_ff": 21
+      }
+    ]
+  },
+  "collision_preflight": {
+    "instructions_checked": 32077,
+    "hits": [],
+    "known_40028_packed_scalar_detected": true
+  },
+  "source_package_sha256": "0f96cc7dd136cada5cc590aa53e5c37c7ce877e45043b83d4b18eb4258a2166e",
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "3b08845aa54aee01e1efa61556e86eb9c8063a827040f9b53eeb1c0bbff226be",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "load_address": 2048,
+        "entrypoint": 2048,
+        "code_start_offset": 0,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "0f96cc7dd136cada5cc590aa53e5c37c7ce877e45043b83d4b18eb4258a2166e",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "f76d792639113dcf5536d85e78107446bf8ebacbcbde21f310d86fb310d314e8"
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287
+      }
+    }
+  },
+  "progress": {
+    "members": {
+      "boot": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 763,
+            "after": 763,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 133,
+            "after": 133,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 32,
+            "after": 32,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 14,
+            "after": 14,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 1717,
+            "after": 1717,
+            "delta": 0
+          }
+        }
+      },
+      "main": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 196,
+            "after": 196,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 3600,
+            "after": 3600,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 7525,
+            "after": 7525,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 16,
+            "after": 16,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 1327,
+            "after": 1318,
+            "delta": -9
+          },
+          "typed.resolved": {
+            "before": 7301,
+            "after": 7303,
+            "delta": 2
+          },
+          "typed.unresolved": {
+            "before": 260,
+            "after": 260,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 54048,
+            "after": 54446,
+            "delta": 398
+          }
+        }
+      },
+      "music-5": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 12,
+            "after": 12,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 623,
+            "after": 623,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 148,
+            "after": 148,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 56,
+            "after": 56,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 218,
+            "after": 218,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 2628,
+            "after": 2628,
+            "delta": 0
+          }
+        }
+      }
+    }
+  },
+  "added_unresolved_typed_accesses": [],
+  "timing": {
+    "collection_wall_seconds": 1754.3235862255096,
+    "recorded_inspections_seconds": 475.56427968709613,
+    "recorded_inspections": 28,
+    "native_pre_edit_preparation_reused": true,
+    "cheap_precheck_notes": [
+      "All six comments passed native codec before submission",
+      "Twelve exact owner/record contexts and type/field constants passed preflight",
+      "Original rule pointer owner and executable branch stubs preserved",
+      "32077 accepted instructions checked for immediate/address collisions; packed40028 positive control passed"
+    ],
+    "checked_apply_wall_seconds": 638.4157254619931,
+    "action_preflight_seconds": 19.765860536979744,
+    "changed_projection_seconds": 539.7857962239941,
+    "candidate_assembly_seconds": 1.9627180340175983,
+    "pre_edit_preparation_reused": true,
+    "pre_edit_preparation_seconds": 6.619957275688648e-07,
+    "candidate_native_control_discovery_cpu_seconds": 327.809564,
+    "candidate_native_control_read_proof_cpu_seconds": 320.440311,
+    "candidate_native_control_read_proof_passes": 3,
+    "candidate_render_cpu_seconds": 35.417517,
+    "independent_final_gate_seconds": 628.7227854760131,
+    "retained_report_and_git_history_seconds": 5.498104505008087,
+    "target_retries": 0,
+    "cheap_local_review_expectation_corrections": 3,
+    "no_target_or_native_retry_for_review": true,
+    "no_native_benchmark": true,
+    "no_conclusion_of_identical_proof_pass_inputs": true,
+    "nested_cpu_counters_not_additive_wall_partitions": true
+  },
+  "retained_apply_comparison": {
+    "rows": [
+      {
+        "case": "drive-install-service",
+        "revision": "ea2a43cd8491a5d820a7f21a63c3b686eeeb3c33ead21d5a7110416a61c896c7",
+        "wall": 678.37743661899,
+        "preflight": 39.53302066199831,
+        "projection": 538.4397045430087,
+        "assembly": 1.4654640039952938,
+        "pre_edit_reused": true,
+        "control_discovery": 329.675929,
+        "control_proofs": 322.680479,
+        "passes": 3,
+        "selector_proofs": 183,
+        "pointer_proofs": 6,
+        "instructions": 32077,
+        "queue_iterations": 48663,
+        "render": 34.551792
+      },
+      {
+        "case": "scp-storage-lifecycle",
+        "revision": "942c7e95204f65c22bab217c84c842f935ec6f96e9119f9c7a8541609531c1d6",
+        "wall": 685.9503953059902,
+        "preflight": 19.51547713301261,
+        "projection": 581.035676842992,
+        "assembly": 1.7812495610269252,
+        "pre_edit_reused": true,
+        "control_discovery": 352.794027,
+        "control_proofs": 344.832073,
+        "passes": 3,
+        "selector_proofs": 183,
+        "pointer_proofs": 6,
+        "instructions": 32077,
+        "queue_iterations": 48663,
+        "render": 35.196753
+      },
+      {
+        "case": "loss-terminal-return-state",
+        "revision": "75857fd64cb226493fcaf1dabffc6c4136f7b67a0bbee1d84972496b50805a2c",
+        "wall": 1063.2945074879972,
+        "preflight": 29.154753981012618,
+        "projection": 921.6809699670121,
+        "assembly": 2.699316178011941,
+        "pre_edit_reused": true,
+        "control_discovery": 541.846227,
+        "control_proofs": 529.378032,
+        "passes": 3,
+        "selector_proofs": 183,
+        "pointer_proofs": 6,
+        "instructions": 32077,
+        "queue_iterations": 48663,
+        "render": 54.339297
+      }
+    ],
+    "retained_only": true,
+    "no_fresh_benchmark": true,
+    "metadata_and_fact_revisions_differ": true,
+    "identical_per_pass_input_fingerprints_unavailable": true,
+    "tooling_change_justified": false,
+    "nested_cpu_counters_not_wall_partitions": true
+  },
+  "reused_focused_fixture_evidence": {
+    "reference_commit": "648594aaf48e0076118c110b97d43ab1df9c5684",
+    "reference_receipt": "docs/validation/foft-inventory-display-ownership.json",
+    "distinct_cases_previously_passed": 50,
+    "covered_code_and_test_paths": [
+      "amiga_reversing/disasm",
+      "src",
+      "tests/test_scoped_initial_record_array.py",
+      "tests/test_scoped_record_field_presentation.py",
+      "tests/test_scoped_address_records.py"
+    ],
+    "tracked_sources_unchanged": true,
+    "native_backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
+    "not_rerun_on_this_target_only_change": true,
+    "current_target_checks": [
+      "Exact pinned catalog contexts, initial-owner extent and record shape",
+      "Runtime-only pointer field schema and one normal-API synthetic initial-owner fixture",
+      "Native comment codec and case-insensitive type/field-name collision check",
+      "Accepted-code immediate/address collision scan with known packed-scalar positive control",
+      "Original48-rule catalog/source inventory and conditional cursor/retry arithmetic"
+    ],
+    "final_target_media_gate_still_required": true,
+    "new_focused_fixture": {
+      "name": "test_runtime_context_initial",
+      "passed": 1,
+      "seconds": 1.18,
+      "scope": "Synthetic normal initial-owner runtime-only APTR record binding, exact media and preserved boundary label",
+      "initial_fixture_setup_failure_corrected_before_target_submission": true
+    }
+  },
+  "known_baseline_failures_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ],
+  "no_emulator_or_malformed_input_experiment_or_gameplay_patch": true,
+  "all_37_assets_unchanged": true,
+  "unbounded_selectors_and_alias_lifetimes_not_forced": true,
+  "member_builds": {
+    "main": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "boot": {
+      "kind": "independent_assembly",
+      "bytes": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "boot.s"
+    },
+    "music-5": {
+      "kind": "independent_assembly",
+      "bytes": 29578,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "music-5.s"
+    },
+    "music-9": {
+      "kind": "assembled_owner_slice",
+      "owner": "main",
+      "offset": 358400,
+      "bytes": 50000,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+      "separate_analysis_owner": false
+    }
+  },
+  "deterministic_regeneration": {
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "metadata_sha256": "1d6f7b8b6289ac2bc97771be13cbd1f39b60e79f6e4eb39d580e83b04b4cb1fb",
+        "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06"
+      }
+    },
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "metadata_sha256": "a24546cfd9112e0eedb002ba43b9aa59ccaa73c44515b3025ab2d81bb7ae4b57",
+        "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06"
+      }
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+        "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06"
+      }
+    }
+  }
+}
