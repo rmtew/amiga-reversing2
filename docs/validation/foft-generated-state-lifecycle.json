@@ -1,0 +1,1377 @@
+{
+  "schema": "foft-generated-state-lifecycle/v1",
+  "analysis_preimage_commit": "2937da49dbb03ec27e1824fd3584bfa7eaef6400",
+  "target_preimage_commit": "042156768429f406b6bbe428ceb3cd3c260ea2dd",
+  "source": {
+    "prior_revision": "cff7fb18163da60f54059defc358ba1da165c5e2f25a526f7e93e49399938f5c",
+    "revision": "9d492246eae0c1e41d723c63430c14153d4df9dec0b2f72cbb889a56033b8cc8",
+    "source_package_sha256": "68c1b7cd2acb55eb690782da8f211c7cea57cb6bed0ba62e2c15f2f771f3d45b",
+    "main_source_sha256": "79a0104db9cd1c8f9e8e8257aebe51c0c7022d4c0490d6b937f5af3280eef99f",
+    "record_bindings": 6,
+    "new_types": 1,
+    "records": 24,
+    "word_fields": 72,
+    "structured_record_bytes": 144,
+    "separate_sentinel_words": 6,
+    "new_common_attribute_owner_bytes": 20,
+    "custom_attribute_record_deferred": true,
+    "explicit_label_renames": 27,
+    "new_source_global_labels": 1,
+    "purpose_comments": 11,
+    "new_code_admissions": 0,
+    "new_manual_address_references": 0,
+    "instructions": 31584,
+    "instruction_operands_unchanged_after_checked_symbol_mapping": true,
+    "unchanged_incbins": 37,
+    "other_member_sources_unchanged": true,
+    "prior_state_and_journal_prefixes_preserved": true,
+    "unchanged_primitive_grids": [
+      "standardMarketPrices",
+      "cargoQuantityStorage",
+      "standardMarketPriceParameters"
+    ],
+    "changed_metadata_keys": [
+      "absolute_code_labels",
+      "custom_structs",
+      "data_block_layouts",
+      "entry_comments",
+      "seeded_code_labels",
+      "seeded_entities"
+    ]
+  },
+  "actions": 52,
+  "contracts": {
+    "schema": "foft-generated-state-lifecycle-static/v1",
+    "revision": "cff7fb18163da60f54059defc358ba1da165c5e2f25a526f7e93e49399938f5c",
+    "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "source_runtime_bias": 2048,
+    "attribute_span": [
+      128336,
+      128356
+    ],
+    "attribute_words": [
+      "gSystemStarportTypeIndex",
+      "gSystemDiameter",
+      "gSystemAtmosphereTypeIndex",
+      "gSystemFreeWaterPercent",
+      "gSystemPopulationIndex",
+      "gSystemGovernmentIndex",
+      "gSystemTechIndex",
+      "gSystemLawLevel",
+      "gSystemDetailSelectedBodyNumber",
+      "gSystemPanelFlagMask"
+    ],
+    "copy_source_spans": {
+      "reset": [
+        318150,
+        322328
+      ],
+      "save": [
+        318148,
+        324148
+      ],
+      "load": [
+        318148,
+        323268
+      ]
+    },
+    "copy_runtime_spans": {
+      "reset": [
+        320198,
+        324376
+      ],
+      "save": [
+        320196,
+        326196
+      ],
+      "load": [
+        320196,
+        325316
+      ]
+    },
+    "load_resource_1": {
+      "source_descriptor": 261040,
+      "destination_runtime": 320196,
+      "start_track": 1,
+      "track_offset": 0,
+      "bytes": 5120
+    },
+    "domains": [
+      {
+        "name": "shared attributes",
+        "source_span": [
+          128336,
+          128356
+        ],
+        "runtime_span": [
+          130384,
+          130404
+        ],
+        "copies": {
+          "reset": false,
+          "save": false,
+          "load": false
+        }
+      },
+      {
+        "name": "standard prices",
+        "source_span": [
+          319272,
+          319320
+        ],
+        "runtime_span": [
+          321320,
+          321368
+        ],
+        "copies": {
+          "reset": true,
+          "save": true,
+          "load": true
+        },
+        "reset_template_span": [
+          80262,
+          80310
+        ],
+        "reset_template_zero": true
+      },
+      {
+        "name": "stock",
+        "source_span": [
+          319330,
+          319378
+        ],
+        "runtime_span": [
+          321378,
+          321426
+        ],
+        "copies": {
+          "reset": true,
+          "save": true,
+          "load": true
+        },
+        "reset_template_span": [
+          80320,
+          80368
+        ],
+        "reset_template_zero": true
+      },
+      {
+        "name": "reference levels",
+        "source_span": [
+          319380,
+          319428
+        ],
+        "runtime_span": [
+          321428,
+          321476
+        ],
+        "copies": {
+          "reset": true,
+          "save": true,
+          "load": true
+        },
+        "reset_template_span": [
+          80370,
+          80418
+        ],
+        "reset_template_zero": true
+      },
+      {
+        "name": "standard cargo",
+        "source_span": [
+          319430,
+          319478
+        ],
+        "runtime_span": [
+          321478,
+          321526
+        ],
+        "copies": {
+          "reset": true,
+          "save": true,
+          "load": true
+        },
+        "reset_template_span": [
+          80420,
+          80468
+        ],
+        "reset_template_zero": true
+      },
+      {
+        "name": "cargo service tail",
+        "source_span": [
+          319478,
+          319480
+        ],
+        "runtime_span": [
+          321526,
+          321528
+        ],
+        "copies": {
+          "reset": true,
+          "save": true,
+          "load": true
+        },
+        "reset_template_span": [
+          80468,
+          80470
+        ],
+        "reset_template_zero": true
+      },
+      {
+        "name": "market refresh timer",
+        "source_span": [
+          194492,
+          194494
+        ],
+        "runtime_span": [
+          196540,
+          196542
+        ],
+        "copies": {
+          "reset": false,
+          "save": false,
+          "load": false
+        }
+      },
+      {
+        "name": "drive service phase",
+        "source_span": [
+          190610,
+          190612
+        ],
+        "runtime_span": [
+          192658,
+          192660
+        ],
+        "copies": {
+          "reset": false,
+          "save": false,
+          "load": false
+        }
+      },
+      {
+        "name": "galaxy seed",
+        "source_span": [
+          318336,
+          318340
+        ],
+        "runtime_span": [
+          320384,
+          320388
+        ],
+        "copies": {
+          "reset": true,
+          "save": true,
+          "load": true
+        },
+        "reset_template_span": [
+          79326,
+          79330
+        ],
+        "reset_template_zero": true
+      },
+      {
+        "name": "current index",
+        "source_span": [
+          319126,
+          319128
+        ],
+        "runtime_span": [
+          321174,
+          321176
+        ],
+        "copies": {
+          "reset": true,
+          "save": true,
+          "load": true
+        },
+        "reset_template_span": [
+          80116,
+          80118
+        ],
+        "reset_template_zero": true
+      },
+      {
+        "name": "destination index",
+        "source_span": [
+          319122,
+          319124
+        ],
+        "runtime_span": [
+          321170,
+          321172
+        ],
+        "copies": {
+          "reset": true,
+          "save": true,
+          "load": true
+        },
+        "reset_template_span": [
+          80112,
+          80114
+        ],
+        "reset_template_zero": true
+      },
+      {
+        "name": "mode flag byte",
+        "source_span": [
+          318332,
+          318333
+        ],
+        "runtime_span": [
+          320380,
+          320381
+        ],
+        "copies": {
+          "reset": true,
+          "save": true,
+          "load": true
+        },
+        "reset_template_span": [
+          79322,
+          79323
+        ],
+        "reset_template_zero": true
+      },
+      {
+        "name": "current body count",
+        "source_span": [
+          60850,
+          60852
+        ],
+        "runtime_span": [
+          62898,
+          62900
+        ],
+        "copies": {
+          "reset": false,
+          "save": false,
+          "load": false
+        }
+      },
+      {
+        "name": "detail body count",
+        "source_span": [
+          122742,
+          122744
+        ],
+        "runtime_span": [
+          124790,
+          124792
+        ],
+        "copies": {
+          "reset": false,
+          "save": false,
+          "load": false
+        }
+      },
+      {
+        "name": "gCurrentSystemCoord0",
+        "source_span": [
+          121548,
+          121549
+        ],
+        "runtime_span": [
+          123596,
+          123597
+        ],
+        "copies": {
+          "reset": false,
+          "save": false,
+          "load": false
+        }
+      },
+      {
+        "name": "gCurrentSystemCoord1",
+        "source_span": [
+          121550,
+          121551
+        ],
+        "runtime_span": [
+          123598,
+          123599
+        ],
+        "copies": {
+          "reset": false,
+          "save": false,
+          "load": false
+        }
+      },
+      {
+        "name": "gCurrentSystemCoord2",
+        "source_span": [
+          121552,
+          121553
+        ],
+        "runtime_span": [
+          123600,
+          123601
+        ],
+        "copies": {
+          "reset": false,
+          "save": false,
+          "load": false
+        }
+      }
+    ],
+    "category_layouts": [
+      {
+        "category": "metals",
+        "owner": "marketMetalsPriceDisplayRecords",
+        "source_span": [
+          212308,
+          212340
+        ],
+        "record_span": [
+          212308,
+          212338
+        ],
+        "record_count": 5,
+        "record_stride": 6,
+        "sentinel_span": [
+          212338,
+          212340
+        ]
+      },
+      {
+        "category": "arms",
+        "owner": "marketArmsPriceDisplayRecords",
+        "source_span": [
+          212428,
+          212454
+        ],
+        "record_span": [
+          212428,
+          212452
+        ],
+        "record_count": 4,
+        "record_stride": 6,
+        "sentinel_span": [
+          212452,
+          212454
+        ]
+      },
+      {
+        "category": "agricultural",
+        "owner": "marketAgriculturalPriceDisplayRecords",
+        "source_span": [
+          212536,
+          212562
+        ],
+        "record_span": [
+          212536,
+          212560
+        ],
+        "record_count": 4,
+        "record_stride": 6,
+        "sentinel_span": [
+          212560,
+          212562
+        ]
+      },
+      {
+        "category": "manufactured",
+        "owner": "marketManufacturedPriceDisplayRecords",
+        "source_span": [
+          212672,
+          212698
+        ],
+        "record_span": [
+          212672,
+          212696
+        ],
+        "record_count": 4,
+        "record_stride": 6,
+        "sentinel_span": [
+          212696,
+          212698
+        ]
+      },
+      {
+        "category": "luxury",
+        "owner": "marketLuxuryPriceDisplayRecords",
+        "source_span": [
+          212878,
+          212904
+        ],
+        "record_span": [
+          212878,
+          212902
+        ],
+        "record_count": 4,
+        "record_stride": 6,
+        "sentinel_span": [
+          212902,
+          212904
+        ]
+      },
+      {
+        "category": "drugs",
+        "owner": "marketDrugsPriceDisplayRecords",
+        "source_span": [
+          212780,
+          212800
+        ],
+        "record_span": [
+          212780,
+          212798
+        ],
+        "record_count": 3,
+        "record_stride": 6,
+        "sentinel_span": [
+          212798,
+          212800
+        ]
+      }
+    ],
+    "direct_call_sites": {
+      "GenerateSystemDetailState": [
+        119284,
+        119930,
+        122834,
+        125854,
+        169666,
+        192950,
+        289652,
+        289746
+      ],
+      "GenerateStandardMarketState": [
+        24726,
+        78906
+      ],
+      "InitializeDestinationSystemState": [
+        252,
+        1352,
+        2894,
+        78998,
+        177330
+      ],
+      "InitializeSystemEncounterObjects": [
+        256,
+        1168,
+        3256,
+        6016,
+        26560,
+        79004
+      ],
+      "TickStandardMarketStock": [
+        195692,
+        202442,
+        202564,
+        202622,
+        202680,
+        202738,
+        202796,
+        202854,
+        202906,
+        203012,
+        203118,
+        203224,
+        203330,
+        203436
+      ],
+      "RecalculateStandardMarketPrices": [
+        194488
+      ],
+      "RunPanelInwardShift": [
+        1212
+      ],
+      "CopyPanelImageToBothBanks": [
+        2414,
+        2518,
+        2948,
+        24806,
+        25308
+      ]
+    },
+    "refresh_interval": {
+      "image_initial": 0,
+      "reload": 40,
+      "undisturbed_further_ticks_to_refresh": 41,
+      "foreground_tick_sites": 14,
+      "frame_period_proved": false,
+      "generation_reloads_countdown": false
+    },
+    "cargo_service_scan": {
+      "base_source": 319430,
+      "initial_dbf": 24,
+      "max_words": 25,
+      "step": 2,
+      "tail_source": 319478,
+      "special_goods_start": 319480,
+      "tail_initial_and_reset_zero": true,
+      "first_nonzero_decrement_width": 2,
+      "requires_prior_phase_equality": true,
+      "runtime_visit_proved": false
+    },
+    "arrival_order": "Conditional encounter/detail generation precedes the destination-to-current store; loaded/reset current equality is caller-specific.",
+    "map_exit": "Mode4 close requests bit5; later panel-inward generates market. Direct save/load image restoration uses the copier without that generator.",
+    "body_placement": {
+      "source_root": 61468,
+      "normal_count": [
+        1,
+        15
+      ],
+      "producer_stride": 32,
+      "includes_final_reference_row": true,
+      "max_written_envelope": [
+        61468,
+        61980
+      ],
+      "outside_game_state_copies": true,
+      "allocation_or_32_36_reader_equivalence_claimed": false
+    },
+    "runtime": "not run; source contracts only; wider alias/IRQ preservation not claimed"
+  },
+  "progress": {
+    "before_revision": "cff7fb18163da60f54059defc358ba1da165c5e2f25a526f7e93e49399938f5c",
+    "after_revision": "9d492246eae0c1e41d723c63430c14153d4df9dec0b2f72cbb889a56033b8cc8",
+    "members": {
+      "boot": {
+        "payload.unclassified_intervals": {
+          "before": 6,
+          "after": 6,
+          "delta": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 2472,
+          "after": 2472,
+          "delta": 0
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 133,
+          "after": 133,
+          "delta": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        "labels.generic": {
+          "before": 60,
+          "after": 60,
+          "delta": 0
+        },
+        "typed.resolved": {
+          "before": 10,
+          "after": 10,
+          "delta": 0
+        },
+        "typed.unresolved": {
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        }
+      },
+      "main": {
+        "payload.unclassified_intervals": {
+          "before": 218,
+          "after": 218,
+          "delta": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 13890,
+          "after": 13810,
+          "delta": -80
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 7478,
+          "after": 7478,
+          "delta": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 12,
+          "after": 12,
+          "delta": 0
+        },
+        "labels.generic": {
+          "before": 1485,
+          "after": 1459,
+          "delta": -26
+        },
+        "typed.resolved": {
+          "before": 6974,
+          "after": 6974,
+          "delta": 0
+        },
+        "typed.unresolved": {
+          "before": 212,
+          "after": 212,
+          "delta": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 44150,
+          "after": 44294,
+          "delta": 144
+        }
+      },
+      "music-5": {
+        "payload.unclassified_intervals": {
+          "before": 12,
+          "after": 12,
+          "delta": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 623,
+          "after": 623,
+          "delta": 0
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 148,
+          "after": 148,
+          "delta": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 4,
+          "after": 4,
+          "delta": 0
+        },
+        "labels.generic": {
+          "before": 56,
+          "after": 56,
+          "delta": 0
+        },
+        "typed.resolved": {
+          "before": 218,
+          "after": 218,
+          "delta": 0
+        },
+        "typed.unresolved": {
+          "before": 3,
+          "after": 3,
+          "delta": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 2628,
+          "after": 2628,
+          "delta": 0
+        }
+      }
+    },
+    "full_report_identity_comparison": {
+      "comparable": true,
+      "reasons": []
+    },
+    "counts_are_not_completion_or_reviewed_byte_measure": true,
+    "snapshot_reuse": "Exact retained preceding native artifact and independent final gate artifact; no reporting-only analysis."
+  },
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "9d492246eae0c1e41d723c63430c14153d4df9dec0b2f72cbb889a56033b8cc8",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "load_address": 2048,
+        "entrypoint": 2048,
+        "code_start_offset": 0,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "68c1b7cd2acb55eb690782da8f211c7cea57cb6bed0ba62e2c15f2f771f3d45b",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "bca6c1c9217143e054fc147fb70c59247bb7e41b4f1b8abb494c1b62227954da"
+  },
+  "disk_proof": {
+    "complete": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "whole_original_ipf_exact": true,
+    "deterministic_regeneration": {
+      "main": {
+        "files": 41,
+        "whole_source_package_exact": true,
+        "native_profile": {
+          "available": true,
+          "clock": "native_cpu_clock_seconds_nested",
+          "coverage": "existing_counters_not_complete_partition",
+          "facts_v2": {
+            "decode_seconds": 3e-06,
+            "seed_seconds": 0.033392,
+            "fixed_point_seconds": 14.938174,
+            "fixed_point_reachable_seconds": 9.679571,
+            "fixed_point_reachable_decode_seconds": 0.0,
+            "fixed_point_reachable_validate_seconds": 0.0,
+            "fixed_point_reachable_accept_seconds": 0.0,
+            "fixed_point_reachable_target_seconds": 0.0,
+            "fixed_point_reachable_relocation_seconds": 0.0,
+            "fixed_point_reachable_fallthrough_seconds": 0.0,
+            "fixed_point_index_seconds": 0.001119,
+            "fixed_point_required_label_conflict_seconds": 2.4e-05,
+            "fixed_point_opcode_relocation_conflict_seconds": 0.000212,
+            "fixed_point_rebuild_accepted_seconds": 0.015154,
+            "fixed_point_relocation_anchor_seconds": 0.000192,
+            "fixed_point_materialize_labels_seconds": 5.241518,
+            "fixed_point_runtime_address_ref_seconds": 2.437497,
+            "fixed_point_required_label_materialize_seconds": 2.804021,
+            "fixed_point_data_span_seconds": 0.000384,
+            "fixed_point_invariant_seconds": 4.4e-05,
+            "render_ir_seconds": 30.784118,
+            "render_ir_lookup_seconds": 0.666693,
+            "platform_analysis_pass_seconds": 89.380058,
+            "platform_analysis_base_slot_seconds": 0.046687,
+            "platform_analysis_call_summary_seconds": 0.075452,
+            "platform_analysis_typed_ref_seconds": 76.010764,
+            "platform_analysis_typed_summary_seconds": 0.126888,
+            "platform_analysis_typed_graph_seconds": 7.396746,
+            "platform_analysis_typed_flow_seconds": 8.270856,
+            "platform_analysis_typed_callback_seconds": 60.216267,
+            "source_analysis_typed_target_seconds": 0.001731,
+            "source_analysis_build_seconds": 18.547582,
+            "source_analysis_finalize_seconds": 19.763278,
+            "platform_analysis_call_comment_seconds": 1e-06,
+            "platform_analysis_app_slot_seconds": 13.234871,
+            "platform_analysis_runtime_data_seconds": 0.0,
+            "platform_analysis_hardware_data_seconds": 1e-06,
+            "platform_analysis_generic_data_seconds": 0.0,
+            "render_ir_header_seconds": 18.052769,
+            "render_ir_walk_seconds": 8.824924,
+            "render_ir_footer_seconds": 3.906085,
+            "source_render_seconds": 0.0,
+            "decoded_candidates": 26927,
+            "accepted_instructions": 31584,
+            "data_spans": 329,
+            "labels_created": 17835,
+            "labels_referenced": 23093,
+            "unresolved_labels": 0,
+            "interior_conflicts": 0,
+            "interior_conflicts_resolved_by_demote": 0,
+            "interior_conflicts_unresolved": 0,
+            "relocation_failures": 0,
+            "first_relocation_failure_section": 0,
+            "first_relocation_failure_offset": 0,
+            "first_relocation_failure_target_section": 0,
+            "first_relocation_failure_width": 0,
+            "first_relocation_failure_raw_value": 0,
+            "first_relocation_failure_computed_target": 0,
+            "relocation_anchors": 0,
+            "first_relocation_anchor_section": 0,
+            "first_relocation_anchor_offset": 0,
+            "first_relocation_anchor_target_section": 0,
+            "first_relocation_anchor_width": 0,
+            "first_relocation_anchor_raw_value": 0,
+            "first_relocation_anchor_addend": 0,
+            "relocation_anchor_instruction_bytes": 0,
+            "relocation_anchor_data_payloads": 0,
+            "relocation_anchor_unknown_contexts": 0,
+            "unassemblable_hunk_data_relocations": 0,
+            "unassemblable_hunk_base_register_relocations": 0,
+            "first_relocation_anchor_instruction_offset": 0,
+            "code_start_facts": 55997,
+            "code_start_section_entries": 0,
+            "code_start_policy_entry_offsets": 0,
+            "code_start_policy_entry_points": 141,
+            "code_start_control_targets": 10708,
+            "code_start_fallthroughs": 45148,
+            "code_start_inline_resumes": 0,
+            "code_start_linkage_api_entries": 0,
+            "code_start_platform_loadseg_entries": 0,
+            "code_start_stack_continuations": 0,
+            "code_start_boundary_api_entries": 0,
+            "platform_loadseg_segment_link_accesses": 0,
+            "platform_loadseg_segment_link_bptr_loads": 0,
+            "platform_loadseg_segment_link_resolved_targets": 0,
+            "first_platform_loadseg_segment_link_section": 0,
+            "first_platform_loadseg_segment_link_offset": 0,
+            "first_platform_loadseg_segment_link_target_section": 0,
+            "runtime_address_ranges": 8,
+            "runtime_address_range_conflicts": 39,
+            "table_target_set_limit_hits": 0,
+            "first_table_target_set_limit_section": 0,
+            "first_table_target_set_limit_offset": 0,
+            "first_table_target_set_limit_capacity": 0,
+            "source_quality_diagnostics": 0,
+            "source_quality_blockers": 0,
+            "first_source_quality_diagnostic_section": 0,
+            "first_source_quality_diagnostic_offset": 0,
+            "runtime_address_view_starts": 53936,
+            "required_instruction_failures": 0,
+            "unsupported_instruction_demotes": 0,
+            "first_required_instruction_failure_section": 0,
+            "first_required_instruction_failure_offset": 0,
+            "first_required_instruction_failure_source_section": 0,
+            "first_required_instruction_failure_source_offset": 0,
+            "first_unsupported_instruction_demote_section": 0,
+            "first_unsupported_instruction_demote_offset": 0,
+            "first_unsupported_instruction_demote_source_section": 0,
+            "first_unsupported_instruction_demote_source_offset": 0,
+            "opcode_relocation_conflicts_resolved_by_demote": 0,
+            "first_opcode_relocation_conflict_section": 0,
+            "first_opcode_relocation_conflict_offset": 0,
+            "first_opcode_relocation_conflict_aux_offset": 0,
+            "queue_iterations": 48167,
+            "workflow_arena_peak_used": 15536848,
+            "workflow_arena_total_blocks": 71,
+            "render_ir_statements": 58681,
+            "render_ir_labels": 5581,
+            "render_ir_instructions": 31584,
+            "render_ir_data_spans": 21516,
+            "preview_source_bytes": 0,
+            "asm_source_bytes": 2804663,
+            "asm_source_lines": 75126,
+            "asm_source_plan_rows": 73431,
+            "asm_source_plan_lines": 75126,
+            "asm_source_plan_bytes": 2804663,
+            "asm_source_relocation_exprs": 0,
+            "asm_source_symbolic_instructions": 31584,
+            "asm_source_numeric_runtime_refs": 4,
+            "asm_source_first_numeric_runtime_ref_section": 0,
+            "asm_source_first_numeric_runtime_ref_offset": 66176,
+            "asm_source_first_numeric_runtime_ref_target_section": 0,
+            "asm_source_first_numeric_runtime_ref_target_offset": 3806,
+            "asm_source_first_numeric_runtime_ref_runtime_address": 14676380,
+            "platform_base_slot_count": 6,
+            "platform_call_count": 0,
+            "platform_effect_count": 0,
+            "asm_source_lossy_numeric_hunk_relocations": 0,
+            "asm_source_instruction_render_failures": 0,
+            "asm_source_instruction_byte_mismatches": 0,
+            "asm_source_instruction_relocation_failures": 0,
+            "asm_source_relocation_anchor_refusals": 0,
+            "asm_source_unassemblable_hunk_data_relocation_refusals": 0,
+            "asm_source_unassemblable_hunk_base_register_relocation_refusals": 0,
+            "asm_source_first_failure_section": 0,
+            "asm_source_first_failure_offset": 0,
+            "asm_source_first_failure_aux_offset": 0,
+            "control_discovery_seconds": 269.575685,
+            "control_read_proof_seconds": 262.523602,
+            "control_read_proof_passes": 3,
+            "control_read_pointer_proofs": 6,
+            "control_read_selector_proofs": 180
+          },
+          "timing": {
+            "source_seconds": 446.554671,
+            "source_emit_seconds": 0.002316,
+            "total_seconds": 446.556987
+          },
+          "inputs": {
+            "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+            "metadata_sha256": "f10c174343291d70726627858dbc6e276fdb8e0fc6d6afacca959d54937c004b",
+            "backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa"
+          }
+        }
+      },
+      "boot": {
+        "files": 7,
+        "whole_source_package_exact": true,
+        "native_profile": {
+          "available": true,
+          "clock": "native_cpu_clock_seconds_nested",
+          "coverage": "existing_counters_not_complete_partition",
+          "facts_v2": {
+            "decode_seconds": 2e-06,
+            "seed_seconds": 2.1e-05,
+            "fixed_point_seconds": 0.003073,
+            "fixed_point_reachable_seconds": 0.002864,
+            "fixed_point_reachable_decode_seconds": 0.0,
+            "fixed_point_reachable_validate_seconds": 0.0,
+            "fixed_point_reachable_accept_seconds": 0.0,
+            "fixed_point_reachable_target_seconds": 0.0,
+            "fixed_point_reachable_relocation_seconds": 0.0,
+            "fixed_point_reachable_fallthrough_seconds": 0.0,
+            "fixed_point_index_seconds": 4e-06,
+            "fixed_point_required_label_conflict_seconds": 1e-06,
+            "fixed_point_opcode_relocation_conflict_seconds": 1e-06,
+            "fixed_point_rebuild_accepted_seconds": 8e-05,
+            "fixed_point_relocation_anchor_seconds": 1e-06,
+            "fixed_point_materialize_labels_seconds": 0.00012,
+            "fixed_point_runtime_address_ref_seconds": 2.3e-05,
+            "fixed_point_required_label_materialize_seconds": 9.7e-05,
+            "fixed_point_data_span_seconds": 2e-06,
+            "fixed_point_invariant_seconds": 0.0,
+            "render_ir_seconds": 0.023847,
+            "render_ir_lookup_seconds": 0.00011,
+            "platform_analysis_pass_seconds": 0.063939,
+            "platform_analysis_base_slot_seconds": 0.001009,
+            "platform_analysis_call_summary_seconds": 0.000989,
+            "platform_analysis_typed_ref_seconds": 0.061708,
+            "platform_analysis_typed_summary_seconds": 0.000998,
+            "platform_analysis_typed_graph_seconds": 0.009166,
+            "platform_analysis_typed_flow_seconds": 0.019939,
+            "platform_analysis_typed_callback_seconds": 0.031602,
+            "source_analysis_typed_target_seconds": 0.0,
+            "source_analysis_build_seconds": 0.002902,
+            "source_analysis_finalize_seconds": 0.003521,
+            "platform_analysis_call_comment_seconds": 1e-06,
+            "platform_analysis_app_slot_seconds": 0.000218,
+            "platform_analysis_runtime_data_seconds": 0.0,
+            "platform_analysis_hardware_data_seconds": 0.0,
+            "platform_analysis_generic_data_seconds": 1e-06,
+            "render_ir_header_seconds": 0.018219,
+            "render_ir_walk_seconds": 0.001844,
+            "render_ir_footer_seconds": 0.003774,
+            "source_render_seconds": 0.0,
+            "decoded_candidates": 367,
+            "accepted_instructions": 367,
+            "data_spans": 5,
+            "labels_created": 74,
+            "labels_referenced": 133,
+            "unresolved_labels": 0,
+            "interior_conflicts": 0,
+            "interior_conflicts_resolved_by_demote": 0,
+            "interior_conflicts_unresolved": 0,
+            "relocation_failures": 0,
+            "first_relocation_failure_section": 0,
+            "first_relocation_failure_offset": 0,
+            "first_relocation_failure_target_section": 0,
+            "first_relocation_failure_width": 0,
+            "first_relocation_failure_raw_value": 0,
+            "first_relocation_failure_computed_target": 0,
+            "relocation_anchors": 0,
+            "first_relocation_anchor_section": 0,
+            "first_relocation_anchor_offset": 0,
+            "first_relocation_anchor_target_section": 0,
+            "first_relocation_anchor_width": 0,
+            "first_relocation_anchor_raw_value": 0,
+            "first_relocation_anchor_addend": 0,
+            "relocation_anchor_instruction_bytes": 0,
+            "relocation_anchor_data_payloads": 0,
+            "relocation_anchor_unknown_contexts": 0,
+            "unassemblable_hunk_data_relocations": 0,
+            "unassemblable_hunk_base_register_relocations": 0,
+            "first_relocation_anchor_instruction_offset": 0,
+            "code_start_facts": 453,
+            "code_start_section_entries": 0,
+            "code_start_policy_entry_offsets": 0,
+            "code_start_policy_entry_points": 12,
+            "code_start_control_targets": 86,
+            "code_start_fallthroughs": 355,
+            "code_start_inline_resumes": 0,
+            "code_start_linkage_api_entries": 0,
+            "code_start_platform_loadseg_entries": 0,
+            "code_start_stack_continuations": 0,
+            "code_start_boundary_api_entries": 0,
+            "platform_loadseg_segment_link_accesses": 0,
+            "platform_loadseg_segment_link_bptr_loads": 0,
+            "platform_loadseg_segment_link_resolved_targets": 0,
+            "first_platform_loadseg_segment_link_section": 0,
+            "first_platform_loadseg_segment_link_offset": 0,
+            "first_platform_loadseg_segment_link_target_section": 0,
+            "runtime_address_ranges": 1,
+            "runtime_address_range_conflicts": 0,
+            "table_target_set_limit_hits": 0,
+            "first_table_target_set_limit_section": 0,
+            "first_table_target_set_limit_offset": 0,
+            "first_table_target_set_limit_capacity": 0,
+            "source_quality_diagnostics": 0,
+            "source_quality_blockers": 0,
+            "first_source_quality_diagnostic_section": 0,
+            "first_source_quality_diagnostic_offset": 0,
+            "runtime_address_view_starts": 438,
+            "required_instruction_failures": 0,
+            "unsupported_instruction_demotes": 0,
+            "first_required_instruction_failure_section": 0,
+            "first_required_instruction_failure_offset": 0,
+            "first_required_instruction_failure_source_section": 0,
+            "first_required_instruction_failure_source_offset": 0,
+            "first_unsupported_instruction_demote_section": 0,
+            "first_unsupported_instruction_demote_offset": 0,
+            "first_unsupported_instruction_demote_source_section": 0,
+            "first_unsupported_instruction_demote_source_offset": 0,
+            "opcode_relocation_conflicts_resolved_by_demote": 0,
+            "first_opcode_relocation_conflict_section": 0,
+            "first_opcode_relocation_conflict_offset": 0,
+            "first_opcode_relocation_conflict_aux_offset": 0,
+            "queue_iterations": 420,
+            "workflow_arena_peak_used": 238256,
+            "workflow_arena_total_blocks": 22,
+            "render_ir_statements": 455,
+            "render_ir_labels": 74,
+            "render_ir_instructions": 367,
+            "render_ir_data_spans": 14,
+            "preview_source_bytes": 0,
+            "asm_source_bytes": 18268,
+            "asm_source_lines": 655,
+            "asm_source_plan_rows": 635,
+            "asm_source_plan_lines": 655,
+            "asm_source_plan_bytes": 18268,
+            "asm_source_relocation_exprs": 0,
+            "asm_source_symbolic_instructions": 367,
+            "asm_source_numeric_runtime_refs": 0,
+            "asm_source_first_numeric_runtime_ref_section": 0,
+            "asm_source_first_numeric_runtime_ref_offset": 0,
+            "asm_source_first_numeric_runtime_ref_target_section": 0,
+            "asm_source_first_numeric_runtime_ref_target_offset": 0,
+            "asm_source_first_numeric_runtime_ref_runtime_address": 0,
+            "platform_base_slot_count": 0,
+            "platform_call_count": 0,
+            "platform_effect_count": 0,
+            "asm_source_lossy_numeric_hunk_relocations": 0,
+            "asm_source_instruction_render_failures": 0,
+            "asm_source_instruction_byte_mismatches": 0,
+            "asm_source_instruction_relocation_failures": 0,
+            "asm_source_relocation_anchor_refusals": 0,
+            "asm_source_unassemblable_hunk_data_relocation_refusals": 0,
+            "asm_source_unassemblable_hunk_base_register_relocation_refusals": 0,
+            "asm_source_first_failure_section": 0,
+            "asm_source_first_failure_offset": 0,
+            "asm_source_first_failure_aux_offset": 0,
+            "control_discovery_seconds": 0.000359,
+            "control_read_proof_seconds": 2e-05,
+            "control_read_proof_passes": 1,
+            "control_read_pointer_proofs": 0,
+            "control_read_selector_proofs": 0
+          },
+          "timing": {
+            "source_seconds": 0.09826,
+            "source_emit_seconds": 9e-06,
+            "total_seconds": 0.098269
+          },
+          "inputs": {
+            "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+            "metadata_sha256": "a397b6e54fd39c98dac18ad03cfeeb4fd323fedd68882d66cc0830d02a0a7bb6",
+            "backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa"
+          }
+        }
+      },
+      "music-5": {
+        "files": 10,
+        "whole_source_package_exact": true,
+        "native_profile": {
+          "available": true,
+          "clock": "native_cpu_clock_seconds_nested",
+          "coverage": "existing_counters_not_complete_partition",
+          "facts_v2": {
+            "decode_seconds": 3e-06,
+            "seed_seconds": 9.7e-05,
+            "fixed_point_seconds": 0.004344,
+            "fixed_point_reachable_seconds": 0.004042,
+            "fixed_point_reachable_decode_seconds": 0.0,
+            "fixed_point_reachable_validate_seconds": 0.0,
+            "fixed_point_reachable_accept_seconds": 0.0,
+            "fixed_point_reachable_target_seconds": 0.0,
+            "fixed_point_reachable_relocation_seconds": 0.0,
+            "fixed_point_reachable_fallthrough_seconds": 0.0,
+            "fixed_point_index_seconds": 6e-06,
+            "fixed_point_required_label_conflict_seconds": 0.0,
+            "fixed_point_opcode_relocation_conflict_seconds": 2e-06,
+            "fixed_point_rebuild_accepted_seconds": 0.000107,
+            "fixed_point_relocation_anchor_seconds": 1e-06,
+            "fixed_point_materialize_labels_seconds": 0.000175,
+            "fixed_point_runtime_address_ref_seconds": 1e-05,
+            "fixed_point_required_label_materialize_seconds": 0.000165,
+            "fixed_point_data_span_seconds": 1.1e-05,
+            "fixed_point_invariant_seconds": 1e-06,
+            "render_ir_seconds": 0.126674,
+            "render_ir_lookup_seconds": 0.001129,
+            "platform_analysis_pass_seconds": 0.137353,
+            "platform_analysis_base_slot_seconds": 0.002941,
+            "platform_analysis_call_summary_seconds": 0.004107,
+            "platform_analysis_typed_ref_seconds": 0.122031,
+            "platform_analysis_typed_summary_seconds": 0.001214,
+            "platform_analysis_typed_graph_seconds": 0.004397,
+            "platform_analysis_typed_flow_seconds": 0.029732,
+            "platform_analysis_typed_callback_seconds": 0.086682,
+            "source_analysis_typed_target_seconds": 3e-06,
+            "source_analysis_build_seconds": 0.021736,
+            "source_analysis_finalize_seconds": 0.034167,
+            "platform_analysis_call_comment_seconds": 0.0,
+            "platform_analysis_app_slot_seconds": 0.008089,
+            "platform_analysis_runtime_data_seconds": 0.0,
+            "platform_analysis_hardware_data_seconds": 0.0,
+            "platform_analysis_generic_data_seconds": 1e-06,
+            "render_ir_header_seconds": 0.055116,
+            "render_ir_walk_seconds": 0.063619,
+            "render_ir_footer_seconds": 0.007931,
+            "source_render_seconds": 0.0,
+            "decoded_candidates": 575,
+            "accepted_instructions": 575,
+            "data_spans": 5,
+            "labels_created": 463,
+            "labels_referenced": 152,
+            "unresolved_labels": 0,
+            "interior_conflicts": 0,
+            "interior_conflicts_resolved_by_demote": 0,
+            "interior_conflicts_unresolved": 0,
+            "relocation_failures": 0,
+            "first_relocation_failure_section": 0,
+            "first_relocation_failure_offset": 0,
+            "first_relocation_failure_target_section": 0,
+            "first_relocation_failure_width": 0,
+            "first_relocation_failure_raw_value": 0,
+            "first_relocation_failure_computed_target": 0,
+            "relocation_anchors": 0,
+            "first_relocation_anchor_section": 0,
+            "first_relocation_anchor_offset": 0,
+            "first_relocation_anchor_target_section": 0,
+            "first_relocation_anchor_width": 0,
+            "first_relocation_anchor_raw_value": 0,
+            "first_relocation_anchor_addend": 0,
+            "relocation_anchor_instruction_bytes": 0,
+            "relocation_anchor_data_payloads": 0,
+            "relocation_anchor_unknown_contexts": 0,
+            "unassemblable_hunk_data_relocations": 0,
+            "unassemblable_hunk_base_register_relocations": 0,
+            "first_relocation_anchor_instruction_offset": 0,
+            "code_start_facts": 781,
+            "code_start_section_entries": 0,
+            "code_start_policy_entry_offsets": 0,
+            "code_start_policy_entry_points": 16,
+            "code_start_control_targets": 104,
+            "code_start_fallthroughs": 661,
+            "code_start_inline_resumes": 0,
+            "code_start_linkage_api_entries": 0,
+            "code_start_platform_loadseg_entries": 0,
+            "code_start_stack_continuations": 0,
+            "code_start_boundary_api_entries": 0,
+            "platform_loadseg_segment_link_accesses": 0,
+            "platform_loadseg_segment_link_bptr_loads": 0,
+            "platform_loadseg_segment_link_resolved_targets": 0,
+            "first_platform_loadseg_segment_link_section": 0,
+            "first_platform_loadseg_segment_link_offset": 0,
+            "first_platform_loadseg_segment_link_target_section": 0,
+            "runtime_address_ranges": 1,
+            "runtime_address_range_conflicts": 0,
+            "table_target_set_limit_hits": 0,
+            "first_table_target_set_limit_section": 0,
+            "first_table_target_set_limit_offset": 0,
+            "first_table_target_set_limit_capacity": 0,
+            "source_quality_diagnostics": 0,
+            "source_quality_blockers": 0,
+            "first_source_quality_diagnostic_section": 0,
+            "first_source_quality_diagnostic_offset": 0,
+            "runtime_address_view_starts": 756,
+            "required_instruction_failures": 0,
+            "unsupported_instruction_demotes": 0,
+            "first_required_instruction_failure_section": 0,
+            "first_required_instruction_failure_offset": 0,
+            "first_required_instruction_failure_source_section": 0,
+            "first_required_instruction_failure_source_offset": 0,
+            "first_unsupported_instruction_demote_section": 0,
+            "first_unsupported_instruction_demote_offset": 0,
+            "first_unsupported_instruction_demote_source_section": 0,
+            "first_unsupported_instruction_demote_source_offset": 0,
+            "opcode_relocation_conflicts_resolved_by_demote": 0,
+            "first_opcode_relocation_conflict_section": 0,
+            "first_opcode_relocation_conflict_offset": 0,
+            "first_opcode_relocation_conflict_aux_offset": 0,
+            "queue_iterations": 728,
+            "workflow_arena_peak_used": 702720,
+            "workflow_arena_total_blocks": 32,
+            "render_ir_statements": 1950,
+            "render_ir_labels": 158,
+            "render_ir_instructions": 575,
+            "render_ir_data_spans": 1217,
+            "preview_source_bytes": 0,
+            "asm_source_bytes": 171971,
+            "asm_source_lines": 3725,
+            "asm_source_plan_rows": 3618,
+            "asm_source_plan_lines": 3725,
+            "asm_source_plan_bytes": 171971,
+            "asm_source_relocation_exprs": 0,
+            "asm_source_symbolic_instructions": 575,
+            "asm_source_numeric_runtime_refs": 0,
+            "asm_source_first_numeric_runtime_ref_section": 0,
+            "asm_source_first_numeric_runtime_ref_offset": 0,
+            "asm_source_first_numeric_runtime_ref_target_section": 0,
+            "asm_source_first_numeric_runtime_ref_target_offset": 0,
+            "asm_source_first_numeric_runtime_ref_runtime_address": 0,
+            "platform_base_slot_count": 0,
+            "platform_call_count": 0,
+            "platform_effect_count": 0,
+            "asm_source_lossy_numeric_hunk_relocations": 0,
+            "asm_source_instruction_render_failures": 0,
+            "asm_source_instruction_byte_mismatches": 0,
+            "asm_source_instruction_relocation_failures": 0,
+            "asm_source_relocation_anchor_refusals": 0,
+            "asm_source_unassemblable_hunk_data_relocation_refusals": 0,
+            "asm_source_unassemblable_hunk_base_register_relocation_refusals": 0,
+            "asm_source_first_failure_section": 0,
+            "asm_source_first_failure_offset": 0,
+            "asm_source_first_failure_aux_offset": 0,
+            "control_discovery_seconds": 0.213262,
+            "control_read_proof_seconds": 0.211409,
+            "control_read_proof_passes": 1,
+            "control_read_pointer_proofs": 0,
+            "control_read_selector_proofs": 2
+          },
+          "timing": {
+            "source_seconds": 0.54041,
+            "source_emit_seconds": 6.6e-05,
+            "total_seconds": 0.540476
+          },
+          "inputs": {
+            "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+            "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+            "backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa"
+          }
+        }
+      }
+    },
+    "unchanged_assets": 37
+  },
+  "tests": {
+    "focused_passed": 57,
+    "suites": [
+      "tests/test_scoped_record_arrays.py",
+      "tests/test_scoped_record_field_presentation.py",
+      "tests/test_scoped_source_global_declaration.py"
+    ],
+    "cheap_exact_catalog_and_comment_codec_preflight": true,
+    "known_baselines_not_rerun": [
+      "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+      "test_raw_address_producer_arithmetic_partial_copy_and_join"
+    ],
+    "focused_seconds": 32.37
+  },
+  "timing": {
+    "read_only_collection_wall_seconds": 2047.335194826126,
+    "checked_apply_wall_seconds": 589.2626661300019,
+    "action_preflight_seconds": 21.745491451001726,
+    "changed_projection_seconds": 494.58261470499565,
+    "candidate_assembly_seconds": 1.5413196190202143,
+    "pre_edit_preparation_reused": true,
+    "pre_edit_preparation_seconds": 7.019843906164169e-07,
+    "final_independent_gate_seconds": 551.0847903579997,
+    "static_report_seconds": 4.3086860270123,
+    "candidate_native_control_read_proof_cpu_seconds": 285.989606,
+    "candidate_native_control_read_proof_passes": 3,
+    "cpu_counters_are_nested_not_additive": true,
+    "documentation_and_source_review_overlapped_validation": true,
+    "checked_target_mutations": 1,
+    "failed_target_apply_retries": 0,
+    "intermediate_projections": 0
+  },
+  "limits": [
+    "No runtime run or player-visible gameplay claim.",
+    "Common attribute owner is a prerequisite; dependent custom record binding is deferred to a fresh accepted native context.",
+    "Named price/cargo/parameter scalar grids remain intact.",
+    "Direct-copy inclusion and local control flow do not prove all later alias/IRQ preservation.",
+    "Conditional25-WORD scan does not establish25 standard commodities or a naturally reached tail.",
+    "Viewer and Pages work are unchanged and outside this checkpoint."
+  ],
+  "publication_recipe": {
+    "target_id": "amiga_raw_foft",
+    "revision": "9d492246eae0c1e41d723c63430c14153d4df9dec0b2f72cbb889a56033b8cc8",
+    "changed_templates": [
+      "targets/amiga_raw_foft/analysis/main.manual_actions.jsonl",
+      "targets/amiga_raw_foft/manifest.json",
+      "targets/amiga_raw_foft/source-package-manifest.json"
+    ],
+    "fact_manifest_sha256": "cc3ef91d7db25e4afd40bebdf973efd42b7cce8c671e91f624c54b11bb6cc18c",
+    "fresh_materialization_and_derived_checkpoints_exact": true
+  }
+}

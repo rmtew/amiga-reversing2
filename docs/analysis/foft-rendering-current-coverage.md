@@ -1136,3 +1136,32 @@ triple/sentinel binding and a common attribute record are explicit next context
 questions. Shared mutable-state freshness and original gameplay effects remain
 unproved. The [receipt](../validation/foft-system-market-presentation.json) keeps
 paired native counts, one checked apply and one independent exact-media gate.
+
+
+### Shared generated attributes and market lifecycle
+
+The [lifecycle pass](foft-generated-state-lifecycle.md) now connects the eight
+shared-detail generator sites, two market generators, fourteen polling tick
+sites, map/panel return, destination commitment and reset/save/load order.
+Six existing category owners now bind 24 MarketValueDisplayRecord rows with
+72 WORD fields and six separate zero-x terminators (144 record bytes, 12 sentinel
+bytes). This closes the prior triple/sentinel presentation dependency, including
+the three imported BYTE-packed lists, without removing imported facts or
+swallowing the next text prefixes.
+
+The 20-byte systemDetailAttributeWords owner retains ten existing fields.
+Its dependent custom record is explicitly deferred for fresh accepted context;
+no intermediate apply or manufactured context was used. Generator continuations
+and the countdown selector now express actual phases and descending DBF
+selection. gCargoServiceScanTailWord remains separate from 24 standard slots and
+the GalNet suffix: a conditional 25-WORD service scan can probe it, not a proved
+25th commodity or natural runtime visit.
+
+Map close can request later market regeneration; direct save/load image restore
+uses the copier instead. Reset's explicit post-commit encounter setup refreshes
+details but not the zero-template-overwritten market vectors. Shared attributes
+and refresh countdown lie outside all three direct-copy ranges. Source-backed
+ordering is closed; caller-specific diameter freshness, mutable aliases/IRQ
+preservation and actual transition reachability remain bounded questions.
+The [receipt](../validation/foft-generated-state-lifecycle.json) records one
+compatible apply, unchanged assets and one independent final media proof.

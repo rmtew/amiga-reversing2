@@ -7,6 +7,10 @@ records the final source and disk checks. It builds on the
 [technology and panel-mask reconstruction](foft-system-detail-panel.md).
 No gameplay change or new runtime observation is claimed.
 
+The subsequent [state-lifecycle pass](foft-generated-state-lifecycle.md) closes
+the category triple/sentinel binding deferred below and traces actual refresh,
+view-return and copy boundaries. This document retains its checkpoint context.
+
 ## Attribute ownership and generation order
 
 `GenerateStandardMarketState` starts at runtime `$2F99C` (Main source `$2F19C`).
