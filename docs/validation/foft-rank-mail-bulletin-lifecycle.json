@@ -1,0 +1,681 @@
+{
+  "schema": "foft-rank-mail-bulletin-lifecycle/v1",
+  "prior_analysis_commit": "ca93f9cdb126758a468f102da360242483da88c9",
+  "prior_export_commit": "2706e3aacfec596cfa10cb8946774604e8d0344b",
+  "prior_revision": "68a7080214f6635e568c4eb5332ef6a9cfc50e18cf6c0242fed4ea26fd3b55c8",
+  "revision": "d55dbb4827f988ff72014ecf84458da1d3334af7e5c3b2c35e284ebed42699b6",
+  "source_review": {
+    "prior_revision": "68a7080214f6635e568c4eb5332ef6a9cfc50e18cf6c0242fed4ea26fd3b55c8",
+    "revision": "d55dbb4827f988ff72014ecf84458da1d3334af7e5c3b2c35e284ebed42699b6",
+    "source_package_sha256": "fe186ae0c9ca042e684b65c028a6a263988acd22e2078645f606b458c2f72778",
+    "main_source_sha256": "600bd3dbd13735cd8711e3c9e79466c180346deb3384d74acc245916414bf9a1",
+    "checked_applies": 1,
+    "target_mutation_retries": 0,
+    "journal_actions": 34,
+    "new_code_roots": 0,
+    "accepted_instruction_count_before": 32077,
+    "accepted_instruction_count_after": 32077,
+    "opcode_sequence_unchanged": true,
+    "record_bindings": 9,
+    "physical_record_bytes": 2820,
+    "field_bound_bytes": 2820,
+    "preserved_existing_owners": true,
+    "no_live_count_or_pointer_table_constness_claim": true,
+    "new_owners": 9,
+    "records": 141,
+    "field_instances": 391,
+    "new_types": 5,
+    "reused_types": 1,
+    "all_prior_types_other_layouts_scalar_footprints_aliases_numeric_representations_and_journal_prefixes_preserved": true,
+    "boot_music_sources_unchanged": true,
+    "all_37_assets_unchanged": true,
+    "no_global_selector_bound_or_callback_admission": true,
+    "new_runtime_evidence": false,
+    "human_source_review": {
+      "record_fields_and_pointer_labels_reviewed": true,
+      "rank_threshold_warning_preserved": true,
+      "no_global_mutable_count_bound_assumed": true,
+      "mail_vs_bulletin_cursor_semantics_distinct": true,
+      "text_byte_array_presentation_limit": "Imported string semantics are retained in facts, but record-field rendering uses hexadecimal BYTE operands instead of quoted text. This is an explicit remaining presentation limitation, not a byte or evidence change."
+    },
+    "native_accepted_code_map_exact": true
+  },
+  "added_unresolved_typed_accesses": [],
+  "records": [
+    {
+      "owner": "rankPromotionMessageChunks",
+      "source_start": 175120,
+      "source_end": 175372,
+      "record_type": "RankNoticeTextChunkRecord",
+      "record_count": 9,
+      "record_stride": 28,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "rankDemotionMessageChunks",
+      "source_start": 175372,
+      "source_end": 175624,
+      "record_type": "RankNoticeTextChunkRecord",
+      "record_count": 9,
+      "record_stride": 28,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "galNetMessageTextPointers",
+      "source_start": 199312,
+      "source_end": 199492,
+      "record_type": "GalNetMessagePointerRecord",
+      "record_count": 45,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "galNetMessageTextRecords",
+      "source_start": 199492,
+      "source_end": 201022,
+      "record_type": "GalNetMessageTextRecord",
+      "record_count": 45,
+      "record_stride": 34,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "galNetBulletinTextPairs",
+      "source_start": 201558,
+      "source_end": 201638,
+      "record_type": "GalNetBulletinPairRecord",
+      "record_count": 10,
+      "record_stride": 8,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "galNetBulletinTextRecords",
+      "source_start": 201638,
+      "source_end": 202158,
+      "record_type": "GalNetBulletinTextRecord",
+      "record_count": 20,
+      "record_stride": 26,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "pendingMessageCount",
+      "source_start": 199254,
+      "source_end": 199256,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gGalNetBulletinPairCount",
+      "source_start": 201556,
+      "source_end": 201558,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gTextScrollSuppressed",
+      "source_start": 217778,
+      "source_end": 217780,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    }
+  ],
+  "source_contracts": {
+    "prior_revision": "68a7080214f6635e568c4eb5332ef6a9cfc50e18cf6c0242fed4ea26fd3b55c8",
+    "source_runtime_delta": 2048,
+    "game_copy_domains": {
+      "reset": [
+        318150,
+        322328
+      ],
+      "save": [
+        318148,
+        324148
+      ],
+      "resource1_load": [
+        318148,
+        323268
+      ]
+    },
+    "copy_membership": [
+      {
+        "name": "rankPromotionMessageChunks",
+        "source_start": 175120,
+        "source_end": 175372,
+        "included": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "name": "rankDemotionMessageChunks",
+        "source_start": 175372,
+        "source_end": 175624,
+        "included": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "name": "galNetMessageTextPointers",
+        "source_start": 199312,
+        "source_end": 199492,
+        "included": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "name": "galNetMessageTextRecords",
+        "source_start": 199492,
+        "source_end": 201022,
+        "included": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "name": "galNetBulletinTextPairs",
+        "source_start": 201558,
+        "source_end": 201638,
+        "included": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "name": "galNetBulletinTextRecords",
+        "source_start": 201638,
+        "source_end": 202158,
+        "included": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "name": "pendingMessageCount",
+        "source_start": 199254,
+        "source_end": 199256,
+        "included": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "name": "gGalNetBulletinPairCount",
+        "source_start": 201556,
+        "source_end": 201558,
+        "included": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "name": "gTextScrollSuppressed",
+        "source_start": 217778,
+        "source_end": 217780,
+        "included": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      }
+    ],
+    "rank_notice": {
+      "templates": 2,
+      "template_bytes": 252,
+      "chunks_per_template": 9,
+      "payload_copy_bytes_per_chunk": 28,
+      "target_pointer_count": 9,
+      "target_payload_offset": 4,
+      "pinned_target_headers_and_two_suffix_bytes_not_written": true,
+      "clear_and_increment_word_count": true,
+      "pinned_disjoint_target_result_count": 1,
+      "no_global_pointer_constness_or_alias_preservation": true,
+      "unbounded_rank_threshold_scan_unchanged": true
+    },
+    "mail": {
+      "pointer_count": 45,
+      "record_stride": 34,
+      "text_bytes": 28,
+      "trailing_nul_offset": 32,
+      "alignment_byte_offset": 33,
+      "initial_pending_word": 4,
+      "max_pointer_reads_per_message": 9,
+      "first_payload_word_test": true,
+      "word_zero_stop_consumes_pointer": true,
+      "pointer_cursor_not_restarted_for_next_message": true,
+      "pending_word_decremented": true,
+      "initial_empty_payload_word_indices": [
+        44
+      ],
+      "physical_rows_not_global_count_bound": true
+    },
+    "bulletins": {
+      "physical_pairs": 10,
+      "pointers_per_pair": 2,
+      "text_record_count": 20,
+      "text_record_stride": 26,
+      "text_bytes": 21,
+      "trailing_nul_offset": 25,
+      "initial_pair_count_word": 3,
+      "local_d4_decrement_not_global_count_consumption": true,
+      "no_early_payload_word_test_in_pair_reader": true,
+      "physical_pairs_not_global_count_bound": true
+    },
+    "scroll_gate": {
+      "set_high_byte_only_nonzero_message_path": true,
+      "whole_word_clear_on_final_consumption": true,
+      "no_save_restore_of_prior_gate": true,
+      "zero_message_path_no_direct_gate_store": true,
+      "fcls_has_no_direct_gate_store": true
+    },
+    "poll_helper": {
+      "saves_and_restores_d0_d7_a0_a6": true,
+      "may_call_view_and_condition_updates": true,
+      "not_a_shared_memory_freeze": true
+    },
+    "all_prior_comments_preserved": true,
+    "new_runtime_evidence": false,
+    "no_malformed_input_or_gameplay_patch": true
+  },
+  "scalar_footprint_precheck": {
+    "strong_scalar_checks": 154,
+    "all_preserved": true
+  },
+  "collision_preflight": {
+    "instructions_checked": 32077,
+    "hits": [],
+    "known_40028_packed_scalar_detected": true
+  },
+  "source_package_sha256": "fe186ae0c9ca042e684b65c028a6a263988acd22e2078645f606b458c2f72778",
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "d55dbb4827f988ff72014ecf84458da1d3334af7e5c3b2c35e284ebed42699b6",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "load_address": 2048,
+        "entrypoint": 2048,
+        "code_start_offset": 0,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "fe186ae0c9ca042e684b65c028a6a263988acd22e2078645f606b458c2f72778",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "0e740b8695c336a0634b2b5ebc2af732aba30e39e47adc6f712ac62a7510b3a4"
+  },
+  "member_builds": {
+    "main": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "boot": {
+      "kind": "independent_assembly",
+      "bytes": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "boot.s"
+    },
+    "music-5": {
+      "kind": "independent_assembly",
+      "bytes": 29578,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "music-5.s"
+    },
+    "music-9": {
+      "kind": "assembled_owner_slice",
+      "owner": "main",
+      "offset": 358400,
+      "bytes": 50000,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+      "separate_analysis_owner": false
+    }
+  },
+  "regeneration": {
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "metadata_sha256": "8a9bff6f3f945aba4dacca7ee5fa50e137b019d2d4513d40784886a3f6038a72",
+        "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06"
+      }
+    },
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "metadata_sha256": "a24546cfd9112e0eedb002ba43b9aa59ccaa73c44515b3025ab2d81bb7ae4b57",
+        "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06"
+      }
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+        "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06"
+      }
+    }
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287
+      }
+    }
+  },
+  "progress": {
+    "members": {
+      "boot": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 763,
+            "after": 763,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 133,
+            "after": 133,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 32,
+            "after": 32,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 14,
+            "after": 14,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 1717,
+            "after": 1717,
+            "delta": 0
+          }
+        }
+      },
+      "main": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 190,
+            "after": 187,
+            "delta": -3
+          },
+          "payload.unclassified_bytes": {
+            "before": 3471,
+            "after": 3296,
+            "delta": -175
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 7525,
+            "after": 7525,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 16,
+            "after": 16,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 1291,
+            "after": 1277,
+            "delta": -14
+          },
+          "typed.resolved": {
+            "before": 7339,
+            "after": 7340,
+            "delta": 1
+          },
+          "typed.unresolved": {
+            "before": 262,
+            "after": 262,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 55182,
+            "after": 58002,
+            "delta": 2820
+          }
+        }
+      },
+      "music-5": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 12,
+            "after": 12,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 623,
+            "after": 623,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 148,
+            "after": 148,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 56,
+            "after": 56,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 218,
+            "after": 218,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 2628,
+            "after": 2628,
+            "delta": 0
+          }
+        }
+      }
+    }
+  },
+  "timing": {
+    "collection_wall_seconds": 1077.468566417694,
+    "recorded_inspections_seconds": 337.42630772900884,
+    "recorded_inspections": 26,
+    "checked_apply_wall_seconds": 609.0734710179968,
+    "action_preflight_seconds": 19.26327633598703,
+    "changed_projection_seconds": 507.13430590499775,
+    "candidate_assembly_seconds": 1.8597377040132415,
+    "pre_edit_preparation_reused": true,
+    "pre_edit_preparation_seconds": 1.401989720761776e-06,
+    "candidate_native_control_discovery_cpu_seconds": 308.042012,
+    "candidate_native_control_read_proof_cpu_seconds": 300.041717,
+    "candidate_native_control_read_proof_passes": 3,
+    "candidate_render_cpu_seconds": 38.828002,
+    "independent_final_gate_seconds": 728.9568217920023,
+    "retained_report_and_git_history_seconds": 5.891165029985132,
+    "target_mutation_retries": 0,
+    "stale_binding_read_refusals": 0,
+    "no_native_benchmark": true,
+    "no_conclusion_of_identical_proof_pass_inputs": true,
+    "nested_cpu_counters_not_additive_wall_partitions": true,
+    "first_catalog_seconds": 17.384452711994527,
+    "first_catalog_native_preparation_seconds": 1.5599944163113832e-06,
+    "first_catalog_preparation_reused": true,
+    "later_warm_catalog_seconds": 320.0418550170143,
+    "later_warm_catalog_requests": 25,
+    "later_catalog_preparation_all_reused": true
+  },
+  "read_only_verifier_overlap": {
+    "status": "pinned_source_collection_overlapped_resident_catalog_serialized",
+    "revision": "d55dbb4827f988ff72014ecf84458da1d3334af7e5c3b2c35e284ebed42699b6",
+    "source_sha256": "600bd3dbd13735cd8711e3c9e79466c180346deb3384d74acc245916414bf9a1",
+    "independent_gate_seconds": 728.9568217920023,
+    "source_collection_window_seconds": 117.98088955879211,
+    "source_collection_overlap_seconds": 117.98088955879211,
+    "source_collection_scope": [
+      "IRQ counter carry units and priority boundary",
+      "GalNet partial reset and independent disconnect reads",
+      "Quit continuation discard and EDI return chain",
+      "Known game-copy range exclusions"
+    ],
+    "source_collection_extra_apply_render_verify": false,
+    "resident_inspect_request_seconds": 740.2904596328735,
+    "resident_inspect_returned_after_gate": true,
+    "resident_inspect_preparation_reused": true,
+    "resident_inspect_native_preparation_seconds": 9.840005077421665e-07,
+    "resident_inspect_authentication_seconds": 14.151903940015472,
+    "observed_pending_while_gate_seconds": 347.2387034893036,
+    "blocker": "Normal execute_owner verification holds the same target lock required by resident inspect. The request returned after verification; this does not demonstrate simultaneous native catalog service.",
+    "no_exact_lock_release_timestamp": true,
+    "next_facts_not_in_publication": true
+  },
+  "reused_focused_fixture_evidence": {
+    "reference_commit": "648594aaf48e0076118c110b97d43ab1df9c5684",
+    "reference_receipt": "docs/validation/foft-inventory-display-ownership.json",
+    "distinct_cases_previously_passed": 50,
+    "covered_code_and_test_paths": [
+      "amiga_reversing/disasm",
+      "src",
+      "tests/test_scoped_initial_record_array.py",
+      "tests/test_scoped_record_field_presentation.py",
+      "tests/test_scoped_address_records.py"
+    ],
+    "native_backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
+    "not_rerun_on_this_target_only_change": true,
+    "current_target_checks": [
+      "Pinned9range/9block/7comment catalogs and original scalar widths",
+      "45x34message and20x26bulletin pointer/record identities; distinct byte framing",
+      "9x28template-copy extents, WORD empty test, consumed global versus local counters",
+      "No count seed or pointer/code closure; independent exact member/media proof"
+    ],
+    "final_target_media_gate_still_required": true,
+    "record_reconstruction_sources_tests_and_backend_unchanged": true,
+    "report_only_changes_separately_tested": {
+      "paths": [
+        "amiga_reversing/disasm/reconstruction_report.py",
+        "amiga_reversing/tools/reconstruction_report.py",
+        "tests/test_reconstruction_report.py"
+      ],
+      "normal_entry_point": "python -m pytest -q tests/test_reconstruction_report.py",
+      "distinct_passed": 18,
+      "seconds": 0.62,
+      "changes_classification_or_reconstruction_semantics": false,
+      "all18_archived_partitions_independently_matched_to_exact_git_exports": true,
+      "archived_asset_bytes_constant": 155695,
+      "latest_prior_export_utc": "2026-12-05T18:19:46Z"
+    },
+    "reuse_scope": "Historical 50 fixed-record API cases apply to unchanged record reconstruction modules; current source has independent exact-media verification. New chart presentation is separately tested, not claimed covered by those cases."
+  },
+  "known_baseline_failures_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ],
+  "remaining": [
+    "Physical45message pointers and10bulletin pairs are not global mutable count bounds",
+    "Message payload-WORD early stop can change flat cursor grouping",
+    "Pointee records/pointers and poll-side shared state are writable; no IRQ or alias closure",
+    "Only existing game reset/save/load ranges exclude this storage; no general persistence conclusion"
+  ],
+  "no_emulator_or_malformed_input_or_gameplay_patch": true,
+  "all_37_assets_unchanged": true,
+  "no_standalone_analysis_markdown": true,
+  "authoring_reason_correction": {
+    "action_ids": [
+      "manual-da7c289f4d4141b68a70a4e0ddae1215",
+      "manual-481178abde2f44abb6e937d5bbb91574"
+    ],
+    "field": "interpretation.reason",
+    "correction": "The demotion template ends at source $2AE08, the start of objectRemovalRankAwards, not the rank threshold table. The authored range and record extent were correct; historical journal text is preserved."
+  },
+  "representation_limit": {
+    "typed_byte_array_text": "Record BYTE-array payloads currently render as hex instead of prior quoted ASCII. Exact bytes and string seeds remain preserved; readable text-field presentation is a remaining renderer limitation.",
+    "not_understanding_gain_from_numeric_spelling": true
+  }
+}
