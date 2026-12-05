@@ -1,0 +1,1445 @@
+{
+  "schema": "foft-ship-condition-repair-contract/v1",
+  "scope": "Pending damage through randomized condition destinations, repair service, droid allocation and status/escape consumers",
+  "prior_analysis_commit": "418cadac665459cb514fc0630d96244ae1825c16",
+  "prior_export_commit": "4404e8799743636574b0a5168c240b7020533f36",
+  "prior_revision": "15475742bfe7e813e92fe647af0f005063c300526c1c6e71f97bed7f0f35a4d7",
+  "revision": "e82ddd052041eb490ec09270e9e224dfb849c128ce6ef55676392ffa4184d017",
+  "source_review": {
+    "prior_revision": "15475742bfe7e813e92fe647af0f005063c300526c1c6e71f97bed7f0f35a4d7",
+    "revision": "e82ddd052041eb490ec09270e9e224dfb849c128ce6ef55676392ffa4184d017",
+    "source_package_sha256": "efe0f1d38e5e3e113db69e53435dc45bc49e0fcff11977d882a40a9978c616c9",
+    "main_source_sha256": "8a68e986dff5fed81241ed4a6d02403af676c0bb98fd0658f2cf9f6cc45548ba",
+    "checked_applies": 1,
+    "target_mutation_retries": 0,
+    "journal_actions": 17,
+    "new_code_roots": 0,
+    "accepted_instruction_count_before": 32077,
+    "accepted_instruction_count_after": 32077,
+    "opcode_sequence_unchanged": true,
+    "record_bindings": 6,
+    "physical_record_bytes": 42,
+    "field_bound_bytes": 30,
+    "unnamed_condition_view_gap_bytes": 12,
+    "pending_unbound_tail_bytes": 2,
+    "preserved_existing_pointer_owners": 2,
+    "new_owners": 6,
+    "records": 6,
+    "field_instances": 15,
+    "new_types": 2,
+    "reused_types": 1,
+    "all_prior_types_layouts_scalar_grids_aliases_numeric_representations_and_journal_prefixes_preserved": true,
+    "boot_music_sources_unchanged": true,
+    "all_37_assets_unchanged": true,
+    "no_global_selector_bound_or_callback_admission": true,
+    "new_runtime_evidence": false,
+    "native_accepted_code_map_exact": true
+  },
+  "record_spans": [
+    {
+      "name": "gShipConditionAndFuel",
+      "start": 318230,
+      "end": 318258,
+      "record": {
+        "record_type": "ShipConditionAndFuelRecord",
+        "record_size": 28,
+        "record_stride": 28,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "hullDamage",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "hardpointDamage",
+            "type": "WORD",
+            "offset": 6,
+            "size": 2
+          },
+          {
+            "name": "lifeSupportDamage",
+            "type": "WORD",
+            "offset": 10,
+            "size": 2
+          },
+          {
+            "name": "fuel",
+            "type": "WORD",
+            "offset": 12,
+            "size": 2
+          },
+          {
+            "name": "tankage",
+            "type": "WORD",
+            "offset": 14,
+            "size": 2
+          },
+          {
+            "name": "fuelTankDamage",
+            "type": "WORD",
+            "offset": 16,
+            "size": 2
+          },
+          {
+            "name": "repairRow18Condition",
+            "type": "WORD",
+            "offset": 20,
+            "size": 2
+          },
+          {
+            "name": "cargoHoldDamage",
+            "type": "WORD",
+            "offset": 24,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "name": "gRepairDroidState",
+      "start": 318260,
+      "end": 318266,
+      "record": {
+        "record_type": "RepairDroidStateRecord",
+        "record_size": 6,
+        "record_stride": 6,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "panelRowCountBaseline",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "totalDroids",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          },
+          {
+            "name": "availableDroids",
+            "type": "WORD",
+            "offset": 4,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "name": "gPendingSystemDamageAmount",
+      "start": 319132,
+      "end": 319134,
+      "record": {
+        "record_type": "WordValueCell",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "value",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "name": "gEscapePodDamageWord",
+      "start": 318324,
+      "end": 318326,
+      "record": {
+        "record_type": "WordValueCell",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "value",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "name": "gRepairServiceLastTickWord",
+      "start": 118432,
+      "end": 118434,
+      "record": {
+        "record_type": "WordValueCell",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "value",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "name": "gRepairPanelRedrawRequestedWord",
+      "start": 118434,
+      "end": 118436,
+      "record": {
+        "record_type": "WordValueCell",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "value",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.layout.create"
+    }
+  ],
+  "static_evidence": {
+    "prior_revision": "15475742bfe7e813e92fe647af0f005063c300526c1c6e71f97bed7f0f35a4d7",
+    "source_runtime_delta": 2048,
+    "game_copy_domains": {
+      "reset": [
+        318150,
+        322328
+      ],
+      "save": [
+        318148,
+        324148
+      ],
+      "resource1_load": [
+        318148,
+        323268
+      ]
+    },
+    "initial_status_and_service_targets_equal": true,
+    "physically_distinct_tables": true,
+    "repair_row18_source": 318250,
+    "repair_ui_omits_row18_without_deadness_claim": true,
+    "selector_counts": {
+      "direct": 9,
+      "installed_sentinel": 5,
+      "first_drive_marker": 2
+    },
+    "pending_source_span": [
+      319132,
+      319134
+    ],
+    "pending_trailing_unbound_span": [
+      319134,
+      319136
+    ],
+    "condition_unnamed_gap_bytes": 12,
+    "not_an_allocation_or_lifetime_proof": true,
+    "no_global_installed_index_upper_bound": true,
+    "no_new_runtime_evidence": true
+  },
+  "copy_membership": {
+    "domains": {
+      "reset": [
+        318150,
+        322328
+      ],
+      "save": [
+        318148,
+        324148
+      ],
+      "resource1_load": [
+        318148,
+        323268
+      ]
+    },
+    "fields": [
+      {
+        "owner": "gShipConditionAndFuel",
+        "field": "hullDamage",
+        "record": 0,
+        "source_start": 318230,
+        "source_end": 318232,
+        "initial_value": 10,
+        "membership": {
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        },
+        "template_value": 0
+      },
+      {
+        "owner": "gShipConditionAndFuel",
+        "field": "hardpointDamage",
+        "record": 0,
+        "source_start": 318236,
+        "source_end": 318238,
+        "initial_value": 0,
+        "membership": {
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        },
+        "template_value": 0
+      },
+      {
+        "owner": "gShipConditionAndFuel",
+        "field": "lifeSupportDamage",
+        "record": 0,
+        "source_start": 318240,
+        "source_end": 318242,
+        "initial_value": 0,
+        "membership": {
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        },
+        "template_value": 0
+      },
+      {
+        "owner": "gShipConditionAndFuel",
+        "field": "fuel",
+        "record": 0,
+        "source_start": 318242,
+        "source_end": 318244,
+        "initial_value": 50,
+        "membership": {
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        },
+        "template_value": 50
+      },
+      {
+        "owner": "gShipConditionAndFuel",
+        "field": "tankage",
+        "record": 0,
+        "source_start": 318244,
+        "source_end": 318246,
+        "initial_value": 100,
+        "membership": {
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        },
+        "template_value": 100
+      },
+      {
+        "owner": "gShipConditionAndFuel",
+        "field": "fuelTankDamage",
+        "record": 0,
+        "source_start": 318246,
+        "source_end": 318248,
+        "initial_value": 0,
+        "membership": {
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        },
+        "template_value": 0
+      },
+      {
+        "owner": "gShipConditionAndFuel",
+        "field": "repairRow18Condition",
+        "record": 0,
+        "source_start": 318250,
+        "source_end": 318252,
+        "initial_value": 0,
+        "membership": {
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        },
+        "template_value": 0
+      },
+      {
+        "owner": "gShipConditionAndFuel",
+        "field": "cargoHoldDamage",
+        "record": 0,
+        "source_start": 318254,
+        "source_end": 318256,
+        "initial_value": 90,
+        "membership": {
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        },
+        "template_value": 0
+      },
+      {
+        "owner": "gRepairDroidState",
+        "field": "panelRowCountBaseline",
+        "record": 0,
+        "source_start": 318260,
+        "source_end": 318262,
+        "initial_value": 9,
+        "membership": {
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        },
+        "template_value": 8
+      },
+      {
+        "owner": "gRepairDroidState",
+        "field": "totalDroids",
+        "record": 0,
+        "source_start": 318262,
+        "source_end": 318264,
+        "initial_value": 3,
+        "membership": {
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        },
+        "template_value": 3
+      },
+      {
+        "owner": "gRepairDroidState",
+        "field": "availableDroids",
+        "record": 0,
+        "source_start": 318264,
+        "source_end": 318266,
+        "initial_value": 0,
+        "membership": {
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        },
+        "template_value": 3
+      },
+      {
+        "owner": "gPendingSystemDamageAmount",
+        "field": "value",
+        "record": 0,
+        "source_start": 319132,
+        "source_end": 319134,
+        "initial_value": 0,
+        "membership": {
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        },
+        "template_value": 0
+      },
+      {
+        "owner": "gEscapePodDamageWord",
+        "field": "value",
+        "record": 0,
+        "source_start": 318324,
+        "source_end": 318326,
+        "initial_value": 0,
+        "membership": {
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        },
+        "template_value": 0
+      },
+      {
+        "owner": "gRepairServiceLastTickWord",
+        "field": "value",
+        "record": 0,
+        "source_start": 118432,
+        "source_end": 118434,
+        "initial_value": 0,
+        "membership": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "owner": "gRepairPanelRedrawRequestedWord",
+        "field": "value",
+        "record": 0,
+        "source_start": 118434,
+        "source_end": 118436,
+        "initial_value": 0,
+        "membership": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "owner": "installedDamageSelectionPointers",
+        "field": "slotTypeWordAddress",
+        "record": 0,
+        "source_start": 190274,
+        "source_end": 190278,
+        "initial_value": 320246,
+        "membership": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "owner": "installedDamageSelectionPointers",
+        "field": "slotTypeWordAddress",
+        "record": 1,
+        "source_start": 190278,
+        "source_end": 190282,
+        "initial_value": 320248,
+        "membership": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "owner": "installedDamageSelectionPointers",
+        "field": "slotTypeWordAddress",
+        "record": 2,
+        "source_start": 190282,
+        "source_end": 190286,
+        "initial_value": 320246,
+        "membership": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "owner": "installedDamageSelectionPointers",
+        "field": "slotTypeWordAddress",
+        "record": 3,
+        "source_start": 190286,
+        "source_end": 190290,
+        "initial_value": 320250,
+        "membership": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "owner": "installedDamageRecordPointers",
+        "field": "installedRecordAddress",
+        "record": 0,
+        "source_start": 190290,
+        "source_end": 190294,
+        "initial_value": 320198,
+        "membership": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "owner": "installedDamageRecordPointers",
+        "field": "installedRecordAddress",
+        "record": 1,
+        "source_start": 190294,
+        "source_end": 190298,
+        "initial_value": 320204,
+        "membership": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "owner": "installedDamageRecordPointers",
+        "field": "installedRecordAddress",
+        "record": 2,
+        "source_start": 190298,
+        "source_end": 190302,
+        "initial_value": 320210,
+        "membership": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "owner": "installedDamageRecordPointers",
+        "field": "installedRecordAddress",
+        "record": 3,
+        "source_start": 190302,
+        "source_end": 190306,
+        "initial_value": 320216,
+        "membership": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "owner": "installedDamageRecordPointers",
+        "field": "installedRecordAddress",
+        "record": 4,
+        "source_start": 190306,
+        "source_end": 190310,
+        "initial_value": 320222,
+        "membership": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "owner": "installedDamageRecordPointers",
+        "field": "installedRecordAddress",
+        "record": 5,
+        "source_start": 190310,
+        "source_end": 190314,
+        "initial_value": 320228,
+        "membership": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      },
+      {
+        "owner": "installedDamageRecordPointers",
+        "field": "installedRecordAddress",
+        "record": 6,
+        "source_start": 190314,
+        "source_end": 190318,
+        "initial_value": 320234,
+        "membership": {
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      }
+    ]
+  },
+  "ranked_residual_leads": [
+    {
+      "rank": 2,
+      "name": "GalNet stored logon identity and greeting-name copy",
+      "status": "candidate",
+      "first_missing_proof_or_next_action": "Trace copied identity prefix/tail and greeting extent separately; current hex work record is already typed. A known caller is not a complete greeting capacity or reset/lifetime proof."
+    },
+    {
+      "rank": 4,
+      "name": "Generated system-name workspace and arrival snapshot",
+      "status": "lower_priority_existing_bound",
+      "first_missing_proof_or_next_action": "Use prior2..12-glyph bound to bind only produced prefix/count; fixed arrival copy covers first8glyph slots plus two counts but no reader of its snapshot was established. Do not type its following14 bytes."
+    }
+  ],
+  "direct_accesses": {
+    "condition-state": [
+      {
+        "source_offset": 22236,
+        "target_offset": 318242,
+        "operand_index": 0,
+        "symbol": "playerVarFuel",
+        "instruction": "move.w $0004E322.l,d0"
+      },
+      {
+        "source_offset": 22248,
+        "target_offset": 318242,
+        "operand_index": 1,
+        "symbol": "playerVarFuel",
+        "instruction": "move.w d0,$0004E322.l"
+      },
+      {
+        "source_offset": 22300,
+        "target_offset": 318242,
+        "operand_index": 1,
+        "symbol": "playerVarFuel",
+        "instruction": "subi.w #100,$0004E322.l"
+      },
+      {
+        "source_offset": 115586,
+        "target_offset": 318230,
+        "operand_index": 0,
+        "symbol": "gHullDamageWord",
+        "instruction": "lea.l $0004E316.l,a6"
+      },
+      {
+        "source_offset": 115612,
+        "target_offset": 318236,
+        "operand_index": 0,
+        "symbol": "gHardpointDamageWord",
+        "instruction": "lea.l $0004E31C.l,a6"
+      },
+      {
+        "source_offset": 115638,
+        "target_offset": 318240,
+        "operand_index": 0,
+        "symbol": "gLifeSupportDamageWord",
+        "instruction": "lea.l $0004E320.l,a6"
+      },
+      {
+        "source_offset": 115664,
+        "target_offset": 318246,
+        "operand_index": 0,
+        "symbol": "gFuelTankDamageWord",
+        "instruction": "lea.l $0004E326.l,a6"
+      },
+      {
+        "source_offset": 115690,
+        "target_offset": 318254,
+        "operand_index": 0,
+        "symbol": "gCargoHoldDamageWord",
+        "instruction": "lea.l $0004E32E.l,a6"
+      },
+      {
+        "source_offset": 121018,
+        "target_offset": 318242,
+        "operand_index": 1,
+        "symbol": "playerVarFuel",
+        "instruction": "cmpi.w #100,$0004E322.l"
+      },
+      {
+        "source_offset": 121426,
+        "target_offset": 318242,
+        "operand_index": 0,
+        "symbol": "playerVarFuel",
+        "instruction": "cmp.w $0004E322.l,d0"
+      },
+      {
+        "source_offset": 190344,
+        "target_offset": 318246,
+        "operand_index": 0,
+        "symbol": "gFuelTankDamageWord",
+        "instruction": "move.w $0004E326.l,d0"
+      },
+      {
+        "source_offset": 190354,
+        "target_offset": 318242,
+        "operand_index": 0,
+        "symbol": "playerVarFuel",
+        "instruction": "tst.w $0004E322.l"
+      },
+      {
+        "source_offset": 190382,
+        "target_offset": 318242,
+        "operand_index": 1,
+        "symbol": "playerVarFuel",
+        "instruction": "subq.w #1,$0004E322.l"
+      },
+      {
+        "source_offset": 190400,
+        "target_offset": 318254,
+        "operand_index": 0,
+        "symbol": "gCargoHoldDamageWord",
+        "instruction": "move.w $0004E32E.l,d0"
+      },
+      {
+        "source_offset": 196770,
+        "target_offset": 318242,
+        "operand_index": 0,
+        "symbol": "playerVarFuel",
+        "instruction": "move.w $0004E322.l,d2"
+      },
+      {
+        "source_offset": 196846,
+        "target_offset": 318244,
+        "operand_index": 0,
+        "symbol": "playerVarTankage",
+        "instruction": "move.w $0004E324.l,d2"
+      },
+      {
+        "source_offset": 207306,
+        "target_offset": 318244,
+        "operand_index": 0,
+        "symbol": "playerVarTankage",
+        "instruction": "sub.w $0004E324.l,d2"
+      },
+      {
+        "source_offset": 207356,
+        "target_offset": 318244,
+        "operand_index": 0,
+        "symbol": "playerVarTankage",
+        "instruction": "move.w $0004E324.l,d2"
+      },
+      {
+        "source_offset": 207362,
+        "target_offset": 318242,
+        "operand_index": 0,
+        "symbol": "playerVarFuel",
+        "instruction": "sub.w $0004E322.l,d2"
+      },
+      {
+        "source_offset": 207786,
+        "target_offset": 318242,
+        "operand_index": 1,
+        "symbol": "playerVarFuel",
+        "instruction": "add.w d4,$0004E322.l"
+      },
+      {
+        "source_offset": 208010,
+        "target_offset": 318244,
+        "operand_index": 1,
+        "symbol": "playerVarTankage",
+        "instruction": "add.w d4,$0004E324.l"
+      }
+    ],
+    "repair-droids": [
+      {
+        "source_offset": 50724,
+        "target_offset": 318264,
+        "operand_index": 1,
+        "symbol": "gAvailableRepairDroids",
+        "instruction": "add.w d1,$0004E338.l"
+      },
+      {
+        "source_offset": 115790,
+        "target_offset": 318260,
+        "operand_index": 0,
+        "symbol": "gRepairPanelRowCountBaseline",
+        "instruction": "sub.w $0004E334.l,d0"
+      },
+      {
+        "source_offset": 115924,
+        "target_offset": 318264,
+        "operand_index": 0,
+        "symbol": "gAvailableRepairDroids",
+        "instruction": "move.w $0004E338.l,d0"
+      },
+      {
+        "source_offset": 116338,
+        "target_offset": 318260,
+        "operand_index": 0,
+        "symbol": "gRepairPanelRowCountBaseline",
+        "instruction": "sub.w $0004E334.l,d0"
+      },
+      {
+        "source_offset": 116374,
+        "target_offset": 318264,
+        "operand_index": 0,
+        "symbol": "gAvailableRepairDroids",
+        "instruction": "tst.w $0004E338.l"
+      },
+      {
+        "source_offset": 116386,
+        "target_offset": 318260,
+        "operand_index": 0,
+        "symbol": "gRepairPanelRowCountBaseline",
+        "instruction": "sub.w $0004E334.l,d0"
+      },
+      {
+        "source_offset": 116404,
+        "target_offset": 318264,
+        "operand_index": 1,
+        "symbol": "gAvailableRepairDroids",
+        "instruction": "subq.w #1,$0004E338.l"
+      },
+      {
+        "source_offset": 118892,
+        "target_offset": 318264,
+        "operand_index": 1,
+        "symbol": "gAvailableRepairDroids",
+        "instruction": "addq.w #1,$0004E338.l"
+      },
+      {
+        "source_offset": 204392,
+        "target_offset": 318260,
+        "operand_index": 1,
+        "symbol": "gRepairPanelRowCountBaseline",
+        "instruction": "addq.w #1,$0004E334.l"
+      },
+      {
+        "source_offset": 204856,
+        "target_offset": 318260,
+        "operand_index": 1,
+        "symbol": "gRepairPanelRowCountBaseline",
+        "instruction": "addq.w #1,$0004E334.l"
+      },
+      {
+        "source_offset": 205376,
+        "target_offset": 318260,
+        "operand_index": 1,
+        "symbol": "gRepairPanelRowCountBaseline",
+        "instruction": "addq.w #1,$0004E334.l"
+      },
+      {
+        "source_offset": 205864,
+        "target_offset": 318260,
+        "operand_index": 1,
+        "symbol": "gRepairPanelRowCountBaseline",
+        "instruction": "addq.w #1,$0004E334.l"
+      },
+      {
+        "source_offset": 206308,
+        "target_offset": 318260,
+        "operand_index": 1,
+        "symbol": "gRepairPanelRowCountBaseline",
+        "instruction": "addq.w #1,$0004E334.l"
+      },
+      {
+        "source_offset": 206786,
+        "target_offset": 318260,
+        "operand_index": 1,
+        "symbol": "gRepairPanelRowCountBaseline",
+        "instruction": "addq.w #1,$0004E334.l"
+      },
+      {
+        "source_offset": 207522,
+        "target_offset": 318262,
+        "operand_index": 0,
+        "symbol": "gRepairDroidTotal",
+        "instruction": "sub.w $0004E336.l,d2"
+      },
+      {
+        "source_offset": 207984,
+        "target_offset": 318262,
+        "operand_index": 1,
+        "symbol": "gRepairDroidTotal",
+        "instruction": "add.w d4,$0004E336.l"
+      },
+      {
+        "source_offset": 207990,
+        "target_offset": 318264,
+        "operand_index": 1,
+        "symbol": "gAvailableRepairDroids",
+        "instruction": "add.w d4,$0004E338.l"
+      }
+    ],
+    "pending-damage": [
+      {
+        "source_offset": 79044,
+        "target_offset": 319132,
+        "operand_index": 0,
+        "symbol": "gPendingSystemDamageAmount",
+        "instruction": "clr.w $0004E69C.l"
+      },
+      {
+        "source_offset": 116186,
+        "target_offset": 319132,
+        "operand_index": 0,
+        "symbol": "gPendingSystemDamageAmount",
+        "instruction": "tst.w $0004E69C.l"
+      },
+      {
+        "source_offset": 116242,
+        "target_offset": 319132,
+        "operand_index": 0,
+        "symbol": "gPendingSystemDamageAmount",
+        "instruction": "tst.w $0004E69C.l"
+      },
+      {
+        "source_offset": 159150,
+        "target_offset": 319132,
+        "operand_index": 1,
+        "symbol": "gPendingSystemDamageAmount",
+        "instruction": "addi.w #10,$0004E69C.l"
+      },
+      {
+        "source_offset": 159176,
+        "target_offset": 319132,
+        "operand_index": 1,
+        "symbol": "gPendingSystemDamageAmount",
+        "instruction": "addi.w #10,$0004E69C.l"
+      },
+      {
+        "source_offset": 162978,
+        "target_offset": 319132,
+        "operand_index": 1,
+        "symbol": "gPendingSystemDamageAmount",
+        "instruction": "addi.w #5,$0004E69C.l"
+      },
+      {
+        "source_offset": 162998,
+        "target_offset": 319132,
+        "operand_index": 1,
+        "symbol": "gPendingSystemDamageAmount",
+        "instruction": "addi.w #5,$0004E69C.l"
+      },
+      {
+        "source_offset": 172006,
+        "target_offset": 319132,
+        "operand_index": 1,
+        "symbol": "gPendingSystemDamageAmount",
+        "instruction": "add.w d0,$0004E69C.l"
+      },
+      {
+        "source_offset": 172054,
+        "target_offset": 319132,
+        "operand_index": 1,
+        "symbol": "gPendingSystemDamageAmount",
+        "instruction": "add.w d0,$0004E69C.l"
+      },
+      {
+        "source_offset": 189256,
+        "target_offset": 319132,
+        "operand_index": 1,
+        "symbol": "gPendingSystemDamageAmount",
+        "instruction": "add.w d2,$0004E69C.l"
+      },
+      {
+        "source_offset": 189282,
+        "target_offset": 319132,
+        "operand_index": 1,
+        "symbol": "gPendingSystemDamageAmount",
+        "instruction": "add.w d2,$0004E69C.l"
+      },
+      {
+        "source_offset": 190012,
+        "target_offset": 319132,
+        "operand_index": 0,
+        "symbol": "gPendingSystemDamageAmount",
+        "instruction": "move.w $0004E69C.l,d1"
+      },
+      {
+        "source_offset": 190028,
+        "target_offset": 319132,
+        "operand_index": 0,
+        "symbol": "gPendingSystemDamageAmount",
+        "instruction": "clr.w $0004E69C.l"
+      }
+    ],
+    "escape-condition": [
+      {
+        "source_offset": 1356,
+        "target_offset": 318324,
+        "operand_index": 0,
+        "symbol": "abs_0_0004E374",
+        "instruction": "tst.w $0004E374.l"
+      },
+      {
+        "source_offset": 207840,
+        "target_offset": 318324,
+        "operand_index": 0,
+        "symbol": "abs_0_0004E374",
+        "instruction": "clr.w $0004E374.l"
+      }
+    ],
+    "repair-tick": [
+      {
+        "source_offset": 50634,
+        "target_offset": 118432,
+        "operand_index": 0,
+        "symbol": "gRepairServiceLastTickWord",
+        "instruction": "cmp.w $0001D6A0.l,d0"
+      },
+      {
+        "source_offset": 50644,
+        "target_offset": 118432,
+        "operand_index": 1,
+        "symbol": "gRepairServiceLastTickWord",
+        "instruction": "move.w d0,$0001D6A0.l"
+      },
+      {
+        "source_offset": 116202,
+        "target_offset": 118432,
+        "operand_index": 0,
+        "symbol": "gRepairServiceLastTickWord",
+        "instruction": "cmp.w $0001D6A0.l,d0"
+      }
+    ],
+    "repair-redraw": [
+      {
+        "source_offset": 50678,
+        "target_offset": 118434,
+        "operand_index": 0,
+        "symbol": "gRepairPanelRedrawRequestedWord",
+        "instruction": "st.b $0001D6A2.l"
+      },
+      {
+        "source_offset": 115050,
+        "target_offset": 118434,
+        "operand_index": 0,
+        "symbol": "gRepairPanelRedrawRequestedWord",
+        "instruction": "clr.w $0001D6A2.l"
+      },
+      {
+        "source_offset": 116252,
+        "target_offset": 118434,
+        "operand_index": 0,
+        "symbol": "gRepairPanelRedrawRequestedWord",
+        "instruction": "st.b $0001D6A2.l"
+      },
+      {
+        "source_offset": 116276,
+        "target_offset": 118434,
+        "operand_index": 0,
+        "symbol": "gRepairPanelRedrawRequestedWord",
+        "instruction": "tst.w $0001D6A2.l"
+      }
+    ],
+    "installed-selectors": [
+      {
+        "source_offset": 190124,
+        "target_offset": 190274,
+        "operand_index": 0,
+        "symbol": "installedDamageSelectionPointers",
+        "instruction": "lea.l $94(pc),a0"
+      }
+    ],
+    "installed-targets": [
+      {
+        "source_offset": 190148,
+        "target_offset": 190290,
+        "operand_index": 0,
+        "symbol": "installedDamageRecordPointers",
+        "instruction": "lea.l $8C(pc),a0"
+      }
+    ]
+  },
+  "collision_preflight": {
+    "instructions_checked": 32077,
+    "hits": [
+      {
+        "offset": 190072,
+        "value": 192366,
+        "name": "firstInstalledDriveDamageMarker",
+        "text": "cmpa.l #$2EF6E,a0"
+      }
+    ],
+    "known_40028_packed_scalar_detected": true
+  },
+  "preserved_pointer_table_precheck": "Cheap normal record-array validator refuses a separate pointer-table contract alongside its exact custom-type witness. Preserve both existing native pointer tables, their owners and imported reference facts; do not force another binding.",
+  "source_package_sha256": "efe0f1d38e5e3e113db69e53435dc45bc49e0fcff11977d882a40a9978c616c9",
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "e82ddd052041eb490ec09270e9e224dfb849c128ce6ef55676392ffa4184d017",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "load_address": 2048,
+        "entrypoint": 2048,
+        "code_start_offset": 0,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "efe0f1d38e5e3e113db69e53435dc45bc49e0fcff11977d882a40a9978c616c9",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "efbd5e88e012c72e3d59adf102375fa6e38108574217e3bb251cc8f2d3065a80"
+  },
+  "member_builds": {
+    "main": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "boot": {
+      "kind": "independent_assembly",
+      "bytes": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "boot.s"
+    },
+    "music-5": {
+      "kind": "independent_assembly",
+      "bytes": 29578,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "music-5.s"
+    },
+    "music-9": {
+      "kind": "assembled_owner_slice",
+      "owner": "main",
+      "offset": 358400,
+      "bytes": 50000,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+      "separate_analysis_owner": false
+    }
+  },
+  "regeneration": {
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "metadata_sha256": "9019555a7f99ab6057f14f4963a3ec444f54f628192bbfa08f86bae556a2dce1",
+        "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06"
+      }
+    },
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "metadata_sha256": "a24546cfd9112e0eedb002ba43b9aa59ccaa73c44515b3025ab2d81bb7ae4b57",
+        "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06"
+      }
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+        "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06"
+      }
+    }
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287
+      }
+    }
+  },
+  "progress": {
+    "members": {
+      "boot": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 763,
+            "after": 763,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 133,
+            "after": 133,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 32,
+            "after": 32,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 14,
+            "after": 14,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 1717,
+            "after": 1717,
+            "delta": 0
+          }
+        }
+      },
+      "main": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 195,
+            "after": 192,
+            "delta": -3
+          },
+          "payload.unclassified_bytes": {
+            "before": 3582,
+            "after": 3552,
+            "delta": -30
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 7525,
+            "after": 7525,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 16,
+            "after": 16,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 1299,
+            "after": 1296,
+            "delta": -3
+          },
+          "typed.resolved": {
+            "before": 7303,
+            "after": 7303,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 260,
+            "after": 260,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 54492,
+            "after": 54534,
+            "delta": 42
+          }
+        }
+      },
+      "music-5": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 12,
+            "after": 12,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 623,
+            "after": 623,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 148,
+            "after": 148,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 56,
+            "after": 56,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 218,
+            "after": 218,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 2628,
+            "after": 2628,
+            "delta": 0
+          }
+        }
+      }
+    }
+  },
+  "timing": {
+    "collection_wall_seconds": 849.8026986122131,
+    "recorded_inspections_seconds": 733.8658030640217,
+    "recorded_inspections": 13,
+    "checked_apply_wall_seconds": 585.0017887720023,
+    "action_preflight_seconds": 15.344344687007833,
+    "changed_projection_seconds": 498.3655528980016,
+    "candidate_assembly_seconds": 2.04590740299318,
+    "pre_edit_preparation_reused": true,
+    "pre_edit_preparation_seconds": 1.0780058801174164e-06,
+    "candidate_native_control_discovery_cpu_seconds": 307.77667,
+    "candidate_native_control_read_proof_cpu_seconds": 298.792908,
+    "candidate_native_control_read_proof_passes": 3,
+    "candidate_render_cpu_seconds": 33.364654,
+    "independent_final_gate_seconds": 639.068646409025,
+    "retained_report_and_git_history_seconds": 6.30807709202054,
+    "target_mutation_retries": 0,
+    "stale_binding_read_refusals": 1,
+    "no_native_benchmark": true,
+    "no_conclusion_of_identical_proof_pass_inputs": true,
+    "nested_cpu_counters_not_additive_wall_partitions": true,
+    "first_catalog_seconds": 556.8366032100166,
+    "first_catalog_native_preparation_seconds": 542.9632813959906,
+    "first_catalog_preparation_reused": false,
+    "later_warm_catalog_seconds": 177.02919985400513,
+    "later_warm_catalog_requests": 12,
+    "later_catalog_preparation_all_reused": true
+  },
+  "reused_focused_fixture_evidence": {
+    "reference_commit": "648594aaf48e0076118c110b97d43ab1df9c5684",
+    "reference_receipt": "docs/validation/foft-inventory-display-ownership.json",
+    "distinct_cases_previously_passed": 50,
+    "covered_code_and_test_paths": [
+      "amiga_reversing/disasm",
+      "src",
+      "tests/test_scoped_initial_record_array.py",
+      "tests/test_scoped_record_field_presentation.py",
+      "tests/test_scoped_address_records.py"
+    ],
+    "native_backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
+    "not_rerun_on_this_target_only_change": true,
+    "current_target_checks": [
+      "Eight exact catalog ranges, preserving existing owner and scalar boundaries",
+      "Record shapes and metadata-codec comments; pointer fields preserve existing reference semantics",
+      "All accepted instructions collision check; exact direct access widths and reset/save/load template membership",
+      "Final opcode/code-map and 37-asset comparisons; independent full-media native/vasm gate"
+    ],
+    "final_target_media_gate_still_required": true,
+    "record_reconstruction_sources_tests_and_backend_unchanged": true,
+    "report_only_changes_separately_tested": {
+      "paths": [
+        "amiga_reversing/disasm/reconstruction_report.py",
+        "tests/test_reconstruction_report.py"
+      ],
+      "normal_entry_point": "python -m pytest -q tests/test_reconstruction_report.py",
+      "distinct_passed": 17,
+      "seconds": 0.27,
+      "changes_classification_or_reconstruction_semantics": false,
+      "conservative_unknown_intersection_control": true
+    },
+    "reuse_scope": "Historical 50 fixed-record API cases apply to unchanged record reconstruction modules; current source has independent exact-media verification. New chart presentation is separately tested, not claimed covered by those cases."
+  },
+  "known_baseline_failures_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ],
+  "no_emulator_or_malformed_input_experiment_or_gameplay_patch": true,
+  "all_37_assets_unchanged": true,
+  "remaining_current_boundaries": [
+    "Pending WORD trailing two bytes remain unbound",
+    "Twelve condition-view gap bytes have no semantic field binding",
+    "Repair row18 identity remains unresolved; no UI row36 call established",
+    "No global nonnegative installed-system selector upper bound or alias/lifetime invariant"
+  ]
+}
