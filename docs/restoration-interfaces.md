@@ -1367,9 +1367,18 @@ reviewer-authored results remain restricted to `identity_input`. Hardware value
 domains consume validated native address uses, including call/CFG proofs,
 instead of requiring a second linear lifetime proof. Existing manual operand
 representations take precedence over newly inferred value-domain expressions.
-The symbol-element catalog does not yet expose numeric representation editing
-for an already symbolized SDK literal; replay of earlier accepted bindings is
-supported, while adding that editing path remains a separate command gap.
+An already symbolized decoded immediate also exposes `representation.hex`,
+`representation.binary` and `representation.character`. These change presentation,
+not reference admission. The native literal/width/operand identity is retained;
+an explicit numeric choice outranks automatic address or SDK names. Relocation-
+bearing instructions conservatively refuse numeric replacement.
+
+For a scoped disk member, `inspect` accepts the native instruction `element_id`
+and returns a revision-bound element context for those three commands only.
+Apply reselects that exact element in the authenticated owner's native artifact;
+the instruction extent, member containment, source bytes, revision, journal and
+candidate assembly checks remain mandatory. Other symbol kinds, arbitrary
+representation styles and caller-supplied literal substitutions are not admitted.
 
 `representation.hardware_offset` binds a decoded address-register displacement
 to a registered SDK base's offset domain. The caller supplies `base_symbol`;

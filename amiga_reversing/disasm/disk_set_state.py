@@ -729,6 +729,19 @@ def inspect_member(owner, member, body, *, artifact=None):
         locator = _member_locator(owner, member, row)
         context = {"kind": "row", "locator": locator}
         commands = listing_row_action_catalog(row)
+        element_id = body.get("element_id")
+        if element_id is not None:
+            from .listing_context import selected_listing_element_context
+
+            if row["kind"] != "instruction" or not isinstance(element_id, str):
+                raise ValueError("numeric selection requires an instruction element identity")
+            element = selected_listing_element_context(row, {"element_id": element_id})
+            if (element.get("source_kind") != "immediate"
+                    or element.get("width_bits") not in {8, 16, 32}
+                    or type(element.get("value")) is not int):
+                raise ValueError("numeric selection requires a decoded immediate")
+            context.update(kind="element", element_id=element["element_id"])
+            commands = listing_element_action_catalog(row, element)
         if row["kind"] == "label":
             label = next(
                 (
@@ -742,6 +755,8 @@ def inspect_member(owner, member, body, *, artifact=None):
                 context.update(kind="element", element_id=label["element_id"])
                 commands = listing_element_action_catalog(row, label)
         supported = {"comment.edit", "label.rename"}
+        if element_id is not None:
+            supported = {"representation.hex", "representation.binary", "representation.character"}
         if _member_source_global_declaration_available(owner, member, row):
             supported.add("label.declare_source_global")
         if row["kind"] == "label" and _member_code_entry_available(owner, member, row, artifact):
@@ -958,6 +973,8 @@ def _prepare_member_interpretation(owner, member, body, *, artifact=None, source
         "row_kind": locator.get("kind"),
         "media_paths": body.get("media_paths", {}),
     }
+    if context.get("kind") == "element" and locator.get("kind") == "instruction":
+        selection["element_id"] = context.get("element_id")
     if context.get("kind") == "range":
         end = span.get("end_offset")
         if type(end) is not int:
@@ -1040,6 +1057,17 @@ def _prepare_member_interpretation(owner, member, body, *, artifact=None, source
                 or initial_record_layout["source_end"] != selected[-1]["end_offset"]):
             raise ValueError("initial record owner must match the exact inspected source span")
     for kind, payload in actions:
+        if kind == "create_manual_representation":
+            representation = payload.get("representation", {})
+            if (context["kind"] != "element" or rows[0]["kind"] != "instruction"
+                    or command not in {"representation.hex", "representation.binary", "representation.character"}
+                    or representation.get("element_kind") != "immediate"
+                    or representation.get("hunk") != 0
+                    or representation.get("addr") != rows[0]["start_offset"]
+                    or representation.get("end") != rows[0]["end_offset"]
+                    or representation.get("style") != command.split(".")[1]
+                    or representation.get("element_id") != context["element_id"]):
+                raise ValueError("numeric presentation must match the exact inspected instruction element")
         if command == "row.seed.code":
             seed = payload.get("seed", {})
             if (kind != "create_manual_seed" or seed.get("kind") != "code"

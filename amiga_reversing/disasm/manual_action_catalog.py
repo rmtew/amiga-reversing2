@@ -588,6 +588,12 @@ def listing_element_action_catalog(
                 ),
             ]
         )
+    if _symbolized_immediate(context):
+        for style in ("hex", "binary", "character"):
+            actions.append(_context_log_action(
+                f"representation.{style}", style.capitalize(), "set_representation",
+                context, {"representation": style},
+            ))
     if element_kind == "absolute_address" and _optional_int(context.get("value")) is not None and context.get("width_bytes") in {2, 4}:
         actions.append(
             _context_log_action(
@@ -2354,6 +2360,9 @@ def listing_catalog_manual_payload(
         _attach_custom_struct_field_evidence(field, params, element_context, row)
         return "remove_manual_custom_struct_field", {"custom_struct_field": field}
     if ui_action == "set_representation":
+        if element_context and _symbolized_immediate(selected_listing_element_context(row, element_context)):
+            if action_id != f"representation.{params.get('representation')}":
+                raise ValueError("numeric immediate action requires its fixed representation")
         return "create_manual_representation", {"representation": _representation_payload(row, element_context, params)}
     if ui_action == "add_review_note":
         return "add_review_note", {"note": _row_review_note_payload(row, params)}
@@ -5489,6 +5498,13 @@ def _parse_generated_label_symbol(symbol: str) -> tuple[int, int] | None:
     return int(match.group(1)), int(match.group(2), 16)
 
 
+def _symbolized_immediate(context: Mapping[str, object]) -> bool:
+    return (context.get("element_kind") == "symbol" and context.get("source_kind") == "immediate"
+            and _optional_int(context.get("value")) is not None
+            and _optional_int(context.get("operand_index")) is not None
+            and context.get("width_bits") in {8, 16, 32})
+
+
 def _representation_payload(
     row: Mapping[str, object],
     element_context: Mapping[str, object] | None,
@@ -5497,8 +5513,17 @@ def _representation_payload(
     style = params.get("representation")
     if style not in {"hex", "binary", "character", "string", "symbol", "hardware_offset"}:
         raise ValueError("representation must be hex, binary, character, string, symbol, or hardware_offset")
+    if style in {"hex", "binary", "character"} and element_context:
+        element_context = selected_listing_element_context(row, element_context)
     addr = _int_field(row, "start_offset", fallback="addr")
     element_kind = str((element_context or {}).get("element_kind") or "")
+    if element_kind == "symbol":
+        element_context = selected_listing_element_context(row, element_context or {})
+        if not _symbolized_immediate(element_context) or style not in {"hex", "binary", "character"}:
+            raise ValueError("numeric representation requires a decoded immediate")
+        # The element keeps its native symbol identity; its underlying literal
+        # remains an immediate in the existing journal/metadata codec.
+        element_kind = "immediate"
     representation: dict[str, object] = {
         "representation_id": f"catalog-{uuid.uuid4().hex}",
         "hunk": _int_field(row, "section_index", default=0),

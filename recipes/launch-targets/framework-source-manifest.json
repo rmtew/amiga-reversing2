@@ -148,8 +148,8 @@
     },
     {
       "path": "amiga_reversing/disasm/disk_set_state.py",
-      "size": 85545,
-      "sha256": "f703b220bc20f0005e141fe7e95acb850c6a1a0f7bd4e2ac8ff31d8df762899d"
+      "size": 87511,
+      "sha256": "6a3097eff4c53716318646cb46bcbf3908675fd258872140c9b1012a2fb38b12"
     },
     {
       "path": "amiga_reversing/disasm/effective_metadata.py",
@@ -303,8 +303,8 @@
     },
     {
       "path": "amiga_reversing/disasm/manual_action_catalog.py",
-      "size": 322617,
-      "sha256": "0f0ab7c2dbc77bfec6115b83c88d3319f210a2b8dbd8658a78c4f336ffc41bea"
+      "size": 324192,
+      "sha256": "ac4ce0883163131611b98adca92e5c5fbea74d3ac853c86bdb2a3923e05e7afd"
     },
     {
       "path": "amiga_reversing/disasm/manual_actions.py",
@@ -2103,8 +2103,8 @@
     },
     {
       "path": "src/m68k_render_ir.c",
-      "size": 685155,
-      "sha256": "b3a303b5784c491c038f49fe62719fc315e278952175ab50016fda1a6e4f9a1e"
+      "size": 686099,
+      "sha256": "88d816ff35b0a1fd74625c901ddbacdeb8846691c9e4d19eefb6e674487a9ecf"
     },
     {
       "path": "src/m68k_render_ir.h",
@@ -3375,6 +3375,11 @@
       "path": "tests/test_source_worklist.py",
       "size": 4077,
       "sha256": "f2137099279bb5b099b01cbde9a07dd95a76235c3682adf9c9a2432e2c292707"
+    },
+    {
+      "path": "tests/test_symbolized_immediate_numeric.py",
+      "size": 11764,
+      "sha256": "8d5b3eb5809b5dc6fbf9e6234c6a99b2ce0be6a300e096d878f9140b9a2d75fb"
     },
     {
       "path": "tests/test_typed_index_symbol_compensation.py",

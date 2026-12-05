@@ -6394,6 +6394,21 @@ static int apply_manual_operand_representations(const M68kRenderLookup *lookup, 
         sizeof(operand->symbol_ref.name), representation->source_symbol_section, representation->source_symbol_offset);
       continue;
     }
+    if (representation != NULL && is_immediate &&
+        (representation->style_id == M68K_ANALYSIS_REPRESENTATION_STYLE_HEX ||
+         representation->style_id == M68K_ANALYSIS_REPRESENTATION_STYLE_DECIMAL ||
+         representation->style_id == M68K_ANALYSIS_REPRESENTATION_STYLE_BINARY ||
+         representation->style_id == M68K_ANALYSIS_REPRESENTATION_STYLE_CHARACTER)) {
+      size_t byte;
+      /* A checked scalar presentation outranks inferred address/SDK names.
+       * Relocation-bearing instructions must retain their relocation contract;
+       * conservatively refuse rather than erase a relocation expression. */
+      for (byte = 0U; byte < instruction->byte_count; ++byte)
+        if (lookup_relocation_at(lookup, section_index, offset + (uint32_t)byte) != NULL) return -1;
+      m68k_ir_symbol_ref_init(&operand->symbol_ref);
+      operand->manual_representation_style_id = representation->style_id;
+      continue;
+    }
     /* A validated displacement EQU remains the explicit presentation when
      * improved typing supplies an automatic field/array expression. Its exact
      * value and EA width are checked below. Other source/SDK names retain the
