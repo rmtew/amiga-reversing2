@@ -1,0 +1,664 @@
+{
+  "schema": "foft-boot-resource-presentation/v1",
+  "scope": "Boot resource selection, track read/recovery, member-backed decoded prefix and title/Copper/Main handoff",
+  "prior_analysis_commit": "1b348fa6d859968272441e5100b299fafb7f86f6",
+  "prior_export_commit": "f1635e63ebd102dd8769fb229d1e1b470358ea85",
+  "prior_revision": "700a9a0b7e031143c3919e454a670be3570ee4410ac49adf8413e7997699a1c9",
+  "revision": "f1bdec29e65a151fabc68759722d71f09b62d5f9362f412c01eda1b775cf74f4",
+  "source_review": {
+    "revision": "f1bdec29e65a151fabc68759722d71f09b62d5f9362f412c01eda1b775cf74f4",
+    "source_package_sha256": "2309141959528f7a2450d5870992a2c39182778eb94d01798748672dd25e96c0",
+    "accepted_instruction_count_before": 367,
+    "accepted_instruction_count_after": 367,
+    "opcode_sequence_unchanged": true,
+    "new_code_roots": 0,
+    "layouts": 7,
+    "physical_layout_bytes": 1717,
+    "decoded_member_prefix_bytes": 1630,
+    "other_declared_field_bytes": 87,
+    "all_37_assets_unchanged": true,
+    "main_music_sources_unchanged": true,
+    "legacy_descriptor_field_operands_preserved": true,
+    "all_prior_seeded_facts_structs_labels_imports_and_journal_prefixes_preserved": true,
+    "ordinary_review_undo_actions": 2,
+    "unclassified_boot_expected": [
+      [
+        798,
+        1250
+      ],
+      [
+        1720,
+        2024
+      ],
+      [
+        2363,
+        2370
+      ]
+    ]
+  },
+  "static_proof": {
+    "revision": "700a9a0b7e031143c3919e454a670be3570ee4410ac49adf8413e7997699a1c9",
+    "offset_domain": "Boot source offsets, runtime adds $78000",
+    "initial_boot_length": 4000,
+    "decoder": {
+      "returned_sector_domain": [
+        0,
+        255
+      ],
+      "accepted_sector_domain": [
+        0,
+        2
+      ],
+      "sector_count": 3,
+      "decoded_bytes_per_sector": 2000,
+      "encoded_checksum_words_per_sector": 2000,
+      "encoded_sector_stride": 4040,
+      "raw_read_bytes": 12152,
+      "completion_long": 4294967040,
+      "decoded_windows": [
+        [
+          2370,
+          4370
+        ],
+        [
+          4370,
+          6370
+        ],
+        [
+          6370,
+          8370
+        ]
+      ],
+      "runtime_window": [
+        493890,
+        499890
+      ],
+      "selected_member_prefix": [
+        2370,
+        4000
+      ],
+      "selected_member_prefix_bytes": 1630,
+      "outside_selected_member_bytes": 4370,
+      "raw_buffer_runtime": 500984,
+      "track_copy_upper_bytes": 6000
+    },
+    "title": {
+      "resource_bytes": 32000,
+      "word_iterations": 4000,
+      "planes": 4,
+      "plane_bytes": 8000,
+      "palette_words": 16,
+      "copper_moves": 8,
+      "copper_waits": 2
+    },
+    "remaining_unclassified_boot_spans": [
+      [
+        798,
+        1250
+      ],
+      [
+        1720,
+        2024
+      ],
+      [
+        2363,
+        2370
+      ]
+    ],
+    "new_code_roots": 0,
+    "new_emulator_observations": 0,
+    "full_buffer_allocation_or_lifetime_not_asserted": true,
+    "main_panel_tails_not_extended": [
+      [
+        113032,
+        113612
+      ],
+      [
+        114032,
+        114612
+      ]
+    ],
+    "records": [
+      {
+        "key": "read-state",
+        "name": "gBootTrackReader",
+        "start": 2200,
+        "end": 2210,
+        "record": {
+          "record_type": "BootTrackReadState",
+          "record_size": 10,
+          "record_stride": 10,
+          "record_count": 1,
+          "fields": [
+            {
+              "name": "recoveryBudget",
+              "offset": 0,
+              "type": "UWORD",
+              "size": 2
+            },
+            {
+              "name": "savedTrackForRecovery",
+              "offset": 2,
+              "type": "UWORD",
+              "size": 2
+            },
+            {
+              "name": "currentLogicalTrack",
+              "offset": 4,
+              "type": "UWORD",
+              "size": 2
+            },
+            {
+              "name": "captureBudget",
+              "offset": 6,
+              "type": "UWORD",
+              "size": 2
+            },
+            {
+              "name": "sectorRecordsRemaining",
+              "offset": 8,
+              "type": "UWORD",
+              "size": 2
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "seen",
+        "name": "bootSectorSeenFlags",
+        "start": 456,
+        "end": 460,
+        "record": {
+          "record_type": "BootSectorCompletion",
+          "record_size": 4,
+          "record_stride": 4,
+          "record_count": 1,
+          "fields": [
+            {
+              "name": "sector0Seen",
+              "offset": 0,
+              "type": "UBYTE",
+              "size": 1
+            },
+            {
+              "name": "sector1Seen",
+              "offset": 1,
+              "type": "UBYTE",
+              "size": 1
+            },
+            {
+              "name": "sector2Seen",
+              "offset": 2,
+              "type": "UBYTE",
+              "size": 1
+            },
+            {
+              "name": "completionLowByte",
+              "offset": 3,
+              "type": "UBYTE",
+              "size": 1
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "copper-moves",
+        "name": "bootTitleBitplaneMoves",
+        "start": 2226,
+        "end": 2258,
+        "record": {
+          "record_type": "BootCopperMove",
+          "record_size": 4,
+          "record_stride": 4,
+          "record_count": 8,
+          "fields": [
+            {
+              "name": "registerOffset",
+              "offset": 0,
+              "type": "UWORD",
+              "size": 2
+            },
+            {
+              "name": "value",
+              "offset": 2,
+              "type": "UWORD",
+              "size": 2
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "copper-waits",
+        "name": "bootTitleCopperWaits",
+        "start": 2258,
+        "end": 2266,
+        "record": {
+          "record_type": "BootCopperWait",
+          "record_size": 4,
+          "record_stride": 4,
+          "record_count": 2,
+          "fields": [
+            {
+              "name": "beamMatch",
+              "offset": 0,
+              "type": "UWORD",
+              "size": 2
+            },
+            {
+              "name": "beamMask",
+              "offset": 2,
+              "type": "UWORD",
+              "size": 2
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "palette",
+        "name": "bootTitlePalette",
+        "start": 2330,
+        "end": 2362,
+        "record": {
+          "record_type": "BootPaletteColor",
+          "record_size": 2,
+          "record_stride": 2,
+          "record_count": 16,
+          "fields": [
+            {
+              "name": "rgb12",
+              "offset": 0,
+              "type": "UWORD",
+              "size": 2
+            }
+          ]
+        }
+      },
+      {
+        "key": "decoded-prefix",
+        "name": "bootDecodedTrackMemberPrefix",
+        "start": 2370,
+        "end": 4000,
+        "record": {
+          "record_type": "ByteValueCell",
+          "record_size": 1,
+          "record_stride": 1,
+          "record_count": 1630,
+          "fields": [
+            {
+              "name": "value",
+              "offset": 0,
+              "type": "UBYTE",
+              "size": 1
+            }
+          ]
+        }
+      },
+      {
+        "key": "error",
+        "name": "bootResourceReadError",
+        "start": 2362,
+        "end": 2363,
+        "record": {
+          "record_type": "ByteValueCell",
+          "record_size": 1,
+          "record_stride": 1,
+          "record_count": 1,
+          "fields": [
+            {
+              "name": "value",
+              "offset": 0,
+              "type": "UBYTE",
+              "size": 1
+            }
+          ]
+        }
+      }
+    ],
+    "recalibration_alias_store": {
+      "instruction_source": 1544,
+      "a4_from_source": 2204,
+      "displacement": 256,
+      "byte_destination_source": 2460,
+      "decoded_byte_offset": 90,
+      "operation": "clear bit 2 of one BYTE; not a CIA write",
+      "recovery_does_not_clear_sector_seen_flags": true,
+      "no_final_sector_integrity_claim_from_completion_long": true
+    },
+    "generated_storage_names_do_not_collide_case_insensitively_with_type_constants": true,
+    "review_withdrawn_work_binding": "Already typed DiskResourceDescriptor owner retained; redundant new binding and owner undone through normal journal to preserve symbolic A3 field operands.",
+    "raw_family_cross_member_reference_inventory": {
+      "assembly_owners": [
+        "main",
+        "boot",
+        "music-5"
+      ],
+      "runtime_address_refs": 0,
+      "address_observations": 0,
+      "range_source_offsets": [
+        [
+          798,
+          1250
+        ],
+        [
+          1720,
+          2024
+        ]
+      ],
+      "absence_is_not_deadness_or_alias_exclusion": true
+    }
+  },
+  "collision_preflight": {
+    "accepted_instructions": 367,
+    "field_points": 1699,
+    "hits": [
+      {
+        "source_offset": 78,
+        "value": 493746,
+        "name": "bootTitleBitplaneMoves.registerOffset",
+        "reason": "Actual COP1LC pointer write, not a packed scalar."
+      }
+    ],
+    "filter_only": true,
+    "no_new_analysis": true
+  },
+  "new_code_roots": 0,
+  "retained_layouts": 7,
+  "plain_buffer_prefix_bytes": 1630,
+  "other_record_field_bytes": 87,
+  "primitive_buffer_bytes_not_rich_semantic_completeness": true,
+  "review_withdrawn_redundant_work_owner_and_binding": true,
+  "prior_journal_prefixes_and_imported_facts_preserved": true,
+  "source_package_sha256": "2309141959528f7a2450d5870992a2c39182778eb94d01798748672dd25e96c0",
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "f1bdec29e65a151fabc68759722d71f09b62d5f9362f412c01eda1b775cf74f4",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "boot",
+      "artifact_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "context": {
+        "address_model": "runtime_absolute",
+        "load_address": 491520,
+        "entrypoint": 491520,
+        "code_start_offset": 0,
+        "phase": "pre_handoff"
+      }
+    },
+    "source_package_sha256": "2309141959528f7a2450d5870992a2c39182778eb94d01798748672dd25e96c0",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "boot.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "2fdd4931aa379730c28319243d0f48f375971220c4ef198507dd600bf32d648b"
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287,
+        "encoded_write_sector_count": 287
+      }
+    }
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "progress": {
+    "members": {
+      "boot": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 6,
+            "after": 3,
+            "delta": -3
+          },
+          "payload.unclassified_bytes": {
+            "before": 2472,
+            "after": 763,
+            "delta": -1709
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 133,
+            "after": 133,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 60,
+            "after": 32,
+            "delta": -28
+          },
+          "typed.resolved": {
+            "before": 10,
+            "after": 14,
+            "delta": 4
+          },
+          "typed.unresolved": {
+            "before": 1,
+            "after": 4,
+            "delta": 3
+          },
+          "supported_record_layout_bytes": {
+            "before": 0,
+            "after": 1717,
+            "delta": 1717
+          }
+        }
+      },
+      "main": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 212,
+            "after": 212,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 4549,
+            "after": 4549,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 7525,
+            "after": 7525,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 16,
+            "after": 16,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 1384,
+            "after": 1384,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 7285,
+            "after": 7285,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 249,
+            "after": 249,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 52080,
+            "after": 52080,
+            "delta": 0
+          }
+        }
+      },
+      "music-5": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 12,
+            "after": 12,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 623,
+            "after": 623,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 148,
+            "after": 148,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 56,
+            "after": 56,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 218,
+            "after": 218,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 2628,
+            "after": 2628,
+            "delta": 0
+          }
+        }
+      }
+    }
+  },
+  "timing": {
+    "read_only_collection_wall_seconds": 465.13911843299866,
+    "checked_apply_seconds": 3.2659118540177587,
+    "action_preflight_seconds": 0.3098732729849871,
+    "changed_boot_projection_seconds": 0.2977093439840246,
+    "candidate_assembly_seconds": 0.34985214899643324,
+    "pre_edit_preparation": [
+      {
+        "reused": false,
+        "native_preparation_seconds": 0.10080355999525636
+      }
+    ],
+    "candidate_control_discovery_cpu_seconds": 0.00035,
+    "candidate_control_read_proof_cpu_seconds": 2.2e-05,
+    "candidate_control_read_proof_passes": 1,
+    "candidate_render_cpu_seconds": 0.025167,
+    "ordinary_review_undo_seconds": [
+      4.183003618003568,
+      3.5465327040001284
+    ],
+    "failed_candidate_assemblies": 1,
+    "failed_candidate_accepted_state_changed": false,
+    "focused_tests_first_attempt": {
+      "passed": 8,
+      "setup_failed": 28,
+      "seconds": 7.09
+    },
+    "focused_tests_corrected_native_dll_root": {
+      "passed": 28,
+      "deselected_already_passed": 8,
+      "seconds": 20.57
+    },
+    "independent_final_media_gate_seconds": 613.6147937120113,
+    "retained_report_and_git_history_seconds": 4.829740772984223,
+    "no_benchmark_analysis": true,
+    "nested_cpu_counters_not_additive_wall_partitions": true
+  },
+  "focused_tests": {
+    "distinct_passed": 36,
+    "implementation_unchanged": true
+  },
+  "known_baseline_failures_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ],
+  "no_emulator_or_new_runtime_proof": true,
+  "no_gameplay_or_protection_change": true,
+  "all_37_assets_unchanged": true,
+  "native_unresolved_typed_accesses": [
+    {
+      "offset": 566,
+      "operand_index": 0,
+      "access": "memory_read",
+      "access_size": 1,
+      "classification": "indexed_dynamic",
+      "root_struct_name": "BootSectorCompletion",
+      "displacement": 0
+    },
+    {
+      "offset": 648,
+      "operand_index": 1,
+      "access": "memory_write",
+      "access_size": 1,
+      "classification": "indexed_dynamic",
+      "root_struct_name": "BootSectorCompletion",
+      "displacement": 0
+    },
+    {
+      "offset": 1544,
+      "operand_index": 1,
+      "access": "memory_write",
+      "access_size": 1,
+      "classification": "field_gap",
+      "root_struct_name": "BootTrackReadState",
+      "displacement": 260
+    },
+    {
+      "offset": 2090,
+      "operand_index": 0,
+      "access": "address",
+      "access_size": 4,
+      "classification": "indexed_dynamic",
+      "root_struct_name": "DiskResourceDescriptor",
+      "displacement": 0
+    }
+  ],
+  "native_unresolved_typed_note": "Two sector-ID indexed accesses retain indexed_dynamic presentation despite the source-proved masked-ID guard; the recalibration write lies outside the reader-state struct and stays field_gap. The prior catalogue index remains unresolved. No forced field/reference or global bound is added."
+}

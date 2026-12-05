@@ -682,8 +682,8 @@
           "boot"
         ],
         "path": "boot.s",
-        "sha256": "1ed41ce4113264d3962a77902b98dabc6cbdcfc695dc8e02320592b974f6297c",
-        "size": 18268
+        "sha256": "762408c6556d676613604c99b6e66272d6cbfc86f6e4e20733b25a158072702b",
+        "size": 23153
       },
       {
         "kind": "include",
@@ -794,7 +794,7 @@
         "size": 69939
       }
     ],
-    "metadata_hash": "3683408f7560011c0d34d177ab9b0273b369632908d1c9c2c3857ab16f458cf2",
+    "metadata_hash": "b7a40fd99a044cc922ce06c7c0af4bb3e52fa17ad9bea1c7d079825d550c80e7",
     "policy": {
       "id": "native-evidenced-opaque-v1",
       "minimum_asset_size": 256
@@ -802,7 +802,7 @@
     "schema": "amiga-reversing-source-package-v1",
     "source": "main.s",
     "target": "amiga_raw_foft",
-    "target_identity_sha256": "4156b340ce19fc4d6eed801e724899fdfea381974cc1f50a46df06744648beff"
+    "target_identity_sha256": "90166aaed67a18b5863fbe842b829aab95f3d4441c531ed50acf2b3b2b0f0dc8"
   },
-  "sha256": "d6e34ef4a15ac57f3e3d9054527d3cda8b601d1ef43da74894a0a9aa327a5b3c"
+  "sha256": "2309141959528f7a2450d5870992a2c39182778eb94d01798748672dd25e96c0"
 }

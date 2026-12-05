@@ -1264,3 +1264,22 @@ The entry, scalar/address-collision preflight and [receipt](../validation/foft-s
 keep old slot/grade bounds, the separate `$4E334` increment and asynchronous
 alias/lifetime questions explicit. No global bound, visible result, callback set,
 EDI round trip, gameplay patch or viewer work is added.
+
+
+## Boot resource and title presentation ownership
+
+The [Boot subsystem pass](foft-boot-resource-presentation.md) connects existing
+resource descriptors, sector decoding/checksum/completion, recovery state, title
+plane copies, palette and fixed Copper commands to Main entry. Seven retained
+layouts cover 1,717 bytes, including a plain 1,630-byte member-backed prefix of
+the 6,000-byte runtime decoded buffer. Main and music source are unchanged.
+All 367 Boot instructions remain; no root is inferred from adjacent raw bytes.
+The current-track-based BCLR at source $608 writes decoded byte +$5A while
+recovery retains sector flags; flag completion is not a preservation proof.
+The existing work-descriptor facts and symbolic operands are preserved after
+withdrawing a redundant declaration through normal journal undo. Boot's raw
+[$31E,$4E2), [$6B8,$7E8) and seven bytes [$93B,$942) remain unclassified. The
+larger workspace's allocation/lifetime and live Copper/DMA timing remain separate.
+No gameplay patch or new emulator observation is made. The linked receipt records
+exact source/media proof, paired metrics, stage times and the separate known
+baseline failures.
