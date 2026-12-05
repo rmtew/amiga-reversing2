@@ -1321,3 +1321,22 @@ claim is added. Similar unreferenced Sand-tail bytes remain unclassified; Boot
 and Music5 missing-reader/root boundaries and rank behavior are unchanged.
 A useful separate source gap is DriveNameFunc's seven paired menu/price entries
 and their grade-price consumers; no facts for that next family are applied here.
+
+
+## Drive purchase through repair/service and status display
+
+The [drive/repair subsystem](foft-drive-install-service.md) connects seven heading/
+price pairs and seven five-class price rows to six drive records, the separate
+shield receiver, trade-in clearing and performance refresh, then to nineteen
+counted repair-caption calls, selection requests, allocations/countdowns, service
+and status drawing. Thirty-four bindings cover 876 bytes/302 records/364 fields;
+most records are packed glyph WORDs. Actual repair caption counts exclude the
+Drone plural WORD, blank tail and repeated fuel-tank phrase. Purchase/inventory
+order is kept distinct from the repair labels mapping Photon/Antimat/Star to
+physical slots 5/3/4. Selection ordinals remain separate from fixed D7 storage
+offsets, assignment builds countdowns before allocation increment, recall after
+decrement, and service expiry refunds allocation. Initial image/reset values and
+exact save/load membership are distinct. No seventh drive owner, UI row 18,
+continuation-table callback, code root, global grade bound or gameplay patch is
+invented. All previous accepted code, types, layouts and assets are preserved.
+Boot/Music5 roots/readers and the earlier unreferenced display tail remain open.

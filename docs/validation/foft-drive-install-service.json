@@ -1,0 +1,1914 @@
+{
+  "schema": "foft-drive-install-service/v1",
+  "scope": "Drive and shield class purchase, installation and derived performance, repair caption/selection/allocation/service and display ownership",
+  "prior_analysis_commit": "e70183812a6c39cfc0e067973c73749f14a65b67",
+  "prior_export_commit": "cf342078e8dfe8bd323ef6a395a2cd36aecba788",
+  "prior_revision": "da6cd768e267fafbfcdcd598c33663baa51ac2f13e631978995e8c9a9380701c",
+  "revision": "ea2a43cd8491a5d820a7f21a63c3b686eeeb3c33ead21d5a7110416a61c896c7",
+  "source_review": {
+    "prior_revision": "da6cd768e267fafbfcdcd598c33663baa51ac2f13e631978995e8c9a9380701c",
+    "revision": "ea2a43cd8491a5d820a7f21a63c3b686eeeb3c33ead21d5a7110416a61c896c7",
+    "source_package_sha256": "de17b05e98537ca4c4b9bc41f28846ed7b706a75838b9e90cd221f462bb0f69b",
+    "main_source_sha256": "f86c813d8f742822ac62b6a314ac4923fca83077a4a3f64f2317118ff04f698c",
+    "checked_applies": 1,
+    "target_retries": 0,
+    "journal_actions": 112,
+    "new_code_roots": 0,
+    "accepted_instruction_count_before": 32077,
+    "accepted_instruction_count_after": 32077,
+    "opcode_sequence_unchanged": true,
+    "record_bindings": 34,
+    "physical_record_bytes": 876,
+    "records": 302,
+    "field_instances": 364,
+    "new_types": 5,
+    "reused_types": 2,
+    "separate_ascii_spans": 1,
+    "separate_ascii_bytes": 19,
+    "rendered_symbolic_data_pointers": 37,
+    "literal_null_pointers": 2,
+    "all_prior_types_layouts_scalar_grids_aliases_numeric_representations_and_journal_prefixes_preserved": true,
+    "boot_music_sources_unchanged": true,
+    "all_37_assets_unchanged": true,
+    "ordinary_known_code_and_raw_tails_not_forced": true,
+    "new_runtime_evidence": false,
+    "native_accepted_code_map_exact": true
+  },
+  "record_spans": [
+    {
+      "name": "driveAndShieldPurchaseOptions",
+      "start": 208958,
+      "end": 209014,
+      "record": {
+        "record_type": "DrivePurchaseOptionRecord",
+        "record_size": 8,
+        "record_stride": 8,
+        "record_count": 7,
+        "fields": [
+          {
+            "name": "headingAddress",
+            "type": "APTR",
+            "offset": 0,
+            "size": 4,
+            "value_kind": "target_pointer",
+            "pointer_address_domain": "mapped_source"
+          },
+          {
+            "name": "classPricesAddress",
+            "type": "APTR",
+            "offset": 4,
+            "size": 4,
+            "value_kind": "target_pointer",
+            "pointer_address_domain": "mapped_source"
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "driveAndShieldClassPriceRows",
+      "start": 209180,
+      "end": 209320,
+      "record": {
+        "record_type": "DriveClassPriceRow",
+        "record_size": 20,
+        "record_stride": 20,
+        "record_count": 7,
+        "fields": [
+          {
+            "name": "class1Credits",
+            "type": "LONG",
+            "offset": 0,
+            "size": 4
+          },
+          {
+            "name": "class2Credits",
+            "type": "LONG",
+            "offset": 4,
+            "size": 4
+          },
+          {
+            "name": "class3Credits",
+            "type": "LONG",
+            "offset": 8,
+            "size": 4
+          },
+          {
+            "name": "class4Credits",
+            "type": "LONG",
+            "offset": 12,
+            "size": 4
+          },
+          {
+            "name": "class5Credits",
+            "type": "LONG",
+            "offset": 16,
+            "size": 4
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "driveAndShieldStoreTextPointers",
+      "start": 209550,
+      "end": 209590,
+      "record": {
+        "record_type": "TextLineAddressCell",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 10,
+        "fields": [
+          {
+            "name": "textAddress",
+            "type": "APTR",
+            "offset": 0,
+            "size": 4,
+            "value_kind": "target_pointer",
+            "pointer_address_domain": "mapped_source"
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "driveClassChoiceTextPointers",
+      "start": 209320,
+      "end": 209348,
+      "record": {
+        "record_type": "TextLineAddressCell",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 7,
+        "fields": [
+          {
+            "name": "textAddress",
+            "type": "APTR",
+            "offset": 0,
+            "size": 4,
+            "value_kind": "target_pointer",
+            "pointer_address_domain": "mapped_source"
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "repairPanelEscapeStatusPointers",
+      "start": 117504,
+      "end": 117520,
+      "record": {
+        "record_type": "GlyphWordStreamAddressCell",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 4,
+        "fields": [
+          {
+            "name": "glyphOffsetsAddress",
+            "type": "APTR",
+            "offset": 0,
+            "size": 4,
+            "value_kind": "target_pointer",
+            "pointer_address_domain": "mapped_source"
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "repairPanelEncounterStatusPointers",
+      "start": 117600,
+      "end": 117616,
+      "record": {
+        "record_type": "GlyphWordStreamAddressCell",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 4,
+        "fields": [
+          {
+            "name": "glyphOffsetsAddress",
+            "type": "APTR",
+            "offset": 0,
+            "size": 4,
+            "value_kind": "target_pointer",
+            "pointer_address_domain": "mapped_source"
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "repairPanelEscapeStatusGlyphOffsets",
+      "start": 117520,
+      "end": 117600,
+      "record": {
+        "record_type": "FiveRowGlyphWordOffset",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 40,
+        "fields": [
+          {
+            "name": "glyphWordOffset",
+            "type": "UWORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "repairPanelEncounterStatusGlyphOffsets",
+      "start": 117616,
+      "end": 117664,
+      "record": {
+        "record_type": "FiveRowGlyphWordOffset",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 24,
+        "fields": [
+          {
+            "name": "glyphWordOffset",
+            "type": "UWORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "repairPanelDroidCountBlankGlyphOffsets",
+      "start": 117664,
+      "end": 117674,
+      "record": {
+        "record_type": "FiveRowGlyphWordOffset",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 5,
+        "fields": [
+          {
+            "name": "glyphWordOffset",
+            "type": "UWORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "repairPanelInitialCaptionGlyphOffsets",
+      "start": 117676,
+      "end": 117780,
+      "record": {
+        "record_type": "FiveRowGlyphWordOffset",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 52,
+        "fields": [
+          {
+            "name": "glyphWordOffset",
+            "type": "UWORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "repairPanelCargoHoldGlyphOffsets",
+      "start": 118022,
+      "end": 118042,
+      "record": {
+        "record_type": "FiveRowGlyphWordOffset",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 10,
+        "fields": [
+          {
+            "name": "glyphWordOffset",
+            "type": "UWORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "repairPanelSelectionWords",
+      "start": 118730,
+      "end": 118744,
+      "record": {
+        "record_type": "RepairPanelSelectionRecord",
+        "record_size": 14,
+        "record_stride": 14,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "displayedRowCount",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "selectionActiveWord",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          },
+          {
+            "name": "selectedRowIndex",
+            "type": "WORD",
+            "offset": 4,
+            "size": 2
+          },
+          {
+            "name": "selectionChangedWord",
+            "type": "WORD",
+            "offset": 6,
+            "size": 2
+          },
+          {
+            "name": "recallRowOrdinal",
+            "type": "WORD",
+            "offset": 8,
+            "size": 2
+          },
+          {
+            "name": "recallRequestedWord",
+            "type": "WORD",
+            "offset": 10,
+            "size": 2
+          },
+          {
+            "name": "assignRowOrdinal",
+            "type": "WORD",
+            "offset": 12,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "textDrivesIon",
+      "start": 209014,
+      "end": 209018,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "textDrivesPlasma",
+      "start": 209036,
+      "end": 209040,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "textDrivesFusionPlants",
+      "start": 209060,
+      "end": 209064,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "textDrivesPhotonDrives",
+      "start": 209084,
+      "end": 209088,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "textDrivesMatterDrives",
+      "start": 209108,
+      "end": 209112,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "textDrivesStarDrives",
+      "start": 209138,
+      "end": 209142,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "textShields",
+      "start": 209160,
+      "end": 209164,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "driveClass1ChoiceText",
+      "start": 209348,
+      "end": 209352,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "driveClass2ChoiceText",
+      "start": 209364,
+      "end": 209368,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "driveClass3ChoiceText",
+      "start": 209380,
+      "end": 209384,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "driveClass4ChoiceText",
+      "start": 209396,
+      "end": 209400,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "driveClass5ChoiceText",
+      "start": 209412,
+      "end": 209416,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "driveClassChoicePromptText",
+      "start": 209428,
+      "end": 209432,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "driveStoreHeadingOptionText",
+      "start": 210120,
+      "end": 210124,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "driveStoreIonOptionText",
+      "start": 210136,
+      "end": 210140,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "driveStorePlasmaOptionText",
+      "start": 210156,
+      "end": 210160,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "driveStoreFusionOptionText",
+      "start": 210176,
+      "end": 210180,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "driveStorePhotonOptionText",
+      "start": 210196,
+      "end": 210200,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "driveStoreMatterAntimatterOptionText",
+      "start": 210226,
+      "end": 210230,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "driveStoreStarOptionText",
+      "start": 210244,
+      "end": 210248,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "textDriveClassInsufficientFunds",
+      "start": 208890,
+      "end": 208894,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "repairPanelRemainingCaptionGlyphOffsets",
+      "start": 117782,
+      "end": 118002,
+      "record": {
+        "record_type": "FiveRowGlyphWordOffset",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 110,
+        "fields": [
+          {
+            "name": "glyphWordOffset",
+            "type": "UWORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    }
+  ],
+  "ascii_spans": [
+    {
+      "key": "heading-3-characters",
+      "name": "textDrivesPhotonCharacters",
+      "start": 209088,
+      "end": 209107
+    }
+  ],
+  "static_evidence": {
+    "existing_text_prefixes_preserved": [
+      {
+        "key": "store-option-7",
+        "start": 212162
+      }
+    ],
+    "repair_caption_rows": [
+      {
+        "name": "Missile",
+        "source": 117676,
+        "count": 8,
+        "repair_slot": 0,
+        "allocation_byte_offset": 0,
+        "call_source": 115154,
+        "glyph_address_load_source": 115140,
+        "caption": "missiles",
+        "condition_address_load_source": 115144,
+        "condition_source": 318154,
+        "condition_runtime": 320202,
+        "service_and_status_initial_targets_agree": true
+      },
+      {
+        "name": "Laser",
+        "source": 117692,
+        "count": 6,
+        "repair_slot": 1,
+        "allocation_byte_offset": 2,
+        "call_source": 115182,
+        "glyph_address_load_source": 115168,
+        "caption": "lasers",
+        "condition_address_load_source": 115176,
+        "condition_source": 318160,
+        "condition_runtime": 320208,
+        "service_and_status_initial_targets_agree": true
+      },
+      {
+        "name": "Plasma",
+        "source": 117704,
+        "count": 10,
+        "repair_slot": 2,
+        "allocation_byte_offset": 4,
+        "call_source": 115210,
+        "glyph_address_load_source": 115196,
+        "caption": "plasma gun",
+        "condition_address_load_source": 115204,
+        "condition_source": 318166,
+        "condition_runtime": 320214,
+        "service_and_status_initial_targets_agree": true
+      },
+      {
+        "name": "Gauss",
+        "source": 117724,
+        "count": 9,
+        "repair_slot": 3,
+        "allocation_byte_offset": 6,
+        "call_source": 115238,
+        "glyph_address_load_source": 115224,
+        "caption": "gauss gun",
+        "condition_address_load_source": 115232,
+        "condition_source": 318172,
+        "condition_runtime": 320220,
+        "service_and_status_initial_targets_agree": true
+      },
+      {
+        "name": "Sand",
+        "source": 117742,
+        "count": 4,
+        "repair_slot": 4,
+        "allocation_byte_offset": 8,
+        "call_source": 115266,
+        "glyph_address_load_source": 115252,
+        "caption": "sand",
+        "condition_address_load_source": 115260,
+        "condition_source": 318178,
+        "condition_runtime": 320226,
+        "service_and_status_initial_targets_agree": true
+      },
+      {
+        "name": "Fusion",
+        "source": 117750,
+        "count": 10,
+        "repair_slot": 5,
+        "allocation_byte_offset": 10,
+        "call_source": 115294,
+        "glyph_address_load_source": 115280,
+        "caption": "fusion gun",
+        "condition_address_load_source": 115288,
+        "condition_source": 318184,
+        "condition_runtime": 320232,
+        "service_and_status_initial_targets_agree": true
+      },
+      {
+        "name": "Drone",
+        "source": 117770,
+        "count": 5,
+        "repair_slot": 6,
+        "allocation_byte_offset": 12,
+        "call_source": 115322,
+        "glyph_address_load_source": 115308,
+        "caption": "drone",
+        "condition_address_load_source": 115316,
+        "condition_source": 318190,
+        "condition_runtime": 320238,
+        "service_and_status_initial_targets_agree": true
+      },
+      {
+        "name": "Bomb",
+        "source": 117782,
+        "count": 5,
+        "repair_slot": 7,
+        "allocation_byte_offset": 14,
+        "call_source": 115350,
+        "glyph_address_load_source": 115336,
+        "caption": "bombs",
+        "condition_address_load_source": 115344,
+        "condition_source": 318196,
+        "condition_runtime": 320244,
+        "service_and_status_initial_targets_agree": true
+      },
+      {
+        "name": "IonDrive",
+        "source": 117792,
+        "count": 9,
+        "repair_slot": 8,
+        "allocation_byte_offset": 16,
+        "call_source": 115386,
+        "glyph_address_load_source": 115372,
+        "caption": "ion drive",
+        "condition_address_load_source": 115380,
+        "condition_source": 318206,
+        "condition_runtime": 320254,
+        "service_and_status_initial_targets_agree": true
+      },
+      {
+        "name": "PlasmaDrive",
+        "source": 117810,
+        "count": 12,
+        "repair_slot": 9,
+        "allocation_byte_offset": 18,
+        "call_source": 115422,
+        "glyph_address_load_source": 115408,
+        "caption": "plasma drive",
+        "condition_address_load_source": 115416,
+        "condition_source": 318210,
+        "condition_runtime": 320258,
+        "service_and_status_initial_targets_agree": true
+      },
+      {
+        "name": "FusionDrive",
+        "source": 117834,
+        "count": 12,
+        "repair_slot": 10,
+        "allocation_byte_offset": 20,
+        "call_source": 115458,
+        "glyph_address_load_source": 115444,
+        "caption": "fusion drive",
+        "condition_address_load_source": 115452,
+        "condition_source": 318214,
+        "condition_runtime": 320262,
+        "service_and_status_initial_targets_agree": true
+      },
+      {
+        "name": "PhotonDrive",
+        "source": 117858,
+        "count": 12,
+        "repair_slot": 11,
+        "allocation_byte_offset": 22,
+        "call_source": 115494,
+        "glyph_address_load_source": 115480,
+        "caption": "photon drive",
+        "condition_address_load_source": 115488,
+        "condition_source": 318226,
+        "condition_runtime": 320274,
+        "service_and_status_initial_targets_agree": true
+      },
+      {
+        "name": "AntimatterDrive",
+        "source": 117882,
+        "count": 13,
+        "repair_slot": 12,
+        "allocation_byte_offset": 24,
+        "call_source": 115530,
+        "glyph_address_load_source": 115516,
+        "caption": "antimat drive",
+        "condition_address_load_source": 115524,
+        "condition_source": 318218,
+        "condition_runtime": 320266,
+        "service_and_status_initial_targets_agree": true
+      },
+      {
+        "name": "StarDrive",
+        "source": 117908,
+        "count": 10,
+        "repair_slot": 13,
+        "allocation_byte_offset": 26,
+        "call_source": 115566,
+        "glyph_address_load_source": 115552,
+        "caption": "star drive",
+        "condition_address_load_source": 115560,
+        "condition_source": 318222,
+        "condition_runtime": 320270,
+        "service_and_status_initial_targets_agree": true
+      },
+      {
+        "name": "Hull",
+        "source": 117928,
+        "count": 4,
+        "repair_slot": 14,
+        "allocation_byte_offset": 28,
+        "call_source": 115592,
+        "glyph_address_load_source": 115578,
+        "caption": "hull",
+        "condition_address_load_source": 115586,
+        "condition_source": 318230,
+        "condition_runtime": 320278,
+        "service_and_status_initial_targets_agree": true
+      },
+      {
+        "name": "Hardpoints",
+        "source": 117936,
+        "count": 11,
+        "repair_slot": 15,
+        "allocation_byte_offset": 30,
+        "call_source": 115618,
+        "glyph_address_load_source": 115604,
+        "caption": "hard points",
+        "condition_address_load_source": 115612,
+        "condition_source": 318236,
+        "condition_runtime": 320284,
+        "service_and_status_initial_targets_agree": true
+      },
+      {
+        "name": "LifeSupport",
+        "source": 117958,
+        "count": 12,
+        "repair_slot": 16,
+        "allocation_byte_offset": 32,
+        "call_source": 115644,
+        "glyph_address_load_source": 115630,
+        "caption": "life support",
+        "condition_address_load_source": 115638,
+        "condition_source": 318240,
+        "condition_runtime": 320288,
+        "service_and_status_initial_targets_agree": true
+      },
+      {
+        "name": "FuelTank",
+        "source": 117982,
+        "count": 10,
+        "repair_slot": 17,
+        "allocation_byte_offset": 34,
+        "call_source": 115670,
+        "glyph_address_load_source": 115656,
+        "caption": "fuel tanks",
+        "condition_address_load_source": 115664,
+        "condition_source": 318246,
+        "condition_runtime": 320294,
+        "service_and_status_initial_targets_agree": true
+      },
+      {
+        "name": "CargoHold",
+        "source": 118022,
+        "count": 10,
+        "repair_slot": 19,
+        "allocation_byte_offset": 38,
+        "call_source": 115696,
+        "glyph_address_load_source": 115682,
+        "caption": "cargo hold",
+        "condition_address_load_source": 115690,
+        "condition_source": 318254,
+        "condition_runtime": 320302,
+        "service_and_status_initial_targets_agree": true
+      }
+    ],
+    "purchase_option_count": 7,
+    "class_prices_per_option": 5,
+    "price_row_bytes": 20,
+    "drive_record_count_preserved": 6,
+    "shield_class_runtime": 320378,
+    "shield_candidate_a5_runtime": 320276,
+    "shield_does_not_dereference_candidate_a5": true,
+    "drive_replacement_clears_old_grade_and_damage_long": true,
+    "trade_in_grade_not_globally_bounded": true,
+    "repair_panel_to_drive_record_order": [
+      0,
+      1,
+      2,
+      5,
+      3,
+      4
+    ],
+    "repair_caption_missing_ui_slot": 18,
+    "unread_caption_tail": [
+      118002,
+      118022
+    ],
+    "unread_blank_tail": [
+      117674,
+      117676
+    ],
+    "address_looking_continuations_unbound": [
+      118124,
+      118200
+    ],
+    "caption_indices_are_word_offsets": true,
+    "new_code_roots": 0,
+    "new_runtime_evidence": false,
+    "unread_drone_caption_word": [
+      117780,
+      117782
+    ],
+    "caption_decoding": {
+      "font_source": 45870,
+      "font_size": 380,
+      "font_sha256": "8efc64f20c1e3956f0be348dd41867c94a254c2205a936ab1565aa3c7ac4c34a",
+      "glyph_layout": "five big-endian WORD rows per glyph; data offsets are WORD offsets into the phase atlas",
+      "mapping": "digits 0..9, letters A..Z, blank at glyph36",
+      "shape_controls": [
+        10,
+        13,
+        14,
+        17,
+        18,
+        21,
+        22,
+        23,
+        24,
+        25,
+        27,
+        28,
+        29,
+        30,
+        31,
+        36
+      ],
+      "not_new_media_or_asset_typing": true
+    },
+    "copy_ranges_runtime": {
+      "reset": [
+        320198,
+        324376
+      ],
+      "load": [
+        320196,
+        325316
+      ],
+      "save": [
+        320196,
+        326196
+      ]
+    },
+    "initial_and_reset_values": [
+      {
+        "name": "driveInstallationSlots",
+        "source_start": 318204,
+        "source_end": 318228,
+        "copy_included": {
+          "reset": true,
+          "load": true,
+          "save": true
+        },
+        "initial_words": [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "reset_words": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "shieldClass",
+        "source_start": 318330,
+        "source_end": 318332,
+        "copy_included": {
+          "reset": true,
+          "load": true,
+          "save": true
+        },
+        "initial_words": [
+          5
+        ],
+        "reset_words": [
+          1
+        ]
+      },
+      {
+        "name": "repairAllocations",
+        "source_start": 322128,
+        "source_end": 322168,
+        "copy_included": {
+          "reset": true,
+          "load": true,
+          "save": true
+        },
+        "initial_words": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "reset_words": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "repairCountdowns",
+        "source_start": 322208,
+        "source_end": 322248,
+        "copy_included": {
+          "reset": true,
+          "load": true,
+          "save": true
+        },
+        "initial_words": [
+          19,
+          20,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          19,
+          0,
+          0,
+          0,
+          0,
+          20
+        ],
+        "reset_words": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "repairRowBaseline",
+        "source_start": 318260,
+        "source_end": 318262,
+        "copy_included": {
+          "reset": true,
+          "load": true,
+          "save": true
+        },
+        "initial_words": [
+          9
+        ],
+        "reset_words": [
+          8
+        ]
+      },
+      {
+        "name": "repairSelectionWords",
+        "source_start": 118730,
+        "source_end": 118744,
+        "copy_included": {
+          "reset": false,
+          "load": false,
+          "save": false
+        },
+        "initial_words": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "refreshOnlyWord",
+        "source_start": 239082,
+        "source_end": 239084,
+        "copy_included": {
+          "reset": false,
+          "load": false,
+          "save": false
+        },
+        "initial_words": [
+          0
+        ]
+      }
+    ],
+    "recorded_continuation_references": [
+      {
+        "offset": 115112,
+        "target_offset": 118122,
+        "access_kind": "operand",
+        "symbol_name": "abs_0_0001D56A"
+      }
+    ],
+    "continuation_address_expressions": [],
+    "store_and_inventory_drives": [
+      {
+        "slot": 0,
+        "store_heading": "Ion Drives",
+        "inventory_heading": "Ion Drive"
+      },
+      {
+        "slot": 1,
+        "store_heading": "Plasma Drives",
+        "inventory_heading": "Plasma Drive"
+      },
+      {
+        "slot": 2,
+        "store_heading": "Fusion Plants",
+        "inventory_heading": "Fusion Drive"
+      },
+      {
+        "slot": 3,
+        "store_heading": "Photon Drives",
+        "inventory_heading": "Photon Drive"
+      },
+      {
+        "slot": 4,
+        "store_heading": "Matter/Antimatter Drives",
+        "inventory_heading": "Antimatt Drv"
+      },
+      {
+        "slot": 5,
+        "store_heading": "Star Drives",
+        "inventory_heading": "Star Drive"
+      }
+    ],
+    "repair_drive_labels": [
+      {
+        "visible_row": 8,
+        "physical_drive_slot": 0,
+        "caption": "ion drive"
+      },
+      {
+        "visible_row": 9,
+        "physical_drive_slot": 1,
+        "caption": "plasma drive"
+      },
+      {
+        "visible_row": 10,
+        "physical_drive_slot": 2,
+        "caption": "fusion drive"
+      },
+      {
+        "visible_row": 11,
+        "physical_drive_slot": 5,
+        "caption": "photon drive"
+      },
+      {
+        "visible_row": 12,
+        "physical_drive_slot": 3,
+        "caption": "antimat drive"
+      },
+      {
+        "visible_row": 13,
+        "physical_drive_slot": 4,
+        "caption": "star drive"
+      }
+    ],
+    "row_selection_formula": "selectedRowIndex - rowCountBaseline + displayedRowCount + 1; signed WORD arithmetic; assignment/recall use displayed ordinal, while D7 is a fixed two-byte array offset"
+  },
+  "ruled_out": [
+    {
+      "region": [
+        318228,
+        318232
+      ],
+      "reason": "Seventh menu cursor is used only for the shield branch comparison; actual shield write targets separate runtime4E37A. Six existing drive records are not extended."
+    },
+    {
+      "region": [
+        117780,
+        117782
+      ],
+      "reason": "Drone caption stores six glyph WORDs but the accepted caller passes count five; final plural S remains unbound."
+    },
+    {
+      "region": [
+        118002,
+        118022
+      ],
+      "reason": "Fuel-tank caption caller consumes ten of twenty stored WORDs; second repeated phrase has no separately proved reader."
+    },
+    {
+      "region": [
+        117674,
+        117676
+      ],
+      "reason": "Blank numeric-caption source has six WORDs but its accepted reader count is five."
+    },
+    {
+      "region": [
+        118124,
+        118200
+      ],
+      "reason": "Nineteen address-looking LONG cells follow a read WORD. No recorded native reference or indexed-address expression reaches those cells; do not turn them into callback/code declarations."
+    },
+    {
+      "repair_slot": 18,
+      "reason": "Twenty service targets exist but no corresponding DrawAndEditSystemRepairRow call occurs in the nineteen enumerated UI rows; do not invent a visible row."
+    },
+    {
+      "region": [
+        208450,
+        208506
+      ],
+      "reason": "Similar unreferenced display bytes from prior pass remain separate; no new reader found on the drive path."
+    }
+  ],
+  "collision_preflight": {
+    "revision": "da6cd768e267fafbfcdcd598c33663baa51ac2f13e631978995e8c9a9380701c",
+    "instructions_checked": 32077,
+    "new_named_points": 382,
+    "hits": [],
+    "known_40028_packed_scalar_detected": true,
+    "generated_names_case_insensitively_distinct_from_type_constants": true,
+    "no_new_native_analysis": true
+  },
+  "source_package_sha256": "de17b05e98537ca4c4b9bc41f28846ed7b706a75838b9e90cd221f462bb0f69b",
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "ea2a43cd8491a5d820a7f21a63c3b686eeeb3c33ead21d5a7110416a61c896c7",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "load_address": 2048,
+        "entrypoint": 2048,
+        "code_start_offset": 0,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "de17b05e98537ca4c4b9bc41f28846ed7b706a75838b9e90cd221f462bb0f69b",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "893b34e38184f5d114c6f79f6f42b77f7753a6a6f2670c7c277b3ae3b9ff29ef"
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287
+      }
+    }
+  },
+  "progress": {
+    "members": {
+      "boot": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 763,
+            "after": 763,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 133,
+            "after": 133,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 32,
+            "after": 32,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 14,
+            "after": 14,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 1717,
+            "after": 1717,
+            "delta": 0
+          }
+        }
+      },
+      "main": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 202,
+            "after": 196,
+            "delta": -6
+          },
+          "payload.unclassified_bytes": {
+            "before": 4211,
+            "after": 4149,
+            "delta": -62
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 7525,
+            "after": 7525,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 16,
+            "after": 16,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 1390,
+            "after": 1340,
+            "delta": -50
+          },
+          "typed.resolved": {
+            "before": 7288,
+            "after": 7288,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 257,
+            "after": 260,
+            "delta": 3
+          },
+          "supported_record_layout_bytes": {
+            "before": 52616,
+            "after": 53492,
+            "delta": 876
+          }
+        }
+      },
+      "music-5": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 12,
+            "after": 12,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 623,
+            "after": 623,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 148,
+            "after": 148,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 56,
+            "after": 56,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 218,
+            "after": 218,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 2628,
+            "after": 2628,
+            "delta": 0
+          }
+        }
+      }
+    }
+  },
+  "added_unresolved_typed_accesses": [
+    {
+      "offset": 116122,
+      "operand_index": 0,
+      "access": "memory_read",
+      "access_size": 4,
+      "classification": "indexed_dynamic",
+      "root_struct_name": "GlyphWordStreamAddressCell",
+      "displacement": 0
+    },
+    {
+      "offset": 116150,
+      "operand_index": 0,
+      "access": "memory_read",
+      "access_size": 4,
+      "classification": "indexed_dynamic",
+      "root_struct_name": "GlyphWordStreamAddressCell",
+      "displacement": 0
+    },
+    {
+      "offset": 208932,
+      "operand_index": 0,
+      "access": "memory_read",
+      "access_size": 4,
+      "classification": "indexed_dynamic",
+      "root_struct_name": "DriveClassPriceRow",
+      "displacement": 0
+    }
+  ],
+  "timing": {
+    "collection_wall_seconds": 1389.242128610611,
+    "recorded_inspections_seconds": 913.9565303240961,
+    "recorded_inspections": 79,
+    "native_pre_edit_preparation_reused": true,
+    "cheap_precheck_notes": [
+      "Existing shared prompt owner detected before any target submission and preserved",
+      "Accepted call-count audit excluded the unread Drone plural WORD and corrected the draft range before submission",
+      "Existing named store root requires catalog label.rename, not declare_source_global; caught before submission"
+    ],
+    "checked_apply_wall_seconds": 678.37743661899,
+    "action_preflight_seconds": 39.53302066199831,
+    "changed_projection_seconds": 538.4397045430087,
+    "candidate_assembly_seconds": 1.4654640039952938,
+    "pre_edit_preparation_reused": true,
+    "pre_edit_preparation_seconds": 1.2360105756670237e-06,
+    "candidate_native_control_discovery_cpu_seconds": 329.675929,
+    "candidate_native_control_read_proof_cpu_seconds": 322.680479,
+    "candidate_native_control_read_proof_passes": 3,
+    "candidate_render_cpu_seconds": 34.551792,
+    "independent_final_gate_seconds": 595.5387157629884,
+    "retained_report_and_git_history_seconds": 6.019390011992073,
+    "target_retries": 0,
+    "no_native_benchmark": true,
+    "no_conclusion_of_identical_proof_pass_inputs": true,
+    "nested_cpu_counters_not_additive_wall_partitions": true
+  },
+  "reused_focused_fixture_evidence": {
+    "reference_commit": "648594aaf48e0076118c110b97d43ab1df9c5684",
+    "reference_receipt": "docs/validation/foft-inventory-display-ownership.json",
+    "distinct_cases_previously_passed": 50,
+    "covered_code_and_test_paths": [
+      "amiga_reversing/disasm",
+      "src",
+      "tests/test_scoped_initial_record_array.py",
+      "tests/test_scoped_record_field_presentation.py",
+      "tests/test_scoped_address_records.py"
+    ],
+    "tracked_sources_unchanged": true,
+    "native_backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
+    "not_rerun_on_this_target_only_change": true,
+    "current_target_checks": [
+      "pinned catalog and parameter validation",
+      "native comment codec",
+      "case-insensitive generated-label collision check",
+      "accepted-instruction immediate-versus-address filter with packed-scalar positive control",
+      "nineteen native repair-call glyph-count and fixed-offset checks"
+    ],
+    "final_target_media_gate_still_required": true
+  },
+  "known_baseline_failures_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ],
+  "no_emulator_or_gameplay_patch": true,
+  "all_37_assets_unchanged": true,
+  "unbounded_indices_and_alias_lifetimes_not_forced": true
+}
