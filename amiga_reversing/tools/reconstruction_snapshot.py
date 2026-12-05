@@ -12,12 +12,13 @@ from pathlib import Path
 import subprocess
 import time
 
+from amiga_reversing.disasm.behaviour_validation import LoadedSource
 from amiga_reversing.disasm.binary_source import read_binary_source_bytes
 from amiga_reversing.disasm.c_backend import (
     native_backend_identity,
     observe_listing_artifacts,
 )
-from amiga_reversing.disasm.disk_set import DiskSet, execute_owner
+from amiga_reversing.disasm.disk_set import DiskSet, execute_owner, file_at
 from amiga_reversing.disasm.project_paths import PROJECT_ROOT
 
 
@@ -152,7 +153,7 @@ def capture_verification(target, body, snapshots, *, project_root=PROJECT_ROOT):
         or not result["coverage"]["independent_redecode"]
         or not all(x["whole_file_exact"] for x in result["media"].values())
         or not all(
-            x["whole_source_package_exact"] for x in result["regeneration"].values()
+            result["regeneration"][member]["whole_source_package_exact"] for member in expected
         )
         or not all(
             result["members"][m]["native_exact"] and result["members"][m]["vasm_exact"]
@@ -237,19 +238,126 @@ def capture_verification(target, body, snapshots, *, project_root=PROJECT_ROOT):
     return result, output / "bundle.json"
 
 
+def _owner_snapshot_pin(owner):
+    """Pin content and interpretation inputs; directory spelling is not identity."""
+    from amiga_reversing.disasm.c_backend import _projection_environment_identity
+    from amiga_reversing.disasm.reproduction import source_renderer_tool_stamps
+    from amiga_reversing.disasm.source_package import validate_source_package
+    from amiga_reversing.disasm import disk_set_drafts
+    files = validate_source_package(owner.package)
+    references = [m["recipe"] for m in owner.manifest["media"]]
+    for member in owner.members.values():
+        analysis = member.get("analysis")
+        if analysis:
+            references += [analysis["metadata"], *analysis["state_files"],
+                           *analysis.get("state", {}).values()]
+    state = {}
+    for ref in references:
+        path = file_at(owner.root, ref["path"])
+        actual = sha(path.read_bytes()) if path.exists() else None
+        if ref.get("sha256") is not None and actual != ref["sha256"]:
+            raise ValueError("owner snapshot has stale referenced source/facts")
+        state[ref["path"]] = actual
+    return dict(revision=owner.revision, source_package_sha256=owner.package["sha256"],
+                package_files={name: sha(data) for name, data in files.items()}, state_files=state,
+                backend=native_backend_identity(owner.project_root)["sha256"],
+                environment=_projection_environment_identity(),
+                renderer=source_renderer_tool_stamps(owner.project_root),
+                implementation=_PINNED_LOADED_SOURCE.require_current(),
+                clone_implementation=disk_set_drafts.LOADED_SOURCE.require_current(),
+                dependencies={item.path.name:item.require_current() for item in disk_set_drafts.DEPENDENCIES},
+                framework_commit=subprocess.check_output(
+                    ["git", "rev-parse", "HEAD"], cwd=owner.project_root, text=True).strip())
+
+
+_PINNED_LOADED_SOURCE = LoadedSource(__file__)
+
+
+def capture_pinned_verification(target, body, snapshots, *, project_root=PROJECT_ROOT):
+    """Verify an exact accepted owner copy without holding its live lock.
+
+    This is not draft promotion. The manifest/package subject is unchanged;
+    canonical media verification locks only its private copy. A final live pin
+    check is mandatory. No receipt is installed into the stock owner's store.
+    """
+    import copy
+    from amiga_reversing.disasm.disk_set_drafts import _clone
+    from amiga_reversing.disasm.target_history import target_lock
+    if (body.get("operation", "verify") != "verify" or body.get("input_mode") != "media"
+            or not body.get("media_paths") or not body.get("member_id")):
+        raise ValueError("pinned owner verification requires scoped original full-media verify")
+    target = Path(target)
+    with target_lock(target):
+        locked_at = time.perf_counter()
+        owner = DiskSet.load(target, project_root=project_root)
+        if (body.get("expected_revision") != owner.revision
+                or body.get("expected_source_package_sha256") != owner.package["sha256"]
+                or body["member_id"] not in owner.members):
+            raise ValueError("stale pinned owner revision/package/member")
+        pin = _owner_snapshot_pin(owner)
+        workspace = owner._private_build_output(
+            Path(snapshots).with_name(Path(snapshots).name + "-owner"))
+        frozen_root = workspace / owner.manifest["id"]
+        _clone(owner, frozen_root)
+        frozen = DiskSet.load(frozen_root, project_root=project_root)
+        if _owner_snapshot_pin(frozen) != pin:
+            raise ValueError("owner copy does not reproduce pinned subject")
+        (workspace / "pin.json").write_text(json.dumps(pin, sort_keys=True, indent=2)+"\n")
+        initial_lock_seconds = time.perf_counter() - locked_at
+    request = copy.deepcopy(body)
+    request.pop("expected_source_package_sha256")
+    result, bundle_path = capture_verification(frozen_root, request, snapshots,
+                                               project_root=project_root)
+    bundle = json.loads(bundle_path.read_text())
+    try:
+        if (result["revision"] != pin["revision"]
+                or result["verification"]["subject_revision"] != pin["revision"]
+                or result["verification"]["source_package_sha256"] != pin["source_package_sha256"]
+                or _owner_snapshot_pin(DiskSet.load(frozen_root, project_root=project_root)) != pin):
+            raise ValueError("verified copy no longer matches pinned subject")
+        with target_lock(target):
+            checked_at = time.perf_counter()
+            if _owner_snapshot_pin(DiskSet.load(target, project_root=project_root)) != pin:
+                raise ValueError("stale live owner/source/backend/commit after pinned verification")
+            binding = dict(scope="exact_current_owner_snapshot", current_subject_checked=True,
+                           revision=pin["revision"], source_package_sha256=pin["source_package_sha256"],
+                           pin_sha256=sha(json.dumps(pin, sort_keys=True).encode()),
+                           initial_stock_lock_seconds=initial_lock_seconds,
+                           final_stock_lock_seconds=time.perf_counter()-checked_at,
+                           stock_receipt_installed=False, draft_promotion=False)
+            result["pinned_owner_verification"] = binding
+            bundle["pinned_owner_verification"] = binding
+            record = bundle_path.parent / bundle["verification_result"]["path"]
+            # verification_result paths are relative to the snapshot directory.
+            record.write_text(json.dumps(result, sort_keys=True))
+            bundle["verification_result"]["size"] = record.stat().st_size
+            bundle["verification_result"]["sha256"] = sha(record.read_bytes())
+            bundle_path.write_text(json.dumps(bundle, sort_keys=True, indent=2)+"\n")
+    except Exception as exc:
+        bundle["accepted"] = False
+        bundle["pinned_owner_failure"] = str(exc)
+        bundle_path.write_text(json.dumps(bundle, sort_keys=True, indent=2)+"\n")
+        status = bundle_path.parent / "status.json"
+        status.write_text(json.dumps(dict(accepted=False, revision=pin["revision"],
+            snapshot_verification_complete=True, current_subject_accepted=False, error=str(exc)),indent=2)+"\n")
+        raise
+    return result, bundle_path
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", required=True)
     parser.add_argument("--request", type=Path, required=True)
     parser.add_argument("--snapshots", type=Path, required=True)
     parser.add_argument("--result", type=Path, required=True)
+    parser.add_argument("--pinned-owner", action="store_true",
+                        help="Verify an exact accepted owner copy; recheck the live subject afterward")
     args = parser.parse_args()
     target = (PROJECT_ROOT / "targets" / args.target).resolve()
     if target.parent != (PROJECT_ROOT / "targets").resolve():
         parser.error("target must name a canonical target directory")
-    result, bundle = capture_verification(
-        target, json.loads(args.request.read_text()), args.snapshots
-    )
+    capture = capture_pinned_verification if args.pinned_owner else capture_verification
+    result, bundle = capture(target, json.loads(args.request.read_text()), args.snapshots)
     args.result.write_text(json.dumps(result, indent=2) + "\n")
     print(
         json.dumps(

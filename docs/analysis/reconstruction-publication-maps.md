@@ -26,6 +26,23 @@ verification, not another accepted-facts owner. It runs the ordinary journal,
 regeneration, native/vasm, placement and re-decode checks without a skip flag.
 No emulator run is implied. The member-only receipt remains insufficient.
 
+For a frozen **already accepted** source checkpoint, `--pinned-owner` is an
+opt-in alternative. Also supply `expected_source_package_sha256` in the private
+request. Under the live owner lock it checks the revision/package and referenced
+facts, then uses the existing owner-copy routine. The normal full-media verifier
+locks that private copy, allowing live read-only catalog requests. It checks the
+same live subject, backend/settings, loaded implementation and framework commit
+again before accepting the retained bundle. Changed inputs leave a diagnosable,
+nonaccepted bundle; there is no draft restaging, projection or promotion.
+The returned proof identifies the exact current subject but installs no receipt
+in the stock owner store. It does not change the existing review/accept policy,
+and a member receipt still cannot supply disk proof. The default stock verifier
+continues to hold its normal live-owner lock. Keep analysis read-only during a
+publication gate; concurrent accepted edits deliberately make the pinned result
+stale. See `tests/test_pinned_owner_verification.py` for concurrency and refusal
+controls. Measure useful work and query completion during the actual source
+gate rather than repeating native analysis for a timing trial.
+
 The report reads hash-bound snapshots without invoking an analyzer. Its four
 byte categories use deterministic precedence: packaged assets, accepted authored
 record layout, other accepted ownership, unclassified. Overlapping native data

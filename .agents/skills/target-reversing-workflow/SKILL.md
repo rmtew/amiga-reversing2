@@ -147,6 +147,15 @@ new batch. Keep failures attached to their failed batch and last verified baseli
   deterministic regeneration, native/vasm identity, every required assembled
   placement and independent re-decode. Its same-revision member receipt need not
   be duplicated by another member-only gate unless a distinct decision needs it.
+- To keep read-only discovery available during the final gate, the existing
+  `reconstruction_snapshot --pinned-owner` can freeze an exact accepted owner
+  under a short lock, run canonical full-media verification on its private copy,
+  and recheck the live revision/package, facts and tool/commit identities. Pin
+  `expected_source_package_sha256` as well as the revision. No second projection
+  or draft promotion occurs; no stock review receipt is installed. A stale live
+  subject leaves a failed, diagnosable acceptance result. Keep the live facts
+  read-only and record actual overlap; do not promise query concurrency through
+  the default stock verifier. See the existing static-map flow for the contract.
 - Hash-authenticated member mode permits scoped source work and member proof;
   it does not authenticate physical placements or whole-disk equality. Missing
   original media remains an explicit disk-proof limit. For other target kinds,
@@ -233,7 +242,7 @@ dependent native catalog, and `draft_promote` still refuses.
 | --- | --- | --- |
 | Analyst | Read-only resident discovery and private collection; one final checked apply; opt-in immutable drafts | Same-owner mutations serialize. Draft queries expose authored metadata, not newly admitted native facts. |
 | Source reviewer / reporter | Pinned exports, retained native snapshots or draft metadata | Identify that revision and evidence class; mutable live files are not a snapshot. Existing progress tools need no assembly rerun. |
-| Renderer / verifier | Private draft snapshot jobs can release the stock lock while working | Pin parent, draft, candidate/package and inputs. Normal current-owner `verify` still holds its lock; private success never promotes itself. |
+| Renderer / verifier | Private draft snapshot jobs can release the stock lock while working | Pin parent, draft, candidate/package and inputs. Normal current-owner `verify` still holds its lock. An exact accepted-owner copy can verify off that lock with final live-subject checks; a changed draft never promotes itself. |
 | Runtime investigator | Qualified original/checkpoint suffixes in fresh processes; bounded session-group preparation reuse | Follow the runtime skill. Groups are sequential, not a qualified parallel scheduler or HTTP artifact facade. |
 
 Queries alongside one draft worker are distinct from multiple native workers or

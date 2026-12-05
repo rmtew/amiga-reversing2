@@ -1023,8 +1023,8 @@
     },
     {
       "path": "amiga_reversing/tools/reconstruction_snapshot.py",
-      "size": 9555,
-      "sha256": "c57400f5542fa28bafa59e6a68f9c010297e5abdb71fd0ef2337582e3d8c1324"
+      "size": 16296,
+      "sha256": "34cf21e5e6dd7113e030a8134b58aefca032fdb9eeff380743cd011531dfeb5d"
     },
     {
       "path": "amiga_reversing/tools/reconstruction_source_index.py",
@@ -3320,6 +3320,11 @@
       "path": "tests/test_native_phase_profiles.py",
       "size": 2967,
       "sha256": "f007abbbac189cf38118cb9516029914d04e45726e9fc719bd86826b970ed378"
+    },
+    {
+      "path": "tests/test_pinned_owner_verification.py",
+      "size": 5622,
+      "sha256": "eed5a74b0f8ffc1d2c5097534d583eb0d0ecf7e33c6c50f893c3555b8a8806a9"
     },
     {
       "path": "tests/test_projection_evidence_observer.py",
