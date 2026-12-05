@@ -1026,6 +1026,19 @@ def _prepare_member_interpretation(owner, member, body, *, artifact=None, source
                 "scoped string seed requires one complete NUL-terminated ASCII span"
             )
     from .disk_set import file_at
+    initial_record_layout = None
+    if command == "range.data_block.layout.create" and "record" in (body.get("parameters") or {}):
+        # A single inspected creation may compose the two existing journal
+        # operations. This is not a context for an arbitrary future owner.
+        selected = inspected.get("selection_rows", rows)
+        if ([kind for kind, _ in actions] != ["create_manual_data_block_layout", "declare_manual_record_array"]
+                or any(row.get("active_data_block_layout") is not None for row in selected)):
+            raise ValueError("initial record requires exactly one new inspected owner and binding")
+        initial_record_layout = {**actions[0][1]["data_block_layout"], "elements": []}
+        if (initial_record_layout["hunk"] != 0
+                or initial_record_layout["source_start"] != selected[0]["start_offset"]
+                or initial_record_layout["source_end"] != selected[-1]["end_offset"]):
+            raise ValueError("initial record owner must match the exact inspected source span")
     for kind, payload in actions:
         if command == "row.seed.code":
             seed = payload.get("seed", {})
@@ -1060,9 +1073,9 @@ def _prepare_member_interpretation(owner, member, body, *, artifact=None, source
                 validate_record_array,
             )
             selected = inspected.get("selection_rows", rows)
-            layout = selected[0].get("active_data_block_layout")
+            layout = initial_record_layout or selected[0].get("active_data_block_layout")
             element, record = payload["data_block_element"], payload["custom_struct"]
-            if (command != "range.data_block.records.declare" or not layout
+            if ((command != "range.data_block.records.declare" and initial_record_layout is None) or not layout
                     or element["layout_id"] != layout["layout_id"]
                     or not bias <= layout["source_start"] < layout["source_end"] <= bias + owner.members[member]["size"]
                     or element["offset"] != selected[0]["start_offset"] - layout["source_start"]

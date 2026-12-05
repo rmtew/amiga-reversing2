@@ -1297,10 +1297,27 @@ def listing_range_catalog_manual_payload(
     if action.get("action") == "add_review_note":
         return [("add_review_note", {"note": _range_review_note_payload(rows_list, params)})]
     if action.get("action") == "create_manual_data_block_layout":
-        return [
-            ("create_manual_data_block_layout", {"data_block_layout": _data_block_layout_payload(subrange_rows, params)})
-            for subrange_rows in _range_action_subrange_rows(action, rows_list)
-        ]
+        selected_ranges = _range_action_subrange_rows(action, rows_list)
+        if "record" not in user_params:
+            return [("create_manual_data_block_layout", {
+                "data_block_layout": _data_block_layout_payload(selected, params)})
+                for selected in selected_ranges]
+        if (set(user_params) - {"name", "role", "default_unit", "record"}
+                or len(selected_ranges) != 1
+                or len(selected_ranges[0]) != len(rows_list)
+                or any(_active_data_block_layout(row) is not None for row in rows_list)):
+            raise ValueError("initial record requires one complete unowned data selection")
+        record_params = user_params["record"]
+        if (not isinstance(record_params, Mapping)
+                or set(record_params) - set(_record_array_parameter_schema()["properties"])
+                or "extend_fields" in record_params):
+            raise ValueError("initial record requires an explicit new record shape")
+        # Reuse ordinary declaration's parameter checks without manufacturing
+        # native context. The owner is derived from these inspected bytes only.
+        selected = selected_ranges[0]
+        layout = _data_block_layout_payload(selected, params)
+        payloads = _record_array_payload(selected, record_params, {**layout, "elements": []})
+        return [("create_manual_data_block_layout", {"data_block_layout": layout}), *payloads]
     if action.get("action") == "declare_manual_record_list":
         from .record_lists import (
             record_list_plan,
@@ -1348,49 +1365,10 @@ def listing_range_catalog_manual_payload(
         if len(subranges) != 1:
             raise ValueError("record declaration requires one contiguous existing data owner")
         selected = subranges[0]
-        allowed = {"record_type", "record_size", "record_count", "record_stride", "fields", "field_presentation", "extend_fields"}
-        if set(user_params) - allowed:
-            raise ValueError("record declaration accepts only an explicit type, shape and flat fields")
-        if "field_presentation" in params and params["field_presentation"] is not True:
-            raise ValueError("record field presentation accepts only explicit true")
-        if "extend_fields" in params and params["extend_fields"] is not True:
-            raise ValueError("record field extension accepts only explicit true")
-        if not isinstance(params.get("fields"), list | tuple) or any(
-            not isinstance(f, Mapping) or set(f) - {"name", "type", "offset", "size", "value_kind",
-                    "pointer_address_domain", "pointer_symbol_group"}
-            for f in params["fields"]
-        ):
-            raise ValueError("record declaration requires flat scalar or ABS32 address field definitions")
-        context = _data_block_element_context(selected)
         owner = _active_data_block_layout(selected[0])
         if owner is None:
             raise ValueError("record declaration requires an existing bounded data owner")
-        context.update(offset=selected[0]["start_offset"] - owner["source_start"],
-                       width=selected[-1]["end_offset"] - selected[0]["start_offset"])
-        from .record_arrays import record_shape, validate_record_array
-        # Validate the complete field contract before the general type codec
-        # normalizes it; malformed optional semantics must not be dropped.
-        record = record_shape({"name": params.get("record_type"),
-            "size": params.get("record_size"), "fields": params.get("fields")})
-        record = record_shape(_custom_struct_payload(record))
-        element = _data_block_element_type_binding_payload(selected, {
-            **context, "kind": "array", "array_count": params.get("record_count"),
-            "array_stride": params.get("record_stride"), "binding_kind": "custom_struct",
-            "type_id": record["name"]})
-        element["type_binding"]["record_contract"] = record
-        if params.get("field_presentation") is True:
-            element["type_binding"]["record_field_presentation"] = True
-            element["type_binding"]["record_preserve_scalar_names"] = True
-            element["type_binding"]["record_preserve_compatible_scalar_names"] = True
-            element["type_binding"]["record_preserve_runtime_scalar_names"] = True
-        if params.get('extend_fields') is True:
-            from .record_arrays import extend_record_array
-            element, prior = extend_record_array(element, record, owner)
-            return [('extend_manual_record_array', {
-                'custom_struct': record, 'data_block_element': element, 'prior_binding': prior})]
-        validate_record_array(element, record, owner)
-        return [("declare_manual_record_array", {
-            "custom_struct": record, "data_block_element": element})]
+        return _record_array_payload(selected, params, owner, user_params=user_params)
     if action.get("action") == "set_manual_data_block_element":
         return [
             (
@@ -1912,6 +1890,71 @@ def _data_block_element_type_clear_parameters(defaults: Mapping[str, object]) ->
     return params
 
 
+def _record_array_payload(selected, params, owner, *, user_params=None):
+    allowed = {"record_type", "record_size", "record_count", "record_stride", "fields", "field_presentation", "extend_fields"}
+    if set(params if user_params is None else user_params) - allowed:
+        raise ValueError("record declaration accepts only an explicit type, shape and flat fields")
+    if "field_presentation" in params and params["field_presentation"] is not True:
+        raise ValueError("record field presentation accepts only explicit true")
+    if "extend_fields" in params and params["extend_fields"] is not True:
+        raise ValueError("record field extension accepts only explicit true")
+    if not isinstance(params.get("fields"), list | tuple) or any(
+        not isinstance(f, Mapping) or set(f) - {"name", "type", "offset", "size", "value_kind",
+                "pointer_address_domain", "pointer_symbol_group"}
+        for f in params["fields"]
+    ):
+        raise ValueError("record declaration requires flat scalar or ABS32 address field definitions")
+    context = _data_block_element_context(selected)
+    context.update(layout_id=owner["layout_id"], offset=selected[0]["start_offset"] - owner["source_start"],
+                   width=selected[-1]["end_offset"] - selected[0]["start_offset"])
+    from .record_arrays import record_shape, validate_record_array
+    # Validate the complete field contract before the general type codec
+    # normalizes it; malformed optional semantics must not be dropped.
+    record = record_shape({"name": params.get("record_type"),
+        "size": params.get("record_size"), "fields": params.get("fields")})
+    record = record_shape(_custom_struct_payload(record))
+    element = _data_block_element_type_binding_payload(selected, {
+        **context, "kind": "array", "array_count": params.get("record_count"),
+        "array_stride": params.get("record_stride"), "binding_kind": "custom_struct",
+        "type_id": record["name"]})
+    element["type_binding"]["record_contract"] = record
+    if params.get("field_presentation") is True:
+        element["type_binding"]["record_field_presentation"] = True
+        element["type_binding"]["record_preserve_scalar_names"] = True
+        element["type_binding"]["record_preserve_compatible_scalar_names"] = True
+        element["type_binding"]["record_preserve_runtime_scalar_names"] = True
+    if params.get('extend_fields') is True:
+        from .record_arrays import extend_record_array
+        element, prior = extend_record_array(element, record, owner)
+        return [('extend_manual_record_array', {
+            'custom_struct': record, 'data_block_element': element, 'prior_binding': prior})]
+    validate_record_array(element, record, owner)
+    return [("declare_manual_record_array", {
+        "custom_struct": record, "data_block_element": element})]
+
+
+def _record_array_parameter_schema() -> dict[str, object]:
+    return {"type": "object", "properties": {
+                "record_type": {"type": "string"},
+                "record_size": {"type": "integer", "minimum": 1},
+                "record_count": {"type": "integer", "minimum": 1},
+                "record_stride": {"type": "integer", "minimum": 1},
+                "field_presentation": {"type": "boolean", "enum": [True]},
+                "extend_fields": {"type": "boolean", "enum": [True]},
+                "fields": {"type": "array", "minItems": 1, "items": {
+                    "type": "object", "properties": {
+                        "name": {"type": "string"}, "type": {"type": "string"},
+                        "offset": {"type": "integer", "minimum": 0},
+                        "size": {"type": "integer", "minimum": 1},
+                        "value_kind": {"type": "string", "enum": ["scalar", "target_pointer"]},
+                        "pointer_address_domain": {"type": "string", "enum": ["mapped_source", "runtime_only"]},
+                        "pointer_symbol_group": {"type": "string", "minLength": 1, "maxLength": 63}},
+                    "required": ["name", "type", "offset", "size"],
+                    "additionalProperties": False}}},
+             "required": ["record_type", "record_size", "record_count", "record_stride", "fields"],
+             "additionalProperties": False}
+
+
 def _range_data_block_element_actions(
     context: Mapping[str, object],
     rows: list[Mapping[str, object]],
@@ -1935,25 +1978,7 @@ def _range_data_block_element_actions(
         _range_data_block_element_action(
             "range.data_block.records.declare", "Declare bounded record array",
             "declare_manual_record_array", context, rows, defaults,
-            {"type": "object", "properties": {
-                "record_type": {"type": "string"},
-                "record_size": {"type": "integer", "minimum": 1},
-                "record_count": {"type": "integer", "minimum": 1},
-                "record_stride": {"type": "integer", "minimum": 1},
-                "field_presentation": {"type": "boolean", "enum": [True]},
-                "extend_fields": {"type": "boolean", "enum": [True]},
-                "fields": {"type": "array", "minItems": 1, "items": {
-                    "type": "object", "properties": {
-                        "name": {"type": "string"}, "type": {"type": "string"},
-                        "offset": {"type": "integer", "minimum": 0},
-                        "size": {"type": "integer", "minimum": 1},
-                        "value_kind": {"type": "string", "enum": ["scalar", "target_pointer"]},
-                        "pointer_address_domain": {"type": "string", "enum": ["mapped_source", "runtime_only"]},
-                        "pointer_symbol_group": {"type": "string", "minLength": 1, "maxLength": 63}},
-                    "required": ["name", "type", "offset", "size"],
-                    "additionalProperties": False}}},
-             "required": ["record_type", "record_size", "record_count", "record_stride", "fields"],
-             "additionalProperties": False}),
+            _record_array_parameter_schema()),
         _range_data_block_element_action(
             "range.data_block.element.set",
             "Set data-block element",
@@ -2041,6 +2066,9 @@ def _range_data_block_layout_action(context: Mapping[str, object], rows: list[Ma
         {"default_unit": "byte"},
         _data_block_layout_parameter_schema(),
     )
+    initial_schema = _record_array_parameter_schema()
+    initial_schema["properties"].pop("extend_fields")
+    action["parameter_schema"]["properties"]["record"] = initial_schema
     # A layout describes bytes, not presentation rows.  Labels are zero-width
     # rows, so selected data rows on either side of one form a single record.
     subranges = _contiguous_data_layout_subranges(eligible)

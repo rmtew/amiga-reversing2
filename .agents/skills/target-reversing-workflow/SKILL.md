@@ -63,6 +63,11 @@ preparation is not a verification receipt.
    merely to checkpoint this collection. A proposal depending on an unapplied
    owner/type is explicitly pending, not a context you may manufacture. Continue
    independent discovery and carry that proposal forward when practical.
+   When a new data owner and its initial fixed-stride records are already proved
+   on the same unowned span, use the optional `record` on range layout creation
+   ([checked composition](../../../docs/analysis/scoped-initial-record-array.md)).
+   It validates both existing journal actions in the final transaction; it does
+   not manufacture a context for later dependent edits or replace existing owners.
 5. **Freeze, then apply once.** At the coherent review boundary, run the cheap
    prechecks and submit all compatible facts through one `interpret_batch` at the
    inspected revision. A dependency transition is exceptional: only if a newly

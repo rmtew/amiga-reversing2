@@ -148,8 +148,8 @@
     },
     {
       "path": "amiga_reversing/disasm/disk_set_state.py",
-      "size": 84434,
-      "sha256": "7dd08dfc1d4a273aa33e09ced795de4d5e4b8c920f5bfe9eb1c67e4f2f7ac7d7"
+      "size": 85545,
+      "sha256": "f703b220bc20f0005e141fe7e95acb850c6a1a0f7bd4e2ac8ff31d8df762899d"
     },
     {
       "path": "amiga_reversing/disasm/effective_metadata.py",
@@ -303,8 +303,8 @@
     },
     {
       "path": "amiga_reversing/disasm/manual_action_catalog.py",
-      "size": 321053,
-      "sha256": "651915ec21d92ba745f9083bfeff58f673211861ac88d06560709761a88d5f81"
+      "size": 322617,
+      "sha256": "0f0ab7c2dbc77bfec6115b83c88d3319f210a2b8dbd8658a78c4f336ffc41bea"
     },
     {
       "path": "amiga_reversing/disasm/manual_actions.py",
