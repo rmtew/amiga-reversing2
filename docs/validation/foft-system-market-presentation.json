@@ -1,0 +1,715 @@
+{
+  "schema": "foft-system-market-presentation/v1",
+  "analysis_preimage_commit": "8bb919b191bae29c98e70480f5c84f9f25a97644",
+  "target_preimage_commit": "3ba46c6e504c3e99ae94f8ea26d4039c3f576ee1",
+  "source": {
+    "prior_revision": "0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2",
+    "revision": "cff7fb18163da60f54059defc358ba1da165c5e2f25a526f7e93e49399938f5c",
+    "source_package_sha256": "796781778d1bb1d4a12e424d55a5af49b7193c7d30018af72f6bf8cd6fdf8783",
+    "main_source_sha256": "15c26506ce1814e3eb4745772519f9c367a9a0e80e3c2b03563a4ef54be235f7",
+    "new_record_bindings": 2,
+    "new_types": 1,
+    "commodity_fields_per_vector": 24,
+    "word_fields": 48,
+    "structured_record_bytes": 96,
+    "bounded_display_bytes": 156,
+    "display_rows": 24,
+    "display_sentinel_words": 6,
+    "explicit_label_renames": 46,
+    "purpose_comments": 1,
+    "new_code_admissions": 0,
+    "new_manual_address_references": 0,
+    "instructions": 31584,
+    "instruction_operands_unchanged_after_checked_symbol_mapping": true,
+    "unchanged_incbins": 37,
+    "other_member_sources_unchanged": true,
+    "prior_state_and_journal_prefixes_preserved": true,
+    "unchanged_primitive_grids": [
+      "standardMarketPrices",
+      "cargoQuantityStorage",
+      "standardMarketPriceParameters"
+    ],
+    "changed_metadata_keys": [
+      "absolute_code_labels",
+      "custom_structs",
+      "data_block_layouts",
+      "entry_comments",
+      "seeded_entities"
+    ],
+    "new_display_owners_are_custom_records": false,
+    "display_lists_retaining_imported_byte_packing": [
+      "metals",
+      "arms",
+      "agricultural"
+    ],
+    "default_word_owner_does_not_override_inherited_byte_presentation": true,
+    "new_bounded_display_owners": 6
+  },
+  "actions": 55,
+  "contracts": {
+    "revision": "0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2",
+    "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "categories": [
+      {
+        "category": "metals",
+        "base_offset": 0,
+        "items": [
+          {
+            "index": 0,
+            "field": "ferrousMetals",
+            "text": "1 Ferrous Metals",
+            "text_source": 212228,
+            "display_record_source": 212308,
+            "display_xy": [
+              26,
+              63
+            ],
+            "price_offset": 0
+          },
+          {
+            "index": 1,
+            "field": "alloys",
+            "text": "2 Alloys",
+            "text_source": 212250,
+            "display_record_source": 212314,
+            "display_xy": [
+              26,
+              72
+            ],
+            "price_offset": 2
+          },
+          {
+            "index": 2,
+            "field": "nonFerrousMetals",
+            "text": "3 Non Ferrous",
+            "text_source": 212264,
+            "display_record_source": 212320,
+            "display_xy": [
+              26,
+              81
+            ],
+            "price_offset": 4
+          },
+          {
+            "index": 3,
+            "field": "gold",
+            "text": "4 Gold",
+            "text_source": 212282,
+            "display_record_source": 212326,
+            "display_xy": [
+              26,
+              90
+            ],
+            "price_offset": 6
+          },
+          {
+            "index": 4,
+            "field": "silver",
+            "text": "5 Silver",
+            "text_source": 212294,
+            "display_record_source": 212332,
+            "display_xy": [
+              26,
+              99
+            ],
+            "price_offset": 8
+          }
+        ],
+        "sentinel_source": 212338
+      },
+      {
+        "category": "arms",
+        "base_offset": 10,
+        "items": [
+          {
+            "index": 5,
+            "field": "smallArms",
+            "text": "1 Small Arms",
+            "text_source": 212350,
+            "display_record_source": 212428,
+            "display_xy": [
+              27,
+              63
+            ],
+            "price_offset": 10
+          },
+          {
+            "index": 6,
+            "field": "heavyWeapons",
+            "text": "2 Heavy Weapons",
+            "text_source": 212368,
+            "display_record_source": 212434,
+            "display_xy": [
+              27,
+              72
+            ],
+            "price_offset": 12
+          },
+          {
+            "index": 7,
+            "field": "supportSystems",
+            "text": "3 Support Systems",
+            "text_source": 212388,
+            "display_record_source": 212440,
+            "display_xy": [
+              27,
+              81
+            ],
+            "price_offset": 14
+          },
+          {
+            "index": 8,
+            "field": "ammunition",
+            "text": "4 Ammunition",
+            "text_source": 212410,
+            "display_record_source": 212446,
+            "display_xy": [
+              27,
+              90
+            ],
+            "price_offset": 16
+          }
+        ],
+        "sentinel_source": 212452
+      },
+      {
+        "category": "agricultural",
+        "base_offset": 18,
+        "items": [
+          {
+            "index": 9,
+            "field": "foodstuffs",
+            "text": "1 Foodstuffs",
+            "text_source": 212478,
+            "display_record_source": 212536,
+            "display_xy": [
+              22,
+              63
+            ],
+            "price_offset": 18
+          },
+          {
+            "index": 10,
+            "field": "textiles",
+            "text": "2 Textiles",
+            "text_source": 212496,
+            "display_record_source": 212542,
+            "display_xy": [
+              22,
+              72
+            ],
+            "price_offset": 20
+          },
+          {
+            "index": 11,
+            "field": "grain",
+            "text": "3 Grain",
+            "text_source": 212512,
+            "display_record_source": 212548,
+            "display_xy": [
+              22,
+              81
+            ],
+            "price_offset": 22
+          },
+          {
+            "index": 12,
+            "field": "tools",
+            "text": "4 Tools",
+            "text_source": 212524,
+            "display_record_source": 212554,
+            "display_xy": [
+              22,
+              90
+            ],
+            "price_offset": 24
+          }
+        ],
+        "sentinel_source": 212560
+      },
+      {
+        "category": "manufactured",
+        "base_offset": 26,
+        "items": [
+          {
+            "index": 13,
+            "field": "electricalGoods",
+            "text": "1 Electrical Goods",
+            "text_source": 212586,
+            "display_record_source": 212672,
+            "display_xy": [
+              28,
+              63
+            ],
+            "price_offset": 26
+          },
+          {
+            "index": 14,
+            "field": "heavyPlant",
+            "text": "2 Heavy Plant",
+            "text_source": 212610,
+            "display_record_source": 212678,
+            "display_xy": [
+              28,
+              72
+            ],
+            "price_offset": 28
+          },
+          {
+            "index": 15,
+            "field": "lowTechGoods",
+            "text": "3 Low Tech Goods",
+            "text_source": 212628,
+            "display_record_source": 212684,
+            "display_xy": [
+              28,
+              81
+            ],
+            "price_offset": 30
+          },
+          {
+            "index": 16,
+            "field": "highTechGoods",
+            "text": "4 High Tech Goods",
+            "text_source": 212650,
+            "display_record_source": 212690,
+            "display_xy": [
+              28,
+              90
+            ],
+            "price_offset": 32
+          }
+        ],
+        "sentinel_source": 212696
+      },
+      {
+        "category": "luxury",
+        "base_offset": 34,
+        "items": [
+          {
+            "index": 17,
+            "field": "winesAndSpirits",
+            "text": "1 Wines & Spirits",
+            "text_source": 212818,
+            "display_record_source": 212878,
+            "display_xy": [
+              26,
+              63
+            ],
+            "price_offset": 34
+          },
+          {
+            "index": 18,
+            "field": "gems",
+            "text": "2 Gems",
+            "text_source": 212840,
+            "display_record_source": 212884,
+            "display_xy": [
+              26,
+              72
+            ],
+            "price_offset": 36
+          },
+          {
+            "index": 19,
+            "field": "jewelry",
+            "text": "3 Jewelry",
+            "text_source": 212852,
+            "display_record_source": 212890,
+            "display_xy": [
+              26,
+              81
+            ],
+            "price_offset": 38
+          },
+          {
+            "index": 20,
+            "field": "furs",
+            "text": "4 Furs",
+            "text_source": 212866,
+            "display_record_source": 212896,
+            "display_xy": [
+              26,
+              90
+            ],
+            "price_offset": 40
+          }
+        ],
+        "sentinel_source": 212902
+      },
+      {
+        "category": "drugs",
+        "base_offset": 42,
+        "items": [
+          {
+            "index": 21,
+            "field": "drugs",
+            "text": "1 Drugs",
+            "text_source": 212718,
+            "display_record_source": 212780,
+            "display_xy": [
+              30,
+              63
+            ],
+            "price_offset": 42
+          },
+          {
+            "index": 22,
+            "field": "surgicalEquipment",
+            "text": "2 Surgical Equipment",
+            "text_source": 212730,
+            "display_record_source": 212786,
+            "display_xy": [
+              30,
+              72
+            ],
+            "price_offset": 44
+          },
+          {
+            "index": 23,
+            "field": "transplantOrgans",
+            "text": "3 Transplant Organs",
+            "text_source": 212756,
+            "display_record_source": 212792,
+            "display_xy": [
+              30,
+              81
+            ],
+            "price_offset": 46
+          }
+        ],
+        "sentinel_source": 212798
+      }
+    ],
+    "absolute_reads": [
+      {
+        "source_offset": 193188,
+        "runtime_address": 195236,
+        "compare": 5,
+        "address": 14,
+        "width": 2
+      },
+      {
+        "source_offset": 193230,
+        "runtime_address": 195278,
+        "compare": 4,
+        "address": 14,
+        "width": 2
+      },
+      {
+        "source_offset": 193278,
+        "runtime_address": 195326,
+        "compare": 4,
+        "address": 14,
+        "width": 2
+      }
+    ],
+    "vector_fields": [
+      "ferrousMetals",
+      "alloys",
+      "nonFerrousMetals",
+      "gold",
+      "silver",
+      "smallArms",
+      "heavyWeapons",
+      "supportSystems",
+      "ammunition",
+      "foodstuffs",
+      "textiles",
+      "grain",
+      "tools",
+      "electricalGoods",
+      "heavyPlant",
+      "lowTechGoods",
+      "highTechGoods",
+      "winesAndSpirits",
+      "gems",
+      "jewelry",
+      "furs",
+      "drugs",
+      "surgicalEquipment",
+      "transplantOrgans"
+    ],
+    "source_contracts": "category key offset=4+2*i; selected slot=base+keyOffset-4; account display uses the same WORD byte offsets; normal source path, not a runtime witness",
+    "reset_copy": {
+      "source_start": 79140,
+      "destination_start": 318150,
+      "bytes": 4178,
+      "vectors": [
+        {
+          "owner": "tradeAccountBase",
+          "live_source": 319272,
+          "template_source": 80262,
+          "bytes": 48,
+          "all_template_words_zero": true
+        },
+        {
+          "owner": "standardMarketStock",
+          "live_source": 319330,
+          "template_source": 80320,
+          "bytes": 48,
+          "all_template_words_zero": true
+        },
+        {
+          "owner": "standardMarketReferenceLevels",
+          "live_source": 319380,
+          "template_source": 80370,
+          "bytes": 48,
+          "all_template_words_zero": true
+        },
+        {
+          "owner": "cargoQuantityStorage",
+          "live_source": 319430,
+          "template_source": 80420,
+          "bytes": 48,
+          "all_template_words_zero": true
+        }
+      ],
+      "scope": "direct template-copy effect only; subsequent helpers and aliases are separate"
+    }
+  },
+  "progress": {
+    "before_revision": "0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2",
+    "after_revision": "cff7fb18163da60f54059defc358ba1da165c5e2f25a526f7e93e49399938f5c",
+    "members": {
+      "boot": {
+        "payload.unclassified_intervals": {
+          "before": 6,
+          "after": 6,
+          "delta": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 2472,
+          "after": 2472,
+          "delta": 0
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 133,
+          "after": 133,
+          "delta": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        "labels.generic": {
+          "before": 60,
+          "after": 60,
+          "delta": 0
+        },
+        "typed.resolved": {
+          "before": 10,
+          "after": 10,
+          "delta": 0
+        },
+        "typed.unresolved": {
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        }
+      },
+      "main": {
+        "payload.unclassified_intervals": {
+          "before": 218,
+          "after": 218,
+          "delta": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 13890,
+          "after": 13890,
+          "delta": 0
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 7478,
+          "after": 7478,
+          "delta": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 12,
+          "after": 12,
+          "delta": 0
+        },
+        "labels.generic": {
+          "before": 1531,
+          "after": 1485,
+          "delta": -46
+        },
+        "typed.resolved": {
+          "before": 6872,
+          "after": 6974,
+          "delta": 102
+        },
+        "typed.unresolved": {
+          "before": 212,
+          "after": 212,
+          "delta": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 44054,
+          "after": 44150,
+          "delta": 96
+        }
+      },
+      "music-5": {
+        "payload.unclassified_intervals": {
+          "before": 12,
+          "after": 12,
+          "delta": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 623,
+          "after": 623,
+          "delta": 0
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 148,
+          "after": 148,
+          "delta": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 4,
+          "after": 4,
+          "delta": 0
+        },
+        "labels.generic": {
+          "before": 56,
+          "after": 56,
+          "delta": 0
+        },
+        "typed.resolved": {
+          "before": 218,
+          "after": 218,
+          "delta": 0
+        },
+        "typed.unresolved": {
+          "before": 3,
+          "after": 3,
+          "delta": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 2628,
+          "after": 2628,
+          "delta": 0
+        }
+      }
+    },
+    "full_report_identity_comparison": {
+      "comparable": false,
+      "reasons": [
+        "changed identity: analysis_implementation_sha256"
+      ]
+    },
+    "unchanged_common_framework_manifest_records": true,
+    "framework_manifest_difference": {
+      "changed": [],
+      "added": [
+        "amiga_reversing/disasm/reconstruction_index.py",
+        "amiga_reversing/tools/reconstruction_source_index.py",
+        "tests/test_reconstruction_index.py",
+        "tools/check_reconstruction_viewer.mjs"
+      ],
+      "removed": []
+    },
+    "native_backend_and_metric_definitions_unchanged": true,
+    "counts_are_not_completion_or_reviewed_byte_measure": true,
+    "unclassified_intervals_exactly_unchanged": true
+  },
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "cff7fb18163da60f54059defc358ba1da165c5e2f25a526f7e93e49399938f5c",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "load_address": 2048,
+        "entrypoint": 2048,
+        "code_start_offset": 0,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "796781778d1bb1d4a12e424d55a5af49b7193c7d30018af72f6bf8cd6fdf8783",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "d0a895e4bd7f49df3792ff38d0286bcd8ad8644532dc5ed72ec8a8ff42d52db0"
+  },
+  "disk_proof": {
+    "complete": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "whole_original_ipf_exact": true,
+    "deterministic_regeneration": {
+      "main": true,
+      "boot": true,
+      "music-5": true
+    },
+    "unchanged_assets": 37
+  },
+  "tests": {
+    "configured_record_suites_passed": 55,
+    "configured_record_list_suite_passed": 38,
+    "initial_fixture_setup_failures": 37,
+    "fixture_setup_reason": "Test fixture project lacked backend DLL; rerun with existing process-scoped test-harness backend root passed.",
+    "cheap_catalog_shape_refusal_before_mutation": true,
+    "known_baselines_not_rerun": [
+      "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+      "test_raw_address_producer_arithmetic_partial_copy_and_join"
+    ]
+  },
+  "timing": {
+    "read_only_collection_wall_seconds": 875.1560921669006,
+    "checked_apply_wall_seconds": 582.87872040199,
+    "action_preflight_seconds": 31.93960968698957,
+    "changed_projection_seconds": 480.0483834320039,
+    "candidate_assembly_seconds": 1.8878074240055867,
+    "pre_edit_preparation_reused": true,
+    "pre_edit_preparation_seconds": 1.0180228855460882e-06,
+    "final_independent_gate_seconds": 583.4364261679875,
+    "static_report_seconds": 5.253337802016176,
+    "candidate_native_control_read_proof_cpu_seconds": 273.057777,
+    "candidate_native_control_read_proof_passes": 3,
+    "cpu_counters_are_nested_not_additive": true,
+    "documentation_and_source_review_overlapped_validation": true,
+    "checked_target_mutations": 1,
+    "failed_target_apply_retries": 0,
+    "intermediate_projections": 0
+  },
+  "limits": [
+    "No new runtime or visible/audible-output observation.",
+    "Price/cargo/parameter named scalar grids are retained; only unnamed reference/stock grids gained shared record bindings.",
+    "Six bounded display owners are not custom-record bindings; three retain inherited BYTE packing.",
+    "Shared attributes and later mutable aliases do not acquire global bounds/freshness.",
+    "Viewer and Pages snapshot remain unchanged and separately pinned."
+  ],
+  "fact_replay": {
+    "target_id": "amiga_raw_foft",
+    "revision": "cff7fb18163da60f54059defc358ba1da165c5e2f25a526f7e93e49399938f5c",
+    "changed_templates": [
+      "targets/amiga_raw_foft/analysis/main.manual_actions.jsonl",
+      "targets/amiga_raw_foft/manifest.json",
+      "targets/amiga_raw_foft/source-package-manifest.json"
+    ],
+    "fact_manifest_sha256": "8b79a033ef0e5fb1ae48b6206d10dc2a174fee8c3d1a34572c8921fb4d68ad4a",
+    "fresh_materialization_and_derived_checkpoints_exact": true
+  }
+}

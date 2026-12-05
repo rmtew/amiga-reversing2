@@ -1113,3 +1113,26 @@ native counts and the report's conservative implementation-identity break. The
 next useful static ownership boundary is the shared attribute tuple and its
 market/scenery readers, not another frame wait or an inferred global diameter
 bound. Unknown mutable aliases and visible effects remain separate live claims.
+
+
+### System attributes through commodity generation and price presentation
+
+The [connected standard-market pass](foft-system-market-presentation.md) joins
+the generated attribute offsets and panel-mask bits to all 24 ordinary commodity
+identities, reference generation, stock/pricing and six category display lists.
+Two 48-byte reference/stock owners now share StandardCommodityWordVector; the
+source uses its item-named fields in the real arithmetic and mask consumers.
+Forty internal/category/selection continuations and six bounded price-list roots
+now have evidence-backed names. No code entry was admitted and all 31,584 original
+instructions remain byte-exact.
+
+The three absolute WORD reads at addressE remain separate from A0+E law. The
+reset copy directly overwrites all four commodity vectors after market
+generation; later helpers remain separate. Price, cargo and parameter named
+scalar grids were preserved when cheap preflight rejected reinterpretation.
+Three category lists retain BYTE packing; their owners supply exact 156-byte
+combined bounds, not a falsely claimed mixed-record rendering. Their dependent
+triple/sentinel binding and a common attribute record are explicit next context
+questions. Shared mutable-state freshness and original gameplay effects remain
+unproved. The [receipt](../validation/foft-system-market-presentation.json) keeps
+paired native counts, one checked apply and one independent exact-media gate.
