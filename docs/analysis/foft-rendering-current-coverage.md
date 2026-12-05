@@ -1208,3 +1208,21 @@ projector's contract. Glyph `$91` tests only span-B plane1 through CMP.W after
 a LONG load, so the all-FFFF reference row selects it. Initial count/reference
 state supports 2..16 rows, not a global mutable count or IRQ/alias invariant.
 No runtime witness, code admission, callback closure or gameplay fix is claimed.
+
+### Missile, satellite and lost-ship model-to-draw bodies
+
+The [special-model pass](foft-special-model-renderers.md) follows three recognized
+state-model identities into their previously raw draw entries and the existing
+coefficient/scale/projection/polygon or clipped-point readers. Native discovery
+from the three inspected labels determines code boundaries; there is no forced
+range or closed writable callback set. The lost-ship branch orders separate
+face and 23-point passes, each rebuilding the shared projection input. Its XOR
+updates the saved orientation after the copy used by this invocation.
+
+Ten run bindings reuse existing face types for 52 records/566 bytes across the
+missile, satellite, lost-ship and already recognized meteorite streams; the
+point-loop counter is a distinct two-byte cell. Mixed record lengths, six
+meteorite trailing bytes, all previous types and the overview gaps/tail stay
+separate. Source classification is not a natural callback or visible-pixel
+witness. The [receipt](../validation/foft-special-model-renderers.json) carries
+actual native admission, comparable counts and independent exact disk proof.

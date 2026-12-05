@@ -1,0 +1,1156 @@
+{
+  "schema": "foft-special-model-renderers/v1",
+  "analysis_preimage_commit": "609a16ac87a175d826a35a353c7cba1e8e6c50b2",
+  "target_preimage_commit": "c6a16b70b8bf3476cef181b4f6ebfb01c74c50b2",
+  "framework_implementation_commit": "292856ef92f1a235fa2a6896394217a41c38ec72",
+  "source": {
+    "prior_revision": "3ce3c2fb9a8c41ad31728814e3a820dec63f31671098b59146cb4dc598dbd0d1",
+    "revision": "c2f9079a6c304b08f561881ad6d5481f9484c881043ea59db2b2781153ed10ce",
+    "source_package_sha256": "0fab53afa94589a5a3013f9d02c3c3a289ad96c04f0604b0c01ba0aaa07720ea",
+    "main_source_sha256": "270a4935732cfc3dc0045c164e3679a73e91b3c7666b2a032b7847f68c5492b6",
+    "commands": 30,
+    "journal_actions": 41,
+    "record_bindings": 11,
+    "new_types": 0,
+    "existing_types_reused": 4,
+    "face_records": 52,
+    "face_bytes": 566,
+    "counter_records": 1,
+    "counter_bytes": 2,
+    "structured_record_bytes": 568,
+    "word_fields": 284,
+    "explicit_label_renames": 12,
+    "rendered_authored_rename_names": 12,
+    "rendered_names": [
+      "DrawMissileModel",
+      "DrawSatelliteModel",
+      "DrawLostShipModel",
+      "missileModelOrientationWords",
+      "missileModelOrientation1",
+      "missileModelOrientation2",
+      "satelliteModelOrientationWords",
+      "satelliteModelOrientation1",
+      "satelliteModelOrientation2",
+      "missileModelFaces",
+      "satelliteModelInitialQuadFaces",
+      "meteoriteModelTriangleFaces"
+    ],
+    "new_source_helper_name": 1,
+    "purpose_comments": 3,
+    "new_code_entry_classifications": 3,
+    "new_code_bytes": 1656,
+    "new_instructions": 426,
+    "total_instructions": 32010,
+    "preexisting_instructions_unchanged_after_checked_symbol_mapping": true,
+    "unchanged_incbins": 37,
+    "other_member_sources_unchanged": true,
+    "prior_state_and_journal_prefixes_preserved": true,
+    "preexisting_layout_shapes_fields_and_provenance_unchanged": true,
+    "two_requested_orientation_layout_names_changed": true,
+    "all_preexisting_custom_types_unchanged": true,
+    "overview_gaps_and_unassigned_tail_untouched": true,
+    "meteorite_six_trailing_bytes_not_bound": true,
+    "changed_metadata_keys": [
+      "absolute_code_labels",
+      "data_block_layouts",
+      "entry_comments",
+      "seeded_code_entrypoints",
+      "seeded_code_labels",
+      "seeded_entities"
+    ],
+    "retained_native_exact_new_code_union_bytes": 1656,
+    "prior_accepted_code_withdrawn_bytes": 0,
+    "native_dispatch_and_face_pointer_sites_checked": [
+      {
+        "source_offset": 133472,
+        "target_offset": 62782,
+        "symbols": [
+          "ProjectViewCoordinateRecords"
+        ]
+      },
+      {
+        "source_offset": 145898,
+        "target_offset": 62782,
+        "symbols": [
+          "ProjectViewCoordinateRecords"
+        ]
+      },
+      {
+        "source_offset": 156682,
+        "target_offset": 62782,
+        "symbols": [
+          "ProjectViewCoordinateRecords"
+        ]
+      },
+      {
+        "source_offset": 156866,
+        "target_offset": 62782,
+        "symbols": [
+          "ProjectViewCoordinateRecords"
+        ]
+      },
+      {
+        "source_offset": 133488,
+        "target_offset": 102436,
+        "symbols": [
+          "DrawProjectedPolygonFaces"
+        ]
+      },
+      {
+        "source_offset": 145910,
+        "target_offset": 102436,
+        "symbols": [
+          "DrawProjectedPolygonFaces"
+        ]
+      },
+      {
+        "source_offset": 156694,
+        "target_offset": 102436,
+        "symbols": [
+          "DrawProjectedPolygonFaces"
+        ]
+      },
+      {
+        "source_offset": 133478,
+        "target_offset": 133494,
+        "symbols": [
+          "missileModelFaces"
+        ]
+      },
+      {
+        "source_offset": 145906,
+        "target_offset": 145916,
+        "symbols": [
+          "satelliteModelInitialQuadFaces"
+        ]
+      },
+      {
+        "source_offset": 156690,
+        "target_offset": 156926,
+        "symbols": [
+          "lostShipModelInitialTriangleFaces"
+        ]
+      },
+      {
+        "source_offset": 168374,
+        "target_offset": 168384,
+        "symbols": [
+          "meteoriteModelTriangleFaces"
+        ]
+      }
+    ]
+  },
+  "contracts": {
+    "evidence_class": "static_producer_native_decode_and_explicit_geometry_contracts",
+    "entry_points": [
+      {
+        "name": "DrawMissileModel",
+        "source": 133108,
+        "runtime": 135156,
+        "raw_end": 133494,
+        "producer": "Player missile construction and ordinary missile-emission store state+16; packed builder/near draw consume the model field",
+        "linear_instructions": 96,
+        "projected_vertices": 7,
+        "faces": 11
+      },
+      {
+        "name": "DrawSatelliteModel",
+        "source": 145336,
+        "runtime": 147384,
+        "raw_end": 145916,
+        "producer": "Recognized paired category10 append stores state+16; removal bookkeeping separately compares this identity",
+        "linear_instructions": 153,
+        "projected_vertices": 16,
+        "faces": 9
+      },
+      {
+        "name": "DrawLostShipModel",
+        "source": 156234,
+        "runtime": 158282,
+        "raw_end": 156924,
+        "producer": "Recognized lost-ship population stores state+16; distress, recovery and removal readers compare the same identity",
+        "linear_instructions": 177,
+        "projected_face_vertices": 10,
+        "faces": 11,
+        "point_pass_vertices": 23
+      }
+    ],
+    "linear_decode_is_not_control_admission": true,
+    "native_discovers_code_from_three_existing_labels_with_unknown_registers": true,
+    "entry_minus_six_orientation_prefixes_preserved": true,
+    "lost_ship_orientation_update": "Copy prefix to shared inputs, then EORI.W7 on the last stored prefix WORD; this invocation uses the copied inputs. Shared mutable prefix, not per-instance orientation.",
+    "lost_ship_order": "Signed comparison of scale WORDs at+0x52 and+0x44 selects faces-then-points or points-then-faces; both rebuild the shared projection input before their own draw.",
+    "lost_ship_point_pass": "Set remaining22; write XYZ then skip4 bytes per10-byte row; decrement and BPL gives23 rows; project last byte offset220; draw23 clipped colored points with low-nibble random color writes to the color WORD high BYTE.",
+    "face_audit": {
+      "unique_records": 52,
+      "bytes": 566,
+      "projection_stride": 10,
+      "style_count": 32,
+      "views": [
+        {
+          "start_runtime": 135542,
+          "end_runtime": 135652,
+          "face_count": 11,
+          "sha256": "082e96b80172edd15b282de84f0cc2d7eacc3c3c7af6b72db0e30f1df48ccf19",
+          "vertex_count_histogram": {
+            "3": 11
+          }
+        },
+        {
+          "start_runtime": 147964,
+          "end_runtime": 148076,
+          "face_count": 9,
+          "sha256": "a0b219433c46f0042e94ffb914d4412570b9335f17d281e7405955e1a9b43721",
+          "vertex_count_histogram": {
+            "4": 8,
+            "6": 1
+          }
+        },
+        {
+          "start_runtime": 158974,
+          "end_runtime": 159094,
+          "face_count": 11,
+          "sha256": "7d16858144639c2662a2e0a05f409c2beb9e1763e6f89169f50ae6dfcb323d96",
+          "vertex_count_histogram": {
+            "3": 6,
+            "4": 5
+          }
+        },
+        {
+          "start_runtime": 170432,
+          "end_runtime": 170656,
+          "face_count": 21,
+          "sha256": "716c96bc5d5c712547fdd70b1c0153f5c82213fb14d4b6e4938d0de379ef1ef5",
+          "vertex_count_histogram": {
+            "3": 14,
+            "4": 7
+          }
+        }
+      ]
+    },
+    "record_storage_bytes": 568,
+    "record_bindings": 11,
+    "existing_types_reused": [
+      "TriangleFaceRecord",
+      "QuadFaceRecord",
+      "HexagonFaceRecord",
+      "WordValueCell"
+    ],
+    "boundaries": [
+      "Six trailing meteorite bytes remain outside the face stream.",
+      "No overview tail or gaps are touched.",
+      "No global live count, natural callback visit, IRQ alias exclusion, target closure or visible output is proved.",
+      "Existing nine-LONG exchange versus eight-LONG removal remains unchanged and does not define a36-byte stride."
+    ],
+    "read_only_decoder_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
+    "main_payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "direct_projection_write_coverage": {
+      "missile": {
+        "vertices": 7,
+        "stores": 21,
+        "exact_xyz_offsets": [
+          0,
+          2,
+          4,
+          10,
+          12,
+          14,
+          20,
+          22,
+          24,
+          30,
+          32,
+          34,
+          40,
+          42,
+          44,
+          50,
+          52,
+          54,
+          60,
+          62,
+          64
+        ],
+        "no_later_A1_root_change_before_projection": true
+      },
+      "satellite": {
+        "vertices": 16,
+        "stores": 48,
+        "exact_xyz_offsets": [
+          0,
+          2,
+          4,
+          10,
+          12,
+          14,
+          20,
+          22,
+          24,
+          30,
+          32,
+          34,
+          40,
+          42,
+          44,
+          50,
+          52,
+          54,
+          60,
+          62,
+          64,
+          70,
+          72,
+          74,
+          80,
+          82,
+          84,
+          90,
+          92,
+          94,
+          100,
+          102,
+          104,
+          110,
+          112,
+          114,
+          120,
+          122,
+          124,
+          130,
+          132,
+          134,
+          140,
+          142,
+          144,
+          150,
+          152,
+          154
+        ],
+        "no_later_A1_root_change_before_projection": true
+      },
+      "lost-ship": {
+        "vertices": 10,
+        "stores": 30,
+        "exact_xyz_offsets": [
+          0,
+          2,
+          4,
+          10,
+          12,
+          14,
+          20,
+          22,
+          24,
+          30,
+          32,
+          34,
+          40,
+          42,
+          44,
+          50,
+          52,
+          54,
+          60,
+          62,
+          64,
+          70,
+          72,
+          74,
+          80,
+          82,
+          84,
+          90,
+          92,
+          94
+        ],
+        "no_later_A1_root_change_before_projection": true
+      }
+    },
+    "fresh_lost_ship_order_algebra": {
+      "basis_word": "modelViewCoefficientWords_m02",
+      "scale_cell": 2,
+      "positive_word_offset": 68,
+      "negated_word_offset": 82,
+      "q": "signed coefficient arithmetic shifted right8",
+      "q_range": [
+        -128,
+        127
+      ],
+      "faces_then_points": "q>0, equivalently coefficient>=256",
+      "points_then_faces": "q<=0, equivalently coefficient<=255",
+      "signed_WORD_values_checked": 65536,
+      "premise": "fresh intact model scale table; no intervening alias/IRQ corruption",
+      "front_back_axis_interpretation": false
+    }
+  },
+  "progress": {
+    "before_revision": "3ce3c2fb9a8c41ad31728814e3a820dec63f31671098b59146cb4dc598dbd0d1",
+    "after_revision": "c2f9079a6c304b08f561881ad6d5481f9484c881043ea59db2b2781153ed10ce",
+    "members": {
+      "boot": {
+        "payload.unclassified_intervals": {
+          "before": 6,
+          "after": 6,
+          "delta": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 2472,
+          "after": 2472,
+          "delta": 0
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 133,
+          "after": 133,
+          "delta": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        "labels.generic": {
+          "before": 60,
+          "after": 60,
+          "delta": 0
+        },
+        "typed.resolved": {
+          "before": 10,
+          "after": 10,
+          "delta": 0
+        },
+        "typed.unresolved": {
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        }
+      },
+      "main": {
+        "payload.unclassified_intervals": {
+          "before": 219,
+          "after": 216,
+          "delta": -3
+        },
+        "payload.unclassified_bytes": {
+          "before": 12384,
+          "after": 10504,
+          "delta": -1880
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 7478,
+          "after": 7507,
+          "delta": 29
+        },
+        "control.blocks_without_inbound": {
+          "before": 12,
+          "after": 15,
+          "delta": 3
+        },
+        "labels.generic": {
+          "before": 1395,
+          "after": 1398,
+          "delta": 3
+        },
+        "typed.resolved": {
+          "before": 7024,
+          "after": 7281,
+          "delta": 257
+        },
+        "typed.unresolved": {
+          "before": 239,
+          "after": 239,
+          "delta": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 45720,
+          "after": 46288,
+          "delta": 568
+        }
+      },
+      "music-5": {
+        "payload.unclassified_intervals": {
+          "before": 12,
+          "after": 12,
+          "delta": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 623,
+          "after": 623,
+          "delta": 0
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 148,
+          "after": 148,
+          "delta": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 4,
+          "after": 4,
+          "delta": 0
+        },
+        "labels.generic": {
+          "before": 56,
+          "after": 56,
+          "delta": 0
+        },
+        "typed.resolved": {
+          "before": 218,
+          "after": 218,
+          "delta": 0
+        },
+        "typed.unresolved": {
+          "before": 3,
+          "after": 3,
+          "delta": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 2628,
+          "after": 2628,
+          "delta": 0
+        }
+      }
+    },
+    "full_report_identity_comparison": {
+      "comparable": true,
+      "reasons": []
+    },
+    "counts_are_not_completion_or_reviewed_byte_measure": true,
+    "snapshot_reuse": "Exact preceding retained native artifacts and final independent media-gate artifacts; no reporting-only analysis.",
+    "interpretation": {
+      "unknown_reduction": {
+        "new_code_bytes": 1656,
+        "newly_typed_previously_unknown_meteorite_faces": 224,
+        "total": 1880
+      },
+      "new_supported_layout_bytes": 568,
+      "previously_primitive_bytes_newly_structured": 344,
+      "new_no_recorded_inbound_roots": 3,
+      "no_inbound_is_not_dead_or_unexecuted": true,
+      "generic_label_increase_is_new_branch_labels_net_of_existing_renames": true,
+      "resolved_typed_operand_delta": 257,
+      "unresolved_typed_operand_delta": 0
+    }
+  },
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "c2f9079a6c304b08f561881ad6d5481f9484c881043ea59db2b2781153ed10ce",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "load_address": 2048,
+        "entrypoint": 2048,
+        "code_start_offset": 0,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "0fab53afa94589a5a3013f9d02c3c3a289ad96c04f0604b0c01ba0aaa07720ea",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "2cc474d7d0524c4eead44c3170dec683a1dcdf6cb35863d01c53324750194ca2"
+  },
+  "disk_proof": {
+    "complete": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "whole_original_ipf_exact": true,
+    "deterministic_regeneration": {
+      "main": {
+        "files": 41,
+        "whole_source_package_exact": true,
+        "native_profile": {
+          "available": true,
+          "clock": "native_cpu_clock_seconds_nested",
+          "coverage": "existing_counters_not_complete_partition",
+          "facts_v2": {
+            "decode_seconds": 4e-06,
+            "seed_seconds": 0.030037,
+            "fixed_point_seconds": 13.223517,
+            "fixed_point_reachable_seconds": 8.163838,
+            "fixed_point_reachable_decode_seconds": 0.0,
+            "fixed_point_reachable_validate_seconds": 0.0,
+            "fixed_point_reachable_accept_seconds": 0.0,
+            "fixed_point_reachable_target_seconds": 0.0,
+            "fixed_point_reachable_relocation_seconds": 0.0,
+            "fixed_point_reachable_fallthrough_seconds": 0.0,
+            "fixed_point_index_seconds": 0.001171,
+            "fixed_point_required_label_conflict_seconds": 2.1e-05,
+            "fixed_point_opcode_relocation_conflict_seconds": 0.000213,
+            "fixed_point_rebuild_accepted_seconds": 0.013697,
+            "fixed_point_relocation_anchor_seconds": 0.000194,
+            "fixed_point_materialize_labels_seconds": 5.044188,
+            "fixed_point_runtime_address_ref_seconds": 2.207396,
+            "fixed_point_required_label_materialize_seconds": 2.836792,
+            "fixed_point_data_span_seconds": 0.000195,
+            "fixed_point_invariant_seconds": 4.1e-05,
+            "render_ir_seconds": 34.808787,
+            "render_ir_lookup_seconds": 0.669142,
+            "platform_analysis_pass_seconds": 91.488469,
+            "platform_analysis_base_slot_seconds": 0.046365,
+            "platform_analysis_call_summary_seconds": 0.09417,
+            "platform_analysis_typed_ref_seconds": 77.223755,
+            "platform_analysis_typed_summary_seconds": 0.132019,
+            "platform_analysis_typed_graph_seconds": 9.030398,
+            "platform_analysis_typed_flow_seconds": 10.814769,
+            "platform_analysis_typed_callback_seconds": 57.246566,
+            "source_analysis_typed_target_seconds": 0.001061,
+            "source_analysis_build_seconds": 13.851476,
+            "source_analysis_finalize_seconds": 19.706272,
+            "platform_analysis_call_comment_seconds": 1e-06,
+            "platform_analysis_app_slot_seconds": 14.116263,
+            "platform_analysis_runtime_data_seconds": 0.0,
+            "platform_analysis_hardware_data_seconds": 0.0,
+            "platform_analysis_generic_data_seconds": 1e-06,
+            "render_ir_header_seconds": 20.585388,
+            "render_ir_walk_seconds": 9.772909,
+            "render_ir_footer_seconds": 4.450117,
+            "source_render_seconds": 0.0,
+            "decoded_candidates": 27353,
+            "accepted_instructions": 32010,
+            "data_spans": 332,
+            "labels_created": 18770,
+            "labels_referenced": 23207,
+            "unresolved_labels": 0,
+            "interior_conflicts": 0,
+            "interior_conflicts_resolved_by_demote": 0,
+            "interior_conflicts_unresolved": 0,
+            "relocation_failures": 0,
+            "first_relocation_failure_section": 0,
+            "first_relocation_failure_offset": 0,
+            "first_relocation_failure_target_section": 0,
+            "first_relocation_failure_width": 0,
+            "first_relocation_failure_raw_value": 0,
+            "first_relocation_failure_computed_target": 0,
+            "relocation_anchors": 0,
+            "first_relocation_anchor_section": 0,
+            "first_relocation_anchor_offset": 0,
+            "first_relocation_anchor_target_section": 0,
+            "first_relocation_anchor_width": 0,
+            "first_relocation_anchor_raw_value": 0,
+            "first_relocation_anchor_addend": 0,
+            "relocation_anchor_instruction_bytes": 0,
+            "relocation_anchor_data_payloads": 0,
+            "relocation_anchor_unknown_contexts": 0,
+            "unassemblable_hunk_data_relocations": 0,
+            "unassemblable_hunk_base_register_relocations": 0,
+            "first_relocation_anchor_instruction_offset": 0,
+            "code_start_facts": 56444,
+            "code_start_section_entries": 0,
+            "code_start_policy_entry_offsets": 0,
+            "code_start_policy_entry_points": 144,
+            "code_start_control_targets": 10732,
+            "code_start_fallthroughs": 45568,
+            "code_start_inline_resumes": 0,
+            "code_start_linkage_api_entries": 0,
+            "code_start_platform_loadseg_entries": 0,
+            "code_start_stack_continuations": 0,
+            "code_start_boundary_api_entries": 0,
+            "platform_loadseg_segment_link_accesses": 0,
+            "platform_loadseg_segment_link_bptr_loads": 0,
+            "platform_loadseg_segment_link_resolved_targets": 0,
+            "first_platform_loadseg_segment_link_section": 0,
+            "first_platform_loadseg_segment_link_offset": 0,
+            "first_platform_loadseg_segment_link_target_section": 0,
+            "runtime_address_ranges": 8,
+            "runtime_address_range_conflicts": 39,
+            "table_target_set_limit_hits": 0,
+            "first_table_target_set_limit_section": 0,
+            "first_table_target_set_limit_offset": 0,
+            "first_table_target_set_limit_capacity": 0,
+            "source_quality_diagnostics": 0,
+            "source_quality_blockers": 0,
+            "first_source_quality_diagnostic_section": 0,
+            "first_source_quality_diagnostic_offset": 0,
+            "runtime_address_view_starts": 54363,
+            "required_instruction_failures": 0,
+            "unsupported_instruction_demotes": 0,
+            "first_required_instruction_failure_section": 0,
+            "first_required_instruction_failure_offset": 0,
+            "first_required_instruction_failure_source_section": 0,
+            "first_required_instruction_failure_source_offset": 0,
+            "first_unsupported_instruction_demote_section": 0,
+            "first_unsupported_instruction_demote_offset": 0,
+            "first_unsupported_instruction_demote_source_section": 0,
+            "first_unsupported_instruction_demote_source_offset": 0,
+            "opcode_relocation_conflicts_resolved_by_demote": 0,
+            "first_opcode_relocation_conflict_section": 0,
+            "first_opcode_relocation_conflict_offset": 0,
+            "first_opcode_relocation_conflict_aux_offset": 0,
+            "queue_iterations": 48595,
+            "workflow_arena_peak_used": 16088520,
+            "workflow_arena_total_blocks": 70,
+            "render_ir_statements": 60083,
+            "render_ir_labels": 5628,
+            "render_ir_instructions": 32010,
+            "render_ir_data_spans": 22445,
+            "preview_source_bytes": 0,
+            "asm_source_bytes": 2850262,
+            "asm_source_lines": 76407,
+            "asm_source_plan_rows": 74678,
+            "asm_source_plan_lines": 76407,
+            "asm_source_plan_bytes": 2850262,
+            "asm_source_relocation_exprs": 0,
+            "asm_source_symbolic_instructions": 32010,
+            "asm_source_numeric_runtime_refs": 4,
+            "asm_source_first_numeric_runtime_ref_section": 0,
+            "asm_source_first_numeric_runtime_ref_offset": 66176,
+            "asm_source_first_numeric_runtime_ref_target_section": 0,
+            "asm_source_first_numeric_runtime_ref_target_offset": 3806,
+            "asm_source_first_numeric_runtime_ref_runtime_address": 14676380,
+            "platform_base_slot_count": 6,
+            "platform_call_count": 0,
+            "platform_effect_count": 0,
+            "asm_source_lossy_numeric_hunk_relocations": 0,
+            "asm_source_instruction_render_failures": 0,
+            "asm_source_instruction_byte_mismatches": 0,
+            "asm_source_instruction_relocation_failures": 0,
+            "asm_source_relocation_anchor_refusals": 0,
+            "asm_source_unassemblable_hunk_data_relocation_refusals": 0,
+            "asm_source_unassemblable_hunk_base_register_relocation_refusals": 0,
+            "asm_source_first_failure_section": 0,
+            "asm_source_first_failure_offset": 0,
+            "asm_source_first_failure_aux_offset": 0,
+            "control_discovery_seconds": 259.354126,
+            "control_read_proof_seconds": 252.306928,
+            "control_read_proof_passes": 3,
+            "control_read_pointer_proofs": 6,
+            "control_read_selector_proofs": 180
+          },
+          "timing": {
+            "source_seconds": 436.004253,
+            "source_emit_seconds": 0.016121,
+            "total_seconds": 436.020374
+          },
+          "inputs": {
+            "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+            "metadata_sha256": "9233d7876bf450f539a377714fa78a5aad533fd454efde82e336bdc3e0dd50c0",
+            "backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa"
+          }
+        }
+      },
+      "boot": {
+        "files": 7,
+        "whole_source_package_exact": true,
+        "native_profile": {
+          "available": true,
+          "clock": "native_cpu_clock_seconds_nested",
+          "coverage": "existing_counters_not_complete_partition",
+          "facts_v2": {
+            "decode_seconds": 3e-06,
+            "seed_seconds": 4.4e-05,
+            "fixed_point_seconds": 0.004378,
+            "fixed_point_reachable_seconds": 0.004187,
+            "fixed_point_reachable_decode_seconds": 0.0,
+            "fixed_point_reachable_validate_seconds": 0.0,
+            "fixed_point_reachable_accept_seconds": 0.0,
+            "fixed_point_reachable_target_seconds": 0.0,
+            "fixed_point_reachable_relocation_seconds": 0.0,
+            "fixed_point_reachable_fallthrough_seconds": 0.0,
+            "fixed_point_index_seconds": 4e-06,
+            "fixed_point_required_label_conflict_seconds": 1e-06,
+            "fixed_point_opcode_relocation_conflict_seconds": 1e-06,
+            "fixed_point_rebuild_accepted_seconds": 5.8e-05,
+            "fixed_point_relocation_anchor_seconds": 1e-06,
+            "fixed_point_materialize_labels_seconds": 0.000124,
+            "fixed_point_runtime_address_ref_seconds": 2.4e-05,
+            "fixed_point_required_label_materialize_seconds": 0.0001,
+            "fixed_point_data_span_seconds": 2e-06,
+            "fixed_point_invariant_seconds": 1e-06,
+            "render_ir_seconds": 0.023423,
+            "render_ir_lookup_seconds": 0.000163,
+            "platform_analysis_pass_seconds": 0.074765,
+            "platform_analysis_base_slot_seconds": 0.000852,
+            "platform_analysis_call_summary_seconds": 0.001035,
+            "platform_analysis_typed_ref_seconds": 0.072611,
+            "platform_analysis_typed_summary_seconds": 0.000651,
+            "platform_analysis_typed_graph_seconds": 0.019005,
+            "platform_analysis_typed_flow_seconds": 0.022778,
+            "platform_analysis_typed_callback_seconds": 0.030173,
+            "source_analysis_typed_target_seconds": 1e-06,
+            "source_analysis_build_seconds": 0.002766,
+            "source_analysis_finalize_seconds": 0.003481,
+            "platform_analysis_call_comment_seconds": 0.0,
+            "platform_analysis_app_slot_seconds": 0.000247,
+            "platform_analysis_runtime_data_seconds": 0.0,
+            "platform_analysis_hardware_data_seconds": 0.0,
+            "platform_analysis_generic_data_seconds": 0.0,
+            "render_ir_header_seconds": 0.018678,
+            "render_ir_walk_seconds": 0.001809,
+            "render_ir_footer_seconds": 0.00293,
+            "source_render_seconds": 0.0,
+            "decoded_candidates": 367,
+            "accepted_instructions": 367,
+            "data_spans": 5,
+            "labels_created": 74,
+            "labels_referenced": 133,
+            "unresolved_labels": 0,
+            "interior_conflicts": 0,
+            "interior_conflicts_resolved_by_demote": 0,
+            "interior_conflicts_unresolved": 0,
+            "relocation_failures": 0,
+            "first_relocation_failure_section": 0,
+            "first_relocation_failure_offset": 0,
+            "first_relocation_failure_target_section": 0,
+            "first_relocation_failure_width": 0,
+            "first_relocation_failure_raw_value": 0,
+            "first_relocation_failure_computed_target": 0,
+            "relocation_anchors": 0,
+            "first_relocation_anchor_section": 0,
+            "first_relocation_anchor_offset": 0,
+            "first_relocation_anchor_target_section": 0,
+            "first_relocation_anchor_width": 0,
+            "first_relocation_anchor_raw_value": 0,
+            "first_relocation_anchor_addend": 0,
+            "relocation_anchor_instruction_bytes": 0,
+            "relocation_anchor_data_payloads": 0,
+            "relocation_anchor_unknown_contexts": 0,
+            "unassemblable_hunk_data_relocations": 0,
+            "unassemblable_hunk_base_register_relocations": 0,
+            "first_relocation_anchor_instruction_offset": 0,
+            "code_start_facts": 453,
+            "code_start_section_entries": 0,
+            "code_start_policy_entry_offsets": 0,
+            "code_start_policy_entry_points": 12,
+            "code_start_control_targets": 86,
+            "code_start_fallthroughs": 355,
+            "code_start_inline_resumes": 0,
+            "code_start_linkage_api_entries": 0,
+            "code_start_platform_loadseg_entries": 0,
+            "code_start_stack_continuations": 0,
+            "code_start_boundary_api_entries": 0,
+            "platform_loadseg_segment_link_accesses": 0,
+            "platform_loadseg_segment_link_bptr_loads": 0,
+            "platform_loadseg_segment_link_resolved_targets": 0,
+            "first_platform_loadseg_segment_link_section": 0,
+            "first_platform_loadseg_segment_link_offset": 0,
+            "first_platform_loadseg_segment_link_target_section": 0,
+            "runtime_address_ranges": 1,
+            "runtime_address_range_conflicts": 0,
+            "table_target_set_limit_hits": 0,
+            "first_table_target_set_limit_section": 0,
+            "first_table_target_set_limit_offset": 0,
+            "first_table_target_set_limit_capacity": 0,
+            "source_quality_diagnostics": 0,
+            "source_quality_blockers": 0,
+            "first_source_quality_diagnostic_section": 0,
+            "first_source_quality_diagnostic_offset": 0,
+            "runtime_address_view_starts": 438,
+            "required_instruction_failures": 0,
+            "unsupported_instruction_demotes": 0,
+            "first_required_instruction_failure_section": 0,
+            "first_required_instruction_failure_offset": 0,
+            "first_required_instruction_failure_source_section": 0,
+            "first_required_instruction_failure_source_offset": 0,
+            "first_unsupported_instruction_demote_section": 0,
+            "first_unsupported_instruction_demote_offset": 0,
+            "first_unsupported_instruction_demote_source_section": 0,
+            "first_unsupported_instruction_demote_source_offset": 0,
+            "opcode_relocation_conflicts_resolved_by_demote": 0,
+            "first_opcode_relocation_conflict_section": 0,
+            "first_opcode_relocation_conflict_offset": 0,
+            "first_opcode_relocation_conflict_aux_offset": 0,
+            "queue_iterations": 420,
+            "workflow_arena_peak_used": 238256,
+            "workflow_arena_total_blocks": 22,
+            "render_ir_statements": 455,
+            "render_ir_labels": 74,
+            "render_ir_instructions": 367,
+            "render_ir_data_spans": 14,
+            "preview_source_bytes": 0,
+            "asm_source_bytes": 18268,
+            "asm_source_lines": 655,
+            "asm_source_plan_rows": 635,
+            "asm_source_plan_lines": 655,
+            "asm_source_plan_bytes": 18268,
+            "asm_source_relocation_exprs": 0,
+            "asm_source_symbolic_instructions": 367,
+            "asm_source_numeric_runtime_refs": 0,
+            "asm_source_first_numeric_runtime_ref_section": 0,
+            "asm_source_first_numeric_runtime_ref_offset": 0,
+            "asm_source_first_numeric_runtime_ref_target_section": 0,
+            "asm_source_first_numeric_runtime_ref_target_offset": 0,
+            "asm_source_first_numeric_runtime_ref_runtime_address": 0,
+            "platform_base_slot_count": 0,
+            "platform_call_count": 0,
+            "platform_effect_count": 0,
+            "asm_source_lossy_numeric_hunk_relocations": 0,
+            "asm_source_instruction_render_failures": 0,
+            "asm_source_instruction_byte_mismatches": 0,
+            "asm_source_instruction_relocation_failures": 0,
+            "asm_source_relocation_anchor_refusals": 0,
+            "asm_source_unassemblable_hunk_data_relocation_refusals": 0,
+            "asm_source_unassemblable_hunk_base_register_relocation_refusals": 0,
+            "asm_source_first_failure_section": 0,
+            "asm_source_first_failure_offset": 0,
+            "asm_source_first_failure_aux_offset": 0,
+            "control_discovery_seconds": 0.000506,
+            "control_read_proof_seconds": 2.1e-05,
+            "control_read_proof_passes": 1,
+            "control_read_pointer_proofs": 0,
+            "control_read_selector_proofs": 0
+          },
+          "timing": {
+            "source_seconds": 0.110186,
+            "source_emit_seconds": 9e-06,
+            "total_seconds": 0.110195
+          },
+          "inputs": {
+            "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+            "metadata_sha256": "a397b6e54fd39c98dac18ad03cfeeb4fd323fedd68882d66cc0830d02a0a7bb6",
+            "backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa"
+          }
+        }
+      },
+      "music-5": {
+        "files": 10,
+        "whole_source_package_exact": true,
+        "native_profile": {
+          "available": true,
+          "clock": "native_cpu_clock_seconds_nested",
+          "coverage": "existing_counters_not_complete_partition",
+          "facts_v2": {
+            "decode_seconds": 3e-06,
+            "seed_seconds": 5.9e-05,
+            "fixed_point_seconds": 0.004604,
+            "fixed_point_reachable_seconds": 0.004313,
+            "fixed_point_reachable_decode_seconds": 0.0,
+            "fixed_point_reachable_validate_seconds": 0.0,
+            "fixed_point_reachable_accept_seconds": 0.0,
+            "fixed_point_reachable_target_seconds": 0.0,
+            "fixed_point_reachable_relocation_seconds": 0.0,
+            "fixed_point_reachable_fallthrough_seconds": 0.0,
+            "fixed_point_index_seconds": 5e-06,
+            "fixed_point_required_label_conflict_seconds": 0.0,
+            "fixed_point_opcode_relocation_conflict_seconds": 2e-06,
+            "fixed_point_rebuild_accepted_seconds": 0.000102,
+            "fixed_point_relocation_anchor_seconds": 1e-06,
+            "fixed_point_materialize_labels_seconds": 0.000171,
+            "fixed_point_runtime_address_ref_seconds": 5e-05,
+            "fixed_point_required_label_materialize_seconds": 0.000121,
+            "fixed_point_data_span_seconds": 1e-05,
+            "fixed_point_invariant_seconds": 0.0,
+            "render_ir_seconds": 0.267101,
+            "render_ir_lookup_seconds": 0.000728,
+            "platform_analysis_pass_seconds": 0.122606,
+            "platform_analysis_base_slot_seconds": 0.002779,
+            "platform_analysis_call_summary_seconds": 0.003889,
+            "platform_analysis_typed_ref_seconds": 0.107641,
+            "platform_analysis_typed_summary_seconds": 0.001171,
+            "platform_analysis_typed_graph_seconds": 0.004054,
+            "platform_analysis_typed_flow_seconds": 0.032568,
+            "platform_analysis_typed_callback_seconds": 0.069843,
+            "source_analysis_typed_target_seconds": 3e-06,
+            "source_analysis_build_seconds": 0.022,
+            "source_analysis_finalize_seconds": 0.035813,
+            "platform_analysis_call_comment_seconds": 1e-06,
+            "platform_analysis_app_slot_seconds": 0.008168,
+            "platform_analysis_runtime_data_seconds": 0.0,
+            "platform_analysis_hardware_data_seconds": 0.0,
+            "platform_analysis_generic_data_seconds": 1e-06,
+            "render_ir_header_seconds": 0.070267,
+            "render_ir_walk_seconds": 0.147853,
+            "render_ir_footer_seconds": 0.048921,
+            "source_render_seconds": 0.0,
+            "decoded_candidates": 575,
+            "accepted_instructions": 575,
+            "data_spans": 5,
+            "labels_created": 463,
+            "labels_referenced": 152,
+            "unresolved_labels": 0,
+            "interior_conflicts": 0,
+            "interior_conflicts_resolved_by_demote": 0,
+            "interior_conflicts_unresolved": 0,
+            "relocation_failures": 0,
+            "first_relocation_failure_section": 0,
+            "first_relocation_failure_offset": 0,
+            "first_relocation_failure_target_section": 0,
+            "first_relocation_failure_width": 0,
+            "first_relocation_failure_raw_value": 0,
+            "first_relocation_failure_computed_target": 0,
+            "relocation_anchors": 0,
+            "first_relocation_anchor_section": 0,
+            "first_relocation_anchor_offset": 0,
+            "first_relocation_anchor_target_section": 0,
+            "first_relocation_anchor_width": 0,
+            "first_relocation_anchor_raw_value": 0,
+            "first_relocation_anchor_addend": 0,
+            "relocation_anchor_instruction_bytes": 0,
+            "relocation_anchor_data_payloads": 0,
+            "relocation_anchor_unknown_contexts": 0,
+            "unassemblable_hunk_data_relocations": 0,
+            "unassemblable_hunk_base_register_relocations": 0,
+            "first_relocation_anchor_instruction_offset": 0,
+            "code_start_facts": 781,
+            "code_start_section_entries": 0,
+            "code_start_policy_entry_offsets": 0,
+            "code_start_policy_entry_points": 16,
+            "code_start_control_targets": 104,
+            "code_start_fallthroughs": 661,
+            "code_start_inline_resumes": 0,
+            "code_start_linkage_api_entries": 0,
+            "code_start_platform_loadseg_entries": 0,
+            "code_start_stack_continuations": 0,
+            "code_start_boundary_api_entries": 0,
+            "platform_loadseg_segment_link_accesses": 0,
+            "platform_loadseg_segment_link_bptr_loads": 0,
+            "platform_loadseg_segment_link_resolved_targets": 0,
+            "first_platform_loadseg_segment_link_section": 0,
+            "first_platform_loadseg_segment_link_offset": 0,
+            "first_platform_loadseg_segment_link_target_section": 0,
+            "runtime_address_ranges": 1,
+            "runtime_address_range_conflicts": 0,
+            "table_target_set_limit_hits": 0,
+            "first_table_target_set_limit_section": 0,
+            "first_table_target_set_limit_offset": 0,
+            "first_table_target_set_limit_capacity": 0,
+            "source_quality_diagnostics": 0,
+            "source_quality_blockers": 0,
+            "first_source_quality_diagnostic_section": 0,
+            "first_source_quality_diagnostic_offset": 0,
+            "runtime_address_view_starts": 756,
+            "required_instruction_failures": 0,
+            "unsupported_instruction_demotes": 0,
+            "first_required_instruction_failure_section": 0,
+            "first_required_instruction_failure_offset": 0,
+            "first_required_instruction_failure_source_section": 0,
+            "first_required_instruction_failure_source_offset": 0,
+            "first_unsupported_instruction_demote_section": 0,
+            "first_unsupported_instruction_demote_offset": 0,
+            "first_unsupported_instruction_demote_source_section": 0,
+            "first_unsupported_instruction_demote_source_offset": 0,
+            "opcode_relocation_conflicts_resolved_by_demote": 0,
+            "first_opcode_relocation_conflict_section": 0,
+            "first_opcode_relocation_conflict_offset": 0,
+            "first_opcode_relocation_conflict_aux_offset": 0,
+            "queue_iterations": 728,
+            "workflow_arena_peak_used": 702720,
+            "workflow_arena_total_blocks": 32,
+            "render_ir_statements": 1950,
+            "render_ir_labels": 158,
+            "render_ir_instructions": 575,
+            "render_ir_data_spans": 1217,
+            "preview_source_bytes": 0,
+            "asm_source_bytes": 171971,
+            "asm_source_lines": 3725,
+            "asm_source_plan_rows": 3618,
+            "asm_source_plan_lines": 3725,
+            "asm_source_plan_bytes": 171971,
+            "asm_source_relocation_exprs": 0,
+            "asm_source_symbolic_instructions": 575,
+            "asm_source_numeric_runtime_refs": 0,
+            "asm_source_first_numeric_runtime_ref_section": 0,
+            "asm_source_first_numeric_runtime_ref_offset": 0,
+            "asm_source_first_numeric_runtime_ref_target_section": 0,
+            "asm_source_first_numeric_runtime_ref_target_offset": 0,
+            "asm_source_first_numeric_runtime_ref_runtime_address": 0,
+            "platform_base_slot_count": 0,
+            "platform_call_count": 0,
+            "platform_effect_count": 0,
+            "asm_source_lossy_numeric_hunk_relocations": 0,
+            "asm_source_instruction_render_failures": 0,
+            "asm_source_instruction_byte_mismatches": 0,
+            "asm_source_instruction_relocation_failures": 0,
+            "asm_source_relocation_anchor_refusals": 0,
+            "asm_source_unassemblable_hunk_data_relocation_refusals": 0,
+            "asm_source_unassemblable_hunk_base_register_relocation_refusals": 0,
+            "asm_source_first_failure_section": 0,
+            "asm_source_first_failure_offset": 0,
+            "asm_source_first_failure_aux_offset": 0,
+            "control_discovery_seconds": 0.155076,
+            "control_read_proof_seconds": 0.153436,
+            "control_read_proof_passes": 1,
+            "control_read_pointer_proofs": 0,
+            "control_read_selector_proofs": 2
+          },
+          "timing": {
+            "source_seconds": 0.60993,
+            "source_emit_seconds": 8.6e-05,
+            "total_seconds": 0.610016
+          },
+          "inputs": {
+            "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+            "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+            "backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa"
+          }
+        }
+      }
+    },
+    "unchanged_assets": 37
+  },
+  "checks": {
+    "cheap_exact_catalog_and_comment_codec_preflight": true,
+    "canonical_bounded_face_auditor": {
+      "records": 52,
+      "bytes": 566,
+      "style_count": 32,
+      "stride": 10
+    },
+    "read_only_native_decode_not_admission": true,
+    "focused_cases": {
+      "passed": 36,
+      "seconds": 7.46,
+      "suites": [
+        "test_scoped_code_entry.py",
+        "test_projected_face_audit.py"
+      ]
+    },
+    "preexisting_instruction_stream_review": true,
+    "cheap_interior_row_queries_refused": 2,
+    "no_context_fabrication": true,
+    "known_baselines_not_rerun": [
+      "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+      "test_raw_address_producer_arithmetic_partial_copy_and_join"
+    ],
+    "reviewed_name_only_layout_changes": {
+      "count": 2,
+      "fields_extents_provenance_unchanged": true,
+      "new_target_validation_or_projection_retry": false
+    }
+  },
+  "timing": {
+    "read_only_collection_wall_seconds": 514.8841812610626,
+    "collection_clock_starts_at_private_case_creation": true,
+    "earlier_region_triage_not_separately_timed": true,
+    "checked_apply_wall_seconds": 588.4455748869805,
+    "action_preflight_seconds": 19.075705547991674,
+    "changed_projection_seconds": 494.1235089910042,
+    "candidate_assembly_seconds": 1.3234577490075026,
+    "pre_edit_preparation_reused": true,
+    "pre_edit_preparation_seconds": 1.2390082702040672e-06,
+    "final_independent_gate_seconds": 533.956181468995,
+    "static_report_seconds": 4.053300845000194,
+    "candidate_native_control_read_proof_cpu_seconds": 288.436044,
+    "candidate_native_control_read_proof_passes": 3,
+    "cpu_counters_are_nested_not_additive": true,
+    "documentation_and_source_review_overlapped_validation": true,
+    "checked_target_mutations": 1,
+    "failed_target_validation_retries": 0,
+    "intermediate_target_projections": 0
+  },
+  "limits": [
+    "No emulator, guest-state edit, natural callback or visible-result claim.",
+    "Three intended code entries are explicit classifications, not closure of all writable targets or proof of global counts.",
+    "Existing orientation and workspaces remain shared; IRQ/alias freshness is separate.",
+    "Ten typed face runs preserve mixed lengths and the six meteorite trailing bytes; overview gaps/tail are untouched.",
+    "Viewer/index/Pages, gameplay behavior and unrelated targets remain unchanged."
+  ]
+}
