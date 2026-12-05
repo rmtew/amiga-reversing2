@@ -1,0 +1,144 @@
+{
+  "schema": "reconstruction-curation/v1",
+  "groups": [
+    {
+      "id": "galaxy-map",
+      "name": "Galaxy-map projection",
+      "description": "Accepted entry/continuation blocks and bounded map data; a partial curated chain, not complete routine extents.",
+      "evidence": [
+        "docs/analysis/foft-rendering-current-coverage.md",
+        "docs/analysis/foft-navigation-seed-lifecycle.md"
+      ],
+      "gaps": [
+        "Native entry blocks are exact, but this index does not claim whole-routine boundaries.",
+        "The 257-point projection buffer does not establish every live selector bound.",
+        "The N=255 catalogue append observation is static, not a played route or visible defect."
+      ],
+      "items": [
+        {
+          "member": "main",
+          "kind": "entry_block",
+          "name": "GalaxyMapBeginFrame",
+          "line_anchor": {
+            "line": 21508,
+            "listing_sha256": "eee7c745d1c3570bf99918eaf5adc611389e018e258c55a43065707b881681e2",
+            "provenance": "independently_verified_published_label"
+          }
+        },
+        {
+          "member": "main",
+          "kind": "entry_block",
+          "name": "GalaxyMapProjectSystemPoint"
+        },
+        {
+          "member": "main",
+          "kind": "entry_block",
+          "name": "GalaxyMapDrawSelectedSystem"
+        },
+        {
+          "member": "main",
+          "kind": "entry_block",
+          "name": "GalaxyMapFinishFrameAndReadKeys"
+        },
+        {
+          "member": "main",
+          "kind": "layout",
+          "name": "galaxyMapProjectedSystemPoints"
+        },
+        {
+          "member": "main",
+          "kind": "layout",
+          "name": "galaxyMapDepthOffsets"
+        },
+        {
+          "member": "main",
+          "kind": "layout",
+          "name": "galaxyMapTransformWords"
+        },
+        {
+          "member": "main",
+          "kind": "layout",
+          "name": "galaxyMapSavedTransformWords"
+        },
+        {
+          "member": "main",
+          "kind": "layout",
+          "name": "viewOrientationWords"
+        }
+      ]
+    },
+    {
+      "id": "system-detail",
+      "name": "System-detail panel",
+      "description": "The generated technology lookup and panel text selection, using the verified system-detail checkpoint.",
+      "evidence": [
+        "docs/analysis/foft-system-detail-panel.md"
+      ],
+      "gaps": [
+        "Selection zero can retain diameter.",
+        "Descriptor pointer-WORD predicates are not atmosphere and are not globally constant.",
+        "This producer clears bits13/15; that is not a runtime defect claim."
+      ],
+      "items": [
+        {
+          "member": "main",
+          "kind": "entry_block",
+          "name": "GenerateSystemDetailState"
+        },
+        {
+          "member": "main",
+          "kind": "entry_block",
+          "name": "ShowSelectedSystemDetailView"
+        },
+        {
+          "member": "main",
+          "kind": "entry_block",
+          "name": "SystemDetailAccumulateTechAdjustment"
+        },
+        {
+          "member": "main",
+          "kind": "entry_block",
+          "name": "SystemDetailStorePanelTextMask"
+        },
+        {
+          "member": "main",
+          "kind": "layout",
+          "name": "systemTechLevelAdjustments"
+        },
+        {
+          "member": "main",
+          "kind": "layout",
+          "name": "systemPanelFlagTextDescriptors"
+        },
+        {
+          "member": "main",
+          "kind": "layout",
+          "name": "systemStarportTextDescriptors"
+        },
+        {
+          "member": "main",
+          "kind": "layout",
+          "name": "systemAtmosphereTextDescriptors"
+        }
+      ]
+    },
+    {
+      "id": "shared-orientation",
+      "name": "Shared orientation storage",
+      "description": "Storage shared by the map and other view paths; membership is not freshness or simultaneous lifetime.",
+      "evidence": [
+        "docs/analysis/foft-rendering-current-coverage.md"
+      ],
+      "gaps": [
+        "The map reload separates pre/post quarter turns; it does not prove restoration of the incoming shared matrix."
+      ],
+      "items": [
+        {
+          "member": "main",
+          "kind": "layout",
+          "name": "viewOrientationWords"
+        }
+      ]
+    }
+  ]
+}

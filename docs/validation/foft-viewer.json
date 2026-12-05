@@ -1,0 +1,73 @@
+{
+  "schema": "foft-static-viewer/v1",
+  "source_checkpoint": "584181d7a47b44ab0f7267a2e7b521e095efed55",
+  "listing_commit": "aab23f7b66781e4eb12661c87369e8c1839b001d",
+  "facts_revision": "0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2",
+  "existing_media_receipt": "fa969c0a3cbe43182454180ff6c301796fab57d515658ac8c07a87336fad644c",
+  "new_native_analysis_or_media_runs": 0,
+  "new_game_or_emulator_runs": 0,
+  "listing_and_37_game_assets_unchanged": true,
+  "index": {
+    "filtered_entries": 19,
+    "curated_groups": 3,
+    "assigned_unique_bytes": 1740,
+    "assigned_bytes_are_not_an_understanding_measure": true,
+    "code_bounds": "Accepted entry/continuation blocks, not whole routine extents",
+    "data_bounds": "Authored layouts checked against accepted native ownership",
+    "unknown_assigned_by_guess": false,
+    "shared_orientation_counted_once": true,
+    "embedded_music9_is_main_alias": true,
+    "global_owner_bytes": 523050
+  },
+  "source_window": {
+    "symbol": "GalaxyMapBeginFrame",
+    "source_member": "main",
+    "entry_block_source_span": [119306, 119322],
+    "exact_label_line": 21508,
+    "label_anchor_is_not_a_whole_routine_mapping": true,
+    "context_line_span_exclusive": [21500, 21561],
+    "maximum_displayed_lines": 61,
+    "full_published_listing_bytes": 2235691,
+    "full_published_listing_sha256": "eee7c745d1c3570bf99918eaf5adc611389e018e258c55a43065707b881681e2",
+    "anonymous_raw_bytes_and_label_checked": true,
+    "browser_default": "Same-origin checked 2992-byte excerpt; full Raw link remains available",
+    "browser_excerpt_hash_is_not_a_fresh_full_listing_hash": true,
+    "other_exact_line_maps": "Unavailable: post-package file-line maps were not retained",
+    "no_regex_listing_address_or_next_label_extent_inference": true
+  },
+  "tests": {
+    "focused_index_report_scorecard_tests": 33,
+    "seconds": 0.37,
+    "new_index_controls": 11,
+    "ruff_and_javascript_syntax": "passed",
+    "browser": "Chromium 156 headless, local static entry point",
+    "desktop": [1280, 900],
+    "phone": [390, 844],
+    "actual_large_main_label_and_61_line_window": true,
+    "visible_key_and_no_horizontal_page_overflow": true,
+    "keyboard_and_phone_touch": true,
+    "search_shared_unassigned_and_alias_cases": true,
+    "wrong_same_size_excerpt_refused_with_zero_source_rows": true,
+    "explicit_retry_after_bad_excerpt_verified": true,
+    "whole_listing_not_fetched_for_the_excerpt_case": true,
+    "media_proof_not_inferred_from_ui_tests": true
+  },
+  "bounded_scope": {
+    "page_count": 1,
+    "html_approx_bytes": 3300,
+    "css_approx_bytes": 4500,
+    "javascript_approx_bytes": 16000,
+    "optional_index_approx_bytes": 17000,
+    "excerpt_bytes": 2992,
+    "existing_report_json_bytes": 318279,
+    "framework_npm_database_backend_or_treemap": false,
+    "full_listing_bundled": false,
+    "private_media_states_captures_or_native_json_published": false
+  },
+  "deployment": {
+    "proof_at_this_checkpoint": "Local page and public immutable Raw source verified; Pages activation/public URL checked separately at handoff",
+    "worker_network_issue": "rmtew.github.io denied by current restricted proxy; requested grant could not confirm approval-card save, observed policy revision2 still excluded it",
+    "raw_browser_issue": "Worker Chromium TLS trust rejected Raw HTTPS; the approved same-origin checked excerpt path passed without disabling TLS validation",
+    "activation_or_live_site_claim": false
+  }
+}
