@@ -1226,3 +1226,22 @@ meteorite trailing bytes, all previous types and the overview gaps/tail stay
 separate. Source classification is not a natural callback or visible-pixel
 witness. The [receipt](../validation/foft-special-model-renderers.json) carries
 actual native admission, comparable counts and independent exact disk proof.
+
+### EDI file memory image through directory and track ownership
+
+The [file-persistence pass](foft-edi-user-file-ownership.md) joins editor text
+slots and the 3,924-byte saved prefix to the 160-entry user directory, format,
+lookup, SAVE/LOAD/erase and catalogue readers. Five storage bindings reuse fixed
+BYTE-span support for 5,616 bytes/422 records, including the unchanged existing
+`UserDiskEntry` type. No executable root or new instruction is inferred from a
+raw workspace. Existing program-record and label-pointer owners remain intact.
+
+The directory count is not capacity-checked; signature, name matching, logical
+length, physical 6,000-byte writes and retained track-link cursors stay separate.
+A conditional source trace records repeated `start_track` writes and the distinct
+A1/D5 roles without claiming a live file failure or applying a patch. The two
+chain bytes, catalogue tail, string workspace and prior overview gaps remain
+explicit. The [receipt](../validation/foft-edi-user-file-ownership.json) provides
+revision-pinned counts, instruction/asset preservation and exact-media evidence,
+which is not a live filesystem test. Native CPU nesting is reported separately
+from assembly and the independent gate; no profiling replay or cache was added.
