@@ -266,3 +266,45 @@ def test_history_uses_recorded_date_distances_and_does_not_bridge_missing_series
     paths = svg.findall("{http://www.w3.org/2000/svg}path")
     assert not any(p.attrib["stroke"] == "#14866f" for p in paths)
     assert "unavailable" in r.history_svg(points)
+
+
+def test_history_spaces_same_day_utc_exports_and_leaves_pending_unplaced():
+    from xml.etree import ElementTree as ET
+    points=[dict(analysis_commit=c*40,revision=c*64,identity={'payload_sha256':'d'*64},
+                 export_commit_time_utc=t,metrics={'payload.unclassified_bytes':v},
+                 comparison={'comparable':i!=2})for i,(c,t,v)in enumerate([
+        ('a','2026-12-05T08:00:00Z',30),('b','2026-12-05T08:01:00Z',20),
+        ('c','2026-12-05T08:04:00Z',10),('d',None,5)])]
+    text=r.history_svg(points);svg=ET.fromstring(text)
+    circles=svg.findall('{http://www.w3.org/2000/svg}circle')
+    assert [float(x.attrib['cx'])for x in circles]==[40,200,680]
+    assert len(svg.findall('{http://www.w3.org/2000/svg}path'))==1
+    assert 'elapsed UTC export commit time'in text and '1 export time(s) pending'in text
+    assert len(points)==4 and points[2]['comparison']=={'comparable':False}
+    assert 'Single qualified point'not in r.history_svg([points[-1]])
+    for bad in ['2026-12-05T08:00:00','2026-12-05T08:00:00+01:00']:
+        with pytest.raises(ValueError,match='UTC'):r.history_svg([{**points[0],'export_commit_time_utc':bad}])
+
+
+def test_export_history_joins_exact_revision_payload_and_metric_identity(tmp_path):
+    import copy,subprocess
+    from amiga_reversing.tools.reconstruction_report import bind_export_history
+    repo=tmp_path/'exports';repo.mkdir()
+    def git(*args,env=None):
+        return subprocess.check_output(['git','-C',str(repo),*args],text=True,env=env).strip()
+    git('init');git('config','user.name','Fixture');git('config','user.email','fixture@example.invalid')
+    path=repo/'foft-sps0613/reports/summary.json';path.parent.mkdir(parents=True)
+    old=dict(schema='reconstruction-publication-map/v1',revision='a'*64,
+             source_package_sha256='b'*64,decoded={'main':{'identity':{'payload_sha256':'c'*64,'source_version':'a'*64,'metric':'v1'}}})
+    path.write_text(json.dumps(old));git('add','.');git('commit','-m','Fixture export')
+    commit=git('rev-parse','HEAD');point=dict(revision=old['revision'],identity=old['decoded']['main']['identity'],comparison={'comparable':False})
+    summary={'history':[copy.deepcopy(point),{**copy.deepcopy(point),'revision':'d'*64},{**copy.deepcopy(point),'identity':{'payload_sha256':'e'*64,'metric':'v1'}},{**copy.deepcopy(point),'identity':{'payload_sha256':'c'*64,'metric':'v2'}}]}
+    before=copy.deepcopy(summary);bind_export_history(summary,repo)
+    assert summary['history'][0]['export_commit']==commit
+    assert summary['history'][0]['export_commit_time_utc'].endswith('Z')
+    assert summary['history'][0]['export_source_package_sha256']=='b'*64
+    assert all(p['export_commit_time_utc']is None for p in summary['history'][1:])
+    for a,b in zip(before['history'],summary['history']):
+        assert a=={k:v for k,v in b.items()if not k.startswith('export_')}
+    # A dirty report is not a committed publication and cannot move its timestamp.
+    path.write_text('{}');bind_export_history(summary,repo);assert summary['history'][0]['export_commit']==commit

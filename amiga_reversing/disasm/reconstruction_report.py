@@ -482,7 +482,7 @@ def write_report(output, summary):
             "",
             "Primitive-only versus semantically complete data is not an exported native measure. The maps' record-layout subset is narrower and does not turn the other data into proven primitive-only semantics.",
             "",
-            "History uses bytes: classified = fixed owner payload minus native unknown; intentional assets are shown separately. Record layout is narrower evidence, not complete understanding. Reviewed-source bytes are unavailable. These series overlap and are not summed. Dates appear only when recorded; identity breaks remain gaps.",
+            "History uses bytes: classified = fixed owner payload minus native unknown; intentional assets are shown separately. Record layout is narrower evidence, not complete understanding. Reviewed-source bytes are unavailable. These series overlap and are not summed. When bound, UTC export commit times supply elapsed spacing and pending times stay unplaced until a later normal publication; otherwise the axis labels its date/order fallback. Identity breaks remain gaps.",
             "",
             "| Publication / date | Unclassified B | Classified B | Record-layout B | Asset B | Comparison |",
             "|---|---:|---:|---:|---:|---|",
@@ -506,6 +506,8 @@ def write_report(output, summary):
         readme.append(
             f"| [{commit[:8]}](https://github.com/rmtew/amiga-reversing2/commit/{commit}) / "
             + (point.get("publication_date") or "date unavailable")
+            + (f"; export [{point['export_commit'][:8]}](https://github.com/rmtew/amiga-reversing-targets/commit/{point['export_commit']}) {point['export_commit_time_utc']}"
+               if point.get('export_commit_time_utc') else "; export time pending" if 'export_commit_time_utc' in point else '')
             + " | "
             + " | ".join("unavailable" if x is None else str(x) for x in values)
             + " | "
@@ -533,7 +535,7 @@ def history_evidence(report):
 
 def history_svg(points):
     """Separate evidence series, with gaps rather than invented understanding."""
-    from datetime import date
+    from datetime import date, datetime
 
     definitions = [
         ("unclassified_bytes", "Main native unclassified bytes (B)", "#d65d0e"),
@@ -570,22 +572,30 @@ def history_svg(points):
         for s in series
         if s[0] == "unclassified_bytes" or any(v is not None for v in s[3])
     ]
-    dates = [p.get("publication_date") for p in points]
-    parsed = [date.fromisoformat(d) if d else None for d in dates]
+    export_timing = any("export_commit_time_utc" in p for p in points)
+    dates = [p.get("export_commit_time_utc") if export_timing else p.get("publication_date") for p in points]
+    parsed = [datetime.fromisoformat(d) if export_timing and d else date.fromisoformat(d) if d else None for d in dates]
+    if export_timing and any(d is not None and (d.tzinfo is None or d.utcoffset().total_seconds() != 0) for d in parsed):
+        raise ValueError("history requires UTC export commit times")
+    known_dates = [d for d in parsed if d is not None]
     dated = (
         bool(parsed)
-        and all(d is not None for d in parsed)
-        and min(parsed) != max(parsed)
+        and (export_timing or all(d is not None for d in parsed))
+        and bool(known_dates) and min(known_dates) != max(known_dates)
     )
 
     def x(index):
         if dated:
+            span = max(known_dates) - min(known_dates)
+            elapsed = parsed[index] - min(known_dates)
             return (
                 40
                 + 640
-                * (parsed[index] - min(parsed)).days
-                / (max(parsed) - min(parsed)).days
+                * (elapsed.total_seconds() if export_timing else elapsed.days)
+                / (span.total_seconds() if export_timing else span.days)
             )
+        if export_timing:
+            return 40
         return 40 + index * (640 / max(1, len(points) - 1))
 
     height = 128 * len(series) + 54
@@ -610,11 +620,14 @@ def history_svg(points):
                 f'<text x="8" y="{top + 50}">No qualified history point; no comparison line</text>'
             )
         for i, point in enumerate(points):
+            if export_timing and parsed[i] is None:
+                continue
             v = values[i]
-            left = max(4, min(620, x(i) - 30))
+            left = max(4, min(580, x(i) - 30))
             if v is not None:
                 if (
                     i
+                    and (not export_timing or parsed[i - 1] is not None)
                     and values[i - 1] is not None
                     and point.get("comparison", {}).get("comparable")
                 ):
@@ -622,22 +635,22 @@ def history_svg(points):
                         f'<path d="M{x(i - 1):.2f},{y(values[i - 1]):.2f}L{x(i):.2f},{y(v):.2f}" stroke="{color}" fill="none"/>'
                     )
                 rows.append(
-                    f'<circle cx="{x(i):.2f}" cy="{y(v):.2f}" r="5" fill="{color}"/>'
+                    f'<circle cx="{x(i):.2f}" cy="{y(v):.2f}" r="5" fill="{color}"><title>{escape(point["analysis_commit"] + " / " + str(dates[i] or "time unavailable"))}</title></circle>'
                 )
             rows += [
                 f'<text x="{left:.2f}" y="{top + 80}">{"unavailable" if v is None else str(v) + " B"}</text>',
                 f'<text x="{left:.2f}" y="{top + 98}">{escape(point["analysis_commit"][:8])}</text>',
                 f'<text x="{left:.2f}" y="{top + 112}">{escape(dates[i] or "date unavailable")}</text>',
             ]
-        if len(points) == 1:
+        if len(points) == 1 and (not export_timing or known_dates):
             rows.append(
                 f'<text x="140" y="{top + 55}">Single qualified point; no comparison line</text>'
             )
     footer = 128 * len(series)
     rows += [
-        f'<text x="8" y="{footer + 14}">X: {"publication dates" if dated else "revision order (date spacing unavailable or same day)"}. Each series has its own labeled byte scale.</text>',
+        f'<text x="8" y="{footer + 14}">X: {"elapsed UTC export commit time" if export_timing else "publication dates" if dated else "revision order (date spacing unavailable or same day)"}. Each series has its own labeled byte scale.</text>',
         f'<text x="8" y="{footer + 30}">Explicitly reviewed source bytes: unavailable; names are not a byte-understanding measure.</text>',
-        f'<text x="8" y="{footer + 46}">Series overlap; assets are not added again. Release proof and runtime witnesses remain separate.</text>',
+        f'<text x="8" y="{footer + 46}">{sum(d is None for d in parsed)} export time(s) pending; unplaced points stay in the table. Series overlap; assets count once.</text>' if export_timing else f'<text x="8" y="{footer + 46}">Series overlap; assets are not added again. Release proof and runtime witnesses remain separate.</text>',
         "</svg>",
     ]
     return "\n".join(rows) + "\n"

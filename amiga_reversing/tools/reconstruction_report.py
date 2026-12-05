@@ -40,6 +40,7 @@ def export_report(
     preimage=None,
     previous=None,
     publication_date=None,
+    export_repository=None,
 ):
     if publication_date is not None:
         from datetime import date
@@ -163,8 +164,46 @@ def export_report(
             "History links only comparable payload/analyzer/metric identities; breaks are retained explicitly."
         )
     summary["history"] = [*history, point]
+    if export_repository is not None:
+        bind_export_history(summary, export_repository)
     write_report(output, summary)
     return summary
+
+
+def bind_export_history(summary, repository):
+    """Join retained report identities to their first committed public exports.
+
+    Read Git objects only: no analysis, render, build or working-tree report.
+    The current uncommitted publication cannot acquire its own commit identity.
+    """
+    from datetime import datetime, timezone
+    import subprocess
+
+    def git(*args):
+        return subprocess.check_output(
+            ["git", "--no-replace-objects", "-C", str(repository), *args], text=True)
+
+    path = "foft-sps0613/reports/summary.json"
+    recorded = []
+    for commit in git("log", "--reverse", "--format=%H", "HEAD", "--", path).splitlines():
+        old = json.loads(git("show", f"{commit}:{path}"))
+        if old.get("schema") != "reconstruction-publication-map/v1":
+            continue
+        identity = old.get('decoded', {}).get('main', {}).get('identity', {})
+        if (old.get('revision') != identity.get('source_version')
+                or not isinstance(identity.get('payload_sha256'), str)):
+            continue
+        stamp = datetime.fromisoformat(git("show", "-s", "--format=%cI", commit).strip())
+        if stamp.tzinfo is None:
+            raise ValueError("export commit requires an explicit time zone")
+        recorded.append((old, commit, stamp.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")))
+    for point in summary["history"]:
+        match = next(((old, commit, stamp) for old, commit, stamp in recorded
+            if old["revision"] == point["revision"]
+            and old["decoded"]["main"]["identity"] == point["identity"]), None)
+        point["export_commit"] = match[1] if match else None
+        point["export_commit_time_utc"] = match[2] if match else None
+        point["export_source_package_sha256"] = match[0]["source_package_sha256"] if match else None
 
 
 def main():
@@ -175,6 +214,8 @@ def main():
     p.add_argument("--receipt-url", required=True)
     p.add_argument("--preimage", type=Path)
     p.add_argument("--previous", type=Path)
+    p.add_argument("--export-repository", type=Path,
+                   help="Read prior committed FoFT report identities and UTC export times")
     p.add_argument(
         "--publication-date", help="Recorded ISO date; omitted dates stay unavailable"
     )
@@ -187,6 +228,7 @@ def main():
         preimage=a.preimage,
         previous=a.previous,
         publication_date=a.publication_date,
+        export_repository=a.export_repository,
     )
     print(
         json.dumps(

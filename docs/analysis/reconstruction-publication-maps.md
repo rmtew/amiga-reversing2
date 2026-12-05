@@ -130,3 +130,13 @@ shared/unassigned cases and alias counting. The source-index tests separately
 reject wrong same-size bytes, stale anchors, ambiguous/unaccepted ownership and
 member receipts presented as disk proof. UI results are not source reassembly
 or original-game reachability evidence.
+
+The report entry point optionally accepts `--export-repository` pointing at the
+public exports checkout. It joins prior committed `foft-sps0613/reports/summary.json`
+objects by the exact Main identity and facts revision, then records the export
+commit, UTC committer timestamp and source-package hash on each history point.
+This reads retained Git metadata only; it does not analyze, render or rebuild.
+The graph uses elapsed seconds within the UTC time range and keeps comparison
+breaks. A new export's own commit is not yet known: its time remains pending and
+that point stays in the table, unplaced on the time axis until the following
+ordinary publication. No self-referential commit or invented time is recorded.

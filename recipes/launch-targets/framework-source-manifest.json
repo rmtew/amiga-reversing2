@@ -408,8 +408,8 @@
     },
     {
       "path": "amiga_reversing/disasm/reconstruction_report.py",
-      "size": 25953,
-      "sha256": "92537b33ee8f69e4eefc5edd7a1805d622190ca2f72a2c9874e2ef17e97823a4"
+      "size": 27627,
+      "sha256": "20a54670ffd2e3347d1c94eebcd8c4d0febd2370508b9c05454b38f3981cabca"
     },
     {
       "path": "amiga_reversing/disasm/record_arrays.py",
@@ -1018,8 +1018,8 @@
     },
     {
       "path": "amiga_reversing/tools/reconstruction_report.py",
-      "size": 7947,
-      "sha256": "d1b4a516360a604d83fce89faa6b4a4b1a44d4804ebbf13b60dcdea79d81fa39"
+      "size": 10097,
+      "sha256": "7cf40602716c6f6a459d3e32798826c47572941e0e9c5bfb33ac8b3f72fc90fd"
     },
     {
       "path": "amiga_reversing/tools/reconstruction_snapshot.py",
@@ -3333,8 +3333,8 @@
     },
     {
       "path": "tests/test_reconstruction_report.py",
-      "size": 9981,
-      "sha256": "767d50c64e40d9713151b66ce67234fead768f636e82b8150d9fcc6f032b52c1"
+      "size": 13061,
+      "sha256": "0fa9135dc0f5c4f0cea8f3f71f8bf8870d727a59125ba11f8d9d5fd7f534b367"
     },
     {
       "path": "tests/test_reconstruction_snapshot.py",
