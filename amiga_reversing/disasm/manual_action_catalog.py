@@ -689,6 +689,13 @@ def listing_element_action_catalog(
                     )
                 )
     if element_kind == "label":
+        if row.get('_scoped_source_code_declaration_available') and source_global_declaration_available(row):
+            actions.append(_context_log_action(
+                "label.declare_source_code_entry", "Declare source-global code entry",
+                "create_manual_label", context, {},
+                {"type": "object", "properties": {"name": {"type": "string"}},
+                 "required": ["name"], "additionalProperties": False},
+            ))
         if row.get('_scoped_source_global_declaration_available') and source_global_declaration_available(row):
             actions.append(_context_log_action(
                 "label.declare_source_global", "Declare source-global identity",
@@ -2261,7 +2268,7 @@ def listing_catalog_manual_payload(
             raise ValueError("remove_manual_seed requires seed_id")
         return "remove_manual_seed", {"seed_id": seed_id}
     if ui_action == "create_manual_label":
-        if action_id == "label.declare_source_global":
+        if action_id in {"label.declare_source_global", "label.declare_source_code_entry"}:
             return "create_manual_label", {"label": _row_source_global_declaration_payload(row, params)}
         manual_label_id = row.get("manual_label_id")
         name = params.get("name")

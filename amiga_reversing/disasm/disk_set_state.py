@@ -726,6 +726,8 @@ def inspect_member(owner, member, body, *, artifact=None):
             annotate_source_label_identity(row, source_labels, projected.get("absolute_code_labels", ()),
                                            projected.get("data_block_layouts", ()))
             row['_scoped_source_global_declaration_available'] = _member_source_global_declaration_available(owner, member, row)
+            row['_scoped_source_code_declaration_available'] = (
+                _member_source_code_declaration_available(owner, member, row, artifact))
         locator = _member_locator(owner, member, row)
         context = {"kind": "row", "locator": locator}
         commands = listing_row_action_catalog(row)
@@ -759,6 +761,8 @@ def inspect_member(owner, member, body, *, artifact=None):
             supported = {"representation.hex", "representation.binary", "representation.character"}
         if _member_source_global_declaration_available(owner, member, row):
             supported.add("label.declare_source_global")
+        if row.get('_scoped_source_code_declaration_available'):
+            supported.add("label.declare_source_code_entry")
         if row["kind"] == "label" and _member_code_entry_available(owner, member, row, artifact):
             supported.add("row.seed.code")
         if row["kind"] == "data" and row.get("suppressible_seeded_items"):
@@ -1018,8 +1022,23 @@ def _prepare_member_interpretation(owner, member, body, *, artifact=None, source
                 parameters=body.get("parameters"),
             )
         ]
-    if command == "label.declare_source_global":
+    if command in {"label.declare_source_global", "label.declare_source_code_entry"}:
         _validate_member_source_global_declaration(owner, member, actions[0][1]["label"])
+    if command == "label.declare_source_code_entry":
+        from .manual_action_catalog import _row_seed_payload
+
+        declared = actions[0][1].get('label', {}) if len(actions) == 1 else {}
+        if (len(actions) != 1 or actions[0][0] != "create_manual_label"
+                or declared.get('hunk') != 0 or declared.get('addr') != offset
+                or declared.get('address_domain') != 'source' or declared.get('scope') != 'global'
+                or not _member_source_code_declaration_available(owner, member, rows[0], artifact)):
+            raise ValueError("named code entry requires one unclassified inspected source point")
+        # Compose existing journal operations, not a fabricated future catalog.
+        # The explicit source declaration supplies the seed name; no extent or
+        # register premise is admitted. Native discovery still decides code.
+        seed = _row_seed_payload(rows[0], {"seed_kind": "code"})
+        seed['name'] = actions[0][1]['label']['name']
+        actions.append(("create_manual_seed", {"seed": seed}))
     if command in {"range.seed.data.string", "range.seed.data.opaque_data"}:
         role = command.rsplit(".", 1)[1]
         _validate_member_data_seeds(actions, context["source_span"], role=role)
@@ -1057,6 +1076,14 @@ def _prepare_member_interpretation(owner, member, body, *, artifact=None, source
                 or initial_record_layout["source_end"] != selected[-1]["end_offset"]):
             raise ValueError("initial record owner must match the exact inspected source span")
     for kind, payload in actions:
+        if command == "label.declare_source_code_entry" and kind == "create_manual_seed":
+            seed = payload.get('seed', {})
+            label = actions[0][1]['label']
+            if (seed.get('kind') != 'code' or seed.get('hunk') != 0
+                    or seed.get('addr') != offset or seed.get('end') is not None
+                    or seed.get('name') != label['name']
+                    or not _member_source_code_declaration_available(owner, member, rows[0], artifact)):
+                raise ValueError("named code seed must retain the checked source declaration")
         if kind == "create_manual_representation":
             representation = payload.get("representation", {})
             if (context["kind"] != "element" or rows[0]["kind"] != "instruction"
@@ -1261,8 +1288,24 @@ def _member_code_entry_available(owner, member, row, artifact):
             or row.get("canonical_label_ambiguous")
             or str(row.get("label") or "").startswith('.')
             or '\\' in str(row.get("canonical_label") or "")
-            or start % 2 or not bias <= start < bias+owner.members[member]["size"]
-            or artifact.row_for_source_identity(section_index=0, offset=start, kind="instruction") is not None):
+            ):
+        return False
+    return _member_unclassified_code_point_available(owner, member, row, artifact)
+
+
+def _member_source_code_declaration_available(owner, member, row, artifact):
+    return (_member_source_global_declaration_available(owner, member, row)
+            and _member_unclassified_code_point_available(owner, member, row, artifact))
+
+
+def _member_unclassified_code_point_available(owner, member, row, artifact):
+    """Shared admission checks for existing names and checked new declarations."""
+    analysis_member, bias = owner.owner(member)
+    start = row.get('start_offset')
+    if (analysis_member != member or row.get('kind') != 'label' or type(start) is not int
+            or row.get('end_offset') != start or row.get('section_index') != 0
+            or start % 2 or not bias <= start < bias+owner.members[member]['size']
+            or artifact.row_for_source_identity(section_index=0, offset=start, kind='instruction') is not None):
         return False
     if any(d["source_start"] <= start < d["source_end"] for d in _member_layouts(owner, member)):
         return False

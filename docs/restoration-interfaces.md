@@ -2406,3 +2406,17 @@ Historical coordinate-only corrections retain their previous behavior and wire
 shape. This fact fingerprint authenticates neither member bytes nor media:
 normal member-input hashes, revision, source-window, ownership, assembly and
 media-proof requirements remain unchanged.
+
+### Atomic named code points for scoped disk members
+
+`label.declare_source_code_entry` composes the existing source-global declaration
+and point code seed in one checked transaction. Supply only `name` at an inspected
+zero-width native label. This is an explicit reviewed entry, not an inferred
+callback closure. Native discovery chooses instructions and control-flow extents;
+no range, register premise or force option is admitted.
+
+The source-name collision checks and the existing code-point ownership,
+alignment, member containment, imported-classification and already-decoded guards
+are shared with the separate actions. The journal retains both operations with
+the same parent evidence/revision; replay and undo/redo use their normal codecs.
+Plain `label.declare_source_global` remains name-only and does not classify code.
