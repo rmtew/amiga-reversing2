@@ -1,0 +1,370 @@
+{
+  "schema": "foft-system-detail-panel/v1",
+  "analysis_preimage_commit": "7ee5fd8fc10d95756a271d97aa98100db6f9739b",
+  "target_preimage_commit": "3876bbc5b90869942efa90a8a6e112163a07ed62",
+  "framework_commit": "d625c08e6362ca810a1b6626dcf8c10446b76a77",
+  "source": {
+    "prior_revision": "26de176cabc0c1a215b17285e7c99d55c4b63b88367970e4641164a6b112e003",
+    "revision": "0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2",
+    "source_package_sha256": "f58ea941898b9fe324d083a8fa0d14325145f8f9f4b5877549cb982eb923c46c",
+    "main_source_sha256": "c3e4ca0be975eb5a8c41cb24a6cb1c08cc715a78a46f37d2148c3d9775d72d9f",
+    "new_record_bindings": 1,
+    "new_types": 1,
+    "record_count": 6,
+    "word_fields": 96,
+    "structured_lookup_bytes": 192,
+    "preexisting_text_descriptor_records": 36,
+    "preexisting_unique_counted_glyph_streams": 35,
+    "explicit_label_renames": 34,
+    "purpose_comments": 3,
+    "new_code_admissions": 0,
+    "new_manual_address_references": 0,
+    "instructions": 31584,
+    "instruction_operands_unchanged_after_symbol_mapping": true,
+    "unchanged_incbins": 37,
+    "other_member_sources_unchanged": true,
+    "prior_state_and_journal_prefixes_preserved": true,
+    "changed_metadata_keys": [
+      "absolute_code_labels",
+      "custom_structs",
+      "data_block_layouts",
+      "entry_comments",
+      "seeded_code_labels",
+      "seeded_entities"
+    ]
+  },
+  "increment": {
+    "technology_rows": 6,
+    "word_fields": 96,
+    "structured_lookup_bytes": 192,
+    "newly_classified_data_bytes": 184,
+    "previously_recognized_bytes_rebound": 8,
+    "semantic_assembly_and_owner_names": 34,
+    "internal_mask_phase_continuations": 15,
+    "existing_descriptor_records_reused": 36,
+    "distinct_counted_text_targets_checked": 35,
+    "new_code_admissions": 0,
+    "new_manual_address_references": 0
+  },
+  "contracts": {
+    "technology_source_span": [
+      128140,
+      128332
+    ],
+    "technology_row_bytes": 32,
+    "technology_words_per_row": 16,
+    "attribute_order": [
+      "starport",
+      "diameter",
+      "atmosphere",
+      "unscaled water",
+      "population",
+      "government"
+    ],
+    "normal_starport_selector": [
+      0,
+      5
+    ],
+    "normal_atmosphere_selector": [
+      0,
+      13
+    ],
+    "seventh_starport_descriptor_not_inferred": true,
+    "atmosphere_entries_12_13_share_target": true,
+    "descriptor_high_word_predicates_are_not_atmosphere": true,
+    "descriptor_initializer_not_global_invariant": true,
+    "local_completed_mask_clear_bits": [
+      13,
+      15
+    ],
+    "last_candidate_set_bit": 13,
+    "last_candidate_filter": 37064,
+    "original_serraformation_spelling_preserved": true,
+    "global_mutable_bounds_or_visibility_claim": false
+  },
+  "progress": {
+    "before_revision": "26de176cabc0c1a215b17285e7c99d55c4b63b88367970e4641164a6b112e003",
+    "after_revision": "0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2",
+    "members": {
+      "boot": {
+        "payload.unclassified_intervals": {
+          "before": 6,
+          "after": 6,
+          "delta": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 2472,
+          "after": 2472,
+          "delta": 0
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 133,
+          "after": 133,
+          "delta": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        "labels.generic": {
+          "before": 60,
+          "after": 60,
+          "delta": 0
+        },
+        "typed.resolved": {
+          "before": 10,
+          "after": 10,
+          "delta": 0
+        },
+        "typed.unresolved": {
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        }
+      },
+      "main": {
+        "payload.unclassified_intervals": {
+          "before": 219,
+          "after": 218,
+          "delta": -1
+        },
+        "payload.unclassified_bytes": {
+          "before": 14074,
+          "after": 13890,
+          "delta": -184
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 7478,
+          "after": 7478,
+          "delta": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 12,
+          "after": 12,
+          "delta": 0
+        },
+        "labels.generic": {
+          "before": 1546,
+          "after": 1531,
+          "delta": -15
+        },
+        "typed.resolved": {
+          "before": 6872,
+          "after": 6872,
+          "delta": 0
+        },
+        "typed.unresolved": {
+          "before": 212,
+          "after": 212,
+          "delta": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 43862,
+          "after": 44054,
+          "delta": 192
+        }
+      },
+      "music-5": {
+        "payload.unclassified_intervals": {
+          "before": 12,
+          "after": 12,
+          "delta": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 623,
+          "after": 623,
+          "delta": 0
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 148,
+          "after": 148,
+          "delta": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 4,
+          "after": 4,
+          "delta": 0
+        },
+        "labels.generic": {
+          "before": 56,
+          "after": 56,
+          "delta": 0
+        },
+        "typed.resolved": {
+          "before": 218,
+          "after": 218,
+          "delta": 0
+        },
+        "typed.unresolved": {
+          "before": 3,
+          "after": 3,
+          "delta": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 2628,
+          "after": 2628,
+          "delta": 0
+        }
+      }
+    },
+    "identity_qualification": {
+      "before_analysis_implementation_sha256": "54a4528d00bac6c7e2f448ebefe1ce19829a0cda78cccddb59135b6a42b18571",
+      "after_analysis_implementation_sha256": "7fab6721e81d2cbb27f3b7c22b320fdc189024f2d785212c6c34b0e4f269ae99",
+      "changed_files": [
+        "amiga_reversing/disasm/reconstruction_report.py",
+        "amiga_reversing/tools/reconstruction_report.py",
+        "tests/test_reconstruction_report.py"
+      ],
+      "native_and_metadata_compiler_source_records_unchanged": true,
+      "native_metric_definitions_unchanged": true,
+      "strict_report_history_comparable": false,
+      "strict_break": "analysis_implementation_sha256 changed; preserve the existing comparison rule",
+      "native_count_comparison_scope": "Same payload, native backend, scorecard and inventory definitions; side-by-side native counts qualified by the exact source-manifest diff, not claimed as whole-report identity equality."
+    },
+    "before_main_identity": {
+      "analysis_implementation_sha256": "54a4528d00bac6c7e2f448ebefe1ce19829a0cda78cccddb59135b6a42b18571",
+      "analysis_sha256": "2a384f1e4f8f63a2516c7571098410b36b21b9d9e2943baae26ea7378ccb1b78",
+      "analyzer": {
+        "native_backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
+        "source_revision": "e8687aa989df5376399e9f5885f7de96b985af74"
+      },
+      "backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
+      "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
+      "map_policy": "native-record-layout-map-v1",
+      "metadata_sha256": "76d1bfc331c84c14e1ae2d678baa618039cdd138f4d643838de3013170aed03d",
+      "package_manifest_sha256": "4340353b0f50af5d52efbdeec98cac15a594ab82aa0edcb5090bdf4c6c569a08",
+      "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
+      "source_version": "26de176cabc0c1a215b17285e7c99d55c4b63b88367970e4641164a6b112e003",
+      "target": "amiga_raw_foft/main"
+    },
+    "after_main_identity": {
+      "analysis_implementation_sha256": "7fab6721e81d2cbb27f3b7c22b320fdc189024f2d785212c6c34b0e4f269ae99",
+      "analysis_sha256": "aa7b6ffaa703b69ad21fd26c23909f388e40664c186119786f8c71cf169063c2",
+      "analyzer": {
+        "native_backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
+        "source_revision": "d625c08e6362ca810a1b6626dcf8c10446b76a77"
+      },
+      "backend_sha256": "c879906b99909ed83a398abcbb03867bd8348af18f8c4cdd8d05600ec86c10aa",
+      "inventory_implementation_sha256": "00a2d1490b59c2d2cfe03747c11ee363f38fe1cab17d7479efc91a45c3a4d710",
+      "map_policy": "native-record-layout-map-v1",
+      "metadata_sha256": "4427d483d4876fd11d0a1dc1b0e5a2d55de6b1e4462a57057e948920cf7670f2",
+      "package_manifest_sha256": "a667907cf33f69b484f21b7baf301fa6d54fe79ef3038ec626a01603e54c8b79",
+      "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "scorecard_implementation_sha256": "a25202d0dad42b313f905ed3aae5bc0a45c3526ad7cdec22c8df7449ef98d856",
+      "source_version": "0b36d2a1b1d8e7d955d88be1902c6b20b1cd4d1377fa77986491313f83978ae2",
+      "target": "amiga_raw_foft/main"
+    },
+    "native_metric_definitions_unchanged": true,
+    "strict_report_comparison": {
+      "comparable": false,
+      "reasons": [
+        "changed identity: analysis_implementation_sha256"
+      ]
+    },
+    "unknown_change_only_in_technology_owner": true,
+    "primitive_only_or_reviewed_source_byte_measure": "unavailable",
+    "unique_owner_bytes": 523050,
+    "tiles": 511,
+    "shared_music9_counted_once": true,
+    "no_completion_percentage": true
+  },
+  "workflow": {
+    "read_only_collection": true,
+    "checked_applies": 1,
+    "actions": 38,
+    "intermediate_applies": 0,
+    "failed_target_submissions": 0,
+    "native_projections_added_for_reporting": 0,
+    "independent_final_media_gates": 1,
+    "duplicate_member_only_gates": 0,
+    "pre_edit_reused": true,
+    "initial_cold_inspection_seconds": 588.1447348799993,
+    "warm_point_context_seconds": [
+      8.6,
+      10.7
+    ],
+    "accepted_apply_seconds": 597.9457084680034,
+    "action_preflight_seconds": 17.51953650600626,
+    "projection_seconds": 523.8849205330043,
+    "assembly_seconds": 2.1027931310236454,
+    "final_independent_gate_seconds": 552.3221357690054,
+    "report_seconds": 4.777215815993259,
+    "cheap_review_corrections": [
+      "Restore label.rename also renames matching owner/element names; review normalized the proved mapping, with no target reapply.",
+      "GitHub heading slugs lowercase offsets and retain the music-5 hyphen; address-link review corrected its own comparison, not the generated output."
+    ]
+  },
+  "hot_phase": {
+    "control_read_proof_cpu_seconds": 314.01939,
+    "passes": 3,
+    "native_source_cpu_seconds": 513.842955,
+    "nested_timers_not_additive": true,
+    "new_instrumentation_or_cache": false,
+    "next_measurement": "Per-pass input/output fingerprints and subphase timers on a real edit, plus an expanding-entry negative fixture; existing aggregate counters do not prove a pass redundant."
+  },
+  "verification": {
+    "receipt_id": "fa969c0a3cbe43182454180ff6c301796fab57d515658ac8c07a87336fad644c",
+    "source_package_sha256": "f58ea941898b9fe324d083a8fa0d14325145f8f9f4b5877549cb982eb923c46c",
+    "native_and_vasm_exact": true,
+    "deterministic_regeneration_exact": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "regenerated_sectors": 287,
+    "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "whole_ipf_exact": true,
+    "unchanged_incbins": 37,
+    "other_member_sources_unchanged": true,
+    "fresh_fact_materialization_exact": true
+  },
+  "reports": {
+    "visible_svg_keys": 3,
+    "tiny_gap_keys": 3,
+    "separate_history_series": [
+      "native unknown",
+      "classified owner-minus-unknown",
+      "supported record layout",
+      "intentional assets"
+    ],
+    "reviewed_source_series": "unavailable",
+    "historical_point_backfill": "Only the exact prior report supplies its already retained record/asset totals",
+    "recorded_dates": "New point2026-12-05; prior date unavailable",
+    "history_identity_break_retained": true,
+    "address_links_checked": 92,
+    "public_links_check": "Recorded at publication handoff"
+  },
+  "tests": {
+    "focused_report_and_scorecard_passed": 22,
+    "seconds": 0.35,
+    "real_report_count_conservation": true,
+    "unknown_bytes_not_used_as_understanding_score": true,
+    "fixture_unchanged_unknown_and_increased_record_bytes": true,
+    "date_spacing_and_missing_series_breaks": true,
+    "fact_template_and_replay_controls_passed": 27,
+    "fact_template_seconds": 0.31,
+    "total_focused_tests_passed": 49
+  },
+  "runtime": {
+    "new_runs": 0,
+    "new_visibility_or_natural_reachability_claim": false,
+    "gameplay_patch": false
+  },
+  "remaining": [
+    "Shared twenty-byte attribute tuple still needs its own accepted owner/type and consumer audit.",
+    "Selected-body zero may retain diameter; no global freshness bound.",
+    "Later alias/writer exclusion for descriptor and panel state is not established.",
+    "No interpretation of the adjacent seventh starport-shaped record or player-visible defect."
+  ],
+  "known_baselines_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ]
+}

@@ -1086,3 +1086,30 @@ were not retained, so its gap/block/label delta is unavailable; accepted
 instructions remain 31,584. These are evidence counts, not completion percentages.
 The first export maps partition 523,050 unique decoded-owner bytes over 511 tiles,
 with music-9 shown as a shared view. Runtime proof remains separate.
+
+### System-detail lookup to panel-text selection
+
+The [system-detail presentation pass](foft-system-detail-panel.md) now binds the
+192-byte technology table as six 32-byte `SystemTechAdjustmentRow` records,
+rendering 96 WORD fields while preserving the imported baseline and journal
+prefix. It joins the six attribute inputs and water-scaling phase to the
+starport/atmosphere selectors, thirty-six existing pointer/count descriptors and
+thirty-five distinct counted text targets. The descriptor/target extents were
+already typed: the new source increment is the row contract, named semantic
+roots, sixteen flag-text targets and fifteen internal generator continuations.
+No new routine root, callback admission or instruction is claimed.
+
+The source distinguishes the descriptor high-WORD reads from the atmosphere
+index, retains the seventh starport-shaped record outside the proved reader,
+and makes the conditional early masks explicit. The final bit 13 candidate is
+immediately cleared by `$90C8`; this local completed generator leaves bits 13 and 15
+clear even though the display supports sixteen descriptors. That is neither a
+runtime writer-exclusion proof nor a played defect. Original `SERRAFORMATION`
+glyph spelling and all game behavior remain unchanged.
+
+The [validation receipt](../validation/foft-system-detail-panel.json) separates
+member/source proof, the independent media gate, real retained before/after
+native counts and the report's conservative implementation-identity break. The
+next useful static ownership boundary is the shared attribute tuple and its
+market/scenery readers, not another frame wait or an inferred global diameter
+bound. Unknown mutable aliases and visible effects remain separate live claims.
