@@ -2727,6 +2727,58 @@ static void render_asm_dc_b(M68kRenderIRPreview *preview, const uint8_t *data, u
 static void render_asm_dc_w_values(M68kRenderIRPreview *preview, const uint8_t *data, uint32_t offset,
     uint32_t size, const char *comment);
 
+static void render_asm_dc_b_string(M68kRenderIRPreview *, const uint8_t *, uint32_t, uint32_t, const char *);
+
+/* Retained encoding supplies spelling, not a guessed field name or a new
+ * string/owner/type. A split raw row may use it only within that same complete
+ * BYTE field. Explicit representations and conflicting encodings win. */
+static int typed_byte_field_has_ascii_presentation(const M68kRenderLookup *lookup,
+    size_t section_index, uint32_t offset, uint32_t size) {
+  M68kRenderRangeOwnershipView range;
+  if (!lookup || !lookup->policy || !size ||
+      !lookup_range_ownership_covering_offset(lookup, section_index, offset, &range)) return 0;
+  const M68kAnalysisPolicy *policy = lookup->policy;
+  const M68kAnalysisStructuredDataItem *cover = range.structured_item, *field = NULL;
+  /* The ordinary lookup may choose the retained STRING ahead of a BYTE leaf.
+   * Do not change that precedence or any ownership: find only a unique declared
+   * byte-field spelling for this already bounded data row. Unknown raw storage
+   * and numeric primary owners do not enter this presentation path. */
+  if (!cover || (cover->kind != M68K_ANALYSIS_STRUCTURED_DATA_STRING &&
+      !(cover->field_name[0] && (m68k_ascii_equal_ci(cover->field_type, "BYTE") ||
+        m68k_ascii_equal_ci(cover->field_type, "UBYTE"))))) return 0;
+  for (uint16_t i = 0U; i < policy->structured_data_item_count; ++i) {
+    const M68kAnalysisStructuredDataItem *candidate = &policy->structured_data_items[i];
+    if (!candidate->has_section_index || candidate->section_index != section_index ||
+        !candidate->field_name[0] || !candidate->struct_name[0] || candidate->size <= 1U ||
+        candidate->is_pointer || candidate->semantic_role_flags || candidate->value_domain[0] ||
+        !(m68k_ascii_equal_ci(candidate->field_type, "BYTE") ||
+          m68k_ascii_equal_ci(candidate->field_type, "UBYTE")) ||
+        offset < candidate->offset || (uint64_t)offset + size > (uint64_t)candidate->offset + candidate->size) continue;
+    if (field && (field->offset != candidate->offset || field->size != candidate->size ||
+        strcmp(field->struct_name, candidate->struct_name) || strcmp(field->field_name, candidate->field_name))) return 0;
+    field = candidate;
+  }
+  if (!field) return 0;
+  for (uint16_t i = 0U; i < policy->manual_representation_count; ++i) {
+    const M68kAnalysisManualRepresentation *rep = &policy->manual_representations[i];
+    if (rep->has_section_index && rep->section_index == section_index && !rep->has_operand_index &&
+        rep->offset < (uint64_t)field->offset + field->size &&
+        field->offset < (uint64_t)rep->offset + rep->size) return 0;
+  }
+  int contained = 0;
+  for (uint16_t i = 0U; i < policy->structured_data_item_count; ++i) {
+    const M68kAnalysisStructuredDataItem *text = &policy->structured_data_items[i];
+    if (text->kind != M68K_ANALYSIS_STRUCTURED_DATA_STRING || !text->has_section_index ||
+        text->section_index != section_index || !text->size ||
+        text->offset >= (uint64_t)field->offset + field->size ||
+        field->offset >= (uint64_t)text->offset + text->size) continue;
+    if (strcmp(text->value_domain, "ascii")) return 0;
+    if (text->offset <= field->offset &&
+        (uint64_t)field->offset + field->size <= (uint64_t)text->offset + text->size) contained = 1;
+  }
+  return contained;
+}
+
 static void render_asm_data_dc_b_plan_rows(M68kRenderIRPreview *preview, const M68kRenderLookup *lookup,
     size_t section_index, const M68kDecodeSectionIR *section, uint32_t offset, uint32_t size, const char *comment,
     uint32_t *io_logical_pc) {
@@ -2763,7 +2815,9 @@ static void render_asm_data_dc_b_plan_rows(M68kRenderIRPreview *preview, const M
       }
     }
     begin_asm_source_plan_row(preview, M68K_RENDER_PLAN_ROW_DATA, (uint32_t)section_index);
-    if (is_dcb) render_asm_dcb_b(preview, chunk_size, section->data[offset + cursor], cursor == 0U ? comment : NULL);
+    if (typed_byte_field_has_ascii_presentation(lookup, section_index, offset + cursor, chunk_size))
+      render_asm_dc_b_string(preview, section->data, offset + cursor, chunk_size, cursor == 0U ? comment : NULL);
+    else if (is_dcb) render_asm_dcb_b(preview, chunk_size, section->data[offset + cursor], cursor == 0U ? comment : NULL);
     else render_asm_dc_b_values_line(preview, section->data, offset + cursor, chunk_size, cursor == 0U ? comment : NULL);
     row = finish_asm_source_plan_row(preview, section->section_index, offset + cursor, chunk_size, 1);
     set_asm_source_plan_row_statement_from_section(row, M68K_STATEMENT_DATA, NULL, section, offset + cursor,
@@ -4605,6 +4659,13 @@ static void render_asm_structured_data_item(M68kRenderIRPreview *preview, const 
   if (item->kind == M68K_ANALYSIS_STRUCTURED_DATA_STRING && available == item->size) {
     render_asm_dc_b_string_with_labels(preview, section, accepted_start, lookup, item->offset, available, comment_text,
       io_logical_pc);
+    if (out_updated_logical_pc != NULL && io_logical_pc != NULL) *out_updated_logical_pc = 1;
+    return;
+  }
+  if (available == item->size && typed_byte_field_has_ascii_presentation(
+      lookup, section->section_index, item->offset, item->size)) {
+    render_asm_dc_b_string_with_labels(preview, section, accepted_start, lookup, item->offset, available,
+      comment_text, io_logical_pc);
     if (out_updated_logical_pc != NULL && io_logical_pc != NULL) *out_updated_logical_pc = 1;
     return;
   }

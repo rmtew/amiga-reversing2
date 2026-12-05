@@ -2103,8 +2103,8 @@
     },
     {
       "path": "src/m68k_render_ir.c",
-      "size": 686099,
-      "sha256": "88d816ff35b0a1fd74625c901ddbacdeb8846691c9e4d19eefb6e674487a9ecf"
+      "size": 690082,
+      "sha256": "36e9c3ec9c7e21207d6a90d176402c442474f466357446090b3a7643fc01ec5f"
     },
     {
       "path": "src/m68k_render_ir.h",
@@ -3345,6 +3345,11 @@
       "path": "tests/test_record_runtime_scalar_names.py",
       "size": 6586,
       "sha256": "5e662f69bfe71279770f6a38051216cb7f254e3c07f9cf99d8476a39766120ea"
+    },
+    {
+      "path": "tests/test_record_text_presentation.py",
+      "size": 5218,
+      "sha256": "ec7ea2fdf3864d0caf68ceef7dd449db501b3378afc1e373744ccad764be2561"
     },
     {
       "path": "tests/test_resident_comment_edit.py",
