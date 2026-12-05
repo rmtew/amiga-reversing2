@@ -1,0 +1,3327 @@
+{
+  "schema": "foft-approach-permission-notice-state/v1",
+  "scope": "Docking-computer model presence/refusal through reference-pair construction, flight notices and panel gates",
+  "prior_analysis_commit": "fc05685dd753d537bde26392bbef10f6b4e706af",
+  "prior_export_commit": "de989df1d9deeccd6a7f06b39cff15fd8ec1eafc",
+  "prior_revision": "3b08845aa54aee01e1efa61556e86eb9c8063a827040f9b53eeb1c0bbff226be",
+  "revision": "15475742bfe7e813e92fe647af0f005063c300526c1c6e71f97bed7f0f35a4d7",
+  "source_review": {
+    "prior_revision": "3b08845aa54aee01e1efa61556e86eb9c8063a827040f9b53eeb1c0bbff226be",
+    "revision": "15475742bfe7e813e92fe647af0f005063c300526c1c6e71f97bed7f0f35a4d7",
+    "source_package_sha256": "c780fdf02610b86acb9afc0cd6bfc8c123533e6530ef9d2d1c5adc8012b2a47c",
+    "main_source_sha256": "08a08f0bbcb43c62c21aeb75a44396cd54020035bd2b3aefde4dfe413584dd46",
+    "checked_applies": 2,
+    "core_applies": 1,
+    "wording_correction_applies": 1,
+    "target_retries": 0,
+    "journal_actions": 54,
+    "new_code_roots": 0,
+    "accepted_instruction_count_before": 32077,
+    "accepted_instruction_count_after": 32077,
+    "opcode_sequence_unchanged": true,
+    "record_bindings": 15,
+    "physical_record_bytes": 46,
+    "field_bound_bytes": 46,
+    "panel_overlay_unbound_tail_bytes": 2,
+    "preserved_existing_hyperspace_owners": 2,
+    "renamed_existing_glyph_owner": 1,
+    "new_owners": 13,
+    "records": 15,
+    "field_instances": 23,
+    "new_types": 1,
+    "reused_types": 2,
+    "all_prior_types_layouts_scalar_grids_aliases_numeric_representations_and_journal_prefixes_preserved": true,
+    "boot_music_sources_unchanged": true,
+    "all_37_assets_unchanged": true,
+    "no_global_selector_bound_or_callback_admission": true,
+    "new_runtime_evidence": false,
+    "native_accepted_code_map_exact": true,
+    "unknown_classification_changes_confined_to_bound_views": true,
+    "newly_classified_unknown_bytes": 18
+  },
+  "record_spans": [
+    {
+      "name": "gDockingComputerRequestRefusedWord",
+      "start": 322316,
+      "end": 322324,
+      "record": {
+        "record_type": "ApproachPermissionNoticeRecord",
+        "record_size": 8,
+        "record_stride": 8,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "requestRefusedWord",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "immigrationNoticeCountdown",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          },
+          {
+            "name": "immigrationNoticeLatchWord",
+            "type": "WORD",
+            "offset": 4,
+            "size": 2
+          },
+          {
+            "name": "planetfallNoticeCountdown",
+            "type": "WORD",
+            "offset": 6,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "name": "gHyperspaceEffectActive",
+      "start": 319256,
+      "end": 319258,
+      "record": {
+        "record_type": "WordValueCell",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "value",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.records.declare"
+    },
+    {
+      "name": "gHyperspaceEntryCountdown",
+      "start": 319258,
+      "end": 319260,
+      "record": {
+        "record_type": "WordValueCell",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "value",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.records.declare"
+    },
+    {
+      "name": "gSceneControlWord",
+      "start": 318332,
+      "end": 318334,
+      "record": {
+        "record_type": "WordValueCell",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "value",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "name": "gPanelOverlayViewModeWord",
+      "start": 319250,
+      "end": 319252,
+      "record": {
+        "record_type": "WordValueCell",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "value",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "name": "gSystemStatusPanelRequestedWord",
+      "start": 319268,
+      "end": 319270,
+      "record": {
+        "record_type": "WordValueCell",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "value",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "name": "gFlightModeFlagsWord",
+      "start": 318334,
+      "end": 318336,
+      "record": {
+        "record_type": "WordValueCell",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "value",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "name": "gEscapeStateNoticeCountdown",
+      "start": 1260,
+      "end": 1262,
+      "record": {
+        "record_type": "WordValueCell",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "value",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "name": "gFlightNoticeGateWord",
+      "start": 3820,
+      "end": 3822,
+      "record": {
+        "record_type": "WordValueCell",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "value",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "name": "textPermissionRefused",
+      "start": 852,
+      "end": 856,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "name": "textPlanetfall1",
+      "start": 3884,
+      "end": 3888,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "name": "textPlanetfall2",
+      "start": 3900,
+      "end": 3904,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "name": "textGoToStation1",
+      "start": 3954,
+      "end": 3958,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "name": "textGoToStation2",
+      "start": 3978,
+      "end": 3982,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "name": "gEncounterControlWord",
+      "start": 322308,
+      "end": 322310,
+      "record": {
+        "record_type": "WordValueCell",
+        "record_size": 2,
+        "record_stride": 2,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "value",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      },
+      "command": "range.data_block.layout.create"
+    }
+  ],
+  "static_evidence": {
+    "scope": "Docking computer eligibility/refusal, reference-pair trigger, planetfall/immigration notices, panel-overlay and frame gate lifecycle",
+    "prior_revision": "3b08845aa54aee01e1efa61556e86eb9c8063a827040f9b53eeb1c0bbff226be",
+    "source_runtime_delta": 2048,
+    "new_code_roots": 0,
+    "new_runtime_evidence": false,
+    "presence_chain": {
+      "builder_clear_source": 171630,
+      "accepted_model_compare_runtime_value": 159100,
+      "builder_set_source": 172120,
+      "before_later_culling": true,
+      "consumer_source": 816,
+      "scene_high_byte_presence_bit": 3,
+      "scene_high_byte_docking_bit": 2,
+      "not_current_frame_visibility_or_proximity": true
+    },
+    "refusal": {
+      "source": 322316,
+      "initial_word": 0,
+      "test_source": 828,
+      "weapon_byte_setters": [
+        184370,
+        185020,
+        185420,
+        186246,
+        187498,
+        188456
+      ],
+      "explicit_hyperspace_word_clear": 21520,
+      "category_check": 12,
+      "set_before_removal_not_proof_of_destroyed_target": true,
+      "no_global_manual_docking_or_touchdown_rule": true
+    },
+    "notice_state": {
+      "source_span": [
+        322316,
+        322324
+      ],
+      "immigration_count_source": 322318,
+      "latch_source": 322320,
+      "planetfall_count_source": 322322,
+      "armed_count": 30,
+      "immigration_set_source": 1666,
+      "immigration_latch_set_source": 1674,
+      "departure_planetfall_set_source": 26236,
+      "departure_clears_immigration": true,
+      "departure_sets_latch_with_zero_immigration": true,
+      "notification_tick_sources": [
+        3854,
+        3924
+      ],
+      "draw_on_call_reaching_zero": true,
+      "per_call_not_measured_duration": true
+    },
+    "distinct_modes": {
+      "scene_control_source": 318332,
+      "flight_flags_source": 318334,
+      "panel_overlay_source": 319250,
+      "scene_and_flight_bits_use_first_byte_high_word": true,
+      "initial_flight_word": 8,
+      "template_flight_word": 8,
+      "reset_explicitly_clears_flight_word_after_copy": true,
+      "panel_overlay_bound_width": 2,
+      "panel_overlay_unbound_following_bytes": [
+        319252,
+        319254
+      ],
+      "panel_overlay_skips_banners_and_effect_triangle": true,
+      "panel_overlay_requests_basis_action_view_rebuild": true,
+      "hyperspace_branch_bypasses_ordinary_clear": true
+    },
+    "gate": {
+      "source": 3820,
+      "initial_word": 1,
+      "keyboard_xor_mask": 1,
+      "word_zero_skips_notifications_and_distress_and_clears_missile_selection": true,
+      "escape_notice_source": 1260,
+      "escape_notice_initial_word": 0,
+      "escape_notice_arm": 90,
+      "no_global_boolean_range_or_rate": true
+    },
+    "pair_append": {
+      "existing_entry": "AppendTriggeredObjectPair",
+      "flight_high_byte_trigger_bit": 7,
+      "other_producer": "RunPanelOutwardShift",
+      "reference_body_producer": "TransformSortAndDrawSystemBodies",
+      "encounter_control_source": 322308,
+      "bit0_is_guard_after_trigger_consumed": true,
+      "first_model_runtime": 159100,
+      "first_category": 12,
+      "second_category": 10,
+      "after_existing_view_scan_no_new_packed_rows_here": true,
+      "no_global_count_capacity_or_slot_lifetime_bound": true
+    },
+    "existing_owner_reuse": {
+      "hyperspace_cells_kept_separate": true,
+      "hyperspace_owners_bound_without_merge_or_replacement": true,
+      "docking_caption_owner_rename_only": true
+    },
+    "remaining": [
+      "Source cache does not prove visibility/current-frame freshness at keyboard request",
+      "Direct references and static call order do not close IRQ/indexed aliases or memory preservation",
+      "No normalized flags mask, live count bound, player-visible permission rule or timed duration",
+      "Parked intervals need an admitted entry or demonstrated access extent, not adjacency or zero bytes"
+    ],
+    "game_copy_domains": {
+      "reset": [
+        318150,
+        322328
+      ],
+      "save": [
+        318148,
+        324148
+      ],
+      "resource1_load": [
+        318148,
+        323268
+      ]
+    },
+    "copy_membership": {
+      "gDockingComputerRequestRefusedWord": [
+        {
+          "field": "requestRefusedWord",
+          "source_start": 322316,
+          "source_end": 322318,
+          "initial_value": 0,
+          "template_value": 0,
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        },
+        {
+          "field": "immigrationNoticeCountdown",
+          "source_start": 322318,
+          "source_end": 322320,
+          "initial_value": 0,
+          "template_value": 0,
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        },
+        {
+          "field": "immigrationNoticeLatchWord",
+          "source_start": 322320,
+          "source_end": 322322,
+          "initial_value": 0,
+          "template_value": 0,
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        },
+        {
+          "field": "planetfallNoticeCountdown",
+          "source_start": 322322,
+          "source_end": 322324,
+          "initial_value": 0,
+          "template_value": 0,
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        }
+      ],
+      "gHyperspaceEffectActive": [
+        {
+          "field": "value",
+          "source_start": 319256,
+          "source_end": 319258,
+          "initial_value": 0,
+          "template_value": 0,
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        }
+      ],
+      "gHyperspaceEntryCountdown": [
+        {
+          "field": "value",
+          "source_start": 319258,
+          "source_end": 319260,
+          "initial_value": 0,
+          "template_value": 0,
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        }
+      ],
+      "gSceneControlWord": [
+        {
+          "field": "value",
+          "source_start": 318332,
+          "source_end": 318334,
+          "initial_value": 0,
+          "template_value": 0,
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        }
+      ],
+      "gPanelOverlayViewModeWord": [
+        {
+          "field": "value",
+          "source_start": 319250,
+          "source_end": 319252,
+          "initial_value": 0,
+          "template_value": 0,
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        }
+      ],
+      "gSystemStatusPanelRequestedWord": [
+        {
+          "field": "value",
+          "source_start": 319268,
+          "source_end": 319270,
+          "initial_value": 0,
+          "template_value": 0,
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        }
+      ],
+      "gFlightModeFlagsWord": [
+        {
+          "field": "value",
+          "source_start": 318334,
+          "source_end": 318336,
+          "initial_value": 8,
+          "template_value": 8,
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        }
+      ],
+      "gEscapeStateNoticeCountdown": [
+        {
+          "field": "value",
+          "source_start": 1260,
+          "source_end": 1262,
+          "initial_value": 0,
+          "template_value": null,
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      ],
+      "gFlightNoticeGateWord": [
+        {
+          "field": "value",
+          "source_start": 3820,
+          "source_end": 3822,
+          "initial_value": 1,
+          "template_value": null,
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      ],
+      "textPermissionRefused": [
+        {
+          "field": "x",
+          "source_start": 852,
+          "source_end": 854,
+          "initial_value": 11,
+          "template_value": null,
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        },
+        {
+          "field": "y",
+          "source_start": 854,
+          "source_end": 856,
+          "initial_value": 35,
+          "template_value": null,
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      ],
+      "textPlanetfall1": [
+        {
+          "field": "x",
+          "source_start": 3884,
+          "source_end": 3886,
+          "initial_value": 15,
+          "template_value": null,
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        },
+        {
+          "field": "y",
+          "source_start": 3886,
+          "source_end": 3888,
+          "initial_value": 27,
+          "template_value": null,
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      ],
+      "textPlanetfall2": [
+        {
+          "field": "x",
+          "source_start": 3900,
+          "source_end": 3902,
+          "initial_value": 15,
+          "template_value": null,
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        },
+        {
+          "field": "y",
+          "source_start": 3902,
+          "source_end": 3904,
+          "initial_value": 36,
+          "template_value": null,
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      ],
+      "textGoToStation1": [
+        {
+          "field": "x",
+          "source_start": 3954,
+          "source_end": 3956,
+          "initial_value": 11,
+          "template_value": null,
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        },
+        {
+          "field": "y",
+          "source_start": 3956,
+          "source_end": 3958,
+          "initial_value": 27,
+          "template_value": null,
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      ],
+      "textGoToStation2": [
+        {
+          "field": "x",
+          "source_start": 3978,
+          "source_end": 3980,
+          "initial_value": 10,
+          "template_value": null,
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        },
+        {
+          "field": "y",
+          "source_start": 3980,
+          "source_end": 3982,
+          "initial_value": 36,
+          "template_value": null,
+          "reset": false,
+          "save": false,
+          "resource1_load": false
+        }
+      ],
+      "gEncounterControlWord": [
+        {
+          "field": "value",
+          "source_start": 322308,
+          "source_end": 322310,
+          "initial_value": 0,
+          "template_value": 0,
+          "reset": true,
+          "save": true,
+          "resource1_load": true
+        }
+      ]
+    }
+  },
+  "ranked_residual_leads": {
+    "revision": "3b08845aa54aee01e1efa61556e86eb9c8063a827040f9b53eeb1c0bbff226be",
+    "payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "method": "Read-only join of retained native symbol operands/runtime references/address observations to current report unknown intervals; deduplicated source offsets. No nearest-label function ownership inference.",
+    "groups": [
+      {
+        "rank": 1,
+        "name": "Docking-computer refusal, notices and frame/panel gates",
+        "analysis_owner": "main",
+        "source_spans": [
+          [
+            322316,
+            322324
+          ],
+          [
+            319250,
+            319252
+          ],
+          [
+            319256,
+            319260
+          ],
+          [
+            319268,
+            319270
+          ],
+          [
+            318332,
+            318336
+          ],
+          [
+            1260,
+            1262
+          ],
+          [
+            3820,
+            3822
+          ],
+          [
+            322308,
+            322310
+          ]
+        ],
+        "status": "selected",
+        "reason": "Weapon category12 setters lead to ordinary approach-request refusal; hyperspace clears the refusal and notice state. Distinct notice and panel consumers expose widths, state lifetime and control-flow bypasses.",
+        "first_missing_proof_or_next_action": "This pass links accepted model26D7C presence to the docking request and its source-backed glyph caption; binds exact cells/headers without current-frame or global state bounds.",
+        "unknown_intersections": [
+          {
+            "start": 319256,
+            "end": 319270,
+            "intersected_unknown_bytes": 6,
+            "recorded_sources": [
+              268,
+              274,
+              286,
+              292,
+              1192,
+              1372,
+              1484,
+              1518,
+              1526,
+              1540,
+              1546,
+              1560,
+              1568,
+              1578,
+              1606,
+              2004,
+              2022,
+              2044,
+              2050,
+              3144,
+              3346,
+              3652,
+              21500,
+              21588,
+              22128,
+              49392,
+              49398,
+              49546,
+              49556,
+              50210,
+              50220,
+              79010,
+              79016,
+              79050,
+              115094,
+              116434,
+              173994,
+              174694,
+              174722,
+              174730,
+              174764,
+              183586,
+              184740,
+              184748,
+              184756,
+              184820,
+              184960,
+              184966,
+              186422,
+              186432,
+              186456,
+              186482,
+              186620,
+              186822,
+              186982,
+              186990,
+              187004,
+              187046
+            ]
+          },
+          {
+            "start": 322302,
+            "end": 322312,
+            "intersected_unknown_bytes": 2,
+            "recorded_sources": [
+              718,
+              2116,
+              3232,
+              4480,
+              5996,
+              22260,
+              22276,
+              25824,
+              25840,
+              60196,
+              60354,
+              120462,
+              121072,
+              169636,
+              169726,
+              171594,
+              172174,
+              172186,
+              172266,
+              172282,
+              172406,
+              183718,
+              183742,
+              201064,
+              201076,
+              201088,
+              201100,
+              201112,
+              201124,
+              201136,
+              201148,
+              201160,
+              201188
+            ]
+          },
+          {
+            "start": 322316,
+            "end": 322322,
+            "intersected_unknown_bytes": 6,
+            "recorded_sources": [
+              828,
+              1656,
+              1666,
+              1674,
+              3916,
+              3924,
+              21520,
+              21526,
+              21538,
+              26244,
+              26250,
+              184370,
+              185020,
+              185420,
+              186246,
+              187498,
+              188456
+            ]
+          },
+          {
+            "start": 319250,
+            "end": 319254,
+            "intersected_unknown_bytes": 2,
+            "recorded_sources": [
+              1380,
+              1404,
+              1432,
+              1512,
+              48210,
+              48412,
+              48666,
+              189804
+            ]
+          },
+          {
+            "start": 318334,
+            "end": 318336,
+            "intersected_unknown_bytes": 2,
+            "recorded_sources": [
+              206,
+              1300,
+              1344,
+              1622,
+              1634,
+              3242,
+              3262,
+              3574,
+              3588,
+              3602,
+              3616,
+              3706,
+              25832,
+              46854,
+              46866,
+              56984,
+              60534,
+              60600,
+              78956,
+              171564,
+              171584,
+              172154,
+              172166,
+              183490,
+              183516,
+              183542,
+              184054,
+              184076,
+              184102,
+              186412
+            ]
+          }
+        ],
+        "unknown_bytes": 18,
+        "recorded_reference_not_extent_or_reachability_proof": true
+      },
+      {
+        "rank": 2,
+        "name": "GalNet stored logon identity and greeting-name copy",
+        "analysis_owner": "main",
+        "source_spans": [
+          [
+            319142,
+            319166
+          ],
+          [
+            319176,
+            319200
+          ]
+        ],
+        "status": "candidate",
+        "reason": "Ordinary new-user store copies24 identity bytes; logon compares the first4. A separate input-to-greeting copy has its own length-dependent terminator and display consumer.",
+        "first_missing_proof_or_next_action": "Trace copied identity prefix/tail and greeting extent separately; current hex work record is already typed. A known caller is not a complete greeting capacity or reset/lifetime proof.",
+        "unknown_intersections": [
+          {
+            "start": 319180,
+            "end": 319234,
+            "intersected_unknown_bytes": 20,
+            "recorded_sources": [
+              6114
+            ]
+          },
+          {
+            "start": 319142,
+            "end": 319166,
+            "intersected_unknown_bytes": 24,
+            "recorded_sources": [
+              195500,
+              195520,
+              195822
+            ]
+          }
+        ],
+        "unknown_bytes": 44,
+        "recorded_reference_not_extent_or_reachability_proof": true
+      },
+      {
+        "rank": 3,
+        "name": "Pending damage and ship-condition service state",
+        "analysis_owner": "main",
+        "source_spans": [
+          [
+            319132,
+            319136
+          ],
+          [
+            318232,
+            318242
+          ],
+          [
+            318246,
+            318258
+          ],
+          [
+            318260,
+            318266
+          ]
+        ],
+        "status": "candidate",
+        "reason": "Renderer/action damage writers and repair/service readers share scalar condition fields and the pending damage value. Existing repair rows/allocations are already typed.",
+        "first_missing_proof_or_next_action": "Resolve actual WORD/LONG widths, damage unit and first update/clear consumer; retain untouched scalar tails and existing repair owners rather than retype the finished panel.",
+        "unknown_intersections": [
+          {
+            "start": 318246,
+            "end": 318258,
+            "intersected_unknown_bytes": 12,
+            "recorded_sources": [
+              115664,
+              115690,
+              190344,
+              190400
+            ]
+          },
+          {
+            "start": 318232,
+            "end": 318242,
+            "intersected_unknown_bytes": 10,
+            "recorded_sources": [
+              115612,
+              115638
+            ]
+          },
+          {
+            "start": 318260,
+            "end": 318266,
+            "intersected_unknown_bytes": 6,
+            "recorded_sources": [
+              50724,
+              115790,
+              115924,
+              116338,
+              116374,
+              116386,
+              116404,
+              118892,
+              204392,
+              204856,
+              205376,
+              205864,
+              206308,
+              206786,
+              207522,
+              207984,
+              207990
+            ]
+          },
+          {
+            "start": 319132,
+            "end": 319136,
+            "intersected_unknown_bytes": 4,
+            "recorded_sources": [
+              79044,
+              116186,
+              116242,
+              159150,
+              159176,
+              162978,
+              162998,
+              172006,
+              172054,
+              189256,
+              189282,
+              190012,
+              190028
+            ]
+          }
+        ],
+        "unknown_bytes": 32,
+        "recorded_reference_not_extent_or_reachability_proof": true
+      },
+      {
+        "rank": 4,
+        "name": "Generated system-name workspace and arrival snapshot",
+        "analysis_owner": "main",
+        "source_spans": [
+          [
+            110334,
+            110394
+          ],
+          [
+            110394,
+            110396
+          ],
+          [
+            319200,
+            319220
+          ]
+        ],
+        "status": "lower_priority_existing_bound",
+        "reason": "Five recognized generation sites and glyph/ASCII consumers exist. Choice tables and HQ12-glyph output bound already restored; shared glyph workspace and fixed arrival copy remain primitive.",
+        "first_missing_proof_or_next_action": "Use prior2..12-glyph bound to bind only produced prefix/count; fixed arrival copy covers first8glyph slots plus two counts but no reader of its snapshot was established. Do not type its following14 bytes.",
+        "unknown_intersections": [
+          {
+            "start": 319180,
+            "end": 319234,
+            "intersected_unknown_bytes": 20,
+            "recorded_sources": [
+              6114
+            ]
+          },
+          {
+            "start": 110346,
+            "end": 110394,
+            "intersected_unknown_bytes": 48,
+            "recorded_sources": []
+          }
+        ],
+        "unknown_bytes": 68,
+        "recorded_reference_not_extent_or_reachability_proof": true
+      }
+    ],
+    "parked": [
+      {
+        "owner": "main",
+        "start": 113032,
+        "end": 113612,
+        "bytes": 580,
+        "status": "no_recorded_reference_lands_inside_interval",
+        "not_dead_or_reserved": true,
+        "next_action": "Require a proved direct/base-relative access extent or admitted entry/call. This join alone does not exclude an indirect reader or establish dead/reserved bytes."
+      },
+      {
+        "owner": "main",
+        "start": 114032,
+        "end": 114612,
+        "bytes": 580,
+        "status": "no_recorded_reference_lands_inside_interval",
+        "not_dead_or_reserved": true,
+        "next_action": "Require a proved direct/base-relative access extent or admitted entry/call. This join alone does not exclude an indirect reader or establish dead/reserved bytes."
+      },
+      {
+        "owner": "main",
+        "start": 176582,
+        "end": 177044,
+        "bytes": 462,
+        "status": "no_recorded_reference_lands_inside_interval",
+        "not_dead_or_reserved": true,
+        "next_action": "Require a proved direct/base-relative access extent or admitted entry/call. This join alone does not exclude an indirect reader or establish dead/reserved bytes."
+      },
+      {
+        "owner": "main",
+        "start": 126788,
+        "end": 126980,
+        "bytes": 192,
+        "status": "no_recorded_reference_lands_inside_interval",
+        "not_dead_or_reserved": true,
+        "next_action": "Require a proved direct/base-relative access extent or admitted entry/call. This join alone does not exclude an indirect reader or establish dead/reserved bytes."
+      },
+      {
+        "owner": "main",
+        "start": 199320,
+        "end": 199492,
+        "bytes": 172,
+        "status": "no_recorded_reference_lands_inside_interval",
+        "not_dead_or_reserved": true,
+        "next_action": "Require a proved direct/base-relative access extent or admitted entry/call. This join alone does not exclude an indirect reader or establish dead/reserved bytes."
+      },
+      {
+        "owner": "main",
+        "start": 362350,
+        "end": 362508,
+        "bytes": 158,
+        "status": "no_recorded_reference_lands_inside_interval",
+        "not_dead_or_reserved": true,
+        "next_action": "Require a proved direct/base-relative access extent or admitted entry/call. This join alone does not exclude an indirect reader or establish dead/reserved bytes."
+      },
+      {
+        "owner": "main",
+        "start": 128574,
+        "end": 128644,
+        "bytes": 70,
+        "status": "no_recorded_reference_lands_inside_interval",
+        "not_dead_or_reserved": true,
+        "next_action": "Require a proved direct/base-relative access extent or admitted entry/call. This join alone does not exclude an indirect reader or establish dead/reserved bytes."
+      },
+      {
+        "owner": "main",
+        "start": 360860,
+        "end": 360928,
+        "bytes": 68,
+        "status": "no_recorded_reference_lands_inside_interval",
+        "not_dead_or_reserved": true,
+        "next_action": "Require a proved direct/base-relative access extent or admitted entry/call. This join alone does not exclude an indirect reader or establish dead/reserved bytes."
+      },
+      {
+        "owner": "main",
+        "start": 126210,
+        "end": 126276,
+        "bytes": 66,
+        "status": "no_recorded_reference_lands_inside_interval",
+        "not_dead_or_reserved": true,
+        "next_action": "Require a proved direct/base-relative access extent or admitted entry/call. This join alone does not exclude an indirect reader or establish dead/reserved bytes."
+      },
+      {
+        "owner": "main",
+        "start": 240370,
+        "end": 240436,
+        "bytes": 66,
+        "status": "no_recorded_reference_lands_inside_interval",
+        "not_dead_or_reserved": true,
+        "next_action": "Require a proved direct/base-relative access extent or admitted entry/call. This join alone does not exclude an indirect reader or establish dead/reserved bytes."
+      },
+      {
+        "owner": "main",
+        "start": 286756,
+        "end": 286822,
+        "bytes": 66,
+        "status": "no_recorded_reference_lands_inside_interval",
+        "not_dead_or_reserved": true,
+        "next_action": "Require a proved direct/base-relative access extent or admitted entry/call. This join alone does not exclude an indirect reader or establish dead/reserved bytes."
+      },
+      {
+        "owner": "boot",
+        "start": 798,
+        "end": 1250,
+        "bytes": 452,
+        "status": "no_recorded_reference_lands_inside_interval",
+        "not_dead_or_reserved": true,
+        "next_action": "Require a proved direct/base-relative access extent or admitted entry/call. This join alone does not exclude an indirect reader or establish dead/reserved bytes."
+      },
+      {
+        "owner": "boot",
+        "start": 1720,
+        "end": 2024,
+        "bytes": 304,
+        "status": "no_recorded_reference_lands_inside_interval",
+        "not_dead_or_reserved": true,
+        "next_action": "Require a proved direct/base-relative access extent or admitted entry/call. This join alone does not exclude an indirect reader or establish dead/reserved bytes."
+      },
+      {
+        "owner": "boot",
+        "start": 2363,
+        "end": 2370,
+        "bytes": 7,
+        "status": "no_recorded_reference_lands_inside_interval",
+        "not_dead_or_reserved": true,
+        "next_action": "Require a proved direct/base-relative access extent or admitted entry/call. This join alone does not exclude an indirect reader or establish dead/reserved bytes."
+      },
+      {
+        "owner": "music-5",
+        "start": 13952,
+        "end": 14330,
+        "bytes": 378,
+        "status": "no_recorded_reference_lands_inside_interval",
+        "not_dead_or_reserved": true,
+        "next_action": "Require a proved direct/base-relative access extent or admitted entry/call. This join alone does not exclude an indirect reader or establish dead/reserved bytes."
+      },
+      {
+        "owner": "music-5",
+        "start": 5278,
+        "end": 5436,
+        "bytes": 158,
+        "status": "no_recorded_reference_lands_inside_interval",
+        "not_dead_or_reserved": true,
+        "next_action": "Require a proved direct/base-relative access extent or admitted entry/call. This join alone does not exclude an indirect reader or establish dead/reserved bytes."
+      },
+      {
+        "owner": "music-5",
+        "start": 3760,
+        "end": 3830,
+        "bytes": 70,
+        "status": "no_recorded_reference_lands_inside_interval",
+        "not_dead_or_reserved": true,
+        "next_action": "Require a proved direct/base-relative access extent or admitted entry/call. This join alone does not exclude an indirect reader or establish dead/reserved bytes."
+      }
+    ],
+    "member_summary": {
+      "main": {
+        "unknown_ranges": 196,
+        "unknown_bytes": 3600,
+        "ranges_with_recorded_reference": 52,
+        "bytes_in_referenced_ranges": 398
+      },
+      "boot": {
+        "unknown_ranges": 3,
+        "unknown_bytes": 763,
+        "ranges_with_recorded_reference": 0,
+        "bytes_in_referenced_ranges": 0
+      },
+      "music-5": {
+        "unknown_ranges": 12,
+        "unknown_bytes": 623,
+        "ranges_with_recorded_reference": 1,
+        "bytes_in_referenced_ranges": 6
+      }
+    },
+    "embedded_music9_not_recounted": true,
+    "no_native_analysis_or_render_for_triage": true
+  },
+  "direct_accesses": {
+    "approach-notices": {
+      "source_span": [
+        322316,
+        322324
+      ],
+      "recorded_operands": [
+        {
+          "source_offset": 828,
+          "runtime_address": 2876,
+          "operand_index": 0,
+          "target_offset": 322316,
+          "symbol": "abs_0_0004F30C",
+          "instruction": "tst.w $0004F30C.l"
+        },
+        {
+          "source_offset": 1646,
+          "runtime_address": 3694,
+          "operand_index": 0,
+          "target_offset": 322322,
+          "symbol": "flagClearedForPlanetfall",
+          "instruction": "tst.w $0004F312.l"
+        },
+        {
+          "source_offset": 1656,
+          "runtime_address": 3704,
+          "operand_index": 0,
+          "target_offset": 322320,
+          "symbol": "abs_0_0004F310",
+          "instruction": "tst.w $0004F310.l"
+        },
+        {
+          "source_offset": 1666,
+          "runtime_address": 3714,
+          "operand_index": 1,
+          "target_offset": 322318,
+          "symbol": "flagGoToStationImmigration",
+          "instruction": "move.w #$1E,$0004F30E.l"
+        },
+        {
+          "source_offset": 1674,
+          "runtime_address": 3722,
+          "operand_index": 0,
+          "target_offset": 322320,
+          "symbol": "abs_0_0004F310",
+          "instruction": "st.b $0004F310.l"
+        },
+        {
+          "source_offset": 3846,
+          "runtime_address": 5894,
+          "operand_index": 0,
+          "target_offset": 322322,
+          "symbol": "flagClearedForPlanetfall",
+          "instruction": "tst.w $0004F312.l"
+        },
+        {
+          "source_offset": 3854,
+          "runtime_address": 5902,
+          "operand_index": 1,
+          "target_offset": 322322,
+          "symbol": "flagClearedForPlanetfall",
+          "instruction": "subq.w #1,$0004F312.l"
+        },
+        {
+          "source_offset": 3916,
+          "runtime_address": 5964,
+          "operand_index": 0,
+          "target_offset": 322318,
+          "symbol": "flagGoToStationImmigration",
+          "instruction": "tst.w $0004F30E.l"
+        },
+        {
+          "source_offset": 3924,
+          "runtime_address": 5972,
+          "operand_index": 1,
+          "target_offset": 322318,
+          "symbol": "flagGoToStationImmigration",
+          "instruction": "subq.w #1,$0004F30E.l"
+        },
+        {
+          "source_offset": 21520,
+          "runtime_address": 23568,
+          "operand_index": 0,
+          "target_offset": 322316,
+          "symbol": "abs_0_0004F30C",
+          "instruction": "clr.w $0004F30C.l"
+        },
+        {
+          "source_offset": 21526,
+          "runtime_address": 23574,
+          "operand_index": 0,
+          "target_offset": 322320,
+          "symbol": "abs_0_0004F310",
+          "instruction": "clr.w $0004F310.l"
+        },
+        {
+          "source_offset": 21532,
+          "runtime_address": 23580,
+          "operand_index": 0,
+          "target_offset": 322322,
+          "symbol": "flagClearedForPlanetfall",
+          "instruction": "clr.w $0004F312.l"
+        },
+        {
+          "source_offset": 21538,
+          "runtime_address": 23586,
+          "operand_index": 0,
+          "target_offset": 322318,
+          "symbol": "flagGoToStationImmigration",
+          "instruction": "clr.w $0004F30E.l"
+        },
+        {
+          "source_offset": 26236,
+          "runtime_address": 28284,
+          "operand_index": 1,
+          "target_offset": 322322,
+          "symbol": "flagClearedForPlanetfall",
+          "instruction": "move.w #$1E,$0004F312.l"
+        },
+        {
+          "source_offset": 26244,
+          "runtime_address": 28292,
+          "operand_index": 0,
+          "target_offset": 322318,
+          "symbol": "flagGoToStationImmigration",
+          "instruction": "clr.w $0004F30E.l"
+        },
+        {
+          "source_offset": 26250,
+          "runtime_address": 28298,
+          "operand_index": 0,
+          "target_offset": 322320,
+          "symbol": "abs_0_0004F310",
+          "instruction": "st.b $0004F310.l"
+        },
+        {
+          "source_offset": 184370,
+          "runtime_address": 186418,
+          "operand_index": 0,
+          "target_offset": 322316,
+          "symbol": "abs_0_0004F30C",
+          "instruction": "st.b $0004F30C.l"
+        },
+        {
+          "source_offset": 185020,
+          "runtime_address": 187068,
+          "operand_index": 0,
+          "target_offset": 322316,
+          "symbol": "abs_0_0004F30C",
+          "instruction": "st.b $0004F30C.l"
+        },
+        {
+          "source_offset": 185420,
+          "runtime_address": 187468,
+          "operand_index": 0,
+          "target_offset": 322316,
+          "symbol": "abs_0_0004F30C",
+          "instruction": "st.b $0004F30C.l"
+        },
+        {
+          "source_offset": 186246,
+          "runtime_address": 188294,
+          "operand_index": 0,
+          "target_offset": 322316,
+          "symbol": "abs_0_0004F30C",
+          "instruction": "st.b $0004F30C.l"
+        },
+        {
+          "source_offset": 187498,
+          "runtime_address": 189546,
+          "operand_index": 0,
+          "target_offset": 322316,
+          "symbol": "abs_0_0004F30C",
+          "instruction": "st.b $0004F30C.l"
+        },
+        {
+          "source_offset": 188456,
+          "runtime_address": 190504,
+          "operand_index": 0,
+          "target_offset": 322316,
+          "symbol": "abs_0_0004F30C",
+          "instruction": "st.b $0004F30C.l"
+        }
+      ],
+      "not_complete_alias_writer_inventory": true
+    },
+    "hyperspace-effect": {
+      "source_span": [
+        319256,
+        319258
+      ],
+      "recorded_operands": [
+        {
+          "source_offset": 286,
+          "runtime_address": 2334,
+          "operand_index": 0,
+          "target_offset": 319256,
+          "symbol": "gHyperspaceEffectActive",
+          "instruction": "clr.w $0004E718.l"
+        },
+        {
+          "source_offset": 1484,
+          "runtime_address": 3532,
+          "operand_index": 0,
+          "target_offset": 319256,
+          "symbol": "gHyperspaceEffectActive",
+          "instruction": "tst.w $0004E718.l"
+        },
+        {
+          "source_offset": 1606,
+          "runtime_address": 3654,
+          "operand_index": 0,
+          "target_offset": 319256,
+          "symbol": "gHyperspaceEffectActive",
+          "instruction": "tst.w $0004E718.l"
+        },
+        {
+          "source_offset": 2022,
+          "runtime_address": 4070,
+          "operand_index": 0,
+          "target_offset": 319256,
+          "symbol": "gHyperspaceEffectActive",
+          "instruction": "tst.w $0004E718.l"
+        },
+        {
+          "source_offset": 2050,
+          "runtime_address": 4098,
+          "operand_index": 0,
+          "target_offset": 319256,
+          "symbol": "gHyperspaceEffectActive",
+          "instruction": "or.w $0004E718.l,d0"
+        },
+        {
+          "source_offset": 21588,
+          "runtime_address": 23636,
+          "operand_index": 0,
+          "target_offset": 319256,
+          "symbol": "gHyperspaceEffectActive",
+          "instruction": "st.b $0004E718.l"
+        },
+        {
+          "source_offset": 22128,
+          "runtime_address": 24176,
+          "operand_index": 0,
+          "target_offset": 319256,
+          "symbol": "gHyperspaceEffectActive",
+          "instruction": "clr.w $0004E718.l"
+        },
+        {
+          "source_offset": 49398,
+          "runtime_address": 51446,
+          "operand_index": 0,
+          "target_offset": 319256,
+          "symbol": "gHyperspaceEffectActive",
+          "instruction": "or.w $0004E718.l,d0"
+        },
+        {
+          "source_offset": 49556,
+          "runtime_address": 51604,
+          "operand_index": 0,
+          "target_offset": 319256,
+          "symbol": "gHyperspaceEffectActive",
+          "instruction": "tst.w $0004E718.l"
+        },
+        {
+          "source_offset": 50220,
+          "runtime_address": 52268,
+          "operand_index": 0,
+          "target_offset": 319256,
+          "symbol": "gHyperspaceEffectActive",
+          "instruction": "tst.w $0004E718.l"
+        }
+      ],
+      "not_complete_alias_writer_inventory": true
+    },
+    "hyperspace-entry": {
+      "source_span": [
+        319258,
+        319260
+      ],
+      "recorded_operands": [
+        {
+          "source_offset": 292,
+          "runtime_address": 2340,
+          "operand_index": 0,
+          "target_offset": 319258,
+          "symbol": "gHyperspaceEntryCountdown",
+          "instruction": "clr.w $0004E71A.l"
+        },
+        {
+          "source_offset": 1560,
+          "runtime_address": 3608,
+          "operand_index": 0,
+          "target_offset": 319258,
+          "symbol": "gHyperspaceEntryCountdown",
+          "instruction": "tst.w $0004E71A.l"
+        },
+        {
+          "source_offset": 1568,
+          "runtime_address": 3616,
+          "operand_index": 1,
+          "target_offset": 319258,
+          "symbol": "gHyperspaceEntryCountdown",
+          "instruction": "subq.w #1,$0004E71A.l"
+        },
+        {
+          "source_offset": 1578,
+          "runtime_address": 3626,
+          "operand_index": 0,
+          "target_offset": 319258,
+          "symbol": "gHyperspaceEntryCountdown",
+          "instruction": "tst.w $0004E71A.l"
+        },
+        {
+          "source_offset": 2044,
+          "runtime_address": 4092,
+          "operand_index": 0,
+          "target_offset": 319258,
+          "symbol": "gHyperspaceEntryCountdown",
+          "instruction": "move.w $0004E71A.l,d0"
+        },
+        {
+          "source_offset": 3144,
+          "runtime_address": 5192,
+          "operand_index": 0,
+          "target_offset": 319258,
+          "symbol": "gHyperspaceEntryCountdown",
+          "instruction": "tst.w $0004E71A.l"
+        },
+        {
+          "source_offset": 21500,
+          "runtime_address": 23548,
+          "operand_index": 1,
+          "target_offset": 319258,
+          "symbol": "gHyperspaceEntryCountdown",
+          "instruction": "move.w #$46,$0004E71A.l"
+        },
+        {
+          "source_offset": 49392,
+          "runtime_address": 51440,
+          "operand_index": 0,
+          "target_offset": 319258,
+          "symbol": "gHyperspaceEntryCountdown",
+          "instruction": "move.w $0004E71A.l,d0"
+        },
+        {
+          "source_offset": 49546,
+          "runtime_address": 51594,
+          "operand_index": 0,
+          "target_offset": 319258,
+          "symbol": "gHyperspaceEntryCountdown",
+          "instruction": "tst.w $0004E71A.l"
+        },
+        {
+          "source_offset": 50210,
+          "runtime_address": 52258,
+          "operand_index": 0,
+          "target_offset": 319258,
+          "symbol": "gHyperspaceEntryCountdown",
+          "instruction": "tst.w $0004E71A.l"
+        }
+      ],
+      "not_complete_alias_writer_inventory": true
+    },
+    "scene-control": {
+      "source_span": [
+        318332,
+        318334
+      ],
+      "recorded_operands": [
+        {
+          "source_offset": 200,
+          "runtime_address": 2248,
+          "operand_index": 0,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "clr.w $0004E37C.l"
+        },
+        {
+          "source_offset": 212,
+          "runtime_address": 2260,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #1,$0004E37C.l"
+        },
+        {
+          "source_offset": 220,
+          "runtime_address": 2268,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 228,
+          "runtime_address": 2276,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #5,$0004E37C.l"
+        },
+        {
+          "source_offset": 748,
+          "runtime_address": 2796,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 788,
+          "runtime_address": 2836,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #2,$0004E37C.l"
+        },
+        {
+          "source_offset": 804,
+          "runtime_address": 2852,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bclr.b #2,$0004E37C.l"
+        },
+        {
+          "source_offset": 816,
+          "runtime_address": 2864,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #3,$0004E37C.l"
+        },
+        {
+          "source_offset": 876,
+          "runtime_address": 2924,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #2,$0004E37C.l"
+        },
+        {
+          "source_offset": 932,
+          "runtime_address": 2980,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 1202,
+          "runtime_address": 3250,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #5,$0004E37C.l"
+        },
+        {
+          "source_offset": 1220,
+          "runtime_address": 3268,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #6,$0004E37C.l"
+        },
+        {
+          "source_offset": 1272,
+          "runtime_address": 3320,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 1320,
+          "runtime_address": 3368,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #1,$0004E37C.l"
+        },
+        {
+          "source_offset": 1334,
+          "runtime_address": 3382,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #0,$0004E37C.l"
+        },
+        {
+          "source_offset": 1450,
+          "runtime_address": 3498,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 1472,
+          "runtime_address": 3520,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 2382,
+          "runtime_address": 4430,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 2486,
+          "runtime_address": 4534,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 2916,
+          "runtime_address": 4964,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 3042,
+          "runtime_address": 5090,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 3052,
+          "runtime_address": 5100,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #6,$0004E37C.l"
+        },
+        {
+          "source_offset": 3152,
+          "runtime_address": 5200,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 3464,
+          "runtime_address": 5512,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #2,$0004E37C.l"
+        },
+        {
+          "source_offset": 3690,
+          "runtime_address": 5738,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 3698,
+          "runtime_address": 5746,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #5,$0004E37C.l"
+        },
+        {
+          "source_offset": 3714,
+          "runtime_address": 5762,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bclr.b #3,$0004E37C.l"
+        },
+        {
+          "source_offset": 3722,
+          "runtime_address": 5770,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bclr.b #2,$0004E37C.l"
+        },
+        {
+          "source_offset": 4392,
+          "runtime_address": 6440,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #2,$0004E37C.l"
+        },
+        {
+          "source_offset": 5196,
+          "runtime_address": 7244,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #0,$0004E37C.l"
+        },
+        {
+          "source_offset": 5204,
+          "runtime_address": 7252,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bclr.b #1,$0004E37C.l"
+        },
+        {
+          "source_offset": 6004,
+          "runtime_address": 8052,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 6022,
+          "runtime_address": 8070,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bclr.b #0,$0004E37C.l"
+        },
+        {
+          "source_offset": 22144,
+          "runtime_address": 24192,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #0,$0004E37C.l"
+        },
+        {
+          "source_offset": 22292,
+          "runtime_address": 24340,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #1,$0004E37C.l"
+        },
+        {
+          "source_offset": 24732,
+          "runtime_address": 26780,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bclr.b #2,$0004E37C.l"
+        },
+        {
+          "source_offset": 24798,
+          "runtime_address": 26846,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 24818,
+          "runtime_address": 26866,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 24826,
+          "runtime_address": 26874,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bclr.b #5,$0004E37C.l"
+        },
+        {
+          "source_offset": 26196,
+          "runtime_address": 28244,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bclr.b #6,$0004E37C.l"
+        },
+        {
+          "source_offset": 26204,
+          "runtime_address": 28252,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bclr.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 26388,
+          "runtime_address": 28436,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bclr.b #6,$0004E37C.l"
+        },
+        {
+          "source_offset": 26396,
+          "runtime_address": 28444,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bclr.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 41326,
+          "runtime_address": 43374,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bclr.b #5,$0004E37C.l"
+        },
+        {
+          "source_offset": 46504,
+          "runtime_address": 48552,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #2,$0004E37C.l"
+        },
+        {
+          "source_offset": 47198,
+          "runtime_address": 49246,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #2,$0004E37C.l"
+        },
+        {
+          "source_offset": 47682,
+          "runtime_address": 49730,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #2,$0004E37C.l"
+        },
+        {
+          "source_offset": 48658,
+          "runtime_address": 50706,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #5,$0004E37C.l"
+        },
+        {
+          "source_offset": 48726,
+          "runtime_address": 50774,
+          "operand_index": 0,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "cmp.w $0004E37C.l,d0"
+        },
+        {
+          "source_offset": 48750,
+          "runtime_address": 50798,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #3,$0004E37C.l"
+        },
+        {
+          "source_offset": 48762,
+          "runtime_address": 50810,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 48772,
+          "runtime_address": 50820,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #2,$0004E37C.l"
+        },
+        {
+          "source_offset": 48964,
+          "runtime_address": 51012,
+          "operand_index": 0,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "move.w $0004E37C.l,$0000C220.l"
+        },
+        {
+          "source_offset": 49534,
+          "runtime_address": 51582,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 50240,
+          "runtime_address": 52288,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 68958,
+          "runtime_address": 71006,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 78950,
+          "runtime_address": 80998,
+          "operand_index": 0,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "clr.w $0004E37C.l"
+        },
+        {
+          "source_offset": 78962,
+          "runtime_address": 81010,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #1,$0004E37C.l"
+        },
+        {
+          "source_offset": 78970,
+          "runtime_address": 81018,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 78978,
+          "runtime_address": 81026,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #5,$0004E37C.l"
+        },
+        {
+          "source_offset": 116440,
+          "runtime_address": 118488,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 116450,
+          "runtime_address": 118498,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #5,$0004E37C.l"
+        },
+        {
+          "source_offset": 121200,
+          "runtime_address": 123248,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 121210,
+          "runtime_address": 123258,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #5,$0004E37C.l"
+        },
+        {
+          "source_offset": 171574,
+          "runtime_address": 173622,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 171630,
+          "runtime_address": 173678,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bclr.b #3,$0004E37C.l"
+        },
+        {
+          "source_offset": 172120,
+          "runtime_address": 174168,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #3,$0004E37C.l"
+        },
+        {
+          "source_offset": 172566,
+          "runtime_address": 174614,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 191012,
+          "runtime_address": 193060,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #7,$0004E37C.l"
+        },
+        {
+          "source_offset": 191244,
+          "runtime_address": 193292,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bclr.b #7,$0004E37C.l"
+        },
+        {
+          "source_offset": 195346,
+          "runtime_address": 197394,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 195356,
+          "runtime_address": 197404,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #5,$0004E37C.l"
+        },
+        {
+          "source_offset": 202314,
+          "runtime_address": 204362,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "btst.b #4,$0004E37C.l"
+        },
+        {
+          "source_offset": 290398,
+          "runtime_address": 292446,
+          "operand_index": 1,
+          "target_offset": 318332,
+          "symbol": "abs_0_0004E37C",
+          "instruction": "bset.b #5,$0004E37C.l"
+        }
+      ],
+      "not_complete_alias_writer_inventory": true
+    },
+    "panel-overlay": {
+      "source_span": [
+        319250,
+        319252
+      ],
+      "recorded_operands": [
+        {
+          "source_offset": 1380,
+          "runtime_address": 3428,
+          "operand_index": 0,
+          "target_offset": 319250,
+          "symbol": "abs_0_0004E712",
+          "instruction": "st.b $0004E712.l"
+        },
+        {
+          "source_offset": 1404,
+          "runtime_address": 3452,
+          "operand_index": 0,
+          "target_offset": 319250,
+          "symbol": "abs_0_0004E712",
+          "instruction": "st.b $0004E712.l"
+        },
+        {
+          "source_offset": 1432,
+          "runtime_address": 3480,
+          "operand_index": 0,
+          "target_offset": 319250,
+          "symbol": "abs_0_0004E712",
+          "instruction": "st.b $0004E712.l"
+        },
+        {
+          "source_offset": 1512,
+          "runtime_address": 3560,
+          "operand_index": 0,
+          "target_offset": 319250,
+          "symbol": "abs_0_0004E712",
+          "instruction": "clr.w $0004E712.l"
+        },
+        {
+          "source_offset": 48210,
+          "runtime_address": 50258,
+          "operand_index": 0,
+          "target_offset": 319250,
+          "symbol": "abs_0_0004E712",
+          "instruction": "tst.w $0004E712.l"
+        },
+        {
+          "source_offset": 48412,
+          "runtime_address": 50460,
+          "operand_index": 0,
+          "target_offset": 319250,
+          "symbol": "abs_0_0004E712",
+          "instruction": "tst.w $0004E712.l"
+        },
+        {
+          "source_offset": 48666,
+          "runtime_address": 50714,
+          "operand_index": 0,
+          "target_offset": 319250,
+          "symbol": "abs_0_0004E712",
+          "instruction": "tst.w $0004E712.l"
+        },
+        {
+          "source_offset": 189804,
+          "runtime_address": 191852,
+          "operand_index": 0,
+          "target_offset": 319250,
+          "symbol": "abs_0_0004E712",
+          "instruction": "tst.w $0004E712.l"
+        }
+      ],
+      "not_complete_alias_writer_inventory": true
+    },
+    "status-request": {
+      "source_span": [
+        319268,
+        319270
+      ],
+      "recorded_operands": [
+        {
+          "source_offset": 1372,
+          "runtime_address": 3420,
+          "operand_index": 0,
+          "target_offset": 319268,
+          "symbol": "abs_0_0004E724",
+          "instruction": "tst.w $0004E724.l"
+        },
+        {
+          "source_offset": 3346,
+          "runtime_address": 5394,
+          "operand_index": 0,
+          "target_offset": 319268,
+          "symbol": "abs_0_0004E724",
+          "instruction": "st.b $0004E724.l"
+        },
+        {
+          "source_offset": 79050,
+          "runtime_address": 81098,
+          "operand_index": 0,
+          "target_offset": 319268,
+          "symbol": "abs_0_0004E724",
+          "instruction": "clr.w $0004E724.l"
+        },
+        {
+          "source_offset": 115094,
+          "runtime_address": 117142,
+          "operand_index": 0,
+          "target_offset": 319268,
+          "symbol": "abs_0_0004E724",
+          "instruction": "clr.w $0004E724.l"
+        },
+        {
+          "source_offset": 116434,
+          "runtime_address": 118482,
+          "operand_index": 0,
+          "target_offset": 319268,
+          "symbol": "abs_0_0004E724",
+          "instruction": "clr.w $0004E724.l"
+        }
+      ],
+      "not_complete_alias_writer_inventory": true
+    },
+    "flight-mode": {
+      "source_span": [
+        318334,
+        318336
+      ],
+      "recorded_operands": [
+        {
+          "source_offset": 206,
+          "runtime_address": 2254,
+          "operand_index": 0,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "clr.w $0004E37E.l"
+        },
+        {
+          "source_offset": 1300,
+          "runtime_address": 3348,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "bset.b #5,$0004E37E.l"
+        },
+        {
+          "source_offset": 1344,
+          "runtime_address": 3392,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "bclr.b #5,$0004E37E.l"
+        },
+        {
+          "source_offset": 1622,
+          "runtime_address": 3670,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "btst.b #7,$0004E37E.l"
+        },
+        {
+          "source_offset": 1634,
+          "runtime_address": 3682,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "btst.b #5,$0004E37E.l"
+        },
+        {
+          "source_offset": 3242,
+          "runtime_address": 5290,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "bset.b #4,$0004E37E.l"
+        },
+        {
+          "source_offset": 3262,
+          "runtime_address": 5310,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "bclr.b #4,$0004E37E.l"
+        },
+        {
+          "source_offset": 3574,
+          "runtime_address": 5622,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "move.b #$8,$0004E37E.l"
+        },
+        {
+          "source_offset": 3588,
+          "runtime_address": 5636,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "move.b #$1,$0004E37E.l"
+        },
+        {
+          "source_offset": 3602,
+          "runtime_address": 5650,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "move.b #$2,$0004E37E.l"
+        },
+        {
+          "source_offset": 3616,
+          "runtime_address": 5664,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "move.b #$4,$0004E37E.l"
+        },
+        {
+          "source_offset": 3706,
+          "runtime_address": 5754,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "bclr.b #6,$0004E37E.l"
+        },
+        {
+          "source_offset": 25832,
+          "runtime_address": 27880,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "bset.b #7,$0004E37E.l"
+        },
+        {
+          "source_offset": 46854,
+          "runtime_address": 48902,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "btst.b #4,$0004E37E.l"
+        },
+        {
+          "source_offset": 46866,
+          "runtime_address": 48914,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "btst.b #5,$0004E37E.l"
+        },
+        {
+          "source_offset": 56984,
+          "runtime_address": 59032,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "bset.b #6,$0004E37E.l"
+        },
+        {
+          "source_offset": 60534,
+          "runtime_address": 62582,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "btst.b #7,$0004E37E.l"
+        },
+        {
+          "source_offset": 60600,
+          "runtime_address": 62648,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "bset.b #7,$0004E37E.l"
+        },
+        {
+          "source_offset": 78956,
+          "runtime_address": 81004,
+          "operand_index": 0,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "clr.w $0004E37E.l"
+        },
+        {
+          "source_offset": 171564,
+          "runtime_address": 173612,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "btst.b #4,$0004E37E.l"
+        },
+        {
+          "source_offset": 171584,
+          "runtime_address": 173632,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "btst.b #5,$0004E37E.l"
+        },
+        {
+          "source_offset": 172154,
+          "runtime_address": 174202,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "btst.b #7,$0004E37E.l"
+        },
+        {
+          "source_offset": 172166,
+          "runtime_address": 174214,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "bclr.b #7,$0004E37E.l"
+        },
+        {
+          "source_offset": 183490,
+          "runtime_address": 185538,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "btst.b #0,$0004E37E.l"
+        },
+        {
+          "source_offset": 183516,
+          "runtime_address": 185564,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "btst.b #1,$0004E37E.l"
+        },
+        {
+          "source_offset": 183542,
+          "runtime_address": 185590,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "btst.b #2,$0004E37E.l"
+        },
+        {
+          "source_offset": 184054,
+          "runtime_address": 186102,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "btst.b #0,$0004E37E.l"
+        },
+        {
+          "source_offset": 184076,
+          "runtime_address": 186124,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "btst.b #1,$0004E37E.l"
+        },
+        {
+          "source_offset": 184102,
+          "runtime_address": 186150,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "btst.b #2,$0004E37E.l"
+        },
+        {
+          "source_offset": 186412,
+          "runtime_address": 188460,
+          "operand_index": 1,
+          "target_offset": 318334,
+          "symbol": "gFlightModeFlagsWord",
+          "instruction": "btst.b d0,$0004E37E.l"
+        }
+      ],
+      "not_complete_alias_writer_inventory": true
+    },
+    "escape-notice": {
+      "source_span": [
+        1260,
+        1262
+      ],
+      "recorded_operands": [
+        {
+          "source_offset": 1248,
+          "runtime_address": 3296,
+          "operand_index": 1,
+          "target_offset": 1260,
+          "symbol": "abs_0_00000CEC",
+          "instruction": "move.w #$5A,$00000CEC.l"
+        },
+        {
+          "source_offset": 4002,
+          "runtime_address": 6050,
+          "operand_index": 0,
+          "target_offset": 1260,
+          "symbol": "abs_0_00000CEC",
+          "instruction": "tst.w $00000CEC.l"
+        },
+        {
+          "source_offset": 4012,
+          "runtime_address": 6060,
+          "operand_index": 1,
+          "target_offset": 1260,
+          "symbol": "abs_0_00000CEC",
+          "instruction": "subq.w #1,$00000CEC.l"
+        }
+      ],
+      "not_complete_alias_writer_inventory": true
+    },
+    "notice-gate": {
+      "source_span": [
+        3820,
+        3822
+      ],
+      "recorded_operands": [
+        {
+          "source_offset": 1916,
+          "runtime_address": 3964,
+          "operand_index": 0,
+          "target_offset": 3820,
+          "symbol": "abs_0_000016EC",
+          "instruction": "tst.w $000016EC.l"
+        },
+        {
+          "source_offset": 3532,
+          "runtime_address": 5580,
+          "operand_index": 0,
+          "target_offset": 3820,
+          "symbol": "abs_0_000016EC",
+          "instruction": "move.w $000016EC.l,d0"
+        },
+        {
+          "source_offset": 3542,
+          "runtime_address": 5590,
+          "operand_index": 1,
+          "target_offset": 3820,
+          "symbol": "abs_0_000016EC",
+          "instruction": "move.w d0,$000016EC.l"
+        }
+      ],
+      "not_complete_alias_writer_inventory": true
+    },
+    "permission-text": {
+      "source_span": [
+        852,
+        856
+      ],
+      "recorded_operands": [
+        {
+          "source_offset": 838,
+          "runtime_address": 2886,
+          "operand_index": 0,
+          "target_offset": 852,
+          "symbol": "textPermissionRefused",
+          "instruction": "lea.l $C(pc),a0"
+        }
+      ],
+      "not_complete_alias_writer_inventory": true
+    },
+    "planetfall-text-a": {
+      "source_span": [
+        3884,
+        3888
+      ],
+      "recorded_operands": [
+        {
+          "source_offset": 3860,
+          "runtime_address": 5908,
+          "operand_index": 0,
+          "target_offset": 3884,
+          "symbol": "textPlanetfall1",
+          "instruction": "lea.l $16(pc),a0"
+        }
+      ],
+      "not_complete_alias_writer_inventory": true
+    },
+    "planetfall-text-b": {
+      "source_span": [
+        3900,
+        3904
+      ],
+      "recorded_operands": [
+        {
+          "source_offset": 3870,
+          "runtime_address": 5918,
+          "operand_index": 0,
+          "target_offset": 3900,
+          "symbol": "textPlanetfall2",
+          "instruction": "lea.l $1C(pc),a0"
+        }
+      ],
+      "not_complete_alias_writer_inventory": true
+    },
+    "immigration-text-a": {
+      "source_span": [
+        3954,
+        3958
+      ],
+      "recorded_operands": [
+        {
+          "source_offset": 3930,
+          "runtime_address": 5978,
+          "operand_index": 0,
+          "target_offset": 3954,
+          "symbol": "textGoToStation1",
+          "instruction": "lea.l $16(pc),a0"
+        }
+      ],
+      "not_complete_alias_writer_inventory": true
+    },
+    "immigration-text-b": {
+      "source_span": [
+        3978,
+        3982
+      ],
+      "recorded_operands": [
+        {
+          "source_offset": 3940,
+          "runtime_address": 5988,
+          "operand_index": 0,
+          "target_offset": 3978,
+          "symbol": "textGoToStation2",
+          "instruction": "lea.l $24(pc),a0"
+        }
+      ],
+      "not_complete_alias_writer_inventory": true
+    },
+    "encounter-control": {
+      "source_span": [
+        322308,
+        322310
+      ],
+      "recorded_operands": [
+        {
+          "source_offset": 718,
+          "runtime_address": 2766,
+          "operand_index": 1,
+          "target_offset": 322308,
+          "symbol": "abs_0_0004F304",
+          "instruction": "btst.b #1,$0004F304.l"
+        },
+        {
+          "source_offset": 2116,
+          "runtime_address": 4164,
+          "operand_index": 1,
+          "target_offset": 322308,
+          "symbol": "abs_0_0004F304",
+          "instruction": "bchg.b #1,$0004F304.l"
+        },
+        {
+          "source_offset": 3232,
+          "runtime_address": 5280,
+          "operand_index": 1,
+          "target_offset": 322308,
+          "symbol": "abs_0_0004F304",
+          "instruction": "btst.b #3,$0004F304.l"
+        },
+        {
+          "source_offset": 4480,
+          "runtime_address": 6528,
+          "operand_index": 1,
+          "target_offset": 322308,
+          "symbol": "abs_0_0004F304",
+          "instruction": "btst.b #1,$0004F304.l"
+        },
+        {
+          "source_offset": 5996,
+          "runtime_address": 8044,
+          "operand_index": 1,
+          "target_offset": 322308,
+          "symbol": "abs_0_0004F304",
+          "instruction": "bclr.b #0,$0004F304.l"
+        },
+        {
+          "source_offset": 25824,
+          "runtime_address": 27872,
+          "operand_index": 1,
+          "target_offset": 322308,
+          "symbol": "abs_0_0004F304",
+          "instruction": "bclr.b #0,$0004F304.l"
+        },
+        {
+          "source_offset": 25840,
+          "runtime_address": 27888,
+          "operand_index": 1,
+          "target_offset": 322308,
+          "symbol": "abs_0_0004F304",
+          "instruction": "bset.b #2,$0004F304.l"
+        },
+        {
+          "source_offset": 169726,
+          "runtime_address": 171774,
+          "operand_index": 1,
+          "target_offset": 322308,
+          "symbol": "abs_0_0004F304",
+          "instruction": "bclr.b #3,$0004F304.l"
+        },
+        {
+          "source_offset": 171594,
+          "runtime_address": 173642,
+          "operand_index": 1,
+          "target_offset": 322308,
+          "symbol": "abs_0_0004F304",
+          "instruction": "btst.b #1,$0004F304.l"
+        },
+        {
+          "source_offset": 172174,
+          "runtime_address": 174222,
+          "operand_index": 1,
+          "target_offset": 322308,
+          "symbol": "abs_0_0004F304",
+          "instruction": "btst.b #0,$0004F304.l"
+        },
+        {
+          "source_offset": 172186,
+          "runtime_address": 174234,
+          "operand_index": 1,
+          "target_offset": 322308,
+          "symbol": "abs_0_0004F304",
+          "instruction": "bset.b #3,$0004F304.l"
+        },
+        {
+          "source_offset": 172266,
+          "runtime_address": 174314,
+          "operand_index": 1,
+          "target_offset": 322308,
+          "symbol": "abs_0_0004F304",
+          "instruction": "btst.b #2,$0004F304.l"
+        },
+        {
+          "source_offset": 172282,
+          "runtime_address": 174330,
+          "operand_index": 1,
+          "target_offset": 322308,
+          "symbol": "abs_0_0004F304",
+          "instruction": "bclr.b #2,$0004F304.l"
+        },
+        {
+          "source_offset": 172406,
+          "runtime_address": 174454,
+          "operand_index": 1,
+          "target_offset": 322308,
+          "symbol": "abs_0_0004F304",
+          "instruction": "bset.b #0,$0004F304.l"
+        }
+      ],
+      "not_complete_alias_writer_inventory": true
+    }
+  },
+  "glyph_caption_audit": {
+    "source_start": 4424,
+    "source_end": 4462,
+    "word_count": 19,
+    "source_crosswalk": "The existing HQ glyph-to-ASCII loop subtracts50, divides5 and adds ASCII97;180 is the established blank glyph.",
+    "decoded_caption": "docking computer on",
+    "not_a_runtime_visibility_witness": true
+  },
+  "collision_preflight": {
+    "instructions_checked": 32077,
+    "hits": [],
+    "known_40028_packed_scalar_detected": true
+  },
+  "source_package_sha256": "c780fdf02610b86acb9afc0cd6bfc8c123533e6530ef9d2d1c5adc8012b2a47c",
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "15475742bfe7e813e92fe647af0f005063c300526c1c6e71f97bed7f0f35a4d7",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "load_address": 2048,
+        "entrypoint": 2048,
+        "code_start_offset": 0,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "c780fdf02610b86acb9afc0cd6bfc8c123533e6530ef9d2d1c5adc8012b2a47c",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "1b614a7c64fc58e37a3d442e8ce113c4ad479cfd58ae082227676c0fa611de96"
+  },
+  "member_builds": {
+    "main": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "boot": {
+      "kind": "independent_assembly",
+      "bytes": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "boot.s"
+    },
+    "music-5": {
+      "kind": "independent_assembly",
+      "bytes": 29578,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "music-5.s"
+    },
+    "music-9": {
+      "kind": "assembled_owner_slice",
+      "owner": "main",
+      "offset": 358400,
+      "bytes": 50000,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+      "separate_analysis_owner": false
+    }
+  },
+  "regeneration": {
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "metadata_sha256": "153ea8381e2061775642c286e7eeab6be853424c465809e1f324e57c78349375",
+        "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06"
+      }
+    },
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "metadata_sha256": "a24546cfd9112e0eedb002ba43b9aa59ccaa73c44515b3025ab2d81bb7ae4b57",
+        "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06"
+      }
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+        "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06"
+      }
+    }
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287
+      }
+    }
+  },
+  "progress": {
+    "members": {
+      "boot": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 763,
+            "after": 763,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 133,
+            "after": 133,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 32,
+            "after": 32,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 14,
+            "after": 14,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 1717,
+            "after": 1717,
+            "delta": 0
+          }
+        }
+      },
+      "main": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 196,
+            "after": 195,
+            "delta": -1
+          },
+          "payload.unclassified_bytes": {
+            "before": 3600,
+            "after": 3582,
+            "delta": -18
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 7525,
+            "after": 7525,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 16,
+            "after": 16,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 1318,
+            "after": 1299,
+            "delta": -19
+          },
+          "typed.resolved": {
+            "before": 7303,
+            "after": 7303,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 260,
+            "after": 260,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 54446,
+            "after": 54492,
+            "delta": 46
+          }
+        }
+      },
+      "music-5": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 12,
+            "after": 12,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 623,
+            "after": 623,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 148,
+            "after": 148,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 56,
+            "after": 56,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 218,
+            "after": 218,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 2628,
+            "after": 2628,
+            "delta": 0
+          }
+        }
+      }
+    }
+  },
+  "added_unresolved_typed_accesses": [],
+  "timing": {
+    "collection_wall_seconds": 1893.9110674858093,
+    "recorded_inspections_seconds": 544.8019737848954,
+    "recorded_inspections": 40,
+    "native_pre_edit_preparation_reused": true,
+    "cheap_precheck_notes": [
+      "All nine comments passed native codec before submission",
+      "Fifteen record contexts preserve two existing hyperspace owners; five headers reuse PositionedTextCoordinates",
+      "Local immigration continuation retains its established owner/scope",
+      "32077 accepted instructions checked for immediate/address collisions; packed40028 positive control passed"
+    ],
+    "checked_apply_wall_seconds": 653.6425836439885,
+    "action_preflight_seconds": 26.2357043660013,
+    "changed_projection_seconds": 536.0946358969959,
+    "candidate_assembly_seconds": 1.8605538370029535,
+    "pre_edit_preparation_reused": true,
+    "pre_edit_preparation_seconds": 1.1069932952523232e-06,
+    "candidate_native_control_discovery_cpu_seconds": 319.246524,
+    "candidate_native_control_read_proof_cpu_seconds": 311.433844,
+    "candidate_native_control_read_proof_passes": 3,
+    "candidate_render_cpu_seconds": 36.172793,
+    "independent_final_gate_seconds": 666.411777655012,
+    "retained_report_and_git_history_seconds": 5.508557829016354,
+    "target_retries": 0,
+    "cheap_pre_apply_scope_correction": true,
+    "no_target_or_native_retry_for_review": true,
+    "no_native_benchmark": true,
+    "no_conclusion_of_identical_proof_pass_inputs": true,
+    "nested_cpu_counters_not_additive_wall_partitions": true,
+    "comment_correction": {
+      "inspect_seconds": 13.33957328798715,
+      "apply_seconds": 77.6648299350054
+    },
+    "comment_projection_used": true,
+    "core_applies": 1,
+    "wording_correction_applies": 1,
+    "checked_source_applies": 2
+  },
+  "reused_focused_fixture_evidence": {
+    "reference_commit": "648594aaf48e0076118c110b97d43ab1df9c5684",
+    "reference_receipt": "docs/validation/foft-inventory-display-ownership.json",
+    "distinct_cases_previously_passed": 50,
+    "covered_code_and_test_paths": [
+      "amiga_reversing/disasm",
+      "src",
+      "tests/test_scoped_initial_record_array.py",
+      "tests/test_scoped_record_field_presentation.py",
+      "tests/test_scoped_address_records.py"
+    ],
+    "tracked_sources_unchanged": true,
+    "native_backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06",
+    "not_rerun_on_this_target_only_change": true,
+    "current_target_checks": [
+      "Exact native catalog contexts/owner extents and existing owner reuse",
+      "Record shape/parameter schema, native comment codec and type/field-name collisions",
+      "Retained direct access widths, glyph caption and game-copy membership audit",
+      "Accepted-code immediate/address collision scan with packed40028 positive control"
+    ],
+    "final_target_media_gate_still_required": true
+  },
+  "known_baseline_failures_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ],
+  "no_emulator_or_malformed_input_experiment_or_gameplay_patch": true,
+  "all_37_assets_unchanged": true
+}
