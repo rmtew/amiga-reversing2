@@ -1,0 +1,1351 @@
+{
+  "schema": "foft-sand-purchase-display/v1",
+  "analysis_preimage_commit": "6e35d27426edf24ee88235196b6ba3c9f61a2292",
+  "target_preimage_commit": "e49d11f8b9957f40ff5097000c52849ac6e479bc",
+  "framework_code_point_commit": "890394d9871ced645c2d58dfe279a26e112dab5a",
+  "framework_report_commit": "a081ec87ab9fa4191be5e2707db57aa4ae8e7d94",
+  "source": {
+    "prior_revision": "4d6a172eb00dbada52ff49f86a66e2525817df00877eff34ebbb6b2c17e59857",
+    "revision": "700a9a0b7e031143c3919e454a670be3570ee4410ac49adf8413e7997699a1c9",
+    "source_package_sha256": "d6e34ef4a15ac57f3e3d9054527d3cda8b601d1ef43da74894a0a9aa327a5b3c",
+    "main_source_sha256": "a135999e8906278e9bffb021b01cf382b6d4ca6aa9b26475c896c950d467d58b",
+    "commands": 25,
+    "journal_actions": 43,
+    "checked_applies": 1,
+    "new_code_entries": 1,
+    "new_code_bytes": 268,
+    "new_instructions": 67,
+    "prior_instructions": 32010,
+    "total_instructions": 32077,
+    "preexisting_instruction_semantics_unchanged_after_evidenced_symbol_and_field_normalization": true,
+    "record_bindings": 17,
+    "new_types": 2,
+    "reused_types": 2,
+    "records": 34,
+    "field_instances": 56,
+    "new_field_definitions": 5,
+    "reused_field_definitions": 3,
+    "physical_record_bytes": 176,
+    "defined_field_bytes": 152,
+    "unassigned_stream_gap_bytes": 24,
+    "authoritative_text_anchors": 2,
+    "unchanged_incbins": 37,
+    "all_prior_layouts_and_custom_types_unchanged": true,
+    "all_prior_runtime_aliases_and_numeric_representations_unchanged": true,
+    "other_member_sources_unchanged": true,
+    "prior_journal_prefixes_and_imported_metadata_bytes_preserved": true,
+    "adjacent_pointer_looking_list_unchanged_not_bound_or_promoted": true,
+    "all_other_known_gaps_and_tails_untouched": true
+  },
+  "contracts": {
+    "scope": "Sand Dispenser purchase, shared replacement/refund, menu and glyph display chain",
+    "source_revision": "4d6a172eb00dbada52ff49f86a66e2525817df00877eff34ebbb6b2c17e59857",
+    "code_entry": {
+      "source": 206152,
+      "runtime": 208200,
+      "producer": 206142,
+      "dispatcher": 213102,
+      "code_end_expected": 206420,
+      "linear_instruction_count": 67,
+      "not_a_forced_extent": true
+    },
+    "checkout": {
+      "fixed_debit": 202,
+      "printed_base": 200,
+      "shared_purchase_debit_address": 209276,
+      "slot_sources": [
+        320248,
+        320250
+      ],
+      "chosen_key_word_offsets": [
+        62,
+        40
+      ],
+      "d7_initial": 1,
+      "polled_key_word_count": 2,
+      "other_slot_duplicate_type": 4,
+      "installed_type": 4,
+      "units": 100,
+      "installation_or_refill": 1,
+      "damage": 0,
+      "payload_bytes": 28,
+      "empty_slot_increment_address": 320308,
+      "old_type_and_grade_bounds_unproved": true
+    },
+    "data_bindings": [
+      {
+        "key": "secondary-display",
+        "name": "sandSecondaryDisplayRecords",
+        "start": 206496,
+        "end": 206524,
+        "record": {
+          "record_type": "SingleGlyphStreamSlot",
+          "record_size": 14,
+          "record_stride": 14,
+          "record_count": 2,
+          "fields": [
+            {
+              "name": "glyphIndex",
+              "type": "UWORD",
+              "offset": 0,
+              "size": 2
+            },
+            {
+              "name": "x",
+              "type": "WORD",
+              "offset": 2,
+              "size": 2
+            },
+            {
+              "name": "y",
+              "type": "WORD",
+              "offset": 4,
+              "size": 2
+            },
+            {
+              "name": "terminator",
+              "type": "UWORD",
+              "offset": 6,
+              "size": 2
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "tertiary-display",
+        "name": "sandTertiaryDisplayRecords",
+        "start": 206524,
+        "end": 206552,
+        "record": {
+          "record_type": "SingleGlyphStreamSlot",
+          "record_size": 14,
+          "record_stride": 14,
+          "record_count": 2,
+          "fields": [
+            {
+              "name": "glyphIndex",
+              "type": "UWORD",
+              "offset": 0,
+              "size": 2
+            },
+            {
+              "name": "x",
+              "type": "WORD",
+              "offset": 2,
+              "size": 2
+            },
+            {
+              "name": "y",
+              "type": "WORD",
+              "offset": 4,
+              "size": 2
+            },
+            {
+              "name": "terminator",
+              "type": "UWORD",
+              "offset": 6,
+              "size": 2
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "sand-menu",
+        "name": "sandDispenserPurchaseMenu",
+        "start": 209810,
+        "end": 209830,
+        "record": {
+          "record_type": "TextLineAddressCell",
+          "record_size": 4,
+          "record_stride": 4,
+          "record_count": 5,
+          "fields": [
+            {
+              "name": "textAddress",
+              "type": "APTR",
+              "offset": 0,
+              "size": 4,
+              "value_kind": "target_pointer",
+              "pointer_address_domain": "mapped_source"
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "drone-menu",
+        "name": "dronePurchaseTextPointers",
+        "start": 209866,
+        "end": 209894,
+        "record": {
+          "record_type": "TextLineAddressCell",
+          "record_size": 4,
+          "record_stride": 4,
+          "record_count": 7,
+          "fields": [
+            {
+              "name": "textAddress",
+              "type": "APTR",
+              "offset": 0,
+              "size": 4,
+              "value_kind": "target_pointer",
+              "pointer_address_domain": "mapped_source"
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "account-menu",
+        "name": "storeAccountSummaryMenu",
+        "start": 209894,
+        "end": 209910,
+        "record": {
+          "record_type": "TextLineAddressCell",
+          "record_size": 4,
+          "record_stride": 4,
+          "record_count": 4,
+          "fields": [
+            {
+              "name": "textAddress",
+              "type": "APTR",
+              "offset": 0,
+              "size": 4,
+              "value_kind": "target_pointer",
+              "pointer_address_domain": "mapped_source"
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "sand-price",
+        "name": "sandDispenserBasePrice",
+        "start": 209910,
+        "end": 209914,
+        "record": {
+          "record_type": "LongValueCell",
+          "record_size": 4,
+          "record_stride": 4,
+          "record_count": 1,
+          "fields": [
+            {
+              "name": "value",
+              "type": "LONG",
+              "offset": 0,
+              "size": 4
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "drone-prices",
+        "name": "droneBasePrices",
+        "start": 211564,
+        "end": 211576,
+        "record": {
+          "record_type": "LongValueCell",
+          "record_size": 4,
+          "record_stride": 4,
+          "record_count": 3,
+          "fields": [
+            {
+              "name": "value",
+              "type": "LONG",
+              "offset": 0,
+              "size": 4
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "funds-position",
+        "name": "textSandPurchaseInsufficientFunds",
+        "start": 206420,
+        "end": 206424,
+        "record": {
+          "record_type": "PositionedTextCoordinates",
+          "record_size": 4,
+          "record_stride": 4,
+          "record_count": 1,
+          "fields": [
+            {
+              "name": "x",
+              "type": "WORD",
+              "offset": 0,
+              "size": 2
+            },
+            {
+              "name": "y",
+              "type": "WORD",
+              "offset": 2,
+              "size": 2
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "replacement-position",
+        "name": "textChooseSandReplacementSlot",
+        "start": 206458,
+        "end": 206462,
+        "record": {
+          "record_type": "PositionedTextCoordinates",
+          "record_size": 4,
+          "record_stride": 4,
+          "record_count": 1,
+          "fields": [
+            {
+              "name": "x",
+              "type": "WORD",
+              "offset": 0,
+              "size": 2
+            },
+            {
+              "name": "y",
+              "type": "WORD",
+              "offset": 2,
+              "size": 2
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "sand-heading",
+        "name": "textSandDispenserMenuHeading",
+        "start": 211402,
+        "end": 211406,
+        "record": {
+          "record_type": "PositionedTextCoordinates",
+          "record_size": 4,
+          "record_stride": 4,
+          "record_count": 1,
+          "fields": [
+            {
+              "name": "x",
+              "type": "WORD",
+              "offset": 0,
+              "size": 2
+            },
+            {
+              "name": "y",
+              "type": "WORD",
+              "offset": 2,
+              "size": 2
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "sand-choice",
+        "name": "textSandDispenserStandardPrice",
+        "start": 211426,
+        "end": 211430,
+        "record": {
+          "record_type": "PositionedTextCoordinates",
+          "record_size": 4,
+          "record_stride": 4,
+          "record_count": 1,
+          "fields": [
+            {
+              "name": "x",
+              "type": "WORD",
+              "offset": 0,
+              "size": 2
+            },
+            {
+              "name": "y",
+              "type": "WORD",
+              "offset": 2,
+              "size": 2
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "drone-heading",
+        "name": "textDronePurchaseMenuHeading",
+        "start": 211458,
+        "end": 211462,
+        "record": {
+          "record_type": "PositionedTextCoordinates",
+          "record_size": 4,
+          "record_stride": 4,
+          "record_count": 1,
+          "fields": [
+            {
+              "name": "x",
+              "type": "WORD",
+              "offset": 0,
+              "size": 2
+            },
+            {
+              "name": "y",
+              "type": "WORD",
+              "offset": 2,
+              "size": 2
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "drone-standard",
+        "name": "textDroneStandardPrice",
+        "start": 211474,
+        "end": 211478,
+        "record": {
+          "record_type": "PositionedTextCoordinates",
+          "record_size": 4,
+          "record_stride": 4,
+          "record_count": 1,
+          "fields": [
+            {
+              "name": "x",
+              "type": "WORD",
+              "offset": 0,
+              "size": 2
+            },
+            {
+              "name": "y",
+              "type": "WORD",
+              "offset": 2,
+              "size": 2
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "drone-intelligent",
+        "name": "textDroneIntelligentPrice",
+        "start": 211504,
+        "end": 211508,
+        "record": {
+          "record_type": "PositionedTextCoordinates",
+          "record_size": 4,
+          "record_stride": 4,
+          "record_count": 1,
+          "fields": [
+            {
+              "name": "x",
+              "type": "WORD",
+              "offset": 0,
+              "size": 2
+            },
+            {
+              "name": "y",
+              "type": "WORD",
+              "offset": 2,
+              "size": 2
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "drone-sentient",
+        "name": "textDroneSentientPrice",
+        "start": 211534,
+        "end": 211538,
+        "record": {
+          "record_type": "PositionedTextCoordinates",
+          "record_size": 4,
+          "record_stride": 4,
+          "record_count": 1,
+          "fields": [
+            {
+              "name": "x",
+              "type": "WORD",
+              "offset": 0,
+              "size": 2
+            },
+            {
+              "name": "y",
+              "type": "WORD",
+              "offset": 2,
+              "size": 2
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "hardpoints-heading",
+        "name": "textStoreFreeHardpoints",
+        "start": 211576,
+        "end": 211580,
+        "record": {
+          "record_type": "PositionedTextCoordinates",
+          "record_size": 4,
+          "record_stride": 4,
+          "record_count": 1,
+          "fields": [
+            {
+              "name": "x",
+              "type": "WORD",
+              "offset": 0,
+              "size": 2
+            },
+            {
+              "name": "y",
+              "type": "WORD",
+              "offset": 2,
+              "size": 2
+            }
+          ],
+          "field_presentation": true
+        }
+      },
+      {
+        "key": "balance-heading",
+        "name": "textStoreBankBalance",
+        "start": 211596,
+        "end": 211600,
+        "record": {
+          "record_type": "PositionedTextCoordinates",
+          "record_size": 4,
+          "record_stride": 4,
+          "record_count": 1,
+          "fields": [
+            {
+              "name": "x",
+              "type": "WORD",
+              "offset": 0,
+              "size": 2
+            },
+            {
+              "name": "y",
+              "type": "WORD",
+              "offset": 2,
+              "size": 2
+            }
+          ],
+          "field_presentation": true
+        }
+      }
+    ],
+    "text_anchors": [
+      {
+        "key": "funds-characters",
+        "name": "sandPurchaseFundsCharacters",
+        "start": 206424,
+        "end": 206457
+      },
+      {
+        "key": "replacement-characters",
+        "name": "sandReplacementPromptCharacters",
+        "start": 206462,
+        "end": 206495
+      }
+    ],
+    "physical_record_bytes": 176,
+    "defined_field_bytes": 152,
+    "unassigned_stream_gap_bytes": 24,
+    "record_count": 34,
+    "new_types": [
+      "SingleGlyphStreamSlot",
+      "TextLineAddressCell"
+    ],
+    "reused_types": [
+      "PositionedTextCoordinates",
+      "LongValueCell"
+    ],
+    "unused_neighbour_menu_span": [
+      209830,
+      209866
+    ],
+    "no_classification_from_pointer_looking_bytes": true,
+    "no_emulator_or_guest_edits": true,
+    "known_collision_preflight": {
+      "revision": "4d6a172eb00dbada52ff49f86a66e2525817df00877eff34ebbb6b2c17e59857",
+      "accepted_instructions_checked": 32010,
+      "proposed_linear_instructions_checked": 67,
+      "new_named_field_points": 59,
+      "hits": [],
+      "known_packed_scalar_control_at_29AC8_detected": true,
+      "existing_numeric_representation_preserves_that_control": true,
+      "filter_only_not_pointer_or_code_admission": true,
+      "no_extra_native_analysis_or_projection": true
+    }
+  },
+  "progress": {
+    "before_revision": "4d6a172eb00dbada52ff49f86a66e2525817df00877eff34ebbb6b2c17e59857",
+    "after_revision": "700a9a0b7e031143c3919e454a670be3570ee4410ac49adf8413e7997699a1c9",
+    "members": {
+      "boot": {
+        "payload.unclassified_intervals": {
+          "before": 6,
+          "after": 6,
+          "delta": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 2472,
+          "after": 2472,
+          "delta": 0
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 133,
+          "after": 133,
+          "delta": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        },
+        "labels.generic": {
+          "before": 60,
+          "after": 60,
+          "delta": 0
+        },
+        "typed.resolved": {
+          "before": 10,
+          "after": 10,
+          "delta": 0
+        },
+        "typed.unresolved": {
+          "before": 1,
+          "after": 1,
+          "delta": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 0,
+          "after": 0,
+          "delta": 0
+        }
+      },
+      "main": {
+        "payload.unclassified_intervals": {
+          "before": 214,
+          "after": 212,
+          "delta": -2
+        },
+        "payload.unclassified_bytes": {
+          "before": 4891,
+          "after": 4549,
+          "delta": -342
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 7507,
+          "after": 7525,
+          "delta": 18
+        },
+        "control.blocks_without_inbound": {
+          "before": 15,
+          "after": 16,
+          "delta": 1
+        },
+        "labels.generic": {
+          "before": 1385,
+          "after": 1384,
+          "delta": -1
+        },
+        "typed.resolved": {
+          "before": 7282,
+          "after": 7285,
+          "delta": 3
+        },
+        "typed.unresolved": {
+          "before": 245,
+          "after": 249,
+          "delta": 4
+        },
+        "supported_record_layout_bytes": {
+          "before": 51904,
+          "after": 52080,
+          "delta": 176
+        }
+      },
+      "music-5": {
+        "payload.unclassified_intervals": {
+          "before": 12,
+          "after": 12,
+          "delta": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 623,
+          "after": 623,
+          "delta": 0
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 148,
+          "after": 148,
+          "delta": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 4,
+          "after": 4,
+          "delta": 0
+        },
+        "labels.generic": {
+          "before": 56,
+          "after": 56,
+          "delta": 0
+        },
+        "typed.resolved": {
+          "before": 218,
+          "after": 218,
+          "delta": 0
+        },
+        "typed.unresolved": {
+          "before": 3,
+          "after": 3,
+          "delta": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 2628,
+          "after": 2628,
+          "delta": 0
+        }
+      }
+    },
+    "full_report_identity_comparison": {
+      "comparable": false,
+      "reasons": [
+        "changed identity: analysis_implementation_sha256"
+      ]
+    },
+    "snapshot_reuse": "Exact preceding retained snapshot and this independent final gate; no extra analysis for counts.",
+    "no_completion_percentage": true,
+    "record_layout_metric_counts_physical_container_including_24_gap_bytes": true,
+    "declared_field_bytes_are_152_not_176": true,
+    "new_no_inbound_start_source_offset": 206152,
+    "native_indirect_edge_still_unresolved_despite_source_producer_proof": true
+  },
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "700a9a0b7e031143c3919e454a670be3570ee4410ac49adf8413e7997699a1c9",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "load_address": 2048,
+        "entrypoint": 2048,
+        "code_start_offset": 0,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "d6e34ef4a15ac57f3e3d9054527d3cda8b601d1ef43da74894a0a9aa327a5b3c",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "580269920c225b8a476861ee5f400d504c99a0179eec57b2e707d95caaaecdb6"
+  },
+  "disk_proof": {
+    "complete": true,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "independent_redecode": true,
+    "whole_original_ipf_exact": true,
+    "deterministic_regeneration": {
+      "main": {
+        "files": 41,
+        "whole_source_package_exact": true,
+        "native_profile": {
+          "available": true,
+          "clock": "native_cpu_clock_seconds_nested",
+          "coverage": "existing_counters_not_complete_partition",
+          "facts_v2": {
+            "decode_seconds": 5e-06,
+            "seed_seconds": 0.028587,
+            "fixed_point_seconds": 15.168006,
+            "fixed_point_reachable_seconds": 9.043667,
+            "fixed_point_reachable_decode_seconds": 0.0,
+            "fixed_point_reachable_validate_seconds": 0.0,
+            "fixed_point_reachable_accept_seconds": 0.0,
+            "fixed_point_reachable_target_seconds": 0.0,
+            "fixed_point_reachable_relocation_seconds": 0.0,
+            "fixed_point_reachable_fallthrough_seconds": 0.0,
+            "fixed_point_index_seconds": 0.0012,
+            "fixed_point_required_label_conflict_seconds": 2.3e-05,
+            "fixed_point_opcode_relocation_conflict_seconds": 0.00022,
+            "fixed_point_rebuild_accepted_seconds": 0.013997,
+            "fixed_point_relocation_anchor_seconds": 0.000198,
+            "fixed_point_materialize_labels_seconds": 6.108486,
+            "fixed_point_runtime_address_ref_seconds": 2.453154,
+            "fixed_point_required_label_materialize_seconds": 3.655332,
+            "fixed_point_data_span_seconds": 0.000215,
+            "fixed_point_invariant_seconds": 4.9e-05,
+            "render_ir_seconds": 36.14611,
+            "render_ir_lookup_seconds": 0.834336,
+            "platform_analysis_pass_seconds": 106.674613,
+            "platform_analysis_base_slot_seconds": 0.051266,
+            "platform_analysis_call_summary_seconds": 0.086466,
+            "platform_analysis_typed_ref_seconds": 90.27522,
+            "platform_analysis_typed_summary_seconds": 0.181138,
+            "platform_analysis_typed_graph_seconds": 9.141417,
+            "platform_analysis_typed_flow_seconds": 9.245144,
+            "platform_analysis_typed_callback_seconds": 71.707516,
+            "source_analysis_typed_target_seconds": 0.001303,
+            "source_analysis_build_seconds": 19.421983,
+            "source_analysis_finalize_seconds": 22.107447,
+            "platform_analysis_call_comment_seconds": 1e-06,
+            "platform_analysis_app_slot_seconds": 16.251993,
+            "platform_analysis_runtime_data_seconds": 0.0,
+            "platform_analysis_hardware_data_seconds": 1e-06,
+            "platform_analysis_generic_data_seconds": 0.0,
+            "render_ir_header_seconds": 21.712704,
+            "render_ir_walk_seconds": 10.222909,
+            "render_ir_footer_seconds": 4.21023,
+            "source_render_seconds": 0.0,
+            "decoded_candidates": 27420,
+            "accepted_instructions": 32077,
+            "data_spans": 332,
+            "labels_created": 19672,
+            "labels_referenced": 23262,
+            "unresolved_labels": 0,
+            "interior_conflicts": 0,
+            "interior_conflicts_resolved_by_demote": 0,
+            "interior_conflicts_unresolved": 0,
+            "relocation_failures": 0,
+            "first_relocation_failure_section": 0,
+            "first_relocation_failure_offset": 0,
+            "first_relocation_failure_target_section": 0,
+            "first_relocation_failure_width": 0,
+            "first_relocation_failure_raw_value": 0,
+            "first_relocation_failure_computed_target": 0,
+            "relocation_anchors": 0,
+            "first_relocation_anchor_section": 0,
+            "first_relocation_anchor_offset": 0,
+            "first_relocation_anchor_target_section": 0,
+            "first_relocation_anchor_width": 0,
+            "first_relocation_anchor_raw_value": 0,
+            "first_relocation_anchor_addend": 0,
+            "relocation_anchor_instruction_bytes": 0,
+            "relocation_anchor_data_payloads": 0,
+            "relocation_anchor_unknown_contexts": 0,
+            "unassemblable_hunk_data_relocations": 0,
+            "unassemblable_hunk_base_register_relocations": 0,
+            "first_relocation_anchor_instruction_offset": 0,
+            "code_start_facts": 56524,
+            "code_start_section_entries": 0,
+            "code_start_policy_entry_offsets": 0,
+            "code_start_policy_entry_points": 145,
+            "code_start_control_targets": 10749,
+            "code_start_fallthroughs": 45630,
+            "code_start_inline_resumes": 0,
+            "code_start_linkage_api_entries": 0,
+            "code_start_platform_loadseg_entries": 0,
+            "code_start_stack_continuations": 0,
+            "code_start_boundary_api_entries": 0,
+            "platform_loadseg_segment_link_accesses": 0,
+            "platform_loadseg_segment_link_bptr_loads": 0,
+            "platform_loadseg_segment_link_resolved_targets": 0,
+            "first_platform_loadseg_segment_link_section": 0,
+            "first_platform_loadseg_segment_link_offset": 0,
+            "first_platform_loadseg_segment_link_target_section": 0,
+            "runtime_address_ranges": 8,
+            "runtime_address_range_conflicts": 39,
+            "table_target_set_limit_hits": 0,
+            "first_table_target_set_limit_section": 0,
+            "first_table_target_set_limit_offset": 0,
+            "first_table_target_set_limit_capacity": 0,
+            "source_quality_diagnostics": 0,
+            "source_quality_blockers": 0,
+            "first_source_quality_diagnostic_section": 0,
+            "first_source_quality_diagnostic_offset": 0,
+            "runtime_address_view_starts": 54441,
+            "required_instruction_failures": 0,
+            "unsupported_instruction_demotes": 0,
+            "first_required_instruction_failure_section": 0,
+            "first_required_instruction_failure_offset": 0,
+            "first_required_instruction_failure_source_section": 0,
+            "first_required_instruction_failure_source_offset": 0,
+            "first_unsupported_instruction_demote_section": 0,
+            "first_unsupported_instruction_demote_offset": 0,
+            "first_unsupported_instruction_demote_source_section": 0,
+            "first_unsupported_instruction_demote_source_offset": 0,
+            "opcode_relocation_conflicts_resolved_by_demote": 0,
+            "first_opcode_relocation_conflict_section": 0,
+            "first_opcode_relocation_conflict_offset": 0,
+            "first_opcode_relocation_conflict_aux_offset": 0,
+            "queue_iterations": 48663,
+            "workflow_arena_peak_used": 16093368,
+            "workflow_arena_total_blocks": 70,
+            "render_ir_statements": 61038,
+            "render_ir_labels": 5652,
+            "render_ir_instructions": 32077,
+            "render_ir_data_spans": 23309,
+            "preview_source_bytes": 0,
+            "asm_source_bytes": 2879247,
+            "asm_source_lines": 77388,
+            "asm_source_plan_rows": 75622,
+            "asm_source_plan_lines": 77388,
+            "asm_source_plan_bytes": 2879247,
+            "asm_source_relocation_exprs": 0,
+            "asm_source_symbolic_instructions": 32077,
+            "asm_source_numeric_runtime_refs": 4,
+            "asm_source_first_numeric_runtime_ref_section": 0,
+            "asm_source_first_numeric_runtime_ref_offset": 66176,
+            "asm_source_first_numeric_runtime_ref_target_section": 0,
+            "asm_source_first_numeric_runtime_ref_target_offset": 3806,
+            "asm_source_first_numeric_runtime_ref_runtime_address": 14676380,
+            "platform_base_slot_count": 6,
+            "platform_call_count": 0,
+            "platform_effect_count": 0,
+            "asm_source_lossy_numeric_hunk_relocations": 0,
+            "asm_source_instruction_render_failures": 0,
+            "asm_source_instruction_byte_mismatches": 0,
+            "asm_source_instruction_relocation_failures": 0,
+            "asm_source_relocation_anchor_refusals": 0,
+            "asm_source_unassemblable_hunk_data_relocation_refusals": 0,
+            "asm_source_unassemblable_hunk_base_register_relocation_refusals": 0,
+            "asm_source_first_failure_section": 0,
+            "asm_source_first_failure_offset": 0,
+            "asm_source_first_failure_aux_offset": 0,
+            "control_discovery_seconds": 321.144323,
+            "control_read_proof_seconds": 313.573956,
+            "control_read_proof_passes": 3,
+            "control_read_pointer_proofs": 6,
+            "control_read_selector_proofs": 183
+          },
+          "timing": {
+            "source_seconds": 524.523721,
+            "source_emit_seconds": 0.012381,
+            "total_seconds": 524.536102
+          },
+          "inputs": {
+            "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+            "metadata_sha256": "bde43903b8ad7d8662f229ced34b92eb1ee92262b8a496f7517ca831e29d0a78",
+            "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06"
+          }
+        }
+      },
+      "boot": {
+        "files": 7,
+        "whole_source_package_exact": true,
+        "native_profile": {
+          "available": true,
+          "clock": "native_cpu_clock_seconds_nested",
+          "coverage": "existing_counters_not_complete_partition",
+          "facts_v2": {
+            "decode_seconds": 2e-06,
+            "seed_seconds": 8.2e-05,
+            "fixed_point_seconds": 0.004133,
+            "fixed_point_reachable_seconds": 0.003905,
+            "fixed_point_reachable_decode_seconds": 0.0,
+            "fixed_point_reachable_validate_seconds": 0.0,
+            "fixed_point_reachable_accept_seconds": 0.0,
+            "fixed_point_reachable_target_seconds": 0.0,
+            "fixed_point_reachable_relocation_seconds": 0.0,
+            "fixed_point_reachable_fallthrough_seconds": 0.0,
+            "fixed_point_index_seconds": 3e-06,
+            "fixed_point_required_label_conflict_seconds": 1e-06,
+            "fixed_point_opcode_relocation_conflict_seconds": 1e-06,
+            "fixed_point_rebuild_accepted_seconds": 8.3e-05,
+            "fixed_point_relocation_anchor_seconds": 1e-06,
+            "fixed_point_materialize_labels_seconds": 0.000137,
+            "fixed_point_runtime_address_ref_seconds": 2.3e-05,
+            "fixed_point_required_label_materialize_seconds": 0.000114,
+            "fixed_point_data_span_seconds": 2e-06,
+            "fixed_point_invariant_seconds": 0.0,
+            "render_ir_seconds": 0.030103,
+            "render_ir_lookup_seconds": 0.000109,
+            "platform_analysis_pass_seconds": 0.071585,
+            "platform_analysis_base_slot_seconds": 0.000928,
+            "platform_analysis_call_summary_seconds": 0.000978,
+            "platform_analysis_typed_ref_seconds": 0.069419,
+            "platform_analysis_typed_summary_seconds": 0.000656,
+            "platform_analysis_typed_graph_seconds": 0.01267,
+            "platform_analysis_typed_flow_seconds": 0.026367,
+            "platform_analysis_typed_callback_seconds": 0.029723,
+            "source_analysis_typed_target_seconds": 0.0,
+            "source_analysis_build_seconds": 0.003037,
+            "source_analysis_finalize_seconds": 0.004184,
+            "platform_analysis_call_comment_seconds": 1e-06,
+            "platform_analysis_app_slot_seconds": 0.000219,
+            "platform_analysis_runtime_data_seconds": 0.0,
+            "platform_analysis_hardware_data_seconds": 0.0,
+            "platform_analysis_generic_data_seconds": 1e-06,
+            "render_ir_header_seconds": 0.021124,
+            "render_ir_walk_seconds": 0.003909,
+            "render_ir_footer_seconds": 0.005062,
+            "source_render_seconds": 0.0,
+            "decoded_candidates": 367,
+            "accepted_instructions": 367,
+            "data_spans": 5,
+            "labels_created": 74,
+            "labels_referenced": 133,
+            "unresolved_labels": 0,
+            "interior_conflicts": 0,
+            "interior_conflicts_resolved_by_demote": 0,
+            "interior_conflicts_unresolved": 0,
+            "relocation_failures": 0,
+            "first_relocation_failure_section": 0,
+            "first_relocation_failure_offset": 0,
+            "first_relocation_failure_target_section": 0,
+            "first_relocation_failure_width": 0,
+            "first_relocation_failure_raw_value": 0,
+            "first_relocation_failure_computed_target": 0,
+            "relocation_anchors": 0,
+            "first_relocation_anchor_section": 0,
+            "first_relocation_anchor_offset": 0,
+            "first_relocation_anchor_target_section": 0,
+            "first_relocation_anchor_width": 0,
+            "first_relocation_anchor_raw_value": 0,
+            "first_relocation_anchor_addend": 0,
+            "relocation_anchor_instruction_bytes": 0,
+            "relocation_anchor_data_payloads": 0,
+            "relocation_anchor_unknown_contexts": 0,
+            "unassemblable_hunk_data_relocations": 0,
+            "unassemblable_hunk_base_register_relocations": 0,
+            "first_relocation_anchor_instruction_offset": 0,
+            "code_start_facts": 453,
+            "code_start_section_entries": 0,
+            "code_start_policy_entry_offsets": 0,
+            "code_start_policy_entry_points": 12,
+            "code_start_control_targets": 86,
+            "code_start_fallthroughs": 355,
+            "code_start_inline_resumes": 0,
+            "code_start_linkage_api_entries": 0,
+            "code_start_platform_loadseg_entries": 0,
+            "code_start_stack_continuations": 0,
+            "code_start_boundary_api_entries": 0,
+            "platform_loadseg_segment_link_accesses": 0,
+            "platform_loadseg_segment_link_bptr_loads": 0,
+            "platform_loadseg_segment_link_resolved_targets": 0,
+            "first_platform_loadseg_segment_link_section": 0,
+            "first_platform_loadseg_segment_link_offset": 0,
+            "first_platform_loadseg_segment_link_target_section": 0,
+            "runtime_address_ranges": 1,
+            "runtime_address_range_conflicts": 0,
+            "table_target_set_limit_hits": 0,
+            "first_table_target_set_limit_section": 0,
+            "first_table_target_set_limit_offset": 0,
+            "first_table_target_set_limit_capacity": 0,
+            "source_quality_diagnostics": 0,
+            "source_quality_blockers": 0,
+            "first_source_quality_diagnostic_section": 0,
+            "first_source_quality_diagnostic_offset": 0,
+            "runtime_address_view_starts": 438,
+            "required_instruction_failures": 0,
+            "unsupported_instruction_demotes": 0,
+            "first_required_instruction_failure_section": 0,
+            "first_required_instruction_failure_offset": 0,
+            "first_required_instruction_failure_source_section": 0,
+            "first_required_instruction_failure_source_offset": 0,
+            "first_unsupported_instruction_demote_section": 0,
+            "first_unsupported_instruction_demote_offset": 0,
+            "first_unsupported_instruction_demote_source_section": 0,
+            "first_unsupported_instruction_demote_source_offset": 0,
+            "opcode_relocation_conflicts_resolved_by_demote": 0,
+            "first_opcode_relocation_conflict_section": 0,
+            "first_opcode_relocation_conflict_offset": 0,
+            "first_opcode_relocation_conflict_aux_offset": 0,
+            "queue_iterations": 420,
+            "workflow_arena_peak_used": 238256,
+            "workflow_arena_total_blocks": 22,
+            "render_ir_statements": 455,
+            "render_ir_labels": 74,
+            "render_ir_instructions": 367,
+            "render_ir_data_spans": 14,
+            "preview_source_bytes": 0,
+            "asm_source_bytes": 18268,
+            "asm_source_lines": 655,
+            "asm_source_plan_rows": 635,
+            "asm_source_plan_lines": 655,
+            "asm_source_plan_bytes": 18268,
+            "asm_source_relocation_exprs": 0,
+            "asm_source_symbolic_instructions": 367,
+            "asm_source_numeric_runtime_refs": 0,
+            "asm_source_first_numeric_runtime_ref_section": 0,
+            "asm_source_first_numeric_runtime_ref_offset": 0,
+            "asm_source_first_numeric_runtime_ref_target_section": 0,
+            "asm_source_first_numeric_runtime_ref_target_offset": 0,
+            "asm_source_first_numeric_runtime_ref_runtime_address": 0,
+            "platform_base_slot_count": 0,
+            "platform_call_count": 0,
+            "platform_effect_count": 0,
+            "asm_source_lossy_numeric_hunk_relocations": 0,
+            "asm_source_instruction_render_failures": 0,
+            "asm_source_instruction_byte_mismatches": 0,
+            "asm_source_instruction_relocation_failures": 0,
+            "asm_source_relocation_anchor_refusals": 0,
+            "asm_source_unassemblable_hunk_data_relocation_refusals": 0,
+            "asm_source_unassemblable_hunk_base_register_relocation_refusals": 0,
+            "asm_source_first_failure_section": 0,
+            "asm_source_first_failure_offset": 0,
+            "asm_source_first_failure_aux_offset": 0,
+            "control_discovery_seconds": 0.000634,
+            "control_read_proof_seconds": 2e-05,
+            "control_read_proof_passes": 1,
+            "control_read_pointer_proofs": 0,
+            "control_read_selector_proofs": 0
+          },
+          "timing": {
+            "source_seconds": 0.114483,
+            "source_emit_seconds": 9e-06,
+            "total_seconds": 0.114492
+          },
+          "inputs": {
+            "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+            "metadata_sha256": "a397b6e54fd39c98dac18ad03cfeeb4fd323fedd68882d66cc0830d02a0a7bb6",
+            "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06"
+          }
+        }
+      },
+      "music-5": {
+        "files": 10,
+        "whole_source_package_exact": true,
+        "native_profile": {
+          "available": true,
+          "clock": "native_cpu_clock_seconds_nested",
+          "coverage": "existing_counters_not_complete_partition",
+          "facts_v2": {
+            "decode_seconds": 3e-06,
+            "seed_seconds": 9.9e-05,
+            "fixed_point_seconds": 0.005603,
+            "fixed_point_reachable_seconds": 0.005342,
+            "fixed_point_reachable_decode_seconds": 0.0,
+            "fixed_point_reachable_validate_seconds": 0.0,
+            "fixed_point_reachable_accept_seconds": 0.0,
+            "fixed_point_reachable_target_seconds": 0.0,
+            "fixed_point_reachable_relocation_seconds": 0.0,
+            "fixed_point_reachable_fallthrough_seconds": 0.0,
+            "fixed_point_index_seconds": 6e-06,
+            "fixed_point_required_label_conflict_seconds": 1e-06,
+            "fixed_point_opcode_relocation_conflict_seconds": 1e-06,
+            "fixed_point_rebuild_accepted_seconds": 0.000107,
+            "fixed_point_relocation_anchor_seconds": 1e-06,
+            "fixed_point_materialize_labels_seconds": 0.000136,
+            "fixed_point_runtime_address_ref_seconds": 1e-05,
+            "fixed_point_required_label_materialize_seconds": 0.000126,
+            "fixed_point_data_span_seconds": 9e-06,
+            "fixed_point_invariant_seconds": 0.0,
+            "render_ir_seconds": 0.196891,
+            "render_ir_lookup_seconds": 0.000719,
+            "platform_analysis_pass_seconds": 0.133504,
+            "platform_analysis_base_slot_seconds": 0.003074,
+            "platform_analysis_call_summary_seconds": 0.003946,
+            "platform_analysis_typed_ref_seconds": 0.11823,
+            "platform_analysis_typed_summary_seconds": 0.001113,
+            "platform_analysis_typed_graph_seconds": 0.003528,
+            "platform_analysis_typed_flow_seconds": 0.034463,
+            "platform_analysis_typed_callback_seconds": 0.079124,
+            "source_analysis_typed_target_seconds": 3e-06,
+            "source_analysis_build_seconds": 0.023859,
+            "source_analysis_finalize_seconds": 0.03836,
+            "platform_analysis_call_comment_seconds": 0.0,
+            "platform_analysis_app_slot_seconds": 0.008119,
+            "platform_analysis_runtime_data_seconds": 1e-06,
+            "platform_analysis_hardware_data_seconds": 0.0,
+            "platform_analysis_generic_data_seconds": 0.0,
+            "render_ir_header_seconds": 0.055789,
+            "render_ir_walk_seconds": 0.110865,
+            "render_ir_footer_seconds": 0.030166,
+            "source_render_seconds": 0.0,
+            "decoded_candidates": 575,
+            "accepted_instructions": 575,
+            "data_spans": 5,
+            "labels_created": 463,
+            "labels_referenced": 152,
+            "unresolved_labels": 0,
+            "interior_conflicts": 0,
+            "interior_conflicts_resolved_by_demote": 0,
+            "interior_conflicts_unresolved": 0,
+            "relocation_failures": 0,
+            "first_relocation_failure_section": 0,
+            "first_relocation_failure_offset": 0,
+            "first_relocation_failure_target_section": 0,
+            "first_relocation_failure_width": 0,
+            "first_relocation_failure_raw_value": 0,
+            "first_relocation_failure_computed_target": 0,
+            "relocation_anchors": 0,
+            "first_relocation_anchor_section": 0,
+            "first_relocation_anchor_offset": 0,
+            "first_relocation_anchor_target_section": 0,
+            "first_relocation_anchor_width": 0,
+            "first_relocation_anchor_raw_value": 0,
+            "first_relocation_anchor_addend": 0,
+            "relocation_anchor_instruction_bytes": 0,
+            "relocation_anchor_data_payloads": 0,
+            "relocation_anchor_unknown_contexts": 0,
+            "unassemblable_hunk_data_relocations": 0,
+            "unassemblable_hunk_base_register_relocations": 0,
+            "first_relocation_anchor_instruction_offset": 0,
+            "code_start_facts": 781,
+            "code_start_section_entries": 0,
+            "code_start_policy_entry_offsets": 0,
+            "code_start_policy_entry_points": 16,
+            "code_start_control_targets": 104,
+            "code_start_fallthroughs": 661,
+            "code_start_inline_resumes": 0,
+            "code_start_linkage_api_entries": 0,
+            "code_start_platform_loadseg_entries": 0,
+            "code_start_stack_continuations": 0,
+            "code_start_boundary_api_entries": 0,
+            "platform_loadseg_segment_link_accesses": 0,
+            "platform_loadseg_segment_link_bptr_loads": 0,
+            "platform_loadseg_segment_link_resolved_targets": 0,
+            "first_platform_loadseg_segment_link_section": 0,
+            "first_platform_loadseg_segment_link_offset": 0,
+            "first_platform_loadseg_segment_link_target_section": 0,
+            "runtime_address_ranges": 1,
+            "runtime_address_range_conflicts": 0,
+            "table_target_set_limit_hits": 0,
+            "first_table_target_set_limit_section": 0,
+            "first_table_target_set_limit_offset": 0,
+            "first_table_target_set_limit_capacity": 0,
+            "source_quality_diagnostics": 0,
+            "source_quality_blockers": 0,
+            "first_source_quality_diagnostic_section": 0,
+            "first_source_quality_diagnostic_offset": 0,
+            "runtime_address_view_starts": 756,
+            "required_instruction_failures": 0,
+            "unsupported_instruction_demotes": 0,
+            "first_required_instruction_failure_section": 0,
+            "first_required_instruction_failure_offset": 0,
+            "first_required_instruction_failure_source_section": 0,
+            "first_required_instruction_failure_source_offset": 0,
+            "first_unsupported_instruction_demote_section": 0,
+            "first_unsupported_instruction_demote_offset": 0,
+            "first_unsupported_instruction_demote_source_section": 0,
+            "first_unsupported_instruction_demote_source_offset": 0,
+            "opcode_relocation_conflicts_resolved_by_demote": 0,
+            "first_opcode_relocation_conflict_section": 0,
+            "first_opcode_relocation_conflict_offset": 0,
+            "first_opcode_relocation_conflict_aux_offset": 0,
+            "queue_iterations": 728,
+            "workflow_arena_peak_used": 702720,
+            "workflow_arena_total_blocks": 32,
+            "render_ir_statements": 1950,
+            "render_ir_labels": 158,
+            "render_ir_instructions": 575,
+            "render_ir_data_spans": 1217,
+            "preview_source_bytes": 0,
+            "asm_source_bytes": 171971,
+            "asm_source_lines": 3725,
+            "asm_source_plan_rows": 3618,
+            "asm_source_plan_lines": 3725,
+            "asm_source_plan_bytes": 171971,
+            "asm_source_relocation_exprs": 0,
+            "asm_source_symbolic_instructions": 575,
+            "asm_source_numeric_runtime_refs": 0,
+            "asm_source_first_numeric_runtime_ref_section": 0,
+            "asm_source_first_numeric_runtime_ref_offset": 0,
+            "asm_source_first_numeric_runtime_ref_target_section": 0,
+            "asm_source_first_numeric_runtime_ref_target_offset": 0,
+            "asm_source_first_numeric_runtime_ref_runtime_address": 0,
+            "platform_base_slot_count": 0,
+            "platform_call_count": 0,
+            "platform_effect_count": 0,
+            "asm_source_lossy_numeric_hunk_relocations": 0,
+            "asm_source_instruction_render_failures": 0,
+            "asm_source_instruction_byte_mismatches": 0,
+            "asm_source_instruction_relocation_failures": 0,
+            "asm_source_relocation_anchor_refusals": 0,
+            "asm_source_unassemblable_hunk_data_relocation_refusals": 0,
+            "asm_source_unassemblable_hunk_base_register_relocation_refusals": 0,
+            "asm_source_first_failure_section": 0,
+            "asm_source_first_failure_offset": 0,
+            "asm_source_first_failure_aux_offset": 0,
+            "control_discovery_seconds": 0.159139,
+            "control_read_proof_seconds": 0.157142,
+            "control_read_proof_passes": 1,
+            "control_read_pointer_proofs": 0,
+            "control_read_selector_proofs": 2
+          },
+          "timing": {
+            "source_seconds": 0.559784,
+            "source_emit_seconds": 7.7e-05,
+            "total_seconds": 0.559861
+          },
+          "inputs": {
+            "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+            "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+            "backend_sha256": "4e7cb8c8c45b577552d6d541b3291dfb65c00425632a4eda4df43cab0f25da06"
+          }
+        }
+      }
+    },
+    "unchanged_assets": 37
+  },
+  "checks": {
+    "framework_code_entry": {
+      "total_distinct_cases": 90,
+      "initial_combined_run": "89 passed; one fixture expectation corrected to accept the existing ambiguity guard",
+      "final_named_entry_suite": "9 passed",
+      "preimage_composition_command_missing_reproduced": true,
+      "existing_guard_suites_passed": true
+    },
+    "history_report_cases": 14,
+    "real_retained_history_smoke": {
+      "points": 8,
+      "seconds": 0.14066645401180722,
+      "latest_export": "e49d11f8b9957f40ff5097000c52849ac6e479bc",
+      "latest_utc": "2026-12-05T08:11:12Z",
+      "all_original_point_identities_metrics_and_comparison_breaks_unchanged": true,
+      "no_analysis_render_assembly_or_media_gate": true
+    },
+    "catalog_schema_comment_codec_preflight": true,
+    "native_collision_risk_filter": {
+      "revision": "4d6a172eb00dbada52ff49f86a66e2525817df00877eff34ebbb6b2c17e59857",
+      "accepted_instructions_checked": 32010,
+      "proposed_linear_instructions_checked": 67,
+      "new_named_field_points": 59,
+      "hits": [],
+      "known_packed_scalar_control_at_29AC8_detected": true,
+      "existing_numeric_representation_preserves_that_control": true,
+      "filter_only_not_pointer_or_code_admission": true,
+      "no_extra_native_analysis_or_projection": true
+    },
+    "preexisting_instruction_stream_review": true,
+    "known_baselines_not_rerun": [
+      "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+      "test_raw_address_producer_arithmetic_partial_copy_and_join"
+    ]
+  },
+  "timing": {
+    "read_only_collection_wall_seconds": 1648.1481349468231,
+    "collection_includes_synthetic_framework_qualification_and_required_restart": true,
+    "checked_apply_wall_seconds": 653.4905438599817,
+    "action_preflight_seconds": 19.257942307012854,
+    "changed_projection_seconds": 562.8007328269887,
+    "candidate_assembly_seconds": 2.211367631010944,
+    "pre_edit_preparation_reused": true,
+    "pre_edit_preparation_seconds": 6.259942892938852e-07,
+    "restarted_owner_preparation_seconds": 543.896661456005,
+    "candidate_native_control_discovery_cpu_seconds": 335.501998,
+    "candidate_native_control_read_proof_cpu_seconds": 328.278215,
+    "candidate_native_control_read_proof_passes": 3,
+    "candidate_native_render_cpu_seconds": 39.283388,
+    "cpu_counters_are_nested_not_additive": true,
+    "no_per_pass_identity_fingerprint_so_no_duplicate_work_conclusion": true,
+    "final_independent_gate_seconds": 635.1339068029774,
+    "static_report_and_git_history_seconds": 5.679300598014379,
+    "checked_target_applies": 1,
+    "failed_target_validation_retries": 0,
+    "cheap_comment_limit_failure_before_target_validation": 1,
+    "no_benchmark_or_reporting_analysis_runs": true
+  },
+  "limits": [
+    "Static source and exact bytes, not a new natural purchase/model/draw witness.",
+    "Old slot type/grade domains remain unproved; only physical price/list bounds are declared.",
+    "Four six-byte display tails remain unassigned. The neighbouring pointer-looking list is unchanged; no ordinary reader is proved here.",
+    "Sampled older type-4 model observations are separate from this purchase continuation.",
+    "Current export commit/time is pending in history until a following normal publication; prior UTC points retain exact revision/payload identity.",
+    "No EDI runtime, game patch, media, viewer or unrelated target work."
+  ]
+}

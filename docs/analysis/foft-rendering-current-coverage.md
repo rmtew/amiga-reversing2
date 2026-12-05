@@ -1245,3 +1245,22 @@ explicit. The [receipt](../validation/foft-edi-user-file-ownership.json) provide
 revision-pinned counts, instruction/asset preservation and exact-media evidence,
 which is not a live filesystem test. Native CPU nesting is reported separately
 from assembly and the independent gate; no profiling replay or cache was added.
+
+### Sand Dispenser purchase, replacement and live glyph slots
+
+The [purchase-to-display unit](foft-sand-purchase-display.md) closes the prior
+Stores entry lead at source `$32548`: accepted key6/menu/A6 dispatch proves the
+point; native discovery reconstructs 268 bytes/67 instructions. The fixed 202
+credit debit, normal refusal refund, indexed old-system resale, selected type4
+state writes and seven-LONG display copy now join the existing activation and
+point-cloud model work. This is source reconstruction, not a new played purchase.
+
+Seventeen bindings cover 176 physical bytes and 152 declared field bytes: menu
+address cells, physical price cells, positioned-text headers and four single-
+glyph stream slots. The latter terminate at +6, unlike the earlier two-glyph
+payloads; their four six-byte tails remain unassigned. The unrelated neighbouring
+pointer-looking list is unchanged because no ordinary reader was proved here.
+The entry, scalar/address-collision preflight and [receipt](../validation/foft-sand-purchase-display.json)
+keep old slot/grade bounds, the separate `$4E334` increment and asynchronous
+alias/lifetime questions explicit. No global bound, visible result, callback set,
+EDI round trip, gameplay patch or viewer work is added.
