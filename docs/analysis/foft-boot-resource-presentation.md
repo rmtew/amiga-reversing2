@@ -201,3 +201,17 @@ are not automatically named by native propagation, despite the source-level
 0..2 guard, and recalibration's byte write is outside the reader-state struct.
 That last access remains a field-gap diagnostic rather than an invented field.
 No premise is added just to clear these presentation obligations.
+
+
+## Follow-up: raw write/encoding families remain unadmitted
+
+The [inventory follow-up](foft-inventory-display-ownership.md#why-the-raw-boot-and-music5-leads-remain-bounded)
+checks both raw families across the retained member references and aligned LONG
+candidates. Their internally connected write/encoding instruction shapes still
+have no ordinary external entry. Candidate `$774`/`$7A8` would write/read six
+bytes before the admitted decoded base, but do not justify typing those bytes.
+The accepted failure-clearing loop can overwrite the gap too; it supplies no
+reader or record-layout contract. The one Main candidate-address literal is
+bitmap storage, not a called pointer. No Boot facts, source, assets or counts
+change in that follow-up: 756 code-shaped bytes and seven gap bytes remain
+unclassified, without a dead-code or intentional-opaque-media assertion.

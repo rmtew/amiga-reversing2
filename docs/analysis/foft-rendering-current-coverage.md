@@ -1283,3 +1283,24 @@ larger workspace's allocation/lifetime and live Copper/DMA timing remain separat
 No gameplay patch or new emulator observation is made. The linked receipt records
 exact source/media proof, paired metrics, stage times and the separate known
 baseline failures.
+
+
+## GalNet inventory ownership and rank-boundary follow-up
+
+The [inventory subsystem](foft-inventory-display-ownership.md) links the existing
+command/return path to three standard cargo lists, sixteen counted special rows,
+eight paired system text/value pointers, six drive labels and the existing rank
+texts. Thirty numeric text-prefix views remain separate from variable-length
+strings/padding. Thirty-eight bindings cover 440 bytes; seven ASCII anchors cover
+75 bytes. Seventy pointer fields now render symbolically and three nulls remain
+literal. The current type/index tests do not establish global bounds for system,
+drive or rank selectors. Seven physical rank thresholds precede the separately
+owned model-index WORD table; the original scanner has no end test and reads
+adjacent data conditionally. No gameplay fix or new runtime claim is made.
+Both raw Boot write/encoding candidates lack an ordinary external entry; their
+conditional six-byte prefix use does not classify the seven-byte gap. The one
+aligned matching Main literal is bitmap data, not a called pointer. Music5's
+378-byte tail is outside the established repeat-sample extent. Boot/music source
+and all 37 assets remain unchanged; these boundaries are recorded instead of
+forcing roots or extending assets. The receipt retains paired metrics, actual
+stage times and the independent source/media gate.

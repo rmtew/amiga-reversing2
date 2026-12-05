@@ -1,0 +1,954 @@
+{
+  "schema": "foft-inventory-display-ownership/v1",
+  "scope": "GalNet inventory summary, standard/special cargo, mutable text headers, system/drive value links and physical rank thresholds",
+  "prior_analysis_commit": "d79eefdb45ec768a5f32e83802a2ce025086eff3",
+  "prior_export_commit": "0223284283056bacdafcd8f8a3de0d45a86371d3",
+  "prior_revision": "f1bdec29e65a151fabc68759722d71f09b62d5f9362f412c01eda1b775cf74f4",
+  "revision": "99406e14dee4133577dfdc7cebc7ce3532e0409964a7ed901ceef7c1d0b8a104",
+  "source_review": {
+    "prior_revision": "f1bdec29e65a151fabc68759722d71f09b62d5f9362f412c01eda1b775cf74f4",
+    "revision": "99406e14dee4133577dfdc7cebc7ce3532e0409964a7ed901ceef7c1d0b8a104",
+    "source_package_sha256": "6fabdcd0664427ead4f759ec1b8e4be39ea13d6da31545ad8a7fdfbec4258774",
+    "main_source_sha256": "8626dee6c19da46ccf21f8cc969b354de4cc176b6cd5c70e85a93c37987b090a",
+    "checked_applies": 1,
+    "target_retries": 0,
+    "journal_actions": 91,
+    "new_code_roots": 0,
+    "accepted_instruction_count_before": 32077,
+    "accepted_instruction_count_after": 32077,
+    "opcode_sequence_unchanged": true,
+    "record_bindings": 38,
+    "physical_record_bytes": 440,
+    "records": 102,
+    "field_instances": 140,
+    "new_types": 1,
+    "reused_types": 3,
+    "separate_ascii_spans": 7,
+    "separate_ascii_bytes": 75,
+    "rendered_pointer_fields": 73,
+    "symbolic_pointer_fields": 70,
+    "literal_null_fields": 3,
+    "all_prior_types_layouts_scalar_grids_aliases_numeric_representations_and_journal_prefixes_preserved": true,
+    "boot_music_sources_unchanged": true,
+    "all_37_assets_unchanged": true,
+    "ordinary_known_code_and_raw_tails_not_forced": true,
+    "new_runtime_evidence": false,
+    "native_accepted_code_map_exact": true
+  },
+  "static_evidence": {
+    "revision": "f1bdec29e65a151fabc68759722d71f09b62d5f9362f412c01eda1b775cf74f4",
+    "record_bytes": 440,
+    "layouts": 38,
+    "new_types": [
+      "InventorySystemSummaryRecord"
+    ],
+    "reused_types": [
+      "TextLineAddressCell",
+      "PositionedTextCoordinates",
+      "LongValueCell"
+    ],
+    "standard_quantity_indices": [
+      [
+        0,
+        8
+      ],
+      [
+        8,
+        16
+      ],
+      [
+        16,
+        24
+      ]
+    ],
+    "service_scan_tail_index": 24,
+    "special_quantity_indices": [
+      25,
+      41
+    ],
+    "system_table_count": 8,
+    "system_value_addresses_equal_state_pointer_plus_two": true,
+    "rank_physical_rows": 8,
+    "rank_mutable_index_not_proved": true,
+    "drive_physical_rows": 6,
+    "drive_scan_termination_not_proved": true,
+    "pointer_domains": "mapped_source data addresses; no pointee, code, constness or index closure",
+    "tables_and_headers": [
+      {
+        "kind": "cargo_page",
+        "number": 1,
+        "list_source": 198368,
+        "entries": 8,
+        "null_at": 198400,
+        "quantity_byte_offset": 0,
+        "coordinates": [
+          [
+            5,
+            27
+          ],
+          [
+            5,
+            36
+          ],
+          [
+            5,
+            45
+          ],
+          [
+            5,
+            54
+          ],
+          [
+            5,
+            63
+          ],
+          [
+            5,
+            72
+          ],
+          [
+            5,
+            81
+          ],
+          [
+            5,
+            90
+          ]
+        ]
+      },
+      {
+        "kind": "cargo_page",
+        "number": 2,
+        "list_source": 198404,
+        "entries": 8,
+        "null_at": 198436,
+        "quantity_byte_offset": 16,
+        "coordinates": [
+          [
+            5,
+            27
+          ],
+          [
+            5,
+            36
+          ],
+          [
+            5,
+            45
+          ],
+          [
+            5,
+            54
+          ],
+          [
+            5,
+            63
+          ],
+          [
+            5,
+            72
+          ],
+          [
+            5,
+            81
+          ],
+          [
+            5,
+            90
+          ]
+        ]
+      },
+      {
+        "kind": "cargo_page",
+        "number": 3,
+        "list_source": 198440,
+        "entries": 8,
+        "null_at": 198472,
+        "quantity_byte_offset": 32,
+        "coordinates": [
+          [
+            5,
+            27
+          ],
+          [
+            5,
+            36
+          ],
+          [
+            5,
+            45
+          ],
+          [
+            5,
+            54
+          ],
+          [
+            5,
+            63
+          ],
+          [
+            5,
+            72
+          ],
+          [
+            5,
+            81
+          ],
+          [
+            5,
+            90
+          ]
+        ]
+      },
+      {
+        "kind": "special_text",
+        "index": 0,
+        "source": 198540,
+        "body_start": 198544,
+        "body_end": 198551,
+        "literal": "Towels",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "special_text",
+        "index": 1,
+        "source": 198552,
+        "body_start": 198556,
+        "body_end": 198565,
+        "literal": "Lingerie",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "special_text",
+        "index": 2,
+        "source": 198566,
+        "body_start": 198570,
+        "body_end": 198580,
+        "literal": "Hypermint",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "special_text",
+        "index": 3,
+        "source": 198580,
+        "body_start": 198584,
+        "body_end": 198596,
+        "literal": "Janx Spirit",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "special_text",
+        "index": 4,
+        "source": 198596,
+        "body_start": 198600,
+        "body_end": 198609,
+        "literal": "Mega Gin",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "special_text",
+        "index": 5,
+        "source": 198610,
+        "body_start": 198614,
+        "body_end": 198626,
+        "literal": "Fallian Gas",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "special_text",
+        "index": 6,
+        "source": 198626,
+        "body_start": 198630,
+        "body_end": 198645,
+        "literal": "Suntiger Teeth",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "special_text",
+        "index": 7,
+        "source": 198646,
+        "body_start": 198650,
+        "body_end": 198658,
+        "literal": "Jackets",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "special_text",
+        "index": 8,
+        "source": 198658,
+        "body_start": 198662,
+        "body_end": 198670,
+        "literal": "Watches",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "special_text",
+        "index": 9,
+        "source": 198670,
+        "body_start": 198674,
+        "body_end": 198684,
+        "literal": "Playbeing",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "special_text",
+        "index": 10,
+        "source": 198684,
+        "body_start": 198688,
+        "body_end": 198694,
+        "literal": "Books",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "special_text",
+        "index": 11,
+        "source": 198694,
+        "body_start": 198698,
+        "body_end": 198707,
+        "literal": "Blasters",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "special_text",
+        "index": 12,
+        "source": 198708,
+        "body_start": 198712,
+        "body_end": 198724,
+        "literal": "Sens-O-Mats",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "special_text",
+        "index": 13,
+        "source": 198724,
+        "body_start": 198728,
+        "body_end": 198735,
+        "literal": "Robots",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "special_text",
+        "index": 14,
+        "source": 198736,
+        "body_start": 198740,
+        "body_end": 198748,
+        "literal": "Manuals",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "special_text",
+        "index": 15,
+        "source": 198748,
+        "body_start": 198752,
+        "body_end": 198761,
+        "literal": "Missiles",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "system_text",
+        "index": 0,
+        "source": 198964,
+        "body_start": 198968,
+        "body_end": 198981,
+        "literal": "Missile Type",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "system_text",
+        "index": 1,
+        "source": 198982,
+        "body_start": 198986,
+        "body_end": 198999,
+        "literal": "Lasers Class",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "system_text",
+        "index": 2,
+        "source": 199000,
+        "body_start": 199004,
+        "body_end": 199017,
+        "literal": "Plasma Class",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "system_text",
+        "index": 3,
+        "source": 199018,
+        "body_start": 199022,
+        "body_end": 199035,
+        "literal": "Gauss  Class",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "system_text",
+        "index": 4,
+        "source": 199036,
+        "body_start": 199040,
+        "body_end": 199053,
+        "literal": "Sand   Class",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "system_text",
+        "index": 5,
+        "source": 199054,
+        "body_start": 199058,
+        "body_end": 199071,
+        "literal": "Fusion Class",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "system_text",
+        "index": 6,
+        "source": 199072,
+        "body_start": 199076,
+        "body_end": 199089,
+        "literal": "Drone  Class",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "system_text",
+        "index": 7,
+        "source": 199090,
+        "body_start": 199094,
+        "body_end": 199107,
+        "literal": "Bomb   Class",
+        "xy": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "drive_text",
+        "index": 0,
+        "source": 197848,
+        "body_start": 197852,
+        "body_end": 197862,
+        "literal": "Ion Drive",
+        "xy": [
+          16,
+          99
+        ]
+      },
+      {
+        "kind": "drive_text",
+        "index": 1,
+        "source": 197862,
+        "body_start": 197866,
+        "body_end": 197879,
+        "literal": "Plasma Drive",
+        "xy": [
+          16,
+          99
+        ]
+      },
+      {
+        "kind": "drive_text",
+        "index": 2,
+        "source": 197880,
+        "body_start": 197884,
+        "body_end": 197897,
+        "literal": "Fusion Drive",
+        "xy": [
+          16,
+          99
+        ]
+      },
+      {
+        "kind": "drive_text",
+        "index": 3,
+        "source": 197898,
+        "body_start": 197902,
+        "body_end": 197915,
+        "literal": "Photon Drive",
+        "xy": [
+          16,
+          99
+        ]
+      },
+      {
+        "kind": "drive_text",
+        "index": 4,
+        "source": 197916,
+        "body_start": 197920,
+        "body_end": 197933,
+        "literal": "Antimatt Drv",
+        "xy": [
+          16,
+          99
+        ]
+      },
+      {
+        "kind": "drive_text",
+        "index": 5,
+        "source": 197934,
+        "body_start": 197938,
+        "body_end": 197949,
+        "literal": "Star Drive",
+        "xy": [
+          16,
+          99
+        ]
+      }
+    ],
+    "rank_producer_boundary": "UpdatePlayerRank scans seven physical LONG thresholds without an end test; subsequent reads enter the independently owned encounter-model WORD permutation. There is no INT_MAX sentinel or universal rank cap.",
+    "rank_existing_source_name_preserved": "tableRankStrings",
+    "rank_threshold_source_span": [
+      175656,
+      175684
+    ],
+    "rank_threshold_values": [
+      100,
+      300,
+      600,
+      1000,
+      1500,
+      2000,
+      3000
+    ],
+    "no_natural_rank_overflow_or_bug_claim": true,
+    "initial_image_first_following_comparison_value": 327681,
+    "rank7_interval_if_initial_seven_thresholds_and_adjacent_pair_are_preserved": [
+      3000,
+      327681
+    ],
+    "rank_values_not_runtime_invariant": true
+  },
+  "collision_preflight": {
+    "revision": "f1bdec29e65a151fabc68759722d71f09b62d5f9362f412c01eda1b775cf74f4",
+    "instructions_checked": 32077,
+    "new_named_points": 148,
+    "hits": [],
+    "known_40028_packed_scalar_detected": true,
+    "existing_numeric_override_preserved": true,
+    "generated_names_case_insensitively_distinct_from_type_constants": true,
+    "no_new_native_analysis": true
+  },
+  "boot_boundary": {
+    "source_spans": [
+      [
+        798,
+        1250
+      ],
+      [
+        1720,
+        2024
+      ],
+      [
+        2363,
+        2370
+      ]
+    ],
+    "new_code_roots": 0,
+    "admitted_reader_for_gap": false,
+    "conditional_unadmitted_prefix_reader": 1960,
+    "conditional_unadmitted_prefix_writer": 1908,
+    "conditional_six_byte_prefix": [
+      2364,
+      2370
+    ],
+    "one_aligned_main_literal": {
+      "source_offset": 489154,
+      "value": 492544,
+      "owner": "BasePlaneBuffer",
+      "called_pointer_not_proved": true
+    },
+    "unknown_bytes": 763
+  },
+  "music5_boundary": {
+    "unknown_bytes": 623,
+    "repeat_sample_end": 13952,
+    "unclassified_tail": [
+      13952,
+      14330
+    ],
+    "tail_not_justified_by_programmed_instrument_length": true
+  },
+  "source_package_sha256": "6fabdcd0664427ead4f759ec1b8e4be39ea13d6da31545ad8a7fdfbec4258774",
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "99406e14dee4133577dfdc7cebc7ce3532e0409964a7ed901ceef7c1d0b8a104",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "load_address": 2048,
+        "entrypoint": 2048,
+        "code_start_offset": 0,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "6fabdcd0664427ead4f759ec1b8e4be39ea13d6da31545ad8a7fdfbec4258774",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "1ada75fd811e5b516909f15d228ec10229a916392686c17b9f92be72f8fc81db"
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287
+      }
+    }
+  },
+  "progress": {
+    "members": {
+      "boot": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 763,
+            "after": 763,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 133,
+            "after": 133,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 32,
+            "after": 32,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 14,
+            "after": 14,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 1717,
+            "after": 1717,
+            "delta": 0
+          }
+        }
+      },
+      "main": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 212,
+            "after": 205,
+            "delta": -7
+          },
+          "payload.unclassified_bytes": {
+            "before": 4549,
+            "after": 4273,
+            "delta": -276
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 7525,
+            "after": 7525,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 16,
+            "after": 16,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 1384,
+            "after": 1400,
+            "delta": 16
+          },
+          "typed.resolved": {
+            "before": 7285,
+            "after": 7285,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 249,
+            "after": 256,
+            "delta": 7
+          },
+          "supported_record_layout_bytes": {
+            "before": 52080,
+            "after": 52520,
+            "delta": 440
+          }
+        }
+      },
+      "music-5": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 12,
+            "after": 12,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 623,
+            "after": 623,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 148,
+            "after": 148,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 56,
+            "after": 56,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 218,
+            "after": 218,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 2628,
+            "after": 2628,
+            "delta": 0
+          }
+        }
+      }
+    }
+  },
+  "added_unresolved_typed_accesses": [
+    {
+      "offset": 68868,
+      "operand_index": 0,
+      "access": "memory_read",
+      "access_size": 4,
+      "classification": "indexed_dynamic",
+      "root_struct_name": "TextLineAddressCell",
+      "displacement": 0
+    },
+    {
+      "offset": 191506,
+      "operand_index": 0,
+      "access": "memory_read",
+      "access_size": 4,
+      "classification": "indexed_dynamic",
+      "root_struct_name": "TextLineAddressCell",
+      "displacement": 0
+    },
+    {
+      "offset": 196744,
+      "operand_index": 0,
+      "access": "memory_read",
+      "access_size": 4,
+      "classification": "indexed_dynamic",
+      "root_struct_name": "TextLineAddressCell",
+      "displacement": 0
+    },
+    {
+      "offset": 196874,
+      "operand_index": 0,
+      "access": "memory_read",
+      "access_size": 4,
+      "classification": "indexed_dynamic",
+      "root_struct_name": "InventorySystemSummaryRecord",
+      "displacement": 0
+    },
+    {
+      "offset": 196878,
+      "operand_index": 0,
+      "access": "memory_read",
+      "access_size": 4,
+      "classification": "indexed_dynamic",
+      "root_struct_name": "InventorySystemSummaryRecord",
+      "displacement": 4
+    },
+    {
+      "offset": 196952,
+      "operand_index": 0,
+      "access": "memory_read",
+      "access_size": 4,
+      "classification": "indexed_dynamic",
+      "root_struct_name": "InventorySystemSummaryRecord",
+      "displacement": 0
+    },
+    {
+      "offset": 196956,
+      "operand_index": 0,
+      "access": "memory_read",
+      "access_size": 4,
+      "classification": "indexed_dynamic",
+      "root_struct_name": "InventorySystemSummaryRecord",
+      "displacement": 4
+    }
+  ],
+  "timing": {
+    "collection_wall_seconds": 1662.433462381363,
+    "first_main_inspection_wall_seconds": 678.2675462200132,
+    "first_main_native_preparation_seconds": 660.6550676939951,
+    "additional_50_inspections_wall_seconds": 578.8065253889363,
+    "additional_rank_inspections_logged_rounded_seconds": [
+      14.066,
+      11.126
+    ],
+    "checked_apply_wall_seconds": 713.5161107659806,
+    "action_preflight_seconds": 27.696581644006073,
+    "changed_projection_seconds": 579.3618280600058,
+    "candidate_assembly_seconds": 1.6166925900033675,
+    "pre_edit_preparation_reused": true,
+    "pre_edit_preparation_seconds": 7.320195436477661e-07,
+    "candidate_native_control_discovery_cpu_seconds": 332.774694,
+    "candidate_native_control_read_proof_cpu_seconds": 324.766664,
+    "candidate_native_control_read_proof_passes": 3,
+    "candidate_render_cpu_seconds": 38.679475,
+    "independent_final_gate_seconds": 642.1855273630063,
+    "retained_report_and_git_history_seconds": 4.9526366039935965,
+    "focused_tests_seconds": 36.26,
+    "target_retries": 0,
+    "no_native_benchmark": true,
+    "no_conclusion_of_identical_proof_pass_inputs": true,
+    "nested_cpu_counters_not_additive_wall_partitions": true,
+    "unseparated_server_work_not_attributed_to_a_measured_substage": true
+  },
+  "focused_tests": {
+    "distinct_passed": 50,
+    "files": [
+      "tests/test_scoped_initial_record_array.py",
+      "tests/test_scoped_address_records.py",
+      "tests/test_scoped_record_field_presentation.py"
+    ]
+  },
+  "known_baseline_failures_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ],
+  "no_emulator_or_gameplay_patch": true,
+  "all_37_assets_unchanged": true,
+  "unbounded_indices_and_alias_lifetimes_not_forced": true,
+  "generic_label_delta_explanation": {
+    "added": 24,
+    "removed": 8,
+    "net": 16,
+    "added_population": "The 24 standard-cargo text roots now referenced by the typed pointer lists; their existing generated names remain.",
+    "removed_population": "Eight previous generic table/threshold/flag roots replaced by source-backed names.",
+    "code_map_unchanged": true
+  }
+}
