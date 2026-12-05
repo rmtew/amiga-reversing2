@@ -125,19 +125,32 @@ def test_read_bound_rejects_changed_or_escaping_snapshot(tmp_path):
         read_bound(tmp_path, {**record, "path": "../other"})
 
 
-def test_history_never_connects_noncomparable_points():
-    def point(commit, comparison=None):
-        return dict(
-            analysis_commit=commit * 40,
-            metrics={"payload.unclassified_bytes": 12},
-            comparison=comparison or {},
-        )
-
-    assert "Single qualified point" in r.history_svg([point("a")])
-    assert "<path" not in r.history_svg(
-        [point("a"), point("b", dict(comparable=False, reasons=["changed backend"]))]
+def _history_point(c, unknown=12, *, comparable=True, date=None, layout=10):
+    return dict(
+        analysis_commit=c * 40,
+        publication_date=date,
+        metrics={"payload.unclassified_bytes": unknown},
+        comparison={"comparable": comparable},
+        evidence=dict(
+            owner_bytes=100,
+            unclassified_bytes=unknown,
+            classified_bytes=100 - unknown,
+            intentional_asset_bytes=20,
+            supported_record_layout_bytes=layout,
+        ),
     )
-    assert "<path" in r.history_svg([point("a"), point("b", dict(comparable=True))])
+
+
+def test_history_never_connects_noncomparable_points():
+    assert "Single qualified point" in r.history_svg([_history_point("a")])
+    assert "<path" not in r.history_svg(
+        [_history_point("a"), _history_point("b", comparable=False)]
+    )
+    assert "<polygon" not in r.history_svg(
+        [_history_point("a"), _history_point("b", comparable=False)]
+    )
+    assert "<path" in r.history_svg([_history_point("a"), _history_point("b")])
+    assert "<circle" not in r.history_svg([_history_point("a"), _history_point("b")])
 
 
 def test_alias_inventory_rejects_duplicate_canonical_identity():
@@ -151,30 +164,21 @@ def test_alias_inventory_rejects_duplicate_canonical_identity():
 def test_history_scales_unequal_values_and_keeps_identity_break():
     from xml.etree import ElementTree as ET
 
-    points = [
-        dict(analysis_commit="a" * 40, metrics={"payload.unclassified_bytes": 10}),
-        dict(
-            analysis_commit="b" * 40,
-            metrics={"payload.unclassified_bytes": 30},
-            comparison=dict(comparable=True),
-        ),
-        dict(
-            analysis_commit="c" * 40,
-            metrics={"payload.unclassified_bytes": 20},
-            comparison=dict(comparable=False, reasons=["changed backend"]),
-        ),
-    ]
-    svg = ET.fromstring(r.history_svg(points))
-    ns = {"svg": "http://www.w3.org/2000/svg"}
-    assert [float(x.attrib["cy"]) for x in svg.findall("svg:circle", ns)] == [
-        68,
-        38,
-        53,
-    ]
-    paths = svg.findall("svg:path", ns)
-    assert len(paths) == 1
-    assert paths[0].attrib["d"] == "M40.00,68.00L360.00,38.00"
-    assert "Value range: 10..30 B" in r.history_svg(points)
+    text = r.history_svg(
+        [
+            _history_point("a", 10),
+            _history_point("b", 30),
+            _history_point("c", 20, comparable=False),
+        ]
+    )
+    svg = ET.fromstring(text)
+    paths = svg.findall("{http://www.w3.org/2000/svg}path")
+    classified = [p for p in paths if p.attrib["data-series"] == "classified"]
+    assert len(classified) == 1
+    assert classified[0].attrib["d"] == "M72.00,73.00L556.00,123.00"
+    assert all(p.attrib["data-to"] != "2" for p in paths)
+    assert "Fixed owner denominator: 100 bytes" in text and "100%" in text
+    assert "unnamed gaps" in text and "field-level semantic coverage" in text
 
 
 def test_heatmap_has_visible_swatches_and_tiny_gap_key():
@@ -237,74 +241,198 @@ def test_history_distinguishes_record_progress_from_unchanged_classification():
         for c, e in [("a", a), ("b", b)]
     ]
     svg = ET.fromstring(r.history_svg(points))
-    circles = svg.findall("{http://www.w3.org/2000/svg}circle")
-    ys = [float(c.attrib["cy"]) for c in circles]
-    assert len(ys) == 8 and ys[0] == ys[1] and ys[2] == ys[3] and ys[4] > ys[5]
-    assert "reviewed source bytes: unavailable" in r.history_svg(points)
+    paths = svg.findall("{http://www.w3.org/2000/svg}path")
+    layout = next(p for p in paths if p.attrib["data-series"] == "layout")
+    classified = next(p for p in paths if p.attrib["data-series"] == "classified")
+    assert layout.attrib["d"] == "M72.00,298.00L1040.00,298.00"
+    assert classified.attrib["d"] == "M72.00,131.33L1040.00,131.33"
+    assert "reviewed source bytes are unavailable" in r.history_svg(points)
 
 
 def test_history_uses_recorded_date_distances_and_does_not_bridge_missing_series():
     from xml.etree import ElementTree as ET
 
     points = [
-        dict(
-            analysis_commit=c * 40,
-            publication_date=d,
-            metrics={"payload.unclassified_bytes": 10},
-            comparison=dict(comparable=True),
-            evidence=dict(supported_record_layout_bytes=v),
-        )
+        _history_point(c, date=d, layout=v)
         for c, d, v in [
             ("a", "2026-12-01", 0),
             ("b", "2026-12-02", None),
             ("c", "2026-12-05", 4),
         ]
     ]
-    svg = ET.fromstring(r.history_svg(points))
-    circles = svg.findall("{http://www.w3.org/2000/svg}circle")
-    assert [float(c.attrib["cx"]) for c in circles[:3]] == [40, 200, 680]
+    text = r.history_svg(points)
+    svg = ET.fromstring(text)
     paths = svg.findall("{http://www.w3.org/2000/svg}path")
-    assert not any(p.attrib["stroke"] == "#14866f" for p in paths)
-    assert "unavailable" in r.history_svg(points)
+    assert [
+        p.attrib["d"] for p in paths if p.attrib["data-series"] == "classified"
+    ] == ["M72.00,78.00L314.00,78.00", "M314.00,78.00L1040.00,78.00"]
+    assert not any(p.attrib["data-series"] == "layout" for p in paths)
+    assert not any(
+        p.attrib["data-band"] == "layout"
+        for p in svg.findall("{http://www.w3.org/2000/svg}polygon")
+    )
 
 
 def test_history_spaces_same_day_utc_exports_and_leaves_pending_unplaced():
     from xml.etree import ElementTree as ET
-    points=[dict(analysis_commit=c*40,revision=c*64,identity={'payload_sha256':'d'*64},
-                 export_commit_time_utc=t,metrics={'payload.unclassified_bytes':v},
-                 comparison={'comparable':i!=2})for i,(c,t,v)in enumerate([
-        ('a','2026-12-05T08:00:00Z',30),('b','2026-12-05T08:01:00Z',20),
-        ('c','2026-12-05T08:04:00Z',10),('d',None,5)])]
-    text=r.history_svg(points);svg=ET.fromstring(text)
-    circles=svg.findall('{http://www.w3.org/2000/svg}circle')
-    assert [float(x.attrib['cx'])for x in circles]==[40,200,680]
-    assert len(svg.findall('{http://www.w3.org/2000/svg}path'))==1
-    assert 'elapsed UTC export commit time'in text and '1 export time(s) pending'in text
-    assert len(points)==4 and points[2]['comparison']=={'comparable':False}
-    assert 'Single qualified point'not in r.history_svg([points[-1]])
-    for bad in ['2026-12-05T08:00:00','2026-12-05T08:00:00+01:00']:
-        with pytest.raises(ValueError,match='UTC'):r.history_svg([{**points[0],'export_commit_time_utc':bad}])
+
+    points = [
+        {**_history_point(c, v, comparable=i != 2), "export_commit_time_utc": t}
+        for i, (c, t, v) in enumerate(
+            [
+                ("a", "2026-12-05T08:00:00Z", 30),
+                ("b", "2026-12-05T08:01:00Z", 20),
+                ("c", "2026-12-05T08:04:00Z", 10),
+                ("d", None, 5),
+            ]
+        )
+    ]
+    text = r.history_svg(points)
+    svg = ET.fromstring(text)
+    classified = [
+        p
+        for p in svg.findall("{http://www.w3.org/2000/svg}path")
+        if p.attrib["data-series"] == "classified"
+    ]
+    assert (
+        len(classified) == 1
+        and classified[0].attrib["d"] == "M72.00,123.00L314.00,98.00"
+    )
+    assert (
+        "elapsed UTC export commit time" in text and "1 export time(s) pending" in text
+    )
+    assert "Single qualified point" not in r.history_svg([points[-1]])
+    for bad in ["2026-12-05T08:00:00", "2026-12-05T08:00:00+01:00"]:
+        with pytest.raises(ValueError, match="UTC"):
+            r.history_svg([{**points[0], "export_commit_time_utc": bad}])
 
 
 def test_export_history_joins_exact_revision_payload_and_metric_identity(tmp_path):
-    import copy,subprocess
+    import copy, subprocess
     from amiga_reversing.tools.reconstruction_report import bind_export_history
-    repo=tmp_path/'exports';repo.mkdir()
-    def git(*args,env=None):
-        return subprocess.check_output(['git','-C',str(repo),*args],text=True,env=env).strip()
-    git('init');git('config','user.name','Fixture');git('config','user.email','fixture@example.invalid')
-    path=repo/'foft-sps0613/reports/summary.json';path.parent.mkdir(parents=True)
-    old=dict(schema='reconstruction-publication-map/v1',revision='a'*64,
-             source_package_sha256='b'*64,decoded={'main':{'identity':{'payload_sha256':'c'*64,'source_version':'a'*64,'metric':'v1'}}})
-    path.write_text(json.dumps(old));git('add','.');git('commit','-m','Fixture export')
-    commit=git('rev-parse','HEAD');point=dict(revision=old['revision'],identity=old['decoded']['main']['identity'],comparison={'comparable':False})
-    summary={'history':[copy.deepcopy(point),{**copy.deepcopy(point),'revision':'d'*64},{**copy.deepcopy(point),'identity':{'payload_sha256':'e'*64,'metric':'v1'}},{**copy.deepcopy(point),'identity':{'payload_sha256':'c'*64,'metric':'v2'}}]}
-    before=copy.deepcopy(summary);bind_export_history(summary,repo)
-    assert summary['history'][0]['export_commit']==commit
-    assert summary['history'][0]['export_commit_time_utc'].endswith('Z')
-    assert summary['history'][0]['export_source_package_sha256']=='b'*64
-    assert all(p['export_commit_time_utc']is None for p in summary['history'][1:])
-    for a,b in zip(before['history'],summary['history']):
-        assert a=={k:v for k,v in b.items()if not k.startswith('export_')}
+
+    repo = tmp_path / "exports"
+    repo.mkdir()
+
+    def git(*args, env=None):
+        return subprocess.check_output(
+            ["git", "-C", str(repo), *args], text=True, env=env
+        ).strip()
+
+    git("init")
+    git("config", "user.name", "Fixture")
+    git("config", "user.email", "fixture@example.invalid")
+    path = repo / "foft-sps0613/reports/summary.json"
+    path.parent.mkdir(parents=True)
+    old = dict(
+        schema="reconstruction-publication-map/v1",
+        revision="a" * 64,
+        source_package_sha256="b" * 64,
+        decoded={
+            "main": {
+                "identity": {
+                    "payload_sha256": "c" * 64,
+                    "source_version": "a" * 64,
+                    "metric": "v1",
+                }
+            }
+        },
+    )
+    path.write_text(json.dumps(old))
+    git("add", ".")
+    git("commit", "-m", "Fixture export")
+    commit = git("rev-parse", "HEAD")
+    point = dict(
+        revision=old["revision"],
+        identity=old["decoded"]["main"]["identity"],
+        comparison={"comparable": False},
+    )
+    summary = {
+        "history": [
+            copy.deepcopy(point),
+            {**copy.deepcopy(point), "revision": "d" * 64},
+            {
+                **copy.deepcopy(point),
+                "identity": {"payload_sha256": "e" * 64, "metric": "v1"},
+            },
+            {
+                **copy.deepcopy(point),
+                "identity": {"payload_sha256": "c" * 64, "metric": "v2"},
+            },
+        ]
+    }
+    before = copy.deepcopy(summary)
+    bind_export_history(summary, repo)
+    assert summary["history"][0]["export_commit"] == commit
+    assert summary["history"][0]["export_commit_time_utc"].endswith("Z")
+    assert summary["history"][0]["export_source_package_sha256"] == "b" * 64
+    assert all(p["export_commit_time_utc"] is None for p in summary["history"][1:])
+    for a, b in zip(before["history"], summary["history"]):
+        assert a == {k: v for k, v in b.items() if not k.startswith("export_")}
     # A dirty report is not a committed publication and cannot move its timestamp.
-    path.write_text('{}');bind_export_history(summary,repo);assert summary['history'][0]['export_commit']==commit
+    path.write_text("{}")
+    bind_export_history(summary, repo)
+    assert summary["history"][0]["export_commit"] == commit
+
+
+def test_history_refuses_overlapping_or_wrong_owner_bands():
+    import copy
+
+    for key, value in [
+        ("classified_bytes", 101),
+        ("intentional_asset_bytes", 99),
+        ("supported_record_layout_bytes", 90),
+    ]:
+        point = copy.deepcopy(_history_point("a"))
+        point["evidence"][key] = value
+        with pytest.raises(ValueError, match="conserve"):
+            r.history_svg([point])
+    before = _history_point("a")
+    after = _history_point("b")
+    after["evidence"].update(owner_bytes=200, classified_bytes=188)
+    assert "<path" not in r.history_svg([before, after])
+    assert "unavailable" in r.history_svg(
+        [dict(analysis_commit="a" * 40, metrics={"payload.unclassified_bytes": 12})]
+    )
+
+
+def test_history_bands_share_cumulative_boundaries_and_conserve_owner():
+    from xml.etree import ElementTree as ET
+
+    text = r.history_svg([_history_point("a"), _history_point("b", 10)])
+    svg = ET.fromstring(text)
+    polygons = svg.findall("{http://www.w3.org/2000/svg}polygon")
+    assert [p.attrib["data-band"] for p in polygons] == [
+        "layout",
+        "other-recognized",
+        "assets",
+        "unknown",
+    ]
+    ranges = []
+    for p in polygons:
+        coords = [tuple(map(float, v.split(","))) for v in p.attrib["points"].split()]
+        ranges.append((coords[0][1], coords[3][1]))
+    assert ranges[0][0] == 298 and ranges[-1][1] == 48
+    assert all(a[1] == b[0] for a, b in zip(ranges, ranges[1:]))
+    assert all("fill-opacity" in p.attrib for p in polygons) and "<circle" not in text
+
+
+def test_history_minimum_bands_do_not_assume_unknown_disjoint_from_layout_or_assets():
+    from xml.etree import ElementTree as ET
+
+    points = [_history_point("a", 12, layout=20), _history_point("b", 12, layout=30)]
+    svg = ET.fromstring(r.history_svg(points))
+    layout = next(
+        p
+        for p in svg.findall("{http://www.w3.org/2000/svg}path")
+        if p.attrib["data-series"] == "layout"
+    )
+    assert layout.attrib["d"] == "M72.00,278.00L1040.00,253.00"
+    # These raw subsets can intersect native unknown; only their minima count.
+    q = _history_point("c", 80, layout=40)
+    q["evidence"]["intentional_asset_bytes"] = 50
+    text = r.history_svg([q])
+    assert (
+        "Minimum bands = max(0" in text
+        and "remaining classified composition is unmeasured" in text
+    )

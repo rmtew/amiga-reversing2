@@ -482,7 +482,7 @@ def write_report(output, summary):
             "",
             "Primitive-only versus semantically complete data is not an exported native measure. The maps' record-layout subset is narrower and does not turn the other data into proven primitive-only semantics.",
             "",
-            "History uses bytes: classified = fixed owner payload minus native unknown; intentional assets are shown separately. Record layout is narrower evidence, not complete understanding. Reviewed-source bytes are unavailable. These series overlap and are not summed. When bound, UTC export commit times supply elapsed spacing and pending times stay unplaced until a later normal publication; otherwise the axis labels its date/order fallback. Identity breaks remain gaps.",
+            "The history chart uses one fixed Main-owner scale and cumulative boundary lines. Historical map subsets may intersect native unknown, so the layout and asset bands are conservative classified-intersection minima: max(0, subset bytes minus all native unknown). Remaining classified composition is unmeasured; the unknown band is exact. These disjoint minimum bands are not the raw totals in the table. Layout extents can include unnamed gaps; field-level semantic and reviewed-source byte coverage are unavailable. Classified = owner payload minus native unknown, including the layout and asset subsets; raw totals are not added together. When bound, UTC export commit times supply elapsed spacing and pending times stay unplaced until a later normal publication; otherwise the axis labels its date/order fallback. Identity breaks remain gaps.",
             "",
             "| Publication / date | Unclassified B | Classified B | Record-layout B | Asset B | Comparison |",
             "|---|---:|---:|---:|---:|---|",
@@ -534,123 +534,223 @@ def history_evidence(report):
 
 
 def history_svg(points):
-    """Separate evidence series, with gaps rather than invented understanding."""
+    """Main byte evidence on one fixed owner scale; no inferred semantic score."""
     from datetime import date, datetime
 
-    definitions = [
-        ("unclassified_bytes", "Main native unclassified bytes (B)", "#d65d0e"),
+    timed = any("export_commit_time_utc" in p for p in points)
+    dates = [
+        p.get("export_commit_time_utc") if timed else p.get("publication_date")
+        for p in points
+    ]
+    parsed = [
+        datetime.fromisoformat(d)
+        if timed and d
+        else date.fromisoformat(d)
+        if d
+        else None
+        for d in dates
+    ]
+    if timed and any(
+        d is not None and (d.tzinfo is None or d.utcoffset().total_seconds() != 0)
+        for d in parsed
+    ):
+        raise ValueError("history requires UTC export commit times")
+    known = [d for d in parsed if d is not None]
+    elapsed = bool(known) and min(known) != max(known)
+    owners = [p.get("evidence", {}).get("owner_bytes") for p in points]
+    total = next((v for v in reversed(owners) if type(v) is int and v > 0), None)
+    left, right, top, bottom = 72, 1040, 48, 298
+
+    def x(i):
+        if elapsed:
+            delta, span = parsed[i] - min(known), max(known) - min(known)
+            ratio = (
+                delta.total_seconds() / span.total_seconds()
+                if timed
+                else delta.days / span.days
+            )
+            return left + (right - left) * ratio
+        return left + (right - left) * i / max(1, len(points) - 1)
+
+    def y(v):
+        return bottom - (bottom - top) * v / total
+
+    values = []
+    for p, owner in zip(points, owners):
+        e = p.get("evidence", {})
+        u = e.get(
+            "unclassified_bytes", p.get("metrics", {}).get("payload.unclassified_bytes")
+        )
+        c, a, r = (
+            e.get("classified_bytes"),
+            e.get("intentional_asset_bytes"),
+            e.get("supported_record_layout_bytes"),
+        )
+        valid = (
+            total is not None and owner == total and type(u) is int and type(c) is int
+        )
+        if valid and (
+            u < 0
+            or c < 0
+            or u + c != total
+            or (a is not None and (type(a) is not int or not 0 <= a <= total))
+            or (
+                r is not None and (type(r) is not int or not 0 <= r <= total - (a or 0))
+            )
+        ):
+            raise ValueError(
+                "history byte bands must conserve the owner without overlap"
+            )
+        # Map subsets are disjoint, but historical native-unknown intersections
+        # were not retained. Subtract ALL unknown from each subset: guaranteed
+        # disjoint classified minima, never an invented exact intersection.
+        values.append(
+            dict(
+                classified=c,
+                assets=None if a is None else max(0, a - u),
+                layout=None if r is None else max(0, r - u),
+            )
+            if valid
+            else None
+        )
+    rows = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="500" viewBox="0 0 1100 500" role="img" aria-label="Main cumulative byte coverage over publication time, one shared scale">',
+        "<style>text{fill:#20232a;font:12px sans-serif}.grid{stroke:#888;stroke-opacity:.25}@media(prefers-color-scheme:dark){text{fill:#e3e7ed}}</style>",
+        '<text x="12" y="20">Main cumulative byte evidence — not a percentage of source understanding</text>',
+        f'<text x="12" y="37">Fixed owner denominator: {str(total) + " bytes (including intentional assets)" if total else "unavailable; no invented scale"}</text>',
+    ]
+    if not points:
+        rows.append(
+            '<text x="100" y="180">No qualified history point; no comparison line</text>'
+        )
+    if total:
+        for percent in [0, 25, 50, 75, 100]:
+            yy = y(total * percent / 100)
+            rows += [
+                f'<line class="grid" x1="{left}" x2="{right}" y1="{yy:.2f}" y2="{yy:.2f}"/>',
+                f'<text x="18" y="{yy + 4:.2f}">{percent}%</text>',
+            ]
+    defs = [
+        ("layout", "Minimum layout/native-classified intersection", "#14866f"),
         (
-            "classified_bytes",
-            "Main classified bytes: owner minus native unknown (B)",
+            "classified",
+            "All native classified bytes (includes assets/layout)",
             "#1675c7",
         ),
-        (
-            "supported_record_layout_bytes",
-            "Main supported record-layout bytes (B)",
-            "#14866f",
-        ),
-        (
-            "intentional_asset_bytes",
-            "Main intentional asset bytes (B); separate from code understanding",
-            "#878787",
-        ),
+        ("nonasset", "Classified outside minimum asset band", "#68798b"),
     ]
-
-    def value(point, key):
-        if key == "unclassified_bytes":
-            return point.get("evidence", {}).get(
-                key, point["metrics"].get("payload.unclassified_bytes")
-            )
-        return point.get("evidence", {}).get(key)
-
-    series = [
-        (key, title, color, [value(p, key) for p in points])
-        for key, title, color in definitions
-    ]
-    series = [
-        s
-        for s in series
-        if s[0] == "unclassified_bytes" or any(v is not None for v in s[3])
-    ]
-    export_timing = any("export_commit_time_utc" in p for p in points)
-    dates = [p.get("export_commit_time_utc") if export_timing else p.get("publication_date") for p in points]
-    parsed = [datetime.fromisoformat(d) if export_timing and d else date.fromisoformat(d) if d else None for d in dates]
-    if export_timing and any(d is not None and (d.tzinfo is None or d.utcoffset().total_seconds() != 0) for d in parsed):
-        raise ValueError("history requires UTC export commit times")
-    known_dates = [d for d in parsed if d is not None]
-    dated = (
-        bool(parsed)
-        and (export_timing or all(d is not None for d in parsed))
-        and bool(known_dates) and min(known_dates) != max(known_dates)
-    )
-
-    def x(index):
-        if dated:
-            span = max(known_dates) - min(known_dates)
-            elapsed = parsed[index] - min(known_dates)
-            return (
-                40
-                + 640
-                * (elapsed.total_seconds() if export_timing else elapsed.days)
-                / (span.total_seconds() if export_timing else span.days)
-            )
-        if export_timing:
-            return 40
-        return 40 + index * (640 / max(1, len(points) - 1))
-
-    height = 128 * len(series) + 54
-    rows = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="720" height="{height}" role="img" aria-label="Publication history by source evidence level">',
-        "<style>text{fill:#20232a;font:11px sans-serif}@media(prefers-color-scheme:dark){text{fill:#e3e7ed}}</style>",
-    ]
-    for panel, (key, title, color, values) in enumerate(series):
-        top = panel * 128
-        known = [v for v in values if v is not None]
-        low, high = min(known, default=0), max(known, default=0)
-
-        def y(v):
-            return top + (55 if low == high else 68 - 30 * (v - low) / (high - low))
-
-        rows += [
-            f'<text x="8" y="{top + 15}">{escape(title)}</text>',
-            f'<text x="8" y="{top + 29}">Value range: {str(low) + ".." + str(high) + " B" if known else "unavailable"}; identity breaks are not connected</text>',
-        ]
-        if not points:
-            rows.append(
-                f'<text x="8" y="{top + 50}">No qualified history point; no comparison line</text>'
-            )
-        for i, point in enumerate(points):
-            if export_timing and parsed[i] is None:
-                continue
-            v = values[i]
-            left = max(4, min(580, x(i) - 30))
-            if v is not None:
-                if (
-                    i
-                    and (not export_timing or parsed[i - 1] is not None)
-                    and values[i - 1] is not None
-                    and point.get("comparison", {}).get("comparable")
-                ):
-                    rows.append(
-                        f'<path d="M{x(i - 1):.2f},{y(values[i - 1]):.2f}L{x(i):.2f},{y(v):.2f}" stroke="{color}" fill="none"/>'
-                    )
-                rows.append(
-                    f'<circle cx="{x(i):.2f}" cy="{y(v):.2f}" r="5" fill="{color}"><title>{escape(point["analysis_commit"] + " / " + str(dates[i] or "time unavailable"))}</title></circle>'
-                )
-            rows += [
-                f'<text x="{left:.2f}" y="{top + 80}">{"unavailable" if v is None else str(v) + " B"}</text>',
-                f'<text x="{left:.2f}" y="{top + 98}">{escape(point["analysis_commit"][:8])}</text>',
-                f'<text x="{left:.2f}" y="{top + 112}">{escape(dates[i] or "date unavailable")}</text>',
+    for i, v in enumerate(values):
+        if v is None or (timed and parsed[i] is None):
+            continue
+        previous = values[i - 1] if i else None
+        connect = (
+            i > 0
+            and previous is not None
+            and (not timed or parsed[i - 1] is not None)
+            and points[i].get("comparison", {}).get("comparable")
+        )
+        if connect:
+            # Light mutually exclusive bands: layout, other recognized, assets, unknown.
+            # Missing layout evidence is not silently assigned a richer evidence band.
+            if previous["layout"] is not None and v["layout"] is not None:
+                base = [(0, 0, previous["layout"], v["layout"], "#14866f", "layout")]
+                lower = [previous["layout"], v["layout"]]
+            else:
+                base, lower = [], [0, 0]
+            both_assets = previous["assets"] is not None and v["assets"] is not None
+            cap = [
+                q["classified"] - q["assets"] if both_assets else q["classified"]
+                for q in [previous, v]
             ]
-        if len(points) == 1 and (not export_timing or known_dates):
-            rows.append(
-                f'<text x="140" y="{top + 55}">Single qualified point; no comparison line</text>'
-            )
-    footer = 128 * len(series)
+            base += [
+                (lower[0], lower[1], cap[0], cap[1], "#1675c7", "other-recognized")
+            ]
+            if previous["assets"] is not None and v["assets"] is not None:
+                base += [
+                    (
+                        cap[0],
+                        cap[1],
+                        previous["classified"],
+                        v["classified"],
+                        "#888888",
+                        "assets",
+                    )
+                ]
+            base += [
+                (
+                    previous["classified"],
+                    v["classified"],
+                    total,
+                    total,
+                    "#999999",
+                    "unknown",
+                )
+            ]
+            for lo0, lo1, hi0, hi1, color, band in base:
+                rows.append(
+                    f'<polygon data-band="{band}" data-from="{i - 1}" data-to="{i}" points="{x(i - 1):.2f},{y(lo0):.2f} {x(i):.2f},{y(lo1):.2f} {x(i):.2f},{y(hi1):.2f} {x(i - 1):.2f},{y(hi0):.2f}" fill="{color}" fill-opacity=".16"/>'
+                )
+        for key, title, color in defs:
+
+            def val(q):
+                return (
+                    q["classified"] - q["assets"]
+                    if key == "nonasset" and q["assets"] is not None
+                    else None
+                    if key == "nonasset"
+                    else q[key]
+                )
+
+            n = val(v)
+            if n is None:
+                continue
+            old = val(previous) if connect else None
+            if old is not None:
+                rows.append(
+                    f'<path data-series="{key}" data-from="{i - 1}" data-to="{i}" d="M{x(i - 1):.2f},{y(old):.2f}L{x(i):.2f},{y(n):.2f}" stroke="{color}" stroke-width="2" fill="none"><title>{escape(title)}: {old} to {n} B</title></path>'
+                )
+            elif not connect:
+                rows.append(
+                    f'<line data-point="{i}" data-series="{key}" x1="{x(i) - 4:.2f}" x2="{x(i) + 4:.2f}" y1="{y(n):.2f}" y2="{y(n):.2f}" stroke="{color}" stroke-width="2"><title>{escape(points[i]["analysis_commit"])}: {title} {n} B</title></line>'
+                )
+    # At most five time labels; exact values/revisions remain in the accessible table.
+    placed = [i for i in range(len(points)) if (not timed or parsed[i] is not None)]
+    tick_indices = (
+        sorted(
+            {
+                placed[round(j * (len(placed) - 1) / min(4, len(placed) - 1))]
+                for j in range(min(5, len(placed)))
+            }
+        )
+        if len(placed) > 1
+        else placed
+    )
+    for i in tick_indices:
+        rows.append(
+            f'<text x="{x(i):.2f}" y="318" text-anchor="middle">{escape(str(dates[i] or points[i]["analysis_commit"][:8]))}</text>'
+        )
+    for j, (key, title, color) in enumerate(defs):
+        yy = 346 + j * 20
+        rows += [
+            f'<line x1="14" x2="42" y1="{yy - 4}" y2="{yy - 4}" stroke="{color}" stroke-width="3"/>',
+            f'<text x="50" y="{yy}">{escape(title)} (B)</text>',
+        ]
     rows += [
-        f'<text x="8" y="{footer + 14}">X: {"elapsed UTC export commit time" if export_timing else "publication dates" if dated else "revision order (date spacing unavailable or same day)"}. Each series has its own labeled byte scale.</text>',
-        f'<text x="8" y="{footer + 30}">Explicitly reviewed source bytes: unavailable; names are not a byte-understanding measure.</text>',
-        f'<text x="8" y="{footer + 46}">{sum(d is None for d in parsed)} export time(s) pending; unplaced points stay in the table. Series overlap; assets count once.</text>' if export_timing else f'<text x="8" y="{footer + 46}">Series overlap; assets are not added again. Release proof and runtime witnesses remain separate.</text>',
-        "</svg>",
+        '<text x="12" y="427">Minimum bands = max(0, map-subset bytes minus all native unknown); remaining classified composition is unmeasured.</text>',
+        '<rect x="14" y="397" width="28" height="10" fill="#999999" fill-opacity=".3"/><text x="50" y="407">Neutral bands: minimum asset/classified intersection; exact unknown above classified. No double count.</text>',
+        '<text x="12" y="447">Layout spans may include unnamed gaps: field-level semantic coverage and reviewed source bytes are unavailable.</text>',
+        f'<text x="12" y="467">X: {"elapsed UTC export commit time" if timed else "publication dates" if elapsed else "revision order (date spacing unavailable or same day)"}. Identity/missing-evidence breaks are not interpolated.</text>',
+        f'<text x="12" y="487">{sum(d is None for d in parsed)} export time(s) pending; unplaced points stay in the table. Release proof and runtime proof are separate.</text>'
+        if timed
+        else '<text x="12" y="487">Exact revision values are in the README table. Release proof and runtime proof are separate.</text>',
     ]
+    if (
+        len(points) == 1
+        and values[0] is not None
+        and (not timed or parsed[0] is not None)
+    ):
+        rows.append(
+            '<text x="160" y="280">Single qualified point; no comparison line</text>'
+        )
+    rows.append("</svg>")
     return "\n".join(rows) + "\n"
