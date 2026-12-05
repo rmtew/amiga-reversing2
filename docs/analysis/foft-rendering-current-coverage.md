@@ -1304,3 +1304,20 @@ aligned matching Main literal is bitmap data, not a called pointer. Music5's
 and all 37 assets remain unchanged; these boundaries are recorded instead of
 forcing roots or extending assets. The receipt retains paired metrics, actual
 stage times and the independent source/media gate.
+
+
+## Installed-slot glyph and numeric status ownership
+
+The [installed-slot pass](foft-installed-slot-display.md) connects Drone purchase
+and seven-LONG installation copies to the independent live +0/+14 glyph readers,
+shared high-BYTE slot/flight flags, stored-type update order and the numeric/icon
+receiver. Five new bindings cover 96 bytes/fourteen records/48 fields; two separate
+ASCII/NUL anchors cover 66 bytes. Existing live heterogeneous streams and all
+other accepted types/layouts remain unchanged. Primary activation fixed type 1
+is explicitly distinguished from stored primary status/update type. The icon
+receiver is a sign-extended WORD followed by an icon selector, not an ABS32
+pointer. No code root, global type/price bound, timing or runtime visibility
+claim is added. Similar unreferenced Sand-tail bytes remain unclassified; Boot
+and Music5 missing-reader/root boundaries and rank behavior are unchanged.
+A useful separate source gap is DriveNameFunc's seven paired menu/price entries
+and their grade-price consumers; no facts for that next family are applied here.

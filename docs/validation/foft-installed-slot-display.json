@@ -1,0 +1,507 @@
+{
+  "schema": "foft-installed-slot-display/v1",
+  "scope": "Drone purchase payload through existing live glyph readers, shared slot selection, stored-type updates and numeric/icon receivers",
+  "prior_analysis_commit": "648594aaf48e0076118c110b97d43ab1df9c5684",
+  "prior_export_commit": "693c1621c1a7687fa8c86f12e6fa92266192a3ff",
+  "prior_revision": "99406e14dee4133577dfdc7cebc7ce3532e0409964a7ed901ceef7c1d0b8a104",
+  "revision": "da6cd768e267fafbfcdcd598c33663baa51ac2f13e631978995e8c9a9380701c",
+  "source_review": {
+    "prior_revision": "99406e14dee4133577dfdc7cebc7ce3532e0409964a7ed901ceef7c1d0b8a104",
+    "revision": "da6cd768e267fafbfcdcd598c33663baa51ac2f13e631978995e8c9a9380701c",
+    "source_package_sha256": "ea25cfbc3d49ad154d75adf52d771d9646e45fd2142b85e7fe22769ad26eb0ad",
+    "main_source_sha256": "56396c3629f7e8d135a5f4a33f5cd63dd37adc020cc671ba7f4a19d6f0ac5019",
+    "checked_applies": 1,
+    "target_retries": 0,
+    "journal_actions": 24,
+    "new_code_roots": 0,
+    "accepted_instruction_count_before": 32077,
+    "accepted_instruction_count_after": 32077,
+    "opcode_sequence_unchanged": true,
+    "record_bindings": 5,
+    "physical_record_bytes": 96,
+    "records": 14,
+    "field_instances": 48,
+    "new_types": 2,
+    "reused_types": 1,
+    "separate_ascii_spans": 2,
+    "separate_ascii_bytes": 66,
+    "all_prior_types_layouts_scalar_grids_aliases_numeric_representations_and_journal_prefixes_preserved": true,
+    "boot_music_sources_unchanged": true,
+    "all_37_assets_unchanged": true,
+    "ordinary_known_code_and_raw_tails_not_forced": true,
+    "new_runtime_evidence": false,
+    "native_accepted_code_map_exact": true
+  },
+  "record_spans": [
+    {
+      "name": "droneSecondaryDisplayStreams",
+      "start": 206984,
+      "end": 207012,
+      "record": {
+        "record_type": "TwoGlyphTerminatedStream",
+        "record_size": 14,
+        "record_stride": 14,
+        "record_count": 2,
+        "fields": [
+          {
+            "name": "firstGlyphIndex",
+            "type": "UWORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "firstX",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          },
+          {
+            "name": "firstY",
+            "type": "WORD",
+            "offset": 4,
+            "size": 2
+          },
+          {
+            "name": "secondGlyphIndex",
+            "type": "UWORD",
+            "offset": 6,
+            "size": 2
+          },
+          {
+            "name": "secondX",
+            "type": "WORD",
+            "offset": 8,
+            "size": 2
+          },
+          {
+            "name": "secondY",
+            "type": "WORD",
+            "offset": 10,
+            "size": 2
+          },
+          {
+            "name": "terminator",
+            "type": "UWORD",
+            "offset": 12,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "droneTertiaryDisplayStreams",
+      "start": 207012,
+      "end": 207040,
+      "record": {
+        "record_type": "TwoGlyphTerminatedStream",
+        "record_size": 14,
+        "record_stride": 14,
+        "record_count": 2,
+        "fields": [
+          {
+            "name": "firstGlyphIndex",
+            "type": "UWORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "firstX",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          },
+          {
+            "name": "firstY",
+            "type": "WORD",
+            "offset": 4,
+            "size": 2
+          },
+          {
+            "name": "secondGlyphIndex",
+            "type": "UWORD",
+            "offset": 6,
+            "size": 2
+          },
+          {
+            "name": "secondX",
+            "type": "WORD",
+            "offset": 8,
+            "size": 2
+          },
+          {
+            "name": "secondY",
+            "type": "WORD",
+            "offset": 10,
+            "size": 2
+          },
+          {
+            "name": "terminator",
+            "type": "UWORD",
+            "offset": 12,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "systemStatusOutputSelectors",
+      "start": 183890,
+      "end": 183922,
+      "record": {
+        "record_type": "SystemStatusOutputRecord",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 8,
+        "fields": [
+          {
+            "name": "receiverAddressWord",
+            "type": "UWORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "iconSelector",
+            "type": "UWORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "textDronePurchaseInsufficientFunds",
+      "start": 206906,
+      "end": 206910,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    },
+    {
+      "name": "textChooseDroneReplacementSlot",
+      "start": 206944,
+      "end": 206948,
+      "record": {
+        "record_type": "PositionedTextCoordinates",
+        "record_size": 4,
+        "record_stride": 4,
+        "record_count": 1,
+        "fields": [
+          {
+            "name": "x",
+            "type": "WORD",
+            "offset": 0,
+            "size": 2
+          },
+          {
+            "name": "y",
+            "type": "WORD",
+            "offset": 2,
+            "size": 2
+          }
+        ],
+        "field_presentation": true
+      }
+    }
+  ],
+  "ascii_spans": [
+    {
+      "key": "funds-text",
+      "name": "dronePurchaseInsufficientFundsCharacters",
+      "start": 206910,
+      "end": 206943
+    },
+    {
+      "key": "slot-text",
+      "name": "chooseDroneReplacementSlotCharacters",
+      "start": 206948,
+      "end": 206981
+    }
+  ],
+  "collision_preflight": {
+    "revision": "99406e14dee4133577dfdc7cebc7ce3532e0409964a7ed901ceef7c1d0b8a104",
+    "instructions_checked": 32077,
+    "new_named_points": 56,
+    "hits": [],
+    "known_40028_packed_scalar_detected": true,
+    "generated_names_case_insensitively_distinct_from_type_constants": true,
+    "no_new_native_analysis": true
+  },
+  "source_package_sha256": "ea25cfbc3d49ad154d75adf52d771d9646e45fd2142b85e7fe22769ad26eb0ad",
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "da6cd768e267fafbfcdcd598c33663baa51ac2f13e631978995e8c9a9380701c",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "load_address": 2048,
+        "entrypoint": 2048,
+        "code_start_offset": 0,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "ea25cfbc3d49ad154d75adf52d771d9646e45fd2142b85e7fe22769ad26eb0ad",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "d8fb45a90e466cd29fb9afb73a7ef87285fd00c4c849debe33db32d75ecdb24a"
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287
+      }
+    }
+  },
+  "progress": {
+    "members": {
+      "boot": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 763,
+            "after": 763,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 133,
+            "after": 133,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 32,
+            "after": 32,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 14,
+            "after": 14,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 1717,
+            "after": 1717,
+            "delta": 0
+          }
+        }
+      },
+      "main": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 205,
+            "after": 202,
+            "delta": -3
+          },
+          "payload.unclassified_bytes": {
+            "before": 4273,
+            "after": 4211,
+            "delta": -62
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 7525,
+            "after": 7525,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 16,
+            "after": 16,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 1400,
+            "after": 1390,
+            "delta": -10
+          },
+          "typed.resolved": {
+            "before": 7285,
+            "after": 7288,
+            "delta": 3
+          },
+          "typed.unresolved": {
+            "before": 256,
+            "after": 257,
+            "delta": 1
+          },
+          "supported_record_layout_bytes": {
+            "before": 52520,
+            "after": 52616,
+            "delta": 96
+          }
+        }
+      },
+      "music-5": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 12,
+            "after": 12,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 623,
+            "after": 623,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 148,
+            "after": 148,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 56,
+            "after": 56,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 218,
+            "after": 218,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 2628,
+            "after": 2628,
+            "delta": 0
+          }
+        }
+      }
+    }
+  },
+  "added_unresolved_typed_accesses": [
+    {
+      "offset": 206888,
+      "operand_index": 0,
+      "access": "memory_read",
+      "access_size": 4,
+      "classification": "auto_update_cursor",
+      "root_struct_name": "TwoGlyphTerminatedStream",
+      "displacement": 12
+    }
+  ],
+  "timing": {
+    "collection_wall_seconds": 312.7438893318176,
+    "recorded_inspections_seconds": 354.7164128051081,
+    "recorded_inspections": 19,
+    "native_pre_edit_preparation_reused": true,
+    "read_only_setup_note": "An old binding was rejected cheaply before collection; corrected from current owner. A temporary private inspect.py name shadowed the Python library and caused overlapping read-only queries before being renamed and stopped. Recorded query totals are not additive wall time. No failed target transaction or repeat candidate validation.",
+    "comment_length_precheck_refusals": 1,
+    "checked_apply_wall_seconds": 581.0962671039742,
+    "action_preflight_seconds": 16.226490956003545,
+    "changed_projection_seconds": 498.86365444600233,
+    "candidate_assembly_seconds": 1.6761608189844992,
+    "pre_edit_preparation_reused": true,
+    "pre_edit_preparation_seconds": 6.67991116642952e-07,
+    "candidate_native_control_discovery_cpu_seconds": 313.683276,
+    "candidate_native_control_read_proof_cpu_seconds": 306.046164,
+    "candidate_native_control_read_proof_passes": 3,
+    "candidate_render_cpu_seconds": 32.051068,
+    "independent_final_gate_seconds": 573.9023356389953,
+    "retained_report_and_git_history_seconds": 4.87914920199546,
+    "focused_tests_seconds": 17.2,
+    "target_retries": 0,
+    "no_native_benchmark": true,
+    "no_conclusion_of_identical_proof_pass_inputs": true,
+    "nested_cpu_counters_not_additive_wall_partitions": true
+  },
+  "focused_tests": {
+    "distinct_passed": 26,
+    "files": [
+      "tests/test_scoped_initial_record_array.py",
+      "tests/test_scoped_record_field_presentation.py"
+    ]
+  },
+  "known_baseline_failures_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join"
+  ],
+  "no_emulator_or_gameplay_patch": true,
+  "all_37_assets_unchanged": true,
+  "unbounded_indices_and_alias_lifetimes_not_forced": true,
+  "unreferenced_similar_template_tail_unchanged": [
+    208450,
+    208506
+  ],
+  "primary_activation_fixed_type": 1,
+  "primary_status_and_update_use_stored_type": true
+}
