@@ -1,7 +1,7 @@
 {
   "schema": "integrated-launch-recipes-v1",
   "framework_source_manifest_sha256": "0835612e925f475769aeb44637667ed590f0804f726a5a0281e97fda522be1a7",
-  "fact_manifest_sha256": "98cbbe6c08eea5228c011f7a7e48899fc3d2772f11720dac38c7e5075434a6b7",
+  "fact_manifest_sha256": "6f542f5e83dcf56f6424e3eb397b0223e5e71564b9d57c67fc2e27f86437f13a",
   "scope": "FOFT SPS 0613, Conqueror SPS 1275, SGII retail Amiga/ST; authored facts and recipes, no game outputs",
   "publication_performed": false
 }

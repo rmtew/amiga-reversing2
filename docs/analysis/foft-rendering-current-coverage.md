@@ -1191,3 +1191,20 @@ asset preservation, counts and the authoring-implementation history break.
 Live mutable values, late aliases/IRQ preservation and any undesirable visible
 transition require their own evidence; this source pass includes no game run
 or gameplay patch.
+
+### Current-system body overview copy, transform, sort and glyph chain
+
+The [body-overview pass](foft-body-overview-records.md) joins its ordinary map
+caller to temporary rows, signed-scale transformation, signed depth sort,
+single-point projection, plane-mask glyph choice and map/overlay return.
+The 1,022-byte routine was already recognized. Three new bounded bindings cover
+530 bytes: sixteen partial 32-byte rows, eight glyph WORDs and one modulo-512
+counter WORD. Only 370 bytes have named fields; 160 row-gap bytes and 262 bytes
+outside the declared prefixes retain their explicit uncertainty.
+
+A source-specific numeric bound proves depth 366..1134 for an intact fresh
+scale table and bounded copy/transform. It does not change the generic
+projector's contract. Glyph `$91` tests only span-B plane1 through CMP.W after
+a LONG load, so the all-FFFF reference row selects it. Initial count/reference
+state supports 2..16 rows, not a global mutable count or IRQ/alias invariant.
+No runtime witness, code admission, callback closure or gameplay fix is claimed.
