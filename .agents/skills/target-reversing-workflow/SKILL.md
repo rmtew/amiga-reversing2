@@ -171,6 +171,13 @@ summary ranges/counts and static maps. Generate those with the normal export
 checkpoint, not skill-only changes or intermediate collection. Show aliases once,
 primitive/semantic limits, control-flow uncertainty and explicit history breaks.
 
+Keep an optional viewer to one static page over those published facts. Pin its
+source index to a separate immutable listing commit; do not infer line extents
+from labels or native row IDs. A checked label anchor and small numbered context
+are useful when the large GitHub listing cannot render. Missing line maps stay
+explicit. Viewer-only changes add no native progress point and need no new
+analysis/media gate; verify their file identities, UI and public route instead.
+
 ## Opt-in draft snapshots; promotion remains experimental
 
 The [draft trial](../../../docs/analysis/resident-disk-member-preflight.md#opt-in-immutable-drafts)
