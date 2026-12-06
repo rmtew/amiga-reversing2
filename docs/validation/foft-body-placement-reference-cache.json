@@ -1,0 +1,1223 @@
+{
+  "schema": "foft-body-placement-reference-cache/v1",
+  "prior_analysis_commit": "b489cc0238e7ab6e0c983260c35f530fdc44a902",
+  "prior_export_commit": "a61c0b24a7a8dce16b1a0dfd782b71896eec0a63",
+  "prior_revision": "cb7aef3d7731edd684db65306e37b342f0d9d0cf52d066e2264b43bac3383b43",
+  "revision": "33d4d047475dc055568496920b6531372be2fb229b2e798d8dea490c8db49d2a",
+  "source_review": {
+    "prior_revision": "cb7aef3d7731edd684db65306e37b342f0d9d0cf52d066e2264b43bac3383b43",
+    "revision": "33d4d047475dc055568496920b6531372be2fb229b2e798d8dea490c8db49d2a",
+    "source_package_sha256": "e2bcbae6227ab43eef19e7cdfc1fd93ecf3ce08123b083682a9cfdb93a586c68",
+    "main_source_sha256": "52cdd4ecbf3e82f61d342b353e8212aa58927850af804f0c8015e01c857bb3f6",
+    "checked_applies": 1,
+    "full_native_transactions": 1,
+    "journal_actions": 18,
+    "target_mutation_retries": 0,
+    "failed_checked_submissions": 0,
+    "record_bindings": 7,
+    "physical_record_bytes": 532,
+    "field_bound_bytes": 436,
+    "unnamed_placement_gap_bytes": 96,
+    "new_owners": 4,
+    "records": 22,
+    "new_types": 1,
+    "reused_types": 2,
+    "code_address_references_added": 0,
+    "bounded_ascii_strings": 0,
+    "comments": 7,
+    "new_code_roots": 0,
+    "accepted_instruction_count": 32077,
+    "opcode_sequence_unchanged": true,
+    "prior_types_unrelated_layouts_references_and_scalar_provenance_preserved": true,
+    "prior_comments_alias_storage_base_metadata_and_journal_prefixes_preserved": true,
+    "effective_entity_overlays_scoped_to_declared_record_spans": 7,
+    "quoted_text_font_and_template_assets_preserved": true,
+    "boot_music_sources_unchanged": true,
+    "all_37_assets_unchanged": true,
+    "source_code_names": 0,
+    "new_runtime_evidence": false,
+    "native_accepted_code_map_exact": true
+  },
+  "records": [
+    {
+      "owner": "systemBodyPlacementStorage",
+      "source_start": 61468,
+      "source_end": 61980,
+      "record_type": "SystemBodyPlacementRecord",
+      "record_count": 16,
+      "record_stride": 32,
+      "command": "range.data_block.records.declare"
+    },
+    {
+      "owner": "gBodyViewOrigin0",
+      "source_start": 60854,
+      "source_end": 60860,
+      "record_type": "CoordinateTripleWordRecord",
+      "record_count": 1,
+      "record_stride": 6,
+      "command": "range.data_block.records.declare"
+    },
+    {
+      "owner": "gReferenceBodyView0",
+      "source_start": 322296,
+      "source_end": 322302,
+      "record_type": "CoordinateTripleWordRecord",
+      "record_count": 1,
+      "record_stride": 6,
+      "command": "range.data_block.records.declare"
+    },
+    {
+      "owner": "gReferenceBodyReverseIndex",
+      "source_start": 322302,
+      "source_end": 322304,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gCurrentSystemBodyCount",
+      "source_start": 60850,
+      "source_end": 60852,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gSystemBodyReferenceRowCount",
+      "source_start": 60852,
+      "source_end": 60854,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gSystemReferenceBodySelector",
+      "source_start": 319234,
+      "source_end": 319236,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    }
+  ],
+  "source_contracts": {
+    "schema": "foft-body-placement-reference-cache/v1",
+    "facts_revision": "cb7aef3d7731edd684db65306e37b342f0d9d0cf52d066e2264b43bac3383b43",
+    "source_runtime_bias": 2048,
+    "source_payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "scope": "Original accepted code and bounded scalar/record views; no new code admission, runtime witness, shared-count bound or alias/IRQ proof.",
+    "placement": {
+      "source_start": 61468,
+      "typed_source_end": 61980,
+      "existing_owner_end": 62020,
+      "imported_primitive_span_end": 62056,
+      "record_count": 16,
+      "stride": 32,
+      "field_bytes_per_record": 26,
+      "unnamed_gap_per_record": [
+        6,
+        12
+      ],
+      "fields": [
+        {
+          "name": "position0",
+          "type": "WORD",
+          "offset": 0,
+          "size": 2
+        },
+        {
+          "name": "position1",
+          "type": "WORD",
+          "offset": 2,
+          "size": 2
+        },
+        {
+          "name": "position2",
+          "type": "WORD",
+          "offset": 4,
+          "size": 2
+        },
+        {
+          "name": "spanAPlanes01",
+          "type": "ULONG",
+          "offset": 12,
+          "size": 4
+        },
+        {
+          "name": "spanAPlanes23",
+          "type": "ULONG",
+          "offset": 16,
+          "size": 4
+        },
+        {
+          "name": "spanBPlanes01",
+          "type": "ULONG",
+          "offset": 20,
+          "size": 4
+        },
+        {
+          "name": "spanBPlanes23",
+          "type": "ULONG",
+          "offset": 24,
+          "size": 4
+        },
+        {
+          "name": "scaleInput",
+          "type": "LONG",
+          "offset": 28,
+          "size": 4
+        }
+      ],
+      "copy_tail_bytes_outside_prefix": 40,
+      "physical_bytes_after_copy_span_not_claimed": 36,
+      "producer_ordinary_count_store_domain": [
+        1,
+        15
+      ],
+      "appended_reference_row": true,
+      "domain_is_caller_local_conditional_not_global": true,
+      "no_manual_receiver_or_range_seed": true,
+      "producer_operand_type_transport_still_unproved": true
+    },
+    "display": {
+      "source_start": 60860,
+      "existing_typed_prefix": 512,
+      "copy_span": 552,
+      "copy_longs": 138,
+      "transform_stride": 32,
+      "transform_view_offsets": [
+        6,
+        8,
+        10
+      ],
+      "nominal_body_first_dbf_visits": "unsigned WORD body count + 1, before possible faults",
+      "selected_reference_comparison": "descending D7 equals WORD(body count - selector)",
+      "sort_exchange_bytes": 36,
+      "removal_copy_bytes": 32,
+      "existing_work_schema_unchanged": true,
+      "placement_gaps_not_display_output_fields": true,
+      "no_tail_binding_or_closed_capacity": true,
+      "count_read_source_offsets": [
+        60174,
+        60184
+      ],
+      "distinct_count_read_roles": [
+        "first read sets offset and frozen D7",
+        "second read supplies D6 before subtracting reference selector"
+      ],
+      "no_async_count_equality_claim": true
+    },
+    "reference_cache": {
+      "source_start": 322296,
+      "source_end": 322302,
+      "coordinate_words": 3,
+      "transform_refresh_only_on_match": true,
+      "cache_stored_before_depth_sort": true,
+      "negative_depth_skips_cue_replacement": true,
+      "cue_center_screen_x": [
+        150,
+        170
+      ],
+      "cue_center_screen_y": [
+        56,
+        72
+      ],
+      "center_code": 221,
+      "not_a_global_freshness_or_atomic_snapshot_proof": true
+    },
+    "reverse_index": {
+      "source_start": 322302,
+      "typed_width": 2,
+      "initial_word": 0,
+      "following_unbound_word": 65535,
+      "no_direct_long_access": true,
+      "no_terminator_claim": true
+    },
+    "copied_state": {
+      "gCurrentSystemBodyCount": {
+        "source_offset": 60850,
+        "reset_copy": false,
+        "save_copy": false,
+        "load_copy": false
+      },
+      "gSystemBodyReferenceRowCount": {
+        "source_offset": 60852,
+        "reset_copy": false,
+        "save_copy": false,
+        "load_copy": false
+      },
+      "gSystemReferenceBodySelector": {
+        "source_offset": 319234,
+        "reset_copy": true,
+        "save_copy": true,
+        "load_copy": true
+      },
+      "gBodyViewOrigin0": {
+        "source_offset": 60854,
+        "reset_copy": false,
+        "save_copy": false,
+        "load_copy": false
+      },
+      "gBodyViewOrigin1": {
+        "source_offset": 60856,
+        "reset_copy": false,
+        "save_copy": false,
+        "load_copy": false
+      },
+      "gBodyViewOrigin2": {
+        "source_offset": 60858,
+        "reset_copy": false,
+        "save_copy": false,
+        "load_copy": false
+      },
+      "gReferenceBodyView0": {
+        "source_offset": 322296,
+        "reset_copy": true,
+        "save_copy": true,
+        "load_copy": true
+      },
+      "gReferenceBodyView1": {
+        "source_offset": 322298,
+        "reset_copy": true,
+        "save_copy": true,
+        "load_copy": true
+      },
+      "gReferenceBodyView2": {
+        "source_offset": 322300,
+        "reset_copy": true,
+        "save_copy": true,
+        "load_copy": true
+      },
+      "gReferenceBodyReverseIndex": {
+        "source_offset": 322302,
+        "reset_copy": true,
+        "save_copy": true,
+        "load_copy": true
+      }
+    },
+    "selection_distinction": {
+      "placement_uses_selector_minus_one_vs_descending_counter": true,
+      "display_uses_count_minus_selector": true,
+      "object_origin_outputs_separate_from_view_cache": true,
+      "reference_row_count_is_separate_word": true
+    },
+    "remaining": [
+      "The copied 40-byte placement tail, later 36 imported bytes and display-work tail retain prior owners/interpretations; no new complete record capacity is asserted.",
+      "Global body/object counts, selector/index validity, callback targets, IRQ aliases and cache freshness remain conditional.",
+      "No live body selection, approach, visible cue or runtime memory preservation was observed."
+    ],
+    "foreground_procedural_callee": {
+      "source_entry": 109622,
+      "preserves": [
+        "A5",
+        "A6",
+        "D7"
+      ],
+      "register_summary_explicit": true,
+      "sole_direct_static_write": 109664,
+      "does_not_cover_async_aliases": true
+    },
+    "selection_review": {
+      "preimage_unknown_bytes": 3030,
+      "preimage_unknown_intervals": 141,
+      "new_code_roots": 0,
+      "primitive_prefix_structured_bytes": 512,
+      "reference_word_unknown_bytes": 2,
+      "no_new_reader_established_for_largest_unknown_tails": true,
+      "no_unknown_tail_filled_by_pattern_or_guess": true
+    },
+    "direct_operand_offsets": {
+      "gCurrentSystemBodyCount": [
+        6160,
+        6212,
+        6220,
+        6232,
+        60174,
+        60184,
+        125324,
+        125490,
+        125916
+      ],
+      "gSystemBodyReferenceRowCount": [
+        6192,
+        125330,
+        125496
+      ],
+      "gSystemReferenceBodySelector": [
+        6226,
+        6420,
+        60190
+      ],
+      "gBodyViewOrigin0": [
+        26428,
+        47082,
+        47104,
+        47136,
+        47718,
+        49614,
+        60214,
+        169922,
+        170126,
+        170590,
+        170908,
+        170962,
+        171226,
+        171704,
+        172242,
+        172984,
+        173228,
+        177442,
+        177648,
+        177736,
+        177824,
+        177912,
+        177988,
+        184874,
+        185650,
+        185832,
+        186000,
+        189076,
+        290320
+      ],
+      "gBodyViewOrigin1": [
+        26448,
+        47032,
+        47054,
+        47150,
+        47740,
+        49670,
+        60224,
+        169962,
+        170134,
+        170614,
+        170954,
+        171248,
+        171738,
+        172258,
+        172992,
+        173172,
+        177448,
+        177656,
+        177744,
+        177832,
+        177920,
+        177996,
+        184880,
+        185656,
+        185838,
+        186008,
+        189032,
+        290340
+      ],
+      "gBodyViewOrigin2": [
+        26438,
+        46982,
+        47004,
+        47164,
+        47764,
+        49730,
+        60234,
+        170002,
+        170142,
+        170638,
+        170920,
+        170946,
+        171270,
+        171772,
+        172250,
+        173000,
+        173128,
+        177434,
+        177664,
+        177752,
+        177840,
+        177928,
+        178004,
+        184886,
+        185662,
+        185844,
+        186016,
+        188988,
+        290330
+      ],
+      "gReferenceBodyView0": [
+        4744,
+        60364,
+        60388,
+        60482,
+        60546
+      ],
+      "gReferenceBodyView1": [
+        4734,
+        60372,
+        60408,
+        60464,
+        60564
+      ],
+      "gReferenceBodyView2": [
+        4718,
+        60380,
+        60428,
+        60452,
+        60582
+      ],
+      "gReferenceBodyReverseIndex": [
+        60196,
+        60354
+      ]
+    }
+  },
+  "collision_preflight": {
+    "instructions_checked": 32077,
+    "hits": [],
+    "known_packed_scalar_control": true
+  },
+  "source_package_sha256": "e2bcbae6227ab43eef19e7cdfc1fd93ecf3ce08123b083682a9cfdb93a586c68",
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "33d4d047475dc055568496920b6531372be2fb229b2e798d8dea490c8db49d2a",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "code_start_offset": 0,
+        "entrypoint": 2048,
+        "load_address": 2048,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "e2bcbae6227ab43eef19e7cdfc1fd93ecf3ce08123b083682a9cfdb93a586c68",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "9fbb168501b40b50e7972904a7d9af7ac4ba84d7ead291081ae736e35830b78d"
+  },
+  "member_builds": {
+    "main": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "boot": {
+      "kind": "independent_assembly",
+      "bytes": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "boot.s"
+    },
+    "music-5": {
+      "kind": "independent_assembly",
+      "bytes": 29578,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "music-5.s"
+    },
+    "music-9": {
+      "kind": "assembled_owner_slice",
+      "owner": "main",
+      "offset": 358400,
+      "bytes": 50000,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+      "separate_analysis_owner": false
+    }
+  },
+  "regeneration": {
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "metadata_sha256": "e8a889ced91d892c1e3ad7c117d0b6015ec26cd70d087ccd67847575fa34f90b",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "metadata_sha256": "a24546cfd9112e0eedb002ba43b9aa59ccaa73c44515b3025ab2d81bb7ae4b57",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    }
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287
+      }
+    }
+  },
+  "progress": {
+    "members": {
+      "boot": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 763,
+            "after": 763,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 133,
+            "after": 133,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 32,
+            "after": 32,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 14,
+            "after": 14,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 1717,
+            "after": 1717,
+            "delta": 0
+          }
+        }
+      },
+      "main": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 141,
+            "after": 141,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 3030,
+            "after": 3028,
+            "delta": -2
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 7525,
+            "after": 7525,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 16,
+            "after": 16,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 1086,
+            "after": 1086,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 7561,
+            "after": 7561,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 279,
+            "after": 279,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 61493,
+            "after": 62025,
+            "delta": 532
+          }
+        }
+      },
+      "music-5": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 12,
+            "after": 12,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 623,
+            "after": 623,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 148,
+            "after": 148,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 56,
+            "after": 56,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 218,
+            "after": 218,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 2628,
+            "after": 2628,
+            "delta": 0
+          }
+        }
+      }
+    }
+  },
+  "timing": {
+    "collection_wall_seconds": 819.0886437892914,
+    "recorded_inspections_seconds": 95.68612922797911,
+    "recorded_inspections": 13,
+    "used_contexts": 13,
+    "inspection_authentication_seconds": 77.03800177603262,
+    "cold_full_inspection_seconds": null,
+    "cold_native_preparation_seconds": 0,
+    "cold_start_not_forced": true,
+    "cached_artifact_construction_counters_not_resummed": true,
+    "warm_inspections": 13,
+    "warm_min_seconds": 6.401772679993883,
+    "warm_median_seconds": 7.26533552602632,
+    "warm_max_seconds": 9.30454727599863,
+    "checked_apply_wall_seconds": 779.1860084860236,
+    "action_preflight_seconds": 10.996843396977056,
+    "changed_projection_seconds": 713.9517119890079,
+    "candidate_assembly_seconds": 1.7691938479547389,
+    "pre_edit_preparation_reused": true,
+    "candidate_native_control_discovery_cpu_seconds": 442.7047,
+    "candidate_native_control_read_proof_cpu_seconds": 430.158506,
+    "candidate_native_control_read_proof_passes": 3,
+    "candidate_render_cpu_seconds": 49.83264,
+    "independent_final_gate_seconds": 915.5585783809656,
+    "retained_report_and_git_history_seconds": 11.393737488018814,
+    "target_mutation_retries": 0,
+    "no_benchmark_or_extra_native_replay": true,
+    "nested_cpu_counters_not_additive_wall_partitions": true,
+    "collection_excludes_initial_triage": true,
+    "no_same_input_total_analysis_speed_claim": true,
+    "final_command_contexts": 14,
+    "retained_contexts_used": 1
+  },
+  "read_only_verifier_overlap": {
+    "revision": "33d4d047475dc055568496920b6531372be2fb229b2e798d8dea490c8db49d2a",
+    "source_package_sha256": "e2bcbae6227ab43eef19e7cdfc1fd93ecf3ce08123b083682a9cfdb93a586c68",
+    "resident_state_seconds": 2.5014623290044256,
+    "resident_native_inspect_seconds": 10.966366345994174,
+    "total_seconds": 14.419429511006456,
+    "preparation_reused": true,
+    "no_extra_native_preparation": true,
+    "inspected_first_record_source_span": [
+      61468,
+      61500
+    ],
+    "placement_owner_extent_unchanged": 552,
+    "typed_prefix": 512,
+    "producer_gap": [
+      6,
+      12
+    ],
+    "display_fields": [
+      6,
+      8,
+      10
+    ],
+    "post_apply_catalog_pinned": true,
+    "producer_and_display_contracts_distinct": true,
+    "no_owner_mutation": true,
+    "independent_gate_not_replaced": true
+  },
+  "known_baseline_failures_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join",
+    "facts_v2_copied_range_base_keeps_data_before_internal_entry"
+  ],
+  "remaining": [
+    "The copied 40-byte placement tail, later 36 imported bytes and display-work tail retain prior owners/interpretations; no new complete record capacity is asserted.",
+    "Global body/object counts, selector/index validity, callback targets, IRQ aliases and cache freshness remain conditional.",
+    "No live body selection, approach, visible cue or runtime memory preservation was observed."
+  ],
+  "no_emulator_or_malformed_input_or_gameplay_patch": true,
+  "all_37_assets_unchanged": true,
+  "no_standalone_analysis_markdown": true,
+  "pinned_owner_verification": {
+    "scope": "exact_current_owner_snapshot",
+    "current_subject_checked": true,
+    "revision": "33d4d047475dc055568496920b6531372be2fb229b2e798d8dea490c8db49d2a",
+    "source_package_sha256": "e2bcbae6227ab43eef19e7cdfc1fd93ecf3ce08123b083682a9cfdb93a586c68",
+    "pin_sha256": "a7722d5daf45fca4a019aee1adc90559f61a6ba832b321948f143e2d9c3368db",
+    "initial_stock_lock_seconds": 2.140611695998814,
+    "final_stock_lock_seconds": 1.7954367679776624,
+    "stock_receipt_installed": false,
+    "draft_promotion": false
+  },
+  "source_global_namespace_precheck": {
+    "new_global_names_unique": true,
+    "no_local_owner_assumptions": true,
+    "checked_against_pinned_native_symbols": true
+  },
+  "asset_span_precheck": {
+    "revision": "cb7aef3d7731edd684db65306e37b342f0d9d0cf52d066e2264b43bac3383b43",
+    "before_expensive_contexts": true,
+    "bindings": 7,
+    "record_bytes": 532,
+    "placement_gap_bytes": 96,
+    "new_type_count": 1,
+    "reused_types": [
+      "CoordinateTripleWordRecord",
+      "WordValueCell"
+    ],
+    "no_asset_overlap": true,
+    "no_code_overlap": true,
+    "no_new_roots": true,
+    "existing_scalar_grids_retained": true,
+    "display_record_and_40_byte_copy_tail_unchanged": true
+  },
+  "cheap_preflight_refusals": {
+    "largest_unknown_tails_not_bound_without_new_reader": true,
+    "reference_index_tail_word_unbound": true,
+    "display_work_type_not_reused_for_placement_gaps": true,
+    "physical_prefix_not_global_count_bound": true,
+    "no_glyph_table_refinement_past_proved_reader": true
+  },
+  "inspection_consolidation": {
+    "schema": "scoped-catalog-collection/v1",
+    "frozen_action_candidates": 14,
+    "unique_requests": 14,
+    "actual_context_reuses": 0,
+    "row_kinds": "Label-element contexts for renames; instruction contexts for comments; data ranges for header bindings. No kind conversion.",
+    "discovery_server_requests": 0,
+    "retained_authoritative_discovery": true,
+    "identical_requests_repeated": false,
+    "first_placement_context_collected_once": true,
+    "retained_prior_contexts_used": 1,
+    "no_profiling_benchmark": true
+  },
+  "prior_shared_implementation_tests": {
+    "receipt": "docs/validation/foft-missile-lock-launch-lifecycle.json",
+    "passed": 130,
+    "covered_code_unchanged": true,
+    "not_rerun": true
+  },
+  "normal_inspections": [
+    {
+      "key": "placement-prefix",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 61468,
+        "end_offset": 61980,
+        "row_kind": "data"
+      },
+      "seconds": 9.30454727599863,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 2.163986209779978e-06,
+          "authentication_seconds": 6.3737962860031985,
+          "identity_seconds": 0.07093739800620824,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.0006601560162380338,
+            "direct_manual_replay_seconds": 1.077467102004448,
+            "effective_metadata_seconds": 4.708157179004047,
+            "input_values_seconds": 0.002998643001774326,
+            "other_authentication_seconds": 0.5845132059766911
+          }
+        }
+      ]
+    },
+    {
+      "key": "bind-edb6",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 60854,
+        "row_kind": "data",
+        "end_offset": 60860
+      },
+      "seconds": 7.783034219988622,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.734006218612194e-06,
+          "authentication_seconds": 5.89069633895997,
+          "identity_seconds": 0.056975602987222373,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.00012512801913544536,
+            "direct_manual_replay_seconds": 1.0049795220256783,
+            "effective_metadata_seconds": 4.377768206002656,
+            "input_values_seconds": 0.0015280860243365169,
+            "other_authentication_seconds": 0.5062953968881629
+          }
+        }
+      ]
+    },
+    {
+      "key": "bind-4eaf8",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 322296,
+        "row_kind": "data",
+        "end_offset": 322302
+      },
+      "seconds": 7.614181530952919,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 2.1820305846631527e-06,
+          "authentication_seconds": 5.758213240012992,
+          "identity_seconds": 0.05571650300407782,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.00013348297215998173,
+            "direct_manual_replay_seconds": 0.9208373189903796,
+            "effective_metadata_seconds": 4.458408240985591,
+            "input_values_seconds": 0.001774081028997898,
+            "other_authentication_seconds": 0.37706011603586376
+          }
+        }
+      ]
+    },
+    {
+      "key": "bind-4eafe",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 322302,
+        "row_kind": "data",
+        "end_offset": 322304
+      },
+      "seconds": 6.557625380984973,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 2.9999646358191967e-06,
+          "authentication_seconds": 5.4085341219906695,
+          "identity_seconds": 0.06925574102206156,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.00018120597815141082,
+            "direct_manual_replay_seconds": 0.9472643919871189,
+            "effective_metadata_seconds": 3.970217975031119,
+            "input_values_seconds": 0.0005996450199745595,
+            "other_authentication_seconds": 0.49027090397430584
+          }
+        }
+      ]
+    },
+    {
+      "key": "bind-edb2",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 60850,
+        "row_kind": "data",
+        "end_offset": 60852
+      },
+      "seconds": 7.518143680004869,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 2.1760351955890656e-06,
+          "authentication_seconds": 6.166490753006656,
+          "identity_seconds": 0.06113122700480744,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.00044118904042989016,
+            "direct_manual_replay_seconds": 1.4172530859941617,
+            "effective_metadata_seconds": 4.397401622962207,
+            "input_values_seconds": 0.0008490540203638375,
+            "other_authentication_seconds": 0.3505458009894937
+          }
+        }
+      ]
+    },
+    {
+      "key": "bind-edb4",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 60852,
+        "row_kind": "data",
+        "end_offset": 60854
+      },
+      "seconds": 7.171749923028983,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.6809790395200253e-06,
+          "authentication_seconds": 6.010129481030162,
+          "identity_seconds": 0.05601858702721074,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.0002002500114031136,
+            "direct_manual_replay_seconds": 1.0555583580280654,
+            "effective_metadata_seconds": 4.611196040990762,
+            "input_values_seconds": 0.0008230439852923155,
+            "other_authentication_seconds": 0.34235178801463917
+          }
+        }
+      ]
+    },
+    {
+      "key": "bind-4df02",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 319234,
+        "row_kind": "data",
+        "end_offset": 319236
+      },
+      "seconds": 7.26533552602632,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 3.248045686632395e-06,
+          "authentication_seconds": 6.0816552769974805,
+          "identity_seconds": 0.06328780204057693,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.00017882499378174543,
+            "direct_manual_replay_seconds": 1.0028921489720233,
+            "effective_metadata_seconds": 4.60988746403018,
+            "input_values_seconds": 0.0005905129946768284,
+            "other_authentication_seconds": 0.46810632600681856
+          }
+        }
+      ]
+    },
+    {
+      "key": "contract-0",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 61468,
+        "row_kind": "data"
+      },
+      "seconds": 6.401772679993883,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 2.0560109987854958e-06,
+          "authentication_seconds": 5.232290134008508,
+          "identity_seconds": 0.05769392097136006,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.00015866901958361268,
+            "direct_manual_replay_seconds": 0.956392340012826,
+            "effective_metadata_seconds": 3.9536865029949695,
+            "input_values_seconds": 0.0006860960274934769,
+            "other_authentication_seconds": 0.3213665259536356
+          }
+        }
+      ]
+    },
+    {
+      "key": "contract-1",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 322296,
+        "row_kind": "data"
+      },
+      "seconds": 6.574546266056132,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 2.2939639165997505e-06,
+          "authentication_seconds": 5.248842881992459,
+          "identity_seconds": 0.052981537010055035,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.0001385189825668931,
+            "direct_manual_replay_seconds": 0.9382126210257411,
+            "effective_metadata_seconds": 3.967266095976811,
+            "input_values_seconds": 0.000549343996681273,
+            "other_authentication_seconds": 0.34267630201065913
+          }
+        }
+      ]
+    },
+    {
+      "key": "contract-2",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 322302,
+        "row_kind": "data"
+      },
+      "seconds": 7.0490068679791875,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.8969876691699028e-06,
+          "authentication_seconds": 5.894499312038533,
+          "identity_seconds": 0.05150101997423917,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.00013154902262613177,
+            "direct_manual_replay_seconds": 1.2257126729818992,
+            "effective_metadata_seconds": 4.311185023980215,
+            "input_values_seconds": 0.0006314389756880701,
+            "other_authentication_seconds": 0.35683862707810476
+          }
+        }
+      ]
+    },
+    {
+      "key": "contract-3",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 60850,
+        "row_kind": "data"
+      },
+      "seconds": 8.460820237000007,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 2.309971023350954e-06,
+          "authentication_seconds": 7.058960244001355,
+          "identity_seconds": 0.060052356973756105,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.0003428650088608265,
+            "direct_manual_replay_seconds": 1.4999199290177785,
+            "effective_metadata_seconds": 5.140091762994416,
+            "input_values_seconds": 0.0015440760180354118,
+            "other_authentication_seconds": 0.41706161096226424
+          }
+        }
+      ]
+    },
+    {
+      "key": "contract-5",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 60160,
+        "row_kind": "instruction"
+      },
+      "seconds": 6.551089987973683,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.988024450838566e-06,
+          "authentication_seconds": 5.53492882597493,
+          "identity_seconds": 0.0551687580300495,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.00013447896344587207,
+            "direct_manual_replay_seconds": 0.9593648710288107,
+            "effective_metadata_seconds": 4.235239110013936,
+            "input_values_seconds": 0.0005569810164161026,
+            "other_authentication_seconds": 0.33963338495232165
+          }
+        }
+      ]
+    },
+    {
+      "key": "contract-6",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 6226,
+        "row_kind": "instruction"
+      },
+      "seconds": 7.434275651990902,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 2.1919840946793556e-06,
+          "authentication_seconds": 6.378964880015701,
+          "identity_seconds": 0.05430751800304279,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.00013008102541789412,
+            "direct_manual_replay_seconds": 0.9563116570352577,
+            "effective_metadata_seconds": 5.051558328967076,
+            "input_values_seconds": 0.0006498629809357226,
+            "other_authentication_seconds": 0.370314950007014
+          }
+        }
+      ]
+    }
+  ],
+  "typed_obligation_delta": {
+    "added": [],
+    "removed": []
+  },
+  "retained_authoring_contexts": {
+    "revision": "cb7aef3d7731edd684db65306e37b342f0d9d0cf52d066e2264b43bac3383b43",
+    "source_package_sha256": "e50c0e2f04fe9c04b5d97793c89b8a6842361420b02775e094cc5e7dd9fd43ea",
+    "count": 1,
+    "keys": [
+      "contract-4"
+    ],
+    "fresh_query_not_repeated": true,
+    "original_context_unmodified": true
+  }
+}
