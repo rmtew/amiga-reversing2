@@ -1,0 +1,979 @@
+{
+  "schema": "foft-encounter-orientation-prefix/v1",
+  "prior_analysis_commit": "90063284493a7548a1bf8994dd4737eb61c0e30a",
+  "prior_export_commit": "a972cb59c9b6b1c8614c431fa1f6fa62c09ec72a",
+  "prior_revision": "33d4d047475dc055568496920b6531372be2fb229b2e798d8dea490c8db49d2a",
+  "revision": "101636de97bd7461df84536d8dcf927e89b0202e867d106471c7c0b15fd247ad",
+  "source_review": {
+    "prior_revision": "33d4d047475dc055568496920b6531372be2fb229b2e798d8dea490c8db49d2a",
+    "revision": "101636de97bd7461df84536d8dcf927e89b0202e867d106471c7c0b15fd247ad",
+    "source_package_sha256": "732f9a45e8836ce454589b5131724ea8f9192d0eca2a2da4190b2339b2803135",
+    "main_source_sha256": "e33654db2614b27a6c952a1c03cbd277c6d4d80862c45481e3f3575277977c2d",
+    "checked_applies": 4,
+    "full_native_transactions": 2,
+    "comment_only_fast_path_corrections": 2,
+    "journal_actions": 16,
+    "target_mutation_retries": 0,
+    "failed_checked_submissions": 0,
+    "record_bindings": 1,
+    "physical_record_bytes": 190,
+    "field_bound_bytes": 190,
+    "unclassified_orientation_tail_bytes": 272,
+    "new_owners": 1,
+    "records": 19,
+    "new_types": 0,
+    "reused_types": 1,
+    "code_address_references_added": 0,
+    "bounded_ascii_strings": 0,
+    "reviewed_comment_anchors": 7,
+    "changed_comment_anchors": 4,
+    "prior_contract_details_restored": true,
+    "new_code_roots": 0,
+    "accepted_instruction_count": 32077,
+    "opcode_sequence_unchanged": true,
+    "prior_types_unrelated_layouts_references_and_scalar_provenance_preserved": true,
+    "prior_comments_alias_storage_base_metadata_and_journal_prefixes_preserved": true,
+    "effective_entity_overlays_scoped_to_declared_record_spans": 0,
+    "quoted_text_font_and_template_assets_preserved": true,
+    "boot_music_sources_unchanged": true,
+    "all_37_assets_unchanged": true,
+    "source_code_names": 2,
+    "new_runtime_evidence": false,
+    "native_accepted_code_map_exact": true
+  },
+  "records": [
+    {
+      "owner": "additionalObjectOrientationRows",
+      "source_start": 176582,
+      "source_end": 176772,
+      "record_type": "ObjectOrientationRecord",
+      "record_count": 19,
+      "record_stride": 10,
+      "command": "range.data_block.layout.create"
+    }
+  ],
+  "source_contracts": {
+    "schema": "foft-encounter-orientation-proof/v1",
+    "revision": "33d4d047475dc055568496920b6531372be2fb229b2e798d8dea490c8db49d2a",
+    "source_addresses": true,
+    "initial_runtime_bias": 2048,
+    "triage": [
+      {
+        "start": 113032,
+        "end": 113612,
+        "size": 580
+      },
+      {
+        "start": 114032,
+        "end": 114612,
+        "size": 580
+      },
+      {
+        "start": 176582,
+        "end": 177044,
+        "size": 462
+      },
+      {
+        "start": 126788,
+        "end": 126980,
+        "size": 192
+      },
+      {
+        "start": 362350,
+        "end": 362508,
+        "size": 158
+      },
+      {
+        "start": 128574,
+        "end": 128644,
+        "size": 70
+      },
+      {
+        "start": 360860,
+        "end": 360928,
+        "size": 68
+      },
+      {
+        "start": 126210,
+        "end": 126276,
+        "size": 66
+      },
+      {
+        "start": 240370,
+        "end": 240436,
+        "size": 66
+      },
+      {
+        "start": 286756,
+        "end": 286822,
+        "size": 66
+      },
+      {
+        "start": 208450,
+        "end": 208506,
+        "size": 56
+      },
+      {
+        "start": 177066,
+        "end": 177106,
+        "size": 40
+      },
+      {
+        "start": 110358,
+        "end": 110394,
+        "size": 36
+      },
+      {
+        "start": 128452,
+        "end": 128484,
+        "size": 32
+      },
+      {
+        "start": 195300,
+        "end": 195332,
+        "size": 32
+      },
+      {
+        "start": 201338,
+        "end": 201362,
+        "size": 24
+      },
+      {
+        "start": 70756,
+        "end": 70778,
+        "size": 22
+      },
+      {
+        "start": 109250,
+        "end": 109272,
+        "size": 22
+      },
+      {
+        "start": 201316,
+        "end": 201336,
+        "size": 20
+      },
+      {
+        "start": 202158,
+        "end": 202178,
+        "size": 20
+      }
+    ],
+    "panel_buffers": {
+      "typed_prefix_each": 420,
+      "unknown_tail_each": 580,
+      "checked_reader_maximum": 420,
+      "decision": "do_not_expand"
+    },
+    "orientation": {
+      "existing_prefix": [
+        176532,
+        176582
+      ],
+      "new_prefix_continuation": [
+        176582,
+        176772
+      ],
+      "unassigned_tail": [
+        176772,
+        177044
+      ],
+      "record_size": 10,
+      "base_count": {
+        "mask": 15,
+        "zero_replacement": 3,
+        "min": 1,
+        "max": 15,
+        "stacked_before_dbf": true,
+        "random_direct_clobbers": [
+          "D0",
+          "D1"
+        ],
+        "cursor_registers": [
+          "A0",
+          "A2",
+          "A6"
+        ]
+      },
+      "optional_drone_cursor_advance": 10,
+      "meteorite_rows": 8,
+      "meteorite_record_stride": 10,
+      "max_last_written_row": 23,
+      "meteorite_count_increment": 7,
+      "global_count_bound": false,
+      "asynchronous_preservation": false,
+      "convoy_losses_not_assumed_bounded": true,
+      "pirate_initializer_re_roots_without_advancing_cursor": true,
+      "lost_ship_branch_exits_before_meteorites": true,
+      "bounded_path_conditions": [
+        "pirate-base append bypassed (no re-root from a later count read)",
+        "lost-ship append bypassed (it returns before meteorites)",
+        "convoy append bypassed",
+        "meteorite initialization enabled",
+        "optional pending Drone recreation contributes exactly one cursor advance"
+      ],
+      "not_a_global_loop_or_all_paths_bound": true
+    },
+    "consumer": {
+      "state_stride": 20,
+      "orientation_stride": 10,
+      "action_stride": 20,
+      "packed_view_stride": 12,
+      "orientation_triple_destination": "current model value minus six",
+      "reject_advances_source_cursor": true,
+      "header_is_shared": true,
+      "callback_provenance_closed": false
+    },
+    "unsupported": [
+      {
+        "range": [
+          362350,
+          362508
+        ],
+        "reason": "Post-ILLEGAL bytes resemble instructions but lack a proved entry; no forced root"
+      },
+      {
+        "range": [
+          360860,
+          360928
+        ],
+        "reason": "Order-stream terminator precedes code-shaped bytes; no reader through terminator established"
+      },
+      {
+        "range": [
+          126788,
+          126980
+        ],
+        "reason": "Overview workspace beyond proved sixteen-row consumer; zero contents do not prove use"
+      }
+    ],
+    "remaining": [
+      "Orientation workspace [0x2B284,0x2B394): 272 bytes beyond locally supported 24 rows; no global active-count/capacity proof",
+      "Competing mutable count/index writes and asynchronous aliases remain outside the local initializer proof",
+      "Panel snapshot tails: two 580-byte zero-filled spans lack a reader beyond the 420-byte prefix",
+      "Code-shaped post-ILLEGAL/order-terminator bytes lack proved entries; no code roots admitted"
+    ]
+  },
+  "collision_preflight": {
+    "instructions_checked": 32077,
+    "hits": [],
+    "known_packed_scalar_control": true
+  },
+  "source_package_sha256": "732f9a45e8836ce454589b5131724ea8f9192d0eca2a2da4190b2339b2803135",
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "101636de97bd7461df84536d8dcf927e89b0202e867d106471c7c0b15fd247ad",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "code_start_offset": 0,
+        "entrypoint": 2048,
+        "load_address": 2048,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "732f9a45e8836ce454589b5131724ea8f9192d0eca2a2da4190b2339b2803135",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "c90a8c8f95587cea6c6660ce7c51832ab061e499edaaa2aabccea78e24132f2c"
+  },
+  "member_builds": {
+    "main": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "boot": {
+      "kind": "independent_assembly",
+      "bytes": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "boot.s"
+    },
+    "music-5": {
+      "kind": "independent_assembly",
+      "bytes": 29578,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "music-5.s"
+    },
+    "music-9": {
+      "kind": "assembled_owner_slice",
+      "owner": "main",
+      "offset": 358400,
+      "bytes": 50000,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+      "separate_analysis_owner": false
+    }
+  },
+  "regeneration": {
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "metadata_sha256": "0ebe09bf2fe328f40e55f5fd8cc7df04d5da53856147f70deffa5ca13a721cec",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "metadata_sha256": "a24546cfd9112e0eedb002ba43b9aa59ccaa73c44515b3025ab2d81bb7ae4b57",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    }
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287
+      }
+    }
+  },
+  "progress": {
+    "members": {
+      "boot": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 763,
+            "after": 763,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 133,
+            "after": 133,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 32,
+            "after": 32,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 14,
+            "after": 14,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 1717,
+            "after": 1717,
+            "delta": 0
+          }
+        }
+      },
+      "main": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 141,
+            "after": 141,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 3028,
+            "after": 2838,
+            "delta": -190
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 7525,
+            "after": 7525,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 16,
+            "after": 16,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 1086,
+            "after": 1084,
+            "delta": -2
+          },
+          "typed.resolved": {
+            "before": 7561,
+            "after": 7561,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 279,
+            "after": 279,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 62025,
+            "after": 62215,
+            "delta": 190
+          }
+        }
+      },
+      "music-5": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 12,
+            "after": 12,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 623,
+            "after": 623,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 148,
+            "after": 148,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 56,
+            "after": 56,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 218,
+            "after": 218,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 2628,
+            "after": 2628,
+            "delta": 0
+          }
+        }
+      }
+    }
+  },
+  "timing": {
+    "collection_wall_seconds": 170.0617277622223,
+    "initial_collection_recorded_inspections_seconds": 74.60243889101548,
+    "initial_collection_recorded_inspections": 10,
+    "initial_collection_used_contexts": 10,
+    "initial_collection_inspection_authentication_seconds": 60.49558022606652,
+    "initial_collection_cold_full_inspection_seconds": null,
+    "initial_collection_cold_native_preparation_seconds": 0,
+    "initial_collection_cold_start_not_forced": true,
+    "review_repair_read_only_cold_inspection_seconds": 685.688,
+    "cached_artifact_construction_counters_not_resummed": true,
+    "warm_inspections": 10,
+    "warm_min_seconds": 6.661730524967425,
+    "warm_median_seconds": 7.33601103752153,
+    "warm_max_seconds": 9.227780957997311,
+    "checked_apply_wall_seconds": 746.7332511529676,
+    "action_preflight_seconds": 7.379401228972711,
+    "changed_projection_seconds": 694.4661559179658,
+    "candidate_assembly_seconds": 2.701069582020864,
+    "pre_edit_preparation_reused": true,
+    "candidate_native_control_discovery_cpu_seconds": 403.069318,
+    "candidate_native_control_read_proof_cpu_seconds": 394.462199,
+    "candidate_native_control_read_proof_passes": 3,
+    "candidate_render_cpu_seconds": 52.920507,
+    "independent_final_gate_seconds": 750.6957679339685,
+    "retained_report_and_git_history_seconds": 6.577326686994638,
+    "target_mutation_retries": 0,
+    "nested_cpu_counters_not_additive_wall_partitions": true,
+    "collection_excludes_initial_triage": true,
+    "no_same_input_total_analysis_speed_claim": true,
+    "comment_preservation_inspection_seconds": 6.873724926030263,
+    "comment_preservation_apply_seconds": 51.822135686001275,
+    "final_command_contexts": 10,
+    "retained_contexts_used": 0,
+    "no_benchmark_native_replay": true,
+    "source_review_rework_native_preparation_and_projection_recorded": true
+  },
+  "read_only_verifier_overlap": {
+    "revision": "101636de97bd7461df84536d8dcf927e89b0202e867d106471c7c0b15fd247ad",
+    "source_package_sha256": "732f9a45e8836ce454589b5131724ea8f9192d0eca2a2da4190b2339b2803135",
+    "started_unix": 1796567546.8533366,
+    "finished_unix": 1796567548.6430273,
+    "resident_state_seconds": 1.0360247679636814,
+    "total_seconds": 1.7897013129550032,
+    "full_native_inspection_during_gate": false,
+    "retained_native_context_revision": "b6962249513ff572f0e39cc9ca86c7834828c35693063388dbbe15f37826ab6d",
+    "retained_context_prepared_before_final_comment": true,
+    "final_comment_semantic_analysis_runs": 0,
+    "question": "Does the locally supported 24-row prefix establish the later child-emission index?",
+    "conclusion": "No: child orientation uses saved action-pass count and current source-row offset, with a separate live count increment. These inputs are not bounded by the initializer prefix.",
+    "useful_independent_read_only_source_work": true,
+    "no_owner_mutation": true,
+    "no_old_context_used_for_new_fact": true,
+    "independent_source_review_finished_unix": 1796567689.4808712,
+    "elapsed_span_including_source_review_seconds": 142.62753462791443
+  },
+  "known_baseline_failures_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join",
+    "facts_v2_copied_range_base_keeps_data_before_internal_entry"
+  ],
+  "remaining": [
+    "Orientation workspace [0x2B284,0x2B394): 272 bytes beyond locally supported 24 rows; no global active-count/capacity proof",
+    "Competing mutable count/index writes and asynchronous aliases remain outside the local initializer proof",
+    "Panel snapshot tails: two 580-byte zero-filled spans lack a reader beyond the 420-byte prefix",
+    "Code-shaped post-ILLEGAL/order-terminator bytes lack proved entries; no code roots admitted"
+  ],
+  "no_emulator_or_malformed_input_or_gameplay_patch": true,
+  "all_37_assets_unchanged": true,
+  "no_standalone_analysis_markdown": true,
+  "pinned_owner_verification": {
+    "scope": "exact_current_owner_snapshot",
+    "current_subject_checked": true,
+    "revision": "101636de97bd7461df84536d8dcf927e89b0202e867d106471c7c0b15fd247ad",
+    "source_package_sha256": "732f9a45e8836ce454589b5131724ea8f9192d0eca2a2da4190b2339b2803135",
+    "pin_sha256": "c11217a923b553311620ccfc9df971e577d3f2609cd5d206a7cb66dca4da2450",
+    "initial_stock_lock_seconds": 1.8043256840319373,
+    "final_stock_lock_seconds": 0.632175370992627,
+    "stock_receipt_installed": false,
+    "draft_promotion": false
+  },
+  "source_global_namespace_precheck": {
+    "new_global_names_unique": true,
+    "existing_code_label_addresses_only": true,
+    "no_local_owner_assumptions": true
+  },
+  "asset_span_precheck": {
+    "no_asset_overlap": true,
+    "no_code_overlap": true,
+    "no_owner_overlap": true,
+    "existing_five_rows_preserved": true,
+    "unknown_bytes_newly_bound": 190,
+    "unclassified_orientation_tail": 272,
+    "new_code_roots": 0,
+    "reused_type": "ObjectOrientationRecord"
+  },
+  "cheap_preflight_refusals": {
+    "cheap_comment_capacity_refusal_before_context_collection": true,
+    "failed_target_submissions": 0,
+    "unsupported_larger_tails_not_bound": true,
+    "no_callback_targets_or_code_roots": true,
+    "existing_five_row_owner_preserved": true
+  },
+  "inspection_consolidation": {
+    "schema": "scoped-catalog-collection/v1",
+    "frozen_action_candidates": 10,
+    "unique_requests": 10,
+    "actual_context_reuses": 0,
+    "row_kinds": "Label-element contexts for renames; instruction contexts for comments; data ranges for header bindings. No kind conversion.",
+    "discovery_server_requests": 0,
+    "retained_authoritative_discovery": true,
+    "identical_requests_repeated": false,
+    "first_placement_context_collected_once": false,
+    "retained_prior_contexts_used": 0,
+    "no_profiling_benchmark": true,
+    "all_discovery_from_retained_exact_facts": true
+  },
+  "prior_shared_implementation_tests": {
+    "receipt": "docs/validation/foft-missile-lock-launch-lifecycle.json",
+    "passed": 130,
+    "covered_code_unchanged": true,
+    "not_rerun": true
+  },
+  "normal_inspections": [
+    {
+      "key": "orientation-tail",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 176582,
+        "row_kind": "data",
+        "end_offset": 176772
+      },
+      "seconds": 9.227780957997311,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 2.0209699869155884e-06,
+          "authentication_seconds": 6.8206049320288,
+          "identity_seconds": 0.06212661199970171,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.00014372705481946468,
+            "direct_manual_replay_seconds": 1.4512436640216038,
+            "effective_metadata_seconds": 4.832907536998391,
+            "input_values_seconds": 0.0009007930057123303,
+            "other_authentication_seconds": 0.5354092109482735
+          }
+        }
+      ]
+    },
+    {
+      "key": "label-base-loop",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 169800,
+        "row_kind": "label"
+      },
+      "seconds": 7.612851849989966,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 2.238957677036524e-06,
+          "authentication_seconds": 5.936724095023237,
+          "identity_seconds": 0.06085351202636957,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.00021719001233577728,
+            "direct_manual_replay_seconds": 0.9887248059967533,
+            "effective_metadata_seconds": 4.5894509220379405,
+            "input_values_seconds": 0.0005624629557132721,
+            "other_authentication_seconds": 0.35776871402049437
+          }
+        }
+      ]
+    },
+    {
+      "key": "label-advance-loop",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 170066,
+        "row_kind": "label"
+      },
+      "seconds": 7.382557326054666,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.795007847249508e-06,
+          "authentication_seconds": 5.8771560760214925,
+          "identity_seconds": 0.05130275402916595,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.00041437800973653793,
+            "direct_manual_replay_seconds": 1.0573499340098351,
+            "effective_metadata_seconds": 4.492689219012391,
+            "input_values_seconds": 0.0006366359884850681,
+            "other_authentication_seconds": 0.32606590900104493
+          }
+        }
+      ]
+    },
+    {
+      "key": "contract-0",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 176532,
+        "row_kind": "data"
+      },
+      "seconds": 7.398556425003335,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.869979314506054e-06,
+          "authentication_seconds": 5.991430990980007,
+          "identity_seconds": 0.062370362982619554,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.00015830597840249538,
+            "direct_manual_replay_seconds": 0.952597699011676,
+            "effective_metadata_seconds": 4.623333526018541,
+            "input_values_seconds": 0.001039586029946804,
+            "other_authentication_seconds": 0.41430187394144014
+          }
+        }
+      ]
+    },
+    {
+      "key": "contract-1",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 176582,
+        "row_kind": "data"
+      },
+      "seconds": 8.113052913977299,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.9309809431433678e-06,
+          "authentication_seconds": 6.68276621599216,
+          "identity_seconds": 0.0626347100478597,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.00024390098406001925,
+            "direct_manual_replay_seconds": 1.2802870600135066,
+            "effective_metadata_seconds": 4.90619249799056,
+            "input_values_seconds": 0.0006500859744846821,
+            "other_authentication_seconds": 0.4953926710295491
+          }
+        }
+      ]
+    },
+    {
+      "key": "contract-2",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 169786,
+        "row_kind": "instruction"
+      },
+      "seconds": 6.973032851004973,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.7639831639826298e-06,
+          "authentication_seconds": 5.764675731013995,
+          "identity_seconds": 0.05257439997512847,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.0003491459647193551,
+            "direct_manual_replay_seconds": 1.1492732649785466,
+            "effective_metadata_seconds": 4.2791350719635375,
+            "input_values_seconds": 0.0009248419664800167,
+            "other_authentication_seconds": 0.33499340614071116
+          }
+        }
+      ]
+    },
+    {
+      "key": "contract-3",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 170066,
+        "row_kind": "instruction"
+      },
+      "seconds": 6.702561918005813,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.9430299289524555e-06,
+          "authentication_seconds": 5.573453661985695,
+          "identity_seconds": 0.05655826802831143,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.0001345369964838028,
+            "direct_manual_replay_seconds": 0.9764103239867836,
+            "effective_metadata_seconds": 4.256382816995028,
+            "input_values_seconds": 0.000657477998174727,
+            "other_authentication_seconds": 0.3398685060092248
+          }
+        }
+      ]
+    },
+    {
+      "key": "contract-4",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 171200,
+        "row_kind": "instruction"
+      },
+      "seconds": 7.289464748988394,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 2.6810448616743088e-06,
+          "authentication_seconds": 6.116790961008519,
+          "identity_seconds": 0.07243905297946185,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.00012669898569583893,
+            "direct_manual_replay_seconds": 0.9742620170000009,
+            "effective_metadata_seconds": 4.647809478046838,
+            "input_values_seconds": 0.0006582970381714404,
+            "other_authentication_seconds": 0.49393446993781254
+          }
+        }
+      ]
+    },
+    {
+      "key": "contract-5",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 171618,
+        "row_kind": "instruction"
+      },
+      "seconds": 7.2408493750263005,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 2.656015567481518e-06,
+          "authentication_seconds": 6.151993207982741,
+          "identity_seconds": 0.06295462901471183,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.00013021897757425904,
+            "direct_manual_replay_seconds": 1.196597976027988,
+            "effective_metadata_seconds": 4.455905215989333,
+            "input_values_seconds": 0.0005568659980781376,
+            "other_authentication_seconds": 0.49880293098976836
+          }
+        }
+      ]
+    },
+    {
+      "key": "contract-6",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 172620,
+        "row_kind": "instruction"
+      },
+      "seconds": 6.661730524967425,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.965032424777746e-06,
+          "authentication_seconds": 5.579984354029875,
+          "identity_seconds": 0.05595496902242303,
+          "authentication_breakdown": {
+            "direct_decision_read_seconds": 0.00012834701919928193,
+            "direct_manual_replay_seconds": 0.9732145449961536,
+            "effective_metadata_seconds": 4.249738027981948,
+            "input_values_seconds": 0.0005602680030278862,
+            "other_authentication_seconds": 0.3563431660295464
+          }
+        }
+      ]
+    }
+  ],
+  "typed_obligation_delta": {
+    "added": [],
+    "removed": []
+  },
+  "comment_preservation_review_corrections": [
+    {
+      "source_offset": 171200,
+      "prior_revision": "4e25ff6365ffa88e46bb801595a0e294a040e0c4941191799410a83d15e1210c",
+      "revision": "c59d428c785db9fed922f8352ba59cf56e12b62510a96830a721378e5d2c1b57",
+      "inspect_seconds": 6.873724926030263,
+      "apply_seconds": 51.822135686001275,
+      "comment_fast_path_used": true,
+      "journal_actions": 1
+    }
+  ],
+  "neutral_orientation_comment_review": {
+    "inspect_seconds": 7.203308227006346,
+    "apply_seconds": 50.55153277300997,
+    "semantic_analysis_runs": 0,
+    "journal_actions": 1
+  },
+  "source_review_rework": {
+    "reason": "The first ordinary comment fast projection releases the native preimage and does not retain a candidate artifact. A subsequent inspection reconstructed that exact current revision before the remaining comments were grouped.",
+    "completed_first_comment_revision": "c59d428c785db9fed922f8352ba59cf56e12b62510a96830a721378e5d2c1b57",
+    "read_only_request_elapsed_seconds": 685.688,
+    "read_only_request_started_utc": "2026-12-06T14:07:13.502Z",
+    "read_only_request_finished_utc": "2026-12-06T14:18:39.190Z",
+    "client_interrupted_while_waiting": true,
+    "server_native_work_not_restarted": true,
+    "queued_request_wait_included_in_seconds": 422.0023014480248,
+    "queued_request_reused_completed_owner": true,
+    "no_failed_target_mutation": true,
+    "no_guard_or_cache_change": true
+  },
+  "comment_preservation_combined_repair": {
+    "seconds": 693.0893247720087,
+    "commands": 3,
+    "journal_actions": 3,
+    "workflow_profile": {
+      "action_preflight_seconds": 6.634568026987836,
+      "candidate_assembly_seconds": 1.8928883820190094,
+      "candidate_projection_seconds": 655.2389671570272,
+      "comment_projection": {
+        "eligible": false,
+        "used": false
+      }
+    },
+    "native_nested_cpu_timers": {
+      "control_discovery_seconds": 407.648824,
+      "control_read_proof_passes": 3,
+      "control_read_proof_seconds": 398.72681,
+      "render_ir_seconds": 44.396174
+    },
+    "inspection_seconds": [
+      422.0023014480248,
+      8.271313681965694,
+      9.065405526023824
+    ]
+  },
+  "retained_authoring_contexts": [],
+  "finite_arithmetic_checks": {
+    "distinct_count_and_optional_advance_cases": 30,
+    "max_last_written_row": 23,
+    "max_exclusive_source_end": 176772,
+    "static_arithmetic_not_runtime": true
+  },
+  "fact_bundle_refresh": {
+    "target_id": "amiga_raw_foft",
+    "revision": "101636de97bd7461df84536d8dcf927e89b0202e867d106471c7c0b15fd247ad",
+    "changed_templates": [
+      "targets/amiga_raw_foft/analysis/main.manual_actions.jsonl",
+      "targets/amiga_raw_foft/manifest.json",
+      "targets/amiga_raw_foft/source-package-manifest.json"
+    ],
+    "fact_manifest_sha256": "3740a96e232647d84b8390b1bcd0682f87174a764e9c670a0095790a3ba778c5",
+    "fresh_materialization_and_derived_checkpoints_exact": true
+  }
+}
