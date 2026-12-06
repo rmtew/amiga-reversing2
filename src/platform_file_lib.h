@@ -146,6 +146,11 @@ PLATFORM_FILE_API int platform_file_reproduction_compare_buffer_bytes_profile_al
 PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_path_create(const char *backend_name,
     const char *path, const char *metadata_path, const char *include_dir,
     PlatformFileListingArtifact **out_artifact, char **out_error);
+/* Experimental current-definition constructor. Normal Restore is unchanged. */
+struct M68kDefinitionIO;
+PLATFORM_FILE_API int platform_file_definition_checkpoint_raw_path_create(const char *,const char *,
+  uint32_t,uint32_t,uint32_t,const char *,const char *,PlatformFileListingArtifact **,char **,
+  const struct M68kDefinitionIO *);
 PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_raw_path_create(const char *platform_name,
     const char *path, uint32_t entry_address, uint32_t has_runtime_load_address, uint32_t runtime_load_address,
     const char *metadata_path, const char *include_dir, PlatformFileListingArtifact **out_artifact,

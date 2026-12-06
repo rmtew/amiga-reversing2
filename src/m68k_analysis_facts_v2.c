@@ -11505,7 +11505,7 @@ static int facts_v2_collect_profile_internal(const M68kObject *object, const M68
     M68kSourceAnalysisIR *out_source_analysis, M68kRenderPlan *out_asm_source_plan,
     M68kRenderEvidenceIR *out_render_evidence, M68kRenderTransientRowSink transient_row_sink,
     void *transient_row_sink_user, M68kFactsV2SourceAnalysisSink analysis_sink,
-    void *analysis_sink_user, M68kDiagSink diagnostics) {
+    void *analysis_sink_user, M68kDiagSink diagnostics, const M68kDefinitionIO *definitions) {
   M68kDecodeIR decode;
   M68kFactIR facts;
   M68kFactsV2WorkQueue queue;
@@ -11582,6 +11582,59 @@ static int facts_v2_collect_profile_internal(const M68kObject *object, const M68
   start = clock();
   fail_stage = "label lookup build";
   if (label_lookup_build(&label_lookup, &decode, workflow.arena) != 0) goto fail;
+  if (definitions && definitions->facts) {
+    fail_stage = "definition import";
+    for (size_t n=0;n<definitions->facts->fact_count;n++)
+      if (m68k_fact_ir_append(&facts,&definitions->facts->facts[n])) goto fail;
+    for (size_t n=0;n<definitions->facts->label_request_count;n++) {
+      const M68kLabelRequest *r=&definitions->facts->label_requests[n];
+      if (m68k_fact_ir_append_label_request(&facts,r->section_index,r->offset,r->confidence)) goto fail;
+    }
+    for (size_t n=0;n<definitions->facts->relative_dispatch_count;n++)
+      if (m68k_fact_ir_append_relative_dispatch(&facts,&definitions->facts->relative_dispatches[n])) goto fail;
+    for (size_t n=0;n<definitions->span_count;n++) {
+      const M68kDefinitionSpan *r=&definitions->spans[n];
+      if (r->section_index>=decode.section_count || !r->size ||
+          r->offset>decode.sections[r->section_index].size ||
+          r->size>decode.sections[r->section_index].size-r->offset) goto fail;
+      const M68kDecodeCandidate *c=NULL;
+      /* Decode only the saved instruction boundary, never seed reachability. */
+      if(m68k_decode_ir_ensure_candidate_at(&decode,r->section_index,r->offset,max_cpu,&c,diagnostics) ||
+          !c || c->byte_count!=r->size) goto fail;
+      for(uint32_t k=0;k<r->size;k++) if(accepted_bytes[r->section_index][r->offset+k]) goto fail;
+      accepted_start[r->section_index][r->offset]=1;
+      memset(accepted_bytes[r->section_index]+r->offset,1,r->size);
+    }
+    for(size_t n=0;n<definitions->label_count;n++) {
+      const M68kLabelRequest *r=&definitions->labels[n];
+      if(r->section_index>=decode.section_count || r->offset>decode.sections[r->section_index].size ||
+          label_lookup_create_label(&label_lookup,r->section_index,r->offset,r->confidence)) goto fail;
+      if(r->offset<decode.sections[r->section_index].size && accepted_bytes[r->section_index][r->offset] &&
+          !accepted_start[r->section_index][r->offset]) goto fail;
+    }
+    /* The current runtime map is a projection of explicit range facts. A
+     * later enlargement updates its existing slot; rejected copies retain
+     * their distinct diagnostic kind and never become executable mappings. */
+    for(size_t n=0;n<facts.fact_count;n++) {
+      const M68kFact *f=&facts.facts[n];
+      if(f->kind!=M68K_FACT_RUNTIME_ADDRESS_RANGE || !f->has_runtime_address || !f->size)continue;
+      size_t k=0;
+      for(;k<runtime_addresses.count;k++) {
+        M68kRuntimeAddressRange *r=&runtime_addresses.ranges[k];
+        if(r->section_index==f->section_index && r->source_offset==f->offset && r->runtime_address==f->runtime_address) {
+          if(f->size>r->size)r->size=f->size;
+          if(f->confidence>r->confidence)r->confidence=f->confidence;
+          break;
+        }
+      }
+      if(k==runtime_addresses.count && runtime_address_space_append_range(&runtime_addresses,
+          f->section_index,f->offset,f->runtime_address,f->size,f->runtime_kind,f->confidence))goto fail;
+    }
+    if(relocation_lookup_build(&relocation_lookup,&decode,&facts,workflow.arena))goto fail;
+    out_profile->accepted_instructions=(uint32_t)definitions->span_count;
+    out_profile->data_spans=facts.data_span_count;
+    goto definitions_ready;
+  }
   fail_stage = "fact seeding";
   if (seed_facts_from_object(object, policy, &facts, &label_lookup, &queue, &runtime_addresses,
       out_profile) != 0) goto fail;
@@ -11865,6 +11918,24 @@ static int facts_v2_collect_profile_internal(const M68kObject *object, const M68
       out_profile->interior_conflicts_unresolved;
   }
   out_profile->queue_iterations = (uint32_t)queue.cursor;
+definitions_ready:
+  if(definitions && definitions->capture) {
+    size_t count=0;
+    for(size_t n=0;n<decode.section_count;n++) for(size_t k=0;k<decode.sections[n].candidate_count;k++)
+      if(accepted_start[n][decode.sections[n].candidates[k].offset]) count++;
+    M68kDefinitionSpan *spans=calloc(count?count:1,sizeof(*spans));
+    M68kLabelRequest *labels=calloc(label_lookup.point_count?label_lookup.point_count:1,sizeof(*labels));
+    if(!spans || !labels) {free(spans);free(labels);goto fail;}
+    size_t j=0;
+    for(size_t n=0;n<decode.section_count;n++) for(size_t k=0;k<decode.sections[n].candidate_count;k++) {
+      const M68kDecodeCandidate *c=&decode.sections[n].candidates[k];
+      if(accepted_start[n][c->offset]) spans[j++]=(M68kDefinitionSpan){(uint32_t)n,c->offset,c->byte_count};
+    }
+    for(size_t n=0;n<label_lookup.point_count;n++) labels[n]=(M68kLabelRequest){label_lookup.points[n].section_index,
+      label_lookup.points[n].offset,label_lookup.points[n].confidence};
+    int status=definitions->capture(&facts,spans,count,labels,label_lookup.point_count,definitions->user);
+    free(spans);free(labels);if(status) goto fail;
+  }
   /* No later source-analysis or rendering stage consults reachability queue
    * state.  Release its trace variants before those independently large
    * products are built. */
@@ -12226,13 +12297,13 @@ fail:
 int m68k_facts_v2_collect_profile(const M68kObject *object, const M68kAnalysisPolicy *policy,
     M68kFactsV2Profile *out_profile, M68kDiagSink diagnostics) {
   return facts_v2_collect_profile_internal(object, policy, out_profile, 0, 0, 1, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL,
-    NULL, NULL, diagnostics);
+    NULL, NULL, diagnostics, NULL);
 }
 
 int m68k_facts_v2_collect_direct_rebuild_profile(const M68kObject *object, const M68kAnalysisPolicy *policy,
     M68kFactsV2Profile *out_profile, M68kDiagSink diagnostics) {
   return facts_v2_collect_profile_internal(object, policy, out_profile, 0, 0, 1, 0, 1, NULL, NULL, NULL, NULL, NULL, NULL,
-    NULL, NULL, diagnostics);
+    NULL, NULL, diagnostics, NULL);
 }
 
 int m68k_facts_v2_render_asm_source_alloc(const M68kObject *object, const M68kAnalysisPolicy *policy,
@@ -12242,7 +12313,7 @@ int m68k_facts_v2_render_asm_source_alloc(const M68kObject *object, const M68kAn
   if (out_source == NULL) return -1;
   *out_source = NULL;
   return facts_v2_collect_profile_internal(object, policy, profile, 1, 1, 1, 1, 0, out_source, NULL, NULL, NULL, NULL, NULL,
-    NULL, NULL, diagnostics);
+    NULL, NULL, diagnostics, NULL);
 }
 
 int m68k_facts_v2_render_asm_source_analysis_profile_alloc(const M68kObject *object,
@@ -12254,7 +12325,7 @@ int m68k_facts_v2_render_asm_source_analysis_profile_alloc(const M68kObject *obj
   *out_source = NULL;
   memset(out_source_analysis, 0, sizeof(*out_source_analysis));
   return facts_v2_collect_profile_internal(object, policy, profile, 1, 1, 1, fail_on_refused != 0U, 0,
-    out_source, out_source_analysis, NULL, NULL, NULL, NULL, NULL, NULL, diagnostics);
+    out_source, out_source_analysis, NULL, NULL, NULL, NULL, NULL, NULL, diagnostics, NULL);
 }
 
 int m68k_facts_v2_render_asm_source_plan_analysis_profile_alloc(const M68kObject *object,
@@ -12278,7 +12349,7 @@ int m68k_facts_v2_render_asm_source_plan_analysis_profile_evidence_alloc(const M
   m68k_render_plan_init(out_source_plan);
   if (out_render_evidence != NULL && m68k_ir_render_evidence_create(out_render_evidence) != 0) return -1;
   result = facts_v2_collect_profile_internal(object, policy, profile, 1, 1, 1, fail_on_refused != 0U, 0,
-    out_source, out_source_analysis, out_source_plan, out_render_evidence, NULL, NULL, NULL, NULL, diagnostics);
+    out_source, out_source_analysis, out_source_plan, out_render_evidence, NULL, NULL, NULL, NULL, diagnostics, NULL);
   if (result != 0 && out_render_evidence != NULL) m68k_ir_render_evidence_destroy(out_render_evidence);
   return result;
 }
@@ -12295,7 +12366,7 @@ int m68k_facts_v2_collect_semantic_render_layout_profile_alloc(const M68kObject 
   m68k_render_plan_init(out_layout);
   if (out_render_evidence != NULL && m68k_ir_render_evidence_create(out_render_evidence) != 0) return -1;
   result = facts_v2_collect_profile_internal(object, policy, profile, 1, 0, 1, fail_on_refused != 0U, 0,
-    NULL, out_source_analysis, out_layout, out_render_evidence, NULL, NULL, NULL, NULL, diagnostics);
+    NULL, out_source_analysis, out_layout, out_render_evidence, NULL, NULL, NULL, NULL, diagnostics, NULL);
   if (result != 0 && out_render_evidence != NULL) m68k_ir_render_evidence_destroy(out_render_evidence);
   return result;
 }
@@ -12315,7 +12386,7 @@ int m68k_facts_v2_visit_asm_source_rows_with_analysis_profile(const M68kObject *
     uint8_t fail_on_refused, M68kDiagSink diagnostics) {
   if (row_sink == NULL || out_profile == NULL || out_source_analysis == NULL) return -1;
   return facts_v2_collect_profile_internal(object, policy, out_profile, 1, 1, 1, fail_on_refused != 0U, 0,
-    NULL, out_source_analysis, NULL, NULL, row_sink, row_sink_user, analysis_sink, analysis_sink_user, diagnostics);
+    NULL, out_source_analysis, NULL, NULL, row_sink, row_sink_user, analysis_sink, analysis_sink_user, diagnostics, NULL);
 }
 
 int m68k_facts_v2_collect_source_analysis_profile(const M68kObject *object,
@@ -12326,9 +12397,21 @@ int m68k_facts_v2_collect_source_analysis_profile(const M68kObject *object,
   if (out_source_analysis == NULL) return -1;
   memset(out_source_analysis, 0, sizeof(*out_source_analysis));
   return facts_v2_collect_profile_internal(object, policy, profile, 0, 0, 0, 0, 0, NULL,
-    out_source_analysis, NULL, NULL, NULL, NULL, NULL, NULL, diagnostics);
+    out_source_analysis, NULL, NULL, NULL, NULL, NULL, NULL, diagnostics, NULL);
 }
 
 void m68k_facts_v2_free_text(char *text) {
   free(text);
+}
+
+int m68k_facts_v2_definition_plan_alloc(const M68kObject *object,const M68kAnalysisPolicy *policy,
+    M68kRenderPlan *plan,M68kFactsV2Profile *profile,M68kSourceAnalysisIR *analysis,
+    M68kRenderEvidenceIR *evidence,const M68kDefinitionIO *definitions,M68kDiagSink diagnostics) {
+  if(!definitions || (!definitions->facts && !definitions->capture)) return -1;
+  memset(analysis,0,sizeof(*analysis));m68k_render_plan_init(plan);
+  if(m68k_ir_render_evidence_create(evidence)) return -1;
+  int status=facts_v2_collect_profile_internal(object,policy,profile,1,1,1,1,0,NULL,analysis,plan,evidence,
+    NULL,NULL,NULL,NULL,diagnostics,definitions);
+  if(status)m68k_ir_render_evidence_destroy(evidence);
+  return status;
 }

@@ -8,6 +8,26 @@
 #include "m68k_source_export.h"
 
 #include <stdint.h>
+#include "m68k_fact_ir.h"
+
+/* Opt-in review prototype: explicit current definitions, not a native cache.
+ * No bytes, render rows, queue state or pointers survive serialization. */
+typedef struct M68kDefinitionSpan {
+  uint32_t section_index, offset, size;
+} M68kDefinitionSpan;
+typedef int (*M68kDefinitionSink)(const M68kFactIR *, const M68kDefinitionSpan *, size_t,
+  const M68kLabelRequest *, size_t, void *);
+typedef struct M68kDefinitionIO {
+  const M68kFactIR *facts;
+  const M68kDefinitionSpan *spans;
+  size_t span_count;
+  const M68kLabelRequest *labels;
+  size_t label_count;
+  M68kDefinitionSink capture;
+  void *user;
+} M68kDefinitionIO;
+
+
 
 #define M68K_FACTS_V2_RELOCATION_FAILURE_NONE 0U
 #define M68K_FACTS_V2_RELOCATION_FAILURE_INVALID_FIXUP 1U
@@ -245,5 +265,9 @@ int m68k_facts_v2_collect_source_analysis_profile(const M68kObject *object,
   const M68kAnalysisPolicy *policy, M68kFactsV2Profile *out_profile,
   M68kSourceAnalysisIR *out_source_analysis, M68kDiagSink diagnostics);
 void m68k_facts_v2_free_text(char *text);
+
+int m68k_facts_v2_definition_plan_alloc(const M68kObject *, const M68kAnalysisPolicy *,
+  M68kRenderPlan *, M68kFactsV2Profile *, M68kSourceAnalysisIR *, M68kRenderEvidenceIR *,
+  const M68kDefinitionIO *, M68kDiagSink);
 
 #endif
