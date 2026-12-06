@@ -142,7 +142,6 @@ class IO(C.Structure):
         ("label_count", SIZE),
         ("capture", Sink),
         ("user", C.c_void_p),
-        ("source_selection_capture", SelectionSink),
     ]
 
 
@@ -265,7 +264,13 @@ def open_artifact(
     authenticated = validate(document, original)
     authenticated_at = time.perf_counter()
     dll = cb._platform_file_dll(ROOT)
-    function = dll.platform_file_definition_checkpoint_raw_path_create
+    if capture_source_selections:
+        try:
+            function = dll.platform_file_definition_checkpoint_with_selection_sink_raw_path_create
+        except AttributeError as exc:
+            raise ValueError("native backend lacks source-selection capture") from exc
+    else:
+        function = dll.platform_file_definition_checkpoint_raw_path_create
     function.argtypes = [
         C.c_char_p,
         C.c_char_p,
@@ -278,6 +283,8 @@ def open_artifact(
         C.POINTER(C.c_void_p),
         C.POINTER(IO),
     ]
+    if capture_source_selections:
+        function.argtypes = [*function.argtypes, SelectionSink]
     function.restype = C.c_int
     captured = {}
     selection_json = None
@@ -376,10 +383,7 @@ def open_artifact(
         metadata = Path(tmp) / "metadata.json"
         metadata.write_bytes(canonical(document["policy"]))
         context = document["context"]
-        io.source_selection_capture = (
-            save_selection if capture_source_selections else SelectionSink()
-        )
-        status = function(
+        parameters = [
             context["platform"].encode(),
             str(snapshot).encode(),
             context["entry_address"],
@@ -390,7 +394,10 @@ def open_artifact(
             C.byref(handle),
             C.byref(error),
             C.byref(io),
-        )
+        ]
+        if capture_source_selections:
+            parameters.append(save_selection)
+        status = function(*parameters)
     if error.value:
         message = C.string_at(error).decode()
         dll.platform_file_free_text(error)

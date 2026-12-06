@@ -27,7 +27,6 @@ typedef struct M68kDefinitionIO {
   size_t label_count;
   M68kDefinitionSink capture;
   void *user;
-  M68kDefinitionSourceSelectionSink source_selection_capture;
 } M68kDefinitionIO;
 
 
@@ -272,5 +271,11 @@ void m68k_facts_v2_free_text(char *text);
 int m68k_facts_v2_definition_plan_alloc(const M68kObject *, const M68kAnalysisPolicy *,
   M68kRenderPlan *, M68kFactsV2Profile *, M68kSourceAnalysisIR *, M68kRenderEvidenceIR *,
   const M68kDefinitionIO *, M68kDiagSink);
+
+
+/* Review-only admission capture; the original IO layout/entry point is stable. */
+int m68k_facts_v2_definition_plan_with_selection_sink_alloc(const M68kObject *, const M68kAnalysisPolicy *,
+  M68kRenderPlan *, M68kFactsV2Profile *, M68kSourceAnalysisIR *, M68kRenderEvidenceIR *,
+  const M68kDefinitionIO *, M68kDefinitionSourceSelectionSink, M68kDiagSink);
 
 #endif

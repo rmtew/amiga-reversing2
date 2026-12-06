@@ -428,7 +428,9 @@ def test_view_refuses_retained_width_not_supported_by_original(example, tmp_path
         view.query(0)
 
 
-def test_source_selection_probe_observes_admitted_statements_not_generated_rows(example):
+def test_source_selection_probe_observes_admitted_statements_not_generated_rows(
+    example,
+):
     original, document, expected = example
     artifact, captured, _ = dc.open_artifact(
         document, original, capture_source_selections=True
@@ -586,3 +588,33 @@ def test_source_selection_serializer_refuses_missing_owner_or_relocation():
         output = C.c_void_p()
         assert fn(C.byref(selection), C.byref(output)) != 0
         assert not output.value
+
+
+def test_legacy_definition_entry_does_not_read_a_source_capture_tail(
+    example, monkeypatch
+):
+
+    original, document, expected = example
+    calls = []
+
+    @dc.SelectionSink
+    def unexpected(_selection, _user):
+        calls.append(True)
+        return 0
+
+    class OversizedIO(dc.IO):
+        _fields_ = [("unexpected_tail", dc.SelectionSink)]
+
+        def __init__(self):
+            super().__init__()
+            self.unexpected_tail = unexpected
+
+    assert len(dc.IO._fields_) == 7
+    monkeypatch.setattr(dc, "IO", OversizedIO)
+    artifact, captured, _ = dc.open_artifact(document, original)
+    try:
+        assert not calls
+        assert "source_selections" not in captured
+        assert artifact.source_package_payload() == expected
+    finally:
+        artifact.close()

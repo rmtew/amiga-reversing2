@@ -14011,10 +14011,10 @@ fail:
   return listing_artifact_set_error(out_error, &diagnostics, "listing artifact create failed");
 }
 
-int platform_file_definition_checkpoint_raw_path_create(const char *platform_name, const char *path,
+static int definition_checkpoint_raw_path_create_internal(const char *platform_name, const char *path,
     uint32_t entry_address, uint32_t has_runtime_load_address, uint32_t runtime_load_address,
     const char *metadata_path, const char *include_dir, PlatformFileListingArtifact **out_artifact,
-    char **out_error, const M68kDefinitionIO *definitions) {
+    char **out_error, const M68kDefinitionIO *definitions, M68kDefinitionSourceSelectionSink source_selection_capture) {
   M68kDiagList diagnostics = {0};
   PlatformFileListingArtifact *artifact = NULL;
   (void)include_dir;
@@ -14037,8 +14037,8 @@ int platform_file_definition_checkpoint_raw_path_create(const char *platform_nam
     goto fail;
   enrich_policy_pointer_targets_from_object_local(&artifact->policy, &artifact->object);
   if (!validate_effective_policy_against_object_local(&diagnostics, &artifact->object, &artifact->policy)) goto fail;
-  if(m68k_facts_v2_definition_plan_alloc(&artifact->object,&artifact->policy,&artifact->source_plan,
-      &artifact->profile,&artifact->source_analysis,&artifact->render_evidence,definitions,m68k_diag_sink(&diagnostics))) goto fail;
+  if(m68k_facts_v2_definition_plan_with_selection_sink_alloc(&artifact->object,&artifact->policy,&artifact->source_plan,
+      &artifact->profile,&artifact->source_analysis,&artifact->render_evidence,definitions,source_selection_capture,m68k_diag_sink(&diagnostics))) goto fail;
   artifact->render_evidence_live=1;
   if(listing_artifact_index_runtime_views(artifact)) goto fail;
   if(source_file_listing_row_index_from_render_plan(NULL,&artifact->source_plan,artifact->object.platform_backend_kind,
@@ -14051,6 +14051,22 @@ int platform_file_definition_checkpoint_raw_path_create(const char *platform_nam
 fail:
   platform_file_facts_v2_listing_artifact_destroy(artifact);
   return listing_artifact_set_error(out_error, &diagnostics, "listing artifact create failed");
+}
+
+int platform_file_definition_checkpoint_raw_path_create(const char *platform_name, const char *path,
+    uint32_t entry_address, uint32_t has_runtime_load_address, uint32_t runtime_load_address,
+    const char *metadata_path, const char *include_dir, PlatformFileListingArtifact **out_artifact,
+    char **out_error, const M68kDefinitionIO *definitions) {
+  return definition_checkpoint_raw_path_create_internal(platform_name,path,entry_address,has_runtime_load_address,
+    runtime_load_address,metadata_path,include_dir,out_artifact,out_error,definitions,NULL);
+}
+
+int platform_file_definition_checkpoint_with_selection_sink_raw_path_create(const char *platform_name, const char *path,
+    uint32_t entry_address, uint32_t has_runtime_load_address, uint32_t runtime_load_address,
+    const char *metadata_path, const char *include_dir, PlatformFileListingArtifact **out_artifact,
+    char **out_error, const M68kDefinitionIO *definitions, PlatformFileDefinitionSelectionSink source_selection_capture) {
+  return definition_checkpoint_raw_path_create_internal(platform_name,path,entry_address,has_runtime_load_address,
+    runtime_load_address,metadata_path,include_dir,out_artifact,out_error,definitions,source_selection_capture);
 }
 
 int platform_file_facts_v2_listing_artifact_flat_m68k_buffer_create(
