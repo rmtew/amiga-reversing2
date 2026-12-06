@@ -17,6 +17,32 @@ typedef struct M68kRenderEvidenceIR M68kRenderEvidenceIR;
 typedef struct M68kSourceAnalysisIR M68kSourceAnalysisIR;
 typedef struct M68kRenderIRPreview M68kRenderIRPreview;
 
+typedef enum M68kRenderSourceSelectionKind {
+  M68K_SOURCE_SELECTION_INSTRUCTION = 1,
+  M68K_SOURCE_SELECTION_PLATFORM_OPCODE = 2,
+  M68K_SOURCE_SELECTION_RELOCATION_ANCHOR = 3,
+  M68K_SOURCE_SELECTION_RELOCATION = 4,
+  M68K_SOURCE_SELECTION_STRUCTURED_DATA = 5,
+  M68K_SOURCE_SELECTION_STRING = 6,
+  M68K_SOURCE_SELECTION_BYTES = 7,
+  M68K_SOURCE_SELECTION_RESERVE = 8
+} M68kRenderSourceSelectionKind;
+
+/* An admitted statement boundary, not a generated row or byte payload.
+ * Borrowed source/semantic context is valid only during the callback. No
+ * pointer, arena identity, source text or payload is a checkpoint field. */
+typedef struct M68kRenderSourceSelection {
+  uint32_t section_index, source_offset, source_size;
+  uint8_t kind;
+  const M68kAnalysisStructuredDataItem *structured_owner;
+  const M68kFact *relocation;
+  const M68kDecodeSectionIR *source_section;
+  const M68kRenderPlannedInstruction *instruction;
+} M68kRenderSourceSelection;
+/* Admission-only semantic record; not a complete export checkpoint. */
+int m68k_render_source_selection_json_alloc(const M68kRenderSourceSelection *selection, char **out_json);
+typedef int (*M68kRenderSourceSelectionSink)(const M68kRenderSourceSelection *, void *);
+
 typedef int (*M68kRenderIRPreparedSink)(M68kRenderIRPreview *preview, void *user);
 
 struct M68kRenderIRPreview {
@@ -85,6 +111,9 @@ struct M68kRenderIRPreview {
   uint8_t collect_asm_source_hash;
   uint8_t asm_source_allocation_failed;
   uint32_t planned_evidence_next_order;
+  M68kRenderSourceSelectionSink source_selection_sink;
+  void *source_selection_sink_user;
+  const M68kDecodeIR *source_selection_decode;
 };
 
 /* Portable instruction definitions retain accepted operand/reference spelling,
@@ -266,6 +295,8 @@ void m68k_render_ir_preview_init(M68kRenderIRPreview *preview);
 void m68k_render_ir_preview_destroy(M68kRenderIRPreview *preview);
 void m68k_render_ir_preview_set_transient_row_sink(M68kRenderIRPreview *preview,
   M68kRenderTransientRowSink sink, void *user);
+void m68k_render_ir_preview_set_source_selection_sink(M68kRenderIRPreview *preview,
+  M68kRenderSourceSelectionSink sink, void *user);
 void m68k_render_ir_preview_set_prepared_sink(M68kRenderIRPreview *preview,
   M68kRenderIRPreparedSink sink, void *user);
 int candidate_calls_a6_lvo(const M68kDecodeCandidate *candidate, int16_t *out_lvo);

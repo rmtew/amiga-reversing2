@@ -426,3 +426,163 @@ def test_view_refuses_retained_width_not_supported_by_original(example, tmp_path
     view = dc.DefinitionView.open(checkpoint, original)
     with pytest.raises(ValueError, match="width.*original decoder"):
         view.query(0)
+
+
+def test_source_selection_probe_observes_admitted_statements_not_generated_rows(example):
+    original, document, expected = example
+    artifact, captured, _ = dc.open_artifact(
+        document, original, capture_source_selections=True
+    )
+    try:
+        assert artifact.source_package_payload() == expected
+        assert all(
+            s["complete_source_definition"] is False
+            for s in captured["source_selections"]
+        )
+        assert all(s["instruction_definition"] for s in captured["source_selections"])
+        assert captured["source_selection_outline"] == [
+            {
+                "section_index": 0,
+                "source_offset": 0,
+                "source_size": 6,
+                "kind": 1,
+                "has_structured_owner": False,
+                "has_relocation": False,
+            },
+            {
+                "section_index": 0,
+                "source_offset": 6,
+                "source_size": 2,
+                "kind": 1,
+                "has_structured_owner": False,
+                "has_relocation": False,
+            },
+        ]
+    finally:
+        artifact.close()
+
+
+@pytest.mark.parametrize("typed", [False, True])
+def test_source_selection_distinguishes_unknown_tail_from_selected_owner(
+    tmp_path, typed
+):
+    original = tmp_path / "tail.bin"
+    original.write_bytes(bytes.fromhex("203c000000014e7501020304"))
+    policy = {}
+    if typed:
+        policy = {
+            "seeded_entities": [
+                {
+                    "hunk": 0,
+                    "addr": 8,
+                    "end": 12,
+                    "name": "payload",
+                    "type": "data",
+                    "unit": "word",
+                    "seed_origin": "manual_analysis",
+                    "review_status": "seeded",
+                    "citation": "fixture-data",
+                }
+            ],
+            "data_block_layouts": [
+                {
+                    "version": 1,
+                    "layout_id": "fixture-words",
+                    "hunk": 0,
+                    "source_start": 8,
+                    "source_end": 12,
+                    "name": "payload",
+                    "default_unit": "word",
+                    "elements": [],
+                    "seed_origin": "manual_analysis",
+                    "review_status": "seeded",
+                    "citation": "fixture-data",
+                }
+            ],
+        }
+    document, initial, _ = dc.migrate(
+        original,
+        policy,
+        member="fixture",
+        source_revision="synthetic",
+        load_address=0,
+        entry_address=0,
+    )
+    try:
+        expected = initial.source_package_payload()
+    finally:
+        initial.close()
+    artifact, captured, _ = dc.open_artifact(
+        document, original, capture_source_selections=True
+    )
+    try:
+        assert artifact.source_package_payload() == expected
+        selections = captured["source_selection_outline"]
+        assert sum(s["source_size"] for s in selections) == original.stat().st_size
+        cursor = 0
+        for selection in selections:
+            assert selection["source_offset"] == cursor
+            cursor += selection["source_size"]
+        tail = [s for s in selections if s["source_offset"] >= 8]
+        assert tail
+        assert all(s["kind"] == (5 if typed else 7) for s in tail)
+        assert all(s["has_structured_owner"] == typed for s in tail)
+        full_tail = [
+            s for s in captured["source_selections"] if s["source_offset"] >= 8
+        ]
+        if typed:
+            assert all(s["selected_owner"]["kind"] == "words" for s in full_tail)
+            assert all("struct_id" not in s["selected_owner"] for s in full_tail)
+        else:
+            assert all("selected_owner" not in s for s in full_tail)
+        forbidden = {
+            "source_text",
+            "data_hex",
+            "source_bytes",
+            "encoded_bytes",
+            "exact_render_value",
+            "value",
+        }
+
+        def check(value):
+            if isinstance(value, dict):
+                assert not forbidden.intersection(value)
+                for child in value.values():
+                    check(child)
+            elif isinstance(value, list):
+                for child in value:
+                    check(child)
+
+        check(captured["source_selections"])
+        # This outline deliberately omits the owner's definition. It is a
+        # producer probe, never a complete or promotable source checkpoint.
+        assert all(
+            set(s)
+            == {
+                "section_index",
+                "source_offset",
+                "source_size",
+                "kind",
+                "has_structured_owner",
+                "has_relocation",
+            }
+            for s in selections
+        )
+    finally:
+        artifact.close()
+
+
+def test_source_selection_serializer_refuses_missing_owner_or_relocation():
+    import ctypes as C
+
+    dll = dc.cb._platform_file_dll(dc.ROOT)
+    fn = dll.m68k_render_source_selection_json_alloc
+    fn.argtypes = [C.POINTER(dc.SourceSelection), C.POINTER(C.c_void_p)]
+    fn.restype = C.c_int
+    for kind in (3, 4, 5):
+        selection = dc.SourceSelection(
+            section_index=0, source_offset=0, source_size=4, kind=kind
+        )
+        output = C.c_void_p()
+        assert fn(C.byref(selection), C.byref(output)) != 0
+        assert not output.value

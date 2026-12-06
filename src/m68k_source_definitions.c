@@ -130,3 +130,184 @@ int m68k_render_instruction_definition_extract(const M68kDecodeSectionIR *sectio
   *definition = result;
   return 1;
 }
+
+#include "json_builder.h"
+
+/* Sparse named records are a schema, never memcpy/native arena images.
+ * Original numeric payloads remain source references; type constants, bounds,
+ * source coordinates and accepted symbol expressions are semantic fields. */
+static int number(JsonBuilder *json, const char *name, uint64_t value) {
+  return !value ? 0 : json_builder_appendf(json, ",\"%s\":%llu", name, (unsigned long long)value);
+}
+static int signed_number(JsonBuilder *json, const char *name, int64_t value) {
+  return !value ? 0 : json_builder_appendf(json, ",\"%s\":%lld", name, (long long)value);
+}
+static int text_field(JsonBuilder *json, const char *name, const char *value, size_t length) {
+  if (!length) return 0;
+  return json_builder_appendf(json, ",\"%s\":", name) || json_builder_append_json_string_len(json, value, length);
+}
+#define DEF_U(object, field) do {if (number(json, #field, (object)->field)) return -1;} while (0)
+#define DEF_S(object, field) do {if (signed_number(json, #field, (object)->field)) return -1;} while (0)
+#define DEF_TEXT(object, field) do {if (text_field(json, #field, (object)->field, strlen((object)->field))) return -1;} while (0)
+
+static int symbol_json(JsonBuilder *json, const M68kSymbolRefIR *symbol) {
+  if (json_builder_append(json, "{\"kind\":") || json_builder_appendf(json, "%u", symbol->kind)) return -1;
+  DEF_U(symbol, has_name); DEF_U(symbol, name_is_generated); DEF_U(symbol, has_symbolic_addend);
+  DEF_U(symbol, name_provenance); DEF_U(symbol, symbolic_addend_provenance);
+  DEF_U(symbol, render_pc_relative_displacement_expr); DEF_U(symbol, force_word_displacement);
+  DEF_U(symbol, pc_relative_displacement_base_offset); DEF_U(symbol, has_symbol);
+  DEF_U(symbol, has_section); DEF_U(symbol, has_section_offset);
+  if (symbol->has_symbol) DEF_U(symbol, symbol_index);
+  if (symbol->has_section) DEF_U(symbol, section_index);
+  if (symbol->has_section_offset) DEF_U(symbol, section_offset);
+  if (symbol->has_name || symbol->has_symbol || symbol->has_section || symbol->has_section_offset ||
+      symbol->has_symbolic_addend) DEF_S(symbol, addend);
+  if (symbol->has_name) DEF_TEXT(symbol, name);
+  if (symbol->has_symbolic_addend) {DEF_S(symbol, symbolic_addend_value); DEF_TEXT(symbol, symbolic_addend_name);}
+  return json_builder_append(json, "}");
+}
+
+static int decorations_json(JsonBuilder *json, const M68kAcceptedOperandDecoration *operands, size_t count) {
+  if (json_builder_append(json, "[")) return -1;
+  for (size_t i = 0U; i < count; ++i) {
+    const M68kAcceptedOperandDecoration *operand = &operands[i];
+    if ((i && json_builder_append(json, ",")) || json_builder_appendf(json,
+        "{\"operand_kind\":%u", operand->operand_kind)) return -1;
+    DEF_U(operand, manual_representation_style_id);
+    if (json_builder_append(json, ",\"symbol_ref\":") || symbol_json(json, &operand->symbol_ref) ||
+        json_builder_append(json, "}")) return -1;
+  }
+  return json_builder_append(json, "]");
+}
+
+static int instruction_definition_json(JsonBuilder *json, const M68kAcceptedInstructionDefinition *definition) {
+  if (json_builder_appendf(json, "{\"source_section_index\":%u,\"source_offset\":%u,\"source_size\":%u,"
+      "\"target_cpu\":%u,\"encoding_operands\":", definition->source_section_index, definition->source_offset,
+      definition->source_size, definition->target_cpu) ||
+      decorations_json(json, definition->encoding_operands, definition->encoding_operand_count) ||
+      json_builder_append(json, ",\"display_operands\":") ||
+      decorations_json(json, definition->display_operands, definition->display_operand_count)) return -1;
+  DEF_TEXT(definition, comment);
+  if (json_builder_append(json, ",\"symbol_accesses\":[")) return -1;
+  for (size_t i = 0U; i < definition->symbol_access_count; ++i) {
+    const M68kRenderPlannedSymbolAccess *access = &definition->symbol_accesses[i];
+    if ((i && json_builder_append(json, ",")) || json_builder_appendf(json, "{\"access_kind\":%u", access->access_kind)) return -1;
+    DEF_U(access, target_section_index); DEF_U(access, target_offset); DEF_U(access, operand_index);
+    DEF_U(access, has_target); DEF_U(access, comment_only); DEF_TEXT(access, symbol_name);
+    if (json_builder_append(json, "}")) return -1;
+  }
+  return json_builder_append(json, "]}");
+}
+
+static const char *data_kind(uint8_t kind) {
+  switch (kind) {
+    case M68K_ANALYSIS_STRUCTURED_DATA_BYTES: return "bytes";
+    case M68K_ANALYSIS_STRUCTURED_DATA_WORDS: return "words";
+    case M68K_ANALYSIS_STRUCTURED_DATA_LONGS: return "longs";
+    case M68K_ANALYSIS_STRUCTURED_DATA_STRING: return "string";
+    default: return NULL;
+  }
+}
+
+static int owner_json(JsonBuilder *json, const M68kAnalysisStructuredDataItem *owner) {
+  const char *kind = data_kind(owner->kind);
+  if (!kind || json_builder_append(json, "{\"kind\":") || json_builder_append_json_string(json, kind)) return -1;
+  DEF_U(owner, has_section_index); DEF_U(owner, section_index); DEF_U(owner, offset); DEF_U(owner, size);
+  DEF_U(owner, is_pointer); DEF_U(owner, has_target);
+  if (owner->has_target) {DEF_U(owner, target_section); DEF_U(owner, target_offset);}
+  DEF_U(owner, has_constant_value);
+  if (owner->has_constant_value) DEF_S(owner, constant_value);
+  DEF_U(owner, metadata_precedence); DEF_U(owner, has_consumer);
+  if (owner->has_consumer) {DEF_U(owner, consumer_section); DEF_U(owner, consumer_offset);}
+  DEF_U(owner, has_index_register);
+  if (owner->has_index_register) {DEF_U(owner, index_register_kind); DEF_U(owner, index_register);}
+  DEF_U(owner, has_target_register);
+  if (owner->has_target_register) {DEF_U(owner, target_register_kind); DEF_U(owner, target_register);}
+  DEF_U(owner, platform_kind_id); DEF_U(owner, platform_field_id);
+  DEF_U(owner, table_conflicted); DEF_U(owner, table_conflict_state);
+  DEF_U(owner, entry_count_proof_id); DEF_U(owner, table_stop_reason_id);
+  DEF_U(owner, has_index_mask_domain);
+  if (owner->has_index_mask_domain) {DEF_U(owner, index_mask_min); DEF_U(owner, index_mask_max);}
+  DEF_U(owner, has_index_compare_domain);
+  if (owner->has_index_compare_domain) {
+    DEF_U(owner, index_compare_min); DEF_U(owner, index_compare_max); DEF_U(owner, index_domain_branch_mnemonic_id);
+  }
+  DEF_U(owner, has_index_loop_domain);
+  if (owner->has_index_loop_domain) {DEF_U(owner, index_loop_mnemonic_id); DEF_U(owner, index_loop_min); DEF_U(owner, index_loop_max);}
+  DEF_U(owner, semantic_role_flags); DEF_U(owner, pointer_address_domain); DEF_TEXT(owner, pointer_symbol_group);
+  DEF_U(owner, has_source_owner_span);
+  if (owner->has_source_owner_span) {DEF_U(owner, source_owner_start); DEF_U(owner, source_owner_size);}
+  /* Custom type/field IDs and text lengths are disposable interning/index
+   * products. Stable names and source coordinates below carry their meaning. */
+  const char *names[] = {"label", "struct_name", "field_name", "field_type", "c_type", "pointer_struct",
+    "value_domain", "constant_name", "semantic_role", "source_pattern", "comment"};
+  for (uint8_t i = 0U; i < sizeof(names) / sizeof(names[0]); ++i) {
+    size_t length = 0U;
+    const char *value = m68k_analysis_structured_data_item_text(owner, i, &length);
+    if (value && text_field(json, names[i], value, length)) return -1;
+  }
+  const char *table_kind = m68k_analysis_table_kind_name(owner->table_kind_id);
+  const char *base_expression = m68k_analysis_table_base_expression_name(owner->table_base_expression_id);
+  const char *pattern = m68k_analysis_structured_data_source_pattern_name(owner->source_pattern_id);
+  if ((table_kind && text_field(json, "table_kind", table_kind, strlen(table_kind))) ||
+      (base_expression && text_field(json, "table_base_expression", base_expression, strlen(base_expression))) ||
+      (pattern && text_field(json, "source_pattern_kind", pattern, strlen(pattern)))) return -1;
+  return json_builder_append(json, "}");
+}
+
+static int relocation_json(JsonBuilder *json, const M68kFact *fact) {
+  if (json_builder_appendf(json, "{\"kind\":%u", fact->kind)) return -1;
+  DEF_U(fact, confidence); DEF_U(fact, section_index); DEF_U(fact, offset); DEF_U(fact, reason);
+  DEF_U(fact, code_start_evidence_kind); DEF_U(fact, has_runtime_address); DEF_U(fact, has_sink_address);
+  DEF_U(fact, runtime_kind); DEF_U(fact, runtime_address); DEF_U(fact, sink_address);
+  DEF_U(fact, source_section_index); DEF_U(fact, source_offset); DEF_U(fact, target_section_index);
+  DEF_U(fact, target_offset); DEF_S(fact, target_addend); DEF_U(fact, size);
+  DEF_U(fact, platform_record_kind); DEF_U(fact, anchor_kind);
+  return json_builder_append(json, "}");
+}
+#undef DEF_U
+#undef DEF_S
+#undef DEF_TEXT
+
+int m68k_render_source_selection_json_alloc(const M68kRenderSourceSelection *selection, char **out_json) {
+  if (!out_json) return -1;
+  *out_json = NULL;
+  if (!selection || !selection->source_size || selection->kind < M68K_SOURCE_SELECTION_INSTRUCTION ||
+      selection->kind > M68K_SOURCE_SELECTION_RESERVE ||
+      (selection->kind == M68K_SOURCE_SELECTION_STRUCTURED_DATA && (!selection->structured_owner ||
+       selection->structured_owner->offset != selection->source_offset ||
+       selection->structured_owner->size != selection->source_size ||
+       (selection->structured_owner->has_section_index &&
+        selection->structured_owner->section_index != selection->section_index))) ||
+      ((selection->kind == M68K_SOURCE_SELECTION_RELOCATION_ANCHOR ||
+        selection->kind == M68K_SOURCE_SELECTION_RELOCATION) && (!selection->relocation ||
+       selection->relocation->section_index != selection->section_index ||
+       selection->relocation->offset != selection->source_offset ||
+       selection->relocation->size != selection->source_size))) return -1;
+  const char *kinds[] = {"", "instruction", "platform_opcode", "relocation_anchor", "relocation",
+    "structured_data", "string", "bytes", "reserve"};
+  JsonBuilder builder = {0};
+  JsonBuilder *json = &builder;
+  if (json_builder_create(json) || json_builder_appendf(json,
+      "{\"schema\":\"restore-source-selection-review-v1\",\"complete_source_definition\":false,"
+      "\"kind\":\"%s\",\"section_index\":%u,\"source_offset\":%u,\"source_size\":%u",
+      kinds[selection->kind], selection->section_index, selection->source_offset, selection->source_size)) goto failed;
+  if (selection->structured_owner && (json_builder_append(json,
+      selection->kind == M68K_SOURCE_SELECTION_STRUCTURED_DATA ? ",\"selected_owner\":" : ",\"fragment_context_owner\":") ||
+      owner_json(json, selection->structured_owner))) goto failed;
+  if (selection->relocation && (json_builder_append(json, ",\"relocation\":") || relocation_json(json, selection->relocation))) goto failed;
+  if (selection->kind == M68K_SOURCE_SELECTION_INSTRUCTION) {
+    M68kAcceptedInstructionDefinition definition;
+    if (selection->instruction && selection->source_section &&
+        m68k_render_instruction_definition_extract(selection->source_section, selection->instruction, &definition)) {
+      if (json_builder_append(json, ",\"instruction_definition\":") || instruction_definition_json(json, &definition)) goto failed;
+    } else if (json_builder_append(json, ",\"instruction_definition\":null,\"unsupported\":\"instruction_definition_not_lossless\"")) goto failed;
+  }
+  if (json_builder_append(json, "}")) goto failed;
+  *out_json = json_builder_build(json);
+  json_builder_destroy(json);
+  return *out_json ? 0 : -1;
+failed:
+  json_builder_destroy(json);
+  return -1;
+}

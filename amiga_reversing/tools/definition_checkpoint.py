@@ -117,6 +117,22 @@ Sink = C.CFUNCTYPE(
 )
 
 
+class SourceSelection(C.Structure):
+    _fields_ = [
+        ("section_index", U32),
+        ("source_offset", U32),
+        ("source_size", U32),
+        ("kind", U8),
+        ("structured_owner", C.c_void_p),
+        ("relocation", C.c_void_p),
+        ("source_section", C.c_void_p),
+        ("instruction", C.c_void_p),
+    ]
+
+
+SelectionSink = C.CFUNCTYPE(C.c_int, C.POINTER(SourceSelection), C.c_void_p)
+
+
 class IO(C.Structure):
     _fields_ = [
         ("facts", C.POINTER(Facts)),
@@ -126,6 +142,7 @@ class IO(C.Structure):
         ("label_count", SIZE),
         ("capture", Sink),
         ("user", C.c_void_p),
+        ("source_selection_capture", SelectionSink),
     ]
 
 
@@ -240,7 +257,9 @@ def validate(document, original, *, expected_revision=None):
     return raw
 
 
-def open_artifact(document, original, *, capture=False):
+def open_artifact(
+    document, original, *, capture=False, capture_source_selections=False
+):
     """Only direct native policy parsing; no target, history, server or package input."""
     opened_at = time.perf_counter()
     authenticated = validate(document, original)
@@ -261,6 +280,48 @@ def open_artifact(document, original, *, capture=False):
     ]
     function.restype = C.c_int
     captured = {}
+    selection_json = None
+    if capture_source_selections:
+        try:
+            selection_json = dll.m68k_render_source_selection_json_alloc
+        except AttributeError as exc:
+            raise ValueError("native backend lacks source-selection capture") from exc
+        selection_json.argtypes = [C.POINTER(SourceSelection), C.POINTER(C.c_void_p)]
+        selection_json.restype = C.c_int
+
+    @SelectionSink
+    def save_selection(selection, _user):
+        try:
+            value = selection.contents
+            output = C.c_void_p()
+            try:
+                if selection_json(selection, C.byref(output)) or not output.value:
+                    raise ValueError("source selection serialization refused")
+                captured.setdefault("source_selections", []).append(
+                    json.loads(C.string_at(output.value))
+                )
+            finally:
+                if output.value:
+                    dll.platform_file_free_text(output)
+            captured.setdefault("source_selection_outline", []).append(
+                {
+                    name: int(getattr(value, name))
+                    for name in (
+                        "section_index",
+                        "source_offset",
+                        "source_size",
+                        "kind",
+                    )
+                }
+                | {
+                    "has_structured_owner": bool(value.structured_owner),
+                    "has_relocation": bool(value.relocation),
+                }
+            )
+            return 0
+        except Exception as exc:
+            captured["source_selection_error"] = str(exc)
+            return -1
 
     @Sink
     def save(facts, spans, count, labels, label_count, _user):
@@ -315,6 +376,9 @@ def open_artifact(document, original, *, capture=False):
         metadata = Path(tmp) / "metadata.json"
         metadata.write_bytes(canonical(document["policy"]))
         context = document["context"]
+        io.source_selection_capture = (
+            save_selection if capture_source_selections else SelectionSink()
+        )
         status = function(
             context["platform"].encode(),
             str(snapshot).encode(),

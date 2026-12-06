@@ -12113,6 +12113,9 @@ source_analysis_projection:
   out_profile->labels_referenced = (uint32_t)facts.label_request_count;
   start = clock();
   fail_stage = "render preview build";
+  if (definitions && definitions->source_selection_capture)
+    m68k_render_ir_preview_set_source_selection_sink(render_preview, definitions->source_selection_capture,
+      definitions->user);
   if (m68k_render_ir_preview_emit_prepared(object, &decode, &render_lookup, policy, accepted_start, accepted_bytes,
       render_text_preview, render_asm_source, collect_asm_source_text, out_asm_source != NULL, render_preview,
       source_analysis) != 0) {

@@ -98,6 +98,25 @@ static void hash_statement(M68kRenderIRPreview *preview, uint8_t kind, size_t se
   preview->structural_hash = hash_step(preview->structural_hash, aux);
 }
 
+static int report_source_selection(M68kRenderIRPreview *preview, uint8_t kind, size_t section_index,
+    uint32_t offset, uint32_t size, const M68kAnalysisStructuredDataItem *owner, const M68kFact *relocation) {
+  if (!preview->source_selection_sink) return 1;
+  if (section_index > UINT32_MAX || !size) return 0;
+  M68kRenderSourceSelection selection = {(uint32_t)section_index, offset, size, kind, owner, relocation, NULL, NULL};
+  if (preview->source_selection_decode) for (size_t i = 0U; i < preview->source_selection_decode->section_count; ++i)
+    if (preview->source_selection_decode->sections[i].section_index == section_index) {
+      selection.source_section = &preview->source_selection_decode->sections[i];
+      break;
+    }
+  if (kind == M68K_SOURCE_SELECTION_INSTRUCTION)
+    selection.instruction = m68k_render_plan_find_instruction(&preview->asm_source_plan, (uint32_t)section_index, offset);
+  if (preview->source_selection_sink(&selection, preview->source_selection_sink_user)) {
+    preview->asm_source_allocation_failed = 1U;
+    return 0;
+  }
+  return 1;
+}
+
 static void render_text_line(M68kRenderIRPreview *preview, char kind, size_t section_index, uint32_t offset,
     uint32_t size, uint32_t aux) {
   char line[96];
@@ -13040,6 +13059,7 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
   if (render_lookup_index_app_accesses(lookup)) return -1;
   lookup->render_in_place_helper_contract=NULL;
   out_preview->platform_backend_kind = object->platform_backend_kind;
+  out_preview->source_selection_decode = out_preview->source_selection_sink ? decode : NULL;
   out_preview->analysis_policy = policy;
   if(policy && policy->selected_memory_layout_id[0]) {
     const M68kMemoryLayoutIR *layout=NULL;
@@ -13210,6 +13230,8 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
             ++out_preview->statement_count;
             ++out_preview->data_statement_count;
             hash_statement(out_preview, 'I', section->section_index, offset, 2U, opcode);
+            if (!report_source_selection(out_preview, M68K_SOURCE_SELECTION_PLATFORM_OPCODE,
+                section->section_index, offset, 2U, NULL, NULL)) goto cleanup;
             if (render_text_preview) render_text_line(out_preview, 'I', section->section_index, offset, 2U, opcode);
             if (render_asm_source) {
               M68kRenderPlanRow *row;
@@ -13231,6 +13253,8 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
         ++out_preview->instruction_statement_count;
         hash_statement(out_preview, 'I', section->section_index, offset, candidate->byte_count,
           candidate->mnemonic_id);
+        if (!report_source_selection(out_preview, M68K_SOURCE_SELECTION_INSTRUCTION, section->section_index,
+            offset, candidate->byte_count, NULL, NULL)) goto cleanup;
         if (render_text_preview) render_text_line(out_preview, 'I', section->section_index, offset,
           candidate->byte_count, candidate->mnemonic_id);
         if (render_asm_source) {
@@ -13257,6 +13281,8 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
             !accepted_byte_at(section, accepted_bytes[section_index], offset)) {
           ++out_preview->statement_count;
           ++out_preview->data_statement_count;
+          if (!report_source_selection(out_preview, M68K_SOURCE_SELECTION_RELOCATION_ANCHOR,
+              section->section_index, offset, anchor->size, NULL, anchor)) goto cleanup;
           hash_statement(out_preview, 'A', section->section_index, offset, anchor->size,
             (uint32_t)anchor->target_section_index ^ anchor->target_offset);
           if (render_text_preview) render_text_line(out_preview, 'A', section->section_index, offset,
@@ -13278,6 +13304,8 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
             !accepted_byte_at(section, accepted_bytes[section_index], offset)) {
           ++out_preview->statement_count;
           ++out_preview->data_statement_count;
+          if (!report_source_selection(out_preview, M68K_SOURCE_SELECTION_RELOCATION,
+              section->section_index, offset, relocation->size, NULL, relocation)) goto cleanup;
           hash_statement(out_preview, 'R', section->section_index, offset, relocation->size,
             (uint32_t)relocation->target_section_index ^ relocation->target_offset);
           if (render_text_preview) render_text_line(out_preview, 'R', section->section_index, offset,
@@ -13310,6 +13338,8 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
           if (structured_item != NULL && structured_item_clear) {
             ++out_preview->statement_count;
             ++out_preview->data_statement_count;
+            if (!report_source_selection(out_preview, M68K_SOURCE_SELECTION_STRUCTURED_DATA,
+                section->section_index, offset, structured_item->size, structured_item, NULL)) goto cleanup;
             hash_statement(out_preview, 'S', section->section_index, offset, structured_item->size,
               structured_item->kind);
             if (render_text_preview) render_text_line(out_preview, 'S', section->section_index, offset,
@@ -13358,6 +13388,8 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
               ++out_preview->statement_count;
               ++out_preview->data_statement_count;
               hash_statement(out_preview, 'D', section->section_index, offset, string_span->size, 0U);
+              if (!report_source_selection(out_preview, M68K_SOURCE_SELECTION_STRING,
+                  section->section_index, offset, string_span->size, NULL, NULL)) goto cleanup;
               if (render_text_preview) render_text_line(out_preview, 'D', section->section_index, offset,
                 string_span->size, 0U);
               if (render_asm_source) {
@@ -13400,6 +13432,9 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
               ++out_preview->statement_count;
               ++out_preview->data_statement_count;
               hash_statement(out_preview, 'D', section->section_index, start, offset - start, 0U);
+              if (!report_source_selection(out_preview, initialized_span ? M68K_SOURCE_SELECTION_BYTES :
+                  M68K_SOURCE_SELECTION_RESERVE, section->section_index, start, offset - start,
+                  structured_item, NULL)) goto cleanup;
               if (render_text_preview) render_text_line(out_preview, 'D', section->section_index, start,
                 offset - start, 0U);
               if (render_asm_source) {
@@ -13499,6 +13534,7 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
   result = 0;
 cleanup:
   out_preview->precomputing_planned_evidence = 0U;
+  out_preview->source_selection_decode = NULL;
   return result;
 }
 
@@ -13514,4 +13550,11 @@ void m68k_render_ir_preview_set_prepared_sink(M68kRenderIRPreview *preview,
   if (preview == NULL) return;
   preview->prepared_sink = sink;
   preview->prepared_sink_user = user;
+}
+
+void m68k_render_ir_preview_set_source_selection_sink(M68kRenderIRPreview *preview,
+    M68kRenderSourceSelectionSink sink, void *user) {
+  if (!preview) return;
+  preview->source_selection_sink = sink;
+  preview->source_selection_sink_user = user;
 }
