@@ -55,6 +55,54 @@ def test_authentication_split_is_fresh_on_reuse_without_changing_inspection(tmp_
         service.reset()
 
 
+def test_opt_in_effective_profile_preserves_catalog_and_has_no_private_paths(tmp_path, monkeypatch):
+    import json
+
+    (_, _, _, call, _), service, built = counted_fixture(tmp_path, monkeypatch)
+    try:
+        plain = call("inspect", source_offset=0)
+        profiled = call("inspect", source_offset=0, profile_effective_metadata=True)
+        for key in ("revision", "row", "context", "commands"):
+            assert profiled[key] == plain[key]
+        assert len(built) == 1
+        before = plain["workflow_profile"]["pre_edit_analysis"][0]
+        after = profiled["workflow_profile"]["pre_edit_analysis"][0]
+        assert before["effective_metadata_profile"] == {}
+        profile = after["effective_metadata_profile"]["main"]
+        names = {row["function"] for row in profile["stages"]}
+        assert {"load_manual_projection", "_apply_manual_seed_projection", "dumps"} <= names
+        assert 0 < len(profile["hottest"]) <= 20
+        assert all(row["cumulative_seconds"] >= row["own_seconds"] >= 0
+                   for row in profile["hottest"])
+        assert str(tmp_path) not in json.dumps(profile)
+        assert after["reused"]
+    finally:
+        service.reset()
+
+
+@pytest.mark.parametrize("change", ["wrong_bytes", "stale_revision", "snapshot_mismatch"])
+def test_profile_cannot_skip_input_revision_or_snapshot_refusal(tmp_path, monkeypatch, change):
+    (_, _, member, call, _), service, built = counted_fixture(tmp_path, monkeypatch)
+    try:
+        call("inspect", source_offset=0)
+        extra = {}
+        if change == "wrong_bytes":
+            data = bytearray(member.read_bytes())
+            data[0] ^= 1
+            member.write_bytes(data)
+        elif change == "stale_revision":
+            extra["expected_revision"] = "0" * 64
+        else:
+            from amiga_reversing.disasm import effective_metadata
+
+            monkeypatch.setattr(effective_metadata, "effective_metadata_text", lambda *a, **kw: "{}")
+        with pytest.raises(ValueError):
+            call("inspect", source_offset=0, profile_effective_metadata=True, **extra)
+        assert len(built) == 1
+    finally:
+        service.reset()
+
+
 def test_inspection_edit_reuses_preimage_and_verified_unchanged_candidate(tmp_path, monkeypatch):
     (_, target, _, call, _), service, built = counted_fixture(tmp_path, monkeypatch)
     try:

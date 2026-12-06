@@ -186,18 +186,47 @@ def verify_journal_snapshots(owner, media_paths):
     return _verify_snapshot_values(owner, values, set(owner.members))
 
 
-def _input_values(owner, member, body, *, authentication_timing=None):
+def _input_values(owner, member, body, *, authentication_timing=None, effective_profiles=None):
     started = time.perf_counter()
     values = owner.analysis_values(member, body)
     if authentication_timing is not None:
         authentication_timing["input_values_seconds"] = time.perf_counter() - started
     if body.get("input_mode", "media") == "member":
         _verify_snapshot_values(owner, values, {owner.owner(member)[0]},
-                                authentication_timing=authentication_timing)
+                                authentication_timing=authentication_timing,
+                                effective_profiles=effective_profiles)
     return values
 
 
-def _verify_snapshot_values(owner, values, selected, *, authentication_timing=None):
+def _profile_effective_metadata(function, root, source, project_root):
+    """Opt-in call profiling, never a cached projection or an admission decision."""
+    import cProfile
+    import pstats
+
+    profiler = cProfile.Profile()
+    text = profiler.runcall(function, root, binary_source=source)
+    stats = pstats.Stats(profiler).stats
+    rows = []
+    for (filename, line, name), (primitive, calls, own, cumulative, _) in stats.items():
+        path = Path(filename)
+        try:
+            module = path.resolve().relative_to(project_root.resolve()).as_posix()
+        except ValueError:
+            module = path.name
+        rows.append(dict(module=module, line=line, function=name, calls=calls,
+                         primitive_calls=primitive, own_seconds=own,
+                         cumulative_seconds=cumulative))
+    rows.sort(key=lambda row: (-row["cumulative_seconds"], row["module"], row["line"]))
+    stages = {"load_target_metadata", "load_manual_projection",
+              "_apply_manual_seed_projection", "_apply_decision_journal_projection",
+              "target_metadata_json_payload", "dumps"}
+    return text, dict(clock="cProfile instrumented call time; cumulative stages can overlap",
+                      stages=[row for row in rows if row["function"] in stages],
+                      hottest=rows[:20])
+
+
+def _verify_snapshot_values(owner, values, selected, *, authentication_timing=None,
+                            effective_profiles=None):
     from amiga_reversing.disasm.decision_journal import read_decision_journal
     from amiga_reversing.disasm.effective_metadata import effective_metadata_text
     from amiga_reversing.disasm.manual_actions import load_manual_projection
@@ -223,7 +252,11 @@ def _verify_snapshot_values(owner, values, selected, *, authentication_timing=No
                     + time.perf_counter() - started
                 )
             started = time.perf_counter()
-            text = effective_metadata_text(owner.root, binary_source=source)
+            if effective_profiles is None:
+                text = effective_metadata_text(owner.root, binary_source=source)
+            else:
+                text, effective_profiles[member] = _profile_effective_metadata(
+                    effective_metadata_text, owner.root, source, owner.project_root)
             if authentication_timing is not None:
                 authentication_timing["effective_metadata_seconds"] = (
                     authentication_timing.get("effective_metadata_seconds", 0.0)
@@ -296,8 +329,10 @@ def _artifact(owner, member, media_paths, *, input_body=None):
         "input_values_seconds", "direct_manual_replay_seconds",
         "direct_decision_read_seconds", "effective_metadata_seconds",
     ), 0.0)
+    effective_profiles = {} if (input_body or {}).get("profile_effective_metadata") is True else None
     values = _input_values(owner, member, input_body or {"media_paths": media_paths},
-                           authentication_timing=authentication_timing)
+                           authentication_timing=authentication_timing,
+                           effective_profiles=effective_profiles)
     source, metadata = owner._analysis_input(member, values)
     authenticated_seconds = time.perf_counter() - started
     authentication_timing["other_authentication_seconds"] = max(
@@ -312,7 +347,8 @@ def _artifact(owner, member, media_paths, *, input_body=None):
 
     artifact = prepare_member_artifact(owner, member, source, metadata, build,
                                       authenticated_seconds=authenticated_seconds,
-                                      authentication_breakdown=authentication_timing)
+                                      authentication_breakdown=authentication_timing,
+                                      effective_metadata_profile=effective_profiles)
     return source, artifact
 
 

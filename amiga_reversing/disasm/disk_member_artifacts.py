@@ -147,6 +147,7 @@ def member_artifact_scope(service, root, body):
 def prepare_member_artifact(
     owner, member, source, metadata, build, *, authenticated_seconds,
     authentication_breakdown=None,
+    effective_metadata_profile=None,
 ):
     scope = _SCOPE.get()
     if scope is None or scope[0] is None:
@@ -170,6 +171,7 @@ def prepare_member_artifact(
             "reused": reused,
             "authentication_seconds": authenticated_seconds,
             "authentication_breakdown": dict(authentication_breakdown or {}),
+            "effective_metadata_profile": dict(effective_metadata_profile or {}),
             "identity_seconds": identity_seconds,
             "native_preparation_seconds": time.perf_counter() - started,
             "artifact_construction_profile": native_profile_for_source(
