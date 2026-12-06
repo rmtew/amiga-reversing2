@@ -36,6 +36,8 @@ def fixture(
     raw_properties=None,
     scalar_long=False,
     labels=(),
+    byte_span=None,
+    compact_seed=False,
 ):
     assembly = (
         code or " lea.l TABLE(pc),a6\n move.w 14(a6),d0\n move.w 18(a6),d1\n rts\n"
@@ -90,6 +92,12 @@ def fixture(
                 {"name": "w" + str(i), "type": "UWORD" if unsigned else "WORD", "offset": i * 2, "size": 2}
                 for i in range(3, 7)
             ] + [{"name": "relative", "type": "ULONG" if unsigned else "LONG", "offset": 14, "size": 4}]
+        if byte_span is not None:
+            fields = [
+                {"name": "first", "type": "WORD", "offset": 0, "size": 2},
+                {"name": "reserved", "type": byte_span, "offset": 2, "size": 6},
+                {"name": "last", "type": "WORD", "offset": 8, "size": 2},
+            ]
         add(
             "target.custom_struct.add",
             {"name": name, "size": record_size, "fields": fields},
@@ -132,6 +140,10 @@ def fixture(
     append_manual_actions(tmp_path, binary_source=source, actions=actions)
     with effective_metadata_file(tmp_path) as path:
         metadata = json.loads(path.read_text())
+    if compact_seed:
+        metadata['seeded_entities'] = [dict(
+            addr=128, end=128 + record_size * count, hunk=0, name='points',
+            type='data', unit='word', struct_name='Point')]
     if raw:
         start, size, unit = raw
         metadata["seeded_entities"].append(
@@ -151,12 +163,12 @@ def fixture(
     if conflict:
         metadata["seeded_entities"].append(
             {
-                "addr": 130,
-                "end": 132,
+                "addr": 136 if byte_span is not None else 130,
+                "end": 138 if byte_span is not None else 132,
                 "hunk": 0,
                 "unit": "word",
                 "struct_name": "Other",
-                "field_name": "y",
+                "field_name": "last" if byte_span is not None else "y",
                 "field_type": "WORD",
                 "seed_origin": "manual_analysis",
                 "review_status": "seeded",

@@ -379,6 +379,16 @@ precedence without inventing a new owner or dropping the inherited facts.
 This is derived analysis over existing record declarations, not another manual
 reference or an inferred array extent from an AND/shift sequence.
 
+An explicitly declared scalar BYTE/UBYTE span may supply its exact bytes in
+that same coverage sweep. Its size does not turn an undeclared gap into a field;
+all leaves, owner boundaries and conflicting interpretations are still checked.
+Existing fixed-array count/index/cursor facts can then name a later row's field
+without replacing the row type or adding an enclosing wrapper. Newly recovered
+cross-row memory transfers must fit their row; address formation has no transfer
+footprint. Existing in-row and compact-array exact-start address anchors keep
+their prior rendering contract. Padded/incomplete records and wider WORD/LONG spans do not
+gain this BYTE-storage rule, and it establishes no loaded-value or lifetime fact.
+
 ## Explicit source-global points in disk members
 
 An independent member's generated or runtime-only global label can use

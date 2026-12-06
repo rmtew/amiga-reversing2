@@ -2432,6 +2432,16 @@ static int static_array_candidate_compare(const void *left, const void *right) {
   return a->struct_id < b->struct_id ? -1 : a->struct_id != b->struct_id;
 }
 
+/* A declared BYTE span is storage coverage, not padding inferred from a gap.
+ * It contributes no pointer, loaded-value or new field interpretation. */
+static int static_array_byte_span_supported(const M68kAnalysisCustomStructField *field) {
+  return field && field->size && field->size != 1U && field->size != 2U && field->size != 4U &&
+    (m68k_ascii_equal_ci(field->type_name, "BYTE") || m68k_ascii_equal_ci(field->type_name, "UBYTE")) &&
+    field->value_kind == M68K_ANALYSIS_STRUCT_FIELD_VALUE_SCALAR &&
+    !field->struct_name[0] && !field->pointer_struct[0] && !field->named_base[0] &&
+    !field->pointer_address_domain && !field->pointer_symbol_group[0];
+}
+
 /* Rendering may expose a record as individual fields. Validate those fields
  * against their declared record coordinates, not against the first leaf's
  * width/type. A presentation choice must not change the array contract. */
@@ -2453,7 +2463,8 @@ static int static_array_leaf_matches(const M68kAnalysisPolicy *policy,
       field = &record->fields[i]; break;
     }
   return field && leaf->size == field->size &&
-    leaf->kind == (field->size == 1U ? M68K_ANALYSIS_STRUCTURED_DATA_BYTES :
+    leaf->kind == (static_array_byte_span_supported(field) ? M68K_ANALYSIS_STRUCTURED_DATA_BYTES :
+      field->size == 1U ? M68K_ANALYSIS_STRUCTURED_DATA_BYTES :
       field->size == 2U ? M68K_ANALYSIS_STRUCTURED_DATA_WORDS : M68K_ANALYSIS_STRUCTURED_DATA_LONGS) &&
     m68k_ascii_equal_ci(leaf->field_type, field->type_name) &&
     leaf->is_pointer == (field->value_kind != M68K_ANALYSIS_STRUCT_FIELD_VALUE_SCALAR) &&
@@ -2474,7 +2485,8 @@ static int static_array_record_supported(const M68kAnalysisCustomStruct *record)
   if (!record || !record->field_count || !record->size || record->size > UINT16_MAX) return 0;
   for (i = 0U; i < record->field_count; ++i) {
     const M68kAnalysisCustomStructField *field = &record->fields[i];
-    if ((field->size != 1U && field->size != 2U && field->size != 4U) ||
+    if (((field->size != 1U && field->size != 2U && field->size != 4U) &&
+         !static_array_byte_span_supported(field)) ||
         field->struct_name[0] || !strcmp(field->type_name, "STRUCT") ||
         (uint64_t)field->offset + field->size > record->size) return 0;
     total += field->size;
@@ -2845,6 +2857,25 @@ static uint16_t lookup_policy_struct_size_by_id(const M68kAnalysisPolicy *policy
   if (custom_struct != NULL)
     return custom_struct->size > UINT16_MAX ? UINT16_MAX : (uint16_t)custom_struct->size;
   return amiga_struct_size_for_struct_id(struct_id);
+}
+
+/* Preserve the older exact-start address-anchor rendering for explicit array
+ * seeds and compact arrays. Only a newly recovered source view needs the new
+ * cross-row footprint check; no extra state or interpretation is retained. */
+static int typed_new_source_array_row_footprint(const M68kAnalysisPolicy *policy,
+    uint16_t struct_id, const M68kRenderTypedProvenance *provenance) {
+  const M68kAnalysisCustomStruct *record = lookup_policy_custom_struct_by_id(policy, struct_id);
+  uint16_t original_count = 0U, original_index = 0U, conflict = AMIGA_OS_STRUCT_ID_NONE;
+  int32_t cursor = 0;
+  if (!record || !provenance || provenance->kind != M68K_PLATFORM_TYPE_PROVENANCE_STATIC_DATA) return 0;
+  for (size_t i = 0U; i < record->field_count; ++i) {
+    if (static_array_byte_span_supported(&record->fields[i])) {
+      uint16_t original = m68k_policy_source_struct_at(policy, provenance->section_index,
+        provenance->offset, &original_count, &original_index, &cursor, &conflict);
+      return original == struct_id && conflict == AMIGA_OS_STRUCT_ID_NONE && !original_count;
+    }
+  }
+  return 0;
 }
 
 static int lookup_policy_resolve_struct_field(const M68kAnalysisPolicy *policy, uint16_t struct_id,
@@ -5886,6 +5917,15 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
         array_element_addend = (int16_t)((int32_t)((uint64_t)array_offset / struct_size) -
           (int32_t)state->addr_regs[base_reg].array_element_index);
         field_displacement = (int16_t)((uint64_t)array_offset % struct_size);
+        /* Naming one row field must not borrow the next row's storage for a
+         * wider memory transfer. Address formation has no transfer footprint. */
+        if (array_element_addend &&
+            platform_operand_memory_access(instruction, operand_index) != M68K_SIM_ACCESS_NONE &&
+            access_size > struct_size - (uint32_t)field_displacement &&
+            typed_new_source_array_row_footprint(lookup->policy, struct_id, provenance))
+          memory_span_known = 0;
+      } else {
+        memory_span_known = 0;
       }
     }
     if (!memory_span_known ||
