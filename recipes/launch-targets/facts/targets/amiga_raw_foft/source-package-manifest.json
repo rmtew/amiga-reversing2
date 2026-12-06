@@ -277,7 +277,7 @@
         "size": 6130,
         "source_offset": 7822,
         "source_row_count": 384,
-        "source_row_id": 2251,
+        "source_row_id": 2287,
         "source_section_index": 0
       },
       {
@@ -295,7 +295,7 @@
         "size": 8900,
         "source_offset": 14330,
         "source_row_count": 557,
-        "source_row_id": 2660,
+        "source_row_id": 2696,
         "source_section_index": 0
       },
       {
@@ -313,7 +313,7 @@
         "size": 1992,
         "source_offset": 5830,
         "source_row_count": 125,
-        "source_row_id": 2125,
+        "source_row_id": 2161,
         "source_section_index": 0
       },
       {
@@ -331,7 +331,7 @@
         "size": 4328,
         "source_offset": 25248,
         "source_row_count": 271,
-        "source_row_id": 3347,
+        "source_row_id": 3383,
         "source_section_index": 0
       },
       {
@@ -349,7 +349,7 @@
         "size": 2016,
         "source_offset": 23230,
         "source_row_count": 127,
-        "source_row_id": 3218,
+        "source_row_id": 3254,
         "source_section_index": 0
       },
       {
@@ -790,11 +790,11 @@
           "music-5"
         ],
         "path": "music-5.s",
-        "sha256": "8bc8b728a753d6ada2b797b779b0199ae05cf5111dea98b15a722e223e212724",
-        "size": 69939
+        "sha256": "42d5619c0adad1857430803b46b08cca2654a3eaa03058bc490edddffc212ec3",
+        "size": 74811
       }
     ],
-    "metadata_hash": "3bcc94919b3dbec024d475c685abddb47edd09a1f6c1935628ef64108f87f99b",
+    "metadata_hash": "5c42421651044f6eae8b3f2e1d3175a4430d3946b920b9234c6c8eea7c41fd1d",
     "policy": {
       "id": "native-evidenced-opaque-v1",
       "minimum_asset_size": 256
@@ -802,7 +802,7 @@
     "schema": "amiga-reversing-source-package-v1",
     "source": "main.s",
     "target": "amiga_raw_foft",
-    "target_identity_sha256": "58ab02acac5cf579f5395fb85ad7923933a3447ae2bf3383d103664fa57fdc52"
+    "target_identity_sha256": "a7a2608275dd6fd0bdefe7c200f93df31a183b453dd67f52d6aef4eb304caf34"
   },
-  "sha256": "21b8a719e97c63964ca3a084eac267215031002a6e97f25d77229eb80663da26"
+  "sha256": "3c3c01919de20c9e8b65269379184d384a5673f644544fd023416f98aebbf732"
 }

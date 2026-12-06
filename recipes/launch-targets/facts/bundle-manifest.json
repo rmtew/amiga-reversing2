@@ -105,8 +105,8 @@
     },
     {
       "path": "targets/amiga_raw_foft/analysis/music-5.manual_actions.jsonl",
-      "template_sha256": "48487836060fec1f0042cdcdec342a31f20432edf55375c7b8675cf81e1183fa",
-      "restored_sha256": "097f90f5dd14fa2b3a9c118dae26f32fd53e4d5602d9e7593d8d95dd508af108",
+      "template_sha256": "92caa3fac5e47b7f25c8ca9a319216c4395d0e7d2d825d3fe43994683126d87d",
+      "restored_sha256": "4662dbe791d7b8e1c80014f8f4236b687e6d1472fd61d1b1f38971d909b7516b",
       "references": 10
     },
     {
@@ -129,8 +129,8 @@
     },
     {
       "path": "targets/amiga_raw_foft/manifest.json",
-      "template_sha256": "183c632bba84c42fc8e53ca6c0c946e0682b1b41f28788b9ac8d1ac2c1f6eb26",
-      "restored_sha256": "183c632bba84c42fc8e53ca6c0c946e0682b1b41f28788b9ac8d1ac2c1f6eb26",
+      "template_sha256": "6bf4da6ed65b7e89d85c5cef8bf1b6ba903e0bf563199d2a2b496b14d8398f6f",
+      "restored_sha256": "6bf4da6ed65b7e89d85c5cef8bf1b6ba903e0bf563199d2a2b496b14d8398f6f",
       "references": 0
     },
     {
@@ -141,8 +141,8 @@
     },
     {
       "path": "targets/amiga_raw_foft/source-package-manifest.json",
-      "template_sha256": "ffdebe0ca5e1a84036b3a7b2f3c355f0f076e6332b129fa16f8d926466b3b31e",
-      "restored_sha256": "ffdebe0ca5e1a84036b3a7b2f3c355f0f076e6332b129fa16f8d926466b3b31e",
+      "template_sha256": "cd698a9add0b5f3a3502dedc0a4820cad92d4de54aaa957f40eaa1e494af6eb8",
+      "restored_sha256": "cd698a9add0b5f3a3502dedc0a4820cad92d4de54aaa957f40eaa1e494af6eb8",
       "references": 0
     },
     {
@@ -184,7 +184,7 @@
       "path": "targets/amiga_raw_foft/analysis/music-5.metadata.json",
       "member": "music-5",
       "source_member": "foft-music-5",
-      "sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+      "sha256": "159636a493db9f0d3778c0823508059d35b12bb7d63999b58c21e1511c17db6f",
       "algorithm": "effective_metadata_text with digest-pinned serialization"
     }
   ]

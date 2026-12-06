@@ -1,0 +1,877 @@
+{
+  "schema": "foft-music5-playback-effects/v1",
+  "prior_analysis_commit": "c3c22aa2a83af1343fab8961bc1c38bfc724522d",
+  "prior_export_commit": "2eb9ee144a5d4e23fd9da13e71f7603809f360ed",
+  "framework_commit": "c3c22aa2a83af1343fab8961bc1c38bfc724522d",
+  "revision": "c94190f57b2b671d8bdb007386d20ce9c362326d299a06dbbae0b2f04ed8b134",
+  "source_package_sha256": "3c3c01919de20c9e8b65269379184d384a5673f644544fd023416f98aebbf732",
+  "source_review": {
+    "prior_revision": "abd0537259e06d72994fb9ae11cfe27a7d5eea9988913455eba3136d6195e7ff",
+    "revision": "c94190f57b2b671d8bdb007386d20ce9c362326d299a06dbbae0b2f04ed8b134",
+    "source_package_sha256": "3c3c01919de20c9e8b65269379184d384a5673f644544fd023416f98aebbf732",
+    "music5_source_sha256": "42d5619c0adad1857430803b46b08cca2654a3eaa03058bc490edddffc212ec3",
+    "instruction_count": 575,
+    "all_instruction_text_exact_after_checked_label_substitution": true,
+    "no_new_code_entry_or_instruction": true,
+    "all_prior_comments_types_register_seeds_summaries_and_imported_entities_preserved": true,
+    "all_backing_import_state_and_journal_prefixes_exact": true,
+    "existing_owner_elements_and_bounds_exact": true,
+    "changed_existing_roles": 5,
+    "new_owner_source_span": [
+      4117,
+      4149
+    ],
+    "map_following_byte_and_prefix_boundaries_not_expanded": true,
+    "new_type": "Bank5InstrumentMapRow",
+    "new_scalar_field_views": 32,
+    "renamed_control_points": 55,
+    "new_source_comments": 10,
+    "accepted_journal_actions": 72,
+    "post_illegal_raw_body_source_exact": true,
+    "main_boot_and_all_other_package_files_exact": true,
+    "all_37_assets_unchanged": true,
+    "final_framework_commit": "c3c22aa2a83af1343fab8961bc1c38bfc724522d",
+    "native_code_maps_exact_all_members": true,
+    "all_three_prefix_sibling_reads_still_unresolved": true
+  },
+  "contracts": {
+    "schema": "foft-music5-playback-source/v1",
+    "revision": "abd0537259e06d72994fb9ae11cfe27a7d5eea9988913455eba3136d6195e7ff",
+    "member": "music-5",
+    "new_map_owner": {
+      "start": 4117,
+      "end": 4149,
+      "count": 4,
+      "stride": 8,
+      "fields_per_row": 8,
+      "field_width": 1,
+      "existing_seed_exact": true,
+      "initial_track_map_offsets": [
+        0,
+        8,
+        16,
+        24
+      ],
+      "initial_entry_values_are_long_table_byte_offsets": true,
+      "remap_values_and_current_indexes_not_bounded": true
+    },
+    "prefixes": {
+      "starts": [
+        3830,
+        3902,
+        3974,
+        4046
+      ],
+      "size": 71,
+      "root_stride": 72,
+      "internal_unknown_spans_preserved": [
+        [
+          25,
+          26
+        ],
+        [
+          63,
+          70
+        ]
+      ],
+      "first_three_external_bytes_preserved": [
+        3901,
+        3973,
+        4045
+      ],
+      "fourth_prefix_followed_immediately_by_map_at4117": true,
+      "map_followed_by_unassigned_byte4149": true,
+      "no_prefix_widening": true
+    },
+    "voice_record": {
+      "size": 40,
+      "callback_offset": 32,
+      "instrument_offset": 36,
+      "phase_offset": 6
+    },
+    "command_contracts": {
+      "instrument_select": "ordinary negative-byte dispatch selects80..88 then masks7",
+      "note_nibble": "89..BF mask15",
+      "C0": "enable period slide, clear prior-note slide, set three BYTE parameters",
+      "C1": "disable period slide BYTE",
+      "C2": "enable volume modulation, store two BYTE counters and sign-extended WORD delta",
+      "C3": "disable volume modulation BYTE",
+      "C4": "enable prior-note slide, clear period-slide enable, store BYTE step count",
+      "C5": "disable prior-note slide BYTE",
+      "C6": "write volume-scale high BYTE, zero-extended interval WORD and sign-extended delta WORD",
+      "C7": "clear interval WORD and reset scaleFFFF",
+      "FF": "set pattern_finished BYTE",
+      "other_effects": "accepted ILLEGAL; following raw body remains unclassified"
+    },
+    "ordering": {
+      "voice_update_before_run_test": true,
+      "period_and_volume_effects_before_order_or_note": true,
+      "volume_effect_can_tail_to_full_voice_start": true,
+      "voice_start_programs_sample_and_volume_but_defers_period_output": true,
+      "callback_receivers_after_indirect_call_are_caller_assumptions": true
+    },
+    "word_long_roles": {
+      "slide_ratio_LONG_replaced_by_high_WORD_step": true,
+      "slide_ratio_low_WORD_retained": true,
+      "no_local_divisor_nonzero_guard": true,
+      "song_reset_clears_interval_high_BYTE_only": true
+    },
+    "native_period_callee_preservation_already_inferred": true,
+    "no_new_summary_due_to_scoped_catalog_boundary": true,
+    "no_callback_closure_or_live_bank_irq_or_audible_claim": true,
+    "no_new_code_entries": true,
+    "new_type": "Bank5InstrumentMapRow",
+    "reviewed_label_semantics": [
+      {
+        "start": 776,
+        "old": "abs_0_00058308",
+        "name": "Bank5StoreRoundedAlternatingTicks"
+      },
+      {
+        "start": 808,
+        "old": "abs_0_00058328",
+        "name": "Bank5InitializeVoiceOutput"
+      },
+      {
+        "start": 826,
+        "old": "abs_0_0005833A",
+        "name": "Bank5PublishVoiceStartState"
+      },
+      {
+        "start": 924,
+        "old": "abs_0_0005839C",
+        "name": "Bank5Return"
+      },
+      {
+        "start": 968,
+        "old": "abs_0_000583C8",
+        "name": "Bank5UpdateActiveVoice"
+      },
+      {
+        "start": 982,
+        "old": "abs_0_000583D6",
+        "name": "Bank5AdvanceVoiceEffects"
+      },
+      {
+        "start": 1024,
+        "old": "abs_0_00058400",
+        "name": "Bank5VoicePositiveVolume"
+      },
+      {
+        "start": 1032,
+        "old": "abs_0_00058408",
+        "name": "Bank5WriteVoiceVolumeAndPeriod"
+      },
+      {
+        "start": 1080,
+        "old": "abs_0_00058438",
+        "name": "Bank5LoopedVoiceStartup"
+      },
+      {
+        "start": 1156,
+        "old": "abs_0_00058484",
+        "name": "Bank5OneShotVoiceCheckDmaDisable"
+      },
+      {
+        "start": 1172,
+        "old": "abs_0_00058494",
+        "name": "Bank5OneShotVoiceStartup"
+      },
+      {
+        "start": 1190,
+        "old": "abs_0_000584A6",
+        "name": "Bank5OneShotVoiceEnableIrq"
+      },
+      {
+        "start": 1240,
+        "old": "abs_0_000584D8",
+        "name": "Bank5ApplyAlternatingPeriodStep"
+      },
+      {
+        "start": 1268,
+        "old": "abs_0_000584F4",
+        "name": "Bank5PeriodModulationReturn"
+      },
+      {
+        "start": 1294,
+        "old": "abs_0_0005850E",
+        "name": "Bank5VolumeStepsReturn"
+      },
+      {
+        "start": 1296,
+        "old": "abs_0_00058510",
+        "name": "Bank5DisablePendingEnabledAudioIrqChannels"
+      },
+      {
+        "start": 4468,
+        "old": "abs_0_00059174",
+        "name": "Bank5InitializeInstrumentMapRows"
+      },
+      {
+        "start": 4470,
+        "old": "abs_0_00059176",
+        "name": "Bank5InitializeInstrumentMapRow"
+      },
+      {
+        "start": 4566,
+        "old": "abs_0_000591D6",
+        "name": "Bank5UpdatePatternTracks"
+      },
+      {
+        "start": 4634,
+        "old": "abs_0_0005921A",
+        "name": "Bank5RepeatOrAdvanceOrder"
+      },
+      {
+        "start": 4654,
+        "old": "abs_0_0005922E",
+        "name": "Bank5ReadNextOrderCommand"
+      },
+      {
+        "start": 4664,
+        "old": "abs_0_00059238",
+        "name": "Bank5ReadOrderCommand"
+      },
+      {
+        "start": 4686,
+        "old": "abs_0_0005924E",
+        "name": "Bank5CheckOrderEnd"
+      },
+      {
+        "start": 4706,
+        "old": "abs_0_00059262",
+        "name": "Bank5FinishPatternTrack"
+      },
+      {
+        "start": 4712,
+        "old": "abs_0_00059268",
+        "name": "Bank5CheckOrderRepeatOrRemap"
+      },
+      {
+        "start": 4728,
+        "old": "abs_0_00059278",
+        "name": "Bank5RemapOrderInstrument"
+      },
+      {
+        "start": 4744,
+        "old": "abs_0_00059288",
+        "name": "Bank5SelectOrderPattern"
+      },
+      {
+        "start": 4774,
+        "old": "abs_0_000592A6",
+        "name": "Bank5ResumePatternCursor"
+      },
+      {
+        "start": 4778,
+        "old": "abs_0_000592AA",
+        "name": "Bank5AdvanceNoteTicks"
+      },
+      {
+        "start": 4792,
+        "old": "abs_0_000592B8",
+        "name": "Bank5SavePatternCursor"
+      },
+      {
+        "start": 4798,
+        "old": "abs_0_000592BE",
+        "name": "Bank5ReadPatternCommands"
+      },
+      {
+        "start": 4816,
+        "old": "abs_0_000592D0",
+        "name": "Bank5ReadPatternNote"
+      },
+      {
+        "start": 4892,
+        "old": "abs_0_0005931C",
+        "name": "Bank5InitializeNoteVolumeModulation"
+      },
+      {
+        "start": 4928,
+        "old": "abs_0_00059340",
+        "name": "Bank5ReadNoteDuration"
+      },
+      {
+        "start": 4942,
+        "old": "abs_0_0005934E",
+        "name": "Bank5StoreNoteDuration"
+      },
+      {
+        "start": 4946,
+        "old": "abs_0_00059352",
+        "name": "Bank5CheckPreviousNoteSlide"
+      },
+      {
+        "start": 4978,
+        "old": "abs_0_00059372",
+        "name": "Bank5SetCurrentSlideReference"
+      },
+      {
+        "start": 5002,
+        "old": "abs_0_0005938A",
+        "name": "Bank5StartPatternNote"
+      },
+      {
+        "start": 5048,
+        "old": "abs_0_000593B8",
+        "name": "Bank5ReadPatternRest"
+      },
+      {
+        "start": 5094,
+        "old": "abs_0_000593E6",
+        "name": "Bank5CheckPatternEndCommand"
+      },
+      {
+        "start": 5106,
+        "old": "abs_0_000593F2",
+        "name": "Bank5CheckPatternEffectCommand"
+      },
+      {
+        "start": 5122,
+        "old": "abs_0_00059402",
+        "name": "Bank5PatternEnablePeriodSlide"
+      },
+      {
+        "start": 5146,
+        "old": "abs_0_0005941A",
+        "name": "Bank5PatternCheckDisablePeriodSlide"
+      },
+      {
+        "start": 5158,
+        "old": "abs_0_00059426",
+        "name": "Bank5PatternCheckVolumeModulation"
+      },
+      {
+        "start": 5186,
+        "old": "abs_0_00059442",
+        "name": "Bank5PatternCheckDisableVolumeModulation"
+      },
+      {
+        "start": 5198,
+        "old": "abs_0_0005944E",
+        "name": "Bank5PatternCheckPreviousNoteSlide"
+      },
+      {
+        "start": 5218,
+        "old": "abs_0_00059462",
+        "name": "Bank5PatternCheckDisablePreviousNoteSlide"
+      },
+      {
+        "start": 5230,
+        "old": "abs_0_0005946E",
+        "name": "Bank5PatternCheckVoiceVolumeSteps"
+      },
+      {
+        "start": 5258,
+        "old": "abs_0_0005948A",
+        "name": "Bank5PatternCheckDisableVoiceVolumeSteps"
+      },
+      {
+        "start": 5276,
+        "old": "abs_0_0005949C",
+        "name": "Bank5RejectUnknownPatternCommand"
+      },
+      {
+        "start": 5488,
+        "old": "abs_0_00059570",
+        "name": "Bank5CheckNoteSlideDelay"
+      },
+      {
+        "start": 5498,
+        "old": "abs_0_0005957A",
+        "name": "Bank5PeriodSlideReturn"
+      },
+      {
+        "start": 5500,
+        "old": "abs_0_0005957C",
+        "name": "Bank5ApplyNotePeriodStep"
+      },
+      {
+        "start": 5594,
+        "old": "abs_0_000595DA",
+        "name": "Bank5StopNoteVolumeModulation"
+      },
+      {
+        "start": 5598,
+        "old": "abs_0_000595DE",
+        "name": "Bank5VolumeModulationReturn"
+      }
+    ],
+    "reviewed_source_comments": [
+      {
+        "start": 4610,
+        "text": "Four separate 71-byte prefixes have roots 72 bytes apart. They are not packed 72-byte records; effects run before the next order or note is decoded.",
+        "row_kind": "instruction"
+      },
+      {
+        "start": 5058,
+        "text": "Negative pattern bytes select an instrument, a low-nibble note command, or C0-C7 effects; FF ends the pattern. Other effect bytes reach ILLEGAL; the following raw body stays unclassified.",
+        "row_kind": "instruction"
+      },
+      {
+        "start": 5436,
+        "text": "Negative slide flags replace the LONG pitch ratio with a WORD step at the same address, retaining its low WORD. The unsigned step byte has no local nonzero guard.",
+        "row_kind": "instruction"
+      },
+      {
+        "start": 5520,
+        "text": "Volume modulation can restart a note through Bank5StartVoice, reprogramming sample registers and phase. A negative accumulated volume only clears the remaining-step BYTE.",
+        "row_kind": "instruction"
+      },
+      {
+        "start": 5230,
+        "text": "C6 writes the high BYTE of the volume-scale WORD, then stores interval and signed delta WORDs. C7 clears the interval WORD and resets scale to $FFFF.",
+        "row_kind": "instruction"
+      },
+      {
+        "start": 664,
+        "text": "Programs sample location/length and volume, but stores base period for later output. Publishes callback and phase 2; the SR-save/RTE return contract is 68000-specific.",
+        "row_kind": "instruction"
+      },
+      {
+        "start": 1140,
+        "text": "From StartVoice phase 2, startup enables DMA while counting down, then complements zero and arms audio IRQ. Later DMACONR polling is not a proof of audible drain.",
+        "row_kind": "instruction"
+      },
+      {
+        "start": 1002,
+        "text": "The callback LONG is writable. Post-call stores assume it retained the voice and custom-register receivers; this site does not prove target closure or IRQ preservation.",
+        "row_kind": "instruction"
+      },
+      {
+        "start": 4358,
+        "text": "Song reset clears only the high BYTE of each volume-step interval WORD; the low BYTE is retained. The C7 command uses a full WORD clear.",
+        "row_kind": "instruction"
+      },
+      {
+        "start": 4117,
+        "text": "Four groups of eight BYTE offsets feed the LONG instrument-offset table. Order remaps store an unchecked BYTE; this source layout does not bound the current index or loaded offset.",
+        "row_kind": "data"
+      }
+    ],
+    "source_asset_preflight_passed": true,
+    "accepted_instructions_checked": 575,
+    "literal_collisions": []
+  },
+  "native_preservation": {
+    "main": {
+      "accepted_code_map_exact": true,
+      "all_prior_typed_access_identities_preserved": true,
+      "added_typed_accesses": []
+    },
+    "boot": {
+      "accepted_code_map_exact": true,
+      "all_prior_typed_access_identities_preserved": true,
+      "added_typed_accesses": []
+    },
+    "music-5": {
+      "accepted_code_map_exact": true,
+      "all_prior_typed_access_identities_preserved": true,
+      "added_typed_accesses": []
+    }
+  },
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "c94190f57b2b671d8bdb007386d20ce9c362326d299a06dbbae0b2f04ed8b134",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "music-5",
+      "artifact_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "context": {
+        "address_model": "runtime_absolute",
+        "code_start_offset": 0,
+        "entrypoint": 360448,
+        "load_address": 360448,
+        "phase": "decoded_resource"
+      }
+    },
+    "source_package_sha256": "3c3c01919de20c9e8b65269379184d384a5673f644544fd023416f98aebbf732",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 29578,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "music-5.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "9f6f914236215a6405ab284b794e5efaca9e324b823b31039f83a5d80e3ce2ae"
+  },
+  "member_builds": {
+    "main": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "boot": {
+      "kind": "independent_assembly",
+      "bytes": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "boot.s"
+    },
+    "music-5": {
+      "kind": "independent_assembly",
+      "bytes": 29578,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "music-5.s"
+    },
+    "music-9": {
+      "kind": "assembled_owner_slice",
+      "owner": "main",
+      "offset": 358400,
+      "bytes": 50000,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+      "separate_analysis_owner": false
+    }
+  },
+  "regeneration": {
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "metadata_sha256": "44244ce55e97488215523b0e55f2a48c27ee04861e0ed4cb0ea5e298cae5ca09",
+        "backend_sha256": "237ef465229ff59581941628517280151576256b0cc002633ce23fcde6e0dbaa"
+      }
+    },
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "metadata_sha256": "d16d585a3ea62377cf92c24ac71dac62fcfe244fc627b126628dcd6609a3ae2f",
+        "backend_sha256": "237ef465229ff59581941628517280151576256b0cc002633ce23fcde6e0dbaa"
+      }
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "metadata_sha256": "159636a493db9f0d3778c0823508059d35b12bb7d63999b58c21e1511c17db6f",
+        "backend_sha256": "237ef465229ff59581941628517280151576256b0cc002633ce23fcde6e0dbaa"
+      }
+    }
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287
+      }
+    }
+  },
+  "pinned_owner_verification": {
+    "scope": "exact_current_owner_snapshot",
+    "current_subject_checked": true,
+    "revision": "c94190f57b2b671d8bdb007386d20ce9c362326d299a06dbbae0b2f04ed8b134",
+    "source_package_sha256": "3c3c01919de20c9e8b65269379184d384a5673f644544fd023416f98aebbf732",
+    "pin_sha256": "107e204ad581ee715128c8c50cc469deefecc2fd137c03397cf2f0aa72de497d",
+    "initial_stock_lock_seconds": 1.6847001309506595,
+    "final_stock_lock_seconds": 0.7933485129615292,
+    "stock_receipt_installed": false,
+    "draft_promotion": false
+  },
+  "progress": {
+    "boot": {
+      "identity_check": {
+        "comparable": true,
+        "reasons": []
+      },
+      "counts": {
+        "payload.unclassified_intervals": {
+          "before": 3,
+          "after": 3,
+          "difference": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 763,
+          "after": 763,
+          "difference": 0
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 133,
+          "after": 133,
+          "difference": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 0,
+          "after": 0,
+          "difference": 0
+        },
+        "labels.generic": {
+          "before": 1,
+          "after": 1,
+          "difference": 0
+        },
+        "typed.resolved": {
+          "before": 14,
+          "after": 14,
+          "difference": 0
+        },
+        "typed.unresolved": {
+          "before": 4,
+          "after": 4,
+          "difference": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 1765,
+          "after": 1765,
+          "difference": 0
+        }
+      }
+    },
+    "main": {
+      "identity_check": {
+        "comparable": true,
+        "reasons": []
+      },
+      "counts": {
+        "payload.unclassified_intervals": {
+          "before": 141,
+          "after": 141,
+          "difference": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 2838,
+          "after": 2838,
+          "difference": 0
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 7525,
+          "after": 7525,
+          "difference": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 16,
+          "after": 16,
+          "difference": 0
+        },
+        "labels.generic": {
+          "before": 1084,
+          "after": 1084,
+          "difference": 0
+        },
+        "typed.resolved": {
+          "before": 7567,
+          "after": 7567,
+          "difference": 0
+        },
+        "typed.unresolved": {
+          "before": 273,
+          "after": 273,
+          "difference": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 62351,
+          "after": 62351,
+          "difference": 0
+        }
+      }
+    },
+    "music-5": {
+      "identity_check": {
+        "comparable": true,
+        "reasons": []
+      },
+      "counts": {
+        "payload.unclassified_intervals": {
+          "before": 12,
+          "after": 12,
+          "difference": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 623,
+          "after": 623,
+          "difference": 0
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 148,
+          "after": 148,
+          "difference": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 4,
+          "after": 4,
+          "difference": 0
+        },
+        "labels.generic": {
+          "before": 56,
+          "after": 1,
+          "difference": -55
+        },
+        "typed.resolved": {
+          "before": 218,
+          "after": 218,
+          "difference": 0
+        },
+        "typed.unresolved": {
+          "before": 3,
+          "after": 5,
+          "difference": 2
+        },
+        "supported_record_layout_bytes": {
+          "before": 2628,
+          "after": 2660,
+          "difference": 32
+        }
+      }
+    }
+  },
+  "timing": {
+    "collection_inspection_elapsed_seconds": 78.55135750770569,
+    "aggregate_completed_inspection_seconds": 78.1506473258487,
+    "fresh_completed_contexts": 70,
+    "retained_exact_contexts": 1,
+    "used_contexts": 71,
+    "aggregate_authentication_seconds": 8.559571612160653,
+    "all_native_preparations_reused": true,
+    "no_cold_preparation_or_benchmark": true,
+    "initial_retained_source_review_not_timed": true,
+    "checked_apply_wall_seconds": 6.562971737002954,
+    "checked_apply_profile": {
+      "action_preflight_seconds": 0.8753141339984722,
+      "candidate_assembly_seconds": 0.4699788609868847,
+      "candidate_projection_seconds": 1.0237193229841068,
+      "operation_seconds": 6.171176189032849,
+      "preimage_released_before_candidate": true,
+      "pre_edit_analysis": [
+        {
+          "authentication_seconds": 0.10323377704480663,
+          "identity_seconds": 0.028290491027291864,
+          "native_preparation_seconds": 1.4550168998539448e-06,
+          "reused": true
+        }
+      ],
+      "candidate_native_profiles": {
+        "music-5": {
+          "available": true,
+          "clock": "native_cpu_clock_seconds_nested",
+          "coverage": "existing_counters_not_complete_partition",
+          "facts_v2": {
+            "accepted_instructions": 575,
+            "control_discovery_seconds": 0.292308,
+            "control_read_proof_passes": 1,
+            "control_read_proof_seconds": 0.290791,
+            "fixed_point_seconds": 0.010872
+          }
+        }
+      }
+    },
+    "independent_final_gate_seconds": 665.5286807069788,
+    "retained_report_seconds": 5.49028355901828,
+    "no_failed_target_apply_or_retry": true,
+    "private_plan_precheck_name_error_fixed_before_catalog_collection": true,
+    "private_review_raw_body_check_corrected_to_ignore_added_comment_not_bytes": true,
+    "no_extra_native_or_media_run_for_those_private_prechecks": true
+  },
+  "read_only_verifier_overlap": {
+    "query_started_unix": 1796581748.7646842,
+    "query_finished_unix": 1796581750.2634108,
+    "query_seconds": 1.4987266063690186,
+    "source_audit_seconds": 0.04486935760360211,
+    "useful_overlap_seconds": 1.5436067581176758,
+    "gate_in_flight_at_finish": true,
+    "operation": "inspect plus authenticated serialized-order read",
+    "input_mode": "member",
+    "full_native_inspect": true,
+    "revision": "c94190f57b2b671d8bdb007386d20ce9c362326d299a06dbbae0b2f04ed8b134",
+    "pre_edit_analysis": [
+      {
+        "authentication_seconds": 0.20057455002097413,
+        "identity_seconds": 0.04151424195151776,
+        "native_preparation_seconds": 2.054031938314438e-06,
+        "reused": true
+      }
+    ],
+    "no_target_mutation": true,
+    "source_audit_scope": {
+      "order_owners": 8,
+      "remap_count": 4,
+      "slots": [
+        4,
+        5
+      ],
+      "values": [
+        4,
+        12,
+        16
+      ],
+      "all_serialized_slots_fit": true,
+      "all_serialized_values_fit": true
+    },
+    "no_live_or_global_bound_claim": true
+  },
+  "focused_validation": {
+    "catalog_contexts_used": 71,
+    "authored_commands": 71,
+    "accepted_actions": 72,
+    "native_comment_codec_texts": 10,
+    "accepted_instructions_collision_checked": 575,
+    "original_source_instructions_reviewed": 575,
+    "no_framework_or_engine_change": true,
+    "no_new_framework_tests_required": true,
+    "baseline_tests_not_rerun": true,
+    "prior_baseline_receipt": "foft-initial-player-voice-owner.json",
+    "known_native_failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry",
+    "known_python_failures": [
+      "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+      "test_raw_address_producer_arithmetic_partial_copy_and_join"
+    ]
+  },
+  "all_37_assets_unchanged": true,
+  "no_emulator_or_gameplay_change": true,
+  "no_standalone_analysis_writeup": true,
+  "remaining": [
+    "The71-byte prefixes keep their internal gaps and72-byte root spacing. The last prefix ends at the32-byte map; byte4149 remains separate. No packed72-byte array or sibling-read binding is invented.",
+    "Two indexed instrument-map uses remain deliberately unresolved: source4738 BYTE write and5076 BYTE read. Typed uses rise from3 to5; none is forced into a field or given an unproved live index bound.",
+    "The period helper already has native inferred register-preservation effects. Explicit typed-identity summary authoring is not supported by the current disk-member catalog; no override or framework feature was added.",
+    "Eight serialized order streams contain four remaps in slots4/5 with valid aligned table operands; these authenticated source operands do not prove current mutable prefix/index preservation, callback closure, live bank/vector identity, IRQ timing or audible playback.",
+    "Unknown member tails and the post-ILLEGAL raw body remain unclassified."
+  ],
+  "new_exposed_indexed_obligations": [
+    {
+      "offset": 4738,
+      "operand_index": 1,
+      "access": "memory_write",
+      "access_size": 1,
+      "root_struct_name": "Bank5InstrumentMapRow",
+      "classification": "indexed_dynamic",
+      "type_provenance_offset": 4117
+    },
+    {
+      "offset": 5076,
+      "operand_index": 0,
+      "access": "memory_read",
+      "access_size": 1,
+      "root_struct_name": "Bank5InstrumentMapRow",
+      "classification": "indexed_dynamic",
+      "type_provenance_offset": 4117
+    }
+  ]
+}
