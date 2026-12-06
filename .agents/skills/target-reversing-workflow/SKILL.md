@@ -119,6 +119,13 @@ still take the full path. Unchanged bytes alone do not preserve interpretation:
 an interior required label can withdraw accepted code. Unknown dependency closure
 requires wider analysis; do not force entries or infer callback closure.
 
+For a needed member inspection, optional `profile_effective_metadata: true` adds
+call-level diagnostics for effective metadata. Profiling adds overhead and its
+cumulative counters overlap; use unprofiled same-input timings and exact output
+comparison for a speed claim. Scalar-name candidates are indexed freshly per
+projection by exact hunk/address/end/unit; all compatibility and ambiguity checks
+still run. This is not cross-request metadata or native-artifact reuse.
+
 If a command is slow, inspect the pending result/revision/history before retrying.
 Separate input authentication, inspection/preflight, changed native projection,
 assembly, final verification and actual failed retries. Nested native CPU counters

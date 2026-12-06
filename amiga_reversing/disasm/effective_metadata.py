@@ -1590,8 +1590,18 @@ def _record_runtime_scalar_names(field, labels, views):
             and len(label.name.encode('utf-8')) < 64}
 
 
+def _record_scalar_name_index(originals):
+    """Exact fresh candidate groups; retain duplicates, order and full validation."""
+    result = {}
+    for original in originals:
+        key = (original.hunk, original.addr, original.end, original.unit)
+        result.setdefault(key, []).append(original)
+    return {key: tuple(values) for key, values in result.items()}
+
+
 def _record_list_scalar_names(entities, originals, layout, *, compatible_typed=False,
-                              runtime_labels=(), runtime_views=(), preserve_runtime=False):
+                              runtime_labels=(), runtime_views=(), preserve_runtime=False,
+                              original_index=None):
     """Keep an exact independent or explicitly compatible scalar identity.
 
     This changes spelling only. Historical contracts keep their independent-
@@ -1600,7 +1610,9 @@ def _record_list_scalar_names(entities, originals, layout, *, compatible_typed=F
     """
     result = []
     for field in entities:
-        compatible = [e for e in originals
+        candidates = (originals if original_index is None else original_index.get(
+            (field.hunk, field.addr, field.end, field.unit), ()))
+        compatible = [e for e in candidates
                    if e.type == 'data' and e.hunk == field.hunk
                    and (e.addr, e.end, e.unit) == (field.addr, field.end, field.unit)
                    and e.subtype is None
@@ -3005,6 +3017,7 @@ def _apply_manual_seed_projection(
         _add_source_descriptor_execution_view(target_dir, name_views, binary_source=binary_source)
         if not projection.runtime_observation_views:
             runtime_name_views = name_views['execution_views']
+    scalar_name_index = _record_scalar_name_index(seeded_entities)
     for layout in effective_data_block_layouts:
         from .record_lists import preserved_list_owner_span
         list_owner_span = (preserved_list_owner_span(asdict(layout))
@@ -3040,7 +3053,8 @@ def _apply_manual_seed_projection(
                     typed_entities_by_element[(layout.layout_id, element.offset)], seeded_entities, layout,
                     compatible_typed=binding.get('record_preserve_compatible_scalar_names') is True,
                     runtime_labels=absolute_code_labels, runtime_views=runtime_name_views,
-                    preserve_runtime=binding.get('record_preserve_runtime_scalar_names') is True)
+                    preserve_runtime=binding.get('record_preserve_runtime_scalar_names') is True,
+                    original_index=scalar_name_index)
 
     scalar_field_spans = {
         (entity.hunk, entity.addr, entity.end)
