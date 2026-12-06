@@ -1,0 +1,5141 @@
+{
+  "schema": "foft-weapon-store-choice-lifecycle/v1",
+  "prior_analysis_commit": "56d0925e3d80c676bd0a4ecd1e8ae46d77637635",
+  "prior_export_commit": "25ff080fda6370980e945f4faeaec4178aa9d4ba",
+  "prior_revision": "362f1a163a63883a9ac357faa88a1ae6a63253c40e25f0dbe5d36dbb562f9db0",
+  "revision": "55a9044ac31a27cf5adbc0555139a65dbfcc8bfff7d6a46270b20fd9051e13b0",
+  "source_review": {
+    "prior_revision": "362f1a163a63883a9ac357faa88a1ae6a63253c40e25f0dbe5d36dbb562f9db0",
+    "revision": "55a9044ac31a27cf5adbc0555139a65dbfcc8bfff7d6a46270b20fd9051e13b0",
+    "source_package_sha256": "29392964359e13880e9175b636984ebce64b25457ba2d87fb0c7b4892229371a",
+    "main_source_sha256": "ae2b5dc9afce31be008b9f48f026cdbcfcf56332bb3f4ad6ff85b16d4aea431f",
+    "checked_applies": 1,
+    "full_native_transactions": 1,
+    "journal_actions": 134,
+    "target_mutation_retries": 0,
+    "failed_authoring_attempts": 0,
+    "record_bindings": 52,
+    "physical_record_bytes": 192,
+    "new_owners": 52,
+    "records": 52,
+    "new_types": 0,
+    "reused_types": 3,
+    "bounded_ascii_strings": 12,
+    "bounded_ascii_bytes": 324,
+    "comments": 15,
+    "new_code_roots": 0,
+    "accepted_instruction_count": 32077,
+    "opcode_sequence_unchanged": true,
+    "prior_types_unrelated_layouts_and_richer_references_preserved": true,
+    "prior_comments_alias_storage_base_metadata_and_journal_prefixes_preserved": true,
+    "effective_entity_overlays_scoped_to_declared_record_or_string_spans": 65,
+    "quoted_text_and_font_asset_preserved": true,
+    "boot_music_sources_unchanged": true,
+    "all_37_assets_unchanged": true,
+    "source_code_names": 3,
+    "new_runtime_evidence": false,
+    "native_accepted_code_map_exact": true
+  },
+  "records": [
+    {
+      "owner": "textReplaceLasersFail",
+      "source_start": 203846,
+      "source_end": 203850,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textReplaceLasersSuccess",
+      "source_start": 203886,
+      "source_end": 203890,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textFusionPurchaseInsufficientFunds",
+      "source_start": 204976,
+      "source_end": 204980,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textChooseFusionReplacementSlot",
+      "source_start": 205014,
+      "source_end": 205018,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textPlasmaPurchaseInsufficientFunds",
+      "source_start": 205496,
+      "source_end": 205500,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textChoosePlasmaReplacementSlot",
+      "source_start": 205534,
+      "source_end": 205538,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGaussPurchaseInsufficientFunds",
+      "source_start": 205984,
+      "source_end": 205988,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textChooseGaussReplacementSlot",
+      "source_start": 206022,
+      "source_end": 206026,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textSystemAllocationErrorHeading",
+      "source_start": 207112,
+      "source_end": 207116,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textSystemAllocationReplacePrompt",
+      "source_start": 207140,
+      "source_end": 207144,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textSystemAllocationSlotNames",
+      "source_start": 207168,
+      "source_end": 207172,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textSystemAllocationDuplicateRule",
+      "source_start": 207196,
+      "source_end": 207200,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textCentralStoresHeading",
+      "source_start": 209914,
+      "source_end": 209918,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textWeaponryLasersOption",
+      "source_start": 209994,
+      "source_end": 209998,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textWeaponryMissilesOption",
+      "source_start": 210008,
+      "source_end": 210012,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textWeaponryFusionOption",
+      "source_start": 210024,
+      "source_end": 210028,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textWeaponryPlasmaOption",
+      "source_start": 210042,
+      "source_end": 210046,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textWeaponryGaussOption",
+      "source_start": 210066,
+      "source_end": 210070,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textWeaponrySandOption",
+      "source_start": 210084,
+      "source_end": 210088,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textWeaponryDroneOption",
+      "source_start": 210106,
+      "source_end": 210110,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textLaserUpgradeHeading",
+      "source_start": 210414,
+      "source_end": 210418,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textLaserOneMegawattPrice",
+      "source_start": 210430,
+      "source_end": 210434,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textLaserTwoMegawattPrice",
+      "source_start": 210456,
+      "source_end": 210460,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textLaserThreeMegawattPrice",
+      "source_start": 210482,
+      "source_end": 210486,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textLaserFourMegawattPrice",
+      "source_start": 210508,
+      "source_end": 210512,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textLaserFiveMegawattPrice",
+      "source_start": 210534,
+      "source_end": 210538,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textMissilePurchaseHeading",
+      "source_start": 210580,
+      "source_end": 210584,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textMissileLimaPrice",
+      "source_start": 210598,
+      "source_end": 210602,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textMissileDartPrice",
+      "source_start": 210624,
+      "source_end": 210628,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textMissileSieraPrice",
+      "source_start": 210650,
+      "source_end": 210654,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textFusionPurchaseHeading",
+      "source_start": 210852,
+      "source_end": 210856,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textFusionMkOnePrice",
+      "source_start": 210874,
+      "source_end": 210878,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textFusionMkTwoPrice",
+      "source_start": 210900,
+      "source_end": 210904,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textFusionMkThreePrice",
+      "source_start": 210926,
+      "source_end": 210930,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textPlasmaPurchaseHeading",
+      "source_start": 210964,
+      "source_end": 210968,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textPlasmaOneGigaErgPrice",
+      "source_start": 210992,
+      "source_end": 210996,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textPlasmaTwoGigaErgPrice",
+      "source_start": 211018,
+      "source_end": 211022,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textPlasmaThreeGigaErgPrice",
+      "source_start": 211044,
+      "source_end": 211048,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGaussPurchaseHeading",
+      "source_start": 211280,
+      "source_end": 211284,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGaussStandardPrice",
+      "source_start": 211300,
+      "source_end": 211304,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGaussRapidFirePrice",
+      "source_start": 211330,
+      "source_end": 211334,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGaussVeryRapidFirePrice",
+      "source_start": 211360,
+      "source_end": 211364,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gPrimarySystemType",
+      "source_start": 318198,
+      "source_end": 318200,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gSecondarySystemType",
+      "source_start": 318200,
+      "source_end": 318202,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gTertiarySystemType",
+      "source_start": 318202,
+      "source_end": 318204,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gMissilePurchaseIndex",
+      "source_start": 204620,
+      "source_end": 204622,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gFusionPurchaseIndex",
+      "source_start": 205052,
+      "source_end": 205054,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gPlasmaPurchaseIndex",
+      "source_start": 205572,
+      "source_end": 205574,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gGaussPurchaseIndex",
+      "source_start": 206060,
+      "source_end": 206062,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gDronePurchaseIndex",
+      "source_start": 206982,
+      "source_end": 206984,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gSystemPurchaseDebit",
+      "source_start": 207228,
+      "source_end": 207232,
+      "record_type": "LongValueCell",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gMissileReequipCost",
+      "source_start": 204170,
+      "source_end": 204174,
+      "record_type": "LongValueCell",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    }
+  ],
+  "source_contracts": {
+    "schema": "foft-weapon-store-choice-contracts/v1",
+    "member": "main",
+    "source_runtime_bias": 2048,
+    "original_payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "proof_scope": "Accepted native operands and original bytes. Ordinary intact CPU/helper path; no emulator execution, runtime field stability, visible defect or gameplay repair is established.",
+    "shops": [
+      {
+        "name": "Laser",
+        "menu_entry_source": 203706,
+        "handler_source": 203740,
+        "menu_pointer_source": 209626,
+        "menu_pointer_end": 209662,
+        "advertised_choice_records": 5,
+        "dbf_initial": 4,
+        "scanned_key_words": 5,
+        "first_match_priority": "lowest tested held-key WORD; no flagKeyDownEvent or release wait in dispatcher",
+        "price_layout": {
+          "name": "laserBasePrices",
+          "start": 210560,
+          "end": 210580,
+          "long_entries": 5
+        },
+        "fee_rule": "base_only",
+        "installed_type": null,
+        "normal_cpu_choice_cases": [
+          {
+            "key_number": 1,
+            "d7_at_match": 4,
+            "raw_index": 0,
+            "price_read_source": 210560,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 1000,
+            "initial_image_debit": 1000,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 999,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 1000,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 1001,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          },
+          {
+            "key_number": 2,
+            "d7_at_match": 3,
+            "raw_index": 1,
+            "price_read_source": 210564,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 2000,
+            "initial_image_debit": 2000,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 1999,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 2000,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 2001,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          },
+          {
+            "key_number": 3,
+            "d7_at_match": 2,
+            "raw_index": 2,
+            "price_read_source": 210568,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 3000,
+            "initial_image_debit": 3000,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 2999,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 3000,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 3001,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          },
+          {
+            "key_number": 4,
+            "d7_at_match": 1,
+            "raw_index": 3,
+            "price_read_source": 210572,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 5000,
+            "initial_image_debit": 5000,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 4999,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 5000,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 5001,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          },
+          {
+            "key_number": 5,
+            "d7_at_match": 0,
+            "raw_index": 4,
+            "price_read_source": 210576,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 8000,
+            "initial_image_debit": 8000,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 7999,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 8000,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 8001,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          }
+        ]
+      },
+      {
+        "name": "Missile",
+        "menu_entry_source": 204174,
+        "handler_source": 204208,
+        "menu_pointer_source": 209662,
+        "menu_pointer_end": 209690,
+        "advertised_choice_records": 3,
+        "dbf_initial": 2,
+        "scanned_key_words": 3,
+        "first_match_priority": "lowest tested held-key WORD; no flagKeyDownEvent or release wait in dispatcher",
+        "price_layout": {
+          "name": "missileBasePrices",
+          "start": 210828,
+          "end": 210840,
+          "long_entries": 3
+        },
+        "fee_rule": "base_only",
+        "installed_type": 0,
+        "normal_cpu_choice_cases": [
+          {
+            "key_number": 1,
+            "d7_at_match": 2,
+            "raw_index": 0,
+            "price_read_source": 210828,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 100,
+            "initial_image_debit": 100,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 99,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 100,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 101,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          },
+          {
+            "key_number": 2,
+            "d7_at_match": 1,
+            "raw_index": 1,
+            "price_read_source": 210832,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 200,
+            "initial_image_debit": 200,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 199,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 200,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 201,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          },
+          {
+            "key_number": 3,
+            "d7_at_match": 0,
+            "raw_index": 2,
+            "price_read_source": 210836,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 450,
+            "initial_image_debit": 450,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 449,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 450,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 451,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          }
+        ]
+      },
+      {
+        "name": "Fusion",
+        "menu_entry_source": 204622,
+        "handler_source": 204656,
+        "menu_pointer_source": 209726,
+        "menu_pointer_end": 209754,
+        "advertised_choice_records": 3,
+        "dbf_initial": 3,
+        "scanned_key_words": 4,
+        "first_match_priority": "lowest tested held-key WORD; no flagKeyDownEvent or release wait in dispatcher",
+        "price_layout": {
+          "name": "fusionGunBasePrices",
+          "start": 210952,
+          "end": 210964,
+          "long_entries": 3
+        },
+        "fee_rule": "signed_percentage",
+        "installed_type": 5,
+        "normal_cpu_choice_cases": [
+          {
+            "key_number": 1,
+            "d7_at_match": 3,
+            "raw_index": 0,
+            "price_read_source": 210952,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 4000,
+            "initial_image_debit": 4040,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 4039,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 4040,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 4041,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          },
+          {
+            "key_number": 2,
+            "d7_at_match": 2,
+            "raw_index": 1,
+            "price_read_source": 210956,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 9000,
+            "initial_image_debit": 9090,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 9089,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 9090,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 9091,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          },
+          {
+            "key_number": 3,
+            "d7_at_match": 1,
+            "raw_index": 2,
+            "price_read_source": 210960,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 15000,
+            "initial_image_debit": 15150,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 15149,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 15150,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 15151,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          },
+          {
+            "key_number": 4,
+            "d7_at_match": 0,
+            "raw_index": 3,
+            "price_read_source": 210964,
+            "inside_declared_price_owner": false,
+            "known_positioned_header_at_read": "textPlasmaPurchaseHeading",
+            "initial_image_long_value": 524315,
+            "initial_image_debit": 529558,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 529557,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 529558,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 529559,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": false
+          }
+        ]
+      },
+      {
+        "name": "Plasma",
+        "menu_entry_source": 205142,
+        "handler_source": 205176,
+        "menu_pointer_source": 209754,
+        "menu_pointer_end": 209782,
+        "advertised_choice_records": 3,
+        "dbf_initial": 4,
+        "scanned_key_words": 5,
+        "first_match_priority": "lowest tested held-key WORD; no flagKeyDownEvent or release wait in dispatcher",
+        "price_layout": {
+          "name": "plasmaProjectorBasePrices",
+          "start": 211096,
+          "end": 211112,
+          "long_entries": 4
+        },
+        "fee_rule": "signed_percentage",
+        "installed_type": 2,
+        "normal_cpu_choice_cases": [
+          {
+            "key_number": 1,
+            "d7_at_match": 4,
+            "raw_index": 0,
+            "price_read_source": 211096,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 9000,
+            "initial_image_debit": 9090,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 9089,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 9090,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 9091,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          },
+          {
+            "key_number": 2,
+            "d7_at_match": 3,
+            "raw_index": 1,
+            "price_read_source": 211100,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 18000,
+            "initial_image_debit": 18180,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 18179,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 18180,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 18181,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          },
+          {
+            "key_number": 3,
+            "d7_at_match": 2,
+            "raw_index": 2,
+            "price_read_source": 211104,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 30000,
+            "initial_image_debit": 30300,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 30299,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 30300,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 30301,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          },
+          {
+            "key_number": 4,
+            "d7_at_match": 1,
+            "raw_index": 3,
+            "price_read_source": 211108,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 60000,
+            "initial_image_debit": 60600,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 60599,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 60600,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 60601,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": false
+          },
+          {
+            "key_number": 5,
+            "d7_at_match": 0,
+            "raw_index": 4,
+            "price_read_source": 211112,
+            "inside_declared_price_owner": false,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 524315,
+            "initial_image_debit": 529558,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 529557,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 529558,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 529559,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": false
+          }
+        ]
+      },
+      {
+        "name": "Gauss",
+        "menu_entry_source": 205630,
+        "handler_source": 205664,
+        "menu_pointer_source": 209782,
+        "menu_pointer_end": 209810,
+        "advertised_choice_records": 3,
+        "dbf_initial": 3,
+        "scanned_key_words": 4,
+        "first_match_priority": "lowest tested held-key WORD; no flagKeyDownEvent or release wait in dispatcher",
+        "price_layout": {
+          "name": "gaussGunBasePrices",
+          "start": 211390,
+          "end": 211402,
+          "long_entries": 3
+        },
+        "fee_rule": "signed_percentage",
+        "installed_type": 3,
+        "normal_cpu_choice_cases": [
+          {
+            "key_number": 1,
+            "d7_at_match": 3,
+            "raw_index": 0,
+            "price_read_source": 211390,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 2000,
+            "initial_image_debit": 2020,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 2019,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 2020,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 2021,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          },
+          {
+            "key_number": 2,
+            "d7_at_match": 2,
+            "raw_index": 1,
+            "price_read_source": 211394,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 3000,
+            "initial_image_debit": 3030,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 3029,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 3030,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 3031,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          },
+          {
+            "key_number": 3,
+            "d7_at_match": 1,
+            "raw_index": 2,
+            "price_read_source": 211398,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 6000,
+            "initial_image_debit": 6060,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 6059,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 6060,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 6061,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          },
+          {
+            "key_number": 4,
+            "d7_at_match": 0,
+            "raw_index": 3,
+            "price_read_source": 211402,
+            "inside_declared_price_owner": false,
+            "known_positioned_header_at_read": "textSandDispenserMenuHeading",
+            "initial_image_long_value": 524315,
+            "initial_image_debit": 529558,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 529557,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 529558,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 529559,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": false
+          }
+        ]
+      },
+      {
+        "name": "Sand",
+        "menu_entry_source": 206118,
+        "handler_source": 206152,
+        "menu_pointer_source": 209810,
+        "menu_pointer_end": 209830,
+        "advertised_choice_records": 1,
+        "dbf_initial": 1,
+        "scanned_key_words": 2,
+        "first_match_priority": "lowest tested held-key WORD; no flagKeyDownEvent or release wait in dispatcher",
+        "price_layout": null,
+        "fee_rule": "fixed_202",
+        "installed_type": 4,
+        "normal_cpu_choice_cases": [
+          {
+            "key_number": 1,
+            "d7_at_match": 1,
+            "raw_index": null,
+            "price_read_source": null,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": null,
+            "initial_image_debit": 202,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 201,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 202,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 203,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          },
+          {
+            "key_number": 2,
+            "d7_at_match": 0,
+            "raw_index": null,
+            "price_read_source": null,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": null,
+            "initial_image_debit": 202,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 201,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 202,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 203,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": false
+          }
+        ]
+      },
+      {
+        "name": "Drone",
+        "menu_entry_source": 206552,
+        "handler_source": 206586,
+        "menu_pointer_source": 209866,
+        "menu_pointer_end": 209894,
+        "advertised_choice_records": 3,
+        "dbf_initial": 3,
+        "scanned_key_words": 4,
+        "first_match_priority": "lowest tested held-key WORD; no flagKeyDownEvent or release wait in dispatcher",
+        "price_layout": {
+          "name": "droneBasePrices",
+          "start": 211564,
+          "end": 211576,
+          "long_entries": 3
+        },
+        "fee_rule": "unsigned_percentage",
+        "installed_type": 6,
+        "normal_cpu_choice_cases": [
+          {
+            "key_number": 1,
+            "d7_at_match": 3,
+            "raw_index": 0,
+            "price_read_source": 211564,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 2000,
+            "initial_image_debit": 2020,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 2019,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 2020,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 2021,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          },
+          {
+            "key_number": 2,
+            "d7_at_match": 2,
+            "raw_index": 1,
+            "price_read_source": 211568,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 5000,
+            "initial_image_debit": 5050,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 5049,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 5050,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 5051,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          },
+          {
+            "key_number": 3,
+            "d7_at_match": 1,
+            "raw_index": 2,
+            "price_read_source": 211572,
+            "inside_declared_price_owner": true,
+            "known_positioned_header_at_read": null,
+            "initial_image_long_value": 15000,
+            "initial_image_debit": 15150,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 15149,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 15150,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 15151,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": true
+          },
+          {
+            "key_number": 4,
+            "d7_at_match": 0,
+            "raw_index": 3,
+            "price_read_source": 211576,
+            "inside_declared_price_owner": false,
+            "known_positioned_header_at_read": "textStoreFreeHardpoints",
+            "initial_image_long_value": 524378,
+            "initial_image_debit": 529621,
+            "source_arithmetic_only": true,
+            "funds_boundary_samples": [
+              {
+                "balance": 529620,
+                "subtraction_result": -1,
+                "accepts_nonnegative_result": false
+              },
+              {
+                "balance": 529621,
+                "subtraction_result": 0,
+                "accepts_nonnegative_result": true
+              },
+              {
+                "balance": 529622,
+                "subtraction_result": 1,
+                "accepts_nonnegative_result": true
+              }
+            ],
+            "advertised_option": false
+          }
+        ]
+      }
+    ],
+    "positioned_text_records": [
+      {
+        "source_start": 203846,
+        "header_end": 203850,
+        "text_start": 203850,
+        "nul_end": 203885,
+        "word_coordinates": [
+          4,
+          108
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "textReplaceLasersFail"
+        ]
+      },
+      {
+        "source_start": 203886,
+        "header_end": 203890,
+        "text_start": 203890,
+        "nul_end": 203924,
+        "word_coordinates": [
+          4,
+          108
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "textReplaceLasersSuccess"
+        ]
+      },
+      {
+        "source_start": 204490,
+        "header_end": 204494,
+        "text_start": 204494,
+        "nul_end": 204525,
+        "word_coordinates": [
+          4,
+          108
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "textMissileChooseReplacementSlot"
+        ]
+      },
+      {
+        "source_start": 204526,
+        "header_end": 204530,
+        "text_start": 204530,
+        "nul_end": 204563,
+        "word_coordinates": [
+          4,
+          108
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "textMissileInsufficientFunds"
+        ]
+      },
+      {
+        "source_start": 204976,
+        "header_end": 204980,
+        "text_start": 204980,
+        "nul_end": 205013,
+        "word_coordinates": [
+          4,
+          108
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": false,
+        "proven_menu_or_direct_call_refs": [
+          "textFusionPurchaseInsufficientFunds"
+        ]
+      },
+      {
+        "source_start": 205014,
+        "header_end": 205018,
+        "text_start": 205018,
+        "nul_end": 205051,
+        "word_coordinates": [
+          4,
+          108
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": false,
+        "proven_menu_or_direct_call_refs": [
+          "textChooseFusionReplacementSlot"
+        ]
+      },
+      {
+        "source_start": 205496,
+        "header_end": 205500,
+        "text_start": 205500,
+        "nul_end": 205533,
+        "word_coordinates": [
+          4,
+          108
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": false,
+        "proven_menu_or_direct_call_refs": [
+          "textPlasmaPurchaseInsufficientFunds"
+        ]
+      },
+      {
+        "source_start": 205534,
+        "header_end": 205538,
+        "text_start": 205538,
+        "nul_end": 205571,
+        "word_coordinates": [
+          4,
+          108
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": false,
+        "proven_menu_or_direct_call_refs": [
+          "textChoosePlasmaReplacementSlot"
+        ]
+      },
+      {
+        "source_start": 205984,
+        "header_end": 205988,
+        "text_start": 205988,
+        "nul_end": 206021,
+        "word_coordinates": [
+          4,
+          108
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": false,
+        "proven_menu_or_direct_call_refs": [
+          "textGaussPurchaseInsufficientFunds"
+        ]
+      },
+      {
+        "source_start": 206022,
+        "header_end": 206026,
+        "text_start": 206026,
+        "nul_end": 206059,
+        "word_coordinates": [
+          4,
+          108
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": false,
+        "proven_menu_or_direct_call_refs": [
+          "textChooseGaussReplacementSlot"
+        ]
+      },
+      {
+        "source_start": 206420,
+        "header_end": 206424,
+        "text_start": 206424,
+        "nul_end": 206457,
+        "word_coordinates": [
+          4,
+          108
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "textSandPurchaseInsufficientFunds"
+        ]
+      },
+      {
+        "source_start": 206458,
+        "header_end": 206462,
+        "text_start": 206462,
+        "nul_end": 206495,
+        "word_coordinates": [
+          4,
+          108
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "textChooseSandReplacementSlot"
+        ]
+      },
+      {
+        "source_start": 206906,
+        "header_end": 206910,
+        "text_start": 206910,
+        "nul_end": 206943,
+        "word_coordinates": [
+          4,
+          108
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "textDronePurchaseInsufficientFunds"
+        ]
+      },
+      {
+        "source_start": 206944,
+        "header_end": 206948,
+        "text_start": 206948,
+        "nul_end": 206981,
+        "word_coordinates": [
+          4,
+          108
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "textChooseDroneReplacementSlot"
+        ]
+      },
+      {
+        "source_start": 207112,
+        "header_end": 207116,
+        "text_start": 207116,
+        "nul_end": 207140,
+        "word_coordinates": [
+          6,
+          36
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "systemAllocationErrorMenu"
+        ]
+      },
+      {
+        "source_start": 207140,
+        "header_end": 207144,
+        "text_start": 207144,
+        "nul_end": 207168,
+        "word_coordinates": [
+          6,
+          54
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "systemAllocationErrorMenu"
+        ]
+      },
+      {
+        "source_start": 207168,
+        "header_end": 207172,
+        "text_start": 207172,
+        "nul_end": 207196,
+        "word_coordinates": [
+          6,
+          63
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "systemAllocationErrorMenu"
+        ]
+      },
+      {
+        "source_start": 207196,
+        "header_end": 207200,
+        "text_start": 207200,
+        "nul_end": 207228,
+        "word_coordinates": [
+          5,
+          72
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "systemAllocationErrorMenu"
+        ]
+      },
+      {
+        "source_start": 209914,
+        "header_end": 209918,
+        "text_start": 209918,
+        "nul_end": 209946,
+        "word_coordinates": [
+          4,
+          18
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "weaponryStoresMenu",
+          "laserUpgradeMenu",
+          "missilePurchaseMenu",
+          "missileReequipMenu",
+          "fusionGunPurchaseMenu",
+          "plasmaProjectorPurchaseMenu",
+          "gaussGunPurchaseMenu",
+          "sandDispenserPurchaseMenu",
+          "dronePurchaseTextPointers"
+        ]
+      },
+      {
+        "source_start": 209994,
+        "header_end": 209998,
+        "text_start": 209998,
+        "nul_end": 210007,
+        "word_coordinates": [
+          8,
+          36
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "weaponryStoresMenu"
+        ]
+      },
+      {
+        "source_start": 210008,
+        "header_end": 210012,
+        "text_start": 210012,
+        "nul_end": 210023,
+        "word_coordinates": [
+          8,
+          45
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "weaponryStoresMenu"
+        ]
+      },
+      {
+        "source_start": 210024,
+        "header_end": 210028,
+        "text_start": 210028,
+        "nul_end": 210042,
+        "word_coordinates": [
+          8,
+          54
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "weaponryStoresMenu"
+        ]
+      },
+      {
+        "source_start": 210042,
+        "header_end": 210046,
+        "text_start": 210046,
+        "nul_end": 210066,
+        "word_coordinates": [
+          8,
+          63
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "weaponryStoresMenu"
+        ]
+      },
+      {
+        "source_start": 210066,
+        "header_end": 210070,
+        "text_start": 210070,
+        "nul_end": 210083,
+        "word_coordinates": [
+          8,
+          72
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "weaponryStoresMenu"
+        ]
+      },
+      {
+        "source_start": 210084,
+        "header_end": 210088,
+        "text_start": 210088,
+        "nul_end": 210106,
+        "word_coordinates": [
+          8,
+          81
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "weaponryStoresMenu"
+        ]
+      },
+      {
+        "source_start": 210106,
+        "header_end": 210110,
+        "text_start": 210110,
+        "nul_end": 210119,
+        "word_coordinates": [
+          8,
+          90
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "weaponryStoresMenu"
+        ]
+      },
+      {
+        "source_start": 210414,
+        "header_end": 210418,
+        "text_start": 210418,
+        "nul_end": 210430,
+        "word_coordinates": [
+          8,
+          27
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "laserUpgradeMenu"
+        ]
+      },
+      {
+        "source_start": 210430,
+        "header_end": 210434,
+        "text_start": 210434,
+        "nul_end": 210456,
+        "word_coordinates": [
+          8,
+          45
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "laserUpgradeMenu"
+        ]
+      },
+      {
+        "source_start": 210456,
+        "header_end": 210460,
+        "text_start": 210460,
+        "nul_end": 210482,
+        "word_coordinates": [
+          8,
+          54
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "laserUpgradeMenu"
+        ]
+      },
+      {
+        "source_start": 210482,
+        "header_end": 210486,
+        "text_start": 210486,
+        "nul_end": 210508,
+        "word_coordinates": [
+          8,
+          63
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "laserUpgradeMenu"
+        ]
+      },
+      {
+        "source_start": 210508,
+        "header_end": 210512,
+        "text_start": 210512,
+        "nul_end": 210534,
+        "word_coordinates": [
+          8,
+          72
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "laserUpgradeMenu"
+        ]
+      },
+      {
+        "source_start": 210534,
+        "header_end": 210538,
+        "text_start": 210538,
+        "nul_end": 210560,
+        "word_coordinates": [
+          8,
+          81
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "laserUpgradeMenu"
+        ]
+      },
+      {
+        "source_start": 210580,
+        "header_end": 210584,
+        "text_start": 210584,
+        "nul_end": 210598,
+        "word_coordinates": [
+          8,
+          27
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "missilePurchaseMenu"
+        ]
+      },
+      {
+        "source_start": 210598,
+        "header_end": 210602,
+        "text_start": 210602,
+        "nul_end": 210623,
+        "word_coordinates": [
+          8,
+          45
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "missilePurchaseMenu"
+        ]
+      },
+      {
+        "source_start": 210624,
+        "header_end": 210628,
+        "text_start": 210628,
+        "nul_end": 210649,
+        "word_coordinates": [
+          8,
+          54
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "missilePurchaseMenu"
+        ]
+      },
+      {
+        "source_start": 210650,
+        "header_end": 210654,
+        "text_start": 210654,
+        "nul_end": 210675,
+        "word_coordinates": [
+          8,
+          63
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "missilePurchaseMenu"
+        ]
+      },
+      {
+        "source_start": 210676,
+        "header_end": 210680,
+        "text_start": 210680,
+        "nul_end": 210698,
+        "word_coordinates": [
+          8,
+          27
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "missileReequipMenu"
+        ]
+      },
+      {
+        "source_start": 210698,
+        "header_end": 210702,
+        "text_start": 210702,
+        "nul_end": 210722,
+        "word_coordinates": [
+          8,
+          45
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "missileReequipMenu"
+        ]
+      },
+      {
+        "source_start": 210722,
+        "header_end": 210726,
+        "text_start": 210726,
+        "nul_end": 210746,
+        "word_coordinates": [
+          8,
+          54
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "missileReequipMenu"
+        ]
+      },
+      {
+        "source_start": 210746,
+        "header_end": 210750,
+        "text_start": 210750,
+        "nul_end": 210770,
+        "word_coordinates": [
+          8,
+          63
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "missileReequipMenu"
+        ]
+      },
+      {
+        "source_start": 210770,
+        "header_end": 210774,
+        "text_start": 210774,
+        "nul_end": 210788,
+        "word_coordinates": [
+          4,
+          72
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "missileReequipMenu"
+        ]
+      },
+      {
+        "source_start": 210788,
+        "header_end": 210792,
+        "text_start": 210792,
+        "nul_end": 210809,
+        "word_coordinates": [
+          4,
+          81
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "missileReequipMenu"
+        ]
+      },
+      {
+        "source_start": 210810,
+        "header_end": 210814,
+        "text_start": 210814,
+        "nul_end": 210827,
+        "word_coordinates": [
+          4,
+          99
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "missileReequipMenu"
+        ]
+      },
+      {
+        "source_start": 210852,
+        "header_end": 210856,
+        "text_start": 210856,
+        "nul_end": 210873,
+        "word_coordinates": [
+          8,
+          27
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "fusionGunPurchaseMenu"
+        ]
+      },
+      {
+        "source_start": 210874,
+        "header_end": 210878,
+        "text_start": 210878,
+        "nul_end": 210900,
+        "word_coordinates": [
+          8,
+          45
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": false,
+        "proven_menu_or_direct_call_refs": [
+          "fusionGunPurchaseMenu"
+        ]
+      },
+      {
+        "source_start": 210900,
+        "header_end": 210904,
+        "text_start": 210904,
+        "nul_end": 210926,
+        "word_coordinates": [
+          8,
+          54
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": false,
+        "proven_menu_or_direct_call_refs": [
+          "fusionGunPurchaseMenu"
+        ]
+      },
+      {
+        "source_start": 210926,
+        "header_end": 210930,
+        "text_start": 210930,
+        "nul_end": 210952,
+        "word_coordinates": [
+          8,
+          63
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": false,
+        "proven_menu_or_direct_call_refs": [
+          "fusionGunPurchaseMenu"
+        ]
+      },
+      {
+        "source_start": 210964,
+        "header_end": 210968,
+        "text_start": 210968,
+        "nul_end": 210991,
+        "word_coordinates": [
+          8,
+          27
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": false,
+        "proven_menu_or_direct_call_refs": [
+          "plasmaProjectorPurchaseMenu"
+        ]
+      },
+      {
+        "source_start": 210992,
+        "header_end": 210996,
+        "text_start": 210996,
+        "nul_end": 211018,
+        "word_coordinates": [
+          8,
+          45
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": false,
+        "proven_menu_or_direct_call_refs": [
+          "plasmaProjectorPurchaseMenu"
+        ]
+      },
+      {
+        "source_start": 211018,
+        "header_end": 211022,
+        "text_start": 211022,
+        "nul_end": 211044,
+        "word_coordinates": [
+          8,
+          54
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "plasmaProjectorPurchaseMenu"
+        ]
+      },
+      {
+        "source_start": 211044,
+        "header_end": 211048,
+        "text_start": 211048,
+        "nul_end": 211070,
+        "word_coordinates": [
+          8,
+          63
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "plasmaProjectorPurchaseMenu"
+        ]
+      },
+      {
+        "source_start": 211280,
+        "header_end": 211284,
+        "text_start": 211284,
+        "nul_end": 211299,
+        "word_coordinates": [
+          8,
+          27
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": false,
+        "proven_menu_or_direct_call_refs": [
+          "gaussGunPurchaseMenu"
+        ]
+      },
+      {
+        "source_start": 211300,
+        "header_end": 211304,
+        "text_start": 211304,
+        "nul_end": 211329,
+        "word_coordinates": [
+          8,
+          45
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "gaussGunPurchaseMenu"
+        ]
+      },
+      {
+        "source_start": 211330,
+        "header_end": 211334,
+        "text_start": 211334,
+        "nul_end": 211359,
+        "word_coordinates": [
+          8,
+          54
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "gaussGunPurchaseMenu"
+        ]
+      },
+      {
+        "source_start": 211360,
+        "header_end": 211364,
+        "text_start": 211364,
+        "nul_end": 211389,
+        "word_coordinates": [
+          8,
+          63
+        ],
+        "existing_header_preserved": false,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "gaussGunPurchaseMenu"
+        ]
+      },
+      {
+        "source_start": 211402,
+        "header_end": 211406,
+        "text_start": 211406,
+        "nul_end": 211426,
+        "word_coordinates": [
+          8,
+          27
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "sandDispenserPurchaseMenu"
+        ]
+      },
+      {
+        "source_start": 211426,
+        "header_end": 211430,
+        "text_start": 211430,
+        "nul_end": 211454,
+        "word_coordinates": [
+          8,
+          45
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "sandDispenserPurchaseMenu"
+        ]
+      },
+      {
+        "source_start": 211458,
+        "header_end": 211462,
+        "text_start": 211462,
+        "nul_end": 211474,
+        "word_coordinates": [
+          8,
+          27
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "dronePurchaseTextPointers"
+        ]
+      },
+      {
+        "source_start": 211474,
+        "header_end": 211478,
+        "text_start": 211478,
+        "nul_end": 211503,
+        "word_coordinates": [
+          8,
+          45
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "dronePurchaseTextPointers"
+        ]
+      },
+      {
+        "source_start": 211504,
+        "header_end": 211508,
+        "text_start": 211508,
+        "nul_end": 211533,
+        "word_coordinates": [
+          8,
+          54
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "dronePurchaseTextPointers"
+        ]
+      },
+      {
+        "source_start": 211534,
+        "header_end": 211538,
+        "text_start": 211538,
+        "nul_end": 211563,
+        "word_coordinates": [
+          8,
+          63
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "dronePurchaseTextPointers"
+        ]
+      },
+      {
+        "source_start": 211576,
+        "header_end": 211580,
+        "text_start": 211580,
+        "nul_end": 211596,
+        "word_coordinates": [
+          8,
+          90
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "storeAccountSummaryMenu"
+        ]
+      },
+      {
+        "source_start": 211596,
+        "header_end": 211600,
+        "text_start": 211600,
+        "nul_end": 211613,
+        "word_coordinates": [
+          8,
+          99
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "storeAccountSummaryMenu"
+        ]
+      },
+      {
+        "source_start": 212162,
+        "header_end": 212166,
+        "text_start": 212166,
+        "nul_end": 212184,
+        "word_coordinates": [
+          4,
+          108
+        ],
+        "existing_header_preserved": true,
+        "existing_ascii_body_preserved": true,
+        "proven_menu_or_direct_call_refs": [
+          "weaponryStoresMenu",
+          "laserUpgradeMenu",
+          "missilePurchaseMenu",
+          "fusionGunPurchaseMenu",
+          "plasmaProjectorPurchaseMenu",
+          "gaussGunPurchaseMenu",
+          "sandDispenserPurchaseMenu",
+          "dronePurchaseTextPointers",
+          "storeAccountSummaryMenu"
+        ]
+      }
+    ],
+    "existing_menus_preserved": [
+      {
+        "name": "weaponryStoresMenu",
+        "start": 209510,
+        "end": 209550,
+        "targets": [
+          209914,
+          209994,
+          210008,
+          210024,
+          210042,
+          210066,
+          210084,
+          210106,
+          212162
+        ],
+        "existing_layouts": [
+          {
+            "name": "weaponryStoresMenu",
+            "start": 209510,
+            "end": 209550,
+            "elements": 0
+          }
+        ]
+      },
+      {
+        "name": "laserUpgradeMenu",
+        "start": 209626,
+        "end": 209662,
+        "targets": [
+          209914,
+          210414,
+          210430,
+          210456,
+          210482,
+          210508,
+          210534,
+          212162
+        ],
+        "existing_layouts": [
+          {
+            "name": "laserUpgradeMenu",
+            "start": 209626,
+            "end": 209662,
+            "elements": 0
+          }
+        ]
+      },
+      {
+        "name": "missilePurchaseMenu",
+        "start": 209662,
+        "end": 209690,
+        "targets": [
+          209914,
+          210580,
+          210598,
+          210624,
+          210650,
+          212162
+        ],
+        "existing_layouts": [
+          {
+            "name": "missilePurchaseMenu",
+            "start": 209662,
+            "end": 209690,
+            "elements": 0
+          }
+        ]
+      },
+      {
+        "name": "missileReequipMenu",
+        "start": 209690,
+        "end": 209726,
+        "targets": [
+          209914,
+          210676,
+          210698,
+          210722,
+          210746,
+          210770,
+          210788,
+          210810
+        ],
+        "existing_layouts": [
+          {
+            "name": "missileReequipMenu",
+            "start": 209690,
+            "end": 209726,
+            "elements": 0
+          }
+        ]
+      },
+      {
+        "name": "fusionGunPurchaseMenu",
+        "start": 209726,
+        "end": 209754,
+        "targets": [
+          209914,
+          210852,
+          210874,
+          210900,
+          210926,
+          212162
+        ],
+        "existing_layouts": [
+          {
+            "name": "fusionGunPurchaseMenu",
+            "start": 209726,
+            "end": 209754,
+            "elements": 6
+          }
+        ]
+      },
+      {
+        "name": "plasmaProjectorPurchaseMenu",
+        "start": 209754,
+        "end": 209782,
+        "targets": [
+          209914,
+          210964,
+          210992,
+          211018,
+          211044,
+          212162
+        ],
+        "existing_layouts": [
+          {
+            "name": "plasmaProjectorPurchaseMenu",
+            "start": 209754,
+            "end": 209782,
+            "elements": 6
+          }
+        ]
+      },
+      {
+        "name": "gaussGunPurchaseMenu",
+        "start": 209782,
+        "end": 209810,
+        "targets": [
+          209914,
+          211280,
+          211300,
+          211330,
+          211360,
+          212162
+        ],
+        "existing_layouts": [
+          {
+            "name": "gaussGunPurchaseMenu",
+            "start": 209782,
+            "end": 209810,
+            "elements": 6
+          }
+        ]
+      },
+      {
+        "name": "sandDispenserPurchaseMenu",
+        "start": 209810,
+        "end": 209830,
+        "targets": [
+          209914,
+          211402,
+          211426,
+          212162
+        ],
+        "existing_layouts": [
+          {
+            "name": "sandDispenserPurchaseMenu",
+            "start": 209810,
+            "end": 209830,
+            "elements": 1
+          }
+        ]
+      },
+      {
+        "name": "dronePurchaseTextPointers",
+        "start": 209866,
+        "end": 209894,
+        "targets": [
+          209914,
+          211458,
+          211474,
+          211504,
+          211534,
+          212162
+        ],
+        "existing_layouts": [
+          {
+            "name": "dronePurchaseTextPointers",
+            "start": 209866,
+            "end": 209894,
+            "elements": 1
+          }
+        ]
+      },
+      {
+        "name": "systemAllocationErrorMenu",
+        "start": 207092,
+        "end": 207112,
+        "targets": [
+          207112,
+          207140,
+          207168,
+          207196
+        ],
+        "existing_layouts": [
+          {
+            "name": "systemAllocationErrorMenu",
+            "start": 207092,
+            "end": 207112,
+            "elements": 4
+          }
+        ]
+      },
+      {
+        "name": "storeAccountSummaryMenu",
+        "start": 209894,
+        "end": 209910,
+        "targets": [
+          211576,
+          211596,
+          212162
+        ],
+        "existing_layouts": [
+          {
+            "name": "storeAccountSummaryMenu",
+            "start": 209894,
+            "end": 209910,
+            "elements": 1
+          }
+        ]
+      }
+    ],
+    "mutable_scalar_views": [
+      {
+        "name": "gPrimarySystemType",
+        "source_start": 318198,
+        "source_end": 318200,
+        "initial_word_or_long": 1,
+        "accepted_direct_uses": [
+          {
+            "source_offset": 183502,
+            "operand": 0
+          },
+          {
+            "source_offset": 186266,
+            "operand": 0
+          },
+          {
+            "source_offset": 186376,
+            "operand": 0
+          },
+          {
+            "source_offset": 190274,
+            "operand": null
+          },
+          {
+            "source_offset": 190282,
+            "operand": null
+          }
+        ],
+        "semantic": "mutable scalar only; no range, constness, allocation or IRQ lifetime assertion"
+      },
+      {
+        "name": "gSecondarySystemType",
+        "source_start": 318200,
+        "source_end": 318202,
+        "initial_word_or_long": 0,
+        "accepted_direct_uses": [
+          {
+            "source_offset": 118576,
+            "operand": 0
+          },
+          {
+            "source_offset": 183528,
+            "operand": 0
+          },
+          {
+            "source_offset": 184088,
+            "operand": 0
+          },
+          {
+            "source_offset": 184786,
+            "operand": 0
+          },
+          {
+            "source_offset": 186290,
+            "operand": 0
+          },
+          {
+            "source_offset": 186388,
+            "operand": 0
+          },
+          {
+            "source_offset": 190278,
+            "operand": null
+          },
+          {
+            "source_offset": 196856,
+            "operand": 0
+          },
+          {
+            "source_offset": 204124,
+            "operand": 0
+          },
+          {
+            "source_offset": 204296,
+            "operand": 0
+          },
+          {
+            "source_offset": 204356,
+            "operand": 0
+          },
+          {
+            "source_offset": 204770,
+            "operand": 0
+          },
+          {
+            "source_offset": 204832,
+            "operand": 1
+          },
+          {
+            "source_offset": 205290,
+            "operand": 0
+          },
+          {
+            "source_offset": 205352,
+            "operand": 1
+          },
+          {
+            "source_offset": 205778,
+            "operand": 0
+          },
+          {
+            "source_offset": 205840,
+            "operand": 1
+          },
+          {
+            "source_offset": 206222,
+            "operand": 0
+          },
+          {
+            "source_offset": 206284,
+            "operand": 1
+          },
+          {
+            "source_offset": 206700,
+            "operand": 0
+          },
+          {
+            "source_offset": 206762,
+            "operand": 1
+          }
+        ],
+        "semantic": "mutable scalar only; no range, constness, allocation or IRQ lifetime assertion"
+      },
+      {
+        "name": "gTertiarySystemType",
+        "source_start": 318202,
+        "source_end": 318204,
+        "initial_word_or_long": 5,
+        "accepted_direct_uses": [
+          {
+            "source_offset": 183554,
+            "operand": 0
+          },
+          {
+            "source_offset": 184114,
+            "operand": 0
+          },
+          {
+            "source_offset": 186314,
+            "operand": 0
+          },
+          {
+            "source_offset": 186400,
+            "operand": 0
+          },
+          {
+            "source_offset": 190286,
+            "operand": null
+          },
+          {
+            "source_offset": 196934,
+            "operand": 0
+          },
+          {
+            "source_offset": 204314,
+            "operand": 0
+          },
+          {
+            "source_offset": 204338,
+            "operand": 0
+          },
+          {
+            "source_offset": 204788,
+            "operand": 1
+          },
+          {
+            "source_offset": 204814,
+            "operand": 0
+          },
+          {
+            "source_offset": 205308,
+            "operand": 1
+          },
+          {
+            "source_offset": 205334,
+            "operand": 0
+          },
+          {
+            "source_offset": 205796,
+            "operand": 1
+          },
+          {
+            "source_offset": 205822,
+            "operand": 0
+          },
+          {
+            "source_offset": 206240,
+            "operand": 1
+          },
+          {
+            "source_offset": 206266,
+            "operand": 0
+          },
+          {
+            "source_offset": 206718,
+            "operand": 1
+          },
+          {
+            "source_offset": 206744,
+            "operand": 0
+          }
+        ],
+        "semantic": "mutable scalar only; no range, constness, allocation or IRQ lifetime assertion"
+      },
+      {
+        "name": "gMissilePurchaseIndex",
+        "source_start": 204620,
+        "source_end": 204622,
+        "initial_word_or_long": 0,
+        "accepted_direct_uses": [
+          {
+            "source_offset": 204212,
+            "operand": 1
+          },
+          {
+            "source_offset": 204464,
+            "operand": 0
+          }
+        ],
+        "semantic": "mutable scalar only; no range, constness, allocation or IRQ lifetime assertion"
+      },
+      {
+        "name": "gFusionPurchaseIndex",
+        "source_start": 205052,
+        "source_end": 205054,
+        "initial_word_or_long": 0,
+        "accepted_direct_uses": [
+          {
+            "source_offset": 204660,
+            "operand": 1
+          },
+          {
+            "source_offset": 204922,
+            "operand": 0
+          }
+        ],
+        "semantic": "mutable scalar only; no range, constness, allocation or IRQ lifetime assertion"
+      },
+      {
+        "name": "gPlasmaPurchaseIndex",
+        "source_start": 205572,
+        "source_end": 205574,
+        "initial_word_or_long": 0,
+        "accepted_direct_uses": [
+          {
+            "source_offset": 205180,
+            "operand": 1
+          },
+          {
+            "source_offset": 205442,
+            "operand": 0
+          }
+        ],
+        "semantic": "mutable scalar only; no range, constness, allocation or IRQ lifetime assertion"
+      },
+      {
+        "name": "gGaussPurchaseIndex",
+        "source_start": 206060,
+        "source_end": 206062,
+        "initial_word_or_long": 0,
+        "accepted_direct_uses": [
+          {
+            "source_offset": 205668,
+            "operand": 1
+          },
+          {
+            "source_offset": 205930,
+            "operand": 0
+          }
+        ],
+        "semantic": "mutable scalar only; no range, constness, allocation or IRQ lifetime assertion"
+      },
+      {
+        "name": "gDronePurchaseIndex",
+        "source_start": 206982,
+        "source_end": 206984,
+        "initial_word_or_long": 0,
+        "accepted_direct_uses": [
+          {
+            "source_offset": 206590,
+            "operand": 1
+          },
+          {
+            "source_offset": 206852,
+            "operand": 0
+          }
+        ],
+        "semantic": "mutable scalar only; no range, constness, allocation or IRQ lifetime assertion"
+      },
+      {
+        "name": "gSystemPurchaseDebit",
+        "source_start": 207228,
+        "source_end": 207232,
+        "initial_word_or_long": 0,
+        "accepted_direct_uses": [
+          {
+            "source_offset": 204240,
+            "operand": 1
+          },
+          {
+            "source_offset": 204712,
+            "operand": 1
+          },
+          {
+            "source_offset": 205232,
+            "operand": 1
+          },
+          {
+            "source_offset": 205720,
+            "operand": 1
+          },
+          {
+            "source_offset": 206164,
+            "operand": 1
+          },
+          {
+            "source_offset": 206642,
+            "operand": 1
+          },
+          {
+            "source_offset": 207082,
+            "operand": 0
+          }
+        ],
+        "semantic": "mutable scalar only; no range, constness, allocation or IRQ lifetime assertion"
+      },
+      {
+        "name": "gMissileReequipCost",
+        "source_start": 204170,
+        "source_end": 204174,
+        "initial_word_or_long": 0,
+        "accepted_direct_uses": [
+          {
+            "source_offset": 203986,
+            "operand": 1
+          },
+          {
+            "source_offset": 204064,
+            "operand": 0
+          }
+        ],
+        "semantic": "mutable scalar only; no range, constness, allocation or IRQ lifetime assertion"
+      }
+    ],
+    "new_unknown_byte_intersections": {
+      "record_fields": 47,
+      "ascii_bodies": 22
+    },
+    "shared_dispatch": {
+      "source_start": 213102,
+      "keyboard_source": 64246,
+      "first_word_byte_offset": 4,
+      "stride": 2,
+      "key_event_flag_not_used_for_numeric_selection": true,
+      "number_tests": "initial D7+1",
+      "match": "clear key-event WORD; discard BSR return LONG; JMP A6",
+      "no_match": "DBF leaves D7=$FFFF, but no handler jump occurs; ordinary RTS or Q pop-and-return-to-stores follows",
+      "no_array_range_check": true
+    },
+    "price_rejection_and_install": {
+      "sequence": [
+        "read current price LONG (or fixed Sand202); preserve original fee arithmetic",
+        "cache debit where handler uses shared refund; SUB.L credits",
+        "BPL sign test selects slot wait; negative path restores debit before feedback",
+        "held S/T choose destination; opposite-slot duplicate calls shared refund before trade-in",
+        "negative old slot increments repair row baseline; otherwise old type selects state/price vectors and old+2 WORD minus1 selects refund entry",
+        "install type and current cached index+1 or fixed Sand installation1; copy chosen28-byte display payload"
+      ],
+      "no_local_model_range_rejection_after_price_load": true,
+      "cached_values_not_assumed_unchanged_across_unresolved_aliases_or_interrupts": true,
+      "old_system_pointer_rows": [
+        {
+          "name": "installedSystemStatePointers",
+          "start": 205110,
+          "end": 205142,
+          "entries": 8
+        },
+        {
+          "name": "installedSystemPricePointers",
+          "start": 209458,
+          "end": 209486,
+          "entries": 7
+        }
+      ],
+      "trade_in_preconditions_not_global_invariants": "For a supported price read, old type must select both vectors and old+2 WORD-1 must fit that selected price row. No max/zero guard is present here; no new enum or bounds seed is authored.",
+      "different_display_copy_order": "Missile copies before trade-in; Plasma/Fusion/Gauss/Sand/Drone copy their28 bytes at install. Existing glyph records/gaps stay intact.",
+      "missile_damage": "Purchase install contains no damage-WORD clear; refill clears it.",
+      "laser": "No added fee; old price refund is (old>>1)+(old>>2), then grade from selected offset. Callee/IRQ preservation is not inferred globally."
+    },
+    "refill_widths": {
+      "cache": "full unsigned MULU.W product of (2-quantity).W and refill-price low WORD",
+      "display": "signed low WORD",
+      "confirmation": "subtract live cached LONG",
+      "no_local_quantity_clamp": true,
+      "model_index": "current missile model WORD-1; zero model takes purchase; no larger global bound inferred",
+      "quantity_source": 318150,
+      "model_source": 318152,
+      "damage_source": 318154,
+      "quantity_width": 2,
+      "model_width": 2,
+      "damage_width": 2
+    },
+    "feedback_delay": {
+      "source_start": 214052,
+      "known_callers": [
+        {
+          "source_offset": 203780,
+          "access_kind": "branch_target"
+        },
+        {
+          "source_offset": 204080,
+          "access_kind": "branch_target"
+        },
+        {
+          "source_offset": 204258,
+          "access_kind": "branch_target"
+        },
+        {
+          "source_offset": 204736,
+          "access_kind": "branch_target"
+        },
+        {
+          "source_offset": 205256,
+          "access_kind": "branch_target"
+        },
+        {
+          "source_offset": 205744,
+          "access_kind": "branch_target"
+        },
+        {
+          "source_offset": 206188,
+          "access_kind": "branch_target"
+        },
+        {
+          "source_offset": 206666,
+          "access_kind": "branch_target"
+        }
+      ],
+      "dbf_initial": 49,
+      "normal_iterations": 50,
+      "saved_counter": "D0.W only across the grid call",
+      "flag_protocol": "ST.B followed by TST.W loop until shared IRQ flag WORD is zero",
+      "key_event": "cleared after final iteration, not a fresh-key wait",
+      "no_measured_frame_duration": true
+    },
+    "remaining": [
+      "Five/four/three is a compiled scan/declared-price/advertised-record distinction. Intent and natural outcomes are not proved; no row is enlarged and no valid extra model is inferred.",
+      "Initial-image arithmetic samples do not authenticate later mutable header or price bytes, cached selection/debit, or IRQ/alias preservation.",
+      "Old slot type and installation/model WORDs remain shared values; no global bounded enum or trade-in index invariant is added.",
+      "The unreferenced fourth Plasma text and legacy Shield list/price tail stay unbound absent their own accepted readers.",
+      "Previously open audio indexed-map and bank/vector overwrite edges are unchanged."
+    ],
+    "no_new_code_roots_or_types": true,
+    "price_pointer_and_glyph_contracts_preserved": true,
+    "reset_copy_boundary": {
+      "source_function": 78906,
+      "template_source_start": 79140,
+      "template_source_end": 83318,
+      "template_sha256": "639f2b3b0f97b3f7b0cd133d2da3679172623bf88a6a3d599ba52e0a9ed6a019",
+      "live_destination_start": 318150,
+      "live_destination_end": 322328,
+      "copy_unit": 2,
+      "lookahead": 4,
+      "terminator": "first aligned LONG $FFFFFFFF is tested before the WORD copy",
+      "selector_words": [
+        {
+          "name": "gPrimarySystemType",
+          "source": 318198,
+          "live_offset": 48
+        },
+        {
+          "name": "gSecondarySystemType",
+          "source": 318200,
+          "live_offset": 50
+        },
+        {
+          "name": "gTertiarySystemType",
+          "source": 318202,
+          "live_offset": 52
+        }
+      ],
+      "pending_caches_outside_direct_copy": [
+        "gMissilePurchaseIndex",
+        "gFusionPurchaseIndex",
+        "gPlasmaPurchaseIndex",
+        "gGaussPurchaseIndex",
+        "gDronePurchaseIndex",
+        "gSystemPurchaseDebit",
+        "gMissileReequipCost"
+      ],
+      "no_claim_of_helper_or_alias_preservation": true
+    }
+  },
+  "collision_preflight": {
+    "instructions_checked": 32077,
+    "hits": [],
+    "known_packed_scalar_control": true
+  },
+  "source_package_sha256": "29392964359e13880e9175b636984ebce64b25457ba2d87fb0c7b4892229371a",
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "55a9044ac31a27cf5adbc0555139a65dbfcc8bfff7d6a46270b20fd9051e13b0",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "code_start_offset": 0,
+        "entrypoint": 2048,
+        "load_address": 2048,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "29392964359e13880e9175b636984ebce64b25457ba2d87fb0c7b4892229371a",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "91c8fea22025e5654cd2a63938c3bbca5cb5d928c27bc244c91ac96b60316380"
+  },
+  "member_builds": {
+    "main": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "boot": {
+      "kind": "independent_assembly",
+      "bytes": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "boot.s"
+    },
+    "music-5": {
+      "kind": "independent_assembly",
+      "bytes": 29578,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "music-5.s"
+    },
+    "music-9": {
+      "kind": "assembled_owner_slice",
+      "owner": "main",
+      "offset": 358400,
+      "bytes": 50000,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+      "separate_analysis_owner": false
+    }
+  },
+  "regeneration": {
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "metadata_sha256": "9a6b2c05552327fa38241b2f85ac7152e4460e5866fed6ea954bbcc359c41891",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "metadata_sha256": "a24546cfd9112e0eedb002ba43b9aa59ccaa73c44515b3025ab2d81bb7ae4b57",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    }
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287
+      }
+    }
+  },
+  "progress": {
+    "members": {
+      "boot": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 763,
+            "after": 763,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 133,
+            "after": 133,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 32,
+            "after": 32,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 14,
+            "after": 14,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 1717,
+            "after": 1717,
+            "delta": 0
+          }
+        }
+      },
+      "main": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 166,
+            "after": 154,
+            "delta": -12
+          },
+          "payload.unclassified_bytes": {
+            "before": 3179,
+            "after": 3110,
+            "delta": -69
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 7525,
+            "after": 7525,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 16,
+            "after": 16,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 1170,
+            "after": 1133,
+            "delta": -37
+          },
+          "typed.resolved": {
+            "before": 7525,
+            "after": 7543,
+            "delta": 18
+          },
+          "typed.unresolved": {
+            "before": 279,
+            "after": 279,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 60663,
+            "after": 60855,
+            "delta": 192
+          }
+        }
+      },
+      "music-5": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 12,
+            "after": 12,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 623,
+            "after": 623,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 148,
+            "after": 148,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 56,
+            "after": 56,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 218,
+            "after": 218,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 2628,
+            "after": 2628,
+            "delta": 0
+          }
+        }
+      }
+    }
+  },
+  "timing": {
+    "collection_wall_seconds": 2788.238093852997,
+    "recorded_inspections_seconds": 1232.3541908229527,
+    "recorded_inspections": 82,
+    "inspection_authentication_seconds": 1134.9542363419605,
+    "inspection_identity_seconds": 4.672354410024127,
+    "cached_artifact_construction_counters_not_resummed": true,
+    "checked_apply_wall_seconds": 713.0852895020216,
+    "action_preflight_seconds": 39.28567952700541,
+    "changed_projection_seconds": 521.7507429560064,
+    "candidate_assembly_seconds": 1.5863889300089795,
+    "pre_edit_preparation_reused": true,
+    "pre_edit_preparation_seconds": 8.940114639699459e-07,
+    "candidate_native_control_discovery_cpu_seconds": 310.935705,
+    "candidate_native_control_read_proof_cpu_seconds": 303.851259,
+    "candidate_native_control_read_proof_passes": 3,
+    "candidate_render_cpu_seconds": 38.354764,
+    "independent_final_gate_seconds": 641.177565416001,
+    "retained_report_and_git_history_seconds": 5.863177093007835,
+    "target_mutation_retries": 0,
+    "no_native_benchmark": true,
+    "no_conclusion_of_identical_proof_pass_inputs": true,
+    "nested_cpu_counters_not_additive_wall_partitions": true
+  },
+  "read_only_verifier_overlap": {
+    "revision": "55a9044ac31a27cf5adbc0555139a65dbfcc8bfff7d6a46270b20fd9051e13b0",
+    "operation": "resident member inspect during pinned media verification",
+    "input_mode": "member",
+    "query_started_unix": 1796546318.158463,
+    "query_finished_unix": 1796546339.0167804,
+    "query_overlap_seconds": 20.84872392800753,
+    "gate_started_unix": 1796546309.2748141,
+    "preparation": [
+      {
+        "reused": true,
+        "native_preparation_seconds": 8.630158845335245e-07,
+        "authentication_seconds": 19.093928248999873,
+        "identity_seconds": 0.05920726899057627
+      }
+    ],
+    "advanced": [
+      "A fresh resident query reached the accepted Plasma charge/effect body while the independent disk gate ran.",
+      "Purchase index, installed grade and effect frame have distinct source addresses; no new callback target is inferred from the price scan."
+    ],
+    "next_question": "Trace the installed type2/grade cache into recharge, hit arithmetic and effect geometry. Preserve distinct purchase index, installed grade and mutable frame index; a price scan is not a new ship/model callback.",
+    "no_stock_mutation": true,
+    "no_extra_projection_or_verify": true,
+    "read_only_next_lead_not_applied": true
+  },
+  "known_baseline_failures_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join",
+    "facts_v2_copied_range_base_keeps_data_before_internal_entry"
+  ],
+  "remaining": [
+    "Five/four/three is a compiled scan/declared-price/advertised-record distinction. Intent and natural outcomes are not proved; no row is enlarged and no valid extra model is inferred.",
+    "Initial-image arithmetic samples do not authenticate later mutable header or price bytes, cached selection/debit, or IRQ/alias preservation.",
+    "Old slot type and installation/model WORDs remain shared values; no global bounded enum or trade-in index invariant is added.",
+    "The unreferenced fourth Plasma text and legacy Shield list/price tail stay unbound absent their own accepted readers.",
+    "Previously open audio indexed-map and bank/vector overwrite edges are unchanged."
+  ],
+  "no_emulator_or_malformed_input_or_gameplay_patch": true,
+  "all_37_assets_unchanged": true,
+  "no_standalone_analysis_markdown": true,
+  "pinned_owner_verification": {
+    "scope": "exact_current_owner_snapshot",
+    "current_subject_checked": true,
+    "revision": "55a9044ac31a27cf5adbc0555139a65dbfcc8bfff7d6a46270b20fd9051e13b0",
+    "source_package_sha256": "29392964359e13880e9175b636984ebce64b25457ba2d87fb0c7b4892229371a",
+    "pin_sha256": "c9795d9c9afc4de984788acaef9cca6f72b0e78718db095933ae1962d926b5d5",
+    "initial_stock_lock_seconds": 1.2725440160138533,
+    "final_stock_lock_seconds": 0.5167559729889035,
+    "stock_receipt_installed": false,
+    "draft_promotion": false
+  },
+  "typed_obligation_delta": {
+    "added": [],
+    "removed": []
+  },
+  "bounded_ascii_strings": [
+    {
+      "source_start": 204980,
+      "source_end": 205013,
+      "command": "range.seed.data.string"
+    },
+    {
+      "source_start": 205018,
+      "source_end": 205051,
+      "command": "range.seed.data.string"
+    },
+    {
+      "source_start": 205500,
+      "source_end": 205533,
+      "command": "range.seed.data.string"
+    },
+    {
+      "source_start": 205538,
+      "source_end": 205571,
+      "command": "range.seed.data.string"
+    },
+    {
+      "source_start": 205988,
+      "source_end": 206021,
+      "command": "range.seed.data.string"
+    },
+    {
+      "source_start": 206026,
+      "source_end": 206059,
+      "command": "range.seed.data.string"
+    },
+    {
+      "source_start": 210878,
+      "source_end": 210900,
+      "command": "range.seed.data.string"
+    },
+    {
+      "source_start": 210904,
+      "source_end": 210926,
+      "command": "range.seed.data.string"
+    },
+    {
+      "source_start": 210930,
+      "source_end": 210952,
+      "command": "range.seed.data.string"
+    },
+    {
+      "source_start": 210968,
+      "source_end": 210991,
+      "command": "range.seed.data.string"
+    },
+    {
+      "source_start": 210996,
+      "source_end": 211018,
+      "command": "range.seed.data.string"
+    },
+    {
+      "source_start": 211284,
+      "source_end": 211299,
+      "command": "range.seed.data.string"
+    }
+  ],
+  "source_global_namespace_precheck": {
+    "checked_against_pinned_native_symbols": true,
+    "no_local_owner_assumptions": true,
+    "new_global_names_unique": true
+  },
+  "asset_span_precheck": {
+    "record_bindings": 52,
+    "record_bytes": 192,
+    "new_header_bindings": 42,
+    "unchanged_existing_headers": 22,
+    "new_ascii_spans": 12,
+    "already_exact_ascii_bodies_preserved": 52,
+    "existing_types_reused": [
+      "PositionedTextCoordinates",
+      "WordValueCell",
+      "LongValueCell"
+    ],
+    "no_asset_or_owner_overlap": true,
+    "all_37_assets_retained": true,
+    "declared_price_rows_and_pointer_tables_not_retyped": true
+  },
+  "cheap_preflight_refusals": {
+    "target_mutation_retries": 0,
+    "failed_native_authoring_submissions": 0,
+    "already_owned_headers_preserved": 22,
+    "already_exact_ascii_bodies_preserved": 52,
+    "duplicate_context_requests": 0,
+    "no_native_projection_assembly_or_media_gate_repeated": true
+  },
+  "inspection_consolidation": {
+    "schema": "scoped-catalog-collection/v1",
+    "frozen_action_candidates": 82,
+    "unique_requests": 82,
+    "actual_context_reuses": 0,
+    "row_kinds": "Label-element contexts for renames; instruction contexts for comments; data ranges for header bindings. No kind conversion.",
+    "discovery_server_requests": 0,
+    "retained_authoritative_discovery": true,
+    "identical_requests_repeated": false,
+    "actual_completed_context_requests": 82,
+    "used_context_requests": 82,
+    "unused_returned_contexts": [],
+    "unchanged_header_and_ascii_facts_filtered_before_catalog": true
+  },
+  "normal_inspections": [
+    {
+      "key": "header-31c46",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 203846,
+        "row_kind": "data",
+        "end_offset": 203850
+      },
+      "seconds": 19.205036430998007,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.420021574944258e-07,
+          "authentication_seconds": 16.39971633197274,
+          "identity_seconds": 0.06325638300040737
+        }
+      ]
+    },
+    {
+      "key": "header-31c6e",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 203886,
+        "row_kind": "data",
+        "end_offset": 203890
+      },
+      "seconds": 17.27217371398001,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.550108082592487e-07,
+          "authentication_seconds": 15.967272299982142,
+          "identity_seconds": 0.05622861100709997
+        }
+      ]
+    },
+    {
+      "key": "header-320b0",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 204976,
+        "row_kind": "data",
+        "end_offset": 204980
+      },
+      "seconds": 16.11100180100766,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.240159902721643e-07,
+          "authentication_seconds": 14.586040880996734,
+          "identity_seconds": 0.06760203800513409
+        }
+      ]
+    },
+    {
+      "key": "header-320d6",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 205014,
+        "row_kind": "data",
+        "end_offset": 205018
+      },
+      "seconds": 14.578725020983256,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.6069971024990082e-06,
+          "authentication_seconds": 13.249685008020606,
+          "identity_seconds": 0.056599239993374795
+        }
+      ]
+    },
+    {
+      "key": "header-322b8",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 205496,
+        "row_kind": "data",
+        "end_offset": 205500
+      },
+      "seconds": 16.086701253982028,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.030045475810766e-07,
+          "authentication_seconds": 14.68187199800741,
+          "identity_seconds": 0.05603637298918329
+        }
+      ]
+    },
+    {
+      "key": "header-322de",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 205534,
+        "row_kind": "data",
+        "end_offset": 205538
+      },
+      "seconds": 17.440784045989858,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.2640084605664015e-06,
+          "authentication_seconds": 15.934751930995844,
+          "identity_seconds": 0.07088109501637518
+        }
+      ]
+    },
+    {
+      "key": "header-324a0",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 205984,
+        "row_kind": "data",
+        "end_offset": 205988
+      },
+      "seconds": 15.960650658002123,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.760252967476845e-07,
+          "authentication_seconds": 14.67446997598745,
+          "identity_seconds": 0.07594041700940579
+        }
+      ]
+    },
+    {
+      "key": "header-324c6",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 206022,
+        "row_kind": "data",
+        "end_offset": 206026
+      },
+      "seconds": 17.789190921990667,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.459886208176613e-07,
+          "authentication_seconds": 15.781889070989564,
+          "identity_seconds": 0.06500029002199881
+        }
+      ]
+    },
+    {
+      "key": "header-32908",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 207112,
+        "row_kind": "data",
+        "end_offset": 207116
+      },
+      "seconds": 16.14416105800774,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.67003870755434e-07,
+          "authentication_seconds": 14.317664138012333,
+          "identity_seconds": 0.05426981899654493
+        }
+      ]
+    },
+    {
+      "key": "header-32924",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 207140,
+        "row_kind": "data",
+        "end_offset": 207144
+      },
+      "seconds": 16.742609899985837,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.589987944811583e-07,
+          "authentication_seconds": 14.750981074001174,
+          "identity_seconds": 0.05170326499501243
+        }
+      ]
+    },
+    {
+      "key": "header-32940",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 207168,
+        "row_kind": "data",
+        "end_offset": 207172
+      },
+      "seconds": 19.65584409600706,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.129856385290623e-07,
+          "authentication_seconds": 18.301175490021706,
+          "identity_seconds": 0.05728072699275799
+        }
+      ]
+    },
+    {
+      "key": "header-3295c",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 207196,
+        "row_kind": "data",
+        "end_offset": 207200
+      },
+      "seconds": 15.336703228007536,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.390059858560562e-07,
+          "authentication_seconds": 14.300038160989061,
+          "identity_seconds": 0.05938489502295852
+        }
+      ]
+    },
+    {
+      "key": "header-333fa",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 209914,
+        "row_kind": "data",
+        "end_offset": 209918
+      },
+      "seconds": 15.94477035102318,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0980002116411924e-06,
+          "authentication_seconds": 14.555688042019028,
+          "identity_seconds": 0.05358901098952629
+        }
+      ]
+    },
+    {
+      "key": "header-3344a",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 209994,
+        "row_kind": "data",
+        "end_offset": 209998
+      },
+      "seconds": 15.894886235008016,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.490154191851616e-07,
+          "authentication_seconds": 14.71179327799473,
+          "identity_seconds": 0.054905308003071696
+        }
+      ]
+    },
+    {
+      "key": "header-33458",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210008,
+        "row_kind": "data",
+        "end_offset": 210012
+      },
+      "seconds": 14.82384294300573,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.87987732514739e-07,
+          "authentication_seconds": 13.483038975013187,
+          "identity_seconds": 0.054743252985645086
+        }
+      ]
+    },
+    {
+      "key": "header-33468",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210024,
+        "row_kind": "data",
+        "end_offset": 210028
+      },
+      "seconds": 16.72830261901254,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.1629890650510788e-06,
+          "authentication_seconds": 15.40625150600681,
+          "identity_seconds": 0.05370723002124578
+        }
+      ]
+    },
+    {
+      "key": "header-3347a",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210042,
+        "row_kind": "data",
+        "end_offset": 210046
+      },
+      "seconds": 16.940051795972977,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0920048225671053e-06,
+          "authentication_seconds": 15.557171136984834,
+          "identity_seconds": 0.05697029901784845
+        }
+      ]
+    },
+    {
+      "key": "header-33492",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210066,
+        "row_kind": "data",
+        "end_offset": 210070
+      },
+      "seconds": 14.578608590993099,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.2700038496404886e-06,
+          "authentication_seconds": 13.446823722013505,
+          "identity_seconds": 0.05627035899669863
+        }
+      ]
+    },
+    {
+      "key": "header-334a4",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210084,
+        "row_kind": "data",
+        "end_offset": 210088
+      },
+      "seconds": 16.343800621980336,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.519855327904224e-07,
+          "authentication_seconds": 14.927502117992844,
+          "identity_seconds": 0.05375277399434708
+        }
+      ]
+    },
+    {
+      "key": "header-334ba",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210106,
+        "row_kind": "data",
+        "end_offset": 210110
+      },
+      "seconds": 15.076472001004731,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.270152077078819e-07,
+          "authentication_seconds": 13.82353260202217,
+          "identity_seconds": 0.052732384006958455
+        }
+      ]
+    },
+    {
+      "key": "header-335ee",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210414,
+        "row_kind": "data",
+        "end_offset": 210418
+      },
+      "seconds": 16.059294300997863,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.750059012323618e-07,
+          "authentication_seconds": 14.606529314973159,
+          "identity_seconds": 0.06172379700001329
+        }
+      ]
+    },
+    {
+      "key": "header-335fe",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210430,
+        "row_kind": "data",
+        "end_offset": 210434
+      },
+      "seconds": 15.345517334993929,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.179922588169575e-07,
+          "authentication_seconds": 13.86631671100622,
+          "identity_seconds": 0.052223428996512666
+        }
+      ]
+    },
+    {
+      "key": "header-33618",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210456,
+        "row_kind": "data",
+        "end_offset": 210460
+      },
+      "seconds": 14.286383335012943,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.609786164015532e-07,
+          "authentication_seconds": 13.201324447989464,
+          "identity_seconds": 0.05099316901760176
+        }
+      ]
+    },
+    {
+      "key": "header-33632",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210482,
+        "row_kind": "data",
+        "end_offset": 210486
+      },
+      "seconds": 15.04681361198891,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.860071491450071e-07,
+          "authentication_seconds": 14.033892445993843,
+          "identity_seconds": 0.052833132998785004
+        }
+      ]
+    },
+    {
+      "key": "header-3364c",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210508,
+        "row_kind": "data",
+        "end_offset": 210512
+      },
+      "seconds": 15.124582083983114,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.880145519971848e-07,
+          "authentication_seconds": 14.053011228999821,
+          "identity_seconds": 0.05468800399103202
+        }
+      ]
+    },
+    {
+      "key": "header-33666",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210534,
+        "row_kind": "data",
+        "end_offset": 210538
+      },
+      "seconds": 14.245262807991821,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.479975465685129e-07,
+          "authentication_seconds": 13.23262643700582,
+          "identity_seconds": 0.056776801007799804
+        }
+      ]
+    },
+    {
+      "key": "header-33694",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210580,
+        "row_kind": "data",
+        "end_offset": 210584
+      },
+      "seconds": 14.712387209990993,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.979994501918554e-07,
+          "authentication_seconds": 13.591859712993028,
+          "identity_seconds": 0.052371483005117625
+        }
+      ]
+    },
+    {
+      "key": "header-336a6",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210598,
+        "row_kind": "data",
+        "end_offset": 210602
+      },
+      "seconds": 15.42331820097752,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.1569936759769917e-06,
+          "authentication_seconds": 14.363786468980834,
+          "identity_seconds": 0.05932121301884763
+        }
+      ]
+    },
+    {
+      "key": "header-336c0",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210624,
+        "row_kind": "data",
+        "end_offset": 210628
+      },
+      "seconds": 14.402845598000567,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.220085874199867e-07,
+          "authentication_seconds": 13.23425952999969,
+          "identity_seconds": 0.05962996100424789
+        }
+      ]
+    },
+    {
+      "key": "header-336da",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210650,
+        "row_kind": "data",
+        "end_offset": 210654
+      },
+      "seconds": 14.540371692011831,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.269853424280882e-07,
+          "authentication_seconds": 13.375949981011217,
+          "identity_seconds": 0.05895572897861712
+        }
+      ]
+    },
+    {
+      "key": "header-337a4",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210852,
+        "row_kind": "data",
+        "end_offset": 210856
+      },
+      "seconds": 14.463985509006307,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 2.5824992917478085e-05,
+          "authentication_seconds": 13.350257301994134,
+          "identity_seconds": 0.05694243300240487
+        }
+      ]
+    },
+    {
+      "key": "header-337ba",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210874,
+        "row_kind": "data",
+        "end_offset": 210878
+      },
+      "seconds": 14.323690457007615,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.1279771570116282e-06,
+          "authentication_seconds": 13.201647195004625,
+          "identity_seconds": 0.05887949201860465
+        }
+      ]
+    },
+    {
+      "key": "header-337d4",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210900,
+        "row_kind": "data",
+        "end_offset": 210904
+      },
+      "seconds": 14.957445674983319,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.234991941601038e-06,
+          "authentication_seconds": 13.611493463016814,
+          "identity_seconds": 0.059369358990807086
+        }
+      ]
+    },
+    {
+      "key": "header-337ee",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210926,
+        "row_kind": "data",
+        "end_offset": 210930
+      },
+      "seconds": 15.391462728002807,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0409858077764511e-06,
+          "authentication_seconds": 13.757788462011376,
+          "identity_seconds": 0.05716980900615454
+        }
+      ]
+    },
+    {
+      "key": "header-33814",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210964,
+        "row_kind": "data",
+        "end_offset": 210968
+      },
+      "seconds": 14.660644384013722,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.839989848434925e-07,
+          "authentication_seconds": 13.542089399008546,
+          "identity_seconds": 0.06064531099400483
+        }
+      ]
+    },
+    {
+      "key": "header-33830",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210992,
+        "row_kind": "data",
+        "end_offset": 210996
+      },
+      "seconds": 14.560464035981568,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.430207915604115e-07,
+          "authentication_seconds": 13.487858317996142,
+          "identity_seconds": 0.05609868298051879
+        }
+      ]
+    },
+    {
+      "key": "header-3384a",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 211018,
+        "row_kind": "data",
+        "end_offset": 211022
+      },
+      "seconds": 14.40844426798867,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.330083124339581e-07,
+          "authentication_seconds": 13.377898606995586,
+          "identity_seconds": 0.05396557200583629
+        }
+      ]
+    },
+    {
+      "key": "header-33864",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 211044,
+        "row_kind": "data",
+        "end_offset": 211048
+      },
+      "seconds": 14.24930527099059,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 2.517600660212338e-05,
+          "authentication_seconds": 13.132932790002087,
+          "identity_seconds": 0.09685266599990427
+        }
+      ]
+    },
+    {
+      "key": "header-33950",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 211280,
+        "row_kind": "data",
+        "end_offset": 211284
+      },
+      "seconds": 14.264285559009295,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.67993400990963e-07,
+          "authentication_seconds": 13.216399032011395,
+          "identity_seconds": 0.05160889000399038
+        }
+      ]
+    },
+    {
+      "key": "header-33964",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 211300,
+        "row_kind": "data",
+        "end_offset": 211304
+      },
+      "seconds": 14.279299109999556,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.700008038431406e-07,
+          "authentication_seconds": 13.144678112003021,
+          "identity_seconds": 0.05503711898927577
+        }
+      ]
+    },
+    {
+      "key": "header-33982",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 211330,
+        "row_kind": "data",
+        "end_offset": 211334
+      },
+      "seconds": 14.682817415014142,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.040216587483883e-07,
+          "authentication_seconds": 13.593872150988318,
+          "identity_seconds": 0.055887736001750454
+        }
+      ]
+    },
+    {
+      "key": "header-339a0",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 211360,
+        "row_kind": "data",
+        "end_offset": 211364
+      },
+      "seconds": 14.640680173004512,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0450021363794804e-06,
+          "authentication_seconds": 13.515086700004758,
+          "identity_seconds": 0.05633612899691798
+        }
+      ]
+    },
+    {
+      "key": "cell-4daf6",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 318198,
+        "row_kind": "data",
+        "end_offset": 318200
+      },
+      "seconds": 14.360750292020384,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.690112736076117e-07,
+          "authentication_seconds": 13.28624955099076,
+          "identity_seconds": 0.05379932001233101
+        }
+      ]
+    },
+    {
+      "key": "cell-4daf8",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 318200,
+        "row_kind": "data",
+        "end_offset": 318202
+      },
+      "seconds": 14.876825229002861,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.2160162441432476e-06,
+          "authentication_seconds": 13.772575690993108,
+          "identity_seconds": 0.05495739800971933
+        }
+      ]
+    },
+    {
+      "key": "cell-4dafa",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 318202,
+        "row_kind": "data",
+        "end_offset": 318204
+      },
+      "seconds": 15.105014814005699,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.729977369308472e-07,
+          "authentication_seconds": 14.02188891300466,
+          "identity_seconds": 0.05510277801658958
+        }
+      ]
+    },
+    {
+      "key": "cell-31f4c",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 204620,
+        "row_kind": "data",
+        "end_offset": 204622
+      },
+      "seconds": 14.435911300010048,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.1639785952866077e-06,
+          "authentication_seconds": 13.27010632699239,
+          "identity_seconds": 0.05517813900951296
+        }
+      ]
+    },
+    {
+      "key": "cell-320fc",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 205052,
+        "row_kind": "data",
+        "end_offset": 205054
+      },
+      "seconds": 14.512728483008686,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.030030246824026e-07,
+          "authentication_seconds": 13.293975949985906,
+          "identity_seconds": 0.061240167007781565
+        }
+      ]
+    },
+    {
+      "key": "cell-32304",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 205572,
+        "row_kind": "data",
+        "end_offset": 205574
+      },
+      "seconds": 15.246405937999953,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.1040247045457363e-06,
+          "authentication_seconds": 14.014649297023425,
+          "identity_seconds": 0.05615753700840287
+        }
+      ]
+    },
+    {
+      "key": "cell-324ec",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 206060,
+        "row_kind": "data",
+        "end_offset": 206062
+      },
+      "seconds": 15.854264477005927,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0220101103186607e-06,
+          "authentication_seconds": 14.601598879991798,
+          "identity_seconds": 0.05649892697692849
+        }
+      ]
+    },
+    {
+      "key": "cell-32886",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 206982,
+        "row_kind": "data",
+        "end_offset": 206984
+      },
+      "seconds": 14.68637022000621,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.34989657253027e-07,
+          "authentication_seconds": 13.617677453003125,
+          "identity_seconds": 0.05404642899520695
+        }
+      ]
+    },
+    {
+      "key": "cell-3297c",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 207228,
+        "row_kind": "data",
+        "end_offset": 207232
+      },
+      "seconds": 14.700984057999449,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.66014340519905e-07,
+          "authentication_seconds": 13.64073303900659,
+          "identity_seconds": 0.06386175198713318
+        }
+      ]
+    },
+    {
+      "key": "cell-31d8a",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 204170,
+        "row_kind": "data",
+        "end_offset": 204174
+      },
+      "seconds": 14.263392959022895,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.180213626474142e-07,
+          "authentication_seconds": 13.087425975012593,
+          "identity_seconds": 0.056306345999473706
+        }
+      ]
+    },
+    {
+      "key": "text-320b4",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 204980,
+        "row_kind": "data",
+        "end_offset": 205013
+      },
+      "seconds": 15.245640253007878,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0589719749987125e-06,
+          "authentication_seconds": 14.012447501998395,
+          "identity_seconds": 0.05488469000556506
+        }
+      ]
+    },
+    {
+      "key": "text-320da",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 205018,
+        "row_kind": "data",
+        "end_offset": 205051
+      },
+      "seconds": 14.420202231995063,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.979979272931814e-07,
+          "authentication_seconds": 13.270819734985707,
+          "identity_seconds": 0.05234391801059246
+        }
+      ]
+    },
+    {
+      "key": "text-322bc",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 205500,
+        "row_kind": "data",
+        "end_offset": 205533
+      },
+      "seconds": 14.046404927008552,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.500064723193645e-07,
+          "authentication_seconds": 13.001760818006005,
+          "identity_seconds": 0.0519322800100781
+        }
+      ]
+    },
+    {
+      "key": "text-322e2",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 205538,
+        "row_kind": "data",
+        "end_offset": 205571
+      },
+      "seconds": 14.201063469023211,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.027015969157219e-06,
+          "authentication_seconds": 13.181844339997042,
+          "identity_seconds": 0.05153729999437928
+        }
+      ]
+    },
+    {
+      "key": "text-324a4",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 205988,
+        "row_kind": "data",
+        "end_offset": 206021
+      },
+      "seconds": 14.99583708998398,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.630166459828615e-07,
+          "authentication_seconds": 13.916053786000703,
+          "identity_seconds": 0.05359796900302172
+        }
+      ]
+    },
+    {
+      "key": "text-324ca",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 206026,
+        "row_kind": "data",
+        "end_offset": 206059
+      },
+      "seconds": 14.28807503299322,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.14005795493722e-07,
+          "authentication_seconds": 13.122364402981475,
+          "identity_seconds": 0.053786475997185335
+        }
+      ]
+    },
+    {
+      "key": "text-337be",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210878,
+        "row_kind": "data",
+        "end_offset": 210900
+      },
+      "seconds": 14.129638812009944,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.619964890182018e-07,
+          "authentication_seconds": 13.023770644009346,
+          "identity_seconds": 0.05172102799406275
+        }
+      ]
+    },
+    {
+      "key": "text-337d8",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210904,
+        "row_kind": "data",
+        "end_offset": 210926
+      },
+      "seconds": 14.367119863978587,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.8699820227921e-07,
+          "authentication_seconds": 13.304158743994776,
+          "identity_seconds": 0.05309293000027537
+        }
+      ]
+    },
+    {
+      "key": "text-337f2",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210930,
+        "row_kind": "data",
+        "end_offset": 210952
+      },
+      "seconds": 14.434127459011506,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.289935067296028e-07,
+          "authentication_seconds": 13.381550670019351,
+          "identity_seconds": 0.053937928983941674
+        }
+      ]
+    },
+    {
+      "key": "text-33818",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210968,
+        "row_kind": "data",
+        "end_offset": 210991
+      },
+      "seconds": 13.943393994006328,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.450013749301434e-07,
+          "authentication_seconds": 12.939026798994746,
+          "identity_seconds": 0.052724185021361336
+        }
+      ]
+    },
+    {
+      "key": "text-33834",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 210996,
+        "row_kind": "data",
+        "end_offset": 211018
+      },
+      "seconds": 13.897549127985258,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 5.399924702942371e-07,
+          "authentication_seconds": 12.893577896000352,
+          "identity_seconds": 0.05504918098449707
+        }
+      ]
+    },
+    {
+      "key": "text-33954",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 211284,
+        "row_kind": "data",
+        "end_offset": 211299
+      },
+      "seconds": 14.156630651996238,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.550123311579227e-07,
+          "authentication_seconds": 13.151098030997673,
+          "identity_seconds": 0.055943315994227305
+        }
+      ]
+    },
+    {
+      "key": "label-34424",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 214052,
+        "row_kind": "label"
+      },
+      "seconds": 14.060165839997353,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.970083970576525e-07,
+          "authentication_seconds": 13.043560353980865,
+          "identity_seconds": 0.0539985979849007
+        }
+      ]
+    },
+    {
+      "key": "label-34426",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 214054,
+        "row_kind": "label"
+      },
+      "seconds": 14.02662813902134,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.319896783679724e-07,
+          "authentication_seconds": 12.957242089003557,
+          "identity_seconds": 0.056815806980011985
+        }
+      ]
+    },
+    {
+      "key": "label-34436",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 214070,
+        "row_kind": "label"
+      },
+      "seconds": 14.188167408981826,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.149945642799139e-07,
+          "authentication_seconds": 13.040025483991485,
+          "identity_seconds": 0.05272863002028316
+        }
+      ]
+    },
+    {
+      "key": "contract-0",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 204622,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.02330885498668,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.270144462585449e-07,
+          "authentication_seconds": 13.068181758979335,
+          "identity_seconds": 0.05547971199848689
+        }
+      ]
+    },
+    {
+      "key": "contract-1",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 205142,
+        "row_kind": "instruction"
+      },
+      "seconds": 13.83762704100809,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.560010999441147e-07,
+          "authentication_seconds": 12.907958849013085,
+          "identity_seconds": 0.05119730599108152
+        }
+      ]
+    },
+    {
+      "key": "contract-2",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 205194,
+        "row_kind": "instruction"
+      },
+      "seconds": 16.432156938011758,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.289935067296028e-07,
+          "authentication_seconds": 15.50092820401187,
+          "identity_seconds": 0.05496285899425857
+        }
+      ]
+    },
+    {
+      "key": "contract-3",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 205630,
+        "row_kind": "instruction"
+      },
+      "seconds": 13.906733088981127,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.000997144728899e-06,
+          "authentication_seconds": 12.967944221018115,
+          "identity_seconds": 0.05476432899013162
+        }
+      ]
+    },
+    {
+      "key": "contract-4",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 206118,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.188144782994641,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.099887054413557e-07,
+          "authentication_seconds": 13.265785221010447,
+          "identity_seconds": 0.05494748998899013
+        }
+      ]
+    },
+    {
+      "key": "contract-5",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 206552,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.335660980985267,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.619972504675388e-07,
+          "authentication_seconds": 13.368886247975752,
+          "identity_seconds": 0.052848416002234444
+        }
+      ]
+    },
+    {
+      "key": "contract-6",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 205226,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.806011657987256,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.14004272595048e-07,
+          "authentication_seconds": 13.81061178498203,
+          "identity_seconds": 0.053453236003406346
+        }
+      ]
+    },
+    {
+      "key": "contract-7",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 205272,
+        "row_kind": "instruction"
+      },
+      "seconds": 15.435184633999597,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.890040822327137e-07,
+          "authentication_seconds": 14.439400195988128,
+          "identity_seconds": 0.08428632299182937
+        }
+      ]
+    },
+    {
+      "key": "contract-8",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 205386,
+        "row_kind": "instruction"
+      },
+      "seconds": 15.14623089399538,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.319904398173094e-07,
+          "authentication_seconds": 14.059283734008204,
+          "identity_seconds": 0.05360379698686302
+        }
+      ]
+    },
+    {
+      "key": "contract-9",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 205438,
+        "row_kind": "instruction"
+      },
+      "seconds": 13.521475607005414,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.229981176555157e-07,
+          "authentication_seconds": 12.661386715015396,
+          "identity_seconds": 0.05847859301138669
+        }
+      ]
+    },
+    {
+      "key": "contract-10",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 204454,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.71397385201999,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.2197948358953e-07,
+          "authentication_seconds": 13.764707074995385,
+          "identity_seconds": 0.06550650097778998
+        }
+      ]
+    },
+    {
+      "key": "contract-11",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 203986,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.029519080009777,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.940114639699459e-07,
+          "authentication_seconds": 13.084997010009829,
+          "identity_seconds": 0.051940933015430346
+        }
+      ]
+    },
+    {
+      "key": "contract-12",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 207040,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.116794379981002,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.379865903407335e-07,
+          "authentication_seconds": 13.145109268982196,
+          "identity_seconds": 0.05508225198718719
+        }
+      ]
+    },
+    {
+      "key": "contract-13",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 214052,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.014071942016017,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.479967851191759e-07,
+          "authentication_seconds": 13.070836532016983,
+          "identity_seconds": 0.05292326500057243
+        }
+      ]
+    },
+    {
+      "key": "contract-14",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 204098,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.680386969994288,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.2110103853046894e-06,
+          "authentication_seconds": 13.643121602974134,
+          "identity_seconds": 0.05247267900267616
+        }
+      ]
+    }
+  ]
+}
