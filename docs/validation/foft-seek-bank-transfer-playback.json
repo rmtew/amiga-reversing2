@@ -1,0 +1,1654 @@
+{
+  "schema": "foft-seek-bank-transfer-playback/v1",
+  "prior_analysis_commit": "9415f8fbbad4bef2e487ea17123194abe29c7202",
+  "prior_export_commit": "9aacd243ff3821cce8d4851edee6056da29f3bf3",
+  "prior_revision": "fb6b11a25443207f064918ac3b3496e6138ad0fce7fcce4ae44ce8fde837d7b8",
+  "revision": "0144d9722fd498310b6acc24ee3c9865ea09bf409cf1d961a339989969ce623d",
+  "source_review": {
+    "intended_existing_owner_name_changes": [
+      {
+        "layout_id": "foft-disk-resource-catalog",
+        "before": "diskResourceCatalog",
+        "after": "diskResourceTemplates"
+      },
+      {
+        "layout_id": "foft-disk-read-work",
+        "before": "diskReadWork",
+        "after": "diskResourceTransferWork"
+      }
+    ],
+    "prior_revision": "fb6b11a25443207f064918ac3b3496e6138ad0fce7fcce4ae44ce8fde837d7b8",
+    "revision": "0144d9722fd498310b6acc24ee3c9865ea09bf409cf1d961a339989969ce623d",
+    "source_package_sha256": "6bd13b3272f0f3f8fb3b2b7e644420f130087770931ccbd5900d6fa9f3a361bc",
+    "main_source_sha256": "fd927fc1042bca253eb64183dc527ed8852136093f1aa237831b8b97f60359a3",
+    "checked_applies": 1,
+    "full_native_transactions": 1,
+    "checked_comment_corrections": 1,
+    "target_mutation_retries": 0,
+    "failed_authoring_attempts": 0,
+    "journal_actions": 29,
+    "new_code_roots": 0,
+    "accepted_instruction_count": 32077,
+    "opcode_sequence_unchanged": true,
+    "prior_types_and_unrelated_layouts_preserved": true,
+    "existing_owners_retyped_only_at": [
+      361216
+    ],
+    "prior_comments_alias_storage_representations_and_journal_prefixes_preserved": true,
+    "quoted_text_preserved": true,
+    "boot_music_sources_unchanged": true,
+    "all_37_assets_unchanged": true,
+    "record_bindings": 4,
+    "physical_record_bytes": 62,
+    "records": 7,
+    "new_types": 2,
+    "reused_types": 1,
+    "new_runtime_evidence": false,
+    "imported_track_zero_comment_superseded_with_provenance_retained": true,
+    "review_expectation_correction": "Private review initially required both renamed descriptor owners to keep old names. Only the two intended name fields differed; all other owner fields remain exact. Checker corrected to the explicit planned renames without a target change or rerun.",
+    "quoted_byte_directive_counter_exact": true,
+    "text_payload_presentation": "PositionedTextRecord22 proves x/y WORDs and22-byte text extent; imported BYTE/hex tokenization is retained, not silently merged or re-encoded.",
+    "native_accepted_code_map_exact": true,
+    "preimage_report_sidecar_recovery": "Report entry point expected identity.json/resident-profile.json, while retained snapshot supplied identity in bundle and profile.json. Exact preimage files were hashed against prior accepted bundle and paired with its published identity. No analysis, source render, assembly or disk check repeated."
+  },
+  "records": [
+    {
+      "owner": "gUserDiskTrackCursor",
+      "source_start": 261022,
+      "source_end": 261024,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gAudioSongRunState",
+      "source_start": 358408,
+      "source_end": 358410,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "audioInstrumentMap",
+      "source_start": 361216,
+      "source_end": 361248,
+      "record_type": "AudioInstrumentSlotMap8",
+      "record_count": 4,
+      "record_stride": 8,
+      "command": "range.data_block.records.declare"
+    },
+    {
+      "owner": "textMusicPrompt2",
+      "source_start": 288430,
+      "source_end": 288456,
+      "record_type": "PositionedTextRecord22",
+      "record_count": 1,
+      "record_stride": 26,
+      "command": "range.data_block.layout.create"
+    }
+  ],
+  "source_contracts": {
+    "evidence_kind": "retained exact original native xrefs, original source bytes and checked caller/helper instruction semantics; not new runtime observation",
+    "revision": "fb6b11a25443207f064918ac3b3496e6138ad0fce7fcce4ae44ce8fde837d7b8",
+    "main_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "source_to_runtime_bias": 2048,
+    "initial_resource_templates": [
+      {
+        "index": 0,
+        "source_offset": 261024,
+        "destination": 46248,
+        "initial_start_track": 113,
+        "initial_track_offset": 0,
+        "initial_byte_count": 512,
+        "positive_initial_count": true,
+        "initial_tracks": 1,
+        "last_track": 113,
+        "work_track_after_success": 114,
+        "destination_after_success": 46760,
+        "mutable_template": false
+      },
+      {
+        "index": 1,
+        "source_offset": 261040,
+        "destination": 320196,
+        "initial_start_track": 1,
+        "initial_track_offset": 0,
+        "initial_byte_count": 5120,
+        "positive_initial_count": true,
+        "initial_tracks": 1,
+        "last_track": 1,
+        "work_track_after_success": 2,
+        "destination_after_success": 325316,
+        "mutable_template": false
+      },
+      {
+        "index": 2,
+        "source_offset": 261056,
+        "destination": 0,
+        "initial_start_track": 0,
+        "initial_track_offset": 0,
+        "initial_byte_count": 6000,
+        "positive_initial_count": true,
+        "initial_tracks": 1,
+        "last_track": 0,
+        "work_track_after_success": 1,
+        "destination_after_success": 6000,
+        "mutable_template": true
+      },
+      {
+        "index": 3,
+        "source_offset": 261072,
+        "destination": 259822,
+        "initial_start_track": 0,
+        "initial_track_offset": 0,
+        "initial_byte_count": 2408,
+        "positive_initial_count": true,
+        "initial_tracks": 1,
+        "last_track": 0,
+        "work_track_after_success": 1,
+        "destination_after_success": 262230,
+        "mutable_template": false
+      },
+      {
+        "index": 4,
+        "source_offset": 261088,
+        "destination": 360448,
+        "initial_start_track": 124,
+        "initial_track_offset": 0,
+        "initial_byte_count": 46870,
+        "positive_initial_count": true,
+        "initial_tracks": 8,
+        "last_track": 131,
+        "work_track_after_success": 132,
+        "destination_after_success": 407318,
+        "mutable_template": false
+      },
+      {
+        "index": 5,
+        "source_offset": 261104,
+        "destination": 360448,
+        "initial_start_track": 132,
+        "initial_track_offset": 0,
+        "initial_byte_count": 29578,
+        "positive_initial_count": true,
+        "initial_tracks": 5,
+        "last_track": 136,
+        "work_track_after_success": 137,
+        "destination_after_success": 390026,
+        "mutable_template": false
+      },
+      {
+        "index": 6,
+        "source_offset": 261120,
+        "destination": 360448,
+        "initial_start_track": 137,
+        "initial_track_offset": 0,
+        "initial_byte_count": 46290,
+        "positive_initial_count": true,
+        "initial_tracks": 8,
+        "last_track": 144,
+        "work_track_after_success": 145,
+        "destination_after_success": 406738,
+        "mutable_template": false
+      },
+      {
+        "index": 7,
+        "source_offset": 261136,
+        "destination": 360448,
+        "initial_start_track": 145,
+        "initial_track_offset": 0,
+        "initial_byte_count": 38958,
+        "positive_initial_count": true,
+        "initial_tracks": 7,
+        "last_track": 151,
+        "work_track_after_success": 152,
+        "destination_after_success": 399406,
+        "mutable_template": false
+      },
+      {
+        "index": 8,
+        "source_offset": 261152,
+        "destination": 360448,
+        "initial_start_track": 152,
+        "initial_track_offset": 0,
+        "initial_byte_count": 26440,
+        "positive_initial_count": true,
+        "initial_tracks": 5,
+        "last_track": 156,
+        "work_track_after_success": 157,
+        "destination_after_success": 386888,
+        "mutable_template": false
+      },
+      {
+        "index": 9,
+        "source_offset": 261168,
+        "destination": 360448,
+        "initial_start_track": 102,
+        "initial_track_offset": 0,
+        "initial_byte_count": 50000,
+        "positive_initial_count": true,
+        "initial_tracks": 9,
+        "last_track": 110,
+        "work_track_after_success": 111,
+        "destination_after_success": 410448,
+        "mutable_template": false
+      }
+    ],
+    "ordinary_music_choices": [
+      {
+        "slot": 0,
+        "subsong_word": 0,
+        "resource_index": 6
+      },
+      {
+        "slot": 1,
+        "subsong_word": 1,
+        "resource_index": 6
+      },
+      {
+        "slot": 2,
+        "subsong_word": 2,
+        "resource_index": 6
+      },
+      {
+        "slot": 3,
+        "subsong_word": 1,
+        "resource_index": 4
+      },
+      {
+        "slot": 4,
+        "subsong_word": 3,
+        "resource_index": 4
+      },
+      {
+        "slot": 5,
+        "subsong_word": 6,
+        "resource_index": 4
+      },
+      {
+        "slot": 6,
+        "subsong_word": 2,
+        "resource_index": 4
+      },
+      {
+        "slot": 7,
+        "subsong_word": 0,
+        "resource_index": 4
+      },
+      {
+        "slot": 8,
+        "subsong_word": 2,
+        "resource_index": 7
+      },
+      {
+        "slot": 9,
+        "subsong_word": 1,
+        "resource_index": 5
+      },
+      {
+        "slot": 10,
+        "subsong_word": 0,
+        "resource_index": 8
+      },
+      {
+        "slot": 11,
+        "subsong_word": 7,
+        "resource_index": 4
+      },
+      {
+        "slot": 12,
+        "subsong_word": 5,
+        "resource_index": 4
+      },
+      {
+        "slot": 13,
+        "subsong_word": 1,
+        "resource_index": 8
+      },
+      {
+        "slot": 14,
+        "subsong_word": 4,
+        "resource_index": 4
+      },
+      {
+        "slot": 15,
+        "subsong_word": 0,
+        "resource_index": 7
+      },
+      {
+        "slot": 16,
+        "subsong_word": 1,
+        "resource_index": 7
+      },
+      {
+        "slot": 17,
+        "subsong_word": 0,
+        "resource_index": 5
+      },
+      {
+        "slot": 18,
+        "subsong_word": 0,
+        "resource_index": 9
+      }
+    ],
+    "retained_bank9_song_order_offsets": [
+      {
+        "channel": 0,
+        "unsigned_word_offset": 8,
+        "source_target": 360790
+      },
+      {
+        "channel": 1,
+        "unsigned_word_offset": 41,
+        "source_target": 360823
+      },
+      {
+        "channel": 2,
+        "unsigned_word_offset": 52,
+        "source_target": 360834
+      },
+      {
+        "channel": 3,
+        "unsigned_word_offset": 69,
+        "source_target": 360851
+      }
+    ],
+    "initial_bank9_instrument_maps": {
+      "source_start": 361216,
+      "record_count": 4,
+      "stride": 8,
+      "initial_file_zero_bytes": 32,
+      "initializer_each_slot_offsets": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28
+      ],
+      "meaning": "Each BYTE is a byte displacement into the bank-relative LONG instrument table, not an instrument pointer. Initial groups 0/8/16/24 are separate from a current base or remap lifetime proof."
+    },
+    "seek": {
+      "source_start": 287258,
+      "side_selection_precedes_guard": true,
+      "guard": "signed D0.W >=160 rejects; no explicit nonnegative test",
+      "selected_track_storage_width": 2,
+      "logical_resource_track_width": 4,
+      "step_next_guard": "exact successor WORD 160 returns before storing or pulsing",
+      "formatter": "Direct formatting loop starts cursor0, visits0..159, leaves selected-track WORD159 and ends the loop when cursor reaches160. It then calls WriteUserDiskTracks with D0=0,D1=2408; that separate directory write sets cursor0, performs one physical6000-byte write, steps to1 and returns cursor1 under normal direct-helper effects. These are caller-scoped phases, not a global bound."
+    },
+    "track_zero_data_root_store": {
+      "source_offset": 287526,
+      "target_source_offset": 288452,
+      "target_owner": "textMusicPrompt2",
+      "text_byte_index": 18,
+      "initial_bit2_clear": true,
+      "initial_value_unchanged": true,
+      "no_live_effect_claim": true
+    },
+    "transfer_work": {
+      "size": 16,
+      "catalog_index": "D0.W multiplied by16 then signed WORD effective-address index; no table guard",
+      "direct_helper_preservation": "ReadDecodedDiskTrack and its direct helpers retain A3; AdvanceDiskTrackAndSide uses D0/A0/A4 but retains D1. No whole-IRQ or loaded-bank summary.",
+      "copy": "At most6000 bytes minus first-track offset, final chunk limited by remaining count; final chunk still advances selected track and logical work track before subtract/completion. Work descriptor is not rolled back on a later failure.",
+      "catalog_mutation": "Only entry2 has recognized direct field writers here: user-file LOAD sets destination,start_track,remaining_bytes; initial first-track offset remains0. Destination address use is proved by MOVEA/advance/store, but this pass retains the original named scalar record contract rather than silently migrate field kind; no pointee, mapped target closure or alias lifetime follows."
+    },
+    "song_run_state": {
+      "source_offset": 358408,
+      "storage_bytes": 2,
+      "start": "Publish first BYTE FF after map fill and track initialization",
+      "tick": "Update voices before testing run BYTE, then OR the four track-active bytes into that BYTE before pattern update",
+      "stop_and_fade": "Clear full WORD; raw four bytes after the two-byte state remain unclassified without a proven entry"
+    },
+    "retained_authoritative_references": {
+      "ResetDiskMaybe": [
+        {
+          "source_offset": 2272,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 2828,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 257352,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 257704,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 260354,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 260544,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 260864,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 288314,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 288600,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        }
+      ],
+      "MoveDiskToTrack": [
+        {
+          "source_offset": 2286,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 2312,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 257604,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 260368,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 260574,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 260672,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 287824,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 288040,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 288098,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        }
+      ],
+      "StepDiskNextTrack": [
+        {
+          "source_offset": 257416,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 257624,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 288158,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        }
+      ],
+      "StepDiskTrack0": [
+        {
+          "source_offset": 286394,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 288024,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        }
+      ],
+      "WaitForCIABFlag": [
+        {
+          "source_offset": 286446,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 287046,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 287152,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        }
+      ],
+      "LoadDiskResourceByIndex": [
+        {
+          "source_offset": 2842,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 257718,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 260878,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 288328,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 288634,
+          "access_kind": "branch_target",
+          "operand_index": 0
+        }
+      ],
+      "diskResourceCatalog": [
+        {
+          "source_offset": 288068,
+          "access_kind": "operand",
+          "operand_index": 0
+        }
+      ],
+      "diskReadWork": [
+        {
+          "source_offset": 288072,
+          "access_kind": "operand",
+          "operand_index": 0
+        }
+      ],
+      "gUserDiskTrackCursor": [
+        {
+          "source_offset": 257360,
+          "access_kind": "operand",
+          "operand_index": 1
+        },
+        {
+          "source_offset": 257382,
+          "access_kind": "operand",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 257398,
+          "access_kind": "operand",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 257420,
+          "access_kind": "operand",
+          "operand_index": 1
+        },
+        {
+          "source_offset": 257426,
+          "access_kind": "operand",
+          "operand_index": 1
+        },
+        {
+          "source_offset": 257598,
+          "access_kind": "operand",
+          "operand_index": 1
+        },
+        {
+          "source_offset": 257612,
+          "access_kind": "operand",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 257630,
+          "access_kind": "operand",
+          "operand_index": 1
+        }
+      ],
+      "gAudioSongRunState": [
+        {
+          "source_offset": 358414,
+          "access_kind": "operand",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 359724,
+          "access_kind": "operand",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 361598,
+          "access_kind": "operand",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 361626,
+          "access_kind": "operand",
+          "operand_index": 0
+        }
+      ],
+      "audioInitialSongOffsets": [
+        {
+          "source_offset": 360782,
+          "access_kind": "operand",
+          "operand_index": null
+        },
+        {
+          "source_offset": 360784,
+          "access_kind": "operand",
+          "operand_index": null
+        },
+        {
+          "source_offset": 360786,
+          "access_kind": "operand",
+          "operand_index": null
+        },
+        {
+          "source_offset": 360788,
+          "access_kind": "operand",
+          "operand_index": null
+        },
+        {
+          "source_offset": 361336,
+          "access_kind": "operand",
+          "operand_index": 0
+        }
+      ],
+      "audioInstrumentMap": [
+        {
+          "source_offset": 361556,
+          "access_kind": "operand",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 361848,
+          "access_kind": "operand",
+          "operand_index": 0
+        },
+        {
+          "source_offset": 362178,
+          "access_kind": "operand",
+          "operand_index": 0
+        }
+      ]
+    },
+    "remaining": [
+      "Physical software track WORD and logical work LONG remain different state; no global nonnegative/current-track bound",
+      "Dynamic user-file descriptor, chain values and remaining count need their own valid ordinary input premises; no malformed-input experiment",
+      "Bank resource lengths and attempted copy do not prove current loaded-bank identity, successful I/O or IRQ/callback preservation",
+      "Song offsets retain their stronger unsigned base-displacement interpretation; one physical Main bank row is not a256-song bound",
+      "Initialized map groups/values do not prove an arbitrary later remap/index or alias lifetime",
+      "CIA read-to-clear polling and DBF delays do not establish measured timing, mechanical completion or audible output",
+      "The unused four-byte branch-like span after song run state remains unadmitted"
+    ],
+    "collection_method": {
+      "retained_authoritative_native_snapshot": true,
+      "discovery_server_queries": 0,
+      "template_rows_rechecked": 10,
+      "music_choice_rows_rechecked": 19,
+      "relative_order_targets_rechecked": 4,
+      "initial_map_bytes_rechecked": 32,
+      "known_functions_or_data_roots_with_native_references": 12,
+      "fresh_requests_reserved_for_authoring": true,
+      "no_repeated_save_load_or_runtime_or_cache_trial": true
+    },
+    "hardware_reference": {
+      "cia_icr_read_to_clear": "https://amigadev.elowar.com/read/ADCD_2.1/Hardware_Manual_guide/node0142.html",
+      "bit_definitions": "NDK hardware/cia.i: CIAICRB_FLG=4, CIAB_DSKTRACK0=4, CIAB_DSKRDY=5, CIAB_DSKSIDE=2",
+      "note": "Legacy AGENTS knowledge/amiga-hardware.md path is absent; existing NDK definitions and the Commodore hardware-manual CIA register contract checked. No game media or runtime input acquired."
+    }
+  },
+  "collision_preflight": {
+    "instructions_checked": 32077,
+    "hits": [],
+    "known_40028_packed_scalar_detected": true
+  },
+  "source_package_sha256": "6bd13b3272f0f3f8fb3b2b7e644420f130087770931ccbd5900d6fa9f3a361bc",
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "0144d9722fd498310b6acc24ee3c9865ea09bf409cf1d961a339989969ce623d",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "code_start_offset": 0,
+        "entrypoint": 2048,
+        "load_address": 2048,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "6bd13b3272f0f3f8fb3b2b7e644420f130087770931ccbd5900d6fa9f3a361bc",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "bdd570de4cdaf82a6dc5e6fdd6fa7f23ff2c1ac10dfc543b2d0333966854bb5b"
+  },
+  "member_builds": {
+    "main": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "boot": {
+      "kind": "independent_assembly",
+      "bytes": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "boot.s"
+    },
+    "music-5": {
+      "kind": "independent_assembly",
+      "bytes": 29578,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "music-5.s"
+    },
+    "music-9": {
+      "kind": "assembled_owner_slice",
+      "owner": "main",
+      "offset": 358400,
+      "bytes": 50000,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+      "separate_analysis_owner": false
+    }
+  },
+  "regeneration": {
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "metadata_sha256": "42d1457df4a50229e1fba53caad0c23a0694353ace66759a07ee661e3fef4693",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "metadata_sha256": "a24546cfd9112e0eedb002ba43b9aa59ccaa73c44515b3025ab2d81bb7ae4b57",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    }
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287
+      }
+    }
+  },
+  "progress": {
+    "members": {
+      "boot": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 763,
+            "after": 763,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 133,
+            "after": 133,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 32,
+            "after": 32,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 14,
+            "after": 14,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 1717,
+            "after": 1717,
+            "delta": 0
+          }
+        }
+      },
+      "main": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 187,
+            "after": 186,
+            "delta": -1
+          },
+          "payload.unclassified_bytes": {
+            "before": 3294,
+            "after": 3273,
+            "delta": -21
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 7525,
+            "after": 7525,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 16,
+            "after": 16,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 1191,
+            "after": 1191,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 7520,
+            "after": 7525,
+            "delta": 5
+          },
+          "typed.unresolved": {
+            "before": 277,
+            "after": 279,
+            "delta": 2
+          },
+          "supported_record_layout_bytes": {
+            "before": 60145,
+            "after": 60207,
+            "delta": 62
+          }
+        }
+      },
+      "music-5": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 12,
+            "after": 12,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 623,
+            "after": 623,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 148,
+            "after": 148,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 56,
+            "after": 56,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 218,
+            "after": 218,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 2628,
+            "after": 2628,
+            "delta": 0
+          }
+        }
+      }
+    }
+  },
+  "timing": {
+    "collection_wall_seconds": 870.5616483688354,
+    "recorded_inspections_seconds": 470.94239637395367,
+    "recorded_inspections": 30,
+    "checked_apply_wall_seconds": 718.5996050389949,
+    "action_preflight_seconds": 18.31794798700139,
+    "changed_projection_seconds": 612.2298285669822,
+    "candidate_assembly_seconds": 1.3750730759929866,
+    "pre_edit_preparation_reused": true,
+    "pre_edit_preparation_seconds": 1.1579832062125206e-06,
+    "candidate_native_control_discovery_cpu_seconds": 379.971588,
+    "candidate_native_control_read_proof_cpu_seconds": 372.544827,
+    "candidate_native_control_read_proof_passes": 3,
+    "candidate_render_cpu_seconds": 39.74159,
+    "independent_final_gate_seconds": 746.5880141230009,
+    "retained_report_and_git_history_seconds": 5.80458153001382,
+    "target_mutation_retries": 0,
+    "no_native_benchmark": true,
+    "no_conclusion_of_identical_proof_pass_inputs": true,
+    "nested_cpu_counters_not_additive_wall_partitions": true,
+    "measurement_boundary": "Collection clock begins at private pinned-case creation; retained-source reads before that were not separately timed. Catalog calls are real authoring contexts, not a benchmark. Prior76-call comparison has a different source scope."
+  },
+  "read_only_verifier_overlap": {
+    "revision": "0144d9722fd498310b6acc24ee3c9865ea09bf409cf1d961a339989969ce623d",
+    "gate_started_unix": 1796533277.398637,
+    "query_started_unix": 1796533301.1870527,
+    "query_finished_unix": 1796533316.9738991,
+    "query_overlap_seconds": 15.786846399307251,
+    "independent_read_only_analysis_seconds": 74.89059376716614,
+    "operation": "inspect",
+    "input_mode": "member",
+    "full_native_inspect": true,
+    "query_completed_before_gate": true,
+    "no_stock_mutation": true,
+    "no_extra_projection_or_verify": true,
+    "advanced": [
+      "IRQ setup clears CIA-B mask bits with7F, while separately enabling CIA-A serial/Timer-A sources",
+      "The recognized level2 keyboard handler reads CIA-A ICR; it is not a competing read of the disk poll's CIA-B ICR",
+      "The disk helper performs two read-to-clear CIA-B FLG loops. A mask write does not itself establish an empty pending-status snapshot",
+      "These recognized direct accesses do not exclude raw or replaceable-bank code, later masks or external hardware activity; no global IRQ/timing invariant follows"
+    ],
+    "remaining": "If pursuing status ownership, identify concrete recognized writes/reads after setup or a qualified loaded-bank source; do not turn this direct CIA-A/CIA-B partition into a global liveness bound"
+  },
+  "known_baseline_failures_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join",
+    "facts_v2_copied_range_base_keeps_data_before_internal_entry"
+  ],
+  "remaining": [
+    "Physical software track WORD and logical work LONG remain different state; no global nonnegative/current-track bound",
+    "Dynamic user-file descriptor, chain values and remaining count need their own valid ordinary input premises; no malformed-input experiment",
+    "Bank resource lengths and attempted copy do not prove current loaded-bank identity, successful I/O or IRQ/callback preservation",
+    "Song offsets retain their stronger unsigned base-displacement interpretation; one physical Main bank row is not a256-song bound",
+    "Initialized map groups/values do not prove an arbitrary later remap/index or alias lifetime",
+    "CIA read-to-clear polling and DBF delays do not establish measured timing, mechanical completion or audible output",
+    "The unused four-byte branch-like span after song run state remains unadmitted"
+  ],
+  "no_emulator_or_malformed_input_or_gameplay_patch": true,
+  "all_37_assets_unchanged": true,
+  "no_standalone_analysis_markdown": true,
+  "pinned_owner_verification": {
+    "scope": "exact_current_owner_snapshot",
+    "current_subject_checked": true,
+    "revision": "0144d9722fd498310b6acc24ee3c9865ea09bf409cf1d961a339989969ce623d",
+    "source_package_sha256": "6bd13b3272f0f3f8fb3b2b7e644420f130087770931ccbd5900d6fa9f3a361bc",
+    "pin_sha256": "410dfe10f03cf176a9a98636780792634b4526b0ba82b93ed87a261650de83a9",
+    "initial_stock_lock_seconds": 1.7990323650010396,
+    "final_stock_lock_seconds": 0.5149131639918778,
+    "stock_receipt_installed": false,
+    "draft_promotion": false
+  },
+  "typed_obligation_delta": {
+    "added": [
+      {
+        "access": "memory_write",
+        "access_size": 1,
+        "base_register": "A0",
+        "classification": "indexed_dynamic",
+        "classification_id": 4,
+        "container_candidate_count": 0,
+        "container_field_expr": null,
+        "container_struct_name": null,
+        "displacement": 0,
+        "offset": 361852,
+        "operand_index": 1,
+        "refined_struct_name": null,
+        "refinement_applied": 0,
+        "root_struct_name": "AudioInstrumentSlotMap8",
+        "struct_size": 8,
+        "type_provenance_kind": "static_data",
+        "type_provenance_kind_id": 12,
+        "type_provenance_offset": 361216,
+        "type_provenance_section": 0
+      },
+      {
+        "access": "memory_read",
+        "access_size": 1,
+        "base_register": "A0",
+        "classification": "indexed_dynamic",
+        "classification_id": 4,
+        "container_candidate_count": 0,
+        "container_field_expr": null,
+        "container_struct_name": null,
+        "displacement": 0,
+        "offset": 362182,
+        "operand_index": 0,
+        "refined_struct_name": null,
+        "refinement_applied": 0,
+        "root_struct_name": "AudioInstrumentSlotMap8",
+        "struct_size": 8,
+        "type_provenance_kind": "static_data",
+        "type_provenance_kind_id": 12,
+        "type_provenance_offset": 361216,
+        "type_provenance_section": 0
+      }
+    ],
+    "removed": [],
+    "interpretation": "Two newly exposed BYTE-indexed instrument-map accesses retain their current track-base/index and remap provenance obligations. Four physical slot maps and initialized offsets do not establish global live bounds."
+  },
+  "source_global_namespace_precheck": {
+    "checked_against_full_pinned_listing": true,
+    "source_global_names": 10,
+    "new_global_names_unique": true,
+    "no_local_owner_assumptions": true,
+    "already_checked_by": "precheck.py before authoring; this sidecar records that same bound"
+  },
+  "asset_span_precheck": {
+    "revision": "fb6b11a25443207f064918ac3b3496e6138ad0fce7fcce4ae44ce8fde837d7b8",
+    "bindings": 4,
+    "bytes": 62,
+    "new_owner_bytes": 30,
+    "existing_primitive_owner_bytes": 32,
+    "existing_type_contracts_preserved": true,
+    "no_asset_overlap": true,
+    "retained_asset_count": 37,
+    "comments_native_codec_valid": true,
+    "unique_source_global_names": true,
+    "prepared_record_validators_pass": true
+  },
+  "cheap_preflight_refusals": {
+    "song_offsets": "Existing four-WORD array has an explicit unsigned base_displacement_range contract. Record regrouping would discard it; retain exact relative-reference owner and four imported cells. No authoring or native projection was attempted.",
+    "comment_limit": "Three cheap length prechecks rejected the two overlong comments before catalog collection; final wording passes the191-byte native codec.",
+    "no_target_mutation_or_failed_native_retry": true,
+    "cheap_validation_rejections": {
+      "comment_length": 3,
+      "richer_relative_reference": 1,
+      "duration_not_separately_measured": true,
+      "catalog_command_context": 1
+    },
+    "label_element_comment_consolidation": "Cheap command-enabled preflight refused label-element contexts for comments before any target mutation. Eleven separate instruction/data contexts were then requested; no identical request was repeated."
+  },
+  "inspection_consolidation": {
+    "schema": "scoped-catalog-collection/v1",
+    "frozen_action_count": 26,
+    "actual_unique_requests": 30,
+    "accepted_action_contexts": 26,
+    "successful_exact_context_reuses": 0,
+    "unused_label_only_requests": [
+      "resource-copy",
+      "format-cursor",
+      "song-index",
+      "song-tick"
+    ],
+    "discovery_server_requests": 0,
+    "retained_authoritative_discovery": "Original pinned native analysis, references, metadata, listing and interpreted relative/owner contracts",
+    "context_boundary": "Label-element and instruction/data comment contexts are different checked identities. Cheap enabled-command preflight refused reuse; all final contexts came from normal inspect.",
+    "identical_requests_repeated": false,
+    "no_new_cache_or_input_check_change": true,
+    "earlier_pass_comparison": {
+      "requests": 76,
+      "recorded_seconds": 1099.111799225997,
+      "scope_differs": true,
+      "no_equal_work_speedup_claim": true
+    }
+  },
+  "normal_inspections": [
+    {
+      "key": "binding-gUserDiskTrackCursor",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 261022,
+        "end_offset": 261024,
+        "row_kind": "data"
+      },
+      "seconds": 18.143405592010822,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.087988493964076e-06
+        }
+      ]
+    },
+    {
+      "key": "binding-gAudioSongRunState",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 358408,
+        "end_offset": 358410,
+        "row_kind": "data"
+      },
+      "seconds": 22.109306722006295,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.020150173455477e-07
+        }
+      ]
+    },
+    {
+      "key": "binding-audioInstrumentMap",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 361216,
+        "end_offset": 361248,
+        "row_kind": "data"
+      },
+      "seconds": 20.458421468007145,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.1780066415667534e-06
+        }
+      ]
+    },
+    {
+      "key": "binding-textMusicPrompt2",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 288430,
+        "end_offset": 288456,
+        "row_kind": "data"
+      },
+      "seconds": 21.83952395801316,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 3.460500738583505e-05
+        }
+      ]
+    },
+    {
+      "key": "name-ResetDiskMaybe",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 286288,
+        "row_kind": "label"
+      },
+      "seconds": 21.61810945000616,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.450006134808064e-07
+        }
+      ]
+    },
+    {
+      "key": "name-MoveDiskToTrack",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 287258,
+        "row_kind": "label"
+      },
+      "seconds": 17.059019710024586,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.920025382190943e-07
+        }
+      ]
+    },
+    {
+      "key": "name-StepDiskNextTrack",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 287376,
+        "row_kind": "label"
+      },
+      "seconds": 14.710038855002495,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0060030035674572e-06
+        }
+      ]
+    },
+    {
+      "key": "name-StepDiskTrack0",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 287460,
+        "row_kind": "label"
+      },
+      "seconds": 13.833811918011634,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.3090029824525118e-06
+        }
+      ]
+    },
+    {
+      "key": "name-PulseSelectDisk0",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 287534,
+        "row_kind": "label"
+      },
+      "seconds": 13.616171284986194,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.234991941601038e-06
+        }
+      ]
+    },
+    {
+      "key": "name-WaitDisk0Ready",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 287582,
+        "row_kind": "label"
+      },
+      "seconds": 14.049888882000232,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.420029189437628e-07
+        }
+      ]
+    },
+    {
+      "key": "name-WaitDiskReady",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 287612,
+        "row_kind": "label"
+      },
+      "seconds": 13.336827908991836,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.360075298696756e-07
+        }
+      ]
+    },
+    {
+      "key": "name-WaitForCIABFlag",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 287634,
+        "row_kind": "label"
+      },
+      "seconds": 13.908835569978692,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.920025382190943e-07
+        }
+      ]
+    },
+    {
+      "key": "name-diskResourceCatalog",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 261024,
+        "row_kind": "label"
+      },
+      "seconds": 14.132745059992885,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.254986273124814e-06
+        }
+      ]
+    },
+    {
+      "key": "name-diskReadWork",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 288202,
+        "row_kind": "label"
+      },
+      "seconds": 14.511751600017305,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.033011358231306e-06
+        }
+      ]
+    },
+    {
+      "key": "zero-store",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 287526,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.898587853007484,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.200011845678091e-07
+        }
+      ]
+    },
+    {
+      "key": "resource-copy",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 288068,
+        "row_kind": "label"
+      },
+      "seconds": 14.04749794799136,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.4510005712509155e-06
+        }
+      ]
+    },
+    {
+      "key": "format-cursor",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 257310,
+        "row_kind": "label"
+      },
+      "seconds": 13.602717367990408,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.31400884129107e-06
+        }
+      ]
+    },
+    {
+      "key": "song-index",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 361248,
+        "row_kind": "label"
+      },
+      "seconds": 14.736209189984947,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.4069955796003342e-06
+        }
+      ]
+    },
+    {
+      "key": "song-tick",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 361622,
+        "row_kind": "label"
+      },
+      "seconds": 14.481703313009348,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.700015652924776e-07
+        }
+      ]
+    },
+    {
+      "key": "comment-seek-domain",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 287258,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.122632990998682,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.089984137564898e-07
+        }
+      ]
+    },
+    {
+      "key": "comment-advance-domain",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 287376,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.822569607989863,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.007982064038515e-06
+        }
+      ]
+    },
+    {
+      "key": "comment-zero-seek",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 287460,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.305133597983513,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.769849617034197e-07
+        }
+      ]
+    },
+    {
+      "key": "comment-ready-select",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 287582,
+        "row_kind": "instruction"
+      },
+      "seconds": 17.55311915097991,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.1530064512044191e-06
+        }
+      ]
+    },
+    {
+      "key": "comment-cia-consume",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 287634,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.857065841992153,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0950025171041489e-06
+        }
+      ]
+    },
+    {
+      "key": "comment-resource-copy",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 288068,
+        "row_kind": "instruction"
+      },
+      "seconds": 15.145541987003526,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.379873517900705e-07
+        }
+      ]
+    },
+    {
+      "key": "comment-work-state",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 288202,
+        "row_kind": "data"
+      },
+      "seconds": 16.18948195100529,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.490177035331726e-07
+        }
+      ]
+    },
+    {
+      "key": "comment-resource-table",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 261024,
+        "row_kind": "data"
+      },
+      "seconds": 15.31870060399524,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.550123311579227e-07
+        }
+      ]
+    },
+    {
+      "key": "comment-format-cursor",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 257310,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.276434766012244,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.490161806344986e-07
+        }
+      ]
+    },
+    {
+      "key": "comment-song-index",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 361248,
+        "row_kind": "instruction"
+      },
+      "seconds": 15.025720769976033,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.3049866538494825e-06
+        }
+      ]
+    },
+    {
+      "key": "comment-song-tick",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 361622,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.231421454984229,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.910130079835653e-07
+        }
+      ]
+    }
+  ]
+}
