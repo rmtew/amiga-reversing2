@@ -1,0 +1,946 @@
+{
+  "schema": "foft-initial-player-voice-owner/v1",
+  "prior_analysis_commit": "cca696e59baea99f81a0b6f75160818efa0b4f94",
+  "prior_export_commit": "b14b8e270f74e4c060f8924e63024c0d16953854",
+  "framework_commit": "18a0c7c251d05cbb872b95ce7059d048b1fca168",
+  "source_fingerprint_refresh": {
+    "prior_source_manifest_sha256": "0a3c73851d4f5dff4293cb68b4caf43d465e5d843558f5368fb73756c71af1d6",
+    "source_manifest_sha256": "fd89b3a2bbad46fcf183ed3e426db83f11d8503cf36be3b0432fcd74c7aed394",
+    "verified_files": 746,
+    "updated_existing_entries": [
+      "amiga_reversing/disasm/disk_member_artifacts.py",
+      "amiga_reversing/disasm/disk_set_state.py",
+      "amiga_reversing/disasm/effective_metadata.py",
+      "amiga_reversing/disasm/reconstruction_report.py",
+      "amiga_reversing/tools/reconstruction_report.py",
+      "src/m68k_analysis_render_lookup.c",
+      "tests/test_disk_member_artifact_reuse.py",
+      "tests/test_reconstruction_report.py"
+    ],
+    "added_test_entry": "tests/test_record_reuse_effective_fields.py",
+    "actual_source_contents_not_changed_by_refresh": true,
+    "normal_replay_source_identity_precheck_passed": true,
+    "history_identity_break_required": true
+  },
+  "revision": "abd0537259e06d72994fb9ae11cfe27a7d5eea9988913455eba3136d6195e7ff",
+  "source_package_sha256": "21b8a719e97c63964ca3a084eac267215031002a6e97f25d77229eb80663da26",
+  "source_review": {
+    "prior_revision": "462e1f154726c93ba294be6b0b32669f9061867bf05d20f64fe3e0ba91255746",
+    "revision": "abd0537259e06d72994fb9ae11cfe27a7d5eea9988913455eba3136d6195e7ff",
+    "source_package_sha256": "21b8a719e97c63964ca3a084eac267215031002a6e97f25d77229eb80663da26",
+    "main_source_sha256": "a49fdeb3411070f0003c51a8c603f9ef4ea510047c0a0b706f5be385fa58b60d",
+    "all_previously_symbolic_instruction_operands_preserved": true,
+    "only_instruction_changes": [
+      {
+        "before": "\tmove.w d0,$0028(a0)",
+        "after": "\tmove.w d0,Audio2_playback_phase+Audio2_SIZEOF(a0)"
+      },
+      {
+        "before": "\tmove.w d0,$004A(a0)",
+        "after": "\tmove.w d0,Audio2_playback_phase+2*Audio2_SIZEOF(a0)"
+      },
+      {
+        "before": "\tmove.w d0,$006C(a0)",
+        "after": "\tmove.w d0,Audio2_playback_phase+3*Audio2_SIZEOF(a0)"
+      }
+    ],
+    "accepted_instruction_line_count": 32077,
+    "new_manual_actions": 4,
+    "new_types": 0,
+    "all_metadata_outside_three_expected_projection_categories_exact": true,
+    "all_60_imported_field_widths_roles_domains_and_named_symbols_preserved": true,
+    "eight_generic_import_pointer_tags_use_existing_scalar_LONG_contract": true,
+    "backing_import_state_exact": true,
+    "original_journal_prefix_exact": true,
+    "all_prior_comments_preserved": true,
+    "all_voice_root_labels_preserved": true,
+    "music5_boot_and_all_other_package_files_unchanged": true,
+    "all_37_assets_unchanged": true,
+    "final_framework_commit": "18a0c7c251d05cbb872b95ce7059d048b1fca168",
+    "native_accepted_code_map_exact": true,
+    "all_existing_native_typed_field_identities_preserved": true,
+    "all_effective_custom_types_and_provenance_exact": true,
+    "effective_comments_prior_exact_plus_two": true
+  },
+  "contracts": {
+    "schema": "foft-initial-player-voice-contract/v1",
+    "prior_revision": "462e1f154726c93ba294be6b0b32669f9061867bf05d20f64fe3e0ba91255746",
+    "source_coordinates": true,
+    "main": {
+      "owner_source_start": 358904,
+      "owner_source_end": 359040,
+      "count": 4,
+      "stride": 34,
+      "record_type": "Audio2",
+      "field_cells": 60,
+      "all_fields_match_legitimate_imports": true,
+      "initial_masks": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "initial_irq_masks": [
+        128,
+        256,
+        512,
+        1024
+      ],
+      "initial_custom_offsets": [
+        160,
+        176,
+        192,
+        208
+      ],
+      "mute_phase_source_offsets": [
+        358910,
+        358944,
+        358978,
+        359012
+      ],
+      "phase_offset": 6,
+      "callback_offset": 26,
+      "instrument_offset": 30,
+      "voice_phase_gate_precedes_pointer_loads": true,
+      "voice_updates_precede_run_test": true,
+      "track_active_reduction_precedes_track_updates": true,
+      "order_end_samples_phase_zero_or_8000": true,
+      "track_clear_not_dma_completion": true,
+      "no_global_live_mask_domain_or_bank_identity_claim": true
+    },
+    "music5": {
+      "prefix_type": "Bank5PatternTrackPrefix",
+      "prefix_size": 71,
+      "physical_stride": 72,
+      "declared_field_bytes": 63,
+      "internal_gaps": [
+        [
+          25,
+          26
+        ],
+        [
+          63,
+          70
+        ]
+      ],
+      "separate_prefix_source_spans": [
+        [
+          3830,
+          3901
+        ],
+        [
+          3902,
+          3973
+        ],
+        [
+          3974,
+          4045
+        ],
+        [
+          4046,
+          4117
+        ]
+      ],
+      "active_offset": 22,
+      "active_read_displacements": [
+        22,
+        94,
+        166,
+        238
+      ],
+      "same_field_inside_each_prefix": true,
+      "one_unassigned_external_byte_per_slot": true,
+      "no_complete_packed_array_proof": true,
+      "not_changed": true
+    },
+    "new_types": 0,
+    "no_code_or_runtime_claim": true,
+    "remaining": [
+      "Music5 retains three fixed sibling reads without an admissible complete array view; preserve71-byte prefixes, internal gaps and72-byte spacing",
+      "Loaded bank/vector, unknown callbacks, IRQ alias lifetimes and audible playback remain separate runtime questions"
+    ]
+  },
+  "new_typed_accesses": [
+    {
+      "offset": 359286,
+      "operand_index": 1,
+      "base_register": "A0",
+      "displacement": 40,
+      "root_struct_name": "Audio2",
+      "struct_size": 34,
+      "field_name": "playback_phase",
+      "field_offset": 6,
+      "field_size": 2,
+      "type_provenance_kind": "static_data",
+      "type_provenance_section": 0,
+      "type_provenance_offset": 358904
+    },
+    {
+      "offset": 359290,
+      "operand_index": 1,
+      "base_register": "A0",
+      "displacement": 74,
+      "root_struct_name": "Audio2",
+      "struct_size": 34,
+      "field_name": "playback_phase",
+      "field_offset": 6,
+      "field_size": 2,
+      "type_provenance_kind": "static_data",
+      "type_provenance_section": 0,
+      "type_provenance_offset": 358904
+    },
+    {
+      "offset": 359294,
+      "operand_index": 1,
+      "base_register": "A0",
+      "displacement": 108,
+      "root_struct_name": "Audio2",
+      "struct_size": 34,
+      "field_name": "playback_phase",
+      "field_offset": 6,
+      "field_size": 2,
+      "type_provenance_kind": "static_data",
+      "type_provenance_section": 0,
+      "type_provenance_offset": 358904
+    }
+  ],
+  "tests": {
+    "focused_record_and_initial_owner_cases_passed": 54,
+    "affected_metadata_and_record_cases_passed": 89,
+    "exact_preimage_controls_failed": 6,
+    "preimage_control_meaning": "Three current-shape positive cases refuse; three stale declarations pass the early shape guard. Final cases pass.",
+    "initial_test_harness_errors_corrected": "Required provenance constructor arguments and supported test DLL root",
+    "previous_unchanged_native_baselines_receipt": "foft-fixed-array-byte-span.json",
+    "unchanged_native_baselines_not_rerun": true,
+    "known_native_failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry",
+    "known_python_failures": [
+      "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+      "test_raw_address_producer_arithmetic_partial_copy_and_join"
+    ]
+  },
+  "refused_apply_preservation": {
+    "revision": "462e1f154726c93ba294be6b0b32669f9061867bf05d20f64fe3e0ba91255746",
+    "package": "4e2053ce296e557666e0095c98847ba452cb428da1f1f4d5f00730dd3df2bb04",
+    "unchanged_files": 68,
+    "differences": [],
+    "reason": "record declaration conflicts with existing custom type"
+  },
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "abd0537259e06d72994fb9ae11cfe27a7d5eea9988913455eba3136d6195e7ff",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "code_start_offset": 0,
+        "entrypoint": 2048,
+        "load_address": 2048,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "21b8a719e97c63964ca3a084eac267215031002a6e97f25d77229eb80663da26",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "9287484861586c6574810079e8ffd909a1ce4f697252d5b1cc6e9bc4ee3b8d09"
+  },
+  "member_builds": {
+    "main": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "boot": {
+      "kind": "independent_assembly",
+      "bytes": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "boot.s"
+    },
+    "music-5": {
+      "kind": "independent_assembly",
+      "bytes": 29578,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "music-5.s"
+    },
+    "music-9": {
+      "kind": "assembled_owner_slice",
+      "owner": "main",
+      "offset": 358400,
+      "bytes": 50000,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+      "separate_analysis_owner": false
+    }
+  },
+  "regeneration": {
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "metadata_sha256": "44244ce55e97488215523b0e55f2a48c27ee04861e0ed4cb0ea5e298cae5ca09",
+        "backend_sha256": "237ef465229ff59581941628517280151576256b0cc002633ce23fcde6e0dbaa"
+      }
+    },
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "metadata_sha256": "d16d585a3ea62377cf92c24ac71dac62fcfe244fc627b126628dcd6609a3ae2f",
+        "backend_sha256": "237ef465229ff59581941628517280151576256b0cc002633ce23fcde6e0dbaa"
+      }
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+        "backend_sha256": "237ef465229ff59581941628517280151576256b0cc002633ce23fcde6e0dbaa"
+      }
+    }
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287
+      }
+    }
+  },
+  "pinned_owner_verification": {
+    "scope": "exact_current_owner_snapshot",
+    "current_subject_checked": true,
+    "revision": "abd0537259e06d72994fb9ae11cfe27a7d5eea9988913455eba3136d6195e7ff",
+    "source_package_sha256": "21b8a719e97c63964ca3a084eac267215031002a6e97f25d77229eb80663da26",
+    "pin_sha256": "295127bc620311c023891b4c8a13f58c62c302c15bd34f8345ad4b381d298534",
+    "initial_stock_lock_seconds": 1.5891988910152577,
+    "final_stock_lock_seconds": 0.646255434025079,
+    "stock_receipt_installed": false,
+    "draft_promotion": false
+  },
+  "progress": {
+    "boot": {
+      "identity_check": {
+        "comparable": false,
+        "reasons": [
+          "changed identity: analysis_implementation_sha256"
+        ]
+      },
+      "counts": {
+        "payload.unclassified_intervals": {
+          "before": 3,
+          "after": 3,
+          "raw_difference": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 763,
+          "after": 763,
+          "raw_difference": 0
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 133,
+          "after": 133,
+          "raw_difference": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 0,
+          "after": 0,
+          "raw_difference": 0
+        },
+        "labels.generic": {
+          "before": 1,
+          "after": 1,
+          "raw_difference": 0
+        },
+        "typed.resolved": {
+          "before": 14,
+          "after": 14,
+          "raw_difference": 0
+        },
+        "typed.unresolved": {
+          "before": 4,
+          "after": 4,
+          "raw_difference": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 1765,
+          "after": 1765,
+          "raw_difference": 0
+        }
+      }
+    },
+    "main": {
+      "identity_check": {
+        "comparable": false,
+        "reasons": [
+          "changed identity: analysis_implementation_sha256"
+        ]
+      },
+      "counts": {
+        "payload.unclassified_intervals": {
+          "before": 141,
+          "after": 141,
+          "raw_difference": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 2838,
+          "after": 2838,
+          "raw_difference": 0
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 7525,
+          "after": 7525,
+          "raw_difference": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 16,
+          "after": 16,
+          "raw_difference": 0
+        },
+        "labels.generic": {
+          "before": 1084,
+          "after": 1084,
+          "raw_difference": 0
+        },
+        "typed.resolved": {
+          "before": 7564,
+          "after": 7567,
+          "raw_difference": 3
+        },
+        "typed.unresolved": {
+          "before": 276,
+          "after": 273,
+          "raw_difference": -3
+        },
+        "supported_record_layout_bytes": {
+          "before": 62215,
+          "after": 62351,
+          "raw_difference": 136
+        }
+      }
+    },
+    "music-5": {
+      "identity_check": {
+        "comparable": false,
+        "reasons": [
+          "changed identity: analysis_implementation_sha256"
+        ]
+      },
+      "counts": {
+        "payload.unclassified_intervals": {
+          "before": 12,
+          "after": 12,
+          "raw_difference": 0
+        },
+        "payload.unclassified_bytes": {
+          "before": 623,
+          "after": 623,
+          "raw_difference": 0
+        },
+        "control.accepted_cfg_blocks": {
+          "before": 148,
+          "after": 148,
+          "raw_difference": 0
+        },
+        "control.blocks_without_inbound": {
+          "before": 4,
+          "after": 4,
+          "raw_difference": 0
+        },
+        "labels.generic": {
+          "before": 56,
+          "after": 56,
+          "raw_difference": 0
+        },
+        "typed.resolved": {
+          "before": 218,
+          "after": 218,
+          "raw_difference": 0
+        },
+        "typed.unresolved": {
+          "before": 3,
+          "after": 3,
+          "raw_difference": 0
+        },
+        "supported_record_layout_bytes": {
+          "before": 2628,
+          "after": 2628,
+          "raw_difference": 0
+        }
+      }
+    }
+  },
+  "timing": {
+    "needed_warm_inspections": [
+      {
+        "key": "voice-owner-comment",
+        "seconds": 7.751030783983879,
+        "operation": "inspect",
+        "input_mode": "member",
+        "profile": [
+          {
+            "artifact_construction_profile": {
+              "available": true,
+              "clock": "native_cpu_clock_seconds_nested",
+              "coverage": "existing_counters_not_complete_partition",
+              "facts_v2": {
+                "accepted_instructions": 32077,
+                "asm_source_bytes": 3027397,
+                "asm_source_first_failure_aux_offset": 0,
+                "asm_source_first_failure_offset": 0,
+                "asm_source_first_failure_section": 0,
+                "asm_source_first_numeric_runtime_ref_offset": 66176,
+                "asm_source_first_numeric_runtime_ref_runtime_address": 14676380,
+                "asm_source_first_numeric_runtime_ref_section": 0,
+                "asm_source_first_numeric_runtime_ref_target_offset": 3806,
+                "asm_source_first_numeric_runtime_ref_target_section": 0,
+                "asm_source_instruction_byte_mismatches": 0,
+                "asm_source_instruction_relocation_failures": 0,
+                "asm_source_instruction_render_failures": 0,
+                "asm_source_lines": 80494,
+                "asm_source_lossy_numeric_hunk_relocations": 0,
+                "asm_source_numeric_runtime_refs": 4,
+                "asm_source_plan_bytes": 3027397,
+                "asm_source_plan_lines": 80494,
+                "asm_source_plan_rows": 78285,
+                "asm_source_relocation_anchor_refusals": 0,
+                "asm_source_relocation_exprs": 0,
+                "asm_source_symbolic_instructions": 32077,
+                "asm_source_unassemblable_hunk_base_register_relocation_refusals": 0,
+                "asm_source_unassemblable_hunk_data_relocation_refusals": 0,
+                "code_start_boundary_api_entries": 0,
+                "code_start_control_targets": 10749,
+                "code_start_facts": 56524,
+                "code_start_fallthroughs": 45630,
+                "code_start_inline_resumes": 0,
+                "code_start_linkage_api_entries": 0,
+                "code_start_platform_loadseg_entries": 0,
+                "code_start_policy_entry_offsets": 0,
+                "code_start_policy_entry_points": 145,
+                "code_start_section_entries": 0,
+                "code_start_stack_continuations": 0,
+                "control_discovery_seconds": 340.851134,
+                "control_read_pointer_proofs": 6,
+                "control_read_proof_passes": 3,
+                "control_read_proof_seconds": 332.83524,
+                "control_read_selector_proofs": 183,
+                "data_spans": 332,
+                "decode_seconds": 4e-06,
+                "decoded_candidates": 27420,
+                "first_opcode_relocation_conflict_aux_offset": 0,
+                "first_opcode_relocation_conflict_offset": 0,
+                "first_opcode_relocation_conflict_section": 0,
+                "first_platform_loadseg_segment_link_offset": 0,
+                "first_platform_loadseg_segment_link_section": 0,
+                "first_platform_loadseg_segment_link_target_section": 0,
+                "first_relocation_anchor_addend": 0,
+                "first_relocation_anchor_instruction_offset": 0,
+                "first_relocation_anchor_offset": 0,
+                "first_relocation_anchor_raw_value": 0,
+                "first_relocation_anchor_section": 0,
+                "first_relocation_anchor_target_section": 0,
+                "first_relocation_anchor_width": 0,
+                "first_relocation_failure_computed_target": 0,
+                "first_relocation_failure_offset": 0,
+                "first_relocation_failure_raw_value": 0,
+                "first_relocation_failure_section": 0,
+                "first_relocation_failure_target_section": 0,
+                "first_relocation_failure_width": 0,
+                "first_required_instruction_failure_offset": 0,
+                "first_required_instruction_failure_section": 0,
+                "first_required_instruction_failure_source_offset": 0,
+                "first_required_instruction_failure_source_section": 0,
+                "first_source_quality_diagnostic_offset": 0,
+                "first_source_quality_diagnostic_section": 0,
+                "first_table_target_set_limit_capacity": 0,
+                "first_table_target_set_limit_offset": 0,
+                "first_table_target_set_limit_section": 0,
+                "first_unsupported_instruction_demote_offset": 0,
+                "first_unsupported_instruction_demote_section": 0,
+                "first_unsupported_instruction_demote_source_offset": 0,
+                "first_unsupported_instruction_demote_source_section": 0,
+                "fixed_point_data_span_seconds": 0.000316,
+                "fixed_point_index_seconds": 0.00071,
+                "fixed_point_invariant_seconds": 4.1e-05,
+                "fixed_point_materialize_labels_seconds": 5.71985,
+                "fixed_point_opcode_relocation_conflict_seconds": 0.000234,
+                "fixed_point_reachable_accept_seconds": 0.0,
+                "fixed_point_reachable_decode_seconds": 0.0,
+                "fixed_point_reachable_fallthrough_seconds": 0.0,
+                "fixed_point_reachable_relocation_seconds": 0.0,
+                "fixed_point_reachable_seconds": 10.899477,
+                "fixed_point_reachable_target_seconds": 0.0,
+                "fixed_point_reachable_validate_seconds": 0.0,
+                "fixed_point_rebuild_accepted_seconds": 0.014127,
+                "fixed_point_relocation_anchor_seconds": 0.00031,
+                "fixed_point_required_label_conflict_seconds": 3.1e-05,
+                "fixed_point_required_label_materialize_seconds": 2.912763,
+                "fixed_point_runtime_address_ref_seconds": 2.807087,
+                "fixed_point_seconds": 16.635055,
+                "interior_conflicts": 0,
+                "interior_conflicts_resolved_by_demote": 0,
+                "interior_conflicts_unresolved": 0,
+                "labels_created": 22724,
+                "labels_referenced": 23262,
+                "opcode_relocation_conflicts_resolved_by_demote": 0,
+                "platform_analysis_app_slot_seconds": 16.423792,
+                "platform_analysis_base_slot_seconds": 0.052061,
+                "platform_analysis_call_comment_seconds": 1e-06,
+                "platform_analysis_call_summary_seconds": 0.111862,
+                "platform_analysis_generic_data_seconds": 0.0,
+                "platform_analysis_hardware_data_seconds": 0.0,
+                "platform_analysis_pass_seconds": 109.708957,
+                "platform_analysis_runtime_data_seconds": 0.0,
+                "platform_analysis_typed_callback_seconds": 74.608763,
+                "platform_analysis_typed_flow_seconds": 9.64544,
+                "platform_analysis_typed_graph_seconds": 8.619347,
+                "platform_analysis_typed_ref_seconds": 93.094451,
+                "platform_analysis_typed_summary_seconds": 0.220896,
+                "platform_base_slot_count": 6,
+                "platform_call_count": 0,
+                "platform_effect_count": 0,
+                "platform_loadseg_segment_link_accesses": 0,
+                "platform_loadseg_segment_link_bptr_loads": 0,
+                "platform_loadseg_segment_link_resolved_targets": 0,
+                "preview_source_bytes": 0,
+                "queue_iterations": 48663,
+                "relocation_anchor_data_payloads": 0,
+                "relocation_anchor_instruction_bytes": 0,
+                "relocation_anchor_unknown_contexts": 0,
+                "relocation_anchors": 0,
+                "relocation_failures": 0,
+                "render_ir_data_spans": 25771,
+                "render_ir_footer_seconds": 4.887511,
+                "render_ir_header_seconds": 21.980754,
+                "render_ir_instructions": 32077,
+                "render_ir_labels": 5858,
+                "render_ir_lookup_seconds": 1.039983,
+                "render_ir_seconds": 39.931661,
+                "render_ir_statements": 63706,
+                "render_ir_walk_seconds": 13.063039,
+                "required_instruction_failures": 0,
+                "runtime_address_range_conflicts": 39,
+                "runtime_address_ranges": 8,
+                "runtime_address_view_starts": 54441,
+                "seed_seconds": 0.035852,
+                "source_analysis_build_seconds": 19.452784,
+                "source_analysis_finalize_seconds": 23.644496,
+                "source_analysis_typed_target_seconds": 0.00135,
+                "source_quality_blockers": 0,
+                "source_quality_diagnostics": 0,
+                "source_render_seconds": 0.0,
+                "table_target_set_limit_hits": 0,
+                "unassemblable_hunk_base_register_relocations": 0,
+                "unassemblable_hunk_data_relocations": 0,
+                "unresolved_labels": 0,
+                "unsupported_instruction_demotes": 0,
+                "workflow_arena_peak_used": 16093368,
+                "workflow_arena_total_blocks": 70
+              },
+              "inputs": {
+                "backend_sha256": "237ef465229ff59581941628517280151576256b0cc002633ce23fcde6e0dbaa",
+                "metadata_sha256": "0ebe09bf2fe328f40e55f5fd8cc7df04d5da53856147f70deffa5ca13a721cec",
+                "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+              },
+              "timing": {
+                "source_seconds": 554.487002,
+                "summary_json_seconds": 0.000106,
+                "total_seconds": 0.000106
+              }
+            },
+            "authentication_breakdown": {
+              "direct_decision_read_seconds": 0.00013663904974237084,
+              "direct_manual_replay_seconds": 0.9504500110051595,
+              "effective_metadata_seconds": 4.626025953970384,
+              "input_values_seconds": 0.0016257810057140887,
+              "other_authentication_seconds": 0.3794166069710627
+            },
+            "authentication_seconds": 5.9576549920020625,
+            "effective_metadata_profile": {},
+            "identity_seconds": 0.0564284969586879,
+            "native_preparation_seconds": 3.1500239856541157e-06,
+            "reused": true
+          }
+        ]
+      },
+      {
+        "key": "track-end-comment",
+        "seconds": 7.1281674220226705,
+        "operation": "inspect",
+        "input_mode": "member",
+        "profile": [
+          {
+            "artifact_construction_profile": {
+              "available": true,
+              "clock": "native_cpu_clock_seconds_nested",
+              "coverage": "existing_counters_not_complete_partition",
+              "facts_v2": {
+                "accepted_instructions": 32077,
+                "asm_source_bytes": 3027397,
+                "asm_source_first_failure_aux_offset": 0,
+                "asm_source_first_failure_offset": 0,
+                "asm_source_first_failure_section": 0,
+                "asm_source_first_numeric_runtime_ref_offset": 66176,
+                "asm_source_first_numeric_runtime_ref_runtime_address": 14676380,
+                "asm_source_first_numeric_runtime_ref_section": 0,
+                "asm_source_first_numeric_runtime_ref_target_offset": 3806,
+                "asm_source_first_numeric_runtime_ref_target_section": 0,
+                "asm_source_instruction_byte_mismatches": 0,
+                "asm_source_instruction_relocation_failures": 0,
+                "asm_source_instruction_render_failures": 0,
+                "asm_source_lines": 80494,
+                "asm_source_lossy_numeric_hunk_relocations": 0,
+                "asm_source_numeric_runtime_refs": 4,
+                "asm_source_plan_bytes": 3027397,
+                "asm_source_plan_lines": 80494,
+                "asm_source_plan_rows": 78285,
+                "asm_source_relocation_anchor_refusals": 0,
+                "asm_source_relocation_exprs": 0,
+                "asm_source_symbolic_instructions": 32077,
+                "asm_source_unassemblable_hunk_base_register_relocation_refusals": 0,
+                "asm_source_unassemblable_hunk_data_relocation_refusals": 0,
+                "code_start_boundary_api_entries": 0,
+                "code_start_control_targets": 10749,
+                "code_start_facts": 56524,
+                "code_start_fallthroughs": 45630,
+                "code_start_inline_resumes": 0,
+                "code_start_linkage_api_entries": 0,
+                "code_start_platform_loadseg_entries": 0,
+                "code_start_policy_entry_offsets": 0,
+                "code_start_policy_entry_points": 145,
+                "code_start_section_entries": 0,
+                "code_start_stack_continuations": 0,
+                "control_discovery_seconds": 340.851134,
+                "control_read_pointer_proofs": 6,
+                "control_read_proof_passes": 3,
+                "control_read_proof_seconds": 332.83524,
+                "control_read_selector_proofs": 183,
+                "data_spans": 332,
+                "decode_seconds": 4e-06,
+                "decoded_candidates": 27420,
+                "first_opcode_relocation_conflict_aux_offset": 0,
+                "first_opcode_relocation_conflict_offset": 0,
+                "first_opcode_relocation_conflict_section": 0,
+                "first_platform_loadseg_segment_link_offset": 0,
+                "first_platform_loadseg_segment_link_section": 0,
+                "first_platform_loadseg_segment_link_target_section": 0,
+                "first_relocation_anchor_addend": 0,
+                "first_relocation_anchor_instruction_offset": 0,
+                "first_relocation_anchor_offset": 0,
+                "first_relocation_anchor_raw_value": 0,
+                "first_relocation_anchor_section": 0,
+                "first_relocation_anchor_target_section": 0,
+                "first_relocation_anchor_width": 0,
+                "first_relocation_failure_computed_target": 0,
+                "first_relocation_failure_offset": 0,
+                "first_relocation_failure_raw_value": 0,
+                "first_relocation_failure_section": 0,
+                "first_relocation_failure_target_section": 0,
+                "first_relocation_failure_width": 0,
+                "first_required_instruction_failure_offset": 0,
+                "first_required_instruction_failure_section": 0,
+                "first_required_instruction_failure_source_offset": 0,
+                "first_required_instruction_failure_source_section": 0,
+                "first_source_quality_diagnostic_offset": 0,
+                "first_source_quality_diagnostic_section": 0,
+                "first_table_target_set_limit_capacity": 0,
+                "first_table_target_set_limit_offset": 0,
+                "first_table_target_set_limit_section": 0,
+                "first_unsupported_instruction_demote_offset": 0,
+                "first_unsupported_instruction_demote_section": 0,
+                "first_unsupported_instruction_demote_source_offset": 0,
+                "first_unsupported_instruction_demote_source_section": 0,
+                "fixed_point_data_span_seconds": 0.000316,
+                "fixed_point_index_seconds": 0.00071,
+                "fixed_point_invariant_seconds": 4.1e-05,
+                "fixed_point_materialize_labels_seconds": 5.71985,
+                "fixed_point_opcode_relocation_conflict_seconds": 0.000234,
+                "fixed_point_reachable_accept_seconds": 0.0,
+                "fixed_point_reachable_decode_seconds": 0.0,
+                "fixed_point_reachable_fallthrough_seconds": 0.0,
+                "fixed_point_reachable_relocation_seconds": 0.0,
+                "fixed_point_reachable_seconds": 10.899477,
+                "fixed_point_reachable_target_seconds": 0.0,
+                "fixed_point_reachable_validate_seconds": 0.0,
+                "fixed_point_rebuild_accepted_seconds": 0.014127,
+                "fixed_point_relocation_anchor_seconds": 0.00031,
+                "fixed_point_required_label_conflict_seconds": 3.1e-05,
+                "fixed_point_required_label_materialize_seconds": 2.912763,
+                "fixed_point_runtime_address_ref_seconds": 2.807087,
+                "fixed_point_seconds": 16.635055,
+                "interior_conflicts": 0,
+                "interior_conflicts_resolved_by_demote": 0,
+                "interior_conflicts_unresolved": 0,
+                "labels_created": 22724,
+                "labels_referenced": 23262,
+                "opcode_relocation_conflicts_resolved_by_demote": 0,
+                "platform_analysis_app_slot_seconds": 16.423792,
+                "platform_analysis_base_slot_seconds": 0.052061,
+                "platform_analysis_call_comment_seconds": 1e-06,
+                "platform_analysis_call_summary_seconds": 0.111862,
+                "platform_analysis_generic_data_seconds": 0.0,
+                "platform_analysis_hardware_data_seconds": 0.0,
+                "platform_analysis_pass_seconds": 109.708957,
+                "platform_analysis_runtime_data_seconds": 0.0,
+                "platform_analysis_typed_callback_seconds": 74.608763,
+                "platform_analysis_typed_flow_seconds": 9.64544,
+                "platform_analysis_typed_graph_seconds": 8.619347,
+                "platform_analysis_typed_ref_seconds": 93.094451,
+                "platform_analysis_typed_summary_seconds": 0.220896,
+                "platform_base_slot_count": 6,
+                "platform_call_count": 0,
+                "platform_effect_count": 0,
+                "platform_loadseg_segment_link_accesses": 0,
+                "platform_loadseg_segment_link_bptr_loads": 0,
+                "platform_loadseg_segment_link_resolved_targets": 0,
+                "preview_source_bytes": 0,
+                "queue_iterations": 48663,
+                "relocation_anchor_data_payloads": 0,
+                "relocation_anchor_instruction_bytes": 0,
+                "relocation_anchor_unknown_contexts": 0,
+                "relocation_anchors": 0,
+                "relocation_failures": 0,
+                "render_ir_data_spans": 25771,
+                "render_ir_footer_seconds": 4.887511,
+                "render_ir_header_seconds": 21.980754,
+                "render_ir_instructions": 32077,
+                "render_ir_labels": 5858,
+                "render_ir_lookup_seconds": 1.039983,
+                "render_ir_seconds": 39.931661,
+                "render_ir_statements": 63706,
+                "render_ir_walk_seconds": 13.063039,
+                "required_instruction_failures": 0,
+                "runtime_address_range_conflicts": 39,
+                "runtime_address_ranges": 8,
+                "runtime_address_view_starts": 54441,
+                "seed_seconds": 0.035852,
+                "source_analysis_build_seconds": 19.452784,
+                "source_analysis_finalize_seconds": 23.644496,
+                "source_analysis_typed_target_seconds": 0.00135,
+                "source_quality_blockers": 0,
+                "source_quality_diagnostics": 0,
+                "source_render_seconds": 0.0,
+                "table_target_set_limit_hits": 0,
+                "unassemblable_hunk_base_register_relocations": 0,
+                "unassemblable_hunk_data_relocations": 0,
+                "unresolved_labels": 0,
+                "unsupported_instruction_demotes": 0,
+                "workflow_arena_peak_used": 16093368,
+                "workflow_arena_total_blocks": 70
+              },
+              "inputs": {
+                "backend_sha256": "237ef465229ff59581941628517280151576256b0cc002633ce23fcde6e0dbaa",
+                "metadata_sha256": "0ebe09bf2fe328f40e55f5fd8cc7df04d5da53856147f70deffa5ca13a721cec",
+                "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+              },
+              "timing": {
+                "source_seconds": 554.487002,
+                "summary_json_seconds": 0.001086,
+                "total_seconds": 0.001086
+              }
+            },
+            "authentication_breakdown": {
+              "direct_decision_read_seconds": 0.0001967590069398284,
+              "direct_manual_replay_seconds": 1.2858034540549852,
+              "effective_metadata_seconds": 4.384961105010007,
+              "input_values_seconds": 0.001072688028216362,
+              "other_authentication_seconds": 0.34985216392669827
+            },
+            "authentication_seconds": 6.021886170026846,
+            "effective_metadata_profile": {},
+            "identity_seconds": 0.055706044018734246,
+            "native_preparation_seconds": 2.5570043362677097e-06,
+            "reused": true
+          }
+        ]
+      }
+    ],
+    "checked_apply_wall_seconds": 1246.3291844579508,
+    "workflow_profile": {
+      "action_preflight_seconds": 604.2565205360297,
+      "candidate_assembly_seconds": 1.9559993989532813,
+      "candidate_projection_seconds": 602.1762743029976,
+      "operation_seconds": 1245.480801977974,
+      "preimage_released_before_candidate": true,
+      "pre_edit_analysis": [
+        {
+          "authentication_seconds": 6.31987481599208,
+          "identity_seconds": 0.08444222796242684,
+          "native_preparation_seconds": 596.7152883739909,
+          "reused": false
+        }
+      ],
+      "candidate_native_profiles": {
+        "main": {
+          "available": true,
+          "clock": "native_cpu_clock_seconds_nested",
+          "coverage": "existing_counters_not_complete_partition",
+          "facts_v2": {
+            "accepted_instructions": 32077,
+            "control_discovery_seconds": 360.940637,
+            "control_read_proof_passes": 3,
+            "control_read_proof_seconds": 352.083139,
+            "fixed_point_seconds": 18.375417
+          }
+        }
+      }
+    },
+    "independent_final_gate_seconds": 708.3992923210026,
+    "retained_report_seconds": 7.110449712956324,
+    "retained_range_context_not_reinspected": true,
+    "one_early_refusal_before_source_mutation": true,
+    "refused_apply_server_seconds": 27.384,
+    "server_restart_for_framework_fix_required_new_preparation": true,
+    "no_benchmark_or_runtime_run": true
+  },
+  "read_only_verifier_overlap": {
+    "query_started_unix": 1796579274.798136,
+    "query_finished_unix": 1796579276.4743547,
+    "query_seconds": 1.6762172509916127,
+    "gate_in_flight_at_query_finish": true,
+    "operation": "inspect",
+    "input_mode": "member",
+    "native_inspect_not_just_state_read": true,
+    "scope": "Music5 period-slide entry at5436: fresh accepted instruction context, combined with retained body [5436,5520)",
+    "revision": "abd0537259e06d72994fb9ae11cfe27a7d5eea9988913455eba3136d6195e7ff",
+    "no_target_mutation": true,
+    "initial_range_request_refused_before_preparation": true,
+    "instruction_range_inspect_not_supported_single_entry_used": true
+  },
+  "all_37_assets_unchanged": true,
+  "no_gameplay_or_runtime_claim": true,
+  "no_standalone_analysis_writeup": true
+}
