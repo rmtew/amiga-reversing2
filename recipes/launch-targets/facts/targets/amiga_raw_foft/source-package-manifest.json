@@ -781,8 +781,8 @@
           "main"
         ],
         "path": "main.s",
-        "sha256": "e33654db2614b27a6c952a1c03cbd277c6d4d80862c45481e3f3575277977c2d",
-        "size": 2469831
+        "sha256": "d2f2d02f0e6d8cba23b9e43f4af2741987f29047bc0a5ff4d5361aee5443d0ab",
+        "size": 2469967
       },
       {
         "kind": "source",
@@ -804,5 +804,5 @@
     "target": "amiga_raw_foft",
     "target_identity_sha256": "d042dd4b85d8fe12b5db9b244489ab165db15f8d78be434561d15f071cdb8ebe"
   },
-  "sha256": "af501f5882618084bfa2392b15ad016c8b34a4118d1f47a5eed5f61407d91ece"
+  "sha256": "4e2053ce296e557666e0095c98847ba452cb428da1f1f4d5f00730dd3df2bb04"
 }
