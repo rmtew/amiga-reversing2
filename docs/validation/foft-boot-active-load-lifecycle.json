@@ -1,0 +1,580 @@
+{
+  "schema": "foft-boot-active-load-lifecycle/v1",
+  "prior_analysis_commit": "5c8d3fd05bda69e77c7f24f63a541d0c1068a50c",
+  "prior_export_commit": "85ae3a64e83e7d590009b6af43b9c7342592e348",
+  "prior_revision": "101636de97bd7461df84536d8dcf927e89b0202e867d106471c7c0b15fd247ad",
+  "revision": "436adbdfafbb9b7033967294a51f1c78b417077239a84d8f535b0151545ceed4",
+  "source_review": {
+    "prior_revision": "101636de97bd7461df84536d8dcf927e89b0202e867d106471c7c0b15fd247ad",
+    "revision": "436adbdfafbb9b7033967294a51f1c78b417077239a84d8f535b0151545ceed4",
+    "source_package_sha256": "af501f5882618084bfa2392b15ad016c8b34a4118d1f47a5eed5f61407d91ece",
+    "boot_source_sha256": "4c05b4d3a980676e92419473f19cc7d6d2526555edc41bd23d823ff2d7a5f2de",
+    "checked_applies": 1,
+    "checked_optional_presentation_undo": 1,
+    "full_native_transactions": 2,
+    "journal_actions": 52,
+    "target_mutation_retries": 0,
+    "failed_checked_submissions": 0,
+    "active_explicit_record_bindings": 1,
+    "physical_owner_bytes": 64,
+    "field_presented_bytes": 48,
+    "imported_work_descriptor_type_retained": true,
+    "already_imported_structured_bytes": 64,
+    "newly_classified_unknown_bytes": 0,
+    "new_owners": 2,
+    "field_presented_records": 3,
+    "new_types": 0,
+    "reused_types": 1,
+    "code_address_references_added": 0,
+    "bounded_ascii_strings": 0,
+    "new_comment_anchors": 16,
+    "existing_comment_replacements": 0,
+    "all_13_prior_comment_records_preserved": true,
+    "new_code_roots": 0,
+    "accepted_instruction_count": 367,
+    "opcode_sequence_unchanged": true,
+    "all_ten_existing_A3_field_references_preserved": true,
+    "prior_types_unrelated_layouts_references_and_scalar_provenance_preserved": true,
+    "prior_comments_alias_storage_base_metadata_and_journal_prefixes_preserved": true,
+    "effective_entity_overlays_scoped_to_declared_record_spans": 0,
+    "main_music_sources_and_all_other_package_files_unchanged": true,
+    "all_37_assets_unchanged": true,
+    "source_code_names": 31,
+    "new_runtime_evidence": false,
+    "native_accepted_code_map_exact": true
+  },
+  "source_contracts": {
+    "schema": "foft-boot-active-load-contract/v1",
+    "revision": "101636de97bd7461df84536d8dcf927e89b0202e867d106471c7c0b15fd247ad",
+    "source_offsets": true,
+    "runtime_base": 491520,
+    "entry_selected_resources": [
+      {
+        "selector": 0,
+        "destination_start": 360448,
+        "destination_end": 392448,
+        "first_logical_track": 85,
+        "last_logical_track": 90,
+        "work_track_on_success": 91,
+        "chunk_count": 6,
+        "final_chunk_bytes": 2000,
+        "source_offset_on_success": 0,
+        "remaining_on_success": 0,
+        "all_destination_bytes_below_boot": true
+      },
+      {
+        "selector": 1,
+        "destination_start": 2048,
+        "destination_end": 458048,
+        "first_logical_track": 3,
+        "last_logical_track": 78,
+        "work_track_on_success": 79,
+        "chunk_count": 76,
+        "final_chunk_bytes": 6000,
+        "source_offset_on_success": 0,
+        "remaining_on_success": 0,
+        "all_destination_bytes_below_boot": true
+      },
+      {
+        "selector": 2,
+        "destination_start": 458048,
+        "destination_end": 491520,
+        "first_logical_track": 79,
+        "last_logical_track": 84,
+        "work_track_on_success": 85,
+        "chunk_count": 6,
+        "final_chunk_bytes": 3472,
+        "source_offset_on_success": 0,
+        "remaining_on_success": 0,
+        "all_destination_bytes_below_boot": true
+      }
+    ],
+    "resource_work_span": [
+      2210,
+      2226
+    ],
+    "resource_catalog_span": [
+      2282,
+      2330
+    ],
+    "descriptor_type_already_imported": true,
+    "software_retry_rank": {
+      "rank": "11*recoveryBudget+captureBudget",
+      "initial_rank": 65,
+      "non_success_capture_bound": 66,
+      "finite_states_checked": 66,
+      "track_failure_reduces_rank": 11,
+      "incomplete_reduces_rank": 1,
+      "only_shown_writers": true,
+      "no_hardware_time_bound": true
+    },
+    "callee_contracts": {
+      "track_reader_preserves_A3": true,
+      "track_advance_preserves_D1_and_A3": true,
+      "no_new_manual_function_or_register_seed": true
+    },
+    "runtime_views": {
+      "boot_image": [
+        491520,
+        495520
+      ],
+      "work_descriptor": [
+        493730,
+        493746
+      ],
+      "decoded_programmed_view": [
+        493890,
+        499890
+      ],
+      "decoded_member_backed_prefix": [
+        493890,
+        495520
+      ],
+      "raw_dma_programmed_view": [
+        500984,
+        513136
+      ],
+      "title_planes": [
+        458752,
+        490752
+      ],
+      "not_allocation_or_persistent_lifetime_claim": true
+    },
+    "failure_limits": {
+      "error_byte_only_set": true,
+      "no_recognized_clear_or_read": true,
+      "prior_chunks_not_rolled_back": true,
+      "entry_continues_after_load_return": true,
+      "recovery_retains_seen_flags": true,
+      "recalibration_clears_decoded_byte_offset": 90,
+      "changed_seen_sector_data_is_conditional": true,
+      "no_natural_failure_or_visible_corruption_observed": true,
+      "sync_word_scan_unbounded": true,
+      "short_sync_spacing_enters_nonreturning_clear_loop": true
+    },
+    "handoff": {
+      "known_main_entry": 2048,
+      "next_stage_reuses_boot_address": 491520,
+      "valid_main_not_guaranteed_by_untested_error_flag": true,
+      "live_copper_dma_order_unproved": true
+    },
+    "remaining": [
+      "Raw Boot 0x31E..0x4E2 and 0x6B8..0x7E8 have no newly proved entry",
+      "Seven bytes 0x93B..0x942 remain unbound",
+      "Programmed runtime buffer extents are not allocations; only the existing 1630-byte decoded prefix is source backed",
+      "Hardware polling progress, live Copper/DMA fetch order and natural failure reachability remain unverified"
+    ],
+    "active_catalog_record_binding_bytes": 48,
+    "work_keeps_imported_type_without_explicit_record_binding": true
+  },
+  "collision_preflight": {
+    "instructions_checked": 367,
+    "hits": [],
+    "known_packed_scalar_control": true
+  },
+  "source_package_sha256": "af501f5882618084bfa2392b15ad016c8b34a4118d1f47a5eed5f61407d91ece",
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "436adbdfafbb9b7033967294a51f1c78b417077239a84d8f535b0151545ceed4",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "boot",
+      "artifact_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "context": {
+        "address_model": "runtime_absolute",
+        "code_start_offset": 0,
+        "entrypoint": 491520,
+        "load_address": 491520,
+        "phase": "pre_handoff"
+      }
+    },
+    "source_package_sha256": "af501f5882618084bfa2392b15ad016c8b34a4118d1f47a5eed5f61407d91ece",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "boot.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "76414fe4db87a5b3a6f64e594079dc0be9e12d38470a93ae7c5754a3df36341a"
+  },
+  "member_builds": {
+    "main": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "boot": {
+      "kind": "independent_assembly",
+      "bytes": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "boot.s"
+    },
+    "music-5": {
+      "kind": "independent_assembly",
+      "bytes": 29578,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "music-5.s"
+    },
+    "music-9": {
+      "kind": "assembled_owner_slice",
+      "owner": "main",
+      "offset": 358400,
+      "bytes": 50000,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+      "separate_analysis_owner": false
+    }
+  },
+  "regeneration": {
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "metadata_sha256": "0ebe09bf2fe328f40e55f5fd8cc7df04d5da53856147f70deffa5ca13a721cec",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "metadata_sha256": "d16d585a3ea62377cf92c24ac71dac62fcfe244fc627b126628dcd6609a3ae2f",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    }
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287
+      }
+    }
+  },
+  "progress": {
+    "members": {
+      "boot": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 763,
+            "after": 763,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 133,
+            "after": 133,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 32,
+            "after": 1,
+            "delta": -31
+          },
+          "typed.resolved": {
+            "before": 14,
+            "after": 14,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 1717,
+            "after": 1765,
+            "delta": 48
+          }
+        }
+      },
+      "main": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 141,
+            "after": 141,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 2838,
+            "after": 2838,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 7525,
+            "after": 7525,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 16,
+            "after": 16,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 1084,
+            "after": 1084,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 7561,
+            "after": 7561,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 279,
+            "after": 279,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 62215,
+            "after": 62215,
+            "delta": 0
+          }
+        }
+      },
+      "music-5": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 12,
+            "after": 12,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 623,
+            "after": 623,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 148,
+            "after": 148,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 56,
+            "after": 56,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 218,
+            "after": 218,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 2628,
+            "after": 2628,
+            "delta": 0
+          }
+        }
+      }
+    }
+  },
+  "timing": {
+    "collection_wall_seconds": 737.3391613960266,
+    "completed_authoring_inspections": 49,
+    "used_authoring_contexts": 49,
+    "aggregate_inspection_seconds": 62.6594207881717,
+    "aggregate_authentication_seconds": 0.7053179673384875,
+    "warm_inspections": 48,
+    "cold_inspections": 1,
+    "cold_start_not_forced": true,
+    "checked_apply_wall_seconds": 5.107812019006815,
+    "checked_presentation_undo_wall_seconds": 7.384259733022191,
+    "action_preflight_seconds": 0.2107649429817684,
+    "changed_projection_seconds": 0.3829280430218205,
+    "candidate_assembly_seconds": 0.5831640659598634,
+    "candidate_native_control_discovery_cpu_seconds": 0.000789,
+    "candidate_native_control_read_proof_cpu_seconds": 2.4e-05,
+    "candidate_native_control_read_proof_passes": 1,
+    "candidate_render_cpu_seconds": 0.037113,
+    "independent_final_gate_seconds": 804.0556357069872,
+    "retained_report_and_git_history_seconds": 7.286590943986084,
+    "failed_checked_submissions": 0,
+    "read_only_diagnosis_inspections": 2,
+    "read_only_unsupported_displacement_selection_refusals": 1,
+    "nested_cpu_counters_not_additive_wall_partitions": true,
+    "no_same_input_speedup_claim": true
+  },
+  "read_only_verifier_overlap": {
+    "revision": "436adbdfafbb9b7033967294a51f1c78b417077239a84d8f535b0151545ceed4",
+    "source_package_sha256": "af501f5882618084bfa2392b15ad016c8b34a4118d1f47a5eed5f61407d91ece",
+    "started_unix": 1796571725.9616773,
+    "finished_unix": 1796571728.444619,
+    "resident_state_seconds": 0.9298996819998138,
+    "total_seconds": 2.4829328900086693,
+    "full_native_inspection_during_gate": false,
+    "question": "Does the Main entry reuse all Boot bytes, and does the call order establish DMA quiescence?",
+    "source_main_unchanged": true,
+    "main_initial_copy_views": [
+      [
+        491520,
+        499520
+      ],
+      [
+        499712,
+        507712
+      ],
+      [
+        507904,
+        515904
+      ],
+      [
+        516096,
+        524096
+      ]
+    ],
+    "copy_word_visits": 4000,
+    "copy_bytes_per_plane": 8000,
+    "conclusion": "The first plane overwrites all 4000 Boot bytes before SetupIrqsCopperlist. The retained copy loops do not by themselves prove hardware quiescence or complete frame/IRQ alias preservation.",
+    "useful_independent_read_only_source_work": true,
+    "no_owner_mutation": true,
+    "no_runtime_claim": true
+  },
+  "known_baseline_failures_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join",
+    "facts_v2_copied_range_base_keeps_data_before_internal_entry"
+  ],
+  "remaining": [
+    "Raw Boot 0x31E..0x4E2 and 0x6B8..0x7E8 have no newly proved entry",
+    "Seven bytes 0x93B..0x942 remain unbound",
+    "Programmed runtime buffer extents are not allocations; only the existing 1630-byte decoded prefix is source backed",
+    "Hardware polling progress, live Copper/DMA fetch order and natural failure reachability remain unverified"
+  ],
+  "all_37_assets_unchanged": true,
+  "no_new_runtime_evidence": true,
+  "no_gameplay_patch": true,
+  "no_standalone_analysis_markdown": true,
+  "pinned_owner_verification": {
+    "scope": "exact_current_owner_snapshot",
+    "current_subject_checked": true,
+    "revision": "436adbdfafbb9b7033967294a51f1c78b417077239a84d8f535b0151545ceed4",
+    "source_package_sha256": "af501f5882618084bfa2392b15ad016c8b34a4118d1f47a5eed5f61407d91ece",
+    "pin_sha256": "b3eb09d908390a97a36a06c1d612f9f48fefc0bee9efb7df906adcb9ee844677",
+    "initial_stock_lock_seconds": 2.0201697350130416,
+    "final_stock_lock_seconds": 0.8370693980250508,
+    "stock_receipt_installed": false,
+    "draft_promotion": false
+  },
+  "source_global_namespace_precheck": {
+    "new_global_names_unique": true,
+    "only_existing_instruction_labels_renamed": true,
+    "entry_aliases_preserved": true,
+    "local_owner_assumptions": false
+  },
+  "asset_span_precheck": {
+    "no_asset_overlap": true,
+    "no_code_overlap": true,
+    "no_existing_checked_owner_overlap": true,
+    "imported_descriptor_types_preserved": true,
+    "new_owner_bytes": 64,
+    "already_imported_typed_bytes": 64,
+    "newly_unclassified_bytes_bound": 0,
+    "raw_boot_ranges_unchanged": true,
+    "no_external_buffer_allocation_asserted": true,
+    "reused_type": "DiskResourceDescriptor"
+  },
+  "inspection_consolidation": {
+    "schema": "scoped-catalog-collection/v1",
+    "frozen_action_candidates": 49,
+    "unique_requests": 49,
+    "actual_context_reuses": 0,
+    "row_kinds": "Label-element contexts for renames; instruction contexts for comments; data ranges for header bindings. No kind conversion.",
+    "discovery_server_requests": 0,
+    "retained_authoritative_discovery": true,
+    "identical_requests_repeated": false,
+    "retained_prior_contexts_used": 0,
+    "no_profiling_benchmark": true
+  },
+  "aborted_verification_attempt": {
+    "status": "aborted_before_result_for_source_quality_regression",
+    "revision": "46df9d036255da0edc5eacacc20bf83ea0ca2b150b12692c4cc05837def62408",
+    "source_package_sha256": "55f2a74a7b4bb310c52d539350b90d9e7112143758e16dff20c38d0ceddae82c",
+    "started_unix": 1796570823.509273,
+    "finished_unix": 1796570976.8970792,
+    "elapsed_seconds": 153.38780617713928,
+    "worker_terminated": true,
+    "original_owner_unmodified_while_worker_ran": true,
+    "verification_claim": false,
+    "reason": "Explicit work-record presentation removed ten existing A3 field references. Normal checked undo of that optional binding restores them. No register, code, permission or guard override was added."
+  },
+  "presentation_correction": {
+    "normal_checked_undo": true,
+    "only_optional_work_record_binding_undone": true,
+    "reason": "Explicit work record binding removed ten imported A3 symbolic field accesses; undo restores them without a register seed or code change.",
+    "member_displacement_inspect_limit": "Only numeric immediate elements supported; no target-side bypass attempted."
+  },
+  "prior_shared_implementation_tests": {
+    "receipt": "docs/validation/foft-missile-lock-launch-lifecycle.json",
+    "passed": 130,
+    "covered_code_unchanged": true,
+    "not_rerun": true
+  }
+}

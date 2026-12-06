@@ -6,7 +6,7 @@
   "project_id": "foft",
   "build_id": "amiga_sps0613",
   "platform": "amiga",
-  "package_sha256": "732f9a45e8836ce454589b5131724ea8f9192d0eca2a2da4190b2339b2803135",
+  "package_sha256": "af501f5882618084bfa2392b15ad016c8b34a4118d1f47a5eed5f61407d91ece",
   "media": [
     {
       "id": "game-disc",
@@ -94,7 +94,7 @@
       "analysis": {
         "metadata": {
           "path": "analysis/boot.metadata.json",
-          "sha256": "a24546cfd9112e0eedb002ba43b9aa59ccaa73c44515b3025ab2d81bb7ae4b57"
+          "sha256": "d16d585a3ea62377cf92c24ac71dac62fcfe244fc627b126628dcd6609a3ae2f"
         },
         "state_files": [
           {
@@ -109,7 +109,7 @@
           },
           "manual_actions.jsonl": {
             "path": "analysis/boot.manual_actions.jsonl",
-            "sha256": "8387987842d01e227fb6e6725c4e8bbc911ab874db8f1d4d750114c3bf715bf9"
+            "sha256": "26dd62abf2bab0bfbda104102d06583f36f77bebd8ed4d46a8d9ce6dcdd9f478"
           },
           "decision_journal.jsonl": {
             "path": "analysis/boot.decision_journal.jsonl",
