@@ -2890,17 +2890,6 @@ def _apply_manual_seed_projection(
         if a5_entry_comment is not None:
             entry_comments.append(a5_entry_comment)
     merged_target_equates = {equate.name: equate for equate in target_equates}
-    for struct in custom_struct_projections:
-        custom_struct = _manual_custom_struct_to_metadata(struct)
-        if custom_struct is not None:
-            if struct.get("bounded_record_declaration"):
-                from .record_arrays import record_shape
-                prior = next((s for s in custom_structs if s.name == custom_struct.name), None)
-                if prior is not None:
-                    if record_shape(prior) != record_shape(custom_struct):
-                        raise ValueError("record declaration conflicts with existing custom type")
-                    continue  # Reuse the original type, including its provenance.
-            custom_structs.append(custom_struct)
     removed_custom_struct_field_keys = {
         removed_field_key
         for field in removed_custom_struct_field_projections
@@ -2912,6 +2901,24 @@ def _apply_manual_seed_projection(
         if (renamed_field_key := _manual_custom_struct_field_key(field)) is not None
         if (renamed_field_name := _manual_seed_text(field, "name")) is not None
     }
+    for struct in custom_struct_projections:
+        custom_struct = _manual_custom_struct_to_metadata(struct)
+        if custom_struct is not None:
+            if struct.get("bounded_record_declaration"):
+                from .record_arrays import record_shape
+                prior = next((s for s in custom_structs if s.name == custom_struct.name), None)
+                if prior is not None:
+                    # Compare the effective existing field contract, not its
+                    # pre-journal import names. Retain the original object here:
+                    # the normal projection below applies these facts once.
+                    effective_prior = _custom_struct_with_manual_field_projection(
+                        prior, custom_struct_field_projections,
+                        removed_custom_struct_field_keys, renamed_custom_struct_fields,
+                    )
+                    if record_shape(effective_prior) != record_shape(custom_struct):
+                        raise ValueError("record declaration conflicts with existing custom type")
+                    continue  # Reuse the original type, including its provenance.
+            custom_structs.append(custom_struct)
     seeded_entities = _rename_seeded_custom_field_references(
         seeded_entities, custom_structs, renamed_custom_struct_fields,
     )
