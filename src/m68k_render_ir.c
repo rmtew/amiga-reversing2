@@ -1545,26 +1545,23 @@ static int render_planned_runtime_alias_labels(M68kRenderIRPreview *preview, siz
   return emitted;
 }
 
-static void render_asm_label(M68kRenderIRPreview *preview, const M68kRenderLookup *lookup,
-    size_t section_index, uint32_t offset, uint32_t *io_logical_pc) {
-  const M68kAnalysisStructuredDataItem *item =
-    lookup_structured_data_item_at_offset(lookup, section_index, offset);
-  const M68kAnalysisCustomStruct *range_struct = item != NULL && item->field_name[0] == '\0' ?
-    policy_custom_struct_named(preview->analysis_policy, item->struct_name) : NULL;
+int m68k_render_ir_emit_accepted_label(M68kRenderIRPreview *preview,
+    const M68kAcceptedLabelEmission *decision, uint32_t *io_logical_pc) {
+  if (!preview || !decision || !decision->label || !decision->label->name[0] ||
+      decision->annotation_kind > M68K_LABEL_ANNOTATION_STRUCT ||
+      (decision->annotation_kind && (!decision->record_name || !decision->record_name[0])) ||
+      (decision->annotation_kind == M68K_LABEL_ANNOTATION_ARRAY && !decision->record_count) ||
+      (decision->label->has_storage_label && !decision->label->storage_name[0])) return 0;
+  const M68kRenderPlannedLabel *planned_label = decision->label;
+  size_t section_index = planned_label->source_section_index;
+  uint32_t offset = planned_label->source_offset, runtime_address;
+  int has_runtime_address, needs_storage_label;
   char line[sizeof(((M68kRenderPlannedLabel *)0)->name) +
     sizeof(((M68kAnalysisStructuredDataItem *)0)->struct_name) + 32U];
   char name[sizeof(((M68kRenderPlannedLabel *)0)->name)];
   char storage_name[sizeof(((M68kRenderPlannedLabel *)0)->storage_name)];
-  const M68kRenderPlannedLabel *planned_label;
-  uint32_t runtime_address;
-  int has_runtime_address;
-  int needs_storage_label;
-  planned_label = m68k_render_plan_find_label(&preview->asm_source_plan, (uint32_t)section_index, offset);
-  if (planned_label == NULL) {
-    preview->asm_source_allocation_failed = 1U;
-    return;
-  }
-  if (!render_asm_includes_for_structured_data_item(preview, item)) return;
+  if (!render_asm_include_for_amiga_symbol(preview, decision->field_symbol) ||
+      !render_asm_include_for_amiga_symbol(preview, decision->constant_symbol)) return 0;
   runtime_address = planned_label->runtime_address;
   has_runtime_address = planned_label->has_runtime_address != 0U;
   needs_storage_label = planned_label->has_storage_label != 0U;
@@ -1587,7 +1584,12 @@ static void render_asm_label(M68kRenderIRPreview *preview, const M68kRenderLooku
     render_asm_runtime_org(preview, runtime_address);
     *io_logical_pc = runtime_address;
   } else if (io_logical_pc != NULL) {
-    render_asm_sync_logical_pc(preview, lookup, section_index, offset, io_logical_pc);
+    if (*io_logical_pc != decision->desired_logical_pc) {
+      if (decision->logical_pc_is_runtime)
+        render_asm_runtime_org(preview, decision->desired_logical_pc);
+      else render_asm_org(preview, decision->desired_logical_pc);
+    }
+    *io_logical_pc = decision->desired_logical_pc;
   }
   if (render_planned_runtime_alias_labels(preview, section_index, offset) && has_runtime_address) {
     render_asm_runtime_org(preview, runtime_address);
@@ -1598,19 +1600,11 @@ static void render_asm_label(M68kRenderIRPreview *preview, const M68kRenderLooku
   if (preview->asm_source_row_builder.active)
     m68k_render_plan_row_builder_mark_current_line_label(&preview->asm_source_row_builder, offset,
       has_runtime_address ? 1U : 0U, runtime_address);
-  if (range_struct != NULL && range_struct->size != 0U &&
-      item->size > range_struct->size && item->size % range_struct->size == 0U) {
-    snprintf(line, sizeof(line), "%s:\t; ARRAY %s[%u]\n", name, item->struct_name,
-      (unsigned)(item->size / range_struct->size));
-  } else if (range_struct != NULL && range_struct->size != 0U && item->size == range_struct->size &&
-      item->field_name[0] == '\0' && item->has_source_owner_span &&
-      item->source_owner_start == item->offset && item->source_owner_size == item->size) {
-    /* A compact one-record array has no expanded field comments. Retain its
-     * declared format at the public label, just as for a repeated array. */
-    snprintf(line, sizeof(line), "%s:\t; ARRAY %s[1]\n", name, item->struct_name);
-  } else if (item != NULL && item->struct_name[0] != '\0' &&
-      !policy_has_custom_struct_named(preview != NULL ? preview->analysis_policy : NULL, item->struct_name)) {
-    snprintf(line, sizeof(line), "%s:\t; STRUCT %s\n", name, item->struct_name);
+  if (decision->annotation_kind == M68K_LABEL_ANNOTATION_ARRAY) {
+    snprintf(line, sizeof(line), "%s:\t; ARRAY %s[%u]\n", name, decision->record_name,
+      (unsigned)decision->record_count);
+  } else if (decision->annotation_kind == M68K_LABEL_ANNOTATION_STRUCT) {
+    snprintf(line, sizeof(line), "%s:\t; STRUCT %s\n", name, decision->record_name);
   } else {
     snprintf(line, sizeof(line), "%s:\n", name);
   }
@@ -1619,6 +1613,45 @@ static void render_asm_label(M68kRenderIRPreview *preview, const M68kRenderLooku
   if (record_planned_label_statement_access(preview, section_index, planned_label, 0) != 0) {
     preview->asm_source_allocation_failed = 1U;
   }
+  return !preview->asm_source_allocation_failed;
+}
+
+static void render_asm_label(M68kRenderIRPreview *preview, const M68kRenderLookup *lookup,
+    size_t section_index, uint32_t offset, uint32_t *io_logical_pc) {
+  const M68kAnalysisStructuredDataItem *item =
+    lookup_structured_data_item_at_offset(lookup, section_index, offset);
+  const M68kAnalysisCustomStruct *range_struct = item != NULL && item->field_name[0] == '\0' ?
+    policy_custom_struct_named(preview->analysis_policy, item->struct_name) : NULL;
+  M68kAcceptedLabelEmission decision;
+  uint32_t runtime_address = 0U;
+  memset(&decision, 0, sizeof(decision));
+  decision.label = m68k_render_plan_find_label(&preview->asm_source_plan, (uint32_t)section_index, offset);
+  decision.desired_logical_pc = offset;
+  if (io_logical_pc && decision.label && !decision.label->has_storage_label) {
+    (void)lookup_source_logical_address(lookup, section_index, offset, &decision.desired_logical_pc);
+    decision.logical_pc_is_runtime = (uint8_t)lookup_source_should_render_runtime_label(lookup,
+      section_index, offset, &runtime_address);
+  }
+  if (item) {
+    decision.field_symbol = item->field_name;
+    decision.constant_symbol = item->constant_name;
+    decision.record_name = item->struct_name;
+  }
+  if (range_struct != NULL && range_struct->size != 0U &&
+      item->size > range_struct->size && item->size % range_struct->size == 0U) {
+    decision.annotation_kind = M68K_LABEL_ANNOTATION_ARRAY;
+    decision.record_count = item->size / range_struct->size;
+  } else if (range_struct != NULL && range_struct->size != 0U && item->size == range_struct->size &&
+      item->field_name[0] == '\0' && item->has_source_owner_span &&
+      item->source_owner_start == item->offset && item->source_owner_size == item->size) {
+    decision.annotation_kind = M68K_LABEL_ANNOTATION_ARRAY;
+    decision.record_count = 1U;
+  } else if (item != NULL && item->struct_name[0] != '\0' &&
+      !policy_has_custom_struct_named(preview->analysis_policy, item->struct_name)) {
+    decision.annotation_kind = M68K_LABEL_ANNOTATION_STRUCT;
+  }
+  if (!m68k_render_ir_emit_accepted_label(preview, &decision, io_logical_pc))
+    preview->asm_source_allocation_failed = 1U;
 }
 
 static void platform_state_clear_register(M68kRenderPlatformState *state, uint8_t reg_index) {
@@ -3995,14 +4028,10 @@ static int lookup_any_runtime_address_source_offset(const M68kRenderLookup *look
   return 0;
 }
 
-static int render_asm_absolute_long_lookup_table(M68kRenderIRPreview *preview,
-    const M68kDecodeSectionIR *section, M68kRenderLookup *lookup,
-    const M68kAnalysisStructuredDataItem *item, uint32_t available, const char *comment) {
-  uint32_t cursor = 0U;
-  if (preview == NULL || section == NULL || lookup == NULL || item == NULL || section->data == NULL ||
-      item->offset >= section->size || (available & 3U) != 0U) {
-    return 0;
-  }
+static int emit_accepted_absolute_long_table(M68kRenderIRPreview *preview,
+    const M68kDecodeSectionIR *section, const M68kAcceptedTableEmission *decision) {
+  uint32_t cursor = 0U, available = decision->source_size;
+  const char *comment = decision->comment;
   while (cursor + 4U <= available) {
     uint32_t line_count = (available - cursor) / 4U;
     uint32_t index;
@@ -4010,7 +4039,7 @@ static int render_asm_absolute_long_lookup_table(M68kRenderIRPreview *preview,
     hash_asm_text(preview, "\tdc.l ");
     for (index = 0U; index < line_count; ++index) {
       char expr[96];
-      uint32_t entry_offset = item->offset + cursor + (index * 4U);
+      uint32_t entry_offset = decision->source_offset + cursor + (index * 4U);
       uint32_t raw_long = m68k_read_u32be(section->data + entry_offset);
       const M68kRenderPlannedExpression *expression = m68k_render_plan_find_expression(
         &preview->asm_source_plan, (uint32_t)section->section_index, entry_offset, UINT32_MAX,
@@ -4036,6 +4065,14 @@ static int render_asm_absolute_long_lookup_table(M68kRenderIRPreview *preview,
     cursor += line_count * 4U;
   }
   return cursor == available;
+}
+static int render_asm_absolute_long_lookup_table(M68kRenderIRPreview *preview,
+    const M68kDecodeSectionIR *section, M68kRenderLookup *lookup,
+    const M68kAnalysisStructuredDataItem *item, uint32_t available, const char *comment) {
+  if (!section || !lookup || !item) return 0;
+  M68kAcceptedTableEmission decision = {(uint32_t)section->section_index, item->offset, available,
+    M68K_TABLE_EMIT_ABSOLUTE_LONGS, comment};
+  return m68k_render_ir_emit_accepted_table(preview, section, &decision);
 }
 
 static int lookup_source_offset_is_block_start(const M68kRenderLookup *lookup, size_t section_index,
@@ -4276,18 +4313,13 @@ static uint8_t resolve_rendered_manual_base_displacement(const M68kRenderLookup 
     ref->target_offset, 0U, 0U, expression);
 }
 
-static int render_asm_keyed_long_relative_lookup_table(M68kRenderIRPreview *preview,
-    const M68kDecodeSectionIR *section, const uint8_t *accepted_start, M68kRenderLookup *lookup,
-    const M68kAnalysisStructuredDataItem *item, uint32_t available, const char *comment) {
-  uint32_t cursor = 0U;
-  (void)accepted_start;
-  if (preview == NULL || section == NULL || lookup == NULL || item == NULL || section->data == NULL ||
-      item->offset >= section->size || (available & 3U) != 0U) {
-    return 0;
-  }
+static int emit_accepted_keyed_relative_table(M68kRenderIRPreview *preview,
+    const M68kDecodeSectionIR *section, const M68kAcceptedTableEmission *decision) {
+  uint32_t cursor = 0U, available = decision->source_size;
+  const char *comment = decision->comment;
   while (cursor + 4U <= available) {
     char expr[224];
-    uint32_t entry_offset = item->offset + cursor;
+    uint32_t entry_offset = decision->source_offset + cursor;
     uint32_t raw_long = m68k_read_u32be(section->data + entry_offset);
     const M68kRenderPlannedExpression *expression = m68k_render_plan_find_expression(
       &preview->asm_source_plan, (uint32_t)section->section_index, entry_offset, UINT32_MAX,
@@ -4315,19 +4347,23 @@ static int render_asm_keyed_long_relative_lookup_table(M68kRenderIRPreview *prev
   }
   return cursor == available;
 }
-
-static int render_asm_word_relative_lookup_table(M68kRenderIRPreview *preview,
+static int render_asm_keyed_long_relative_lookup_table(M68kRenderIRPreview *preview,
     const M68kDecodeSectionIR *section, const uint8_t *accepted_start, M68kRenderLookup *lookup,
     const M68kAnalysisStructuredDataItem *item, uint32_t available, const char *comment) {
-  uint32_t cursor = 0U;
   (void)accepted_start;
-  if (preview == NULL || section == NULL || lookup == NULL || item == NULL || section->data == NULL ||
-      item->offset >= section->size || (available & 1U) != 0U) {
-    return 0;
-  }
+  if (!section || !lookup || !item) return 0;
+  M68kAcceptedTableEmission decision = {(uint32_t)section->section_index, item->offset, available,
+    M68K_TABLE_EMIT_KEYED_RELATIVE_WORD_PAIRS, comment};
+  return m68k_render_ir_emit_accepted_table(preview, section, &decision);
+}
+
+static int emit_accepted_relative_word_table(M68kRenderIRPreview *preview,
+    const M68kDecodeSectionIR *section, const M68kAcceptedTableEmission *decision) {
+  uint32_t cursor = 0U, available = decision->source_size;
+  const char *comment = decision->comment;
   while (cursor + 2U <= available) {
     char expr[192];
-    uint32_t entry_offset = item->offset + cursor;
+    uint32_t entry_offset = decision->source_offset + cursor;
     uint16_t raw_word = m68k_read_u16be(section->data + entry_offset);
     const M68kRenderPlannedExpression *expression = m68k_render_plan_find_expression(
       &preview->asm_source_plan, (uint32_t)section->section_index, entry_offset, UINT32_MAX,
@@ -4353,6 +4389,32 @@ static int render_asm_word_relative_lookup_table(M68kRenderIRPreview *preview,
     cursor += 2U;
   }
   return cursor == available;
+}
+static int render_asm_word_relative_lookup_table(M68kRenderIRPreview *preview,
+    const M68kDecodeSectionIR *section, const uint8_t *accepted_start, M68kRenderLookup *lookup,
+    const M68kAnalysisStructuredDataItem *item, uint32_t available, const char *comment) {
+  (void)accepted_start;
+  if (!section || !lookup || !item) return 0;
+  M68kAcceptedTableEmission decision = {(uint32_t)section->section_index, item->offset, available,
+    M68K_TABLE_EMIT_RELATIVE_WORDS, comment};
+  return m68k_render_ir_emit_accepted_table(preview, section, &decision);
+}
+
+int m68k_render_ir_emit_accepted_table(M68kRenderIRPreview *preview,
+    const M68kDecodeSectionIR *section, const M68kAcceptedTableEmission *decision) {
+  if (!preview || !section || !section->data || !decision || !decision->source_size ||
+      section->section_index != decision->source_section_index ||
+      decision->source_offset > section->size ||
+      decision->source_size > section->size - decision->source_offset) return 0;
+  switch (decision->kind) {
+    case M68K_TABLE_EMIT_ABSOLUTE_LONGS:
+      return !(decision->source_size & 3U) && emit_accepted_absolute_long_table(preview, section, decision);
+    case M68K_TABLE_EMIT_KEYED_RELATIVE_WORD_PAIRS:
+      return !(decision->source_size & 3U) && emit_accepted_keyed_relative_table(preview, section, decision);
+    case M68K_TABLE_EMIT_RELATIVE_WORDS:
+      return !(decision->source_size & 1U) && emit_accepted_relative_word_table(preview, section, decision);
+    default: return 0;
+  }
 }
 
 static int format_copper_register_symbol(uint16_t copper_register_word, char *buf, size_t buf_size) {
@@ -4451,6 +4513,84 @@ static int format_copper_semantic_operand_expr_for_render(M68kRenderIRPreview *p
   return 0;
 }
 
+int m68k_render_ir_emit_accepted_copper_command(M68kRenderIRPreview *preview,
+    const M68kDecodeSectionIR *section, const M68kAcceptedCopperCommandEmission *decision) {
+  if (!preview || !section || !section->data || !decision ||
+      section->section_index != decision->source_section_index ||
+      decision->source_offset > section->size || 4U > section->size - decision->source_offset) return 0;
+  if (decision->value_expression &&
+      (decision->value_expression->source_section_index != decision->source_section_index ||
+       decision->value_expression->source_offset != decision->source_offset ||
+       decision->value_expression->kind != M68K_RENDER_PLANNED_EXPRESSION_EQUATE ||
+       decision->value_expression->outcome != M68K_RENDER_PLANNED_EXPRESSION_SYMBOLIC)) return 0;
+  char left[64], right[96], line[256];
+  const char *comment = decision->comment;
+  const char *row_comment = decision->semantic_note ? decision->semantic_note : "";
+  uint16_t first = m68k_read_u16be(section->data + decision->source_offset);
+  uint16_t second = m68k_read_u16be(section->data + decision->source_offset + 2U);
+  int copper_move = 0, right_is_semantic_equate_symbol = 0;
+  if (decision->value_expression && (first & 1U)) return 0;
+  if (first == 0xFFFFU && second == 0xFFFEU) {
+    snprintf(left, sizeof(left), "$FFFF");
+  } else if ((first & 1U) != 0U && (second & 1U) == 0U) {
+    int32_t wait_opcode;
+    /* Explicit Copper data can belong to a mixed-platform payload. Keep
+     * the command exact when this platform has no Amiga symbol contract. */
+    if (preview->platform_backend_kind == M68K_PLATFORM_BACKEND_AMIGA_HUNK &&
+        platform_facts_v2_symbol_constant_value(M68K_PLATFORM_BACKEND_AMIGA_HUNK,
+          "COPPER_WAIT", &wait_opcode) && wait_opcode == 1)
+      snprintf(left, sizeof(left), "COPPER_WAIT|$%04X", (unsigned)(first & 0xFFFEU));
+    else
+      snprintf(left, sizeof(left), "$%04X", (unsigned)first);
+    if (!render_asm_include_for_symbol_expr(preview, left)) {
+      ++preview->asm_source_instruction_render_failures;
+      record_source_export_failure(preview, M68K_SOURCE_EXPORT_FAILURE_RENDER, 0U, decision->source_offset, 0U);
+      return 0;
+    }
+  } else if (preview->platform_backend_kind != M68K_PLATFORM_BACKEND_AMIGA_HUNK ||
+      !format_copper_register_symbol(first, left, sizeof(left))) {
+    snprintf(left, sizeof(left), "$%04X", (unsigned)first);
+    copper_move = (first & 1U) == 0U;
+  } else if (!render_asm_include_for_symbol_expr(preview, left)) {
+    ++preview->asm_source_instruction_render_failures;
+    record_source_export_failure(preview, M68K_SOURCE_EXPORT_FAILURE_RENDER, 0U, decision->source_offset, 0U);
+    return 0;
+  } else {
+    copper_move = 1;
+  }
+  {
+    const M68kRenderPlannedExpression *planned_equate = copper_move ? decision->value_expression : NULL;
+    if (planned_equate != NULL && planned_equate->outcome == M68K_RENDER_PLANNED_EXPRESSION_SYMBOLIC) {
+      snprintf(right, sizeof(right), "%s", planned_equate->expression);
+      right_is_semantic_equate_symbol = 1;
+    } else if (!copper_move || preview->platform_backend_kind != M68K_PLATFORM_BACKEND_AMIGA_HUNK ||
+        !format_copper_register_value_expr(first, second, right, sizeof(right))) {
+    snprintf(right, sizeof(right), "$%04X", (unsigned)second);
+    } else if (!render_asm_include_for_symbol_expr(preview, right)) {
+    ++preview->asm_source_instruction_render_failures;
+    record_source_export_failure(preview, M68K_SOURCE_EXPORT_FAILURE_RENDER, 0U, decision->source_offset, 0U);
+    return 0;
+    }
+  }
+  if (comment != NULL && comment[0] != '\0' && row_comment[0] != '\0')
+    snprintf(line, sizeof(line), "\tdc.w %s,%s\t; %s; %s\n", left, right, comment, row_comment);
+  else if (comment != NULL && comment[0] != '\0')
+    snprintf(line, sizeof(line), "\tdc.w %s,%s\t; %s\n", left, right, comment);
+  else if (row_comment[0] != '\0')
+    snprintf(line, sizeof(line), "\tdc.w %s,%s\t; %s\n", left, right, row_comment);
+  else
+    snprintf(line, sizeof(line), "\tdc.w %s,%s\n", left, right);
+  hash_asm_text(preview, line);
+  if (right_is_semantic_equate_symbol && record_planned_equate_expression_access(preview,
+      section->section_index, decision->value_expression) != 0) {
+    ++preview->asm_source_instruction_render_failures;
+    record_source_export_failure(preview, M68K_SOURCE_EXPORT_FAILURE_RENDER, 0U, decision->source_offset, 0U);
+    return 0;
+  }
+  ++preview->asm_source_lines;
+  return !preview->asm_source_allocation_failed;
+}
+
 static void render_asm_copper_list_words(M68kRenderIRPreview *preview, const M68kRenderLookup *lookup,
     const M68kSourceAnalysisIR *source_analysis, const M68kDecodeSectionIR *section, const uint8_t *accepted_start,
     const uint8_t *data, uint32_t offset, uint32_t size, const char *comment, uint32_t *io_logical_pc) {
@@ -4458,14 +4598,8 @@ static void render_asm_copper_list_words(M68kRenderIRPreview *preview, const M68
   int raw_word_mode = 0;
   if (preview == NULL || data == NULL || size == 0U) return;
   while (cursor + 4U <= size) {
-    char left[64];
-    char right[96];
-    char row_comment[96];
-    char line[256];
     uint16_t first = m68k_read_u16be(data + offset + cursor);
-    uint16_t second = m68k_read_u16be(data + offset + cursor + 2U);
-    int copper_move = 0;
-    int right_is_semantic_equate_symbol = 0;
+    char row_comment[96];
     if (cursor != 0U &&
         render_plan_should_emit_data_label_statement(preview, section, offset + cursor)) {
       render_asm_label(preview, lookup, section->section_index, offset + cursor, io_logical_pc);
@@ -4487,71 +4621,17 @@ static void render_asm_copper_list_words(M68kRenderIRPreview *preview, const M68
       raw_word_mode = 1;
       continue;
     }
-    if (first == 0xFFFFU && second == 0xFFFEU) {
-      snprintf(left, sizeof(left), "$FFFF");
-    } else if ((first & 1U) != 0U && (second & 1U) == 0U) {
-      int32_t wait_opcode;
-      /* Explicit Copper data can belong to a mixed-platform payload. Keep
-       * the command exact when this platform has no Amiga symbol contract. */
-      if (preview->platform_backend_kind == M68K_PLATFORM_BACKEND_AMIGA_HUNK &&
-          platform_facts_v2_symbol_constant_value(M68K_PLATFORM_BACKEND_AMIGA_HUNK,
-            "COPPER_WAIT", &wait_opcode) && wait_opcode == 1)
-        snprintf(left, sizeof(left), "COPPER_WAIT|$%04X", (unsigned)(first & 0xFFFEU));
-      else
-        snprintf(left, sizeof(left), "$%04X", (unsigned)first);
-      if (!render_asm_include_for_symbol_expr(preview, left)) {
-        ++preview->asm_source_instruction_render_failures;
-        record_source_export_failure(preview, M68K_SOURCE_EXPORT_FAILURE_RENDER, 0U, offset + cursor, 0U);
-        return;
-      }
-    } else if (preview->platform_backend_kind != M68K_PLATFORM_BACKEND_AMIGA_HUNK ||
-        !format_copper_register_symbol(first, left, sizeof(left))) {
-      snprintf(left, sizeof(left), "$%04X", (unsigned)first);
-      copper_move = (first & 1U) == 0U;
-    } else if (!render_asm_include_for_symbol_expr(preview, left)) {
-      ++preview->asm_source_instruction_render_failures;
-      record_source_export_failure(preview, M68K_SOURCE_EXPORT_FAILURE_RENDER, 0U, offset + cursor, 0U);
-      return;
-    } else {
-      copper_move = 1;
-    }
-    {
-      const M68kRenderPlannedExpression *planned_equate = copper_move ? m68k_render_plan_find_expression(
-        &preview->asm_source_plan, (uint32_t)section->section_index, offset + cursor, UINT32_MAX,
-        M68K_RENDER_PLANNED_EXPRESSION_EQUATE) : NULL;
-      if (planned_equate != NULL && planned_equate->outcome == M68K_RENDER_PLANNED_EXPRESSION_SYMBOLIC) {
-        snprintf(right, sizeof(right), "%s", planned_equate->expression);
-        right_is_semantic_equate_symbol = 1;
-      } else if (!copper_move || preview->platform_backend_kind != M68K_PLATFORM_BACKEND_AMIGA_HUNK ||
-          !format_copper_register_value_expr(first, second, right, sizeof(right))) {
-      snprintf(right, sizeof(right), "$%04X", (unsigned)second);
-      } else if (!render_asm_include_for_symbol_expr(preview, right)) {
-      ++preview->asm_source_instruction_render_failures;
-      record_source_export_failure(preview, M68K_SOURCE_EXPORT_FAILURE_RENDER, 0U, offset + cursor, 0U);
-      return;
-      }
-    }
+    const M68kRenderPlannedExpression *planned_equate = !(first & 1U) ? m68k_render_plan_find_expression(
+      &preview->asm_source_plan, (uint32_t)section->section_index, offset + cursor, UINT32_MAX,
+      M68K_RENDER_PLANNED_EXPRESSION_EQUATE) : NULL;
+    if (planned_equate && planned_equate->outcome != M68K_RENDER_PLANNED_EXPRESSION_SYMBOLIC)
+      planned_equate = NULL;
     row_comment[0] = '\0';
     (void)attach_platform_semantic_note_comment_for_render(source_analysis, lookup, section->section_index,
       offset + cursor, row_comment, sizeof(row_comment));
-    if (comment != NULL && comment[0] != '\0' && row_comment[0] != '\0')
-      snprintf(line, sizeof(line), "\tdc.w %s,%s\t; %s; %s\n", left, right, comment, row_comment);
-    else if (comment != NULL && comment[0] != '\0')
-      snprintf(line, sizeof(line), "\tdc.w %s,%s\t; %s\n", left, right, comment);
-    else if (row_comment[0] != '\0')
-      snprintf(line, sizeof(line), "\tdc.w %s,%s\t; %s\n", left, right, row_comment);
-    else
-      snprintf(line, sizeof(line), "\tdc.w %s,%s\n", left, right);
-    hash_asm_text(preview, line);
-    if (right_is_semantic_equate_symbol && record_planned_equate_expression_access(preview,
-        section->section_index, m68k_render_plan_find_expression(&preview->asm_source_plan,
-          (uint32_t)section->section_index, offset + cursor, UINT32_MAX,
-          M68K_RENDER_PLANNED_EXPRESSION_EQUATE)) != 0) {
-      ++preview->asm_source_instruction_render_failures;
-      record_source_export_failure(preview, M68K_SOURCE_EXPORT_FAILURE_RENDER, 0U, offset + cursor, 0U);
-      return;
-    }
-    ++preview->asm_source_lines;
+    M68kAcceptedCopperCommandEmission decision = {(uint32_t)section->section_index, offset + cursor,
+      planned_equate, comment, row_comment};
+    if (!m68k_render_ir_emit_accepted_copper_command(preview, section, &decision)) return;
     if (io_logical_pc != NULL) *io_logical_pc += 4U;
     cursor += 4U;
   }
@@ -8123,6 +8203,12 @@ static int instruction_has_noncanonical_byte_immediate_extension(const M68kInstr
         (raw_word & 0x00FFU) == (instruction->operands[operand_index].value.value & 0xFFU)) return 1;
   }
   return 0;
+}
+
+int m68k_render_instruction_prepare_source_encoding(M68kInstructionIR *instruction,
+    const uint8_t *source_bytes, size_t source_size) {
+  apply_exact_byte_immediate_render_values(instruction, source_bytes, source_size);
+  return instruction_has_noncanonical_byte_immediate_extension(instruction, source_bytes, source_size);
 }
 
 static int format_raw_instruction_words(char *out_text, size_t out_text_size, const uint8_t *raw_bytes,
@@ -12054,8 +12140,7 @@ static int plan_rendered_instruction_expressions(M68kRenderIRPreview *preview, M
       attach_typed_field_equate_symbols(lookup, section->section_index, candidate->offset, &instruction);
       if (apply_manual_operand_representations(lookup, section->section_index, candidate->offset, &instruction) != 0) return -1;
       if (!render_asm_include_for_instruction_platform_symbols(preview, &instruction)) return -1;
-      apply_exact_byte_immediate_render_values(&instruction, section->data + candidate->offset, candidate->byte_count);
-      if (!instruction_has_noncanonical_byte_immediate_extension(&instruction, section->data + candidate->offset,
+      if (!m68k_render_instruction_prepare_source_encoding(&instruction, section->data + candidate->offset,
             candidate->byte_count)) {
         mark_cross_org_pc_relative_displacement_exprs(lookup, section->section_index, candidate, &instruction);
         render_instruction = instruction;

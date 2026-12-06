@@ -87,6 +87,43 @@ struct M68kRenderIRPreview {
   uint32_t planned_evidence_next_order;
 };
 
+/* Portable instruction definitions retain accepted operand/reference spelling,
+ * not the decoded opcode/immediate payload. Known-width decode is rebuilt from
+ * authenticated original bytes. This is not a discovery or inference result
+ * arena and contains no native pointers or encoded instruction bytes. */
+typedef struct M68kAcceptedOperandDecoration {
+  uint8_t operand_kind;
+  uint8_t manual_representation_style_id;
+  M68kSymbolRefIR symbol_ref;
+} M68kAcceptedOperandDecoration;
+
+typedef struct M68kAcceptedInstructionDefinition {
+  uint32_t source_section_index;
+  uint32_t source_offset;
+  uint32_t source_size;
+  uint8_t target_cpu;
+  uint8_t encoding_operand_count;
+  uint8_t display_operand_count;
+  uint8_t symbol_access_count;
+  M68kAcceptedOperandDecoration encoding_operands[4];
+  M68kAcceptedOperandDecoration display_operands[4];
+  M68kRenderPlannedSymbolAccess symbol_accesses[4];
+  char comment[640];
+} M68kAcceptedInstructionDefinition;
+
+/* Unsupported source transformations refuse extraction; the caller retains
+ * the full-analysis path. These routines never discover control flow. */
+int m68k_render_instruction_definition_extract(const M68kDecodeSectionIR *section,
+  const M68kRenderPlannedInstruction *planned, M68kAcceptedInstructionDefinition *definition);
+int m68k_render_instruction_definition_materialize(const M68kDecodeSectionIR *section,
+  const M68kAcceptedInstructionDefinition *definition, M68kRenderPlannedInstruction *planned);
+
+/* Reconstruct source-derived byte-immediate spelling using the same generated
+ * operand/extension metadata as the ordinary planner. Return the raw-word
+ * representation decision; no encoded payload belongs in a definition. */
+int m68k_render_instruction_prepare_source_encoding(M68kInstructionIR *instruction,
+  const uint8_t *source_bytes, size_t source_size);
+
 /* Explicit accepted source decisions, consumed independently of inference.
  * Encoding comes from the authenticated source, never retained source text.
  * anchor_comment is an admitted relocation annotation, not a rendered row. */
@@ -99,6 +136,26 @@ typedef struct M68kAcceptedInstructionEmission {
 int m68k_render_ir_emit_accepted_instruction(M68kRenderIRPreview *preview,
   const M68kDecodeSectionIR *section, const M68kAcceptedInstructionEmission *decision,
   M68kInstructionIR *out_listing_instruction);
+
+typedef enum M68kLabelAnnotationKind {
+  M68K_LABEL_ANNOTATION_NONE = 0,
+  M68K_LABEL_ANNOTATION_ARRAY = 1,
+  M68K_LABEL_ANNOTATION_STRUCT = 2
+} M68kLabelAnnotationKind;
+
+typedef struct M68kAcceptedLabelEmission {
+  const M68kRenderPlannedLabel *label;
+  uint32_t desired_logical_pc;
+  uint32_t record_count;
+  uint8_t logical_pc_is_runtime;
+  uint8_t annotation_kind;
+  const char *record_name;
+  const char *field_symbol;
+  const char *constant_symbol;
+} M68kAcceptedLabelEmission;
+
+int m68k_render_ir_emit_accepted_label(M68kRenderIRPreview *preview,
+  const M68kAcceptedLabelEmission *decision, uint32_t *io_logical_pc);
 
 /* Literal payloads remain source references. The selected representation is
  * accepted source state; numeric/quoted contents are read from original bytes
@@ -123,6 +180,38 @@ typedef struct M68kAcceptedLiteralEmission {
 
 int m68k_render_ir_emit_accepted_literal(M68kRenderIRPreview *preview,
   const M68kDecodeSectionIR *section, const M68kAcceptedLiteralEmission *decision);
+
+typedef enum M68kTableEmissionKind {
+  M68K_TABLE_EMIT_ABSOLUTE_LONGS = 1,
+  M68K_TABLE_EMIT_KEYED_RELATIVE_WORD_PAIRS = 2,
+  M68K_TABLE_EMIT_RELATIVE_WORDS = 3
+} M68kTableEmissionKind;
+
+typedef struct M68kAcceptedTableEmission {
+  uint32_t source_section_index;
+  uint32_t source_offset;
+  uint32_t source_size;
+  uint8_t kind;
+  const char *comment;
+} M68kAcceptedTableEmission;
+
+/* Expressions are accepted plan entries, not inferred from numeric values. */
+int m68k_render_ir_emit_accepted_table(M68kRenderIRPreview *preview,
+  const M68kDecodeSectionIR *section, const M68kAcceptedTableEmission *decision);
+
+typedef struct M68kAcceptedCopperCommandEmission {
+  uint32_t source_section_index;
+  uint32_t source_offset;
+  const M68kRenderPlannedExpression *value_expression;
+  const char *comment;
+  const char *semantic_note;
+} M68kAcceptedCopperCommandEmission;
+
+/* The declared Copper role selects this local formatter. Register/mask
+ * spelling uses the pinned platform knowledge and original command words;
+ * inferred value bindings and notes arrive as explicit accepted decisions. */
+int m68k_render_ir_emit_accepted_copper_command(M68kRenderIRPreview *preview,
+  const M68kDecodeSectionIR *section, const M68kAcceptedCopperCommandEmission *decision);
 
 typedef struct M68kBaseLayoutSlot {
   int32_t displacement;
