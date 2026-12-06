@@ -26,6 +26,35 @@ def counted_fixture(tmp_path, monkeypatch):
     return fixture, service, built
 
 
+def test_authentication_split_is_fresh_on_reuse_without_changing_inspection(tmp_path, monkeypatch):
+    (_, _, _, call, _), service, built = counted_fixture(tmp_path, monkeypatch)
+    try:
+        first = call("inspect", source_offset=0)
+        second = call("inspect", source_offset=0)
+        assert first["row"] == second["row"]
+        assert first["context"] == second["context"]
+        assert first["commands"] == second["commands"]
+        assert len(built) == 1
+        phases = {
+            "input_values_seconds", "direct_manual_replay_seconds",
+            "direct_decision_read_seconds", "effective_metadata_seconds",
+            "other_authentication_seconds",
+        }
+        for result in (first, second):
+            profile = result["workflow_profile"]["pre_edit_analysis"][0]
+            split = profile["authentication_breakdown"]
+            assert set(split) == phases
+            assert all(value >= 0 for value in split.values())
+            assert split["input_values_seconds"] > 0
+            assert split["direct_manual_replay_seconds"] > 0
+            assert split["direct_decision_read_seconds"] > 0
+            assert split["effective_metadata_seconds"] > 0
+            assert sum(split.values()) == pytest.approx(profile["authentication_seconds"])
+        assert second["workflow_profile"]["pre_edit_analysis"][0]["reused"]
+    finally:
+        service.reset()
+
+
 def test_inspection_edit_reuses_preimage_and_verified_unchanged_candidate(tmp_path, monkeypatch):
     (_, target, _, call, _), service, built = counted_fixture(tmp_path, monkeypatch)
     try:

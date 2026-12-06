@@ -186,14 +186,18 @@ def verify_journal_snapshots(owner, media_paths):
     return _verify_snapshot_values(owner, values, set(owner.members))
 
 
-def _input_values(owner, member, body):
+def _input_values(owner, member, body, *, authentication_timing=None):
+    started = time.perf_counter()
     values = owner.analysis_values(member, body)
+    if authentication_timing is not None:
+        authentication_timing["input_values_seconds"] = time.perf_counter() - started
     if body.get("input_mode", "media") == "member":
-        _verify_snapshot_values(owner, values, {owner.owner(member)[0]})
+        _verify_snapshot_values(owner, values, {owner.owner(member)[0]},
+                                authentication_timing=authentication_timing)
     return values
 
 
-def _verify_snapshot_values(owner, values, selected):
+def _verify_snapshot_values(owner, values, selected, *, authentication_timing=None):
     from amiga_reversing.disasm.decision_journal import read_decision_journal
     from amiga_reversing.disasm.effective_metadata import effective_metadata_text
     from amiga_reversing.disasm.manual_actions import load_manual_projection
@@ -204,9 +208,27 @@ def _verify_snapshot_values(owner, values, selected):
             continue
         source, metadata = owner._analysis_input(member, values)
         with state_context(owner, member):
+            started = time.perf_counter()
             projection = load_manual_projection(owner.root, binary_source=source)
+            if authentication_timing is not None:
+                authentication_timing["direct_manual_replay_seconds"] = (
+                    authentication_timing.get("direct_manual_replay_seconds", 0.0)
+                    + time.perf_counter() - started
+                )
+            started = time.perf_counter()
             journal = read_decision_journal(owner.root)
+            if authentication_timing is not None:
+                authentication_timing["direct_decision_read_seconds"] = (
+                    authentication_timing.get("direct_decision_read_seconds", 0.0)
+                    + time.perf_counter() - started
+                )
+            started = time.perf_counter()
             text = effective_metadata_text(owner.root, binary_source=source)
+            if authentication_timing is not None:
+                authentication_timing["effective_metadata_seconds"] = (
+                    authentication_timing.get("effective_metadata_seconds", 0.0)
+                    + time.perf_counter() - started
+                )
         if projection.review_state == "blocked" or not journal["valid"]:
             raise ValueError("member annotation/journal replay blocked: " + member)
         if json.loads(text) != json.loads(metadata.read_bytes()):
@@ -270,9 +292,17 @@ def _artifact(owner, member, media_paths, *, input_body=None):
     )
 
     started = time.perf_counter()
-    values = _input_values(owner, member, input_body or {"media_paths": media_paths})
+    authentication_timing = dict.fromkeys((
+        "input_values_seconds", "direct_manual_replay_seconds",
+        "direct_decision_read_seconds", "effective_metadata_seconds",
+    ), 0.0)
+    values = _input_values(owner, member, input_body or {"media_paths": media_paths},
+                           authentication_timing=authentication_timing)
     source, metadata = owner._analysis_input(member, values)
     authenticated_seconds = time.perf_counter() - started
+    authentication_timing["other_authentication_seconds"] = max(
+        0.0, authenticated_seconds - sum(authentication_timing.values())
+    )
     from .disk_member_artifacts import prepare_member_artifact
 
     def build():
@@ -281,7 +311,8 @@ def _artifact(owner, member, media_paths, *, input_body=None):
         )[2]
 
     artifact = prepare_member_artifact(owner, member, source, metadata, build,
-                                      authenticated_seconds=authenticated_seconds)
+                                      authenticated_seconds=authenticated_seconds,
+                                      authentication_breakdown=authentication_timing)
     return source, artifact
 
 
