@@ -75,8 +75,8 @@
     },
     {
       "path": "targets/amiga_raw_foft/analysis/main.manual_actions.jsonl",
-      "template_sha256": "0e3033d71e8ac822985bc5ed19c927dc411848b077687882de0dfd1421f0edfa",
-      "restored_sha256": "e20f756fd562f05b26fe9eb26d2485a59d962cbdf22d6af38f869c88d1318a74",
+      "template_sha256": "944393fe784c4e1167bf49eed393543d68e5acc7eedd9dc9c1db39fe29d48896",
+      "restored_sha256": "13ade8e04b451ef1cd391c15c36e3366a1ec6447232a37cab5d7b1a6d03428f9",
       "references": 140
     },
     {
@@ -129,8 +129,8 @@
     },
     {
       "path": "targets/amiga_raw_foft/manifest.json",
-      "template_sha256": "494261105c888a12feffcc86a7528957fdc0f24b7711fd01901d1f70d713df53",
-      "restored_sha256": "494261105c888a12feffcc86a7528957fdc0f24b7711fd01901d1f70d713df53",
+      "template_sha256": "d6856790c63332d3c664d332deb2d403b2286561fbd0d3d774e115b5ed4b5810",
+      "restored_sha256": "d6856790c63332d3c664d332deb2d403b2286561fbd0d3d774e115b5ed4b5810",
       "references": 0
     },
     {
@@ -141,8 +141,8 @@
     },
     {
       "path": "targets/amiga_raw_foft/source-package-manifest.json",
-      "template_sha256": "8dcf09bb8b97acc6c0913378f0bb9cb4e5a1f8716afab5fccf67aa1351e19123",
-      "restored_sha256": "8dcf09bb8b97acc6c0913378f0bb9cb4e5a1f8716afab5fccf67aa1351e19123",
+      "template_sha256": "6fec9b197ec28e6233988c3ced21f3bcd509d8f06aab964b4f84296bcd4e5062",
+      "restored_sha256": "6fec9b197ec28e6233988c3ced21f3bcd509d8f06aab964b4f84296bcd4e5062",
       "references": 0
     },
     {
@@ -170,7 +170,7 @@
       "path": "targets/amiga_raw_foft/analysis/main.metadata.json",
       "member": "main",
       "source_member": "foft-main",
-      "sha256": "aea600bb7d2cbb3d0b0bf0be6f18d010499e32510384863708cc4b4194e35c2a",
+      "sha256": "712fec91165b71d4ccd87b27eca853d5fccd137412bff5bad06a7b92f6401357",
       "algorithm": "effective_metadata_text with digest-pinned serialization"
     },
     {
