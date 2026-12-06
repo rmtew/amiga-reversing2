@@ -87,6 +87,90 @@ struct M68kRenderIRPreview {
   uint32_t planned_evidence_next_order;
 };
 
+/* Explicit accepted source decisions, consumed independently of inference.
+ * Encoding comes from the authenticated source, never retained source text.
+ * anchor_comment is an admitted relocation annotation, not a rendered row. */
+typedef struct M68kAcceptedInstructionEmission {
+  const M68kRenderPlannedInstruction *instruction;
+  uint32_t anchor_count;
+  const char *anchor_comment;
+} M68kAcceptedInstructionEmission;
+
+int m68k_render_ir_emit_accepted_instruction(M68kRenderIRPreview *preview,
+  const M68kDecodeSectionIR *section, const M68kAcceptedInstructionEmission *decision,
+  M68kInstructionIR *out_listing_instruction);
+
+/* Literal payloads remain source references. The selected representation is
+ * accepted source state; numeric/quoted contents are read from original bytes
+ * by the existing emitter. This boundary does not select or admit an owner. */
+typedef enum M68kLiteralEmissionKind {
+  M68K_LITERAL_EMIT_BYTES = 1,
+  M68K_LITERAL_EMIT_WORDS = 2,
+  M68K_LITERAL_EMIT_LONGS = 3,
+  M68K_LITERAL_EMIT_STRING = 4,
+  M68K_LITERAL_EMIT_BINARY = 5,
+  M68K_LITERAL_EMIT_CHARACTERS = 6,
+  M68K_LITERAL_EMIT_LENGTH_PREFIXED_STRING = 7
+} M68kLiteralEmissionKind;
+
+typedef struct M68kAcceptedLiteralEmission {
+  uint32_t source_section_index;
+  uint32_t source_offset;
+  uint32_t source_size;
+  uint8_t kind;
+  const char *comment;
+} M68kAcceptedLiteralEmission;
+
+int m68k_render_ir_emit_accepted_literal(M68kRenderIRPreview *preview,
+  const M68kDecodeSectionIR *section, const M68kAcceptedLiteralEmission *decision);
+
+typedef struct M68kBaseLayoutSlot {
+  int32_t displacement;
+  int32_t size;
+  int32_t alias_of_displacement;
+  uint8_t alias;
+  uint8_t has_alias_of;
+  uint8_t has_source;
+  uint8_t value_kind;
+  uint8_t source_kind;
+  uint8_t layout_kind;
+  uint8_t base_kind;
+  uint8_t storage_kind;
+  size_t source_section_index;
+  uint32_t source_offset;
+  char layout_name[32];
+  char base_symbol[64];
+  char sizeof_symbol[64];
+  char name[64];
+  char owner_struct_name[64];
+  char alias_of_name[64];
+} M68kBaseLayoutSlot;
+
+typedef struct M68kBaseLayoutGroup {
+  size_t start_index;
+  size_t end_index;
+  int32_t base_offset;
+  int32_t sizeof_value;
+  uint8_t layout_kind;
+  uint8_t uses_lib_size;
+  char sizeof_symbol[64];
+} M68kBaseLayoutGroup;
+
+/* Alias selection and owner grouping belong to admission, not emission. */
+typedef struct M68kAcceptedBaseLayoutEmission {
+  const M68kBaseLayoutSlot *slots;
+  size_t slot_count;
+  const M68kBaseLayoutGroup *groups;
+  size_t group_count;
+  int32_t base_offset;
+  int32_t app_sizeof_value;
+  uint8_t has_resident_context;
+  uint8_t has_app_sizeof_value;
+} M68kAcceptedBaseLayoutEmission;
+
+int m68k_render_ir_emit_accepted_base_layout(M68kRenderIRPreview *preview,
+  const M68kAcceptedBaseLayoutEmission *decision);
+
 /* Apply the same lexical spelling as the primary renderer; out needs strlen(text)+1. */
 void m68k_render_ir_scoped_spelling(const char *scope, const char *text, char *out);
 void m68k_render_ir_preview_init(M68kRenderIRPreview *preview);

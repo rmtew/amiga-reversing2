@@ -1,13 +1,15 @@
 """Opt-in review prototype. Flat current definitions, never a production Restore mode.
 
 The v1 seam persists code/fact admission, not text, bytes or a native cache.
-Reopen still runs the broad typed/source analysis and the existing renderer.
+Inspect reads those definitions and decodes only a queried instruction. Export
+still uses the explicit broad typed/source-analysis fallback and existing emitter.
 Git supplies durable edit history; checkpoint files are complete current values.
 """
 
 from __future__ import annotations
 
 import argparse
+import copy
 import ctypes as C
 import hashlib
 import json
@@ -15,6 +17,7 @@ import os
 import tempfile
 import time
 from bisect import bisect_right
+from collections import defaultdict
 from pathlib import Path
 
 from amiga_reversing.disasm import c_backend as cb
@@ -143,15 +146,32 @@ def records(pointer, count, cls):
     ]
 
 
-def _array(cls, rows):
-    names = {k for k, _ in cls._fields_}
-    if any(set(r) != names for r in rows):
-        raise ValueError("definition record schema mismatch")
+def _validate_rows(cls, rows):
+    # Validate the same scalar wire domain without allocating native arrays.
+    # These are schema constants, not a cache of project analysis.
+    schema = []
+    for name, field in cls._fields_:
+        bits = C.sizeof(field) * 8
+        signed = field(-1).value == -1
+        schema.append(
+            (
+                name,
+                -(1 << (bits - 1)) if signed else 0,
+                (1 << (bits - 1 if signed else bits)) - 1,
+            )
+        )
+    names = {name for name, _, _ in schema}
     for row in rows:
-        for name, field in cls._fields_:
+        if set(row) != names:
+            raise ValueError("definition record schema mismatch")
+        for name, low, high in schema:
             value = row[name]
-            if type(value) is not int or field(value).value != value:
+            if type(value) is not int or not low <= value <= high:
                 raise ValueError("definition integer out of range")
+
+
+def _array(cls, rows):
+    _validate_rows(cls, rows)
     return (cls * len(rows))(*(cls(**row) for row in rows))
 
 
@@ -189,7 +209,7 @@ def validate(document, original, *, expected_revision=None):
         ("spans", Span),
         ("labels", Label),
     ]:
-        _array(cls, defs[name])
+        _validate_rows(cls, defs[name])
     spans = sorted(defs["spans"], key=lambda x: (x["section_index"], x["offset"]))
     end = 0
     for row in spans:
@@ -366,29 +386,198 @@ def migrate(
     return seal({**document, "definitions": defs}), artifact, elapsed
 
 
+class DefinitionView:
+    """Read-only current definitions; not a native catalog or inferred listing.
+
+    Rebuilds cheap indexes, decodes at most the queried accepted instruction,
+    and never constructs a listing artifact or invokes semantic analysis.
+    """
+
+    @classmethod
+    def open(cls, checkpoint, original):
+        opened = time.perf_counter()
+        checkpoint = Path(checkpoint)
+        raw_document = checkpoint.read_bytes()
+        read_at = time.perf_counter()
+        document = json.loads(raw_document)
+        parsed_at = time.perf_counter()
+        raw = validate(document, original)
+        validated_at = time.perf_counter()
+        self = cls()
+        self._checkpoint = checkpoint
+        self._checkpoint_hash = sha(raw_document)
+        self._original = Path(original)
+        self._raw = raw
+        self._document = document
+        self.revision = document["revision"]
+        self._spans = sorted(
+            document["definitions"]["spans"], key=lambda r: r["offset"]
+        )
+        self._starts = [r["offset"] for r in self._spans]
+        self._facts = defaultdict(list)
+        self._incoming = defaultdict(list)
+        for fact in document["definitions"]["facts"]:
+            self._facts[fact["offset"]].append(fact)
+            if fact["kind"] in (3, 4, 7) and fact["target_section_index"] == 0:
+                self._incoming[fact["target_offset"]].append(fact)
+        self._labels = defaultdict(list)
+        self._label_requests = defaultdict(list)
+        self._seeds = defaultdict(list)
+        for label in document["definitions"]["labels"]:
+            self._labels[label["offset"]].append(label)
+        for label in document["definitions"]["label_requests"]:
+            self._label_requests[label["offset"]].append(label)
+        for key in ("seeded_entities", "seeded_code_labels", "seeded_code_entrypoints"):
+            for seed in document["policy"].get(key, []):
+                if seed.get("hunk", 0) in (None, 0) and type(seed.get("addr")) is int:
+                    self._seeds[seed["addr"]].append({"policy_collection": key, **seed})
+        self.profile = {
+            "checkpoint_read_seconds": read_at - opened,
+            "json_parse_seconds": parsed_at - read_at,
+            "validation_seconds": validated_at - parsed_at,
+            "index_seconds": time.perf_counter() - validated_at,
+            "view_open_seconds": time.perf_counter() - opened,
+            "native_artifact_constructions": 0,
+            "render_rows_built": 0,
+            "semantic_analysis_runs": 0,
+        }
+        return self
+
+    def _fresh(self, expected_revision):
+        if expected_revision is not None and expected_revision != self.revision:
+            raise ValueError("stale definition view revision")
+        if sha(self._checkpoint.read_bytes()) != self._checkpoint_hash:
+            raise ValueError("checkpoint changed after view open")
+        if sha(self._original.read_bytes()) != self._document["input"]["sha256"]:
+            raise ValueError("original input changed after view open")
+        if (
+            cb.native_backend_identity(ROOT)["sha256"]
+            != self._document["backend_sha256"]
+        ):
+            raise ValueError("incompatible native backend")
+        if hashlib.sha256(Path(__file__).read_bytes()).hexdigest() != _CODEC_SHA256:
+            raise ValueError("checkpoint tooling changed; restart the process")
+        if any(k.startswith(("AMIGA_REVERSING_", "M68K_")) for k in os.environ):
+            raise ValueError("prototype requires default source-analysis settings")
+
+    def query(self, offset, *, expected_revision=None):
+        if type(offset) is not int or not 0 <= offset < len(self._raw):
+            raise ValueError("source offset outside authenticated member")
+        start = time.perf_counter()
+        self._fresh(expected_revision)
+        fresh_at = time.perf_counter()
+        i = bisect_right(self._starts, offset) - 1
+        span = self._spans[i] if i >= 0 else None
+        if span and offset >= span["offset"] + span["size"]:
+            span = None
+        evidence = None
+        if span:
+            from amiga_reversing.disasm.app_access_audit import (
+                AuditIncomplete,
+                decode_retained_instructions,
+            )
+
+            try:
+                evidence = decode_retained_instructions(
+                    [self._raw[span["offset"] : span["offset"] + span["size"]]],
+                    project_root=ROOT,
+                )[0]
+            except AuditIncomplete as exc:
+                self._fresh(expected_revision)
+                raise ValueError(
+                    "accepted instruction width disagrees with original decoder"
+                ) from exc
+        second_fresh_at = time.perf_counter()
+        self._fresh(expected_revision)
+        freshness_seconds = fresh_at - start + time.perf_counter() - second_fresh_at
+        if span and evidence.get("size") != span["size"]:
+            raise ValueError(
+                "accepted instruction width disagrees with original decoder"
+            )
+        result = {
+            "schema": SCHEMA,
+            "scope": "accepted_definition_view",
+            "revision": self.revision,
+            "member": self._document["member"],
+            "source_offset": offset,
+            "accepted_instruction_span": span,
+            "exact_instruction_boundary": bool(span and span["offset"] == offset),
+            "instruction_evidence": evidence,
+            "instruction_evidence_coordinates": "instruction_local"
+            if evidence
+            else None,
+            "source_facts": self._facts.get(offset, []),
+            "incoming_source_facts": self._incoming.get(offset, []),
+            "label_requirements": self._label_requests.get(offset, []),
+            "materialized_labels": self._labels.get(offset, []),
+            "explicit_policy_seeds": self._seeds.get(offset, []),
+            "native_catalog_available": False,
+            "unavailable": [
+                "inferred typed operand bindings",
+                "native edit catalog contexts",
+                "rendered rows and generated label spellings",
+            ],
+            "freshness_seconds": freshness_seconds,
+            "query_seconds": time.perf_counter() - start,
+        }
+        # The caller receives no mutable references into the pinned view.
+        return copy.deepcopy(result)
+
+
 def main():
+    cli_started = time.perf_counter()
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="operation", required=True)
-    migrate_parser = sub.add_parser("migrate")
-    migrate_parser.add_argument("--policy", type=Path, required=True)
-    migrate_parser.add_argument("--member", required=True)
-    migrate_parser.add_argument("--source-revision", required=True)
-    migrate_parser.add_argument(
-        "--load-address", type=lambda x: int(x, 0), required=True
-    )
-    migrate_parser.add_argument("--entry-address", type=lambda x: int(x, 0), default=0)
-    migrate_parser.add_argument("--checkpoint", type=Path, required=True)
-    run = sub.add_parser("export")
-    run.add_argument("--checkpoint", type=Path, required=True)
-    for cmd in [migrate_parser, run]:
+    migration = sub.add_parser("migrate")
+    migration.add_argument("--policy", type=Path, required=True)
+    migration.add_argument("--member", required=True)
+    migration.add_argument("--source-revision", required=True)
+    migration.add_argument("--load-address", type=lambda x: int(x, 0), required=True)
+    migration.add_argument("--entry-address", type=lambda x: int(x, 0), default=0)
+    source = sub.add_parser("export")
+    inspect = sub.add_parser("inspect")
+    inspect.add_argument("--offset", type=lambda x: int(x, 0), required=True)
+    for cmd in (migration, source, inspect):
+        cmd.add_argument("--checkpoint", type=Path, required=True)
         cmd.add_argument("--original", type=Path, required=True)
         cmd.add_argument("--output", type=Path, required=True)
+    for cmd in (migration, source):
+        cmd.add_argument(
+            "--analysis-json",
+            action="store_true",
+            help="Optionally serialize full analysis; not required by source export",
+        )
     args = parser.parse_args()
     args.output.mkdir(mode=0o700, parents=True, exist_ok=False)
+    if args.operation == "inspect":
+        view = DefinitionView.open(args.checkpoint, args.original)
+        query = view.query(args.offset, expected_revision=view.revision)
+        (args.output / "query.json").write_bytes(canonical(query))
+        receipt = {
+            "schema": SCHEMA,
+            "revision": view.revision,
+            "operation": "inspect",
+            "scope": "accepted_definition_view",
+            "view_profile": view.profile,
+            "query_seconds": query["query_seconds"],
+            "freshness_seconds": query["freshness_seconds"],
+            "cli_entry_wall_seconds": time.perf_counter() - cli_started,
+            "interpreter_and_import_startup_included": False,
+            "disk_verified": False,
+            "native_artifact_constructions": 0,
+            "semantic_analysis_runs": 0,
+            "render_rows_built": 0,
+        }
+        (args.output / "receipt.json").write_bytes(canonical(receipt))
+        print(json.dumps(receipt, sort_keys=True), flush=True)
+        return
+    load_started = time.perf_counter()
     if args.operation == "migrate":
+        policy = json.loads(args.policy.read_bytes())
+        loaded_at = time.perf_counter()
         doc, artifact, elapsed = migrate(
             args.original,
-            json.loads(args.policy.read_bytes()),
+            policy,
             member=args.member,
             source_revision=args.source_revision,
             load_address=args.load_address,
@@ -397,39 +586,48 @@ def main():
         args.checkpoint.write_bytes(canonical(doc) + b"\n")
     else:
         doc = json.loads(args.checkpoint.read_bytes())
+        loaded_at = time.perf_counter()
         artifact, _, elapsed = open_artifact(doc, args.original)
     try:
-        query_started = time.perf_counter()
-        query = artifact.row_for_source_offset(section_index=0, offset=0)
-        query_seconds = time.perf_counter() - query_started
-        start = time.perf_counter()
+        package_started = time.perf_counter()
         package = artifact.source_package_payload()
-        analysis, profile = artifact.analysis_payload()
+        package_at = time.perf_counter()
         (args.output / "package.json").write_bytes(canonical(package))
-        (args.output / "analysis.json").write_bytes(canonical(analysis))
-        (args.output / "receipt.json").write_bytes(
-            canonical(
-                {
-                    "schema": SCHEMA,
-                    "revision": doc["revision"],
-                    "operation": args.operation,
-                    "native_open_seconds": elapsed,
-                    "export_seconds": time.perf_counter() - start,
-                    "warm_query_seconds": query_seconds,
-                    "warm_query_found": query is not None,
-                    "reopen_profile": artifact._definition_profile,
-                    "profile": profile,
-                    "scope": "experimental_source_reconstruction_only",
-                    "disk_verified": False,
-                }
-            )
-        )
+        written_at = time.perf_counter()
+        analysis_seconds = 0.0
+        if args.analysis_json:
+            optional_at = time.perf_counter()
+            analysis, profile = artifact.analysis_payload()
+            (args.output / "analysis.json").write_bytes(canonical(analysis))
+            analysis_seconds = time.perf_counter() - optional_at
+        else:
+            # Existing native summary/profile; never full analysis serialization.
+            _, profile = artifact.inline_source_text_with_profile()
+        receipt = {
+            "schema": SCHEMA,
+            "revision": doc["revision"],
+            "operation": args.operation,
+            "native_open_seconds": elapsed,
+            "reopen_profile": artifact._definition_profile,
+            "checkpoint_or_policy_load_seconds": loaded_at - load_started,
+            "native_package_seconds": package_at - package_started,
+            "package_write_seconds": written_at - package_at,
+            "full_analysis_json_requested": args.analysis_json,
+            "analysis_json_seconds": analysis_seconds,
+            "cli_entry_wall_seconds": time.perf_counter() - cli_started,
+            "interpreter_and_import_startup_included": False,
+            "profile": profile,
+            "scope": "experimental_source_reconstruction_only",
+            "disk_verified": False,
+            "materialization": "broad_typed_source_analysis_explicit_export_fallback",
+        }
+        (args.output / "receipt.json").write_bytes(canonical(receipt))
         print(
             json.dumps(
                 {
                     "revision": doc["revision"],
-                    "native_open_seconds": elapsed,
                     "output": str(args.output),
+                    "cli_entry_wall_seconds": receipt["cli_entry_wall_seconds"],
                 },
                 sort_keys=True,
             ),

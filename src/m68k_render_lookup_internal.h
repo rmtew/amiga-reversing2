@@ -58,38 +58,6 @@ typedef struct M68kRenderRangeOwnershipView {
   const M68kAnalysisStructuredDataItem *structured_item;
 } M68kRenderRangeOwnershipView;
 
-typedef struct M68kBaseLayoutSlot {
-  int32_t displacement;
-  int32_t size;
-  int32_t alias_of_displacement;
-  uint8_t alias;
-  uint8_t has_alias_of;
-  uint8_t has_source;
-  uint8_t value_kind;
-  uint8_t source_kind;
-  uint8_t layout_kind;
-  uint8_t base_kind;
-  uint8_t storage_kind;
-  size_t source_section_index;
-  uint32_t source_offset;
-  char layout_name[32];
-  char base_symbol[64];
-  char sizeof_symbol[64];
-  char name[64];
-  char owner_struct_name[64];
-  char alias_of_name[64];
-} M68kBaseLayoutSlot;
-
-typedef struct M68kBaseLayoutGroup {
-  size_t start_index;
-  size_t end_index;
-  int32_t base_offset;
-  int32_t sizeof_value;
-  uint8_t layout_kind;
-  uint8_t uses_lib_size;
-  char sizeof_symbol[64];
-} M68kBaseLayoutGroup;
-
 typedef struct M68kRenderPlatformLocalBaseSlot {
   uint8_t valid;
   uint8_t base_reg;

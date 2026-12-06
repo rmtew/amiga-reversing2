@@ -241,3 +241,188 @@ def test_wrong_fact_owner_refuses(example):
     changed["definitions"]["facts"][0]["section_index"] = 1
     with pytest.raises(ValueError, match="source owner"):
         dc.validate(dc.seal(changed), original)
+
+
+def test_view_queries_without_materializing_or_rendering(
+    example, tmp_path, monkeypatch
+):
+    original, document, _ = example
+    checkpoint = tmp_path / "view.json"
+    checkpoint.write_bytes(dc.canonical(document))
+
+    def forbidden(*_args, **_kwargs):
+        raise AssertionError("view attempted semantic materialization")
+
+    monkeypatch.setattr(dc, "open_artifact", forbidden)
+    monkeypatch.setattr(dc.cb.CListingArtifact, "create", forbidden)
+    view = dc.DefinitionView.open(checkpoint, original)
+    result = view.query(0, expected_revision=document["revision"])
+    assert result["accepted_instruction_span"]["size"] == 6
+    assert result["instruction_evidence"]["size"] == 6
+    assert result["native_catalog_available"] is False
+    assert view.profile["native_artifact_constructions"] == 0
+    assert view.profile["semantic_analysis_runs"] == 0
+    assert view.profile["render_rows_built"] == 0
+    result["accepted_instruction_span"]["size"] = 2
+    assert view.query(0)["accepted_instruction_span"]["size"] == 6
+    assert view.query(2)["exact_instruction_boundary"] is False
+
+
+@pytest.mark.parametrize("changed", ["checkpoint", "original", "revision"])
+def test_view_refuses_changed_inputs(example, tmp_path, changed):
+    original, document, _ = example
+    checkpoint = tmp_path / "view.json"
+    checkpoint.write_bytes(dc.canonical(document))
+    view = dc.DefinitionView.open(checkpoint, original)
+    if changed == "checkpoint":
+        checkpoint.write_bytes(checkpoint.read_bytes() + b" ")
+    if changed == "original":
+        original.write_bytes(b"\0" * original.stat().st_size)
+    with pytest.raises(ValueError, match="changed|stale"):
+        view.query(
+            0,
+            expected_revision="stale"
+            if changed == "revision"
+            else document["revision"],
+        )
+
+
+def test_view_detects_change_during_decode(example, tmp_path, monkeypatch):
+    from amiga_reversing.disasm import app_access_audit
+
+    original, document, _ = example
+    checkpoint = tmp_path / "view.json"
+    checkpoint.write_bytes(dc.canonical(document))
+    view = dc.DefinitionView.open(checkpoint, original)
+
+    def changed(_items, **_kwargs):
+        original.write_bytes(b"\0" * original.stat().st_size)
+        return [{}]
+
+    monkeypatch.setattr(app_access_audit, "decode_retained_instructions", changed)
+    with pytest.raises(ValueError, match="input changed"):
+        view.query(0)
+
+
+def test_view_cli_does_not_export_source_or_analysis(example, tmp_path):
+    original, document, _ = example
+    checkpoint = tmp_path / "view.json"
+    checkpoint.write_bytes(dc.canonical(document))
+    run = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "amiga_reversing.tools.definition_checkpoint",
+            "inspect",
+            "--checkpoint",
+            str(checkpoint),
+            "--original",
+            str(original),
+            "--offset",
+            "0",
+            "--output",
+            str(tmp_path / "inspect"),
+        ],
+        cwd=dc.ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert run.returncode == 0
+    assert {p.name for p in (tmp_path / "inspect").iterdir()} == {
+        "query.json",
+        "receipt.json",
+    }
+    assert (
+        json.loads((tmp_path / "inspect/receipt.json").read_bytes())[
+            "semantic_analysis_runs"
+        ]
+        == 0
+    )
+
+
+def test_source_export_defaults_to_no_full_analysis(example, tmp_path):
+    original, document, expected = example
+    checkpoint = tmp_path / "view.json"
+    checkpoint.write_bytes(dc.canonical(document))
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "amiga_reversing.tools.definition_checkpoint",
+            "export",
+            "--checkpoint",
+            str(checkpoint),
+            "--original",
+            str(original),
+            "--output",
+            str(tmp_path / "source"),
+        ],
+        cwd=dc.ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert not (tmp_path / "source/analysis.json").exists()
+    assert json.loads((tmp_path / "source/package.json").read_bytes()) == expected
+    receipt = json.loads((tmp_path / "source/receipt.json").read_bytes())
+    assert receipt["full_analysis_json_requested"] is False
+    assert receipt["analysis_json_seconds"] == 0
+
+
+def test_source_export_can_request_full_analysis(example, tmp_path):
+    original, document, expected = example
+    checkpoint = tmp_path / "view.json"
+    checkpoint.write_bytes(dc.canonical(document))
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "amiga_reversing.tools.definition_checkpoint",
+            "export",
+            "--checkpoint",
+            str(checkpoint),
+            "--original",
+            str(original),
+            "--analysis-json",
+            "--output",
+            str(tmp_path / "analysis"),
+        ],
+        cwd=dc.ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert (tmp_path / "analysis/analysis.json").exists()
+    assert json.loads((tmp_path / "analysis/package.json").read_bytes()) == expected
+
+
+def test_view_keeps_required_and_materialized_labels_distinct(example, tmp_path):
+    original, document, _ = example
+    document["definitions"]["label_requests"] = [
+        {"section_index": 0, "offset": 6, "confidence": 3}
+    ]
+    document["definitions"]["labels"] = [
+        {"section_index": 0, "offset": 0, "confidence": 3}
+    ]
+    document = dc.seal(document)
+    checkpoint = tmp_path / "view.json"
+    checkpoint.write_bytes(dc.canonical(document))
+    view = dc.DefinitionView.open(checkpoint, original)
+    assert view.query(0)["label_requirements"] == []
+    assert view.query(0)["materialized_labels"] == document["definitions"]["labels"]
+    assert (
+        view.query(6)["label_requirements"] == document["definitions"]["label_requests"]
+    )
+    assert view.query(6)["materialized_labels"] == []
+
+
+def test_view_refuses_retained_width_not_supported_by_original(example, tmp_path):
+    original, document, _ = example
+    document["definitions"]["spans"][0]["size"] = 4
+    document = dc.seal(document)
+    checkpoint = tmp_path / "view.json"
+    checkpoint.write_bytes(dc.canonical(document))
+    view = dc.DefinitionView.open(checkpoint, original)
+    with pytest.raises(ValueError, match="width.*original decoder"):
+        view.query(0)

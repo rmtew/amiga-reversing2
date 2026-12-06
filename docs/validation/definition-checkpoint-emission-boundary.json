@@ -1,0 +1,224 @@
+{
+  "base_commit": "cbfd3edbb6b5550a49205cb46a2f743c33390d69",
+  "budgets": {
+    "bounded_semantic_edit_and_removal": "not_attempted; complete analyser-independent Main export remains prerequisite",
+    "cold_full_process_view_met": false,
+    "cold_full_process_view_seconds": 3.0,
+    "fresh_source_export_met": false,
+    "fresh_source_export_seconds": 5.0,
+    "semantic_edit_seconds": 5.0,
+    "warm_query_met": false,
+    "warm_query_seconds": 0.25
+  },
+  "controls": {
+    "changed_during_query": "refused",
+    "checkpoint_python_tests": {
+      "passed": 26,
+      "seconds": 5.11
+    },
+    "native_suite": {
+      "classification": "previously recorded baseline; no new failures",
+      "failed": 1,
+      "failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry",
+      "passed": 862
+    },
+    "new_emission_boundary_tests": {
+      "included_in_native_total": true,
+      "passed": 8
+    },
+    "policy_or_type_change": "explicit full-analysis fallback; no semantic local invalidation claim",
+    "required_interior_label": "requires reanalysis",
+    "retained_width_not_decodable": "refused",
+    "ruff": "passed",
+    "stale_revision_checkpoint_backend_and_source": "refused",
+    "wrong_same_size_original": "refused"
+  },
+  "definition_view": {
+    "cli_entry_wall_seconds": 2.8300714479992166,
+    "disk_verified": false,
+    "fresh_process_wall_seconds": 3.082535798952449,
+    "freshness_seconds": 0.21810261096106842,
+    "interpreter_and_import_startup_included": false,
+    "interpreter_imports_json_and_auth_included": true,
+    "native_artifact_constructions": 0,
+    "operation": "inspect",
+    "query_seconds": 0.2403986610006541,
+    "render_rows_built": 0,
+    "revision": "666cf60e9f8c0e0d5acd2261f0d45d8203d89570ea665d256d039ceee179d019",
+    "schema": "restore-current-definitions-review-v1",
+    "scope": "accepted_definition_view",
+    "semantic_analysis_runs": 0,
+    "tooling_sha256": "1595f1a390e55f84ae7627977c88bd176b24737e6b8021744146e712397a9b4c",
+    "view_profile": {
+      "checkpoint_read_seconds": 0.09772613097447902,
+      "index_seconds": 0.17139520804630592,
+      "json_parse_seconds": 1.1374916820204817,
+      "native_artifact_constructions": 0,
+      "render_rows_built": 0,
+      "semantic_analysis_runs": 0,
+      "validation_seconds": 1.1727390479645692,
+      "view_open_seconds": 2.5793527989881113
+    },
+    "warm_query_freshness_seconds": 0.23866989806992933,
+    "warm_query_seconds": 0.2594988330383785
+  },
+  "emitter_boundaries": {
+    "base_layout": {
+      "analysis_lookup_required": false,
+      "function": "m68k_render_ir_emit_accepted_base_layout",
+      "inputs": [
+        "Accepted slots",
+        "Nonoverlapping complete groups",
+        "Explicit aliases and extents"
+      ],
+      "ownership_and_alias_selection_still_in_planner": true
+    },
+    "complete_main_definition_ir_persisted": false,
+    "instruction": {
+      "analysis_lookup_required": false,
+      "byte_reencoding_guard_retained": true,
+      "function": "m68k_render_ir_emit_accepted_instruction",
+      "inputs": [
+        "Accepted instruction and operand/symbol decorations",
+        "Original source section",
+        "Admitted relocation annotation"
+      ]
+    },
+    "literal": {
+      "analysis_lookup_required": false,
+      "format_kinds": 7,
+      "function": "m68k_render_ir_emit_accepted_literal",
+      "inputs": [
+        "Source owner/offset/size",
+        "Selected literal representation",
+        "Optional source comment"
+      ],
+      "payload_values_from_original": true
+    },
+    "new_parallel_emitter_or_persistent_cache": false,
+    "ordinary_renderer_uses_same_consumers": true
+  },
+  "fixture": {
+    "backend_sha256": "c2f57074cd8da417d5d6dd01a841ac99e8a12d6844f6dcbd55f5e81f6c4bd501",
+    "contains_original_payload_in_checkpoint": false,
+    "definition_revision": "666cf60e9f8c0e0d5acd2261f0d45d8203d89570ea665d256d039ceee179d019",
+    "input": {
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "size": 489472
+    },
+    "member": "main",
+    "origin_facts_revision": "c94190f57b2b671d8bdb007386d20ce9c362326d299a06dbbae0b2f04ed8b134"
+  },
+  "fresh_source_export_process_wall_seconds": 213.9527212990215,
+  "measurement_notes": [
+    "Full-process wall timers wrap a fresh subprocess and include interpreter startup, imports and checkpoint JSON parsing.",
+    "Native profile substage timers may be nested; do not sum typed-reference/callback components into their parent platform pass.",
+    "The partial definition view and full native inferred catalog have different scope; this is not a like-for-like catalog speedup.",
+    "Previous combined package plus analysis-JSON timing is not a controlled estimate of report-only cost. This run measured native packaging directly.",
+    "Full diagnostics remain optional; this round did not serialize the full Main analysis JSON or repeat prior full-analysis parity.",
+    "The separate byte gate authenticates the experimental definition revision explicitly; it does not promote that revision or install a stock verifier receipt."
+  ],
+  "native_profile": {
+    "control_read_proof_passes": 0,
+    "control_read_proof_seconds": 0.0,
+    "decode_seconds": 5e-06,
+    "platform_analysis_app_slot_seconds": 17.992522,
+    "platform_analysis_base_slot_seconds": 0.051335,
+    "platform_analysis_call_comment_seconds": 1e-06,
+    "platform_analysis_call_summary_seconds": 0.081561,
+    "platform_analysis_hardware_data_seconds": 1e-06,
+    "platform_analysis_pass_seconds": 110.558291,
+    "platform_analysis_typed_callback_seconds": 75.094515,
+    "platform_analysis_typed_flow_seconds": 11.645641,
+    "platform_analysis_typed_graph_seconds": 5.353984,
+    "platform_analysis_typed_ref_seconds": 92.420752,
+    "platform_analysis_typed_summary_seconds": 0.326606,
+    "queue_iterations": 0,
+    "render_ir_footer_seconds": 4.15487,
+    "render_ir_header_seconds": 24.984738,
+    "render_ir_lookup_seconds": 0.922292,
+    "render_ir_seconds": 42.828408,
+    "render_ir_walk_seconds": 13.688448,
+    "source_analysis_build_seconds": 19.065373,
+    "source_analysis_finalize_seconds": 25.456999,
+    "source_analysis_typed_target_seconds": 0.001006
+  },
+  "production_defaults_changed": false,
+  "remaining_required_cut": [
+    "Selected data owner/leaf boundaries and expression decisions, including source binding and width",
+    "Label ownership, runtime/storage aliases and logical-ORG decisions",
+    "Source-visible structured header/diagnostic/declaration decisions",
+    "Asset admission ranges and dependencies, preserving current fixup/interior-label/expression guards",
+    "Versioned serialization and consumption of complete current source decisions; refuse unsupported decisions rather than retain source text"
+  ],
+  "schema": "definition-checkpoint-emission-boundary-review-v1",
+  "separate_byte_proof": {
+    "assembled_members": {
+      "boot": {
+        "native_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "vasm_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1"
+      },
+      "main": {
+        "native_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "vasm_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+      },
+      "music-5": {
+        "native_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "vasm_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190"
+      }
+    },
+    "canonical_regeneration_verifier": false,
+    "direct_placements": 4,
+    "embedded_placements": 1,
+    "implementation": "existing DiskSet.build; native and vasm assembly plus canonical rebuild and independent placement extraction",
+    "independent_redecode": true,
+    "original_ipf_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "rebuilt_ipf_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+    "rebuilt_ipf_size": 995846,
+    "runtime": "not_run",
+    "seconds": 11.354205802024808,
+    "stock_receipt_installed": false,
+    "unchanged_assets": 37
+  },
+  "source_and_assets_parity": {
+    "asset_paths_hashes_coordinates_and_contents_equal": true,
+    "checkpoint_package_json_sha256": "a1527fea489da80aa7420789c357682bcb501c748b02d38fd59719536353e702",
+    "complete_native_package_equal_to_pinned_reference": true,
+    "main_asset_count": 32,
+    "reference": "same original Main and definitions; retained v2 full-analysis source/asset package",
+    "whole_export_asset_count": 37
+  },
+  "source_file_sha256": {
+    "amiga_reversing/tools/definition_checkpoint.py": "1595f1a390e55f84ae7627977c88bd176b24737e6b8021744146e712397a9b4c",
+    "src/m68k_render_ir.c": "a72744bfd008991fef48aa66ec66c63233375014ec8fc2f5e4f4aff2a8c27c85",
+    "src/m68k_render_ir.h": "78d794869c161578da1e186305c61ee8676ffc2563fe1a32906a4c75bed1b1e7",
+    "src/m68k_render_lookup_internal.h": "d52a90979573a12da378bc81410ca911a8265a69e21d54e316edb9ed4762d940",
+    "src/test_m68k_render_decisions.c": "491de4a8603943da1b89d94b5b9d20e8abd3fc0e51a345ee9f50d5066dc4b519",
+    "tests/test_definition_checkpoint.py": "e8c80a0bd4314cda0c3f704e123ca2c09ab51a11a54ec9f6a4b18e6edd039ecc"
+  },
+  "source_only_export": {
+    "analysis_json_seconds": 0.0,
+    "checkpoint_or_policy_load_seconds": 1.0821730149909854,
+    "cli_entry_wall_seconds": 213.66959168500034,
+    "full_analysis_json_requested": false,
+    "materialization": "broad_typed_source_analysis_explicit_export_fallback",
+    "native_open_seconds": 203.47957463900093,
+    "native_package_seconds": 7.296103389002383,
+    "package_write_seconds": 0.016731168027035892,
+    "reopen_profile": {
+      "authentication_seconds": 1.226989268034231,
+      "construction_and_freshness_seconds": 203.47957463900093,
+      "hydration_seconds": 0.5534362419857644,
+      "reopen_after_authentication_seconds": 204.0330108809867,
+      "total_open_seconds": 205.26000014902093
+    }
+  },
+  "status": "intermediate_review_only_not_fast_export_qualification",
+  "target_export_changed": false,
+  "view_scope_limits": [
+    "Accepted fact/span/label-request/current-policy view only; not the full native inferred catalog.",
+    "Decodes one queried accepted instruction; byte width must agree.",
+    "No inferred typed bindings, native edit contexts, rendered rows or complete generated label spellings.",
+    "Instruction evidence coordinates are instruction-local; accepted span gives source coordinates."
+  ]
+}

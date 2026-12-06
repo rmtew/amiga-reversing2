@@ -3221,6 +3221,41 @@ static void render_asm_dc_l_values(M68kRenderIRPreview *preview, const uint8_t *
   if (cursor < size) render_asm_dc_b(preview, data, offset + cursor, size - cursor, cursor == 0U ? comment : NULL);
 }
 
+int m68k_render_ir_emit_accepted_literal(M68kRenderIRPreview *preview,
+    const M68kDecodeSectionIR *section, const M68kAcceptedLiteralEmission *decision) {
+  if (!preview || !section || !section->data || !decision ||
+      decision->source_section_index != section->section_index || !decision->source_size ||
+      decision->source_offset > section->size ||
+      decision->source_size > section->size - decision->source_offset) return 0;
+  uint32_t offset = decision->source_offset, size = decision->source_size;
+  const char *comment = decision->comment;
+  switch (decision->kind) {
+    case M68K_LITERAL_EMIT_BYTES:
+      render_asm_dc_b(preview, section->data, offset, size, comment); break;
+    case M68K_LITERAL_EMIT_WORDS:
+      render_asm_dc_w_values(preview, section->data, offset, size, comment); break;
+    case M68K_LITERAL_EMIT_LONGS:
+      render_asm_dc_l_values(preview, section->data, offset, size, comment); break;
+    case M68K_LITERAL_EMIT_STRING:
+      render_asm_dc_b_string(preview, section->data, offset, size, comment); break;
+    case M68K_LITERAL_EMIT_LENGTH_PREFIXED_STRING:
+      render_asm_dc_b_length_prefixed_string(preview, section->data, offset, size, comment); break;
+    case M68K_LITERAL_EMIT_BINARY:
+    case M68K_LITERAL_EMIT_CHARACTERS:
+      for (uint32_t cursor = 0U; cursor < size;) {
+        uint32_t chunk = size - cursor < 16U ? size - cursor : 16U;
+        if (decision->kind == M68K_LITERAL_EMIT_BINARY)
+          render_asm_dc_b_binary_line(preview, section->data, offset + cursor, chunk, cursor ? NULL : comment);
+        else
+          render_asm_dc_b_character_line(preview, section->data, offset + cursor, chunk, cursor ? NULL : comment);
+        cursor += chunk;
+      }
+      break;
+    default: return 0;
+  }
+  return !preview->asm_source_allocation_failed;
+}
+
 static int lookup_runtime_unique_source_point(const M68kRenderLookup *lookup, uint32_t address,
     size_t *out_section_index, uint32_t *out_source_offset);
 static int resolve_source_bound_runtime_data_reference(const M68kRenderLookup *lookup,
@@ -3392,9 +3427,15 @@ static void render_asm_structured_raw_data_with_labels(M68kRenderIRPreview *prev
         row_comment)) {
       /* The shared logical-PC update below accounts for every repeated unit. */
     } else if (width == 4U && chunk_size >= 4U && (chunk_size & 3U) == 0U) {
-      render_asm_dc_l_values(preview, section->data, current, chunk_size, row_comment);
+      M68kAcceptedLiteralEmission decision = {(uint32_t)section->section_index, current, chunk_size,
+        M68K_LITERAL_EMIT_LONGS, row_comment};
+      if (!m68k_render_ir_emit_accepted_literal(preview, section, &decision))
+        preview->asm_source_allocation_failed = 1U;
     } else if (width >= 2U && chunk_size >= 2U && (chunk_size & 1U) == 0U) {
-      render_asm_dc_w_values(preview, section->data, current, chunk_size, row_comment);
+      M68kAcceptedLiteralEmission decision = {(uint32_t)section->section_index, current, chunk_size,
+        M68K_LITERAL_EMIT_WORDS, row_comment};
+      if (!m68k_render_ir_emit_accepted_literal(preview, section, &decision))
+        preview->asm_source_allocation_failed = 1U;
     } else {
       render_asm_dc_b_with_policy(preview, section, accepted_start, lookup, current, chunk_size,
         row_comment);
@@ -10164,53 +10205,36 @@ int base_layout_collect_slots(const M68kRenderLookup *lookup, const M68kDecodeIR
   return 0;
 }
 
-void render_asm_base_layout_rs(M68kRenderIRPreview *preview, const M68kRenderLookup *lookup,
-    const M68kDecodeIR *decode) {
-  Arena *scratch_arena;
-  ArenaMark scratch_mark;
-  M68kBaseLayoutSlot *slots = NULL;
-  M68kBaseLayoutGroup *layouts = NULL;
-  size_t slot_count = 0U;
-  size_t slot_capacity = 0U;
-  size_t layout_count = 0U;
-  size_t index;
-  int32_t base_offset = 0, cursor;
-  int32_t app_sizeof_value = 0;
-  int has_app_sizeof_value = 0;
-  int has_resident_context = 0;
+int m68k_render_ir_emit_accepted_base_layout(M68kRenderIRPreview *preview,
+    const M68kAcceptedBaseLayoutEmission *decision) {
+  if (!preview || !decision || (decision->slot_count && !decision->slots) ||
+      (decision->group_count && !decision->groups) ||
+      (!decision->slot_count && decision->group_count)) return 0;
+  const M68kBaseLayoutSlot *slots = decision->slots;
+  const M68kBaseLayoutGroup *layouts = decision->groups;
+  size_t slot_count = decision->slot_count, layout_count = decision->group_count, index;
+  int32_t base_offset = decision->base_offset, app_sizeof_value = decision->app_sizeof_value, cursor;
+  int has_resident_context = decision->has_resident_context, has_app_sizeof_value = decision->has_app_sizeof_value;
   char line[160];
-  if (preview == NULL || lookup == NULL) return;
-  slot_capacity = base_layout_slot_capacity_for_lookup(lookup);
-  scratch_arena = render_preview_scratch_arena(preview);
-  if (scratch_arena == NULL) {
-    preview->asm_source_allocation_failed = 1U;
-    return;
+  size_t covered = 0U;
+  for (index = 0U; index < layout_count; ++index) {
+    if (layouts[index].start_index != covered || layouts[index].end_index <= covered ||
+        layouts[index].end_index > slot_count) return 0;
+    covered = layouts[index].end_index;
   }
-  scratch_mark = arena_mark(scratch_arena);
-  slots = (M68kBaseLayoutSlot *)arena_calloc(scratch_arena, slot_capacity, sizeof(*slots));
-  if (slots == NULL) {
-    preview->asm_source_allocation_failed = 1U;
-    goto cleanup;
-  }
-  layouts = (M68kBaseLayoutGroup *)arena_calloc(scratch_arena, slot_capacity, sizeof(*layouts));
-  if (layouts == NULL) {
-    preview->asm_source_allocation_failed = 1U;
-    goto cleanup;
-  }
-  if (base_layout_collect_slots(lookup, decode, slots, slot_capacity, &slot_count,
-      &has_resident_context, &has_app_sizeof_value, &base_offset, &app_sizeof_value) != 0) {
-    preview->asm_source_allocation_failed = 1U;
-    goto cleanup;
-  }
+  if (covered != slot_count) return 0;
+  for (index = 0U; index < slot_count; ++index)
+    if (slots[index].size <= 0 || (int64_t)slots[index].displacement + slots[index].size > INT32_MAX)
+      return 0;
   if (slot_count == 0U && (has_app_sizeof_value == 0 || app_sizeof_value <= base_offset)) {
-    goto cleanup;
+    return 1;
   }
   if (slot_count == 0U) {
     if (has_resident_context) {
       if (!render_asm_include_for_amiga_symbol(preview, "LIB_SIZE")) {
         ++preview->asm_source_instruction_render_failures;
         record_source_export_failure(preview, M68K_SOURCE_EXPORT_FAILURE_RENDER, 0U, 0U, 0U);
-        goto cleanup;
+        return 0;
       }
       hash_asm_text(preview, "    RSSET LIB_SIZE\n");
       cursor = base_offset;
@@ -10226,17 +10250,11 @@ void render_asm_base_layout_rs(M68kRenderIRPreview *preview, const M68kRenderLoo
     }
     if (!plan_asm_layout_symbol_once(preview, "app_SIZEOF")) {
       preview->asm_source_allocation_failed = 1U;
-      goto cleanup;
+      return 0;
     }
     hash_asm_text(preview, "app_SIZEOF EQU __RS\n\n");
     preview->asm_source_lines += 2U;
-    goto cleanup;
-  }
-  layout_count = base_layout_prepare_groups(slots, slot_count, layouts, slot_capacity, base_offset,
-    has_resident_context, has_app_sizeof_value, app_sizeof_value);
-  if (layout_count == SIZE_MAX) {
-    preview->asm_source_allocation_failed = 1U;
-    goto cleanup;
+    return 1;
   }
   for (index = 0U; index < layout_count; ++index) {
     const M68kBaseLayoutGroup *layout = &layouts[index];
@@ -10246,7 +10264,7 @@ void render_asm_base_layout_rs(M68kRenderIRPreview *preview, const M68kRenderLoo
       if (!render_asm_include_for_amiga_symbol(preview, "LIB_SIZE")) {
         ++preview->asm_source_instruction_render_failures;
         record_source_export_failure(preview, M68K_SOURCE_EXPORT_FAILURE_RENDER, 0U, 0U, 0U);
-        goto cleanup;
+        return 0;
       }
       hash_asm_text(preview, "    RSSET LIB_SIZE\n");
     } else {
@@ -10267,7 +10285,7 @@ void render_asm_base_layout_rs(M68kRenderIRPreview *preview, const M68kRenderLoo
       } else {
         if (!plan_asm_layout_symbol_once(preview, slot->name)) {
           preview->asm_source_allocation_failed = 1U;
-          goto cleanup;
+          return 0;
         }
         render_asm_base_layout_format_slot_directive(slot, line, sizeof(line));
         cursor += slot->size;
@@ -10280,7 +10298,7 @@ void render_asm_base_layout_rs(M68kRenderIRPreview *preview, const M68kRenderLoo
       if (slot->alias == 0U) continue;
       if (!plan_asm_layout_symbol_once(preview, slot->name)) {
         preview->asm_source_allocation_failed = 1U;
-        goto cleanup;
+        return 0;
       }
       snprintf(line, sizeof(line), "    RSSET $%04X\n",
         (unsigned)((uint32_t)slot->displacement & 0xFFFFU));
@@ -10307,13 +10325,62 @@ void render_asm_base_layout_rs(M68kRenderIRPreview *preview, const M68kRenderLoo
     }
     if (!plan_asm_layout_symbol_once(preview, layout->sizeof_symbol)) {
       preview->asm_source_allocation_failed = 1U;
-      goto cleanup;
+      return 0;
     }
     snprintf(line, sizeof(line), "%s EQU __RS\n", layout->sizeof_symbol);
     hash_asm_text(preview, line);
     ++preview->asm_source_lines;
     hash_asm_text(preview, "\n");
   }
+  return !preview->asm_source_allocation_failed;
+}
+
+void render_asm_base_layout_rs(M68kRenderIRPreview *preview, const M68kRenderLookup *lookup,
+    const M68kDecodeIR *decode) {
+  Arena *scratch_arena;
+  ArenaMark scratch_mark;
+  M68kBaseLayoutSlot *slots = NULL;
+  M68kBaseLayoutGroup *layouts = NULL;
+  size_t slot_count = 0U;
+  size_t slot_capacity = 0U;
+  size_t layout_count = 0U;
+  int32_t base_offset = 0;
+  int32_t app_sizeof_value = 0;
+  int has_app_sizeof_value = 0;
+  int has_resident_context = 0;
+  if (preview == NULL || lookup == NULL) return;
+  slot_capacity = base_layout_slot_capacity_for_lookup(lookup);
+  scratch_arena = render_preview_scratch_arena(preview);
+  if (scratch_arena == NULL) {
+    preview->asm_source_allocation_failed = 1U;
+    return;
+  }
+  scratch_mark = arena_mark(scratch_arena);
+  slots = (M68kBaseLayoutSlot *)arena_calloc(scratch_arena, slot_capacity, sizeof(*slots));
+  if (slots == NULL) {
+    preview->asm_source_allocation_failed = 1U;
+    goto cleanup;
+  }
+  layouts = (M68kBaseLayoutGroup *)arena_calloc(scratch_arena, slot_capacity, sizeof(*layouts));
+  if (layouts == NULL) {
+    preview->asm_source_allocation_failed = 1U;
+    goto cleanup;
+  }
+  if (base_layout_collect_slots(lookup, decode, slots, slot_capacity, &slot_count,
+      &has_resident_context, &has_app_sizeof_value, &base_offset, &app_sizeof_value) != 0) {
+    preview->asm_source_allocation_failed = 1U;
+    goto cleanup;
+  }
+  layout_count = base_layout_prepare_groups(slots, slot_count, layouts, slot_capacity, base_offset,
+    has_resident_context, has_app_sizeof_value, app_sizeof_value);
+  if (layout_count == SIZE_MAX) {
+    preview->asm_source_allocation_failed = 1U;
+    goto cleanup;
+  }
+  M68kAcceptedBaseLayoutEmission decision = {slots, slot_count, layouts, layout_count, base_offset,
+    app_sizeof_value, (uint8_t)has_resident_context, (uint8_t)has_app_sizeof_value};
+  if (!m68k_render_ir_emit_accepted_base_layout(preview, &decision))
+    preview->asm_source_allocation_failed = 1U;
 cleanup:
   arena_rewind(scratch_arena, scratch_mark);
 }
@@ -12183,8 +12250,12 @@ static void attach_source_analysis_indexed_table_expression_symbols(const M68kRe
   }
 }
 
-static int render_asm_instruction(M68kRenderIRPreview *preview, M68kRenderLookup *lookup,
-    const M68kDecodeSectionIR *section, const M68kDecodeCandidate *candidate,
+/* This consumption boundary has no analysis lookup, policy or discovery state.
+ * The planner supplies the accepted instruction/operand decorations and any
+ * relocation annotation; authenticated source supplies the encoding oracle.
+ * It is shared with the ordinary renderer, not an alternative formatter. */
+int m68k_render_ir_emit_accepted_instruction(M68kRenderIRPreview *preview,
+    const M68kDecodeSectionIR *section, const M68kAcceptedInstructionEmission *decision,
     M68kInstructionIR *out_listing_instruction) {
   M68kInstructionIR instruction;
   M68kInstructionIR render_instruction;
@@ -12193,30 +12264,29 @@ static int render_asm_instruction(M68kRenderIRPreview *preview, M68kRenderLookup
   M68kDiagList encode_diagnostics;
   M68kIrRenderResult rendered;
   M68kIrEncodeResult encoded;
+  M68kDecodeCandidate candidate_value;
+  const M68kDecodeCandidate *candidate = &candidate_value;
   const M68kRenderPlannedInstruction *planned_instruction;
   uint8_t encoded_bytes[32];
   const uint8_t *expected_bytes;
   char instruction_comment[640];
   char line[1024];
-  if (preview == NULL || lookup == NULL || section == NULL || candidate == NULL) return 0;
-  planned_instruction = m68k_render_plan_find_instruction(&preview->asm_source_plan,
-    (uint32_t)section->section_index, candidate->offset);
-  if (planned_instruction == NULL) {
-    uint32_t source_offset;
-    for (source_offset = candidate->offset; source_offset < candidate->offset + candidate->byte_count;
-        ++source_offset) {
-      const M68kFact *relocation = lookup_relocation_at(lookup, section->section_index, source_offset);
-      if (relocation == NULL) continue;
-      ++preview->asm_source_instruction_relocation_failures;
-      record_source_export_failure(preview, M68K_SOURCE_EXPORT_FAILURE_INSTRUCTION_RELOCATION,
-        section->section_index, candidate->offset, relocation->offset);
-      return 0;
-    }
-    ++preview->asm_source_instruction_render_failures;
-    record_source_export_failure(preview, M68K_SOURCE_EXPORT_FAILURE_RENDER, section->section_index,
-      candidate->offset, 0U);
-    return 0;
-  }
+  if (!preview || !section || !section->data || !decision || !decision->instruction) return 0;
+  planned_instruction = decision->instruction;
+  if (planned_instruction->source_section_index != section->section_index ||
+      planned_instruction->source_offset > section->size ||
+      planned_instruction->instruction.byte_count == 0U ||
+      planned_instruction->instruction.byte_count > sizeof(encoded_bytes) ||
+      planned_instruction->instruction.byte_count > section->size - planned_instruction->source_offset ||
+      planned_instruction->instruction.operand_count > 4U ||
+      planned_instruction->render_instruction.operand_count > 4U ||
+      planned_instruction->symbol_access_count > 4U ||
+      (decision->anchor_count && (!decision->anchor_comment || !decision->anchor_comment[0])) ||
+      (planned_instruction->has_bootstrap_variant &&
+        planned_instruction->instruction.byte_count > sizeof(planned_instruction->bootstrap_variant_bytes))) return 0;
+  memset(&candidate_value, 0, sizeof(candidate_value));
+  candidate_value.offset = planned_instruction->source_offset;
+  candidate_value.byte_count = (uint8_t)planned_instruction->instruction.byte_count;
   instruction = planned_instruction->instruction;
   expected_bytes=planned_instruction->has_bootstrap_variant ?
     planned_instruction->bootstrap_variant_bytes : section->data+candidate->offset;
@@ -12271,17 +12341,9 @@ static int render_asm_instruction(M68kRenderIRPreview *preview, M68kRenderLookup
     return 0;
   }
   {
-    uint32_t anchor_count = 0U;
-    const M68kFact *anchor = first_anchor_in_candidate(lookup, section->section_index, candidate, &anchor_count);
-    if (anchor != NULL) {
-      char comment[384];
-      format_lossy_hunk_anchor_comment(comment, sizeof(comment), lookup, anchor);
-      if (anchor_count > 1U) {
-        char count_suffix[64];
-        snprintf(count_suffix, sizeof(count_suffix), "; %u lossy hunk relocations in instruction",
-          (unsigned)anchor_count);
-        strncat(comment, count_suffix, sizeof(comment) - strlen(comment) - 1U);
-      }
+    uint32_t anchor_count = decision->anchor_count;
+    if (anchor_count != 0U) {
+      const char *comment = decision->anchor_comment;
       if (instruction_comment[0] != '\0') {
         snprintf(line, sizeof(line), "\t%s\t; %s; %s\n", rendered.text, instruction_comment, comment);
       } else {
@@ -12315,6 +12377,49 @@ static int render_asm_instruction(M68kRenderIRPreview *preview, M68kRenderLookup
   }
   if (out_listing_instruction != NULL) *out_listing_instruction = render_instruction;
   return 1;
+}
+
+static int render_asm_instruction(M68kRenderIRPreview *preview, M68kRenderLookup *lookup,
+    const M68kDecodeSectionIR *section, const M68kDecodeCandidate *candidate,
+    M68kInstructionIR *out_listing_instruction) {
+  const M68kRenderPlannedInstruction *planned_instruction;
+  M68kAcceptedInstructionEmission decision;
+  const M68kFact *anchor;
+  char anchor_comment[384];
+  if (!preview || !lookup || !section || !candidate) return 0;
+  planned_instruction = m68k_render_plan_find_instruction(&preview->asm_source_plan,
+    (uint32_t)section->section_index, candidate->offset);
+  if (planned_instruction == NULL) {
+    uint32_t source_offset;
+    for (source_offset = candidate->offset; source_offset < candidate->offset + candidate->byte_count;
+        ++source_offset) {
+      const M68kFact *relocation = lookup_relocation_at(lookup, section->section_index, source_offset);
+      if (relocation == NULL) continue;
+      ++preview->asm_source_instruction_relocation_failures;
+      record_source_export_failure(preview, M68K_SOURCE_EXPORT_FAILURE_INSTRUCTION_RELOCATION,
+        section->section_index, candidate->offset, relocation->offset);
+      return 0;
+    }
+    ++preview->asm_source_instruction_render_failures;
+    record_source_export_failure(preview, M68K_SOURCE_EXPORT_FAILURE_RENDER, section->section_index,
+      candidate->offset, 0U);
+    return 0;
+  }
+
+  memset(&decision, 0, sizeof(decision));
+  decision.instruction = planned_instruction;
+  anchor = first_anchor_in_candidate(lookup, section->section_index, candidate, &decision.anchor_count);
+  if (anchor != NULL) {
+    format_lossy_hunk_anchor_comment(anchor_comment, sizeof(anchor_comment), lookup, anchor);
+    if (decision.anchor_count > 1U) {
+      char suffix[64];
+      snprintf(suffix, sizeof(suffix), "; %u lossy hunk relocations in instruction",
+        (unsigned)decision.anchor_count);
+      strncat(anchor_comment, suffix, sizeof(anchor_comment) - strlen(anchor_comment) - 1U);
+    }
+    decision.anchor_comment = anchor_comment;
+  }
+  return m68k_render_ir_emit_accepted_instruction(preview, section, &decision, out_listing_instruction);
 }
 
 static int decode_target_is_control_symbol_access(const M68kDecodeTarget *target) {
