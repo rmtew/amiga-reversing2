@@ -1,0 +1,2478 @@
+{
+  "schema": "foft-galnet-session-command-lists/v1",
+  "prior_analysis_commit": "5c9c607b670ba1f26fe29ae81454587be810c740",
+  "prior_export_commit": "0a698ce3df633fa55015945633c40d546e0f53fe",
+  "prior_revision": "55a9044ac31a27cf5adbc0555139a65dbfcc8bfff7d6a46270b20fd9051e13b0",
+  "revision": "417baff05475c3d8ed48fb8d8cd4aacb5327cee9182c758ca0aa6637881d0e2c",
+  "source_review": {
+    "prior_revision": "55a9044ac31a27cf5adbc0555139a65dbfcc8bfff7d6a46270b20fd9051e13b0",
+    "revision": "417baff05475c3d8ed48fb8d8cd4aacb5327cee9182c758ca0aa6637881d0e2c",
+    "source_package_sha256": "8aea9d644478f13942fc7fda33e70b5f5a878aa817575995fa63443ab6e38666",
+    "main_source_sha256": "aa7b3c11b9d7dfe5cc6f00e2ebe234433e6f186bb4d38d6f2e7fa1b2364b0ca9",
+    "checked_applies": 1,
+    "full_native_transactions": 1,
+    "journal_actions": 88,
+    "target_mutation_retries": 0,
+    "failed_authoring_attempts": 0,
+    "record_bindings": 37,
+    "physical_record_bytes": 216,
+    "new_owners": 37,
+    "records": 55,
+    "new_types": 0,
+    "reused_types": 3,
+    "bounded_ascii_strings": 7,
+    "bounded_ascii_bytes": 122,
+    "comments": 7,
+    "new_code_roots": 0,
+    "accepted_instruction_count": 32077,
+    "opcode_sequence_unchanged": true,
+    "prior_types_unrelated_layouts_and_richer_references_preserved": true,
+    "prior_comments_alias_storage_base_metadata_and_journal_prefixes_preserved": true,
+    "effective_entity_overlays_scoped_to_declared_record_or_string_spans": 67,
+    "quoted_text_and_font_asset_preserved": true,
+    "boot_music_sources_unchanged": true,
+    "all_37_assets_unchanged": true,
+    "source_code_names": 0,
+    "new_runtime_evidence": false,
+    "native_accepted_code_map_exact": true
+  },
+  "records": [
+    {
+      "owner": "textGalNetMailNotification",
+      "source_start": 195668,
+      "source_end": 195672,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetNewGameConfirmation",
+      "source_start": 195986,
+      "source_end": 195990,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sNetUnknownUser",
+      "source_start": 196044,
+      "source_end": 196048,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sNetCommands",
+      "source_start": 196062,
+      "source_end": 196066,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetWelcomeHeading",
+      "source_start": 196126,
+      "source_end": 196130,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetWelcomeUnderline",
+      "source_start": 196154,
+      "source_end": 196158,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetWelcomeBlankLine",
+      "source_start": 196182,
+      "source_end": 196186,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetNewUserHelpPrompt",
+      "source_start": 196194,
+      "source_end": 196198,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetHelpKeyInstruction",
+      "source_start": 196228,
+      "source_end": 196232,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetLogonPrompt",
+      "source_start": 196248,
+      "source_end": 196252,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetNetworkDescription",
+      "source_start": 196294,
+      "source_end": 196298,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetCommunicationDescription",
+      "source_start": 196320,
+      "source_end": 196324,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetSpeciesDescription",
+      "source_start": 196346,
+      "source_end": 196350,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetCommandListDescription",
+      "source_start": 196382,
+      "source_end": 196386,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetHelpKeyDescription",
+      "source_start": 196418,
+      "source_end": 196422,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetEnterNamePrompt",
+      "source_start": 196450,
+      "source_end": 196454,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetAssignedCodePrompt",
+      "source_start": 196490,
+      "source_end": 196494,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetPrintMessagesHelp",
+      "source_start": 196562,
+      "source_end": 196566,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetTransmitHelp",
+      "source_start": 196586,
+      "source_end": 196590,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetBulletinHelp",
+      "source_start": 196612,
+      "source_end": 196616,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetTradingHelp",
+      "source_start": 196640,
+      "source_end": 196644,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetInventoryHelp",
+      "source_start": 196668,
+      "source_end": 196672,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textGalNetQuitHelp",
+      "source_start": 196692,
+      "source_end": 196696,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textNetNoMessages",
+      "source_start": 199256,
+      "source_end": 199260,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "textNetNextMessage",
+      "source_start": 199282,
+      "source_end": 199286,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sWrongNumber",
+      "source_start": 201274,
+      "source_end": 201278,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sConnectionRefused",
+      "source_start": 201292,
+      "source_end": 201296,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sNetEnterTransmitTarget",
+      "source_start": 201362,
+      "source_end": 201366,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sNoNewBulletins",
+      "source_start": 201534,
+      "source_end": 201538,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sEDIBye",
+      "source_start": 202270,
+      "source_end": 202274,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sEDIDisconnect",
+      "source_start": 202280,
+      "source_end": 202284,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sEDIOnlyInStation",
+      "source_start": 202376,
+      "source_end": 202380,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "galNetWelcomeTextPointers",
+      "source_start": 196090,
+      "source_end": 196122,
+      "record_type": "TextLineAddressCell",
+      "record_count": 8,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "galNetNewUserHelpTextPointers",
+      "source_start": 196262,
+      "source_end": 196290,
+      "record_type": "TextLineAddressCell",
+      "record_count": 7,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "galNetCommandHelpTextPointers",
+      "source_start": 196538,
+      "source_end": 196562,
+      "record_type": "TextLineAddressCell",
+      "record_count": 6,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gTextAutoNewlineEnabled",
+      "source_start": 201336,
+      "source_end": 201338,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "gGalNetContactCode",
+      "source_start": 322310,
+      "source_end": 322312,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    }
+  ],
+  "source_contracts": {
+    "schema": "foft-galnet-session-contracts/v1",
+    "member": "main",
+    "facts_revision": "55a9044ac31a27cf5adbc0555139a65dbfcc8bfff7d6a46270b20fd9051e13b0",
+    "original_payload_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "source_runtime_bias": 2048,
+    "proof_scope": "Accepted native operands and original member bytes; static ordinary intact helper paths, no new runtime witness, callback closure or gameplay change.",
+    "list_readers": [
+      {
+        "name": "galNetWelcomeTextPointers",
+        "start": 196090,
+        "end": 196122,
+        "record_count": 8,
+        "termination": "consumed_null",
+        "targets": [
+          196126,
+          196154,
+          196182,
+          196194,
+          196228,
+          196182,
+          196248
+        ],
+        "existing_owners": [],
+        "reader_source": 195392,
+        "record_type": "TextLineAddressCell",
+        "following_physical_zero_outside_owner": 196122
+      },
+      {
+        "name": "galNetNewUserHelpTextPointers",
+        "start": 196262,
+        "end": 196290,
+        "record_count": 7,
+        "termination": "consumed_null",
+        "targets": [
+          196294,
+          196320,
+          196346,
+          196382,
+          196418,
+          196450
+        ],
+        "existing_owners": [],
+        "reader_source": 195438,
+        "record_type": "TextLineAddressCell",
+        "following_physical_zero_outside_owner": 196290
+      },
+      {
+        "name": "galNetCommandHelpTextPointers",
+        "start": 196538,
+        "end": 196562,
+        "record_count": 6,
+        "termination": "dbf_count",
+        "targets": [
+          196562,
+          196586,
+          196612,
+          196640,
+          196668,
+          196692
+        ],
+        "existing_owners": [],
+        "reader_source": 196514,
+        "record_type": "TextLineAddressCell",
+        "following_physical_zero_outside_owner": null
+      }
+    ],
+    "text_records": [
+      {
+        "source_start": 195668,
+        "text_start": 195672,
+        "first_nul_end": 195686,
+        "reader_sources": [
+          "accepted_direct_text_reader"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 195986,
+        "text_start": 195990,
+        "first_nul_end": 196002,
+        "reader_sources": [
+          "accepted_direct_text_reader"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 196044,
+        "text_start": 196048,
+        "first_nul_end": 196062,
+        "reader_sources": [
+          "accepted_direct_text_reader"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 196062,
+        "text_start": 196066,
+        "first_nul_end": 196089,
+        "reader_sources": [
+          "accepted_direct_text_reader"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 196126,
+        "text_start": 196130,
+        "first_nul_end": 196154,
+        "reader_sources": [
+          "galNetWelcomeTextPointers"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 196154,
+        "text_start": 196158,
+        "first_nul_end": 196182,
+        "reader_sources": [
+          "galNetWelcomeTextPointers"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 196182,
+        "text_start": 196186,
+        "first_nul_end": 196194,
+        "reader_sources": [
+          "galNetWelcomeTextPointers",
+          "galNetWelcomeTextPointers"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 196194,
+        "text_start": 196198,
+        "first_nul_end": 196228,
+        "reader_sources": [
+          "galNetWelcomeTextPointers"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 196228,
+        "text_start": 196232,
+        "first_nul_end": 196248,
+        "reader_sources": [
+          "galNetWelcomeTextPointers"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 196248,
+        "text_start": 196252,
+        "first_nul_end": 196261,
+        "reader_sources": [
+          "galNetWelcomeTextPointers"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 196294,
+        "text_start": 196298,
+        "first_nul_end": 196320,
+        "reader_sources": [
+          "galNetNewUserHelpTextPointers"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 196320,
+        "text_start": 196324,
+        "first_nul_end": 196346,
+        "reader_sources": [
+          "galNetNewUserHelpTextPointers"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 196346,
+        "text_start": 196350,
+        "first_nul_end": 196381,
+        "reader_sources": [
+          "galNetNewUserHelpTextPointers"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 196382,
+        "text_start": 196386,
+        "first_nul_end": 196417,
+        "reader_sources": [
+          "galNetNewUserHelpTextPointers"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 196418,
+        "text_start": 196422,
+        "first_nul_end": 196449,
+        "reader_sources": [
+          "galNetNewUserHelpTextPointers"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 196450,
+        "text_start": 196454,
+        "first_nul_end": 196477,
+        "reader_sources": [
+          "galNetNewUserHelpTextPointers"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 196490,
+        "text_start": 196494,
+        "first_nul_end": 196513,
+        "reader_sources": [
+          "accepted_direct_text_reader"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 196562,
+        "text_start": 196566,
+        "first_nul_end": 196585,
+        "reader_sources": [
+          "galNetCommandHelpTextPointers"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": false
+      },
+      {
+        "source_start": 196586,
+        "text_start": 196590,
+        "first_nul_end": 196612,
+        "reader_sources": [
+          "galNetCommandHelpTextPointers"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 196612,
+        "text_start": 196616,
+        "first_nul_end": 196640,
+        "reader_sources": [
+          "galNetCommandHelpTextPointers"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 196640,
+        "text_start": 196644,
+        "first_nul_end": 196668,
+        "reader_sources": [
+          "galNetCommandHelpTextPointers"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 196668,
+        "text_start": 196672,
+        "first_nul_end": 196691,
+        "reader_sources": [
+          "galNetCommandHelpTextPointers"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": false
+      },
+      {
+        "source_start": 196692,
+        "text_start": 196696,
+        "first_nul_end": 196706,
+        "reader_sources": [
+          "galNetCommandHelpTextPointers"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": false
+      },
+      {
+        "source_start": 199256,
+        "text_start": 199260,
+        "first_nul_end": 199281,
+        "reader_sources": [
+          "accepted_direct_text_reader"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 199282,
+        "text_start": 199286,
+        "first_nul_end": 199311,
+        "reader_sources": [
+          "accepted_direct_text_reader"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": false
+      },
+      {
+        "source_start": 201196,
+        "text_start": 201200,
+        "first_nul_end": 201217,
+        "reader_sources": [
+          "accepted_direct_text_reader"
+        ],
+        "prior_header_preserved": true,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 201274,
+        "text_start": 201278,
+        "first_nul_end": 201291,
+        "reader_sources": [
+          "accepted_direct_text_reader"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": false
+      },
+      {
+        "source_start": 201292,
+        "text_start": 201296,
+        "first_nul_end": 201315,
+        "reader_sources": [
+          "accepted_direct_text_reader"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": false
+      },
+      {
+        "source_start": 201362,
+        "text_start": 201366,
+        "first_nul_end": 201392,
+        "reader_sources": [
+          "accepted_direct_text_reader"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 201534,
+        "text_start": 201538,
+        "first_nul_end": 201555,
+        "reader_sources": [
+          "accepted_direct_text_reader"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": false
+      },
+      {
+        "source_start": 202270,
+        "text_start": 202274,
+        "first_nul_end": 202279,
+        "reader_sources": [
+          "accepted_direct_text_reader"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 202280,
+        "text_start": 202284,
+        "first_nul_end": 202313,
+        "reader_sources": [
+          "accepted_direct_text_reader"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      },
+      {
+        "source_start": 202376,
+        "text_start": 202380,
+        "first_nul_end": 202407,
+        "reader_sources": [
+          "accepted_direct_text_reader"
+        ],
+        "prior_header_preserved": false,
+        "prior_ascii_preserved": true
+      }
+    ],
+    "command_binding_owner": {
+      "source_start": 196002,
+      "source_end": 196044,
+      "physical_count": 7,
+      "stride": 6,
+      "word_field_offset": 0,
+      "handler_long_offset": 2,
+      "existing_scalar_grid_and_all_interpreted_references_preserved": true,
+      "reader_source": 195794,
+      "dispatcher_source": 195814,
+      "initial_rows": [
+        {
+          "source_start": 196002,
+          "keyboard_byte_offset": 70,
+          "initial_handler_source": 196514,
+          "existing_handler_names": [
+            "ShowGalNetCommandHelp"
+          ]
+        },
+        {
+          "source_start": 196008,
+          "keyboard_byte_offset": 50,
+          "initial_handler_source": 199108,
+          "existing_handler_names": [
+            "netCmdPrintMessages"
+          ]
+        },
+        {
+          "source_start": 196014,
+          "keyboard_byte_offset": 40,
+          "initial_handler_source": 201022,
+          "existing_handler_names": [
+            "netCmdTransmit"
+          ]
+        },
+        {
+          "source_start": 196020,
+          "keyboard_byte_offset": 38,
+          "initial_handler_source": 201398,
+          "existing_handler_names": [
+            "netCmdReadBulletinBoard"
+          ]
+        },
+        {
+          "source_start": 196026,
+          "keyboard_byte_offset": 36,
+          "initial_handler_source": 202314,
+          "existing_handler_names": [
+            "netCmdEnterTradingLevel"
+          ]
+        },
+        {
+          "source_start": 196032,
+          "keyboard_byte_offset": 46,
+          "initial_handler_source": 196706,
+          "existing_handler_names": [
+            "netCmdShowInventory"
+          ]
+        },
+        {
+          "source_start": 196038,
+          "keyboard_byte_offset": 32,
+          "initial_handler_source": 202178,
+          "existing_handler_names": [
+            "netCmdQuitGalNet"
+          ]
+        }
+      ],
+      "first_match": "lowest table position whose current held-state WORD is zero after key-event polling",
+      "no_match": "UnknownEDICommand then return to GalNet polling",
+      "return_contract": "JSR adds a GalNet continuation. Ordinary handlers RTS there; quit discards this continuation and RTS uses the inherited EDI return. No writable-table or stack-lifetime closure."
+    },
+    "mutable_headers": {
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "width": 2
+        },
+        {
+          "name": "y",
+          "offset": 2,
+          "width": 2
+        }
+      ],
+      "write": "Before these list/direct displays, copy packed current TextXCoord LONG to each target header. Body bytes and pointer cells are shared storage, not constant declarations.",
+      "character_reader": "DisplayText1 reads two WORDs, then its existing nonempty byte/NUL helper. Only proved first NUL extents are added; alignment/spare cells remain distinct."
+    },
+    "contact_cache": {
+      "source": 322310,
+      "width": 2,
+      "initial_image_word": 0,
+      "direct_setter_sources": [
+        169636,
+        183718,
+        183742,
+        201188
+      ],
+      "contract": "Encounter initialization stores FFFF. Contact selection stores selected state category; its lost-ship temporary999 is overwritten by the category store. Transmit tests input LONG foft before this cache, rejectsFFFF,0,2,4,8,11,13,12, handles999 then clears cache, otherwise opens direct conversation. No always-current or global-category bound.",
+      "selection_entry_source": 183486,
+      "local_scan_entry_source": 183568,
+      "local_exit_boundary": "Scan entry clears status icon and missile target, not the contact cache. Empty count, zero center sample or no selected row reaches the shared return before a local contact store. Helper/alias side effects are not assumed absent."
+    },
+    "newline_cell": {
+      "source": 201336,
+      "width": 2,
+      "contract": "Shared WORD tests/clears and ST.B high-byte setters. Direct conversation clears WORD then ST.B on return, not save/restore of incoming value. The following24 bytes are unbound."
+    },
+    "remaining": [
+      "The adjacent spare null LONGs and unreferenced Logon text are not included by resemblance.",
+      "Existing45 message records,20 bulletin records,command-table scalars and their references remain intact. Pending counts and dynamically writable pointer capacity are not newly bounded.",
+      "Contact selection/current cache and all competing aliases/IRQ lifetimes remain caller-specific. No additional callback edge or visible outcome is admitted.",
+      "Largest raw panel,orientation,overview and post-ILLEGAL tails remain without supported new readers or entries."
+    ],
+    "no_runtime_or_malformed_input": true
+  },
+  "collision_preflight": {
+    "instructions_checked": 32077,
+    "hits": [],
+    "known_packed_scalar_control": true
+  },
+  "source_package_sha256": "8aea9d644478f13942fc7fda33e70b5f5a878aa817575995fa63443ab6e38666",
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "417baff05475c3d8ed48fb8d8cd4aacb5327cee9182c758ca0aa6637881d0e2c",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "code_start_offset": 0,
+        "entrypoint": 2048,
+        "load_address": 2048,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "8aea9d644478f13942fc7fda33e70b5f5a878aa817575995fa63443ab6e38666",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "30020f1e37d1b7c76fe19a70ac38518911d1fc4116e740699506f3559055f2ee"
+  },
+  "member_builds": {
+    "main": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "boot": {
+      "kind": "independent_assembly",
+      "bytes": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "boot.s"
+    },
+    "music-5": {
+      "kind": "independent_assembly",
+      "bytes": 29578,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "music-5.s"
+    },
+    "music-9": {
+      "kind": "assembled_owner_slice",
+      "owner": "main",
+      "offset": 358400,
+      "bytes": 50000,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+      "separate_analysis_owner": false
+    }
+  },
+  "regeneration": {
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "metadata_sha256": "aea600bb7d2cbb3d0b0bf0be6f18d010499e32510384863708cc4b4194e35c2a",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "metadata_sha256": "a24546cfd9112e0eedb002ba43b9aa59ccaa73c44515b3025ab2d81bb7ae4b57",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    }
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287
+      }
+    }
+  },
+  "progress": {
+    "members": {
+      "boot": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 763,
+            "after": 763,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 133,
+            "after": 133,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 32,
+            "after": 32,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 14,
+            "after": 14,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 1717,
+            "after": 1717,
+            "delta": 0
+          }
+        }
+      },
+      "main": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 154,
+            "after": 145,
+            "delta": -9
+          },
+          "payload.unclassified_bytes": {
+            "before": 3110,
+            "after": 3072,
+            "delta": -38
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 7525,
+            "after": 7525,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 16,
+            "after": 16,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 1133,
+            "after": 1127,
+            "delta": -6
+          },
+          "typed.resolved": {
+            "before": 7543,
+            "after": 7556,
+            "delta": 13
+          },
+          "typed.unresolved": {
+            "before": 279,
+            "after": 279,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 60855,
+            "after": 61071,
+            "delta": 216
+          }
+        }
+      },
+      "music-5": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 12,
+            "after": 12,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 623,
+            "after": 623,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 148,
+            "after": 148,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 56,
+            "after": 56,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 218,
+            "after": 218,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 2628,
+            "after": 2628,
+            "delta": 0
+          }
+        }
+      }
+    }
+  },
+  "timing": {
+    "collection_wall_seconds": 1070.398107767105,
+    "recorded_inspections_seconds": 754.3939035648946,
+    "recorded_inspections": 51,
+    "inspection_authentication_seconds": 695.5340041510062,
+    "inspection_identity_seconds": 2.7287472559837624,
+    "cached_artifact_construction_counters_not_resummed": true,
+    "checked_apply_wall_seconds": 719.6719420240261,
+    "action_preflight_seconds": 30.97896086599212,
+    "changed_projection_seconds": 560.3381966500019,
+    "candidate_assembly_seconds": 1.4813397199905012,
+    "pre_edit_preparation_reused": true,
+    "pre_edit_preparation_seconds": 9.960203897207975e-07,
+    "candidate_native_control_discovery_cpu_seconds": 337.718803,
+    "candidate_native_control_read_proof_cpu_seconds": 330.608948,
+    "candidate_native_control_read_proof_passes": 3,
+    "candidate_render_cpu_seconds": 36.003944,
+    "independent_final_gate_seconds": 623.0272914980014,
+    "retained_report_and_git_history_seconds": 6.031897448992822,
+    "target_mutation_retries": 0,
+    "no_native_benchmark": true,
+    "no_conclusion_of_identical_proof_pass_inputs": true,
+    "nested_cpu_counters_not_additive_wall_partitions": true,
+    "collection_excludes_initial_triage": true
+  },
+  "read_only_verifier_overlap": {
+    "revision": "417baff05475c3d8ed48fb8d8cd4aacb5327cee9182c758ca0aa6637881d0e2c",
+    "gate_started_unix": 1796549272.5254462,
+    "query_started_unix": 1796549289.3119633,
+    "query_finished_unix": 1796549292.0801225,
+    "query_overlap_seconds": 2.7681591510772705,
+    "operation": "cheap revision-pinned resident state plus retained source/metadata analysis",
+    "not_a_full_native_inspect": true,
+    "state_request_seconds": 1.2429635059961583,
+    "completed_new_authoring_contexts": 0,
+    "advanced": [
+      "Identified a distinct null-peeking EDI text reader, four exact target headers and the ordinary Q cancellation branch.",
+      "Checked existing header and ASCII ownership from retained exact facts; no future authoring contexts were speculatively requested.",
+      "Reviewed the24-byte newline-adjacent tail against retained bounded address evidence; no supported widening was found, and unbounded aliases remain explicitly open."
+    ],
+    "next_question": "Use these bounded prompts as one lead within a wider ordinary EDI/user-disk presentation and return-path pass. Preserve already exact ASCII and disk-track contracts; do not publish four isolated headers alone. Request fresh authoring contexts only after choosing that coherent next scope.",
+    "no_stock_mutation": true,
+    "no_extra_projection_or_verify": true,
+    "read_only_next_lead_not_applied": true,
+    "additional_retained_source_review": {
+      "preimage_revision": "55a9044ac31a27cf5adbc0555139a65dbfcc8bfff7d6a46270b20fd9051e13b0",
+      "source_interval": [
+        201338,
+        201362
+      ],
+      "address_domains_kept_separate": true,
+      "conclusion": "No directly recorded access or target lands in the gap in these retained preimage inventories. No recorded affine loop envelope overlaps it. This limited negative check does not exhaust index-dependent, unbounded or alias writes; it supports no widening and proves no allocation/lifetime or global no-access property.",
+      "read_only_review_started_unix": 1796549356.6603186,
+      "read_only_review_finished_unix": 1796549419.7618117,
+      "read_only_review_wall_seconds": 63.10149312019348
+    }
+  },
+  "known_baseline_failures_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join",
+    "facts_v2_copied_range_base_keeps_data_before_internal_entry"
+  ],
+  "remaining": [
+    "The adjacent spare null LONGs and unreferenced Logon text are not included by resemblance.",
+    "Existing45 message records,20 bulletin records,command-table scalars and their references remain intact. Pending counts and dynamically writable pointer capacity are not newly bounded.",
+    "Contact selection/current cache and all competing aliases/IRQ lifetimes remain caller-specific. No additional callback edge or visible outcome is admitted.",
+    "Largest raw panel,orientation,overview and post-ILLEGAL tails remain without supported new readers or entries."
+  ],
+  "no_emulator_or_malformed_input_or_gameplay_patch": true,
+  "all_37_assets_unchanged": true,
+  "no_standalone_analysis_markdown": true,
+  "pinned_owner_verification": {
+    "scope": "exact_current_owner_snapshot",
+    "current_subject_checked": true,
+    "revision": "417baff05475c3d8ed48fb8d8cd4aacb5327cee9182c758ca0aa6637881d0e2c",
+    "source_package_sha256": "8aea9d644478f13942fc7fda33e70b5f5a878aa817575995fa63443ab6e38666",
+    "pin_sha256": "229dd3747514d73ffd0508694558b4aa8f72d604af8a64f57acc49c0ca22ad44",
+    "initial_stock_lock_seconds": 1.4896565770031884,
+    "final_stock_lock_seconds": 0.5541380560025573,
+    "stock_receipt_installed": false,
+    "draft_promotion": false
+  },
+  "typed_obligation_delta": {
+    "added": [],
+    "removed": []
+  },
+  "bounded_ascii_strings": [
+    {
+      "source_start": 196566,
+      "source_end": 196585,
+      "command": "range.seed.data.string"
+    },
+    {
+      "source_start": 196672,
+      "source_end": 196691,
+      "command": "range.seed.data.string"
+    },
+    {
+      "source_start": 196696,
+      "source_end": 196706,
+      "command": "range.seed.data.string"
+    },
+    {
+      "source_start": 199286,
+      "source_end": 199311,
+      "command": "range.seed.data.string"
+    },
+    {
+      "source_start": 201278,
+      "source_end": 201291,
+      "command": "range.seed.data.string"
+    },
+    {
+      "source_start": 201296,
+      "source_end": 201315,
+      "command": "range.seed.data.string"
+    },
+    {
+      "source_start": 201538,
+      "source_end": 201555,
+      "command": "range.seed.data.string"
+    }
+  ],
+  "source_global_namespace_precheck": {
+    "checked_against_pinned_native_symbols": true,
+    "new_global_names_unique": true,
+    "no_local_owner_assumptions": true
+  },
+  "asset_span_precheck": {
+    "schema": "retained-boundary-preflight/v1",
+    "revision": "55a9044ac31a27cf5adbc0555139a65dbfcc8bfff7d6a46270b20fd9051e13b0",
+    "before_expensive_contexts": true,
+    "known_record_candidates": 33,
+    "new_header_contexts": 32,
+    "existing_header_contexts_avoided": 1,
+    "existing_exact_ascii_contexts_avoided": 26,
+    "new_ascii_contexts": 7,
+    "existing_command_binding_owner_preserved": true,
+    "existing_message_and_bulletin_records_preserved": true,
+    "null_lists_include_only_tested_terminator": true,
+    "counted_list_has_no_sentinel": true,
+    "shared_blank_counted_once": true,
+    "new_records": 37,
+    "physical_record_bytes": 216,
+    "bounded_ascii_bytes": 122,
+    "expected_unknown_bytes_reclassified": 38,
+    "no_asset_overlap": true,
+    "no_owner_overlap": true,
+    "no_code_overlap": true,
+    "no_new_code_roots": true,
+    "no_type_creation": true
+  },
+  "cheap_preflight_refusals": {
+    "header_owners_preserved": [
+      {
+        "name": "textGalNetTakeMeHome",
+        "readers": [
+          "accepted_direct_text_reader"
+        ],
+        "start": 201196,
+        "end": 201217,
+        "header_owners": [
+          {
+            "layout_id": "catalog-7f3c49297cf3441a95d05f8901d50538",
+            "name": "textGalNetTakeMeHome",
+            "start": 201196,
+            "end": 201200,
+            "bound": false
+          }
+        ],
+        "exact_ascii_body": true,
+        "existing_names": [
+          "textGalNetTakeMeHome"
+        ]
+      }
+    ],
+    "already_exact_ascii_spans_not_queued": [
+      {
+        "start": 195672,
+        "end": 195686
+      },
+      {
+        "start": 195990,
+        "end": 196002
+      },
+      {
+        "start": 196048,
+        "end": 196062
+      },
+      {
+        "start": 196066,
+        "end": 196089
+      },
+      {
+        "start": 196130,
+        "end": 196154
+      },
+      {
+        "start": 196158,
+        "end": 196182
+      },
+      {
+        "start": 196186,
+        "end": 196194
+      },
+      {
+        "start": 196198,
+        "end": 196228
+      },
+      {
+        "start": 196232,
+        "end": 196248
+      },
+      {
+        "start": 196252,
+        "end": 196261
+      },
+      {
+        "start": 196298,
+        "end": 196320
+      },
+      {
+        "start": 196324,
+        "end": 196346
+      },
+      {
+        "start": 196350,
+        "end": 196381
+      },
+      {
+        "start": 196386,
+        "end": 196417
+      },
+      {
+        "start": 196422,
+        "end": 196449
+      },
+      {
+        "start": 196454,
+        "end": 196477
+      },
+      {
+        "start": 196494,
+        "end": 196513
+      },
+      {
+        "start": 196590,
+        "end": 196612
+      },
+      {
+        "start": 196616,
+        "end": 196640
+      },
+      {
+        "start": 196644,
+        "end": 196668
+      },
+      {
+        "start": 199260,
+        "end": 199281
+      },
+      {
+        "start": 201200,
+        "end": 201217
+      },
+      {
+        "start": 201366,
+        "end": 201392
+      },
+      {
+        "start": 202274,
+        "end": 202279
+      },
+      {
+        "start": 202284,
+        "end": 202313
+      },
+      {
+        "start": 202380,
+        "end": 202407
+      }
+    ],
+    "physical_spare_nulls_not_queued": [
+      {
+        "start": 196122,
+        "end": 196126
+      },
+      {
+        "start": 196290,
+        "end": 196294
+      }
+    ],
+    "note": "These are retained-fact exclusions, not failed target edits or native authoring retries."
+  },
+  "inspection_consolidation": {
+    "schema": "scoped-catalog-collection/v1",
+    "frozen_action_candidates": 51,
+    "unique_requests": 51,
+    "actual_context_reuses": 0,
+    "row_kinds": "Label-element contexts for renames; instruction contexts for comments; data ranges for header bindings. No kind conversion.",
+    "discovery_server_requests": 0,
+    "retained_authoritative_discovery": true,
+    "identical_requests_repeated": false,
+    "actual_completed_context_requests": 51,
+    "used_context_requests": 51,
+    "unused_returned_contexts": [],
+    "unchanged_header_and_ascii_facts_filtered_before_catalog": true,
+    "retained_boundaries_checked_before_queue": true,
+    "one_context_added_for_source_proved_contact_cache_exit_before_freeze": true
+  },
+  "normal_inspections": [
+    {
+      "key": "header-2fc54",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 195668,
+        "row_kind": "data",
+        "end_offset": 195672
+      },
+      "seconds": 17.36434074299177,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.929920684546232e-07,
+          "authentication_seconds": 14.66624813299859,
+          "identity_seconds": 0.05314259399892762
+        }
+      ]
+    },
+    {
+      "key": "header-2fd92",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 195986,
+        "row_kind": "data",
+        "end_offset": 195990
+      },
+      "seconds": 15.661493457009783,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.909831427037716e-07,
+          "authentication_seconds": 14.269410597975366,
+          "identity_seconds": 0.05950230298913084
+        }
+      ]
+    },
+    {
+      "key": "header-2fdcc",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196044,
+        "row_kind": "data",
+        "end_offset": 196048
+      },
+      "seconds": 15.500049747992307,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0100193321704865e-06,
+          "authentication_seconds": 14.04919861900271,
+          "identity_seconds": 0.05338072101585567
+        }
+      ]
+    },
+    {
+      "key": "header-2fdde",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196062,
+        "row_kind": "data",
+        "end_offset": 196066
+      },
+      "seconds": 16.739892771001905,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.280039764940739e-07,
+          "authentication_seconds": 15.250712187000317,
+          "identity_seconds": 0.08845784000004642
+        }
+      ]
+    },
+    {
+      "key": "header-2fe1e",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196126,
+        "row_kind": "data",
+        "end_offset": 196130
+      },
+      "seconds": 16.435803352011135,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.4840043149888515e-06,
+          "authentication_seconds": 15.230196730990428,
+          "identity_seconds": 0.07219267199980095
+        }
+      ]
+    },
+    {
+      "key": "header-2fe3a",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196154,
+        "row_kind": "data",
+        "end_offset": 196158
+      },
+      "seconds": 15.520186773006571,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.599890861660242e-07,
+          "authentication_seconds": 14.450542275997577,
+          "identity_seconds": 0.05260578900924884
+        }
+      ]
+    },
+    {
+      "key": "header-2fe56",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196182,
+        "row_kind": "data",
+        "end_offset": 196186
+      },
+      "seconds": 16.28950789498049,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0629883036017418e-06,
+          "authentication_seconds": 15.2551619670121,
+          "identity_seconds": 0.058938011003192514
+        }
+      ]
+    },
+    {
+      "key": "header-2fe62",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196194,
+        "row_kind": "data",
+        "end_offset": 196198
+      },
+      "seconds": 15.939398871996673,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.530041668564081e-07,
+          "authentication_seconds": 14.751923428004375,
+          "identity_seconds": 0.06398477900074795
+        }
+      ]
+    },
+    {
+      "key": "header-2fe84",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196228,
+        "row_kind": "data",
+        "end_offset": 196232
+      },
+      "seconds": 15.760044226015452,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0880175977945328e-06,
+          "authentication_seconds": 14.534107843996026,
+          "identity_seconds": 0.053593207005178556
+        }
+      ]
+    },
+    {
+      "key": "header-2fe98",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196248,
+        "row_kind": "data",
+        "end_offset": 196252
+      },
+      "seconds": 15.848513683013152,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.081993104889989e-06,
+          "authentication_seconds": 14.283321205992252,
+          "identity_seconds": 0.05705027197836898
+        }
+      ]
+    },
+    {
+      "key": "header-2fec6",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196294,
+        "row_kind": "data",
+        "end_offset": 196298
+      },
+      "seconds": 14.43251071398845,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.650225259363651e-07,
+          "authentication_seconds": 13.274289163993672,
+          "identity_seconds": 0.04965376600739546
+        }
+      ]
+    },
+    {
+      "key": "header-2fee0",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196320,
+        "row_kind": "data",
+        "end_offset": 196324
+      },
+      "seconds": 15.10870842100121,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0959920473396778e-06,
+          "authentication_seconds": 13.917758744995808,
+          "identity_seconds": 0.05297299398807809
+        }
+      ]
+    },
+    {
+      "key": "header-2fefa",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196346,
+        "row_kind": "data",
+        "end_offset": 196350
+      },
+      "seconds": 16.11187907899148,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.989889804273844e-07,
+          "authentication_seconds": 14.983081786020193,
+          "identity_seconds": 0.054723156994441524
+        }
+      ]
+    },
+    {
+      "key": "header-2ff1e",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196382,
+        "row_kind": "data",
+        "end_offset": 196386
+      },
+      "seconds": 14.058331043022918,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0039948392659426e-06,
+          "authentication_seconds": 12.944885316013824,
+          "identity_seconds": 0.06174804701004177
+        }
+      ]
+    },
+    {
+      "key": "header-2ff42",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196418,
+        "row_kind": "data",
+        "end_offset": 196422
+      },
+      "seconds": 13.790141578007024,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.259965736418962e-07,
+          "authentication_seconds": 12.733946986991214,
+          "identity_seconds": 0.05765535598038696
+        }
+      ]
+    },
+    {
+      "key": "header-2ff62",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196450,
+        "row_kind": "data",
+        "end_offset": 196454
+      },
+      "seconds": 13.884603376995074,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.3569951988756657e-06,
+          "authentication_seconds": 12.876201037986903,
+          "identity_seconds": 0.050453445001039654
+        }
+      ]
+    },
+    {
+      "key": "header-2ff8a",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196490,
+        "row_kind": "data",
+        "end_offset": 196494
+      },
+      "seconds": 15.047717124980409,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0129879228770733e-06,
+          "authentication_seconds": 13.867316788004246,
+          "identity_seconds": 0.05152702800114639
+        }
+      ]
+    },
+    {
+      "key": "header-2ffd2",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196562,
+        "row_kind": "data",
+        "end_offset": 196566
+      },
+      "seconds": 14.40344218100654,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0179937817156315e-06,
+          "authentication_seconds": 13.163448933017207,
+          "identity_seconds": 0.05030615901341662
+        }
+      ]
+    },
+    {
+      "key": "header-2ffea",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196586,
+        "row_kind": "data",
+        "end_offset": 196590
+      },
+      "seconds": 14.744742957991548,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0759977158159018e-06,
+          "authentication_seconds": 13.531642316986108,
+          "identity_seconds": 0.05242314201314002
+        }
+      ]
+    },
+    {
+      "key": "header-30004",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196612,
+        "row_kind": "data",
+        "end_offset": 196616
+      },
+      "seconds": 15.38954482699046,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.080088835209608e-07,
+          "authentication_seconds": 14.185276850010268,
+          "identity_seconds": 0.053572757984511554
+        }
+      ]
+    },
+    {
+      "key": "header-30020",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196640,
+        "row_kind": "data",
+        "end_offset": 196644
+      },
+      "seconds": 14.52083105299971,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.380156941711903e-07,
+          "authentication_seconds": 13.282439244008856,
+          "identity_seconds": 0.05276758500258438
+        }
+      ]
+    },
+    {
+      "key": "header-3003c",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196668,
+        "row_kind": "data",
+        "end_offset": 196672
+      },
+      "seconds": 15.219525571010308,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.580092642456293e-07,
+          "authentication_seconds": 14.125941942009376,
+          "identity_seconds": 0.05606554797850549
+        }
+      ]
+    },
+    {
+      "key": "header-30054",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196692,
+        "row_kind": "data",
+        "end_offset": 196696
+      },
+      "seconds": 14.620329248980852,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.1890078894793987e-06,
+          "authentication_seconds": 13.561071815987816,
+          "identity_seconds": 0.05168413699720986
+        }
+      ]
+    },
+    {
+      "key": "header-30a58",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 199256,
+        "row_kind": "data",
+        "end_offset": 199260
+      },
+      "seconds": 14.29376321498421,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.750059012323618e-07,
+          "authentication_seconds": 13.228368336014682,
+          "identity_seconds": 0.05072432997985743
+        }
+      ]
+    },
+    {
+      "key": "header-30a72",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 199282,
+        "row_kind": "data",
+        "end_offset": 199286
+      },
+      "seconds": 13.968050385999959,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 5.819892976433039e-07,
+          "authentication_seconds": 12.904225050006062,
+          "identity_seconds": 0.04892375899362378
+        }
+      ]
+    },
+    {
+      "key": "header-3123a",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 201274,
+        "row_kind": "data",
+        "end_offset": 201278
+      },
+      "seconds": 14.255359683011193,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0849907994270325e-06,
+          "authentication_seconds": 13.140364466002211,
+          "identity_seconds": 0.050900000002002344
+        }
+      ]
+    },
+    {
+      "key": "header-3124c",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 201292,
+        "row_kind": "data",
+        "end_offset": 201296
+      },
+      "seconds": 14.1608443739824,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.530041668564081e-07,
+          "authentication_seconds": 13.09929692701553,
+          "identity_seconds": 0.04870963899884373
+        }
+      ]
+    },
+    {
+      "key": "header-31292",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 201362,
+        "row_kind": "data",
+        "end_offset": 201366
+      },
+      "seconds": 14.52744072600035,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.1489901226013899e-06,
+          "authentication_seconds": 13.441833018994657,
+          "identity_seconds": 0.04976752898073755
+        }
+      ]
+    },
+    {
+      "key": "header-3133e",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 201534,
+        "row_kind": "data",
+        "end_offset": 201538
+      },
+      "seconds": 14.150639960018452,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.530041668564081e-07,
+          "authentication_seconds": 13.013021036982536,
+          "identity_seconds": 0.04997931100660935
+        }
+      ]
+    },
+    {
+      "key": "header-3161e",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 202270,
+        "row_kind": "data",
+        "end_offset": 202274
+      },
+      "seconds": 14.276238125021337,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.459909051656723e-07,
+          "authentication_seconds": 13.219054007000523,
+          "identity_seconds": 0.051426139019895345
+        }
+      ]
+    },
+    {
+      "key": "header-31628",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 202280,
+        "row_kind": "data",
+        "end_offset": 202284
+      },
+      "seconds": 14.163245224015554,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.630151230841875e-07,
+          "authentication_seconds": 13.154247396014398,
+          "identity_seconds": 0.04866097497870214
+        }
+      ]
+    },
+    {
+      "key": "header-31688",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 202376,
+        "row_kind": "data",
+        "end_offset": 202380
+      },
+      "seconds": 16.27428961498663,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.409835234284401e-07,
+          "authentication_seconds": 15.124054518993944,
+          "identity_seconds": 0.05478881500312127
+        }
+      ]
+    },
+    {
+      "key": "list-2fdfa",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196090,
+        "row_kind": "data",
+        "end_offset": 196122
+      },
+      "seconds": 20.05002280700137,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0139774531126022e-06,
+          "authentication_seconds": 18.337111623986857,
+          "identity_seconds": 0.050383522000629455
+        }
+      ]
+    },
+    {
+      "key": "list-2fea6",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196262,
+        "row_kind": "data",
+        "end_offset": 196290
+      },
+      "seconds": 15.298575992987026,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.189817890524864e-07,
+          "authentication_seconds": 14.155153506988427,
+          "identity_seconds": 0.049027166998712346
+        }
+      ]
+    },
+    {
+      "key": "list-2ffba",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196538,
+        "row_kind": "data",
+        "end_offset": 196562
+      },
+      "seconds": 13.746228209987748,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.6650010365992785e-06,
+          "authentication_seconds": 12.743863843992585,
+          "identity_seconds": 0.048861768998904154
+        }
+      ]
+    },
+    {
+      "key": "cell-31278",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 201336,
+        "row_kind": "data",
+        "end_offset": 201338
+      },
+      "seconds": 13.992285374988569,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0920048225671053e-06,
+          "authentication_seconds": 13.009657216985943,
+          "identity_seconds": 0.04908508001244627
+        }
+      ]
+    },
+    {
+      "key": "cell-4eb06",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 322310,
+        "row_kind": "data",
+        "end_offset": 322312
+      },
+      "seconds": 13.918011103000026,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.580107871443033e-07,
+          "authentication_seconds": 12.919377934013028,
+          "identity_seconds": 0.05004276099498384
+        }
+      ]
+    },
+    {
+      "key": "text-2ffd6",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196566,
+        "row_kind": "data",
+        "end_offset": 196585
+      },
+      "seconds": 14.110615074983798,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.860079105943441e-07,
+          "authentication_seconds": 12.959467690001475,
+          "identity_seconds": 0.08122292699408717
+        }
+      ]
+    },
+    {
+      "key": "text-30040",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196672,
+        "row_kind": "data",
+        "end_offset": 196691
+      },
+      "seconds": 13.965544468985172,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.929928299039602e-07,
+          "authentication_seconds": 12.858215865999227,
+          "identity_seconds": 0.05043251600000076
+        }
+      ]
+    },
+    {
+      "key": "text-30058",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196696,
+        "row_kind": "data",
+        "end_offset": 196706
+      },
+      "seconds": 13.75679541498539,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.530034054070711e-07,
+          "authentication_seconds": 12.790655374003109,
+          "identity_seconds": 0.049081275006756186
+        }
+      ]
+    },
+    {
+      "key": "text-30a76",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 199286,
+        "row_kind": "data",
+        "end_offset": 199311
+      },
+      "seconds": 14.267444614000851,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.1450028978288174e-06,
+          "authentication_seconds": 13.097420839010738,
+          "identity_seconds": 0.048343247995944694
+        }
+      ]
+    },
+    {
+      "key": "text-3123e",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 201278,
+        "row_kind": "data",
+        "end_offset": 201291
+      },
+      "seconds": 13.880046903999755,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.46019247546792e-07,
+          "authentication_seconds": 12.856393813010072,
+          "identity_seconds": 0.04920874899835326
+        }
+      ]
+    },
+    {
+      "key": "text-31250",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 201296,
+        "row_kind": "data",
+        "end_offset": 201315
+      },
+      "seconds": 13.289912321983138,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.6650010365992785e-06,
+          "authentication_seconds": 12.34969531200477,
+          "identity_seconds": 0.048708757996791974
+        }
+      ]
+    },
+    {
+      "key": "text-31342",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 201538,
+        "row_kind": "data",
+        "end_offset": 201555
+      },
+      "seconds": 13.86695866700029,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.550130926072598e-07,
+          "authentication_seconds": 12.876842894998845,
+          "identity_seconds": 0.048924670001724735
+        }
+      ]
+    },
+    {
+      "key": "contract-0",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 195392,
+        "row_kind": "instruction"
+      },
+      "seconds": 13.43181411898695,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.8001176007092e-07,
+          "authentication_seconds": 12.54210533798323,
+          "identity_seconds": 0.04784862100495957
+        }
+      ]
+    },
+    {
+      "key": "contract-1",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 195438,
+        "row_kind": "instruction"
+      },
+      "seconds": 13.77675182899111,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.420021574944258e-07,
+          "authentication_seconds": 12.887116121011786,
+          "identity_seconds": 0.04879174800589681
+        }
+      ]
+    },
+    {
+      "key": "contract-2",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 196514,
+        "row_kind": "instruction"
+      },
+      "seconds": 13.57632711000042,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.250055205076933e-07,
+          "authentication_seconds": 12.702328487008344,
+          "identity_seconds": 0.04947372601600364
+        }
+      ]
+    },
+    {
+      "key": "contract-3",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 195794,
+        "row_kind": "instruction"
+      },
+      "seconds": 13.66290502200718,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 4.411995178088546e-06,
+          "authentication_seconds": 12.679416700004367,
+          "identity_seconds": 0.049946724000619724
+        }
+      ]
+    },
+    {
+      "key": "contract-4",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 201064,
+        "row_kind": "instruction"
+      },
+      "seconds": 13.947123977995943,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0390067473053932e-06,
+          "authentication_seconds": 13.068728998012375,
+          "identity_seconds": 0.049270037008682266
+        }
+      ]
+    },
+    {
+      "key": "contract-5",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 201218,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.38137373200152,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.039940778166056e-07,
+          "authentication_seconds": 13.185710350982845,
+          "identity_seconds": 0.04818639799486846
+        }
+      ]
+    },
+    {
+      "key": "contract-6",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 183568,
+        "row_kind": "instruction"
+      },
+      "seconds": 15.013756817003014,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.87986971065402e-07,
+          "authentication_seconds": 14.002153568988433,
+          "identity_seconds": 0.049625753017608076
+        }
+      ]
+    }
+  ],
+  "authentication_span_review": {
+    "schema": "member-inspection-auth-span-review/v1",
+    "source_commit": "5c9c607b670ba1f26fe29ae81454587be810c740",
+    "files": [
+      {
+        "path": "amiga_reversing/disasm/disk_set_state.py",
+        "sha256": "e233422b88a4c527b9c2da575f78a5d7c424303d85566a829cb9688e4eae14c6"
+      },
+      {
+        "path": "amiga_reversing/disasm/disk_set.py",
+        "sha256": "105c2bdd6ade4c5f06e24f76441f5b33b47cb7cfc8d22eea67275a02fc0923d0"
+      },
+      {
+        "path": "amiga_reversing/disasm/effective_metadata.py",
+        "sha256": "5014da7ccb3fd21fe6fbc3d5dd842a1cb40ed066fcd0c54bce8e1bb21f233247"
+      },
+      {
+        "path": "amiga_reversing/disasm/disk_member_artifacts.py",
+        "sha256": "eac833236d4fad8744fa72c35cd60445a231532663896bde91f38ed3c402daad"
+      }
+    ],
+    "existing_timer": "disk_set_state._artifact starts authentication_seconds before _input_values and stops after _analysis_input; prepare_member_artifact measures key identity and native construction separately.",
+    "repeated_checks_per_member_inspect": [
+      "analysis_values authenticates supplied full-owner member bytes.",
+      "_verify_snapshot_values loads the manual projection and decision journal, constructs effective metadata, and compares it with the retained metadata snapshot.",
+      "effective_metadata_text calls _effective_metadata_with_manual_projection, which calls load_manual_projection again with stronger_metadata.",
+      "_analysis_input compares the private content-addressed member file against authenticated owner bytes and constructs the exact member address/source context.",
+      "Resident artifact-key identity is checked after authentication; a reuse hit does not skip preceding checks."
+    ],
+    "limits": [
+      "The existing authentication span does not separately time hashing, journal replay and effective projection.",
+      "The two projection calls use different metadata inputs; code overlap alone does not prove redundant identical work.",
+      "No cache, invalidation change, benchmark or extra native preparation was added."
+    ],
+    "workflow_change": "Filter already represented exact headers and ASCII spans using pinned retained facts before requesting fresh authoring contexts.",
+    "cheap_preflight": [
+      "Native metadata comment codec refused two overlength comment drafts before any context request or target mutation; shortened and revalidated."
+    ],
+    "private_utility_retries": {
+      "count": 3,
+      "scope": "local read-only evidence helper import/name collisions; no server or native reconstruction retry",
+      "expensive_preparation_repeated": false
+    },
+    "future_measurement_boundary": "If another real pass warrants it, partition the existing authentication span into fresh member authentication, plain manual/decision replay and stronger effective-metadata reconstruction before deciding whether anything is safely reusable."
+  }
+}
