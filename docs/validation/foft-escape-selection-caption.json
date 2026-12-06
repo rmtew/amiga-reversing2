@@ -1,0 +1,1353 @@
+{
+  "schema": "foft-escape-selection-caption/v1",
+  "prior_analysis_commit": "9066370e567a5c51920cc3f8462134ff8edfd566",
+  "prior_export_commit": "aaf1db84de3ac2ad4f4bf106cc1515c7562c4554",
+  "prior_revision": "a66e0a20c1a985837a7e25045e387510c970508b5118c737b8e78e21846061af",
+  "revision": "afa6f0f937f626e157aa8ce8d4d72bf50617b8dd1554c13a35c25e396364040b",
+  "source_review": {
+    "prior_revision": "a66e0a20c1a985837a7e25045e387510c970508b5118c737b8e78e21846061af",
+    "revision": "afa6f0f937f626e157aa8ce8d4d72bf50617b8dd1554c13a35c25e396364040b",
+    "source_package_sha256": "cc18662b280ab05fce2f36212ae4828668b117e93584e92af523b4528f7b926d",
+    "main_source_sha256": "f40c7c6abfd7bac5c0fc301dd9f9da376f6c5d459aa7402d722e9092a35b9727",
+    "checked_applies": 1,
+    "full_native_transactions": 1,
+    "checked_comment_corrections": 0,
+    "target_mutation_retries": 0,
+    "failed_authoring_attempts": 0,
+    "journal_actions": 40,
+    "new_code_roots": 0,
+    "accepted_instruction_count": 32077,
+    "opcode_sequence_unchanged": true,
+    "prior_types_and_unrelated_layouts_preserved": true,
+    "existing_owners_retyped_only_at": [
+      4158,
+      4178,
+      4206,
+      4238,
+      4292,
+      4312,
+      4332,
+      4352,
+      4372,
+      4936
+    ],
+    "prior_comments_alias_storage_representations_and_journal_prefixes_preserved": true,
+    "quoted_text_preserved": true,
+    "boot_music_sources_unchanged": true,
+    "all_37_assets_unchanged": true,
+    "record_bindings": 15,
+    "physical_record_bytes": 328,
+    "records": 160,
+    "new_types": 0,
+    "reused_types": 3,
+    "new_runtime_evidence": false,
+    "native_accepted_code_map_exact": true
+  },
+  "records": [
+    {
+      "owner": "hudEscapeHeaderGlyphOffsets",
+      "source_start": 4158,
+      "source_end": 4178,
+      "record_type": "FiveRowGlyphWordOffset",
+      "record_count": 10,
+      "record_stride": 2,
+      "command": "range.data_block.records.declare"
+    },
+    {
+      "owner": "hudEscapeState2GlyphOffsets",
+      "source_start": 4178,
+      "source_end": 4206,
+      "record_type": "FiveRowGlyphWordOffset",
+      "record_count": 14,
+      "record_stride": 2,
+      "command": "range.data_block.records.declare"
+    },
+    {
+      "owner": "hudEscapeFooterGlyphOffsets",
+      "source_start": 4206,
+      "source_end": 4238,
+      "record_type": "FiveRowGlyphWordOffset",
+      "record_count": 16,
+      "record_stride": 2,
+      "command": "range.data_block.records.declare"
+    },
+    {
+      "owner": "hudEscapeOtherStateGlyphOffsets",
+      "source_start": 4238,
+      "source_end": 4272,
+      "record_type": "FiveRowGlyphWordOffset",
+      "record_count": 17,
+      "record_stride": 2,
+      "command": "range.data_block.records.declare"
+    },
+    {
+      "owner": "hudEscapeChoice0GlyphOffsets",
+      "source_start": 4292,
+      "source_end": 4312,
+      "record_type": "FiveRowGlyphWordOffset",
+      "record_count": 10,
+      "record_stride": 2,
+      "command": "range.data_block.records.declare"
+    },
+    {
+      "owner": "hudEscapeChoice1GlyphOffsets",
+      "source_start": 4312,
+      "source_end": 4332,
+      "record_type": "FiveRowGlyphWordOffset",
+      "record_count": 10,
+      "record_stride": 2,
+      "command": "range.data_block.records.declare"
+    },
+    {
+      "owner": "hudEscapeChoice2GlyphOffsets",
+      "source_start": 4332,
+      "source_end": 4352,
+      "record_type": "FiveRowGlyphWordOffset",
+      "record_count": 10,
+      "record_stride": 2,
+      "command": "range.data_block.records.declare"
+    },
+    {
+      "owner": "hudEscapeChoice3GlyphOffsets",
+      "source_start": 4352,
+      "source_end": 4372,
+      "record_type": "FiveRowGlyphWordOffset",
+      "record_count": 10,
+      "record_stride": 2,
+      "command": "range.data_block.records.declare"
+    },
+    {
+      "owner": "hudEscapeChoice4GlyphOffsets",
+      "source_start": 4372,
+      "source_end": 4392,
+      "record_type": "FiveRowGlyphWordOffset",
+      "record_count": 10,
+      "record_stride": 2,
+      "command": "range.data_block.records.declare"
+    },
+    {
+      "owner": "escapeCaptionNotFittedGlyphOffsets",
+      "source_start": 4952,
+      "source_end": 4976,
+      "record_type": "FiveRowGlyphWordOffset",
+      "record_count": 12,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "escapeCaptionArmedGlyphOffsets",
+      "source_start": 4976,
+      "source_end": 5000,
+      "record_type": "FiveRowGlyphWordOffset",
+      "record_count": 12,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "escapeCaptionDisarmedGlyphOffsets",
+      "source_start": 5000,
+      "source_end": 5024,
+      "record_type": "FiveRowGlyphWordOffset",
+      "record_count": 12,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "escapeCaptionDamagedGlyphOffsets",
+      "source_start": 5024,
+      "source_end": 5048,
+      "record_type": "FiveRowGlyphWordOffset",
+      "record_count": 12,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "escapeSelectionCaptionPointers",
+      "source_start": 4936,
+      "source_end": 4952,
+      "record_type": "GlyphWordStreamAddressCell",
+      "record_count": 4,
+      "record_stride": 4,
+      "command": "range.data_block.records.declare"
+    },
+    {
+      "owner": "gEscapeSelectionCaptionCountdown",
+      "source_start": 4934,
+      "source_end": 4936,
+      "record_type": "WordValueCell",
+      "record_count": 1,
+      "record_stride": 2,
+      "command": "range.data_block.layout.create"
+    }
+  ],
+  "source_contracts": {
+    "revision": "a66e0a20c1a985837a7e25045e387510c970508b5118c737b8e78e21846061af",
+    "source_to_runtime_delta": 2048,
+    "glyph_rows": {
+      "hudEscapeHeaderGlyphOffsets": {
+        "source_start": 4158,
+        "source_end": 4178,
+        "word_count": 10,
+        "stride": 2,
+        "no_terminator_contract": true
+      },
+      "hudEscapeState2GlyphOffsets": {
+        "source_start": 4178,
+        "source_end": 4206,
+        "word_count": 14,
+        "stride": 2,
+        "no_terminator_contract": true
+      },
+      "hudEscapeFooterGlyphOffsets": {
+        "source_start": 4206,
+        "source_end": 4238,
+        "word_count": 16,
+        "stride": 2,
+        "no_terminator_contract": true
+      },
+      "hudEscapeOtherStateGlyphOffsets": {
+        "source_start": 4238,
+        "source_end": 4272,
+        "word_count": 17,
+        "stride": 2,
+        "no_terminator_contract": true
+      },
+      "hudEscapeChoice0GlyphOffsets": {
+        "source_start": 4292,
+        "source_end": 4312,
+        "word_count": 10,
+        "stride": 2,
+        "no_terminator_contract": true
+      },
+      "hudEscapeChoice1GlyphOffsets": {
+        "source_start": 4312,
+        "source_end": 4332,
+        "word_count": 10,
+        "stride": 2,
+        "no_terminator_contract": true
+      },
+      "hudEscapeChoice2GlyphOffsets": {
+        "source_start": 4332,
+        "source_end": 4352,
+        "word_count": 10,
+        "stride": 2,
+        "no_terminator_contract": true
+      },
+      "hudEscapeChoice3GlyphOffsets": {
+        "source_start": 4352,
+        "source_end": 4372,
+        "word_count": 10,
+        "stride": 2,
+        "no_terminator_contract": true
+      },
+      "hudEscapeChoice4GlyphOffsets": {
+        "source_start": 4372,
+        "source_end": 4392,
+        "word_count": 10,
+        "stride": 2,
+        "no_terminator_contract": true
+      },
+      "escapeCaptionNotFittedGlyphOffsets": {
+        "source_start": 4952,
+        "source_end": 4976,
+        "word_count": 12,
+        "stride": 2,
+        "no_terminator_contract": true
+      },
+      "escapeCaptionArmedGlyphOffsets": {
+        "source_start": 4976,
+        "source_end": 5000,
+        "word_count": 12,
+        "stride": 2,
+        "no_terminator_contract": true
+      },
+      "escapeCaptionDisarmedGlyphOffsets": {
+        "source_start": 5000,
+        "source_end": 5024,
+        "word_count": 12,
+        "stride": 2,
+        "no_terminator_contract": true
+      },
+      "escapeCaptionDamagedGlyphOffsets": {
+        "source_start": 5024,
+        "source_end": 5048,
+        "word_count": 12,
+        "stride": 2,
+        "no_terminator_contract": true
+      }
+    },
+    "source_entries": {
+      "CheckEscapePodLossTransition": 3658,
+      "CheckInSpaceNotifications": 3846,
+      "CheckEscapeStateNotice": 4002,
+      "DrawFiveRowGlyphRun": 108770,
+      "CacheModeAndUpdateEscapeIndicator": 48964,
+      "InstallPurchasedEscapePod": 207832,
+      "ResetGameStateFromTemplate": 78906,
+      "RunSystemStatusPanel": 114766
+    },
+    "lifecycle": [
+      "Image and reset template set live escape WORD2; entry setup also writes2",
+      "Foreground damage test writes3 if separate escape damage WORD is nonzero",
+      "Held cell3 reloads caption20 before state4 guard and writes2; held cell2 similarly writes1 and has later priority when reached",
+      "Held cell1 plus live state1 clears state0 before ship-loss call, performs two shared overlays and bank XORs, then writes4",
+      "Ordinary General Stores install accepts3/4, writes2 and clears separate damage WORD after the existing debit",
+      "Panel-outward return rearms separate status-notice countdown90",
+      "Notice gate0 skips CheckInSpaceNotifications, so countdowns measure qualifying calls, not VBlank time"
+    ],
+    "table_contracts": [
+      {
+        "owner": "hudEscapeStateGlyphPointers",
+        "cells": 5,
+        "index": "live WORD*4",
+        "preserved_existing_pointer_table": true
+      },
+      {
+        "owner": "escapeSelectionCaptionPointers",
+        "cells": 4,
+        "index": "(live WORD-1)<<2",
+        "glyph_count": 12,
+        "physical_caption_order": [
+          "state4",
+          "state1",
+          "state2",
+          "state3"
+        ]
+      },
+      {
+        "owner": "repairPanelEscapeStatusPointers",
+        "cells": 4,
+        "index": "live WORD*4",
+        "preserved_existing_record_binding": true
+      }
+    ],
+    "limits": [
+      "No global live-state bound or atomic snapshot is established",
+      "No natural runtime, IRQ/alias preservation or visible-result claim",
+      "Initial/reset store and later input/damage/install stores are distinct; cached escape-comparison WORD is not updated by its indicator reader",
+      "Nearby selection WORDs at source1340/1342/1344 retain their existing packing without a proved reader"
+    ]
+  },
+  "collision_preflight": {
+    "instructions_checked": 32077,
+    "hits": [],
+    "known_40028_packed_scalar_detected": true
+  },
+  "source_package_sha256": "cc18662b280ab05fce2f36212ae4828668b117e93584e92af523b4528f7b926d",
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "afa6f0f937f626e157aa8ce8d4d72bf50617b8dd1554c13a35c25e396364040b",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "code_start_offset": 0,
+        "entrypoint": 2048,
+        "load_address": 2048,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "cc18662b280ab05fce2f36212ae4828668b117e93584e92af523b4528f7b926d",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "6998642af199b6ff5ce2d282fb701ffb836ded935635d9557fd59c511c1d6622"
+  },
+  "member_builds": {
+    "main": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "boot": {
+      "kind": "independent_assembly",
+      "bytes": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "boot.s"
+    },
+    "music-5": {
+      "kind": "independent_assembly",
+      "bytes": 29578,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "music-5.s"
+    },
+    "music-9": {
+      "kind": "assembled_owner_slice",
+      "owner": "main",
+      "offset": 358400,
+      "bytes": 50000,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+      "separate_analysis_owner": false
+    }
+  },
+  "regeneration": {
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "metadata_sha256": "3d0a3b3232224209885d79155b1c84e4ba5faa5015fa16bd917c097cac945150",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "metadata_sha256": "a24546cfd9112e0eedb002ba43b9aa59ccaa73c44515b3025ab2d81bb7ae4b57",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    }
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287
+      }
+    }
+  },
+  "progress": {
+    "members": {
+      "boot": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 763,
+            "after": 763,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 133,
+            "after": 133,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 32,
+            "after": 32,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 14,
+            "after": 14,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 1717,
+            "after": 1717,
+            "delta": 0
+          }
+        }
+      },
+      "main": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 187,
+            "after": 187,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 3294,
+            "after": 3294,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 7525,
+            "after": 7525,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 16,
+            "after": 16,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 1238,
+            "after": 1224,
+            "delta": -14
+          },
+          "typed.resolved": {
+            "before": 7517,
+            "after": 7517,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 273,
+            "after": 274,
+            "delta": 1
+          },
+          "supported_record_layout_bytes": {
+            "before": 59793,
+            "after": 60121,
+            "delta": 328
+          }
+        }
+      },
+      "music-5": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 12,
+            "after": 12,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 623,
+            "after": 623,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 148,
+            "after": 148,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 56,
+            "after": 56,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 218,
+            "after": 218,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 2628,
+            "after": 2628,
+            "delta": 0
+          }
+        }
+      }
+    }
+  },
+  "timing": {
+    "collection_wall_seconds": 921.1817457675934,
+    "recorded_inspections_seconds": 559.4587197279907,
+    "recorded_inspections": 36,
+    "checked_apply_wall_seconds": 700.7961989240139,
+    "action_preflight_seconds": 26.736551576992497,
+    "changed_projection_seconds": 583.3006865119969,
+    "candidate_assembly_seconds": 1.5736905010126065,
+    "pre_edit_preparation_reused": true,
+    "pre_edit_preparation_seconds": 8.129863999783993e-07,
+    "candidate_native_control_discovery_cpu_seconds": 340.696875,
+    "candidate_native_control_read_proof_cpu_seconds": 333.176872,
+    "candidate_native_control_read_proof_passes": 3,
+    "candidate_render_cpu_seconds": 43.067518,
+    "independent_final_gate_seconds": 652.3337480770133,
+    "retained_report_and_git_history_seconds": 5.695165143988561,
+    "target_mutation_retries": 0,
+    "no_native_benchmark": true,
+    "no_conclusion_of_identical_proof_pass_inputs": true,
+    "nested_cpu_counters_not_additive_wall_partitions": true
+  },
+  "read_only_verifier_overlap": {
+    "revision": "afa6f0f937f626e157aa8ce8d4d72bf50617b8dd1554c13a35c25e396364040b",
+    "gate_started_unix": 1796526500.3415987,
+    "query_started_unix": 1796526511.0851805,
+    "query_finished_unix": 1796526526.5498521,
+    "query_overlap_seconds": 15.464671611785889,
+    "operation": "inspect",
+    "input_mode": "member",
+    "full_native_inspect": true,
+    "query_completed_before_gate": true,
+    "no_stock_mutation": true,
+    "no_extra_projection_or_verify": true,
+    "advanced": [
+      "The repair/status panel enters through ordinary request gating, independently of the escape caption countdowns",
+      "Its direct code reloads escape state, shifts by two and indexes the distinct four-cell pointer table; the nearby mask/plane clearing is not a selector clamp",
+      "The five-cell notice table and the state-minus-one caption table do not provide a caller proof for this reader"
+    ],
+    "remaining": "A caller-scoped live state premise for the repair reader remains open; retain the four-cell physical bound without manufacturing a runtime or global domain proof"
+  },
+  "known_baseline_failures_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join",
+    "facts_v2_copied_range_base_keeps_data_before_internal_entry"
+  ],
+  "remaining": [
+    "Physical pointer-table bounds do not prove a global live escape-state domain",
+    "Reset, key polling, damage, installation and post-loss state stores remain separate non-atomic phases",
+    "The repair reader keeps four physical cells; the notice reader has five and the selection caption subtracts one",
+    "Three neighboring selection WORDs remain unassigned without recognized readers",
+    "Runtime glyph visibility and broad IRQ/alias preservation are not established",
+    "One additional indexed_dynamic obligation at Main source $11D6 is the A5 LONG lookup through the newly typed four-cell selection-caption table at $1348; no global live-state bound was forced."
+  ],
+  "no_emulator_or_malformed_input_or_gameplay_patch": true,
+  "all_37_assets_unchanged": true,
+  "no_standalone_analysis_markdown": true,
+  "pinned_owner_verification": {
+    "scope": "exact_current_owner_snapshot",
+    "current_subject_checked": true,
+    "revision": "afa6f0f937f626e157aa8ce8d4d72bf50617b8dd1554c13a35c25e396364040b",
+    "source_package_sha256": "cc18662b280ab05fce2f36212ae4828668b117e93584e92af523b4528f7b926d",
+    "pin_sha256": "23ea76bf3f34c3e0f88c859f6838a9a8f8ce99f71c920c9ff307f519cdbd7fb3",
+    "initial_stock_lock_seconds": 1.7452057170157786,
+    "final_stock_lock_seconds": 0.5805947810004,
+    "stock_receipt_installed": false,
+    "draft_promotion": false
+  },
+  "typed_obligation_delta": {
+    "added": [
+      {
+        "access": "memory_read",
+        "access_size": 4,
+        "base_register": "A5",
+        "classification": "indexed_dynamic",
+        "classification_id": 4,
+        "container_candidate_count": 0,
+        "container_field_expr": null,
+        "container_struct_name": null,
+        "displacement": 0,
+        "offset": 4566,
+        "operand_index": 0,
+        "refined_struct_name": null,
+        "refinement_applied": 0,
+        "root_struct_name": "GlyphWordStreamAddressCell",
+        "struct_size": 4,
+        "type_provenance_kind": "static_data",
+        "type_provenance_kind_id": 12,
+        "type_provenance_offset": 4936,
+        "type_provenance_section": 0
+      }
+    ],
+    "removed": []
+  },
+  "early_rejection_reuse_trial": {
+    "existing_boundary": [
+      "apply_member_change"
+    ],
+    "exception_call_path": [
+      "test_source_local_owner_rejection_boundary",
+      "call",
+      "execute",
+      "execute_owner",
+      "_execute_owner",
+      "edit_member",
+      "_edit_member_entries",
+      "staged",
+      "_apply_member_change",
+      "append",
+      "append_manual_actions",
+      "_validate_candidate_equate_capacity",
+      "effective_target_metadata",
+      "_effective_metadata_with_manual_projection",
+      "_apply_manual_seed_projection",
+      "_manual_label_to_code_label",
+      "_scoped_manual_label_name"
+    ],
+    "accepted_target_unchanged": true,
+    "borrowed_preimage_invalidated": true,
+    "preparation_builds_at_rejection": 1,
+    "corrected_retry_reused": false,
+    "correction_member_exact": true,
+    "conclusion": "Refusal occurs in staged append_manual_actions -> _validate_candidate_equate_capacity -> effective_target_metadata -> _scoped_manual_label_name, before atomic_append_history and native candidate projection. The private clone already exists and preimage was released. A pure, complete batch-aware preflight must be demonstrated before retaining this preparation; do not preserve staged or assembly failures by an exception-message catch.",
+    "journal_write_reached": false,
+    "private_clone_created_before_rejection": true,
+    "native_candidate_projection_reached": false,
+    "production_change": false,
+    "next_guard": "Reuse the canonical prepared-label batch resolver before release, preserving same-batch authored source owners and provenance; keep fresh identity checks and final staged validation. No production cache/cleanup change in this pass.",
+    "fixture_result": "1 passed with existing native backend; initial harness invocation lacked AMIGA_C_BACKEND_DLL_ROOT and was corrected before the measured test"
+  },
+  "cheap_preflight_context_corrections": [
+    {
+      "key": "pointers-hudEscapeStateGlyphPointers",
+      "reason": "Existing exact ABS32 five-cell pointer_table is already represented; normal record validator deliberately forbids a second record contract over it. Preserve existing contract and all five targets.",
+      "no_target_retry": true
+    }
+  ],
+  "source_global_namespace_precheck": {
+    "revision": "a66e0a20c1a985837a7e25045e387510c970508b5118c737b8e78e21846061af",
+    "pinned_main_sha256": "550c88ef381d479c25e64e9e9b069ee4ec79c3bf8ca3a4efa6dcb801e3a875b5",
+    "all_15_new_global_names_absent_in_pinned_listing": true,
+    "no_local_labels_authored": true,
+    "native_catalog_contexts_used": true
+  },
+  "asset_span_precheck": {
+    "revision": "a66e0a20c1a985837a7e25045e387510c970508b5118c737b8e78e21846061af",
+    "retained_assets": 37,
+    "binding_count": 15,
+    "binding_bytes": 328,
+    "overlaps": [],
+    "source_policy_unchanged": true,
+    "existing_scalar_owners_untouched": true,
+    "existing_five_cell_pointer_table_preserved": true,
+    "no_new_local_labels_without_source_owner": true,
+    "neighbor_selection_words_unassigned_without_readers": [
+      4928,
+      4930,
+      4932
+    ]
+  },
+  "normal_inspections": [
+    {
+      "key": "glyph-hudEscapeHeaderGlyphOffsets",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4158,
+        "end_offset": 4178,
+        "row_kind": "data"
+      },
+      "seconds": 16.12163804800366,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.459901437163353e-07
+        }
+      ]
+    },
+    {
+      "key": "glyph-hudEscapeState2GlyphOffsets",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4178,
+        "end_offset": 4206,
+        "row_kind": "data"
+      },
+      "seconds": 14.739211675012484,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.179914973676205e-07
+        }
+      ]
+    },
+    {
+      "key": "glyph-hudEscapeFooterGlyphOffsets",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4206,
+        "end_offset": 4238,
+        "row_kind": "data"
+      },
+      "seconds": 15.022087132005254,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.994697959162295e-05
+        }
+      ]
+    },
+    {
+      "key": "glyph-hudEscapeOtherStateGlyphOffsets",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4238,
+        "end_offset": 4272,
+        "row_kind": "data"
+      },
+      "seconds": 18.081898025004193,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.600174285471439e-07
+        }
+      ]
+    },
+    {
+      "key": "glyph-hudEscapeChoice0GlyphOffsets",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4292,
+        "end_offset": 4312,
+        "row_kind": "data"
+      },
+      "seconds": 18.339790311001707,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0509975254535675e-06
+        }
+      ]
+    },
+    {
+      "key": "glyph-hudEscapeChoice1GlyphOffsets",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4312,
+        "end_offset": 4332,
+        "row_kind": "data"
+      },
+      "seconds": 19.414143464004155,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.059999577701092e-07
+        }
+      ]
+    },
+    {
+      "key": "glyph-hudEscapeChoice2GlyphOffsets",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4332,
+        "end_offset": 4352,
+        "row_kind": "data"
+      },
+      "seconds": 20.358911673014518,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.1289957910776138e-06
+        }
+      ]
+    },
+    {
+      "key": "glyph-hudEscapeChoice3GlyphOffsets",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4352,
+        "end_offset": 4372,
+        "row_kind": "data"
+      },
+      "seconds": 16.66206107501057,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.100170478224754e-07
+        }
+      ]
+    },
+    {
+      "key": "glyph-hudEscapeChoice4GlyphOffsets",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4372,
+        "end_offset": 4392,
+        "row_kind": "data"
+      },
+      "seconds": 14.93252604699228,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.330090738832951e-07
+        }
+      ]
+    },
+    {
+      "key": "glyph-escapeCaptionNotFittedGlyphOffsets",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4952,
+        "end_offset": 4976,
+        "row_kind": "data"
+      },
+      "seconds": 15.557598487997893,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.5760015230625868e-06
+        }
+      ]
+    },
+    {
+      "key": "glyph-escapeCaptionArmedGlyphOffsets",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4976,
+        "end_offset": 5000,
+        "row_kind": "data"
+      },
+      "seconds": 14.43386737597757,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.047999830916524e-06
+        }
+      ]
+    },
+    {
+      "key": "glyph-escapeCaptionDisarmedGlyphOffsets",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 5000,
+        "end_offset": 5024,
+        "row_kind": "data"
+      },
+      "seconds": 17.121458808978787,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0030053090304136e-06
+        }
+      ]
+    },
+    {
+      "key": "glyph-escapeCaptionDamagedGlyphOffsets",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 5024,
+        "end_offset": 5048,
+        "row_kind": "data"
+      },
+      "seconds": 16.418428121018223,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.569898687303066e-07
+        }
+      ]
+    },
+    {
+      "key": "pointers-escapeSelectionCaptionPointers",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4936,
+        "end_offset": 4952,
+        "row_kind": "data"
+      },
+      "seconds": 15.636464871990029,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0220101103186607e-06
+        }
+      ]
+    },
+    {
+      "key": "pointers-hudEscapeStateGlyphPointers",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4272,
+        "end_offset": 4292,
+        "row_kind": "data"
+      },
+      "seconds": 16.205944143002853,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.8179998733103275e-06
+        }
+      ]
+    },
+    {
+      "key": "selection-countdown",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4934,
+        "end_offset": 4936,
+        "row_kind": "data"
+      },
+      "seconds": 15.517545272014104,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0299845598638058e-06
+        }
+      ]
+    },
+    {
+      "key": "selection-keys",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 3276,
+        "row_kind": "instruction"
+      },
+      "seconds": 15.470964752021246,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.729992598295212e-07
+        }
+      ]
+    },
+    {
+      "key": "selection-caption",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4538,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.853737839992391,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0629883036017418e-06
+        }
+      ]
+    },
+    {
+      "key": "state-notice",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4002,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.618149202986388,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.160131983458996e-07
+        }
+      ]
+    },
+    {
+      "key": "caption-storage",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4934,
+        "row_kind": "data"
+      },
+      "seconds": 13.841158547991654,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.390044629573822e-07
+        }
+      ]
+    },
+    {
+      "key": "repair-state-reader",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 117504,
+        "row_kind": "data"
+      },
+      "seconds": 16.083508087001974,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.1649972293525934e-06
+        }
+      ]
+    },
+    {
+      "key": "name-escapeCaptionNotFittedGlyphOffsets",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4952,
+        "row_kind": "label"
+      },
+      "seconds": 15.025384385982761,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 5.839974619448185e-07
+        }
+      ]
+    },
+    {
+      "key": "name-escapeCaptionArmedGlyphOffsets",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4976,
+        "row_kind": "label"
+      },
+      "seconds": 15.394983619975392,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.390059858560562e-07
+        }
+      ]
+    },
+    {
+      "key": "name-escapeCaptionDisarmedGlyphOffsets",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 5000,
+        "row_kind": "label"
+      },
+      "seconds": 16.656100191001315,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.3629905879497528e-06
+        }
+      ]
+    },
+    {
+      "key": "name-escapeCaptionDamagedGlyphOffsets",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 5024,
+        "row_kind": "label"
+      },
+      "seconds": 14.926456482004141,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.700000423938036e-07
+        }
+      ]
+    },
+    {
+      "key": "name-escapeSelectionCaptionPointers",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4936,
+        "row_kind": "label"
+      },
+      "seconds": 15.040555671002949,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.180206011980772e-07
+        }
+      ]
+    },
+    {
+      "key": "name-gEscapeSelectionCaptionCountdown",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4934,
+        "row_kind": "label"
+      },
+      "seconds": 14.474823884986108,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.279748726636171e-07
+        }
+      ]
+    },
+    {
+      "key": "name-PollEscapeDisarmKey",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 3276,
+        "row_kind": "label"
+      },
+      "seconds": 14.21351246102131,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.760245352983475e-07
+        }
+      ]
+    },
+    {
+      "key": "name-PollEscapeArmKey",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 3308,
+        "row_kind": "label"
+      },
+      "seconds": 13.18322652799543,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.380156941711903e-07
+        }
+      ]
+    },
+    {
+      "key": "name-DrawAndTickEscapeSelectionCaption",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4538,
+        "row_kind": "label"
+      },
+      "seconds": 14.379968533990905,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.979986887425184e-07
+        }
+      ]
+    },
+    {
+      "key": "name-CheckIncomingMissileNotice",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4582,
+        "row_kind": "label"
+      },
+      "seconds": 13.774274693016196,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.789946489036083e-07
+        }
+      ]
+    },
+    {
+      "key": "name-DrawEscapeDisarmInstruction",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4118,
+        "row_kind": "label"
+      },
+      "seconds": 13.87038900499465,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.569906301796436e-07
+        }
+      ]
+    },
+    {
+      "key": "name-DrawEscapeLaunchInstruction",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4138,
+        "row_kind": "label"
+      },
+      "seconds": 14.543878702999791,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.280039764940739e-07
+        }
+      ]
+    },
+    {
+      "key": "name-CheckDockingComputerNotice",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 4392,
+        "row_kind": "label"
+      },
+      "seconds": 14.070964001002721,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0730000212788582e-06
+        }
+      ]
+    },
+    {
+      "key": "name-SetEscapeArmedIndicatorGlyph",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 49058,
+        "row_kind": "label"
+      },
+      "seconds": 15.552498806995573,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.587992301210761e-06
+        }
+      ]
+    },
+    {
+      "key": "name-SetEscapeDisarmedIndicatorGlyph",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 49068,
+        "row_kind": "label"
+      },
+      "seconds": 14.92060979999951,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.190101314336061e-07
+        }
+      ]
+    }
+  ]
+}
