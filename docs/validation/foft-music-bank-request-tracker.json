@@ -1,0 +1,1640 @@
+{
+  "schema": "foft-music-bank-request-tracker/v1",
+  "prior_analysis_commit": "ea3feaa28d5d877d0521ca789c2471ebeedbcf9a",
+  "prior_export_commit": "f7a2f9c91efbe3d25d103ebda59b34d6b9a73bf1",
+  "prior_revision": "0144d9722fd498310b6acc24ee3c9865ea09bf409cf1d961a339989969ce623d",
+  "revision": "67aca08534c0edefc4f813020f20fcb5e3e5630f8ce7485881ce89e7fa671246",
+  "source_review": {
+    "intended_existing_owner_name_changes": [],
+    "prior_revision": "0144d9722fd498310b6acc24ee3c9865ea09bf409cf1d961a339989969ce623d",
+    "revision": "67aca08534c0edefc4f813020f20fcb5e3e5630f8ce7485881ce89e7fa671246",
+    "source_package_sha256": "b4fe903a17b69c7685e0bf02a02c71b5d31452d2f7b2133fdffe0adec0ecf5e7",
+    "main_source_sha256": "918ef407113fbc7d67abd0b8e85d2fab59436203306370c895b6fbadaff8f398",
+    "checked_applies": 1,
+    "full_native_transactions": 1,
+    "checked_comment_corrections": 4,
+    "target_mutation_retries": 0,
+    "failed_authoring_attempts": 0,
+    "journal_actions": 67,
+    "new_code_roots": 0,
+    "accepted_instruction_count": 32077,
+    "opcode_sequence_unchanged": true,
+    "prior_types_and_unrelated_layouts_preserved": true,
+    "existing_owners_retyped_only_at": [],
+    "prior_comments_alias_storage_representations_and_journal_prefixes_preserved": true,
+    "quoted_text_preserved": true,
+    "boot_music_sources_unchanged": true,
+    "all_37_assets_unchanged": true,
+    "record_bindings": 19,
+    "physical_record_bytes": 76,
+    "records": 19,
+    "new_types": 0,
+    "reused_types": 1,
+    "new_runtime_evidence": false,
+    "native_accepted_code_map_exact": true
+  },
+  "records": [
+    {
+      "owner": "sSongSpringMvt1",
+      "source_start": 288900,
+      "source_end": 288904,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sSongSpringMvt2",
+      "source_start": 288932,
+      "source_end": 288936,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sSongSpringMvt3",
+      "source_start": 288964,
+      "source_end": 288968,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sSongBourree",
+      "source_start": 288996,
+      "source_end": 289000,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sSongNutcrackerMvt3",
+      "source_start": 289024,
+      "source_end": 289028,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sSongNutcrackerMvt4",
+      "source_start": 289060,
+      "source_end": 289064,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sSongAllaTurca",
+      "source_start": 289096,
+      "source_end": 289100,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sSongPizzicatoPolka",
+      "source_start": 289126,
+      "source_end": 289130,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sSongBarcarolle",
+      "source_start": 289158,
+      "source_end": 289162,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sSongSorcerersApprentice",
+      "source_start": 289192,
+      "source_end": 289196,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sSongWaterMusicMvt4",
+      "source_start": 289224,
+      "source_end": 289228,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sSongWaterMusicMvt9",
+      "source_start": 289254,
+      "source_end": 289258,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sSongWaterMusicMvt10",
+      "source_start": 289284,
+      "source_end": 289288,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sSongWaterMusicMvt13",
+      "source_start": 289314,
+      "source_end": 289318,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sSongWaterMusicMvt7",
+      "source_start": 289344,
+      "source_end": 289348,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sSongSwanLakeScene",
+      "source_start": 289374,
+      "source_end": 289378,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sSongLittleSwanDance",
+      "source_start": 289410,
+      "source_end": 289414,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sSabreDance",
+      "source_start": 289446,
+      "source_end": 289450,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    },
+    {
+      "owner": "sSongFoFTTheme",
+      "source_start": 289482,
+      "source_end": 289486,
+      "record_type": "PositionedTextCoordinates",
+      "record_count": 1,
+      "record_stride": 4,
+      "command": "range.data_block.layout.create"
+    }
+  ],
+  "source_contracts": {
+    "evidence_kind": "Recognized native calls/references and original authenticated Main/music5 bytes; no new runtime observation",
+    "revision": "0144d9722fd498310b6acc24ee3c9865ea09bf409cf1d961a339989969ce623d",
+    "member_source_biases": {
+      "main": 2048,
+      "music-5": 360448
+    },
+    "music_request": {
+      "selection": "gMusicMenuSelection WORD selects one of19 retained MusicLoadChoice records under an ordinary0..18 premise; resource_index and subsong are request data",
+      "completion": "Shared transfer work advances destination/track and remaining count; normal positive work reaches remaining0 only after reads/copies. Error sets shared WORD but does not roll back earlier copies. No completed-bank id or boolean result is published.",
+      "start": "Menu calls the current58000 bytes after transfer without testing shared I/O error. Retained selection/subsong are not authentication of current installed bytes.",
+      "quiescence": "Entry suppresses VBlank music and clears SFX gate, then calls current bank stop. No enclosing menu CPU interrupt mask establishes all-IRQ exclusion."
+    },
+    "known_bank_stop_comparison": {
+      "main": "MusicEntryStop clears run WORD then Main MuteAudio clears audio DMA, volumes and four phase WORDs at stride34",
+      "music5": "Its stop also clears run WORD then mute clears DMA/volumes/phases, with distinct40-byte voice stride",
+      "limits": "Neither recognized mute body masks audio INTENA, clears pending INTREQ or replaces vector4. This is a source summary of these two exact banks, not all possible loaded banks."
+    },
+    "irq_bodies": {
+      "main_source_offset": 359646,
+      "main_runtime_entry": 361694,
+      "music5_source_offset": 1296,
+      "music5_runtime_entry": 361744,
+      "byte_count": 42,
+      "instruction_count": 10,
+      "sha256": "abfd42254a04940a6d216efb26e91c7ad0b7ff7e667e3744349178c37c28e722",
+      "exact_body_bytes_equal": true,
+      "addresses_distinct": true,
+      "contract": "Intersect requested/enabled audio bits with0780; clear corresponding INTENA/INTREQ, shift to audio DMA mask and clear those bits. D0.W save/restore,68000 RTE; no audible completion claim.",
+      "lifetime": "Song start installs its bank-specific vector before clearing audio requests/enables. Equal42-byte bodies at different runtime entries do not prove the old vector reaches the new handler during an overwrite.",
+      "minimal_missing_observation": "For a normal bank switch: authenticated prior/next bank and vector, IPL/INTENA/INTREQ before first overwrite and through new vector store; no forced request or audible-output inference.",
+      "fixed_sfx_source_offset": 322648,
+      "fixed_sfx_runtime_entry": 324696,
+      "fixed_sfx_bytes_also_equal": true,
+      "full_music5_copy_at_old_main_irq_entry_is_same_body": false,
+      "fixed_sfx_outside_music_copy_span": true
+    },
+    "title_headers": {
+      "count": 19,
+      "bytes": 76,
+      "record_type": "PositionedTextCoordinates",
+      "records": [
+        {
+          "name": "sSongSpringMvt1",
+          "source_start": 288900,
+          "header_end": 288904,
+          "text_end": 288932,
+          "initial_x": 4,
+          "initial_y": 36
+        },
+        {
+          "name": "sSongSpringMvt2",
+          "source_start": 288932,
+          "header_end": 288936,
+          "text_end": 288964,
+          "initial_x": 4,
+          "initial_y": 45
+        },
+        {
+          "name": "sSongSpringMvt3",
+          "source_start": 288964,
+          "header_end": 288968,
+          "text_end": 288995,
+          "initial_x": 4,
+          "initial_y": 0
+        },
+        {
+          "name": "sSongBourree",
+          "source_start": 288996,
+          "header_end": 289000,
+          "text_end": 289024,
+          "initial_x": 4,
+          "initial_y": 63
+        },
+        {
+          "name": "sSongNutcrackerMvt3",
+          "source_start": 289024,
+          "header_end": 289028,
+          "text_end": 289059,
+          "initial_x": 4,
+          "initial_y": 72
+        },
+        {
+          "name": "sSongNutcrackerMvt4",
+          "source_start": 289060,
+          "header_end": 289064,
+          "text_end": 289095,
+          "initial_x": 4,
+          "initial_y": 81
+        },
+        {
+          "name": "sSongAllaTurca",
+          "source_start": 289096,
+          "header_end": 289100,
+          "text_end": 289126,
+          "initial_x": 4,
+          "initial_y": 0
+        },
+        {
+          "name": "sSongPizzicatoPolka",
+          "source_start": 289126,
+          "header_end": 289130,
+          "text_end": 289157,
+          "initial_x": 0,
+          "initial_y": 27
+        },
+        {
+          "name": "sSongBarcarolle",
+          "source_start": 289158,
+          "header_end": 289162,
+          "text_end": 289191,
+          "initial_x": 0,
+          "initial_y": 36
+        },
+        {
+          "name": "sSongSorcerersApprentice",
+          "source_start": 289192,
+          "header_end": 289196,
+          "text_end": 289223,
+          "initial_x": 0,
+          "initial_y": 45
+        },
+        {
+          "name": "sSongWaterMusicMvt4",
+          "source_start": 289224,
+          "header_end": 289228,
+          "text_end": 289254,
+          "initial_x": 0,
+          "initial_y": 54
+        },
+        {
+          "name": "sSongWaterMusicMvt9",
+          "source_start": 289254,
+          "header_end": 289258,
+          "text_end": 289284,
+          "initial_x": 0,
+          "initial_y": 63
+        },
+        {
+          "name": "sSongWaterMusicMvt10",
+          "source_start": 289284,
+          "header_end": 289288,
+          "text_end": 289314,
+          "initial_x": 0,
+          "initial_y": 72
+        },
+        {
+          "name": "sSongWaterMusicMvt13",
+          "source_start": 289314,
+          "header_end": 289318,
+          "text_end": 289344,
+          "initial_x": 0,
+          "initial_y": 81
+        },
+        {
+          "name": "sSongWaterMusicMvt7",
+          "source_start": 289344,
+          "header_end": 289348,
+          "text_end": 289374,
+          "initial_x": 0,
+          "initial_y": 81
+        },
+        {
+          "name": "sSongSwanLakeScene",
+          "source_start": 289374,
+          "header_end": 289378,
+          "text_end": 289409,
+          "initial_x": 0,
+          "initial_y": 0
+        },
+        {
+          "name": "sSongLittleSwanDance",
+          "source_start": 289410,
+          "header_end": 289414,
+          "text_end": 289445,
+          "initial_x": 0,
+          "initial_y": 63
+        },
+        {
+          "name": "sSabreDance",
+          "source_start": 289446,
+          "header_end": 289450,
+          "text_end": 289482,
+          "initial_x": 0,
+          "initial_y": 72
+        },
+        {
+          "name": "sSongFoFTTheme",
+          "source_start": 289482,
+          "header_end": 289486,
+          "text_end": 289517,
+          "initial_x": 0,
+          "initial_y": 72
+        }
+      ],
+      "writer": "DrawMusicMenuNames copies adjacent TextXCoord/TextYCoord WORDs as one LONG to each selected initial pointer target",
+      "reader": "DisplayText1 reads two WORD coordinates then separate NUL text; no ownership of variable text tails or global live-pointer domain inferred",
+      "coordinate_source_start": 217924,
+      "coordinate_source_end": 217928,
+      "adjacent_global_words_checked": true
+    },
+    "tracker": {
+      "order_repeat": "BYTE decrement precedes zero test; initial0 wrapsFF. Reload-next-order and replay-saved-pattern are distinct continuations.",
+      "map_remap": "MOVEQ zeroes D0 before each order opcode. Prior FE/FF/FD handlers leave F0..FC to remap, giving whole WORD0..12 before adding current base. Bases0/8/16/24 would permit0..36, not a global32-byte write bound. Initial four original order streams contain no remap.",
+      "map_read": "Whole-WORD mask7 precedes current base addition. Current bases0/8/16/24 would bound read0..31; fetched BYTE separately needs0..28 in multiples4 to select an eight-LONG instrument offset. Map/base lifetime remains a premise.",
+      "durations": "Nonzero note duration BYTE sets row ticks and zero-extended voice hold WORD. Zero consumes an extra row-tick BYTE and uses hold WORDFFFF. Rest consumes duration/cursor without new voice start.",
+      "legato": "New note can seed slide state and relative pitch work from previous/current note; first-note BYTE changes the starting reference. Volume modulation initialization is separate.",
+      "volume_scale": "Song start writesFFFF WORD. C6 writes only its high BYTE; low BYTE survives. Note setup MULU.W uses the whole scale then SWAP/ROL; resulting low WORD equals(product>>14)&FFFF before voice-start clamp.",
+      "slide": "Negative slide state computes signed period delta divided by zero-extended step-counter BYTE, requiring nonzero divisor; later delay/step countdowns gate WORD additions.",
+      "volume_modulation": "On timer expiry, update WORD accumulator/delta and instrument volume. Negative sum stops remaining count, otherwise clamp to64 and tail into voice start with reload ticks; no pattern-cursor advance here."
+    },
+    "remaining": [
+      "Actual installed/completed bank identity and transfer IRQ window require qualified byte/vector/mask observations or a stronger writer-lifetime proof",
+      "Two indexed map obligations retain current base/index and map-value provenance;13 remap slots are not eight declared slots",
+      "Different voice strides and entry addresses remain distinct; no cross-bank layout/type closure inferred from matching IRQ bytes",
+      "The raw command tail after ILLEGAL has no proven ordinary entry and is not admitted",
+      "Finite-width counter behavior and nonzero slide divisor are source contracts, not observed gameplay defects or malformed-input experiments",
+      "Typed title headers prove initial storage/read/write shape, not current selection or pointer-array lifetime",
+      "No audible-output or continuous preservation claim follows from source reassembly"
+    ],
+    "sfx_vector_producer": {
+      "source_start": 322940,
+      "ordinary_gate": "Only recognized direct entry is PlaySoundN nonzero SFX gate. Music-menu entry clears the gate; direct wrapper entry or unknown code remains a separate premise.",
+      "order": "MOVEM saves registers; fixed Main SFX vector installed before two AUD0/AUD2 channel calls. Wrapper has no SR push/mask; each UpdateAudioChannel separately saves/masks/restores SR with68000 RTE. Not an atomic two-channel transaction.",
+      "identity": "Music start installs its bank-specific vector; SFX setup installs a different fixed Main vector. Music tick gate or request selection alone does not identify the currently installed interrupt entry."
+    }
+  },
+  "collision_preflight": {
+    "instructions_checked": 32077,
+    "hits": [],
+    "known_40028_packed_scalar_detected": true
+  },
+  "source_package_sha256": "b4fe903a17b69c7685e0bf02a02c71b5d31452d2f7b2133fdffe0adec0ecf5e7",
+  "verification": {
+    "kind": "disk_set_member_verification",
+    "target_id": "amiga_raw_foft",
+    "subject_revision": "67aca08534c0edefc4f813020f20fcb5e3e5630f8ce7485881ce89e7fa671246",
+    "member_subject": {
+      "target_id": "amiga_raw_foft",
+      "analysis_member_id": "main",
+      "artifact_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "context": {
+        "address_model": "runtime_absolute",
+        "code_start_offset": 0,
+        "entrypoint": 2048,
+        "load_address": 2048,
+        "phase": "handoff"
+      }
+    },
+    "source_package_sha256": "b4fe903a17b69c7685e0bf02a02c71b5d31452d2f7b2133fdffe0adec0ecf5e7",
+    "exact": true,
+    "member_build": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "media_sha256": {
+      "game-disc": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93"
+    },
+    "coverage_sha256": "c91c0a74e5fdbbf891af329f2489dc56ea5ac5011ee6b9fcd7a44c9c7530f2fd",
+    "receipt_id": "44d3d981a065049b1783b7f04cbadbf670ffc6369338022023adeb18462f486f"
+  },
+  "member_builds": {
+    "main": {
+      "kind": "independent_assembly",
+      "bytes": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "main.s"
+    },
+    "boot": {
+      "kind": "independent_assembly",
+      "bytes": 4000,
+      "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "boot.s"
+    },
+    "music-5": {
+      "kind": "independent_assembly",
+      "bytes": 29578,
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "native_exact": true,
+      "vasm_exact": true,
+      "source": "music-5.s"
+    },
+    "music-9": {
+      "kind": "assembled_owner_slice",
+      "owner": "main",
+      "offset": 358400,
+      "bytes": 50000,
+      "sha256": "29792eedbaf4c3105f7a7812f378f9fbb7f9302e814956c6c9a49393b149aa50",
+      "separate_analysis_owner": false
+    }
+  },
+  "regeneration": {
+    "main": {
+      "files": 41,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "metadata_sha256": "111575de6ecf06553e1219fec5c932ec2e361c601be4113d5c357d3f99efb9e8",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "boot": {
+      "files": 7,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1",
+        "metadata_sha256": "a24546cfd9112e0eedb002ba43b9aa59ccaa73c44515b3025ab2d81bb7ae4b57",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    },
+    "music-5": {
+      "files": 10,
+      "whole_source_package_exact": true,
+      "inputs": {
+        "source_sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+        "metadata_sha256": "15f0ce8abfd28a38fb55dde87944dbbd880bafc22e5bf7a194513b7737f76706",
+        "backend_sha256": "34786e8dfa7bbdd65dd040cd78935b572e52ba266638ef39c656bbe2a9309fdc"
+      }
+    }
+  },
+  "coverage": {
+    "complete": true,
+    "independent_redecode": true,
+    "direct_placements": 4,
+    "embedded_placements": 1
+  },
+  "media": {
+    "game-disc": {
+      "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+      "whole_file_exact": true,
+      "rebuild_summary": {
+        "kind": "ipf_template_rebuild_result",
+        "scope": "Exact literal template rebuild; boot and playback not tested",
+        "original_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "rebuilt_sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "untouched_bytes_preserved": true,
+        "regenerated_sectors": 287
+      }
+    }
+  },
+  "progress": {
+    "members": {
+      "boot": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 763,
+            "after": 763,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 133,
+            "after": 133,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 0,
+            "after": 0,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 32,
+            "after": 32,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 14,
+            "after": 14,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 1717,
+            "after": 1717,
+            "delta": 0
+          }
+        }
+      },
+      "main": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 186,
+            "after": 186,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 3273,
+            "after": 3273,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 7525,
+            "after": 7525,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 16,
+            "after": 16,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 1191,
+            "after": 1180,
+            "delta": -11
+          },
+          "typed.resolved": {
+            "before": 7525,
+            "after": 7525,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 279,
+            "after": 279,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 60207,
+            "after": 60283,
+            "delta": 76
+          }
+        }
+      },
+      "music-5": {
+        "comparison": {
+          "comparable": true,
+          "reasons": []
+        },
+        "metrics": {
+          "payload.unclassified_intervals": {
+            "before": 12,
+            "after": 12,
+            "delta": 0
+          },
+          "payload.unclassified_bytes": {
+            "before": 623,
+            "after": 623,
+            "delta": 0
+          },
+          "control.accepted_cfg_blocks": {
+            "before": 148,
+            "after": 148,
+            "delta": 0
+          },
+          "control.blocks_without_inbound": {
+            "before": 4,
+            "after": 4,
+            "delta": 0
+          },
+          "labels.generic": {
+            "before": 56,
+            "after": 56,
+            "delta": 0
+          },
+          "typed.resolved": {
+            "before": 218,
+            "after": 218,
+            "delta": 0
+          },
+          "typed.unresolved": {
+            "before": 3,
+            "after": 3,
+            "delta": 0
+          },
+          "supported_record_layout_bytes": {
+            "before": 2628,
+            "after": 2628,
+            "delta": 0
+          }
+        }
+      }
+    }
+  },
+  "timing": {
+    "collection_wall_seconds": 1224.7275443077087,
+    "recorded_inspections_seconds": 709.9390833309735,
+    "recorded_inspections": 48,
+    "checked_apply_wall_seconds": 790.6096929589985,
+    "action_preflight_seconds": 26.147561456018593,
+    "changed_projection_seconds": 654.2495465590036,
+    "candidate_assembly_seconds": 2.4296574229956605,
+    "pre_edit_preparation_reused": true,
+    "pre_edit_preparation_seconds": 9.020150173455477e-07,
+    "candidate_native_control_discovery_cpu_seconds": 398.012679,
+    "candidate_native_control_read_proof_cpu_seconds": 389.63702,
+    "candidate_native_control_read_proof_passes": 3,
+    "candidate_render_cpu_seconds": 47.136008,
+    "independent_final_gate_seconds": 650.0046401750005,
+    "retained_report_and_git_history_seconds": 5.9617066210194025,
+    "target_mutation_retries": 0,
+    "no_native_benchmark": true,
+    "no_conclusion_of_identical_proof_pass_inputs": true,
+    "nested_cpu_counters_not_additive_wall_partitions": true,
+    "measurement_boundary": "Private pinned collection clock excludes initial pre-case retained-source reading. All authoring requests used exact instruction/data/label contexts; no label-only lookup was used for a comment. No equal-work benchmark claim."
+  },
+  "read_only_verifier_overlap": {
+    "revision": "67aca08534c0edefc4f813020f20fcb5e3e5630f8ce7485881ce89e7fa671246",
+    "gate_started_unix": 1796537141.92876,
+    "query_started_unix": 1796537158.2365355,
+    "query_finished_unix": 1796537173.1658287,
+    "query_overlap_seconds": 14.929293155670166,
+    "independent_read_only_analysis_seconds": 45.42474102973938,
+    "operation": "inspect",
+    "input_mode": "member",
+    "full_native_inspect": true,
+    "query_completed_before_gate": true,
+    "no_stock_mutation": true,
+    "no_extra_projection_or_verify": true,
+    "current_post_helper_advance_order_rendered_with_field_name": false,
+    "current_post_helper_advance_order_rendered_as_numeric_offset": true,
+    "advanced": [
+      "Track entry has a declared A4 AudioPatternTrack seed and tests the typed active BYTE before the two direct slide/volume calls",
+      "The next state read is the proved advance_order BYTE at +20; field-role uncertainty is separate from a missing propagated typed base or callee return summary",
+      "Volume modulation can tail to AudioStartVoice, which constructs a68000 SR/return-PC/RTE path. An intact-return/register proof is different from global memory or IRQ preservation",
+      "Do not add manual field references or call this a framework bug before examining the exact native call/return summaries and source exceptions"
+    ],
+    "remaining": "First inspect existing typed-base/callee-effect summaries across the two direct helpers. Preserve normal/exceptional return distinctions; if unsupported, establish a small regression before any shared analyser change. No new target annotation is justified by raw offset spelling alone.",
+    "additional_findings_not_separately_timed": {
+      "current_final_native_summary_uses": [
+        {
+          "caller_offset": 361714,
+          "caller_section_index": 0,
+          "consumer_kind": "unknown",
+          "consumer_kind_id": 0,
+          "function_summary_id": "inferred_local_s0_o0005880C",
+          "operand_index": 0,
+          "register_index": 0,
+          "register_kind": 0,
+          "terminal_reason": "none",
+          "use_kind": "call",
+          "use_kind_id": 1
+        },
+        {
+          "caller_offset": 361718,
+          "caller_section_index": 0,
+          "consumer_kind": "unknown",
+          "consumer_kind_id": 0,
+          "function_summary_id": "inferred_local_s0_o00058860",
+          "operand_index": 0,
+          "register_index": 0,
+          "register_kind": 0,
+          "terminal_reason": "none",
+          "use_kind": "call",
+          "use_kind_id": 1
+        }
+      ],
+      "preimage_uses_equal": true,
+      "interface_limit": "DiskSet query supports instructions/symbols/fields/references/edges/summary, not detailed inferred return/clobber contracts. No unsupported query or extra analysis was run.",
+      "next": "Inspect existing inferred helper return/clobber contracts before any type-propagation claim or framework change."
+    }
+  },
+  "known_baseline_failures_not_rerun": [
+    "test_native_array_keeps_independent_or_incompatible_scalar_footprints[partial]",
+    "test_raw_address_producer_arithmetic_partial_copy_and_join",
+    "facts_v2_copied_range_base_keeps_data_before_internal_entry"
+  ],
+  "remaining": [
+    "Actual installed/completed bank identity and transfer IRQ window require qualified byte/vector/mask observations or a stronger writer-lifetime proof",
+    "Two indexed map obligations retain current base/index and map-value provenance;13 remap slots are not eight declared slots",
+    "Different voice strides and entry addresses remain distinct; no cross-bank layout/type closure inferred from matching IRQ bytes",
+    "The raw command tail after ILLEGAL has no proven ordinary entry and is not admitted",
+    "Finite-width counter behavior and nonzero slide divisor are source contracts, not observed gameplay defects or malformed-input experiments",
+    "Typed title headers prove initial storage/read/write shape, not current selection or pointer-array lifetime",
+    "No audible-output or continuous preservation claim follows from source reassembly"
+  ],
+  "no_emulator_or_malformed_input_or_gameplay_patch": true,
+  "all_37_assets_unchanged": true,
+  "no_standalone_analysis_markdown": true,
+  "pinned_owner_verification": {
+    "scope": "exact_current_owner_snapshot",
+    "current_subject_checked": true,
+    "revision": "67aca08534c0edefc4f813020f20fcb5e3e5630f8ce7485881ce89e7fa671246",
+    "source_package_sha256": "b4fe903a17b69c7685e0bf02a02c71b5d31452d2f7b2133fdffe0adec0ecf5e7",
+    "pin_sha256": "b861e938c910b7c4a24497d902538f75ba8c7016e7ef7a51b48bacc851fae2bb",
+    "initial_stock_lock_seconds": 1.924229614000069,
+    "final_stock_lock_seconds": 0.5348817310004961,
+    "stock_receipt_installed": false,
+    "draft_promotion": false
+  },
+  "typed_obligation_delta": {
+    "added": [],
+    "removed": [],
+    "interpretation": "Both existing indexed-map obligations remain unchanged. Static source narrows remap pre-base index to0..12 and read slot to0..7; current base/map contents and writer lifetimes remain premises. No manual base/target facts were added."
+  },
+  "source_global_namespace_precheck": {
+    "checked_against_full_pinned_listing": true,
+    "source_global_names": 13,
+    "new_global_names_unique": true,
+    "no_local_owner_assumptions": true
+  },
+  "asset_span_precheck": {
+    "revision": "0144d9722fd498310b6acc24ee3c9865ea09bf409cf1d961a339989969ce623d",
+    "binding_count": 19,
+    "binding_bytes": 76,
+    "all_new_header_owners": true,
+    "existing_type_reused": "PositionedTextCoordinates",
+    "new_types": 0,
+    "retained_assets": 37,
+    "no_asset_overlap": true,
+    "no_text_body_or_pointer_table_retyping": true,
+    "comments_native_codec_valid": true,
+    "exact_authored_comment_identity_checked": true,
+    "all_renames_existing_accepted_continuations_not_new_roots": true
+  },
+  "cheap_preflight_refusals": {
+    "comment_length": "Three proposed comments shortened by cheap length assertion before any catalog request.",
+    "menu_start_comment": "Retained baseline metadata has no imported comment at this call; its existing effective entry comment is authored. Normal comment.edit overwrites that authored text; no imported replacement requested.",
+    "no_target_mutation_or_native_retry": true
+  },
+  "inspection_consolidation": {
+    "schema": "scoped-catalog-collection/v1",
+    "frozen_action_candidates": 48,
+    "unique_requests": 48,
+    "actual_context_reuses": 0,
+    "row_kinds": "Label-element contexts for renames; instruction contexts for comments; data ranges for header bindings. No kind conversion.",
+    "discovery_server_requests": 0,
+    "retained_authoritative_discovery": true,
+    "identical_requests_repeated": false
+  },
+  "normal_inspections": [
+    {
+      "key": "header-sSongSpringMvt1",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 288900,
+        "row_kind": "data",
+        "end_offset": 288904
+      },
+      "seconds": 17.77225716097746,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.270129233598709e-07
+        }
+      ]
+    },
+    {
+      "key": "header-sSongSpringMvt2",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 288932,
+        "row_kind": "data",
+        "end_offset": 288936
+      },
+      "seconds": 14.813055809005164,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.290218491107225e-07
+        }
+      ]
+    },
+    {
+      "key": "header-sSongSpringMvt3",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 288964,
+        "row_kind": "data",
+        "end_offset": 288968
+      },
+      "seconds": 14.06730456999503,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.720074452459812e-07
+        }
+      ]
+    },
+    {
+      "key": "header-sSongBourree",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 288996,
+        "row_kind": "data",
+        "end_offset": 289000
+      },
+      "seconds": 13.154932594014099,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.179930202662945e-07
+        }
+      ]
+    },
+    {
+      "key": "header-sSongNutcrackerMvt3",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 289024,
+        "row_kind": "data",
+        "end_offset": 289028
+      },
+      "seconds": 13.221016982977744,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.00994860380888e-07
+        }
+      ]
+    },
+    {
+      "key": "header-sSongNutcrackerMvt4",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 289060,
+        "row_kind": "data",
+        "end_offset": 289064
+      },
+      "seconds": 15.77657352600363,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.089999366551638e-07
+        }
+      ]
+    },
+    {
+      "key": "header-sSongAllaTurca",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 289096,
+        "row_kind": "data",
+        "end_offset": 289100
+      },
+      "seconds": 15.397251145011978,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.610084816813469e-07
+        }
+      ]
+    },
+    {
+      "key": "header-sSongPizzicatoPolka",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 289126,
+        "row_kind": "data",
+        "end_offset": 289130
+      },
+      "seconds": 14.645496347016888,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0399962775409222e-06
+        }
+      ]
+    },
+    {
+      "key": "header-sSongBarcarolle",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 289158,
+        "row_kind": "data",
+        "end_offset": 289162
+      },
+      "seconds": 13.66307100901031,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0390067473053932e-06
+        }
+      ]
+    },
+    {
+      "key": "header-sSongSorcerersApprentice",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 289192,
+        "row_kind": "data",
+        "end_offset": 289196
+      },
+      "seconds": 14.938703671010444,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.940099410712719e-07
+        }
+      ]
+    },
+    {
+      "key": "header-sSongWaterMusicMvt4",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 289224,
+        "row_kind": "data",
+        "end_offset": 289228
+      },
+      "seconds": 14.600435550994007,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.329814929515123e-07
+        }
+      ]
+    },
+    {
+      "key": "header-sSongWaterMusicMvt9",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 289254,
+        "row_kind": "data",
+        "end_offset": 289258
+      },
+      "seconds": 15.2604794689978,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.81002813205123e-07
+        }
+      ]
+    },
+    {
+      "key": "header-sSongWaterMusicMvt10",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 289284,
+        "row_kind": "data",
+        "end_offset": 289288
+      },
+      "seconds": 14.962572118005482,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.030022632330656e-07
+        }
+      ]
+    },
+    {
+      "key": "header-sSongWaterMusicMvt13",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 289314,
+        "row_kind": "data",
+        "end_offset": 289318
+      },
+      "seconds": 15.029148622008506,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.3249809853732586e-06
+        }
+      ]
+    },
+    {
+      "key": "header-sSongWaterMusicMvt7",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 289344,
+        "row_kind": "data",
+        "end_offset": 289348
+      },
+      "seconds": 16.6157525239978,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.87986209616065e-07
+        }
+      ]
+    },
+    {
+      "key": "header-sSongSwanLakeScene",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 289374,
+        "row_kind": "data",
+        "end_offset": 289378
+      },
+      "seconds": 14.827865665982245,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.569906301796436e-07
+        }
+      ]
+    },
+    {
+      "key": "header-sSongLittleSwanDance",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 289410,
+        "row_kind": "data",
+        "end_offset": 289414
+      },
+      "seconds": 15.321290281019174,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.539929356426001e-07
+        }
+      ]
+    },
+    {
+      "key": "header-sSabreDance",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 289446,
+        "row_kind": "data",
+        "end_offset": 289450
+      },
+      "seconds": 14.05802050800412,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.710186764597893e-07
+        }
+      ]
+    },
+    {
+      "key": "header-sSongFoFTTheme",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 289482,
+        "row_kind": "data",
+        "end_offset": 289486
+      },
+      "seconds": 14.888129482016666,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.280039764940739e-07
+        }
+      ]
+    },
+    {
+      "key": "name-abs_0_00058D02",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 361730,
+        "row_kind": "label"
+      },
+      "seconds": 16.213493440998718,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.099887054413557e-07
+        }
+      ]
+    },
+    {
+      "key": "name-abs_0_00058D36",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 361782,
+        "row_kind": "label"
+      },
+      "seconds": 14.448314420005772,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.320203050971031e-07
+        }
+      ]
+    },
+    {
+      "key": "name-abs_0_00058DB2",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 361906,
+        "row_kind": "label"
+      },
+      "seconds": 14.424449870013632,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.240175131708384e-07
+        }
+      ]
+    },
+    {
+      "key": "name-abs_0_00058E16",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 362006,
+        "row_kind": "label"
+      },
+      "seconds": 15.239252742991084,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.6700234785676e-07
+        }
+      ]
+    },
+    {
+      "key": "name-abs_0_00058E3A",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 362042,
+        "row_kind": "label"
+      },
+      "seconds": 15.250100493984064,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.109767127782106e-07
+        }
+      ]
+    },
+    {
+      "key": "name-abs_0_00058E48",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 362056,
+        "row_kind": "label"
+      },
+      "seconds": 15.016240830009338,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.960196282714605e-07
+        }
+      ]
+    },
+    {
+      "key": "name-abs_0_00058E4C",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 362060,
+        "row_kind": "label"
+      },
+      "seconds": 14.208786005008733,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.520131137222052e-07
+        }
+      ]
+    },
+    {
+      "key": "name-abs_0_00058E6C",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 362092,
+        "row_kind": "label"
+      },
+      "seconds": 14.33384773801663,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.819908205419779e-07
+        }
+      ]
+    },
+    {
+      "key": "name-abs_0_00058E84",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 362116,
+        "row_kind": "label"
+      },
+      "seconds": 13.433119631983573,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.1929951142519712e-06
+        }
+      ]
+    },
+    {
+      "key": "name-abs_0_00058F60",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 362336,
+        "row_kind": "label"
+      },
+      "seconds": 15.405320176010719,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.989889804273844e-07
+        }
+      ]
+    },
+    {
+      "key": "name-abs_0_00058F6C",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 362348,
+        "row_kind": "label"
+      },
+      "seconds": 16.61061621500994,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.67991116642952e-07
+        }
+      ]
+    },
+    {
+      "key": "menu-coordinate-store",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 288724,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.271445203019539,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 8.689821697771549e-07
+        }
+      ]
+    },
+    {
+      "key": "transfer-return",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 288178,
+        "row_kind": "instruction"
+      },
+      "seconds": 16.637607787997695,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.869959179311991e-07
+        }
+      ]
+    },
+    {
+      "key": "menu-start",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 288652,
+        "row_kind": "instruction"
+      },
+      "seconds": 16.405986773985205,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.740178938955069e-07
+        }
+      ]
+    },
+    {
+      "key": "map-remap-domain",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 361852,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.615587118983967,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.100008375942707e-06
+        }
+      ]
+    },
+    {
+      "key": "map-read-domain",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 362182,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.331014372000936,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.8699820227921e-07
+        }
+      ]
+    },
+    {
+      "key": "tracker-clocks",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 361706,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.774975192995043,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.510258678346872e-07
+        }
+      ]
+    },
+    {
+      "key": "repeat-width",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 361730,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.763690487976419,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.389753591269255e-07
+        }
+      ]
+    },
+    {
+      "key": "duration-width",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 362042,
+        "row_kind": "instruction"
+      },
+      "seconds": 12.408717287995387,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.049836080521345e-07
+        }
+      ]
+    },
+    {
+      "key": "selected-instrument",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 362116,
+        "row_kind": "instruction"
+      },
+      "seconds": 16.16822199698072,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.890048436820507e-07
+        }
+      ]
+    },
+    {
+      "key": "volume-high-byte",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 362336,
+        "row_kind": "instruction"
+      },
+      "seconds": 14.981416853988776,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.490177035331726e-07
+        }
+      ]
+    },
+    {
+      "key": "slide-input",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 362508,
+        "row_kind": "instruction"
+      },
+      "seconds": 13.668614236987196,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 9.66014340519905e-07
+        }
+      ]
+    },
+    {
+      "key": "volume-restart",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 362592,
+        "row_kind": "instruction"
+      },
+      "seconds": 12.444299322989536,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.550115697085857e-07
+        }
+      ]
+    },
+    {
+      "key": "name-MusicBankAudioInterruptAcknowledge",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 359646,
+        "row_kind": "label"
+      },
+      "seconds": 17.806198387988843,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.639747880399227e-07
+        }
+      ]
+    },
+    {
+      "key": "name-UpdateAudioChannels1",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 322940,
+        "row_kind": "label"
+      },
+      "seconds": 14.278482135996455,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 6.740156095474958e-07
+        }
+      ]
+    },
+    {
+      "key": "mute-lifetime",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 359232,
+        "row_kind": "instruction"
+      },
+      "seconds": 13.584362799010705,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.0259973350912333e-06
+        }
+      ]
+    },
+    {
+      "key": "irq-cleanup",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 359646,
+        "row_kind": "instruction"
+      },
+      "seconds": 13.11310163399321,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 7.920025382190943e-07
+        }
+      ]
+    },
+    {
+      "key": "bank-vector-install",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 361264,
+        "row_kind": "instruction"
+      },
+      "seconds": 15.033462132996647,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.134991180151701e-06
+        }
+      ]
+    },
+    {
+      "key": "sfx-vector-producer",
+      "operation": "inspect",
+      "input_mode": "member",
+      "arguments": {
+        "source_offset": 322940,
+        "row_kind": "instruction"
+      },
+      "seconds": 13.055001005006488,
+      "preparation": [
+        {
+          "reused": true,
+          "native_preparation_seconds": 1.2439850252121687e-06
+        }
+      ]
+    }
+  ]
+}
