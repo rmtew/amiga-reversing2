@@ -41295,6 +41295,26 @@ static int test_typed_region_case(int with_call) {
     const uint8_t suffix[]={0x51,0xc9,0xff,0xfa,0x4e,0x75,0x70,3,0x4e,0x75};memcpy(bytes+8,suffix,sizeof(suffix));
     const uint32_t points[]={0,4,8,12,14,16};memcpy(offsets,points,sizeof(points));offset_count=6;code_size=18;
   }
+  if(with_call==10) {
+    const uint8_t suffix[]={0x33,0xfc,0,0,0,0xdf,0xf0,0x9c,0x4e,0x75,0x70,3,0x4e,0x75};
+    memcpy(bytes+8,suffix,sizeof(suffix));
+    const uint32_t points[]={0,4,8,16,18,20};memcpy(offsets,points,sizeof(points));offset_count=6;code_size=22;
+  }
+  if(with_call==11) {
+    const uint8_t suffix[]={0x32,0x80,0x4e,0x75,0x70,3,0x4e,0x75};
+    memcpy(bytes+8,suffix,sizeof(suffix));
+    const uint32_t points[]={0,4,8,10,12,14};memcpy(offsets,points,sizeof(points));offset_count=6;code_size=16;
+  }
+  if(with_call>=12 && with_call<=14) {
+    const uint8_t suffix[]={with_call==12 ? 0x53 : with_call==13 ? 0x42 : 0x46,0x69,0,6,0x4e,0x75,0x70,3,0x4e,0x75};
+    memcpy(bytes+8,suffix,sizeof(suffix));
+    const uint32_t points[]={0,4,8,12,14,16};memcpy(offsets,points,sizeof(points));offset_count=6;code_size=18;
+  }
+  if(with_call==15 || with_call==16) {
+    bytes[8]=0x4e;bytes[9]=with_call==15 ? 0xd1 : 0x4f;
+    bytes[10]=0x4e;bytes[11]=0x75;bytes[12]=0x70;bytes[13]=3;bytes[14]=0x4e;bytes[15]=0x75;
+    const uint32_t points[]={0,4,8,10,12,14};memcpy(offsets,points,sizeof(points));offset_count=6;code_size=16;
+  }
   M68K_C_ASSERT_INT(0,m68k_object_create(&object));
   object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
   object.platform_file_kind=M68K_PLATFORM_FILE_EXECUTABLE;
@@ -41343,6 +41363,10 @@ static int test_typed_region_case(int with_call) {
   if(with_call>=3) {
     M68kTypedIncrementalReport inc;
     int result=m68k_analysis_render_lookup_update_record_inputs(&lookup,&decode,starts,32,64,&inc);
+    if(with_call==15 || with_call==16) {
+      M68K_C_ASSERT_INT(1,result);M68K_C_ASSERT_U32(8,inc.refusal_offset);
+      M68K_C_ASSERT_STR("changed opaque control input requires wider discovery/effect proof",inc.reason);goto cleanup;
+    }
     if(with_call==7) {
       M68K_C_ASSERT_INT(1,result);M68K_C_ASSERT_U32(8,inc.refusal_offset);
       M68K_C_ASSERT_STR("changed opaque-call input lacks a closed dependency contract",inc.reason);goto cleanup;
@@ -41444,8 +41468,76 @@ static int test_typed_incremental_cycle_removal_retracts(void) {return test_type
 
 static int test_typed_incremental_same_scalar_store_effect_reuses(void) {return test_typed_region_case(9);}
 
+static int test_typed_incremental_same_hardware_store_reuses(void) {return test_typed_region_case(10);}
+static int test_typed_incremental_unchanged_unknown_store_reuses(void) {return test_typed_region_case(11);}
+
+static int test_scalar_move_effect_changed_inputs_and_pointer_width_refuse(void) {
+  uint8_t bytes[]={0x33,0xc0,0,0xdf,0xf0,0x9c,0x32,0x80,0x22,0x80,0x53,0x69,0,6,0x42,0x69,0,6};
+  M68kObject object;M68kSection section={0};M68kDecodeIR decode;M68kRenderLookup lookup={0};
+  M68kRenderTypedState *a=calloc(1,sizeof(*a)),*b=calloc(1,sizeof(*b));
+  M68kRenderPlatformState pa={0},pb={0};M68kInstructionIR ins[5];
+  M68K_C_ASSERT(a && b);M68K_C_ASSERT_INT(0,m68k_object_create(&object));
+  object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
+  section.kind=M68K_SECTION_CODE;section.data=bytes;section.size=section.data_size=sizeof(bytes);
+  M68K_C_ASSERT(m68k_object_add_section(&object,&section).ok);lookup.object=&object;
+  m68k_decode_ir_init(&decode);M68K_C_ASSERT_INT(0,m68k_decode_ir_build_object_sections(&decode,&object,m68k_diag_sink(NULL)));
+  const uint32_t offsets[]={0,6,8,10,14};
+  for(size_t n=0;n<5;++n) {
+    M68K_C_ASSERT_INT(0,m68k_decode_ir_ensure_candidate_at(&decode,0,offsets[n],M68K_ASM_CPU_68000,NULL,m68k_diag_sink(NULL)));
+    const M68kDecodeCandidate *c=m68k_decode_ir_find_candidate_at_offset(&decode.sections[0],offsets[n]);
+    M68K_C_ASSERT(c);M68K_C_ASSERT_INT(0,m68k_decode_candidate_to_instruction(c,&ins[n]));
+  }
+  for(size_t r=0;r<8;++r) {a->addr_regs[r].struct_id=AMIGA_OS_STRUCT_ID_NONE;a->data_regs[r].struct_id=AMIGA_OS_STRUCT_ID_NONE;}
+  pa.word_values[0].count=1;pa.word_values[0].values[0]=7;pb=pa;
+  a->addr_regs[1].pointer_value_known=1;a->addr_regs[1].pointer_value=0x700000;*b=*a;
+  M68K_C_ASSERT(m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[0],a,b,&pa,&pb));
+  pb.word_values[0].values[0]=8;
+  M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[0],a,b,&pa,&pb));
+  pb=pa;a->data_regs[0].entry_value_id=1;b->data_regs[0].entry_value_id=2;
+  /* The full WORD constructor drops whole-LONG identity, but retains odd
+   * WORD read relations. The producer projection must use that same rule. */
+  M68K_C_ASSERT(m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[0],a,b,&pa,&pb));
+  a->data_regs[0].read_relation=1;b->data_regs[0].read_relation=3;
+  M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[0],a,b,&pa,&pb));
+  a->data_regs[0].read_relation=b->data_regs[0].read_relation=0;
+  a->data_regs[0].entry_value_id=b->data_regs[0].entry_value_id=0;
+  pb.word_values[0].scalar_symbol_equate=1;
+  M68K_C_ASSERT(m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[0],a,b,&pa,&pb));
+  pb=pa;b->addr_regs[1].pointer_value+=2;
+  M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[1],a,b,&pa,&pb));
+  *b=*a;M68K_C_ASSERT(m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[1],a,b,&pa,&pb));
+  M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[2],a,b,&pa,&pb));
+  /* Same finite alias set despite different presentation/type extents. */
+  *b=*a;b->addr_regs[1].array_element_count=4;
+  M68K_C_ASSERT(m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[3],a,b,&pa,&pb));
+  M68K_C_ASSERT(m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[4],a,b,&pa,&pb));
+  b->addr_regs[1].pointer_value+=2;
+  M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[3],a,b,&pa,&pb));
+  *b=*a;b->base_slot_count=1;b->base_slots[0].known=1;b->base_slots[0].base_reg=1;
+  b->base_slots[0].scalar_word_mask=0xffff;b->base_slots[0].scalar_word_value=9;
+  M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[3],a,b,&pa,&pb));
+  *b=*a;b->source_snapshot_entry=M68K_TYPED_SOURCE_CONTEXT_IMAGE;
+  M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[3],a,b,&pa,&pb));
+  free(a);free(b);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);return 0;
+}
+
+static int test_typed_incremental_opaque_subq_reuses(void) {return test_typed_region_case(12);}
+static int test_typed_incremental_opaque_clear_reuses(void) {return test_typed_region_case(13);}
+static int test_typed_incremental_opaque_not_reuses(void) {return test_typed_region_case(14);}
+
+static int test_typed_incremental_opaque_jump_refuses(void) {return test_typed_region_case(15);}
+static int test_typed_incremental_opaque_trap_refuses(void) {return test_typed_region_case(16);}
+
 int m68k_c_ir_tests(void) {
   static const M68kCTestCase cases[] = {
+    {"typed_incremental_opaque_jump_refuses",test_typed_incremental_opaque_jump_refuses},
+    {"typed_incremental_opaque_trap_refuses",test_typed_incremental_opaque_trap_refuses},
+    {"typed_incremental_opaque_subq_reuses",test_typed_incremental_opaque_subq_reuses},
+    {"typed_incremental_opaque_clear_reuses",test_typed_incremental_opaque_clear_reuses},
+    {"typed_incremental_opaque_not_reuses",test_typed_incremental_opaque_not_reuses},
+    {"scalar_move_effect_changed_inputs_and_pointer_width_refuse",test_scalar_move_effect_changed_inputs_and_pointer_width_refuse},
+    {"typed_incremental_same_hardware_store_reuses",test_typed_incremental_same_hardware_store_reuses},
+    {"typed_incremental_unchanged_unknown_store_reuses",test_typed_incremental_unchanged_unknown_store_reuses},
     {"typed_incremental_same_scalar_store_effect_reuses",test_typed_incremental_same_scalar_store_effect_reuses},
     {"typed_incremental_unchanged_opaque_call_reuses",test_typed_incremental_unchanged_opaque_call_reuses},
     {"typed_incremental_changed_opaque_call_refuses",test_typed_incremental_changed_opaque_call_refuses},

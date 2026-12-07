@@ -14236,6 +14236,70 @@ int platform_file_record_roundtrip_raw_path(const char *platform,const char *pat
   return 0;
 }
 
+/* One explicitly owned, disposable native session; no process-global cache. */
+struct PlatformFileRecordSession {
+  PlatformFileListingArtifact *owner;
+  M68kRecordEditSession *edit;
+};
+void platform_file_record_session_destroy(PlatformFileRecordSession *s) {
+  if(!s) return;
+  m68k_record_edit_session_destroy(s->edit);
+  platform_file_facts_v2_listing_artifact_destroy(s->owner);free(s);
+}
+int platform_file_record_session_raw_path_create(const char *platform,const char *path,
+    uint32_t entry,uint32_t has_load,uint32_t load,const char *metadata,
+    const M68kDefinitionIO *definitions,const M68kAcceptedSourceProgram *program,
+    PlatformFileRecordSession **out,char **error) {
+  M68kDiagList diagnostics={0};PlatformFileRecordSession *s=NULL;
+  if(!out || !error) return -1;*out=NULL;*error=NULL;
+  if(!definitions || !definitions->facts || !program || !(s=calloc(1,sizeof(*s)))) goto fail;
+  s->owner=listing_artifact_alloc_base(platform,path,&diagnostics);
+  PlatformFileListingArtifact *o=s->owner;
+  if(!o || configure_analysis_policy_for_alloc(&o->policy,platform,metadata,NULL,&diagnostics) ||
+      load_raw_object_from_path(platform,path,&o->object,m68k_diag_sink(&diagnostics)) ||
+      !policy_add_raw_runtime_load_range_local(&o->policy,&o->object,has_load!=0,load,&diagnostics) ||
+      !policy_set_raw_entry_address_local(&o->policy,&o->object,entry,has_load!=0,&diagnostics)) goto fail;
+  enrich_policy_pointer_targets_from_object_local(&o->policy,&o->object);
+  if(!validate_effective_policy_against_object_local(&diagnostics,&o->object,&o->policy) ||
+      m68k_record_edit_session_create(&o->object,&o->policy,definitions->facts,program,&s->edit)) goto fail;
+  *out=s;return 0;
+fail:
+  platform_file_record_session_destroy(s);
+  return listing_artifact_set_error(error,&diagnostics,"record edit session construction refused");
+}
+int platform_file_record_session_project(PlatformFileRecordSession *s,uint32_t start,uint32_t end,
+    const char *name,int enabled,char **out,char **error) {
+  M68kDiagList diagnostics={0};RecordTrialOutput output={0};double preparation=0;int rc=-1;
+  if(!out || !error) return -1;*out=NULL;*error=NULL;
+  if(!s || json_builder_create(&output.output) || json_builder_create(&output.rows) ||
+      json_builder_append(&output.output,"[")) goto done;
+  if(m68k_record_edit_session_project(s->edit,start,end,name,enabled,record_trial_output,
+      record_trial_selection,&output,&preparation) || json_builder_appendf(&output.output,
+      ", {\"initialization_cpu_seconds\":%.6f}]",preparation)) goto done;
+  *out=json_builder_build(&output.output);if(*out) rc=0;
+done:
+  json_builder_destroy(&output.output);json_builder_destroy(&output.rows);
+  if(rc) {
+    const M68kTypedIncrementalReport *r=s ? m68k_record_edit_session_report(s->edit) : NULL;
+    char reason[512];
+    snprintf(reason,sizeof(reason),"record edit requires wider analysis at source $%X: %s; discard session",
+      r ? r->refusal_offset : UINT32_MAX,r && r->effect_input_reason ? r->effect_input_reason :
+      r && r->reason ? r->reason : "invalid session request");
+    if(r) {
+      JsonBuilder report={0};
+      if(!json_builder_create(&report) && !json_builder_appendf(&report,
+          "{\"status\":\"wider_analysis_required\",\"refusal_offset\":%u,\"graph_nodes\":%zu,\"recomputed_nodes\":%zu,\"node_visits\":%zu,\"edge_walks\":%zu,\"source_reads\":%zu,\"reused_components\":%zu,\"dependency_cpu_seconds\":%.6f,\"recompute_cpu_seconds\":%.6f,\"reason\":",
+          r->refusal_offset,r->graph_nodes,r->recomputed_nodes,r->node_visits,r->edge_walks,r->source_reads,
+          r->reused_components,r->dependency_seconds,r->recompute_seconds) &&
+          !json_builder_append_json_string(&report,reason) && !json_builder_append(&report,"}"))
+        *out=json_builder_build(&report);
+      json_builder_destroy(&report);
+    }
+    return listing_artifact_set_error(error,&diagnostics,reason);
+  }
+  return 0;
+}
+
 int platform_file_record_scope_raw_path(const char *platform,const char *path,
     uint32_t entry,uint32_t has_load,uint32_t load,const char *metadata,
     const M68kDefinitionIO *definitions,const M68kAcceptedSourceProgram *program,

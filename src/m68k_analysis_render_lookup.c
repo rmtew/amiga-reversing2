@@ -4618,86 +4618,80 @@ static uint8_t typed_runtime_address_candidates(const M68kRenderTypedRegValue *v
   return 0U;
 }
 
-/* Preserve only cells proved disjoint from every concrete EA candidate. This
- * uses instruction footprints (including MOVEM/predecrement), not the width
- * of one scalar element. Unknown owners and wrapped bus spans still kill. */
-static int typed_state_note_concrete_runtime_write(M68kRenderTypedState *state,
-    const M68kRenderLookup *lookup, const M68kInstructionIR *instruction, size_t operand_index) {
-  uint8_t reg, access, width, element, transfers;
-  int16_t displacement;
-  uint32_t addresses[4];
-  if (!typed_register_memory_span(instruction, operand_index, &reg, &displacement,
-      &access, &width, &element, &transfers)) return 0;
-  uint8_t count = typed_runtime_address_candidates(&state->addr_regs[reg], addresses);
-  if (!count) return 0;
-  for (size_t i = 0U; i < state->base_slot_count;) {
-    const M68kRenderTypedBaseSlot *cell = &state->base_slots[i];
-    if (!cell->storage_id) { ++i; continue; }
-    const M68kRenderTypedStorageSlot *owner = &lookup->typed_storage_slots[cell->storage_id - 1U];
-    uint32_t cell_lo, cell_hi;
-    int disjoint = owner->kind == M68K_RENDER_TYPED_STORAGE_ABSOLUTE &&
-      typed_runtime_bus_span(owner->address, owner->address, 4U, &cell_lo, &cell_hi);
-    for (uint8_t j = 0U; disjoint && j < count; ++j) {
-      uint32_t lo, hi;
-      int64_t first = (int64_t)addresses[j] + displacement;
-      disjoint = typed_runtime_bus_span(first, first, width, &lo, &hi) &&
-        (hi <= cell_lo || lo >= cell_hi);
-    }
-    if (!disjoint) state->base_slots[i] = state->base_slots[--state->base_slot_count];
-    else ++i;
+/* A disposable effect product shared by full transfer and incremental
+ * checks. UNKNOWN keeps the existing all-cells kill; it is never no-write. */
+enum { TYPED_WRITE_HARDWARE=1,TYPED_WRITE_APP=2,TYPED_WRITE_SPANS=3,TYPED_WRITE_UNKNOWN=4 };
+typedef struct M68kTypedWriteFootprint {
+  uint8_t kind,count;uint32_t width;int32_t displacement;
+  uint32_t lo[4],hi[4];
+} M68kTypedWriteFootprint;
+
+static void typed_storage_write_footprint(const M68kRenderTypedState *state,const M68kRenderLookup *lookup,
+    const M68kRenderPlatformState *platform_state,size_t section,const M68kInstructionIR *instruction,
+    size_t operand_index,uint8_t width,M68kTypedWriteFootprint *out) {
+  const M68kOperandIR *operand=&instruction->operands[operand_index];
+  uint8_t kind=0;size_t owner_section=section;int32_t delta=0;uint32_t address=0;
+  memset(out,0,sizeof(*out));out->kind=TYPED_WRITE_UNKNOWN;out->width=width;
+  if(typed_storage_write_is_hardware(lookup,platform_state,operand,width)) {
+    out->kind=TYPED_WRITE_HARDWARE;return;
   }
-  return 1;
+  int key=typed_storage_key_for_lookup_memory_operand(lookup,state,platform_state,section,operand,
+    M68K_SIM_ACCESS_MEMORY_WRITE,&kind,&owner_section,&delta,&address);
+  if(key && kind==M68K_RENDER_TYPED_STORAGE_APP_SLOT) {
+    out->kind=TYPED_WRITE_APP;out->displacement=delta;return;
+  }
+  if(!key || kind==M68K_RENDER_TYPED_STORAGE_BASE_SLOT) {
+    uint8_t reg;int16_t displacement;M68kRenderTypedMemoryBaseValue effective;
+    if(operand_is_address_memory_local(operand,&reg,&displacement) && reg<8 &&
+        typed_memory_base_with_displacement(&state->memory_base_regs[reg],displacement,&effective) &&
+        lookup_source_unique_runtime_span(lookup,effective.section_index,effective.offset,width,&address)) {
+      kind=M68K_RENDER_TYPED_STORAGE_ABSOLUTE;
+    } else {
+      uint8_t access,element,transfers,span;uint32_t addresses[4];
+      if(!typed_register_memory_span(instruction,operand_index,&reg,&displacement,&access,&span,&element,&transfers)) return;
+      uint8_t count=typed_runtime_address_candidates(&state->addr_regs[reg],addresses);
+      if(!count) return;
+      for(uint8_t i=0;i<count;++i) {
+        int64_t first=(int64_t)addresses[i]+displacement;
+        if(!typed_runtime_bus_span(first,first,span,&out->lo[i],&out->hi[i])) {
+          memset(out->lo,0,sizeof(out->lo));memset(out->hi,0,sizeof(out->hi));return;
+        }
+      }
+      out->kind=TYPED_WRITE_SPANS;out->count=count;return;
+    }
+  }
+  if(kind==M68K_RENDER_TYPED_STORAGE_ABSOLUTE &&
+      typed_runtime_bus_span(address,address,width,&out->lo[0],&out->hi[0])) {
+    out->kind=TYPED_WRITE_SPANS;out->count=1;
+  }
 }
 
-/* Both domains use the same canonical storage IDs and sparse must-value cells.
- * Cross-domain addresses are not assumed disjoint. Unknown aliases/calls kill
- * reaching cells; a known same-domain write retains only disjoint LONGs. */
-static void typed_state_note_storage_write(M68kRenderTypedState *state, const M68kRenderLookup *lookup,
-    const M68kRenderPlatformState *platform_state, size_t section, const M68kInstructionIR *instruction,
-    size_t operand_index, uint8_t width) {
-  const M68kOperandIR *operand = &instruction->operands[operand_index];
-  uint8_t kind = 0U;
-  size_t owner_section = section, index = 0U;
-  int32_t displacement = 0;
-  uint32_t address = 0U;
-  int has_cells = 0;
-  if (typed_storage_write_is_hardware(lookup, platform_state, operand, width)) return;
-  state->memory_write_barriers |= M68K_CELL_WRITTEN_ALL;
-  for (size_t i = 0U; i < state->base_slot_count; ++i)
-    if (state->base_slots[i].storage_id) { has_cells = 1; break; }
-  if (!has_cells) return;
-  if (!typed_storage_key_for_lookup_memory_operand(lookup, state, platform_state, section, operand,
-      M68K_SIM_ACCESS_MEMORY_WRITE, &kind, &owner_section, &displacement, &address) ||
-      kind == M68K_RENDER_TYPED_STORAGE_BASE_SLOT) {
-    uint8_t reg; int16_t delta; M68kRenderTypedMemoryBaseValue effective;
-    if (operand_is_address_memory_local(operand, &reg, &delta) && reg < 8U &&
-        typed_memory_base_with_displacement(&state->memory_base_regs[reg], delta, &effective) &&
-        lookup_source_unique_runtime_span(lookup, effective.section_index, effective.offset, width, &address)) {
-      kind = M68K_RENDER_TYPED_STORAGE_ABSOLUTE;
-    } else {
-      if (!typed_state_note_concrete_runtime_write(state, lookup, instruction, operand_index))
-        typed_state_forget_memory_cells(state);
-      return;
+/* Both domains use canonical IDs and sparse must-value cells. This consumes
+ * the same effect product as incremental comparison; no second alias resolver. */
+static void typed_state_note_storage_write(M68kRenderTypedState *state,const M68kRenderLookup *lookup,
+    const M68kRenderPlatformState *platform_state,size_t section,const M68kInstructionIR *instruction,
+    size_t operand_index,uint8_t width) {
+  if(typed_storage_write_is_hardware(lookup,platform_state,&instruction->operands[operand_index],width)) return;
+  state->memory_write_barriers|=M68K_CELL_WRITTEN_ALL;
+  int has_cells=0;
+  for(size_t i=0;i<state->base_slot_count;++i) if(state->base_slots[i].storage_id) {has_cells=1;break;}
+  if(!has_cells) return; /* Preserve the ordinary full-transfer cheap path. */
+  M68kTypedWriteFootprint effect;
+  typed_storage_write_footprint(state,lookup,platform_state,section,instruction,operand_index,width,&effect);
+  size_t index=0;
+  while(index<state->base_slot_count) {
+    M68kRenderTypedBaseSlot *cell=&state->base_slots[index];
+    if(!cell->storage_id) {++index;continue;}
+    const M68kRenderTypedStorageSlot *owner=&lookup->typed_storage_slots[cell->storage_id-1U];
+    int overlap=1;
+    if(effect.kind==TYPED_WRITE_APP && owner->kind==M68K_RENDER_TYPED_STORAGE_APP_SLOT)
+      overlap=typed_long_cell_overlaps_write(owner->displacement,effect.displacement,width);
+    else if(effect.kind==TYPED_WRITE_SPANS && owner->kind==M68K_RENDER_TYPED_STORAGE_ABSOLUTE) {
+      uint32_t lo,hi;overlap=!typed_runtime_bus_span(owner->address,owner->address,4,&lo,&hi);
+      for(uint8_t i=0;!overlap && i<effect.count;++i)
+        overlap=effect.hi[i]>lo && effect.lo[i]<hi;
     }
-  }
-  state->memory_write_barriers |= M68K_CELL_WRITTEN_ALL;
-  while (index < state->base_slot_count) {
-    M68kRenderTypedBaseSlot *cell = &state->base_slots[index];
-    if (cell->storage_id) {
-      const M68kRenderTypedStorageSlot *owner = &lookup->typed_storage_slots[cell->storage_id - 1U];
-      int overlap = owner->kind != kind;
-      if (kind == M68K_RENDER_TYPED_STORAGE_APP_SLOT && owner->kind == kind)
-        overlap = typed_long_cell_overlaps_write(owner->displacement, displacement, width);
-      else if (kind == M68K_RENDER_TYPED_STORAGE_ABSOLUTE && owner->kind == kind) {
-        uint32_t write_lo,write_hi,cell_lo,cell_hi;
-        /* Absolute operands and register EAs share the same physical bus.
-         * A source-section tag is not proof that aliases are disjoint. */
-        overlap = !typed_runtime_bus_span(address,address,width,&write_lo,&write_hi) ||
-          !typed_runtime_bus_span(owner->address,owner->address,4U,&cell_lo,&cell_hi) ||
-          (write_hi>cell_lo && write_lo<cell_hi);
-      }
-      if (overlap) { *cell = state->base_slots[--state->base_slot_count]; continue; }
-    }
+    if(overlap) {state->base_slots[index]=state->base_slots[--state->base_slot_count];continue;}
     ++index;
   }
 }
@@ -6877,6 +6871,18 @@ static int render_lookup_record_typed_address_store(M68kRenderLookup *lookup,
   return 0;
 }
 
+/* One width-normalization contract shared by full transfer and incremental
+ * producer comparison. BYTE/WORD writes cannot carry the source's whole LONG
+ * identity; presentation-only/dead tags are not constructive stored payload. */
+static void typed_stored_value_normalize_write(M68kRenderTypedStoredValue *value,char width) {
+  if(width!='l' && (width!='w' || !(value->read_relation&1U))) value->read_relation=0;
+  if(width!='l') {
+    value->layout_base_id=0;value->entry_value_id=0;value->app_address_known=0;
+    value->app_displacement=0;value->app_base_evidence_kind=M68K_APP_SLOT_BASE_UNSPECIFIED;
+    typed_stored_value_forget_concrete_long(value);
+  }
+}
+
 static int render_lookup_record_typed_storage_store(M68kRenderLookup *lookup, M68kRenderTypedState *state,
     const M68kRenderPlatformState *platform_state, size_t section_index, const M68kInstructionIR *instruction,
     const M68kDecodeCandidate *candidate, uint32_t offset, int allow_lookup_storage, int *io_changed) {
@@ -6926,16 +6932,7 @@ static int render_lookup_record_typed_storage_store(M68kRenderLookup *lookup, M6
     if (!typed_stored_value_has_useful_info(&value) && instruction->size_suffix == 'l')
       (void)typed_stored_value_from_field_pointer_read(&value, lookup, state, platform_state, instruction, (uint8_t)source_index, section_index, offset, NULL);
   }
-  if (instruction->size_suffix != 'l' &&
-      (instruction->size_suffix != 'w' || !(value.read_relation & 1U))) value.read_relation = 0U;
-  if (instruction->size_suffix != 'l') {
-    value.layout_base_id = 0U;
-    value.entry_value_id = 0U;
-    value.app_address_known = 0U;
-    value.app_displacement = 0;
-    value.app_base_evidence_kind = M68K_APP_SLOT_BASE_UNSPECIFIED;
-    typed_stored_value_forget_concrete_long(&value);
-  }
+  typed_stored_value_normalize_write(&value,instruction->size_suffix);
   typed_provenance_append_transfer(&value.provenance, section_index, offset,
     (uint8_t)source_index, (uint8_t)dest_index);
   if (render_lookup_record_typed_address_store(lookup, state, platform_state, section_index, instruction,

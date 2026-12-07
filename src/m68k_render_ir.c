@@ -13696,6 +13696,8 @@ int m68k_render_ir_record_scope_from_definitions(const M68kObject *object, const
   free(starts[0]);free(bytes[0]);return status;
 }
 
+#include "m68k_record_edit_session.inc"
+
 /* Review fixture: derive disposable value packets once from the accepted CFG,
  * then change only the existing leaf's array-owner span. No journal/discovery,
  * native cached state or different transfer implementation is involved. */

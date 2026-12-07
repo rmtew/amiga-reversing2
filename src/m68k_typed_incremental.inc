@@ -8,13 +8,133 @@
  * memory identities, access widths and scalar register packets unchanged.
  * Pointer-width writes and unresolved aliases still need producer retraction.
  * This does not infer that memory contents or hardware behavior are constant. */
+/* A plain scalar MOVE has two constructive inputs: its source value and the
+ * destination identity. Unrelated register packets are not store inputs. Keep
+ * the old wider check for other forms; never use this for RMW, bulk, implicit
+ * status/register sources, memory sources or pointer-width writes. */
+static int typed_incremental_move_effect_inputs(const M68kRenderLookup *lookup,
+    const M68kInstructionIR *ins,
+    const M68kRenderTypedState *ta,const M68kRenderTypedState *tb,
+    const M68kRenderPlatformState *pa,const M68kRenderPlatformState *pb,const char **why) {
+  if(why) *why="non-plain scalar MOVE";
+  const M68kSimFormMetadata *m=m68k_sim_metadata_for_instruction(ins);
+  if((ins->size_suffix!='b' && ins->size_suffix!='w') || !m || m->operation_type!=M68K_SIM_OP_MOVE ||
+      m->flow_kind!=M68K_SIM_FLOW_SEQUENTIAL || ins->operand_count!=2 || m->sp_effect_count ||
+      m->source_operand_index>=2 || m->dest_operand_index>=2 || m->source_operand_index==m->dest_operand_index) return 0;
+  const M68kOperandIR *source=&ins->operands[m->source_operand_index],*dest=&ins->operands[m->dest_operand_index];
+  uint8_t reg;
+  if(operand_is_data_register_local(source,&reg)) {
+    if(why) *why="source scalar packet changed";
+    if(reg>=8) return 0;
+    M68kHardwareWordSet wa=pa->word_values[reg],wb=pb->word_values[reg];
+    wa.scalar_symbol_equate=wb.scalar_symbol_equate=0; /* presentation only */
+    if(memcmp(&wa,&wb,sizeof(wa))) return 0;
+    M68kRenderTypedStoredValue va=typed_stored_value_for_operand(ta,source),vb=typed_stored_value_for_operand(tb,source);
+    typed_stored_value_normalize_write(&va,ins->size_suffix);
+    typed_stored_value_normalize_write(&vb,ins->size_suffix);
+    if(why) *why="normalized source stored payload changed";
+    if((typed_stored_value_has_useful_info(&va) || typed_stored_value_has_useful_info(&vb)) && memcmp(&va,&vb,sizeof(va))) return 0;
+  } else {
+    uint32_t immediate;
+    if(why) *why="source is neither a scalar register nor an immediate";
+    if(!m68k_ir_operand_immediate_value(source,&immediate)) return 0;
+  }
+  uint8_t role=m->operand_access_kinds[m->dest_operand_index];
+  if(role!=M68K_SIM_ACCESS_MEMORY_WRITE) return 0;
+  uint8_t ka,kb;size_t sa,sb;int32_t da,db;uint32_t aa,ab;
+  int ak=typed_storage_key_for_lookup_memory_operand(lookup,ta,pa,0,dest,role,&ka,&sa,&da,&aa);
+  int bk=typed_storage_key_for_lookup_memory_operand(lookup,tb,pb,0,dest,role,&kb,&sb,&db,&ab);
+  if(why) *why="destination storage identity changed";
+  if(ak || bk) return ak && bk && ka==kb && sa==sb && da==db && aa==ab;
+  /* Both key lookups failed. Keep the existing opaque write/kill effect;
+   * this does NOT turn an unknown address into a RAM identity or a no-write.
+   * A frozen literal has no changing address input. For a simple An EA compare
+   * every carrier used by the existing storage/span constructors. Indexed EAs
+   * and changed aliases still require wider analysis. */
+  uint32_t address;int16_t displacement;
+  if(operand_absolute_offset_local(dest,&address)) return 1;
+  if(why) *why="opaque destination address carrier changed or is indexed";
+  if(!operand_is_address_memory_local(dest,&reg,&displacement) || reg>=8 ||
+      memcmp(&ta->addr_regs[reg],&tb->addr_regs[reg],sizeof(ta->addr_regs[reg])) ||
+      !typed_app_addresses_equal(&ta->app_addr_regs[reg],&tb->app_addr_regs[reg]) ||
+      !typed_memory_bases_equal(&ta->memory_base_regs[reg],&tb->memory_base_regs[reg])) return 0;
+  if(why) *why="opaque destination platform carrier changed";
+  uint32_t mask=1U<<reg;
+  return !((pa->address_base_known^pb->address_base_known)&mask) &&
+    !((pa->address_hardware_base_known^pb->address_hardware_base_known)&mask) &&
+    !((pa->address_app_base_known^pb->address_app_base_known)&mask) &&
+    !((pa->address_layout_base_known^pb->address_layout_base_known)&mask) &&
+    pa->address_base_id[reg]==pb->address_base_id[reg] &&
+    pa->address_hardware_base_id[reg]==pb->address_hardware_base_id[reg] &&
+    !memcmp(pa->address_base_library[reg],pb->address_base_library[reg],sizeof(pa->address_base_library[reg])) &&
+    !memcmp(pa->address_layout_base_symbol[reg],pb->address_layout_base_symbol[reg],sizeof(pa->address_layout_base_symbol[reg])) &&
+    !memcmp(pa->local_base_slots,pb->local_base_slots,sizeof(pa->local_base_slots));
+}
+
+
+
+/* Immediate scalar RMW has no pointer/value producer to retract. Its modeled
+ * reads and destructive footprint must remain identical, including UNKNOWN's
+ * all-cells kill. Different domains/values remain a visible wider fallback. */
+static int typed_incremental_same_rmw_effect(const M68kRenderLookup *lookup,const M68kInstructionIR *ins,
+    const M68kRenderTypedState *a,const M68kRenderTypedState *b,
+    const M68kRenderPlatformState *pa,const M68kRenderPlatformState *pb,const char **why) {
+  const M68kSimFormMetadata *m=m68k_sim_metadata_for_instruction(ins);uint8_t dest,reg;int16_t displacement;
+  if(!m || m->flow_kind!=M68K_SIM_FLOW_SEQUENTIAL || m->sp_effect_count ||
+      (ins->size_suffix!='b' && ins->size_suffix!='w')) return 0;
+  if(m->operation_type==M68K_SIM_OP_ADD || m->operation_type==M68K_SIM_OP_SUB) {
+    uint32_t immediate;
+    if(ins->operand_count!=2 || m->source_operand_index>=2 ||
+        !m68k_ir_operand_immediate_value(&ins->operands[m->source_operand_index],&immediate)) return 0;
+  } else if(m->operation_type==M68K_SIM_OP_CLEAR || m->operation_type==M68K_SIM_OP_NOT) {
+    if(ins->operand_count!=1) return 0;
+  } else return 0;
+  dest=m->dest_operand_index;
+  if(dest>=ins->operand_count || platform_operand_memory_access(ins,dest)!=M68K_SIM_ACCESS_MEMORY_WRITE ||
+      !operand_is_address_memory_local(&ins->operands[dest],&reg,&displacement) || reg>=7) return 0;
+  if(why) *why="RMW original-image scalar context requires wider input proof";
+  if(a->source_snapshot_entry || b->source_snapshot_entry) return 0;
+  if(why) *why="RMW canonical/scalar cell inputs changed";
+  if(a->base_slot_count!=b->base_slot_count ||
+      memcmp(a->base_slots,b->base_slots,a->base_slot_count*sizeof(*a->base_slots))) return 0;
+  if(why) *why="RMW typed field cell inputs changed";
+  if(a->field_slot_count!=b->field_slot_count ||
+      memcmp(a->field_slots,b->field_slots,a->field_slot_count*sizeof(*a->field_slots))) return 0;
+  M68kRenderTypedStoredValue va,vb;typed_stored_value_clear(&va);typed_stored_value_clear(&vb);
+  int ra=typed_value_for_memory_read_operand(lookup,a,pa,0,&ins->operands[dest],M68K_SIM_ACCESS_MEMORY_READ,&va,NULL);
+  int rb=typed_value_for_memory_read_operand(lookup,b,pb,0,&ins->operands[dest],M68K_SIM_ACCESS_MEMORY_READ,&vb,NULL);
+  if(why) *why="RMW modeled read value changed";
+  if(ra!=rb || (ra && memcmp(&va,&vb,sizeof(va)))) return 0;
+  if(why) *why="RMW destructive footprint changed";
+  M68kTypedWriteFootprint ea,eb;uint8_t width=m68k_sim_operand_width_bytes(ins,dest);
+  if(width!=(ins->size_suffix=='b' ? 1 : 2)) return 0;
+  typed_storage_write_footprint(a,lookup,pa,0,ins,dest,width,&ea);
+  typed_storage_write_footprint(b,lookup,pb,0,ins,dest,width,&eb);
+  if(memcmp(&ea,&eb,sizeof(ea)) || ea.kind==TYPED_WRITE_HARDWARE) return 0;
+  /* Keep hardware address interpretations out of an opaque-RAM equivalence. */
+  if(why) *why="RMW hardware address carrier changed";
+  uint32_t mask=1U<<reg;
+  return !((pa->address_hardware_base_known^pb->address_hardware_base_known)&mask) &&
+    pa->address_hardware_base_id[reg]==pb->address_hardware_base_id[reg];
+}
+
+int m68k_analysis_render_lookup_same_scalar_write_effect(const M68kRenderLookup *lookup,
+    const M68kInstructionIR *ins,const M68kRenderTypedState *ta,const M68kRenderTypedState *tb,
+    const M68kRenderPlatformState *pa,const M68kRenderPlatformState *pb) {
+  return typed_incremental_move_effect_inputs(lookup,ins,ta,tb,pa,pb,NULL) ||
+    typed_incremental_same_rmw_effect(lookup,ins,ta,tb,pa,pb,NULL);
+}
+
 static int typed_incremental_same_scalar_store(const M68kRenderLookup *lookup,
     const M68kDecodeSectionIR *section,const M68kRenderTypedFlowNode *a,
-    const M68kRenderTypedFlowNode *b,const M68kInstructionIR *ins) {
+    const M68kRenderTypedFlowNode *b,const M68kInstructionIR *ins,const char **why) {
+  if(why) *why="non-scalar or unclosed storage inputs";
   if(ins->size_suffix!='b' && ins->size_suffix!='w') return 0;
   M68kRenderTypedState ta,tb;M68kRenderPlatformState pa,pb;
   typed_flow_instruction_input(lookup,section,a,&ta,&pa);
   typed_flow_instruction_input(lookup,section,b,&tb,&pb);
+  if(a->has_in && b->has_in && typed_incremental_move_effect_inputs(lookup,ins,&ta,&tb,&pa,&pb,why)) return 1;
+  if(a->has_in && b->has_in && typed_incremental_same_rmw_effect(lookup,ins,&ta,&tb,&pa,&pb,why)) return 1;
   if(memcmp(pa.word_values,pb.word_values,sizeof(pa.word_values))) return 0;
   int stores=0;
   for(uint8_t j=0;j<ins->operand_count && j<4;++j) {
@@ -143,7 +263,7 @@ int m68k_analysis_render_lookup_update_record_inputs(M68kRenderLookup *lookup,
        * result is made authoritative. An unchanged opaque producer is reused. */
       if(input_changed) for(uint8_t j=0;j<ins.operand_count && j<4;++j)
         if(platform_operand_memory_access(&ins,j)==M68K_SIM_ACCESS_MEMORY_WRITE &&
-            !typed_incremental_same_scalar_store(lookup,&decode->sections[0],a,b,&ins)) {
+            !typed_incremental_same_scalar_store(lookup,&decode->sections[0],a,b,&ins,&report->effect_input_reason)) {
           report->refusal_offset=b->candidate->offset;
           report->reason="changed shared-memory producer input needs effect retraction";goto done;
         }
@@ -152,6 +272,14 @@ int m68k_analysis_render_lookup_update_record_inputs(M68kRenderLookup *lookup,
           !typed_flow_local_call_target(lookup,b->candidate,&cs,&ct)) {
         report->refusal_offset=b->candidate->offset;
         report->reason="changed opaque-call input lacks a closed dependency contract";goto done;
+      }
+      const M68kSimFormMetadata *control=m68k_sim_metadata_for_instruction(&ins);
+      if(input_changed && control &&
+          ((control->flow_kind==M68K_SIM_FLOW_JUMP &&
+            !typed_flow_local_absolute_jump_target(lookup,b->candidate,&cs,&ct)) ||
+           control->flow_kind==M68K_SIM_FLOW_TRAP)) {
+        report->refusal_offset=b->candidate->offset;
+        report->reason="changed opaque control input requires wider discovery/effect proof";goto done;
       }
       report->changed_outputs+=output_changed;
       for(size_t e=deps.offsets[n];e<deps.offsets[n+1];++e) {

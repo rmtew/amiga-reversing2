@@ -424,6 +424,12 @@ class CurrentDefinitions:
         self._fresh_export_subject(self.original)
         return result
 
+    def edit_session(self):
+        """Explicit review lane; semantic preparation is lazy and separately timed."""
+        from amiga_reversing.tools.definition_edit_session import RecordEditSession
+
+        return RecordEditSession(self)
+
     def record_dependency_scope(self, *, start, end, struct_name):
         from amiga_reversing.tools.definition_record_dependencies import (
             dependency_scope,

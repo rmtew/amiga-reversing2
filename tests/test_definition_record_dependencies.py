@@ -522,6 +522,9 @@ def test_owner_roundtrip_reconciles_only_changed_definitions_and_commits(
             ("tail", 4, 4, "long"),
         )
     ]
+    p["seeded_entities"].append(
+        {"addr": 24, "end": None, "hunk": 0, "type": "data", "name": "cell1"}
+    )
     before, a, _ = dc.migrate(
         original,
         p,
@@ -628,3 +631,214 @@ def test_owner_roundtrip_reconciles_only_changed_definitions_and_commits(
         rd.owner_roundtrip_candidate(
             before, wrong, start=16, end=48, struct_name="Cell"
         )
+
+
+def test_resident_session_lazy_durable_owner_inverse_and_annotation(
+    native_gap, tmp_path
+):
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    original, seed, _ = native_gap
+    p = copy.deepcopy(seed["policy"])
+    p["seeded_entities"] = [
+        {
+            "addr": 16 + row * 8 + offset,
+            "name": f"cells{row}_{name}",
+            "end": 16 + row * 8 + offset + size,
+            "hunk": 0,
+            "type": "data",
+            "unit": unit,
+            "c_type": unit,
+            "struct_name": "Cell",
+            "field_name": name,
+            "field_type": unit,
+        }
+        for row in range(4)
+        for name, offset, size, unit in (
+            ("head", 0, 2, "word"),
+            ("phase", 2, 2, "word"),
+            ("tail", 4, 4, "long"),
+        )
+    ]
+    p["seeded_entities"].append(
+        {"addr": 24, "end": None, "hunk": 0, "type": "data", "name": "cell1"}
+    )
+    document, artifact, _ = dc.migrate(
+        original,
+        p,
+        member="fixture",
+        source_revision="session",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    artifact.close()
+    store = RevisionStore(tmp_path / "session")
+    base = store.import_current(document, original, expected_parent=None)
+    with base.edit_session() as session:
+        assert session.timings == [] and not session._handle.value
+        added = session.save_owner(start=16, end=48, struct_name="Cell", enabled=True)
+        assert (
+            "Cell_phase+Cell_SIZEOF"
+            in added.view().query(6, expected_revision=added.revision, rendered=True)[
+                "rendered_instruction"
+            ]
+        )
+        annotated = added.add_comment(
+            offset=6, text="Keep across type removal.", expected_revision=added.revision
+        )
+        removed = session.save_owner(
+            start=16, end=48, struct_name="Cell", enabled=False, current=annotated
+        )
+        fresh = store.open_current(original, revision=removed.revision)
+        row = fresh.view().query(6, expected_revision=fresh.revision, rendered=True)[
+            "rendered_instruction"
+        ]
+        assert (
+            "Keep across type removal." in row and "Cell_phase+Cell_SIZEOF" not in row
+        )
+        assert (
+            fresh.remove_comment(offset=6, expected_revision=fresh.revision).revision
+            == base.revision
+        )
+        stages = [r for r in session.timings if "initialization_cpu_seconds" in r]
+        assert len(stages) == 3 and stages[0]["initialization_cpu_seconds"] > 0
+        assert all(r["initialization_cpu_seconds"] == 0 for r in stages[1:])
+        with pytest.raises(ValueError, match="stale"):
+            session.save_owner(start=16, end=48, struct_name="Cell", enabled=True)
+
+
+def test_session_stale_subject_and_wrong_bytes_refuse_before_native(
+    native_gap, tmp_path
+):
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    original, document, _ = native_gap
+    store = RevisionStore(tmp_path / "session")
+    base = store.import_current(document, original, expected_parent=None)
+    with base.edit_session() as session:
+        moved = base.add_comment(
+            offset=6, text="other writer", expected_revision=base.revision
+        )
+        with pytest.raises(ValueError, match="stale"):
+            session.save_owner(start=16, end=48, struct_name="Cell", enabled=True)
+        original.write_bytes(
+            bytes([original.read_bytes()[0] ^ 1]) + original.read_bytes()[1:]
+        )
+        with pytest.raises(ValueError, match="original input bytes"):
+            session.save_owner(
+                start=16, end=48, struct_name="Cell", enabled=True, current=moved
+            )
+        assert not session._handle.value and session.timings == []
+
+
+def test_session_rejects_other_owner_before_native(native_gap, tmp_path):
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    original, document, _ = native_gap
+    one = RevisionStore(tmp_path / "one").import_current(
+        document, original, expected_parent=None
+    )
+    two = RevisionStore(tmp_path / "two").import_current(
+        document, original, expected_parent=None
+    )
+    with one.edit_session() as session:
+        with pytest.raises(ValueError, match="unchanged owner"):
+            session.save_owner(
+                start=16, end=48, struct_name="Cell", enabled=True, current=two
+            )
+        assert not session._handle.value and session.timings == []
+
+
+def test_session_unrepresented_rows_refuse_before_native(native_gap, tmp_path):
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    original, seed, _ = native_gap
+    p = copy.deepcopy(seed["policy"])
+    p["seeded_entities"][0]["name"] = "cells"
+    document, artifact, _ = dc.migrate(
+        original,
+        p,
+        member="fixture",
+        source_revision="incomplete-row-views",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    artifact.close()
+    store = RevisionStore(tmp_path / "incomplete")
+    base = store.import_current(document, original, expected_parent=None)
+    with base.edit_session() as session:
+        with pytest.raises(ValueError, match="unrepresented or ambiguous row field"):
+            session.save_owner(start=16, end=48, struct_name="Cell", enabled=True)
+        assert not session._handle.value and session.timings == []
+        assert (
+            store.open_current(original, revision=base.revision).revision
+            == base.revision
+        )
+
+
+def test_session_json_lines_entry_blank_comment_view_and_exact_undo(
+    native_gap, tmp_path
+):
+    import json
+    import subprocess
+    import sys
+
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    original, document, _ = native_gap
+    store = RevisionStore(tmp_path / "worker")
+    base = store.import_current(document, original, expected_parent=None)
+    process = subprocess.Popen(
+        [
+            sys.executable,
+            "-m",
+            "amiga_reversing.tools.definition_edit_session",
+            "--store",
+            str(store.root),
+            "--original",
+            str(original),
+            "--revision",
+            base.revision,
+        ],
+        cwd=dc.ROOT,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        opened = json.loads(process.stdout.readline())
+        assert opened["revision"] == base.revision and not opened["semantic_prepared"]
+        revision = base.revision
+
+        def command(operation, **values):
+            nonlocal revision
+            process.stdin.write(
+                json.dumps(
+                    {"operation": operation, "expected_revision": revision, **values}
+                )
+                + "\n"
+            )
+            process.stdin.flush()
+            reply = json.loads(process.stdout.readline())
+            assert "error" not in reply, reply
+            revision = reply["revision"]
+            return reply
+
+        command("add_comment", offset=6, text="blank-site worker comment")
+        assert (
+            "blank-site worker comment"
+            in command("view", offset=6)["view"]["rendered_instruction"]
+        )
+        command("replace_comment", offset=6, text="replacement")
+        assert (
+            "replacement" in command("view", offset=6)["view"]["rendered_instruction"]
+        )
+        command("remove_comment", offset=6)
+        assert revision == base.revision
+    finally:
+        process.stdin.close()
+        process.wait(timeout=10)
+        assert process.returncode == 0, process.stderr.read()

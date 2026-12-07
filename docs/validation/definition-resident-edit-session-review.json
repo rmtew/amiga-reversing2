@@ -1,0 +1,320 @@
+{
+  "schema": "definition-resident-edit-session-review-v1",
+  "parent_framework": "941171e579d024898578e5576682f631dbab5599",
+  "scope": {
+    "draft_PR": 1,
+    "production_defaults_changed": false,
+    "main_or_target_changed": false,
+    "private_payloads_in_commit": false,
+    "persistent_solver_cache_added": false,
+    "journals_required": false,
+    "main_typed_save_qualified": false
+  },
+  "entry": {
+    "python": "CurrentDefinitions.edit_session().save_owner(start=..., end=..., struct_name=..., enabled=..., current=...)",
+    "worker": "python -m amiga_reversing.tools.definition_edit_session --store CURRENT --original ORIGINAL --revision REVISION",
+    "protocol": "JSON lines, each with operation and expected_revision; owner/view/add_comment/replace_comment/remove_comment; EOF closes transient session",
+    "preconditions": "Authenticated portable current definitions, exact original and decoder, current writer HEAD, one existing named typed leaf, integral bounded owner, every primitive field and source unit already represented. Name-only aliases are preserved. No new layout declarations, guarded/inherited layouts, or other policy changes admitted."
+  },
+  "implementation": {
+    "authority": "Existing immutable component revisions and atomic exact-parent writer. No native packets are persisted. Git remains durable history. Native inputs and derived indexes have only session lifetime.",
+    "lazy_open": "Constructing the session, rendered queries and ordinary comments do not initialize the semantic solver. First semantic use is explicit and timed, and still runs the full value initialization.",
+    "reuse": "Keep converged packets after a successful edit; update only dirty SCCs through the existing typed solver. Annotation-only movement preserves semantic packets and copies the exact current comment policy. Any other external semantic movement or stale HEAD refuses.",
+    "effects": "Share scalar-width normalization and destructive storage footprints with full transfer. Reuse only equal modeled constructive inputs/effects; opaque effects retain their conservative kill. Pointer writes, changing storage domains, changed opaque call/jump/trap inputs and unknown closures refuse, poison the native session and never publish a partially recomputed candidate.",
+    "remaining_eager_work": "First semantic use still initializes full-member value packets and builds a full baseline source plan. Each candidate still records/plans the full member. The session amortizes initialization only after a successful save; this does not meet the near-instant Main first-edit goal."
+  },
+  "qualified_real_music5": {
+    "after_controls_seconds": [
+      1.0634178399923258,
+      1.0126214289921336
+    ],
+    "backend_sha256": "09b72ca1ac53cec528e5da192aad1074e4a26b4c35c4aeeb2ea5d9be835ba7c6",
+    "comparisons": [
+      {
+        "address_value_consumers": true,
+        "address_values": true,
+        "definitions": true,
+        "policy": true,
+        "recovered_platform_typed_accesses": true,
+        "recovered_platform_unresolved_typed_accesses": true,
+        "source_globals": true,
+        "source_presentation": true,
+        "source_selections": true
+      },
+      {
+        "address_value_consumers": true,
+        "address_values": true,
+        "definitions": true,
+        "policy": true,
+        "recovered_platform_typed_accesses": true,
+        "recovered_platform_unresolved_typed_accesses": true,
+        "source_globals": true,
+        "source_presentation": true,
+        "source_selections": true
+      }
+    ],
+    "exact_annotation_inverse": true,
+    "exact_type_inverse": true,
+    "first_control_seconds": 1.199632378993556,
+    "fresh_process_views": [
+      {
+        "enabled": true,
+        "new_operand_present": true,
+        "revision": "c2bc65ce5827f1ba7f5ea94e05a7bbec116e45930ec52ea225bc8e7a07eade78",
+        "seconds": 0.5067874990054406
+      },
+      {
+        "enabled": false,
+        "new_operand_present": false,
+        "revision": "776f82e6403c3f8121476c3efe3864cda3a6a470406e5ad38b590c3188de2a31",
+        "seconds": 0.46385433903196827
+      }
+    ],
+    "input": {
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "size": 29578
+    },
+    "main_qualification": false,
+    "saves": [
+      {
+        "cycle": 0,
+        "enabled": true,
+        "revision": "c2bc65ce5827f1ba7f5ea94e05a7bbec116e45930ec52ea225bc8e7a07eade78",
+        "wall_seconds": 2.382127152988687
+      },
+      {
+        "cycle": 0,
+        "enabled": false,
+        "revision": "776f82e6403c3f8121476c3efe3864cda3a6a470406e5ad38b590c3188de2a31",
+        "wall_seconds": 0.8874382659560069
+      },
+      {
+        "cycle": 1,
+        "enabled": true,
+        "revision": "c2bc65ce5827f1ba7f5ea94e05a7bbec116e45930ec52ea225bc8e7a07eade78",
+        "wall_seconds": 0.7112497219932266
+      },
+      {
+        "cycle": 1,
+        "enabled": false,
+        "revision": "776f82e6403c3f8121476c3efe3864cda3a6a470406e5ad38b590c3188de2a31",
+        "wall_seconds": 0.6251118979998864
+      },
+      {
+        "cycle": 2,
+        "enabled": true,
+        "revision": "c2bc65ce5827f1ba7f5ea94e05a7bbec116e45930ec52ea225bc8e7a07eade78",
+        "wall_seconds": 0.6154390040319413
+      },
+      {
+        "cycle": 2,
+        "enabled": false,
+        "revision": "776f82e6403c3f8121476c3efe3864cda3a6a470406e5ad38b590c3188de2a31",
+        "wall_seconds": 0.6233571529737674
+      }
+    ],
+    "session_timings": [
+      {
+        "operation": "accepted_decode_and_index",
+        "wall_seconds": 0.21534678601892665
+      },
+      {
+        "dependency_cpu_seconds": 0.0,
+        "initialization_cpu_seconds": 0.624059,
+        "operation": "first_semantic_use",
+        "planner_cpu_seconds": 0.642599,
+        "recompute_cpu_seconds": 0.0,
+        "record_cpu_seconds": 0.0,
+        "wall_seconds": 1.3341519290115684
+      },
+      {
+        "dependency_cpu_seconds": 0.007765,
+        "initialization_cpu_seconds": 0.0,
+        "operation": "owner_update_and_projection",
+        "planner_cpu_seconds": 0.325509,
+        "recompute_cpu_seconds": 0.007615,
+        "record_cpu_seconds": 0.038854,
+        "wall_seconds": 0.4189735620166175
+      },
+      {
+        "operation": "durable_component_commit",
+        "wall_seconds": 0.14857444196240976
+      },
+      {
+        "dependency_cpu_seconds": 0.000602,
+        "initialization_cpu_seconds": 0.0,
+        "operation": "owner_update_and_projection",
+        "planner_cpu_seconds": 0.233996,
+        "recompute_cpu_seconds": 0.004885,
+        "record_cpu_seconds": 0.029027,
+        "wall_seconds": 0.29438764101359993
+      },
+      {
+        "operation": "durable_component_commit",
+        "wall_seconds": 0.23753389401827008
+      },
+      {
+        "dependency_cpu_seconds": 0.000791,
+        "initialization_cpu_seconds": 0.0,
+        "operation": "owner_update_and_projection",
+        "planner_cpu_seconds": 0.186882,
+        "recompute_cpu_seconds": 0.005154,
+        "record_cpu_seconds": 0.039405,
+        "wall_seconds": 0.2607801759731956
+      },
+      {
+        "operation": "durable_component_commit",
+        "wall_seconds": 0.22500152903376147
+      },
+      {
+        "dependency_cpu_seconds": 0.000659,
+        "initialization_cpu_seconds": 0.0,
+        "operation": "owner_update_and_projection",
+        "planner_cpu_seconds": 0.190153,
+        "recompute_cpu_seconds": 0.007396,
+        "record_cpu_seconds": 0.028479,
+        "wall_seconds": 0.24767271702876315
+      },
+      {
+        "operation": "durable_component_commit",
+        "wall_seconds": 0.14154188602697104
+      },
+      {
+        "dependency_cpu_seconds": 0.000931,
+        "initialization_cpu_seconds": 0.0,
+        "operation": "owner_update_and_projection",
+        "planner_cpu_seconds": 0.184395,
+        "recompute_cpu_seconds": 0.006076,
+        "record_cpu_seconds": 0.033861,
+        "wall_seconds": 0.2463296430069022
+      },
+      {
+        "operation": "durable_component_commit",
+        "wall_seconds": 0.1289703380316496
+      },
+      {
+        "dependency_cpu_seconds": 0.000532,
+        "initialization_cpu_seconds": 0.0,
+        "operation": "owner_update_and_projection",
+        "planner_cpu_seconds": 0.206351,
+        "recompute_cpu_seconds": 0.005574,
+        "record_cpu_seconds": 0.035484,
+        "wall_seconds": 0.2706363520119339
+      },
+      {
+        "operation": "durable_component_commit",
+        "wall_seconds": 0.12818509299540892
+      }
+    ]
+  },
+  "main": {
+    "input": {
+      "size": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+    },
+    "normal_api_attempt": {
+      "backend_sha256": "055917145d649d0f8eee5d6b7d5fb1c0da3d8a5fc6cfa9939e8c69740d7a5d1d",
+      "owner_half_open": [
+        322358,
+        322390
+      ],
+      "type": "Audio1",
+      "operation": "remove existing two-row span",
+      "result": {
+        "error": "record edit requires wider analysis; discard session",
+        "timings": [
+          {
+            "operation": "accepted_decode_and_index",
+            "wall_seconds": 13.92070993798552
+          },
+          {
+            "dependency_cpu_seconds": 0.0,
+            "initialization_cpu_seconds": 127.056059,
+            "operation": "first_semantic_use",
+            "planner_cpu_seconds": 54.094475,
+            "recompute_cpu_seconds": 0.0,
+            "record_cpu_seconds": 0.0,
+            "wall_seconds": 182.45065261400305
+          }
+        ]
+      },
+      "save_occurred": false
+    },
+    "investigative_followup": {
+      "authoring_qualified": false,
+      "backend": "ff3def3c46410a716813c86cb9768be71ce09ea84bfda8eddcb49b0b0bbf6d63",
+      "error": "record edit requires wider analysis at source $4EC1E: RMW destructive footprint changed; discard session",
+      "native": {
+        "dependency_cpu_seconds": 0.140407,
+        "edge_walks": 19,
+        "graph_nodes": 32077,
+        "node_visits": 15,
+        "reason": "record edit requires wider analysis at source $4EC1E: RMW destructive footprint changed; discard session",
+        "recompute_cpu_seconds": 0.015287,
+        "recomputed_nodes": 15,
+        "refusal_offset": 322590,
+        "reused_components": 12939,
+        "source_reads": 5,
+        "status": "wider_analysis_required"
+      },
+      "seconds": 0.16199127095751464,
+      "status": "refused"
+    },
+    "investigative_scope": "Freshly hashed original and pinned older accepted definitions; no backend reseal, authoring admission or current-engine Main parity claimed. Followups isolate conservative refusal, not a durable Main save.",
+    "first_blocker": {
+      "source_offset": 322590,
+      "runtime_address": 324638,
+      "instruction_contract": "SUBQ.W #1,Audio1_counter1(A3); counter displacement 10",
+      "meaning": "The old/new destructive storage footprints differ. The typed field access itself has conflicted provenance and is not a unique storage identity. Reusing the old write effect would be unsound.",
+      "next_boundary": "Retract and propagate a changed canonical write footprint through its actual storage consumers, or introduce a general point-scoped typed-input edit boundary with captured pre-edit seed inputs. A register seed is not a whole-state barrier. Neither boundary is implemented by this receipt."
+    },
+    "cold_cost_unresolved": true,
+    "new_durable_operands": 0,
+    "fresh_read_baseline": {
+      "backend_sha256": "055917145d649d0f8eee5d6b7d5fb1c0da3d8a5fc6cfa9939e8c69740d7a5d1d",
+      "revision": "f96d527d1f6b16eebccc89adcef1b8b5d4a131b9b1446a6051bcdb6eeec679d9",
+      "process_wall_seconds": 0.4543417220120318,
+      "open_seconds": 0.11243053199723363,
+      "query_seconds": 0.05728455103235319,
+      "render_rows_built": 1,
+      "facts_loaded": false,
+      "semantic_prepared": false,
+      "concurrent_semantic_initialization": true,
+      "current_final_engine_qualification": false
+    }
+  },
+  "diagnostics_limit": "Clean Music-5 comparisons cover accepted definitions, globals, selections, presentation, policy, typed/unresolved accesses and address value/consumer findings. Optional analysis output still omits ten unrelated address_observation layout records from prior qualification. No full diagnostics parity claim.",
+  "tests": {
+    "python_modules": [
+      "tests/test_definition_checkpoint.py",
+      "tests/test_definition_components.py",
+      "tests/test_definition_record_dependencies.py",
+      "tests/test_source_definition_records.py"
+    ],
+    "python_passed": 96,
+    "native_passed": 896,
+    "native_known_baseline_failures": [
+      "facts_v2_copied_range_base_keeps_data_before_internal_entry (src/test_m68k_ir.c:8137)"
+    ],
+    "focused_controls": [
+      "lazy initialization; repeated durable inverse and mixed annotation preservation",
+      "fresh-process rendered add/remove readback and JSON-lines blank comment add/replace/remove exact undo",
+      "same-size wrong input; stale writer; wrong owner; incomplete row views refuse before native",
+      "unchanged hardware and unknown stores retain conservative effects",
+      "changed scalar value/address, pointer width, original-image RMW context and changed footprint refuse",
+      "negative source-type reads, cyclic removal, opaque changed call/jump/trap fallback"
+    ],
+    "qualification_retries": [
+      "Stronger preflight exposed nullable extents in retained name-only aliases; fixed without native preparation.",
+      "The next preflight rejected those aliases as competing byte interpretations; distinguished name-only labels from bounded or typed data, added alias regression.",
+      "New refusal test initially omitted the required revision argument for fresh open; corrected test."
+    ]
+  },
+  "release_proof": {
+    "new_disk_gate": false,
+    "new_full_export": false,
+    "reason": "No accepted target state or release output changed. Historical source/asset/media parity is not relabeled as a proof for these experimental typed candidates.",
+    "original_media_or_extracted_assets_published": false
+  },
+  "status": "review checkpoint; resident entry and Music-5 durable workflow qualified; requested bounded durable Main type edit and cold-preparation removal remain unproved"
+}

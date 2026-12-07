@@ -1309,17 +1309,30 @@ typedef struct M68kTypedIncrementalReport {
   size_t reused_components,edge_walks,record_visits;
   uint32_t refusal_offset;
   double dependency_seconds,recompute_seconds,record_seconds,planner_seconds;
-  const char *reason;
+  const char *reason,*effect_input_reason;
 } M68kTypedIncrementalReport;
 /* Review-only: same immutable policy except an existing source owner's binding,
  * accepted CFG and converged scalar/summary/storage inputs. Candidate is discarded
  * on refusal. No commit, portable authentication or broader policy admission. */
 typedef int (*M68kRecordTrialSink)(uint32_t,const M68kRenderIRPreview *,const M68kSourceAnalysisIR *,const M68kTypedIncrementalReport *,void *);
+/* Review-only resident semantic session. Authoritative input remains portable
+ * definitions; these disposable packets are never serialized. */
+typedef struct M68kRecordEditSession M68kRecordEditSession;
+int m68k_record_edit_session_create(const M68kObject *,M68kAnalysisPolicy *,const M68kFactIR *,
+  const M68kAcceptedSourceProgram *,M68kRecordEditSession **);
+void m68k_record_edit_session_destroy(M68kRecordEditSession *);
+const M68kTypedIncrementalReport *m68k_record_edit_session_report(const M68kRecordEditSession *);
+int m68k_record_edit_session_project(M68kRecordEditSession *,uint32_t,uint32_t,const char *,int,
+  M68kRecordTrialSink,M68kRenderSourceSelectionSink,void *,double *);
 int m68k_render_ir_probe_record_roundtrip(const M68kObject *,M68kAnalysisPolicy *,const M68kFactIR *,
   const M68kAcceptedSourceProgram *,uint32_t,uint32_t,M68kRecordTrialSink,M68kRenderSourceSelectionSink,void *);
 int m68k_render_ir_probe_record_update(const M68kObject *,M68kAnalysisPolicy *,const M68kFactIR *,
   const M68kAcceptedSourceProgram *,uint32_t,uint32_t,M68kTypedIncrementalReport *,double *);
 int m68k_analysis_render_lookup_record_updated_inputs(M68kRenderLookup *,const M68kDecodeIR *,uint8_t **);
+/* Producer input projection only: retain the SAME conservative write effect,
+ * not an alias/lifetime proof or permission to skip the normal transfer. */
+int m68k_analysis_render_lookup_same_scalar_write_effect(const M68kRenderLookup *,const M68kInstructionIR *,
+  const M68kRenderTypedState *,const M68kRenderTypedState *,const M68kRenderPlatformState *,const M68kRenderPlatformState *);
 int m68k_analysis_render_lookup_update_record_inputs(M68kRenderLookup *,const M68kDecodeIR *,
   uint8_t **,uint32_t,uint32_t,M68kTypedIncrementalReport *);
 

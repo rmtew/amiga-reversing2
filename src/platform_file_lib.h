@@ -156,6 +156,13 @@ PLATFORM_FILE_API int platform_file_record_projection_batch(const char *metadata
     const char *struct_name, const M68kRecordProjectionInput *queries, size_t count,
     M68kRecordProjectionResult *results, char **out_error);
 
+typedef struct PlatformFileRecordSession PlatformFileRecordSession;
+PLATFORM_FILE_API int platform_file_record_session_raw_path_create(const char *,const char *,
+  uint32_t,uint32_t,uint32_t,const char *,const struct M68kDefinitionIO *,const struct M68kAcceptedSourceProgram *,
+  PlatformFileRecordSession **,char **);
+PLATFORM_FILE_API int platform_file_record_session_project(PlatformFileRecordSession *,uint32_t,uint32_t,
+  const char *,int,char **,char **);
+PLATFORM_FILE_API void platform_file_record_session_destroy(PlatformFileRecordSession *);
 PLATFORM_FILE_API int platform_file_record_scope_raw_path(const char *,const char *,uint32_t,uint32_t,uint32_t,
   const char *,const struct M68kDefinitionIO *,const struct M68kAcceptedSourceProgram *,
   uint32_t,uint32_t,const char *,char **,char **);
