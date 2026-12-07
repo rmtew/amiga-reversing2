@@ -41582,8 +41582,205 @@ static int test_typed_incremental_register_rmw_reuses(void) {return test_typed_r
 static int test_typed_incremental_opaque_jump_refuses(void) {return test_typed_region_case(15);}
 static int test_typed_incremental_opaque_trap_refuses(void) {return test_typed_region_case(16);}
 
+typedef struct TestRoutineInputs {
+  int enabled,missing,bad_domain,bad_alias,bad_extent,fail_sink,cursor;
+  size_t inputs,misses,hits,fields,field_misses,edges,memory,calls;
+  M68kRoutineRegisterInput registers[2];
+} TestRoutineInputs;
+static int test_routine_provider(void *user,uint32_t section,uint32_t entry,M68kRoutineInputDefinition *out) {
+  TestRoutineInputs *v=user;
+  if(v->missing || section || entry) return 0;
+  v->registers[0]=(M68kRoutineRegisterInput){0,"Cell",4,0,v->cursor,1,0,v->bad_extent ? 48 : 32+v->cursor,-1};
+  v->registers[1]=(M68kRoutineRegisterInput){3,NULL,0,0,0,0,0,0,v->bad_alias ? 6 : 0};
+  *out=(M68kRoutineInputDefinition){v->enabled ? (v->cursor ? "fixture-cursor-v1" : "fixture-present-v1") : "fixture-unknown-v1",v->registers,v->enabled ? 2 : 0,
+    v->bad_domain ? 0 : 1,1,1};return 1;
+}
+static int test_routine_recorder(void *user,const M68kRoutineDependency *d) {
+  TestRoutineInputs *v=user;
+  if(v->fail_sink) return -1;
+  if(d->kind==M68K_ROUTINE_INPUT) ++v->inputs;
+  if(d->kind==M68K_ROUTINE_SOURCE_TYPE && d->resolved_type==AMIGA_OS_STRUCT_ID_NONE && d->target==32) ++v->misses;
+  if(d->kind==M68K_ROUTINE_SOURCE_TYPE && d->resolved_type!=AMIGA_OS_STRUCT_ID_NONE && d->target==32) ++v->hits;
+  if(d->kind==M68K_ROUTINE_FIELD) {++v->fields;
+    if(d->resolved_type==AMIGA_OS_STRUCT_ID_NONE && d->width==2 && !d->result_name) ++v->field_misses;
+  }
+  if(d->kind==M68K_ROUTINE_CONTROL_EDGE) ++v->edges;
+  if(d->kind==M68K_ROUTINE_CALL) ++v->calls;
+  if(d->kind==M68K_ROUTINE_MEMORY_ACCESS) ++v->memory;
+  return 0;
+}
+static int test_routine_input_provider_case(int static_source) {
+  uint8_t bytes[64]={0x22,0x48,0x4a,0x40,0x67,0x04,0x24,0x49,0x4e,0x71,
+    0x32,0x29,0,10,0x45,0xfa,0,16,0x34,0x2b,0,18,0x4e,0x75};
+  uint32_t offsets[]={0,2,4,6,8,10,14,18,22,0};size_t count=9;
+  if(!static_source) {
+    bytes[14]=0x34;bytes[15]=0x01;bytes[16]=0x4e;bytes[17]=0x71;
+    const uint32_t alternative[]={0,2,4,6,8,10,14,16,18,22};
+    memcpy(offsets,alternative,sizeof(alternative));count=10;
+  }
+  if(static_source==2) {bytes[0]=0x4e;bytes[1]=0x90;bytes[2]=0x4e;bytes[3]=0x75;count=2;}
+  if(static_source==3) {
+    const uint8_t caller[]={0x61,0,0,14,0x30,0x29,0,10,0x4e,0x75};
+    memcpy(bytes,caller,sizeof(caller));bytes[16]=0x22;bytes[17]=0x48;
+    bytes[18]=0x20;bytes[19]=0x4a;bytes[20]=0x4e;bytes[21]=0x75;
+    const uint32_t points[]={0,4,8,16,18,20};memcpy(offsets,points,sizeof(points));count=6;
+  }
+  M68kObject object;M68kSection section={0};M68kDecodeIR decode;M68kFactIR facts;
+  M68kAnalysisPolicy policy;M68kRenderLookup lookup={0};
+  uint8_t starts0[64]={0},*starts[1]={starts0};
+  M68K_C_ASSERT_INT(0,m68k_object_create(&object));
+  object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
+  section.kind=M68K_SECTION_CODE;section.data=bytes;section.size=section.data_size=64;
+  M68K_C_ASSERT(m68k_object_add_section(&object,&section).ok);
+  m68k_decode_ir_init(&decode);m68k_fact_ir_init(&facts);
+  M68K_C_ASSERT_INT(0,m68k_decode_ir_build_object_sections(&decode,&object,m68k_diag_sink(NULL)));
+  for(size_t n=0;n<count;++n) {
+    M68K_C_ASSERT_INT(0,m68k_decode_ir_ensure_candidate_at(&decode,0,offsets[n],M68K_ASM_CPU_68000,NULL,m68k_diag_sink(NULL)));
+    starts0[offsets[n]]=1;
+  }
+  m68k_analysis_policy_init_default(&policy);
+  policy.custom_structs=calloc(1,sizeof(*policy.custom_structs));M68K_C_ASSERT(policy.custom_structs);
+  policy.custom_struct_count=policy.custom_struct_capacity=policy.custom_struct_owner=1;
+  policy.runtime_range_count=1;policy.runtime_ranges[0].has_section_index=1;
+  policy.runtime_ranges[0].size=64;policy.runtime_ranges[0].runtime_address=0x1000;
+  strcpy(policy.custom_structs[0].name,"Cell");policy.custom_structs[0].size=8;
+  policy.custom_structs[0].field_count=1;
+  strcpy(policy.custom_structs[0].fields[0].name,"phase");
+  policy.custom_structs[0].fields[0].offset=2;policy.custom_structs[0].fields[0].size=2;
+  if(static_source==3) {
+    policy.function_summary_count=1;M68kAnalysisFunctionSummary *summary=&policy.function_summaries[0];
+    summary->has_section_index=1;summary->entry_offset=16;
+    summary->callable_kind=M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_DIRECT;
+    strcpy(summary->function_summary_id,"fixture_identity");summary->input_count=summary->result_count=1;
+    M68kAnalysisFunctionSummaryInput *input=&summary->inputs[0];
+    input->seed_kind=M68K_ANALYSIS_REGISTER_SEED_STRUCT_PTR;strcpy(input->struct_name,"Cell");
+    input->location.kind=M68K_FUNCTION_SUMMARY_ABI_LOCATION_REGISTER;input->location.width=4;
+    input->location.register_count=1;input->location.registers[0].register_kind=M68K_ANALYSIS_REGISTER_ADDRESS;
+    M68kAnalysisFunctionSummaryResult *result=&summary->results[0];
+    result->kind=M68K_ANALYSIS_FUNCTION_SUMMARY_RESULT_IDENTITY_INPUT;result->location=input->location;
+    result->location.registers[0].register_index=1;
+    /* All effect components remain UNKNOWN: the result is an independent
+     * declared identity, never permission to preserve registers or memory. */
+  }
+  M68kFact mapping={0};mapping.kind=M68K_FACT_RUNTIME_ADDRESS_RANGE;
+  mapping.confidence=M68K_FACT_CONFIDENCE_REQUIRED;mapping.size=64;mapping.has_runtime_address=1;
+  mapping.runtime_kind=M68K_FACT_RUNTIME_RANGE_KIND_POLICY;mapping.runtime_address=0x1000;
+  M68K_C_ASSERT_INT(0,m68k_fact_ir_append(&facts,&mapping));
+  M68K_C_ASSERT_INT(0,m68k_render_lookup_build(&lookup,&object,&decode,&facts,&policy,starts,NULL,0));
+  TestRoutineInputs v={0};M68kRoutineInputs inputs={&v,test_routine_provider,test_routine_recorder,0,0,0};
+  M68kRoutineSolveReport report;
+  if(static_source==2) {
+    M68K_C_ASSERT_INT(1,m68k_analysis_render_lookup_solve_routine(&lookup,&decode,starts,0,4,&inputs,&report));
+    M68K_C_ASSERT_STR("call requires admitted input/effect boundary",report.reason);
+    M68K_C_ASSERT_U32(0,report.visits);M68K_C_ASSERT_U32(0,v.inputs);goto cleanup;
+  }
+  if(static_source==3) {
+    v.enabled=1;
+    M68K_C_ASSERT_INT(0,m68k_analysis_render_lookup_solve_routine(&lookup,&decode,starts,0,10,&inputs,&report));
+    M68K_C_ASSERT_U32(3,report.nodes);M68K_C_ASSERT(v.calls>0);
+    M68K_C_ASSERT_U32(1,lookup.typed_access_count);M68K_C_ASSERT_U32(4,lookup.typed_accesses[0].offset);
+    policy.function_summaries[0].result_count=0;
+    M68K_C_ASSERT_INT(0,m68k_analysis_render_lookup_solve_routine(&lookup,&decode,starts,0,10,&inputs,&report));
+    M68K_C_ASSERT_U32(0,lookup.typed_access_count);
+    policy.function_summaries[0].result_count=1;
+    M68K_C_ASSERT_INT(0,m68k_analysis_render_lookup_solve_routine(&lookup,&decode,starts,0,10,&inputs,&report));
+    M68K_C_ASSERT_U32(1,lookup.typed_access_count);
+    v.enabled=0;
+    M68K_C_ASSERT_INT(0,m68k_analysis_render_lookup_solve_routine(&lookup,&decode,starts,0,10,&inputs,&report));
+    M68K_C_ASSERT_U32(0,lookup.typed_access_count);
+    policy.function_summaries[0].effects_invalid=1;
+    M68K_C_ASSERT_INT(1,m68k_analysis_render_lookup_solve_routine(&lookup,&decode,starts,0,10,&inputs,&report));
+    policy.function_summaries[0].effects_invalid=0;policy.function_summaries[0].result_contract_invalid=1;
+    M68K_C_ASSERT_INT(1,m68k_analysis_render_lookup_solve_routine(&lookup,&decode,starts,0,10,&inputs,&report));
+    goto cleanup;
+  }
+  M68K_C_ASSERT_INT(0,m68k_analysis_render_lookup_solve_routine(&lookup,&decode,starts,0,24,&inputs,&report));
+  M68K_C_ASSERT_U32(count,report.nodes);M68K_C_ASSERT_U32(0,lookup.typed_access_count);
+  M68K_C_ASSERT(v.inputs && v.edges && v.memory);
+  if(static_source) M68K_C_ASSERT(v.misses>0);
+  v.enabled=1;
+  M68K_C_ASSERT_INT(0,m68k_analysis_render_lookup_solve_routine(&lookup,&decode,starts,0,24,&inputs,&report));
+  M68K_C_ASSERT_U32(2,lookup.typed_access_count);M68K_C_ASSERT(v.fields>0);
+  M68K_C_ASSERT_U32(10,lookup.typed_accesses[0].offset);
+  M68K_C_ASSERT_U32(18,lookup.typed_accesses[1].offset);
+  M68K_C_ASSERT_STR("Cell_phase",lookup.typed_accesses[0].field_expr);
+  v.cursor=1;
+  M68K_C_ASSERT_INT(0,m68k_analysis_render_lookup_solve_routine(&lookup,&decode,starts,0,24,&inputs,&report));
+  M68K_C_ASSERT_U32(0,lookup.typed_access_count);M68K_C_ASSERT(v.field_misses>0);
+  v.cursor=0;
+  M68K_C_ASSERT_INT(0,m68k_analysis_render_lookup_solve_routine(&lookup,&decode,starts,0,24,&inputs,&report));
+  M68K_C_ASSERT_U32(2,lookup.typed_access_count);
+  M68kRenderLookup clean={0};uint8_t code0[64]={0},*code[1]={code0};memset(code0,1,24);
+  M68K_C_ASSERT_INT(0,m68k_render_lookup_build(&clean,&object,&decode,&facts,&policy,starts,NULL,0));
+  policy.register_seed_count=2;
+  for(size_t n=0;n<2;++n) {
+    M68kAnalysisRegisterSeed *seed=&policy.register_seeds[n];
+    seed->kind=M68K_ANALYSIS_REGISTER_SEED_STRUCT_PTR;seed->has_entry_offset=1;
+    seed->reg_kind=M68K_ANALYSIS_REGISTER_ADDRESS;seed->reg_index=n ? 3 : 0;
+    seed->array_element_count=4;strcpy(seed->type_name,"Cell");
+  }
+  M68K_C_ASSERT_INT(0,m68k_analysis_render_lookup_run_platform_passes(&clean,&decode,starts,code,NULL));
+  M68K_C_ASSERT_U32(lookup.typed_access_count,clean.typed_access_count);
+  M68K_C_ASSERT(!memcmp(lookup.typed_accesses,clean.typed_accesses,
+    lookup.typed_access_count*sizeof(*lookup.typed_accesses)));
+  m68k_render_lookup_destroy(&clean);policy.register_seed_count=0;
+  /* Removing the input reconstructs roots from definitions; no old packet or
+   * self-supported field binding survives the new epoch. */
+  v.enabled=0;
+  M68K_C_ASSERT_INT(0,m68k_analysis_render_lookup_solve_routine(&lookup,&decode,starts,0,24,&inputs,&report));
+  M68K_C_ASSERT_U32(0,lookup.typed_access_count);M68K_C_ASSERT(lookup.pending_source_flow==NULL);
+  if(static_source) {
+  policy.structured_data_item_count=1;
+  M68kAnalysisStructuredDataItem *item=&policy.structured_data_items[0];
+  item->has_section_index=1;item->offset=32;item->size=8;item->kind=M68K_ANALYSIS_STRUCTURED_DATA_BYTES;
+  strcpy(item->struct_name,"Cell");
+  M68K_C_ASSERT_INT(0,m68k_analysis_render_lookup_solve_routine(&lookup,&decode,starts,0,24,&inputs,&report));
+  M68K_C_ASSERT(v.hits>0);size_t prior_misses=v.misses;
+  item->struct_name[0]=0;
+  M68K_C_ASSERT_INT(0,m68k_analysis_render_lookup_solve_routine(&lookup,&decode,starts,0,24,&inputs,&report));
+  M68K_C_ASSERT(v.misses>prior_misses);
+  }
+  for(int mode=0;mode<5;++mode) {
+    v.enabled=1;v.missing=mode==0;v.bad_domain=mode==1;v.bad_alias=mode==2;
+    v.bad_extent=mode==3;v.fail_sink=mode==4;
+    M68K_C_ASSERT(m68k_analysis_render_lookup_solve_routine(&lookup,&decode,starts,0,24,&inputs,&report)!=0);
+    M68K_C_ASSERT(lookup.routine_inputs==NULL);
+  }
+  memset(&v,0,sizeof(v));
+  policy.function_summary_count=1;
+  policy.function_summaries[0].has_section_index=1;
+  policy.function_summaries[0].callable_kind=M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_DIRECT;
+  policy.function_summaries[0].entry_offset=10;
+  strcpy(policy.function_summaries[0].function_summary_id,"independent_interior_entry");
+  M68K_C_ASSERT_INT(1,m68k_analysis_render_lookup_solve_routine(&lookup,&decode,starts,0,24,&inputs,&report));
+  M68K_C_ASSERT_STR("exposed interior entry requires its own input boundary",report.reason);
+  policy.function_summary_count=0;policy.named_label_count=1;
+  policy.named_labels[0].domain=M68K_ANALYSIS_LABEL_DOMAIN_SOURCE;policy.named_labels[0].offset=1;
+  strcpy(policy.named_labels[0].name,"required_interior");
+  M68K_C_ASSERT_INT(1,m68k_analysis_render_lookup_solve_routine(&lookup,&decode,starts,0,24,&inputs,&report));
+  M68K_C_ASSERT_STR("required interior label invalidates accepted routine",report.reason);
+  policy.named_label_count=0;memset(&v,0,sizeof(v));v.enabled=1;
+  mapping.runtime_address=0x2000;M68K_C_ASSERT_INT(0,m68k_fact_ir_append(&facts,&mapping));
+  M68kRenderLookup ambiguous={0};
+  M68K_C_ASSERT_INT(0,m68k_render_lookup_build(&ambiguous,&object,&decode,&facts,&policy,starts,NULL,0));
+  M68K_C_ASSERT(m68k_analysis_render_lookup_solve_routine(&ambiguous,&decode,starts,0,24,&inputs,&report)!=0);
+  M68K_C_ASSERT(inputs.failed);m68k_render_lookup_destroy(&ambiguous);
+cleanup:
+  m68k_render_lookup_destroy(&lookup);m68k_analysis_policy_destroy(&policy);
+  m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);return 0;
+}
+
+static int test_routine_input_provider_shared_solver(void) {return test_routine_input_provider_case(1);}
+static int test_routine_input_provider_without_intrinsic_sources(void) {return test_routine_input_provider_case(0);}
+static int test_routine_input_opaque_call_refuses(void) {return test_routine_input_provider_case(2);}
+static int test_routine_input_call_identity_and_unknown_effects(void) {return test_routine_input_provider_case(3);}
+
 int m68k_c_ir_tests(void) {
   static const M68kCTestCase cases[] = {
+    {"routine_input_provider_shared_solver",test_routine_input_provider_shared_solver},
+    {"routine_input_provider_without_intrinsic_sources",test_routine_input_provider_without_intrinsic_sources},
+    {"routine_input_opaque_call_refuses",test_routine_input_opaque_call_refuses},
+    {"routine_input_call_identity_and_unknown_effects",test_routine_input_call_identity_and_unknown_effects},
     {"typed_incremental_register_rmw_reuses",test_typed_incremental_register_rmw_reuses},
     {"literal_pc_address_requires_consistent_whole_mapping",test_literal_pc_address_requires_consistent_whole_mapping},
     {"typed_incremental_opaque_jump_refuses",test_typed_incremental_opaque_jump_refuses},

@@ -826,7 +826,60 @@ typedef struct M68kRenderClosedDispatch {
   size_t count;
 } M68kRenderClosedDispatch;
 
+/* Review-only named routine entry facts. Unknown cells/stack/platform are
+ * explicit; this is not a serialized typed-state packet or a new resolver.
+ * The owner must authenticate the definition revision before invoking solve.
+ * This first provider imports independent declared pointer roles, not arbitrary
+ * inferred caller packets. Table-derived provenance and known shared/stack
+ * cells remain unsupported. Origin coordinates never imply original contents. */
+typedef struct M68kRoutineRegisterInput {
+  uint8_t address_register;
+  const char *struct_name;
+  uint16_t array_count, array_index;
+  int32_t byte_cursor;
+  uint8_t has_source_origin;
+  uint32_t source_section, source_offset;
+  int8_t alias_of; /* -1: independent unknown relation; otherwise earlier A0-A6. */
+} M68kRoutineRegisterInput;
+typedef struct M68kRoutineInputDefinition {
+  const char *identity; /* Immutable definition identity, supplied by owner. */
+  const M68kRoutineRegisterInput *registers;
+  size_t register_count;
+  uint8_t memory_unknown, stack_unknown, platform_unknown;
+} M68kRoutineInputDefinition;
+typedef enum M68kRoutineDependencyKind {
+  M68K_ROUTINE_INPUT=1, M68K_ROUTINE_SOURCE_TYPE, M68K_ROUTINE_FIELD,
+  M68K_ROUTINE_CONTROL_EDGE, M68K_ROUTINE_CALL, M68K_ROUTINE_MEMORY_ACCESS
+} M68kRoutineDependencyKind;
+typedef struct M68kRoutineDependency {
+  uint8_t kind; /* MEMORY_ACCESS is a site, not a complete cell/alias read set. */
+  uint32_t section, consumer, target_section, target;
+  uint16_t width, resolved_type;
+  int32_t displacement;
+  const char *name; /* Query definition name; borrowed only for callback. */
+  uint16_t array_count, array_index;
+  int32_t byte_cursor;
+  const char *result_name; /* NULL for misses; borrowed. */
+} M68kRoutineDependency;
+typedef int (*M68kRoutineInputProvider)(void *,uint32_t,uint32_t,M68kRoutineInputDefinition *);
+typedef int (*M68kRoutineDependencySink)(void *,const M68kRoutineDependency *);
+typedef struct M68kRoutineInputs {
+  void *user;
+  M68kRoutineInputProvider provide;
+  M68kRoutineDependencySink record;
+  uint32_t consumer_section, consumer_offset;
+  uint8_t failed;
+} M68kRoutineInputs;
+typedef struct M68kRoutineSolveReport {
+  size_t nodes, visits, recorded_nodes, entry_reads;
+  double cpu_seconds;
+  const char *reason;
+} M68kRoutineSolveReport;
+int m68k_analysis_render_lookup_solve_routine(M68kRenderLookup *,const M68kDecodeIR *,
+  uint8_t **,uint32_t,uint32_t,M68kRoutineInputs *,M68kRoutineSolveReport *);
+
 struct M68kRenderLookup {
+  M68kRoutineInputs *routine_inputs; /* Borrowed during a bounded solve only. */
   const M68kFactIR *control_facts; /* Borrowed for this source-analysis lifetime. */
   M68kRenderClosedDispatch *dispatch_requests; /* Non-admitting snapshots before loop storage loans. */
   size_t dispatch_request_count, dispatch_request_capacity;
