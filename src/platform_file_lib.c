@@ -13195,6 +13195,7 @@ struct PlatformFileListingArtifact {
   double source_seconds;
   uint8_t render_evidence_live;
   uint8_t source_definitions_only;
+  double source_definition_parse_seconds;
 };
 
 struct PlatformFileListingStream {
@@ -13528,6 +13529,12 @@ static char *listing_artifact_profile_json_alloc(const PlatformFileListingArtifa
       json_builder_append(&builder, ",\"facts_v2\":") != 0 ||
       json_builder_append_facts_v2_profile(&builder, &artifact->profile) != 0 ||
       listing_artifact_append_allocation_json(&builder, artifact, 0U, 0U) != 0 ||
+      (artifact->source_definitions_only && json_builder_appendf(&builder,
+        ",\"source_definition_timing\":{\"policy_parse_validate_seconds\":%.6f,\"lookup_decode_seconds\":%.6f,"
+        "\"header_seconds\":%.6f,\"walk_seconds\":%.6f,\"footer_seconds\":%.6f}",
+        artifact->source_definition_parse_seconds, artifact->profile.render_ir_lookup_seconds,
+        artifact->profile.render_ir_header_seconds, artifact->profile.render_ir_walk_seconds,
+        artifact->profile.render_ir_footer_seconds) != 0) ||
       json_builder_appendf(&builder, ",\"listing_total_rows\":%u,\"timing\":{\"source_seconds\":%.6f,",
         (unsigned)artifact->listing_total_rows, artifact->source_seconds) != 0 ||
       json_builder_append_json_string(&builder, timing_key) != 0 ||
@@ -14060,6 +14067,7 @@ int platform_file_source_definitions_raw_path_create(const char *platform_name, 
     uint32_t entry_address, uint32_t has_runtime_load_address, uint32_t runtime_load_address,
     const char *metadata_path, PlatformFileListingArtifact **out_artifact, char **out_error,
     const M68kDefinitionIO *definitions, const M68kAcceptedSourceProgram *program) {
+  clock_t started = clock();
   M68kDiagList diagnostics = {0};
   PlatformFileListingArtifact *artifact = NULL;
   M68kRenderIRPreview preview;
@@ -14074,8 +14082,14 @@ int platform_file_source_definitions_raw_path_create(const char *platform_name, 
       !policy_set_raw_entry_address_local(&artifact->policy, &artifact->object, entry_address,
         (uint8_t)(has_runtime_load_address != 0), &diagnostics)) goto fail;
   enrich_policy_pointer_targets_from_object_local(&artifact->policy, &artifact->object);
-  if (!validate_effective_policy_against_object_local(&diagnostics, &artifact->object, &artifact->policy) ||
-      m68k_render_ir_preview_emit_source_definitions(&artifact->object, &artifact->policy, definitions->facts, program, &preview)) goto fail;
+  if (!validate_effective_policy_against_object_local(&diagnostics, &artifact->object, &artifact->policy)) goto fail;
+  artifact->source_definition_parse_seconds = elapsed_seconds(started, clock());
+  if (m68k_render_ir_preview_emit_source_definitions(&artifact->object, &artifact->policy, definitions->facts, program, &preview)) goto fail;
+  artifact->profile.render_ir_lookup_seconds = preview.lookup_seconds;
+  artifact->profile.render_ir_header_seconds = preview.header_seconds;
+  artifact->profile.render_ir_walk_seconds = preview.walk_seconds;
+  artifact->profile.render_ir_footer_seconds = preview.footer_seconds;
+  artifact->source_seconds = elapsed_seconds(started, clock());
   m68k_render_plan_move(&artifact->source_plan, &preview.asm_source_plan);
   m68k_render_ir_preview_destroy(&preview);
   artifact->source_definitions_only = 1;

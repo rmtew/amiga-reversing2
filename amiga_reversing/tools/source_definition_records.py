@@ -693,16 +693,21 @@ def open_source_artifact(document, original):
     from pathlib import Path
 
     from amiga_reversing.tools import definition_checkpoint as dc
+    from amiga_reversing.tools.definition_components import CurrentDefinitions
 
     started = time.perf_counter()
-    authenticated = dc.validate(document, original)
+    current = document if isinstance(document, CurrentDefinitions) else None
+    if current is not None:
+        document, authenticated = current._source_snapshot(original)
+    else:
+        authenticated = dc.validate(document, original)
     authenticated_at = time.perf_counter()
     expected = document.get("source_definition_admission_sha256")
     definitions = {
         k: document[k]
         for k in ("source_globals", "source_selections", "source_presentation")
     }
-    if expected != dc.sha(dc.canonical(definitions)):
+    if current is None and expected != dc.sha(dc.canonical(definitions)):
         raise ValueError(
             "source definitions changed; admission or bounded invalidation required"
         )
@@ -774,11 +779,24 @@ def open_source_artifact(document, original):
 
     class SourceArtifact(dc.cb.CListingArtifact):
         def _fresh_export_inputs(self):
-            current = original_path.read_bytes()
-            if {"size": len(current), "sha256": dc.sha(current)} != expected_input:
+            if current is not None:
+                current._fresh_export_subject(original_path)
+                current.authenticate_objects()
+            current_bytes = original_path.read_bytes()
+            if {
+                "size": len(current_bytes),
+                "sha256": dc.sha(current_bytes),
+            } != expected_input:
                 raise ValueError("original input changed after source open")
             if dc.cb.native_backend_identity(dc.ROOT)["sha256"] != expected_backend:
                 raise ValueError("source emitter backend changed after source open")
+
+        def inline_source_text_with_profile(self):
+            text, profile = super().inline_source_text_with_profile()
+            self._definition_profile["native_stages"] = profile.get(
+                "source_definition_timing"
+            )
+            return text, profile
 
         def source_package_payload(self, *args, **kwargs):
             self._fresh_export_inputs()
@@ -792,7 +810,11 @@ def open_source_artifact(document, original):
     artifact = SourceArtifact(dll, handle)
     artifact.definition_revision = pinned_revision
     try:
-        dc.validate(document, original)
+        if current is not None:
+            current._fresh_export_subject(original)
+            current.authenticate_objects()
+        else:
+            dc.validate(document, original)
     except Exception:
         artifact.close()
         raise
@@ -884,7 +906,7 @@ def main():
             current = RevisionStore(args.revision_store).open_current(
                 args.original, revision=args.revision
             )
-            document = current.document()
+            document = current
         else:
             checkpoint_bytes = args.checkpoint.read_bytes()
             document = json.loads(checkpoint_bytes)
@@ -909,7 +931,9 @@ def main():
             receipt = {
                 "operation": "export",
                 "component_revision": current.revision if current is not None else None,
-                "revision": document["revision"],
+                "revision": current.revision
+                if current is not None
+                else document["revision"],
                 "scope": "accepted_source_definitions",
                 "checkpoint_load_seconds": parsed_at - loaded_at,
                 "profile": artifact._definition_profile,

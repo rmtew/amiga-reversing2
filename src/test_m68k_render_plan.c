@@ -650,8 +650,71 @@ static int test_canonical_identity_excludes_comments_and_rejects_duplicate_bytes
   return 0;
 }
 
+static int test_expression_index_preserves_order_and_invalidates_on_append(void) {
+  M68kRenderPlan plan, moved;
+  m68k_render_plan_init(&plan); m68k_render_plan_init(&moved);
+  const uint32_t positions[] = {8, 2, 6, 0, 4};
+  for (size_t n = 0; n < 5; ++n) {
+    M68kRenderPlannedExpression e = {0};
+    e.source_offset = positions[n]; e.operand_index = UINT32_MAX;
+    e.kind = M68K_RENDER_PLANNED_EXPRESSION_DATA_POINTER;
+    M68K_C_ASSERT_INT(0, m68k_render_plan_append_expression(&plan, &e));
+  }
+  M68K_C_ASSERT_INT(0, m68k_render_plan_index_expressions(&plan));
+  M68K_C_ASSERT(plan.expression_index != NULL);
+  for (size_t n = 0; n < 5; ++n) {
+    const M68kRenderPlannedExpression *e = m68k_render_plan_find_expression(&plan, 0, positions[n],
+      UINT32_MAX, M68K_RENDER_PLANNED_EXPRESSION_DATA_POINTER);
+    M68K_C_ASSERT(e == &plan.expressions[n]);
+  }
+  M68K_C_ASSERT(!m68k_render_plan_find_expression(&plan, 1, 2, UINT32_MAX,
+    M68K_RENDER_PLANNED_EXPRESSION_DATA_POINTER));
+  M68K_C_ASSERT(!m68k_render_plan_find_expression(&plan, 0, 2, 0,
+    M68K_RENDER_PLANNED_EXPRESSION_DATA_POINTER));
+  M68kRenderPlannedExpression e = plan.expressions[0];
+  M68K_C_ASSERT_INT(-1, m68k_render_plan_append_expression(&plan, &e));
+  M68K_C_ASSERT(plan.expression_index != NULL); /* rejected edit changes nothing */
+  e.source_offset = 3;
+  M68K_C_ASSERT_INT(0, m68k_render_plan_append_expression(&plan, &e));
+  M68K_C_ASSERT(plan.expression_index == NULL);
+  M68K_C_ASSERT_INT(0, m68k_render_plan_index_expressions(&plan));
+  M68K_C_ASSERT_INT(0, m68k_render_plan_finalize(&plan));
+  m68k_render_plan_move(&moved, &plan);
+  M68K_C_ASSERT(plan.expression_index == NULL);
+  M68K_C_ASSERT(m68k_render_plan_find_expression(&moved, 0, 3, UINT32_MAX,
+    M68K_RENDER_PLANNED_EXPRESSION_DATA_POINTER) == &moved.expressions[5]);
+  m68k_render_plan_destroy(&plan); m68k_render_plan_destroy(&moved);
+  return 0;
+}
+
+static int test_accepted_definition_copy_owns_values(void) {
+  M68kRenderPlan source, copy;
+  m68k_render_plan_init(&source); m68k_render_plan_init(&copy);
+  M68kRenderPlannedExpression e = {0};
+  e.source_offset = 4; e.kind = M68K_RENDER_PLANNED_EXPRESSION_DATA_POINTER;
+  strcpy(e.expression, "owned_name");
+  M68K_C_ASSERT_INT(0, m68k_render_plan_append_expression(&source, &e));
+  M68kRenderPlannedDeclaration d = {0};
+  d.kind = M68K_RENDER_PLANNED_DECLARATION_EQUATE; strcpy(d.name, "constant");
+  strcpy(d.expression, "$10");
+  M68K_C_ASSERT_INT(0, m68k_render_plan_append_declaration(&source, &d));
+  M68K_C_ASSERT_INT(0, m68k_render_plan_copy_accepted_definitions(&copy, &source));
+  M68K_C_ASSERT(copy.expressions != source.expressions);
+  M68K_C_ASSERT(!memcmp(copy.expressions, source.expressions, sizeof(e)));
+  M68K_C_ASSERT(!memcmp(copy.declarations, source.declarations, sizeof(d)));
+  M68K_C_ASSERT_INT(-1, m68k_render_plan_copy_accepted_definitions(&copy, &source));
+  m68k_render_plan_destroy(&source);
+  M68K_C_ASSERT(!strcmp(copy.expressions[0].expression, "owned_name"));
+  M68K_C_ASSERT_INT(0, m68k_render_plan_finalize(&copy));
+  m68k_render_plan_destroy(&copy);
+  return 0;
+}
+
 int m68k_c_render_plan_tests(void) {
   static const M68kCTestCase cases[] = {
+    {"accepted_definition_copy_owns_values", test_accepted_definition_copy_owns_values},
+    {"expression_index_preserves_order_and_invalidates_on_append",
+      test_expression_index_preserves_order_and_invalidates_on_append},
     {"canonical_identity_excludes_comments_and_rejects_duplicate_bytes",
       test_canonical_identity_excludes_comments_and_rejects_duplicate_bytes},
     {"line_counts_and_order", test_render_plan_line_counts_and_order},

@@ -664,39 +664,9 @@ static int assemble_asm_source_plan_regions(M68kRenderIRPreview *preview, const 
     m68k_render_plan_destroy(&final_plan); return 0;
   }
 
-  for (row_index = 0U; row_index < preview->asm_source_plan.expression_count; ++row_index) {
-    if (m68k_render_plan_append_expression(&final_plan,
-        &preview->asm_source_plan.expressions[row_index]) != 0) {
-      m68k_render_plan_destroy(&final_plan);
-      return 0;
-    }
-  }
-  for (row_index = 0U; row_index < preview->asm_source_plan.declaration_count; ++row_index) {
-    if (m68k_render_plan_append_declaration(&final_plan,
-        &preview->asm_source_plan.declarations[row_index]) != 0) {
-      m68k_render_plan_destroy(&final_plan);
-      return 0;
-    }
-  }
-  for (row_index = 0U; row_index < preview->asm_source_plan.instruction_count; ++row_index) {
-    if (m68k_render_plan_append_instruction(&final_plan,
-        &preview->asm_source_plan.instructions[row_index]) != 0) {
-      m68k_render_plan_destroy(&final_plan);
-      return 0;
-    }
-  }
-  for (row_index = 0U; row_index < preview->asm_source_plan.label_count; ++row_index) {
-    if (m68k_render_plan_append_label(&final_plan, &preview->asm_source_plan.labels[row_index]) != 0) {
-      m68k_render_plan_destroy(&final_plan);
-      return 0;
-    }
-  }
-  for (row_index = 0U; row_index < preview->asm_source_plan.runtime_alias_count; ++row_index) {
-    if (m68k_render_plan_append_runtime_alias(&final_plan,
-        &preview->asm_source_plan.runtime_aliases[row_index]) != 0) {
-      m68k_render_plan_destroy(&final_plan);
-      return 0;
-    }
+  if (m68k_render_plan_copy_accepted_definitions(&final_plan, &preview->asm_source_plan)) {
+    m68k_render_plan_destroy(&final_plan);
+    return 0;
   }
   for (row_index = 0U; row_index < preview->asm_source_rows.row_count; ++row_index) {
     const M68kRenderPlanRow *row = &preview->asm_source_rows.rows[row_index];
@@ -13167,6 +13137,7 @@ static int render_preview_emit_prepared_mode(const M68kObject *object, const M68
     } else {
       uint32_t extent = decode->sections[0].size;
       if (m68k_render_global_definitions_import(&program->globals, &extent, 1, &out_preview->asm_source_plan)) goto cleanup;
+      if (m68k_render_plan_index_expressions(&out_preview->asm_source_plan)) goto cleanup;
       for (size_t n = 0; n < program->instruction_count; ++n) {
         M68kRenderPlannedInstruction instruction;
         if (!m68k_render_instruction_definition_materialize(&decode->sections[0], program->instructions + n, &instruction) ||
@@ -13633,6 +13604,7 @@ int m68k_render_ir_preview_emit_source_definitions(const M68kObject *object,
       (program->unit_count && !program->units) ||
       (program->semantic_use_count && !program->semantic_uses) ||
       (program->absolute_range_count && !program->absolute_ranges)) return -1;
+  clock_t started = clock();
   M68kDecodeIR decode;
   M68kRenderLookup lookup = {0};
   M68kSourceAnalysisIR annotations = {0};
@@ -13683,6 +13655,7 @@ int m68k_render_ir_preview_emit_source_definitions(const M68kObject *object,
   annotations.absolute_address_range_count = program->absolute_range_count;
   section_annotations.platform_semantic_uses = (M68kPlatformSemanticUseIR *)program->semantic_uses;
   section_annotations.platform_semantic_use_count = program->semantic_use_count;
+  preview->lookup_seconds = elapsed_seconds_local(started, clock());
   status = render_preview_emit_prepared_mode(object, &decode, &lookup, policy, starts, bytes,
     0, 1, 1, 1, preview, &annotations, program);
 cleanup:

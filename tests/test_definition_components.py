@@ -194,7 +194,7 @@ def test_component_export_fresh_process(current, tmp_path):
     )
     receipt = json.loads((output / "receipt.json").read_bytes())
     assert receipt["component_revision"] == state.revision
-    assert receipt["revision"] == document["revision"]
+    assert receipt["revision"] == state.revision
     assert receipt["disk_verified"] is False
     assert receipt["profile"]["semantic_analysis_runs"] == 0
 
@@ -231,3 +231,49 @@ def test_optional_measurement_entry_point(current, tmp_path):
     assert receipt["inverse_revision_and_materialized_definitions_exact"]
     assert len(receipt["runs"]) == 3
     assert all(not r["whole_document_materialized"] for r in receipt["runs"])
+
+
+def test_export_does_not_materialize_or_reseal_legacy_document(current, monkeypatch):
+    from amiga_reversing.tools import source_definition_records as sr
+
+    original, _, state = current
+    monkeypatch.setattr(
+        state, "document", lambda: pytest.fail("legacy materialization")
+    )
+    monkeypatch.setattr(
+        dc, "validate", lambda *a, **k: pytest.fail("whole-document validation")
+    )
+    artifact = sr.open_source_artifact(state, original)
+    try:
+        assert artifact.source_package_payload()["source_text"]
+        assert artifact._definition_profile["semantic_analysis_runs"] == 0
+        assert artifact._definition_profile["native_stages"]["walk_seconds"] >= 0
+        # Even an unused component remains authenticated before export.
+        descriptor = state.manifest["groups"]["source_presentation"]["object"]
+        path = state.store.root / "objects" / (descriptor["sha256"] + ".json")
+        path.chmod(0o600)
+        path.write_text("{}")
+        with pytest.raises(ValueError, match="component bytes"):
+            artifact.source_package_payload()
+    finally:
+        artifact.close()
+
+
+def test_component_export_keeps_required_interior_label_guard(current):
+    import copy
+
+    from amiga_reversing.tools import source_definition_records as sr
+
+    original, _, state = current
+    # A resealed invalid fixture is not admitted merely because all JSON hashes
+    # are valid. The same required-label/accepted-instruction guard still runs.
+    labels = state.value("definitions/labels")
+    labels.append({"section_index": 0, "offset": 2, "confidence": 3})
+    manifest = copy.deepcopy(state.manifest)
+    manifest["groups"]["definitions/labels"] = cp._group(
+        state.store.root, ["definitions", "labels"], labels
+    )
+    manifest = cp._publish(state.store, manifest)
+    candidate = state.store.open_current(original, revision=manifest["revision"])
+    with pytest.raises(ValueError, match="required interior label"):
+        sr.open_source_artifact(candidate, original)

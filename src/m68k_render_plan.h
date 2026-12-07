@@ -209,6 +209,7 @@ typedef struct M68kRenderPlan {
   M68kRenderPlannedExpression *expressions;
   size_t expression_count;
   size_t expression_capacity;
+  struct M68kRenderExpressionIndexEntry *expression_index;
   M68kRenderPlannedDeclaration *declarations;
   size_t declaration_count;
   size_t declaration_capacity;
@@ -259,6 +260,9 @@ void m68k_render_plan_destroy(M68kRenderPlan *plan);
 void m68k_render_plan_move(M68kRenderPlan *dest, M68kRenderPlan *src);
 /* Publish a plan with exact-size arrays and independently-owned row text. */
 int m68k_render_plan_finalize(M68kRenderPlan *plan);
+int m68k_render_plan_index_expressions(M68kRenderPlan *plan);
+/* Copy already-admitted definitions, not a raw definition admission API. */
+int m68k_render_plan_copy_accepted_definitions(M68kRenderPlan *dest, const M68kRenderPlan *src);
 int m68k_render_plan_append_expression(M68kRenderPlan *plan,
   const M68kRenderPlannedExpression *expression);
 const M68kRenderPlannedExpression *m68k_render_plan_find_expression(const M68kRenderPlan *plan,

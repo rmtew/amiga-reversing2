@@ -218,6 +218,12 @@ def validate(document, original, *, expected_revision=None):
         raise ValueError("original input bytes do not match checkpoint")
     if cb.native_backend_identity(ROOT)["sha256"] != document["backend_sha256"]:
         raise ValueError("incompatible native backend")
+    validate_definition_rows(document, raw)
+    return raw
+
+
+def validate_definition_rows(document, raw):
+    """Shared row/domain and interior-label guards, after envelope authentication."""
     defs = document["definitions"]
     for name, cls in [
         ("facts", Fact),
@@ -254,7 +260,6 @@ def validate(document, original, *, expected_revision=None):
             < spans[i]["offset"] + spans[i]["size"]
         ):
             raise ValueError("required interior label invalidates accepted instruction")
-    return raw
 
 
 def open_artifact(

@@ -454,8 +454,31 @@ static int test_typed_media_omits_only_native_generated_field_comments(void) {
   return 0;
 }
 
+static int test_indexed_overlap_matches_legacy_boundaries(void) {
+  for (uint32_t section_id = 0; section_id < 2; ++section_id)
+    for (uint32_t offset = 0; offset <= 8; ++offset)
+      for (uint32_t size = 0; size <= 8; ++size) {
+        M68kObject object; M68kSection section; M68kRenderPlan plan;
+        uint8_t bytes[] = {1,2,3,4,5,6,7,8}; char *json = NULL;
+        package_fixture(&object, &section, bytes, &plan);
+        /* Insert the other range first, deliberately not in source order. */
+        M68kRenderPlanRow *other = NULL;
+        M68K_C_ASSERT_INT(0, m68k_render_plan_append_text_row(&plan,
+          M68K_RENDER_PLAN_ROW_DIAGNOSTIC, 0, "; other\n", &other));
+        m68k_render_plan_row_set_source_range(other, section_id, offset, size);
+        M68K_C_ASSERT(package_row(&plan, 2, 4, M68K_ANALYSIS_STRUCTURED_DATA_ROLE_BITMAP));
+        M68K_C_ASSERT_INT(0, m68k_source_package_json_alloc(&object, &plan, 4, &json));
+        int overlap = section_id == 0 && (uint64_t)2 < (uint64_t)offset + size && offset < 6;
+        M68K_C_ASSERT_INT(!overlap, strstr(json,
+          "section-0000-offset-00000002-size-00000004") != NULL);
+        free(json); m68k_render_plan_destroy(&plan);
+      }
+  return 0;
+}
+
 int m68k_c_source_package_tests(void) {
   static const M68kCTestCase cases[] = {
+    {"indexed_overlap_matches_legacy_boundaries", test_indexed_overlap_matches_legacy_boundaries},
     {"typed_media_generated_comments", test_typed_media_omits_only_native_generated_field_comments},
     {"explicit_opaque_data", test_explicit_opaque_data_is_eligible_without_inventing_media_role},
     {"local_symbol_scope_blocks_new_alias_only", test_local_symbol_scope_blocks_new_alias_only},

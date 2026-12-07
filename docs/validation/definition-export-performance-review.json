@@ -1,0 +1,345 @@
+{
+  "schema": "definition-export-performance-review-v1",
+  "parent_framework": "19cb1c41143365870949541e61a0393590cc7487",
+  "fixture": {
+    "member": "F.O.F.T. Main",
+    "size": 489472,
+    "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "schema": "restore-current-components-review-v1",
+    "component_revision": "cce74762ef77d2d02ba418a894cbcd4b05efea5d31061fe33f9e7acc181cfa84",
+    "backend_sha256": "ece4a4dcedc4fe7918a9a7bb13536b0ac40365eb758235ebf5d7507267e56981",
+    "python": "3.14.10",
+    "os": "Linux",
+    "machine": "x86_64"
+  },
+  "baseline": {
+    "receipt": "definition-components-review.json",
+    "fresh_process_seconds": 41.19858609698713,
+    "source_package_json_sha256": "a1527fea489da80aa7420789c357682bcb501c748b02d38fd59719536353e702"
+  },
+  "changes": [
+    "Fresh per-export authenticated component DTO snapshot replaces full legacy document deepcopy, resealing, and two whole-document validations; same row/domain and required-interior-label checks remain shared.",
+    "Per-plan expression index preserves accepted storage order and invalidates on append; no persisted derived analysis.",
+    "Package-local interval/position indexes replace repeated full-plan scans while retaining fixup, overlap, expression, interior-label, text and source-bound guards.",
+    "Footer copies value-owned already-admitted tables without repeating namespace admission searches. Original admission checks remain.",
+    "Source-only native policy/lookup/header/walk/footer costs are now exposed using existing profile transport."
+  ],
+  "native_stage_measurement_before_optimization": {
+    "load_seconds": 3.2067941469722427,
+    "artifact_profile": {
+      "authentication_seconds": 1.612910328025464,
+      "dto_hydration_seconds": 4.644326507986989,
+      "source_emission_seconds": 21.44103215803625,
+      "post_freshness_seconds": 1.4367269809590653,
+      "total_seconds": 29.134996522043366,
+      "semantic_analysis_runs": 0,
+      "control_discovery_runs": 0,
+      "full_analysis_json_available": false
+    },
+    "native": {
+      "policy_parse_validate_seconds": 2.654903,
+      "lookup_decode_seconds": 0.432366,
+      "header_seconds": 1.769713,
+      "walk_seconds": 12.351491,
+      "footer_seconds": 3.957465
+    },
+    "packaging_seconds": 6.538929104979616,
+    "wall_seconds": 38.91323380096583,
+    "prior_backend": "49a1a09f5297892b15385c913012f6c0ee7c470e8ed985e434a0ac74f76e59d5",
+    "backend": "4c5af7a6c57357ff62418646b3c150347feea0be0cfec2738ede7fdf3b815b6d",
+    "exact_package_parity": true
+  },
+  "intermediate_expression_and_snapshot": {
+    "checkpoint_load_seconds": 0.06115804600995034,
+    "cli_entry_wall_seconds": 28.97478232899448,
+    "component_revision": "6493189d71b38ee76757535fd470c32c0bf2f4cf25331e088b4dfa5c1e631117",
+    "disk_verified": false,
+    "full_analysis_json": "unavailable; independent analysis required",
+    "operation": "export",
+    "package_json_sha256": "a1527fea489da80aa7420789c357682bcb501c748b02d38fd59719536353e702",
+    "packaging_seconds": 8.018310824991204,
+    "profile": {
+      "authentication_seconds": 1.8040267669712193,
+      "control_discovery_runs": 0,
+      "dto_hydration_seconds": 3.428319236030802,
+      "full_analysis_json_available": false,
+      "post_freshness_seconds": 0.11832862300798297,
+      "semantic_analysis_runs": 0,
+      "source_emission_seconds": 15.122555702982936,
+      "total_seconds": 20.473230947973207
+    },
+    "revision": "6493189d71b38ee76757535fd470c32c0bf2f4cf25331e088b4dfa5c1e631117",
+    "scope": "accepted_source_definitions",
+    "fresh_process_wall_seconds": 29.203390037990175,
+    "exact_package_parity": true,
+    "prior_backend": "49a1a09f5297892b15385c913012f6c0ee7c470e8ed985e434a0ac74f76e59d5",
+    "backend": "5521b6ca7887ab7e4f28714491864cead91505256c874e11b9852d0528510cd6"
+  },
+  "intermediate_package_index": {
+    "checkpoint_load_seconds": 0.12272314401343465,
+    "cli_entry_wall_seconds": 26.783134747005533,
+    "component_revision": "60092a1f7faaff3c6c614d279327d60746a6a2329ca534eefb76bcd794925c32",
+    "disk_verified": false,
+    "full_analysis_json": "unavailable; independent analysis required",
+    "operation": "export",
+    "package_json_sha256": "a1527fea489da80aa7420789c357682bcb501c748b02d38fd59719536353e702",
+    "packaging_seconds": 0.5472054649726488,
+    "profile": {
+      "authentication_seconds": 4.013486111012753,
+      "control_discovery_runs": 0,
+      "dto_hydration_seconds": 5.418081633979455,
+      "full_analysis_json_available": false,
+      "native_stages": {
+        "footer_seconds": 4.901294,
+        "header_seconds": 1.088543,
+        "lookup_decode_seconds": 0.348837,
+        "policy_parse_validate_seconds": 2.319017,
+        "walk_seconds": 7.335945
+      },
+      "post_freshness_seconds": 0.14005969103891402,
+      "semantic_analysis_runs": 0,
+      "source_emission_seconds": 16.22114675299963,
+      "total_seconds": 25.79277494503185
+    },
+    "revision": "60092a1f7faaff3c6c614d279327d60746a6a2329ca534eefb76bcd794925c32",
+    "scope": "accepted_source_definitions",
+    "fresh_process_wall_seconds": 27.107115105958655,
+    "exact_package_parity": true,
+    "prior_backend": "49a1a09f5297892b15385c913012f6c0ee7c470e8ed985e434a0ac74f76e59d5",
+    "backend": "b6bdc845d0ad418d9ae4c56727aefac3ad20ca5a916ee600e05debe9b38bc0f6"
+  },
+  "final_export_and_tree": {
+    "checkpoint_load_seconds": 0.0930564709706232,
+    "cli_entry_wall_seconds": 27.34975030197529,
+    "component_revision": "cce74762ef77d2d02ba418a894cbcd4b05efea5d31061fe33f9e7acc181cfa84",
+    "disk_verified": false,
+    "full_analysis_json": "unavailable; independent analysis required",
+    "operation": "export",
+    "package_json_sha256": "a1527fea489da80aa7420789c357682bcb501c748b02d38fd59719536353e702",
+    "packaging_seconds": 0.41240472299978137,
+    "profile": {
+      "authentication_seconds": 2.5938608029973693,
+      "control_discovery_runs": 0,
+      "dto_hydration_seconds": 5.33118308801204,
+      "full_analysis_json_available": false,
+      "native_stages": {
+        "footer_seconds": 4.07104,
+        "header_seconds": 1.76588,
+        "lookup_decode_seconds": 0.358759,
+        "policy_parse_validate_seconds": 2.077581,
+        "walk_seconds": 9.873336
+      },
+      "post_freshness_seconds": 0.15777912503108382,
+      "semantic_analysis_runs": 0,
+      "source_emission_seconds": 18.480344850977417,
+      "total_seconds": 26.563168326974846
+    },
+    "revision": "cce74762ef77d2d02ba418a894cbcd4b05efea5d31061fe33f9e7acc181cfa84",
+    "scope": "accepted_source_definitions",
+    "fresh_process_wall_seconds": 27.615570264984854,
+    "exact_package_parity": true,
+    "tree_materialization_seconds": 0.08028717001434416,
+    "tree_parity": true,
+    "tree_files": 42,
+    "main_asset_count": 32,
+    "fresh_export_plus_tree_seconds": 27.695857434999198
+  },
+  "guarded_final_fresh_export": {
+    "checkpoint_load_seconds": 0.10954293300164863,
+    "cli_entry_wall_seconds": 26.63872196804732,
+    "component_revision": "cce74762ef77d2d02ba418a894cbcd4b05efea5d31061fe33f9e7acc181cfa84",
+    "disk_verified": false,
+    "full_analysis_json": "unavailable; independent analysis required",
+    "operation": "export",
+    "package_json_sha256": "a1527fea489da80aa7420789c357682bcb501c748b02d38fd59719536353e702",
+    "packaging_seconds": 0.5378564319689758,
+    "profile": {
+      "authentication_seconds": 2.733099115022924,
+      "control_discovery_runs": 0,
+      "dto_hydration_seconds": 5.273378996003885,
+      "full_analysis_json_available": false,
+      "native_stages": {
+        "footer_seconds": 3.347071,
+        "header_seconds": 1.826786,
+        "lookup_decode_seconds": 0.392905,
+        "policy_parse_validate_seconds": 2.300983,
+        "walk_seconds": 9.363249
+      },
+      "post_freshness_seconds": 0.14935383305419236,
+      "semantic_analysis_runs": 0,
+      "source_emission_seconds": 17.54377653595293,
+      "total_seconds": 25.69960897398414
+    },
+    "revision": "cce74762ef77d2d02ba418a894cbcd4b05efea5d31061fe33f9e7acc181cfa84",
+    "scope": "accepted_source_definitions",
+    "fresh_process_wall_seconds": 26.87692320899805,
+    "exact_package_parity": true,
+    "forbidden_constructor_positive_control": {
+      "exit_code": -6,
+      "expected_diagnostic": true
+    },
+    "interposer_main_export_passed": true
+  },
+  "warm_edits_and_fresh_reopen": {
+    "runs": [
+      {
+        "commit_seconds": 0.48000691400375217,
+        "fresh_process_lookup_seconds": 0.49804606998804957,
+        "lookup": {
+          "cli_entry_wall_seconds": 0.26608546398347244,
+          "decoder_sha256": "ece4a4dcedc4fe7918a9a7bb13536b0ac40365eb758235ebf5d7507267e56981",
+          "disk_verified": false,
+          "first_query_seconds": 0.06225299701327458,
+          "latest_head_claimed": false,
+          "native_artifact_constructions": 0,
+          "open_seconds": 0.20270466897636652,
+          "operation": "inspect",
+          "render_rows_built": 2,
+          "revision": "3fdda89e634937a357a764ff0206add0d331eaafd69d549e191fd214ce7bad5e",
+          "scope": "immutable_revision_rendered_lookup",
+          "semantic_analysis_runs": 0,
+          "view_profile": {
+            "lazy_components": true
+          },
+          "warm_query_seconds": 0.0009434850071556866
+        },
+        "authenticated_component_bytes": 105726818,
+        "changed_object_bytes": 29970,
+        "manifest_bytes": 35640,
+        "whole_document_materialized": false,
+        "semantic_analysis_runs": 0
+      },
+      {
+        "commit_seconds": 0.16586307401303202,
+        "fresh_process_lookup_seconds": 0.3224649609765038,
+        "lookup": {
+          "cli_entry_wall_seconds": 0.14959497703239322,
+          "decoder_sha256": "ece4a4dcedc4fe7918a9a7bb13536b0ac40365eb758235ebf5d7507267e56981",
+          "disk_verified": false,
+          "first_query_seconds": 0.03913960698992014,
+          "latest_head_claimed": false,
+          "native_artifact_constructions": 0,
+          "open_seconds": 0.10948520101374015,
+          "operation": "inspect",
+          "render_rows_built": 2,
+          "revision": "7957b403f1f778ce95559457aa785ad9f41010c8ab552da291a98d827ab2697c",
+          "scope": "immutable_revision_rendered_lookup",
+          "semantic_analysis_runs": 0,
+          "view_profile": {
+            "lazy_components": true
+          },
+          "warm_query_seconds": 0.0007506099645979702
+        },
+        "authenticated_component_bytes": 105726825,
+        "changed_object_bytes": 29968,
+        "manifest_bytes": 35640,
+        "whole_document_materialized": false,
+        "semantic_analysis_runs": 0
+      },
+      {
+        "commit_seconds": 0.16371398500632495,
+        "fresh_process_lookup_seconds": 0.34110543999122456,
+        "lookup": {
+          "cli_entry_wall_seconds": 0.150784804020077,
+          "decoder_sha256": "ece4a4dcedc4fe7918a9a7bb13536b0ac40365eb758235ebf5d7507267e56981",
+          "disk_verified": false,
+          "first_query_seconds": 0.03915307699935511,
+          "latest_head_claimed": false,
+          "native_artifact_constructions": 0,
+          "open_seconds": 0.1106273399782367,
+          "operation": "inspect",
+          "render_rows_built": 2,
+          "revision": "cce74762ef77d2d02ba418a894cbcd4b05efea5d31061fe33f9e7acc181cfa84",
+          "scope": "immutable_revision_rendered_lookup",
+          "semantic_analysis_runs": 0,
+          "view_profile": {
+            "lazy_components": true
+          },
+          "warm_query_seconds": 0.0008258179877884686
+        },
+        "authenticated_component_bytes": 105726823,
+        "changed_object_bytes": 29963,
+        "manifest_bytes": 35640,
+        "whole_document_materialized": false,
+        "semantic_analysis_runs": 0
+      }
+    ],
+    "inverse_revision_exact": true
+  },
+  "warm_budget_limit": "Prior successful 182-202ms measurements are retained unchanged. Current repeated commits measured 480,166,164ms: the first exceeds 250ms; no cause or hard latency guarantee is inferred. Fresh-process lookup remained below 0.5s.",
+  "tree_scope": {
+    "ordinary_owned_files": 41,
+    "package_manifest_files": 1,
+    "total_materialized_files": 42,
+    "main_asset_descriptors": 32,
+    "all_paths_contents_and_coordinates_exact": true,
+    "other_members_and_five_other_assets": "untouched; previous 37-asset disk proof retained, not rerun"
+  },
+  "no_analysis_control": {
+    "positive_control": "stock synthetic migration under forbidden-constructor interposer aborted with expected diagnostic and SIGABRT",
+    "real_main_export": "same interposer passed, exact source package bytes",
+    "full_analysis_json": "not requested/unavailable"
+  },
+  "qualification_binding": "Private fixtures were explicitly rebound from the previous tool digest to each reviewed build without altering current definitions or policy. Normal open/export still rejects mismatched tools; output parity qualifies the new tool, no production auto-rebinding added.",
+  "tests": {
+    "python_focused": {
+      "passed": 62,
+      "seconds": 16.25,
+      "failed": 0
+    },
+    "native_passed": 878,
+    "native_known_baseline_failures": [
+      "FAIL facts_v2_copied_range_base_keeps_data_before_internal_entry"
+    ],
+    "index_controls": [
+      "unsorted expression order and exact composite key",
+      "index invalidation, finalize and move",
+      "copied table ownership after source destruction",
+      "162 offset/size/section overlap cases including empty interior ranges"
+    ],
+    "guards": [
+      "stale parent",
+      "same-size wrong original",
+      "wrong schema/backend",
+      "tampered unused component",
+      "required interior label",
+      "four process crash publication stages"
+    ]
+  },
+  "retry_note": "One copy-stage export failed before publication while a guarded Python module was edited; final retry used its already-pinned state, no repeated migration. Initial child stderr was not retained, so the precise original failure is not independently recorded. Final and guarded runs passed.",
+  "semantic_edit_boundary": {
+    "scope": "Audio2 array local edit admission",
+    "source_range": [
+      358904,
+      359040
+    ],
+    "result": "wider_analysis_required",
+    "reason": "full analysis required: owner is not an isolated primitive scalar",
+    "seconds": 2.3767131619970314,
+    "add_remove_clean_reference_parity": false,
+    "first_missing_contract": "No closed dependency/invalidation graph maps the 136-byte array owner to all accepted operand bindings and declarations. Current local edit admits isolated primitive scalar storage only.",
+    "observed_retained_bindings": {
+      "0x57B76": "Audio2_playback_phase+Audio2_SIZEOF",
+      "0x57B7A": "Audio2_playback_phase+2*Audio2_SIZEOF",
+      "0x57B7E": "Audio2_playback_phase+3*Audio2_SIZEOF"
+    }
+  },
+  "disk_gate_rerun": false,
+  "byte_proof": "Final source/asset package bytes exactly match the pinned pre-change package. Existing independent native/vasm and five-placement/IPF proof remains separate. No new disk or live proof claimed.",
+  "status": {
+    "draft_only": true,
+    "default_switch": false,
+    "main_or_target_publication": false,
+    "fresh_export_under_5_seconds": false,
+    "audio2_local_add_remove_parity": false
+  },
+  "next_costs": [
+    "Remaining renderer walk and value/row copying dominate native work; no phase-specific speed claim beyond measured samples.",
+    "DTO hydration and authenticated component parsing still cost seconds; not near-instant export.",
+    "Audio2 needs a sound owner-to-operand/declaration dependency closure and clean-reference add/remove parity, otherwise full analysis remains required."
+  ],
+  "development_failures": [
+    "One native compile failed on a temporary pluralized field macro; corrected before qualification.",
+    "One export attempt failed during a concurrent guarded-module edit; only the pinned export was retried. Original child diagnostic was not retained."
+  ]
+}

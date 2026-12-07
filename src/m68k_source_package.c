@@ -10,10 +10,6 @@ static int overlaps(uint32_t left, uint32_t left_size, uint32_t right, uint32_t 
     (uint64_t)right < (uint64_t)left + left_size;
 }
 
-static int contains(const M68kRenderPlanRow *row, uint32_t offset) {
-  return offset >= row->source_offset && (uint64_t)offset < (uint64_t)row->source_offset + row->source_size;
-}
-
 /* Text is consulted only to preserve comments and validate an already native-
  * classified row's layout, never to infer asset classification or boundaries. */
 static int data_line(const char *line, size_t size) {
@@ -51,8 +47,89 @@ static int plain_data_line(const char *line, size_t size) {
   }
 }
 
+/* Per-export indexes only. They replace repeated whole-plan eligibility
+ * scans, never classify new assets or change the ordered package rows. */
+typedef struct PackageRange {
+  uint32_t section, offset, size;
+  size_t row;
+} PackageRange;
+typedef struct PackageEligibilityIndex {
+  uint8_t *overlapping;
+  uint64_t *expressions, *labels;
+  size_t expression_count, label_count;
+} PackageEligibilityIndex;
+
+static int compare_package_range(const void *a, const void *b) {
+  const PackageRange *l = a, *r = b;
+#define CMP(field) if (l->field != r->field) return l->field < r->field ? -1 : 1
+  CMP(section); CMP(offset); CMP(size); CMP(row);
+#undef CMP
+  return 0;
+}
+static int compare_package_position(const void *a, const void *b) {
+  uint64_t l = *(const uint64_t *)a, r = *(const uint64_t *)b;
+  return l < r ? -1 : l > r;
+}
+static uint64_t package_position(uint32_t section, uint32_t offset) {
+  return ((uint64_t)section << 32) | offset;
+}
+static int package_position_in_range(const uint64_t *positions, size_t count,
+    uint32_t section, uint32_t offset, uint32_t size, int exclude_head) {
+  uint64_t start = package_position(section, offset) + (exclude_head ? 1U : 0U);
+  uint64_t end = package_position(section, offset) + size;
+  size_t lo = 0, hi = count;
+  while (lo < hi) {
+    size_t mid = lo + (hi - lo) / 2;
+    if (positions[mid] < start) lo = mid + 1; else hi = mid;
+  }
+  return lo < count && positions[lo] < end;
+}
+static void package_eligibility_destroy(PackageEligibilityIndex *index) {
+  free(index->overlapping); free(index->expressions); free(index->labels);
+  memset(index, 0, sizeof(*index));
+}
+static int package_eligibility_build(const M68kRenderPlan *plan, PackageEligibilityIndex *index) {
+  if (plan->row_count > SIZE_MAX / sizeof(PackageRange) ||
+      plan->expression_count > SIZE_MAX / sizeof(uint64_t) ||
+      plan->label_count > SIZE_MAX / sizeof(uint64_t)) return -1;
+  PackageRange *ranges = malloc((plan->row_count ? plan->row_count : 1) * sizeof(*ranges));
+  index->overlapping = calloc(plan->row_count ? plan->row_count : 1, 1);
+  index->expressions = malloc((plan->expression_count ? plan->expression_count : 1) * sizeof(uint64_t));
+  index->labels = malloc((plan->label_count ? plan->label_count : 1) * sizeof(uint64_t));
+  if (!ranges || !index->overlapping || !index->expressions || !index->labels) {free(ranges); return -1;}
+  size_t count = 0;
+  for (size_t n = 0; n < plan->row_count; ++n) {
+    const M68kRenderPlanRow *row = &plan->rows[n];
+    if (row->has_source_range) ranges[count++] = (PackageRange){row->source_section_index,
+      row->source_offset, row->source_size, n};
+  }
+  qsort(ranges, count, sizeof(*ranges), compare_package_range);
+  uint64_t previous_end = 0;
+  for (size_t n = 0; n < count; ++n) {
+    PackageRange *r = &ranges[n];
+    if (!n || r->section != ranges[n-1].section) previous_end = 0;
+    uint64_t end = (uint64_t)r->offset + r->size;
+    /* Zero-size rows sort before positive rows at the same address. This
+     * preserves the legacy overlap guard even for a zero-size interior row. */
+    if (r->size && (previous_end > r->offset ||
+        (n+1 < count && ranges[n+1].section == r->section && ranges[n+1].offset < end)))
+      index->overlapping[r->row] = 1;
+    if (end > previous_end) previous_end = end;
+  }
+  free(ranges);
+  for (size_t n = 0; n < plan->expression_count; ++n)
+    index->expressions[n] = package_position(plan->expressions[n].source_section_index,
+      plan->expressions[n].source_offset);
+  for (size_t n = 0; n < plan->label_count; ++n)
+    index->labels[n] = package_position(plan->labels[n].source_section_index, plan->labels[n].source_offset);
+  index->expression_count = plan->expression_count; index->label_count = plan->label_count;
+  qsort(index->expressions, index->expression_count, sizeof(uint64_t), compare_package_position);
+  qsort(index->labels, index->label_count, sizeof(uint64_t), compare_package_position);
+  return 0;
+}
+
 static int eligible(const M68kObject *object, const M68kRenderPlan *plan,
-    const M68kRenderPlanRow *row, uint32_t minimum) {
+    const M68kRenderPlanRow *row, uint32_t minimum, const PackageEligibilityIndex *positions) {
   const M68kSection *section;
   size_t index;
   const char *cursor;
@@ -74,21 +151,11 @@ static int eligible(const M68kObject *object, const M68kRenderPlan *plan,
     if (fixup->section_index == row->source_section_index &&
         overlaps(row->source_offset, row->source_size, fixup->offset, (uint32_t)fixup->width)) return 0;
   }
-  for (index = 0; index < plan->expression_count; ++index) {
-    const M68kRenderPlannedExpression *expression = &plan->expressions[index];
-    if (expression->source_section_index == row->source_section_index && contains(row, expression->source_offset))
-      return 0;
-  }
-  for (index = 0; index < plan->label_count; ++index) {
-    const M68kRenderPlannedLabel *label = &plan->labels[index];
-    if (label->source_section_index == row->source_section_index &&
-        label->source_offset != row->source_offset && contains(row, label->source_offset)) return 0;
-  }
-  for (index = 0; index < plan->row_count; ++index) {
-    const M68kRenderPlanRow *other = &plan->rows[index];
-    if (other != row && other->has_source_range && other->source_section_index == row->source_section_index &&
-        overlaps(row->source_offset, row->source_size, other->source_offset, other->source_size)) return 0;
-  }
+  if (positions->overlapping[(size_t)(row - plan->rows)] ||
+      package_position_in_range(positions->expressions, positions->expression_count,
+        row->source_section_index, row->source_offset, row->source_size, 0) ||
+      package_position_in_range(positions->labels, positions->label_count,
+        row->source_section_index, row->source_offset, row->source_size, 1)) return 0;
   cursor = row->text;
   while (*cursor) {
     const char *end = strchr(cursor, '\n');
@@ -349,6 +416,7 @@ int m68k_source_package_json_alloc(const M68kObject *object, const M68kRenderPla
   JsonBuilder source = {0}, assets = {0}, result = {0};
   char *source_text = NULL;
   uint8_t *eligible_rows = NULL;
+  PackageEligibilityIndex positions = {0};
   PackageAssetName *names = NULL;
   size_t name_count = 0U, name_index = 0U;
   size_t index, count = 0U;
@@ -358,9 +426,9 @@ int m68k_source_package_json_alloc(const M68kObject *object, const M68kRenderPla
   if (!object || !plan || minimum_asset_size == 0U) return -1;
   if (json_builder_create(&source) || json_builder_create(&assets) || json_builder_create(&result)) goto done;
   eligible_rows = (uint8_t *)calloc(plan->row_count ? plan->row_count : 1U, 1U);
-  if (!eligible_rows) goto done;
+  if (!eligible_rows || package_eligibility_build(plan, &positions)) goto done;
   for (index = 0U; index < plan->row_count; ++index)
-    eligible_rows[index] = (uint8_t)eligible(object, plan, &plan->rows[index], 1U);
+    eligible_rows[index] = (uint8_t)eligible(object, plan, &plan->rows[index], 1U, &positions);
   names = (PackageAssetName *)calloc(plan->row_count ? plan->row_count : 1U, sizeof(*names));
   if (!names) goto done;
   for (index = 0U; index < plan->row_count; ++index) {
@@ -433,6 +501,7 @@ int m68k_source_package_json_alloc(const M68kObject *object, const M68kRenderPla
   *out_json = json_builder_build(&result);
   status = *out_json ? 0 : -1;
 done:
+  package_eligibility_destroy(&positions);
   free(names);
   free(eligible_rows);
   free(source_text);

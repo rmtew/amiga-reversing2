@@ -31,6 +31,8 @@ def _seal(value):
 def _authenticate(header, original):
     if dc.sha(Path(__file__).read_bytes()) != _CODEC:
         raise ValueError("component implementation changed; restart owner")
+    if dc.sha(Path(dc.__file__).read_bytes()) != dc._CODEC_SHA256:
+        raise ValueError("checkpoint tooling changed; restart owner")
     if any(k.startswith(("AMIGA_REVERSING_", "M68K_")) for k in os.environ):
         raise ValueError("component state requires default settings")
     if header["schema"] != dc.SCHEMA:
@@ -285,6 +287,48 @@ class CurrentDefinitions:
             )
         )
         return dc.seal(document)
+
+    def _fresh_export_subject(self, original):
+        # A pinned export may target an older revision, never silently HEAD.
+        # Authenticate its immutable manifest and every component, not history.
+        manifest = json.loads(self.store.path(self.revision).read_bytes())
+        if manifest != self.manifest or manifest != _seal(manifest):
+            raise ValueError("component manifest changed during export")
+        return _authenticate(manifest["header"], original)
+
+    def _source_snapshot(self, original):
+        """Private, isolated DTO input, not a resealed legacy checkpoint.
+
+        Each JSON component is freshly authenticated and parsed exactly once.
+        Values belong to this call: do not borrow the interactive view's mutable
+        Python objects. The native renderer gets the same explicit definitions.
+        """
+        raw = self._fresh_export_subject(original)
+        document = dict(self.manifest["header"])
+        for group in self.manifest["groups"].values():
+            if group["kind"] == "value":
+                value = _read(self.store.root, group["object"])
+            elif group["kind"] == "paged-list":
+                rows = [
+                    r
+                    for d in group["chunks"].values()
+                    for r in _read(self.store.root, d)
+                ]
+                rows.sort(key=lambda r: r[0])
+                if [r[0] for r in rows] != list(range(group["count"])):
+                    raise ValueError(
+                        "component row ordinals are incomplete or duplicated"
+                    )
+                value = [r[1] for r in rows]
+            else:
+                raise ValueError("unknown component representation")
+            target = document
+            for part in group["path"][:-1]:
+                target = target.setdefault(part, {})
+            target[group["path"][-1]] = value
+        document["revision"] = self.revision
+        dc.validate_definition_rows(document, raw)
+        return document, raw
 
     def replace_comment(self, *, offset, text, expected_revision, fault=None):
         """Durable lexical commit: one small object + complete atomic manifest."""
