@@ -563,3 +563,202 @@ def test_flat_and_component_export_agree_for_saved_owned_source(routine):
             artifact.close()
     assert packages[0] == packages[1]
     assert "Saved revision annotation" in packages[0]["source_text"]
+
+
+@pytest.fixture
+def pointer_routine(tmp_path):
+    """A pointer producer and its consumer, using ordinary accepted definitions."""
+    original = tmp_path / "pointer.bin"
+    original.write_bytes(bytes.fromhex("206b0000302800044e75"))
+    policy = {
+        "entry_comments": [],
+        "entry_register_seeds": [
+            {
+                "register": "A3",
+                "kind": "struct_ptr",
+                "struct_name": "Container",
+                "entry_offset": 0,
+                "note": "accepted declared input",
+            }
+        ],
+        "custom_structs": [
+            {
+                "name": "Container",
+                "size": 4,
+                "fields": [
+                    {
+                        "name": "child",
+                        "offset": 0,
+                        "size": 4,
+                        "type": "long",
+                        "pointer_struct": "Cell",
+                        "value_kind": "struct_pointer",
+                    }
+                ],
+            },
+            {
+                "name": "Cell",
+                "size": 6,
+                "fields": [{"name": "value", "offset": 4, "size": 2, "type": "word"}],
+            },
+        ],
+    }
+    doc, artifact, _ = dc.migrate(
+        original,
+        policy,
+        member="pointer-routine",
+        source_revision="fixture",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    artifact.close()
+    return RevisionStore(tmp_path / "pointer-state").import_current(
+        doc, original, expected_parent=None
+    )
+
+
+def test_pointer_producer_durable_withdrawal_and_inverse(pointer_routine, monkeypatch):
+    current = pointer_routine
+    monkeypatch.setattr(
+        dc, "open_artifact", lambda *a, **k: pytest.fail("whole analysis")
+    )
+    before = current.view().query(4, expected_revision=current.revision, rendered=True)
+    assert "Cell_value" in before["rendered_instruction"]
+    changed = current.set_routine_source_inputs(
+        start=0, end=10, enabled_registers=[], expected_revision=current.revision
+    )
+    fresh = changed.store.open_current(changed.original, revision=changed.revision)
+    assert (
+        "Cell_value"
+        not in fresh.view().query(4, expected_revision=fresh.revision, rendered=True)[
+            "rendered_instruction"
+        ]
+    )
+    dependencies = fresh.value(ri.GROUP)[0]["native_dependencies"]
+    assert any(d["result"] == "Cell" and d.get("field_size") == 4 for d in dependencies)
+    restored = fresh.reset_routine_source_inputs(
+        start=0, expected_revision=fresh.revision
+    )
+    assert restored.revision == current.revision
+
+
+def test_pointer_producer_matches_clean_role_removal(pointer_routine):
+    current = pointer_routine
+    changed = current.set_routine_source_inputs(
+        start=0, end=10, enabled_registers=[], expected_revision=current.revision
+    )
+    policy = current.document()["policy"]
+    policy["entry_register_seeds"] = []
+    doc, artifact, _ = dc.migrate(
+        current.original,
+        policy,
+        member="pointer-routine",
+        source_revision="fixture",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    artifact.close()
+    assert [u["instruction_definition"] for u in ri._units(changed, 0, 10)] == [
+        u["instruction_definition"] for u in doc["source_selections"]
+    ]
+
+
+def test_scalar_long_is_not_a_pointee_contract(pointer_routine):
+    current = pointer_routine
+    types = current.value("policy/custom_structs")
+    field = types[0]["fields"][0]
+    field.pop("pointer_struct")
+    field["value_kind"] = "scalar"
+    from amiga_reversing.tools.definition_revisions import _pin_decoder
+
+    dll, _ = _pin_decoder(current.manifest["header"]["backend_sha256"])
+    with pytest.raises(ValueError, match="scalar field ownership"):
+        ri._native(
+            current.raw,
+            ri._units(current, 0, 10),
+            types,
+            ri._baseline_inputs(current, 0),
+            [],
+            dll,
+        )
+
+
+def test_pointer_producer_fresh_client_annotation_and_inverse(pointer_routine):
+    import json
+    import subprocess
+    import sys
+
+    current = pointer_routine
+    changed = current.set_routine_source_inputs(
+        start=0, end=10, enabled_registers=[], expected_revision=current.revision
+    )
+    annotated = changed.add_comment(
+        offset=4, text="Pointer consumer control", expected_revision=changed.revision
+    )
+    process = subprocess.Popen(
+        [
+            sys.executable,
+            "-m",
+            "amiga_reversing.tools.definition_edit_session",
+            "--store",
+            str(annotated.store.root),
+            "--original",
+            str(annotated.original),
+            "--revision",
+            annotated.revision,
+        ],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        state = json.loads(process.stdout.readline())
+        assert state["semantic_prepared"] is False
+
+        def request(operation, **fields):
+            process.stdin.write(
+                json.dumps(
+                    {
+                        "operation": operation,
+                        "expected_revision": state["revision"],
+                        **fields,
+                    }
+                )
+                + "\n"
+            )
+            process.stdin.flush()
+            state.update(json.loads(process.stdout.readline()))
+            assert "error" not in state, state
+            return state
+
+        source = request("view", offset=4)["view"]["rendered_instruction"]
+        assert "Pointer consumer control" in source and "Cell_value" not in source
+        request("reset_routine_source_inputs", start=0)
+        assert state["timings"]["whole_member_analysis_runs"] == 0
+        source = request("view", offset=4)["view"]["rendered_instruction"]
+        assert "Pointer consumer control" in source and "Cell_value" in source
+        assert request("remove_comment", offset=4)["revision"] == current.revision
+    finally:
+        process.stdin.close()
+        assert process.wait(timeout=10) == 0, process.stderr.read()
+
+
+def test_pointer_producer_source_round_trip(pointer_routine):
+    current = pointer_routine
+    changed = current.set_routine_source_inputs(
+        start=0, end=10, enabled_registers=[], expected_revision=current.revision
+    )
+    for state in (current, changed):
+        view = state.view()
+        source = " SECTION text,CODE\nContainer_child EQU 0\nCell_value EQU 4\n ORG 0\n"
+        for offset in (0, 4, 8):
+            source += view.query(
+                offset, expected_revision=state.revision, rendered=True
+            )["rendered_instruction"]
+        rebuilt, _ = dc.cb.assemble_platform_source_text_with_c_backend(
+            "amiga-raw", source, project_root=dc.ROOT
+        )
+        assert rebuilt == current.raw

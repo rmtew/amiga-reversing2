@@ -849,7 +849,8 @@ typedef struct M68kRoutineInputDefinition {
 } M68kRoutineInputDefinition;
 typedef enum M68kRoutineDependencyKind {
   M68K_ROUTINE_INPUT=1, M68K_ROUTINE_SOURCE_TYPE, M68K_ROUTINE_FIELD,
-  M68K_ROUTINE_CONTROL_EDGE, M68K_ROUTINE_CALL, M68K_ROUTINE_MEMORY_ACCESS
+  M68K_ROUTINE_CONTROL_EDGE, M68K_ROUTINE_CALL, M68K_ROUTINE_MEMORY_ACCESS,
+  M68K_ROUTINE_POINTER_FIELD, M68K_ROUTINE_EXIT_REGISTER
 } M68kRoutineDependencyKind;
 typedef struct M68kRoutineDependency {
   uint8_t kind; /* MEMORY_ACCESS is a site, not a complete cell/alias read set. */
@@ -860,6 +861,11 @@ typedef struct M68kRoutineDependency {
   uint16_t array_count, array_index;
   int32_t byte_cursor;
   const char *result_name; /* NULL for misses; borrowed. */
+  uint8_t base_register, register_index, field_value_kind;
+  uint16_t field_size;
+  uint8_t origin_kind, origin_base_register, provenance_kind;
+  int32_t origin_displacement;
+  uint32_t producer_offset;
 } M68kRoutineDependency;
 typedef int (*M68kRoutineInputProvider)(void *,uint32_t,uint32_t,M68kRoutineInputDefinition *);
 typedef int (*M68kRoutineDependencySink)(void *,const M68kRoutineDependency *);
@@ -869,6 +875,8 @@ typedef struct M68kRoutineInputs {
   M68kRoutineDependencySink record;
   uint32_t consumer_section, consumer_offset;
   uint8_t failed;
+  const uint32_t *exit_targets; /* Explicit admitted source-code boundaries. */
+  size_t exit_target_count;
 } M68kRoutineInputs;
 typedef struct M68kRoutineSolveReport {
   size_t nodes, visits, recorded_nodes, entry_reads;
@@ -878,6 +886,8 @@ typedef struct M68kRoutineSolveReport {
 int m68k_render_routine_source_definitions(const uint8_t *,uint32_t,
   const M68kAcceptedInstructionDefinition *,size_t,const M68kAnalysisPolicy *,uint32_t,uint32_t,
   const M68kRoutineRegisterInput *,size_t,const M68kRoutineRegisterInput *,size_t,char **);
+int m68k_analysis_render_lookup_solve_source_region(M68kRenderLookup *,const M68kDecodeIR *,
+  uint8_t **,uint32_t,uint32_t,M68kRoutineInputs *,M68kRoutineSolveReport *);
 int m68k_analysis_render_lookup_solve_routine(M68kRenderLookup *,const M68kDecodeIR *,
   uint8_t **,uint32_t,uint32_t,M68kRoutineInputs *,M68kRoutineSolveReport *);
 

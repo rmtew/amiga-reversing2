@@ -7105,7 +7105,7 @@ int m68k_render_record_store_definition(const uint8_t *raw,uint32_t size,
 
 /* Source-input views do not replace global value/alias facts. This first
  * writer lane admits fixed-register, exact scalar receiver fields and local
- * control only; pointer/stack/index/call cases stay on the wider path. */
+ * control only; unknown pointer dereferences, stack/index/call cases stay on the wider path. */
 typedef struct RoutineSourceInputs {
   const M68kRoutineRegisterInput *registers;size_t count;uint32_t start;
   const char *identity;JsonBuilder dependencies;
@@ -7120,7 +7120,9 @@ static int routine_source_dependency(void *user,const M68kRoutineDependency *d) 
   return json_builder_appendf(b,"{\"kind\":%u,\"consumer\":%u,\"target\":%u,\"width\":%u,\"displacement\":%d,\"name\":",
     d->kind,d->consumer,d->target,d->width,d->displacement) ||
     json_builder_append_json_string(b,d->name ? d->name : "") || json_builder_append(b,",\"result\":") ||
-    json_builder_append_json_string(b,d->result_name ? d->result_name : "") || json_builder_append(b,"}");
+    json_builder_append_json_string(b,d->result_name ? d->result_name : "") ||
+    json_builder_appendf(b,",\"base_register\":%u,\"register\":%u,\"field_size\":%u,\"field_value_kind\":%u}",
+      d->base_register,d->register_index,d->field_size,d->field_value_kind);
 }
 static int routine_source_registers(const M68kAnalysisPolicy *policy,const M68kRoutineRegisterInput *in,size_t count) {
   if(count>7 || (count && !in)) return 0;uint8_t seen=0;
@@ -7145,7 +7147,7 @@ static int routine_source_projection(const M68kDecodeSectionIR *section,
     if(operand>=planned.instruction.operand_count || definition->encoding_operands[operand].manual_representation_style_id ||
         definition->display_operands[operand].manual_representation_style_id || a->array_element_addend ||
         a->base_cursor || a->field_byte_offset || a->inherited || a->nested ||
-        (a->field_size!=1 && a->field_size!=2) ||
+        (a->field_size!=1 && a->field_size!=2 && a->field_size!=4) ||
         a->field_size!=m68k_sim_operand_width_bytes(&planned.instruction,operand)) return -1;
     m68k_ir_symbol_ref_init(&expected.operands[operand].symbol_ref);
     m68k_ir_symbol_ref_init(&expected_display.operands[operand].symbol_ref);
@@ -7218,15 +7220,25 @@ int m68k_render_routine_source_definitions(const uint8_t *raw,uint32_t size,
         m->flow_kind==M68K_SIM_FLOW_CALL || m->flow_kind==M68K_SIM_FLOW_TRAP ||
         (m->flow_kind==M68K_SIM_FLOW_RETURN && m->return_restore_kind!=M68K_SIM_RETURN_RESTORE_PC_ONLY)) goto done;
     for(uint8_t k=0;k<p.instruction.operand_count && k<4;++k) {
-      uint8_t access=platform_operand_access_kind(&p.instruction,k),reg;int16_t displacement;
+      uint8_t access=platform_operand_access_kind(&p.instruction,k),reg,loaded_reg;int16_t displacement;
       if(access==M68K_SIM_ACCESS_REGISTER_LIST_READ || access==M68K_SIM_ACCESS_REGISTER_LIST_WRITE ||
           m68k_sim_operand_ea_update(&p.instruction,k)!=M68K_SIM_EA_UPDATE_NONE) goto done;
+      /* A pointer-producing field load uses the ordinary transfer. Scalar
+       * LONG fields deliberately produce an unknown pointee; no callee demand
+       * or field spelling can turn that into a type. Other An writes stay out. */
+      int field_load=m->operation_type==M68K_SIM_OP_MOVE && p.instruction.operand_count==2 &&
+        m->source_operand_index<2 && m->dest_operand_index<2 &&
+        operand_address_register_index_local(&p.instruction.operands[m->dest_operand_index],&loaded_reg) && loaded_reg<7 &&
+        m68k_sim_operand_width_bytes(&p.instruction,m->source_operand_index)==4 &&
+        operand_is_address_memory_local(&p.instruction.operands[m->source_operand_index],&reg,&displacement) && reg<7;
       if(access==M68K_SIM_ACCESS_REGISTER_WRITE) for(uint8_t r=0;r<8;++r)
-        if(operand_is_address_register_local(&p.instruction.operands[k],r)) goto done;
+        if(operand_is_address_register_local(&p.instruction.operands[k],r) &&
+            !(field_load && k==m->dest_operand_index && r<7)) goto done;
       if(access==M68K_SIM_ACCESS_MEMORY_READ || access==M68K_SIM_ACCESS_MEMORY_WRITE) {
         uint8_t width=m68k_sim_operand_width_bytes(&p.instruction,k);
         if(!operand_is_address_memory_local(&p.instruction.operands[k],&reg,&displacement) || reg>=7 ||
-            (width!=1 && width!=2)) goto done;
+            (width!=1 && width!=2 && !(width==4 && field_load && k==m->source_operand_index &&
+              access==M68K_SIM_ACCESS_MEMORY_READ))) goto done;
       }
     }
     mask[cursor]=1;cursor+=d->source_size;

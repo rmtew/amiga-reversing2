@@ -41775,8 +41775,108 @@ static int test_routine_input_provider_without_intrinsic_sources(void) {return t
 static int test_routine_input_opaque_call_refuses(void) {return test_routine_input_provider_case(2);}
 static int test_routine_input_call_identity_and_unknown_effects(void) {return test_routine_input_provider_case(3);}
 
+
+/* The same pointer-field transfer exports a nominal role at an explicit
+ * accepted CFG cut and supplies a later routine. No storage/alias packet is
+ * imported merely because the role is known. */
+typedef struct TestPointerBoundary {
+  const char *role;
+  int consumer;
+  uint32_t entry;
+  size_t hits,misses,exits;
+  M68kRoutineRegisterInput input;
+} TestPointerBoundary;
+static int pointer_boundary_provider(void *user,uint32_t section,uint32_t entry,M68kRoutineInputDefinition *out) {
+  TestPointerBoundary *v=user;
+  if(section || entry!=(v->consumer ? v->entry : 0U)) return 0;
+  v->input=(M68kRoutineRegisterInput){.address_register=v->consumer ? 2 : 3,
+    .struct_name=v->consumer ? v->role : "Container",.alias_of=-1};
+  *out=(M68kRoutineInputDefinition){"pointer-boundary-fixture",&v->input,
+    v->input.struct_name ? 1 : 0,1,1,1};return 1;
+}
+static int pointer_boundary_record(void *user,const M68kRoutineDependency *d) {
+  TestPointerBoundary *v=user;
+  if(d->kind==M68K_ROUTINE_POINTER_FIELD) {
+    if(d->result_name) ++v->hits;else ++v->misses;
+  }
+  if(d->kind==M68K_ROUTINE_EXIT_REGISTER && d->register_index==2) {
+    ++v->exits;v->role=d->result_name;
+  }
+  return 0;
+}
+static int test_pointer_boundary_case(int diamond) {
+  uint8_t bytes[26]={0x24,0x6b,0,0,0x30,0x2a,0,4,0x4e,0x75};
+  uint32_t end=4,entry=4,size=10;
+  if(diamond) {
+    const uint8_t other[]={0x4a,0x40,0x67,6,0x24,0x6b,0,0,0x60,4,
+      0x24,0x6b,0,0,0x61,0,0,4,0x4e,0x75,0x30,0x2a,0,4,0x4e,0x75};
+    memcpy(bytes,other,sizeof(other));end=14;entry=20;size=26;
+    if(diamond==1) {bytes[10]=0x24;bytes[11]=0x40;bytes[12]=0x4e;bytes[13]=0x71;}
+  }
+  M68kObject object;M68kSection section={0};M68kDecodeIR decode;M68kFactIR facts;
+  M68kAnalysisPolicy policy;M68kRenderLookup lookup={0};uint8_t mask[26]={1,0,0,0,1,0,0,0,1,0},*accepted[]={mask};
+  if(diamond) {memset(mask,0,sizeof(mask));mask[0]=mask[2]=mask[4]=mask[8]=mask[10]=mask[14]=mask[18]=mask[20]=mask[24]=1;
+    if(diamond==1) mask[12]=1;}
+  M68K_C_ASSERT_INT(0,m68k_object_create(&object));object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
+  section.kind=M68K_SECTION_CODE;section.data=bytes;section.size=section.data_size=size;
+  M68K_C_ASSERT(m68k_object_add_section(&object,&section).ok);
+  m68k_decode_ir_init(&decode);m68k_fact_ir_init(&facts);m68k_analysis_policy_init_default(&policy);
+  M68K_C_ASSERT_INT(0,m68k_decode_ir_build_object_sections(&decode,&object,m68k_diag_sink(NULL)));
+  for(uint32_t n=0;n<size;++n) if(mask[n])
+    M68K_C_ASSERT_INT(0,m68k_decode_ir_ensure_candidate_at(&decode,0,n,M68K_ASM_CPU_68000,NULL,m68k_diag_sink(NULL)));
+  policy.custom_structs=calloc(2,sizeof(*policy.custom_structs));M68K_C_ASSERT(policy.custom_structs);
+  policy.custom_struct_count=policy.custom_struct_capacity=2;policy.custom_struct_owner=1;
+  M68kAnalysisCustomStruct *container=&policy.custom_structs[0],*cell=&policy.custom_structs[1];
+  strcpy(container->name,"Container");container->size=4;container->field_count=1;
+  strcpy(container->fields[0].name,"child");container->fields[0].size=4;
+  container->fields[0].value_kind=M68K_ANALYSIS_STRUCT_FIELD_VALUE_STRUCT_POINTER;
+  strcpy(container->fields[0].pointer_struct,"Cell");
+  strcpy(cell->name,"Cell");cell->size=6;cell->field_count=1;
+  strcpy(cell->fields[0].name,"value");cell->fields[0].offset=4;cell->fields[0].size=2;
+  M68K_C_ASSERT_INT(0,m68k_render_lookup_build(&lookup,&object,&decode,&facts,&policy,accepted,NULL,0));
+  TestPointerBoundary v={.entry=entry};uint32_t exit=end;
+  M68kRoutineInputs inputs={.user=&v,.provide=pointer_boundary_provider,.record=pointer_boundary_record,
+    .exit_targets=&exit,.exit_target_count=1};M68kRoutineSolveReport report;
+  for(int mode=0;mode<7;++mode) {
+    /* Add, withdraw to an ordinary scalar LONG, restore. Field name and
+     * destination register are identical in all three cases. */
+    container->fields[0].value_kind=mode==1 ? 0 : M68K_ANALYSIS_STRUCT_FIELD_VALUE_STRUCT_POINTER;
+    container->fields[0].size=mode==3 ? 2 : 4;
+    container->fields[0].offset=mode==4 ? 1 : 0;
+    strcpy(container->fields[0].pointer_struct,mode==5 ? "Absent" : "Cell");
+    int unknown=mode==1 || mode==3 || mode==4 || mode==5 || diamond==1;
+    v.consumer=0;v.role=NULL;
+    M68K_C_ASSERT_INT(0,m68k_analysis_render_lookup_solve_source_region(&lookup,&decode,accepted,0,end,&inputs,&report));
+    M68K_C_ASSERT_U32(diamond ? (diamond==1 ? 6 : 5) : 1,report.nodes);
+    if(unknown) M68K_C_ASSERT(v.role==NULL);else M68K_C_ASSERT_STR("Cell",v.role);
+    v.consumer=1;inputs.exit_target_count=0;
+    M68K_C_ASSERT_INT(0,m68k_analysis_render_lookup_solve_routine(&lookup,&decode,accepted,entry,size,&inputs,&report));
+    size_t consumer_fields=0;
+    for(size_t n=0;n<lookup.typed_access_count;++n) if(lookup.typed_accesses[n].offset==entry) ++consumer_fields;
+    M68K_C_ASSERT_U32(unknown ? 0 : 1,consumer_fields);inputs.exit_target_count=1;
+  }
+  M68K_C_ASSERT(v.hits && v.misses && v.exits==7);
+  v.consumer=0;exit=5;
+  M68K_C_ASSERT(m68k_analysis_render_lookup_solve_source_region(&lookup,&decode,accepted,0,end,&inputs,&report)!=0);
+  exit=0;
+  M68K_C_ASSERT(m68k_analysis_render_lookup_solve_source_region(&lookup,&decode,accepted,0,end,&inputs,&report)!=0);
+  exit=end;
+  M68K_C_ASSERT(m68k_analysis_render_lookup_solve_routine(&lookup,&decode,accepted,0,end,&inputs,&report)!=0);
+  inputs.exit_target_count=0;
+  M68K_C_ASSERT(m68k_analysis_render_lookup_solve_source_region(&lookup,&decode,accepted,0,end,&inputs,&report)!=0);
+  m68k_render_lookup_destroy(&lookup);m68k_analysis_policy_destroy(&policy);
+  m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);return 0;
+}
+
+static int test_pointer_boundary_producer_consumer_and_retraction(void) {return test_pointer_boundary_case(0);}
+static int test_pointer_boundary_join_preserves_agreement(void) {return test_pointer_boundary_case(2);}
+static int test_pointer_boundary_join_keeps_unknown(void) {return test_pointer_boundary_case(1);}
+
 int m68k_c_ir_tests(void) {
   static const M68kCTestCase cases[] = {
+    {"pointer_boundary_producer_consumer_and_retraction",test_pointer_boundary_producer_consumer_and_retraction},
+    {"pointer_boundary_join_preserves_agreement",test_pointer_boundary_join_preserves_agreement},
+    {"pointer_boundary_join_keeps_unknown",test_pointer_boundary_join_keeps_unknown},
     {"routine_input_provider_shared_solver",test_routine_input_provider_shared_solver},
     {"routine_input_provider_without_intrinsic_sources",test_routine_input_provider_without_intrinsic_sources},
     {"routine_input_opaque_call_refuses",test_routine_input_opaque_call_refuses},

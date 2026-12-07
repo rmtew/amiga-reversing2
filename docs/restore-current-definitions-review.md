@@ -25,7 +25,7 @@ explicit operation; the demonstrated Main sessions required **no new admission**
 | --- | --- | --- |
 | Open and browse | `RevisionStore.open_current(..., revision=...)`, then `.view().query(...)` | Immutable revision; does not claim latest HEAD or runtime observation. Only selected source rows are rendered. |
 | Add, replace, remove annotations | Existing `CurrentDefinitions` writers / JSON-lines client | Source-boundary and native comment-codec checks; exact-parent durable commit. |
-| Routine input interpretation | `set_routine_source_inputs` / `reset_routine_source_inputs` | Subsets of already admitted nominal roles in closed scalar routines; exact owned operands and source boundaries. |
+| Routine input interpretation | `set_routine_source_inputs` / `reset_routine_source_inputs` | Subsets of admitted nominal roles in closed routines with exact scalar fields and qualified LONG pointer-producing loads; exact owned operands and source boundaries. |
 | Constant-base record interpretation | `bind_record_view` / `remove_record_view` | Qualified fixed producer/count/stride, retained row views and local scalar consumers. |
 | Compose source interpretations | Shared operand-expression ownership | Independent keyed cells compose/reset in either order; overlapping claims and changed dependencies refuse. Source-page sharing is allowed. |
 | Export a saved revision | `source_definition_records export --component-state` | Existing analyser-free emitter; source and asset package, **not disk verification**. |
@@ -37,8 +37,10 @@ retract legacy global type policy, accepted analysis facts or call/alias effects
 The listing's `KNOWN` input comments still describe that retained policy. Do not
 present a source-only interpretation as a proved global type/layout edit.
 
-The local native preflight refuses calls, unsupported pointer/long/index/stack
-accesses, address-register updates, interior input contracts and unowned memory
+The local native preflight admits exact LONG field loads into A0–A6 through
+the ordinary transfer, including their proved local pointee consumers. It still
+refuses calls, unknown pointee dereferences, other LONG/index/stack accesses,
+other address-register writes, interior input contracts and unowned memory
 operands. Shared expression ownership does not make runtime memory disjoint or
 prove IRQ, DMA, allocation or lifetime properties.
 
@@ -118,16 +120,39 @@ Full Main source export took about 26–31 seconds, not the proposed five-second
 goal. Flattening a full portable snapshot took another 11.7 seconds and is not
 needed for ordinary component reopen/edit/export.
 
-The first meaningful adjacent Main refusal is `AudioUpdateVoice` source `$57BB2`,
-`movea.l Audio2_instrument_ptr(a3),a2`. It crosses the qualified scalar lane into
-pointer-producing state and a following call. Disabling a role there needs a
-sound producer/input/output and storage/call dependency boundary. A successful
-field preview is insufficient. The wider owner path currently materializes the
-whole subject and builds native semantic state in
-[`RecordEditSession._prepare`](../amiga_reversing/tools/definition_edit_session.py);
-that remains an explicit slow experimental path, not an automatic fallback or a
-normal-startup prerequisite. Earlier slow-path timings are historical, not a
-new measurement on this revision.
+The pointer-boundary follow-up is qualified separately in
+[the compact receipt](validation/definition-pointer-boundary-review.json). The
+existing atomic writer now saves/removes a closed routine's pointer-producing
+source interpretation, with fresh client readback, annotation preservation,
+clean ordinary-reference agreement and exact inverse. The shared field resolver
+requires the exact four-byte pointer field; a scalar LONG, absent pointee,
+wrong width or unresolved path remains unknown.
+
+The native source-region interface can stop at explicitly admitted, already
+accepted instruction boundaries. It joins **all** converged exit predecessors
+with the ordinary register merge, records the contributing edges, and reports
+nominal roles and explicit misses. This is read-only evidence, not an atomic
+cross-owner writer or a self-authenticating accepted caller definition. Origin
+descriptions alone cannot establish physical aliases or storage lifetimes.
+
+On real Main, `$57BAA–$57BC0` yields four field bindings in seven instructions.
+Both hold-count paths reach the direct period-update call at `$57BC0`. Their
+joined result retains A3/Audio2 but leaves A2 unknown: `instrument_ptr` is an
+accepted **scalar LONG**, not a pointee contract. A callee declaration and an
+earlier initializer store do not prove that later load. Supplying only this A3
+role to `$57CA4–$57CDE` yields nine bindings, exactly matching an independent
+ordinary **regional** solve; the instrument read at `$57CCE` stays unresolved.
+
+The full caller still refuses at the call/effect admission boundary without
+solver visits. This does not qualify its writable callback, post-return memory,
+or the whole Main diagnostics/export. No durable dependent Main edit is claimed.
+The next cut must connect authenticated producer/field definitions and joined
+inputs to dependent owner invalidation and the atomic writer; a proved pointee
+or shared-slot lifetime is needed before carrying A2. Keep explicit fallback.
+The older Main store still refuses the changed backend identity; it was not
+resealed or silently readmitted. Wider preparation remains experimental in
+[`RecordEditSession._prepare`](../amiga_reversing/tools/definition_edit_session.py),
+not a normal-startup prerequisite.
 
 Recommended review decision: retain the useful opt-in core, **keep the PR draft**
 and keep production defaults untouched. The next semantic cut is the shared
