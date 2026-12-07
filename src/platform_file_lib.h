@@ -159,6 +159,12 @@ PLATFORM_FILE_API int platform_file_record_projection_batch(const char *metadata
 PLATFORM_FILE_API int platform_file_record_scope_raw_path(const char *,const char *,uint32_t,uint32_t,uint32_t,
   const char *,const struct M68kDefinitionIO *,const struct M68kAcceptedSourceProgram *,
   uint32_t,uint32_t,const char *,char **,char **);
+PLATFORM_FILE_API int platform_file_record_update_probe_raw_path(const char *,const char *,uint32_t,uint32_t,uint32_t,
+  const char *,const struct M68kDefinitionIO *,const struct M68kAcceptedSourceProgram *,
+  uint32_t,uint32_t,const char *,char **,char **);
+PLATFORM_FILE_API int platform_file_record_roundtrip_raw_path(const char *,const char *,uint32_t,uint32_t,uint32_t,
+  const char *,const struct M68kDefinitionIO *,const struct M68kAcceptedSourceProgram *,
+  uint32_t,uint32_t,const char *,char **,char **);
 PLATFORM_FILE_API int platform_file_source_definitions_raw_path_create(const char *, const char *,
   uint32_t, uint32_t, uint32_t, const char *, PlatformFileListingArtifact **, char **,
   const struct M68kDefinitionIO *, const struct M68kAcceptedSourceProgram *);

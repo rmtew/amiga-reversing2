@@ -13643,7 +13643,7 @@ void m68k_render_ir_preview_set_source_selection_sink(M68kRenderIRPreview *previ
  * over the immutable accepted source decisions. */
 static int source_definitions_prepare(const M68kObject *object, const M68kAnalysisPolicy *policy,
     const M68kFactIR *facts, const M68kAcceptedSourceProgram *program, M68kDecodeIR *decode,
-    M68kRenderLookup *lookup, uint8_t **starts, uint8_t **bytes) {
+    M68kRenderLookup *lookup, uint8_t **starts, uint8_t **bytes, int definitions_only) {
   if (!object || object->section_count != 1 || !policy || !facts || !program ||
       !program->base_layout || !program->os_summary || policy->selected_memory_layout_id[0] ||
       (program->instruction_count && !program->instructions) ||
@@ -13680,7 +13680,7 @@ static int source_definitions_prepare(const M68kObject *object, const M68kAnalys
     if (label->source_section_index || label->source_offset > extent ||
         (bytes[0][label->source_offset] && !starts[0][label->source_offset])) return -1;
   }
-  if (render_lookup_build_mode(lookup, object, decode, facts, policy, starts, NULL, 0, 1)) return -1;
+  if (render_lookup_build_mode(lookup, object, decode, facts, policy, starts, NULL, 0, definitions_only)) return -1;
   return 0;
 }
 
@@ -13690,10 +13690,84 @@ int m68k_render_ir_record_scope_from_definitions(const M68kObject *object, const
   M68kDecodeIR decode; M68kRenderLookup lookup={0};
   uint8_t *starts[1]={NULL},*bytes[1]={NULL};int status=-1;
   m68k_decode_ir_init(&decode);
-  if(!source_definitions_prepare(object,policy,facts,program,&decode,&lookup,starts,bytes))
+  if(!source_definitions_prepare(object,policy,facts,program,&decode,&lookup,starts,bytes,0))
     status=m68k_analysis_render_lookup_prepare_record_scope(&lookup,&decode,starts,start,end,name,report);
   m68k_render_lookup_destroy(&lookup);m68k_decode_ir_destroy(&decode);
   free(starts[0]);free(bytes[0]);return status;
+}
+
+/* Review fixture: derive disposable value packets once from the accepted CFG,
+ * then change only the existing leaf's array-owner span. No journal/discovery,
+ * native cached state or different transfer implementation is involved. */
+int m68k_render_ir_probe_record_update(const M68kObject *object,M68kAnalysisPolicy *policy,
+    const M68kFactIR *facts,const M68kAcceptedSourceProgram *program,uint32_t start,uint32_t end,
+    M68kTypedIncrementalReport *report,double *preparation) {
+  M68kDecodeIR decode;M68kRenderLookup lookup={0};
+  uint8_t *starts[1]={NULL},*bytes[1]={NULL};int status=-1;
+  M68kAnalysisStructuredDataItem *item=NULL;
+  m68k_decode_ir_init(&decode);clock_t began=clock();
+  for(size_t n=0;n<policy->structured_data_item_count;++n) {
+    M68kAnalysisStructuredDataItem *candidate=&policy->structured_data_items[n];
+    if(candidate->offset==start && candidate->has_section_index && !candidate->section_index &&
+        candidate->struct_name[0] && !candidate->has_source_owner_span) {
+      if(item) goto done;item=candidate;
+    }
+  }
+  if(!item || start>=end || source_definitions_prepare(object,policy,facts,program,&decode,&lookup,starts,bytes,0)) goto done;
+  lookup.retain_edit_flow=1;
+  if(m68k_analysis_render_lookup_run_platform_passes(&lookup,&decode,starts,bytes,NULL)) goto done;
+  *preparation=elapsed_seconds_local(began,clock());
+  item->has_source_owner_span=1;item->source_owner_start=start;item->source_owner_size=end-start;
+  status=m68k_analysis_render_lookup_update_record_inputs(&lookup,&decode,starts,start,end,report);
+  item->has_source_owner_span=0;item->source_owner_start=0;item->source_owner_size=0;
+ done:
+  m68k_render_lookup_destroy(&lookup);m68k_decode_ir_destroy(&decode);free(starts[0]);free(bytes[0]);return status;
+}
+
+int m68k_render_ir_probe_record_roundtrip(const M68kObject *object,M68kAnalysisPolicy *policy,
+    const M68kFactIR *facts,const M68kAcceptedSourceProgram *program,uint32_t start,uint32_t end,
+    M68kRecordTrialSink sink,M68kRenderSourceSelectionSink selections,void *user) {
+  M68kDecodeIR decode;M68kRenderLookup lookup={0};uint8_t *starts[1]={NULL},*bytes[1]={NULL};
+  M68kAnalysisStructuredDataItem *item=NULL;int status=-1;
+  m68k_decode_ir_init(&decode);
+  for(size_t n=0;n<policy->structured_data_item_count;++n) {
+    M68kAnalysisStructuredDataItem *c=&policy->structured_data_items[n];
+    if(c->offset==start && c->has_section_index && !c->section_index && c->struct_name[0] && !c->has_source_owner_span) {
+      if(item) goto done;item=c;
+    }
+  }
+  if(!item || start>=end || source_definitions_prepare(object,policy,facts,program,&decode,&lookup,starts,bytes,0)) goto done;
+  lookup.retain_edit_flow=1;
+  if(m68k_analysis_render_lookup_run_platform_passes(&lookup,&decode,starts,bytes,NULL)) goto done;
+  for(uint32_t stage=0;stage<3;++stage) {
+    M68kTypedIncrementalReport report={0};M68kSourceAnalysisIR analysis;M68kRenderIRPreview preview;
+    if(stage) {
+      item->has_source_owner_span=stage==1;item->source_owner_start=stage==1 ? start : 0;
+      item->source_owner_size=stage==1 ? end-start : 0;
+      if(m68k_analysis_render_lookup_update_record_inputs(&lookup,&decode,starts,start,end,&report)) goto done;
+      clock_t recording=clock();
+      if(m68k_analysis_render_lookup_record_updated_inputs(&lookup,&decode,starts)) goto done;
+      report.record_seconds=elapsed_seconds_local(recording,clock());
+    }
+    clock_t planned=clock();
+    /* Same final projection as the full path. This fills mapped pointer
+     * targets in recorded observations; it neither discovers nor solves code. */
+    if(m68k_analysis_render_lookup_materialize_typed_address_targets(&lookup,&decode,starts,bytes)) goto done;
+    if(m68k_ir_source_analysis_create(&analysis)) goto done;
+    analysis.platform_backend_kind=object->platform_backend_kind;analysis.file_kind=object->platform_file_kind;
+    m68k_render_ir_preview_init(&preview);m68k_render_ir_preview_set_source_selection_sink(&preview,selections,user);
+    int rc=m68k_ir_source_analysis_set_policy(&analysis,policy) ||
+      m68k_analysis_render_lookup_build_source_analysis(&lookup,&decode,policy,starts,bytes,&analysis,NULL) ||
+      m68k_render_ir_preview_emit_prepared(object,&decode,&lookup,policy,starts,bytes,0,1,1,1,&preview,&analysis);
+    report.planner_seconds=elapsed_seconds_local(planned,clock());
+    if(!rc) rc=sink(stage,&preview,&analysis,&report,user);
+    m68k_render_ir_preview_destroy(&preview);m68k_ir_source_analysis_destroy(&analysis);
+    if(rc) goto done;
+  }
+  status=0;
+ done:
+  if(item) {item->has_source_owner_span=0;item->source_owner_start=0;item->source_owner_size=0;}
+  m68k_render_lookup_destroy(&lookup);m68k_decode_ir_destroy(&decode);free(starts[0]);free(bytes[0]);return status;
 }
 
 int m68k_render_ir_preview_emit_source_definitions(const M68kObject *object,
@@ -13708,7 +13782,7 @@ int m68k_render_ir_preview_emit_source_definitions(const M68kObject *object,
   uint8_t *starts[1] = {NULL}, *bytes[1] = {NULL};
   int status = -1;
   m68k_decode_ir_init(&decode);
-  if(source_definitions_prepare(object,policy,facts,program,&decode,&lookup,starts,bytes)) goto cleanup;
+  if(source_definitions_prepare(object,policy,facts,program,&decode,&lookup,starts,bytes,1)) goto cleanup;
   for (size_t i = 0; i < program->unit_count; ++i) {
     const M68kAcceptedSourceUnit *u = program->units + i;
     if (u->comment && u->comment[0] && render_lookup_add_instruction_comment(&lookup, 0, u->source_offset, u->comment)) goto cleanup;

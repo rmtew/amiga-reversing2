@@ -14131,10 +14131,10 @@ static int record_scope_contract_json(JsonBuilder *b,const char *name,const M68k
     r->first_memory_section,r->first_memory_offset);
 }
 
-int platform_file_record_scope_raw_path(const char *platform,const char *path,
+static int record_probe_raw_path(const char *platform,const char *path,
     uint32_t entry,uint32_t has_load,uint32_t load,const char *metadata,
     const M68kDefinitionIO *definitions,const M68kAcceptedSourceProgram *program,
-    uint32_t start,uint32_t end,const char *name,char **out_json,char **out_error) {
+    uint32_t start,uint32_t end,const char *name,char **out_json,char **out_error,int incremental) {
   M68kDiagList diagnostics={0};PlatformFileListingArtifact *owner=NULL;
   M68kTypedRegionRecompute report={0};int status=-1;
   if(!out_json || !out_error) return -1;
@@ -14147,6 +14147,18 @@ int platform_file_record_scope_raw_path(const char *platform,const char *path,
       !policy_set_raw_entry_address_local(&owner->policy,&owner->object,entry,has_load!=0,&diagnostics)) goto done;
   enrich_policy_pointer_targets_from_object_local(&owner->policy,&owner->object);
   if(!validate_effective_policy_against_object_local(&diagnostics,&owner->object,&owner->policy)) goto done;
+  if(incremental) {
+    M68kTypedIncrementalReport r={0};double preparation=0;
+    status=m68k_render_ir_probe_record_update(&owner->object,&owner->policy,definitions->facts,program,start,end,&r,&preparation);
+    if(status>=0) {
+      JsonBuilder b={0};
+      if(json_builder_create(&b) || json_builder_appendf(&b,"{\"scope\":\"transient_value_packet_trial\",\"durable_save\":false,\"status\":%d,\"preparation_cpu_seconds\":%.6f,\"graph_nodes\":%zu,\"components\":%zu,\"source_reads\":%zu,\"source_misses\":%zu,\"root_components\":%zu,\"recomputed_components\":%zu,\"recomputed_nodes\":%zu,\"node_visits\":%zu,\"changed_outputs\":%zu,\"reused_components\":%zu,\"edge_walks\":%zu,\"refusal_offset\":%u,\"dependency_cpu_seconds\":%.6f,\"recompute_cpu_seconds\":%.6f,\"reason\":",status,preparation,r.graph_nodes,r.components,r.source_reads,r.source_misses,r.root_components,r.recomputed_components,r.recomputed_nodes,r.node_visits,r.changed_outputs,r.reused_components,r.edge_walks,r.refusal_offset,r.dependency_seconds,r.recompute_seconds) ||
+          json_builder_append_json_string(&b,r.reason ? r.reason : "candidate preparation failed") || json_builder_append(&b,"}")) status=-1;
+      else {*out_json=json_builder_build(&b);if(!*out_json) status=-1;}
+      json_builder_destroy(&b);
+    }
+    goto done;
+  }
   status=m68k_render_ir_record_scope_from_definitions(&owner->object,&owner->policy,definitions->facts,
     program,start,end,name,&report);
   if(status>=0) {
@@ -14160,6 +14172,7 @@ int platform_file_record_scope_raw_path(const char *platform,const char *path,
         report.first_incoming_caller,report.first_incoming_entry,report.first_outgoing_caller,
         report.first_outgoing_target,report.first_outgoing_has_declared_contract) ||
       json_builder_appendf(&b,",\"constructed_contracts\":%zu,\"contract_cpu_seconds\":%.6f",report.constructed_contracts,report.contract_cpu_seconds) ||
+      json_builder_appendf(&b,",\"ordinary_edge_walks\":%zu,\"call_edge_walks\":%zu,\"loop_dependency_walks\":%zu,\"source_probe_nodes\":%zu,\"retained_packets\":%zu,\"first_expansion_from\":%u,\"first_expansion_to\":%u",report.ordinary_edge_walks,report.call_edge_walks,report.loop_dependency_walks,report.source_probe_nodes,report.retained_packets,report.first_expansion_from,report.first_expansion_to) ||
       record_scope_contract_json(&b,"incoming_contract",&report.incoming_contract) ||
       record_scope_contract_json(&b,"outgoing_contract",&report.outgoing_contract) || json_builder_append(&b,"}")) status=-1;
     else { *out_json=json_builder_build(&b);if(!*out_json) status=-1; }
@@ -14169,6 +14182,73 @@ done:
   platform_file_facts_v2_listing_artifact_destroy(owner);
   if(status<0) return listing_artifact_set_error(out_error,&diagnostics,"portable record candidate refused");
   return 0;
+}
+
+typedef struct RecordTrialOutput {JsonBuilder output,rows;size_t row_count;} RecordTrialOutput;
+static int record_trial_selection(const M68kRenderSourceSelection *selection,void *user) {
+  RecordTrialOutput *s=user;char *text=NULL;int rc=-1;
+  if(m68k_render_source_selection_json_alloc(selection,&text)) return -1;
+  if((!s->row_count || !json_builder_append(&s->rows,",")) && !json_builder_append(&s->rows,text)) {++s->row_count;rc=0;}
+  free(text);return rc;
+}
+static int record_trial_output(uint32_t stage,const M68kRenderIRPreview *preview,
+    const M68kSourceAnalysisIR *analysis,const M68kTypedIncrementalReport *r,void *user) {
+  RecordTrialOutput *s=user;char *source=NULL,*globals=NULL,*rows=NULL,*findings=NULL;int rc=-1;
+  if(m68k_render_plan_emit_all_alloc(&preview->asm_source_plan,&source) ||
+     m68k_render_global_definitions_json_alloc(&preview->asm_source_plan,&globals) ||
+     source_analysis_to_json(analysis,&findings,m68k_diag_sink(NULL))) goto done;
+  rows=json_builder_build(&s->rows);if(!rows) goto done;
+  if((stage && json_builder_append(&s->output,",")) ||
+      json_builder_appendf(&s->output,"{\"stage\":%u,\"nodes\":%zu,\"visits\":%zu,\"reused_components\":%zu,\"dependency_cpu_seconds\":%.6f,\"recompute_cpu_seconds\":%.6f,\"record_cpu_seconds\":%.6f,\"planner_cpu_seconds\":%.6f,\"source_selections\":[",stage,r->recomputed_nodes,r->node_visits,r->reused_components,r->dependency_seconds,r->recompute_seconds,r->record_seconds,r->planner_seconds) ||
+      json_builder_append(&s->output,rows) || json_builder_append(&s->output,"],\"analysis\":") ||
+      json_builder_append(&s->output,findings) || json_builder_append(&s->output,",\"source_globals\":") ||
+      json_builder_append(&s->output,globals) || json_builder_append(&s->output,",\"source_text\":") ||
+      json_builder_append_json_string(&s->output,source) || json_builder_append(&s->output,"}")) goto done;
+  rc=0;
+ done:
+  free(source);free(globals);free(rows);free(findings);json_builder_destroy(&s->rows);s->row_count=0;
+  if(!rc && json_builder_create(&s->rows)) rc=-1;
+  return rc;
+}
+
+int platform_file_record_roundtrip_raw_path(const char *platform,const char *path,
+    uint32_t entry,uint32_t has_load,uint32_t load,const char *metadata,
+    const M68kDefinitionIO *definitions,const M68kAcceptedSourceProgram *program,
+    uint32_t start,uint32_t end,const char *name,char **out_json,char **out_error) {
+  (void)name;M68kDiagList diagnostics={0};PlatformFileListingArtifact *owner=NULL;
+  RecordTrialOutput s={0};int rc=-1;
+  if(!out_json || !out_error) return -1;
+  *out_json=NULL;*out_error=NULL;
+  if(!definitions || !definitions->facts || !program || json_builder_create(&s.output) || json_builder_create(&s.rows) || json_builder_append(&s.output,"[")) goto done;
+  owner=listing_artifact_alloc_base(platform,path,&diagnostics);
+  if(!owner || configure_analysis_policy_for_alloc(&owner->policy,platform,metadata,NULL,&diagnostics) ||
+      load_raw_object_from_path(platform,path,&owner->object,m68k_diag_sink(&diagnostics)) ||
+      !policy_add_raw_runtime_load_range_local(&owner->policy,&owner->object,has_load!=0,load,&diagnostics) ||
+      !policy_set_raw_entry_address_local(&owner->policy,&owner->object,entry,has_load!=0,&diagnostics)) goto done;
+  enrich_policy_pointer_targets_from_object_local(&owner->policy,&owner->object);
+  if(!validate_effective_policy_against_object_local(&diagnostics,&owner->object,&owner->policy) ||
+      m68k_render_ir_probe_record_roundtrip(&owner->object,&owner->policy,definitions->facts,program,start,end,
+        record_trial_output,record_trial_selection,&s) || json_builder_append(&s.output,"]")) goto done;
+  *out_json=json_builder_build(&s.output);if(*out_json) rc=0;
+ done:
+  json_builder_destroy(&s.output);json_builder_destroy(&s.rows);platform_file_facts_v2_listing_artifact_destroy(owner);
+  if(rc) return listing_artifact_set_error(out_error,&diagnostics,"record roundtrip requires wider analysis");
+  return 0;
+}
+
+int platform_file_record_scope_raw_path(const char *platform,const char *path,
+    uint32_t entry,uint32_t has_load,uint32_t load,const char *metadata,
+    const M68kDefinitionIO *definitions,const M68kAcceptedSourceProgram *program,
+    uint32_t start,uint32_t end,const char *name,char **out_json,char **out_error) {
+  return record_probe_raw_path(platform,path,entry,has_load,load,metadata,definitions,program,
+    start,end,name,out_json,out_error,0);
+}
+int platform_file_record_update_probe_raw_path(const char *platform,const char *path,
+    uint32_t entry,uint32_t has_load,uint32_t load,const char *metadata,
+    const M68kDefinitionIO *definitions,const M68kAcceptedSourceProgram *program,
+    uint32_t start,uint32_t end,const char *name,char **out_json,char **out_error) {
+  return record_probe_raw_path(platform,path,entry,has_load,load,metadata,definitions,program,
+    start,end,name,out_json,out_error,1);
 }
 
 int platform_file_definition_checkpoint_raw_path_create(const char *platform_name, const char *path,

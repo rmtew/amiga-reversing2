@@ -1290,6 +1290,8 @@ typedef struct M68kTypedRegionRecompute {
   uint8_t first_outgoing_has_declared_contract;
   uint32_t first_effect_offset;
   size_t constructed_contracts;
+  size_t ordinary_edge_walks,call_edge_walks,loop_dependency_walks,source_probe_nodes,retained_packets;
+  uint32_t first_expansion_from,first_expansion_to;
   double contract_cpu_seconds;
   M68kTypedCallContractReport incoming_contract,outgoing_contract;
   const char *reason;
@@ -1300,6 +1302,26 @@ typedef struct M68kTypedRegionRecompute {
  * this lower boundary does not authenticate/commit a portable revision. */
 int m68k_analysis_render_lookup_recompute_record_region(M68kRenderLookup *,
   const M68kDecodeIR *, uint8_t **, size_t, uint32_t, uint32_t, const char *, M68kTypedRegionRecompute *);
+
+typedef struct M68kTypedIncrementalReport {
+  size_t graph_nodes,components,source_reads,source_misses,root_components;
+  size_t recomputed_components,recomputed_nodes,node_visits,changed_outputs;
+  size_t reused_components,edge_walks,record_visits;
+  uint32_t refusal_offset;
+  double dependency_seconds,recompute_seconds,record_seconds,planner_seconds;
+  const char *reason;
+} M68kTypedIncrementalReport;
+/* Review-only: same immutable policy except an existing source owner's binding,
+ * accepted CFG and converged scalar/summary/storage inputs. Candidate is discarded
+ * on refusal. No commit, portable authentication or broader policy admission. */
+typedef int (*M68kRecordTrialSink)(uint32_t,const M68kRenderIRPreview *,const M68kSourceAnalysisIR *,const M68kTypedIncrementalReport *,void *);
+int m68k_render_ir_probe_record_roundtrip(const M68kObject *,M68kAnalysisPolicy *,const M68kFactIR *,
+  const M68kAcceptedSourceProgram *,uint32_t,uint32_t,M68kRecordTrialSink,M68kRenderSourceSelectionSink,void *);
+int m68k_render_ir_probe_record_update(const M68kObject *,M68kAnalysisPolicy *,const M68kFactIR *,
+  const M68kAcceptedSourceProgram *,uint32_t,uint32_t,M68kTypedIncrementalReport *,double *);
+int m68k_analysis_render_lookup_record_updated_inputs(M68kRenderLookup *,const M68kDecodeIR *,uint8_t **);
+int m68k_analysis_render_lookup_update_record_inputs(M68kRenderLookup *,const M68kDecodeIR *,
+  uint8_t **,uint32_t,uint32_t,M68kTypedIncrementalReport *);
 
 int m68k_analysis_render_lookup_prepare_record_scope(M68kRenderLookup *,const M68kDecodeIR *,
   uint8_t **,uint32_t,uint32_t,const char *,M68kTypedRegionRecompute *);

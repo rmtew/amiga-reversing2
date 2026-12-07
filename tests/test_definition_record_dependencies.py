@@ -492,3 +492,139 @@ def test_record_scope_cli_reports_partial_inference_not_zero_analysis(
         and result["memory_frontiers"] > 0
     )
     assert store.resolve_head() == state.revision
+
+
+def test_owner_roundtrip_reconciles_only_changed_definitions_and_commits(
+    native_gap, tmp_path
+):
+    from amiga_reversing.tools import source_definition_records as sr
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    original, seed, _ = native_gap
+    p = copy.deepcopy(seed["policy"])
+    p["seeded_entities"] = [
+        {
+            "addr": 16 + row * 8 + offset,
+            "name": f"cells{row}_{name}",
+            "end": 16 + row * 8 + offset + size,
+            "hunk": 0,
+            "type": "data",
+            "unit": unit,
+            "c_type": unit,
+            "struct_name": "Cell",
+            "field_name": name,
+            "field_type": unit,
+        }
+        for row in range(4)
+        for name, offset, size, unit in (
+            ("head", 0, 2, "word"),
+            ("phase", 2, 2, "word"),
+            ("tail", 4, 4, "long"),
+        )
+    ]
+    before, a, _ = dc.migrate(
+        original,
+        p,
+        member="fixture",
+        source_revision="owner-test",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    a.close()
+    store = RevisionStore(tmp_path / "components")
+    base = store.import_current(before, original, expected_parent=None)
+    annotated = base.add_comment(
+        offset=6, text="Retain this annotation.", expected_revision=base.revision
+    )
+    before = annotated.document()
+    trial = rd.owner_roundtrip_candidate(
+        before, original, start=16, end=48, struct_name="Cell"
+    )
+    stages = trial["stages"]
+    changed_policy = copy.deepcopy(before["policy"])
+    changed_policy["seeded_entities"][0].update(
+        source_owner_start=16, source_owner_size=32
+    )
+    added = rd.reconcile_owner_trial(
+        before,
+        stages[0],
+        stages[1],
+        changed_policy,
+        expected_revision=before["revision"],
+    )
+    clean, artifact, _ = dc.migrate(
+        original,
+        changed_policy,
+        member="fixture",
+        source_revision="owner-test",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    try:
+        clean_package = artifact.source_package_payload()
+    finally:
+        artifact.close()
+    assert added == clean
+    saved = store.import_current(added, original, expected_parent=annotated.revision)
+    text = saved.view().query(6, expected_revision=saved.revision, rendered=True)[
+        "rendered_instruction"
+    ]
+    assert "Retain this annotation." in text and "Cell_phase+Cell_SIZEOF" in text
+    with pytest.raises(ValueError, match="stale"):
+        store.import_current(added, original, expected_parent=annotated.revision)
+    removed = rd.reconcile_owner_trial(
+        added,
+        stages[1],
+        stages[2],
+        before["policy"],
+        expected_revision=added["revision"],
+    )
+    assert removed == before
+    undone = store.import_current(removed, original, expected_parent=saved.revision)
+    assert undone.revision == annotated.revision
+    assert (
+        undone.remove_comment(offset=6, expected_revision=undone.revision).revision
+        == base.revision
+    )
+    artifact = sr.open_source_artifact(saved, original)
+    try:
+        assert artifact.source_package_payload() == clean_package
+    finally:
+        artifact.close()
+    stale = copy.deepcopy(before)
+    row = next(r for r in stale["source_selections"] if r["source_offset"] == 6)
+    row["instruction_definition"]["comment"] = "competing source definition"
+    with pytest.raises(ValueError, match="stale"):
+        rd.reconcile_owner_trial(
+            stale,
+            stages[0],
+            stages[1],
+            changed_policy,
+            expected_revision=before["revision"],
+        )
+    wider = copy.deepcopy(stages[1])
+    wider["source_globals"]["labels"].append({"name": "new-interior-root"})
+    with pytest.raises(ValueError, match="wider declaration"):
+        rd.reconcile_owner_trial(
+            before,
+            stages[0],
+            wider,
+            changed_policy,
+            expected_revision=before["revision"],
+        )
+    interior = copy.deepcopy(changed_policy)
+    interior.setdefault("seeded_code_labels", []).append(
+        {"addr": 1, "hunk": 0, "name": "interior"}
+    )
+    with pytest.raises(ValueError, match="wider policy"):
+        rd.reconcile_owner_trial(
+            before, stages[0], stages[1], interior, expected_revision=before["revision"]
+        )
+    wrong = original.with_name("wrong-member.bin")
+    wrong.write_bytes(b"x" * len(original.read_bytes()))
+    with pytest.raises(ValueError, match="original"):
+        rd.owner_roundtrip_candidate(
+            before, wrong, start=16, end=48, struct_name="Cell"
+        )

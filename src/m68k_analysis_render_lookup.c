@@ -12636,9 +12636,9 @@ typedef struct TypedFlowVisitTrace {
   size_t platform_first_changed_byte, typed_first_changed_byte;
 } TypedFlowVisitTrace;
 
-static int typed_flow_solve_region(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
+static int typed_flow_solve_region_mode(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
     uint8_t **accepted_start, const M68kDecodeSectionIR *section, M68kRenderTypedFlowGraph *graph,
-    int final_pass, int *io_changed, Arena *arena, const uint8_t *active, size_t *visits, size_t *record_visits) {
+    int final_pass, int *io_changed, Arena *arena, const uint8_t *active, size_t *visits, size_t *record_visits, int boundary) {
   size_t iteration_limit = typed_flow_limit_from_env("AMIGA_REVERSING_TYPED_FLOW_MAX_ITERATIONS",
     M68K_RENDER_TYPED_FLOW_DEFAULT_ITERATION_LIMIT);
   size_t node_visit_limit = typed_flow_limit_from_env("AMIGA_REVERSING_TYPED_FLOW_MAX_NODE_VISITS",
@@ -12655,6 +12655,8 @@ static int typed_flow_solve_region(M68kRenderLookup *lookup, const M68kDecodeIR 
   if (active) typed_flow_reset_region_roots(lookup, section->section_index, graph->nodes, graph->node_count, active);
   else typed_flow_reinitialize_roots(lookup, section->section_index, graph->nodes, graph->node_count);
   if (graph->node_count == 0U) return 0;
+  if(boundary) for(size_t n=0;n<graph->node_count;++n) if(active[n])
+    (void)typed_flow_recompute_node_input(graph,n,lookup,section);
   mark = arena_mark(arena);
   queue = (size_t *)arena_alloc(arena, graph->node_count * sizeof(*queue));
   queued = (uint8_t *)arena_calloc(arena, graph->node_count, sizeof(*queued));
@@ -12717,9 +12719,9 @@ static int typed_flow_solve_region(M68kRenderLookup *lookup, const M68kDecodeIR 
       }
     }
     }
-    if (active && node->call_target < graph->node_count && !active[node->call_target]) goto cleanup;
+    if (active && !boundary && node->call_target < graph->node_count && !active[node->call_target]) goto cleanup;
     if (graph->call_inputs_enabled && node->call_target < graph->node_count &&
-        typed_flow_recompute_node_input(graph, node->call_target, lookup, section) &&
+        (!boundary || active[node->call_target]) && typed_flow_recompute_node_input(graph, node->call_target, lookup, section) &&
         typed_flow_enqueue_node(queue, queued, graph->node_count, &queue_head, &queue_count,
           node->call_target) != 0) goto cleanup;
     if (inactive || node->has_out == 0U || !typed_state_equal(&node->typed_out, &next_typed_state) ||
@@ -12734,7 +12736,7 @@ static int typed_flow_solve_region(M68kRenderLookup *lookup, const M68kDecodeIR 
       for (size_t d = typed_flow_loop_cell_dependency_start(graph, node_index);
           d < graph->loop_cell_dependency_count && graph->loop_cell_dependencies[d].entry == node_index; ++d) {
         size_t exit = graph->loop_cell_dependencies[d].exit;
-        if(active && !active[exit]) goto cleanup;
+        if(active && !active[exit]) {if(boundary) continue;goto cleanup;}
         if (typed_flow_recompute_node_input(graph, exit, lookup, section) &&
             typed_flow_enqueue_node(queue, queued, graph->node_count, &queue_head, &queue_count, exit) != 0)
           goto cleanup;
@@ -12742,7 +12744,7 @@ static int typed_flow_solve_region(M68kRenderLookup *lookup, const M68kDecodeIR 
       for (successor_index = 0U; successor_index < node->successor_count; ++successor_index) {
         size_t successor = node->successors[successor_index];
         if (successor >= graph->node_count) continue;
-        if (active && !active[successor]) goto cleanup;
+        if (active && !active[successor]) {if(boundary) continue;goto cleanup;}
         if (typed_flow_recompute_node_input(graph, successor, lookup, section)) {
           if (typed_flow_enqueue_node(queue, queued, graph->node_count, &queue_head, &queue_count, successor) != 0)
             goto cleanup;
@@ -12793,6 +12795,13 @@ cleanup:
   }
   arena_rewind(arena, mark);
   return result;
+}
+
+static int typed_flow_solve_region(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
+    uint8_t **accepted, const M68kDecodeSectionIR *section, M68kRenderTypedFlowGraph *graph,
+    int final_pass, int *changed, Arena *arena, const uint8_t *active, size_t *visits, size_t *records) {
+  return typed_flow_solve_region_mode(lookup,decode,accepted,section,graph,final_pass,changed,
+    arena,active,visits,records,0);
 }
 
 static int render_lookup_analyze_typed_refs_for_section(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
@@ -19802,8 +19811,11 @@ static int typed_region_recompute(M68kRenderLookup *lookup,
   queue = calloc(g->node_count ? g->node_count : 1, sizeof(*queue));
   if (!active || !queue) {free(active);free(queue);return -1;}
   report->graph_nodes = g->node_count;
+  report->first_expansion_from=report->first_expansion_to=UINT32_MAX;
+  for(size_t n=0;n<g->node_count;++n) report->retained_packets+=g->nodes[n].has_out!=0;
   for (size_t n=0; n<g->node_count; ++n) {
     const M68kDecodeCandidate *c = g->nodes[n].candidate;
+    ++report->source_probe_nodes;
     M68kInstructionIR ins;
     size_t target_section; uint32_t target; uint8_t reg;
     if (m68k_decode_candidate_to_instruction(c, &ins)) { status=-1; goto done; }
@@ -19884,15 +19896,34 @@ static int typed_region_recompute(M68kRenderLookup *lookup,
   while(head<tail) {
     size_t n=queue[head++];
     const M68kRenderTypedFlowNode *node=&g->nodes[n];
-    for(size_t j=0;j<node->successor_count;++j)
+    for(size_t j=0;j<node->successor_count;++j) {
+      ++report->ordinary_edge_walks;
       typed_region_enqueue(node->successors[j],g->node_count,active,queue,&tail);
-    for(size_t j=g->predecessor_offsets[n];j<g->predecessor_offsets[n+1];++j)
+    }
+    for(size_t j=g->predecessor_offsets[n];j<g->predecessor_offsets[n+1];++j) {
+      ++report->ordinary_edge_walks;
       typed_region_enqueue(g->predecessors[j],g->node_count,active,queue,&tail);
+    }
+    if(node->call_target<g->node_count) {
+      ++report->call_edge_walks;
+      if(!ordinary[node->call_target] && report->first_expansion_from==UINT32_MAX) {
+        report->first_expansion_from=node->candidate->offset;
+        report->first_expansion_to=g->nodes[node->call_target].candidate->offset;
+      }
+    }
     typed_region_enqueue(node->call_target,g->node_count,active,queue,&tail);
     if(g->call_predecessor_offsets)
-      for(size_t j=g->call_predecessor_offsets[n];j<g->call_predecessor_offsets[n+1];++j)
-        typed_region_enqueue(g->call_predecessors[j],g->node_count,active,queue,&tail);
+      for(size_t j=g->call_predecessor_offsets[n];j<g->call_predecessor_offsets[n+1];++j) {
+        size_t caller=g->call_predecessors[j];
+        ++report->call_edge_walks;
+        if(!ordinary[caller] && report->first_expansion_from==UINT32_MAX) {
+          report->first_expansion_from=node->candidate->offset;
+          report->first_expansion_to=g->nodes[caller].candidate->offset;
+        }
+        typed_region_enqueue(caller,g->node_count,active,queue,&tail);
+      }
     for(size_t j=0;j<g->loop_cell_dependency_count;++j) {
+      ++report->loop_dependency_walks;
       size_t from=g->loop_cell_dependencies[j].entry,to=g->loop_cell_dependencies[j].exit;
       if(from==n) typed_region_enqueue(to,g->node_count,active,queue,&tail);
       if(to==n) typed_region_enqueue(from,g->node_count,active,queue,&tail);
@@ -19989,6 +20020,8 @@ done:
   free(active);free(ordinary);free(queue);
   return status;
 }
+
+#include "m68k_typed_incremental.inc"
 
 int m68k_analysis_render_lookup_recompute_record_region(M68kRenderLookup *lookup,
     const M68kDecodeIR *decode,uint8_t **accepted,size_t section,uint32_t start,uint32_t end,

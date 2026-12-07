@@ -468,6 +468,7 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
   M68kLoopEntryRoot roots[M68K_LOOP_ROOT_LIMIT];
   M68kLoopEntrySnapshot entry;
   M68kLoopRangeRow *rows = NULL;
+  M68kRenderTypedFlowNode *retained_nodes=NULL;
   M68kLoopFieldRow *fields = NULL;
   size_t field_count = 0U, field_capacity = 0U;
   size_t row_count = 0U, row_capacity = 0U;
@@ -537,6 +538,13 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
     }
   }
   if (!found_entry) goto cleanup;
+  /* The final induction pass may loan packets only when nobody retains
+   * them for a later edit. Snapshot the touched body, not the whole member. */
+  if(lookup->retain_edit_flow && !preserve_cells) {
+    retained_nodes=malloc(body_count*sizeof(*retained_nodes));
+    if(!retained_nodes) goto allocation;
+    for(size_t i=0;i<body_count;++i) retained_nodes[i]=graph->nodes[body[i]];
+  }
   for (size_t i = 0U; i < body_count; ++i) {
     M68kRenderTypedFlowNode *node = &graph->nodes[body[i]];
     typed_state_clear_all(&node->typed_in); typed_state_clear_all(&node->typed_out);
@@ -873,6 +881,8 @@ cleanup:
   }
   lookup->affine_entry_context = NULL;
   for (size_t i = 0U; i < body_count; ++i) graph->nodes[body[i]].has_in = graph->nodes[body[i]].has_out = 0U;
+  if(retained_nodes) for(size_t i=0;i<body_count;++i) graph->nodes[body[i]]=retained_nodes[i];
+  free(retained_nodes);
   affine_entry_destroy(&context); free(body); free(queue); free(rows); free(fields); return result;
 }
 
@@ -882,6 +892,7 @@ static int typed_flow_record_app_loop_ranges(M68kRenderLookup *lookup, const M68
   for (size_t section_index = 0U; section_index < workflow->section_count; ++section_index) {
     M68kRenderTypedFlowGraph *graph = &workflow->graphs[section_index];
     M68kCounterLoopCandidate *candidates = NULL; size_t count = 0U, capacity = 0U, snapshot_bytes = 0U;
+    uint8_t *retained_flags=NULL;
     int result = 0;
     /* Snapshot only potential external entry contexts before loaning the
      * existing CFG state storage. No second per-PC value/slot array exists. */
@@ -938,12 +949,23 @@ static int typed_flow_record_app_loop_ranges(M68kRenderLookup *lookup, const M68
     }
     if (preserve_cells && !count) { free(candidates); continue; }
     if (preserve_cells) workflow->loop_cells_loaned = 1U;
+    if(lookup->retain_edit_flow && !preserve_cells) {
+      retained_flags=malloc(graph->node_count ? graph->node_count*2 : 1);
+      if(!retained_flags) {result=-1;goto done;}
+      for(size_t i=0;i<graph->node_count;++i) {
+        retained_flags[2*i]=graph->nodes[i].has_in;retained_flags[2*i+1]=graph->nodes[i].has_out;
+      }
+    }
     for (size_t i = 0U; i < graph->node_count; ++i) graph->nodes[i].has_in = graph->nodes[i].has_out = 0U;
     for (size_t i = 0U; i < count; ++i)
       if (counter_loop_prove(lookup, decode, accepted_start, section_index, graph, &candidates[i], snapshot_bytes, preserve_cells) < 0) {
         result = -1; break;
       }
 done:
+    if(retained_flags) for(size_t i=0;i<graph->node_count;++i) {
+      graph->nodes[i].has_in=retained_flags[2*i];graph->nodes[i].has_out=retained_flags[2*i+1];
+    }
+    free(retained_flags);
     for (size_t i = 0U; i < count; ++i) {
       for (size_t j = 0U; j < candidates[i].entry_count; ++j) free(candidates[i].entries[j].snapshot);
       free(candidates[i].entries);

@@ -273,6 +273,29 @@ def project(policy, struct_name, queries, *, dll=None):
 
 def dependency_scope(subject, original, *, start, end, struct_name):
     """Reconstruct a disposable accepted CFG, not a solver image or save receipt."""
+    return _native_record_trial(
+        subject,
+        original,
+        start=start,
+        end=end,
+        struct_name=struct_name,
+        roundtrip=False,
+    )
+
+
+def owner_roundtrip_candidate(subject, original, *, start, end, struct_name):
+    """Review-only before/add/remove candidate; never commits or admits a revision.
+
+    The caller must compare independent findings/source and authenticate current
+    definitions before using the existing atomic component writer. A source plan
+    and its private analysis JSON are outputs, never persisted solver inputs.
+    """
+    return _native_record_trial(
+        subject, original, start=start, end=end, struct_name=struct_name, roundtrip=True
+    )
+
+
+def _native_record_trial(subject, original, *, start, end, struct_name, roundtrip):
     import json
     import time
 
@@ -314,7 +337,32 @@ def dependency_scope(subject, original, *, start, end, struct_name):
         relative_dispatch_count=len(arrays["relative_dispatches"]),
     )
     io = dc.IO(facts=C.pointer(facts))
-    f = dll.platform_file_record_scope_raw_path
+    if roundtrip:
+        roots = [
+            r
+            for r in document["policy"].get("seeded_entities", [])
+            if r.get("addr") == start
+            and r.get("name")
+            and r.get("struct_name") == struct_name
+            and r.get("source_owner_start") is None
+        ]
+        types = [
+            r
+            for r in document["policy"].get("custom_structs", [])
+            if r["name"] == struct_name
+        ]
+        if (
+            len(roots) != 1
+            or len(types) != 1
+            or not types[0]["size"]
+            or (end - start) % types[0]["size"]
+        ):
+            raise ValueError(
+                "roundtrip requires one existing typed leaf and an integral bounded owner"
+            )
+        f = dll.platform_file_record_roundtrip_raw_path
+    else:
+        f = dll.platform_file_record_scope_raw_path
     f.argtypes = [
         C.c_char_p,
         C.c_char_p,
@@ -363,6 +411,8 @@ def dependency_scope(subject, original, *, start, end, struct_name):
                     else "native scope refused"
                 )
             result = json.loads(C.string_at(output.value))
+            if roundtrip:
+                result = {"stages": result, "durable_save": False}
     finally:
         if output.value:
             dll.platform_file_free_text(output)
@@ -385,3 +435,140 @@ def dependency_scope(subject, original, *, start, end, struct_name):
         total_seconds=time.perf_counter() - began,
     )
     return result
+
+
+def reconcile_owner_trial(document, before, after, policy, *, expected_revision):
+    """Review candidate only: retain authoritative unaffected source definitions.
+
+    Native local preparation lacks some global source imports. Its whole plan
+    is therefore not a replacement checkpoint. Reconcile only exact changed
+    fields and anchored expression edits; unfamiliar declaration/layout changes
+    refuse. Independent clean parity is still required before durable admission.
+    """
+    import copy
+    import difflib
+
+    if document.get("revision") != expected_revision or document != dc.seal(document):
+        raise ValueError("stale reconciliation preimage")
+    old_policy = document["policy"]
+    if any(
+        old_policy.get(k) != policy.get(k)
+        for k in old_policy.keys() | policy.keys()
+        if k != "seeded_entities"
+    ):
+        raise ValueError("wider policy change")
+    old_rows, new_rows = (
+        old_policy.get("seeded_entities", []),
+        policy.get("seeded_entities", []),
+    )
+    if len(old_rows) != len(new_rows):
+        raise ValueError("owner leaf membership changed")
+    changed_rows = [(a, b) for a, b in zip(old_rows, new_rows, strict=True) if a != b]
+    if len(changed_rows) != 1:
+        raise ValueError("one owner-span edit required")
+    old_row, new_row = changed_rows[0]
+    allowed = {"source_owner_start", "source_owner_size"}
+    if any(
+        old_row.get(k) != new_row.get(k)
+        for k in old_row.keys() | new_row.keys()
+        if k not in allowed
+    ):
+        raise ValueError("wider owner definition change")
+    for row in (old_row, new_row):
+        if ("source_owner_start" in row or "source_owner_size" in row) and (
+            not row.get("name")
+            or row.get("source_owner_start") != row.get("addr")
+            or type(row.get("source_owner_size")) is not int
+            or row["source_owner_size"] <= 0
+            or row["addr"] + row["source_owner_size"] > document["input"]["size"]
+        ):
+            raise ValueError("invalid bounded owner span")
+    result = copy.deepcopy(document)
+    a, b = before["source_selections"], after["source_selections"]
+    if len(a) != len(b) or len(a) != len(result["source_selections"]):
+        raise ValueError("wider source ownership change")
+    for old, new, current in zip(a, b, result["source_selections"], strict=True):
+        for key in ("source_section_index", "source_offset", "source_size", "kind"):
+            if old.get(key) != new.get(key) or current.get(key) != old.get(key):
+                raise ValueError("source boundary changed")
+        for key in old.keys() | new.keys():
+            if old.get(key) == new.get(key):
+                continue
+            if key not in ("instruction_definition", "selected_owner") or current.get(
+                key
+            ) != old.get(key):
+                raise ValueError("stale or unsupported source definition change")
+            if key in new:
+                current[key] = copy.deepcopy(new[key])
+            else:
+                current.pop(key, None)
+    ga, gb = before["source_globals"], after["source_globals"]
+    if any(ga.get(k) != gb.get(k) for k in ga.keys() | gb.keys() if k != "expressions"):
+        raise ValueError("wider declaration or global definition change")
+    old, new = ga["expressions"], gb["expressions"]
+    target = result["source_globals"]["expressions"]
+    tokens = lambda rows: [dc.canonical(r) for r in rows]
+    for tag, a0, a1, b0, b1 in reversed(
+        list(
+            difflib.SequenceMatcher(
+                None, tokens(old), tokens(new), autojunk=False
+            ).get_opcodes()
+        )
+    ):
+        if tag == "equal":
+            continue
+        changed = old[a0:a1] + new[b0:b1]
+        if any(
+            r.get("kind") != 1 or "source_offset" not in r or "operand_index" not in r
+            for r in changed
+        ):
+            raise ValueError("wider expression dependency change")
+        if a0 != a1:
+            matches = [
+                n
+                for n in range(len(target) - a1 + a0 + 1)
+                if target[n : n + a1 - a0] == old[a0:a1]
+            ]
+            if len(matches) != 1:
+                raise ValueError("stale or ambiguous expression removal")
+            at = matches[0]
+        else:
+            anchor = old[a1] if a1 < len(old) else old[a0 - 1] if a0 else None
+            matches = [n for n, row in enumerate(target) if row == anchor]
+            if len(matches) != 1:
+                raise ValueError("missing or ambiguous expression insertion anchor")
+            at = matches[0] + (a1 == len(old))
+            if any(r in target for r in new[b0:b1]):
+                raise ValueError("expression already present")
+            if a1 < len(old):
+                previous = old[a0 - 1] if a0 else None
+                left = [n for n, row in enumerate(target[:at]) if row == previous]
+                if previous is not None and len(left) != 1:
+                    raise ValueError("ambiguous previous expression anchor")
+                lower = left[0] + 1 if left else 0
+                added_offsets = [r["source_offset"] for r in new[b0:b1]]
+                lo, hi = min(added_offsets), max(added_offsets)
+                gap = target[lower:at]
+                offsets = [r.get("source_offset") for r in gap]
+                if (
+                    any(v is None for v in offsets)
+                    or offsets != sorted(offsets)
+                    or any(lo <= v <= hi for v in offsets)
+                ):
+                    raise ValueError(
+                        "interleaved expression insertion needs wider planning"
+                    )
+                at = next((lower + n for n, v in enumerate(offsets) if v > hi), at)
+        target[at : at + a1 - a0] = copy.deepcopy(new[b0:b1])
+    result["policy"] = copy.deepcopy(policy)
+    result.pop("record_projection_inputs", None)
+    result["admission_policy_sha256"] = dc.sha(dc.canonical(policy))
+    result["source_definition_admission_sha256"] = dc.sha(
+        dc.canonical(
+            {
+                k: result[k]
+                for k in ("source_globals", "source_selections", "source_presentation")
+            }
+        )
+    )
+    return dc.seal(result)
