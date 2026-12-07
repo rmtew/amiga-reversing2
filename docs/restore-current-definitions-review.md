@@ -253,3 +253,23 @@ admission/export receipts keep their historical engine binding: no checkpoint
 was resealed, no new full Main admission/export or release gate was performed.
 A context-local entry cell and its intervening effects/load epoch still need
 admission before A2 can be supplied at the real getter.
+
+The [entry-context qualification](validation/definition-a2-entry-context-review.json)
+separates the two remaining obstacles. In a fresh real-Main regional fixture,
+supplying the exact voice-three physical root still leaves A2 unknown. Asking
+for a known entry-memory domain is explicitly refused before any visits; the
+current provider has no named must-cell/value import. This is a framework limit,
+not a slow solver or missing decoder. The fixture premise is not an admitted
+live-bank identity or a saved Main edit.
+
+Separately, the hash-rechecked original startup receipt samples voice three's
+instrument as `$590EC` at the setter RTE and the later callback, with the header
+matching original Main. The actual RTE returns to `$10920`. There are 11,623
+retired instructions before the later post-load stop; the retained bus profiles
+start after that gap. The `$583A6` stop is before voice-three LEA and still has
+voice two in A3. Thus the samples do not establish the must-reaching definition
+at `$583B2`. The next evidence requirement is a bounded write/read interval for
+physical `$5827C..$58280`, with that getter's actual receiver, same-context source
+and header identity, and all overlapping writes/load epochs accounted for. Even
+that runtime result would remain run/stop scoped; a static global pointee would
+need a broader proof. No positive Main A2 edit or its withdrawal is claimed.
