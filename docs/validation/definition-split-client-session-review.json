@@ -1,0 +1,232 @@
+{
+  "schema": "definition-split-client-session-review-v1",
+  "parent_framework": "d7cf2a7a32589761974a715124084b9ce006b527",
+  "scope": {
+    "draft_PR": 1,
+    "production_defaults_or_UI_MCP_changed": false,
+    "target_exports_or_main_changed": false,
+    "new_service_or_persistent_native_cache": false,
+    "private_inputs_or_raw_capture_published": false,
+    "client_route": "existing review definition_edit_session CLI; no claim of production Restore UI/MCP routing"
+  },
+  "implementation": {
+    "entry": "python -m amiga_reversing.tools.definition_edit_session --store CURRENT --original ORIGINAL --revision REVISION",
+    "routing": "start_owner submits only the existing fixed owner operation to the same module in a separate process. Foreground JSON request/reply routing remains available for view/comment/current-definition edits; it does not call or queue behind that native process. One broad job per client. No second analyzer, new service or alternate authoring truth. Child arguments use resolved store/original paths, so launching the client outside the checkout with relative inputs keeps the same owner.",
+    "commands": [
+      {
+        "operation": "start_owner",
+        "expected_revision": "CURRENT",
+        "start": 358904,
+        "end": 359040,
+        "struct_name": "Audio2",
+        "enabled": true
+      },
+      {
+        "operation": "job_status",
+        "expected_revision": "FOREGROUND_CURRENT",
+        "job_id": "1"
+      },
+      {
+        "operation": "view",
+        "expected_revision": "FOREGROUND_CURRENT",
+        "offset": 359286
+      },
+      {
+        "operation": "refresh",
+        "expected_revision": "FOREGROUND_CURRENT"
+      }
+    ],
+    "revision_rule": "Every request names the foreground revision. Job replies stay bound to their original immutable subject. Completion never rebases the foreground. refresh explicitly resolves and authenticates writer HEAD; another concurrent edit still makes any subsequent write refuse if stale.",
+    "shutdown": "Keep the frontend stream open for live jobs. EOF stops unfinished children; atomic manifest publication still determines whether a revision already committed. This is not a reconnectable job service.",
+    "authority": "The existing current-definition manifest, original byte authentication, decoder identity and exact-parent component writer remain authoritative. Only referenced definition objects and one manifest were copied to a disposable Main working store; no journal, rendered package, original payload or solver cache was copied into that store.",
+    "progress": "Child stage events bracket broad preparation and dependent recomputation. These are progress observations, never admission or release receipts. Refusal timings are now retained in future owner error replies; this Main run completed before that additive diagnostic change."
+  },
+  "real_Main_session": {
+    "input": {
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "size": 489472
+    },
+    "backend_sha256": "9540b63bb3c3235381c7d9dd27ed27134559274d895e2d2dea87de2ec67be627",
+    "base_revision": "f8317f26b84c9c7153450329da47f04566d4e29f05fe431c0e2ceee6294bca1d",
+    "source_unit": "Main reset suffix and ordinary AudioUpdateVoice caller/receiver chain; music-9 remains an embedded alias authenticated via full Main",
+    "foreground_process_ready_seconds": 0.4000761269708164,
+    "foreground_open_seconds": 0.14438456302741542,
+    "broad_stage_observed_after_seconds": 15.397595196962357,
+    "useful_foreground_overlap_seconds": 3.7551666570361704,
+    "broad_job_wall_seconds": 181.76786845299648,
+    "whole_session_seconds": 182.61711054196348,
+    "first_comment_save_seconds": 0.31357996904989704,
+    "next_normal_view_seconds": 0.0595771640073508,
+    "rendered_views_seconds": [
+      0.12264631898142397,
+      0.04859313799533993,
+      0.054925283999182284,
+      0.03210308199049905,
+      0.034633135015610605,
+      0.03102023503743112,
+      0.030706682009622455,
+      0.03377344598993659,
+      0.032441164017654955,
+      0.03144720901036635,
+      0.03309011098463088,
+      0.0318630330148153,
+      0.0595771640073508,
+      0.07159445900470018,
+      0.046942394983489066,
+      0.04175683396169916,
+      0.05840363196330145,
+      0.061573276994749904,
+      0.03899387002456933,
+      0.07622999598970637,
+      0.033293928019702435
+    ],
+    "type_binding": {
+      "operation": "bind_record_view",
+      "seconds": 0.7625648680259474,
+      "revision": "d796a162f87b6510c10debdc812bd87e4fcbaab6640ffa5219539df6e9044b09",
+      "error": null,
+      "profile": {
+        "scope": "constant-base-source-record-view",
+        "preparation_seconds": 0.49541500996565446,
+        "authentication_seconds": 0.13026154198450968,
+        "local_derivation_seconds": 0.15376072900835425,
+        "reconciliation_seconds": 0.21139273897279054,
+        "solve_seconds": 0,
+        "lock_wait_seconds": 0.00016645999858155847,
+        "lock_hold_seconds": 0.2055026880116202,
+        "request_to_save_seconds": 0.7442421549931169,
+        "semantic_solver_initializations": 0,
+        "solver_visits": 0,
+        "full_source_plans": 0,
+        "unique_instructions_examined": 6,
+        "native_operand_projections": 3,
+        "changed_instructions": 3,
+        "diagnostics": "unrelated current diagnostics retained; no new global diagnostics inferred"
+      }
+    },
+    "refresh_seconds": 0.03820099600125104,
+    "stale_type_save_seconds": 0.41152176196919754,
+    "successful_type_undo_seconds": 0.5926904020016082,
+    "broad_subject_revision": "f8317f26b84c9c7153450329da47f04566d4e29f05fe431c0e2ceee6294bca1d",
+    "head_when_broad_completed": "e0fe8bc893513935ce493326c8d8e4c9e984295da51ee9d741d0e4d2b351d838",
+    "broad_reply": {
+      "revision": "f8317f26b84c9c7153450329da47f04566d4e29f05fe431c0e2ceee6294bca1d",
+      "error": "record edit requires wider analysis at source $57BBC: RMW destructive footprint changed; discard session"
+    },
+    "comments_survived": true,
+    "stale_fast_save_refused": true,
+    "refresh_and_retry_while_broad_running": true,
+    "exact_undo_to_original_base": true,
+    "broad_phase_timing_split": "Not retained by the earlier error reply during this run. Whole-job and overlap timings are measured; no new full run was started to fill this reporting gap."
+  },
+  "coherent_source_questions": [
+    {
+      "source_producer": 359278,
+      "receivers": [
+        359282,
+        359286,
+        359290,
+        359294
+      ],
+      "finding": "The reset suffix uses one fixed A0 base for four phase WORD stores. Added a real point-of-use comment, read it back through the normal route, bound the four-row source view, and observed the three new dependent operands. This is not a global lifetime proof."
+    },
+    {
+      "source_callers": [
+        359310,
+        359314,
+        359318,
+        359322
+      ],
+      "receiver": 359338,
+      "finding": "The observed ordinary caller sites reload their voice record into A3 before AudioUpdateVoice. A second client added the relevant point-of-use comment while the broad job ran; the foreground refresh observed it. The receiver tests playback_phase."
+    },
+    {
+      "source_write": 359356,
+      "finding": "The wider receiver decrements the hold_ticks WORD through A3. Broad global-owner admission still refuses because its destructive storage footprint changes. Neither source names nor the scalar-width field prove storage/alias lifetime."
+    }
+  ],
+  "read_facet": {
+    "gap": "The bounded component view intentionally lacked native seed/catalog facts, so a data read did not expose its existing accepted field-owner definition.",
+    "change": "Return source_unit coordinates/kind and selected_owner from the same authenticated source-selection page. This is accepted source ownership, not inferred catalog facts or a payload preview. Opaque source remains opaque.",
+    "qualification": "Tested on three Main data fields after the broad run; not counted in overlap. No Main reinitialization was repeated.",
+    "reads": [
+      {
+        "offset": 358904,
+        "seconds": 0.12782469700323418,
+        "kind": "structured_data",
+        "struct_name": "Audio2",
+        "field_name": "dma_mask",
+        "size": 2
+      },
+      {
+        "offset": 358910,
+        "seconds": 0.04254693101393059,
+        "kind": "structured_data",
+        "struct_name": "Audio2",
+        "field_name": "playback_phase",
+        "size": 2
+      },
+      {
+        "offset": 358944,
+        "seconds": 0.030251418997067958,
+        "kind": "structured_data",
+        "struct_name": "Audio2",
+        "field_name": "playback_phase",
+        "size": 2
+      }
+    ]
+  },
+  "safety_and_exactness": {
+    "real_Main": "Broad job used an old immutable subject while two ordinary clients wrote comments and a scoped source view. It did not overwrite either comment. Explicit type and comment inverses restored the exact original component revision.",
+    "successful_stale_candidate_control": "Synthetic closed Cell owner completes native recomputation, receives a concurrent annotation, and refuses the stale durable save. Opening the new revision and explicitly retrying preserves the annotation and supports exact type undo. This positive candidate control is not claimed as a successful wider Main admission.",
+    "asynchronous_success_control": "The normal worker starts a real native Cell job, polls it, retains the old pinned source view after job completion, explicitly refreshes, sees changed operands, and reverses the owner exactly.",
+    "clean_agreement": "The scoped Main record-view transformation and native backend are unchanged from d7cf2a7a clean-reference proof; no clean Main solve or full export was repeated. Existing comment and source-only renderer tests passed. No full diagnostics or runtime parity is claimed.",
+    "release": "No disk gate, emulator, target export or source patch. Independent full-media proof remains a publication gate for changed target output, never a prerequisite for these interactive requests."
+  },
+  "tests": {
+    "selected_python_passed": 107,
+    "selected_python_seconds": 31.61,
+    "final_focused_tests": 11,
+    "modules": [
+      "tests/test_definition_checkpoint.py",
+      "tests/test_definition_components.py",
+      "tests/test_definition_record_dependencies.py",
+      "tests/test_source_definition_records.py",
+      "tests/test_definition_record_view.py"
+    ],
+    "native_backend_rebuilt": false,
+    "native_baseline": "Unchanged backend retains the previously recorded copied-range native failure; no new full native-suite or media run claimed.",
+    "controls": [
+      "working broad/foreground split via actual CLI, not mocked latency",
+      "successful native asynchronous completion and explicit refresh",
+      "successful native stale-save refusal and annotated retry",
+      "malformed/stale command refuses without killing foreground",
+      "data source ownership without payload/native catalog",
+      "all prior point-view, comment, exact inverse and atomicity checks",
+      "relative input/store paths from outside checkout; stale and non-object requests leave the frontend alive"
+    ],
+    "final_focused_seconds": 7.19
+  },
+  "next_shared_semantic_cut": {
+    "entry": "existing storage-effect resolver inputs at a proved direct-call entry and first destructive scalar write",
+    "real_lead": {
+      "call_site": 359314,
+      "callee": 359338,
+      "first_refused_write": 359356,
+      "type": "Audio2"
+    },
+    "proposal": "Use source-bound, named producer/input/effect records or strict local derivation to retain the physical base origin/domain and unknown scalar-read assumptions through the call. Inspect the before/after footprint inputs before deciding whether unchanged effects may be reused. If effects really differ, retract and propagate through their storage dependents or refuse. Do not serialize a native arena or treat a register/type seed as a whole-state barrier. Keep runtime scalar memory unknown unless separately proved; initial source-image values are not a lifetime invariant.",
+    "why_next": "This session removed foreground blocking without making broad recomputation faster. The real Main boundary is storage-effect provenance, not another easy point command or publication-gate optimization.",
+    "still_slow_or_unproved": [
+      "One-shot broader Main jobs still take about 182 seconds and do not provide warm cross-job solver reuse.",
+      "The changed A3 hold_ticks footprint remains unclosed; its exact old/new domains were not retained in this run.",
+      "No blanket callback, alias/IRQ lifetime or runtime claim.",
+      "Production Restore UI/MCP integration and cross-client job reconnection are outside this review CLI proof."
+    ]
+  },
+  "source_files_sha256": {
+    "amiga_reversing/tools/definition_edit_session.py": "33c860ce05bd66e6736b87be3ce8fdebf3c75ff167d8af59e5aa10ab2685c34a",
+    "amiga_reversing/tools/definition_components.py": "fbfa53f7e62129651acd8b821d256fc4d275e1550545c01b157805cac17c18c1",
+    "tests/test_definition_record_view.py": "2e1cfbf7097c162a46adadb0132389a713f9ecbcb4632dcb7c1bc293550f3983"
+  }
+}

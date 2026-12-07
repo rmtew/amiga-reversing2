@@ -282,3 +282,119 @@ def test_interior_entry_and_read_frontier_refuse(leaf, monkeypatch):
     monkeypatch.setattr(rv, "_decode_retained_instruction", read)
     with pytest.raises(ValueError, match="frontier"):
         bind(leaf)
+
+
+def test_successful_semantic_candidate_cannot_overwrite_concurrent_comment(leaf):
+    written = []
+    with leaf.edit_session() as session:
+
+        def annotate(event):
+            if event["stage"] == "dependent_update_started":
+                written.append(
+                    leaf.add_comment(
+                        offset=8, text="other client", expected_revision=leaf.revision
+                    )
+                )
+
+        session.stage_sink = annotate
+        with pytest.raises(ValueError, match="stale semantic session writer"):
+            session.save_owner(start=32, end=64, struct_name="Cell", enabled=True)
+    current = written[0]
+    assert current.store.resolve_head() == current.revision
+    source = current.view().query(8, expected_revision=current.revision, rendered=True)[
+        "rendered_instruction"
+    ]
+    assert "other client" in source and "Cell_SIZEOF" not in source
+    with current.edit_session() as retry:
+        added = retry.save_owner(start=32, end=64, struct_name="Cell", enabled=True)
+        assert (
+            "other client"
+            in added.view().query(8, expected_revision=added.revision, rendered=True)[
+                "rendered_instruction"
+            ]
+        )
+        restored = retry.save_owner(start=32, end=64, struct_name="Cell", enabled=False)
+    assert restored.revision == current.revision
+
+
+def test_split_worker_job_status_pinned_read_and_explicit_refresh(leaf):
+    import json
+    import os
+    import subprocess
+    import sys
+    import time
+
+    p = subprocess.Popen(
+        [
+            sys.executable,
+            "-m",
+            "amiga_reversing.tools.definition_edit_session",
+            "--store",
+            leaf.store.root.name,
+            "--original",
+            leaf.original.name,
+            "--revision",
+            leaf.revision,
+        ],
+        cwd=leaf.original.parent,
+        env={**os.environ, "PYTHONPATH": str(dc.ROOT)},
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    revision = json.loads(p.stdout.readline())["revision"]
+    p.stdin.write(
+        json.dumps({"operation": "view", "offset": 8, "expected_revision": "0" * 64})
+        + "\n"
+    )
+    p.stdin.flush()
+    stale = json.loads(p.stdout.readline())
+    assert stale["error"] == "stale command revision" and stale["revision"] == revision
+    p.stdin.write("null\n")
+    p.stdin.flush()
+    assert json.loads(p.stdout.readline())["error"] == "commands must be JSON objects"
+
+    def call(op, **args):
+        nonlocal revision
+        p.stdin.write(
+            json.dumps({"operation": op, "expected_revision": revision, **args}) + "\n"
+        )
+        p.stdin.flush()
+        result = json.loads(p.stdout.readline())
+        revision = result["revision"]
+        assert "error" not in result, result
+        return result
+
+    try:
+        submitted = call(
+            "start_owner", start=32, end=64, struct_name="Cell", enabled=True
+        )
+        key = submitted["job"]["job_id"]
+        limit = time.monotonic() + 15
+        while True:
+            status = call("job_status", job_id=key)["job"]
+            if not status["running"]:
+                break
+            assert time.monotonic() < limit
+            time.sleep(0.02)
+        assert status["exit_code"] == 0 and status["refresh_required"]
+        assert any(
+            r.get("stage") == "broad_preparation_started" for r in status["replies"]
+        )
+        assert revision == leaf.revision  # Completion does not silently rebase.
+        assert (
+            "Cell_SIZEOF" not in call("view", offset=8)["view"]["rendered_instruction"]
+        )
+        call("refresh")
+        assert "Cell_SIZEOF" in call("view", offset=8)["view"]["rendered_instruction"]
+        data = call("view", offset=32, rendered=False)["view"]
+        assert data["accepted_instruction_span"] is None
+        assert data["source_unit"]["selected_owner"]["struct_name"] == "Cell"
+        assert data["source_unit"]["selected_owner"]["field_name"] == "head"
+        call("owner", start=32, end=64, struct_name="Cell", enabled=False)
+        assert revision == leaf.revision
+    finally:
+        p.stdin.close()
+        p.wait(timeout=10)
+        assert p.returncode == 0, p.stderr.read()

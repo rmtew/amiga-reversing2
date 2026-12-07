@@ -673,6 +673,29 @@ class ComponentView(ImmutableDefinitionView):
         result = super().query(
             offset, expected_revision=expected_revision, rendered=rendered
         )
+        containing = [
+            u
+            for u in units
+            if u["source_offset"] <= offset < u["source_offset"] + u["source_size"]
+        ]
+        if len(containing) > 1:
+            raise ValueError("ambiguous accepted source ownership")
+        result["source_unit"] = None
+        if containing:
+            unit = containing[0]
+            # Source-defining ownership, not an inferred native catalog or a
+            # payload preview. In particular, opaque assets stay opaque.
+            result["source_unit"] = {
+                k: copy.deepcopy(unit[k])
+                for k in (
+                    "section_index",
+                    "source_offset",
+                    "source_size",
+                    "kind",
+                    "selected_owner",
+                )
+                if k in unit
+            }
         if rendered:
             from amiga_reversing.tools.source_definition_records import (
                 render_entry_comment,
