@@ -7060,6 +7060,27 @@ static void typed_state_apply_destination_invalidation(M68kRenderTypedState *sta
     const M68kRenderLookup *lookup,const M68kTypedWriteDestination *dest,int move) {
   typed_state_apply_write_footprint(state,lookup,&dest->physical);
   if(dest->stack) typed_state_clear_stack_write(state,dest->displacement,move ? dest->width : dest->span);
+  /* A register-relative cell has no physical identity merely because its
+   * receiver has a nominal structure role. A write through another register
+   * (including a copied alias) may overlap it. Keep the exact same-base byte
+   * exclusion, but do not let noncanonical local/field cells survive an
+   * unproved cross-base write. Canonical cells were handled by the shared
+   * physical footprint above. This is a must-definition, not a global field
+   * type declaration or an assertion that independent inputs are disjoint. */
+  size_t index=0;
+  while(index<state->base_slot_count) {
+    M68kRenderTypedBaseSlot *cell=&state->base_slots[index];
+    if(!cell->storage_id && (!dest->local_base || cell->base_reg!=dest->base_reg))
+      *cell=state->base_slots[--state->base_slot_count];
+    else ++index;
+  }
+  index=0;
+  while(index<state->field_slot_count) {
+    M68kRenderTypedFieldSlot *cell=&state->field_slots[index];
+    if(!dest->local_base || cell->base_reg!=dest->base_reg)
+      *cell=state->field_slots[--state->field_slot_count];
+    else ++index;
+  }
   if(dest->local_base) typed_state_clear_base_write_at(state,dest->base_reg,dest->displacement,
     dest->field_start,dest->span);
 }

@@ -474,3 +474,160 @@ def test_missing_producer_rows_refuse_as_invalid_context(call_routine):
     doc[ri.GROUP][0]["call_context"]["request"] = {"start": 1, "site": 2}
     with pytest.raises(ValueError, match="stale or incompatible call"):
         ri.validate_call_contexts(doc)
+
+
+def test_call_source_context_cannot_join_across_return(call_routine, tmp_path):
+    """A pointer producer before return cannot feed a separate later routine."""
+    original = tmp_path / "separate-return.bin"
+    original.write_bytes(bytes.fromhex("206b00004e75610000044e7530280004322900024e75"))
+    policy = copy.deepcopy(call_routine.document()["policy"])
+    for role in policy["entry_register_seeds"]:
+        if role["entry_offset"] == 10:
+            role["entry_offset"] = 12
+    policy["seeded_code_entrypoints"] = [{"addr": 6, "hunk": 0}]
+    doc, artifact, _ = dc.migrate(
+        original,
+        policy,
+        member="separate-return",
+        source_revision="fixture",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    artifact.close()
+    current = RevisionStore(tmp_path / "separate-return-store").import_current(
+        doc,
+        original,
+        expected_parent=None,
+    )
+    with pytest.raises(ValueError, match="wider input/effect boundary"):
+        current.set_routine_source_inputs(
+            start=12,
+            end=22,
+            from_call={"start": 0, "site": 6},
+            expected_revision=current.revision,
+        )
+    # The native layer must also refuse if its caller bypasses that preflight:
+    # no lexical concatenation or invented return edge into the later BSR.
+    from amiga_reversing.tools.definition_revisions import _pin_decoder
+
+    dll, _ = _pin_decoder(current.manifest["header"]["backend_sha256"])
+    with pytest.raises(ValueError, match="wider input/effect boundary"):
+        ri._native_call(
+            current.raw,
+            ri._units(current, 0, 10),
+            current.value("policy/custom_structs"),
+            ri._baseline_inputs(current, 0),
+            dll,
+        )
+    assert current.store.resolve_head() == current.revision
+
+
+@pytest.mark.parametrize(
+    "clobber", [False, True, "alias", "unknown", "disjoint", "adjacent"]
+)
+def test_local_stored_pointer_needs_unbroken_cell_lifetime(tmp_path, clobber):
+    """Must-def within one flow differs from a setter in another invocation.
+
+    The record field stays scalar LONG. A0 is stored and read through A1.
+    A partial write between store and read must retract the local pointer, even though the original A0 still has its nominal role.
+    This is a synthetic solver control, not a Main entry-cell admission.
+    """
+    write = {
+        False: "",
+        True: "4269001e",
+        "alias": "426b001e",
+        "unknown": "4254",
+        "disjoint": "42690000",
+        "adjacent": "42a9001a",
+    }[clobber]
+    code = "2348001e2649" + write + "2469001e610000044e75302a00144e75"
+    site = 10 + len(bytes.fromhex(write))
+    keeps_pointer = clobber in (False, "disjoint", "adjacent")
+    entry = site + 6
+    original = tmp_path / "local-cell.bin"
+    original.write_bytes(bytes.fromhex(code))
+    policy = {
+        "custom_structs": [
+            {
+                "name": "Voice",
+                "size": 34,
+                "fields": [
+                    {"name": "instrument", "offset": 30, "size": 4, "type": "long"},
+                ],
+            },
+            {
+                "name": "Instrument",
+                "size": 28,
+                "fields": [
+                    {
+                        "name": "alternating_ticks",
+                        "offset": 20,
+                        "size": 2,
+                        "type": "word",
+                    },
+                ],
+            },
+        ],
+        "entry_register_seeds": [
+            {
+                "entry_offset": address,
+                "register": register,
+                "kind": "struct_ptr",
+                "struct_name": name,
+                "note": "explicit fixture input",
+            }
+            for address, register, name in (
+                (0, "A0", "Instrument"),
+                (0, "A1", "Voice"),
+                (entry, "A2", "Instrument"),
+            )
+        ],
+    }
+    doc, artifact, _ = dc.migrate(
+        original,
+        policy,
+        member="local-cell",
+        source_revision="fixture",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    artifact.close()
+    current = RevisionStore(tmp_path / "local-cell-store").import_current(
+        doc,
+        original,
+        expected_parent=None,
+    )
+    raw = current.set_routine_source_inputs(
+        start=entry,
+        end=entry + 6,
+        enabled_registers=[],
+        expected_revision=current.revision,
+    )
+    changed = raw.set_routine_source_inputs(
+        start=entry,
+        end=entry + 6,
+        from_call={"start": 0, "site": site},
+        expected_revision=raw.revision,
+    )
+    rows = changed.value(ri.GROUP)[0]["inputs"]
+    assert rows == (
+        [{"register": "A2", "struct_name": "Instrument"}] if keeps_pointer else []
+    )
+    fresh = changed.store.open_current(original, revision=changed.revision)
+    text = fresh.view().query(entry, expected_revision=fresh.revision, rendered=True)[
+        "rendered_instruction"
+    ]
+    assert ("Instrument_alternating_ticks" in text) == keeps_pointer
+    back = fresh.set_routine_source_inputs(
+        start=entry,
+        end=entry + 6,
+        enabled_registers=[],
+        expected_revision=fresh.revision,
+    )
+    assert back.revision == raw.revision
+    restored = back.reset_routine_source_inputs(
+        start=entry, expected_revision=back.revision
+    )
+    assert restored.revision == current.revision

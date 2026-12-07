@@ -233,3 +233,23 @@ paths; a known setter and callee demand cannot turn them into a global pointee
 contract. The receipt pins the exact known sites and missing dependencies. Keep
 `Audio2.instrument_ptr` scalar and the source $57CCE read untyped until those
 premises are admitted; do not add `pointer_struct` merely to restore a spelling.
+
+The subsequent [A2 cell-lifetime check](validation/definition-a2-cell-lifetime-review.json)
+closes only the setter's conditional post-store CPU footprint, through source
+$57B3E RTE. It does not join that return to the later update entry. Widening the
+source interval crosses thirteen independent incoming references; the native
+solver also rejects the disconnected interval. Music-5's authenticated original
+load covers all four physical cells with zeros, but this is a source overlap
+check, not an observed load or proof that Main code executes in that bank epoch.
+
+A discriminating local-cell control exposed and fixed an unsafe retained pointer
+after a partial write through a copied alias. The ordinary destination transfer
+now invalidates noncanonical local/field must-values across unproved bases;
+canonical cells still use the shared physical footprint. Same-base disjoint and
+adjacent writes retain their exact byte exclusion. Durable add/readback/reset
+controls qualify this **synthetic closed flow**, not a Main entry-cell writer.
+The real seven-node Main load remains unknown under the changed engine. Old Main
+admission/export receipts keep their historical engine binding: no checkpoint
+was resealed, no new full Main admission/export or release gate was performed.
+A context-local entry cell and its intervening effects/load epoch still need
+admission before A2 can be supplied at the real getter.
