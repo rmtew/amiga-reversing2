@@ -178,8 +178,36 @@ _CALL_POLICY = (
 _CALL_GLOBALS = ("labels", "declarations")
 
 
-def _call_subject(header, policy, definitions, globals_, units):
+def _local_label_dependencies(rows, start, end, consumer=None):
+    """Keep scope anchors globally and local labels in both checked ranges.
+
+    Local labels inside the checked instruction range remain dependencies,
+    including negative interior-boundary lookups. All nonlocal and malformed
+    rows remain conservative dependencies. This does not filter references,
+    declarations, type policy, or control-flow facts.
+    """
+    return [
+        row
+        for row in rows
+        if not (
+            isinstance(row.get("name"), str)
+            and row["name"].startswith(".")
+            and row["name"][1:].isascii()
+            and row["name"][1:].isidentifier()
+            and row.get("source_section_index", 0) == 0
+            and type(row.get("source_offset")) is int
+            and not start <= row["source_offset"] < end
+            and not (consumer and consumer[0] <= row["source_offset"] < consumer[1])
+        )
+    ]
+
+
+def _call_subject(
+    header, policy, definitions, globals_, units, *, version=2, consumer=None
+):
     """The actual broad, conservative read set; never history or a solver packet."""
+    if not units:
+        raise ValueError("call context requires accepted producer instructions")
     return dc.sha(
         dc.canonical(
             {
@@ -188,7 +216,17 @@ def _call_subject(header, policy, definitions, globals_, units):
                 },
                 "policy": {k: policy.get(k, []) for k in _CALL_POLICY},
                 "definitions": definitions,
-                "globals": {k: globals_.get(k, []) for k in _CALL_GLOBALS},
+                "globals": {
+                    k: _local_label_dependencies(
+                        globals_.get(k, []),
+                        units[0]["source_offset"],
+                        units[-1]["source_offset"] + units[-1]["source_size"],
+                        consumer,
+                    )
+                    if k == "labels" and version == 2
+                    else globals_.get(k, [])
+                    for k in _CALL_GLOBALS
+                },
                 "producer": [
                     {
                         k: u[k]
@@ -206,7 +244,7 @@ def _call_subject(header, policy, definitions, globals_, units):
     )
 
 
-def _current_call_subject(current, units):
+def _current_call_subject(current, units, *, version=2, consumer=None):
     policy = {
         k: current.value("policy/" + k)
         if "policy/" + k in current.manifest["groups"]
@@ -220,7 +258,13 @@ def _current_call_subject(current, units):
     }
     globals_ = {k: current.value("source_globals/" + k) for k in _CALL_GLOBALS}
     return _call_subject(
-        current.manifest["header"], policy, definitions, globals_, units
+        current.manifest["header"],
+        policy,
+        definitions,
+        globals_,
+        units,
+        version=version,
+        consumer=consumer,
     )
 
 
@@ -269,13 +313,13 @@ def _derive_call(current, request, start, end, baseline, types, dll):
             raise ValueError("call input type conflicts with accepted callee role")
         requested.append(row)
     context = {
-        "schema": "nominal-direct-call-source-context-v1",
+        "schema": "nominal-direct-call-source-context-v2",
         "request": request,
         "producer_end": producer_end,
         "target": start,
         "root_inputs": roots,
         "inputs": requested,
-        "subject_sha256": _current_call_subject(current, units),
+        "subject_sha256": _current_call_subject(current, units, consumer=(start, end)),
         "native_dependencies": native["dependencies"],
     }
     return (
@@ -330,6 +374,10 @@ def validate_call_contexts(document):
                 document["definitions"],
                 document["source_globals"],
                 units,
+                consumer=(view["start"], view["end"]),
+                version=2
+                if context["schema"] == "nominal-direct-call-source-context-v2"
+                else 1,
             )
             cursor = request["start"]
             for unit in units:
@@ -349,7 +397,11 @@ def validate_call_contexts(document):
                 == _baseline_inputs_rows(
                     document["policy"].get("entry_register_seeds", []), request["start"]
                 )
-                and context["schema"] == "nominal-direct-call-source-context-v1"
+                and context["schema"]
+                in (
+                    "nominal-direct-call-source-context-v1",
+                    "nominal-direct-call-source-context-v2",
+                )
                 and context["target"] == view["start"]
                 and context["inputs"] == view["inputs"]
                 and context["subject_sha256"] == subject
@@ -360,8 +412,8 @@ def validate_call_contexts(document):
             raise ValueError("stale or incompatible call source-input context")
 
 
-def _dependencies(current):
-    return {
+def _dependencies(current, start=None, end=None):
+    result = {
         "input": current.manifest["header"]["input"],
         "backend_sha256": current.manifest["header"]["backend_sha256"],
         "context": current.manifest["header"]["context"],
@@ -380,6 +432,12 @@ def _dependencies(current):
             )
         },
     }
+    if start is not None:
+        result["local_label_range"] = [start, end]
+        result["definitions"]["source_globals/labels"] = _local_label_dependencies(
+            current.value("source_globals/labels"), start, end
+        )
+    return result
 
 
 def _units(current, start, end):
@@ -513,7 +571,11 @@ def save(
     ):
         raise ValueError("invalid bounded routine range")
     units = _units(current, start, end)
-    dependencies = _dependencies(current)
+    dependencies = (
+        _dependencies(current, start, end)
+        if previous is None or "local_label_range" in previous["dependencies"]
+        else _dependencies(current)
+    )
     if previous:
         if (
             previous["schema"] not in SCHEMAS
@@ -535,7 +597,13 @@ def save(
         old_request = previous["call_context"]["request"]
         old_units = _call_units(current, old_request)
         if previous["call_context"]["subject_sha256"] != _current_call_subject(
-            current, old_units
+            current,
+            old_units,
+            consumer=(start, end),
+            version=2
+            if previous["call_context"]["schema"]
+            == "nominal-direct-call-source-context-v2"
+            else 1,
         ):
             raise ValueError("changed call dependencies require fresh admission")
     call_context = None

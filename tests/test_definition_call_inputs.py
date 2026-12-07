@@ -373,3 +373,104 @@ def test_call_context_rejects_unqualified_platform_before_native(monkeypatch):
     )
     with pytest.raises(ValueError, match="raw Amiga member"):
         ri._derive_call(current, {"start": 0, "site": 4}, 10, 20, [], [], None)
+
+
+def _with_label(document, offset, name):
+    document = copy.deepcopy(document)
+    document["source_globals"]["labels"].append(
+        {
+            "name": name,
+            "source_offset": offset,
+            "source_section_index": 0,
+            "has_runtime_address": 1,
+            "runtime_address": offset,
+        }
+    )
+    document["source_definition_admission_sha256"] = dc.sha(
+        dc.canonical(
+            {
+                k: document[k]
+                for k in ("source_globals", "source_selections", "source_presentation")
+            }
+        )
+    )
+    return dc.seal(document)
+
+
+def test_unrelated_local_label_preserves_call_view_and_reset(
+    call_routine, tmp_path, monkeypatch
+):
+    changed = derive(call_routine)
+    doc = _with_label(changed.document(), 8, ".independent_return")
+    copied = RevisionStore(tmp_path / "label-store").import_current(
+        doc, changed.original, expected_parent=None
+    )
+    monkeypatch.setattr(
+        ri, "_native_call", lambda *a: pytest.fail("unnecessary rederive")
+    )
+    restored = copied.reset_routine_source_inputs(
+        start=10, expected_revision=copied.revision
+    )
+    expected = _with_label(call_routine.document(), 8, ".independent_return")
+    assert restored.document()["source_selections"] == expected["source_selections"]
+    assert (
+        restored.value("source_globals/labels") == expected["source_globals"]["labels"]
+    )
+
+
+@pytest.mark.parametrize(
+    ("offset", "name"), [(2, ".interior"), (12, ".callee_interior"), (8, "NewScope")]
+)
+def test_relevant_or_scope_label_still_invalidates(
+    call_routine, tmp_path, offset, name
+):
+    changed = derive(call_routine)
+    with pytest.raises(ValueError, match="stale or incompatible call"):
+        RevisionStore(tmp_path / "bad-label").import_current(
+            _with_label(changed.document(), offset, name),
+            changed.original,
+            expected_parent=None,
+        )
+
+
+def test_legacy_context_keeps_conservative_fingerprint(call_routine, tmp_path):
+    changed = derive(call_routine)
+    doc = changed.document()
+    context = doc[ri.GROUP][0]["call_context"]
+    context["schema"] = "nominal-direct-call-source-context-v1"
+    context["subject_sha256"] = ri._call_subject(
+        doc,
+        doc["policy"],
+        doc["definitions"],
+        doc["source_globals"],
+        ri._call_units(changed, context["request"]),
+        version=1,
+    )
+    legacy = RevisionStore(tmp_path / "legacy").import_current(
+        dc.seal(doc),
+        changed.original,
+        expected_parent=None,
+    )
+    with pytest.raises(ValueError, match="stale or incompatible call"):
+        RevisionStore(tmp_path / "legacy-change").import_current(
+            _with_label(legacy.document(), 8, ".independent_return"),
+            changed.original,
+            expected_parent=None,
+        )
+
+
+def test_dependency_filter_keeps_ambiguous_labels():
+    rows = [
+        {"name": name, "source_offset": 100, "source_section_index": 0}
+        for name in ("Scope", ".", ".1bad", ".bad\\name", ".é")
+    ]
+    assert ri._local_label_dependencies(rows, 0, 20) == rows
+    foreign = {"name": ".local", "source_offset": 100, "source_section_index": 1}
+    assert ri._local_label_dependencies([foreign], 0, 20) == [foreign]
+
+
+def test_missing_producer_rows_refuse_as_invalid_context(call_routine):
+    doc = derive(call_routine).document()
+    doc[ri.GROUP][0]["call_context"]["request"] = {"start": 1, "site": 2}
+    with pytest.raises(ValueError, match="stale or incompatible call"):
+        ri.validate_call_contexts(doc)

@@ -205,3 +205,31 @@ pointer/call/storage boundary above, using the existing solver and conservative
 unknowns. Do not add another target-specific shortcut. Export hydration/walk cost
 and a reviewed version/migration policy remain separate work before a default
 switch. The existing release verifier remains independent throughout.
+
+### Unrelated edits and the remaining pointer boundary
+
+A disposable Main session reopened the already admitted saved revision without
+re-admission, saved and reread two annotations, then reset the call view while
+preserving both annotations. New call contexts use v2 dependencies: a well-formed
+local source label outside **both** producer and receiver ranges does not change
+that interpretation. Nonlocal scope anchors, declarations, definitions, all type
+policy and in-range labels remain conservative dependencies. Legacy v1 contexts
+retain their original exact checks; they are not silently rebased. Interior
+labels in either range, scope changes and unknown earlier calls still refuse.
+The normal annotation path already composed correctly; no new edit command was
+added. The independent local-label test used the existing snapshot import, which
+still took 15.8 s; it is not an interactive label writer. Measured annotation
+saves were 0.20–0.21 s, bounded readbacks 0.055–0.057 s, and call-view reset 3.36 s.
+The full disposable exercise took 59.45 s including document extraction and
+negative/import controls. See the compact
+[session receipt](validation/definition-unrelated-dependencies-review.json).
+
+The instrument-pointer trace does **not** close A2. The accepted setter at source
+$57AB0 stores A0 into the current A1 voice's +30 LONG under nominal input roles.
+The later load at $57BB2 lacks a reaching definition for that physical cell and
+its intervening aliases/load epoch. Track-selected and playing-instrument LONGs,
+the mutable instrument map and full/partial bank transfers are separate producer
+paths; a known setter and callee demand cannot turn them into a global pointee
+contract. The receipt pins the exact known sites and missing dependencies. Keep
+`Audio2.instrument_ptr` scalar and the source $57CCE read untyped until those
+premises are admitted; do not add `pointer_struct` merely to restore a spelling.

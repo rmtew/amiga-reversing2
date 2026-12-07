@@ -167,7 +167,7 @@ def test_changed_dependency_and_interior_label_refuse(routine, monkeypatch):
     changed = disable(routine)
     dependencies = ri._dependencies
     monkeypatch.setattr(
-        ri, "_dependencies", lambda c: {**dependencies(c), "changed": True}
+        ri, "_dependencies", lambda c, *bounds: {**dependencies(c, *bounds), "changed": True}
     )
     with pytest.raises(ValueError, match="changed routine dependencies"):
         changed.reset_routine_source_inputs(start=0, expected_revision=changed.revision)
