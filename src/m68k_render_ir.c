@@ -13571,6 +13571,37 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
     render_text_preview, render_asm_source, collect_asm_source_text, emit_asm_source_text, preview, analysis, NULL);
 }
 
+int m68k_render_ir_preview_recompute_record_region(M68kRenderLookup *lookup,
+    const M68kDecodeIR *decode, uint8_t **accepted_start, uint8_t **accepted_bytes,
+    uint32_t owner_start, uint32_t owner_end, const char *type_name,
+    M68kTypedRegionRecompute *report, M68kRenderIRPreview *preview) {
+  M68kSourceAnalysisIR analysis;
+  int status;
+  if (!preview || !report) return -1;
+  m68k_render_ir_preview_init(preview);
+  status=m68k_analysis_render_lookup_recompute_record_region(lookup,decode,accepted_start,
+    0,owner_start,owner_end,type_name,report);
+  if(status) return status;
+  clock_t started=clock();
+  if(m68k_ir_source_analysis_create(&analysis)) return -1;
+  analysis.platform_backend_kind=lookup->object->platform_backend_kind;
+  analysis.file_kind=lookup->object->platform_file_kind;
+  status=-1;
+  /* Global declarations and expressions are rebuilt together through the
+   * ordinary planner, not incrementally appended or independently formatted.
+   * Rendering remains a separate measured phase from bounded typed work. */
+  if(!m68k_ir_source_analysis_set_policy(&analysis,lookup->policy) &&
+      !m68k_analysis_render_lookup_build_source_analysis(lookup,decode,lookup->policy,
+        accepted_start,accepted_bytes,&analysis,NULL) &&
+      !m68k_render_ir_preview_emit_prepared(lookup->object,decode,lookup,lookup->policy,
+        accepted_start,accepted_bytes,0,1,1,1,preview,&analysis)) status=0;
+  m68k_ir_source_analysis_destroy(&analysis);
+  report->planner_seconds=elapsed_seconds_local(started,clock());
+  report->reason=status ? "source planning failed; discard isolated candidate" :
+    "isolated region and source plan rebuilt; portable writer admission still required";
+  return status;
+}
+
 void m68k_render_ir_preview_set_transient_row_sink(M68kRenderIRPreview *preview,
     M68kRenderTransientRowSink sink, void *user) {
   if (preview == NULL) return;

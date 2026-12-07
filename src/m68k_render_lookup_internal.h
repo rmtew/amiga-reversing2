@@ -832,6 +832,7 @@ struct M68kRenderLookup {
   M68kRenderClosedDispatch *closed_dispatches;
   size_t closed_dispatch_count, closed_dispatch_capacity;
   struct M68kRenderTypedFlowWorkflow *pending_source_flow;
+  uint8_t retain_edit_flow; /* Review-only transient candidate, never persisted. */
   M68kRenderSourceReadRequest *source_read_requests;
   size_t source_read_request_count, source_read_request_capacity;
   M68kRenderSourceDomain *source_domains;
@@ -1272,6 +1273,19 @@ typedef struct M68kPlatformAnalysisPassStats {
   double generic_data_seconds;
 } M68kPlatformAnalysisPassStats;
 
+typedef struct M68kTypedRegionRecompute {
+  size_t graph_nodes, selected_nodes, selected_bytes, source_reads, source_misses;
+  size_t seed_frontiers, effect_frontiers, memory_frontiers, withdrawn_resolved, withdrawn_unresolved, withdrawn_affine, node_visits, record_visits;
+  double dependency_seconds, recompute_seconds, planner_seconds;
+  const char *reason;
+} M68kTypedRegionRecompute;
+/* Mutates an isolated candidate only. 0=recomputed, 1=explicit wider fallback,
+ * -1=discard candidate. Caller freezes input/CFG/entry roots and supplies compatible
+ * record/input-contract changes;
+ * this lower boundary does not authenticate/commit a portable revision. */
+int m68k_analysis_render_lookup_recompute_record_region(M68kRenderLookup *,
+  const M68kDecodeIR *, uint8_t **, size_t, uint32_t, uint32_t, const char *, M68kTypedRegionRecompute *);
+
 int m68k_analysis_render_lookup_run_platform_passes(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
   uint8_t **accepted_start, uint8_t **accepted_bytes, M68kPlatformAnalysisPassStats *stats);
 int m68k_render_lookup_build(M68kRenderLookup *lookup, const M68kObject *object, const M68kDecodeIR *decode,
@@ -1314,6 +1328,11 @@ int m68k_analysis_render_lookup_append_platform_call_facts_for_section(M68kSourc
   M68kRenderLookup *lookup, M68kRenderPlatformState *platform_state, const M68kDecodeIR *decode,
   const M68kAnalysisPolicy *policy, uint8_t **accepted_start_all, size_t section_array_index,
   const M68kDecodeSectionIR *section, M68kSectionAnalysisIR *section_analysis);
+/* Isolated native candidate: shared region solve, then a fresh ordinary source
+ * plan. No old expression/declaration overlay survives the planner epoch.
+ * This does not perform portable revision admission or durable publication. */
+int m68k_render_ir_preview_recompute_record_region(M68kRenderLookup *, const M68kDecodeIR *,
+  uint8_t **, uint8_t **, uint32_t, uint32_t, const char *, M68kTypedRegionRecompute *, M68kRenderIRPreview *);
 int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDecodeIR *decode,
   M68kRenderLookup *prepared_lookup, const M68kAnalysisPolicy *policy, uint8_t **accepted_start,
   uint8_t **accepted_bytes, int render_text_preview, int render_asm_source, int collect_asm_source_text,

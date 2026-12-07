@@ -41231,8 +41231,175 @@ static int test_function_summary_hardware_result_requires_a_full_known_register(
   return 0;
 }
 
+
+/* The dependency is a type lookup MISS at LEA, not a reverse link to a
+ * previously symbolic operand. A second disconnected routine stays untouched. */
+static int test_region_emit(M68kObject *object, M68kDecodeIR *decode, M68kRenderLookup *lookup,
+    M68kAnalysisPolicy *policy, uint8_t **starts, uint8_t **code, char **text, char **globals) {
+  M68kRenderIRPreview preview; M68kSourceAnalysisIR analysis; int status=-1;
+  m68k_render_ir_preview_init(&preview);
+  if(m68k_ir_source_analysis_create(&analysis)) return -1;
+  analysis.platform_backend_kind=object->platform_backend_kind;
+  analysis.file_kind=object->platform_file_kind;
+  if(!m68k_ir_source_analysis_set_policy(&analysis,policy) &&
+      !m68k_analysis_render_lookup_build_source_analysis(lookup,decode,policy,starts,code,&analysis,NULL) &&
+      !m68k_render_ir_preview_emit_prepared(object,decode,lookup,policy,starts,code,0,1,1,1,&preview,&analysis) &&
+      !m68k_render_plan_emit_all_alloc(&preview.asm_source_plan,text) &&
+      !m68k_render_global_definitions_json_alloc(&preview.asm_source_plan,globals)) status=0;
+  m68k_ir_source_analysis_destroy(&analysis);
+  m68k_render_ir_preview_destroy(&preview);
+  return status;
+}
+
+static int test_region_apply(M68kRenderLookup *lookup,M68kDecodeIR *decode,
+    uint8_t **starts,uint8_t **code,M68kTypedRegionRecompute *report,char **text,char **globals) {
+  M68kRenderIRPreview preview;
+  int status=m68k_render_ir_preview_recompute_record_region(lookup,decode,starts,code,
+    32,64,"Cell",report,&preview);
+  if(!status && (m68k_render_plan_emit_all_alloc(&preview.asm_source_plan,text) ||
+      m68k_render_global_definitions_json_alloc(&preview.asm_source_plan,globals))) status=-1;
+  m68k_render_ir_preview_destroy(&preview);return status;
+}
+
+static int test_region_clean(M68kObject *object, M68kDecodeIR *decode, M68kFactIR *facts,
+    M68kAnalysisPolicy *policy, uint8_t **starts, uint8_t **code, const char *text, const char *globals) {
+  M68kRenderLookup lookup={0};char *actual=NULL,*actual_globals=NULL;
+  M68K_C_ASSERT_INT(0,m68k_render_lookup_build(&lookup,object,decode,facts,policy,starts,NULL,0));
+  M68K_C_ASSERT_INT(0,m68k_analysis_render_lookup_run_platform_passes(&lookup,decode,starts,code,NULL));
+  M68K_C_ASSERT_INT(0,test_region_emit(object,decode,&lookup,policy,starts,code,&actual,&actual_globals));
+  M68K_C_ASSERT_STR(text,actual);M68K_C_ASSERT_STR(globals,actual_globals);
+  free(actual);free(actual_globals);m68k_render_lookup_destroy(&lookup);return 0;
+}
+
+static int test_typed_region_case(int with_call) {
+  uint8_t bytes[64]={0x41,0xfa,0,30, 0x30,0x28,0,10, 0x4e,0x75,
+    0x70,0x03,0x4e,0x75};
+  if(with_call==1) {bytes[8]=0x61;bytes[9]=2;}
+  if(with_call==2) {bytes[4]=0x31;bytes[5]=0x40;}
+  M68kObject object; M68kSection section={0}; M68kDecodeIR decode;
+  M68kFactIR facts; M68kAnalysisPolicy policy; M68kRenderLookup lookup={0};
+  M68kTypedRegionRecompute report;
+  char *before_text=NULL,*before_globals=NULL,*added_text=NULL,*added_globals=NULL,*removed_text=NULL,*removed_globals=NULL;
+  uint8_t starts0[64]={0}, code0[64]={0};
+  uint8_t *starts[1]={starts0}, *code[1]={code0};
+  const uint32_t offsets[]={0,4,8,10,12};
+  M68K_C_ASSERT_INT(0,m68k_object_create(&object));
+  object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
+  object.platform_file_kind=M68K_PLATFORM_FILE_EXECUTABLE;
+  section.kind=M68K_SECTION_CODE; section.data=bytes; section.size=section.data_size=sizeof(bytes);
+  M68K_C_ASSERT(m68k_object_add_section(&object,&section).ok);
+  m68k_decode_ir_init(&decode); m68k_fact_ir_init(&facts);
+  M68K_C_ASSERT_INT(0,m68k_decode_ir_build_object_sections(&decode,&object,m68k_diag_sink(NULL)));
+  for(size_t i=0;i<sizeof(offsets)/sizeof(offsets[0]);++i) {
+    M68K_C_ASSERT_INT(0,m68k_decode_ir_ensure_candidate_at(&decode,0,offsets[i],M68K_ASM_CPU_68000,NULL,m68k_diag_sink(NULL)));
+    starts0[offsets[i]]=1;
+  }
+  memset(code0,1,14);
+  m68k_analysis_policy_init_default(&policy);
+  policy.custom_structs=calloc(1,sizeof(*policy.custom_structs));
+  M68K_C_ASSERT(policy.custom_structs!=NULL);
+  policy.custom_struct_count=policy.custom_struct_capacity=policy.custom_struct_owner=1;
+  strcpy(policy.custom_structs[0].name,"Cell");policy.custom_structs[0].size=8;
+  policy.custom_structs[0].field_count=1;policy.custom_structs[0].fields[0].offset=2;
+  policy.custom_structs[0].fields[0].size=2;strcpy(policy.custom_structs[0].fields[0].name,"phase");
+  policy.structured_data_item_count=1;
+  M68kAnalysisStructuredDataItem *item=&policy.structured_data_items[0];
+  item->has_section_index=1;item->offset=32;item->size=32;item->kind=M68K_ANALYSIS_STRUCTURED_DATA_BYTES;
+  /* Physical owner exists, but its type query at LEA initially misses. */
+  M68K_C_ASSERT_INT(0,m68k_render_lookup_build(&lookup,&object,&decode,&facts,&policy,starts,NULL,0));
+  lookup.retain_edit_flow=1;
+  M68K_C_ASSERT_INT(0,m68k_analysis_render_lookup_run_platform_passes(&lookup,&decode,starts,code,NULL));
+  M68K_C_ASSERT(lookup.pending_source_flow!=NULL);
+  M68K_C_ASSERT_U32(0,lookup.typed_access_count);
+  int first_status=m68k_analysis_render_lookup_recompute_record_region(&lookup,&decode,starts,0,32,64,"Cell",&report);
+  if(with_call==2) {
+    M68K_C_ASSERT_INT(1,first_status);M68K_C_ASSERT(report.memory_frontiers>0);
+    M68K_C_ASSERT_STR("unclosed region memory escape",report.reason);goto cleanup;
+  }
+  if(with_call==1) {
+    M68K_C_ASSERT_INT(1,first_status);M68K_C_ASSERT(report.effect_frontiers>0);
+    M68K_C_ASSERT_STR("unclosed call/control effects",report.reason);
+    goto cleanup;
+  }
+  M68K_C_ASSERT_INT(0,first_status);
+  M68K_C_ASSERT_U32(1,report.source_misses);
+  M68K_C_ASSERT_U32(3,report.selected_nodes); M68K_C_ASSERT_U32(10,report.selected_bytes);
+  M68K_C_ASSERT(report.node_visits>0 && report.node_visits<10);
+  M68K_C_ASSERT_INT(0,test_region_emit(&object,&decode,&lookup,&policy,starts,code,&before_text,&before_globals));
+  M68K_C_ASSERT_INT(0,test_region_clean(&object,&decode,&facts,&policy,starts,code,before_text,before_globals));
+  strcpy(item->struct_name,"Cell");
+  M68K_C_ASSERT_INT(0,test_region_apply(&lookup,&decode,starts,code,&report,&added_text,&added_globals));
+  M68K_C_ASSERT_U32(1,lookup.typed_access_count);
+  M68K_C_ASSERT_U32(4,lookup.typed_accesses[0].offset);
+  M68K_C_ASSERT_STR("Cell_phase",lookup.typed_accesses[0].field_expr);
+  M68K_C_ASSERT_INT(0,test_region_clean(&object,&decode,&facts,&policy,starts,code,added_text,added_globals));
+  M68K_C_ASSERT(strstr(added_text,"Cell_phase+Cell_SIZEOF(a0)")!=NULL);
+  M68K_C_ASSERT(strstr(added_globals,"Cell_phase")!=NULL);
+  /* Removal retracts the old accepted field before recording the new epoch. */
+  item->struct_name[0]=0;
+  M68K_C_ASSERT_INT(0,test_region_apply(&lookup,&decode,starts,code,&report,&removed_text,&removed_globals));
+  M68K_C_ASSERT_U32(1,report.withdrawn_resolved);
+  M68K_C_ASSERT_U32(0,lookup.typed_access_count);
+  M68K_C_ASSERT_INT(0,test_region_clean(&object,&decode,&facts,&policy,starts,code,removed_text,removed_globals));
+  M68K_C_ASSERT_STR(before_text,removed_text);
+  M68K_C_ASSERT_STR(before_globals,removed_globals);
+  M68K_C_ASSERT(strstr(removed_text,"Cell_phase+Cell_SIZEOF(a0)")==NULL);
+  free(before_text);free(before_globals);free(added_text);free(added_globals);free(removed_text);free(removed_globals);
+  /* An entry seed inside a component must not cut off the upstream LEA. */
+  policy.register_seed_count=1;
+  M68kAnalysisRegisterSeed *seed=&policy.register_seeds[0];
+  seed->kind=M68K_ANALYSIS_REGISTER_SEED_STRUCT_PTR;seed->reg_kind=M68K_ANALYSIS_REGISTER_ADDRESS;
+  seed->reg_index=0;seed->has_entry_offset=1;seed->entry_offset=4;
+  strcpy(seed->type_name,"Cell");
+  M68K_C_ASSERT_INT(0,m68k_analysis_render_lookup_recompute_record_region(&lookup,&decode,starts,0,48,64,"Cell",&report));
+  M68K_C_ASSERT_U32(0,report.source_reads);M68K_C_ASSERT_U32(1,report.seed_frontiers); M68K_C_ASSERT_U32(3,report.selected_nodes);
+  /* Field-gap -> accepted field -> gap is a second dependency/retraction
+   * control. The same input seed is not a whole-state barrier; the complete
+   * producer component is reset through the ordinary solver each time. */
+  char *seed_before=NULL,*seed_before_globals=NULL,*seed_added=NULL,*seed_added_globals=NULL;
+  char *seed_removed=NULL,*seed_removed_globals=NULL;
+  M68K_C_ASSERT_U32(1,lookup.unresolved_typed_access_count);
+  M68K_C_ASSERT_INT(0,test_region_emit(&object,&decode,&lookup,&policy,starts,code,&seed_before,&seed_before_globals));
+  seed->array_element_count=4;
+  M68K_C_ASSERT_INT(0,test_region_apply(&lookup,&decode,starts,code,&report,&seed_added,&seed_added_globals));
+  M68K_C_ASSERT_U32(1,report.withdrawn_unresolved);M68K_C_ASSERT_U32(1,lookup.typed_access_count);
+  M68K_C_ASSERT(strstr(seed_added,"Cell_phase+Cell_SIZEOF(a0)")!=NULL);
+  M68K_C_ASSERT_INT(0,test_region_clean(&object,&decode,&facts,&policy,starts,code,seed_added,seed_added_globals));
+  seed->array_element_count=0;
+  M68K_C_ASSERT_INT(0,test_region_apply(&lookup,&decode,starts,code,&report,&seed_removed,&seed_removed_globals));
+  M68K_C_ASSERT_U32(1,report.withdrawn_resolved);M68K_C_ASSERT_U32(1,lookup.unresolved_typed_access_count);
+  M68K_C_ASSERT_STR(seed_before,seed_removed);M68K_C_ASSERT_STR(seed_before_globals,seed_removed_globals);
+  M68K_C_ASSERT_INT(0,test_region_clean(&object,&decode,&facts,&policy,starts,code,seed_removed,seed_removed_globals));
+  free(seed_before);free(seed_before_globals);free(seed_added);free(seed_added_globals);free(seed_removed);free(seed_removed_globals);
+  /* Unchanged bytes do not keep a frozen instruction valid when a new
+   * required source label points inside it. Refuse before retraction. */
+  policy.named_label_count=1;
+  policy.named_labels[0].domain=M68K_ANALYSIS_LABEL_DOMAIN_SOURCE;
+  policy.named_labels[0].offset=1;strcpy(policy.named_labels[0].name,"interior");
+  size_t old_unresolved=lookup.unresolved_typed_access_count;
+  M68K_C_ASSERT_INT(1,m68k_analysis_render_lookup_recompute_record_region(&lookup,&decode,starts,0,32,64,"Cell",&report));
+  M68K_C_ASSERT_STR("required interior label invalidates frozen instruction ownership",report.reason);
+  M68K_C_ASSERT_U32(old_unresolved,lookup.unresolved_typed_access_count);
+  policy.named_label_count=0;
+  /* Shared storage provenance is not silently admitted. */
+  lookup.typed_storage_slot_count=1;
+  M68K_C_ASSERT_INT(1,m68k_analysis_render_lookup_recompute_record_region(&lookup,&decode,starts,0,32,64,"Cell",&report));
+  M68K_C_ASSERT_STR("unclosed shared storage/summary/source-domain dependencies",report.reason);
+  lookup.typed_storage_slot_count=0;
+cleanup:
+  m68k_render_lookup_destroy(&lookup);m68k_analysis_policy_destroy(&policy);
+  m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);
+  return 0;
+}
+static int test_typed_region_recompute_add_remove_and_upstream_seed(void) {return test_typed_region_case(0);}
+static int test_typed_region_recompute_call_effect_fallback(void) {return test_typed_region_case(1);}
+static int test_typed_region_recompute_memory_escape_fallback(void) {return test_typed_region_case(2);}
+
 int m68k_c_ir_tests(void) {
   static const M68kCTestCase cases[] = {
+    {"typed_region_recompute_add_remove_and_upstream_seed",test_typed_region_recompute_add_remove_and_upstream_seed},
+    {"typed_region_recompute_call_effect_fallback",test_typed_region_recompute_call_effect_fallback},
+    {"typed_region_recompute_memory_escape_fallback",test_typed_region_recompute_memory_escape_fallback},
     {"function_summary_hardware_result_requires_a_full_known_register",
       test_function_summary_hardware_result_requires_a_full_known_register},
     {"platform_canonical_row_batch_copies_borrowed_row_data",
