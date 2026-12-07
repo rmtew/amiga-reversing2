@@ -267,9 +267,33 @@ instrument as `$590EC` at the setter RTE and the later callback, with the header
 matching original Main. The actual RTE returns to `$10920`. There are 11,623
 retired instructions before the later post-load stop; the retained bus profiles
 start after that gap. The `$583A6` stop is before voice-three LEA and still has
-voice two in A3. Thus the samples do not establish the must-reaching definition
-at `$583B2`. The next evidence requirement is a bounded write/read interval for
+voice two in A3. Thus those samples do not establish the must-reaching definition
+at `$583B2`. That qualification left a bounded write/read requirement for
 physical `$5827C..$58280`, with that getter's actual receiver, same-context source
 and header identity, and all overlapping writes/load epochs accounted for. Even
 that runtime result would remain run/stop scoped; a static global pointee would
 need a broader proof. No positive Main A2 edit or its withdrawal is claimed.
+
+
+The [new original 1.3.0 run](validation/definition-a2-observed-cell-context.json)
+now qualifies one return-to-next-load cell interval, reproduced by the
+[bounded scenario](../runtime/scenarios/foft-a2-return-cell-bus.json). The pointer
+store is source-qualified; the RTE snapshot contains `$590EC`. Complete slot
+files cover the following interval, including Chip RAM mirrors: no cell,
+selector/getter-code or instrument-header writes, and the next physical LONG
+read supplies `$590EC`. Source-matching selector/branch/code-word reads and
+retired counters connect that read to the original getter. These bus records
+are address accesses, not invented instruction-PC tags. The bank-prefix write
+is the existing song-run BYTE, including a visible same-value write; no full
+50,000-byte live-bank identity is claimed. A later direct getter changes A2 to
+the same value in one retired instruction, outside the earlier continuous
+profile. Its private unedited checkpoint was saved, not freshly restore-tested.
+
+The game evidence gap is closed **for that observed context**, not for all
+invocations. The provider/writer gap remains: there is no admitted, context-bound
+entry-cell/value definition with all other memory unknown. This run did not add
+an A2 seed, save a Main entry-memory transform or claim its withdrawal. The next
+cut must use the ordinary storage transfer and preserve source/root/header,
+physical-alias, epoch and stale-context invalidation. Runtime preparation took
+approximately 756 s and the runtime receipt interval 74 s; these legacy runner
+costs are separate from ordinary current-definition browsing and annotation.
