@@ -20140,3 +20140,72 @@ int m68k_analysis_render_lookup_prepare_record_scope(M68kRenderLookup *lookup,
   lookup->pending_source_flow=NULL;lookup->retain_edit_flow=0;
   typed_flow_workflow_destroy(&flow);return status;
 }
+
+/* Portable semantic admission uses the same direct-call proof and summary
+ * exporter as clean analysis. It does not initialize typed value packets or
+ * discover code. Unknown indirect targets stay unknown, regardless of xrefs. */
+int m68k_analysis_render_lookup_call_boundaries(M68kRenderLookup *lookup,const M68kDecodeIR *decode,
+    uint8_t **accepted,const uint32_t *sites,size_t count,M68kSourceAnalysisIR *out,char **out_sites) {
+  M68kSectionAnalysisIR section;JsonBuilder b={0};int rc=-1;size_t used=0;
+  if(!lookup || !decode || decode->section_count!=1 || !sites || !count || count>256 || !out_sites) return -1;
+  *out_sites=NULL;memset(&section,0,sizeof(section));
+  if(m68k_ir_section_analysis_create(&section,out->arena) || json_builder_create(&b)) return -1;
+  section.section_index=0;section.section_size=decode->sections[0].size;
+  if(render_lookup_construct_direct_call_contracts(lookup,decode,accepted) ||
+      append_render_lookup_function_summaries_for_section(lookup,&section) || json_builder_append(&b,"[")) goto done;
+  /* Select after the standard export, preserving every named effect field. */
+  uint8_t *selected=calloc(section.function_summary_count?section.function_summary_count:1,1);
+  if(!selected) goto done;
+  for(size_t i=0;i<count;++i) {
+    const M68kDecodeCandidate *c=find_candidate_at_offset_local(&decode->sections[0],sites[i]);
+    M68kInstructionIR ins;size_t target_section=0;uint32_t target=0;
+    if(!c || !candidate_is_accepted_start(&decode->sections[0],accepted[0],c) ||
+        m68k_decode_candidate_to_instruction(c,&ins) || !instruction_has_call_flow_local(&ins)) {free(selected);goto done;}
+    for(size_t j=0;j<i;++j) if(sites[i]<=sites[j]) {free(selected);goto done;}
+    int known=typed_flow_local_call_target(lookup,c,&target_section,&target);
+    const M68kAnalysisFunctionSummary *summary=NULL;
+    if(known) {
+      summary=lookup_configured_direct_function_summary(lookup,target_section,target);
+      if(!summary) summary=lookup_inferred_direct_function_summary(lookup,target_section,target);
+      if(!summary) {free(selected);goto done;}
+      int found=0;
+      for(size_t j=0;j<section.function_summary_count;++j)
+        if(!strcmp(section.function_summaries[j].function_summary_id,summary->function_summary_id)) {selected[j]=1;found=1;}
+      if(!found) {free(selected);goto done;}
+    }
+    if(json_builder_appendf(&b,"%s{\"section\":0,\"offset\":%u,\"size\":%u,\"target_known\":%s,\"target_section\":%zu,\"target_offset\":%u,\"summary_id\":",
+        i?",":"",sites[i],c->byte_count,known?"true":"false",target_section,target) ||
+        json_builder_append_json_string(&b,summary?summary->function_summary_id:"")) {free(selected);goto done;}
+    char *probe=NULL;
+    if(m68k_analysis_call_effect_probe(summary,&probe) || json_builder_append(&b,",\"effect_probe\":") ||
+        json_builder_append(&b,probe) || json_builder_append(&b,"}")) {free(probe);free(selected);goto done;}
+    free(probe);
+  }
+  for(size_t j=0;j<section.function_summary_count;++j) if(selected[j]) section.function_summaries[used++]=section.function_summaries[j];
+  section.function_summary_count=used;section.function_summary_use_count=0;free(selected);
+  if(json_builder_append(&b,"]") || !(*out_sites=json_builder_build(&b)) ||
+      m68k_ir_source_analysis_append_section(out,&section)) goto done;
+  rc=0;
+ done:
+  if(rc && *out_sites) {free(*out_sites);*out_sites=NULL;}
+  json_builder_destroy(&b);m68k_ir_section_analysis_destroy(&section);return rc;
+}
+
+/* A discriminating fixture input to the actual ordinary call-effect transfer.
+ * This is an observation of effects, not a second transfer implementation or
+ * a register-state import API. No guest or platform runtime state is touched. */
+int m68k_analysis_call_effect_probe(const M68kAnalysisFunctionSummary *summary,char **out) {
+  M68kRenderTypedState state={0};JsonBuilder b={0};unsigned data=0,address=0;
+  if(!out) return -1;*out=NULL;
+  for(unsigned r=0;r<8;++r) {
+    state.data_regs[r].known=state.addr_regs[r].known=1;
+    state.data_regs[r].struct_id=state.addr_regs[r].struct_id=AMIGA_OS_STRUCT_ID_LIB;
+  }
+  state.base_slot_count=1;state.base_slots[0].known=1;state.base_slots[0].storage_id=1;
+  state.base_slots[0].value.known=1;state.base_slots[0].value.struct_id=AMIGA_OS_STRUCT_ID_LIB;
+  typed_state_apply_function_summary_effects(&state,summary);
+  for(unsigned r=0;r<8;++r) {if(state.data_regs[r].known) data|=1U<<r;if(state.addr_regs[r].known) address|=1U<<r;}
+  if(json_builder_create(&b) || json_builder_appendf(&b,
+      "{\"preserved_data_mask\":%u,\"preserved_address_mask\":%u,\"canonical_cells_remaining\":%zu}",data,address,state.base_slot_count)) {json_builder_destroy(&b);return -1;}
+  *out=json_builder_build(&b);json_builder_destroy(&b);return *out?0:-1;
+}

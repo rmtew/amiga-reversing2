@@ -14123,6 +14123,42 @@ fail:
   return listing_artifact_set_error(out_error, &diagnostics, "accepted source definitions refused");
 }
 
+/* Review-only semantic definition capture. No UI/CLI/default authoring route. */
+int platform_file_call_boundaries_raw_path(const char *platform,const char *path,uint32_t entry,
+    uint32_t has_load,uint32_t load,const char *metadata,const M68kDefinitionIO *definitions,
+    const M68kAcceptedSourceProgram *program,const uint32_t *sites,size_t count,char **out,char **error) {
+  M68kDiagList diagnostics={0};PlatformFileListingArtifact *owner=NULL;M68kSourceAnalysisIR analysis;
+  char *site_json=NULL,*analysis_json=NULL;JsonBuilder b={0};int rc=-1,live=0;
+  if(!out || !error) return -1;*out=NULL;*error=NULL;
+  if(!definitions || !definitions->facts || !program || m68k_ir_source_analysis_create(&analysis)) goto done;
+  live=1;owner=listing_artifact_alloc_base(platform,path,&diagnostics);
+  if(!owner || configure_analysis_policy_for_alloc(&owner->policy,platform,metadata,NULL,&diagnostics) ||
+      load_raw_object_from_path(platform,path,&owner->object,m68k_diag_sink(&diagnostics)) ||
+      !policy_add_raw_runtime_load_range_local(&owner->policy,&owner->object,has_load!=0,load,&diagnostics) ||
+      !policy_set_raw_entry_address_local(&owner->policy,&owner->object,entry,has_load!=0,&diagnostics)) goto done;
+  enrich_policy_pointer_targets_from_object_local(&owner->policy,&owner->object);
+  if(!validate_effective_policy_against_object_local(&diagnostics,&owner->object,&owner->policy) ||
+      m68k_render_ir_call_boundaries(&owner->object,&owner->policy,definitions->facts,program,sites,count,&analysis,&site_json) ||
+      source_analysis_to_json(&analysis,&analysis_json,m68k_diag_sink(&diagnostics)) || json_builder_create(&b) ||
+      json_builder_append(&b,"{\"sites\":") || json_builder_append(&b,site_json) || json_builder_append(&b,",\"analysis\":") ||
+      json_builder_append(&b,analysis_json) || json_builder_append(&b,"}") || !(*out=json_builder_build(&b))) goto done;
+  rc=0;
+ done:
+  free(site_json);free(analysis_json);json_builder_destroy(&b);if(live)m68k_ir_source_analysis_destroy(&analysis);
+  platform_file_facts_v2_listing_artifact_destroy(owner);
+  return rc ? listing_artifact_set_error(error,&diagnostics,"call boundary admission refused") : 0;
+}
+int platform_file_call_effect_probe(const char *metadata,char **out,char **error) {
+  M68kAnalysisPolicy policy;M68kDiagList diagnostics={0};int rc=-1;
+  if(!out || !error) return -1;*out=NULL;*error=NULL;
+  m68k_analysis_policy_init_default(&policy);
+  if(configure_analysis_policy_for_alloc(&policy,"amiga-raw",metadata,NULL,&diagnostics) || policy.function_summary_count!=1) goto done;
+  rc=m68k_analysis_call_effect_probe(&policy.function_summaries[0],out);
+ done:
+  m68k_analysis_policy_destroy(&policy);
+  return rc ? listing_artifact_set_error(error,&diagnostics,"call effect definition refused") : 0;
+}
+
 static int record_scope_contract_json(JsonBuilder *b,const char *name,const M68kTypedCallContractReport *r) {
   return json_builder_appendf(b,",\"%s\":{\"entry\":%u,\"stop_offset\":%u,\"present\":%u,\"declared\":%u,\"invalid\":%u,\"terminal_reason\":%u,\"register_state\":%u,\"memory_state\":%u,\"escape_state\":%u,\"inputs\":%u,\"memory_effects\":%u,\"escapes\":%u,\"closed_no_effect\":%u,\"first_memory_subject_kind\":%u,\"first_memory_input_index\":%u,\"first_memory_section\":%u,\"first_memory_offset\":%u}",
     name,r->entry,r->stop_offset,r->present,r->declared,r->invalid,r->terminal_reason,r->register_state,

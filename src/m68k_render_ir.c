@@ -13759,6 +13759,16 @@ int m68k_render_ir_record_scope_from_definitions(const M68kObject *object, const
 /* Review fixture: derive disposable value packets once from the accepted CFG,
  * then change only the existing leaf's array-owner span. No journal/discovery,
  * native cached state or different transfer implementation is involved. */
+int m68k_render_ir_call_boundaries(const M68kObject *object,M68kAnalysisPolicy *policy,
+    const M68kFactIR *facts,const M68kAcceptedSourceProgram *program,const uint32_t *sites,size_t count,
+    M68kSourceAnalysisIR *out,char **out_sites) {
+  M68kDecodeIR decode;M68kRenderLookup lookup={0};uint8_t *starts[1]={NULL},*bytes[1]={NULL};int rc=-1;
+  m68k_decode_ir_init(&decode);
+  if(!source_definitions_prepare(object,policy,facts,program,&decode,&lookup,starts,bytes,0))
+    rc=m68k_analysis_render_lookup_call_boundaries(&lookup,&decode,starts,sites,count,out,out_sites);
+  m68k_render_lookup_destroy(&lookup);m68k_decode_ir_destroy(&decode);free(starts[0]);free(bytes[0]);return rc;
+}
+
 int m68k_render_ir_probe_record_update(const M68kObject *object,M68kAnalysisPolicy *policy,
     const M68kFactIR *facts,const M68kAcceptedSourceProgram *program,uint32_t start,uint32_t end,
     M68kTypedIncrementalReport *report,double *preparation) {

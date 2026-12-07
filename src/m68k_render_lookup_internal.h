@@ -1332,6 +1332,12 @@ int m68k_analysis_literal_pc_address_input(const M68kRenderLookup *,size_t,
  * accepted CFG and converged scalar/summary/storage inputs. Candidate is discarded
  * on refusal. No commit, portable authentication or broader policy admission. */
 typedef int (*M68kRecordTrialSink)(uint32_t,const M68kRenderIRPreview *,const M68kSourceAnalysisIR *,const M68kTypedIncrementalReport *,void *);
+/* Review admission/export of semantic call definitions, without typed flow. */
+int m68k_analysis_render_lookup_call_boundaries(M68kRenderLookup *,const M68kDecodeIR *,uint8_t **,
+  const uint32_t *,size_t,M68kSourceAnalysisIR *,char **);
+int m68k_analysis_call_effect_probe(const M68kAnalysisFunctionSummary *,char **);
+int m68k_render_ir_call_boundaries(const M68kObject *,M68kAnalysisPolicy *,const M68kFactIR *,
+  const M68kAcceptedSourceProgram *,const uint32_t *,size_t,M68kSourceAnalysisIR *,char **);
 /* Review-only resident semantic session. Authoritative input remains portable
  * definitions; these disposable packets are never serialized. */
 typedef struct M68kRecordEditSession M68kRecordEditSession;
