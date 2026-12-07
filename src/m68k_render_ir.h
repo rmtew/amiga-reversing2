@@ -41,6 +41,25 @@ typedef struct M68kRenderSourceSelection {
 } M68kRenderSourceSelection;
 /* Admission-only semantic record; not a complete export checkpoint. */
 int m68k_render_source_selection_json_alloc(const M68kRenderSourceSelection *selection, char **out_json);
+/* Borrowed named semantic tables; no row text, solver graph, or native arena.
+ * Import copies into the ordinary plan. This is deliberately not an analysis
+ * artifact constructor or an admission bypass for changed definitions. */
+typedef struct M68kAcceptedSourceGlobals {
+  const M68kRenderPlannedExpression *expressions;
+  size_t expression_count;
+  const M68kRenderPlannedDeclaration *declarations;
+  size_t declaration_count;
+  const M68kRenderPlannedLabel *labels;
+  size_t label_count;
+  const M68kRenderPlannedRuntimeAlias *runtime_aliases;
+  size_t runtime_alias_count;
+} M68kAcceptedSourceGlobals;
+int m68k_render_global_definitions_import(const M68kAcceptedSourceGlobals *definitions,
+  const uint32_t *source_extents, size_t section_count, M68kRenderPlan *out_plan);
+int m68k_render_source_owner_definitions_equal(const M68kAnalysisStructuredDataItem *,
+  const M68kAnalysisStructuredDataItem *);
+int m68k_render_source_presentation_json_alloc(const M68kRenderPlan *, const M68kSourceAnalysisIR *, uint8_t, char **);
+int m68k_render_global_definitions_json_alloc(const M68kRenderPlan *plan, char **out_json);
 typedef int (*M68kRenderSourceSelectionSink)(const M68kRenderSourceSelection *, void *);
 
 typedef int (*M68kRenderIRPreparedSink)(M68kRenderIRPreview *preview, void *user);
@@ -142,6 +161,8 @@ typedef struct M68kAcceptedInstructionDefinition {
 
 /* Unsupported source transformations refuse extraction; the caller retains
  * the full-analysis path. These routines never discover control flow. */
+int m68k_render_instruction_definition_text_alloc(const uint8_t *source, uint32_t source_size,
+  const M68kAcceptedInstructionDefinition *definition, const char *lexical_scope, char **out_text);
 int m68k_render_instruction_definition_extract(const M68kDecodeSectionIR *section,
   const M68kRenderPlannedInstruction *planned, M68kAcceptedInstructionDefinition *definition);
 int m68k_render_instruction_definition_materialize(const M68kDecodeSectionIR *section,
@@ -286,8 +307,34 @@ typedef struct M68kAcceptedBaseLayoutEmission {
   uint8_t has_app_sizeof_value;
 } M68kAcceptedBaseLayoutEmission;
 
+int m68k_render_base_layout_definition_json_alloc(const M68kAcceptedBaseLayoutEmission *, char **);
 int m68k_render_ir_emit_accepted_base_layout(M68kRenderIRPreview *preview,
   const M68kAcceptedBaseLayoutEmission *decision);
+
+/* Review-only flat source consumer. Every byte belongs to one admitted unit;
+ * all arrays are named current definitions and borrowed only during emission. */
+typedef struct M68kAcceptedSourceUnit {
+  uint32_t source_offset, source_size;
+  uint8_t kind;
+  const M68kAnalysisStructuredDataItem *owner;
+  const char *comment;
+} M68kAcceptedSourceUnit;
+typedef struct M68kAcceptedSourceProgram {
+  M68kAcceptedSourceGlobals globals;
+  const M68kAcceptedInstructionDefinition *instructions;
+  size_t instruction_count;
+  const M68kAcceptedSourceUnit *units;
+  size_t unit_count;
+  const M68kAcceptedBaseLayoutEmission *base_layout;
+  const M68kAbsoluteAddressRangeIR *absolute_ranges;
+  size_t absolute_range_count;
+  const M68kPlatformSemanticUseIR *semantic_uses;
+  size_t semantic_use_count;
+  const M68kTargetOsCompatibilitySummary *os_summary;
+} M68kAcceptedSourceProgram;
+int m68k_render_ir_preview_emit_source_definitions(const M68kObject *object,
+  const M68kAnalysisPolicy *policy, const M68kFactIR *facts,
+  const M68kAcceptedSourceProgram *program, M68kRenderIRPreview *preview);
 
 /* Apply the same lexical spelling as the primary renderer; out needs strlen(text)+1. */
 void m68k_render_ir_scoped_spelling(const char *scope, const char *text, char *out);

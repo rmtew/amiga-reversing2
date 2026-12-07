@@ -2,8 +2,9 @@
 
 The v1 seam persists code/fact admission, not text, bytes or a native cache.
 Inspect reads those definitions and decodes only a queried instruction. Export
-still uses the explicit broad typed/source-analysis fallback and existing emitter.
-Git supplies durable edit history; checkpoint files are complete current values.
+here still uses the explicit broad typed/source-analysis fallback. The separate
+review-only source_definition_records consumer accepts complete captured source
+definitions and uses the same emitter without analysis. Git supplies durable edit history; checkpoint files are complete current values.
 """
 
 from __future__ import annotations
@@ -424,7 +425,14 @@ def open_artifact(
 
 
 def migrate(
-    original, policy, *, member, source_revision, load_address, entry_address=0
+    original,
+    policy,
+    *,
+    member,
+    source_revision,
+    load_address,
+    entry_address=0,
+    capture_source_definitions=False,
 ):
     raw = Path(original).read_bytes()
     document = seal(
@@ -453,8 +461,25 @@ def migrate(
             },
         }
     )
-    artifact, defs, elapsed = open_artifact(document, original, capture=True)
-    return seal({**document, "definitions": defs}), artifact, elapsed
+    artifact, captured, elapsed = open_artifact(
+        document,
+        original,
+        capture=True,
+        capture_source_selections=capture_source_definitions,
+    )
+    definitions = {k: captured[k] for k in document["definitions"]}
+    document = seal({**document, "definitions": definitions})
+    if capture_source_definitions:
+        from amiga_reversing.tools.source_definition_records import (
+            capture_source_definitions as capture,
+        )
+
+        try:
+            document = capture(document, artifact, captured)
+        except BaseException:
+            artifact.close()
+            raise
+    return document, artifact, elapsed
 
 
 class DefinitionView:
@@ -531,6 +556,14 @@ class DefinitionView:
         if any(k.startswith(("AMIGA_REVERSING_", "M68K_")) for k in os.environ):
             raise ValueError("prototype requires default source-analysis settings")
 
+    def _decode_instruction(self, span):
+        from amiga_reversing.disasm.app_access_audit import decode_retained_instructions
+
+        return decode_retained_instructions(
+            [self._raw[span["offset"] : span["offset"] + span["size"]]],
+            project_root=ROOT,
+        )[0]
+
     def query(self, offset, *, expected_revision=None):
         if type(offset) is not int or not 0 <= offset < len(self._raw):
             raise ValueError("source offset outside authenticated member")
@@ -543,16 +576,10 @@ class DefinitionView:
             span = None
         evidence = None
         if span:
-            from amiga_reversing.disasm.app_access_audit import (
-                AuditIncomplete,
-                decode_retained_instructions,
-            )
+            from amiga_reversing.disasm.app_access_audit import AuditIncomplete
 
             try:
-                evidence = decode_retained_instructions(
-                    [self._raw[span["offset"] : span["offset"] + span["size"]]],
-                    project_root=ROOT,
-                )[0]
+                evidence = self._decode_instruction(span)
             except AuditIncomplete as exc:
                 self._fresh(expected_revision)
                 raise ValueError(

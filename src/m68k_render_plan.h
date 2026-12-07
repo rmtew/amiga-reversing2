@@ -195,6 +195,8 @@ typedef struct M68kRenderPlanRow {
 typedef int (*M68kRenderTransientRowSink)(const M68kRenderPlanRow *row, void *user);
 
 typedef struct M68kRenderPlan {
+  /* Opt-in admission capture: named base slots/groups/defaults, never rows. */
+  char *accepted_base_layout_json;
   M68kRenderPlanRow *rows;
   /* Append operations own this arena.  A published plan owns only arena. */
   Arena *builder_arena;
@@ -251,6 +253,7 @@ typedef struct M68kRenderPlanRowBuilder {
 typedef int (*M68kRenderPlanLineVisitor)(const M68kRenderPlanRow *row, uint32_t subline, uint32_t line,
   const char *line_start, size_t line_length, void *user);
 
+int m68k_render_plan_set_base_layout_definition(M68kRenderPlan *plan, const char *json);
 void m68k_render_plan_init(M68kRenderPlan *plan);
 void m68k_render_plan_destroy(M68kRenderPlan *plan);
 void m68k_render_plan_move(M68kRenderPlan *dest, M68kRenderPlan *src);

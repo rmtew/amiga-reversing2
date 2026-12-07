@@ -1,6 +1,7 @@
 #include "m68k_c_unit_test.h"
 #include "m68k_render_ir.h"
 #include "m68k_ir_codec.h"
+#include <stdlib.h>
 
 /* These call the consumption side with no object, lookup, policy, fact IR,
  * source analysis, or discovery artifact. The ordinary renderer calls the
@@ -446,8 +447,67 @@ static int test_instruction_definition_derives_noncanonical_payload_from_source(
   return 0;
 }
 
+
+static int test_global_definitions_import_without_analysis_and_preserve_asset_dependencies(void) {
+  uint32_t extents[] = {32};
+  M68kRenderPlannedExpression expression = {0};
+  expression.kind = M68K_RENDER_PLANNED_EXPRESSION_DATA_POINTER;
+  expression.outcome = M68K_RENDER_PLANNED_EXPRESSION_SYMBOLIC;
+  expression.source_offset = 4; expression.has_target = 1; expression.target_offset = 16;
+  expression.pointer_width = 4; expression.requires_declaration = 1;
+  strcpy(expression.expression, "sample"); strcpy(expression.target_symbol, "sample");
+  M68kRenderPlannedDeclaration declaration = {0};
+  declaration.kind = M68K_RENDER_PLANNED_DECLARATION_LABEL;
+  declaration.has_source_target = 1; declaration.offset = 16;
+  strcpy(declaration.name, "sample");
+  M68kRenderPlannedLabel label = {0}; label.source_offset = 16; strcpy(label.name, "sample");
+  M68kAcceptedSourceGlobals globals = {&expression, 1, &declaration, 1, &label, 1, NULL, 0};
+  M68kRenderPlan plan; m68k_render_plan_init(&plan);
+  M68K_C_ASSERT_INT(0, m68k_render_global_definitions_import(&globals, extents, 1, &plan));
+  M68K_C_ASSERT_U32(1, plan.expression_count);
+  M68K_C_ASSERT_U32(1, plan.declaration_count);
+  M68K_C_ASSERT_U32(1, plan.label_count);
+  M68K_C_ASSERT_U32(0, plan.row_count);
+  M68K_C_ASSERT_STR("sample", plan.expressions[0].target_symbol);
+  char *json = NULL;
+  M68K_C_ASSERT_INT(0, m68k_render_global_definitions_json_alloc(&plan, &json));
+  M68K_C_ASSERT(strstr(json, "target_offset") != NULL);
+  M68K_C_ASSERT(strstr(json, "address_value_id") == NULL);
+  M68K_C_ASSERT(strstr(json, "source_bytes") == NULL);
+  M68K_C_ASSERT(strstr(json, "rows") == NULL);
+  free(json); m68k_render_plan_destroy(&plan);
+  return 0;
+}
+
+static int test_global_definitions_import_refuses_stale_graph_bounds_and_collisions_atomically(void) {
+  uint32_t extents[] = {32};
+  M68kRenderPlannedExpression e = {0};
+  e.kind = M68K_RENDER_PLANNED_EXPRESSION_DATA_POINTER;
+  e.outcome = M68K_RENDER_PLANNED_EXPRESSION_SYMBOLIC;
+  M68kAcceptedSourceGlobals globals = {&e, 1, NULL, 0, NULL, 0, NULL, 0};
+  M68kRenderPlan plan; m68k_render_plan_init(&plan);
+  e.source_offset = 33;
+  M68K_C_ASSERT_INT(-1, m68k_render_global_definitions_import(&globals, extents, 1, &plan));
+  M68K_C_ASSERT_U32(0, plan.expression_count);
+  e.source_offset = 0; e.address_value_id = 4;
+  M68K_C_ASSERT_INT(-1, m68k_render_global_definitions_import(&globals, extents, 1, &plan));
+  e.address_value_id = 0; memset(e.expression, 'x', sizeof(e.expression));
+  M68K_C_ASSERT_INT(-1, m68k_render_global_definitions_import(&globals, extents, 1, &plan));
+  memset(e.expression, 0, sizeof(e.expression));
+  M68kRenderPlannedLabel labels[2] = {0};
+  strcpy(labels[0].name, "first"); strcpy(labels[1].name, "different");
+  globals.labels = labels; globals.label_count = 2;
+  M68K_C_ASSERT_INT(-1, m68k_render_global_definitions_import(&globals, extents, 1, &plan));
+  M68K_C_ASSERT_U32(0, plan.expression_count);
+  M68K_C_ASSERT_U32(0, plan.label_count);
+  m68k_render_plan_destroy(&plan);
+  return 0;
+}
+
 int m68k_c_render_decision_tests(void) {
   static const M68kCTestCase cases[] = {
+    {"global_definitions_import_without_analysis_and_preserve_asset_dependencies", test_global_definitions_import_without_analysis_and_preserve_asset_dependencies},
+    {"global_definitions_import_refuses_stale_graph_bounds_and_collisions_atomically", test_global_definitions_import_refuses_stale_graph_bounds_and_collisions_atomically},
     {"instruction_definition_derives_noncanonical_payload_from_source", test_instruction_definition_derives_noncanonical_payload_from_source},
     {"accepted_copper_command_uses_explicit_value_and_notes", test_accepted_copper_command_uses_explicit_value_and_notes},
     {"accepted_copper_command_refuses_wrong_source_or_binding", test_accepted_copper_command_refuses_wrong_source_or_binding},

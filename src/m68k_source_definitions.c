@@ -6,6 +6,7 @@
 #include "m68k_instruction_spec.h"
 
 #include <string.h>
+#include <stdlib.h>
 
 static void extract_decoration(M68kAcceptedOperandDecoration *out, const M68kOperandIR *operand) {
   memset(out, 0, sizeof(*out));
@@ -255,6 +256,21 @@ static int owner_json(JsonBuilder *json, const M68kAnalysisStructuredDataItem *o
   return json_builder_append(json, "}");
 }
 
+int m68k_render_source_owner_definitions_equal(const M68kAnalysisStructuredDataItem *left,
+    const M68kAnalysisStructuredDataItem *right) {
+  if (!left || !right) return 0;
+  JsonBuilder a = {0}, b = {0};
+  int same = 0;
+  if (!json_builder_create(&a) && !json_builder_create(&b) &&
+      !owner_json(&a, left) && !owner_json(&b, right)) {
+    char *x = json_builder_build(&a), *y = json_builder_build(&b);
+    same = x && y && !strcmp(x, y);
+    free(x); free(y);
+  }
+  json_builder_destroy(&a); json_builder_destroy(&b);
+  return same;
+}
+
 static int relocation_json(JsonBuilder *json, const M68kFact *fact) {
   if (json_builder_appendf(json, "{\"kind\":%u", fact->kind)) return -1;
   DEF_U(fact, confidence); DEF_U(fact, section_index); DEF_U(fact, offset); DEF_U(fact, reason);
@@ -310,4 +326,261 @@ int m68k_render_source_selection_json_alloc(const M68kRenderSourceSelection *sel
 failed:
   json_builder_destroy(json);
   return -1;
+}
+
+/* Current, source-visible global decisions. Solver graph IDs deliberately do
+ * not cross this boundary: physical source/target coordinates and expression
+ * domains do. Rows and decoded numeric payloads are not definitions. */
+int m68k_render_global_definitions_json_alloc(const M68kRenderPlan *plan, char **out_json) {
+  if (!out_json) return -1;
+  *out_json = NULL;
+  if (!plan) return -1;
+  JsonBuilder builder = {0};
+  JsonBuilder *json = &builder;
+  if (json_builder_create(json) || json_builder_append(json,
+      "{\"schema\":\"accepted-source-globals-v1\",\"expressions\":[")) goto failed;
+  for (size_t i = 0; i < plan->expression_count; ++i) {
+    const M68kRenderPlannedExpression *e = &plan->expressions[i];
+    if ((i && json_builder_append(json, ",")) || json_builder_appendf(json,
+        "{\"kind\":%u", e->kind)) goto failed;
+    if (number(json, "source_section_index", e->source_section_index) ||
+        number(json, "source_offset", e->source_offset) ||
+        number(json, "operand_index", e->operand_index) ||
+        number(json, "outcome", e->outcome) ||
+        number(json, "has_target", e->has_target) ||
+        number(json, "has_base_target", e->has_base_target) ||
+        number(json, "has_base_addend", e->has_base_addend) ||
+        number(json, "requires_declaration", e->requires_declaration) ||
+        number(json, "has_relative_key", e->has_relative_key) ||
+        number(json, "pointer_address_domain", e->pointer_address_domain) ||
+        number(json, "pointer_width", e->pointer_width) ||
+        number(json, "pointer_value_part", e->pointer_value_part) ||
+        signed_number(json, "addend", e->addend) ||
+        text_field(json, "expression", e->expression, strlen(e->expression)) ||
+        text_field(json, "reason", e->reason, strlen(e->reason))) goto failed;
+    if (e->has_target && (number(json, "target_section_index", e->target_section_index) ||
+        number(json, "target_offset", e->target_offset) ||
+        number(json, "logical_address", e->logical_address) ||
+        text_field(json, "target_symbol", e->target_symbol, strlen(e->target_symbol)))) goto failed;
+    if (e->has_base_target && (number(json, "base_section_index", e->base_section_index) ||
+        number(json, "base_offset", e->base_offset) ||
+        text_field(json, "base_symbol", e->base_symbol, strlen(e->base_symbol)))) goto failed;
+    if (json_builder_append(json, "}")) goto failed;
+  }
+  if (json_builder_append(json, "],\"declarations\":[")) goto failed;
+  for (size_t i = 0; i < plan->declaration_count; ++i) {
+    const M68kRenderPlannedDeclaration *d = &plan->declarations[i];
+    if ((i && json_builder_append(json, ",")) || json_builder_appendf(json,
+        "{\"kind\":%u", d->kind)) goto failed;
+    if (number(json, "section_index", d->section_index) || number(json, "offset", d->offset) ||
+        number(json, "logical_address", d->logical_address) ||
+        number(json, "runtime_address", d->runtime_address) ||
+        number(json, "has_source_target", d->has_source_target) ||
+        number(json, "has_runtime_target", d->has_runtime_target) ||
+        number(json, "emits_header_text", d->emits_header_text) ||
+        number(json, "layout_region_index_plus_one", d->layout_region_index_plus_one) ||
+        text_field(json, "name", d->name, strlen(d->name)) ||
+        text_field(json, "expression", d->expression, strlen(d->expression)) ||
+        json_builder_append(json, "}")) goto failed;
+  }
+  if (json_builder_append(json, "],\"labels\":[")) goto failed;
+  for (size_t i = 0; i < plan->label_count; ++i) {
+    const M68kRenderPlannedLabel *l = &plan->labels[i];
+    if ((i && json_builder_append(json, ",")) || json_builder_append(json, "{")) goto failed;
+    /* The leading field is explicit even when section zero. */
+    if (json_builder_appendf(json, "\"source_section_index\":%u", l->source_section_index) ||
+        number(json, "source_offset", l->source_offset) ||
+        number(json, "runtime_address", l->runtime_address) ||
+        number(json, "has_runtime_address", l->has_runtime_address) ||
+        number(json, "has_storage_label", l->has_storage_label) ||
+        number(json, "name_is_generated", l->name_is_generated) ||
+        text_field(json, "name", l->name, strlen(l->name)) ||
+        text_field(json, "storage_name", l->storage_name, strlen(l->storage_name)) ||
+        json_builder_append(json, "}")) goto failed;
+  }
+  if (json_builder_append(json, "],\"runtime_aliases\":[")) goto failed;
+  for (size_t i = 0; i < plan->runtime_alias_count; ++i) {
+    const M68kRenderPlannedRuntimeAlias *a = &plan->runtime_aliases[i];
+    if ((i && json_builder_append(json, ",")) || json_builder_appendf(json,
+        "{\"source_section_index\":%u", a->source_section_index) ||
+        number(json, "source_offset", a->source_offset) ||
+        number(json, "runtime_address", a->runtime_address) ||
+        text_field(json, "name", a->name, strlen(a->name)) || json_builder_append(json, "}")) goto failed;
+  }
+  if (json_builder_append(json, "]}")) goto failed;
+  *out_json = json_builder_build(json);
+  json_builder_destroy(json);
+  return *out_json ? 0 : -1;
+failed:
+  json_builder_destroy(json);
+  return -1;
+}
+
+static int source_position_valid(const uint32_t *extents, size_t count, uint32_t section, uint32_t offset) {
+  return extents && section < count && offset <= extents[section];
+}
+static int definition_name_valid(const char *value, size_t capacity) {
+  return memchr(value, 0, capacity) != NULL;
+}
+int m68k_render_global_definitions_import(const M68kAcceptedSourceGlobals *d,
+    const uint32_t *extents, size_t section_count, M68kRenderPlan *out) {
+  if (!d || !out || out->row_count || out->expression_count || out->declaration_count ||
+      out->instruction_count || out->label_count || out->runtime_alias_count || out->finalized ||
+      (d->expression_count && !d->expressions) || (d->declaration_count && !d->declarations) ||
+      (d->label_count && !d->labels) || (d->runtime_alias_count && !d->runtime_aliases)) return -1;
+  M68kRenderPlan plan;
+  m68k_render_plan_init(&plan);
+  for (size_t i = 0; i < d->expression_count; ++i) {
+    const M68kRenderPlannedExpression *e = d->expressions + i;
+    if (!source_position_valid(extents, section_count, e->source_section_index, e->source_offset) ||
+        e->kind < M68K_RENDER_PLANNED_EXPRESSION_INSTRUCTION_OPERAND ||
+        e->kind > M68K_RENDER_PLANNED_EXPRESSION_EQUATE ||
+        e->outcome < M68K_RENDER_PLANNED_EXPRESSION_SYMBOLIC ||
+        e->outcome > M68K_RENDER_PLANNED_EXPRESSION_INVALID ||
+        e->has_address_value || e->has_address_expression || e->address_value_id ||
+        e->address_expression_id || e->address_value_section_index || e->address_expression_section_index ||
+        !definition_name_valid(e->expression, sizeof(e->expression)) ||
+        !definition_name_valid(e->target_symbol, sizeof(e->target_symbol)) ||
+        !definition_name_valid(e->base_symbol, sizeof(e->base_symbol)) ||
+        !definition_name_valid(e->reason, sizeof(e->reason)) ||
+        (e->has_target && !source_position_valid(extents, section_count, e->target_section_index, e->target_offset)) ||
+        (e->has_base_target && !source_position_valid(extents, section_count, e->base_section_index, e->base_offset)) ||
+        m68k_render_plan_append_expression(&plan, e)) goto failed;
+  }
+  for (size_t i = 0; i < d->declaration_count; ++i) {
+    const M68kRenderPlannedDeclaration *v = d->declarations + i;
+    if (v->kind < M68K_RENDER_PLANNED_DECLARATION_LABEL || v->kind > M68K_RENDER_PLANNED_DECLARATION_INCLUDE ||
+        !definition_name_valid(v->name, sizeof(v->name)) || !definition_name_valid(v->expression, sizeof(v->expression)) ||
+        (v->has_source_target && !source_position_valid(extents, section_count, v->section_index, v->offset)) ||
+        m68k_render_plan_append_declaration(&plan, v)) goto failed;
+  }
+  for (size_t i = 0; i < d->label_count; ++i) {
+    const M68kRenderPlannedLabel *v = d->labels + i;
+    if (!source_position_valid(extents, section_count, v->source_section_index, v->source_offset) ||
+        !definition_name_valid(v->name, sizeof(v->name)) || !definition_name_valid(v->storage_name, sizeof(v->storage_name)) ||
+        !v->name[0] || m68k_render_plan_append_label(&plan, v)) goto failed;
+  }
+  for (size_t i = 0; i < d->runtime_alias_count; ++i) {
+    const M68kRenderPlannedRuntimeAlias *v = d->runtime_aliases + i;
+    if (!source_position_valid(extents, section_count, v->source_section_index, v->source_offset) ||
+        !definition_name_valid(v->name, sizeof(v->name)) || !v->name[0] ||
+        m68k_render_plan_append_runtime_alias(&plan, v)) goto failed;
+  }
+  m68k_render_plan_move(out, &plan);
+  return 0;
+failed:
+  m68k_render_plan_destroy(&plan);
+  return -1;
+}
+
+/* A row query is a consumer, not an analysis-artifact open. Only the requested
+ * instruction is decoded and checked against its accepted width/bindings. */
+int m68k_render_instruction_definition_text_alloc(const uint8_t *source, uint32_t source_size,
+    const M68kAcceptedInstructionDefinition *definition, const char *lexical_scope, char **out_text) {
+  if (!out_text) return -1;
+  *out_text = NULL;
+  if (!source || !definition || !lexical_scope || strlen(lexical_scope) >= 64) return -1;
+  M68kDecodeSectionIR section = {0};
+  section.section_index = definition->source_section_index;
+  section.data = source; section.size = source_size;
+  M68kRenderPlannedInstruction instruction;
+  if (!m68k_render_instruction_definition_materialize(&section, definition, &instruction)) return -1;
+  M68kRenderIRPreview preview;
+  m68k_render_ir_preview_init(&preview);
+  preview.collect_asm_source_text = 1;
+  strcpy(preview.asm_lexical_scope, lexical_scope);
+  M68kAcceptedInstructionEmission decision = {&instruction, 0, NULL};
+  M68kRenderPlanRow *row = NULL;
+  int status = -1;
+  if (!m68k_render_plan_row_builder_begin(&preview.asm_source_row_builder, &preview.asm_source_rows,
+      M68K_RENDER_PLAN_ROW_INSTRUCTION, definition->source_section_index) &&
+      m68k_render_ir_emit_accepted_instruction(&preview, &section, &decision, NULL) &&
+      !m68k_render_plan_row_builder_commit(&preview.asm_source_row_builder, &row) && row && row->text) {
+    size_t length = strlen(row->text);
+    *out_text = malloc(length + 1);
+    if (*out_text) {memcpy(*out_text, row->text, length + 1); status = 0;}
+  }
+  m68k_render_ir_preview_destroy(&preview);
+  return status;
+}
+
+int m68k_render_base_layout_definition_json_alloc(const M68kAcceptedBaseLayoutEmission *d, char **out_json) {
+  if (!out_json) return -1;
+  *out_json = NULL;
+  if (!d || (d->slot_count && !d->slots) || (d->group_count && !d->groups)) return -1;
+  JsonBuilder b = {0};
+  if (json_builder_create(&b) || json_builder_appendf(&b,
+      "{\"base_offset\":%d,\"app_sizeof_value\":%d,\"has_resident_context\":%u,\"has_app_sizeof_value\":%u,\"slots\":[",
+      d->base_offset, d->app_sizeof_value, d->has_resident_context, d->has_app_sizeof_value)) goto failed;
+  for (size_t i = 0; i < d->slot_count; ++i) {
+    const M68kBaseLayoutSlot *s = d->slots + i;
+    if ((i && json_builder_append(&b, ",")) || json_builder_appendf(&b,
+        "{\"displacement\":%d,\"size\":%d,\"alias_of_displacement\":%d,\"alias\":%u,\"has_alias_of\":%u,"
+        "\"has_source\":%u,\"value_kind\":%u,\"source_kind\":%u,\"layout_kind\":%u,\"base_kind\":%u,\"storage_kind\":%u,"
+        "\"source_section_index\":%llu,\"source_offset\":%u",
+        s->displacement, s->size, s->alias_of_displacement, s->alias, s->has_alias_of, s->has_source,
+        s->value_kind, s->source_kind, s->layout_kind, s->base_kind, s->storage_kind,
+        (unsigned long long)s->source_section_index, s->source_offset)) goto failed;
+    const char *names[] = {"layout_name", "base_symbol", "sizeof_symbol", "name", "owner_struct_name", "alias_of_name"};
+    const char *values[] = {s->layout_name,s->base_symbol,s->sizeof_symbol,s->name,s->owner_struct_name,s->alias_of_name};
+    for (size_t j = 0; j < 6; ++j) if (text_field(&b, names[j], values[j], strlen(values[j]))) goto failed;
+    if (json_builder_append(&b, "}")) goto failed;
+  }
+  if (json_builder_append(&b, "],\"groups\":[")) goto failed;
+  for (size_t i = 0; i < d->group_count; ++i) {
+    const M68kBaseLayoutGroup *g = d->groups + i;
+    if ((i && json_builder_append(&b, ",")) || json_builder_appendf(&b,
+        "{\"start_index\":%llu,\"end_index\":%llu,\"base_offset\":%d,\"sizeof_value\":%d,\"layout_kind\":%u,\"uses_lib_size\":%u",
+        (unsigned long long)g->start_index, (unsigned long long)g->end_index, g->base_offset, g->sizeof_value, g->layout_kind, g->uses_lib_size) ||
+        text_field(&b,"sizeof_symbol",g->sizeof_symbol,strlen(g->sizeof_symbol)) || json_builder_append(&b,"}")) goto failed;
+  }
+  if (json_builder_append(&b,"]}")) goto failed;
+  *out_json=json_builder_build(&b);json_builder_destroy(&b);return *out_json ? 0 : -1;
+failed:json_builder_destroy(&b);return -1;
+}
+
+int m68k_render_source_presentation_json_alloc(const M68kRenderPlan *plan,
+    const M68kSourceAnalysisIR *analysis, uint8_t backend, char **out_json) {
+  if (!out_json) return -1;
+  *out_json = NULL;
+  if (!plan || !plan->accepted_base_layout_json || !analysis || analysis->section_count != 1) return -1;
+  M68kTargetPlatformSummary summary;
+  if (m68k_target_platform_summary_build(analysis, backend, &summary) ||
+      summary.os_compatibility.status != M68K_TARGET_OS_COMPATIBILITY_NO_OS_CALLS ||
+      summary.os_compatibility.call_count) return -1;
+  JsonBuilder b = {0};
+  if (json_builder_create(&b) || json_builder_append(&b,
+      "{\"schema\":\"accepted-source-presentation-v1\",\"base_layout\":") ||
+      json_builder_append(&b, plan->accepted_base_layout_json) ||
+      json_builder_append(&b, ",\"os_summary\":{\"status\":0,\"call_count\":0},\"absolute_ranges\":[")) goto failed;
+  for (size_t i=0; i<analysis->absolute_address_range_count; ++i) {
+    const M68kAbsoluteAddressRangeIR *r=analysis->absolute_address_ranges+i;
+    if ((i && json_builder_append(&b,",")) || json_builder_appendf(&b,
+        "{\"start_address\":%u,\"range_size\":%u,\"source_section_index\":%u,\"source_offset\":%u,"
+        "\"observation_count\":%u,\"read_count\":%u,\"write_count\":%u,\"access_count\":%u,"
+        "\"owner_kind\":%u,\"status\":%u,\"access_kind\":%u",
+        r->start_address,r->range_size,r->source_section_index,r->source_offset,r->observation_count,
+        r->read_count,r->write_count,r->access_count,r->owner_kind,r->status,r->access_kind) ||
+        (r->symbol_name && text_field(&b,"symbol_name",r->symbol_name,strlen(r->symbol_name))) ||
+        json_builder_append(&b,"}")) goto failed;
+  }
+  if (json_builder_append(&b,"],\"semantic_uses\":[")) goto failed;
+  const M68kSectionAnalysisIR *section=analysis->sections;
+  for (size_t i=0;i<section->platform_semantic_use_count;++i) {
+    const M68kPlatformSemanticUseIR *u=section->platform_semantic_uses+i;
+    if ((i && json_builder_append(&b,",")) || json_builder_appendf(&b,
+        "{\"offset\":%u,\"size\":%u,\"operand_index\":%u,\"target_section_index\":%u,\"target_offset\":%u,"
+        "\"secondary_target_section_index\":%u,\"secondary_target_offset\":%u,\"runtime_address\":%u,\"role_flags\":%u,"
+        "\"kind\":%u,\"source_pattern_id\":%u,\"confidence\":%u,\"has_target\":%u,\"has_secondary_target\":%u,"
+        "\"has_operand_expr\":%u,\"has_runtime_address\":%u,\"runtime_address_part\":%u",
+        u->offset,u->size,u->operand_index,u->target_section_index,u->target_offset,u->secondary_target_section_index,
+        u->secondary_target_offset,u->runtime_address,u->role_flags,u->kind,u->source_pattern_id,u->confidence,
+        u->has_target,u->has_secondary_target,u->has_operand_expr,u->has_runtime_address,u->runtime_address_part) ||
+        (u->note_text && text_field(&b,"note_text",u->note_text,strlen(u->note_text))) ||
+        (u->operand_expr && text_field(&b,"operand_expr",u->operand_expr,strlen(u->operand_expr))) ||
+        json_builder_append(&b,"}")) goto failed;
+  }
+  if (json_builder_append(&b,"]}")) goto failed;
+  *out_json=json_builder_build(&b);json_builder_destroy(&b);return *out_json ? 0 : -1;
+failed:json_builder_destroy(&b);return -1;
 }

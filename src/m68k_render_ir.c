@@ -659,6 +659,11 @@ static int assemble_asm_source_plan_regions(M68kRenderIRPreview *preview, const 
   if (preview->asm_source_row_builder.active) cancel_asm_source_plan_row(preview);
   if (preview->asm_source_rows.total_bytes != (size_t)preview->asm_source_bytes) return 0;
   m68k_render_plan_init(&final_plan);
+  if (preview->asm_source_plan.accepted_base_layout_json &&
+      m68k_render_plan_set_base_layout_definition(&final_plan, preview->asm_source_plan.accepted_base_layout_json)) {
+    m68k_render_plan_destroy(&final_plan); return 0;
+  }
+
   for (row_index = 0U; row_index < preview->asm_source_plan.expression_count; ++row_index) {
     if (m68k_render_plan_append_expression(&final_plan,
         &preview->asm_source_plan.expressions[row_index]) != 0) {
@@ -2485,18 +2490,11 @@ static int render_asm_os_compatibility_requirement_groups(char *text, size_t tex
   return 0;
 }
 
-static int render_asm_os_compatibility_summary_row(M68kRenderIRPreview *preview,
-    const M68kSourceAnalysisIR *source_analysis, uint8_t platform_backend_kind) {
-  M68kTargetPlatformSummary summary;
-  const M68kTargetOsCompatibilitySummary *os_summary;
+static int render_asm_accepted_os_compatibility_summary_row(M68kRenderIRPreview *preview,
+    const M68kTargetOsCompatibilitySummary *os_summary, uint8_t platform_backend_kind) {
   char text[8192];
   size_t text_size = 0U;
-  if (preview == NULL || source_analysis == NULL ||
-      platform_backend_kind != M68K_PLATFORM_BACKEND_AMIGA_HUNK) {
-    return 0;
-  }
-  if (m68k_target_platform_summary_build(source_analysis, platform_backend_kind, &summary) != 0) return -1;
-  os_summary = &summary.os_compatibility;
+  if (!preview || !os_summary || platform_backend_kind != M68K_PLATFORM_BACKEND_AMIGA_HUNK) return 0;
   if (append_summary_text(text, sizeof(text), &text_size,
       os_summary->status == M68K_TARGET_OS_COMPATIBILITY_OBSERVED
         ? "; AmigaOS compatibility, inferred from recovered OS calls\n"
@@ -2558,6 +2556,14 @@ static int render_asm_os_compatibility_summary_row(M68kRenderIRPreview *preview,
   if (text_size > (size_t)UINT32_MAX - (size_t)preview->asm_source_bytes) return -1;
   preview->asm_source_bytes += (uint32_t)text_size;
   return 0;
+}
+
+static int render_asm_os_compatibility_summary_row(M68kRenderIRPreview *preview,
+    const M68kSourceAnalysisIR *source_analysis, uint8_t platform_backend_kind) {
+  M68kTargetPlatformSummary summary;
+  if (!preview || !source_analysis || platform_backend_kind != M68K_PLATFORM_BACKEND_AMIGA_HUNK) return 0;
+  if (m68k_target_platform_summary_build(source_analysis, platform_backend_kind, &summary)) return -1;
+  return render_asm_accepted_os_compatibility_summary_row(preview, &summary.os_compatibility, platform_backend_kind);
 }
 
 void render_asm_org(M68kRenderIRPreview *preview, uint32_t logical_address) {
@@ -7853,9 +7859,9 @@ static void render_lookup_mark_code_interior_operand_anchor_labels(M68kRenderLoo
   }
 }
 
-int m68k_render_lookup_build(M68kRenderLookup *lookup, const M68kObject *object, const M68kDecodeIR *decode,
+static int render_lookup_build_mode(M68kRenderLookup *lookup, const M68kObject *object, const M68kDecodeIR *decode,
     const M68kFactIR *facts, const M68kAnalysisPolicy *policy, uint8_t **accepted_start,
-    const M68kAnalysisLabelPoint *analysis_labels, size_t analysis_label_count) {
+    const M68kAnalysisLabelPoint *analysis_labels, size_t analysis_label_count, int definitions_only) {
   size_t section_index;
   size_t fact_index;
   size_t analysis_label_index;
@@ -8121,7 +8127,7 @@ int m68k_render_lookup_build(M68kRenderLookup *lookup, const M68kObject *object,
         /* Source labels are planned only for a concrete operand which the
          * renderer will emit symbolically.  Runtime facts describing values
          * held in registers, slots, or memory never create source labels. */
-        if (runtime_address_ref_operand_can_render_materialized_label(lookup, decode, fact)) {
+        if (!definitions_only && runtime_address_ref_operand_can_render_materialized_label(lookup, decode, fact)) {
           render_lookup_mark_label_statement_ref(lookup, fact->target_section_index, fact->target_offset);
         }
       }
@@ -8161,14 +8167,22 @@ int m68k_render_lookup_build(M68kRenderLookup *lookup, const M68kObject *object,
       }
     }
   }
-  render_lookup_mark_code_interior_operand_anchor_labels(lookup, decode, accepted_start);
+  if (!definitions_only) {
+    render_lookup_mark_code_interior_operand_anchor_labels(lookup, decode, accepted_start);
+    if (render_lookup_add_pc_relative_xrefs(lookup, decode, accepted_start) != 0) goto oom;
+  }
   render_lookup_build_block_start_before_maps(lookup);
-  if (render_lookup_add_pc_relative_xrefs(lookup, decode, accepted_start) != 0) goto oom;
   lookup->build_complete = 1U;
   return 0;
 oom:
   m68k_render_lookup_destroy(lookup);
   return -1;
+}
+
+int m68k_render_lookup_build(M68kRenderLookup *lookup, const M68kObject *object, const M68kDecodeIR *decode,
+    const M68kFactIR *facts, const M68kAnalysisPolicy *policy, uint8_t **accepted_start,
+    const M68kAnalysisLabelPoint *labels, size_t label_count) {
+  return render_lookup_build_mode(lookup, object, decode, facts, policy, accepted_start, labels, label_count, 0);
 }
 
 int lookup_has_label(const M68kRenderLookup *lookup, size_t section_index, uint32_t offset) {
@@ -10484,6 +10498,13 @@ void render_asm_base_layout_rs(M68kRenderIRPreview *preview, const M68kRenderLoo
   }
   M68kAcceptedBaseLayoutEmission decision = {slots, slot_count, layouts, layout_count, base_offset,
     app_sizeof_value, (uint8_t)has_resident_context, (uint8_t)has_app_sizeof_value};
+  if (preview->source_selection_sink) {
+    char *definition = NULL;
+    if (m68k_render_base_layout_definition_json_alloc(&decision, &definition) ||
+        m68k_render_plan_set_base_layout_definition(&preview->asm_source_plan, definition))
+      preview->asm_source_allocation_failed = 1;
+    free(definition);
+  }
   if (!m68k_render_ir_emit_accepted_base_layout(preview, &decision))
     preview->asm_source_allocation_failed = 1U;
 cleanup:
@@ -13043,10 +13064,12 @@ static int prepare_layout_bootstrap(M68kRenderIRPreview *preview,M68kRenderLooku
   return 0;
 }
 
-int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDecodeIR *decode,
+static int render_preview_emit_prepared_mode(const M68kObject *object, const M68kDecodeIR *decode,
     M68kRenderLookup *lookup, const M68kAnalysisPolicy *policy, uint8_t **accepted_start,
     uint8_t **accepted_bytes, int render_text_preview, int render_asm_source, int collect_asm_source_text,
-    int emit_asm_source_text, M68kRenderIRPreview *out_preview, const M68kSourceAnalysisIR *source_analysis) {
+    int emit_asm_source_text, M68kRenderIRPreview *out_preview, const M68kSourceAnalysisIR *source_analysis,
+    const M68kAcceptedSourceProgram *program) {
+  size_t unit_index = 0U;
   size_t section_index;
   clock_t phase_start;
   clock_t phase_end;
@@ -13074,6 +13097,7 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
   out_preview->collect_asm_source_hash = out_preview->collect_asm_source_text;
   phase_start = clock();
   if (render_asm_source) {
+    if (!program) {
     /* Semantic planning owns the complete rendered-symbol evidence.  The
      * planner's identities are unique, so avoid rediscovering them during the
      * later forward row walk. */
@@ -13140,13 +13164,22 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
         out_preview->prepared_sink(out_preview, out_preview->prepared_sink_user) != 0) {
       goto cleanup;
     }
+    } else {
+      uint32_t extent = decode->sections[0].size;
+      if (m68k_render_global_definitions_import(&program->globals, &extent, 1, &out_preview->asm_source_plan)) goto cleanup;
+      for (size_t n = 0; n < program->instruction_count; ++n) {
+        M68kRenderPlannedInstruction instruction;
+        if (!m68k_render_instruction_definition_materialize(&decode->sections[0], program->instructions + n, &instruction) ||
+            m68k_render_plan_append_instruction(&out_preview->asm_source_plan, &instruction)) goto cleanup;
+      }
+    }
     /* The normal random-access assembly hoists this late diagnostic while
      * finalizing its row plan.  A transient sink cannot retain body rows for
      * that final pass, so emit it before every other preamble row instead. */
     if (out_preview->transient_row_sink != NULL) {
       begin_asm_source_plan_row(out_preview, M68K_RENDER_PLAN_ROW_DIAGNOSTIC, 0U);
-      if (render_asm_os_compatibility_summary_row(out_preview, source_analysis,
-          object->platform_backend_kind) != 0) {
+      if ((program ? render_asm_accepted_os_compatibility_summary_row(out_preview, program->os_summary, object->platform_backend_kind) :
+        render_asm_os_compatibility_summary_row(out_preview, source_analysis, object->platform_backend_kind)) != 0) {
         cancel_asm_source_plan_row(out_preview);
         goto cleanup;
       }
@@ -13159,7 +13192,9 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
     render_asm_platform_header(out_preview, object);
     finish_asm_source_plan_row(out_preview, M68K_RENDER_PLAN_NO_SECTION, 0U, 0U, 0);
     begin_asm_source_plan_row(out_preview, M68K_RENDER_PLAN_ROW_RSSET, 0U);
-    render_asm_base_layout_rs(out_preview, lookup, decode);
+    if (program) {
+      if (!program->base_layout || !m68k_render_ir_emit_accepted_base_layout(out_preview, program->base_layout)) goto cleanup;
+    } else render_asm_base_layout_rs(out_preview, lookup, decode);
     finish_asm_source_plan_row(out_preview, M68K_RENDER_PLAN_NO_SECTION, 0U, 0U, 0);
     if (!render_asm_declare_target_equates(out_preview, &out_preview->asm_source_plan, policy)) goto cleanup;
     begin_asm_source_plan_row(out_preview, M68K_RENDER_PLAN_ROW_RSSET, 0U);
@@ -13188,6 +13223,12 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
       finish_asm_source_plan_row(out_preview, section->section_index, 0U, 0U, 1);
     }
     while (offset < render_extent) {
+      const M68kAcceptedSourceUnit *unit = NULL;
+      if (program) {
+        if (unit_index >= program->unit_count) goto cleanup;
+        unit = program->units + unit_index++;
+        if (unit->source_offset != offset || !unit->source_size || unit->source_size > render_extent - offset) goto cleanup;
+      }
       if (render_asm_source) {
         begin_asm_source_plan_row(out_preview, M68K_RENDER_PLAN_ROW_DIAGNOSTIC, (uint32_t)section_index);
         if (render_asm_policy_entry_comments(out_preview, policy, section->section_index, offset))
@@ -13212,6 +13253,7 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
           }
       }
       if (accepted_start_at(section, accepted_start[section_index], offset)) {
+        if (unit && unit->kind != M68K_SOURCE_SELECTION_INSTRUCTION) goto cleanup;
         const M68kDecodeCandidate *candidate = NULL;
         while (render_candidate_index < section->candidate_count &&
             section->candidates[render_candidate_index].offset < offset) {
@@ -13324,12 +13366,18 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
           }
           offset += relocation->size;
         } else {
-          const M68kAnalysisStructuredDataItem *structured_item =
+          const M68kAnalysisStructuredDataItem *structured_item = unit ? unit->owner :
             lookup_structured_data_item_at_offset(lookup, section->section_index, offset);
-          int structured_item_clear = structured_data_item_is_render_candidate(lookup, section,
-            accepted_bytes[section_index], render_extent, offset, structured_item, &out_preview->asm_source_plan);
+          if (unit && structured_item) {
+            const M68kAnalysisStructuredDataItem *canonical = lookup_structured_data_item_at_offset(
+              lookup, section->section_index, offset);
+            if (m68k_render_source_owner_definitions_equal(structured_item, canonical)) structured_item = canonical;
+          }
+          int structured_item_clear = unit ? unit->kind == M68K_SOURCE_SELECTION_STRUCTURED_DATA :
+            structured_data_item_is_render_candidate(lookup, section, accepted_bytes[section_index], render_extent,
+              offset, structured_item, &out_preview->asm_source_plan);
           M68kAnalysisStructuredDataItem storage_fragment;
-          if (!structured_item_clear && render_primitive_storage_fragment(lookup, section,
+          if (!program && !structured_item_clear && render_primitive_storage_fragment(lookup, section,
               accepted_bytes[section_index], render_extent, offset, &out_preview->asm_source_plan,
               &storage_fragment)) {
             structured_item = &storage_fragment;
@@ -13366,12 +13414,14 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
             }
             offset += structured_item->size;
           } else {
-            const M68kRenderStringSpan *string_span =
+            M68kRenderStringSpan accepted_string = {section->section_index, offset, unit ? unit->source_size : 0};
+            const M68kRenderStringSpan *string_span = unit ?
+              (unit->kind == M68K_SOURCE_SELECTION_STRING ? &accepted_string : NULL) :
               lookup_string_span_at_offset(lookup, section->section_index, offset);
             int string_span_clear = string_span != NULL && string_span->size != 0U &&
               string_span->size <= render_extent - offset && offset + string_span->size <= section->size &&
               section->data != NULL && !accepted_byte_at(section, accepted_bytes[section_index], offset);
-            if (string_span_clear) {
+            if (string_span_clear && !program) {
               uint32_t probe;
               for (probe = offset + 1U; probe < offset + string_span->size; ++probe) {
                 if (accepted_byte_at(section, accepted_bytes[section_index], probe) ||
@@ -13418,7 +13468,11 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
                     fallback_extent = start + unit - phase;
                 }
               }
-              while (offset < fallback_extent &&
+              if (unit) {
+                if (unit->kind != M68K_SOURCE_SELECTION_BYTES && unit->kind != M68K_SOURCE_SELECTION_RESERVE) goto cleanup;
+                offset += unit->source_size;
+              }
+              while (!unit && offset < fallback_extent &&
                   !accepted_byte_at(section, accepted_bytes[section_index], offset) &&
                   !lookup_has_render_walk_data_split_boundary(lookup, section->section_index, offset,
                     offset != start, offset != start, offset != start, offset != start) &&
@@ -13497,8 +13551,8 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
   out_preview->walk_seconds = elapsed_seconds_local(phase_start, phase_end);
   if (out_preview->asm_source_allocation_failed) goto cleanup;
   if (render_asm_source && collect_asm_source_text && out_preview->transient_row_sink == NULL &&
-      render_asm_os_compatibility_summary_row(out_preview, source_analysis,
-        object->platform_backend_kind) != 0) {
+      (program ? render_asm_accepted_os_compatibility_summary_row(out_preview, program->os_summary, object->platform_backend_kind) :
+        render_asm_os_compatibility_summary_row(out_preview, source_analysis, object->platform_backend_kind)) != 0) {
     out_preview->asm_source_allocation_failed = 1U;
     goto cleanup;
   }
@@ -13506,7 +13560,7 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
     out_preview->asm_source_allocation_failed = 1U;
     goto cleanup;
   }
-  if (render_asm_source && collect_asm_source_text &&
+  if (!program && render_asm_source && collect_asm_source_text &&
       !validate_planned_address_value_expressions(out_preview, source_analysis)) {
     out_preview->asm_source_allocation_failed = 1U;
     goto cleanup;
@@ -13538,6 +13592,14 @@ cleanup:
   return result;
 }
 
+int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDecodeIR *decode,
+    M68kRenderLookup *lookup, const M68kAnalysisPolicy *policy, uint8_t **accepted_start,
+    uint8_t **accepted_bytes, int render_text_preview, int render_asm_source, int collect_asm_source_text,
+    int emit_asm_source_text, M68kRenderIRPreview *preview, const M68kSourceAnalysisIR *analysis) {
+  return render_preview_emit_prepared_mode(object, decode, lookup, policy, accepted_start, accepted_bytes,
+    render_text_preview, render_asm_source, collect_asm_source_text, emit_asm_source_text, preview, analysis, NULL);
+}
+
 void m68k_render_ir_preview_set_transient_row_sink(M68kRenderIRPreview *preview,
     M68kRenderTransientRowSink sink, void *user) {
   if (preview == NULL) return;
@@ -13557,4 +13619,75 @@ void m68k_render_ir_preview_set_source_selection_sink(M68kRenderIRPreview *previ
   if (!preview) return;
   preview->source_selection_sink = sink;
   preview->source_selection_sink_user = user;
+}
+
+/* No fact collection, propagation, platform analysis or source inference is
+ * reachable here. Rebuild byte-local decode and disposable formatting indexes
+ * over the immutable accepted source decisions. */
+int m68k_render_ir_preview_emit_source_definitions(const M68kObject *object,
+    const M68kAnalysisPolicy *policy, const M68kFactIR *facts,
+    const M68kAcceptedSourceProgram *program, M68kRenderIRPreview *preview) {
+  if (!object || object->section_count != 1 || !policy || !facts || !program || !preview ||
+      !program->base_layout || !program->os_summary || policy->selected_memory_layout_id[0] ||
+      (program->instruction_count && !program->instructions) ||
+      (program->unit_count && !program->units) ||
+      (program->semantic_use_count && !program->semantic_uses) ||
+      (program->absolute_range_count && !program->absolute_ranges)) return -1;
+  M68kDecodeIR decode;
+  M68kRenderLookup lookup = {0};
+  M68kSourceAnalysisIR annotations = {0};
+  M68kSectionAnalysisIR section_annotations = {0};
+  uint8_t *starts[1] = {NULL}, *bytes[1] = {NULL};
+  int status = -1;
+  m68k_decode_ir_init(&decode);
+  if (m68k_decode_ir_build_object_sections(&decode, object, m68k_diag_sink(NULL))) goto cleanup;
+  uint32_t extent = decode.sections[0].size, cursor = 0;
+  starts[0] = calloc((size_t)extent + 1, 1);
+  bytes[0] = calloc((size_t)extent + 1, 1);
+  if (!starts[0] || !bytes[0]) goto cleanup;
+  size_t instruction_index = 0;
+  for (size_t i = 0; i < program->unit_count; ++i) {
+    const M68kAcceptedSourceUnit *unit = program->units + i;
+    if (unit->source_offset != cursor || !unit->source_size || unit->source_size > extent - cursor) goto cleanup;
+    if (unit->kind == M68K_SOURCE_SELECTION_INSTRUCTION) {
+      if (instruction_index >= program->instruction_count) goto cleanup;
+      const M68kAcceptedInstructionDefinition *d = program->instructions + instruction_index++;
+      if (d->source_section_index || d->source_offset != cursor || d->source_size != unit->source_size ||
+          m68k_decode_ir_ensure_candidate_at(&decode, 0, cursor, d->target_cpu, NULL, m68k_diag_sink(NULL))) goto cleanup;
+      starts[0][cursor] = 1;
+      memset(bytes[0] + cursor, 1, unit->source_size);
+    } else if (unit->kind == M68K_SOURCE_SELECTION_STRUCTURED_DATA) {
+      if (!unit->owner || unit->owner->offset != cursor || unit->owner->size != unit->source_size ||
+          (unit->owner->has_section_index && unit->owner->section_index)) goto cleanup;
+    } else if (unit->kind != M68K_SOURCE_SELECTION_STRING && unit->kind != M68K_SOURCE_SELECTION_BYTES &&
+        unit->kind != M68K_SOURCE_SELECTION_RESERVE) goto cleanup;
+    if (unit->owner && (unit->owner->offset > extent || unit->owner->size > extent - unit->owner->offset)) goto cleanup;
+    cursor += unit->source_size;
+  }
+  if (cursor != extent || instruction_index != program->instruction_count) goto cleanup;
+  for (size_t i = 0; i < program->globals.label_count; ++i) {
+    const M68kRenderPlannedLabel *label = program->globals.labels + i;
+    if (label->source_section_index || label->source_offset > extent ||
+        (bytes[0][label->source_offset] && !starts[0][label->source_offset])) goto cleanup;
+  }
+  if (render_lookup_build_mode(&lookup, object, &decode, facts, policy, starts, NULL, 0, 1)) goto cleanup;
+  for (size_t i = 0; i < program->unit_count; ++i) {
+    const M68kAcceptedSourceUnit *u = program->units + i;
+    if (u->comment && u->comment[0] && render_lookup_add_instruction_comment(&lookup, 0, u->source_offset, u->comment)) goto cleanup;
+  }
+  /* This container holds only explicit source annotations, not an analysis
+   * product. It is borrowed; no analysis init/build/destroy runs. */
+  annotations.sections = &section_annotations;
+  annotations.section_count = 1;
+  annotations.absolute_address_ranges = (M68kAbsoluteAddressRangeIR *)program->absolute_ranges;
+  annotations.absolute_address_range_count = program->absolute_range_count;
+  section_annotations.platform_semantic_uses = (M68kPlatformSemanticUseIR *)program->semantic_uses;
+  section_annotations.platform_semantic_use_count = program->semantic_use_count;
+  status = render_preview_emit_prepared_mode(object, &decode, &lookup, policy, starts, bytes,
+    0, 1, 1, 1, preview, &annotations, program);
+cleanup:
+  m68k_render_lookup_destroy(&lookup);
+  m68k_decode_ir_destroy(&decode);
+  free(starts[0]); free(bytes[0]);
+  return status;
 }

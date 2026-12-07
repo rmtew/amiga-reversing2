@@ -40,6 +40,12 @@ static char *render_plan_strdup(M68kRenderPlan *plan, const char *text) {
   return arena_strdup(arena, text);
 }
 
+int m68k_render_plan_set_base_layout_definition(M68kRenderPlan *plan, const char *json) {
+  if (!plan || !json || plan->accepted_base_layout_json || plan->finalized) return -1;
+  plan->accepted_base_layout_json = render_plan_strdup(plan, json);
+  return plan->accepted_base_layout_json ? 0 : -1;
+}
+
 static uint32_t render_plan_count_lines(const char *text) {
   uint32_t count = 0U;
   const char *cursor;
@@ -290,6 +296,8 @@ int m68k_render_plan_finalize(M68kRenderPlan *plan) {
       return -1;
     }
   }
+  char *base_definition = plan->accepted_base_layout_json ? arena_strdup(final_arena, plan->accepted_base_layout_json) : NULL;
+  if (plan->accepted_base_layout_json && !base_definition) {arena_destroy(final_arena); return -1;}
   final_stats = arena_stats(final_arena);
   plan->builder_peak_bytes = builder_stats.peak_used;
   plan->final_plan_bytes = final_stats.current_used;
@@ -297,6 +305,7 @@ int m68k_render_plan_finalize(M68kRenderPlan *plan) {
   arena_destroy(plan->builder_arena);
   plan->builder_arena = NULL;
   plan->arena = final_arena;
+  plan->accepted_base_layout_json = base_definition;
   plan->rows = rows;
   plan->expressions = expressions;
   plan->declarations = declarations;

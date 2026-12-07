@@ -1,0 +1,902 @@
+"""Review-only named accepted-source DTOs; no analysis, source text or payload cache."""
+
+import ctypes as C
+
+U8, U16, U32, I32, SIZE = C.c_uint8, C.c_uint16, C.c_uint32, C.c_int32, C.c_size_t
+
+
+class Symbol(C.Structure):
+    _fields_ = [
+        *[
+            (n, U8)
+            for n in (
+                "kind",
+                "has_name",
+                "name_is_generated",
+                "has_symbolic_addend",
+                "name_provenance",
+                "symbolic_addend_provenance",
+                "render_pc_relative_displacement_expr",
+                "force_word_displacement",
+            )
+        ],
+        ("pc_relative_displacement_base_offset", U32),
+        ("symbol_index", SIZE),
+        ("section_index", SIZE),
+        ("section_offset", U32),
+        ("has_symbol", C.c_int),
+        ("has_section", C.c_int),
+        ("has_section_offset", C.c_int),
+        ("addend", I32),
+        ("symbolic_addend_value", I32),
+        ("name", C.c_char * 256),
+        ("symbolic_addend_name", C.c_char * 64),
+    ]
+
+
+class Decoration(C.Structure):
+    _fields_ = [
+        ("operand_kind", U8),
+        ("manual_representation_style_id", U8),
+        ("symbol_ref", Symbol),
+    ]
+
+
+class Access(C.Structure):
+    _fields_ = [
+        ("target_section_index", U32),
+        ("target_offset", U32),
+        ("operand_index", U32),
+        ("access_kind", U8),
+        ("has_target", U8),
+        ("comment_only", U8),
+        ("reserved", U8),
+        ("symbol_name", C.c_char * 256),
+    ]
+
+
+class Instruction(C.Structure):
+    _fields_ = [
+        ("source_section_index", U32),
+        ("source_offset", U32),
+        ("source_size", U32),
+        ("target_cpu", U8),
+        ("encoding_operand_count", U8),
+        ("display_operand_count", U8),
+        ("symbol_access_count", U8),
+        ("encoding_operands", Decoration * 4),
+        ("display_operands", Decoration * 4),
+        ("symbol_accesses", Access * 4),
+        ("comment", C.c_char * 640),
+    ]
+
+
+def _record(cls, value):
+    result = cls()
+    fields = dict(cls._fields_)
+    if not isinstance(value, dict) or set(value) - fields.keys():
+        raise ValueError("unrecognized accepted source field")
+    for name, item in value.items():
+        field = fields[name]
+        if issubclass(field, C.Structure):
+            item = _record(field, item)
+        elif issubclass(field, C.Array) and field._type_ is C.c_char:
+            if not isinstance(item, str) or "\0" in item:
+                raise ValueError("invalid source definition text")
+            item = item.encode("utf-8")
+            if len(item) >= field._length_:
+                raise ValueError("source definition text exceeds field")
+        elif field is C.c_char_p:
+            if not isinstance(item, str) or "\0" in item:
+                raise ValueError("invalid source annotation text")
+            item = item.encode("utf-8")
+        else:
+            if type(item) is not int or field(item).value != item:
+                raise ValueError("source definition integer outside field")
+        setattr(result, name, item)
+    return result
+
+
+def instruction(value):
+    value = dict(value)
+    arrays = {}
+    for name, cls in [
+        ("encoding_operands", Decoration),
+        ("display_operands", Decoration),
+        ("symbol_accesses", Access),
+    ]:
+        rows = value.pop(name)
+        if not isinstance(rows, list) or len(rows) > 4:
+            raise ValueError("invalid accepted operand/access count")
+        arrays[name] = (cls * 4)(*(_record(cls, v) for v in rows))
+        value[
+            {
+                "encoding_operands": "encoding_operand_count",
+                "display_operands": "display_operand_count",
+                "symbol_accesses": "symbol_access_count",
+            }[name]
+        ] = len(rows)
+    result = _record(Instruction, value)
+    for name, rows in arrays.items():
+        setattr(result, name, rows)
+    return result
+
+
+def render_instruction(dll, original, definition, *, lexical_scope=""):
+    """Use the same checked emitter as the normal renderer, for just one row."""
+    value = instruction(definition)
+    function = dll.m68k_render_instruction_definition_text_alloc
+    function.argtypes = [
+        C.c_void_p,
+        U32,
+        C.POINTER(Instruction),
+        C.c_char_p,
+        C.POINTER(C.c_void_p),
+    ]
+    function.restype = C.c_int
+    output = C.c_void_p()
+    try:
+        if (
+            function(
+                original,
+                len(original),
+                C.byref(value),
+                lexical_scope.encode(),
+                C.byref(output),
+            )
+            or not output.value
+        ):
+            raise ValueError("accepted rendered instruction refused")
+        return C.string_at(output).decode("utf-8")
+    finally:
+        if output.value:
+            dll.platform_file_free_text(output)
+
+
+# Named semantic records matching the version-pinned native interface.
+class Expression(C.Structure):
+    _fields_ = [
+        ("source_section_index", U32),
+        ("source_offset", U32),
+        ("address_value_section_index", U32),
+        ("address_value_id", U32),
+        ("address_expression_section_index", U32),
+        ("address_expression_id", U32),
+        ("target_section_index", U32),
+        ("target_offset", U32),
+        ("base_section_index", U32),
+        ("base_offset", U32),
+        ("logical_address", U32),
+        ("addend", I32),
+        ("operand_index", U32),
+        ("kind", U8),
+        ("outcome", U8),
+        ("has_target", U8),
+        ("has_address_value", U8),
+        ("has_address_expression", U8),
+        ("has_base_target", U8),
+        ("has_base_addend", U8),
+        ("requires_declaration", U8),
+        ("has_relative_key", U8),
+        ("pointer_address_domain", U8),
+        ("pointer_width", U8),
+        ("pointer_value_part", U8),
+        ("expression", C.c_char * 200),
+        ("target_symbol", C.c_char * 96),
+        ("base_symbol", C.c_char * 96),
+        ("reason", C.c_char * 96),
+    ]
+
+
+class Declaration(C.Structure):
+    _fields_ = [
+        ("section_index", U32),
+        ("offset", U32),
+        ("logical_address", U32),
+        ("runtime_address", U32),
+        ("kind", U8),
+        ("has_source_target", U8),
+        ("has_runtime_target", U8),
+        ("emits_header_text", U8),
+        ("layout_region_index_plus_one", U16),
+        ("name", C.c_char * 96),
+        ("expression", C.c_char * 96),
+    ]
+
+
+class Label(C.Structure):
+    _fields_ = [
+        ("source_section_index", U32),
+        ("source_offset", U32),
+        ("runtime_address", U32),
+        ("has_runtime_address", U8),
+        ("has_storage_label", U8),
+        ("name_is_generated", U8),
+        ("reserved", U8),
+        ("name", C.c_char * 96),
+        ("storage_name", C.c_char * 96),
+    ]
+
+
+class RuntimeAlias(C.Structure):
+    _fields_ = [
+        ("source_section_index", U32),
+        ("source_offset", U32),
+        ("runtime_address", U32),
+        ("name", C.c_char * 96),
+    ]
+
+
+class Owner(C.Structure):
+    _fields_ = [
+        ("has_section_index", U8),
+        ("kind", U8),
+        ("is_pointer", U8),
+        ("has_target", U8),
+        ("section_index", U32),
+        ("offset", U32),
+        ("size", U32),
+        ("target_section", U32),
+        ("target_offset", U32),
+        ("has_constant_value", U8),
+        ("metadata_precedence", U8),
+        ("reserved", U8 * 2),
+        ("constant_value", I32),
+        ("has_consumer", U8),
+        ("source_pattern_id", U8),
+        ("table_kind_id", U8),
+        ("table_base_expression_id", U8),
+        ("table_conflicted", U8),
+        ("table_conflict_state", U8),
+        ("platform_kind_id", U16),
+        ("platform_field_id", U16),
+        ("struct_id", U16),
+        ("field_id", U16),
+        ("pointer_struct_id", U16),
+        ("consumer_section", U32),
+        ("consumer_offset", U32),
+        ("has_index_register", U8),
+        ("index_register_kind", U8),
+        ("index_register", U8),
+        ("has_target_register", U8),
+        ("target_register_kind", U8),
+        ("target_register", U8),
+        ("entry_count_proof_id", U8),
+        ("table_stop_reason_id", U8),
+        ("has_index_mask_domain", U8),
+        ("has_index_compare_domain", U8),
+        ("index_domain_branch_mnemonic_id", U8),
+        ("index_domain_reserved", U8 * 1),
+        ("index_mask_min", U32),
+        ("index_mask_max", U32),
+        ("index_compare_min", U32),
+        ("index_compare_max", U32),
+        ("has_index_loop_domain", U8),
+        ("index_loop_mnemonic_id", U8),
+        ("index_loop_reserved", U8 * 2),
+        ("index_loop_min", U32),
+        ("index_loop_max", U32),
+        ("semantic_role_flags", U32),
+        ("label_len", U16),
+        ("struct_name_len", U16),
+        ("field_name_len", U16),
+        ("field_type_len", U16),
+        ("c_type_len", U16),
+        ("pointer_struct_len", U16),
+        ("value_domain_len", U16),
+        ("constant_name_len", U16),
+        ("semantic_role_len", U16),
+        ("source_pattern_len", U16),
+        ("comment_len", U16),
+        ("reserved_text_len", U16),
+        ("label", C.c_char * 65),
+        ("struct_name", C.c_char * 65),
+        ("field_name", C.c_char * 65),
+        ("field_type", C.c_char * 65),
+        ("c_type", C.c_char * 65),
+        ("pointer_struct", C.c_char * 65),
+        ("value_domain", C.c_char * 65),
+        ("constant_name", C.c_char * 65),
+        ("semantic_role", C.c_char * 65),
+        ("source_pattern", C.c_char * 65),
+        ("comment", C.c_char * 97),
+        ("pointer_address_domain", U8),
+        ("pointer_symbol_group", C.c_char * 64),
+        ("has_source_owner_span", U8),
+        ("source_owner_start", U32),
+        ("source_owner_size", U32),
+    ]
+
+
+class Slot(C.Structure):
+    _fields_ = [
+        ("displacement", I32),
+        ("size", I32),
+        ("alias_of_displacement", I32),
+        ("alias", U8),
+        ("has_alias_of", U8),
+        ("has_source", U8),
+        ("value_kind", U8),
+        ("source_kind", U8),
+        ("layout_kind", U8),
+        ("base_kind", U8),
+        ("storage_kind", U8),
+        ("source_section_index", SIZE),
+        ("source_offset", U32),
+        ("layout_name", C.c_char * 32),
+        ("base_symbol", C.c_char * 64),
+        ("sizeof_symbol", C.c_char * 64),
+        ("name", C.c_char * 64),
+        ("owner_struct_name", C.c_char * 64),
+        ("alias_of_name", C.c_char * 64),
+    ]
+
+
+class Group(C.Structure):
+    _fields_ = [
+        ("start_index", SIZE),
+        ("end_index", SIZE),
+        ("base_offset", I32),
+        ("sizeof_value", I32),
+        ("layout_kind", U8),
+        ("uses_lib_size", U8),
+        ("sizeof_symbol", C.c_char * 64),
+    ]
+
+
+class AbsoluteRange(C.Structure):
+    _fields_ = [
+        ("symbol_name", C.c_char_p),
+        ("start_address", U32),
+        ("range_size", U32),
+        ("source_section_index", U32),
+        ("source_offset", U32),
+        ("observation_count", U32),
+        ("read_count", U32),
+        ("write_count", U32),
+        ("access_count", U32),
+        ("owner_kind", U8),
+        ("status", U8),
+        ("access_kind", U8),
+        ("reserved", U8 * 1),
+    ]
+
+
+class SemanticUse(C.Structure):
+    _fields_ = [
+        ("note_text", C.c_char_p),
+        ("operand_expr", C.c_char_p),
+        ("offset", U32),
+        ("size", U32),
+        ("operand_index", U32),
+        ("target_section_index", U32),
+        ("target_offset", U32),
+        ("secondary_target_section_index", U32),
+        ("secondary_target_offset", U32),
+        ("runtime_address", U32),
+        ("role_flags", U32),
+        ("kind", U8),
+        ("source_pattern_id", U8),
+        ("confidence", U8),
+        ("has_target", U8),
+        ("has_secondary_target", U8),
+        ("has_operand_expr", U8),
+        ("has_runtime_address", U8),
+        ("runtime_address_part", U8),
+    ]
+
+
+class Globals(C.Structure):
+    _fields_ = [
+        ("expressions", C.POINTER(Expression)),
+        ("expression_count", SIZE),
+        ("declarations", C.POINTER(Declaration)),
+        ("declaration_count", SIZE),
+        ("labels", C.POINTER(Label)),
+        ("label_count", SIZE),
+        ("runtime_aliases", C.POINTER(RuntimeAlias)),
+        ("runtime_alias_count", SIZE),
+    ]
+
+
+class BaseLayout(C.Structure):
+    _fields_ = [
+        ("slots", C.POINTER(Slot)),
+        ("slot_count", SIZE),
+        ("groups", C.POINTER(Group)),
+        ("group_count", SIZE),
+        ("base_offset", I32),
+        ("app_sizeof_value", I32),
+        ("has_resident_context", U8),
+        ("has_app_sizeof_value", U8),
+    ]
+
+
+class Unit(C.Structure):
+    _fields_ = [
+        ("source_offset", U32),
+        ("source_size", U32),
+        ("kind", U8),
+        ("owner", C.POINTER(Owner)),
+        ("comment", C.c_char_p),
+    ]
+
+
+class Program(C.Structure):
+    _fields_ = [
+        ("globals", Globals),
+        ("instructions", C.POINTER(Instruction)),
+        ("instruction_count", SIZE),
+        ("units", C.POINTER(Unit)),
+        ("unit_count", SIZE),
+        ("base_layout", C.POINTER(BaseLayout)),
+        ("absolute_ranges", C.POINTER(AbsoluteRange)),
+        ("absolute_range_count", SIZE),
+        ("semantic_uses", C.POINTER(SemanticUse)),
+        ("semantic_use_count", SIZE),
+        ("os_summary", C.c_void_p),
+    ]
+
+
+class OsDriver(C.Structure):
+    _fields_ = [
+        ("section_index", U32),
+        ("offset", U32),
+        *[(n, C.c_char_p) for n in ("call", "owner", "available_since", "fd_version")],
+        ("has_owner", U8),
+        ("has_fd_version", U8),
+    ]
+
+
+class OsGroup(C.Structure):
+    _fields_ = [
+        *[(n, C.c_char_p) for n in ("call", "owner", "available_since", "fd_version")],
+        ("count", U32),
+        ("has_owner", U8),
+        ("has_fd_version", U8),
+    ]
+
+
+class OsSummary(C.Structure):
+    _fields_ = [
+        ("status", U8),
+        ("call_count", U32),
+        ("observed_available_since", (C.c_char * 16) * 16),
+        ("observed_available_since_ranks", U16 * 16),
+        ("observed_available_since_count", SIZE),
+        ("lower_observed_available_since", (C.c_char * 16) * 16),
+        ("lower_observed_available_since_ranks", U16 * 16),
+        ("lower_observed_available_since_count", SIZE),
+        ("observed_fd_versions", (C.c_char * 16) * 16),
+        ("observed_fd_version_ranks", U16 * 16),
+        ("observed_fd_version_count", SIZE),
+        ("minimum_required", C.c_char * 16),
+        ("raw_requirement_drivers", OsDriver * 512),
+        ("raw_requirement_driver_count", SIZE),
+        ("max_requirement_drivers", OsDriver * 64),
+        ("max_requirement_driver_count", SIZE),
+        ("requirement_groups", OsGroup * 128),
+        ("requirement_group_count", SIZE),
+        ("raw_requirement_drivers_truncated", U8),
+        ("max_requirement_drivers_truncated", U8),
+        ("requirement_groups_truncated", U8),
+    ]
+
+
+def _enum(dll, function, value):
+    lookup = getattr(dll, function)
+    lookup.argtypes = [U8]
+    lookup.restype = C.c_char_p
+    matches = [i for i in range(256) if (v := lookup(i)) and v.decode() == value]
+    if len(matches) != 1:
+        raise ValueError(f"ambiguous or unknown source definition enum: {value}")
+    return matches[0]
+
+
+def _owner(dll, value):
+    value = dict(value)
+    value["kind"] = {"bytes": 1, "words": 2, "longs": 3, "string": 4}[value["kind"]]
+    for source, target, function in [
+        ("table_kind", "table_kind_id", "m68k_analysis_table_kind_name"),
+        (
+            "table_base_expression",
+            "table_base_expression_id",
+            "m68k_analysis_table_base_expression_name",
+        ),
+        (
+            "source_pattern_kind",
+            "source_pattern_id",
+            "m68k_analysis_structured_data_source_pattern_name",
+        ),
+    ]:
+        if source in value:
+            value[target] = _enum(dll, function, value.pop(source))
+    result = _record(Owner, value)
+    setter = dll.m68k_analysis_structured_data_item_set_text
+    setter.argtypes = [C.POINTER(Owner), U8, C.c_char_p, SIZE]
+    setter.restype = C.c_int
+    for i, name in enumerate(
+        (
+            "label",
+            "struct_name",
+            "field_name",
+            "field_type",
+            "c_type",
+            "pointer_struct",
+            "value_domain",
+            "constant_name",
+            "semantic_role",
+            "source_pattern",
+            "comment",
+        )
+    ):
+        if name in value:
+            raw = value[name].encode()
+            if setter(C.byref(result), i, raw, len(raw)):
+                raise ValueError("invalid source owner text")
+    return result
+
+
+def prepare_program(dll, document):
+    """Hydrate explicit current source definitions into borrowed C DTOs.
+
+    The returned keepalive is local ownership, never a persisted native cache.
+    No policy parsing, byte decode, analysis or rendering occurs here.
+    """
+    accepted_spans = {
+        (s["section_index"], s["offset"], s["size"])
+        for s in document["definitions"]["spans"]
+    }
+    rendered_spans = {
+        (u["section_index"], u["source_offset"], u["source_size"])
+        for u in document["source_selections"]
+        if u["kind"] == "instruction"
+    }
+    if rendered_spans != accepted_spans:
+        raise ValueError(
+            "source instruction spans disagree with accepted admission; full analysis required"
+        )
+    definitions = document["source_globals"]
+    if definitions["schema"] != "accepted-source-globals-v1":
+        raise ValueError("incompatible accepted globals schema")
+    keep = []
+    fields = []
+    for name, cls in [
+        ("expressions", Expression),
+        ("declarations", Declaration),
+        ("labels", Label),
+        ("runtime_aliases", RuntimeAlias),
+    ]:
+        rows = (cls * len(definitions[name]))(
+            *(_record(cls, row) for row in definitions[name])
+        )
+        keep.append(rows)
+        fields.extend((rows, len(rows)))
+    globals_ = Globals(*fields)
+    units, instructions, owners = [], [], []
+    kinds = {
+        "instruction": 1,
+        "platform_opcode": 2,
+        "relocation_anchor": 3,
+        "relocation": 4,
+        "structured_data": 5,
+        "string": 6,
+        "bytes": 7,
+        "reserve": 8,
+    }
+    for value in document["source_selections"]:
+        owner = value.get("selected_owner", value.get("fragment_context_owner"))
+        if owner is not None:
+            owner = _owner(dll, owner)
+            owners.append(owner)
+        units.append(
+            Unit(
+                value["source_offset"],
+                value["source_size"],
+                kinds[value["kind"]],
+                C.pointer(owner) if owner else None,
+                None,
+            )
+        )
+        if value["kind"] == "instruction":
+            if value.get("unsupported") or value.get("instruction_definition") is None:
+                raise ValueError("source definition requires full analysis fallback")
+            instructions.append(instruction(value["instruction_definition"]))
+    units = (Unit * len(units))(*units)
+    instructions = (Instruction * len(instructions))(*instructions)
+    presentation = document["source_presentation"]
+    base = presentation["base_layout"]
+    slots = (Slot * len(base["slots"]))(*(_record(Slot, v) for v in base["slots"]))
+    groups = (Group * len(base["groups"]))(*(_record(Group, v) for v in base["groups"]))
+    layout = BaseLayout(
+        slots,
+        len(slots),
+        groups,
+        len(groups),
+        base["base_offset"],
+        base["app_sizeof_value"],
+        base["has_resident_context"],
+        base["has_app_sizeof_value"],
+    )
+    ranges = (AbsoluteRange * len(presentation["absolute_ranges"]))(
+        *(_record(AbsoluteRange, v) for v in presentation["absolute_ranges"])
+    )
+    uses = (SemanticUse * len(presentation["semantic_uses"]))(
+        *(_record(SemanticUse, v) for v in presentation["semantic_uses"])
+    )
+    os_value = presentation["os_summary"]
+    # An observed-OS summary needs the complete admitted groups/drivers. Do not
+    # silently replace it with empty evidence; this bounded slice refuses it.
+    if os_value != {"status": 0, "call_count": 0}:
+        raise ValueError("observed OS compatibility definitions need wider import")
+    os_summary = OsSummary()
+    result = Program(
+        globals_,
+        instructions,
+        len(instructions),
+        units,
+        len(units),
+        C.pointer(layout),
+        ranges,
+        len(ranges),
+        uses,
+        len(uses),
+        C.cast(C.pointer(os_summary), C.c_void_p),
+    )
+    keep.extend(
+        (owners, units, instructions, slots, groups, layout, ranges, uses, os_summary)
+    )
+    return result, keep
+
+
+def capture_source_definitions(document, artifact, captured):
+    """One-time admission capture, while the original analyser owner is live.
+
+    Persist only current semantic tables and source-coordinate selections. No
+    rows, decoded numeric payloads, packages or native arenas cross this seam.
+    """
+    import json
+
+    from amiga_reversing.tools import definition_checkpoint as dc
+
+    document = dict(document)
+    for field, function_name in (
+        (
+            "source_globals",
+            "platform_file_definition_checkpoint_source_globals_json_alloc",
+        ),
+        (
+            "source_presentation",
+            "platform_file_definition_checkpoint_source_presentation_json_alloc",
+        ),
+    ):
+        function = getattr(artifact._dll, function_name)
+        function.argtypes = [C.c_void_p, C.POINTER(C.c_void_p)]
+        function.restype = C.c_int
+        document[field] = json.loads(artifact._text_from_artifact_call(function))
+    document["source_selections"] = captured["source_selections"]
+    document["source_definition_admission_sha256"] = dc.sha(
+        dc.canonical(
+            {
+                k: document[k]
+                for k in ("source_globals", "source_selections", "source_presentation")
+            }
+        )
+    )
+    return dc.seal(document)
+
+
+def open_source_artifact(document, original):
+    """Review-only source emitter over explicit definitions, no analysis artifact."""
+    import tempfile
+    import time
+    from pathlib import Path
+
+    from amiga_reversing.tools import definition_checkpoint as dc
+
+    started = time.perf_counter()
+    authenticated = dc.validate(document, original)
+    authenticated_at = time.perf_counter()
+    expected = document.get("source_definition_admission_sha256")
+    definitions = {
+        k: document[k]
+        for k in ("source_globals", "source_selections", "source_presentation")
+    }
+    if expected != dc.sha(dc.canonical(definitions)):
+        raise ValueError(
+            "source definitions changed; admission or bounded invalidation required"
+        )
+    dll = dc.cb._platform_file_dll(dc.ROOT)
+    program, keep = prepare_program(dll, document)
+    arrays = {
+        name: dc._array(cls, document["definitions"][name])
+        for name, cls in (
+            ("facts", dc.Fact),
+            ("label_requests", dc.Label),
+            ("relative_dispatches", dc.Dispatch),
+        )
+    }
+    facts = dc.Facts(
+        facts=arrays["facts"],
+        fact_count=len(arrays["facts"]),
+        label_requests=arrays["label_requests"],
+        label_request_count=len(arrays["label_requests"]),
+        relative_dispatches=arrays["relative_dispatches"],
+        relative_dispatch_count=len(arrays["relative_dispatches"]),
+    )
+    io = dc.IO(facts=C.pointer(facts))
+    function = dll.platform_file_source_definitions_raw_path_create
+    function.argtypes = [
+        C.c_char_p,
+        C.c_char_p,
+        U32,
+        U32,
+        U32,
+        C.c_char_p,
+        C.POINTER(C.c_void_p),
+        C.POINTER(C.c_void_p),
+        C.POINTER(dc.IO),
+        C.POINTER(Program),
+    ]
+    function.restype = C.c_int
+    prepared_at = time.perf_counter()
+    handle, error = C.c_void_p(), C.c_void_p()
+    with tempfile.TemporaryDirectory(prefix="source-definitions-") as tmp:
+        source = Path(tmp) / "original.bin"
+        metadata = Path(tmp) / "metadata.json"
+        source.write_bytes(authenticated)
+        metadata.write_bytes(dc.canonical(document["policy"]))
+        context = document["context"]
+        status = function(
+            context["platform"].encode(),
+            str(source).encode(),
+            context["entry_address"],
+            1,
+            context["load_address"],
+            str(metadata).encode(),
+            C.byref(handle),
+            C.byref(error),
+            C.byref(io),
+            C.byref(program),
+        )
+    emitted_at = time.perf_counter()
+    message = ""
+    if error.value:
+        message = C.string_at(error).decode()
+        dll.platform_file_free_text(error)
+    if status or not handle.value:
+        raise ValueError("source-definition emitter refused: " + message)
+
+    expected_input = dict(document["input"])
+    expected_backend = document["backend_sha256"]
+    pinned_revision = document["revision"]
+    original_path = Path(original)
+
+    class SourceArtifact(dc.cb.CListingArtifact):
+        def _fresh_export_inputs(self):
+            current = original_path.read_bytes()
+            if {"size": len(current), "sha256": dc.sha(current)} != expected_input:
+                raise ValueError("original input changed after source open")
+            if dc.cb.native_backend_identity(dc.ROOT)["sha256"] != expected_backend:
+                raise ValueError("source emitter backend changed after source open")
+
+        def source_package_payload(self, *args, **kwargs):
+            self._fresh_export_inputs()
+            result = super().source_package_payload(*args, **kwargs)
+            self._fresh_export_inputs()
+            return result
+
+        def analysis_payload(self):
+            raise ValueError("source-only artifact has no full analysis diagnostics")
+
+    artifact = SourceArtifact(dll, handle)
+    artifact.definition_revision = pinned_revision
+    try:
+        dc.validate(document, original)
+    except Exception:
+        artifact.close()
+        raise
+    artifact._definition_profile = {
+        "authentication_seconds": authenticated_at - started,
+        "dto_hydration_seconds": prepared_at - authenticated_at,
+        "source_emission_seconds": emitted_at - prepared_at,
+        "post_freshness_seconds": time.perf_counter() - emitted_at,
+        "total_seconds": time.perf_counter() - started,
+        "semantic_analysis_runs": 0,
+        "control_discovery_runs": 0,
+        "full_analysis_json_available": False,
+    }
+    # Keep no borrowed buffers beyond the call. The returned ordinary package
+    # artifact owns rendered rows; it is not an analysis query/edit catalog.
+    del keep
+    return artifact
+
+
+def main():
+    """Explicit review entry point. It never changes the Restore default."""
+    import argparse
+    import json
+    import time
+    from pathlib import Path
+
+    from amiga_reversing.tools import definition_checkpoint as dc
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    started = time.perf_counter()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("operation", choices=("export", "inspect"))
+    parser.add_argument("--checkpoint", type=Path)
+    parser.add_argument("--revision-store", type=Path)
+    parser.add_argument("--revision")
+    parser.add_argument("--original", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--offset", type=lambda v: int(v, 0))
+    args = parser.parse_args()
+    args.output.mkdir(mode=0o700, parents=True, exist_ok=False)
+    if args.operation == "inspect":
+        if args.revision_store is None or args.revision is None or args.offset is None:
+            parser.error(
+                "inspect requires explicit revision-store, revision and offset"
+            )
+        view = RevisionStore(args.revision_store).open_view(
+            args.original, revision=args.revision
+        )
+        opened = time.perf_counter()
+        query = view.query(args.offset, expected_revision=args.revision, rendered=True)
+        warm = view.query(args.offset, expected_revision=args.revision, rendered=True)
+        receipt = {
+            "operation": "inspect",
+            "revision": view.revision,
+            "scope": "immutable_revision_rendered_lookup",
+            "view_profile": view.profile,
+            "open_seconds": opened - started,
+            "first_query_seconds": query["query_seconds"],
+            "warm_query_seconds": warm["query_seconds"],
+            "native_artifact_constructions": 0,
+            "semantic_analysis_runs": 0,
+            "render_rows_built": 2,
+            "latest_head_claimed": False,
+            "decoder_sha256": view.decoder_identity,
+            "cli_entry_wall_seconds": time.perf_counter() - started,
+            "disk_verified": False,
+        }
+        (args.output / "query.json").write_bytes(dc.canonical(query))
+    else:
+        if args.checkpoint is None:
+            parser.error("export requires checkpoint")
+        loaded_at = time.perf_counter()
+        checkpoint_bytes = args.checkpoint.read_bytes()
+        document = json.loads(checkpoint_bytes)
+        parsed_at = time.perf_counter()
+        if args.revision is not None and document["revision"] != args.revision:
+            raise ValueError("export revision mismatch")
+        artifact = open_source_artifact(document, args.original)
+        try:
+            emitting_finished = time.perf_counter()
+            package = artifact.source_package_payload()
+            packaging_finished = time.perf_counter()
+            if args.checkpoint.read_bytes() != checkpoint_bytes:
+                raise ValueError("mutable checkpoint changed during export")
+            (args.output / "package.json").write_bytes(dc.canonical(package))
+            receipt = {
+                "operation": "export",
+                "revision": document["revision"],
+                "scope": "accepted_source_definitions",
+                "checkpoint_load_seconds": parsed_at - loaded_at,
+                "profile": artifact._definition_profile,
+                "packaging_seconds": packaging_finished - emitting_finished,
+                "cli_entry_wall_seconds": time.perf_counter() - started,
+                "full_analysis_json": "unavailable; independent analysis required",
+                "disk_verified": False,
+                "package_json_sha256": dc.sha(
+                    (args.output / "package.json").read_bytes()
+                ),
+            }
+        finally:
+            artifact.close()
+    (args.output / "receipt.json").write_bytes(dc.canonical(receipt))
+    print(json.dumps(receipt, sort_keys=True), flush=True)
+
+
+if __name__ == "__main__":
+    main()

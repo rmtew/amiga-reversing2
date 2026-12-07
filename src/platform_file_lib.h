@@ -148,6 +148,10 @@ PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_path_create(const 
     PlatformFileListingArtifact **out_artifact, char **out_error);
 /* Experimental current-definition constructor. Normal Restore is unchanged. */
 struct M68kDefinitionIO;
+struct M68kAcceptedSourceProgram;
+PLATFORM_FILE_API int platform_file_source_definitions_raw_path_create(const char *, const char *,
+  uint32_t, uint32_t, uint32_t, const char *, PlatformFileListingArtifact **, char **,
+  const struct M68kDefinitionIO *, const struct M68kAcceptedSourceProgram *);
 PLATFORM_FILE_API int platform_file_definition_checkpoint_raw_path_create(const char *,const char *,
   uint32_t,uint32_t,uint32_t,const char *,const char *,PlatformFileListingArtifact **,char **,
   const struct M68kDefinitionIO *);
@@ -196,6 +200,10 @@ PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_anchor_window_json
 PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_source_package_json_alloc(
   PlatformFileListingArtifact *artifact, uint32_t minimum_asset_size, char **out_text);
 /* Internal presentation projection: canonical plan coordinates, never new facts. */
+PLATFORM_FILE_API int platform_file_definition_checkpoint_source_presentation_json_alloc(
+    PlatformFileListingArtifact *, char **);
+PLATFORM_FILE_API int platform_file_definition_checkpoint_source_globals_json_alloc(
+    PlatformFileListingArtifact *, char **);
 PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_source_plan_json_alloc(
   PlatformFileListingArtifact *artifact, char **out_text);
 PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_source_text_profile_alloc(

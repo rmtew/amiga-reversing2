@@ -13194,6 +13194,7 @@ struct PlatformFileListingArtifact {
   size_t listing_index_bytes;
   double source_seconds;
   uint8_t render_evidence_live;
+  uint8_t source_definitions_only;
 };
 
 struct PlatformFileListingStream {
@@ -14053,6 +14054,40 @@ fail:
   return listing_artifact_set_error(out_error, &diagnostics, "listing artifact create failed");
 }
 
+/* Explicit review-only source consumer. Unlike the historical prototype
+ * constructor above, this does not construct an analysis artifact. */
+int platform_file_source_definitions_raw_path_create(const char *platform_name, const char *path,
+    uint32_t entry_address, uint32_t has_runtime_load_address, uint32_t runtime_load_address,
+    const char *metadata_path, PlatformFileListingArtifact **out_artifact, char **out_error,
+    const M68kDefinitionIO *definitions, const M68kAcceptedSourceProgram *program) {
+  M68kDiagList diagnostics = {0};
+  PlatformFileListingArtifact *artifact = NULL;
+  M68kRenderIRPreview preview;
+  m68k_render_ir_preview_init(&preview);
+  if (out_artifact) *out_artifact = NULL;
+  if (out_error) *out_error = NULL;
+  if (!out_artifact || !out_error || !definitions || !definitions->facts || !program) goto fail;
+  artifact = listing_artifact_alloc_base(platform_name, path, &diagnostics);
+  if (!artifact || configure_analysis_policy_for_alloc(&artifact->policy, platform_name, metadata_path, NULL, &diagnostics) ||
+      load_raw_object_from_path(platform_name, path, &artifact->object, m68k_diag_sink(&diagnostics)) ||
+      !policy_add_raw_runtime_load_range_local(&artifact->policy, &artifact->object, (uint8_t)(has_runtime_load_address != 0), runtime_load_address, &diagnostics) ||
+      !policy_set_raw_entry_address_local(&artifact->policy, &artifact->object, entry_address,
+        (uint8_t)(has_runtime_load_address != 0), &diagnostics)) goto fail;
+  enrich_policy_pointer_targets_from_object_local(&artifact->policy, &artifact->object);
+  if (!validate_effective_policy_against_object_local(&diagnostics, &artifact->object, &artifact->policy) ||
+      m68k_render_ir_preview_emit_source_definitions(&artifact->object, &artifact->policy, definitions->facts, program, &preview)) goto fail;
+  m68k_render_plan_move(&artifact->source_plan, &preview.asm_source_plan);
+  m68k_render_ir_preview_destroy(&preview);
+  artifact->source_definitions_only = 1;
+  *out_artifact = artifact;
+  return 0;
+
+fail:
+  m68k_render_ir_preview_destroy(&preview);
+  if (artifact) platform_file_facts_v2_listing_artifact_destroy(artifact);
+  return listing_artifact_set_error(out_error, &diagnostics, "accepted source definitions refused");
+}
+
 int platform_file_definition_checkpoint_raw_path_create(const char *platform_name, const char *path,
     uint32_t entry_address, uint32_t has_runtime_load_address, uint32_t runtime_load_address,
     const char *metadata_path, const char *include_dir, PlatformFileListingArtifact **out_artifact,
@@ -14728,6 +14763,23 @@ int platform_file_facts_v2_listing_artifact_source_plan_json_alloc(PlatformFileL
 failed: json_builder_destroy(&builder); return -1;
 }
 
+int platform_file_definition_checkpoint_source_presentation_json_alloc(PlatformFileListingArtifact *artifact,
+    char **out_text) {
+  if (!out_text) return -1;
+  *out_text = NULL;
+  if (!artifact || artifact->source_definitions_only) return -1;
+  return m68k_render_source_presentation_json_alloc(&artifact->source_plan, &artifact->source_analysis,
+    artifact->object.platform_backend_kind, out_text);
+}
+
+int platform_file_definition_checkpoint_source_globals_json_alloc(PlatformFileListingArtifact *artifact,
+    char **out_text) {
+  if (!out_text) return -1;
+  *out_text = NULL;
+  if (!artifact) return -1;
+  return m68k_render_global_definitions_json_alloc(&artifact->source_plan, out_text);
+}
+
 int platform_file_facts_v2_listing_artifact_source_package_json_alloc(PlatformFileListingArtifact *artifact,
     uint32_t minimum_asset_size, char **out_text) {
   if (out_text == NULL) return -1;
@@ -14984,7 +15036,7 @@ int platform_file_facts_v2_listing_artifact_analysis_json_alloc(PlatformFileList
   memset(&decompression_timing, 0, sizeof(decompression_timing));
   if (out_text == NULL) return -1;
   *out_text = NULL;
-  if (artifact == NULL) {
+  if (artifact == NULL || artifact->source_definitions_only) {
     platform_file_add_error(&result.diagnostics, "invalid listing artifact");
     return text_result_to_alloc(&result, out_text);
   }

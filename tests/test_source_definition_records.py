@@ -1,0 +1,488 @@
+"""Explicit-source review boundary: existing emitter, no analysis constructor."""
+
+import copy
+
+import pytest
+
+from amiga_reversing.tools import definition_checkpoint as dc
+from amiga_reversing.tools import source_definition_records as sr
+
+
+@pytest.fixture
+def source_fixture(tmp_path):
+    original = tmp_path / "original.bin"
+    original.write_bytes(bytes.fromhex("203c000000014e75"))
+    document, old, _ = dc.migrate(
+        original,
+        {},
+        member="fixture",
+        source_revision="synthetic",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    try:
+        expected = old.source_package_payload()
+    finally:
+        old.close()
+    return original, document, expected
+
+
+def test_source_emitter_reopens_without_analysis_constructor(
+    source_fixture, monkeypatch
+):
+    original, document, expected = source_fixture
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("legacy analysis constructor invoked")
+
+    monkeypatch.setattr(dc, "open_artifact", forbidden)
+    artifact = sr.open_source_artifact(document, original)
+    try:
+        assert artifact.source_package_payload() == expected
+        assert artifact._definition_profile["semantic_analysis_runs"] == 0
+        assert artifact._definition_profile["control_discovery_runs"] == 0
+    finally:
+        artifact.close()
+
+
+def test_named_instruction_lookup_uses_existing_emitter(source_fixture):
+    original, document, _ = source_fixture
+    definition = document["source_selections"][0]["instruction_definition"]
+    text = sr.render_instruction(
+        dc.cb._platform_file_dll(dc.ROOT), original.read_bytes(), definition
+    )
+    assert "move.l" in text.lower()
+    assert "#$00000001" in text or "#$1" in text or "#1" in text
+
+
+def test_source_emitter_same_size_wrong_input_refuses(source_fixture):
+    original, document, _ = source_fixture
+    original.write_bytes(bytes.fromhex("203c000000024e75"))
+    with pytest.raises(ValueError, match="original input bytes"):
+        sr.open_source_artifact(document, original)
+
+
+def test_source_edit_requires_explicit_invalidation(source_fixture):
+    original, document, _ = source_fixture
+    document = copy.deepcopy(document)
+    document["source_globals"]["labels"][0]["name"] = "changed"
+    document = dc.seal(document)
+    with pytest.raises(ValueError, match="admission or bounded invalidation"):
+        sr.open_source_artifact(document, original)
+
+
+def test_missing_unit_and_interior_label_refuse(source_fixture):
+    original, document, _ = source_fixture
+    for change in ("missing_unit", "interior_label"):
+        candidate = copy.deepcopy(document)
+        if change == "missing_unit":
+            candidate["source_selections"].pop()
+        else:
+            candidate["source_globals"]["labels"].append(
+                {
+                    "source_section_index": 0,
+                    "source_offset": 2,
+                    "name": "requiredInterior",
+                }
+            )
+        # Simulate a readmission request: native structural guards still refuse.
+        candidate["source_definition_admission_sha256"] = dc.sha(
+            dc.canonical(
+                {
+                    k: candidate[k]
+                    for k in (
+                        "source_globals",
+                        "source_selections",
+                        "source_presentation",
+                    )
+                }
+            )
+        )
+        candidate = dc.seal(candidate)
+        expected = (
+            "disagree with accepted admission"
+            if change == "missing_unit"
+            else "source-definition emitter refused"
+        )
+        with pytest.raises(ValueError, match=expected):
+            sr.open_source_artifact(candidate, original)
+
+
+def test_instruction_dto_rejects_lossy_or_oversized_fields():
+    with pytest.raises(ValueError, match="unrecognized"):
+        sr.instruction(
+            {
+                "unknown": 1,
+                "encoding_operands": [],
+                "display_operands": [],
+                "symbol_accesses": [],
+            }
+        )
+    with pytest.raises(ValueError, match="count"):
+        sr.instruction(
+            {
+                "encoding_operands": [{}] * 5,
+                "display_operands": [],
+                "symbol_accesses": [],
+            }
+        )
+    with pytest.raises(ValueError, match="exceeds"):
+        sr._record(sr.Symbol, {"name": "x" * 256})
+
+
+def test_immutable_reader_and_stale_writer_do_not_claim_latest(
+    source_fixture, tmp_path
+):
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    original, document, _ = source_fixture
+    store = RevisionStore(tmp_path / "revisions")
+    first = store.write(document, original, expected_parent=None)
+    view = store.open_view(original, revision=first)
+    changed = dc.seal({**document, "source_revision": "second"})
+    second = store.write(changed, original, expected_parent=first)
+    assert store.resolve_head() == second
+    result = view.query(0, expected_revision=first)
+    assert result["revision"] == first
+    assert result["latest_head_claimed"] is False
+    assert result["decoder_sha256"] == document["backend_sha256"]
+    with pytest.raises(ValueError, match="exact revision"):
+        view.query(0, expected_revision=second)
+    with pytest.raises(ValueError, match="stale definition writer base"):
+        store.write(document, original, expected_parent=first)
+
+
+def test_immutable_snapshot_does_not_weaken_mutable_paths_or_exports(
+    source_fixture, tmp_path
+):
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    original, document, _ = source_fixture
+    store = RevisionStore(tmp_path / "revisions")
+    revision = store.write(document, original, expected_parent=None)
+    immutable = store.open_view(original, revision=revision)
+    mutable = dc.DefinitionView.open(store.path(revision), original)
+    original.write_bytes(bytes.fromhex("203c000000024e75"))
+    assert immutable.query(0, expected_revision=revision)["revision"] == revision
+    with pytest.raises(ValueError, match="changed after view open"):
+        mutable.query(0, expected_revision=revision)
+    with pytest.raises(ValueError, match="original input bytes"):
+        store.open_view(original, revision=revision)
+    with pytest.raises(ValueError, match="original input bytes"):
+        sr.open_source_artifact(document, original)
+
+
+def test_immutable_rendered_lookup_pins_decoder_without_whole_file_recheck(
+    source_fixture, tmp_path, monkeypatch
+):
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    original, document, _ = source_fixture
+    store = RevisionStore(tmp_path / "revisions")
+    revision = store.write(document, original, expected_parent=None)
+    view = store.open_view(original, revision=revision)
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("mutable backend freshness check used by immutable query")
+
+    monkeypatch.setattr(dc.cb, "_require_loaded_native_identity", forbidden)
+    query = view.query(0, expected_revision=revision, rendered=True)
+    assert "move.l" in query["rendered_instruction"].lower()
+    assert query["render_rows_built"] == 1
+    assert query["rendered_line_number"] is None
+    assert query["freshness_seconds"] < 0.05
+
+
+def test_bounded_storage_type_edit_and_removal_match_clean_analysis(tmp_path):
+    from amiga_reversing.tools.definition_storage_edit import retype_zero_storage
+
+    original = tmp_path / "scalar.bin"
+    original.write_bytes(bytes.fromhex("2039000000084e7500000000"))
+    policy = {
+        "seeded_entities": [
+            {
+                "addr": 8,
+                "end": 12,
+                "hunk": 0,
+                "name": "zeroCounter",
+                "type": "data",
+                "unit": "long",
+            }
+        ]
+    }
+    baseline, full, _ = dc.migrate(
+        original,
+        policy,
+        member="scalar",
+        source_revision="fixture",
+        load_address=0,
+        capture_source_definitions=True,
+    )
+    try:
+        baseline_package = full.source_package_payload()
+    finally:
+        full.close()
+    candidate, effects = retype_zero_storage(
+        baseline,
+        original,
+        offset=8,
+        unit="word",
+        expected_revision=baseline["revision"],
+    )
+    assert effects["ordinary_consumers"] == [0]
+    assert candidate["definitions"] == baseline["definitions"]
+    clean, reference, _ = dc.migrate(
+        original,
+        candidate["policy"],
+        member="scalar",
+        source_revision="fixture",
+        load_address=0,
+        capture_source_definitions=True,
+    )
+    projected = sr.open_source_artifact(candidate, original)
+    try:
+        assert projected.source_package_payload() == reference.source_package_payload()
+        assert clean["definitions"] == candidate["definitions"]
+        assert "dc.w" in projected.source_package_payload()["source_text"]
+        with pytest.raises(ValueError, match="no full analysis"):
+            projected.analysis_payload()
+    finally:
+        reference.close()
+        projected.close()
+    removed, _ = retype_zero_storage(
+        candidate,
+        original,
+        offset=8,
+        unit="long",
+        expected_revision=candidate["revision"],
+    )
+    assert removed == baseline
+    projected = sr.open_source_artifact(removed, original)
+    try:
+        assert projected.source_package_payload() == baseline_package
+    finally:
+        projected.close()
+
+
+def test_storage_edit_refuses_pointer_record_and_interior_dependency(source_fixture):
+    from amiga_reversing.tools.definition_storage_edit import (
+        WiderAnalysisRequired,
+        retype_zero_storage,
+    )
+
+    original, document, _ = source_fixture
+    with pytest.raises(ValueError, match="stale"):
+        retype_zero_storage(
+            document, original, offset=0, unit="word", expected_revision="0" * 64
+        )
+    with pytest.raises(WiderAnalysisRequired, match="primitive storage unit"):
+        retype_zero_storage(
+            document,
+            original,
+            offset=0,
+            unit="pointer",
+            expected_revision=document["revision"],
+        )
+    with pytest.raises(WiderAnalysisRequired, match="admitted data owner"):
+        retype_zero_storage(
+            document,
+            original,
+            offset=0,
+            unit="word",
+            expected_revision=document["revision"],
+        )
+
+
+def test_fixed_comment_edit_matches_clean_reference_and_rejects_moved_or_long_text(
+    tmp_path,
+):
+    from amiga_reversing.tools.definition_storage_edit import (
+        WiderAnalysisRequired,
+        replace_existing_entry_comment,
+    )
+
+    original = tmp_path / "comment.bin"
+    original.write_bytes(bytes.fromhex("4e75"))
+    policy = {"entry_comments": [{"addr": 0, "hunk": 0, "comment": "old text"}]}
+    baseline, full, _ = dc.migrate(
+        original,
+        policy,
+        member="comment",
+        source_revision="fixture",
+        load_address=0,
+        capture_source_definitions=True,
+    )
+    full.close()
+    candidate = replace_existing_entry_comment(
+        baseline,
+        original,
+        offset=0,
+        text="new text",
+        expected_revision=baseline["revision"],
+    )
+    clean, full, _ = dc.migrate(
+        original,
+        candidate["policy"],
+        member="comment",
+        source_revision="fixture",
+        load_address=0,
+        capture_source_definitions=True,
+    )
+    projected = sr.open_source_artifact(candidate, original)
+    try:
+        assert projected.source_package_payload() == full.source_package_payload()
+        assert clean["definitions"] == baseline["definitions"]
+    finally:
+        projected.close()
+        full.close()
+    with pytest.raises(WiderAnalysisRequired, match="absent"):
+        replace_existing_entry_comment(
+            baseline,
+            original,
+            offset=2,
+            text="new text",
+            expected_revision=baseline["revision"],
+        )
+    with pytest.raises(ValueError, match="capacity"):
+        replace_existing_entry_comment(
+            baseline,
+            original,
+            offset=0,
+            text="x" * 192,
+            expected_revision=baseline["revision"],
+        )
+
+
+def test_source_package_checks_input_freshness_again_after_open(source_fixture):
+    original, document, _ = source_fixture
+    artifact = sr.open_source_artifact(document, original)
+    try:
+        original.write_bytes(bytes.fromhex("203c000000024e75"))
+        with pytest.raises(ValueError, match="changed after source open"):
+            artifact.source_package_payload()
+    finally:
+        artifact.close()
+
+
+def test_immutable_decoder_is_sealed_not_a_mutable_path_snapshot(
+    source_fixture, tmp_path
+):
+    import errno
+    import fcntl
+    import os
+
+    from amiga_reversing.tools import definition_revisions as revisions
+
+    original, document, _ = source_fixture
+    store = revisions.RevisionStore(tmp_path / "revisions")
+    revision = store.write(document, original, expected_parent=None)
+    view = store.open_view(original, revision=revision)
+    try:
+        seals = fcntl.fcntl(view._decoder_fd, revisions.F_GET_SEALS)
+        assert seals & revisions.F_SEAL_WRITE
+        assert seals & revisions.F_SEAL_SEAL
+        with pytest.raises(PermissionError) as error:
+            os.write(view._decoder_fd, b"x")
+        assert error.value.errno == errno.EPERM
+        assert (
+            view.query(0, expected_revision=revision, rendered=True)["decoder_sha256"]
+            == document["backend_sha256"]
+        )
+    finally:
+        view.close()
+
+
+def test_closing_one_view_does_not_close_or_reuse_shared_sealed_tooling(
+    source_fixture, tmp_path
+):
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    original, document, _ = source_fixture
+    store = RevisionStore(tmp_path / "revisions")
+    revision = store.write(document, original, expected_parent=None)
+    first = store.open_view(original, revision=revision)
+    second = store.open_view(original, revision=revision)
+    assert first._decoder_fd == second._decoder_fd
+    assert first._pinned_decoder._handle == second._pinned_decoder._handle
+    assert first._pinned_decoder._handle != dc.cb._platform_file_dll(dc.ROOT)._handle
+    first.close()
+    with pytest.raises(ValueError, match="closed"):
+        first.query(0, expected_revision=revision)
+    assert (
+        second.query(0, expected_revision=revision, rendered=True)["render_rows_built"]
+        == 1
+    )
+    second.close()
+
+
+def test_source_package_checks_mutation_during_packaging(source_fixture, monkeypatch):
+    original, document, _ = source_fixture
+    artifact = sr.open_source_artifact(document, original)
+    real_package = dc.cb.CListingArtifact.source_package_payload
+
+    def changed_during_package(self, *args, **kwargs):
+        result = real_package(self, *args, **kwargs)
+        original.write_bytes(bytes.fromhex("203c000000024e75"))
+        return result
+
+    monkeypatch.setattr(
+        dc.cb.CListingArtifact, "source_package_payload", changed_during_package
+    )
+    try:
+        with pytest.raises(ValueError, match="changed after source open"):
+            artifact.source_package_payload()
+    finally:
+        artifact.close()
+
+
+def test_export_refuses_mutable_checkpoint_movement(
+    source_fixture, tmp_path, monkeypatch
+):
+    import sys
+
+    original, document, _ = source_fixture
+    checkpoint = tmp_path / "checkpoint.json"
+    checkpoint.write_bytes(dc.canonical(document))
+    output = tmp_path / "output"
+    real_open = sr.open_source_artifact
+
+    def move_checkpoint(*args, **kwargs):
+        artifact = real_open(*args, **kwargs)
+        real_package = artifact.source_package_payload
+
+        def package(*args, **kwargs):
+            result = real_package(*args, **kwargs)
+            checkpoint.write_bytes(b"{}")
+            return result
+
+        artifact.source_package_payload = package
+        return artifact
+
+    monkeypatch.setattr(sr, "open_source_artifact", move_checkpoint)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "source_definition_records",
+            "export",
+            "--checkpoint",
+            str(checkpoint),
+            "--original",
+            str(original),
+            "--output",
+            str(output),
+        ],
+    )
+    with pytest.raises(ValueError, match="mutable checkpoint changed"):
+        sr.main()
+    assert not (output / "package.json").exists()
+
+
+def test_source_instruction_cannot_be_promoted_outside_accepted_spans(source_fixture):
+    original, document, _ = source_fixture
+    changed = copy.deepcopy(document)
+    changed["definitions"]["spans"] = []
+    changed = dc.seal(changed)
+    with pytest.raises(ValueError, match="disagree with accepted admission"):
+        sr.open_source_artifact(changed, original)
