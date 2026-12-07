@@ -905,6 +905,13 @@ def test_pc_literal_call_merge_keeps_original_image_rmw_refusal(tmp_path):
             session.save_owner(start=64, end=96, struct_name="Cell", enabled=True)
         refusal = session.last_refusal["native"]
         assert refusal["refusal_offset"] == 50
+        frontier = refusal["dependency_frontier"]
+        assert frontier["scope"] == "static_dependency_upper_envelope"
+        assert frontier["admission"] is False
+        assert frontier["direct_calls"] == 4
+        assert frontier["scalar_moves"] == 0  # The fixture's MOVEs are reads.
+        assert frontier["scalar_destructive_writes"] >= 2
+        assert frontier["nodes"] <= refusal["graph_nodes"]
         assert refusal["storage_effect_inputs"]["admission"] is False
         assert refusal["storage_effect_inputs"]["before"]["snapshot_context"] != 0
         assert (

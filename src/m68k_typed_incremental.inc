@@ -36,7 +36,7 @@ static int typed_incremental_move_effect_inputs(const M68kRenderLookup *lookup,
   if((ins->size_suffix!='b' && ins->size_suffix!='w') || !m || m->operation_type!=M68K_SIM_OP_MOVE ||
       m->flow_kind!=M68K_SIM_FLOW_SEQUENTIAL || ins->operand_count!=2 || m->sp_effect_count ||
       m->source_operand_index>=2 || m->dest_operand_index>=2 || m->source_operand_index==m->dest_operand_index) return 0;
-  const M68kOperandIR *source=&ins->operands[m->source_operand_index],*dest=&ins->operands[m->dest_operand_index];
+  const M68kOperandIR *source=&ins->operands[m->source_operand_index];
   uint8_t reg;
   if(operand_is_data_register_local(source,&reg)) {
     if(!typed_incremental_same_scalar_register(ta,tb,pa,pb,source,ins->size_suffix,why)) return 0;
@@ -47,34 +47,11 @@ static int typed_incremental_move_effect_inputs(const M68kRenderLookup *lookup,
   }
   uint8_t role=m->operand_access_kinds[m->dest_operand_index];
   if(role!=M68K_SIM_ACCESS_MEMORY_WRITE) return 0;
-  uint8_t ka,kb;size_t sa,sb;int32_t da,db;uint32_t aa,ab;
-  int ak=typed_storage_key_for_lookup_memory_operand(lookup,ta,pa,0,dest,role,&ka,&sa,&da,&aa);
-  int bk=typed_storage_key_for_lookup_memory_operand(lookup,tb,pb,0,dest,role,&kb,&sb,&db,&ab);
-  if(why) *why="destination storage identity changed";
-  if(ak || bk) return ak && bk && ka==kb && sa==sb && da==db && aa==ab;
-  /* Both key lookups failed. Keep the existing opaque write/kill effect;
-   * this does NOT turn an unknown address into a RAM identity or a no-write.
-   * A frozen literal has no changing address input. For a simple An EA compare
-   * every carrier used by the existing storage/span constructors. Indexed EAs
-   * and changed aliases still require wider analysis. */
-  uint32_t address;int16_t displacement;
-  if(operand_absolute_offset_local(dest,&address)) return 1;
-  if(why) *why="opaque destination address carrier changed or is indexed";
-  if(!operand_is_address_memory_local(dest,&reg,&displacement) || reg>=8 ||
-      memcmp(&ta->addr_regs[reg],&tb->addr_regs[reg],sizeof(ta->addr_regs[reg])) ||
-      !typed_app_addresses_equal(&ta->app_addr_regs[reg],&tb->app_addr_regs[reg]) ||
-      !typed_memory_bases_equal(&ta->memory_base_regs[reg],&tb->memory_base_regs[reg])) return 0;
-  if(why) *why="opaque destination platform carrier changed";
-  uint32_t mask=1U<<reg;
-  return !((pa->address_base_known^pb->address_base_known)&mask) &&
-    !((pa->address_hardware_base_known^pb->address_hardware_base_known)&mask) &&
-    !((pa->address_app_base_known^pb->address_app_base_known)&mask) &&
-    !((pa->address_layout_base_known^pb->address_layout_base_known)&mask) &&
-    pa->address_base_id[reg]==pb->address_base_id[reg] &&
-    pa->address_hardware_base_id[reg]==pb->address_hardware_base_id[reg] &&
-    !memcmp(pa->address_base_library[reg],pb->address_base_library[reg],sizeof(pa->address_base_library[reg])) &&
-    !memcmp(pa->address_layout_base_symbol[reg],pb->address_layout_base_symbol[reg],sizeof(pa->address_layout_base_symbol[reg])) &&
-    !memcmp(pa->local_base_slots,pb->local_base_slots,sizeof(pa->local_base_slots));
+  M68kTypedWriteDestination da,db;
+  typed_write_destination(lookup,ta,pa,0,ins,m->dest_operand_index,&da);
+  typed_write_destination(lookup,tb,pb,0,ins,m->dest_operand_index,&db);
+  if(why) *why="scalar MOVE destination actions changed";
+  return !memcmp(&da,&db,sizeof(da));
 }
 
 
@@ -88,15 +65,19 @@ static int typed_incremental_same_rmw_effect(const M68kRenderLookup *lookup,cons
   const M68kSimFormMetadata *m=m68k_sim_metadata_for_instruction(ins);uint8_t dest,reg;int16_t displacement;
   if(!m || m->flow_kind!=M68K_SIM_FLOW_SEQUENTIAL || m->sp_effect_count ||
       (ins->size_suffix!='b' && ins->size_suffix!='w')) return 0;
-  if(m->operation_type==M68K_SIM_OP_ADD || m->operation_type==M68K_SIM_OP_SUB) {
+  /* The ordinary destructive-write transfer has one scalar kill/conflict
+   * constructor for these generated single-element forms. Close all explicit
+   * sources, plus modeled implicit platform inputs, rather than admit unary
+   * operations one opcode at a time. Memory/register-list/stack/control and
+   * pointer-width effects retain their wider boundary. */
+  if(m->operation_type==M68K_SIM_OP_NONE || m->operation_type==M68K_SIM_OP_MOVE ||
+      m->multi_transfer_direction || !platform_states_equal(pa,pb)) return 0;
+  for(uint8_t j=0;j<ins->operand_count;++j) {
+    if(j==m->dest_operand_index) continue;
     uint32_t immediate;
-    if(ins->operand_count!=2 || m->source_operand_index>=2) return 0;
-    const M68kOperandIR *source=&ins->operands[m->source_operand_index];
-    if(!m68k_ir_operand_immediate_value(source,&immediate) &&
-        !typed_incremental_same_scalar_register(a,b,pa,pb,source,ins->size_suffix,why)) return 0;
-  } else if(m->operation_type==M68K_SIM_OP_CLEAR || m->operation_type==M68K_SIM_OP_NOT) {
-    if(ins->operand_count!=1) return 0;
-  } else return 0;
+    if(!m68k_ir_operand_immediate_value(&ins->operands[j],&immediate) &&
+        !typed_incremental_same_scalar_register(a,b,pa,pb,&ins->operands[j],ins->size_suffix,why)) return 0;
+  }
   dest=m->dest_operand_index;
   if(dest>=ins->operand_count || platform_operand_memory_access(ins,dest)!=M68K_SIM_ACCESS_MEMORY_WRITE ||
       !operand_is_address_memory_local(&ins->operands[dest],&reg,&displacement) || reg>=7) return 0;
@@ -114,16 +95,13 @@ static int typed_incremental_same_rmw_effect(const M68kRenderLookup *lookup,cons
   if(why) *why="RMW modeled read value changed";
   if(ra!=rb || (ra && memcmp(&va,&vb,sizeof(va)))) return 0;
   if(why) *why="RMW destructive footprint changed";
-  M68kTypedWriteFootprint ea,eb;uint8_t width=m68k_sim_operand_width_bytes(ins,dest);
-  if(width!=(ins->size_suffix=='b' ? 1 : 2)) return 0;
-  typed_storage_write_footprint(a,lookup,pa,0,ins,dest,width,&ea);
-  typed_storage_write_footprint(b,lookup,pb,0,ins,dest,width,&eb);
-  if(memcmp(&ea,&eb,sizeof(ea)) || ea.kind==TYPED_WRITE_HARDWARE) return 0;
-  /* Keep hardware address interpretations out of an opaque-RAM equivalence. */
-  if(why) *why="RMW hardware address carrier changed";
-  uint32_t mask=1U<<reg;
-  return !((pa->address_hardware_base_known^pb->address_hardware_base_known)&mask) &&
-    pa->address_hardware_base_id[reg]==pb->address_hardware_base_id[reg];
+  M68kTypedWriteDestination ea,eb;uint8_t width=m68k_sim_operand_width_bytes(ins,dest);
+  uint8_t element,count,span;
+  if(width!=(ins->size_suffix=='b' ? 1 : 2) ||
+      !platform_operand_memory_span(ins,dest,&element,&count,&span) || count!=1 || span!=width) return 0;
+  typed_write_destination(lookup,a,pa,0,ins,dest,&ea);
+  typed_write_destination(lookup,b,pb,0,ins,dest,&eb);
+  return !memcmp(&ea,&eb,sizeof(ea));
 }
 
 static int typed_effect_side_json(JsonBuilder *j,const M68kRenderLookup *lookup,
@@ -211,6 +189,44 @@ static int typed_incremental_same_scalar_store(const M68kRenderLookup *lookup,
     }
   }
   return stores!=0;
+}
+
+/* Static upper envelope of source-read dependencies, not an assertion that
+ * each instruction executes or needs recomputation. Reuse the already-built
+ * accepted CFG/call/loop edges; no discovery or additional solve. */
+static void typed_incremental_frontier_json(const M68kRenderLookup *lookup,
+    const M68kDirectCallGraph *deps,const M68kRenderTypedFlowGraph *g,
+    const uint8_t *dirty,M68kTypedIncrementalReport *report) {
+  if(!dirty || !deps->component || deps->count!=g->node_count) return;
+  uint8_t *seen=calloc(g->node_count?g->node_count:1,1);
+  size_t *queue=calloc(g->node_count?g->node_count:1,sizeof(*queue)),head=0,tail=0;
+  if(!seen || !queue) {free(seen);free(queue);return;}
+  for(size_t n=0;n<g->node_count;++n) if(dirty[deps->component[n]]) {seen[n]=1;queue[tail++]=n;}
+  for(;head<tail;++head) for(size_t e=deps->offsets[queue[head]];e<deps->offsets[queue[head]+1];++e) {
+    size_t n=deps->targets[e];if(!seen[n]) {seen[n]=1;queue[tail++]=n;}
+  }
+  size_t scalar_move=0,scalar_destroy=0,other_write=0,direct_calls=0,opaque_calls=0,opaque_control=0,bytes=0;
+  for(size_t i=0;i<tail;++i) {
+    const M68kDecodeCandidate *c=g->nodes[queue[i]].candidate;M68kInstructionIR ins;size_t cs;uint32_t ct;
+    bytes+=c->byte_count;if(m68k_decode_candidate_to_instruction(c,&ins)) continue;
+    if(instruction_has_call_flow_local(&ins)) {
+      if(typed_flow_local_call_target(lookup,c,&cs,&ct)) ++direct_calls;else ++opaque_calls;
+      continue; /* Call target syntax is not a scalar data store. */
+    }
+    const M68kSimFormMetadata *m=m68k_sim_metadata_for_instruction(&ins);
+    if(m && ((m->flow_kind==M68K_SIM_FLOW_JUMP && !typed_flow_local_absolute_jump_target(lookup,c,&cs,&ct)) ||
+        m->flow_kind==M68K_SIM_FLOW_TRAP)) ++opaque_control;
+    int writes=0;
+    for(uint8_t j=0;j<ins.operand_count && j<4;++j) writes|=platform_operand_memory_access(&ins,j)==M68K_SIM_ACCESS_MEMORY_WRITE;
+    if(!writes) continue;
+    if(ins.size_suffix!='b' && ins.size_suffix!='w') ++other_write;
+    else if(m && m->operation_type==M68K_SIM_OP_MOVE) ++scalar_move;
+    else ++scalar_destroy;
+  }
+  snprintf(report->dependency_frontier_json,sizeof(report->dependency_frontier_json),
+    "{\"scope\":\"static_dependency_upper_envelope\",\"admission\":false,\"nodes\":%zu,\"instruction_bytes\":%zu,\"scalar_moves\":%zu,\"scalar_destructive_writes\":%zu,\"other_width_or_bulk_writes\":%zu,\"direct_calls\":%zu,\"opaque_calls\":%zu,\"opaque_control\":%zu}",
+    tail,bytes,scalar_move,scalar_destroy,other_write,direct_calls,opaque_calls,opaque_control);
+  free(seen);free(queue);
 }
 
 int m68k_analysis_render_lookup_update_record_inputs(M68kRenderLookup *lookup,
@@ -316,22 +332,23 @@ int m68k_analysis_render_lookup_update_record_inputs(M68kRenderLookup *lookup,
         !platform_states_equal(&a->platform_out,&b->platform_out);
       M68kInstructionIR ins;
       if(m68k_decode_candidate_to_instruction(b->candidate,&ins)) {status=-1;goto done;}
-      /* A changed shared-memory producer requires a separate retraction
-       * domain, not a monotonic update to the old summary. Refuse before any
-       * result is made authoritative. An unchanged opaque producer is reused. */
-      if(input_changed) for(uint8_t j=0;j<ins.operand_count && j<4;++j)
+      size_t cs;uint32_t ct;
+      int call=instruction_has_call_flow_local(&ins);
+      /* Calls have a call/stack effect boundary. The encoded target EA is
+       * never reinterpreted as a scalar RAM destination by this guard. */
+      if(input_changed && call && !typed_flow_local_call_target(lookup,b->candidate,&cs,&ct)) {
+        report->refusal_offset=b->candidate->offset;report->effect_input_reason=NULL;
+        report->reason="changed opaque-call input lacks a closed dependency contract";goto done;
+      }
+      /* Shared stores require equal constructor actions, not equal symbolic
+       * register packets. Changed actions still require effect retraction. */
+      if(input_changed && !call) for(uint8_t j=0;j<ins.operand_count && j<4;++j)
         if(platform_operand_memory_access(&ins,j)==M68K_SIM_ACCESS_MEMORY_WRITE &&
             !typed_incremental_same_scalar_store(lookup,&decode->sections[0],a,b,&ins,&report->effect_input_reason)) {
           report->refusal_offset=b->candidate->offset;
           typed_capture_refused_effect(lookup,&decode->sections[0],a,b,&ins,j,report);
           report->reason="changed shared-memory producer input needs effect retraction";goto done;
         }
-      size_t cs;uint32_t ct;
-      if(input_changed && instruction_has_call_flow_local(&ins) &&
-          !typed_flow_local_call_target(lookup,b->candidate,&cs,&ct)) {
-        report->refusal_offset=b->candidate->offset;
-        report->reason="changed opaque-call input lacks a closed dependency contract";goto done;
-      }
       const M68kSimFormMetadata *control=m68k_sim_metadata_for_instruction(&ins);
       if(input_changed && control &&
           ((control->flow_kind==M68K_SIM_FLOW_JUMP &&
@@ -360,6 +377,7 @@ int m68k_analysis_render_lookup_update_record_inputs(M68kRenderLookup *lookup,
   report->reason="transient typed packets updated; source recording and durable admission still required";
   status=0;
 done:
+  if(status==1 && dirty && g && deps.component) typed_incremental_frontier_json(lookup,&deps,g,dirty,report);
   if(solve_started) report->recompute_seconds=elapsed_seconds_local(solve_started,clock());
   else report->dependency_seconds=elapsed_seconds_local(began,clock());
   free(dirty);free(active);free(old);free(members);free(offsets);free(cursor);direct_call_graph_destroy(&deps);return status;

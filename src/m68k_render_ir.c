@@ -13764,7 +13764,7 @@ int m68k_render_ir_probe_record_update(const M68kObject *object,M68kAnalysisPoli
     M68kTypedIncrementalReport *report,double *preparation) {
   M68kDecodeIR decode;M68kRenderLookup lookup={0};
   uint8_t *starts[1]={NULL},*bytes[1]={NULL};int status=-1;
-  M68kAnalysisStructuredDataItem *item=NULL;
+  M68kAnalysisStructuredDataItem *item=NULL;M68kPlatformAnalysisPassStats stats={0};double decoding=0;
   m68k_decode_ir_init(&decode);clock_t began=clock();
   for(size_t n=0;n<policy->structured_data_item_count;++n) {
     M68kAnalysisStructuredDataItem *candidate=&policy->structured_data_items[n];
@@ -13774,11 +13774,13 @@ int m68k_render_ir_probe_record_update(const M68kObject *object,M68kAnalysisPoli
     }
   }
   if(!item || start>=end || source_definitions_prepare(object,policy,facts,program,&decode,&lookup,starts,bytes,0)) goto done;
+  decoding=elapsed_seconds_local(began,clock());
   lookup.retain_edit_flow=1;
-  if(m68k_analysis_render_lookup_run_platform_passes(&lookup,&decode,starts,bytes,NULL)) goto done;
+  if(m68k_analysis_render_lookup_run_platform_passes(&lookup,&decode,starts,bytes,&stats)) goto done;
   *preparation=elapsed_seconds_local(began,clock());
   item->has_source_owner_span=1;item->source_owner_start=start;item->source_owner_size=end-start;
   status=m68k_analysis_render_lookup_update_record_inputs(&lookup,&decode,starts,start,end,report);
+  report->accepted_decode_seconds=decoding;report->preparation_stats=stats;
   item->has_source_owner_span=0;item->source_owner_start=0;item->source_owner_size=0;
  done:
   m68k_render_lookup_destroy(&lookup);m68k_decode_ir_destroy(&decode);free(starts[0]);free(bytes[0]);return status;

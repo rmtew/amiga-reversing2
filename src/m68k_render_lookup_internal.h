@@ -1310,9 +1310,12 @@ typedef struct M68kTypedIncrementalReport {
   uint32_t refusal_offset;
   double dependency_seconds,recompute_seconds,record_seconds,planner_seconds;
   const char *reason,*effect_input_reason;
+  double accepted_decode_seconds;
+  M68kPlatformAnalysisPassStats preparation_stats;
   /* Bounded named evidence at the first refused write; no native image,
    * admission claim, payload buffer or pointers. Empty means unavailable. */
   char storage_effect_inputs_json[8192];
+  char dependency_frontier_json[2048];
 } M68kTypedIncrementalReport;
 /* Named immutable producer inputs, derivable from accepted instruction bytes
  * and materialized mapping facts. Not a register packet or solver checkpoint. */

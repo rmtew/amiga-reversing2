@@ -14131,6 +14131,14 @@ static int record_scope_contract_json(JsonBuilder *b,const char *name,const M68k
     r->first_memory_section,r->first_memory_offset);
 }
 
+static int record_preparation_profile_json(JsonBuilder *b,const M68kTypedIncrementalReport *r) {
+  const M68kPlatformAnalysisPassStats *p=&r->preparation_stats;
+  return json_builder_appendf(b,",\"preparation_profile\":{\"accepted_decode_cpu_seconds\":%.6f,\"platform_pass_cpu_seconds\":%.6f,\"base_slots\":%.6f,\"call_summaries\":%.6f,\"app_slots\":%.6f,\"typed_total\":%.6f,\"typed_summaries\":%.6f,\"typed_graph\":%.6f,\"typed_flow\":%.6f,\"typed_callbacks_and_final_flow\":%.6f,\"call_comments\":%.6f,\"runtime_data\":%.6f,\"hardware_data\":%.6f,\"generic_data\":%.6f}",
+    r->accepted_decode_seconds,p->pass_seconds,p->base_slot_seconds,p->call_summary_seconds,p->app_slot_seconds,
+    p->typed_ref_seconds,p->typed_summary_seconds,p->typed_graph_seconds,p->typed_flow_seconds,p->typed_callback_seconds,
+    p->call_comment_seconds,p->runtime_data_seconds,p->hardware_data_seconds,p->generic_data_seconds);
+}
+
 static int record_probe_raw_path(const char *platform,const char *path,
     uint32_t entry,uint32_t has_load,uint32_t load,const char *metadata,
     const M68kDefinitionIO *definitions,const M68kAcceptedSourceProgram *program,
@@ -14155,6 +14163,8 @@ static int record_probe_raw_path(const char *platform,const char *path,
       if(json_builder_create(&b) || json_builder_appendf(&b,"{\"scope\":\"transient_value_packet_trial\",\"durable_save\":false,\"status\":%d,\"preparation_cpu_seconds\":%.6f,\"graph_nodes\":%zu,\"components\":%zu,\"source_reads\":%zu,\"source_misses\":%zu,\"root_components\":%zu,\"recomputed_components\":%zu,\"recomputed_nodes\":%zu,\"node_visits\":%zu,\"changed_outputs\":%zu,\"reused_components\":%zu,\"edge_walks\":%zu,\"refusal_offset\":%u,\"dependency_cpu_seconds\":%.6f,\"recompute_cpu_seconds\":%.6f,\"reason\":",status,preparation,r.graph_nodes,r.components,r.source_reads,r.source_misses,r.root_components,r.recomputed_components,r.recomputed_nodes,r.node_visits,r.changed_outputs,r.reused_components,r.edge_walks,r.refusal_offset,r.dependency_seconds,r.recompute_seconds) ||
           json_builder_append_json_string(&b,r.reason ? r.reason : "candidate preparation failed") ||
           json_builder_append(&b,",\"effect_input_reason\":") || json_builder_append_json_string(&b,r.effect_input_reason ? r.effect_input_reason : "") ||
+          record_preparation_profile_json(&b,&r) ||
+          (r.dependency_frontier_json[0] && (json_builder_append(&b,",\"dependency_frontier\":") || json_builder_append(&b,r.dependency_frontier_json))) ||
           (r.storage_effect_inputs_json[0] && (json_builder_append(&b,",\"storage_effect_inputs\":") || json_builder_append(&b,r.storage_effect_inputs_json))) || json_builder_append(&b,"}")) status=-1;
       else {*out_json=json_builder_build(&b);if(!*out_json) status=-1;}
       json_builder_destroy(&b);
@@ -14203,7 +14213,7 @@ static int record_trial_output(uint32_t stage,const M68kRenderIRPreview *preview
   if((stage && json_builder_append(&s->output,",")) ||
       json_builder_appendf(&s->output,"{\"stage\":%u,\"nodes\":%zu,\"visits\":%zu,\"reused_components\":%zu,\"dependency_cpu_seconds\":%.6f,\"recompute_cpu_seconds\":%.6f,\"record_cpu_seconds\":%.6f,\"planner_cpu_seconds\":%.6f,\"source_selections\":[",stage,r->recomputed_nodes,r->node_visits,r->reused_components,r->dependency_seconds,r->recompute_seconds,r->record_seconds,r->planner_seconds) ||
       json_builder_append(&s->output,rows) || json_builder_append(&s->output,"],\"analysis\":") ||
-      json_builder_append(&s->output,findings) || json_builder_append(&s->output,",\"source_globals\":") ||
+      json_builder_append(&s->output,findings) || record_preparation_profile_json(&s->output,r) || json_builder_append(&s->output,",\"source_globals\":") ||
       json_builder_append(&s->output,globals) || json_builder_append(&s->output,",\"source_text\":") ||
       json_builder_append_json_string(&s->output,source) || json_builder_append(&s->output,"}")) goto done;
   rc=0;
@@ -14306,6 +14316,8 @@ done:
           r->refusal_offset,r->graph_nodes,r->recomputed_nodes,r->node_visits,r->edge_walks,r->source_reads,
           r->reused_components,r->dependency_seconds,r->recompute_seconds) &&
           !json_builder_append_json_string(&report,reason) &&
+          !record_preparation_profile_json(&report,r) &&
+          (!r->dependency_frontier_json[0] || (!json_builder_append(&report,",\"dependency_frontier\":") && !json_builder_append(&report,r->dependency_frontier_json))) &&
           (!r->storage_effect_inputs_json[0] || (!json_builder_append(&report,",\"storage_effect_inputs\":") && !json_builder_append(&report,r->storage_effect_inputs_json))) &&
           !json_builder_append(&report,"}"))
         *out=json_builder_build(&report);

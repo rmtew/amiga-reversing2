@@ -8,6 +8,8 @@ struct M68kRecordEditSession {
   M68kRenderLookup lookup;
   uint8_t *starts[1],*bytes[1];
   uint8_t prepared,poisoned;
+  double accepted_decode_seconds;
+  M68kPlatformAnalysisPassStats preparation_stats;
   M68kTypedIncrementalReport last_report;
 };
 
@@ -22,9 +24,11 @@ int m68k_record_edit_session_create(const M68kObject *object,M68kAnalysisPolicy 
   if(!out) return -1;*out=NULL;
   M68kRecordEditSession *s=calloc(1,sizeof(*s));if(!s) return -1;
   m68k_decode_ir_init(&s->decode);s->object=object;s->policy=policy;
+  clock_t decoding=clock();
   if(source_definitions_prepare(object,policy,facts,program,&s->decode,&s->lookup,s->starts,s->bytes,0)) {
     m68k_record_edit_session_destroy(s);return -1;
   }
+  s->accepted_decode_seconds=elapsed_seconds_local(decoding,clock());
   *out=s;return 0;
 }
 
@@ -45,7 +49,7 @@ int m68k_record_edit_session_project(M68kRecordEditSession *s,uint32_t start,uin
       (item->source_owner_start!=start || item->source_owner_size!=end-start))) return -1;
   if(!s->prepared) {
     clock_t t=clock();s->lookup.retain_edit_flow=1;
-    if(m68k_analysis_render_lookup_run_platform_passes(&s->lookup,&s->decode,s->starts,s->bytes,NULL)) {
+    if(m68k_analysis_render_lookup_run_platform_passes(&s->lookup,&s->decode,s->starts,s->bytes,&s->preparation_stats)) {
       s->poisoned=1;return -1;
     }
     *preparation=elapsed_seconds_local(t,clock());s->prepared=1;
@@ -56,6 +60,7 @@ int m68k_record_edit_session_project(M68kRecordEditSession *s,uint32_t start,uin
     item->has_source_owner_span=enabled!=0;item->source_owner_start=enabled ? start : 0;
     item->source_owner_size=enabled ? end-start : 0;
     if(m68k_analysis_render_lookup_update_record_inputs(&s->lookup,&s->decode,s->starts,start,end,&r)) {
+      r.accepted_decode_seconds=s->accepted_decode_seconds;r.preparation_stats=s->preparation_stats;
       s->last_report=r;s->poisoned=1;return 1;
     }
     s->last_report=r;
@@ -65,6 +70,7 @@ int m68k_record_edit_session_project(M68kRecordEditSession *s,uint32_t start,uin
     }
     r.record_seconds=elapsed_seconds_local(t,clock());
   }
+  r.accepted_decode_seconds=s->accepted_decode_seconds;r.preparation_stats=s->preparation_stats;
   clock_t planned=clock();M68kSourceAnalysisIR a;M68kRenderIRPreview p;
   if(m68k_analysis_render_lookup_materialize_typed_address_targets(&s->lookup,&s->decode,s->starts,s->bytes) ||
       m68k_ir_source_analysis_create(&a)) {s->poisoned=1;return -1;}
