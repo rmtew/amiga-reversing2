@@ -1426,7 +1426,7 @@ static const M68kAnalysisAbstractRegion *lookup_abstract_region_for_source_range
 
 static int typed_flow_local_callee_effect_summary(const M68kRenderLookup *lookup,
     const M68kDecodeIR *decode, uint8_t **accepted_start, size_t section_index, uint32_t target_offset,
-    M68kAnalysisFunctionSummary *out_summary, uint8_t *out_limit_hit);
+    M68kAnalysisFunctionSummary *out_summary, uint8_t *out_limit_hit, uint32_t *out_stop_offset);
 static const M68kAnalysisAbstractRegion *lookup_abstract_region_for_source_range(
     const M68kRenderLookup *lookup, size_t section_index, uint32_t offset, uint32_t size);
 static const M68kAnalysisFunctionSummary *lookup_inferred_direct_function_summary(
@@ -6235,6 +6235,7 @@ static int render_lookup_record_typed_call_consumer(M68kRenderLookup *lookup, si
     const char *contract_name, const char *function_summary_id, uint32_t contract_section_index, uint32_t contract_offset,
     const M68kAnalysisFunctionSummaryInput *platform_input, const M68kRenderTypedState *state,
     const M68kRenderTypedStoredValue *direct_value);
+
 static int typed_flow_callback_table_identity(const M68kRenderTypedState *state,
     const M68kDecodeSectionIR *section, const M68kDecodeCandidate *candidate,
     const M68kInstructionIR *instruction, const M68kRenderTypedStoredValue *direct_value,
@@ -7754,7 +7755,7 @@ static int instruction_register_identity_copy(const M68kInstructionIR *instructi
 
 static int typed_flow_local_callee_effect_summary(const M68kRenderLookup *lookup,
     const M68kDecodeIR *decode, uint8_t **accepted_start, size_t section_index, uint32_t target_offset,
-    M68kAnalysisFunctionSummary *out_summary, uint8_t *out_limit_hit) {
+    M68kAnalysisFunctionSummary *out_summary, uint8_t *out_limit_hit, uint32_t *out_stop_offset) {
   M68kTypedLocalCalleeState *worklist = NULL, initial = {0};
   M68kLocalCalleeInputs inputs = {0};
   size_t work_count = 0U, work_capacity = 0U, peak_pending = 0U;
@@ -7772,6 +7773,7 @@ static int typed_flow_local_callee_effect_summary(const M68kRenderLookup *lookup
   uint8_t dispatch_image_may_change = 0U, used_closed_dispatch = 0U;
   const uint8_t requested_mask = 0xffU;
   if (out_limit_hit != NULL) *out_limit_hit = 0U;
+  if(out_stop_offset) *out_stop_offset=UINT32_MAX;
   if (out_summary == NULL || lookup == NULL || decode == NULL || accepted_start == NULL ||
       section_index >= decode->section_count || accepted_start[section_index] == NULL) goto cleanup;
   section = &decode->sections[section_index];
@@ -7799,6 +7801,7 @@ static int typed_flow_local_callee_effect_summary(const M68kRenderLookup *lookup
       if (visit == 0) break;
       if (visit == -2) goto resource_limit;
       if (visit < 0) { frame_conflict = 1; goto cleanup; }
+      if(out_stop_offset) *out_stop_offset=state.offset;
       candidate = m68k_decode_ir_find_candidate_at_offset(section, state.offset);
       if (state.offset >= section->size || candidate == NULL || candidate->byte_count == 0U ||
           accepted_start[section_index][state.offset] == 0U ||
@@ -8371,6 +8374,7 @@ static int typed_flow_local_callee_effect_summary(const M68kRenderLookup *lookup
 resource_limit:
   if (out_limit_hit != NULL) *out_limit_hit = 1U;
 cleanup:
+  if(result && out_stop_offset) *out_stop_offset=UINT32_MAX;
   {
     const char *trace = getenv("AMIGA_REVERSING_DIRECT_BODY_TRACE");
     if (trace != NULL && (strcmp(trace, "*") == 0 || strtoul(trace, NULL, 0) == target_offset))
@@ -8546,6 +8550,7 @@ static int render_lookup_append_inferred_direct_function_summary(M68kRenderLooku
   }
   record = &lookup->inferred_function_summaries[lookup->inferred_function_summary_count++];
   memset(record, 0, sizeof(*record));
+  record->terminal_offset=UINT32_MAX;
   record->summary.callable_kind = M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_DIRECT;
   record->summary.has_section_index = 1U;
   record->summary.section_index = (uint32_t)section_index;
@@ -8645,6 +8650,15 @@ static int render_lookup_solve_inferred_direct_function_summaries(M68kRenderLook
   if (lookup == NULL || decode == NULL || accepted_start == NULL) return -1;
   return direct_call_graph_prove(lookup, decode, accepted_start);
 }
+
+static int render_lookup_construct_direct_call_contracts(M68kRenderLookup *lookup,
+    const M68kDecodeIR *decode,uint8_t **accepted) {
+  if(render_lookup_collect_inferred_direct_function_summaries(lookup,decode,accepted) ||
+      render_lookup_collect_resolved_call_target_summaries(lookup,decode,accepted) ||
+      render_lookup_solve_inferred_direct_function_summaries(lookup,decode,accepted)) return -1;
+  return 0;
+}
+
 
 /* Resolve the callback table backing an indirect dispatch from the common
  * typed value/origin state.  Direct table-EA dispatch has no synthetic
@@ -18804,9 +18818,7 @@ int m68k_analysis_render_lookup_run_platform_passes(M68kRenderLookup *lookup, co
   /* Discover the complete direct-call graph before any typed transfer.  The
    * solver then owns recursive edges; typed flow only consumes its facts. */
   typed_stage_start = clock();
-  if (render_lookup_collect_inferred_direct_function_summaries(lookup, decode, accepted_start) != 0) return -1;
-  if (render_lookup_collect_resolved_call_target_summaries(lookup, decode, accepted_start) != 0) return -1;
-  if (render_lookup_solve_inferred_direct_function_summaries(lookup, decode, accepted_start) != 0) return -1;
+  if (render_lookup_construct_direct_call_contracts(lookup, decode, accepted_start) != 0) return -1;
   if (render_lookup_collect_platform_call_thunks(lookup, decode, accepted_start) != 0) return -1;
   /* A direct inferred summary guarantees the post-callback solve below. Its
    * final access walk supersedes the provisional one, so the discovery solve
@@ -19710,6 +19722,39 @@ fail:
 #include "m68k_callable_dispatch.inc"
 #include "m68k_typed_source_domains.inc"
 
+static void typed_region_contract_report(const M68kRenderLookup *lookup,size_t section,
+    uint32_t target,M68kTypedCallContractReport *out) {
+  memset(out,0,sizeof(*out));out->entry=target;out->stop_offset=UINT32_MAX;
+  const M68kAnalysisFunctionSummary *summary=lookup_configured_direct_function_summary(lookup,section,target);
+  if(summary) {out->present=1;out->declared=1;}
+  else for(size_t n=0;n<lookup->inferred_function_summary_count;++n) {
+    const M68kRenderInferredFunctionSummary *r=&lookup->inferred_function_summaries[n];
+    if(r->summary.section_index==section && r->summary.entry_offset==target) {
+      summary=&r->summary;out->present=1;out->terminal_reason=r->terminal_reason;
+      out->stop_offset=r->terminal_offset;break;
+    }
+  }
+  if(!summary) return;
+  out->invalid=summary->effects_invalid;out->register_state=summary->register_effect_state;
+  out->memory_state=summary->memory_effect_state;out->escape_state=summary->escape_effect_state;
+  out->input_count=summary->input_count;out->memory_effect_count=summary->memory_effect_count;
+  out->escape_count=summary->escape_count;
+  if(summary->memory_effect_count) {
+    const M68kFunctionSummaryEffectSubjectIR *subject=&summary->memory_effects[0].subject;
+    out->first_memory_subject_kind=subject->kind;out->first_memory_input_index=subject->input_index;
+    out->first_memory_section=subject->section_index;out->first_memory_offset=subject->offset;
+  }
+  out->closed_no_effect=!summary->effects_invalid &&
+    summary->register_effect_state==M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT &&
+    summary->memory_effect_state==M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT &&
+    summary->escape_effect_state==M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT &&
+    !summary->memory_effect_count && !summary->escape_count && !summary->result_count;
+  for(uint8_t kind=M68K_ANALYSIS_REGISTER_DATA;kind<=M68K_ANALYSIS_REGISTER_ADDRESS;++kind)
+    for(uint8_t reg=0;reg<8;++reg)
+      if(function_summary_register_effect(summary,kind,reg)!=M68K_FUNCTION_SUMMARY_LOCATION_PRESERVED)
+        out->closed_no_effect=0;
+}
+
 static void typed_region_enqueue(size_t n, size_t count, uint8_t *active,
     size_t *queue, size_t *tail) {
   if(n<count && !active[n]) { active[n]=1;queue[(*tail)++]=n; }
@@ -19721,13 +19766,13 @@ static void typed_region_enqueue(size_t n, size_t count, uint8_t *active,
  * this is not a writer, persisted solver image or live-owner transaction.
  * Full reconstruction and this boundary use exactly the same transfer/worklist.
  */
-int m68k_analysis_render_lookup_recompute_record_region(M68kRenderLookup *lookup,
+static int typed_region_recompute(M68kRenderLookup *lookup,
     const M68kDecodeIR *decode, uint8_t **accepted, size_t section,
     uint32_t owner_start, uint32_t owner_end, const char *type_name,
-    M68kTypedRegionRecompute *report) {
+    M68kTypedRegionRecompute *report, int scope_only) {
   M68kRenderTypedFlowWorkflow *flow;
   M68kRenderTypedFlowGraph *g;
-  uint8_t *active = NULL;
+  uint8_t *active = NULL, *ordinary=NULL;
   size_t *queue=NULL, head=0, tail=0;
   int status = 1;
   clock_t started=clock(), solving=0;
@@ -19784,6 +19829,55 @@ int m68k_analysis_render_lookup_recompute_record_region(M68kRenderLookup *lookup
           !strcmp(seed->type_name,type_name)) { typed_region_enqueue(n,g->node_count,active,queue,&tail); ++report->seed_frontiers; }
     }
   }
+  ordinary=calloc(g->node_count ? g->node_count : 1,1);
+  if(!ordinary) {status=-1;goto done;}
+  memcpy(ordinary,active,g->node_count);
+  /* Expose the exact constructive-input/return-effect obligations BEFORE
+   * crossing call edges. This is a diagnostic cut, never an input-state reset
+   * or permission to discard an incoming packet. */
+  while(head<tail) {
+    size_t n=queue[head++];const M68kRenderTypedFlowNode *node=&g->nodes[n];
+    for(size_t j=0;j<node->successor_count;++j)
+      typed_region_enqueue(node->successors[j],g->node_count,ordinary,queue,&tail);
+    for(size_t j=g->predecessor_offsets[n];j<g->predecessor_offsets[n+1];++j)
+      typed_region_enqueue(g->predecessors[j],g->node_count,ordinary,queue,&tail);
+    for(size_t j=0;j<g->loop_cell_dependency_count;++j) {
+      size_t from=g->loop_cell_dependencies[j].entry,to=g->loop_cell_dependencies[j].exit;
+      if(from==n) typed_region_enqueue(to,g->node_count,ordinary,queue,&tail);
+      if(to==n) typed_region_enqueue(from,g->node_count,ordinary,queue,&tail);
+    }
+  }
+  report->first_incoming_caller=report->first_incoming_entry=UINT32_MAX;
+  report->first_outgoing_caller=report->first_outgoing_target=UINT32_MAX;
+  for(size_t j=0;j<tail;++j) {
+    size_t n=queue[j];const M68kRenderTypedFlowNode *node=&g->nodes[n];
+    ++report->ordinary_nodes;report->ordinary_bytes+=node->candidate->byte_count;
+    M68kInstructionIR ins;const M68kSimFormMetadata *m=analysis_cfg_candidate_metadata(node->candidate,&ins);
+    if(m && m->flow_kind==M68K_SIM_FLOW_CALL) {
+      if(!report->outgoing_calls) {
+        report->first_outgoing_caller=node->candidate->offset;
+        if(node->call_target<g->node_count) {
+          report->first_outgoing_target=g->nodes[node->call_target].candidate->offset;
+          report->first_outgoing_has_declared_contract=lookup_configured_direct_function_summary(lookup,
+            section,report->first_outgoing_target)!=NULL;
+        }
+      }
+      ++report->outgoing_calls;
+    }
+    if(g->call_predecessor_offsets)
+      for(size_t k=g->call_predecessor_offsets[n];k<g->call_predecessor_offsets[n+1];++k) {
+        size_t caller=g->call_predecessors[k];
+        if(!ordinary[caller]) {
+          if(!report->incoming_calls) {
+            report->first_incoming_caller=g->nodes[caller].candidate->offset;
+            report->first_incoming_entry=node->candidate->offset;
+          }
+          ++report->incoming_calls;
+        }
+      }
+  }
+  head=tail=0;
+  for(size_t n=0;n<g->node_count;++n) if(active[n]) queue[tail++]=n;
   /* Whole connected CFG components supply all upstream producer packets and
    * downstream/loop consumers. This intentionally sacrifices precision rather
    * than treating an unchanged typed projection as a whole-state barrier. */
@@ -19825,6 +19919,15 @@ int m68k_analysis_render_lookup_recompute_record_region(M68kRenderLookup *lookup
     for(uint8_t j=0;j<ins.operand_count && j<4;++j)
       if(platform_operand_memory_access(&ins,j)==M68K_SIM_ACCESS_MEMORY_WRITE) ++report->memory_frontiers;
   }
+  report->first_effect_offset=UINT32_MAX;
+  for(size_t n=0;n<g->node_count;++n) if(active[n]) {
+    M68kInstructionIR ins;
+    const M68kSimFormMetadata *m=analysis_cfg_candidate_metadata(g->nodes[n].candidate,&ins);
+    if(!m || m->flow_kind==M68K_SIM_FLOW_CALL || m->flow_kind==M68K_SIM_FLOW_TRAP ||
+        analysis_candidate_is_indirect_control(g->nodes[n].candidate,M68K_SIM_FLOW_JUMP)) {
+      report->first_effect_offset=g->nodes[n].candidate->offset;break;
+    }
+  }
   report->reason="unclosed call/control effects";
   if(report->effect_frontiers) goto done;
   report->reason="unclosed region memory escape";
@@ -19838,6 +19941,10 @@ int m68k_analysis_render_lookup_recompute_record_region(M68kRenderLookup *lookup
       lookup->hardware_address_use_count || lookup->app_slot_ref_count) goto done;
   report->reason="no source or seed dependency";
   if(!report->selected_nodes) goto done;
+  if(scope_only) {
+    report->reason="portable CFG prepared; constructive input/effect contracts required before solve";
+    goto done;
+  }
   /* Withdraw old resolved AND unresolved facts for the entire candidate region
    * before the converged recording epoch. Previously missing fields can appear,
    * and formerly accepted fields can disappear without accumulating overlays. */
@@ -19879,6 +19986,37 @@ int m68k_analysis_render_lookup_recompute_record_region(M68kRenderLookup *lookup
 done:
   if(solving) report->recompute_seconds=elapsed_seconds_local(solving,clock());
   else report->dependency_seconds=elapsed_seconds_local(started,clock());
-  free(active);free(queue);
+  free(active);free(ordinary);free(queue);
   return status;
+}
+
+int m68k_analysis_render_lookup_recompute_record_region(M68kRenderLookup *lookup,
+    const M68kDecodeIR *decode,uint8_t **accepted,size_t section,uint32_t start,uint32_t end,
+    const char *name,M68kTypedRegionRecompute *report) {
+  return typed_region_recompute(lookup,decode,accepted,section,start,end,name,report,0);
+}
+
+int m68k_analysis_render_lookup_prepare_record_scope(M68kRenderLookup *lookup,
+    const M68kDecodeIR *decode,uint8_t **accepted,uint32_t start,uint32_t end,
+    const char *name,M68kTypedRegionRecompute *report) {
+  if(!lookup || lookup->pending_source_flow) return -1;
+  M68kRenderTypedFlowWorkflow flow={0};
+  clock_t started=clock();
+  if(render_lookup_construct_direct_call_contracts(lookup,decode,accepted)) return -1;
+  double contract_seconds=elapsed_seconds_local(started,clock());
+  if(render_lookup_build_static_record_arrays(lookup) ||
+      typed_flow_workflow_prepare(&flow,lookup,decode,accepted) ||
+      typed_flow_enable_call_inputs(lookup,decode,accepted,&flow)) {
+    typed_flow_workflow_destroy(&flow);return -1;
+  }
+  lookup->pending_source_flow=&flow;lookup->retain_edit_flow=1;
+  int status=typed_region_recompute(lookup,decode,accepted,0,start,end,name,report,1);
+  report->contract_cpu_seconds=contract_seconds;
+  report->constructed_contracts=lookup->inferred_function_summary_count;
+  if(status>=0) {
+    typed_region_contract_report(lookup,0,report->first_incoming_entry,&report->incoming_contract);
+    typed_region_contract_report(lookup,0,report->first_outgoing_target,&report->outgoing_contract);
+  }
+  lookup->pending_source_flow=NULL;lookup->retain_edit_flow=0;
+  typed_flow_workflow_destroy(&flow);return status;
 }

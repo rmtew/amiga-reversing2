@@ -277,3 +277,119 @@ def test_component_export_keeps_required_interior_label_guard(current):
     candidate = state.store.open_current(original, revision=manifest["revision"])
     with pytest.raises(ValueError, match="required interior label"):
         sr.open_source_artifact(candidate, original)
+
+
+def test_blank_comment_add_fresh_view_replace_remove_exact_undo(current):
+    import json
+    import subprocess
+    import sys
+
+    original, document, state = current
+    added = state.add_comment(
+        offset=6, text="new at blank", expected_revision=state.revision
+    )
+    code = """
+import json,sys
+from amiga_reversing.tools.definition_revisions import RevisionStore
+s=RevisionStore(sys.argv[1]).open_current(sys.argv[2],revision=sys.argv[3])
+print(json.dumps(s.view().query(6,expected_revision=s.revision,rendered=True)))
+"""
+    p = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            code,
+            str(state.store.root),
+            str(original),
+            added.revision,
+        ],
+        cwd=dc.ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    viewed = json.loads(p.stdout)
+    assert "    ; new at blank\n" in viewed["rendered_instruction"]
+    assert viewed["entry_comments"] == ["new at blank"]
+    changed = added.replace_comment(
+        offset=6, text="replacement", expected_revision=added.revision
+    )
+    assert (
+        "replacement"
+        in changed.view().query(6, expected_revision=changed.revision, rendered=True)[
+            "rendered_instruction"
+        ]
+    )
+    removed = changed.remove_comment(offset=6, expected_revision=changed.revision)
+    assert removed.revision == state.revision
+    assert removed.document() == document
+    assert (
+        removed.view().query(6, expected_revision=removed.revision, rendered=True)[
+            "entry_comments"
+        ]
+        == []
+    )
+    with pytest.raises(ValueError, match="stale"):
+        added.remove_comment(offset=6, expected_revision=added.revision)
+    with pytest.raises(ValueError, match="boundary"):
+        removed.add_comment(
+            offset=1, text="inside instruction", expected_revision=removed.revision
+        )
+
+
+def test_first_last_comment_round_trip(current):
+    original, _, state = current
+    empty = state.remove_comment(offset=0, expected_revision=state.revision)
+    assert empty.value("policy/entry_comments") == []
+    assert empty.manifest["groups"]["policy/entry_comments"]["kind"] == "value"
+    first = empty.add_comment(offset=0, text="first", expected_revision=empty.revision)
+    assert first.manifest["groups"]["policy/entry_comments"]["kind"] == "paged-list"
+    last = first.remove_comment(offset=0, expected_revision=first.revision)
+    assert last.revision == empty.revision
+    assert (
+        state.store.open_current(original, revision=last.revision).value(
+            "policy/entry_comments"
+        )
+        == []
+    )
+
+
+@pytest.mark.parametrize(
+    "stage",
+    ["objects_durable", "manifest_durable", "head_pending_durable", "head_published"],
+)
+def test_comment_membership_crash_is_atomic(current, stage):
+    original, _, state = current
+    pid = os.fork()
+    if pid == 0:
+
+        def crash(at):
+            if at == stage:
+                os._exit(73)
+
+        state.add_comment(
+            offset=6, text="new", expected_revision=state.revision, fault=crash
+        )
+        os._exit(1)
+    _, status = os.waitpid(pid, 0)
+    assert os.waitstatus_to_exitcode(status) == 73
+    head = state.store.resolve_head()
+    reopened = state.store.open_current(original, revision=head)
+    comments = reopened.value("policy/entry_comments")
+    if stage == "head_published":
+        assert len(comments) == 2 and comments[-1]["comment"] == "new"
+    else:
+        assert head == state.revision and len(comments) == 1
+
+
+def test_comment_add_keeps_native_capacity_and_original_identity_guards(current):
+    original, _, state = current
+    with pytest.raises(ValueError, match="capacity"):
+        state.add_comment(offset=6, text="x" * 192, expected_revision=state.revision)
+    assert state.store.resolve_head() == state.revision
+    raw = bytearray(original.read_bytes())
+    raw[-1] ^= 1
+    original.write_bytes(raw)
+    with pytest.raises(ValueError, match="original input"):
+        state.add_comment(offset=6, text="valid text", expected_revision=state.revision)
+    assert state.store.resolve_head() == state.revision

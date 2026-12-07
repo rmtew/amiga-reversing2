@@ -108,7 +108,7 @@ static int typed_flow_guarded_call_prefix(M68kRenderLookup *lookup, const M68kDe
     }
     if (metadata->flow_kind != M68K_SIM_FLOW_NONE && metadata->flow_kind != M68K_SIM_FLOW_SEQUENTIAL) simple_move = test = 0;
     if (!simple_move && !test) {
-      if (guarded && typed_flow_local_callee_effect_summary(lookup,decode,accepted,section_index,offset,summary,&limit)) {
+      if (guarded && typed_flow_local_callee_effect_summary(lookup,decode,accepted,section_index,offset,summary,&limit,NULL)) {
         *typed = next; *platform = bases; result = 1;
       }
       break;

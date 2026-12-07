@@ -233,6 +233,7 @@ typedef struct M68kRenderPlatformDerivedSummary {
 typedef struct M68kRenderInferredFunctionSummary {
   M68kAnalysisFunctionSummary summary;
   uint8_t terminal_reason;
+  uint32_t terminal_offset; /* Diagnostic source site; not a new effect proof. */
   uint32_t direct_scc_anchor_section_index;
   uint32_t direct_scc_anchor_entry_offset;
   uint32_t direct_scc_size;
@@ -1273,10 +1274,24 @@ typedef struct M68kPlatformAnalysisPassStats {
   double generic_data_seconds;
 } M68kPlatformAnalysisPassStats;
 
+typedef struct M68kTypedCallContractReport {
+  uint32_t entry,stop_offset;
+  uint8_t present,declared,invalid,terminal_reason,register_state,memory_state,escape_state;
+  uint8_t input_count,memory_effect_count,escape_count,closed_no_effect;
+  uint8_t first_memory_subject_kind,first_memory_input_index;
+  uint32_t first_memory_section,first_memory_offset;
+} M68kTypedCallContractReport;
 typedef struct M68kTypedRegionRecompute {
   size_t graph_nodes, selected_nodes, selected_bytes, source_reads, source_misses;
   size_t seed_frontiers, effect_frontiers, memory_frontiers, withdrawn_resolved, withdrawn_unresolved, withdrawn_affine, node_visits, record_visits;
   double dependency_seconds, recompute_seconds, planner_seconds;
+  size_t ordinary_nodes,ordinary_bytes,incoming_calls,outgoing_calls;
+  uint32_t first_incoming_caller,first_incoming_entry,first_outgoing_caller,first_outgoing_target;
+  uint8_t first_outgoing_has_declared_contract;
+  uint32_t first_effect_offset;
+  size_t constructed_contracts;
+  double contract_cpu_seconds;
+  M68kTypedCallContractReport incoming_contract,outgoing_contract;
   const char *reason;
 } M68kTypedRegionRecompute;
 /* Mutates an isolated candidate only. 0=recomputed, 1=explicit wider fallback,
@@ -1286,6 +1301,10 @@ typedef struct M68kTypedRegionRecompute {
 int m68k_analysis_render_lookup_recompute_record_region(M68kRenderLookup *,
   const M68kDecodeIR *, uint8_t **, size_t, uint32_t, uint32_t, const char *, M68kTypedRegionRecompute *);
 
+int m68k_analysis_render_lookup_prepare_record_scope(M68kRenderLookup *,const M68kDecodeIR *,
+  uint8_t **,uint32_t,uint32_t,const char *,M68kTypedRegionRecompute *);
+int m68k_render_ir_record_scope_from_definitions(const M68kObject *,const M68kAnalysisPolicy *,
+  const M68kFactIR *,const M68kAcceptedSourceProgram *,uint32_t,uint32_t,const char *,M68kTypedRegionRecompute *);
 int m68k_analysis_render_lookup_run_platform_passes(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
   uint8_t **accepted_start, uint8_t **accepted_bytes, M68kPlatformAnalysisPassStats *stats);
 int m68k_render_lookup_build(M68kRenderLookup *lookup, const M68kObject *object, const M68kDecodeIR *decode,

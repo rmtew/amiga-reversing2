@@ -14123,6 +14123,54 @@ fail:
   return listing_artifact_set_error(out_error, &diagnostics, "accepted source definitions refused");
 }
 
+static int record_scope_contract_json(JsonBuilder *b,const char *name,const M68kTypedCallContractReport *r) {
+  return json_builder_appendf(b,",\"%s\":{\"entry\":%u,\"stop_offset\":%u,\"present\":%u,\"declared\":%u,\"invalid\":%u,\"terminal_reason\":%u,\"register_state\":%u,\"memory_state\":%u,\"escape_state\":%u,\"inputs\":%u,\"memory_effects\":%u,\"escapes\":%u,\"closed_no_effect\":%u,\"first_memory_subject_kind\":%u,\"first_memory_input_index\":%u,\"first_memory_section\":%u,\"first_memory_offset\":%u}",
+    name,r->entry,r->stop_offset,r->present,r->declared,r->invalid,r->terminal_reason,r->register_state,
+    r->memory_state,r->escape_state,r->input_count,r->memory_effect_count,r->escape_count,
+    r->closed_no_effect,r->first_memory_subject_kind,r->first_memory_input_index,
+    r->first_memory_section,r->first_memory_offset);
+}
+
+int platform_file_record_scope_raw_path(const char *platform,const char *path,
+    uint32_t entry,uint32_t has_load,uint32_t load,const char *metadata,
+    const M68kDefinitionIO *definitions,const M68kAcceptedSourceProgram *program,
+    uint32_t start,uint32_t end,const char *name,char **out_json,char **out_error) {
+  M68kDiagList diagnostics={0};PlatformFileListingArtifact *owner=NULL;
+  M68kTypedRegionRecompute report={0};int status=-1;
+  if(!out_json || !out_error) return -1;
+  *out_json=NULL;*out_error=NULL;
+  if(!definitions || !definitions->facts || !program) goto done;
+  owner=listing_artifact_alloc_base(platform,path,&diagnostics);
+  if(!owner || configure_analysis_policy_for_alloc(&owner->policy,platform,metadata,NULL,&diagnostics) ||
+      load_raw_object_from_path(platform,path,&owner->object,m68k_diag_sink(&diagnostics)) ||
+      !policy_add_raw_runtime_load_range_local(&owner->policy,&owner->object,has_load!=0,load,&diagnostics) ||
+      !policy_set_raw_entry_address_local(&owner->policy,&owner->object,entry,has_load!=0,&diagnostics)) goto done;
+  enrich_policy_pointer_targets_from_object_local(&owner->policy,&owner->object);
+  if(!validate_effective_policy_against_object_local(&diagnostics,&owner->object,&owner->policy)) goto done;
+  status=m68k_render_ir_record_scope_from_definitions(&owner->object,&owner->policy,definitions->facts,
+    program,start,end,name,&report);
+  if(status>=0) {
+    JsonBuilder b={0};
+    if(json_builder_create(&b) || json_builder_appendf(&b,"{\"status\":%d,\"graph_nodes\":%zu,\"selected_nodes\":%zu,\"selected_bytes\":%zu,\"source_reads\":%zu,\"source_misses\":%zu,\"seed_frontiers\":%zu,\"effect_frontiers\":%zu,\"memory_frontiers\":%zu,\"first_effect_offset\":%u,\"dependency_cpu_seconds\":%.6f,\"solve_visits\":%zu,\"reason\":",
+      status,report.graph_nodes,report.selected_nodes,report.selected_bytes,report.source_reads,report.source_misses,
+      report.seed_frontiers,report.effect_frontiers,report.memory_frontiers,report.first_effect_offset,
+      report.dependency_seconds,report.node_visits) || json_builder_append_json_string(&b,report.reason ? report.reason : "invalid scope") ||
+      json_builder_appendf(&b,",\"ordinary_nodes\":%zu,\"ordinary_bytes\":%zu,\"incoming_calls\":%zu,\"outgoing_calls\":%zu,\"first_incoming_caller\":%u,\"first_incoming_entry\":%u,\"first_outgoing_caller\":%u,\"first_outgoing_target\":%u,\"first_outgoing_has_declared_contract\":%u",
+        report.ordinary_nodes,report.ordinary_bytes,report.incoming_calls,report.outgoing_calls,
+        report.first_incoming_caller,report.first_incoming_entry,report.first_outgoing_caller,
+        report.first_outgoing_target,report.first_outgoing_has_declared_contract) ||
+      json_builder_appendf(&b,",\"constructed_contracts\":%zu,\"contract_cpu_seconds\":%.6f",report.constructed_contracts,report.contract_cpu_seconds) ||
+      record_scope_contract_json(&b,"incoming_contract",&report.incoming_contract) ||
+      record_scope_contract_json(&b,"outgoing_contract",&report.outgoing_contract) || json_builder_append(&b,"}")) status=-1;
+    else { *out_json=json_builder_build(&b);if(!*out_json) status=-1; }
+    json_builder_destroy(&b);
+  }
+done:
+  platform_file_facts_v2_listing_artifact_destroy(owner);
+  if(status<0) return listing_artifact_set_error(out_error,&diagnostics,"portable record candidate refused");
+  return 0;
+}
+
 int platform_file_definition_checkpoint_raw_path_create(const char *platform_name, const char *path,
     uint32_t entry_address, uint32_t has_runtime_load_address, uint32_t runtime_load_address,
     const char *metadata_path, const char *include_dir, PlatformFileListingArtifact **out_artifact,

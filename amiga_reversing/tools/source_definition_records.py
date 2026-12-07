@@ -122,6 +122,21 @@ def instruction(value):
     return result
 
 
+def render_entry_comment(dll, text):
+    """Same entry-comment spelling as the normal native source renderer."""
+    f = dll.m68k_render_entry_comment_text_alloc
+    f.argtypes = [C.c_char_p, C.POINTER(C.c_void_p)]
+    f.restype = C.c_int
+    output = C.c_void_p()
+    try:
+        if f(text.encode("utf-8"), C.byref(output)) or not output.value:
+            raise ValueError("native entry comment refused")
+        return C.string_at(output).decode("utf-8")
+    finally:
+        if output.value:
+            dll.platform_file_free_text(output)
+
+
 def render_instruction(dll, original, definition, *, lexical_scope=""):
     """Use the same checked emitter as the normal renderer, for just one row."""
     value = instruction(definition)
@@ -846,7 +861,9 @@ def main():
 
     started = time.perf_counter()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("export", "inspect", "project-record"))
+    parser.add_argument(
+        "operation", choices=("export", "inspect", "project-record", "record-scope")
+    )
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--revision-store", type=Path)
     parser.add_argument("--revision")
@@ -864,7 +881,7 @@ def main():
     parser.add_argument("--array-count", type=int)
     args = parser.parse_args()
     args.output.mkdir(mode=0o700, parents=True, exist_ok=False)
-    if args.operation == "project-record":
+    if args.operation in ("project-record", "record-scope"):
         if (
             not args.component_state
             or args.revision_store is None
@@ -875,37 +892,55 @@ def main():
                     args.owner_start,
                     args.owner_end,
                     args.struct_name,
-                    args.array_count,
                 )
             )
         ):
             parser.error(
                 "project-record requires component-state, explicit revision-store/revision, owner-start/end, struct-name and array-count"
             )
+        if args.operation == "project-record" and args.array_count is None:
+            parser.error("project-record requires array-count")
         current = RevisionStore(args.revision_store).open_current(
             args.original, revision=args.revision
         )
         opened = time.perf_counter()
-        projection = current.record_array_projection(
-            section=0,
-            start=args.owner_start,
-            end=args.owner_end,
-            struct_name=args.struct_name,
-            array_count=args.array_count,
+        projection = (
+            current.record_dependency_scope(
+                start=args.owner_start, end=args.owner_end, struct_name=args.struct_name
+            )
+            if args.operation == "record-scope"
+            else current.record_array_projection(
+                section=0,
+                start=args.owner_start,
+                end=args.owner_end,
+                struct_name=args.struct_name,
+                array_count=args.array_count,
+            )
         )
         receipt = {
-            "operation": "project-record",
+            "operation": args.operation,
             "revision": current.revision,
-            "scope": "immutable_record_projection_only",
+            "scope": "immutable_dependency_obligations"
+            if args.operation == "record-scope"
+            else "immutable_record_projection_only",
             "authoring_status": projection["authoring_status"],
-            "semantic_analysis_runs": 0,
+            "semantic_analysis_runs": 1 if args.operation == "record-scope" else 0,
+            "full_analysis_runs": 0,
+            "typed_flow_visits": projection.get("solve_visits", 0),
             "latest_head_claimed": False,
             "disk_verified": False,
             "open_seconds": opened - started,
             "query_seconds": time.perf_counter() - opened,
             "cli_entry_wall_seconds": time.perf_counter() - started,
         }
-        (args.output / "projection.json").write_bytes(dc.canonical(projection))
+        (
+            args.output
+            / (
+                "dependency-scope.json"
+                if args.operation == "record-scope"
+                else "projection.json"
+            )
+        ).write_bytes(dc.canonical(projection))
     elif args.operation == "inspect":
         if args.revision_store is None or args.revision is None or args.offset is None:
             parser.error(
@@ -930,7 +965,7 @@ def main():
             "warm_query_seconds": warm["query_seconds"],
             "native_artifact_constructions": 0,
             "semantic_analysis_runs": 0,
-            "render_rows_built": 2,
+            "render_rows_built": query["render_rows_built"] + warm["render_rows_built"],
             "latest_head_claimed": False,
             "decoder_sha256": view.decoder_identity,
             "cli_entry_wall_seconds": time.perf_counter() - started,

@@ -336,6 +336,8 @@ int m68k_render_ir_preview_emit_source_definitions(const M68kObject *object,
   const M68kAnalysisPolicy *policy, const M68kFactIR *facts,
   const M68kAcceptedSourceProgram *program, M68kRenderIRPreview *preview);
 
+int m68k_render_entry_comment_text_alloc(const char *,char **);
+
 /* Apply the same lexical spelling as the primary renderer; out needs strlen(text)+1. */
 void m68k_render_ir_scoped_spelling(const char *scope, const char *text, char *out);
 void m68k_render_ir_preview_init(M68kRenderIRPreview *preview);

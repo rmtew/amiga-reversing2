@@ -52,16 +52,30 @@ class ProjectionResult(C.Structure):
     ]
 
 
+def semantic_policy_sha256(policy):
+    return dc.sha(
+        dc.canonical({k: v for k, v in policy.items() if k != "entry_comments"})
+    )
+
+
 def dependency_subject(document):
     """Bind disposable indexes to exact portable analysis inputs, not history.
 
-    Adding these observations to the checkpoint must not create a circular
-    self-revision. Comments currently invalidate conservatively too.
+    Adding these observations must not create a circular self-revision.
+    Entry comments are lexical only; every semantic input remains bound.
     """
     return dc.sha(
         dc.canonical(
             {
-                k: document[k]
+                k: (
+                    {
+                        name: value
+                        for name, value in document[k].items()
+                        if name != "entry_comments"
+                    }
+                    if k == "policy"
+                    else document[k]
+                )
                 for k in (
                     "schema",
                     "member",
@@ -107,10 +121,11 @@ def capture_record_uses(document, original, analysis):
                     }
                 )
     return {
-        "schema": "record-projection-use-index-review-v1",
+        "schema": "record-projection-use-index-review-v2",
         "input": document["input"],
         "backend_sha256": document["backend_sha256"],
         "policy_sha256": document["admission_policy_sha256"],
+        "semantic_policy_sha256": semantic_policy_sha256(document["policy"]),
         "reference_revision": document["revision"],
         "dependency_subject_sha256": dependency_subject(document),
         "analysis_sha256": dc.sha(dc.canonical(analysis)),
@@ -130,9 +145,10 @@ def capture_record_uses(document, original, analysis):
 def owner_candidates(index, document, original, *, section, start, end, struct_name):
     dc.validate(document, original)
     if (
-        index.get("schema") != "record-projection-use-index-review-v1"
+        index.get("schema") != "record-projection-use-index-review-v2"
         or any(index.get(k) != document[k] for k in ("input", "backend_sha256"))
-        or index.get("policy_sha256") != document["admission_policy_sha256"]
+        or index.get("semantic_policy_sha256")
+        != semantic_policy_sha256(document["policy"])
         or index.get("dependency_subject_sha256") != dependency_subject(document)
     ):
         raise ValueError("stale or mismatched record-use index")
@@ -253,3 +269,119 @@ def project(policy, struct_name, queries, *, dll=None):
         }
         for row in outputs
     ]
+
+
+def dependency_scope(subject, original, *, start, end, struct_name):
+    """Reconstruct a disposable accepted CFG, not a solver image or save receipt."""
+    import json
+    import time
+
+    from amiga_reversing.tools import source_definition_records as sr
+    from amiga_reversing.tools.definition_components import CurrentDefinitions
+    from amiga_reversing.tools.definition_revisions import _pin_decoder
+
+    began = time.perf_counter()
+    current = subject if isinstance(subject, CurrentDefinitions) else None
+    if current is not None:
+        document, raw = current._source_snapshot(original)
+    else:
+        document = subject
+        raw = dc.validate(document, original)
+    if (
+        type(start) is not int
+        or type(end) is not int
+        or not 0 <= start < end <= len(raw)
+    ):
+        raise ValueError("record owner outside authenticated member")
+    if not isinstance(struct_name, str) or not struct_name or "\0" in struct_name:
+        raise ValueError("invalid record type")
+    dll, _ = _pin_decoder(document["backend_sha256"])
+    program, keep = sr.prepare_program(dll, document)
+    arrays = {
+        n: dc._array(cls, document["definitions"][n])
+        for n, cls in (
+            ("facts", dc.Fact),
+            ("label_requests", dc.Label),
+            ("relative_dispatches", dc.Dispatch),
+        )
+    }
+    facts = dc.Facts(
+        facts=arrays["facts"],
+        fact_count=len(arrays["facts"]),
+        label_requests=arrays["label_requests"],
+        label_request_count=len(arrays["label_requests"]),
+        relative_dispatches=arrays["relative_dispatches"],
+        relative_dispatch_count=len(arrays["relative_dispatches"]),
+    )
+    io = dc.IO(facts=C.pointer(facts))
+    f = dll.platform_file_record_scope_raw_path
+    f.argtypes = [
+        C.c_char_p,
+        C.c_char_p,
+        C.c_uint32,
+        C.c_uint32,
+        C.c_uint32,
+        C.c_char_p,
+        C.POINTER(dc.IO),
+        C.POINTER(sr.Program),
+        C.c_uint32,
+        C.c_uint32,
+        C.c_char_p,
+        C.POINTER(C.c_void_p),
+        C.POINTER(C.c_void_p),
+    ]
+    f.restype = C.c_int
+    output, error = C.c_void_p(), C.c_void_p()
+    prepared = time.perf_counter()
+    try:
+        with tempfile.TemporaryDirectory(prefix="record-scope-") as folder:
+            source, metadata = (
+                Path(folder) / "original.bin",
+                Path(folder) / "policy.json",
+            )
+            source.write_bytes(raw)
+            metadata.write_bytes(dc.canonical(document["policy"]))
+            ctx = document["context"]
+            if f(
+                ctx["platform"].encode(),
+                str(source).encode(),
+                ctx["entry_address"],
+                1,
+                ctx["load_address"],
+                str(metadata).encode(),
+                C.byref(io),
+                C.byref(program),
+                start,
+                end,
+                struct_name.encode(),
+                C.byref(output),
+                C.byref(error),
+            ):
+                raise ValueError(
+                    C.string_at(error.value).decode()
+                    if error.value
+                    else "native scope refused"
+                )
+            result = json.loads(C.string_at(output.value))
+    finally:
+        if output.value:
+            dll.platform_file_free_text(output)
+        if error.value:
+            dll.platform_file_free_text(error)
+    native_done = time.perf_counter()
+    if current is not None:
+        current._fresh_export_subject(original)
+        current.authenticate_objects()
+    else:
+        dc.validate(document, original)
+    result.update(
+        revision=document["revision"],
+        backend_sha256=document["backend_sha256"],
+        authoring_status="wider_analysis_required",
+        latest_head_claimed=False,
+        full_analysis_runs=0,
+        preparation_seconds=prepared - began,
+        native_scope_seconds=native_done - prepared,
+        total_seconds=time.perf_counter() - began,
+    )
+    return result

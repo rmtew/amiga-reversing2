@@ -205,7 +205,7 @@ print(json.dumps(owner_candidates(index,doc,sys.argv[2],section=0,start=16,end=4
         artifact.close()
 
 
-def test_bounded_component_query_and_conservative_stale_affinity(
+def test_bounded_component_query_survives_lexical_changes(
     native_gap, tmp_path, monkeypatch
 ):
     from amiga_reversing.tools.definition_revisions import RevisionStore
@@ -231,10 +231,10 @@ def test_bounded_component_query_and_conservative_stale_affinity(
     changed = state.replace_comment(
         offset=0, text="changed", expected_revision=state.revision
     )
-    with pytest.raises(ValueError, match="affinity"):
-        changed.record_array_projection(
-            section=0, start=16, end=48, struct_name="Cell", array_count=4
-        )
+    preview = changed.record_array_projection(
+        section=0, start=16, end=48, struct_name="Cell", array_count=4
+    )
+    assert preview["projections"] == result["projections"]
     restored = changed.replace_comment(
         offset=0, text="existing", expected_revision=changed.revision
     )
@@ -265,7 +265,7 @@ def test_competing_operand_contexts_are_not_silently_selected(native_gap):
     [
         ("schema", "future"),
         ("backend_sha256", "0" * 64),
-        ("policy_sha256", "0" * 64),
+        ("semantic_policy_sha256", "0" * 64),
         ("input", {"size": 48, "sha256": "0" * 64}),
     ],
 )
@@ -339,4 +339,156 @@ def test_readonly_projection_cli_uses_pinned_components(native_gap, tmp_path):
         and not receipt["disk_verified"]
     )
     assert result["projections"][0]["field_expression"] == "Cell_phase"
+    assert store.resolve_head() == state.revision
+
+
+@pytest.mark.parametrize(
+    ("callee", "invalid", "memory_effects"),
+    [("4e75", 0, 0), ("314000004e75", 0, 1), ("4e914e75", 1, 0)],
+)
+def test_portable_native_call_obligations_and_negative_type_read(
+    tmp_path, callee, invalid, memory_effects
+):
+    code = bytes.fromhex("41fa001e3028000261044e754e71" + callee)
+    original = tmp_path / "call.bin"
+    original.write_bytes(code + bytes(48 - len(code)))
+    p = policy()
+    p["seeded_entities"] = [
+        {"addr": 32, "end": 48, "hunk": 0, "type": "data", "unit": "byte"}
+    ]
+    doc, artifact, _ = dc.migrate(
+        original,
+        p,
+        member="call-fixture",
+        source_revision="synthetic",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    artifact.close()
+    result = rd.dependency_scope(doc, original, start=32, end=48, struct_name="Cell")
+    assert result["source_reads"] == 1 and result["source_misses"] == 1
+    assert result["ordinary_nodes"] < result["graph_nodes"]
+    assert (
+        result["first_outgoing_caller"] == 8 and result["first_outgoing_target"] == 14
+    )
+    contract = result["outgoing_contract"]
+    assert contract["present"] == 1 and contract["invalid"] == invalid
+    assert contract["memory_effects"] == memory_effects
+    assert contract["closed_no_effect"] == (callee == "4e75")
+    if invalid:
+        assert contract["stop_offset"] == 14 and contract["terminal_reason"] == 3
+        assert contract["memory_state"] == 2  # INVALID, never proof of no writes.
+    elif memory_effects:
+        assert (
+            contract["memory_state"] == 1 and contract["first_memory_subject_kind"] == 1
+        )
+    assert result["solve_visits"] == 0 and result["full_analysis_runs"] == 0
+    assert result["authoring_status"] == "wider_analysis_required"
+
+
+def test_annotation_membership_preserves_preview_but_semantic_change_refuses(
+    native_gap, tmp_path
+):
+    from amiga_reversing.tools import definition_components as cp
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    original, document, analysis = native_gap
+    enriched = dc.seal(
+        {
+            **document,
+            "record_projection_inputs": rd.capture_record_uses(
+                document, original, analysis
+            ),
+        }
+    )
+    state = RevisionStore(tmp_path / "sequence").import_current(
+        enriched, original, expected_parent=None
+    )
+
+    def preview(s):
+        return s.record_array_projection(
+            section=0, start=16, end=48, struct_name="Cell", array_count=4
+        )["projections"]
+
+    before = preview(state)
+    added = state.add_comment(
+        offset=6, text="new comment", expected_revision=state.revision
+    )
+    fresh = state.store.open_current(original, revision=added.revision)
+    assert preview(fresh) == before
+    assert (
+        "new comment"
+        in fresh.view().query(6, expected_revision=fresh.revision, rendered=True)[
+            "rendered_instruction"
+        ]
+    )
+    replaced = fresh.replace_comment(
+        offset=6, text="replacement", expected_revision=fresh.revision
+    )
+    assert preview(replaced) == before
+    removed = replaced.remove_comment(offset=6, expected_revision=replaced.revision)
+    assert removed.revision == state.revision and preview(removed) == before
+    # Test-only publication of a semantic type change cannot reuse that index.
+    manifest = copy.deepcopy(removed.manifest)
+    records = removed.value("policy/custom_structs")
+    records[0]["size"] += 2
+    manifest["groups"]["policy/custom_structs"] = cp._group(
+        state.store.root, ["policy", "custom_structs"], records
+    )
+    with state.store._lock(exclusive=True):
+        manifest = cp._publish(state.store, manifest)
+    stale = cp.CurrentDefinitions(state.store, manifest, original)
+    with pytest.raises(ValueError, match="affinity"):
+        preview(stale)
+
+
+def test_record_scope_cli_reports_partial_inference_not_zero_analysis(
+    native_gap, tmp_path
+):
+    import json
+    import subprocess
+    import sys
+
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    original, document, _ = native_gap
+    store = RevisionStore(tmp_path / "scope-state")
+    state = store.import_current(document, original, expected_parent=None)
+    out = tmp_path / "scope"
+    p = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "amiga_reversing.tools.source_definition_records",
+            "record-scope",
+            "--component-state",
+            "--revision-store",
+            str(store.root),
+            "--revision",
+            state.revision,
+            "--original",
+            str(original),
+            "--owner-start",
+            "16",
+            "--owner-end",
+            "48",
+            "--struct-name",
+            "Cell",
+            "--output",
+            str(out),
+        ],
+        cwd=dc.ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    receipt = json.loads(p.stdout)
+    result = json.loads((out / "dependency-scope.json").read_bytes())
+    assert receipt["semantic_analysis_runs"] == 1 and receipt["full_analysis_runs"] == 0
+    assert receipt["typed_flow_visits"] == 0 and not receipt["disk_verified"]
+    assert (
+        result["authoring_status"] == "wider_analysis_required"
+        and result["memory_frontiers"] > 0
+    )
     assert store.resolve_head() == state.revision

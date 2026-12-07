@@ -186,7 +186,7 @@ def _record_input_affinity(manifest):
                 "groups": {
                     name: group
                     for name, group in manifest["groups"].items()
-                    if name != "record_projection_inputs"
+                    if name not in ("record_projection_inputs", "policy/entry_comments")
                 },
             }
         )
@@ -240,14 +240,16 @@ def import_current(store, document, original, *, expected_parent):
         if "record_projection_inputs" in document:
             from amiga_reversing.tools.definition_record_dependencies import (
                 dependency_subject,
+                semantic_policy_sha256,
             )
 
             inputs = document["record_projection_inputs"]
             if (
-                inputs.get("schema") != "record-projection-use-index-review-v1"
+                inputs.get("schema") != "record-projection-use-index-review-v2"
                 or inputs.get("input") != document["input"]
                 or inputs.get("backend_sha256") != document["backend_sha256"]
-                or inputs.get("policy_sha256") != document["admission_policy_sha256"]
+                or inputs.get("semantic_policy_sha256")
+                != semantic_policy_sha256(document["policy"])
                 or inputs.get("dependency_subject_sha256")
                 != dependency_subject(document)
             ):
@@ -376,8 +378,9 @@ class CurrentDefinitions:
         """Bounded read-only planning, never dependency-closed edit admission.
 
         One-time migration binds the observations to exact component references.
-        A current edit invalidates that affinity; no whole-document materialize
-        or analysis is needed to query an unchanged immutable revision.
+        A semantic component edit invalidates that affinity. Version 2 excludes
+        only entry comments; source/input/tool checks remain. No whole-document
+        materialization or analysis is needed for these immutable queries.
         """
         from amiga_reversing.tools import definition_record_dependencies as rd
 
@@ -420,6 +423,15 @@ class CurrentDefinitions:
         result["semantic_analysis_runs"] = 0
         self._fresh_export_subject(self.original)
         return result
+
+    def record_dependency_scope(self, *, start, end, struct_name):
+        from amiga_reversing.tools.definition_record_dependencies import (
+            dependency_scope,
+        )
+
+        return dependency_scope(
+            self, self.original, start=start, end=end, struct_name=struct_name
+        )
 
     def replace_comment(self, *, offset, text, expected_revision, fault=None):
         """Durable lexical commit: one small object + complete atomic manifest."""
@@ -466,6 +478,91 @@ class CurrentDefinitions:
             "semantic_analysis_runs": 0,
         }
         return result
+
+    def _edit_comment_membership(
+        self, *, offset, text, expected_revision, remove, fault=None
+    ):
+        """First/last annotations change only the existing comment lane.
+
+        Regroup this small table so positional order remains canonical after
+        deletion. No source definitions or semantic dependencies are copied.
+        """
+        if expected_revision != self.revision:
+            raise ValueError("stale component writer base")
+        if type(offset) is not int or not 0 <= offset < len(self.raw):
+            raise ValueError("comment outside authenticated member")
+        if not remove:
+            dc.cb.validate_entry_comments_with_c_backend((text,), project_root=dc.ROOT)
+            if not text:
+                raise ValueError("new comment must be nonempty")
+        with self.store._lock(exclusive=True):
+            if self.store._head_unlocked() != expected_revision:
+                raise ValueError("stale component writer base")
+            if json.loads(self.store.path(self.revision).read_bytes()) != self.manifest:
+                raise ValueError("immutable manifest was changed")
+            _authenticate(self.manifest["header"], self.original)
+            authenticated_bytes = self.authenticate_objects()
+            if "policy/entry_comments" not in self.manifest["groups"]:
+                raise ValueError("comment lane absent; schema admission required")
+            key = f"{0:08x}:{offset // PAGE:08x}"
+            units = self.manifest["groups"]["source_selections"]
+            if units["kind"] != "paged-list" or key not in units["chunks"]:
+                raise ValueError("comment requires an admitted source boundary")
+            matches = [
+                u
+                for _, u in _read(self.store.root, units["chunks"][key])
+                if u["section_index"] == 0 and u["source_offset"] == offset
+            ]
+            if len(matches) != 1:
+                raise ValueError("comment requires an admitted source boundary")
+            rows = self.value("policy/entry_comments")
+            matched = [
+                i
+                for i, row in enumerate(rows)
+                if row.get("addr") == offset and row.get("hunk", 0) in (0, None)
+            ]
+            if (remove and len(matched) != 1) or (not remove and matched):
+                raise ValueError(
+                    "comment absent or ambiguous"
+                    if remove
+                    else "comment already exists"
+                )
+            if remove:
+                rows.pop(matched[0])
+            else:
+                rows.append({"addr": offset, "hunk": 0, "comment": text})
+            manifest = {**self.manifest, "groups": dict(self.manifest["groups"])}
+            group = _group(self.store.root, ["policy", "entry_comments"], rows)
+            manifest["groups"]["policy/entry_comments"] = group
+            if fault:
+                fault("objects_durable")
+            manifest = _publish(self.store, manifest, fault=fault)
+        result = CurrentDefinitions(self.store, manifest, self.original)
+        result.commit_profile = {
+            "authenticated_component_bytes": authenticated_bytes,
+            "whole_document_materialized": False,
+            "semantic_analysis_runs": 0,
+            "comment_table_only": True,
+        }
+        return result
+
+    def add_comment(self, *, offset, text, expected_revision, fault=None):
+        return self._edit_comment_membership(
+            offset=offset,
+            text=text,
+            expected_revision=expected_revision,
+            remove=False,
+            fault=fault,
+        )
+
+    def remove_comment(self, *, offset, expected_revision, fault=None):
+        return self._edit_comment_membership(
+            offset=offset,
+            text=None,
+            expected_revision=expected_revision,
+            remove=True,
+            fault=fault,
+        )
 
     def view(self):
         return ComponentView(self)
@@ -526,6 +623,39 @@ class ComponentView(ImmutableDefinitionView):
         result = super().query(
             offset, expected_revision=expected_revision, rendered=rendered
         )
+        if rendered:
+            from amiga_reversing.tools.source_definition_records import (
+                render_entry_comment,
+            )
+
+            comments = self.current.manifest["groups"].get("policy/entry_comments")
+            rows = []
+            if comments:
+                if comments["kind"] == "value":
+                    rows = self.current.value("policy/entry_comments")
+                else:
+                    key = f"{0:08x}:{offset // PAGE:08x}"
+                    if key in comments["chunks"]:
+                        rows = [
+                            r
+                            for _, r in self.current._chunk(
+                                "policy/entry_comments", comments["chunks"][key]
+                            )
+                        ]
+            boundary = result["rendered_source_span"]["offset"]
+            texts = [
+                r["comment"]
+                for r in rows
+                if r.get("addr") == boundary
+                and r.get("hunk", 0) in (0, None)
+                and r.get("comment")
+            ]
+            result["entry_comments"] = texts
+            result["rendered_instruction"] = (
+                "".join(render_entry_comment(self._pinned_decoder, t) for t in texts)
+                + result["rendered_instruction"]
+            )
+            result["render_rows_built"] += len(texts)
         result.update(
             schema=SCHEMA,
             scope="component_revision_rendered_lookup",
