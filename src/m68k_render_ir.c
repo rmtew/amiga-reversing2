@@ -1,3 +1,4 @@
+#include "json_builder.h"
 #include "m68k_render_lookup_internal.h"
 #include "m68k_record_projection.h"
 
@@ -7040,6 +7041,20 @@ static int attach_amiga_typed_struct_field_symbols(const M68kRenderLookup *looku
   return attached;
 }
 
+static int render_accepted_instruction_selection(const M68kDecodeSectionIR *section,
+    const M68kAcceptedInstructionDefinition *definition,M68kRenderPlannedInstruction *planned,char **out) {
+  M68kRenderPolicy render_policy;M68kDiagList diagnostics;
+  m68k_render_policy_init_default(&render_policy);m68k_diag_list_reset(&diagnostics);
+  M68kIrRenderResult rendered=m68k_ir_render_one_at_with_policy(&planned->render_instruction,
+    definition->source_offset,&render_policy,m68k_diag_sink(&diagnostics));
+  if(m68k_diag_has_errors(&diagnostics) || !rendered.text[0]) return -1;
+  planned->rendered_operand_symbol_mask=rendered.rendered_operand_symbol_mask;
+  M68kRenderSourceSelection selection={0};selection.kind=M68K_SOURCE_SELECTION_INSTRUCTION;
+  selection.source_offset=definition->source_offset;selection.source_size=definition->source_size;
+  selection.source_section=section;selection.instruction=planned;
+  return m68k_render_source_selection_json_alloc(&selection,out);
+}
+
 /* One locally proved source consumer. There is no lookup construction, CFG,
  * solver, source-plan walk, inferred memory state or package in this lane. */
 int m68k_render_record_store_definition(const uint8_t *raw,uint32_t size,
@@ -7085,16 +7100,182 @@ int m68k_render_record_store_definition(const uint8_t *raw,uint32_t size,
   symbol->operand_index=operand_index;symbol->access_kind=M68K_RENDERED_SYMBOL_ACCESS_OPERAND;
   snprintf(symbol->symbol_name,sizeof(symbol->symbol_name),"%s",result.field_expression);
   planned.symbol_access_count=(uint8_t)(kept+1);
-  M68kRenderPolicy render_policy;M68kDiagList diagnostics;
-  m68k_render_policy_init_default(&render_policy);m68k_diag_list_reset(&diagnostics);
-  M68kIrRenderResult rendered=m68k_ir_render_one_at_with_policy(&planned.render_instruction,
-    definition->source_offset,&render_policy,m68k_diag_sink(&diagnostics));
-  if(m68k_diag_has_errors(&diagnostics) || !rendered.text[0]) return -1;
-  planned.rendered_operand_symbol_mask=rendered.rendered_operand_symbol_mask;
-  M68kRenderSourceSelection selection={0};selection.kind=M68K_SOURCE_SELECTION_INSTRUCTION;
-  selection.source_offset=definition->source_offset;selection.source_size=definition->source_size;
-  selection.source_section=&section;selection.instruction=&planned;
-  return m68k_render_source_selection_json_alloc(&selection,out);
+  return render_accepted_instruction_selection(&section,definition,&planned,out);
+}
+
+/* Source-input views do not replace global value/alias facts. This first
+ * writer lane admits fixed-register, exact scalar receiver fields and local
+ * control only; pointer/stack/index/call cases stay on the wider path. */
+typedef struct RoutineSourceInputs {
+  const M68kRoutineRegisterInput *registers;size_t count;uint32_t start;
+  const char *identity;JsonBuilder dependencies;
+} RoutineSourceInputs;
+static int routine_source_inputs(void *user,uint32_t section,uint32_t start,M68kRoutineInputDefinition *out) {
+  RoutineSourceInputs *v=user;if(section || start!=v->start) return 0;
+  *out=(M68kRoutineInputDefinition){v->identity,v->registers,v->count,1,1,1};return 1;
+}
+static int routine_source_dependency(void *user,const M68kRoutineDependency *d) {
+  RoutineSourceInputs *v=user;JsonBuilder *b=&v->dependencies;
+  if(b->size && json_builder_append(b,",")) return -1;
+  return json_builder_appendf(b,"{\"kind\":%u,\"consumer\":%u,\"target\":%u,\"width\":%u,\"displacement\":%d,\"name\":",
+    d->kind,d->consumer,d->target,d->width,d->displacement) ||
+    json_builder_append_json_string(b,d->name ? d->name : "") || json_builder_append(b,",\"result\":") ||
+    json_builder_append_json_string(b,d->result_name ? d->result_name : "") || json_builder_append(b,"}");
+}
+static int routine_source_registers(const M68kAnalysisPolicy *policy,const M68kRoutineRegisterInput *in,size_t count) {
+  if(count>7 || (count && !in)) return 0;uint8_t seen=0;
+  for(size_t n=0;n<count;++n) {
+    const M68kRoutineRegisterInput *r=&in[n];
+    if(r->address_register>=7 || (seen&(1U<<r->address_register)) || !r->struct_name ||
+        !r->struct_name[0] || r->array_count || r->array_index || r->byte_cursor ||
+        r->has_source_origin || r->alias_of!=-1) return 0;
+    seen|=(uint8_t)(1U<<r->address_register);
+  }
+  return 1;
+}
+static int routine_source_projection(const M68kDecodeSectionIR *section,
+    const M68kAcceptedInstructionDefinition *definition,const M68kRenderLookup *before,
+    const M68kRenderLookup *after,char **out) {
+  M68kRenderPlannedInstruction planned;
+  if(!m68k_render_instruction_definition_materialize(section,definition,&planned)) return -1;
+  M68kInstructionIR expected=planned.instruction,expected_display=planned.render_instruction;
+  for(size_t n=0;n<before->typed_access_count;++n) {
+    const M68kRenderTypedAccess *a=&before->typed_accesses[n];if(a->offset!=definition->source_offset) continue;
+    uint8_t operand=a->operand_index;
+    if(operand>=planned.instruction.operand_count || definition->encoding_operands[operand].manual_representation_style_id ||
+        definition->display_operands[operand].manual_representation_style_id || a->array_element_addend ||
+        a->base_cursor || a->field_byte_offset || a->inherited || a->nested ||
+        (a->field_size!=1 && a->field_size!=2) ||
+        a->field_size!=m68k_sim_operand_width_bytes(&planned.instruction,operand)) return -1;
+    m68k_ir_symbol_ref_init(&expected.operands[operand].symbol_ref);
+    m68k_ir_symbol_ref_init(&expected_display.operands[operand].symbol_ref);
+  }
+  (void)attach_amiga_typed_struct_field_symbols(before,0,definition->source_offset,&expected);
+  (void)attach_amiga_typed_struct_field_symbols(before,0,definition->source_offset,&expected_display);
+  for(size_t n=0;n<before->typed_access_count;++n) {
+    const M68kRenderTypedAccess *a=&before->typed_accesses[n];if(a->offset!=definition->source_offset) continue;
+    uint8_t operand=a->operand_index;
+    if(memcmp(&expected.operands[operand].symbol_ref,&planned.instruction.operands[operand].symbol_ref,sizeof(M68kSymbolRefIR)) ||
+        memcmp(&expected_display.operands[operand].symbol_ref,&planned.render_instruction.operands[operand].symbol_ref,sizeof(M68kSymbolRefIR))) return -1;
+    m68k_ir_symbol_ref_init(&planned.instruction.operands[operand].symbol_ref);
+    m68k_ir_symbol_ref_init(&planned.render_instruction.operands[operand].symbol_ref);
+    size_t kept=0;int found=0;
+    for(size_t k=0;k<planned.symbol_access_count;++k) {
+      M68kRenderPlannedSymbolAccess *access=&planned.symbol_accesses[k];
+      if(access->operand_index==operand) {
+        if(access->access_kind!=M68K_RENDERED_SYMBOL_ACCESS_OPERAND || strcmp(access->symbol_name,a->field_expr)) return -1;
+        ++found;
+      } else planned.symbol_accesses[kept++]=*access;
+    }
+    if(found!=1) return -1;planned.symbol_access_count=(uint8_t)kept;
+  }
+  (void)attach_amiga_typed_struct_field_symbols(after,0,definition->source_offset,&planned.instruction);
+  (void)attach_amiga_typed_struct_field_symbols(after,0,definition->source_offset,&planned.render_instruction);
+  for(size_t n=0;n<after->typed_access_count;++n) {
+    const M68kRenderTypedAccess *a=&after->typed_accesses[n];if(a->offset!=definition->source_offset) continue;
+    const M68kRenderTypedAccess *old=lookup_typed_access_for_operand(before,0,a->offset,a->operand_index);
+    if(!old || strcmp(old->field_expr,a->field_expr) || planned.symbol_access_count>=4) return -1;
+    M68kRenderPlannedSymbolAccess *access=&planned.symbol_accesses[planned.symbol_access_count++];memset(access,0,sizeof(*access));
+    access->operand_index=a->operand_index;access->access_kind=M68K_RENDERED_SYMBOL_ACCESS_OPERAND;
+    snprintf(access->symbol_name,sizeof(access->symbol_name),"%s",a->field_expr);
+  }
+  return render_accepted_instruction_selection(section,definition,&planned,out);
+}
+int m68k_render_routine_source_definitions(const uint8_t *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,const M68kAnalysisPolicy *policy,
+    uint32_t start,uint32_t end,const M68kRoutineRegisterInput *baseline,size_t baseline_count,
+    const M68kRoutineRegisterInput *requested,size_t requested_count,char **out) {
+  if(!raw || !definitions || !count || count>512 || !policy || !out || start>=end || end>size || end-start>4096 ||
+      !baseline_count || !routine_source_registers(policy,baseline,baseline_count) ||
+      !routine_source_registers(policy,requested,requested_count)) return -1;
+  *out=NULL;
+  const char *stage="source preflight";uint32_t active_offset=start;
+  for(size_t n=0;n<requested_count;++n) {
+    size_t k=0;for(;k<baseline_count;++k) if(requested[n].address_register==baseline[k].address_register &&
+      !strcmp(requested[n].struct_name,baseline[k].struct_name)) break;
+    if(k==baseline_count) return -1;
+  }
+  M68kObject object;M68kSection source={0};M68kDecodeIR decode;M68kFactIR facts;
+  M68kRenderLookup lookup={0};M68kRenderTypedAccess *old_accesses=NULL;JsonBuilder result={0};int rc=-1;
+  RoutineSourceInputs values={baseline,baseline_count,start,"accepted-default-inputs",{0}};
+  M68kRoutineInputs inputs={&values,routine_source_inputs,routine_source_dependency,0,0,0};
+  M68kRoutineSolveReport first,second;
+  uint8_t *mask=calloc((size_t)size+1,1),*accepted[1]={mask};if(!mask) return -1;
+  m68k_object_create(&object);object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
+  source.kind=M68K_SECTION_CODE;source.data=(uint8_t *)raw;source.size=source.data_size=size;
+  m68k_decode_ir_init(&decode);m68k_fact_ir_init(&facts);
+  if(!m68k_object_add_section(&object,&source).ok ||
+      m68k_decode_ir_build_object_sections(&decode,&object,m68k_diag_sink(NULL)) ||
+      json_builder_create(&result) || json_builder_create(&values.dependencies)) goto done;
+  uint32_t cursor=start;
+  for(size_t n=0;n<count;++n) {
+    const M68kAcceptedInstructionDefinition *d=&definitions[n];M68kRenderPlannedInstruction p;active_offset=d->source_offset;
+    if(d->source_section_index || d->source_offset!=cursor || !d->source_size || d->source_size>end-cursor ||
+        !m68k_render_instruction_definition_materialize(&decode.sections[0],d,&p) ||
+        m68k_decode_ir_ensure_candidate_at(&decode,0,cursor,d->target_cpu,NULL,m68k_diag_sink(NULL))) goto done;
+    const M68kSimFormMetadata *m=m68k_sim_metadata_for_instruction(&p.instruction);
+    if(!m || m->multi_transfer_direction || (m->sp_effect_count && m->flow_kind!=M68K_SIM_FLOW_RETURN) ||
+        m->flow_kind==M68K_SIM_FLOW_CALL || m->flow_kind==M68K_SIM_FLOW_TRAP ||
+        (m->flow_kind==M68K_SIM_FLOW_RETURN && m->return_restore_kind!=M68K_SIM_RETURN_RESTORE_PC_ONLY)) goto done;
+    for(uint8_t k=0;k<p.instruction.operand_count && k<4;++k) {
+      uint8_t access=platform_operand_access_kind(&p.instruction,k),reg;int16_t displacement;
+      if(access==M68K_SIM_ACCESS_REGISTER_LIST_READ || access==M68K_SIM_ACCESS_REGISTER_LIST_WRITE ||
+          m68k_sim_operand_ea_update(&p.instruction,k)!=M68K_SIM_EA_UPDATE_NONE) goto done;
+      if(access==M68K_SIM_ACCESS_REGISTER_WRITE) for(uint8_t r=0;r<8;++r)
+        if(operand_is_address_register_local(&p.instruction.operands[k],r)) goto done;
+      if(access==M68K_SIM_ACCESS_MEMORY_READ || access==M68K_SIM_ACCESS_MEMORY_WRITE) {
+        uint8_t width=m68k_sim_operand_width_bytes(&p.instruction,k);
+        if(!operand_is_address_memory_local(&p.instruction.operands[k],&reg,&displacement) || reg>=7 ||
+            (width!=1 && width!=2)) goto done;
+      }
+    }
+    mask[cursor]=1;cursor+=d->source_size;
+  }
+  stage="baseline routine solve";
+  if(cursor!=end || m68k_render_lookup_build(&lookup,&object,&decode,&facts,policy,accepted,NULL,0) ||
+      m68k_analysis_render_lookup_solve_routine(&lookup,&decode,accepted,start,end,&inputs,&first) ||
+      first.recorded_nodes!=count) goto done;
+  old_accesses=malloc((lookup.typed_access_count ? lookup.typed_access_count : 1)*sizeof(*old_accesses));if(!old_accesses) goto done;
+  size_t old_count=lookup.typed_access_count;memcpy(old_accesses,lookup.typed_accesses,old_count*sizeof(*old_accesses));
+  M68kRenderLookup old={0};old.policy=policy;old.typed_accesses=old_accesses;old.typed_access_count=old_count;
+  stage="scalar field ownership";
+  /* Every memory operand must have a complete existing field ownership proof.
+   * No absolute/shared/stack/pointer memory interpretation is filled in. */
+  for(size_t n=0;n<count;++n) {
+    M68kRenderPlannedInstruction p;if(!m68k_render_instruction_definition_materialize(&decode.sections[0],&definitions[n],&p)) goto done;
+    const M68kSimFormMetadata *m=m68k_sim_metadata_for_instruction(&p.instruction);
+    for(uint8_t k=0;k<p.instruction.operand_count && k<4;++k)
+      if(platform_operand_memory_access(&p.instruction,k)!=M68K_SIM_ACCESS_NONE &&
+          !lookup_typed_access_for_operand(&old,0,definitions[n].source_offset,k)) goto done;
+  }
+  stage="candidate routine solve";
+  values.registers=requested;values.count=requested_count;values.identity="requested-source-inputs";
+  if(m68k_analysis_render_lookup_solve_routine(&lookup,&decode,accepted,start,end,&inputs,&second) || second.recorded_nodes!=count ||
+      json_builder_appendf(&result,"{\"nodes\":%zu,\"visits\":%zu,\"owned\":[",second.nodes,second.visits)) goto done;
+  for(size_t n=0;n<old_count;++n) {
+    const M68kRenderTypedAccess *a=&old_accesses[n];
+    if(json_builder_appendf(&result,"%s{\"offset\":%u,\"operand_index\":%u,\"expression\":",n?",":"",a->offset,a->operand_index) ||
+        json_builder_append_json_string(&result,a->field_expr) || json_builder_append(&result,"}")) goto done;
+  }
+  if(json_builder_append(&result,"],\"instructions\":[")) goto done;
+  stage="owned source projection";
+  for(size_t n=0;n<count;++n) {
+    active_offset=definitions[n].source_offset;
+    char *row=NULL;if(routine_source_projection(&decode.sections[0],&definitions[n],&old,&lookup,&row)) {free(row);goto done;}
+    int failure=(n && json_builder_append(&result,",")) || json_builder_append(&result,row);free(row);if(failure) goto done;
+  }
+  if(json_builder_append(&result,"],\"dependencies\":[") || json_builder_append_builder(&result,&values.dependencies) ||
+      json_builder_append(&result,"]}")) goto done;
+  *out=json_builder_build(&result);rc=*out ? 0 : -1;
+done:
+  if(rc && !*out) {
+    JsonBuilder error={0};
+    if(!json_builder_create(&error) && !json_builder_appendf(&error,"routine source inputs refused at %s, offset %u",stage,active_offset))
+      *out=json_builder_build(&error);
+    json_builder_destroy(&error);
+  }
+  free(old_accesses);free(mask);json_builder_destroy(&result);json_builder_destroy(&values.dependencies);
+  m68k_render_lookup_destroy(&lookup);m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);return rc;
 }
 
 static int render_asm_include_for_instruction_platform_symbols(M68kRenderIRPreview *preview,

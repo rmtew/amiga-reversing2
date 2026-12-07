@@ -875,6 +875,9 @@ typedef struct M68kRoutineSolveReport {
   double cpu_seconds;
   const char *reason;
 } M68kRoutineSolveReport;
+int m68k_render_routine_source_definitions(const uint8_t *,uint32_t,
+  const M68kAcceptedInstructionDefinition *,size_t,const M68kAnalysisPolicy *,uint32_t,uint32_t,
+  const M68kRoutineRegisterInput *,size_t,const M68kRoutineRegisterInput *,size_t,char **);
 int m68k_analysis_render_lookup_solve_routine(M68kRenderLookup *,const M68kDecodeIR *,
   uint8_t **,uint32_t,uint32_t,M68kRoutineInputs *,M68kRoutineSolveReport *);
 

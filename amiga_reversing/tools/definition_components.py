@@ -224,6 +224,7 @@ def import_current(store, document, original, *, expected_parent):
                 "source_presentation",
                 "record_projection_inputs",
                 "source_record_views",
+                "source_routine_inputs",
             )
         }
         for name in ("policy", "definitions", "source_globals"):
@@ -246,6 +247,24 @@ def import_current(store, document, original, *, expected_parent):
                     raise ValueError("incompatible source record-view binding")
             groups["source_record_views"] = _group(
                 store.root, ["source_record_views"], document["source_record_views"]
+            )
+        if "source_routine_inputs" in document:
+            from amiga_reversing.tools.definition_routine_inputs import (
+                SCHEMA as routine_schema,
+            )
+
+            views = document["source_routine_inputs"]
+            if not isinstance(views, list) or any(
+                not isinstance(v, dict)
+                or v.get("schema") != routine_schema
+                or v.get("dependencies", {}).get("input") != document["input"]
+                or v.get("dependencies", {}).get("backend_sha256")
+                != document["backend_sha256"]
+                for v in views
+            ):
+                raise ValueError("incompatible routine source-input binding")
+            groups["source_routine_inputs"] = _group(
+                store.root, ["source_routine_inputs"], views
             )
         if "record_projection_inputs" in document:
             groups["record_projection_inputs"] = _group(
@@ -446,6 +465,32 @@ class CurrentDefinitions:
         from amiga_reversing.tools.definition_edit_session import RecordEditSession
 
         return RecordEditSession(self)
+
+    def set_routine_source_inputs(
+        self, *, start, end, enabled_registers, expected_revision, fault=None
+    ):
+        """Scoped scalar source-input view; not a global value/alias edit."""
+        from amiga_reversing.tools.definition_routine_inputs import save
+
+        return save(
+            self,
+            start=start,
+            end=end,
+            enabled_registers=enabled_registers,
+            expected_revision=expected_revision,
+            fault=fault,
+        )
+
+    def reset_routine_source_inputs(self, *, start, expected_revision, fault=None):
+        from amiga_reversing.tools.definition_routine_inputs import save
+
+        return save(
+            self,
+            start=start,
+            reset=True,
+            expected_revision=expected_revision,
+            fault=fault,
+        )
 
     def bind_record_view(
         self, *, producer, end, struct_name, count, expected_revision, fault=None

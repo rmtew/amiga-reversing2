@@ -598,6 +598,9 @@ def main(argv=None):
     end, struct_name and enabled. `bind_record_view` names producer, end,
     struct_name and count; `remove_record_view` names producer. Those are local
     source typing, never global value-flow seeds, and do not prepare the solver.
+    `set_routine_source_inputs` names start, end and enabled_registers;
+    `reset_routine_source_inputs` names start. These bounded scalar source-role
+    operations use the same atomic current-definition writer, not `owner` prep.
     `view` names offset; comment operations use
     the existing add/replace/remove writers. No export, journal or disk gate
     is a precondition to an ordinary command.
@@ -688,6 +691,21 @@ def main(argv=None):
                     )
                     if set(command) != required:
                         raise ValueError("invalid source record-view fields")
+                    current = getattr(current, operation)(
+                        **command, expected_revision=current.revision
+                    )
+                    result["timings"] = current.commit_profile
+                elif operation in (
+                    "set_routine_source_inputs",
+                    "reset_routine_source_inputs",
+                ):
+                    required = (
+                        {"start"}
+                        if operation == "reset_routine_source_inputs"
+                        else {"start", "end", "enabled_registers"}
+                    )
+                    if set(command) != required:
+                        raise ValueError("invalid routine source-input fields")
                     current = getattr(current, operation)(
                         **command, expected_revision=current.revision
                     )

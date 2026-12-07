@@ -1,0 +1,330 @@
+import copy
+
+import pytest
+
+from amiga_reversing.tools import definition_checkpoint as dc
+from amiga_reversing.tools import definition_routine_inputs as ri
+from amiga_reversing.tools.definition_revisions import RevisionStore
+
+
+@pytest.fixture
+def routine(tmp_path):
+    original = tmp_path / "input.bin"
+    original.write_bytes(bytes.fromhex("302b00026708d16b0004446b00064e75"))
+    policy = {
+        "entry_comments": [],
+        "entry_register_seeds": [
+            {
+                "register": "A3",
+                "kind": "struct_ptr",
+                "struct_name": "Cell",
+                "entry_offset": 0,
+                "note": "accepted declared input",
+            }
+        ],
+        "custom_structs": [
+            {
+                "name": "Cell",
+                "size": 8,
+                "fields": [
+                    {"name": name, "offset": offset, "size": 2, "type": "word"}
+                    for name, offset in (("phase", 2), ("amount", 4), ("step", 6))
+                ],
+            }
+        ],
+    }
+    doc, artifact, _ = dc.migrate(
+        original,
+        policy,
+        member="routine",
+        source_revision="fixture",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    artifact.close()
+    return RevisionStore(tmp_path / "state").import_current(
+        doc, original, expected_parent=None
+    )
+
+
+def disable(current, **kwargs):
+    return current.set_routine_source_inputs(
+        start=0,
+        end=16,
+        enabled_registers=[],
+        expected_revision=current.revision,
+        **kwargs,
+    )
+
+
+def test_durable_routine_source_input_and_exact_inverse(routine, monkeypatch):
+    monkeypatch.setattr(
+        type(routine), "document", lambda *a: pytest.fail("whole snapshot")
+    )
+    monkeypatch.setattr(
+        dc, "open_artifact", lambda *a, **kw: pytest.fail("whole analysis")
+    )
+    before = routine.view().query(0, expected_revision=routine.revision, rendered=True)[
+        "rendered_instruction"
+    ]
+    assert "Cell_phase" in before
+    changed = disable(routine)
+    assert changed.revision != routine.revision
+    reopened = changed.store.open_current(changed.original, revision=changed.revision)
+    assert ri.GROUP in reopened.manifest["groups"]
+    source = reopened.view().query(
+        0, expected_revision=reopened.revision, rendered=True
+    )["rendered_instruction"]
+    assert "Cell_phase" not in source and "$0002(a3)" in source
+    restored = reopened.reset_routine_source_inputs(
+        start=0, expected_revision=reopened.revision
+    )
+    assert restored.revision == routine.revision
+    assert restored.value("source_globals/expressions") == routine.value(
+        "source_globals/expressions"
+    )
+
+
+def test_concurrent_annotation_refuses_then_refresh_preserves(routine):
+    written = []
+
+    def concurrent(stage):
+        if stage == "prepared":
+            written.append(
+                routine.add_comment(
+                    offset=0, text="Concurrent note", expected_revision=routine.revision
+                )
+            )
+
+    with pytest.raises(ValueError, match="stale routine"):
+        disable(routine, fault=concurrent)
+    fresh = written[0]
+    changed = disable(fresh)
+    assert (
+        "Concurrent note"
+        in changed.view().query(0, expected_revision=changed.revision, rendered=True)[
+            "rendered_instruction"
+        ]
+    )
+    restored = changed.reset_routine_source_inputs(
+        start=0, expected_revision=changed.revision
+    )
+    assert restored.revision == fresh.revision
+
+
+def test_wrong_bytes_and_non_role_inputs_refuse(routine):
+    with pytest.raises(ValueError, match="accepted routine roles"):
+        routine.set_routine_source_inputs(
+            start=0,
+            end=16,
+            enabled_registers=["A2"],
+            expected_revision=routine.revision,
+        )
+    routine.original.write_bytes(b"x" * len(routine.raw))
+    with pytest.raises(ValueError, match="input bytes"):
+        disable(routine)
+
+
+def test_portable_view_annotation_after_save_and_crash(routine, tmp_path):
+    changed = disable(routine)
+    annotated = changed.add_comment(
+        offset=6, text="After save", expected_revision=changed.revision
+    )
+    annotated = annotated.replace_comment(
+        offset=6, text="Revised note", expected_revision=annotated.revision
+    )
+    other = RevisionStore(tmp_path / "portable")
+    fresh = other.import_current(
+        annotated.document(), routine.original, expected_parent=None
+    )
+    restored = fresh.reset_routine_source_inputs(
+        start=0, expected_revision=fresh.revision
+    )
+    assert (
+        "Revised note"
+        in restored.view().query(6, expected_revision=restored.revision, rendered=True)[
+            "rendered_instruction"
+        ]
+    )
+    assert (
+        restored.remove_comment(offset=6, expected_revision=restored.revision).revision
+        == routine.revision
+    )
+
+    def crash(stage):
+        if stage == "manifest_durable":
+            raise RuntimeError("crash control")
+
+    with pytest.raises(RuntimeError, match="crash control"):
+        annotated.reset_routine_source_inputs(
+            start=0, expected_revision=annotated.revision, fault=crash
+        )
+    assert routine.store.resolve_head() == annotated.revision
+
+
+def test_changed_dependency_and_interior_label_refuse(routine, monkeypatch):
+    changed = disable(routine)
+    dependencies = ri._dependencies
+    monkeypatch.setattr(
+        ri, "_dependencies", lambda c: {**dependencies(c), "changed": True}
+    )
+    with pytest.raises(ValueError, match="changed routine dependencies"):
+        changed.reset_routine_source_inputs(start=0, expected_revision=changed.revision)
+    monkeypatch.setattr(ri, "_dependencies", dependencies)
+    rows = ri._list
+    monkeypatch.setattr(
+        ri,
+        "_list",
+        lambda c, k: (
+            [{"source_offset": 1}] if k == "source_globals/labels" else rows(c, k)
+        ),
+    )
+    with pytest.raises(ValueError, match="interior label"):
+        changed.reset_routine_source_inputs(start=0, expected_revision=changed.revision)
+    assert changed.store.resolve_head() == changed.revision
+
+
+def test_native_field_ownership_and_control_refuse(routine, tmp_path):
+    from amiga_reversing.tools.definition_revisions import _pin_decoder
+
+    dll, _ = _pin_decoder(routine.manifest["header"]["backend_sha256"])
+    units = ri._units(routine, 0, 16)
+    types = copy.deepcopy(routine.value("policy/custom_structs"))
+    types[0]["fields"][0]["size"] = 1
+    types[0]["fields"][0]["type"] = "byte"
+    with pytest.raises(ValueError, match="routine source inputs refused"):
+        ri._native(routine.raw, units, types, ri._baseline_inputs(routine, 0), [], dll)
+    original = tmp_path / "call.bin"
+    original.write_bytes(bytes.fromhex("302b00024eb90000000c4e754e75"))
+    doc, artifact, _ = dc.migrate(
+        original,
+        routine.document()["policy"],
+        member="call",
+        source_revision="fixture",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    artifact.close()
+    call = RevisionStore(tmp_path / "call").import_current(
+        doc, original, expected_parent=None
+    )
+    with pytest.raises(ValueError, match="source preflight"):
+        call.set_routine_source_inputs(
+            start=0, end=12, enabled_registers=[], expected_revision=call.revision
+        )
+
+
+def test_scoped_source_agrees_with_clean_ordinary_seed_removal(routine):
+    changed = disable(routine)
+    policy = routine.document()["policy"]
+    policy["entry_register_seeds"] = []
+    doc, artifact, _ = dc.migrate(
+        routine.original,
+        policy,
+        member="routine",
+        source_revision="fixture",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    artifact.close()
+    actual = ri._units(changed, 0, 16)
+    assert [u["instruction_definition"] for u in actual] == [
+        u["instruction_definition"] for u in doc["source_selections"]
+    ]
+
+
+def test_inverse_keeps_unrelated_groups_and_rejects_stale_portable_binding(
+    routine, tmp_path
+):
+    changed = disable(routine)
+    for key, group in routine.manifest["groups"].items():
+        if key not in ("source_selections", "source_globals/expressions"):
+            assert changed.manifest["groups"][key] == group
+    doc = changed.document()
+    doc[ri.GROUP][0]["dependencies"]["backend_sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="incompatible routine source-input binding"):
+        RevisionStore(tmp_path / "wrong").import_current(
+            dc.seal(doc), routine.original, expected_parent=None
+        )
+
+
+def test_field_and_raw_source_both_assemble_to_original(routine):
+    changed = disable(routine)
+    for current in (routine, changed):
+        source = " SECTION text,CODE\n ORG 0\nCell_phase EQU 2\nCell_amount EQU 4\nCell_step EQU 6\n"
+        labels = current.value("source_globals/labels")
+        for unit in ri._units(current, 0, 16):
+            offset = unit["source_offset"]
+            source += "".join(
+                row["name"] + ":\n"
+                for row in labels
+                if row.get("source_offset", 0) == offset
+            )
+            source += current.view().query(
+                offset, expected_revision=current.revision, rendered=True
+            )["rendered_instruction"]
+        rebuilt, _ = dc.cb.assemble_platform_source_text_with_c_backend(
+            "amiga-raw", source, project_root=dc.ROOT
+        )
+        assert rebuilt == routine.raw
+
+
+def test_existing_session_route_save_view_annotation_and_exact_undo(routine):
+    import json
+    import subprocess
+    import sys
+
+    process = subprocess.Popen(
+        [
+            sys.executable,
+            "-m",
+            "amiga_reversing.tools.definition_edit_session",
+            "--store",
+            str(routine.store.root),
+            "--original",
+            str(routine.original),
+            "--revision",
+            routine.revision,
+        ],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        state = json.loads(process.stdout.readline())
+        assert state["semantic_prepared"] is False
+
+        def request(operation, **fields):
+            process.stdin.write(
+                json.dumps(
+                    {
+                        "operation": operation,
+                        "expected_revision": state["revision"],
+                        **fields,
+                    }
+                )
+                + "\n"
+            )
+            process.stdin.flush()
+            state.update(json.loads(process.stdout.readline()))
+            assert "error" not in state, state
+            return state
+
+        request("set_routine_source_inputs", start=0, end=16, enabled_registers=[])
+        assert state["timings"]["whole_member_analysis_runs"] == 0
+        assert (
+            "Cell_phase"
+            not in request("view", offset=0)["view"]["rendered_instruction"]
+        )
+        request("add_comment", offset=0, text="Session annotation")
+        request("reset_routine_source_inputs", start=0)
+        source = request("view", offset=0)["view"]["rendered_instruction"]
+        assert "Session annotation" in source and "Cell_phase" in source
+        assert request("remove_comment", offset=0)["revision"] == routine.revision
+    finally:
+        process.stdin.close()
+        assert process.wait(timeout=10) == 0, process.stderr.read()

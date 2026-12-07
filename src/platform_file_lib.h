@@ -158,6 +158,10 @@ PLATFORM_FILE_API int platform_file_record_projection_batch(const char *metadata
     M68kRecordProjectionResult *results, char **out_error);
 
 typedef struct PlatformFileRecordSession PlatformFileRecordSession;
+struct M68kRoutineRegisterInput;
+PLATFORM_FILE_API int platform_file_routine_source_definitions(const void *,uint32_t,
+  const struct M68kAcceptedInstructionDefinition *,size_t,const char *,uint32_t,uint32_t,
+  const struct M68kRoutineRegisterInput *,size_t,const struct M68kRoutineRegisterInput *,size_t,char **,char **);
 PLATFORM_FILE_API int platform_file_record_store_definition(const void *,uint32_t,
   const struct M68kAcceptedInstructionDefinition *,const char *,const char *,
   const M68kRecordProjectionInput *,uint8_t,char **,char **);
