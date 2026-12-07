@@ -16,6 +16,17 @@
 
 #include <time.h>
 
+static int append_record_projection_json(JsonBuilder *builder, const M68kRecordProjectionEvidence *e) {
+  if (!e->available) return 0;
+  const M68kRecordProjectionInput *q = &e->input;
+  return json_builder_appendf(builder,
+    ",\"record_projection_input\":{\"effective_displacement\":%d,\"struct_size\":%u,"
+    "\"array_count\":%u,\"array_index\":%u,\"access_width\":%u,\"memory_access\":%u,"
+    "\"enforce_row_footprint\":%u,\"span_known\":%u,\"provenance_truncated\":%u,\"provenance_conflicted\":%u,\"base_cursor\":%d}",
+    q->effective_displacement, q->struct_size, q->array_count, q->array_index, q->access_width,
+    q->memory_access, q->enforce_row_footprint, q->span_known, e->provenance_truncated, e->provenance_conflicted, q->base_cursor);
+}
+
 static int append_unresolved_operand_evidence_json(JsonBuilder *builder,
     const M68kRecoveredPlatformUnresolvedTypedAccessIR *access) {
   if (access->access_kind != M68K_SIM_ACCESS_NONE &&
@@ -6017,6 +6028,7 @@ static int source_analysis_to_json_impl(const M68kSourceAnalysisIR *source_analy
       if (json_builder_append_json_string(&builder,
           type_provenance_kind_name(access->type_provenance_kind)) != 0)
         goto oom;
+      if (append_record_projection_json(&builder, &access->record_projection)) goto oom;
       if (access->type_provenance_kind != M68K_PLATFORM_TYPE_PROVENANCE_NONE) {
         if (json_builder_appendf(&builder, ",\"type_provenance_section\":%u,\"type_provenance_offset\":%u,\"type_provenance_operand_index\":%u",
             (unsigned)access->type_provenance_section_index, (unsigned)access->type_provenance_offset,
@@ -6089,6 +6101,7 @@ static int source_analysis_to_json_impl(const M68kSourceAnalysisIR *source_analy
         goto oom;
       if (json_builder_append_json_string(&builder, type_provenance_kind_name(access->type_provenance_kind)) != 0)
         goto oom;
+      if (append_record_projection_json(&builder, &access->record_projection)) goto oom;
       if (access->type_provenance_kind != M68K_PLATFORM_TYPE_PROVENANCE_NONE) {
         if (json_builder_appendf(&builder, ",\"type_provenance_section\":%u,\"type_provenance_offset\":%u",
             (unsigned)access->type_provenance_section_index, (unsigned)access->type_provenance_offset) != 0)

@@ -5920,11 +5920,13 @@ int m68k_ir_source_analysis_append_section(M68kSourceAnalysisIR *source_analysis
     }
     /* The append above preserves names and checks the field contract. The
      * independent body-only cursor witness must survive deep cloning too. */
-    for (size_t j = 0U; access->cursor_loop.domain.state && j < copy.recovered_platform_typed_access_count; ++j) {
+    for (size_t j = 0U; j < copy.recovered_platform_typed_access_count; ++j) {
       M68kRecoveredPlatformTypedAccessIR *row = &copy.recovered_platform_typed_accesses[j];
       if (row->offset == access->offset && row->operand_index == access->operand_index &&
           row->base_reg == access->base_reg && row->displacement == access->displacement) {
-        row->cursor_loop = access->cursor_loop; break;
+        row->cursor_loop = access->cursor_loop;
+        row->record_projection = access->record_projection;
+        break;
       }
     }
   }
@@ -5947,6 +5949,12 @@ int m68k_ir_source_analysis_append_section(M68kSourceAnalysisIR *source_analysis
           access->type_provenance_offset, access->source_zero_write, access->access_kind) != 0) {
       m68k_ir_section_analysis_destroy(&copy);
       return -1;
+    }
+    for (size_t j = 0; j < copy.recovered_platform_unresolved_typed_access_count; ++j) {
+      M68kRecoveredPlatformUnresolvedTypedAccessIR *row = &copy.recovered_platform_unresolved_typed_accesses[j];
+      if (row->offset == access->offset && row->operand_index == access->operand_index && row->base_reg == access->base_reg) {
+        row->record_projection = access->record_projection; break;
+      }
     }
   }
   for (index = 0; index < section_analysis->runtime_view_count; ++index) {

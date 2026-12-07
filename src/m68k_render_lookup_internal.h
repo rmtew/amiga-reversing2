@@ -546,6 +546,7 @@ typedef struct M68kRenderTypedFlowNode {
 } M68kRenderTypedFlowNode;
 
 typedef struct M68kRenderTypedAccess {
+  M68kRecordProjectionEvidence record_projection;
   M68kRecordCursorLoopIR cursor_loop;
   M68kWordIndexAccessIR word_index;
   uint16_t index_symbol_equate;
@@ -582,6 +583,7 @@ typedef struct M68kControlPointerReadProof {
 } M68kControlPointerReadProof;
 
 typedef struct M68kRenderUnresolvedTypedAccess {
+  M68kRecordProjectionEvidence record_projection;
   size_t section_index;
   uint32_t offset;
   uint8_t operand_index;

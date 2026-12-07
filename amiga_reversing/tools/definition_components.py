@@ -178,6 +178,21 @@ def _publish(store, manifest, *, fault=None):
     return manifest
 
 
+def _record_input_affinity(manifest):
+    return dc.sha(
+        dc.canonical(
+            {
+                "header": manifest["header"],
+                "groups": {
+                    name: group
+                    for name, group in manifest["groups"].items()
+                    if name != "record_projection_inputs"
+                },
+            }
+        )
+    )
+
+
 def import_current(store, document, original, *, expected_parent):
     """One-time migration from a validated materialized checkpoint, no replay."""
     dc.validate(document, original)
@@ -207,6 +222,7 @@ def import_current(store, document, original, *, expected_parent):
                 "source_globals",
                 "source_selections",
                 "source_presentation",
+                "record_projection_inputs",
             )
         }
         for name in ("policy", "definitions", "source_globals"):
@@ -214,9 +230,30 @@ def import_current(store, document, original, *, expected_parent):
                 groups[name + "/" + field] = _group(store.root, [name, field], value)
         for name in ("source_selections", "source_presentation"):
             groups[name] = _group(store.root, [name], document[name])
-        manifest = _publish(
-            store, {"schema": SCHEMA, "header": header, "groups": groups}
-        )
+        if "record_projection_inputs" in document:
+            groups["record_projection_inputs"] = _group(
+                store.root,
+                ["record_projection_inputs"],
+                document["record_projection_inputs"],
+            )
+        manifest = {"schema": SCHEMA, "header": header, "groups": groups}
+        if "record_projection_inputs" in document:
+            from amiga_reversing.tools.definition_record_dependencies import (
+                dependency_subject,
+            )
+
+            inputs = document["record_projection_inputs"]
+            if (
+                inputs.get("schema") != "record-projection-use-index-review-v1"
+                or inputs.get("input") != document["input"]
+                or inputs.get("backend_sha256") != document["backend_sha256"]
+                or inputs.get("policy_sha256") != document["admission_policy_sha256"]
+                or inputs.get("dependency_subject_sha256")
+                != dependency_subject(document)
+            ):
+                raise ValueError("stale record projection inputs at migration")
+            manifest["record_projection_affinity"] = _record_input_affinity(manifest)
+        manifest = _publish(store, manifest)
     return CurrentDefinitions(store, manifest, original)
 
 
@@ -306,6 +343,11 @@ class CurrentDefinitions:
         raw = self._fresh_export_subject(original)
         document = dict(self.manifest["header"])
         for group in self.manifest["groups"].values():
+            if group["path"] == ["record_projection_inputs"]:
+                # Analysis/edit observations are not emitter inputs. Still
+                # authenticate their bytes; do not parse them for export.
+                _read(self.store.root, group["object"], parse=False)
+                continue
             if group["kind"] == "value":
                 value = _read(self.store.root, group["object"])
             elif group["kind"] == "paged-list":
@@ -329,6 +371,55 @@ class CurrentDefinitions:
         document["revision"] = self.revision
         dc.validate_definition_rows(document, raw)
         return document, raw
+
+    def record_array_projection(self, *, section, start, end, struct_name, array_count):
+        """Bounded read-only planning, never dependency-closed edit admission.
+
+        One-time migration binds the observations to exact component references.
+        A current edit invalidates that affinity; no whole-document materialize
+        or analysis is needed to query an unchanged immutable revision.
+        """
+        from amiga_reversing.tools import definition_record_dependencies as rd
+
+        self._fresh_export_subject(self.original)
+        if "record_projection_inputs" not in self.manifest[
+            "groups"
+        ] or self.manifest.get("record_projection_affinity") != _record_input_affinity(
+            self.manifest
+        ):
+            raise ValueError("stale or missing record projection affinity")
+        index = self.value("record_projection_inputs")
+        result = rd.select_owner_candidates(
+            index,
+            member_size=len(self.raw),
+            section=section,
+            start=start,
+            end=end,
+            struct_name=struct_name,
+        )
+        records = self.value("policy/custom_structs")
+        matched = [r for r in records if r["name"] == struct_name]
+        if (
+            len(matched) != 1
+            or type(array_count) is not int
+            or not 0 <= array_count <= 65535
+        ):
+            raise ValueError("unproved record type/count")
+        size = matched[0]["size"]
+        if not size or (array_count and size * array_count != end - start):
+            raise ValueError("record owner/count/stride mismatch")
+        queries = [
+            {**use["input"], "array_count": array_count} for use in result["candidates"]
+        ]
+        decoder, _ = _pin_decoder(self.manifest["header"]["backend_sha256"])
+        result["projections"] = rd.project(
+            {"custom_structs": records}, struct_name, queries, dll=decoder
+        )
+        result["revision"] = self.revision
+        result["latest_head_claimed"] = False
+        result["semantic_analysis_runs"] = 0
+        self._fresh_export_subject(self.original)
+        return result
 
     def replace_comment(self, *, offset, text, expected_revision, fault=None):
         """Durable lexical commit: one small object + complete atomic manifest."""

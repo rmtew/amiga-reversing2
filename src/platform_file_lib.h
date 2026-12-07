@@ -1,6 +1,7 @@
 #ifndef PLATFORM_FILE_LIB_H
 #define PLATFORM_FILE_LIB_H
 
+#include "m68k_record_projection.h"
 #include "m68k_diagnostics.h"
 #include "m68k_ir.h"
 
@@ -149,6 +150,12 @@ PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_path_create(const 
 /* Experimental current-definition constructor. Normal Restore is unchanged. */
 struct M68kDefinitionIO;
 struct M68kAcceptedSourceProgram;
+/* Review-only pure field queries. This supplies no dependency-closure or
+ * edit-admission certificate and never constructs an analysis artifact. */
+PLATFORM_FILE_API int platform_file_record_projection_batch(const char *metadata_path,
+    const char *struct_name, const M68kRecordProjectionInput *queries, size_t count,
+    M68kRecordProjectionResult *results, char **out_error);
+
 PLATFORM_FILE_API int platform_file_source_definitions_raw_path_create(const char *, const char *,
   uint32_t, uint32_t, uint32_t, const char *, PlatformFileListingArtifact **, char **,
   const struct M68kDefinitionIO *, const struct M68kAcceptedSourceProgram *);

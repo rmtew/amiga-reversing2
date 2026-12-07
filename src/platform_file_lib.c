@@ -14061,6 +14061,27 @@ fail:
   return listing_artifact_set_error(out_error, &diagnostics, "listing artifact create failed");
 }
 
+int platform_file_record_projection_batch(const char *metadata_path,
+    const char *struct_name, const M68kRecordProjectionInput *queries, size_t count,
+    M68kRecordProjectionResult *results, char **out_error) {
+  M68kDiagList diagnostics = {0};
+  PlatformFileListingArtifact *owner = NULL;
+  if (!out_error) return -1;
+  *out_error = NULL;
+  if (!metadata_path || !struct_name || (count && (!queries || !results)))
+    return listing_artifact_set_error(out_error, &diagnostics, "invalid record projection query");
+  owner = listing_artifact_alloc_base("amiga-raw", "record-projection", &diagnostics);
+  if (!owner || configure_analysis_policy_for_alloc(&owner->policy, "amiga-raw", metadata_path,
+      NULL, &diagnostics)) goto failure;
+  for (size_t n = 0; n < count; ++n)
+    if (m68k_record_projection_resolve(&owner->policy, struct_name, &queries[n], &results[n])) goto failure;
+  platform_file_facts_v2_listing_artifact_destroy(owner);
+  return 0;
+failure:
+  platform_file_facts_v2_listing_artifact_destroy(owner);
+  return listing_artifact_set_error(out_error, &diagnostics, "record projection requires wider analysis");
+}
+
 /* Explicit review-only source consumer. Unlike the historical prototype
  * constructor above, this does not construct an analysis artifact. */
 int platform_file_source_definitions_raw_path_create(const char *platform_name, const char *path,

@@ -846,7 +846,7 @@ def main():
 
     started = time.perf_counter()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("export", "inspect"))
+    parser.add_argument("operation", choices=("export", "inspect", "project-record"))
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--revision-store", type=Path)
     parser.add_argument("--revision")
@@ -858,9 +858,55 @@ def main():
     parser.add_argument("--original", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--offset", type=lambda v: int(v, 0))
+    parser.add_argument("--owner-start", type=lambda v: int(v, 0))
+    parser.add_argument("--owner-end", type=lambda v: int(v, 0))
+    parser.add_argument("--struct-name")
+    parser.add_argument("--array-count", type=int)
     args = parser.parse_args()
     args.output.mkdir(mode=0o700, parents=True, exist_ok=False)
-    if args.operation == "inspect":
+    if args.operation == "project-record":
+        if (
+            not args.component_state
+            or args.revision_store is None
+            or args.revision is None
+            or any(
+                value is None
+                for value in (
+                    args.owner_start,
+                    args.owner_end,
+                    args.struct_name,
+                    args.array_count,
+                )
+            )
+        ):
+            parser.error(
+                "project-record requires component-state, explicit revision-store/revision, owner-start/end, struct-name and array-count"
+            )
+        current = RevisionStore(args.revision_store).open_current(
+            args.original, revision=args.revision
+        )
+        opened = time.perf_counter()
+        projection = current.record_array_projection(
+            section=0,
+            start=args.owner_start,
+            end=args.owner_end,
+            struct_name=args.struct_name,
+            array_count=args.array_count,
+        )
+        receipt = {
+            "operation": "project-record",
+            "revision": current.revision,
+            "scope": "immutable_record_projection_only",
+            "authoring_status": projection["authoring_status"],
+            "semantic_analysis_runs": 0,
+            "latest_head_claimed": False,
+            "disk_verified": False,
+            "open_seconds": opened - started,
+            "query_seconds": time.perf_counter() - opened,
+            "cli_entry_wall_seconds": time.perf_counter() - started,
+        }
+        (args.output / "projection.json").write_bytes(dc.canonical(projection))
+    elif args.operation == "inspect":
         if args.revision_store is None or args.revision is None or args.offset is None:
             parser.error(
                 "inspect requires explicit revision-store, revision and offset"

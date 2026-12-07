@@ -1479,7 +1479,21 @@ typedef struct M68kRecordCursorLoopIR {
   uint16_t base_record_index;
 } M68kRecordCursorLoopIR;
 
+/* Portable pre-field-resolution input. Bounds are current analysis facts,
+ * not a runtime lifetime or dependency-closure claim. */
+typedef struct M68kRecordProjectionInput {
+  int32_t effective_displacement;
+  uint16_t struct_size, array_count, array_index;
+  uint8_t access_width, memory_access, enforce_row_footprint, span_known;
+  int32_t base_cursor;
+} M68kRecordProjectionInput;
+typedef struct M68kRecordProjectionEvidence {
+  M68kRecordProjectionInput input;
+  uint8_t available, provenance_truncated, provenance_conflicted;
+} M68kRecordProjectionEvidence;
+
 typedef struct M68kRecoveredPlatformTypedAccessIR {
+  M68kRecordProjectionEvidence record_projection;
   M68kRecordCursorLoopIR cursor_loop;
   M68kWordIndexAccessIR word_index;
   uint32_t offset;
@@ -1549,6 +1563,7 @@ typedef enum M68kPlatformTypeProvenanceKind {
 } M68kPlatformTypeProvenanceKind;
 
 typedef struct M68kRecoveredPlatformUnresolvedTypedAccessIR {
+  M68kRecordProjectionEvidence record_projection;
   uint32_t offset;
   uint8_t operand_index;
   uint8_t base_reg;

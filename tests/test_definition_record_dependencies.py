@@ -1,0 +1,342 @@
+"""Shared projection queries and unresolved-consumer provenance boundary."""
+
+import copy
+
+import pytest
+
+from amiga_reversing.tools import definition_checkpoint as dc
+from amiga_reversing.tools import definition_record_dependencies as rd
+
+
+def policy():
+    return {
+        "custom_structs": [
+            {
+                "name": "Cell",
+                "size": 8,
+                "fields": [
+                    {"name": "head", "offset": 0, "size": 2, "type": "word"},
+                    {"name": "phase", "offset": 2, "size": 2, "type": "word"},
+                    {"name": "tail", "offset": 4, "size": 4, "type": "long"},
+                ],
+            }
+        ]
+    }
+
+
+def query(displacement, **changes):
+    return {
+        "effective_displacement": displacement,
+        "struct_size": 8,
+        "array_count": 4,
+        "array_index": 0,
+        "access_width": 2,
+        "memory_access": 1,
+        "enforce_row_footprint": 1,
+        "span_known": 1,
+        "base_cursor": 0,
+        **changes,
+    }
+
+
+def test_shared_resolver_finds_previously_unresolved_rows_and_removes():
+    q = [query(n) for n in (10, 18, 26)]
+    before = rd.project(policy(), "Cell", [{**r, "array_count": 0} for r in q])
+    added = rd.project(policy(), "Cell", q)
+    removed = rd.project(policy(), "Cell", [{**r, "array_count": 0} for r in q])
+    assert all(not r["resolved"] for r in before)
+    assert [(r["field_expression"], r["array_addend"]) for r in added] == [
+        ("Cell_phase", n) for n in (1, 2, 3)
+    ]
+    assert removed == before
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"effective_displacement": 32},
+        {"effective_displacement": 15, "access_width": 2},
+        {"span_known": 0},
+        {"effective_displacement": 32768},
+    ],
+)
+def test_unproved_or_crossing_footprint_stays_unresolved(change):
+    assert not rd.project(policy(), "Cell", [query(10, **change)])[0]["resolved"]
+
+
+def test_backwards_row_sign_and_invalid_type_count():
+    row = rd.project(policy(), "Cell", [query(-6, array_index=1)])[0]
+    assert row["resolved"] and row["array_addend"] == -1 and row["field_offset"] == 2
+    with pytest.raises(ValueError, match="wider analysis"):
+        rd.project(policy(), "Wrong", [query(10)])
+    with pytest.raises(ValueError, match="wider analysis"):
+        rd.project(policy(), "Cell", [query(10, array_index=4)])
+    with pytest.raises(ValueError, match="scalar domain"):
+        rd.project(policy(), "Cell", [query(10, array_count=65536)])
+
+
+@pytest.fixture
+def native_gap(tmp_path):
+    original = tmp_path / "input.bin"
+    original.write_bytes(bytes.fromhex("41f9000000103140000a4e75") + bytes(36))
+    p = policy()
+    p["entry_comments"] = [{"addr": 0, "hunk": 0, "comment": "existing"}]
+    p["seeded_entities"] = [
+        {
+            "addr": 16,
+            "end": 18,
+            "hunk": 0,
+            "type": "data",
+            "unit": "word",
+            "struct_name": "Cell",
+            "field_name": "head",
+            "field_type": "word",
+            "c_type": "word",
+        }
+    ]
+    document, artifact, _ = dc.migrate(
+        original,
+        p,
+        member="fixture",
+        source_revision="synthetic",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    try:
+        analysis, _ = artifact.analysis_payload()
+    finally:
+        artifact.close()
+    return original, document, analysis
+
+
+def test_native_gap_keeps_preprojection_input_and_complete_provenance(native_gap):
+    original, doc, analysis = native_gap
+    index = rd.capture_record_uses(doc, original, analysis)
+    selection = rd.owner_candidates(
+        index, doc, original, section=0, start=16, end=48, struct_name="Cell"
+    )
+    candidates = selection["candidates"]
+    assert len(candidates) == 1 and candidates[0]["offset"] == 6
+    assert candidates[0]["resolved"] is False
+    q = candidates[0]["input"]
+    assert (
+        q["effective_displacement"] == 10
+        and q["array_count"] == 0
+        and q["access_width"] == 2
+    )
+    assert q["provenance_truncated"] == 0 and q["provenance_conflicted"] == 0
+    assert selection["authoring_status"] == "wider_analysis_required"
+    assert (
+        rd.project(doc["policy"], "Cell", [{**q, "array_count": 4}])[0][
+            "field_expression"
+        ]
+        == "Cell_phase"
+    )
+
+
+def test_stale_index_and_incomplete_provenance_refuse(native_gap):
+    original, doc, analysis = native_gap
+    index = rd.capture_record_uses(doc, original, analysis)
+    stale = copy.deepcopy(index)
+    stale["backend_sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="stale"):
+        rd.owner_candidates(
+            stale, doc, original, section=0, start=16, end=48, struct_name="Cell"
+        )
+    for field in ("provenance_truncated", "provenance_conflicted", "base_cursor"):
+        changed = copy.deepcopy(index)
+        changed["uses"][0]["input"][field] = 1
+        selected = rd.owner_candidates(
+            changed, doc, original, section=0, start=16, end=48, struct_name="Cell"
+        )
+        assert not selected["candidates"] and selected["blocked"]
+
+
+def test_projection_inputs_survive_fresh_portable_checkpoint_without_analysis(
+    native_gap, tmp_path, monkeypatch
+):
+    import json
+    import subprocess
+    import sys
+
+    from amiga_reversing.tools import source_definition_records as sr
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    original, document, analysis = native_gap
+    index = rd.capture_record_uses(document, original, analysis)
+    enriched = dc.seal({**document, "record_projection_inputs": index})
+    store = RevisionStore(tmp_path / "state")
+    state = store.import_current(enriched, original, expected_parent=None)
+    assert "record_projection_inputs" not in state.manifest["header"]
+    assert state.document() == enriched
+    code = """import json,sys
+from amiga_reversing.tools.definition_revisions import RevisionStore
+from amiga_reversing.tools.definition_record_dependencies import owner_candidates
+state=RevisionStore(sys.argv[1]).open_current(sys.argv[2],revision=sys.argv[3])
+doc=state.document();index=state.value('record_projection_inputs')
+print(json.dumps(owner_candidates(index,doc,sys.argv[2],section=0,start=16,end=48,struct_name='Cell')))
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", code, str(store.root), str(original), state.revision],
+        cwd=dc.ROOT,
+        capture_output=True,
+        check=True,
+        text=True,
+    )
+    assert len(json.loads(result.stdout)["candidates"]) == 1
+    import amiga_reversing.tools.definition_components as cp
+
+    original_read = cp._read
+
+    def checked_read(root, descriptor, *, parse=True):
+        if (
+            descriptor["sha256"]
+            == state.manifest["groups"]["record_projection_inputs"]["object"]["sha256"]
+        ):
+            assert parse is False, "export parsed unused edit observations"
+        return original_read(root, descriptor, parse=parse)
+
+    monkeypatch.setattr(cp, "_read", checked_read)
+    artifact = sr.open_source_artifact(state, original)
+    try:
+        assert artifact.source_package_payload()["source_text"]
+    finally:
+        artifact.close()
+
+
+def test_bounded_component_query_and_conservative_stale_affinity(
+    native_gap, tmp_path, monkeypatch
+):
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    original, document, analysis = native_gap
+    index = rd.capture_record_uses(document, original, analysis)
+    enriched = dc.seal({**document, "record_projection_inputs": index})
+    state = RevisionStore(tmp_path / "owner").import_current(
+        enriched, original, expected_parent=None
+    )
+    monkeypatch.setattr(
+        state, "document", lambda: pytest.fail("whole-member materialization")
+    )
+    result = state.record_array_projection(
+        section=0, start=16, end=48, struct_name="Cell", array_count=4
+    )
+    assert result["projections"][0]["field_expression"] == "Cell_phase"
+    assert not result["latest_head_claimed"] and result["semantic_analysis_runs"] == 0
+    assert result["authoring_status"] == "wider_analysis_required"
+    assert (
+        len(state._loaded) == 2
+    )  # observations and type definitions, not member facts/rows
+    changed = state.replace_comment(
+        offset=0, text="changed", expected_revision=state.revision
+    )
+    with pytest.raises(ValueError, match="affinity"):
+        changed.record_array_projection(
+            section=0, start=16, end=48, struct_name="Cell", array_count=4
+        )
+    restored = changed.replace_comment(
+        offset=0, text="existing", expected_revision=changed.revision
+    )
+    assert restored.revision == state.revision
+    assert (
+        restored.record_array_projection(
+            section=0, start=16, end=48, struct_name="Cell", array_count=0
+        )["projections"][0]["resolved"]
+        == 0
+    )
+
+
+def test_competing_operand_contexts_are_not_silently_selected(native_gap):
+    original, document, analysis = native_gap
+    index = rd.capture_record_uses(document, original, analysis)
+    index["uses"].append(copy.deepcopy(index["uses"][0]))
+    selected = rd.owner_candidates(
+        index, document, original, section=0, start=16, end=48, struct_name="Cell"
+    )
+    assert not selected["candidates"]
+    assert all(
+        r["reason"] == "ambiguous operand input contexts" for r in selected["blocked"]
+    )
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("schema", "future"),
+        ("backend_sha256", "0" * 64),
+        ("policy_sha256", "0" * 64),
+        ("input", {"size": 48, "sha256": "0" * 64}),
+    ],
+)
+def test_component_migration_refuses_mismatched_observation_bindings(
+    native_gap, tmp_path, field, value
+):
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    original, document, analysis = native_gap
+    index = rd.capture_record_uses(document, original, analysis)
+    index[field] = value
+    enriched = dc.seal({**document, "record_projection_inputs": index})
+    with pytest.raises(ValueError, match="stale record projection"):
+        RevisionStore(tmp_path / "invalid").import_current(
+            enriched, original, expected_parent=None
+        )
+
+
+def test_readonly_projection_cli_uses_pinned_components(native_gap, tmp_path):
+    import json
+    import subprocess
+    import sys
+
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    original, document, analysis = native_gap
+    enriched = dc.seal(
+        {
+            **document,
+            "record_projection_inputs": rd.capture_record_uses(
+                document, original, analysis
+            ),
+        }
+    )
+    store = RevisionStore(tmp_path / "cli-state")
+    state = store.import_current(enriched, original, expected_parent=None)
+    output = tmp_path / "projection"
+    p = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "amiga_reversing.tools.source_definition_records",
+            "project-record",
+            "--component-state",
+            "--revision-store",
+            str(store.root),
+            "--revision",
+            state.revision,
+            "--original",
+            str(original),
+            "--owner-start",
+            "16",
+            "--owner-end",
+            "48",
+            "--struct-name",
+            "Cell",
+            "--array-count",
+            "4",
+            "--output",
+            str(output),
+        ],
+        cwd=dc.ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    receipt = json.loads(p.stdout)
+    result = json.loads((output / "projection.json").read_bytes())
+    assert (
+        receipt["authoring_status"] == "wider_analysis_required"
+        and not receipt["disk_verified"]
+    )
+    assert result["projections"][0]["field_expression"] == "Cell_phase"
+    assert store.resolve_head() == state.revision

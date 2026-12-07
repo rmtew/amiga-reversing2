@@ -1,3 +1,4 @@
+#include "m68k_record_projection.h"
 #include "m68k_render_lookup_internal.h"
 #include "m68k_bitset.h"
 #include "m68k_disassembler.h"
@@ -2926,6 +2927,27 @@ static int lookup_policy_resolve_struct_field(const M68kAnalysisPolicy *policy, 
   return 0;
 }
 
+/* The edit planner and full typed analysis share both normalization and
+ * this policy-aware field resolver. No renderer text is used as evidence. */
+int m68k_record_projection_resolve(const M68kAnalysisPolicy *policy, const char *name,
+    const M68kRecordProjectionInput *input, M68kRecordProjectionResult *out) {
+  if (!policy || !name || !input || !out) return -1;
+  uint16_t id = lookup_policy_struct_id_by_name(policy, name);
+  if (id == AMIGA_OS_STRUCT_ID_NONE || lookup_policy_struct_size_by_id(policy, id) != input->struct_size ||
+      (input->array_count && input->array_index >= input->array_count)) return -1;
+  m68k_record_projection_normalize(input, out);
+  M68kRenderResolvedStructField field;
+  if (!out->span_known || !lookup_policy_resolve_struct_field(policy, id,
+      out->field_displacement, input->access_width, &field)) return 0;
+  out->resolved = 1;
+  out->field_offset = field.offset; out->field_size = field.size;
+  snprintf(out->root_struct_name, sizeof(out->root_struct_name), "%s", field.root_struct_name);
+  snprintf(out->owner_struct_name, sizeof(out->owner_struct_name), "%s", field.owner_struct_name);
+  snprintf(out->field_name, sizeof(out->field_name), "%s", field.field_name);
+  snprintf(out->field_expression, sizeof(out->field_expression), "%s", field.field_expr);
+  return 0;
+}
+
 /* Rendering shares the policy-aware resolver used by typed value analysis.
  * Custom IDs are not generated AmigaOS IDs; never send them to the OS-only
  * field/extent tables or maintain a second custom-field walker. */
@@ -5784,6 +5806,8 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
     int type_conflicted = 0;
     int memory_span_known = 1;
     M68kRenderResolvedStructField field;
+    M68kRecordProjectionInput projection_input = {0};
+    int has_projection_input = 0;
     M68kRenderTypedProvenance app_slot_provenance;
     const M68kRenderTypedProvenance *provenance = NULL;
     const M68kAddressValueTableOriginIR *table_origin = NULL;
@@ -5791,8 +5815,8 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
     container_field_expr[0] = '\0';
     struct_id = AMIGA_OS_STRUCT_ID_NONE;
     if (metadata != NULL && metadata->operand_access_kinds[operand_index] == M68K_SIM_ACCESS_BRANCH_TARGET)
-      continue;
-    if (indexed_only && (operand->kind != M68K_ASM_OPERAND_EA || operand->value.ea_mode != 6U)) continue;
+      goto finish_operand;
+    if (indexed_only && (operand->kind != M68K_ASM_OPERAND_EA || operand->value.ea_mode != 6U)) goto finish_operand;
     if (operand->kind == M68K_ASM_OPERAND_EA &&
         (operand->value.ea_mode == 3U || operand->value.ea_mode == 4U) && operand->value.ea_reg < 8U) {
       base_reg = operand->value.ea_reg;
@@ -5805,7 +5829,7 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
         : (int32_t)operand->value.value;
     } else {
       int16_t fixed_displacement;
-      if (!operand_is_address_memory_local(operand, &base_reg, &fixed_displacement) || base_reg >= 8U) continue;
+      if (!operand_is_address_memory_local(operand, &base_reg, &fixed_displacement) || base_reg >= 8U) goto finish_operand;
       displacement = fixed_displacement;
     }
     if (struct_id == AMIGA_OS_STRUCT_ID_NONE && state->addr_regs[base_reg].known) {
@@ -5824,9 +5848,9 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
       app_slot_provenance = typed_provenance_make(M68K_PLATFORM_TYPE_PROVENANCE_APP_SLOT, section_index, offset);
       provenance = &app_slot_provenance;
     } else {
-      continue;
+      goto finish_operand;
     }
-    if (struct_id == AMIGA_OS_STRUCT_ID_NONE) continue;
+    if (struct_id == AMIGA_OS_STRUCT_ID_NONE) goto finish_operand;
     if (state->addr_regs[base_reg].known) base_cursor = state->addr_regs[base_reg].byte_cursor;
     struct_size = lookup_policy_struct_size_by_id(lookup->policy, struct_id);
     access_size = instruction_size_suffix_bytes_local(instruction->size_suffix);
@@ -5854,7 +5878,7 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
           instruction, offset, (uint8_t)operand_index, base_reg, struct_id, struct_size, displacement, base_cursor,
           provenance, table_origin) : 0;
         if (indexed < 0) return -1;
-        if (indexed > 0) continue;
+        if (indexed > 0) goto finish_operand;
         const char *root_struct_name = lookup_policy_struct_name_by_id(lookup->policy, struct_id);
         if (root_struct_name != NULL &&
             render_lookup_add_unresolved_typed_access_by_names(lookup, section_index, offset,
@@ -5865,7 +5889,7 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
           return -1;
         }
       }
-      continue;
+      goto finish_operand;
     }
     if (type_conflicted) {
       if (record_accesses) {
@@ -5880,7 +5904,7 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
           return -1;
         }
       }
-      continue;
+      goto finish_operand;
     }
     if (typed_access_has_unmodelled_base_update(lookup, state, instruction, operand_index, base_reg, &access_size)) {
       if (record_accesses) {
@@ -5894,7 +5918,7 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
           return -1;
         }
       }
-      continue;
+      goto finish_operand;
     }
     if (effective_displacement < INT16_MIN || effective_displacement > INT16_MAX) {
       if (record_accesses) {
@@ -5905,29 +5929,20 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
             0U, NULL, provenance, source_zero_write && operand_index == zero_operand,
               metadata != NULL ? metadata->operand_access_kinds[operand_index] : M68K_SIM_ACCESS_NONE) != 0) return -1;
       }
-      continue;
+      goto finish_operand;
     }
-    field_displacement = (int16_t)effective_displacement;
-    if (state->addr_regs[base_reg].known && state->addr_regs[base_reg].array_element_count != 0U &&
-        struct_size != 0U) {
-      int64_t array_offset = (int64_t)state->addr_regs[base_reg].array_element_index * (int64_t)struct_size +
-        effective_displacement;
-      if (array_offset >= 0 && (uint64_t)array_offset <
-          (uint64_t)state->addr_regs[base_reg].array_element_count * struct_size) {
-        array_element_addend = (int16_t)((int32_t)((uint64_t)array_offset / struct_size) -
-          (int32_t)state->addr_regs[base_reg].array_element_index);
-        field_displacement = (int16_t)((uint64_t)array_offset % struct_size);
-        /* Naming one row field must not borrow the next row's storage for a
-         * wider memory transfer. Address formation has no transfer footprint. */
-        if (array_element_addend &&
-            platform_operand_memory_access(instruction, operand_index) != M68K_SIM_ACCESS_NONE &&
-            access_size > struct_size - (uint32_t)field_displacement &&
-            typed_new_source_array_row_footprint(lookup->policy, struct_id, provenance))
-          memory_span_known = 0;
-      } else {
-        memory_span_known = 0;
-      }
-    }
+    projection_input = (M68kRecordProjectionInput){effective_displacement, struct_size,
+      state->addr_regs[base_reg].known ? state->addr_regs[base_reg].array_element_count : 0,
+      state->addr_regs[base_reg].array_element_index, access_size,
+      platform_operand_memory_access(instruction, operand_index) != M68K_SIM_ACCESS_NONE,
+      typed_new_source_array_row_footprint(lookup->policy, struct_id, provenance), memory_span_known};
+    projection_input.base_cursor = base_cursor;
+    has_projection_input = 1;
+    M68kRecordProjectionResult projection;
+    m68k_record_projection_normalize(&projection_input, &projection);
+    field_displacement = projection.field_displacement;
+    array_element_addend = projection.array_addend;
+    memory_span_known = projection.span_known;
     if (!memory_span_known ||
         !lookup_policy_resolve_struct_field(lookup->policy, struct_id, field_displacement, access_size, &field)) {
       int refined_exact_field_access_recorded = 0;
@@ -5938,7 +5953,7 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
         if (record_accesses && render_lookup_add_typed_access_by_names(lookup, section_index, offset,
             (uint8_t)operand_index, base_reg, (int16_t)displacement, struct_size, 0, base_cursor,
             (uint16_t)(field_displacement - field.offset), &field, &guarded_provenance, NULL, NULL)) return -1;
-        continue;
+        goto finish_operand;
       }
       if (memory_span_known && amiga_os_name(M68K_PLATFORM_NAME_STRUCT, struct_id) != NULL) {
         classify_unresolved_typed_access(struct_id, field_displacement, struct_size, access_size,
@@ -5983,7 +5998,7 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
           }
         }
       }
-      continue;
+      goto finish_operand;
     }
     if (field.field_expr[0] == '\0') {
       if (record_accesses) {
@@ -5996,7 +6011,7 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
           return -1;
         }
       }
-      continue;
+      goto finish_operand;
     }
     if (record_accesses) {
       if (render_lookup_add_typed_access_by_names(lookup, section_index, offset, (uint8_t)operand_index,
@@ -6004,6 +6019,18 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
           (uint16_t)(field_displacement - field.offset), &field, provenance, table_origin, NULL) != 0) {
         return -1;
       }
+    }
+finish_operand:
+    if (record_accesses && has_projection_input) {
+      M68kRecordProjectionEvidence evidence = {projection_input, 1,
+        provenance ? provenance->transfer_truncated : 1,
+        provenance ? provenance->merge_conflicted : 1};
+      for (size_t n = 0; n < lookup->typed_access_count; ++n)
+        if (lookup->typed_accesses[n].section_index == section_index && lookup->typed_accesses[n].offset == offset &&
+            lookup->typed_accesses[n].operand_index == operand_index) lookup->typed_accesses[n].record_projection = evidence;
+      for (size_t n = 0; n < lookup->unresolved_typed_access_count; ++n)
+        if (lookup->unresolved_typed_accesses[n].section_index == section_index && lookup->unresolved_typed_accesses[n].offset == offset &&
+            lookup->unresolved_typed_accesses[n].operand_index == operand_index) lookup->unresolved_typed_accesses[n].record_projection = evidence;
     }
   }
   return 0;
@@ -13404,6 +13431,11 @@ static int append_render_lookup_typed_accesses_for_section(const M68kRenderLooku
         access->provenance.offset, &access->table_origin, &access->word_index) != 0) {
       return -1;
     }
+    for (size_t j = 0; j < section_analysis->recovered_platform_typed_access_count; ++j) {
+      M68kRecoveredPlatformTypedAccessIR *row = &section_analysis->recovered_platform_typed_accesses[j];
+      if (row->offset == access->offset && row->operand_index == access->operand_index)
+        row->record_projection = access->record_projection;
+    }
     if (access->cursor_loop.domain.state) {
       for (size_t j = 0U; j < section_analysis->recovered_platform_typed_access_count; ++j) {
         M68kRecoveredPlatformTypedAccessIR *row = &section_analysis->recovered_platform_typed_accesses[j];
@@ -13776,6 +13808,11 @@ static int append_render_lookup_unresolved_typed_accesses_for_section(const M68k
         access->refinement_applied, access->refined_struct_name, access->provenance.kind,
         access->provenance.section_index, access->provenance.offset, access->source_zero_write, access->access_kind) != 0) {
       return -1;
+    }
+    for (size_t j = 0; j < section_analysis->recovered_platform_unresolved_typed_access_count; ++j) {
+      M68kRecoveredPlatformUnresolvedTypedAccessIR *row = &section_analysis->recovered_platform_unresolved_typed_accesses[j];
+      if (row->offset == access->offset && row->operand_index == access->operand_index)
+        row->record_projection = access->record_projection;
     }
   }
   return 0;
