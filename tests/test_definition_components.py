@@ -422,3 +422,23 @@ def test_internal_readonly_rows_preserve_public_copy_and_ordinal_checks(
         list(state._iter_rows("definitions/facts"))
     with pytest.raises(ValueError, match="row ordinals"):
         state.value("definitions/facts")
+
+
+def test_borrowed_ordered_values_match_public_values_and_keep_copy_isolation(current):
+    _, _, state = current
+    for name in (
+        "definitions/facts",
+        "policy/entry_comments",
+        "source_globals/labels",
+        "source_selections",
+    ):
+        before = dc.canonical(state.value(name))
+        assert dc.canonical(state._borrow_value(name)) == before
+        detached = state.value(name)
+        if detached:
+            detached[0]["detached_only"] = {"nested": [1]}
+            if name == "source_selections":
+                detached[0]["instruction_definition"]["encoding_operands"].append(
+                    {"detached": True}
+                )
+        assert dc.canonical(state._borrow_value(name)) == before

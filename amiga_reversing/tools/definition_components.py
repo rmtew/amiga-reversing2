@@ -324,15 +324,28 @@ class CurrentDefinitions:
             self._loaded[identity] = _read(self.store.root, descriptor)
         return self._loaded[identity]
 
-    def value(self, name):
+    def _borrow_value(self, name):
+        """Borrow ordered JSON for trusted internal read-only checks only.
+
+        Same authenticated chunks and complete ordinal check as value(), with
+        no deep copy for a fingerprint/validator that cannot mutate its input.
+        Do not expose the returned mutable containers or pass them to a writer.
+        No semantic result or cross-request analysis cache is retained here.
+        """
         group = self.manifest["groups"][name]
         if group["kind"] == "value":
-            return copy.deepcopy(self._chunk(name, group["object"]))
+            return self._chunk(name, group["object"])
         rows = [r for d in group["chunks"].values() for r in self._chunk(name, d)]
         rows.sort(key=lambda r: r[0])
         if [r[0] for r in rows] != list(range(group["count"])):
             raise ValueError("component row ordinals are incomplete or duplicated")
-        return [copy.deepcopy(r[1]) for r in rows]
+        return [r[1] for r in rows]
+
+    def value(self, name):
+        borrowed = self._borrow_value(name)
+        if self.manifest["groups"][name]["kind"] == "value":
+            return copy.deepcopy(borrowed)
+        return [copy.deepcopy(row) for row in borrowed]
 
     def _iter_rows(self, name):
         """Borrow flat read-only rows for internal checks, in unspecified order.

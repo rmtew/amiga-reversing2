@@ -344,3 +344,103 @@ def test_context_wrong_original_refuses_without_head_movement(observed):
     with pytest.raises(ValueError, match="input bytes"):
         save(observed, context)
     assert observed.store.resolve_head() == observed.revision
+
+
+def test_request_local_preparation_reuses_source_but_recomputes_changed_cells(
+    observed, monkeypatch
+):
+    fingerprint = ri._current_call_subject
+    native = ri._native_call
+    reads, imported_cells, authentications = [], [], []
+    authenticate = type(observed).authenticate_objects
+
+    def count_authentication(current):
+        authentications.append(current.revision)
+        return authenticate(current)
+
+    monkeypatch.setattr(type(observed), "authenticate_objects", count_authentication)
+
+    def count_subject(*args, **kwargs):
+        reads.append(args[0].revision)
+        return fingerprint(*args, **kwargs)
+
+    def count_native(raw, units, types, roots, dll, entry_context=None, load_address=0):
+        imported_cells.append(len(entry_context["cells"]))
+        return native(raw, units, types, roots, dll, entry_context, load_address)
+
+    monkeypatch.setattr(ri, "_current_call_subject", count_subject)
+    monkeypatch.setattr(ri, "_native_call", count_native)
+    current = observed
+    for index, enabled in enumerate((False, True, False)):
+        current = save(current, definition(current, enabled=enabled))
+        assert ("Cell_value" in source(current)) == enabled
+        assert current.commit_profile["call_preparation_count"] == 1
+        assert current.commit_profile["call_preparation_reuses"] == int(index > 0)
+    assert len(reads) == 3
+    assert len(authentications) == 6  # prepare and locked commit, on every request
+    assert imported_cells == [0, 1, 0]
+    assert (
+        current.reset_routine_source_inputs(
+            start=10, expected_revision=current.revision
+        ).revision
+        == observed.revision
+    )
+
+
+def test_preparation_reuse_cannot_admit_bool_call_coordinates(observed):
+    active = save(observed, definition(observed))
+    with pytest.raises(ValueError, match="invalid bounded call producer"):
+        active.set_routine_source_inputs(
+            start=10,
+            end=16,
+            from_call={"start": False, "site": 4},
+            entry_context=definition(active, enabled=False),
+            expected_revision=active.revision,
+        )
+    assert active.store.resolve_head() == active.revision
+
+
+def test_prepared_call_still_checks_unused_component_before_commit(observed):
+    descriptor = observed.manifest["groups"]["source_presentation"]["object"]
+    path = observed.store.root / "objects" / (descriptor["sha256"] + ".json")
+    original = path.read_bytes()
+
+    def tamper(stage):
+        if stage == "prepared":
+            path.chmod(0o600)
+            path.write_bytes(b"x" * len(original))
+
+    try:
+        with pytest.raises(ValueError, match="component bytes do not match identity"):
+            observed.set_routine_source_inputs(
+                start=10,
+                end=16,
+                from_call={"start": 0, "site": 4},
+                entry_context=definition(observed),
+                expected_revision=observed.revision,
+                fault=tamper,
+            )
+        assert observed.store.resolve_head() == observed.revision
+    finally:
+        path.write_bytes(original)
+        path.chmod(0o400)
+    retry = save(observed, definition(observed))
+    assert "Cell_value" in source(retry)
+    assert retry.commit_profile["call_preparation_count"] == 1
+
+
+def test_successor_reopen_is_not_counted_as_lock_hold(observed, monkeypatch):
+    clock = ri.time.perf_counter
+    offset = [0.0]
+    reopen = type(observed)._successor
+
+    def later_successor(current, manifest):
+        offset[0] += 100.0  # deterministic time outside the commit lock
+        return reopen(current, manifest)
+
+    monkeypatch.setattr(ri.time, "perf_counter", lambda: clock() + offset[0])
+    monkeypatch.setattr(type(observed), "_successor", later_successor)
+    saved = save(observed, definition(observed))
+    assert saved.commit_profile["successor_reopen_seconds"] >= 100.0
+    assert saved.commit_profile["lock_hold_seconds"] < 100.0
+    assert saved.commit_profile["request_to_save_seconds"] >= 100.0

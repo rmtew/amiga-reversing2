@@ -208,10 +208,10 @@ def define(current, *, entry, roots, cells, evidence, enabled=True):
     # This reads existing source-selected fields; it does not rebind their
     # owner. An enclosing primitive storage grid may coexist with the accepted
     # header. Keep the mutation owner's stricter overlap guard unchanged.
-    types = current.value("policy/custom_structs")
+    types = current._borrow_value("policy/custom_structs")
     policy = {
         "custom_structs": types,
-        "seeded_entities": current.value("policy/seeded_entities"),
+        "seeded_entities": current._borrow_value("policy/seeded_entities"),
     }
     units = _owner_units(current, roots, cells)
     value = {
@@ -281,7 +281,7 @@ def validate(document, value, entry):
 def _owner_units(current, roots, cells):
     from amiga_reversing.tools import definition_record_view as rv
 
-    types = {t["name"]: t for t in current.value("policy/custom_structs")}
+    types = {t["name"]: t for t in current._borrow_value("policy/custom_structs")}
     spans = [(r["source_offset"], types[r["struct_name"]]["size"]) for r in roots]
     spans += [(c["target_offset"], types[c["struct_name"]]["size"]) for c in cells]
     rows = {}
@@ -296,8 +296,8 @@ def validate_current(current, value, entry):
     document = {
         **current.manifest["header"],
         "policy": {
-            "custom_structs": current.value("policy/custom_structs"),
-            "seeded_entities": current.value("policy/seeded_entities"),
+            "custom_structs": current._borrow_value("policy/custom_structs"),
+            "seeded_entities": current._borrow_value("policy/seeded_entities"),
         },
         "source_selections": _owner_units(
             current, value["roots"], value["observed_cells"]

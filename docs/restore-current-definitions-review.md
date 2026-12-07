@@ -328,3 +328,20 @@ is enabled, so a named operand cannot silently masquerade as a global proof.
 See [the writer qualification](validation/definition-observed-entry-cell-writer-review.json)
 for the real Main result and its limits; the earlier unknown-A2 receipts remain
 historical results under their recorded inputs and engines.
+
+
+The [save-preparation qualification](validation/definition-entry-cell-save-preparation-review.json)
+profiles that same Main workflow without another admission or runtime replay.
+Read-only fingerprint and owner checks borrow the existing authenticated JSON;
+public `value()` still returns detached copies. An existing and replacement call
+view share producer preparation/fingerprinting only within one request on one
+immutable parent, for the same producer, callee and fingerprint version. Changed
+entry cells still run the ordinary native transfer and source reconciliation.
+Both full component-authentication passes and the locked HEAD/input/decoder
+checks remain. A cheap producer-overlap refusal precedes the full fingerprint.
+`lock_hold_seconds` ends at lock release; `successor_reopen_seconds` measures
+opening the saved revision separately. The receipt compares normal-client
+latency separately from profiler overhead and checks every saved definition
+revision against the original sequence, including
+comment composition, withdrawal and exact undo. Broader effects/alias limits
+and the separate release-verification requirement are unchanged.

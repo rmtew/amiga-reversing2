@@ -306,17 +306,17 @@ def _call_subject(
 
 def _current_call_subject(current, units, *, version=2, consumer=None):
     policy = {
-        k: current.value("policy/" + k)
+        k: current._borrow_value("policy/" + k)
         if "policy/" + k in current.manifest["groups"]
         else []
         for k in _CALL_POLICY
     }
     definitions = {
-        k.split("/", 1)[1]: current.value(k)
+        k.split("/", 1)[1]: current._borrow_value(k)
         for k in current.manifest["groups"]
         if k.startswith("definitions/")
     }
-    globals_ = {k: current.value("source_globals/" + k) for k in _CALL_GLOBALS}
+    globals_ = {k: current._borrow_value("source_globals/" + k) for k in _CALL_GLOBALS}
     return _call_subject(
         current.manifest["header"],
         policy,
@@ -328,7 +328,7 @@ def _current_call_subject(current, units, *, version=2, consumer=None):
     )
 
 
-def _call_units(current, request):
+def _call_range(current, request):
     if (
         not isinstance(request, dict)
         or set(request) != {"start", "site"}
@@ -337,7 +337,11 @@ def _call_units(current, request):
         or request["site"] - request["start"] > 4096
     ):
         raise ValueError("invalid bounded call producer")
-    start, site = request["start"], request["site"]
+    return request["start"], request["site"]
+
+
+def _call_units(current, request):
+    start, site = _call_range(current, request)
     units = _units(current, start, site)
     calls = [
         u
@@ -352,11 +356,25 @@ def _call_units(current, request):
 
 
 def _derive_call(
-    current, request, start, end, baseline, types, dll, entry_context=None
+    current,
+    request,
+    start,
+    end,
+    baseline,
+    types,
+    dll,
+    entry_context=None,
+    prepare_call=None,
 ):
     if current.manifest["header"]["context"]["platform"] != "amiga-raw":
         raise ValueError("call source-input view requires one raw Amiga member")
-    units = _call_units(current, request)
+    if prepare_call is None:
+        units = _call_units(current, request)
+        subject = None
+    else:
+        units, subject = prepare_call(request)
+    # Store the checked coordinates, not a caller-owned mutable request dict.
+    request = {"start": units[0]["source_offset"], "site": units[-1]["source_offset"]}
     producer_end = units[-1]["source_offset"] + units[-1]["source_size"]
     if request["start"] < end and start < producer_end:
         raise ValueError("recursive/overlapping call context requires wider admission")
@@ -389,6 +407,8 @@ def _derive_call(
         if declared[row["register"]] != row["struct_name"]:
             raise ValueError("call input type conflicts with accepted callee role")
         requested.append(row)
+    if subject is None:
+        subject = _current_call_subject(current, units, consumer=(start, end))
     context = {
         "schema": "nominal-direct-call-source-context-v3"
         if entry_context
@@ -399,7 +419,7 @@ def _derive_call(
         "target": start,
         "root_inputs": roots,
         "inputs": requested,
-        "subject_sha256": _current_call_subject(current, units, consumer=(start, end)),
+        "subject_sha256": subject,
         "native_dependencies": native["dependencies"],
     }
     return (
@@ -690,21 +710,56 @@ def save(
     dll, _ = _pin_decoder(current.manifest["header"]["backend_sha256"])
     types = current.value("policy/custom_structs")
     call_profile = {}
+    # One request, one immutable parent. Share only source preparation and its
+    # exact fingerprint, never derived roles/effects or a prior save's result.
+    prepared_calls = {}
+    preparation_profile = {
+        "call_preparation_count": 0,
+        "call_preparation_reuses": 0,
+        "call_producer_preflight_seconds": 0.0,
+        "call_subject_seconds": 0.0,
+    }
+
+    def prepare_call(request, version=2):
+        source_start, site = _call_range(current, request)  # even on a reuse
+        key = (source_start, site, version)
+        if key in prepared_calls:
+            preparation_profile["call_preparation_reuses"] += 1
+            return prepared_calls[key]
+        began = time.perf_counter()
+        call_units = _call_units(current, request)
+        producer_end = call_units[-1]["source_offset"] + call_units[-1]["source_size"]
+        if source_start < end and start < producer_end:
+            raise ValueError(
+                "recursive/overlapping call context requires wider admission"
+            )
+        fingerprint_started = time.perf_counter()
+        subject = _current_call_subject(
+            current, call_units, consumer=(start, end), version=version
+        )
+        preparation_profile["call_producer_preflight_seconds"] += (
+            fingerprint_started - began
+        )
+        preparation_profile["call_subject_seconds"] += (
+            time.perf_counter() - fingerprint_started
+        )
+        preparation_profile["call_preparation_count"] += 1
+        prepared_calls[key] = (call_units, subject)
+        return call_units, subject
+
     if previous and previous.get("call_context"):
-        old_request = previous["call_context"]["request"]
-        old_units = _call_units(current, old_request)
-        if previous["call_context"]["subject_sha256"] != _current_call_subject(
-            current,
-            old_units,
-            consumer=(start, end),
+        old_context = previous["call_context"]
+        _, subject = prepare_call(
+            old_context["request"],
             version=2
-            if previous["call_context"]["schema"]
+            if old_context["schema"]
             in (
                 "nominal-direct-call-source-context-v2",
                 "nominal-direct-call-source-context-v3",
             )
             else 1,
-        ):
+        )
+        if old_context["subject_sha256"] != subject:
             raise ValueError("changed call dependencies require fresh admission")
     call_context = None
     if reset:
@@ -713,7 +768,15 @@ def save(
         if enabled_registers is not None:
             raise ValueError("call-derived roles cannot be overridden manually")
         requested, call_context, call_profile = _derive_call(
-            current, from_call, start, end, baseline, types, dll, entry_context
+            current,
+            from_call,
+            start,
+            end,
+            baseline,
+            types,
+            dll,
+            entry_context,
+            prepare_call=prepare_call,
         )
     else:
         if (
@@ -825,7 +888,9 @@ def save(
             target["object"] = cc._put(current.store.root, pages[0][1])
         expression_owners.write(current, manifest)
         manifest = cc._publish(current.store, manifest, fault=fault)
+    released = time.perf_counter()
     saved = current._successor(manifest)
+    successor_ready = time.perf_counter()
     saved.commit_profile = {
         "scope": "routine-source-inputs",
         "prepare_seconds": prepared - began,
@@ -838,9 +903,11 @@ def save(
         ),
         "native_visits": native["visits"],
         "lock_wait_seconds": acquired - waiting,
-        "lock_hold_seconds": time.perf_counter() - acquired,
+        "lock_hold_seconds": released - acquired,
+        "successor_reopen_seconds": successor_ready - released,
         "request_to_save_seconds": time.perf_counter() - began,
         **call_profile,
+        **preparation_profile,
         "whole_member_analysis_runs": 0,
         "source_plans": 0,
     }

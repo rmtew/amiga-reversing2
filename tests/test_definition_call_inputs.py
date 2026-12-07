@@ -631,3 +631,72 @@ def test_local_stored_pointer_needs_unbroken_cell_lifetime(tmp_path, clobber):
         start=entry, expected_revision=back.revision
     )
     assert restored.revision == current.revision
+
+
+@pytest.mark.parametrize("version", [1, 2])
+def test_borrowed_call_fingerprint_matches_materialized_read_set(
+    call_routine, monkeypatch, version
+):
+    current = call_routine
+    units = ri._call_units(current, {"start": 0, "site": 4})
+    document = current.document()
+    expected = ri._call_subject(
+        document,
+        document["policy"],
+        document["definitions"],
+        document["source_globals"],
+        units,
+        version=version,
+        consumer=(10, 20),
+    )
+    before = dc.canonical(document)
+    monkeypatch.setattr(
+        current, "value", lambda *a: pytest.fail("copying whole semantic tables")
+    )
+    assert (
+        ri._current_call_subject(current, units, version=version, consumer=(10, 20))
+        == expected
+    )
+    monkeypatch.undo()
+    assert dc.canonical(current.document()) == before
+
+
+def test_legacy_and_current_call_fingerprint_preparations_remain_separate(
+    call_routine, tmp_path
+):
+    changed = derive(call_routine)
+    doc = changed.document()
+    context = doc[ri.GROUP][0]["call_context"]
+    context["schema"] = "nominal-direct-call-source-context-v1"
+    context["subject_sha256"] = ri._call_subject(
+        doc,
+        doc["policy"],
+        doc["definitions"],
+        doc["source_globals"],
+        ri._call_units(changed, context["request"]),
+        version=1,
+    )
+    legacy = RevisionStore(tmp_path / "legacy-separate").import_current(
+        dc.seal(doc), changed.original, expected_parent=None
+    )
+    updated = derive(legacy)
+    assert updated.commit_profile["call_preparation_count"] == 2
+    assert updated.commit_profile["call_preparation_reuses"] == 0
+
+
+def test_overlapping_producer_refuses_before_whole_subject_fingerprint(
+    call_routine, monkeypatch
+):
+    monkeypatch.setattr(
+        ri,
+        "_current_call_subject",
+        lambda *a, **kw: pytest.fail("fingerprint before cheap overlap refusal"),
+    )
+    with pytest.raises(ValueError, match="recursive/overlapping"):
+        call_routine.set_routine_source_inputs(
+            start=0,
+            end=10,
+            from_call={"start": 0, "site": 4},
+            expected_revision=call_routine.revision,
+        )
+    assert call_routine.store.resolve_head() == call_routine.revision
