@@ -143,6 +143,8 @@ def _owner_preflight(current, start, end, name, enabled):
                 raise ValueError(
                     "overlapping field interpretation requires wider analysis"
                 )
+    if enabled is None:  # Source-local view: validate layout, not owner mutation.
+        return
     leaf = leaves[0]
     if bool(leaf.get("source_owner_size")) == enabled:
         raise ValueError("owner span already has requested state")
@@ -456,7 +458,10 @@ def main(argv=None):
         --store CURRENT --original ORIGINAL --revision REVISION
 
     Every command names `expected_revision`. `owner` additionally names start,
-    end, struct_name and enabled. `view` names offset; comment operations use
+    end, struct_name and enabled. `bind_record_view` names producer, end,
+    struct_name and count; `remove_record_view` names producer. Those are local
+    source typing, never global value-flow seeds, and do not prepare the solver.
+    `view` names offset; comment operations use
     the existing add/replace/remove writers. No export, journal or disk gate
     is a precondition to an ordinary command.
     """
@@ -505,6 +510,18 @@ def main(argv=None):
                         expected_revision=current.revision,
                         rendered=True,
                     )
+                elif operation in ("bind_record_view", "remove_record_view"):
+                    required = (
+                        {"producer"}
+                        if operation == "remove_record_view"
+                        else {"producer", "end", "struct_name", "count"}
+                    )
+                    if set(command) != required:
+                        raise ValueError("invalid source record-view fields")
+                    current = getattr(current, operation)(
+                        **command, expected_revision=current.revision
+                    )
+                    result["timings"] = current.commit_profile
                 elif operation in ("add_comment", "replace_comment", "remove_comment"):
                     required = (
                         {"offset"}

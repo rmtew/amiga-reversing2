@@ -1333,6 +1333,12 @@ int m68k_analysis_render_lookup_record_updated_inputs(M68kRenderLookup *,const M
  * not an alias/lifetime proof or permission to skip the normal transfer. */
 int m68k_analysis_render_lookup_same_scalar_write_effect(const M68kRenderLookup *,const M68kInstructionIR *,
   const M68kRenderTypedState *,const M68kRenderTypedState *,const M68kRenderPlatformState *,const M68kRenderPlatformState *);
+/* Explicit accepted source-input view, not a value-flow seed. The caller proves
+ * local producer/extent closure; normalization and decoration are shared with
+ * ordinary typed source planning. Only immediate or data-register scalar stores. */
+int m68k_render_record_store_definition(const uint8_t *,uint32_t,
+  const M68kAcceptedInstructionDefinition *,const M68kAnalysisPolicy *,const char *,
+  const M68kRecordProjectionInput *,uint8_t,char **);
 int m68k_analysis_render_lookup_update_record_inputs(M68kRenderLookup *,const M68kDecodeIR *,
   uint8_t **,uint32_t,uint32_t,M68kTypedIncrementalReport *);
 

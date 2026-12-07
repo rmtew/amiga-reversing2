@@ -223,6 +223,7 @@ def import_current(store, document, original, *, expected_parent):
                 "source_selections",
                 "source_presentation",
                 "record_projection_inputs",
+                "source_record_views",
             )
         }
         for name in ("policy", "definitions", "source_globals"):
@@ -230,6 +231,22 @@ def import_current(store, document, original, *, expected_parent):
                 groups[name + "/" + field] = _group(store.root, [name, field], value)
         for name in ("source_selections", "source_presentation"):
             groups[name] = _group(store.root, [name], document[name])
+        if "source_record_views" in document:
+            if not isinstance(document["source_record_views"], list):
+                raise ValueError("incompatible source record-view binding")
+            for view in document["source_record_views"]:
+                if (
+                    not isinstance(view, dict)
+                    or not isinstance(view.get("dependencies"), dict)
+                    or view.get("schema") != "constant-base-source-record-view-v1"
+                    or view.get("dependencies", {}).get("input") != document["input"]
+                    or view.get("dependencies", {}).get("backend_sha256")
+                    != document["backend_sha256"]
+                ):
+                    raise ValueError("incompatible source record-view binding")
+            groups["source_record_views"] = _group(
+                store.root, ["source_record_views"], document["source_record_views"]
+            )
         if "record_projection_inputs" in document:
             groups["record_projection_inputs"] = _group(
                 store.root,
@@ -429,6 +446,33 @@ class CurrentDefinitions:
         from amiga_reversing.tools.definition_edit_session import RecordEditSession
 
         return RecordEditSession(self)
+
+    def bind_record_view(
+        self, *, producer, end, struct_name, count, expected_revision, fault=None
+    ):
+        """Review lane: locally derived source-input typing, not global type flow."""
+        from amiga_reversing.tools.definition_record_view import save
+
+        return save(
+            self,
+            producer=producer,
+            end=end,
+            struct_name=struct_name,
+            count=count,
+            expected_revision=expected_revision,
+            fault=fault,
+        )
+
+    def remove_record_view(self, *, producer, expected_revision, fault=None):
+        from amiga_reversing.tools.definition_record_view import save
+
+        return save(
+            self,
+            producer=producer,
+            expected_revision=expected_revision,
+            remove=True,
+            fault=fault,
+        )
 
     def record_dependency_scope(self, *, start, end, struct_name):
         from amiga_reversing.tools.definition_record_dependencies import (

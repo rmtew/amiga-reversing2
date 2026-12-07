@@ -150,6 +150,7 @@ PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_path_create(const 
 /* Experimental current-definition constructor. Normal Restore is unchanged. */
 struct M68kDefinitionIO;
 struct M68kAcceptedSourceProgram;
+struct M68kAcceptedInstructionDefinition;
 /* Review-only pure field queries. This supplies no dependency-closure or
  * edit-admission certificate and never constructs an analysis artifact. */
 PLATFORM_FILE_API int platform_file_record_projection_batch(const char *metadata_path,
@@ -157,6 +158,9 @@ PLATFORM_FILE_API int platform_file_record_projection_batch(const char *metadata
     M68kRecordProjectionResult *results, char **out_error);
 
 typedef struct PlatformFileRecordSession PlatformFileRecordSession;
+PLATFORM_FILE_API int platform_file_record_store_definition(const void *,uint32_t,
+  const struct M68kAcceptedInstructionDefinition *,const char *,const char *,
+  const M68kRecordProjectionInput *,uint8_t,char **,char **);
 PLATFORM_FILE_API int platform_file_record_session_raw_path_create(const char *,const char *,
   uint32_t,uint32_t,uint32_t,const char *,const struct M68kDefinitionIO *,const struct M68kAcceptedSourceProgram *,
   PlatformFileRecordSession **,char **);

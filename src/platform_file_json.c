@@ -7420,6 +7420,15 @@ static int append_instruction_operand_facts_json(JsonBuilder *b, const M68kInstr
       uint32_t address = shape == M68K_SIM_EA_SHAPE_ABSOLUTE_WORD ? m68k_sign_extend32(op->value.value, 16U) : op->value.value;
       if (json_builder_appendf(b, "%u", (unsigned)address)) return -1;
     } else if (json_builder_append(b, "null")) return -1;
+    if (shape == M68K_SIM_EA_SHAPE_PC_DISPLACEMENT) {
+      M68kAsmOperandValue values[M68K_DECODE_IR_MAX_OPERANDS];
+      for(size_t n=0;n<ins->operand_count;++n) {
+        values[n]=ins->operands[n].value;values[n].kind=ins->operands[n].kind;
+      }
+      size_t base=m68k_asm_operand_relative_base_offset(ins->asm_form_index,values,
+        ins->operand_count,ins->size_suffix,(uint8_t)i,0);
+      if(base==SIZE_MAX || json_builder_appendf(b,",\"pc_relative_base_offset\":%zu",base)) return -1;
+    }
     {
       uint8_t is_address = 0U, reg = 0U, list_reg;
       uint32_t immediate = 0U;

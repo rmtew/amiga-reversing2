@@ -14237,6 +14237,18 @@ int platform_file_record_roundtrip_raw_path(const char *platform,const char *pat
 }
 
 /* One explicitly owned, disposable native session; no process-global cache. */
+int platform_file_record_store_definition(const void *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definition,const char *metadata,const char *name,
+    const M68kRecordProjectionInput *input,uint8_t operand,char **out,char **error) {
+  M68kDiagList diagnostics={0};M68kAnalysisPolicy policy;int rc=-1;
+  if(!out || !error) return -1;*out=NULL;*error=NULL;m68k_analysis_policy_init_default(&policy);
+  if(!configure_analysis_policy_for_alloc(&policy,"amiga-raw",metadata,NULL,&diagnostics))
+    rc=m68k_render_record_store_definition(raw,size,definition,&policy,name,input,operand,out);
+  m68k_analysis_policy_destroy(&policy);
+  if(rc) return listing_artifact_set_error(error,&diagnostics,"bounded record store projection refused");
+  return 0;
+}
+
 struct PlatformFileRecordSession {
   PlatformFileListingArtifact *owner;
   M68kRecordEditSession *edit;

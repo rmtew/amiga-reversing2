@@ -1,4 +1,5 @@
 #include "m68k_render_lookup_internal.h"
+#include "m68k_record_projection.h"
 
 #include "m68k_assembler.h"
 #include "m68k_bitset.h"
@@ -7037,6 +7038,63 @@ static int attach_amiga_typed_struct_field_symbols(const M68kRenderLookup *looku
     attached = 1;
   }
   return attached;
+}
+
+/* One locally proved source consumer. There is no lookup construction, CFG,
+ * solver, source-plan walk, inferred memory state or package in this lane. */
+int m68k_render_record_store_definition(const uint8_t *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definition,const M68kAnalysisPolicy *policy,
+    const char *name,const M68kRecordProjectionInput *input,uint8_t operand_index,char **out) {
+  if(!raw || !definition || !policy || !name || !input || !out) return -1;
+  *out=NULL;
+  M68kDecodeSectionIR section={0};section.data=raw;section.size=size;
+  M68kRenderPlannedInstruction planned;
+  if(!m68k_render_instruction_definition_materialize(&section,definition,&planned)) return -1;
+  M68kInstructionIR *ins=&planned.instruction;
+  const M68kSimFormMetadata *m=m68k_sim_metadata_for_instruction(ins);
+  uint32_t immediate;uint8_t reg,source_reg;int16_t displacement;
+  if(!m || m->operation_type!=M68K_SIM_OP_MOVE || m->flow_kind!=M68K_SIM_FLOW_SEQUENTIAL ||
+      m->sp_effect_count || ins->operand_count!=2 || operand_index>=2 || m->source_operand_index>=2 ||
+      m->dest_operand_index!=operand_index ||
+      (!m68k_ir_operand_immediate_value(&ins->operands[m->source_operand_index],&immediate) &&
+       !operand_is_data_register_local(&ins->operands[m->source_operand_index],&source_reg)) ||
+      !operand_is_address_memory_local(&ins->operands[operand_index],&reg,&displacement) || reg>=7 ||
+      (ins->size_suffix!='b' && ins->size_suffix!='w') ||
+      input->effective_displacement!=displacement || input->base_cursor || input->array_index ||
+      input->access_width!=m68k_sim_operand_width_bytes(ins,operand_index) ||
+      !input->memory_access || !input->enforce_row_footprint || !input->span_known) return -1;
+  M68kRecordProjectionResult result;
+  if(m68k_record_projection_resolve(policy,name,input,&result) || !result.resolved ||
+      result.field_displacement!=result.field_offset || result.field_size!=input->access_width) return -1;
+  M68kRenderTypedAccess access={0};access.offset=definition->source_offset;
+  access.operand_index=operand_index;access.array_element_addend=result.array_addend;
+  snprintf(access.root_struct_name,sizeof(access.root_struct_name),"%s",result.root_struct_name);
+  snprintf(access.field_expr,sizeof(access.field_expr),"%s",result.field_expression);
+  M68kRenderLookup lookup={0};lookup.policy=policy;lookup.typed_accesses=&access;lookup.typed_access_count=1;
+  m68k_ir_symbol_ref_init(&ins->operands[operand_index].symbol_ref);
+  m68k_ir_symbol_ref_init(&planned.render_instruction.operands[operand_index].symbol_ref);
+  if(!attach_amiga_typed_struct_field_symbols(&lookup,0,access.offset,ins) ||
+      !attach_amiga_typed_struct_field_symbols(&lookup,0,access.offset,&planned.render_instruction)) return -1;
+  size_t kept=0;
+  for(size_t i=0;i<planned.symbol_access_count;++i) {
+    if(planned.symbol_accesses[i].operand_index==operand_index) return -1; /* no competing references */
+    planned.symbol_accesses[kept++]=planned.symbol_accesses[i];
+  }
+  if(kept>=4) return -1;
+  M68kRenderPlannedSymbolAccess *symbol=&planned.symbol_accesses[kept];memset(symbol,0,sizeof(*symbol));
+  symbol->operand_index=operand_index;symbol->access_kind=M68K_RENDERED_SYMBOL_ACCESS_OPERAND;
+  snprintf(symbol->symbol_name,sizeof(symbol->symbol_name),"%s",result.field_expression);
+  planned.symbol_access_count=(uint8_t)(kept+1);
+  M68kRenderPolicy render_policy;M68kDiagList diagnostics;
+  m68k_render_policy_init_default(&render_policy);m68k_diag_list_reset(&diagnostics);
+  M68kIrRenderResult rendered=m68k_ir_render_one_at_with_policy(&planned.render_instruction,
+    definition->source_offset,&render_policy,m68k_diag_sink(&diagnostics));
+  if(m68k_diag_has_errors(&diagnostics) || !rendered.text[0]) return -1;
+  planned.rendered_operand_symbol_mask=rendered.rendered_operand_symbol_mask;
+  M68kRenderSourceSelection selection={0};selection.kind=M68K_SOURCE_SELECTION_INSTRUCTION;
+  selection.source_offset=definition->source_offset;selection.source_size=definition->source_size;
+  selection.source_section=&section;selection.instruction=&planned;
+  return m68k_render_source_selection_json_alloc(&selection,out);
 }
 
 static int render_asm_include_for_instruction_platform_symbols(M68kRenderIRPreview *preview,
