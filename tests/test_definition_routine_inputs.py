@@ -328,3 +328,129 @@ def test_existing_session_route_save_view_annotation_and_exact_undo(routine):
     finally:
         process.stdin.close()
         assert process.wait(timeout=10) == 0, process.stderr.read()
+
+
+def test_interior_register_input_refuses_before_native(routine, tmp_path, monkeypatch):
+    # An interior declaration happens to give the same fields as the root.
+    # Baseline operand equality therefore cannot prove this input may be dropped.
+    policy = routine.document()["policy"]
+    policy["entry_register_seeds"].append(
+        {**policy["entry_register_seeds"][0], "entry_offset": 6}
+    )
+    doc, artifact, _ = dc.migrate(
+        routine.original,
+        policy,
+        member="interior-input",
+        source_revision="fixture",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    artifact.close()
+    current = RevisionStore(tmp_path / "interior").import_current(
+        doc, routine.original, expected_parent=None
+    )
+    monkeypatch.setattr(
+        ri, "_native", lambda *a: pytest.fail("interior input reached native mutation")
+    )
+    with pytest.raises(ValueError, match="interior register input"):
+        disable(current)
+    assert current.store.resolve_head() == current.revision
+
+
+def test_disjoint_routine_views_undo_in_reverse_order_without_readmission(
+    routine, tmp_path
+):
+    original = tmp_path / "pair.bin"
+    original.write_bytes(routine.raw * 2)
+    policy = routine.document()["policy"]
+    policy["entry_register_seeds"].append(
+        {**policy["entry_register_seeds"][0], "entry_offset": 16}
+    )
+    policy["seeded_code_entrypoints"] = [{"addr": 16, "hunk": 0}]
+    doc, artifact, _ = dc.migrate(
+        original,
+        policy,
+        member="pair",
+        source_revision="fixture",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    artifact.close()
+    baseline = RevisionStore(tmp_path / "pair").import_current(
+        doc, original, expected_parent=None
+    )
+    first = disable(baseline)
+    second = first.set_routine_source_inputs(
+        start=16, end=32, enabled_registers=[], expected_revision=first.revision
+    )
+    with pytest.raises(ValueError, match="undoing later source views"):
+        second.reset_routine_source_inputs(start=0, expected_revision=second.revision)
+    assert second.store.resolve_head() == second.revision
+    earlier = second.reset_routine_source_inputs(
+        start=16, expected_revision=second.revision
+    )
+    assert earlier.revision == first.revision
+    restored = earlier.reset_routine_source_inputs(
+        start=0, expected_revision=earlier.revision
+    )
+    assert restored.revision == baseline.revision
+
+
+def test_successor_reuses_only_exact_components_and_old_reader_is_unchanged(routine):
+    original_facts = routine.value("definitions/facts")
+    original_labels = routine.value("source_globals/labels")
+    old_view = routine.view()
+    before = old_view.query(0, expected_revision=routine.revision, rendered=True)[
+        "rendered_instruction"
+    ]
+    facts = routine.manifest["groups"]["definitions/facts"]
+    digest = next(iter(facts["chunks"].values()))["sha256"]
+    buffer = routine._loaded[digest]
+    routine._loaded["unreferenced"] = ["not authority"]
+    changed = disable(routine)
+    assert changed._loaded[digest] is buffer
+    assert "unreferenced" not in changed._loaded
+    assert changed._loaded is not routine._loaded
+    assert changed.value("definitions/facts") == original_facts
+    assert changed.value("source_globals/labels") == original_labels
+    assert (
+        old_view.query(0, expected_revision=routine.revision, rendered=True)[
+            "rendered_instruction"
+        ]
+        == before
+    )
+    assert (
+        "Cell_phase"
+        not in changed.view().query(
+            0, expected_revision=changed.revision, rendered=True
+        )["rendered_instruction"]
+    )
+    annotated = changed.add_comment(
+        offset=6, text="preserved", expected_revision=changed.revision
+    )
+    assert annotated._loaded[digest] is buffer
+    restored = annotated.reset_routine_source_inputs(
+        start=0, expected_revision=annotated.revision
+    )
+    assert restored._loaded[digest] is buffer
+    assert (
+        restored.remove_comment(offset=6, expected_revision=restored.revision).revision
+        == routine.revision
+    )
+
+
+def test_reused_buffer_never_bypasses_fresh_file_authentication(routine):
+    routine.value("definitions/facts")
+    changed = disable(routine)
+    descriptor = next(
+        iter(changed.manifest["groups"]["definitions/facts"]["chunks"].values())
+    )
+    assert descriptor["sha256"] in changed._loaded
+    path = changed.store.root / "objects" / (descriptor["sha256"] + ".json")
+    path.chmod(0o600)
+    path.write_text("[]")
+    with pytest.raises(ValueError, match="component bytes"):
+        changed.reset_routine_source_inputs(start=0, expected_revision=changed.revision)
+    assert changed.store.resolve_head() == changed.revision

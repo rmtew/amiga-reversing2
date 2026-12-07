@@ -152,7 +152,7 @@ def _units(current, start, end):
 
 
 def _list(current, key):
-    return current.value(key) if key in current.manifest["groups"] else []
+    return current._iter_rows(key) if key in current.manifest["groups"] else ()
 
 
 def _control_preflight(current, units, start, end):
@@ -171,7 +171,7 @@ def _control_preflight(current, units, start, end):
                 and offset not in starts
             ):
                 raise ValueError("interior label invalidates routine ownership")
-    for row in current.value("definitions/facts"):
+    for row in current._iter_rows("definitions/facts"):
         target = row.get("target_offset")
         if (
             row.get("target_section_index") == 0
@@ -183,6 +183,9 @@ def _control_preflight(current, units, start, end):
     for row in _list(current, "policy/seeded_code_entrypoints"):
         if start < row["addr"] < end:
             raise ValueError("exposed interior routine entry")
+    for row in _list(current, "policy/entry_register_seeds"):
+        if start < row.get("entry_offset", -1) < end:
+            raise ValueError("interior register input requires wider routine analysis")
     for row in _list(current, "policy/function_summaries"):
         if start < row.get("entry_offset", -1) < end:
             raise ValueError("interior callable contract requires wider analysis")
@@ -298,7 +301,8 @@ def save(
         ):
             raise ValueError("native routine ownership changed")
         row["instruction_definition"] = result["instruction_definition"]
-    expressions = current.value("source_globals/expressions")
+    accepted_expressions = current.value("source_globals/expressions")
+    expressions = list(accepted_expressions)
     current_expressions = []
     for own in owned:
         matches = [
@@ -329,7 +333,7 @@ def save(
         if previous
         else [
             e
-            for e in current.value("source_globals/expressions")
+            for e in accepted_expressions
             if any(
                 e.get("kind") == 1
                 and e.get("source_offset", 0) == o["offset"]
@@ -357,18 +361,18 @@ def save(
     # of the global table. Unrelated expression changes require re-admission.
     if previous:
         if (
-            dc.sha(dc.canonical(current.value("source_globals/expressions")))
+            dc.sha(dc.canonical(accepted_expressions))
             != previous["current_expression_identity"]
         ):
             raise ValueError(
-                "changed expression table requires fresh routine admission"
+                "changed expression table requires undoing later source views or fresh routine admission"
             )
         base_positions = previous["base_expression_positions"]
         base_order = list(expressions)
         for ordinal, expression in base_positions:
             base_order.insert(ordinal, expression)
     else:
-        base_order = current.value("source_globals/expressions")
+        base_order = accepted_expressions
         base_positions = [
             [n, e] for n, e in enumerate(base_order) if e in base_expressions
         ]
@@ -448,7 +452,7 @@ def save(
         else:
             manifest["groups"].pop(GROUP, None)
         manifest = cc._publish(current.store, manifest, fault=fault)
-    saved = cc.CurrentDefinitions(current.store, manifest, current.original)
+    saved = current._successor(manifest)
     saved.commit_profile = {
         "scope": "routine-source-inputs",
         "prepare_seconds": prepared - began,

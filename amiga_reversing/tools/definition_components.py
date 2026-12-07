@@ -12,6 +12,7 @@ import tempfile
 import time
 from collections import defaultdict
 from pathlib import Path
+from types import MappingProxyType
 
 from amiga_reversing.tools import definition_checkpoint as dc
 from amiga_reversing.tools.definition_revisions import (
@@ -327,6 +328,43 @@ class CurrentDefinitions:
             raise ValueError("component row ordinals are incomplete or duplicated")
         return [copy.deepcopy(r[1]) for r in rows]
 
+    def _iter_rows(self, name):
+        """Borrow flat read-only rows for internal checks, in unspecified order.
+
+        Uses the same authenticated immutable components as value(), retaining
+        its complete/unique ordinal check without copying every field. Public
+        value() still returns independent mutable copies. No derived index or
+        persisted authority is added.
+        """
+        group = self.manifest["groups"][name]
+        if group["kind"] == "value":
+            rows = self._chunk(name, group["object"])
+            if not isinstance(rows, list):
+                raise ValueError("row iteration requires a current list")
+            for row in rows:
+                yield MappingProxyType(row)
+            return
+        if group["kind"] != "paged-list":
+            raise ValueError("unrecognized current definition representation")
+        count = group["count"]
+        seen = bytearray(count)
+        found = 0
+        for descriptor in group["chunks"].values():
+            for ordinal, row in self._chunk(name, descriptor):
+                if (
+                    type(ordinal) is not int
+                    or not 0 <= ordinal < count
+                    or seen[ordinal]
+                ):
+                    raise ValueError(
+                        "component row ordinals are incomplete or duplicated"
+                    )
+                seen[ordinal] = 1
+                found += 1
+                yield MappingProxyType(row)
+        if found != count:
+            raise ValueError("component row ordinals are incomplete or duplicated")
+
     def authenticate_objects(self):
         total = 0
         for group in self.manifest["groups"].values():
@@ -338,6 +376,35 @@ class CurrentDefinitions:
             for descriptor in refs:
                 total += _read(self.store.root, descriptor, parse=False)
         return total
+
+    def _successor(self, manifest):
+        """Retain parsed immutable components, never analysis conclusions.
+
+        Writers already reauthenticate objects before publication. Keep only
+        buffers whose exact descriptor is referenced by both revisions; public
+        reads still return copies and every later mutation/export authenticates
+        files afresh. The child owns its lookup dictionary, not a mutable head.
+        """
+        child = CurrentDefinitions(self.store, manifest, self.original)
+
+        def descriptors(value):
+            return {
+                (row["sha256"], row["size"])
+                for group in value["groups"].values()
+                for row in (
+                    [group["object"]]
+                    if group["kind"] == "value"
+                    else group["chunks"].values()
+                )
+            }
+
+        allowed = {
+            digest for digest, _ in descriptors(self.manifest) & descriptors(manifest)
+        }
+        child._loaded = {
+            digest: value for digest, value in self._loaded.items() if digest in allowed
+        }
+        return child
 
     def document(self):
         """Full materialization is explicit, for export/wider analysis only."""
@@ -564,7 +631,7 @@ class CurrentDefinitions:
             if fault:
                 fault("objects_durable")
             manifest = _publish(self.store, manifest, fault=fault)
-        result = CurrentDefinitions(self.store, manifest, self.original)
+        result = self._successor(manifest)
         result.commit_profile = {
             "authenticated_component_bytes": authenticated_bytes,
             "changed_object_bytes": descriptor["size"],
@@ -632,7 +699,7 @@ class CurrentDefinitions:
             if fault:
                 fault("objects_durable")
             manifest = _publish(self.store, manifest, fault=fault)
-        result = CurrentDefinitions(self.store, manifest, self.original)
+        result = self._successor(manifest)
         result.commit_profile = {
             "authenticated_component_bytes": authenticated_bytes,
             "whole_document_materialized": False,

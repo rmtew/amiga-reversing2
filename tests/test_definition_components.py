@@ -393,3 +393,32 @@ def test_comment_add_keeps_native_capacity_and_original_identity_guards(current)
     with pytest.raises(ValueError, match="original input"):
         state.add_comment(offset=6, text="valid text", expected_revision=state.revision)
     assert state.store.resolve_head() == state.revision
+
+
+def test_internal_readonly_rows_preserve_public_copy_and_ordinal_checks(
+    current, monkeypatch
+):
+    from collections import Counter
+
+    _, _, state = current
+    expected = state.value("definitions/facts")
+    rows = list(state._iter_rows("definitions/facts"))
+    assert Counter(dc.canonical(dict(row)) for row in rows) == Counter(
+        dc.canonical(row) for row in expected
+    )
+    with pytest.raises(TypeError):
+        rows[0]["offset"] = 99
+    detached = state.value("definitions/facts")
+    detached[0]["offset"] = 99
+    assert state.value("definitions/facts") == expected
+    original = state._chunk
+
+    def malformed(key, descriptor):
+        chunk = original(key, descriptor)
+        return [*chunk, chunk[0]] if key == "definitions/facts" else chunk
+
+    monkeypatch.setattr(state, "_chunk", malformed)
+    with pytest.raises(ValueError, match="row ordinals"):
+        list(state._iter_rows("definitions/facts"))
+    with pytest.raises(ValueError, match="row ordinals"):
+        state.value("definitions/facts")
