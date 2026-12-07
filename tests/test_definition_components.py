@@ -442,3 +442,23 @@ def test_borrowed_ordered_values_match_public_values_and_keep_copy_isolation(cur
                     {"detached": True}
                 )
         assert dc.canonical(state._borrow_value(name)) == before
+
+
+def test_pure_group_identity_matches_written_layout_without_io(
+    current, tmp_path, monkeypatch
+):
+    _, _, state = current
+    for name, group in state.manifest["groups"].items():
+        assert cp._group_identity(group["path"], state.value(name)) == group
+    path = ["definitions", "facts"]
+    rows = [
+        {"section_index": 0, "offset": offset, "kind": 1}
+        for offset in (cp.PAGE + 3, 0, cp.PAGE * 2 + 1)
+    ]
+    (tmp_path / "layout").mkdir()
+    written = cp._group(tmp_path / "layout", path, rows)
+    monkeypatch.setattr(
+        cp, "_put", lambda *a: pytest.fail("identity validation must not write")
+    )
+    assert cp._group_identity(path, rows) == written
+    assert cp._group_identity(path, list(reversed(rows))) != written

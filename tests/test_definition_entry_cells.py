@@ -444,3 +444,35 @@ def test_successor_reopen_is_not_counted_as_lock_hold(observed, monkeypatch):
     assert saved.commit_profile["successor_reopen_seconds"] >= 100.0
     assert saved.commit_profile["lock_hold_seconds"] < 100.0
     assert saved.commit_profile["request_to_save_seconds"] >= 100.0
+
+
+def test_legacy_observed_context_transitions_without_reinterpreting_evidence(
+    observed, tmp_path
+):
+    active = save(observed, definition(observed))
+    document = active.document()
+    context = document[ri.GROUP][0]["call_context"]
+    context["schema"] = "nominal-direct-call-source-context-v3"
+    context["subject_sha256"] = ri._call_subject(
+        document,
+        document["policy"],
+        document["definitions"],
+        document["source_globals"],
+        ri._call_units(active, context["request"]),
+        consumer=(10, 16),
+        version=2,
+    )
+    legacy = RevisionStore(tmp_path / "legacy-observed").import_current(
+        dc.seal(document), active.original, expected_parent=None
+    )
+    updated = save(legacy, definition(legacy))
+    assert (
+        updated.value(ri.GROUP)[0]["call_context"]["schema"]
+        == "nominal-direct-call-source-context-v4"
+    )
+    assert updated.commit_profile["call_preparation_count"] == 2
+    assert (
+        updated.value(ri.GROUP)[0]["call_context"]["entry_cells"]
+        == context["entry_cells"]
+    )
+    assert source(updated) == source(legacy)

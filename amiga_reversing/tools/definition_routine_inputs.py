@@ -265,7 +265,9 @@ def _local_label_dependencies(rows, start, end, consumer=None):
 def _call_subject(
     header, policy, definitions, globals_, units, *, version=2, consumer=None
 ):
-    """The actual broad, conservative read set; never history or a solver packet."""
+    """The legacy content read set; never history or a solver packet."""
+    if version not in (1, 2):
+        raise ValueError("unsupported legacy call fingerprint version")
     if not units:
         raise ValueError("call context requires accepted producer instructions")
     return dc.sha(
@@ -304,7 +306,91 @@ def _call_subject(
     )
 
 
+def _call_subject_version(schema):
+    versions = {
+        "nominal-direct-call-source-context-v1": 1,
+        "nominal-direct-call-source-context-v2": 2,
+        "nominal-direct-call-source-context-v3": 2,
+        "nominal-direct-call-source-context-v4": 3,
+    }
+    if schema not in versions:
+        raise ValueError("incompatible call source-input schema")
+    return versions[schema]
+
+
+def _call_group_names(names):
+    return sorted(
+        name
+        for name in names
+        if name.startswith("definitions/")
+        or name
+        in [*("policy/" + k for k in _CALL_POLICY), "source_globals/declarations"]
+    )
+
+
+def _component_call_subject(header, groups, labels, units, consumer):
+    if not units:
+        raise ValueError("call context requires accepted producer instructions")
+    return dc.sha(
+        dc.canonical(
+            {
+                "schema": "call-source-component-subject-v1",
+                "component_schema": cc.SCHEMA,
+                "page_bytes": cc.PAGE,
+                "binding": {
+                    k: header[k] for k in ("input", "backend_sha256", "context")
+                },
+                "groups": {k: groups[k] for k in _call_group_names(groups)},
+                # Keep the same narrow local-label exclusion as v2/v3; neither a
+                # whole labels component nor a page may hide a new in-range label.
+                "labels": _local_label_dependencies(
+                    labels,
+                    units[0]["source_offset"],
+                    units[-1]["source_offset"] + units[-1]["source_size"],
+                    consumer,
+                ),
+                "producer": [
+                    {
+                        k: u[k]
+                        for k in (
+                            "kind",
+                            "source_offset",
+                            "source_size",
+                            "instruction_definition",
+                        )
+                    }
+                    for u in units
+                ],
+            }
+        )
+    )
+
+
+def _document_component_call_subject(document, units, consumer):
+    # The pure layout function is shared with import; this wider work belongs
+    # to portable snapshot validation, never the ordinary edit path.
+    values = {
+        **{
+            "policy/" + k: v for k, v in document["policy"].items() if k in _CALL_POLICY
+        },
+        **{"definitions/" + k: v for k, v in document["definitions"].items()},
+        "source_globals/declarations": document["source_globals"]["declarations"],
+    }
+    groups = {k: cc._group_identity(k.split("/"), v) for k, v in values.items()}
+    return _component_call_subject(
+        document, groups, document["source_globals"]["labels"], units, consumer
+    )
+
+
 def _current_call_subject(current, units, *, version=2, consumer=None):
+    if version == 3:
+        return _component_call_subject(
+            current.manifest["header"],
+            current.manifest["groups"],
+            current._borrow_value("source_globals/labels"),
+            units,
+            consumer,
+        )
     policy = {
         k: current._borrow_value("policy/" + k)
         if "policy/" + k in current.manifest["groups"]
@@ -372,7 +458,7 @@ def _derive_call(
         units = _call_units(current, request)
         subject = None
     else:
-        units, subject = prepare_call(request)
+        units, subject = prepare_call(request, version=3)
     # Store the checked coordinates, not a caller-owned mutable request dict.
     request = {"start": units[0]["source_offset"], "site": units[-1]["source_offset"]}
     producer_end = units[-1]["source_offset"] + units[-1]["source_size"]
@@ -408,11 +494,11 @@ def _derive_call(
             raise ValueError("call input type conflicts with accepted callee role")
         requested.append(row)
     if subject is None:
-        subject = _current_call_subject(current, units, consumer=(start, end))
+        subject = _current_call_subject(
+            current, units, consumer=(start, end), version=3
+        )
     context = {
-        "schema": "nominal-direct-call-source-context-v3"
-        if entry_context
-        else "nominal-direct-call-source-context-v2",
+        "schema": "nominal-direct-call-source-context-v4",
         **({"entry_cells": copy.deepcopy(entry_context)} if entry_context else {}),
         "request": request,
         "producer_end": producer_end,
@@ -468,20 +554,21 @@ def validate_call_contexts(document):
                 ),
                 key=lambda u: u["source_offset"],
             )
-            subject = _call_subject(
-                document,
-                document["policy"],
-                document["definitions"],
-                document["source_globals"],
-                units,
-                consumer=(view["start"], view["end"]),
-                version=2
-                if context["schema"]
-                in (
-                    "nominal-direct-call-source-context-v2",
-                    "nominal-direct-call-source-context-v3",
+            version = _call_subject_version(context["schema"])
+            subject = (
+                _document_component_call_subject(
+                    document, units, (view["start"], view["end"])
                 )
-                else 1,
+                if version == 3
+                else _call_subject(
+                    document,
+                    document["policy"],
+                    document["definitions"],
+                    document["source_globals"],
+                    units,
+                    consumer=(view["start"], view["end"]),
+                    version=version,
+                )
             )
             cursor = request["start"]
             for unit in units:
@@ -493,7 +580,10 @@ def validate_call_contexts(document):
                     raise ValueError("invalid producer instruction boundary")
                 cursor += unit["source_size"]
             entry_cells = context.get("entry_cells")
-            if context["schema"] == "nominal-direct-call-source-context-v3":
+            if context["schema"] == "nominal-direct-call-source-context-v3" or (
+                context["schema"] == "nominal-direct-call-source-context-v4"
+                and "entry_cells" in context
+            ):
                 from amiga_reversing.tools import definition_entry_cells as ec
 
                 ec.validate(document, entry_cells, request["start"])
@@ -515,6 +605,7 @@ def validate_call_contexts(document):
                     "nominal-direct-call-source-context-v1",
                     "nominal-direct-call-source-context-v2",
                     "nominal-direct-call-source-context-v3",
+                    "nominal-direct-call-source-context-v4",
                 )
                 and context["target"] == view["start"]
                 and context["inputs"] == view["inputs"]
@@ -751,13 +842,7 @@ def save(
         old_context = previous["call_context"]
         _, subject = prepare_call(
             old_context["request"],
-            version=2
-            if old_context["schema"]
-            in (
-                "nominal-direct-call-source-context-v2",
-                "nominal-direct-call-source-context-v3",
-            )
-            else 1,
+            version=_call_subject_version(old_context["schema"]),
         )
         if old_context["subject_sha256"] != subject:
             raise ValueError("changed call dependencies require fresh admission")

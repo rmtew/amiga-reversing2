@@ -700,3 +700,78 @@ def test_overlapping_producer_refuses_before_whole_subject_fingerprint(
             expected_revision=call_routine.revision,
         )
     assert call_routine.store.resolve_head() == call_routine.revision
+
+
+def test_component_subject_matches_portable_facts_without_materializing_tables(
+    call_routine, monkeypatch
+):
+    current = call_routine
+    units = ri._call_units(current, {"start": 0, "site": 4})
+    document = current.document()
+    expected = ri._document_component_call_subject(document, units, (10, 20))
+    borrow = current._borrow_value
+
+    def labels_only(name):
+        assert name == "source_globals/labels", name
+        return borrow(name)
+
+    monkeypatch.setattr(current, "_borrow_value", labels_only)
+    assert (
+        ri._current_call_subject(current, units, version=3, consumer=(10, 20))
+        == expected
+    )
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["fact", "interior_label", "type", "unknown_call_effect", "declaration", "mapping"],
+)
+def test_component_subject_preserves_negative_dependencies(call_routine, change):
+    changed = derive(call_routine)
+    doc = changed.document()
+    assert (
+        doc[ri.GROUP][0]["call_context"]["schema"]
+        == "nominal-direct-call-source-context-v4"
+    )
+    if change == "fact":
+        doc["definitions"]["facts"][0]["confidence"] = 99
+    elif change == "interior_label":
+        doc["definitions"]["labels"].append(
+            {"section_index": 0, "offset": 2, "confidence": 3}
+        )
+    elif change == "type":
+        doc["policy"]["custom_structs"][0]["fields"][0]["pointer_struct"] = "Other"
+    elif change == "unknown_call_effect":
+        doc["policy"]["function_summaries"] = [
+            {"entry_offset": 0, "effects_invalid": True}
+        ]
+    elif change == "declaration":
+        doc["source_globals"]["declarations"].append({"name": "changed", "value": 1})
+    else:
+        doc["context"]["load_address"] += 2
+    with pytest.raises(ValueError, match="stale or incompatible call"):
+        ri.validate_call_contexts(doc)
+
+
+def test_component_subject_snapshot_validation_is_read_only(call_routine, monkeypatch):
+    changed = derive(call_routine)
+    document = changed.document()
+    from amiga_reversing.tools import definition_components as cc
+
+    monkeypatch.setattr(cc, "_put", lambda *a: pytest.fail("validation writes"))
+    monkeypatch.setattr(
+        dc, "open_artifact", lambda *a: pytest.fail("validation reanalysis")
+    )
+    assert ri.validate_call_contexts(document) is None
+
+
+def test_unknown_component_context_or_legacy_algorithm_refuses(call_routine):
+    changed = derive(call_routine)
+    document = changed.document()
+    document[ri.GROUP][0]["call_context"]["schema"] = (
+        "nominal-direct-call-source-context-v99"
+    )
+    with pytest.raises(ValueError, match="stale or incompatible call"):
+        ri.validate_call_contexts(document)
+    with pytest.raises(ValueError, match="unsupported legacy call fingerprint"):
+        ri._call_subject({}, {}, {}, {}, [], version=3)

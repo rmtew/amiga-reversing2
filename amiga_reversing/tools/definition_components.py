@@ -113,7 +113,7 @@ def _partition_key(row, path):
     return None
 
 
-def _group(root, path, value):
+def _group_layout(path, value, put):
     if (
         isinstance(value, list)
         and value
@@ -130,14 +130,32 @@ def _group(root, path, value):
                 o + max(1, r.get("source_size", r.get("size", 1)))
                 for o, (_, r) in zip(offsets, rows, strict=True)
             ]
-            chunks[key] = {**_put(root, rows), "start": min(offsets), "end": max(ends)}
+            chunks[key] = {**put(rows), "start": min(offsets), "end": max(ends)}
         return {
             "path": path,
             "kind": "paged-list",
             "count": len(value),
             "chunks": chunks,
         }
-    return {"path": path, "kind": "value", "object": _put(root, value)}
+    return {"path": path, "kind": "value", "object": put(value)}
+
+
+def _group(root, path, value):
+    return _group_layout(path, value, lambda rows: _put(root, rows))
+
+
+def _group_identity(path, value):
+    """Reconstruct existing storage identities from portable current facts.
+
+    No I/O, discovery or new authority: import/export can verify the same
+    component contract ordinary writers read directly from their manifest.
+    """
+
+    def identify(rows):
+        raw = dc.canonical(rows)
+        return {"sha256": dc.sha(raw), "size": len(raw)}
+
+    return _group_layout(path, value, identify)
 
 
 def _publish(store, manifest, *, fault=None):

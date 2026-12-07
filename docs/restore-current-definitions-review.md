@@ -210,9 +210,10 @@ switch. The existing release verifier remains independent throughout.
 
 A disposable Main session reopened the already admitted saved revision without
 re-admission, saved and reread two annotations, then reset the call view while
-preserving both annotations. New call contexts use v2 dependencies: a well-formed
-local source label outside **both** producer and receiver ranges does not change
-that interpretation. Nonlocal scope anchors, declarations, definitions, all type
+preserving both annotations. The v2/v3 content fingerprints established this
+rule, retained by the current component-bound context: a well-formed local
+source label outside **both** producer and receiver ranges does not change that
+interpretation. Nonlocal scope anchors, declarations, definitions, all type
 policy and in-range labels remain conservative dependencies. Legacy v1 contexts
 retain their original exact checks; they are not silently rebased. Interior
 labels in either range, scope changes and unknown earlier calls still refuse.
@@ -345,3 +346,30 @@ latency separately from profiler overhead and checks every saved definition
 revision against the original sequence, including
 comment composition, withdrawal and exact undo. Broader effects/alias limits
 and the separate release-verification requirement are unchanged.
+
+
+New call-source saves use the v4 component-bound subject. The existing immutable
+identities cover the same selected policy tables, all accepted-definition tables
+and declarations. Exact producer definitions and filtered labels remain explicit;
+a coarse page exclusion never hides a new in-range label. Changed types, facts,
+unknown call effects or global declarations still invalidate the context.
+Unrelated annotations, disjoint source interpretations and qualified out-of-range
+local labels preserve it. This is the existing conservative read set, not a new
+claim of routine/call/alias closure.
+
+Legacy contexts keep their original checks; the first replacement checks the
+old subject before recording the new identity-based subject. No re-admission is
+required. Ordinary saves read the authenticated manifest descriptors; full
+portable-snapshot validation reconstructs those descriptors from current facts
+using the **same** pure layout function as the component writer. That identity
+reconstruction performs no I/O or analysis; snapshot import still authenticates
+its original input and publishes its own objects. Component schema/packing changes remain a conservative
+compatibility boundary. Original bytes and current definitions remain authority;
+component identities are reproducible integrity checks, not an opaque cache.
+
+The [component-subject qualification](validation/definition-component-call-subject-review.json)
+records a real Main multi-edit session, the unrelated volume-phase routine and
+comment, legacy transition, withdrawal, fresh reopen/portable copy, concurrent
+stale-save refusal and exact reset. Its ordinary timings are separate from full
+snapshot materialization/repacking, which remains off the edit path. Input,
+decoder, all component files and the locked parent are still checked as before.
