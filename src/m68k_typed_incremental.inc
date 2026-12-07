@@ -12,6 +12,21 @@
  * destination identity. Unrelated register packets are not store inputs. Keep
  * the old wider check for other forms; never use this for RMW, bulk, implicit
  * status/register sources, memory sources or pointer-width writes. */
+static int typed_incremental_same_scalar_register(const M68kRenderTypedState *ta,
+    const M68kRenderTypedState *tb,const M68kRenderPlatformState *pa,
+    const M68kRenderPlatformState *pb,const M68kOperandIR *source,char width,const char **why) {
+  uint8_t reg;
+  if(!operand_is_data_register_local(source,&reg) || reg>=8) return 0;
+  if(why) *why="source scalar packet changed";
+  M68kHardwareWordSet wa=pa->word_values[reg],wb=pb->word_values[reg];
+  wa.scalar_symbol_equate=wb.scalar_symbol_equate=0; /* presentation only */
+  if(memcmp(&wa,&wb,sizeof(wa))) return 0;
+  M68kRenderTypedStoredValue va=typed_stored_value_for_operand(ta,source),vb=typed_stored_value_for_operand(tb,source);
+  typed_stored_value_normalize_write(&va,width);typed_stored_value_normalize_write(&vb,width);
+  if(why) *why="normalized source stored payload changed";
+  return !(typed_stored_value_has_useful_info(&va) || typed_stored_value_has_useful_info(&vb)) || !memcmp(&va,&vb,sizeof(va));
+}
+
 static int typed_incremental_move_effect_inputs(const M68kRenderLookup *lookup,
     const M68kInstructionIR *ins,
     const M68kRenderTypedState *ta,const M68kRenderTypedState *tb,
@@ -24,16 +39,7 @@ static int typed_incremental_move_effect_inputs(const M68kRenderLookup *lookup,
   const M68kOperandIR *source=&ins->operands[m->source_operand_index],*dest=&ins->operands[m->dest_operand_index];
   uint8_t reg;
   if(operand_is_data_register_local(source,&reg)) {
-    if(why) *why="source scalar packet changed";
-    if(reg>=8) return 0;
-    M68kHardwareWordSet wa=pa->word_values[reg],wb=pb->word_values[reg];
-    wa.scalar_symbol_equate=wb.scalar_symbol_equate=0; /* presentation only */
-    if(memcmp(&wa,&wb,sizeof(wa))) return 0;
-    M68kRenderTypedStoredValue va=typed_stored_value_for_operand(ta,source),vb=typed_stored_value_for_operand(tb,source);
-    typed_stored_value_normalize_write(&va,ins->size_suffix);
-    typed_stored_value_normalize_write(&vb,ins->size_suffix);
-    if(why) *why="normalized source stored payload changed";
-    if((typed_stored_value_has_useful_info(&va) || typed_stored_value_has_useful_info(&vb)) && memcmp(&va,&vb,sizeof(va))) return 0;
+    if(!typed_incremental_same_scalar_register(ta,tb,pa,pb,source,ins->size_suffix,why)) return 0;
   } else {
     uint32_t immediate;
     if(why) *why="source is neither a scalar register nor an immediate";
@@ -73,7 +79,7 @@ static int typed_incremental_move_effect_inputs(const M68kRenderLookup *lookup,
 
 
 
-/* Immediate scalar RMW has no pointer/value producer to retract. Its modeled
+/* Scalar RMW has no pointer/value producer to retract. Its modeled
  * reads and destructive footprint must remain identical, including UNKNOWN's
  * all-cells kill. Different domains/values remain a visible wider fallback. */
 static int typed_incremental_same_rmw_effect(const M68kRenderLookup *lookup,const M68kInstructionIR *ins,
@@ -84,8 +90,10 @@ static int typed_incremental_same_rmw_effect(const M68kRenderLookup *lookup,cons
       (ins->size_suffix!='b' && ins->size_suffix!='w')) return 0;
   if(m->operation_type==M68K_SIM_OP_ADD || m->operation_type==M68K_SIM_OP_SUB) {
     uint32_t immediate;
-    if(ins->operand_count!=2 || m->source_operand_index>=2 ||
-        !m68k_ir_operand_immediate_value(&ins->operands[m->source_operand_index],&immediate)) return 0;
+    if(ins->operand_count!=2 || m->source_operand_index>=2) return 0;
+    const M68kOperandIR *source=&ins->operands[m->source_operand_index];
+    if(!m68k_ir_operand_immediate_value(source,&immediate) &&
+        !typed_incremental_same_scalar_register(a,b,pa,pb,source,ins->size_suffix,why)) return 0;
   } else if(m->operation_type==M68K_SIM_OP_CLEAR || m->operation_type==M68K_SIM_OP_NOT) {
     if(ins->operand_count!=1) return 0;
   } else return 0;
@@ -116,6 +124,56 @@ static int typed_incremental_same_rmw_effect(const M68kRenderLookup *lookup,cons
   uint32_t mask=1U<<reg;
   return !((pa->address_hardware_base_known^pb->address_hardware_base_known)&mask) &&
     pa->address_hardware_base_id[reg]==pb->address_hardware_base_id[reg];
+}
+
+static int typed_effect_side_json(JsonBuilder *j,const M68kRenderLookup *lookup,
+    const M68kInstructionIR *ins,uint8_t operand,const M68kRenderTypedState *s,
+    const M68kRenderPlatformState *p) {
+  uint8_t reg,kind=0;int16_t delta;size_t section=0;int32_t displacement=0;uint32_t address=0;
+  if(!operand_is_address_memory_local(&ins->operands[operand],&reg,&delta) || reg>=8) return -1;
+  uint8_t width=m68k_sim_operand_width_bytes(ins,operand);
+  M68kTypedWriteFootprint effect;typed_storage_write_footprint(s,lookup,p,0,ins,operand,width,&effect);
+  int key=typed_storage_key_for_lookup_memory_operand(lookup,s,p,0,&ins->operands[operand],
+    M68K_SIM_ACCESS_MEMORY_WRITE,&kind,&section,&displacement,&address);
+  const M68kRenderTypedRegValue *v=&s->addr_regs[reg];
+  const M68kRenderTypedMemoryBaseValue *base=&s->memory_base_regs[reg];
+  const char *name=lookup_policy_struct_name_by_id(lookup->policy,v->struct_id);
+  M68kRenderTypedStoredValue read;typed_stored_value_clear(&read);
+  int read_known=typed_value_for_memory_read_operand(lookup,s,p,0,&ins->operands[operand],M68K_SIM_ACCESS_MEMORY_READ,&read,NULL);
+  if(json_builder_appendf(j,"{\"base_register\":%u,\"operand_displacement\":%d,\"width\":%u,\"footprint\":{\"kind\":%u,\"width\":%u,\"app_displacement\":%d,\"spans\":[",
+      reg,delta,width,effect.kind,effect.width,effect.displacement)) return -1;
+  for(uint8_t i=0;i<effect.count;++i) if(json_builder_appendf(j,"%s[%u,%u]",i?",":"",effect.lo[i],effect.hi[i])) return -1;
+  if(json_builder_appendf(j,
+      "]},\"canonical_key\":{\"known\":%d,\"kind\":%u,\"section\":%zu,\"displacement\":%d,\"address\":%u},"
+      "\"source_base\":{\"known\":%u,\"section\":%zu,\"offset\":%u,\"affine_known\":%u,\"origin_section\":%zu,\"origin_offset\":%u,\"addend\":%d},"
+      "\"type\":{\"known\":%u,\"conflicted\":%u,\"name\":",
+      key,kind,section,displacement,address,base->known,base->section_index,base->offset,
+      base->affine_known,base->affine_origin_section_index,base->affine_origin_offset,base->affine_signed_addend,
+      v->known,v->type_conflicted) || json_builder_append_json_string(j,name?name:"")) return -1;
+  if(json_builder_appendf(j,
+      ",\"count\":%u,\"index\":%u,\"cursor\":%d,\"provenance\":{\"kind\":%u,\"section\":%zu,\"offset\":%u,\"merged\":%u,\"truncated\":%u}},"
+      "\"snapshot_context\":%u,\"base_cells\":%u,\"field_cells\":%u,\"read\":{\"known\":%d,\"useful\":%d,\"raw_scalar_known\":%u,\"raw_scalar\":%u},"
+      "\"app_base\":{\"known\":%u,\"displacement\":%d},\"runtime_base_candidates\":[",
+      v->array_element_count,v->array_element_index,v->byte_cursor,v->provenance.kind,v->provenance.section_index,
+      v->provenance.offset,v->provenance.merge_conflicted,v->provenance.transfer_truncated,
+      s->source_snapshot_entry,(unsigned)s->base_slot_count,(unsigned)s->field_slot_count,read_known,
+      typed_stored_value_has_useful_info(&read),read.raw_long_value_known,read.raw_long_value,
+      s->app_addr_regs[reg].known,s->app_addr_regs[reg].displacement)) return -1;
+  uint32_t values[4];uint8_t count=typed_runtime_address_candidates(v,values);
+  for(uint8_t i=0;i<count;++i) if(json_builder_appendf(j,"%s%u",i?",":"",values[i])) return -1;
+  return json_builder_appendf(j,"],\"candidate_overflow\":%u}",v->address_value_candidate_overflow);
+}
+
+static void typed_capture_refused_effect(const M68kRenderLookup *lookup,const M68kDecodeSectionIR *section,
+    const M68kRenderTypedFlowNode *a,const M68kRenderTypedFlowNode *b,const M68kInstructionIR *ins,
+    uint8_t operand,M68kTypedIncrementalReport *report) {
+  M68kRenderTypedState ta,tb;M68kRenderPlatformState pa,pb;JsonBuilder j={0};char *text=NULL;
+  typed_flow_instruction_input(lookup,section,a,&ta,&pa);typed_flow_instruction_input(lookup,section,b,&tb,&pb);
+  if(!json_builder_create(&j) && !json_builder_append(&j,"{\"scope\":\"diagnostic_storage_effect_inputs\",\"admission\":false,\"before\":") &&
+      !typed_effect_side_json(&j,lookup,ins,operand,&ta,&pa) && !json_builder_append(&j,",\"after\":") &&
+      !typed_effect_side_json(&j,lookup,ins,operand,&tb,&pb) && !json_builder_append(&j,"}")) text=json_builder_build(&j);
+  if(text && strlen(text)<sizeof(report->storage_effect_inputs_json)) strcpy(report->storage_effect_inputs_json,text);
+  free(text);json_builder_destroy(&j);
 }
 
 int m68k_analysis_render_lookup_same_scalar_write_effect(const M68kRenderLookup *lookup,
@@ -265,6 +323,7 @@ int m68k_analysis_render_lookup_update_record_inputs(M68kRenderLookup *lookup,
         if(platform_operand_memory_access(&ins,j)==M68K_SIM_ACCESS_MEMORY_WRITE &&
             !typed_incremental_same_scalar_store(lookup,&decode->sections[0],a,b,&ins,&report->effect_input_reason)) {
           report->refusal_offset=b->candidate->offset;
+          typed_capture_refused_effect(lookup,&decode->sections[0],a,b,&ins,j,report);
           report->reason="changed shared-memory producer input needs effect retraction";goto done;
         }
       size_t cs;uint32_t ct;

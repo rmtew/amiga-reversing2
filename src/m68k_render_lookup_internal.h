@@ -1310,7 +1310,21 @@ typedef struct M68kTypedIncrementalReport {
   uint32_t refusal_offset;
   double dependency_seconds,recompute_seconds,record_seconds,planner_seconds;
   const char *reason,*effect_input_reason;
+  /* Bounded named evidence at the first refused write; no native image,
+   * admission claim, payload buffer or pointers. Empty means unavailable. */
+  char storage_effect_inputs_json[8192];
 } M68kTypedIncrementalReport;
+/* Named immutable producer inputs, derivable from accepted instruction bytes
+ * and materialized mapping facts. Not a register packet or solver checkpoint. */
+typedef struct M68kLiteralPcAddressInput {
+  size_t section_index,target_section_index;
+  uint32_t producer_offset,instruction_size,target_offset;
+  uint32_t instruction_runtime,target_runtime,relative_base_offset;
+  int32_t displacement;
+  uint8_t destination_register;
+} M68kLiteralPcAddressInput;
+int m68k_analysis_literal_pc_address_input(const M68kRenderLookup *,size_t,
+  const M68kDecodeCandidate *,M68kLiteralPcAddressInput *);
 /* Review-only: same immutable policy except an existing source owner's binding,
  * accepted CFG and converged scalar/summary/storage inputs. Candidate is discarded
  * on refusal. No commit, portable authentication or broader policy admission. */

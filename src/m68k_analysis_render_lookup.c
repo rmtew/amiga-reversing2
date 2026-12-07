@@ -1,6 +1,7 @@
 #include "m68k_record_projection.h"
 #include "m68k_render_lookup_internal.h"
 #include "m68k_bitset.h"
+#include "json_builder.h"
 #include "m68k_disassembler.h"
 #include "generated/mac_os_runtime.h"
 
@@ -2981,6 +2982,32 @@ int render_lookup_struct_field_expression(const M68kRenderLookup *lookup, uint16
   return 1;
 }
 
+/* A source pointer/cursor is not a concrete CPU value after a position join.
+ * A literal PC-relative producer CAN independently prove the whole value,
+ * provided code and target have unique, mutually consistent physical maps. */
+int m68k_analysis_literal_pc_address_input(const M68kRenderLookup *lookup,size_t section,
+    const M68kDecodeCandidate *candidate,M68kLiteralPcAddressInput *out) {
+  M68kInstructionIR ins;M68kAsmOperandValue operands[M68K_DECODE_IR_MAX_OPERANDS];
+  size_t target_section;uint32_t target,pc,runtime;uint8_t reg;
+  if(!lookup || !candidate || !out || m68k_decode_candidate_to_instruction(candidate,&ins) ||
+      m68k_instruction_operand_decoded_ea_shape(&ins.operands[0])!=M68K_SIM_EA_SHAPE_PC_DISPLACEMENT ||
+      !candidate_loads_data_target_to_address_reg(candidate,&ins,&target_section,&target,&reg) || reg>=7 ||
+      target_section!=section ||
+      !lookup_source_unique_runtime_span(lookup,section,candidate->offset,candidate->byte_count,&pc) ||
+      !lookup_source_unique_runtime_span(lookup,target_section,target,1,&runtime)) return 0;
+  for(size_t n=0;n<ins.operand_count;++n) {operands[n]=ins.operands[n].value;operands[n].kind=ins.operands[n].kind;}
+  size_t base=m68k_asm_operand_relative_base_offset(candidate->asm_form_index,operands,
+    ins.operand_count,ins.size_suffix,0,0);
+  int32_t displacement=(int32_t)m68k_sign_extend32(ins.operands[0].value.value,16U);
+  int64_t source_value=(int64_t)candidate->offset+(int64_t)base+displacement;
+  int64_t value=(int64_t)pc+(int64_t)base+displacement;
+  if(base==SIZE_MAX || base>candidate->byte_count || source_value!=target || value<0 ||
+      value>UINT32_MAX || (uint32_t)value!=runtime) return 0;
+  *out=(M68kLiteralPcAddressInput){section,target_section,candidate->offset,candidate->byte_count,
+    target,pc,runtime,(uint32_t)base,displacement,reg};
+  return 1;
+}
+
 static void typed_state_apply_policy_register_seeds(M68kRenderTypedState *state,
     const M68kRenderLookup *lookup, size_t section_index, uint32_t offset) {
   const M68kAnalysisPolicy *policy = lookup ? lookup->policy : NULL;
@@ -4626,6 +4653,25 @@ typedef struct M68kTypedWriteFootprint {
   uint32_t lo[4],hi[4];
 } M68kTypedWriteFootprint;
 
+/* Physical kills are sets, independent of finite-value join order. */
+static void typed_write_footprint_normalize(M68kTypedWriteFootprint *out) {
+  for(uint8_t i=1;i<out->count;++i) {
+    uint32_t lo=out->lo[i],hi=out->hi[i];uint8_t j=i;
+    while(j && (out->lo[j-1]>lo || (out->lo[j-1]==lo && out->hi[j-1]>hi))) {
+      out->lo[j]=out->lo[j-1];out->hi[j]=out->hi[j-1];--j;
+    }
+    out->lo[j]=lo;out->hi[j]=hi;
+  }
+  uint8_t n=0;
+  for(uint8_t i=0;i<out->count;++i) {
+    if(n && out->lo[i]<=out->hi[n-1]) {
+      if(out->hi[i]>out->hi[n-1]) out->hi[n-1]=out->hi[i];
+    } else {out->lo[n]=out->lo[i];out->hi[n]=out->hi[i];++n;}
+  }
+  out->count=n;
+  for(;n<4;++n) out->lo[n]=out->hi[n]=0;
+}
+
 static void typed_storage_write_footprint(const M68kRenderTypedState *state,const M68kRenderLookup *lookup,
     const M68kRenderPlatformState *platform_state,size_t section,const M68kInstructionIR *instruction,
     size_t operand_index,uint8_t width,M68kTypedWriteFootprint *out) {
@@ -4657,7 +4703,7 @@ static void typed_storage_write_footprint(const M68kRenderTypedState *state,cons
           memset(out->lo,0,sizeof(out->lo));memset(out->hi,0,sizeof(out->hi));return;
         }
       }
-      out->kind=TYPED_WRITE_SPANS;out->count=count;return;
+      out->kind=TYPED_WRITE_SPANS;out->count=count;typed_write_footprint_normalize(out);return;
     }
   }
   if(kind==M68K_RENDER_TYPED_STORAGE_ABSOLUTE &&
@@ -9530,6 +9576,13 @@ static void typed_state_update_after_instruction(M68kRenderTypedState *state, M6
             state->addr_regs[dest_reg].pointer_value = target_runtime_address;
             state->addr_regs[dest_reg].pointer_candidate_count = 1U;
             state->addr_regs[dest_reg].pointer_candidates[0] = target_runtime_address;
+          }
+          M68kLiteralPcAddressInput literal;
+          if(m68k_analysis_literal_pc_address_input(lookup,section_index,candidate,&literal)) {
+            M68kRenderTypedRegValue *value=&state->addr_regs[dest_reg];
+            value->raw_long_value_known=value->raw_long_candidate_count=1U;
+            value->raw_long_value=value->raw_long_candidates[0]=literal.target_runtime;
+            if(!value->type_conflicted) value->known=1U;
           }
         }
       } else if (operand_is_address_memory_local(&instruction->operands[0], &source_base_reg,

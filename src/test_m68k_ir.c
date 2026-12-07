@@ -41305,8 +41305,8 @@ static int test_typed_region_case(int with_call) {
     memcpy(bytes+8,suffix,sizeof(suffix));
     const uint32_t points[]={0,4,8,10,12,14};memcpy(offsets,points,sizeof(points));offset_count=6;code_size=16;
   }
-  if(with_call>=12 && with_call<=14) {
-    const uint8_t suffix[]={with_call==12 ? 0x53 : with_call==13 ? 0x42 : 0x46,0x69,0,6,0x4e,0x75,0x70,3,0x4e,0x75};
+  if((with_call>=12 && with_call<=14) || with_call==17) {
+    const uint8_t suffix[]={with_call==17 ? 0xd1 : with_call==12 ? 0x53 : with_call==13 ? 0x42 : 0x46,0x69,0,6,0x4e,0x75,0x70,3,0x4e,0x75};
     memcpy(bytes+8,suffix,sizeof(suffix));
     const uint32_t points[]={0,4,8,12,14,16};memcpy(offsets,points,sizeof(points));offset_count=6;code_size=18;
   }
@@ -41373,7 +41373,8 @@ static int test_typed_region_case(int with_call) {
     }
     if(with_call==5) {
       M68K_C_ASSERT_INT(1,result);M68K_C_ASSERT(inc.refusal_offset!=UINT32_MAX);
-      M68K_C_ASSERT_STR("changed shared-memory producer input needs effect retraction",inc.reason);goto cleanup;
+      M68K_C_ASSERT_STR("changed shared-memory producer input needs effect retraction",inc.reason);
+      M68K_C_ASSERT(strstr(inc.storage_effect_inputs_json,"\"admission\":false"));goto cleanup;
     }
     M68K_C_ASSERT_INT(0,result);M68K_C_ASSERT_U32(1,inc.source_reads);
     M68K_C_ASSERT(inc.recomputed_nodes>0 && inc.recomputed_nodes<=5);
@@ -41471,18 +41472,49 @@ static int test_typed_incremental_same_scalar_store_effect_reuses(void) {return 
 static int test_typed_incremental_same_hardware_store_reuses(void) {return test_typed_region_case(10);}
 static int test_typed_incremental_unchanged_unknown_store_reuses(void) {return test_typed_region_case(11);}
 
+static int test_literal_pc_address_requires_consistent_whole_mapping(void) {
+  uint8_t bytes[16]={0x41,0xfa,0,10};
+  M68kObject object;M68kSection section={0};M68kDecodeIR decode;M68kRenderLookup lookup={0};
+  M68kFact maps[2]={{0}};M68kRenderRuntimeAddressRange ranges[2]={{0}};
+  M68kLiteralPcAddressInput input;
+  M68K_C_ASSERT_INT(0,m68k_object_create(&object));
+  section.kind=M68K_SECTION_CODE;section.data=bytes;section.size=section.data_size=sizeof(bytes);
+  M68K_C_ASSERT(m68k_object_add_section(&object,&section).ok);
+  lookup.object=&object;lookup.build_complete=1;lookup.runtime_address_ranges=ranges;lookup.runtime_address_range_count=1;
+  maps[0].kind=M68K_FACT_RUNTIME_ADDRESS_RANGE;maps[0].size=16;maps[0].has_runtime_address=1;maps[0].runtime_address=0x1000;
+  ranges[0].fact=&maps[0];ranges[0].materialization_cached=1;ranges[0].materialized=1;
+  m68k_decode_ir_init(&decode);M68K_C_ASSERT_INT(0,m68k_decode_ir_build_object_sections(&decode,&object,m68k_diag_sink(NULL)));
+  M68K_C_ASSERT_INT(0,m68k_decode_ir_ensure_candidate_at(&decode,0,0,M68K_ASM_CPU_68000,NULL,m68k_diag_sink(NULL)));
+  const M68kDecodeCandidate *c=m68k_decode_ir_find_candidate_at_offset(&decode.sections[0],0);
+  M68K_C_ASSERT(c);M68K_C_ASSERT(m68k_analysis_literal_pc_address_input(&lookup,0,c,&input));
+  M68K_C_ASSERT_U32(12,input.target_offset);M68K_C_ASSERT_U32(0x100c,input.target_runtime);
+  M68K_C_ASSERT_U32(2,input.relative_base_offset);M68K_C_ASSERT_U32(4,input.instruction_size);
+  maps[1]=maps[0];maps[1].runtime_address=0x2000;ranges[1]=ranges[0];ranges[1].fact=&maps[1];lookup.runtime_address_range_count=2;
+  M68K_C_ASSERT(!m68k_analysis_literal_pc_address_input(&lookup,0,c,&input));
+  maps[0].size=4;maps[1].offset=12;maps[1].size=1;
+  M68K_C_ASSERT(!m68k_analysis_literal_pc_address_input(&lookup,0,c,&input));
+  maps[1].runtime_address=0x100c;
+  M68K_C_ASSERT(m68k_analysis_literal_pc_address_input(&lookup,0,c,&input));
+  maps[0].size=2;M68K_C_ASSERT(!m68k_analysis_literal_pc_address_input(&lookup,0,c,&input));
+  maps[0].size=4;ranges[0].materialized=0;
+  M68K_C_ASSERT(!m68k_analysis_literal_pc_address_input(&lookup,0,c,&input));
+  lookup.runtime_address_range_count=0;
+  M68K_C_ASSERT(!m68k_analysis_literal_pc_address_input(&lookup,0,c,&input));
+  m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);return 0;
+}
+
 static int test_scalar_move_effect_changed_inputs_and_pointer_width_refuse(void) {
-  uint8_t bytes[]={0x33,0xc0,0,0xdf,0xf0,0x9c,0x32,0x80,0x22,0x80,0x53,0x69,0,6,0x42,0x69,0,6};
+  uint8_t bytes[]={0x33,0xc0,0,0xdf,0xf0,0x9c,0x32,0x80,0x22,0x80,0x53,0x69,0,6,0x42,0x69,0,6,0xd1,0x69,0,6};
   M68kObject object;M68kSection section={0};M68kDecodeIR decode;M68kRenderLookup lookup={0};
   M68kRenderTypedState *a=calloc(1,sizeof(*a)),*b=calloc(1,sizeof(*b));
-  M68kRenderPlatformState pa={0},pb={0};M68kInstructionIR ins[5];
+  M68kRenderPlatformState pa={0},pb={0};M68kInstructionIR ins[6];
   M68K_C_ASSERT(a && b);M68K_C_ASSERT_INT(0,m68k_object_create(&object));
   object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
   section.kind=M68K_SECTION_CODE;section.data=bytes;section.size=section.data_size=sizeof(bytes);
   M68K_C_ASSERT(m68k_object_add_section(&object,&section).ok);lookup.object=&object;
   m68k_decode_ir_init(&decode);M68K_C_ASSERT_INT(0,m68k_decode_ir_build_object_sections(&decode,&object,m68k_diag_sink(NULL)));
-  const uint32_t offsets[]={0,6,8,10,14};
-  for(size_t n=0;n<5;++n) {
+  const uint32_t offsets[]={0,6,8,10,14,18};
+  for(size_t n=0;n<6;++n) {
     M68K_C_ASSERT_INT(0,m68k_decode_ir_ensure_candidate_at(&decode,0,offsets[n],M68K_ASM_CPU_68000,NULL,m68k_diag_sink(NULL)));
     const M68kDecodeCandidate *c=m68k_decode_ir_find_candidate_at_offset(&decode.sections[0],offsets[n]);
     M68K_C_ASSERT(c);M68K_C_ASSERT_INT(0,m68k_decode_candidate_to_instruction(c,&ins[n]));
@@ -41518,6 +41550,26 @@ static int test_scalar_move_effect_changed_inputs_and_pointer_width_refuse(void)
   M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[3],a,b,&pa,&pb));
   *b=*a;b->source_snapshot_entry=M68K_TYPED_SOURCE_CONTEXT_IMAGE;
   M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[3],a,b,&pa,&pb));
+  /* Concrete bits remain separate from symbolic cursor/type provenance. */
+  memset(a,0,sizeof(*a));a->addr_regs[1].raw_long_value_known=1;
+  a->addr_regs[1].raw_long_candidate_count=4;
+  for(uint8_t n=0;n<4;++n) a->addr_regs[1].raw_long_candidates[n]=0x1000+34*n;
+  *b=*a;
+  for(uint8_t n=0;n<4;++n) b->addr_regs[1].raw_long_candidates[n]=a->addr_regs[1].raw_long_candidates[3-n];
+  M68K_C_ASSERT(m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[3],a,b,&pa,&pa));
+  M68K_C_ASSERT(m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[5],a,b,&pa,&pa));
+  pb=pa;pb.word_values[0].values[0]++;
+  M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[5],a,b,&pa,&pb));
+  b->data_regs[0].read_relation=1;
+  M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[5],a,b,&pa,&pa));
+  b->data_regs[0]=a->data_regs[0];
+  /* Amiga bus aliases use the shared physical-span normalization. */
+  for(uint8_t n=0;n<4;++n) b->addr_regs[1].raw_long_candidates[n]+=0x1000000;
+  M68K_C_ASSERT(m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[3],a,b,&pa,&pa));
+  b->addr_regs[1].raw_long_candidates[0]+=2;
+  M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[3],a,b,&pa,&pa));
+  *b=*a;b->addr_regs[1].raw_long_value_known=0;b->addr_regs[1].raw_long_candidate_count=0;
+  M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[3],a,b,&pa,&pa));
   free(a);free(b);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);return 0;
 }
 
@@ -41525,11 +41577,15 @@ static int test_typed_incremental_opaque_subq_reuses(void) {return test_typed_re
 static int test_typed_incremental_opaque_clear_reuses(void) {return test_typed_region_case(13);}
 static int test_typed_incremental_opaque_not_reuses(void) {return test_typed_region_case(14);}
 
+static int test_typed_incremental_register_rmw_reuses(void) {return test_typed_region_case(17);}
+
 static int test_typed_incremental_opaque_jump_refuses(void) {return test_typed_region_case(15);}
 static int test_typed_incremental_opaque_trap_refuses(void) {return test_typed_region_case(16);}
 
 int m68k_c_ir_tests(void) {
   static const M68kCTestCase cases[] = {
+    {"typed_incremental_register_rmw_reuses",test_typed_incremental_register_rmw_reuses},
+    {"literal_pc_address_requires_consistent_whole_mapping",test_literal_pc_address_requires_consistent_whole_mapping},
     {"typed_incremental_opaque_jump_refuses",test_typed_incremental_opaque_jump_refuses},
     {"typed_incremental_opaque_trap_refuses",test_typed_incremental_opaque_trap_refuses},
     {"typed_incremental_opaque_subq_reuses",test_typed_incremental_opaque_subq_reuses},

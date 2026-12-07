@@ -842,3 +842,72 @@ def test_session_json_lines_entry_blank_comment_view_and_exact_undo(
         process.stdin.close()
         process.wait(timeout=10)
         assert process.returncode == 0, process.stderr.read()
+
+
+def test_pc_literal_call_merge_keeps_original_image_rmw_refusal(tmp_path):
+    """Literal numeric proof cannot certify an original-image memory read."""
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    raw = bytearray(96)
+    for row in range(4):
+        pc = row * 12
+        raw[pc : pc + 4] = bytes.fromhex("47fa") + (64 + 8 * row - pc - 2).to_bytes(
+            2, "big"
+        )
+        raw[pc + 4 : pc + 8] = bytes.fromhex("302b000a")
+        raw[pc + 8 : pc + 12] = bytes.fromhex("6100") + (50 - pc - 10).to_bytes(
+            2, "big", signed=True
+        )
+    raw[48:60] = bytes.fromhex("4e75536b0002d16b00024e75")
+    original = tmp_path / "calls.bin"
+    original.write_bytes(raw)
+    p = policy()
+    p["seeded_entities"] = [
+        {
+            "addr": 64 + 8 * row + offset,
+            "end": 64 + 8 * row + offset + size,
+            "name": f"row{row}_{name}",
+            "hunk": 0,
+            "type": "data",
+            "unit": unit,
+            "c_type": unit,
+            "struct_name": "Cell",
+            "field_name": name,
+            "field_type": unit,
+        }
+        for row in range(4)
+        for name, offset, size, unit in (
+            ("head", 0, 2, "word"),
+            ("phase", 2, 2, "word"),
+            ("tail", 4, 4, "long"),
+        )
+    ]
+
+    def clean(policy):
+        doc, artifact, _ = dc.migrate(
+            original,
+            policy,
+            member="fixture",
+            source_revision="call-merge",
+            load_address=0x800,
+            entry_address=0x800,
+            capture_source_definitions=True,
+        )
+        artifact.close()
+        return doc
+
+    before = clean(p)
+    base = RevisionStore(tmp_path / "state").import_current(
+        before, original, expected_parent=None
+    )
+    with base.edit_session() as session:
+        with pytest.raises(ValueError, match="original-image scalar context"):
+            session.save_owner(start=64, end=96, struct_name="Cell", enabled=True)
+        refusal = session.last_refusal["native"]
+        assert refusal["refusal_offset"] == 50
+        assert refusal["storage_effect_inputs"]["admission"] is False
+        assert refusal["storage_effect_inputs"]["before"]["snapshot_context"] != 0
+        assert (
+            base.store.open_current(original, revision=base.revision).revision
+            == base.revision
+        )

@@ -14153,7 +14153,9 @@ static int record_probe_raw_path(const char *platform,const char *path,
     if(status>=0) {
       JsonBuilder b={0};
       if(json_builder_create(&b) || json_builder_appendf(&b,"{\"scope\":\"transient_value_packet_trial\",\"durable_save\":false,\"status\":%d,\"preparation_cpu_seconds\":%.6f,\"graph_nodes\":%zu,\"components\":%zu,\"source_reads\":%zu,\"source_misses\":%zu,\"root_components\":%zu,\"recomputed_components\":%zu,\"recomputed_nodes\":%zu,\"node_visits\":%zu,\"changed_outputs\":%zu,\"reused_components\":%zu,\"edge_walks\":%zu,\"refusal_offset\":%u,\"dependency_cpu_seconds\":%.6f,\"recompute_cpu_seconds\":%.6f,\"reason\":",status,preparation,r.graph_nodes,r.components,r.source_reads,r.source_misses,r.root_components,r.recomputed_components,r.recomputed_nodes,r.node_visits,r.changed_outputs,r.reused_components,r.edge_walks,r.refusal_offset,r.dependency_seconds,r.recompute_seconds) ||
-          json_builder_append_json_string(&b,r.reason ? r.reason : "candidate preparation failed") || json_builder_append(&b,"}")) status=-1;
+          json_builder_append_json_string(&b,r.reason ? r.reason : "candidate preparation failed") ||
+          json_builder_append(&b,",\"effect_input_reason\":") || json_builder_append_json_string(&b,r.effect_input_reason ? r.effect_input_reason : "") ||
+          (r.storage_effect_inputs_json[0] && (json_builder_append(&b,",\"storage_effect_inputs\":") || json_builder_append(&b,r.storage_effect_inputs_json))) || json_builder_append(&b,"}")) status=-1;
       else {*out_json=json_builder_build(&b);if(!*out_json) status=-1;}
       json_builder_destroy(&b);
     }
@@ -14303,7 +14305,9 @@ done:
           "{\"status\":\"wider_analysis_required\",\"refusal_offset\":%u,\"graph_nodes\":%zu,\"recomputed_nodes\":%zu,\"node_visits\":%zu,\"edge_walks\":%zu,\"source_reads\":%zu,\"reused_components\":%zu,\"dependency_cpu_seconds\":%.6f,\"recompute_cpu_seconds\":%.6f,\"reason\":",
           r->refusal_offset,r->graph_nodes,r->recomputed_nodes,r->node_visits,r->edge_walks,r->source_reads,
           r->reused_components,r->dependency_seconds,r->recompute_seconds) &&
-          !json_builder_append_json_string(&report,reason) && !json_builder_append(&report,"}"))
+          !json_builder_append_json_string(&report,reason) &&
+          (!r->storage_effect_inputs_json[0] || (!json_builder_append(&report,",\"storage_effect_inputs\":") && !json_builder_append(&report,r->storage_effect_inputs_json))) &&
+          !json_builder_append(&report,"}"))
         *out=json_builder_build(&report);
       json_builder_destroy(&report);
     }
