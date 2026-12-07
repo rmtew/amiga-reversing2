@@ -17,7 +17,8 @@ reproducible, disposable reader state.
 
 Input and native backend identity are enforced. An old engine identity must not
 be made current by rewriting its digest. Admission/migration is a distinct,
-explicit operation; the demonstrated Main sessions required **no new admission**.
+explicit operation. Earlier same-engine Main sessions required no new admission;
+the new native interface below used one fresh, separately timed admission.
 
 ## Qualified entry points
 
@@ -25,7 +26,7 @@ explicit operation; the demonstrated Main sessions required **no new admission**
 | --- | --- | --- |
 | Open and browse | `RevisionStore.open_current(..., revision=...)`, then `.view().query(...)` | Immutable revision; does not claim latest HEAD or runtime observation. Only selected source rows are rendered. |
 | Add, replace, remove annotations | Existing `CurrentDefinitions` writers / JSON-lines client | Source-boundary and native comment-codec checks; exact-parent durable commit. |
-| Routine input interpretation | `set_routine_source_inputs` / `reset_routine_source_inputs` | Subsets of admitted nominal roles in closed routines with exact scalar fields and qualified LONG pointer-producing loads; exact owned operands and source boundaries. |
+| Routine input interpretation | `set_routine_source_inputs` / `reset_routine_source_inputs` | Explicit nominal-role subsets, or `from_call={start, site}` derived at an accepted direct PC-relative call; closed fixed-field callee source only, not global types or return effects. |
 | Constant-base record interpretation | `bind_record_view` / `remove_record_view` | Qualified fixed producer/count/stride, retained row views and local scalar consumers. |
 | Compose source interpretations | Shared operand-expression ownership | Independent keyed cells compose/reset in either order; overlapping claims and changed dependencies refuse. Source-page sharing is allowed. |
 | Export a saved revision | `source_definition_records export --component-state` | Existing analyser-free emitter; source and asset package, **not disk verification**. |
@@ -37,7 +38,7 @@ retract legacy global type policy, accepted analysis facts or call/alias effects
 The listing's `KNOWN` input comments still describe that retained policy. Do not
 present a source-only interpretation as a proved global type/layout edit.
 
-The local native preflight admits exact LONG field loads into A0–A6 through
+The callee's local native preflight admits exact LONG field loads into A0–A6 through
 the ordinary transfer, including their proved local pointee consumers. It still
 refuses calls, unknown pointee dereferences, other LONG/index/stack accesses,
 other address-register writes, interior input contracts and unowned memory
@@ -131,8 +132,9 @@ wrong width or unresolved path remains unknown.
 The native source-region interface can stop at explicitly admitted, already
 accepted instruction boundaries. It joins **all** converged exit predecessors
 with the ordinary register merge, records the contributing edges, and reports
-nominal roles and explicit misses. This is read-only evidence, not an atomic
-cross-owner writer or a self-authenticating accepted caller definition. Origin
+nominal roles and explicit misses. By itself this is read-only evidence,
+not permission to save or a self-authenticating accepted caller definition. The
+writer below adds fact binding, ownership and atomic publication. Origin
 descriptions alone cannot establish physical aliases or storage lifetimes.
 
 On real Main, `$57BAA–$57BC0` yields four field bindings in seven instructions.
@@ -143,16 +145,59 @@ earlier initializer store do not prove that later load. Supplying only this A3
 role to `$57CA4–$57CDE` yields nine bindings, exactly matching an independent
 ordinary **regional** solve; the instrument read at `$57CCE` stays unresolved.
 
-The full caller still refuses at the call/effect admission boundary without
-solver visits. This does not qualify its writable callback, post-return memory,
-or the whole Main diagnostics/export. No durable dependent Main edit is claimed.
-The next cut must connect authenticated producer/field definitions and joined
-inputs to dependent owner invalidation and the atomic writer; a proved pointee
-or shared-slot lifetime is needed before carrying A2. Keep explicit fallback.
-The older Main store still refuses the changed backend identity; it was not
-resealed or silently readmitted. Wider preparation remains experimental in
-[`RecordEditSession._prepare`](../amiga_reversing/tools/definition_edit_session.py),
-not a normal-startup prerequisite.
+The next step is now a durable **call-context source view**, qualified on real
+Main in [the writer receipt](validation/definition-call-input-writer-review.json).
+Use the existing client operation or API; offsets below are Main source offsets:
+
+```python
+changed = current.set_routine_source_inputs(
+    start=0x57CA4, end=0x57CDE,
+    from_call={"start": 0x57BAA, "site": 0x57BC0},
+    expected_revision=current.revision,
+)
+```
+
+`enabled_registers` and `from_call` are alternative modes. The latter takes root
+roles from current accepted definitions, verifies the original decoded call
+actually targets the callee, and uses the ordinary solver's joined pre-call
+roles. A callee demand cannot fill a missing caller role. Physical aliases,
+memory, stack and platform state are not imported. The versioned current
+`call_context` records the producer, typed/negative queries and read-set identity;
+it is not a native-state dump or an action to replay.
+
+The same atomic writer owns callee expressions, preserves annotations and checks
+HEAD again before committing. Import/export checks the context's source/fact/type
+identity without solving it again. An overlapping producer interpretation must
+be reset before its dependent call view; unrelated comments do not invalidate it.
+The bounded source lookup exposes `source_input_view`, including the selected
+call and the fact that **global policy is unchanged**. Legacy `KNOWN` input notes
+remain the original callee preconditions, not proof that this caller supplies them.
+
+The real Main client saved this view in **3.17 s**, then reopened the saved view
+in a fresh process in **0.47 s**. A deliberately untyped *source-view* control
+(not guest state or original policy) gained nine Audio2 operands from that call
+and withdrew them with exact revision restoration. Both creation routes reached
+the same immutable source revision. Callee instructions and the complete
+expression table match an independent full clean analysis; all accepted code/fact
+tables match as well. Original global policy and unrelated source are retained.
+The one-line source difference, full 489,472-byte native/vasm reproduction and all
+32 Main assets were checked. No disk placements or runtime behavior were retested.
+
+One-time new-engine Main admission took 696.8 s; the separate clean reference took
+636.8 s. Neither runs on ordinary open/view/save. The frozen source export still
+took about 25 s off-path, with ten client operations completing while it ran.
+These are measured scoped results, not a general near-instant semantic editor.
+
+The qualified lane is one raw Amiga member, a bounded producer ending at BSR,
+and an already accepted, closed fixed-field callee. Earlier unproved calls,
+nonzero extents/cursors, conflicting roles and unowned accesses refuse; there is
+no silent broad solve. It does not introduce new callee types/declarations or
+compose effects back into the caller. The writable callback, A2 pointee,
+shared-slot/alias lifetime and global diagnostic parity remain unproved. Wider
+preparation remains experimental in
+[`RecordEditSession._prepare`](../amiga_reversing/tools/definition_edit_session.py).
+Old backend identities were not resealed; the current Main fixture was admitted
+fresh. Keep the release verifier independent.
 
 Recommended review decision: retain the useful opt-in core, **keep the PR draft**
 and keep production defaults untouched. The next semantic cut is the shared

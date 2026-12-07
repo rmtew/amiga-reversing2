@@ -252,13 +252,13 @@ def import_current(store, document, original, *, expected_parent):
             )
         if "source_routine_inputs" in document:
             from amiga_reversing.tools.definition_routine_inputs import (
-                SCHEMA as routine_schema,
+                SCHEMAS as routine_schemas,
             )
 
             views = document["source_routine_inputs"]
             if not isinstance(views, list) or any(
                 not isinstance(v, dict)
-                or v.get("schema") != routine_schema
+                or v.get("schema") not in routine_schemas
                 or v.get("dependencies", {}).get("input") != document["input"]
                 or v.get("dependencies", {}).get("backend_sha256")
                 != document["backend_sha256"]
@@ -546,7 +546,14 @@ class CurrentDefinitions:
         return RecordEditSession(self)
 
     def set_routine_source_inputs(
-        self, *, start, end, enabled_registers, expected_revision, fault=None
+        self,
+        *,
+        start,
+        end,
+        enabled_registers=None,
+        from_call=None,
+        expected_revision,
+        fault=None,
     ):
         """Scoped scalar source-input view; not a global value/alias edit."""
         from amiga_reversing.tools.definition_routine_inputs import save
@@ -556,6 +563,7 @@ class CurrentDefinitions:
             start=start,
             end=end,
             enabled_registers=enabled_registers,
+            from_call=from_call,
             expected_revision=expected_revision,
             fault=fault,
         )
@@ -820,6 +828,16 @@ class ComponentView(ImmutableDefinitionView):
                 )
                 if k in unit
             }
+        if "source_routine_inputs" in self.current.manifest["groups"]:
+            for view in self.current._iter_rows("source_routine_inputs"):
+                if view["start"] <= offset < view["end"] and view.get("call_context"):
+                    result["source_input_view"] = {
+                        "scope": "call-context source interpretation; global policy unchanged",
+                        "inputs": copy.deepcopy(view["inputs"]),
+                        "from_call": copy.deepcopy(view["call_context"]["request"]),
+                        "callee": view["start"],
+                        "memory_stack_platform": "unknown",
+                    }
         if rendered:
             from amiga_reversing.tools.source_definition_records import (
                 render_entry_comment,

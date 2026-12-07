@@ -354,6 +354,17 @@ class Transaction(Ownership):
                 if (owner["start"], owner["end"]) != (start, view["end"]):
                     raise ValueError("source view ownership range changed")
                 referenced.append(identity)
+        for view in self.view_groups[VIEW_GROUPS[0]]:
+            context = view.get("call_context")
+            if context:
+                for owner in self.owners.values():
+                    if (
+                        owner["start"] < context["producer_end"]
+                        and owner["end"] > context["request"]["start"]
+                    ):
+                        raise ValueError(
+                            "call source context depends on edited producer; reset dependent view first"
+                        )
         if (
             len(set(referenced)) != len(referenced)
             or set(referenced) != self.owners.keys()
@@ -374,6 +385,9 @@ class Transaction(Ownership):
 
 
 def validate_document(document):
+    from amiga_reversing.tools.definition_routine_inputs import validate_call_contexts
+
+    validate_call_contexts(document)
     state = document.get(GROUP)
     views = {name: document.get(name, []) for name in VIEW_GROUPS}
     if state is None:

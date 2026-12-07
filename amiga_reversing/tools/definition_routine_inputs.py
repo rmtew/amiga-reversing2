@@ -20,6 +20,8 @@ from amiga_reversing.tools.definition_revisions import _pin_decoder
 
 GROUP = "source_routine_inputs"
 SCHEMA = "scalar-routine-source-inputs-v1"
+CALL_SCHEMA = "call-context-routine-source-inputs-v1"
+SCHEMAS = (SCHEMA, CALL_SCHEMA)
 
 
 class RegisterInput(C.Structure):
@@ -104,6 +106,258 @@ def _native(raw, units, types, baseline, requested, dll):
             dll.platform_file_free_text(output)
         if error.value:
             dll.platform_file_free_text(error)
+
+
+def _native_call(raw, units, types, roots, dll):
+    definitions = (sr.Instruction * len(units))(
+        *(sr.instruction(u["instruction_definition"]) for u in units)
+    )
+    registers = (RegisterInput * len(roots))(
+        *(
+            RegisterInput(
+                address_register=int(r["register"][1]),
+                struct_name=r["struct_name"].encode(),
+                alias_of=-1,
+            )
+            for r in roots
+        )
+    )
+    source = C.create_string_buffer(raw, len(raw))
+    output, error = C.c_void_p(), C.c_void_p()
+    function = dll.platform_file_call_source_inputs
+    function.argtypes = [
+        C.c_void_p,
+        C.c_uint32,
+        C.POINTER(sr.Instruction),
+        C.c_size_t,
+        C.c_char_p,
+        C.c_uint32,
+        C.c_uint32,
+        C.POINTER(RegisterInput),
+        C.c_size_t,
+        C.POINTER(C.c_void_p),
+        C.POINTER(C.c_void_p),
+    ]
+    function.restype = C.c_int
+    try:
+        with tempfile.TemporaryDirectory(prefix="call-source-inputs-") as folder:
+            metadata = Path(folder) / "types.json"
+            metadata.write_bytes(dc.canonical({"custom_structs": types}))
+            if function(
+                source,
+                len(raw),
+                definitions,
+                len(units),
+                str(metadata).encode(),
+                units[0]["source_offset"],
+                units[-1]["source_offset"],
+                registers,
+                len(registers),
+                C.byref(output),
+                C.byref(error),
+            ):
+                raise ValueError(
+                    C.string_at(error.value).decode()
+                    if error.value
+                    else "call input boundary refused"
+                )
+        return json.loads(C.string_at(output.value))
+    finally:
+        if output.value:
+            dll.platform_file_free_text(output)
+        if error.value:
+            dll.platform_file_free_text(error)
+
+
+_CALL_POLICY = (
+    "custom_structs",
+    "entry_register_seeds",
+    "seeded_code_entrypoints",
+    "function_summaries",
+)
+_CALL_GLOBALS = ("labels", "declarations")
+
+
+def _call_subject(header, policy, definitions, globals_, units):
+    """The actual broad, conservative read set; never history or a solver packet."""
+    return dc.sha(
+        dc.canonical(
+            {
+                "binding": {
+                    k: header[k] for k in ("input", "backend_sha256", "context")
+                },
+                "policy": {k: policy.get(k, []) for k in _CALL_POLICY},
+                "definitions": definitions,
+                "globals": {k: globals_.get(k, []) for k in _CALL_GLOBALS},
+                "producer": [
+                    {
+                        k: u[k]
+                        for k in (
+                            "kind",
+                            "source_offset",
+                            "source_size",
+                            "instruction_definition",
+                        )
+                    }
+                    for u in units
+                ],
+            }
+        )
+    )
+
+
+def _current_call_subject(current, units):
+    policy = {
+        k: current.value("policy/" + k)
+        if "policy/" + k in current.manifest["groups"]
+        else []
+        for k in _CALL_POLICY
+    }
+    definitions = {
+        k.split("/", 1)[1]: current.value(k)
+        for k in current.manifest["groups"]
+        if k.startswith("definitions/")
+    }
+    globals_ = {k: current.value("source_globals/" + k) for k in _CALL_GLOBALS}
+    return _call_subject(
+        current.manifest["header"], policy, definitions, globals_, units
+    )
+
+
+def _call_units(current, request):
+    if (
+        not isinstance(request, dict)
+        or set(request) != {"start", "site"}
+        or any(type(request[k]) is not int for k in request)
+        or not 0 <= request["start"] < request["site"] < len(current.raw)
+        or request["site"] - request["start"] > 4096
+    ):
+        raise ValueError("invalid bounded call producer")
+    start, site = request["start"], request["site"]
+    units = _units(current, start, site)
+    calls = [
+        u
+        for u in rv._rows(current, "source_selections", site, site + 1)
+        if u["source_offset"] == site and u["kind"] == "instruction"
+    ]
+    if len(calls) != 1:
+        raise ValueError("call site requires one accepted instruction")
+    call = _units(current, site, site + calls[0]["source_size"])
+    _control_preflight(current, units, start, site)
+    return [*units, *call]
+
+
+def _derive_call(current, request, start, end, baseline, types, dll):
+    if current.manifest["header"]["context"]["platform"] != "amiga-raw":
+        raise ValueError("call source-input view requires one raw Amiga member")
+    units = _call_units(current, request)
+    producer_end = units[-1]["source_offset"] + units[-1]["source_size"]
+    if request["start"] < end and start < producer_end:
+        raise ValueError("recursive/overlapping call context requires wider admission")
+    roots = _baseline_inputs(current, request["start"])
+    began = time.perf_counter()
+    native = _native_call(current.raw, units, types, roots, dll)
+    seconds = time.perf_counter() - began
+    if native["target"] != start:
+        raise ValueError("selected call does not target the source routine")
+    declared = {r["register"]: r["struct_name"] for r in baseline}
+    requested = []
+    for row in native["inputs"]:
+        if row["register"] not in declared:
+            continue  # Unclaimed roles are not new callee type declarations.
+        if declared[row["register"]] != row["struct_name"]:
+            raise ValueError("call input type conflicts with accepted callee role")
+        requested.append(row)
+    context = {
+        "schema": "nominal-direct-call-source-context-v1",
+        "request": request,
+        "producer_end": producer_end,
+        "target": start,
+        "root_inputs": roots,
+        "inputs": requested,
+        "subject_sha256": _current_call_subject(current, units),
+        "native_dependencies": native["dependencies"],
+    }
+    return (
+        requested,
+        context,
+        {
+            "call_input_native_seconds": seconds,
+            "call_input_nodes": native["nodes"],
+            "call_input_visits": native["visits"],
+        },
+    )
+
+
+def validate_call_contexts(document):
+    """Import/export rejects stale dependencies, without re-solving a routine."""
+    views = document.get(GROUP, [])
+    if not isinstance(views, list) or any(not isinstance(v, dict) for v in views):
+        raise ValueError("incompatible routine source-input definitions")
+    for view in views:
+        context = view.get("call_context")
+        if context is None:
+            if view.get("schema") == CALL_SCHEMA:
+                raise ValueError("call source-input context is missing")
+            continue
+        if view.get("schema") != CALL_SCHEMA:
+            raise ValueError("incompatible call source-input schema")
+        try:
+            if document["context"]["platform"] != "amiga-raw":
+                raise ValueError("unsupported call source-input platform")
+            request = context["request"]
+            if (
+                not isinstance(request, dict)
+                or set(request) != {"start", "site"}
+                or any(type(request[k]) is not int for k in request)
+                or not 0
+                <= request["start"]
+                < request["site"]
+                < document["input"]["size"]
+            ):
+                raise ValueError("invalid producer range")
+            units = sorted(
+                (
+                    u
+                    for u in document["source_selections"]
+                    if request["start"] <= u["source_offset"] <= request["site"]
+                ),
+                key=lambda u: u["source_offset"],
+            )
+            subject = _call_subject(
+                document,
+                document["policy"],
+                document["definitions"],
+                document["source_globals"],
+                units,
+            )
+            cursor = request["start"]
+            for unit in units:
+                if (
+                    unit["kind"] != "instruction"
+                    or unit["source_offset"] != cursor
+                    or unit["source_size"] <= 0
+                ):
+                    raise ValueError("invalid producer instruction boundary")
+                cursor += unit["source_size"]
+            valid = (
+                bool(units)
+                and units[-1]["source_offset"] == request["site"]
+                and context["producer_end"] == cursor
+                and not (request["start"] < view["end"] and view["start"] < cursor)
+                and context["root_inputs"]
+                == _baseline_inputs_rows(
+                    document["policy"].get("entry_register_seeds", []), request["start"]
+                )
+                and context["schema"] == "nominal-direct-call-source-context-v1"
+                and context["target"] == view["start"]
+                and context["inputs"] == view["inputs"]
+                and context["subject_sha256"] == subject
+            )
+        except KeyError, TypeError, ValueError:
+            valid = False
+        if not valid:
+            raise ValueError("stale or incompatible call source-input context")
 
 
 def _dependencies(current):
@@ -192,9 +446,9 @@ def _control_preflight(current, units, start, end):
             raise ValueError("interior callable contract requires wider analysis")
 
 
-def _baseline_inputs(current, start):
+def _baseline_inputs_rows(seeds, start):
     rows = []
-    for r in current.value("policy/entry_register_seeds"):
+    for r in seeds:
         if r.get("entry_offset") != start:
             continue
         if (
@@ -213,12 +467,17 @@ def _baseline_inputs(current, start):
     return rows
 
 
+def _baseline_inputs(current, start):
+    return _baseline_inputs_rows(current.value("policy/entry_register_seeds"), start)
+
+
 def save(
     current,
     *,
     start,
     end=None,
     enabled_registers=None,
+    from_call=None,
     expected_revision,
     reset=False,
     fault=None,
@@ -257,7 +516,7 @@ def save(
     dependencies = _dependencies(current)
     if previous:
         if (
-            previous["schema"] != SCHEMA
+            previous["schema"] not in SCHEMAS
             or previous["end"] != end
             or previous["dependencies"] != dependencies
             or previous["current_units"] != units
@@ -269,8 +528,25 @@ def save(
             raise ValueError("overlapping routine input view")
         base_units, baseline = units, _baseline_inputs(current, start)
     _control_preflight(current, base_units, start, end)
+    dll, _ = _pin_decoder(current.manifest["header"]["backend_sha256"])
+    types = current.value("policy/custom_structs")
+    call_profile = {}
+    if previous and previous.get("call_context"):
+        old_request = previous["call_context"]["request"]
+        old_units = _call_units(current, old_request)
+        if previous["call_context"]["subject_sha256"] != _current_call_subject(
+            current, old_units
+        ):
+            raise ValueError("changed call dependencies require fresh admission")
+    call_context = None
     if reset:
         requested = baseline
+    elif from_call is not None:
+        if enabled_registers is not None:
+            raise ValueError("call-derived roles cannot be overridden manually")
+        requested, call_context, call_profile = _derive_call(
+            current, from_call, start, end, baseline, types, dll
+        )
     else:
         if (
             not isinstance(enabled_registers, list)
@@ -281,14 +557,15 @@ def save(
         ):
             raise ValueError("enable only unique already accepted routine roles")
         requested = [r for r in baseline if r["register"] in enabled_registers]
-    if requested == (previous["inputs"] if previous else baseline):
+    if requested == (previous["inputs"] if previous else baseline) and call_context == (
+        previous.get("call_context") if previous else None
+    ):
         raise ValueError("routine inputs already have requested state")
-    dll, _ = _pin_decoder(current.manifest["header"]["backend_sha256"])
     native_started = time.perf_counter()
     native = _native(
         current.raw,
         base_units,
-        current.value("policy/custom_structs"),
+        types,
         baseline,
         requested,
         dll,
@@ -320,7 +597,7 @@ def save(
                 raise ValueError("unexpected native routine expression")
             current_expressions.append(expression)
     expression_owner = eo.owner_id("routine", start, end)
-    if requested == baseline:
+    if requested == baseline and call_context is None:
         expression_owners.release(expression_owner)
     else:
         expression_owners.replace(
@@ -328,13 +605,13 @@ def save(
         )
     if previous:
         views.remove(previous)
-    if requested == baseline:
+    if requested == baseline and call_context is None:
         if replacements != base_units:
             raise ValueError("routine inverse differs from accepted baseline")
     else:
         views.append(
             {
-                "schema": SCHEMA,
+                "schema": CALL_SCHEMA if call_context else SCHEMA,
                 "start": start,
                 "end": end,
                 "dependencies": dependencies,
@@ -344,6 +621,7 @@ def save(
                 "current_units": replacements,
                 "expression_owner": expression_owner,
                 "native_dependencies": native["dependencies"],
+                **({"call_context": call_context} if call_context else {}),
             }
         )
         views.sort(key=lambda v: v["start"])
@@ -394,6 +672,7 @@ def save(
         "lock_wait_seconds": acquired - waiting,
         "lock_hold_seconds": time.perf_counter() - acquired,
         "request_to_save_seconds": time.perf_counter() - began,
+        **call_profile,
         "whole_member_analysis_runs": 0,
         "source_plans": 0,
     }

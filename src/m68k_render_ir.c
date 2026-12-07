@@ -7109,6 +7109,7 @@ int m68k_render_record_store_definition(const uint8_t *raw,uint32_t size,
 typedef struct RoutineSourceInputs {
   const M68kRoutineRegisterInput *registers;size_t count;uint32_t start;
   const char *identity;JsonBuilder dependencies;
+  M68kRoutineDependency exits[7];uint8_t exit_mask;
 } RoutineSourceInputs;
 static int routine_source_inputs(void *user,uint32_t section,uint32_t start,M68kRoutineInputDefinition *out) {
   RoutineSourceInputs *v=user;if(section || start!=v->start) return 0;
@@ -7116,6 +7117,9 @@ static int routine_source_inputs(void *user,uint32_t section,uint32_t start,M68k
 }
 static int routine_source_dependency(void *user,const M68kRoutineDependency *d) {
   RoutineSourceInputs *v=user;JsonBuilder *b=&v->dependencies;
+  if(d->kind==M68K_ROUTINE_EXIT_REGISTER && d->register_index<7) {
+    v->exits[d->register_index]=*d;v->exit_mask|=(uint8_t)(1U<<d->register_index);
+  }
   if(b->size && json_builder_append(b,",")) return -1;
   return json_builder_appendf(b,"{\"kind\":%u,\"consumer\":%u,\"target\":%u,\"width\":%u,\"displacement\":%d,\"name\":",
     d->kind,d->consumer,d->target,d->width,d->displacement) ||
@@ -7288,6 +7292,90 @@ done:
   }
   free(old_accesses);free(mask);json_builder_destroy(&result);json_builder_destroy(&values.dependencies);
   m68k_render_lookup_destroy(&lookup);m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);return rc;
+}
+
+/* A source-context boundary, not a return-effect or global type admission.
+ * Decode the accepted producer and direct PC-relative call, stop before that
+ * call, and transport only joined nominal roles. Memory/stack/platform inputs
+ * stay unknown. The existing routine writer owns callee source reconciliation. */
+int m68k_render_call_source_inputs(const uint8_t *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,const M68kAnalysisPolicy *policy,
+    uint32_t start,uint32_t site,const M68kRoutineRegisterInput *registers,size_t register_count,char **out) {
+  if(!raw || !definitions || count<2 || count>513 || !policy || !out || start>=site || site>=size ||
+      site-start>4096 || !register_count || !routine_source_registers(policy,registers,register_count)) return -1;
+  *out=NULL;int rc=-1;const char *reason="invalid accepted call producer";
+  M68kObject object;M68kSection source={0};M68kDecodeIR decode;M68kFactIR facts;
+  M68kRenderLookup lookup={0};JsonBuilder result={0};M68kRoutineSolveReport report={0};
+  RoutineSourceInputs values={registers,register_count,start,"accepted-call-producer-inputs",{0}};
+  M68kRoutineInputs inputs={.user=&values,.provide=routine_source_inputs,.record=routine_source_dependency,
+    .exit_targets=&site,.exit_target_count=1};
+  uint8_t *mask=calloc((size_t)size+1,1),*accepted[]={mask};if(!mask) return -1;
+  m68k_object_create(&object);object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
+  source.kind=M68K_SECTION_CODE;source.data=(uint8_t *)raw;source.size=source.data_size=size;
+  m68k_decode_ir_init(&decode);m68k_fact_ir_init(&facts);
+  if(!m68k_object_add_section(&object,&source).ok ||
+      m68k_decode_ir_build_object_sections(&decode,&object,m68k_diag_sink(NULL)) ||
+      json_builder_create(&result) || json_builder_create(&values.dependencies)) goto done;
+  uint32_t cursor=start;const M68kDecodeCandidate *call=NULL;
+  for(size_t n=0;n<count;++n) {
+    const M68kAcceptedInstructionDefinition *d=&definitions[n];M68kRenderPlannedInstruction p;
+    if(d->source_section_index || d->source_offset!=cursor || !d->source_size || d->source_size>size-cursor ||
+        (n+1<count && d->source_size>site-cursor) ||
+        !m68k_render_instruction_definition_materialize(&decode.sections[0],d,&p) ||
+        m68k_decode_ir_ensure_candidate_at(&decode,0,cursor,d->target_cpu,NULL,m68k_diag_sink(NULL))) goto done;
+    const M68kDecodeCandidate *c=NULL;
+    for(size_t k=0;k<decode.sections[0].candidate_count;++k)
+      if(decode.sections[0].candidates[k].offset==cursor) {c=&decode.sections[0].candidates[k];break;}
+    if(!c || c->byte_count!=d->source_size) goto done;
+    if(n+1==count) {
+      M68kInstructionIR instruction;const M68kSimFormMetadata *meta;
+      if(cursor!=site || m68k_decode_candidate_to_instruction(c,&instruction) ||
+          !(meta=m68k_sim_metadata_for_instruction(&instruction)) || meta->flow_kind!=M68K_SIM_FLOW_CALL ||
+          instruction.mnemonic_id!=M68K_ASM_MNEMONIC_BSR) {
+        reason="requires one accepted direct PC-relative call";goto done;
+      }
+      call=c;
+    }
+    mask[cursor]=1;cursor+=d->source_size;
+  }
+  uint32_t target=0;size_t targets=0;
+  if(!call) goto done;
+  for(size_t n=0;n<call->target_count;++n) {
+    const M68kDecodeTarget *t=&call->targets[n];
+    if(t->kind!=M68K_DECODE_TARGET_CALL) continue;
+    if(!t->has_section || t->section_index || t->offset>=size) goto done;
+    target=t->offset;++targets;
+  }
+  if(targets!=1 || (target>=start && target<cursor) ||
+      m68k_render_lookup_build(&lookup,&object,&decode,&facts,policy,accepted,NULL,0)) goto done;
+  reason="call producer requires wider input/effect boundary";
+  if(m68k_analysis_render_lookup_solve_source_region(&lookup,&decode,accepted,start,site,&inputs,&report) ||
+      report.recorded_nodes!=count-1 || values.exit_mask!=0x7f) goto done;
+  if(json_builder_appendf(&result,"{\"target\":%u,\"nodes\":%zu,\"visits\":%zu,\"inputs\":[",
+      target,report.nodes,report.visits)) goto done;
+  size_t emitted=0;
+  for(uint8_t r=0;r<7;++r) {
+    const M68kRoutineDependency *d=&values.exits[r];if(!d->result_name) continue;
+    /* Do not flatten a proved cursor/extent or import caller-relative storage
+     * as an independent callee address. This lane carries nominal roles only. */
+    if(d->array_count || d->array_index || d->byte_cursor) {
+      reason="call input extent/cursor requires wider input boundary";goto done;
+    }
+    if(json_builder_appendf(&result,"%s{\"register\":\"A%u\",\"struct_name\":",emitted++?",":"",r) ||
+        json_builder_append_json_string(&result,d->result_name) || json_builder_append(&result,"}")) goto done;
+  }
+  if(json_builder_append(&result,"],\"dependencies\":[") || json_builder_append_builder(&result,&values.dependencies) ||
+      json_builder_append(&result,"]}")) goto done;
+  *out=json_builder_build(&result);rc=*out ? 0 : -1;
+done:
+  if(rc && !*out) {
+    JsonBuilder error={0};
+    if(!json_builder_create(&error) && !json_builder_append(&error,reason)) *out=json_builder_build(&error);
+    json_builder_destroy(&error);
+  }
+  free(mask);json_builder_destroy(&result);json_builder_destroy(&values.dependencies);
+  m68k_render_lookup_destroy(&lookup);m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);
+  return rc;
 }
 
 static int render_asm_include_for_instruction_platform_symbols(M68kRenderIRPreview *preview,

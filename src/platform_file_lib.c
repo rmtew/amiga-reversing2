@@ -14314,6 +14314,21 @@ int platform_file_routine_source_definitions(const void *raw,uint32_t size,
   return 0;
 }
 
+int platform_file_call_source_inputs(const void *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *metadata,uint32_t start,uint32_t site,
+    const M68kRoutineRegisterInput *registers,size_t register_count,char **out,char **error) {
+  M68kDiagList diagnostics={0};M68kAnalysisPolicy policy;int rc=-1;
+  if(!out || !error) return -1;*out=NULL;*error=NULL;m68k_analysis_policy_init_default(&policy);
+  if(!configure_analysis_policy_for_alloc(&policy,"amiga-raw",metadata,NULL,&diagnostics))
+    rc=m68k_render_call_source_inputs(raw,size,definitions,count,&policy,start,site,registers,register_count,out);
+  m68k_analysis_policy_destroy(&policy);
+  if(rc) {
+    if(*out) {platform_file_add_error(&diagnostics,*out);free(*out);*out=NULL;}
+    return listing_artifact_set_error(error,&diagnostics,"call source-input projection requires wider admission");
+  }
+  return 0;
+}
+
 struct PlatformFileRecordSession {
   PlatformFileListingArtifact *owner;
   M68kRecordEditSession *edit;

@@ -1,0 +1,375 @@
+"""The normal atomic routine writer derives a nominal view from an actual call."""
+
+import copy
+
+import pytest
+
+from amiga_reversing.tools import definition_checkpoint as dc
+from amiga_reversing.tools import definition_routine_inputs as ri
+from amiga_reversing.tools.definition_revisions import RevisionStore
+
+
+@pytest.fixture
+def call_routine(tmp_path):
+    original = tmp_path / "call.bin"
+    original.write_bytes(bytes.fromhex("206b0000610000044e7530280004322900024e75"))
+    policy = {
+        "entry_comments": [],
+        "entry_register_seeds": [
+            {
+                "register": register,
+                "kind": "struct_ptr",
+                "struct_name": name,
+                "entry_offset": entry,
+                "note": "accepted input contract",
+            }
+            for register, name, entry in (
+                ("A3", "Container", 0),
+                ("A0", "Cell", 10),
+                ("A1", "Other", 10),
+            )
+        ],
+        "custom_structs": [
+            {
+                "name": "Container",
+                "size": 4,
+                "fields": [
+                    {
+                        "name": "child",
+                        "offset": 0,
+                        "size": 4,
+                        "type": "long",
+                        "pointer_struct": "Cell",
+                    }
+                ],
+            },
+            {
+                "name": "Cell",
+                "size": 6,
+                "fields": [{"name": "value", "offset": 4, "size": 2, "type": "word"}],
+            },
+            {
+                "name": "Other",
+                "size": 4,
+                "fields": [{"name": "value", "offset": 2, "size": 2, "type": "word"}],
+            },
+        ],
+    }
+    doc, artifact, _ = dc.migrate(
+        original,
+        policy,
+        member="call",
+        source_revision="fixture",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    artifact.close()
+    return RevisionStore(tmp_path / "store").import_current(
+        doc, original, expected_parent=None
+    )
+
+
+def derive(current, **kw):
+    return current.set_routine_source_inputs(
+        start=10,
+        end=20,
+        from_call={"start": 0, "site": 4},
+        expected_revision=current.revision,
+        **kw,
+    )
+
+
+def test_call_derived_durable_view_and_exact_inverse(call_routine, monkeypatch):
+    current = call_routine
+    monkeypatch.setattr(
+        dc, "open_artifact", lambda *a, **k: pytest.fail("whole-member analysis")
+    )
+    changed = derive(current)
+    fresh = changed.store.open_current(changed.original, revision=changed.revision)
+    context = fresh.value(ri.GROUP)[0]["call_context"]
+    assert context["inputs"] == [{"register": "A0", "struct_name": "Cell"}]
+    assert changed.commit_profile["call_input_nodes"] == 1
+    assert changed.commit_profile["whole_member_analysis_runs"] == 0
+    view = fresh.view()
+    assert (
+        "Cell_value"
+        in view.query(10, expected_revision=fresh.revision, rendered=True)[
+            "rendered_instruction"
+        ]
+    )
+    assert (
+        "Other_value"
+        not in view.query(14, expected_revision=fresh.revision, rendered=True)[
+            "rendered_instruction"
+        ]
+    )
+    restored = fresh.reset_routine_source_inputs(
+        start=10, expected_revision=fresh.revision
+    )
+    assert restored.revision == current.revision
+
+
+def test_call_view_clean_ordinary_agreement(call_routine):
+    changed = derive(call_routine)
+    policy = call_routine.document()["policy"]
+    policy["entry_register_seeds"] = [
+        r for r in policy["entry_register_seeds"] if r["register"] != "A1"
+    ]
+    doc, artifact, _ = dc.migrate(
+        call_routine.original,
+        policy,
+        member="call",
+        source_revision="fixture",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    artifact.close()
+    assert [r["instruction_definition"] for r in ri._units(changed, 10, 20)] == [
+        r["instruction_definition"]
+        for r in doc["source_selections"]
+        if 10 <= r["source_offset"] < 20
+    ]
+
+
+def test_call_context_is_portable_without_history(call_routine, tmp_path):
+    changed = derive(call_routine)
+    copied = RevisionStore(tmp_path / "portable").import_current(
+        changed.document(), changed.original, expected_parent=None
+    )
+    assert (
+        copied.reset_routine_source_inputs(
+            start=10, expected_revision=copied.revision
+        ).document()["source_selections"]
+        == call_routine.document()["source_selections"]
+    )
+
+
+def test_call_context_stale_reads_refuse_import(call_routine, tmp_path):
+    changed = derive(call_routine)
+    doc = changed.document()
+    doc["policy"]["custom_structs"][0]["fields"][0]["pointer_struct"] = "Other"
+    # Even a wider admission replacing the policy must withdraw old derived
+    # contexts; a refreshed policy checksum alone cannot certify their inputs.
+    doc["admission_policy_sha256"] = dc.sha(dc.canonical(doc["policy"]))
+    with pytest.raises(ValueError, match="stale or incompatible call"):
+        RevisionStore(tmp_path / "stale").import_current(
+            dc.seal(doc), changed.original, expected_parent=None
+        )
+
+
+def test_call_context_manual_override_and_wrong_target_refuse(call_routine):
+    with pytest.raises(ValueError, match="cannot be overridden"):
+        derive(call_routine, enabled_registers=["A1"])
+    with pytest.raises(ValueError, match="accepted direct PC-relative call"):
+        call_routine.set_routine_source_inputs(
+            start=0,
+            end=4,
+            from_call={"start": 10, "site": 18},
+            expected_revision=call_routine.revision,
+        )
+
+
+@pytest.mark.parametrize("offset", [0, 14])
+def test_call_context_stale_writer_keeps_annotation(call_routine, offset):
+    notes = []
+
+    def concurrent(stage):
+        if stage == "prepared":
+            notes.append(
+                call_routine.add_comment(
+                    offset=offset,
+                    text="Concurrent call note",
+                    expected_revision=call_routine.revision,
+                )
+            )
+
+    with pytest.raises(ValueError, match="stale routine"):
+        derive(call_routine, fault=concurrent)
+    changed = derive(notes[0])
+    restored = changed.reset_routine_source_inputs(
+        start=10, expected_revision=changed.revision
+    )
+    assert restored.revision == notes[0].revision
+    assert (
+        "Concurrent call note"
+        in restored.view().query(
+            offset, expected_revision=restored.revision, rendered=True
+        )["rendered_instruction"]
+    )
+
+
+def test_call_target_is_checked_against_selected_callee(call_routine, monkeypatch):
+    native = ri._native_call
+
+    def wrong_target(*args):
+        return {**native(*args), "target": 18}
+
+    monkeypatch.setattr(ri, "_native_call", wrong_target)
+    with pytest.raises(ValueError, match="does not target"):
+        derive(call_routine)
+    assert call_routine.store.resolve_head() == call_routine.revision
+
+
+def test_call_context_blocks_dependent_producer_edit(call_routine):
+    changed = derive(call_routine)
+    # The producer is not a closed routine: direct protected-range validation
+    # additionally proves it cannot be silently changed by another owner lane.
+    from amiga_reversing.tools import definition_expression_ownership as eo
+
+    owners = eo.Transaction(changed)
+    location = (1, 0, 0, 0)
+    owners.replace("other", 0, 4, [location], owners.rows([location]))
+    with pytest.raises(ValueError, match="depends on edited producer"):
+        owners._validate_views()
+
+
+def test_call_context_rejects_interior_site_before_native(call_routine, monkeypatch):
+    monkeypatch.setattr(
+        ri, "_native_call", lambda *a: pytest.fail("native preparation")
+    )
+    with pytest.raises(ValueError, match="incomplete routine"):
+        call_routine.set_routine_source_inputs(
+            start=10,
+            end=20,
+            from_call={"start": 0, "site": 2},
+            expected_revision=call_routine.revision,
+        )
+
+
+def test_call_context_wrong_same_size_bytes_refuse(call_routine):
+    call_routine.original.write_bytes(b"x" * len(call_routine.raw))
+    with pytest.raises(ValueError, match="input bytes"):
+        derive(call_routine)
+
+
+def test_unknown_earlier_call_is_not_treated_as_empty(call_routine, tmp_path):
+    original = tmp_path / "two-calls.bin"
+    original.write_bytes(
+        bytes.fromhex("206b00006100000a610000064e754e7130280004322900024e75")
+    )
+    policy = copy.deepcopy(call_routine.document()["policy"])
+    for role in policy["entry_register_seeds"]:
+        if role["entry_offset"] == 10:
+            role["entry_offset"] = 16
+    doc, artifact, _ = dc.migrate(
+        original,
+        policy,
+        member="two-calls",
+        source_revision="fixture",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    artifact.close()
+    current = RevisionStore(tmp_path / "two-call-store").import_current(
+        doc, original, expected_parent=None
+    )
+    with pytest.raises(ValueError, match="wider input/effect boundary"):
+        current.set_routine_source_inputs(
+            start=16,
+            end=26,
+            from_call={"start": 0, "site": 8},
+            expected_revision=current.revision,
+        )
+    assert current.store.resolve_head() == current.revision
+
+
+def test_call_view_fresh_normal_client_and_exact_undo(call_routine):
+    import json
+    import subprocess
+    import sys
+
+    current = call_routine
+    process = subprocess.Popen(
+        [
+            sys.executable,
+            "-m",
+            "amiga_reversing.tools.definition_edit_session",
+            "--store",
+            str(current.store.root),
+            "--original",
+            str(current.original),
+            "--revision",
+            current.revision,
+        ],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        state = json.loads(process.stdout.readline())
+        assert state["semantic_prepared"] is False
+
+        def request(operation, **fields):
+            process.stdin.write(
+                json.dumps(
+                    {
+                        "operation": operation,
+                        "expected_revision": state["revision"],
+                        **fields,
+                    }
+                )
+                + "\n"
+            )
+            process.stdin.flush()
+            state.update(json.loads(process.stdout.readline()))
+            assert "error" not in state, state
+            return state
+
+        request(
+            "set_routine_source_inputs",
+            start=10,
+            end=20,
+            from_call={"start": 0, "site": 4},
+        )
+        assert state["timings"]["whole_member_analysis_runs"] == 0
+        source = request("view", offset=14)["view"]
+        assert "Other_value" not in source["rendered_instruction"]
+        assert source["source_input_view"]["from_call"] == {"start": 0, "site": 4}
+        assert (
+            request("reset_routine_source_inputs", start=10)["revision"]
+            == current.revision
+        )
+    finally:
+        process.stdin.close()
+        assert process.wait(timeout=10) == 0, process.stderr.read()
+
+
+def test_call_derived_state_is_independent_of_source_view_history(call_routine):
+    current = call_routine
+    first = derive(current)
+    baseline = first.reset_routine_source_inputs(
+        start=10, expected_revision=first.revision
+    )
+    assert baseline.revision == current.revision
+    raw = baseline.set_routine_source_inputs(
+        start=10, end=20, enabled_registers=[], expected_revision=baseline.revision
+    )
+    added = derive(raw)
+    assert added.revision == first.revision
+    removed = added.set_routine_source_inputs(
+        start=10, end=20, enabled_registers=[], expected_revision=added.revision
+    )
+    assert removed.revision == raw.revision
+    assert (
+        removed.reset_routine_source_inputs(
+            start=10, expected_revision=removed.revision
+        ).revision
+        == current.revision
+    )
+
+
+def test_call_context_rejects_unqualified_platform_before_native(monkeypatch):
+    from types import SimpleNamespace
+
+    current = SimpleNamespace(
+        manifest={"header": {"context": {"platform": "atari-prg"}}}
+    )
+    monkeypatch.setattr(
+        ri, "_native_call", lambda *a: pytest.fail("native preparation")
+    )
+    with pytest.raises(ValueError, match="raw Amiga member"):
+        ri._derive_call(current, {"start": 0, "site": 4}, 10, 20, [], [], None)
