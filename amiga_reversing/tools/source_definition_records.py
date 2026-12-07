@@ -716,6 +716,9 @@ def open_source_artifact(document, original):
         document, authenticated = current._source_snapshot(original)
     else:
         authenticated = dc.validate(document, original)
+        from amiga_reversing.tools import definition_expression_ownership as eo
+
+        eo.validate_document(document)
     authenticated_at = time.perf_counter()
     expected = document.get("source_definition_admission_sha256")
     definitions = {

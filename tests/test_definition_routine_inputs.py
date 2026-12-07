@@ -527,3 +527,39 @@ def test_ownership_coherence_required_for_portable_snapshot(routine, tmp_path):
         RevisionStore(tmp_path / "missing").import_current(
             dc.seal(doc), routine.original, expected_parent=None
         )
+
+
+def test_flat_export_checks_shared_ownership_before_preparing_source(
+    routine, monkeypatch
+):
+    from amiga_reversing.tools import definition_expression_ownership as eo
+    from amiga_reversing.tools import source_definition_records as sr
+
+    document = disable(routine).document()
+    document[eo.GROUP]["baseline_identity"] = "0" * 64
+    document = dc.seal(document)
+    monkeypatch.setattr(
+        sr,
+        "prepare_program",
+        lambda *a: pytest.fail("incoherent owner reached source preparation"),
+    )
+    with pytest.raises(ValueError, match="unowned expression dependencies"):
+        sr.open_source_artifact(document, routine.original)
+
+
+def test_flat_and_component_export_agree_for_saved_owned_source(routine):
+    from amiga_reversing.tools import source_definition_records as sr
+
+    changed = disable(routine)
+    changed = changed.add_comment(
+        offset=6, text="Saved revision annotation", expected_revision=changed.revision
+    )
+    packages = []
+    for subject in (changed, changed.document()):
+        artifact = sr.open_source_artifact(subject, routine.original)
+        try:
+            packages.append(artifact.source_package_payload())
+        finally:
+            artifact.close()
+    assert packages[0] == packages[1]
+    assert "Saved revision annotation" in packages[0]["source_text"]

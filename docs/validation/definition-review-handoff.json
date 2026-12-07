@@ -1,0 +1,235 @@
+{
+  "schema": "restore-current-definition-review-handoff-v1",
+  "parent_commit": "4ff68e7f64986083c14f1ee8e0e2971715f7d3cd",
+  "status": "Reviewable opt-in core; keep draft. Not a general semantic-editor/default-switch approval.",
+  "scope": {
+    "production_defaults_main_or_targets_changed": false,
+    "native_backend_changed": false,
+    "private_inputs_states_or_generated_assets_committed": false,
+    "game_or_emulator_runs": 0,
+    "new_Main_admissions": 0
+  },
+  "input": {
+    "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "size": 489472
+  },
+  "backend_sha256": "2c14ec67960a3d709fccf3916c3c41bb9d8935ebc64e0bce8fa9901713601696",
+  "disposable_current_store": {
+    "backend_sha256": "2c14ec67960a3d709fccf3916c3c41bb9d8935ebc64e0bce8fa9901713601696",
+    "baseline_revision": "39d4a59144f3e56016196fc306e644ba77304456bb02667901ff3b5e1bf09643",
+    "current_component_files": 230,
+    "current_manifest_copied": 1,
+    "history_manifests_copied": 0,
+    "input": {
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "size": 489472
+    },
+    "native_admissions": 0,
+    "seconds": 1.0209765150211751
+  },
+  "normal_session": {
+    "route": "existing definition_edit_session JSON-lines client",
+    "commands": 18,
+    "client_cold_ready_seconds": 0.6697838889667764,
+    "source_scope": "AudioApplyVolumeDelta [$57C48,$57C58) and AudioUpdatePeriodModulation [$57CA4,$57CDE), with a real caller browse and a bounded caller refusal.",
+    "scenario": "Add a source note, suppress both volume receiver roles and only the period instrument role, freeze the composed revision. Export it in another fresh process; add a later note, browse, suppress another period role, exercise the actual adjacent caller refusal, reset out of creation order and remove notes. No guest state or original bytes edited.",
+    "base_revision": "39d4a59144f3e56016196fc306e644ba77304456bb02667901ff3b5e1bf09643",
+    "saved_revision": "fbf11c0e4211c5b799b6f5a4410635ca56d9aac96f3ecceb64d4bc5c67a19402",
+    "exact_undo_revision": "39d4a59144f3e56016196fc306e644ba77304456bb02667901ff3b5e1bf09643",
+    "exact_undo": true,
+    "ordinary_command_seconds": {
+      "view": {
+        "count": 8,
+        "min": 0.033211064990609884,
+        "median": 0.05854490853380412,
+        "max": 0.3006335230311379
+      },
+      "add_comment": {
+        "count": 2,
+        "min": 0.22982844000216573,
+        "median": 0.5056059309863485,
+        "max": 0.7813834219705313
+      },
+      "set_routine_source_inputs": {
+        "count": 3,
+        "min": 0.8739788880338892,
+        "median": 1.614625182992313,
+        "max": 2.2581344700301997
+      },
+      "reset_routine_source_inputs": {
+        "count": 2,
+        "min": 0.648747364000883,
+        "median": 0.8074313089891803,
+        "max": 0.9661152539774776
+      }
+    },
+    "overlap": {
+      "commands_returning_while_export_in_flight": 11,
+      "measured_first_analysis_interval_seconds": 2.8390319570316933,
+      "advanced": "Committed a later annotation, browsed both leaves, changed a local input subset and recorded the pointer-producing caller refusal during the measured interval. Subsequent reset/read/annotation-removal commands also returned while export was running. The pinned snapshot was not mutated."
+    },
+    "first_real_wider_boundary": {
+      "source_offset": "0x57BB2",
+      "routine": "AudioUpdateVoice",
+      "instruction": "movea.l Audio2_instrument_ptr(a3),a2",
+      "refusal": "routine source inputs refused at source preflight, offset 359346",
+      "meaning": "Current bounded scalar writer deliberately does not qualify the pointer-producing state and following call. It refuses quickly, not by starting a hidden Main solve. A general edit needs producer/call/storage dependency admission or explicit wider analysis."
+    }
+  },
+  "saved_revision_export": {
+    "entry_point": "source_definition_records export --component-state, explicit revision and private output",
+    "revision": "fbf11c0e4211c5b799b6f5a4410635ca56d9aac96f3ecceb64d4bc5c67a19402",
+    "newer_HEAD_and_exact_undo_did_not_change_export": true,
+    "source_check": "Export includes the pinned note and four operand changes; excludes the later HEAD-only note. All other listing lines agree with baseline.",
+    "baseline_receipt": {
+      "checkpoint_load_seconds": 0.0664287029649131,
+      "cli_entry_wall_seconds": 26.117398871982004,
+      "component_revision": "39d4a59144f3e56016196fc306e644ba77304456bb02667901ff3b5e1bf09643",
+      "disk_verified": false,
+      "full_analysis_json": "unavailable; independent analysis required",
+      "operation": "export",
+      "package_json_sha256": "c41fecc56f74301214555f23de0dec458c06b830ccd4e93ab2fe064507fb669f",
+      "packaging_seconds": 0.4112111969734542,
+      "profile": {
+        "authentication_seconds": 3.1905816399957985,
+        "control_discovery_runs": 0,
+        "dto_hydration_seconds": 5.30548760300735,
+        "full_analysis_json_available": false,
+        "native_stages": {
+          "footer_seconds": 3.275736,
+          "header_seconds": 1.856052,
+          "lookup_decode_seconds": 0.348846,
+          "policy_parse_validate_seconds": 2.101189,
+          "walk_seconds": 8.861608
+        },
+        "post_freshness_seconds": 0.12926777102984488,
+        "semantic_analysis_runs": 0,
+        "source_emission_seconds": 16.728240399970673,
+        "total_seconds": 25.35357814200688
+      },
+      "revision": "39d4a59144f3e56016196fc306e644ba77304456bb02667901ff3b5e1bf09643",
+      "scope": "accepted_source_definitions"
+    },
+    "saved_receipt": {
+      "checkpoint_load_seconds": 0.26489130401751027,
+      "cli_entry_wall_seconds": 28.962036917975638,
+      "component_revision": "fbf11c0e4211c5b799b6f5a4410635ca56d9aac96f3ecceb64d4bc5c67a19402",
+      "disk_verified": false,
+      "full_analysis_json": "unavailable; independent analysis required",
+      "operation": "export",
+      "package_json_sha256": "6ab17bb7e7380b93477922bde34ea62b51f2f301207c761297ee6a6896ca2922",
+      "packaging_seconds": 0.79046519898111,
+      "profile": {
+        "authentication_seconds": 3.5075607250328176,
+        "control_discovery_runs": 0,
+        "dto_hydration_seconds": 5.8631862209877,
+        "full_analysis_json_available": false,
+        "native_stages": {
+          "footer_seconds": 3.928232,
+          "header_seconds": 2.144852,
+          "lookup_decode_seconds": 0.445852,
+          "policy_parse_validate_seconds": 2.518597,
+          "walk_seconds": 8.627132
+        },
+        "post_freshness_seconds": 0.18194206902990118,
+        "semantic_analysis_runs": 0,
+        "source_emission_seconds": 18.02749839896569,
+        "total_seconds": 27.580187804007437
+      },
+      "revision": "fbf11c0e4211c5b799b6f5a4410635ca56d9aac96f3ecceb64d4bc5c67a19402",
+      "scope": "accepted_source_definitions"
+    },
+    "flat_checkpoint_comparison": {
+      "component_revision": "fbf11c0e4211c5b799b6f5a4410635ca56d9aac96f3ecceb64d4bc5c67a19402",
+      "exact_source_and_assets_equal": true,
+      "flat_export_fresh_process_wall_seconds": 31.488417814020067,
+      "materialize_portable_current_seconds": 11.685237662983127,
+      "portable_definition_revision": "301f24aad04c71acdc3ef45f7f6f6a9b4c03e3e556196cf6fd421e0086ef1f87",
+      "receipt": {
+        "checkpoint_load_seconds": 2.336275580979418,
+        "cli_entry_wall_seconds": 31.10979773697909,
+        "component_revision": null,
+        "disk_verified": false,
+        "full_analysis_json": "unavailable; independent analysis required",
+        "operation": "export",
+        "package_json_sha256": "6ab17bb7e7380b93477922bde34ea62b51f2f301207c761297ee6a6896ca2922",
+        "packaging_seconds": 0.1906659259693697,
+        "profile": {
+          "authentication_seconds": 1.918100705021061,
+          "control_discovery_runs": 0,
+          "dto_hydration_seconds": 6.352564038999844,
+          "full_analysis_json_available": false,
+          "native_stages": {
+            "footer_seconds": 3.543288,
+            "header_seconds": 2.668225,
+            "lookup_decode_seconds": 0.307732,
+            "policy_parse_validate_seconds": 2.248763,
+            "walk_seconds": 8.919432
+          },
+          "post_freshness_seconds": 1.8803408349631354,
+          "semantic_analysis_runs": 0,
+          "source_emission_seconds": 18.309833579987753,
+          "total_seconds": 28.460840013984125
+        },
+        "revision": "301f24aad04c71acdc3ef45f7f6f6a9b4c03e3e556196cf6fd421e0086ef1f87",
+        "scope": "accepted_source_definitions"
+      }
+    },
+    "full_tree_and_member_assembly": {
+      "Main_asset_descriptors": 32,
+      "asset_bytes_paths_classification_and_source_coordinates_unchanged": true,
+      "asset_presentation_row_ids_changed": 12,
+      "complete_tree_files": 42,
+      "full_Main_native_seconds": 1.2437305320054293,
+      "full_Main_vasm_seconds": 0.3420227680471726,
+      "materialize_and_validate_tree_seconds": 0.147522782033775,
+      "media_gate": false,
+      "native_and_vasm_exact_bytes": 489472,
+      "rebuilt_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "source_and_asset_tree_exact_across_component_and_flat": true,
+      "source_diff": {
+        "annotation_lines": 1,
+        "hunks": 3,
+        "replacement_lines": 4
+      },
+      "source_package_sha256": "9a032d2c5cd27faea3af1e261490c188f385cc72af91d46de4cd2c948ee124b7"
+    },
+    "metadata_difference": "Twelve asset source_row_id values move due to the added comment. All 32 Main asset paths, bytes, classifications, spans and other descriptor values remain equal. Component and flat export packages and materialized trees agree exactly.",
+    "proof_boundary": "Full Main native/vasm equality is a member proof only. No disk/IPF placements, other members, complete-media identity or runtime behavior were reverified. Existing all-member/whole-media receipts were not relabelled."
+  },
+  "fixed_regression": {
+    "finding": "The flat-checkpoint source export path checked original/source admission but skipped the new shared expression ownership coherence validation used by component snapshots.",
+    "reproducer": "On pinned parent, a malformed ownership baseline reached a deliberately forbidden source preparation function. The test failed before native emission; no bad release was published.",
+    "fix": "Invoke the same definition_expression_ownership.validate_document on the flat path after fresh original/checkpoint authentication and before source preparation. No independent resolver, emitter, permissive mode or cache added.",
+    "qualification": "Malformed ownership now refuses before hydration. Valid owned source plus annotation agrees between component and flat export in a focused fixture and in the complete saved Main export."
+  },
+  "review_assessment": {
+    "useful_now": [
+      "Immutable current-definition browse and lexical annotations",
+      "Closed scalar routine input interpretation and constant-base record source views",
+      "Shared operand-cell composition, either-order reset, saved revision reopen and exact undo",
+      "Pinned source-only export continuing independently of newer HEAD edits, with explicit package receipt and existing tree/assembler tools"
+    ],
+    "not_proved": [
+      "General new type/layout, label/control or owner edits without wider invalidation",
+      "Pointer/call/shared-memory alias changes as fast durable Main edits",
+      "Full diagnostics parity from a source-only artifact",
+      "Five-second full Main export or a production/default migration"
+    ],
+    "current_costs": "Ordinary commands do not prepare all Main analysis. Source-only export still materializes DTOs and walks the complete member: 26-31 s here. Explicit flattened portable snapshot materialization was 11.7 s; use component state for normal reopen/edit/export. Wider RecordEditSession._prepare still builds full semantic state and is a separate experimental slow path; no new slow-path timing was taken.",
+    "next_cut": "Portable producer/input/output and storage/call dependency admission at the real $57BB2 pointer load and following call, using the existing solver with honest unknowns. Do not extend by target-specific or instruction-by-instruction exceptions. Export hydration/walk performance and reviewed migration/version policy are separate remaining work.",
+    "recommendation": "Keep draft; retain the opt-in useful core. Do not switch defaults or claim the general analysis architecture is complete."
+  },
+  "tests": {
+    "focused_python_passes": 117,
+    "focused_python_seconds": 46.73,
+    "ruff_and_diff_check": "passed",
+    "new_controls": [
+      "flat ownership coherence before native source preparation",
+      "valid flat/component owned-source package equality with annotation"
+    ],
+    "native": "No C/backend change; no native unit rerun. Earlier pinned-engine 902-pass/known copied-range baseline-failure receipt remains separate.",
+    "independent_byte_checks": "Full 489472-byte Main under native and vasm, including every Main INCBIN through the validated private tree; exact original member SHA-256. No media gate repeated."
+  },
+  "handoff": "docs/restore-current-definitions-review.md"
+}
