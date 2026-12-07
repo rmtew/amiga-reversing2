@@ -38,6 +38,29 @@ class RegisterInput(C.Structure):
     ]
 
 
+class CellInput(C.Structure):
+    _fields_ = [
+        ("source_section", C.c_uint32),
+        ("source_offset", C.c_uint32),
+        ("target_section", C.c_uint32),
+        ("target_offset", C.c_uint32),
+        ("struct_name", C.c_char_p),
+    ]
+
+
+class EntryInput(C.Structure):
+    _fields_ = [
+        ("identity", C.c_char_p),
+        ("registers", C.POINTER(RegisterInput)),
+        ("register_count", C.c_size_t),
+        ("memory_unknown", C.c_uint8),
+        ("stack_unknown", C.c_uint8),
+        ("platform_unknown", C.c_uint8),
+        ("cells", C.POINTER(CellInput)),
+        ("cell_count", C.c_size_t),
+    ]
+
+
 def _native(raw, units, types, baseline, requested, dll):
     """No full program hydration, source planner, or whole-member analysis."""
     definitions = (sr.Instruction * len(units))(
@@ -108,7 +131,7 @@ def _native(raw, units, types, baseline, requested, dll):
             dll.platform_file_free_text(error)
 
 
-def _native_call(raw, units, types, roots, dll):
+def _native_call(raw, units, types, roots, dll, entry_context=None, load_address=0):
     definitions = (sr.Instruction * len(units))(
         *(sr.instruction(u["instruction_definition"]) for u in units)
     )
@@ -118,6 +141,9 @@ def _native_call(raw, units, types, roots, dll):
                 address_register=int(r["register"][1]),
                 struct_name=r["struct_name"].encode(),
                 alias_of=-1,
+                has_source_origin=int("source_offset" in r),
+                source_section=r.get("source_section", 0),
+                source_offset=r.get("source_offset", 0),
             )
             for r in roots
         )
@@ -138,6 +164,41 @@ def _native_call(raw, units, types, roots, dll):
         C.POINTER(C.c_void_p),
         C.POINTER(C.c_void_p),
     ]
+    cells = None
+    entry = None
+    arguments = [registers, len(registers)]
+    if entry_context is not None:
+        cells = (CellInput * len(entry_context["cells"]))(
+            *(
+                CellInput(**{**c, "struct_name": c["struct_name"].encode()})
+                for c in entry_context["cells"]
+            )
+        )
+        entry = EntryInput(
+            entry_context["identity"].encode(),
+            registers,
+            len(registers),
+            1,
+            1,
+            1,
+            cells,
+            len(cells),
+        )
+        function = dll.platform_file_call_source_context
+        function.argtypes = [
+            C.c_void_p,
+            C.c_uint32,
+            C.POINTER(sr.Instruction),
+            C.c_size_t,
+            C.c_char_p,
+            C.c_uint32,
+            C.c_uint32,
+            C.POINTER(EntryInput),
+            C.c_uint32,
+            C.POINTER(C.c_void_p),
+            C.POINTER(C.c_void_p),
+        ]
+        arguments = [C.byref(entry), load_address]
     function.restype = C.c_int
     try:
         with tempfile.TemporaryDirectory(prefix="call-source-inputs-") as folder:
@@ -151,8 +212,7 @@ def _native_call(raw, units, types, roots, dll):
                 str(metadata).encode(),
                 units[0]["source_offset"],
                 units[-1]["source_offset"],
-                registers,
-                len(registers),
+                *arguments,
                 C.byref(output),
                 C.byref(error),
             ):
@@ -291,16 +351,33 @@ def _call_units(current, request):
     return [*units, *call]
 
 
-def _derive_call(current, request, start, end, baseline, types, dll):
+def _derive_call(
+    current, request, start, end, baseline, types, dll, entry_context=None
+):
     if current.manifest["header"]["context"]["platform"] != "amiga-raw":
         raise ValueError("call source-input view requires one raw Amiga member")
     units = _call_units(current, request)
     producer_end = units[-1]["source_offset"] + units[-1]["source_size"]
     if request["start"] < end and start < producer_end:
         raise ValueError("recursive/overlapping call context requires wider admission")
-    roots = _baseline_inputs(current, request["start"])
+    entry = None
+    if entry_context is not None:
+        from amiga_reversing.tools import definition_entry_cells as ec
+
+        entry = ec.validate_current(current, entry_context, request["start"])
+        roots = entry_context["roots"]
+    else:
+        roots = _baseline_inputs(current, request["start"])
     began = time.perf_counter()
-    native = _native_call(current.raw, units, types, roots, dll)
+    native = _native_call(
+        current.raw,
+        units,
+        types,
+        roots,
+        dll,
+        entry,
+        current.manifest["header"]["context"]["load_address"],
+    )
     seconds = time.perf_counter() - began
     if native["target"] != start:
         raise ValueError("selected call does not target the source routine")
@@ -313,7 +390,10 @@ def _derive_call(current, request, start, end, baseline, types, dll):
             raise ValueError("call input type conflicts with accepted callee role")
         requested.append(row)
     context = {
-        "schema": "nominal-direct-call-source-context-v2",
+        "schema": "nominal-direct-call-source-context-v3"
+        if entry_context
+        else "nominal-direct-call-source-context-v2",
+        **({"entry_cells": copy.deepcopy(entry_context)} if entry_context else {}),
         "request": request,
         "producer_end": producer_end,
         "target": start,
@@ -376,7 +456,11 @@ def validate_call_contexts(document):
                 units,
                 consumer=(view["start"], view["end"]),
                 version=2
-                if context["schema"] == "nominal-direct-call-source-context-v2"
+                if context["schema"]
+                in (
+                    "nominal-direct-call-source-context-v2",
+                    "nominal-direct-call-source-context-v3",
+                )
                 else 1,
             )
             cursor = request["start"]
@@ -388,19 +472,29 @@ def validate_call_contexts(document):
                 ):
                     raise ValueError("invalid producer instruction boundary")
                 cursor += unit["source_size"]
+            entry_cells = context.get("entry_cells")
+            if context["schema"] == "nominal-direct-call-source-context-v3":
+                from amiga_reversing.tools import definition_entry_cells as ec
+
+                ec.validate(document, entry_cells, request["start"])
+                roots = entry_cells["roots"]
+            else:
+                if entry_cells is not None:
+                    raise ValueError("unexpected entry cells")
+                roots = _baseline_inputs_rows(
+                    document["policy"].get("entry_register_seeds", []), request["start"]
+                )
             valid = (
                 bool(units)
                 and units[-1]["source_offset"] == request["site"]
                 and context["producer_end"] == cursor
                 and not (request["start"] < view["end"] and view["start"] < cursor)
-                and context["root_inputs"]
-                == _baseline_inputs_rows(
-                    document["policy"].get("entry_register_seeds", []), request["start"]
-                )
+                and context["root_inputs"] == roots
                 and context["schema"]
                 in (
                     "nominal-direct-call-source-context-v1",
                     "nominal-direct-call-source-context-v2",
+                    "nominal-direct-call-source-context-v3",
                 )
                 and context["target"] == view["start"]
                 and context["inputs"] == view["inputs"]
@@ -536,6 +630,7 @@ def save(
     end=None,
     enabled_registers=None,
     from_call=None,
+    entry_context=None,
     expected_revision,
     reset=False,
     fault=None,
@@ -548,6 +643,8 @@ def save(
     inputs and call/alias effects require wider admission.
     """
     began = time.perf_counter()
+    if entry_context is not None and (from_call is None or reset):
+        raise ValueError("entry cells require an explicit call context")
     if expected_revision != current.revision:
         raise ValueError("stale routine input writer base")
     if type(start) is not int or not 0 <= start < len(current.raw):
@@ -602,7 +699,10 @@ def save(
             consumer=(start, end),
             version=2
             if previous["call_context"]["schema"]
-            == "nominal-direct-call-source-context-v2"
+            in (
+                "nominal-direct-call-source-context-v2",
+                "nominal-direct-call-source-context-v3",
+            )
             else 1,
         ):
             raise ValueError("changed call dependencies require fresh admission")
@@ -613,7 +713,7 @@ def save(
         if enabled_registers is not None:
             raise ValueError("call-derived roles cannot be overridden manually")
         requested, call_context, call_profile = _derive_call(
-            current, from_call, start, end, baseline, types, dll
+            current, from_call, start, end, baseline, types, dll, entry_context
         )
     else:
         if (

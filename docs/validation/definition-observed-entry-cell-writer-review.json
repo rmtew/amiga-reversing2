@@ -1,0 +1,268 @@
+{
+  "schema": "restore-observed-entry-cell-writer-review-v1",
+  "status": "qualified_on_real_Main_for_one_accepted_observed_entry_context",
+  "parent_review_commit": "9ea10b08e5980d5176476076bf3d0e7667d63890",
+  "scope": {
+    "review_only": true,
+    "production_defaults_changed": false,
+    "main_or_target_publications": false,
+    "runtime_replays": 0,
+    "guest_state_edits": 0,
+    "private_inputs_captures_states_or_generated_source_committed": false,
+    "new_assembly_or_IPF_gates": 0
+  },
+  "binding": {
+    "input": {
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "size": 489472
+    },
+    "backend_sha256": "816a36d1adc7d344708cbaaed75310410972d3c598afa651b08c1e736430d591",
+    "component_baseline_revision": "4c0f4cc0835a9e0ffe348958b01853f97fbbfe6bd215bbb998c16f21b5d1df2f",
+    "accepted_observation_sha256": "69b204b72641e8b2ce80fc2b723e2c487120665457d19c98d51733b68b0d509c",
+    "raw_receipt_sha256": "e407e8b22978d6936020701d5b967ba1c3724b45256493aa8684e6ef5f2c117c",
+    "prior_observation_receipt": "definition-a2-observed-cell-context.json"
+  },
+  "contract": {
+    "definition_schema": "observed-entry-cells-v1",
+    "entry_source": 359346,
+    "entry_runtime": 361394,
+    "root": {
+      "register": "A3",
+      "source_offset": 359006,
+      "source_section": 0,
+      "struct_name": "Audio2"
+    },
+    "observed_cell": {
+      "source_offset": 359036,
+      "source_section": 0,
+      "struct_name": "AudioInstrument",
+      "target_offset": 362732,
+      "target_section": 0
+    },
+    "selected_call_source": 359360,
+    "callee_source_span": [
+      359588,
+      359646
+    ],
+    "dependent_operand_source": 359630,
+    "definition_identity": "0224cc61a7aaac5bb6d2b8f0e8dda187866aafc57f818d6afd05053d3057b394",
+    "admission": "Explicit author acceptance of one observed point, not a runtime verifier. The retained raw receipt digest, original loaded payload, actual A3/cell, one-instruction load pair and exact owned header bytes were independently rechecked privately before defining this context.",
+    "source_binding": "Input/backend/mapping, exact owned primitive fields/headers and overlapping seeds plus conservative producer/callee semantic read sets. Existing scalar storage grid and accepted header coexist; no layout ownership or global pointer policy changed.",
+    "transfer": "Import canonical sparse LONG must-cell plus physical A3 root. Ordinary MOVEA derives A2; no direct A2 seed. All other entry memory, stack and platform inputs remain unknown; only nominal roles enter the bounded callee.",
+    "withdrawal": "Author disables this observed cell definition. Ordinary transfer then leaves A2 unknown and removes its one dependent operand. Reset restores the retained legacy source/precondition baseline; it is not runtime-evidence withdrawal.",
+    "reopen": "Only saved current definitions, authenticated original and exact decoder. No capture, journal, native arena, hidden preparation or whole-Main solve required."
+  },
+  "real_client": {
+    "fresh_client_ready_seconds": 0.5098496340215206,
+    "fresh_process_ready_and_rendered_read_seconds": 0.36276535800425336,
+    "definition_authoring_seconds": 1.318950302025769,
+    "operations": [
+      {
+        "operation": "set_routine_source_inputs",
+        "profile": {
+          "call_input_native_seconds": 0.26812863897066563,
+          "call_input_nodes": 4,
+          "call_input_visits": 4,
+          "changed_instruction_definitions": 1,
+          "lock_hold_seconds": 0.28846014296868816,
+          "lock_wait_seconds": 0.0006263490067794919,
+          "native_nodes": 17,
+          "native_seconds": 0.03729546500835568,
+          "native_visits": 17,
+          "owned_scalar_operands": 10,
+          "prepare_seconds": 6.4866362100001425,
+          "request_to_save_seconds": 6.775723299942911,
+          "scope": "routine-source-inputs",
+          "source_plans": 0,
+          "whole_member_analysis_runs": 0
+        },
+        "revision": "e02118b8a24fae2ec41b55014414d3372a8e9e49820388851cf9ee214db7939f",
+        "wall_seconds": 6.786306667025201
+      },
+      {
+        "operation": "view",
+        "revision": "e02118b8a24fae2ec41b55014414d3372a8e9e49820388851cf9ee214db7939f",
+        "wall_seconds": 0.19543819001410156
+      },
+      {
+        "operation": "set_routine_source_inputs",
+        "profile": {
+          "call_input_native_seconds": 0.03880255500553176,
+          "call_input_nodes": 4,
+          "call_input_visits": 4,
+          "changed_instruction_definitions": 1,
+          "lock_hold_seconds": 0.3987185090081766,
+          "lock_wait_seconds": 0.00035209895577281713,
+          "native_nodes": 17,
+          "native_seconds": 0.04315490397857502,
+          "native_visits": 17,
+          "owned_scalar_operands": 10,
+          "prepare_seconds": 3.959362355992198,
+          "request_to_save_seconds": 4.358434047026094,
+          "scope": "routine-source-inputs",
+          "source_plans": 0,
+          "whole_member_analysis_runs": 0
+        },
+        "revision": "647abd5fd41ae92a683562b77f62f49bc94570c351bf2a61e3e0cbed09494c50",
+        "wall_seconds": 4.36607860197546
+      },
+      {
+        "operation": "view",
+        "revision": "647abd5fd41ae92a683562b77f62f49bc94570c351bf2a61e3e0cbed09494c50",
+        "wall_seconds": 0.04722205095458776
+      },
+      {
+        "error": "stale routine input writer base",
+        "operation": "set_routine_source_inputs",
+        "revision": "647abd5fd41ae92a683562b77f62f49bc94570c351bf2a61e3e0cbed09494c50",
+        "wall_seconds": 3.708959045994561
+      },
+      {
+        "operation": "refresh",
+        "revision": "1619fcf8273e3a51c24e583080f28b61d9dcfc5e92ac4232ab24ee8ee72328e5",
+        "wall_seconds": 0.050898947985842824
+      },
+      {
+        "operation": "view",
+        "revision": "1619fcf8273e3a51c24e583080f28b61d9dcfc5e92ac4232ab24ee8ee72328e5",
+        "wall_seconds": 0.05862235598033294
+      },
+      {
+        "operation": "set_routine_source_inputs",
+        "profile": {
+          "call_input_native_seconds": 0.11261253099655733,
+          "call_input_nodes": 4,
+          "call_input_visits": 4,
+          "changed_instruction_definitions": 1,
+          "lock_hold_seconds": 0.24052362004294991,
+          "lock_wait_seconds": 0.0002495519584044814,
+          "native_nodes": 17,
+          "native_seconds": 0.048067989002447575,
+          "native_visits": 17,
+          "owned_scalar_operands": 10,
+          "prepare_seconds": 5.98236976301996,
+          "request_to_save_seconds": 6.223143630020786,
+          "scope": "routine-source-inputs",
+          "source_plans": 0,
+          "whole_member_analysis_runs": 0
+        },
+        "revision": "c4df49af01f5d9b58cba9dfbe80e1b0ad1b32d1b0569e7893d16f84a19cb500b",
+        "wall_seconds": 6.231267865980044
+      },
+      {
+        "operation": "view",
+        "revision": "c4df49af01f5d9b58cba9dfbe80e1b0ad1b32d1b0569e7893d16f84a19cb500b",
+        "wall_seconds": 0.048623265989590436
+      },
+      {
+        "operation": "view",
+        "revision": "c4df49af01f5d9b58cba9dfbe80e1b0ad1b32d1b0569e7893d16f84a19cb500b",
+        "wall_seconds": 0.03389333700761199
+      },
+      {
+        "operation": "set_routine_source_inputs",
+        "profile": {
+          "call_input_native_seconds": 0.041679794958326966,
+          "call_input_nodes": 4,
+          "call_input_visits": 4,
+          "changed_instruction_definitions": 1,
+          "lock_hold_seconds": 0.25205707701388747,
+          "lock_wait_seconds": 0.0006366560119204223,
+          "native_nodes": 17,
+          "native_seconds": 0.04261425096774474,
+          "native_visits": 17,
+          "owned_scalar_operands": 10,
+          "prepare_seconds": 4.174151903018355,
+          "request_to_save_seconds": 4.426846175047103,
+          "scope": "routine-source-inputs",
+          "source_plans": 0,
+          "whole_member_analysis_runs": 0
+        },
+        "revision": "1619fcf8273e3a51c24e583080f28b61d9dcfc5e92ac4232ab24ee8ee72328e5",
+        "wall_seconds": 4.436432089016307
+      },
+      {
+        "operation": "view",
+        "revision": "1619fcf8273e3a51c24e583080f28b61d9dcfc5e92ac4232ab24ee8ee72328e5",
+        "wall_seconds": 0.04585446999408305
+      },
+      {
+        "operation": "reset_routine_source_inputs",
+        "profile": {
+          "changed_instruction_definitions": 0,
+          "lock_hold_seconds": 0.22199370001908392,
+          "lock_wait_seconds": 0.00037006294587627053,
+          "native_nodes": 17,
+          "native_seconds": 0.04655235499376431,
+          "native_visits": 17,
+          "owned_scalar_operands": 10,
+          "prepare_seconds": 2.1677966550341807,
+          "request_to_save_seconds": 2.3901609830209054,
+          "scope": "routine-source-inputs",
+          "source_plans": 0,
+          "whole_member_analysis_runs": 0
+        },
+        "revision": "b9763aefa7492fd9192d64a8d641bbc3715dbda2936ed84ca5bc792f5abe501a",
+        "wall_seconds": 2.3961625980446115
+      },
+      {
+        "operation": "remove_comment",
+        "revision": "4c0f4cc0835a9e0ffe348958b01853f97fbbfe6bd215bbb998c16f21b5d1df2f",
+        "wall_seconds": 0.17986988596385345
+      }
+    ],
+    "readback": {
+      "no_cell": "\tmove.w $0014(a2),d0\n",
+      "observed_cell": "\tmove.w AudioInstrument_alternating_ticks(a2),d0\n",
+      "withdrawn": "\tmove.w $0014(a2),d0\n"
+    },
+    "positive_complete_source_rows_equal_fresh_Main_baseline": true,
+    "withdrawal_changed_source_offsets": [
+      359630
+    ],
+    "global_policy_and_types_unchanged": true,
+    "unrelated_comment_preserved": true,
+    "stale_save_refused": true,
+    "exact_undo_revision": "4c0f4cc0835a9e0ffe348958b01853f97fbbfe6bd215bbb998c16f21b5d1df2f",
+    "ordinary_whole_member_analysis_runs": 0,
+    "ordinary_source_plans": 0
+  },
+  "one_time_qualification": {
+    "first_backend_admission_seconds": 670.7047217609943,
+    "final_backend_admission_seconds": 680.5385076209786,
+    "final_component_import_seconds": 6.564178492990322,
+    "final_admission_profile": {
+      "authentication_seconds": 0.3584438280086033,
+      "construction_and_freshness_seconds": 676.9143713479862,
+      "hydration_seconds": 0.015452979016117752,
+      "reopen_after_authentication_seconds": 676.9298243270023,
+      "total_open_seconds": 677.2882681550109
+    },
+    "why_two": "The first Main writer experiment passed. Fresh review corrected a native dependency type-record field and tightened bridge guards. Decoder identity changed, so final qualification used a fresh admission; no old checkpoint was re-signed.",
+    "earlier_refusal": "Entry definition authoring refused before save because mutation-oriented owner preflight rejected the instrument header inside its accepted scalar storage grid. The read-only context admission now uses exact retained source-selected fields and checks competing typed ownership; the mutation guard is unchanged."
+  },
+  "tests": {
+    "python_focused_passes": 92,
+    "native_passes": 905,
+    "known_preexisting_native_failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry",
+    "checks": [
+      "durable save / fresh source read / explicit cell withdrawal / exact reset",
+      "unrelated annotation and stale concurrent semantic save refusal",
+      "BYTE overlap kills LONG; disjoint field write preserves; WORD load cannot import pointer",
+      "root rewrite, unknown call and stack/autoupdate refusal controls",
+      "changed context, type, incomplete header, competing typed owner, duplicate cell, non-field coordinates and wrong same-size original refusal",
+      "portable snapshot import and context-visible bounded view"
+    ],
+    "ruff": "passed",
+    "diff_check": "passed"
+  },
+  "limits": [
+    "One explicitly accepted observed entry, not all invocations or a global Audio2.instrument_ptr pointee.",
+    "No new continuous IRQ, stack, DMA or whole-bank lifetime proof; the earlier runtime receipt retains its bounded evidence limits.",
+    "Evidence identifiers are provenance, not automatic receipt authentication; no canonical original-media admission from authored cells.",
+    "This is bounded source interpretation, not arbitrary semantic type/layout replacement, global value reanalysis or complete diagnostics parity.",
+    "Only one exact physical root and existing primitive owned fields; uncertain writes/calls/aliases or changed dependencies retain wider fallback/refusal.",
+    "Unrelated annotations were qualified; unrelated semantic changes may still hit conservative broad context fingerprints.",
+    "No new full source/asset export, assembly or IPF placement proof in this pass. Positive source rows equal the fresh accepted baseline, exact undo is proved, and published target output is unchanged."
+  ]
+}

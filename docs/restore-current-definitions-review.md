@@ -206,7 +206,7 @@ unknowns. Do not add another target-specific shortcut. Export hydration/walk cos
 and a reviewed version/migration policy remain separate work before a default
 switch. The existing release verifier remains independent throughout.
 
-### Unrelated edits and the remaining pointer boundary
+### Earlier pointer-boundary checks and unrelated edits
 
 A disposable Main session reopened the already admitted saved revision without
 re-admission, saved and reread two annotations, then reset the call view while
@@ -224,7 +224,7 @@ The full disposable exercise took 59.45 s including document extraction and
 negative/import controls. See the compact
 [session receipt](validation/definition-unrelated-dependencies-review.json).
 
-The instrument-pointer trace does **not** close A2. The accepted setter at source
+The earlier instrument-pointer trace did **not** close A2. The accepted setter at source
 $57AB0 stores A0 into the current A1 voice's +30 LONG under nominal input roles.
 The later load at $57BB2 lacks a reaching definition for that physical cell and
 its intervening aliases/load epoch. Track-selected and playing-instrument LONGs,
@@ -248,7 +248,7 @@ now invalidates noncanonical local/field must-values across unproved bases;
 canonical cells still use the shared physical footprint. Same-base disjoint and
 adjacent writes retain their exact byte exclusion. Durable add/readback/reset
 controls qualify this **synthetic closed flow**, not a Main entry-cell writer.
-The real seven-node Main load remains unknown under the changed engine. Old Main
+That seven-node Main load remained unknown under the recorded engine. Old Main
 admission/export receipts keep their historical engine binding: no checkpoint
 was resealed, no new full Main admission/export or release gate was performed.
 A context-local entry cell and its intervening effects/load epoch still need
@@ -290,10 +290,41 @@ the same value in one retired instruction, outside the earlier continuous
 profile. Its private unedited checkpoint was saved, not freshly restore-tested.
 
 The game evidence gap is closed **for that observed context**, not for all
-invocations. The provider/writer gap remains: there is no admitted, context-bound
-entry-cell/value definition with all other memory unknown. This run did not add
-an A2 seed, save a Main entry-memory transform or claim its withdrawal. The next
-cut must use the ordinary storage transfer and preserve source/root/header,
-physical-alias, epoch and stale-context invalidation. Runtime preparation took
-approximately 756 s and the runtime receipt interval 74 s; these legacy runner
-costs are separate from ordinary current-definition browsing and annotation.
+invocations. Runtime preparation took approximately 756 s and the runtime receipt
+interval 74 s; these legacy runner costs are separate from ordinary browsing.
+The original receipt stays private and is reused rather than replayed.
+
+### Explicit observed entry cells (review only)
+
+`definition_entry_cells.define` authors a portable accepted **point/context**
+definition: entry source offset, one exact existing record root, exact scalar
+LONG field cells, named owned pointee headers and explicit evidence identifiers.
+Its evidence hashes identify the author's independently admitted observation;
+the helper is **not** a runtime receipt validator and does not convert a hash
+into a proof. It persists no capture, original payload, raw state or private
+path. The input, engine, mapping, record fields and owned source rows remain
+bound. Comments are not semantic dependencies.
+
+Pass that definition as `entry_context` alongside `from_call` to the existing
+`set_routine_source_inputs` writer/client. The provider imports those cells into
+ordinary sparse memory with all other memory, stack and platform state unknown.
+The ordinary LONG load derives the pointee register; no A2 seed or global
+`pointer_struct` is added. The producer admits only an immutable root and
+bounded BYTE/WORD writes through it before the selected direct call. Partial
+overlap kills the cell; disjoint writes preserve it. Unproved explicit writes,
+root changes, auto-update or unknown calls require the wider path. Ordinary
+implicit stack writes discard sparse memory; they never prove preservation.
+Only nominal roles enter the bounded callee, not its memory contents or return
+effects. This is a source interpretation for the explicit context, not a proof
+of every call, interrupt exclusion, whole-bank lifetime or audible behavior.
+
+Use the same definition with `enabled=False` to withdraw its observed cells.
+The next ordinary transfer then removes unsupported operand bindings. Reset is
+different: it restores the legacy accepted source/precondition baseline. Relevant
+changed owner/type/source/bank bindings refuse as stale; they are not silently
+re-admitted. Unrelated annotations compose, and stale concurrent saves refuse
+without losing them. Bounded views expose the context identity and whether it
+is enabled, so a named operand cannot silently masquerade as a global proof.
+See [the writer qualification](validation/definition-observed-entry-cell-writer-review.json)
+for the real Main result and its limits; the earlier unknown-A2 receipts remain
+historical results under their recorded inputs and engines.

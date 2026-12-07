@@ -841,11 +841,20 @@ typedef struct M68kRoutineRegisterInput {
   uint32_t source_section, source_offset;
   int8_t alias_of; /* -1: independent unknown relation; otherwise earlier A0-A6. */
 } M68kRoutineRegisterInput;
+/* Named current-context cell facts, not a memory image or global pointer
+ * declaration. Coordinates require one unique source/runtime mapping. */
+typedef struct M68kRoutineCellInput {
+  uint32_t source_section, source_offset;
+  uint32_t target_section, target_offset;
+  const char *struct_name;
+} M68kRoutineCellInput;
 typedef struct M68kRoutineInputDefinition {
   const char *identity; /* Immutable definition identity, supplied by owner. */
   const M68kRoutineRegisterInput *registers;
   size_t register_count;
   uint8_t memory_unknown, stack_unknown, platform_unknown;
+  const M68kRoutineCellInput *cells;
+  size_t cell_count; /* All other memory remains unknown. */
 } M68kRoutineInputDefinition;
 typedef enum M68kRoutineDependencyKind {
   M68K_ROUTINE_INPUT=1, M68K_ROUTINE_SOURCE_TYPE, M68K_ROUTINE_FIELD,
@@ -886,6 +895,9 @@ typedef struct M68kRoutineSolveReport {
 int m68k_render_routine_source_definitions(const uint8_t *,uint32_t,
   const M68kAcceptedInstructionDefinition *,size_t,const M68kAnalysisPolicy *,uint32_t,uint32_t,
   const M68kRoutineRegisterInput *,size_t,const M68kRoutineRegisterInput *,size_t,char **);
+int m68k_render_call_source_context(const uint8_t *,uint32_t,
+  const M68kAcceptedInstructionDefinition *,size_t,const M68kAnalysisPolicy *,uint32_t,uint32_t,
+  const M68kRoutineInputDefinition *,uint32_t,char **);
 int m68k_render_call_source_inputs(const uint8_t *,uint32_t,
   const M68kAcceptedInstructionDefinition *,size_t,const M68kAnalysisPolicy *,uint32_t,uint32_t,
   const M68kRoutineRegisterInput *,size_t,char **);

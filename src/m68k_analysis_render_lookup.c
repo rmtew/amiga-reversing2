@@ -5235,7 +5235,7 @@ static void classify_unresolved_typed_access(uint16_t root_struct_id, int16_t di
 
 static int typed_value_for_memory_read_operand(const M68kRenderLookup *lookup, const M68kRenderTypedState *state,
     const M68kRenderPlatformState *platform_state, size_t current_section_index, const M68kOperandIR *operand,
-    uint8_t access_kind, M68kRenderTypedStoredValue *out_value, M68kRenderTypedStorageOrigin *out_origin) {
+    uint8_t access_kind, uint8_t width, M68kRenderTypedStoredValue *out_value, M68kRenderTypedStorageOrigin *out_origin) {
   uint8_t base_reg = 0U, storage_kind = 0U;
   int16_t base_displacement = 0, stack_displacement = 0;
   size_t storage_section = (size_t)-1;
@@ -5313,6 +5313,22 @@ static int typed_value_for_memory_read_operand(const M68kRenderLookup *lookup, c
     if (!typed_storage_key_for_lookup_memory_operand(lookup, state, platform_state, current_section_index, operand,
         access_kind, &storage_kind, &storage_section, &storage_displacement, &storage_address)) {
       return 0;
+    }
+    /* A concrete record root and an absolute entry cell denote the same
+     * LONG. Read only local must-state here, never another global writer.
+     * Partial reads cannot transport a complete pointer interpretation. */
+    if (storage_kind == M68K_RENDER_TYPED_STORAGE_BASE_SLOT && width == 4U) {
+      M68kRenderTypedMemoryBaseValue effective; uint32_t runtime;
+      if (operand_is_address_memory_local(operand, &base_reg, &base_displacement) && base_reg < 8U &&
+          typed_memory_base_with_displacement(&state->memory_base_regs[base_reg], base_displacement, &effective) &&
+          lookup_source_unique_runtime_span(lookup, effective.section_index, effective.offset, 4U, &runtime)) {
+        const M68kRenderTypedBaseSlot *cell = typed_state_cell_for_storage(state, lookup,
+          M68K_RENDER_TYPED_STORAGE_ABSOLUTE, effective.section_index, 0, runtime);
+        if (cell) {
+          value = &cell->value; storage_kind = M68K_RENDER_TYPED_STORAGE_ABSOLUTE;
+          storage_section = effective.section_index; storage_displacement = 0; storage_address = runtime;
+        }
+      }
     }
     if (storage_kind == M68K_RENDER_TYPED_STORAGE_ABSOLUTE || storage_kind == M68K_RENDER_TYPED_STORAGE_APP_SLOT) {
       const M68kRenderTypedBaseSlot *cell = typed_state_cell_for_storage(state, lookup,
@@ -7127,7 +7143,7 @@ static int render_lookup_record_typed_storage_store(M68kRenderLookup *lookup, M6
   if (!typed_stored_value_has_useful_info(&value) &&
       metadata->operand_access_kinds[source_index] == M68K_SIM_ACCESS_MEMORY_READ) {
     (void)typed_value_for_memory_read_operand(lookup, state, platform_state, section_index, source_operand,
-      metadata->operand_access_kinds[source_index], &value, NULL);
+      metadata->operand_access_kinds[source_index], m68k_sim_operand_width_bytes(instruction, (uint8_t)source_index), &value, NULL);
     if (!typed_stored_value_has_useful_info(&value) && instruction->size_suffix == 'l')
       (void)typed_stored_value_from_field_pointer_read(&value, lookup, state, platform_state, instruction, (uint8_t)source_index, section_index, offset, NULL);
   }
@@ -9360,7 +9376,7 @@ static void typed_state_update_after_instruction(M68kRenderTypedState *state, M6
         move_metadata != NULL &&
         move_metadata->operand_access_kinds[source_index] == M68K_SIM_ACCESS_MEMORY_READ &&
         typed_value_for_memory_read_operand(lookup, state, platform_state, section_index, source_operand,
-          move_metadata->operand_access_kinds[source_index], &stored_value, &source_origin)) {
+          move_metadata->operand_access_kinds[source_index], m68k_sim_operand_width_bytes(instruction, (uint8_t)source_index), &stored_value, &source_origin)) {
       source_output = stored_value.output;
       source_struct_id = stored_value.struct_id;
       source_is_app_address = stored_value.app_address_known;
@@ -12459,7 +12475,8 @@ static int typed_flow_provided_entry(const M68kRenderLookup *lookup,
   M68kRoutineInputDefinition d={0};
   if(in->provide(in->user,(uint32_t)section->section_index,offset,&d)!=1 ||
       !d.identity || !d.identity[0] || d.memory_unknown!=1 || d.stack_unknown!=1 ||
-      d.platform_unknown!=1 || d.register_count>7 || (d.register_count && !d.registers)) {
+      d.platform_unknown!=1 || d.register_count>7 || (d.register_count && !d.registers) ||
+      d.cell_count>16 || (d.cell_count && !d.cells)) {
     in->failed=1;return -1;
   }
   typed_state_clear_all(typed);memset(platform,0,sizeof(*platform));
@@ -12507,6 +12524,31 @@ static int typed_flow_provided_entry(const M68kRenderLookup *lookup,
       }
     }
     seen|=(uint8_t)(1U<<reg);
+  }
+  /* Only these explicitly admitted cells are known in this entry epoch.
+   * Reserve disposable canonical identities, never global writer values.
+   * Ordinary memory reads, overlap invalidation and joins consume the cells. */
+  for(size_t n=0;n<d.cell_count;++n) {
+    const M68kRoutineCellInput *c=&d.cells[n];uint32_t address,target;
+    uint16_t id=c->struct_name ? lookup_policy_struct_id_by_name(lookup->policy,c->struct_name) : AMIGA_OS_STRUCT_ID_NONE;
+    uint32_t bytes=id==AMIGA_OS_STRUCT_ID_NONE ? 0 : lookup_policy_struct_size_by_id(lookup->policy,id);
+    if(!bytes || !lookup_source_unique_runtime_span(lookup,c->source_section,c->source_offset,4,&address) ||
+        !lookup_source_unique_runtime_span(lookup,c->target_section,c->target_offset,bytes,&target)) goto invalid;
+    for(size_t j=0;j<n;++j) if(d.cells[j].source_section==c->source_section &&
+      (uint64_t)d.cells[j].source_offset+4>c->source_offset && (uint64_t)c->source_offset+4>d.cells[j].source_offset) goto invalid;
+    int added=0;
+    M68kRenderLookup *mutable_lookup=(M68kRenderLookup *)lookup;
+    if(!typed_storage_reserve_identity(mutable_lookup,M68K_RENDER_TYPED_STORAGE_ABSOLUTE,c->source_section,0,address,&added)) goto invalid;
+    uint32_t key=typed_memory_storage_id(lookup,M68K_RENDER_TYPED_STORAGE_ABSOLUTE,c->source_section,0,address);
+    M68kRenderTypedStoredValue value;typed_stored_value_clear(&value);
+    value.struct_id=id;value.pointer_value_known=1;value.pointer_value=target;
+    value.pointer_candidate_count=1;value.pointer_candidates[0]=target;
+    value.pointer_target_known=1;value.pointer_target_section_index=c->target_section;value.pointer_target_offset=c->target_offset;
+    value.provenance=typed_provenance_make(M68K_PLATFORM_TYPE_PROVENANCE_POLICY_SEED,section->section_index,offset);
+    typed_stored_value_update_known(&value);typed_state_set_memory_cell(typed,key,&value);
+    if(!key || !typed_state_memory_cell(typed,key)) goto invalid;
+    routine_dependency(lookup,M68K_ROUTINE_INPUT,(uint32_t)section->section_index,offset,c->source_section,c->source_offset,4,
+      id,0,d.identity);
   }
   routine_dependency(lookup,M68K_ROUTINE_INPUT,(uint32_t)section->section_index,offset,0,0,0,0,0,d.identity);
   return 1;

@@ -552,6 +552,7 @@ class CurrentDefinitions:
         end,
         enabled_registers=None,
         from_call=None,
+        entry_context=None,
         expected_revision,
         fault=None,
     ):
@@ -564,6 +565,7 @@ class CurrentDefinitions:
             end=end,
             enabled_registers=enabled_registers,
             from_call=from_call,
+            entry_context=entry_context,
             expected_revision=expected_revision,
             fault=fault,
         )
@@ -838,6 +840,14 @@ class ComponentView(ImmutableDefinitionView):
                         "callee": view["start"],
                         "memory_stack_platform": "unknown",
                     }
+                    entry = view["call_context"].get("entry_cells")
+                    if entry is not None:
+                        result["source_input_view"]["observed_entry"] = {
+                            "identity": entry["identity"],
+                            "context": entry["evidence"]["context"],
+                            "enabled": entry["enabled"],
+                            "scope": "only this accepted entry context; no global pointee or lifetime proof",
+                        }
         if rendered:
             from amiga_reversing.tools.source_definition_records import (
                 render_entry_comment,

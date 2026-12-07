@@ -90,8 +90,8 @@ static int typed_incremental_same_rmw_effect(const M68kRenderLookup *lookup,cons
   if(a->field_slot_count!=b->field_slot_count ||
       memcmp(a->field_slots,b->field_slots,a->field_slot_count*sizeof(*a->field_slots))) return 0;
   M68kRenderTypedStoredValue va,vb;typed_stored_value_clear(&va);typed_stored_value_clear(&vb);
-  int ra=typed_value_for_memory_read_operand(lookup,a,pa,0,&ins->operands[dest],M68K_SIM_ACCESS_MEMORY_READ,&va,NULL);
-  int rb=typed_value_for_memory_read_operand(lookup,b,pb,0,&ins->operands[dest],M68K_SIM_ACCESS_MEMORY_READ,&vb,NULL);
+  int ra=typed_value_for_memory_read_operand(lookup,a,pa,0,&ins->operands[dest],M68K_SIM_ACCESS_MEMORY_READ,m68k_sim_operand_width_bytes(ins,dest),&va,NULL);
+  int rb=typed_value_for_memory_read_operand(lookup,b,pb,0,&ins->operands[dest],M68K_SIM_ACCESS_MEMORY_READ,m68k_sim_operand_width_bytes(ins,dest),&vb,NULL);
   if(why) *why="RMW modeled read value changed";
   if(ra!=rb || (ra && memcmp(&va,&vb,sizeof(va)))) return 0;
   if(why) *why="RMW destructive footprint changed";
@@ -117,7 +117,7 @@ static int typed_effect_side_json(JsonBuilder *j,const M68kRenderLookup *lookup,
   const M68kRenderTypedMemoryBaseValue *base=&s->memory_base_regs[reg];
   const char *name=lookup_policy_struct_name_by_id(lookup->policy,v->struct_id);
   M68kRenderTypedStoredValue read;typed_stored_value_clear(&read);
-  int read_known=typed_value_for_memory_read_operand(lookup,s,p,0,&ins->operands[operand],M68K_SIM_ACCESS_MEMORY_READ,&read,NULL);
+  int read_known=typed_value_for_memory_read_operand(lookup,s,p,0,&ins->operands[operand],M68K_SIM_ACCESS_MEMORY_READ,width,&read,NULL);
   if(json_builder_appendf(j,"{\"base_register\":%u,\"operand_displacement\":%d,\"width\":%u,\"footprint\":{\"kind\":%u,\"width\":%u,\"app_displacement\":%d,\"spans\":[",
       reg,delta,width,effect.kind,effect.width,effect.displacement)) return -1;
   for(uint8_t i=0;i<effect.count;++i) if(json_builder_appendf(j,"%s[%u,%u]",i?",":"",effect.lo[i],effect.hi[i])) return -1;

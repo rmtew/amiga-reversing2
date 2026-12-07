@@ -7109,11 +7109,12 @@ int m68k_render_record_store_definition(const uint8_t *raw,uint32_t size,
 typedef struct RoutineSourceInputs {
   const M68kRoutineRegisterInput *registers;size_t count;uint32_t start;
   const char *identity;JsonBuilder dependencies;
+  const M68kRoutineCellInput *cells;size_t cell_count;
   M68kRoutineDependency exits[7];uint8_t exit_mask;
 } RoutineSourceInputs;
 static int routine_source_inputs(void *user,uint32_t section,uint32_t start,M68kRoutineInputDefinition *out) {
   RoutineSourceInputs *v=user;if(section || start!=v->start) return 0;
-  *out=(M68kRoutineInputDefinition){v->identity,v->registers,v->count,1,1,1};return 1;
+  *out=(M68kRoutineInputDefinition){v->identity,v->registers,v->count,1,1,1,v->cells,v->cell_count};return 1;
 }
 static int routine_source_dependency(void *user,const M68kRoutineDependency *d) {
   RoutineSourceInputs *v=user;JsonBuilder *b=&v->dependencies;
@@ -7296,17 +7297,24 @@ done:
 
 /* A source-context boundary, not a return-effect or global type admission.
  * Decode the accepted producer and direct PC-relative call, stop before that
- * call, and transport only joined nominal roles. Memory/stack/platform inputs
- * stay unknown. The existing routine writer owns callee source reconciliation. */
-int m68k_render_call_source_inputs(const uint8_t *raw,uint32_t size,
+ * call, and transport only joined nominal roles. An explicit context may
+ * supply sparse entry cells; all other domains stay unknown. The existing
+ * routine writer owns callee source reconciliation. */
+static int render_call_source_context(const uint8_t *raw,uint32_t size,
     const M68kAcceptedInstructionDefinition *definitions,size_t count,const M68kAnalysisPolicy *policy,
-    uint32_t start,uint32_t site,const M68kRoutineRegisterInput *registers,size_t register_count,char **out) {
+    uint32_t start,uint32_t site,const M68kRoutineRegisterInput *registers,size_t register_count,
+    const M68kRoutineInputDefinition *entry,uint32_t load_address,char **out) {
   if(!raw || !definitions || count<2 || count>513 || !policy || !out || start>=site || site>=size ||
-      site-start>4096 || !register_count || !routine_source_registers(policy,registers,register_count)) return -1;
+      site-start>4096 || !register_count) return -1;
+  if(!entry && !routine_source_registers(policy,registers,register_count)) return -1;
+  if(entry && (!entry->identity || entry->memory_unknown!=1 || entry->stack_unknown!=1 || entry->platform_unknown!=1 ||
+      load_address>UINT32_MAX-size || entry->cell_count>16 || (entry->cell_count && !entry->cells) ||
+      entry->register_count>7 || !entry->registers)) return -1;
   *out=NULL;int rc=-1;const char *reason="invalid accepted call producer";
   M68kObject object;M68kSection source={0};M68kDecodeIR decode;M68kFactIR facts;
   M68kRenderLookup lookup={0};JsonBuilder result={0};M68kRoutineSolveReport report={0};
   RoutineSourceInputs values={registers,register_count,start,"accepted-call-producer-inputs",{0}};
+  if(entry) {values.identity=entry->identity;values.cells=entry->cells;values.cell_count=entry->cell_count;}
   M68kRoutineInputs inputs={.user=&values,.provide=routine_source_inputs,.record=routine_source_dependency,
     .exit_targets=&site,.exit_target_count=1};
   uint8_t *mask=calloc((size_t)size+1,1),*accepted[]={mask};if(!mask) return -1;
@@ -7327,6 +7335,28 @@ int m68k_render_call_source_inputs(const uint8_t *raw,uint32_t size,
     for(size_t k=0;k<decode.sections[0].candidate_count;++k)
       if(decode.sections[0].candidates[k].offset==cursor) {c=&decode.sections[0].candidates[k];break;}
     if(!c || c->byte_count!=d->source_size) goto done;
+    if(entry && n+1<count) {
+      /* This first context lane imports exact roots, not an arbitrary alias
+       * solver. Root An values are immutable. Writes must be bounded scalar
+       * fields through one of those same roots; unproved/absolute/stack/index
+       * writes take the wider path instead of assuming bus disjointness. */
+      M68kInstructionIR instruction;
+      if(m68k_decode_candidate_to_instruction(c,&instruction)) goto done;
+      for(uint8_t k=0;k<instruction.operand_count && k<4;++k) {
+        uint8_t access=platform_operand_access_kind(&instruction,k),reg;int16_t displacement;
+        if(m68k_sim_operand_ea_update(&instruction,k)!=M68K_SIM_EA_UPDATE_NONE) goto done;
+        if(access==M68K_SIM_ACCESS_REGISTER_WRITE && operand_address_register_index_local(&instruction.operands[k],&reg))
+          for(size_t j=0;j<register_count;++j) if(registers[j].has_source_origin && registers[j].address_register==reg) goto done;
+        if(platform_operand_memory_access(&instruction,k)==M68K_SIM_ACCESS_MEMORY_WRITE) {
+          uint8_t width=m68k_sim_operand_width_bytes(&instruction,k);const M68kRoutineRegisterInput *root=NULL;
+          if(!operand_is_address_memory_local(&instruction.operands[k],&reg,&displacement) || width>2 || !width) goto done;
+          for(size_t j=0;j<register_count;++j) if(registers[j].address_register==reg && registers[j].has_source_origin) root=&registers[j];
+          const M68kAnalysisCustomStruct *record=root ? policy_custom_struct_named(policy,root->struct_name) : NULL;
+          if(!root || root->byte_cursor || root->array_count || root->array_index || displacement<0 ||
+            !record || (uint32_t)displacement+width>record->size) goto done;
+        }
+      }
+    }
     if(n+1==count) {
       M68kInstructionIR instruction;const M68kSimFormMetadata *meta;
       if(cursor!=site || m68k_decode_candidate_to_instruction(c,&instruction) ||
@@ -7337,6 +7367,11 @@ int m68k_render_call_source_inputs(const uint8_t *raw,uint32_t size,
       call=c;
     }
     mask[cursor]=1;cursor+=d->source_size;
+  }
+  if(entry) {
+    M68kFact mapping={0};mapping.kind=M68K_FACT_RUNTIME_ADDRESS_RANGE;mapping.confidence=M68K_FACT_CONFIDENCE_REQUIRED;
+    mapping.size=size;mapping.has_runtime_address=1;mapping.runtime_kind=M68K_FACT_RUNTIME_RANGE_KIND_POLICY;
+    mapping.runtime_address=load_address;if(m68k_fact_ir_append(&facts,&mapping)) goto done;
   }
   uint32_t target=0;size_t targets=0;
   if(!call) goto done;
@@ -7376,6 +7411,19 @@ done:
   free(mask);json_builder_destroy(&result);json_builder_destroy(&values.dependencies);
   m68k_render_lookup_destroy(&lookup);m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);
   return rc;
+}
+
+
+int m68k_render_call_source_inputs(const uint8_t *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,const M68kAnalysisPolicy *policy,
+    uint32_t start,uint32_t site,const M68kRoutineRegisterInput *registers,size_t register_count,char **out) {
+  return render_call_source_context(raw,size,definitions,count,policy,start,site,registers,register_count,NULL,0,out);
+}
+int m68k_render_call_source_context(const uint8_t *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,const M68kAnalysisPolicy *policy,
+    uint32_t start,uint32_t site,const M68kRoutineInputDefinition *entry,uint32_t load_address,char **out) {
+  if(!entry) return -1;
+  return render_call_source_context(raw,size,definitions,count,policy,start,site,entry->registers,entry->register_count,entry,load_address,out);
 }
 
 static int render_asm_include_for_instruction_platform_symbols(M68kRenderIRPreview *preview,

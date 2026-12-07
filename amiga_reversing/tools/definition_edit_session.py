@@ -708,7 +708,11 @@ def main(argv=None):
                     )
                     if set(command) != required and not (
                         operation == "set_routine_source_inputs"
-                        and set(command) == {"start", "end", "from_call"}
+                        and set(command)
+                        in (
+                            {"start", "end", "from_call"},
+                            {"start", "end", "from_call", "entry_context"},
+                        )
                     ):
                         raise ValueError("invalid routine source-input fields")
                     current = getattr(current, operation)(
