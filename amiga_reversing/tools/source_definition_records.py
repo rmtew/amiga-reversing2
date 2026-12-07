@@ -828,6 +828,11 @@ def main():
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--revision-store", type=Path)
     parser.add_argument("--revision")
+    parser.add_argument(
+        "--component-state",
+        action="store_true",
+        help="review-only flat component revision store",
+    )
     parser.add_argument("--original", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--offset", type=lambda v: int(v, 0))
@@ -838,8 +843,11 @@ def main():
             parser.error(
                 "inspect requires explicit revision-store, revision and offset"
             )
-        view = RevisionStore(args.revision_store).open_view(
-            args.original, revision=args.revision
+        store = RevisionStore(args.revision_store)
+        view = (
+            store.open_current(args.original, revision=args.revision).view()
+            if args.component_state
+            else store.open_view(args.original, revision=args.revision)
         )
         opened = time.perf_counter()
         query = view.query(args.offset, expected_revision=args.revision, rendered=True)
@@ -848,7 +856,7 @@ def main():
             "operation": "inspect",
             "revision": view.revision,
             "scope": "immutable_revision_rendered_lookup",
-            "view_profile": view.profile,
+            "view_profile": getattr(view, "profile", {"lazy_components": True}),
             "open_seconds": opened - started,
             "first_query_seconds": query["query_seconds"],
             "warm_query_seconds": warm["query_seconds"],
@@ -862,24 +870,45 @@ def main():
         }
         (args.output / "query.json").write_bytes(dc.canonical(query))
     else:
-        if args.checkpoint is None:
+        if args.component_state and (
+            args.revision_store is None or args.revision is None
+        ):
+            parser.error(
+                "component export requires explicit revision-store and revision"
+            )
+        if not args.component_state and args.checkpoint is None:
             parser.error("export requires checkpoint")
         loaded_at = time.perf_counter()
-        checkpoint_bytes = args.checkpoint.read_bytes()
-        document = json.loads(checkpoint_bytes)
+        current = None
+        if args.component_state:
+            current = RevisionStore(args.revision_store).open_current(
+                args.original, revision=args.revision
+            )
+            document = current.document()
+        else:
+            checkpoint_bytes = args.checkpoint.read_bytes()
+            document = json.loads(checkpoint_bytes)
+            if args.revision is not None and document["revision"] != args.revision:
+                raise ValueError("export revision mismatch")
         parsed_at = time.perf_counter()
-        if args.revision is not None and document["revision"] != args.revision:
-            raise ValueError("export revision mismatch")
         artifact = open_source_artifact(document, args.original)
         try:
             emitting_finished = time.perf_counter()
             package = artifact.source_package_payload()
             packaging_finished = time.perf_counter()
-            if args.checkpoint.read_bytes() != checkpoint_bytes:
+            if current is not None:
+                current.authenticate_objects()
+                reopened = current.store.open_current(
+                    args.original, revision=args.revision
+                )
+                if reopened.manifest != current.manifest:
+                    raise ValueError("component manifest changed during export")
+            elif args.checkpoint.read_bytes() != checkpoint_bytes:
                 raise ValueError("mutable checkpoint changed during export")
             (args.output / "package.json").write_bytes(dc.canonical(package))
             receipt = {
                 "operation": "export",
+                "component_revision": current.revision if current is not None else None,
                 "revision": document["revision"],
                 "scope": "accepted_source_definitions",
                 "checkpoint_load_seconds": parsed_at - loaded_at,

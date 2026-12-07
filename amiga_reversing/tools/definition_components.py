@@ -1,0 +1,405 @@
+"""Review-only, logically flat current definitions behind an atomic manifest.
+
+Objects are named semantic JSON, not native caches. Every manifest enumerates
+its complete current state; no prior manifest or operation replay is required.
+Git owns history. Unreferenced objects/pending files are disposable.
+"""
+
+import copy
+import json
+import os
+import tempfile
+import time
+from collections import defaultdict
+from pathlib import Path
+
+from amiga_reversing.tools import definition_checkpoint as dc
+from amiga_reversing.tools.definition_revisions import (
+    ImmutableDefinitionView,
+    _pin_decoder,
+)
+
+SCHEMA = "restore-current-components-review-v1"
+PAGE = 0x4000
+_CODEC = dc.sha(Path(__file__).read_bytes())
+
+
+def _seal(value):
+    return dc.seal(value)
+
+
+def _authenticate(header, original):
+    if dc.sha(Path(__file__).read_bytes()) != _CODEC:
+        raise ValueError("component implementation changed; restart owner")
+    if any(k.startswith(("AMIGA_REVERSING_", "M68K_")) for k in os.environ):
+        raise ValueError("component state requires default settings")
+    if header["schema"] != dc.SCHEMA:
+        raise ValueError("incompatible current definition schema")
+    raw = Path(original).read_bytes()
+    if {"size": len(raw), "sha256": dc.sha(raw)} != header["input"]:
+        raise ValueError("original input bytes do not match current state")
+    if dc.cb.native_backend_identity(dc.ROOT)["sha256"] != header["backend_sha256"]:
+        raise ValueError("incompatible current state backend")
+    return raw
+
+
+def _fsync_directory(path):
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _put(root, value):
+    raw = dc.canonical(value)
+    digest = dc.sha(raw)
+    directory = root / "objects"
+    directory.mkdir(mode=0o700, exist_ok=True)
+    path = directory / (digest + ".json")
+    if path.exists():
+        if path.read_bytes() != raw:
+            raise ValueError("immutable component was changed")
+    else:
+        fd, temporary = tempfile.mkstemp(prefix=".pending-", dir=directory)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.chmod(temporary, 0o400)
+            os.replace(temporary, path)
+            _fsync_directory(directory)
+        finally:
+            Path(temporary).unlink(missing_ok=True)
+    return {"sha256": digest, "size": len(raw)}
+
+
+def _read(root, descriptor, *, parse=True):
+    digest = descriptor["sha256"]
+    if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+        raise ValueError("invalid component identity")
+    raw = (root / "objects" / (digest + ".json")).read_bytes()
+    if len(raw) != descriptor["size"] or dc.sha(raw) != digest:
+        raise ValueError("component bytes do not match identity")
+    return json.loads(raw) if parse else len(raw)
+
+
+def _partition_key(row, path):
+    if path == ["source_selections"]:
+        return row["section_index"], row["source_offset"]
+    if path[0] == "definitions" and path[1] in (
+        "facts",
+        "spans",
+        "labels",
+        "label_requests",
+    ):
+        return row["section_index"], row["offset"]
+    if (
+        path[0] == "policy"
+        and path[1]
+        in (
+            "entry_comments",
+            "seeded_entities",
+            "seeded_code_labels",
+            "seeded_code_entrypoints",
+        )
+        and type(row.get("addr")) is int
+    ):
+        return row.get("hunk") or 0, row["addr"]
+    return None
+
+
+def _group(root, path, value):
+    if (
+        isinstance(value, list)
+        and value
+        and all(_partition_key(r, path) is not None for r in value)
+    ):
+        pages = defaultdict(list)
+        for ordinal, row in enumerate(value):
+            section, offset = _partition_key(row, path)
+            pages[f"{section:08x}:{offset // PAGE:08x}"].append([ordinal, row])
+        chunks = {}
+        for key, rows in sorted(pages.items()):
+            offsets = [_partition_key(r, path)[1] for _, r in rows]
+            ends = [
+                o + max(1, r.get("source_size", r.get("size", 1)))
+                for o, (_, r) in zip(offsets, rows, strict=True)
+            ]
+            chunks[key] = {**_put(root, rows), "start": min(offsets), "end": max(ends)}
+        return {
+            "path": path,
+            "kind": "paged-list",
+            "count": len(value),
+            "chunks": chunks,
+        }
+    return {"path": path, "kind": "value", "object": _put(root, value)}
+
+
+def _publish(store, manifest, *, fault=None):
+    """Referenced objects are durable before manifest, and manifest before HEAD."""
+    manifest = _seal(manifest)
+    raw = dc.canonical(manifest)
+    path = store.path(manifest["revision"])
+    if path.exists():
+        if path.read_bytes() != raw:
+            raise ValueError("immutable manifest was changed")
+    else:
+        fd, temp = tempfile.mkstemp(prefix=".manifest-pending-", dir=store.root)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.chmod(temp, 0o400)
+            os.replace(temp, path)
+            _fsync_directory(store.root)
+        finally:
+            Path(temp).unlink(missing_ok=True)
+    if fault:
+        fault("manifest_durable")
+    fd, temp = tempfile.mkstemp(prefix=".head-pending-", dir=store.root)
+    try:
+        with os.fdopen(fd, "w") as stream:
+            stream.write(manifest["revision"] + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        if fault:
+            fault("head_pending_durable")
+        os.replace(temp, store.root / "HEAD")
+        _fsync_directory(store.root)
+        if fault:
+            fault("head_published")
+    finally:
+        Path(temp).unlink(missing_ok=True)
+    return manifest
+
+
+def import_current(store, document, original, *, expected_parent):
+    """One-time migration from a validated materialized checkpoint, no replay."""
+    dc.validate(document, original)
+    if document.get("source_definition_admission_sha256") != dc.sha(
+        dc.canonical(
+            {
+                k: document[k]
+                for k in ("source_globals", "source_selections", "source_presentation")
+            }
+        )
+    ):
+        raise ValueError("source definition admission mismatch")
+    with store._lock(exclusive=True):
+        if store._head_unlocked() != expected_parent:
+            raise ValueError("stale component writer base")
+        groups = {}
+        header = {
+            k: v
+            for k, v in document.items()
+            if k
+            not in (
+                "revision",
+                "admission_policy_sha256",
+                "source_definition_admission_sha256",
+                "policy",
+                "definitions",
+                "source_globals",
+                "source_selections",
+                "source_presentation",
+            )
+        }
+        for name in ("policy", "definitions", "source_globals"):
+            for field, value in document[name].items():
+                groups[name + "/" + field] = _group(store.root, [name, field], value)
+        for name in ("source_selections", "source_presentation"):
+            groups[name] = _group(store.root, [name], document[name])
+        manifest = _publish(
+            store, {"schema": SCHEMA, "header": header, "groups": groups}
+        )
+    return CurrentDefinitions(store, manifest, original)
+
+
+class CurrentDefinitions:
+    def __init__(self, store, manifest, original):
+        if manifest.get("schema") != SCHEMA or manifest != _seal(manifest):
+            raise ValueError("incompatible or modified component manifest")
+        self.store, self.manifest, self.original = store, manifest, Path(original)
+        self.revision = manifest["revision"]
+        self.raw = _authenticate(manifest["header"], original)
+        self._loaded = {}
+
+    @classmethod
+    def open(cls, store, original, *, revision):
+        manifest = json.loads(store.path(revision).read_bytes())
+        if manifest.get("revision") != revision:
+            raise ValueError("manifest disagrees with requested revision")
+        return cls(store, manifest, original)
+
+    def _chunk(self, key, descriptor):
+        identity = descriptor["sha256"]
+        if identity not in self._loaded:
+            self._loaded[identity] = _read(self.store.root, descriptor)
+        return self._loaded[identity]
+
+    def value(self, name):
+        group = self.manifest["groups"][name]
+        if group["kind"] == "value":
+            return copy.deepcopy(self._chunk(name, group["object"]))
+        rows = [r for d in group["chunks"].values() for r in self._chunk(name, d)]
+        rows.sort(key=lambda r: r[0])
+        if [r[0] for r in rows] != list(range(group["count"])):
+            raise ValueError("component row ordinals are incomplete or duplicated")
+        return [copy.deepcopy(r[1]) for r in rows]
+
+    def authenticate_objects(self):
+        total = 0
+        for group in self.manifest["groups"].values():
+            refs = (
+                [group["object"]]
+                if group["kind"] == "value"
+                else group["chunks"].values()
+            )
+            for descriptor in refs:
+                total += _read(self.store.root, descriptor, parse=False)
+        return total
+
+    def document(self):
+        """Full materialization is explicit, for export/wider analysis only."""
+        self.authenticate_objects()
+        document = copy.deepcopy(self.manifest["header"])
+        for name, group in self.manifest["groups"].items():
+            target = document
+            for part in group["path"][:-1]:
+                target = target.setdefault(part, {})
+            target[group["path"][-1]] = self.value(name)
+        document["admission_policy_sha256"] = dc.sha(dc.canonical(document["policy"]))
+        document["source_definition_admission_sha256"] = dc.sha(
+            dc.canonical(
+                {
+                    k: document[k]
+                    for k in (
+                        "source_globals",
+                        "source_selections",
+                        "source_presentation",
+                    )
+                }
+            )
+        )
+        return dc.seal(document)
+
+    def replace_comment(self, *, offset, text, expected_revision, fault=None):
+        """Durable lexical commit: one small object + complete atomic manifest."""
+        if expected_revision != self.revision:
+            raise ValueError("stale component writer base")
+        dc.cb.validate_entry_comments_with_c_backend((text,), project_root=dc.ROOT)
+        if not text:
+            raise ValueError("comment deletion requires wider admission")
+        with self.store._lock(exclusive=True):
+            if self.store._head_unlocked() != expected_revision:
+                raise ValueError("stale component writer base")
+            current = json.loads(self.store.path(self.revision).read_bytes())
+            if current != self.manifest:
+                raise ValueError("immutable manifest was changed")
+            _authenticate(self.manifest["header"], self.original)
+            authenticated_bytes = self.authenticate_objects()
+            group = self.manifest["groups"]["policy/entry_comments"]
+            key = f"{0:08x}:{offset // PAGE:08x}"
+            if group["kind"] != "paged-list" or key not in group["chunks"]:
+                raise ValueError("existing comment not found")
+            rows = _read(self.store.root, group["chunks"][key])
+            matches = [
+                r
+                for _, r in rows
+                if r.get("addr") == offset and r.get("hunk", 0) in (None, 0)
+            ]
+            if len(matches) != 1 or not matches[0].get("comment"):
+                raise ValueError("existing comment is absent or ambiguous")
+            matches[0]["comment"] = text
+            descriptor = _put(self.store.root, rows)
+            manifest = {**self.manifest, "groups": dict(self.manifest["groups"])}
+            changed_group = {**group, "chunks": dict(group["chunks"])}
+            changed_group["chunks"][key] = {**group["chunks"][key], **descriptor}
+            manifest["groups"]["policy/entry_comments"] = changed_group
+            if fault:
+                fault("objects_durable")
+            manifest = _publish(self.store, manifest, fault=fault)
+        result = CurrentDefinitions(self.store, manifest, self.original)
+        result.commit_profile = {
+            "authenticated_component_bytes": authenticated_bytes,
+            "changed_object_bytes": descriptor["size"],
+            "manifest_bytes": len(dc.canonical(manifest)),
+            "whole_document_materialized": False,
+            "semantic_analysis_runs": 0,
+        }
+        return result
+
+    def view(self):
+        return ComponentView(self)
+
+
+class ComponentView(ImmutableDefinitionView):
+    def __init__(self, current):
+        self.current = current
+        self.revision = current.revision
+        self._raw = current.raw
+        self._document = {**current.manifest["header"], "revision": self.revision}
+        self.decoder_identity = self._document["backend_sha256"]
+        self._pinned_decoder, self._decoder_fd = _pin_decoder(self.decoder_identity)
+        self.input_identity = dict(self._document["input"])
+        self._closed = False
+        self._source_scopes = None
+
+    def query(self, offset, *, expected_revision, rendered=False):
+        started = time.perf_counter()
+        self._fresh(expected_revision)
+        if type(offset) is not int or not 0 <= offset < len(self._raw):
+            raise ValueError("source offset outside authenticated member")
+        group = self.current.manifest["groups"]["source_selections"]
+        if group["kind"] != "paged-list":
+            raise ValueError("source selection group has no address partition")
+        units = [
+            row
+            for d in group["chunks"].values()
+            if d["start"] <= offset < d["end"]
+            for _, row in self.current._chunk("source_selections", d)
+        ]
+        self._source_units = {u["source_offset"]: u for u in units}
+        self._spans = [
+            {
+                "section_index": u["section_index"],
+                "offset": u["source_offset"],
+                "size": u["source_size"],
+            }
+            for u in units
+            if u["kind"] == "instruction"
+        ]
+        self._spans.sort(key=lambda r: r["offset"])
+        self._starts = [r["offset"] for r in self._spans]
+        self._facts = defaultdict(list)
+        self._incoming = defaultdict(list)
+        self._labels = defaultdict(list)
+        self._label_requests = defaultdict(list)
+        self._seeds = defaultdict(list)
+        if self._source_scopes is None:
+            labels = self.current.value("source_globals/labels")
+            self._source_scopes = []
+            for label in sorted(labels, key=lambda r: r.get("source_offset", 0)):
+                name = label.get("name", "")
+                if name and not name.startswith(".") and "\\" not in name:
+                    self._source_scopes.append(
+                        (label.get("source_offset", 0), name[:63])
+                    )
+        result = super().query(
+            offset, expected_revision=expected_revision, rendered=rendered
+        )
+        result.update(
+            schema=SCHEMA,
+            scope="component_revision_rendered_lookup",
+            facts_loaded=False,
+            unavailable=[
+                "unloaded facts/inbound indexes",
+                "native edit catalog contexts",
+                "full listing line number",
+            ],
+        )
+        result["query_seconds"] = time.perf_counter() - started
+        return result

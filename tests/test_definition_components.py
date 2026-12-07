@@ -1,0 +1,233 @@
+"""Review-only flat current-state components: no replay and atomic HEAD."""
+
+import os
+
+import pytest
+
+from amiga_reversing.tools import definition_checkpoint as dc
+from amiga_reversing.tools import definition_components as cp
+from amiga_reversing.tools.definition_revisions import RevisionStore
+from amiga_reversing.tools.definition_storage_edit import replace_existing_entry_comment
+
+
+@pytest.fixture
+def current(tmp_path):
+    original = tmp_path / "input.bin"
+    original.write_bytes(bytes.fromhex("203c000000014e75"))
+    document, artifact, _ = dc.migrate(
+        original,
+        {"entry_comments": [{"addr": 0, "hunk": 0, "comment": "old text"}]},
+        member="fixture",
+        source_revision="synthetic",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    artifact.close()
+    store = RevisionStore(tmp_path / "current")
+    return (
+        original,
+        document,
+        store.import_current(document, original, expected_parent=None),
+    )
+
+
+def test_lossless_current_state_and_lexical_inverse(current, monkeypatch):
+    original, document, state = current
+    assert state.document() == document
+    expected = replace_existing_entry_comment(
+        document,
+        original,
+        offset=0,
+        text="new text",
+        expected_revision=document["revision"],
+    )
+    # Commit must not materialize the document or call the legacy seal on it.
+    monkeypatch.setattr(state, "document", lambda: pytest.fail("whole document copied"))
+    changed = state.replace_comment(
+        offset=0, text="new text", expected_revision=state.revision
+    )
+    assert changed.document() == expected
+    assert changed.commit_profile["whole_document_materialized"] is False
+    removed = changed.replace_comment(
+        offset=0, text="old text", expected_revision=changed.revision
+    )
+    assert removed.revision == state.revision
+    assert removed.document() == document
+    with pytest.raises(ValueError, match="stale"):
+        changed.replace_comment(
+            offset=0, text="stale", expected_revision=changed.revision
+        )
+
+
+def test_wrong_input_and_tampered_unused_component_refuse(current):
+    original, _, state = current
+    original.write_bytes(bytes.fromhex("203c000000024e75"))
+    with pytest.raises(ValueError, match="original input"):
+        state.store.open_current(original, revision=state.revision)
+    original.write_bytes(bytes.fromhex("203c000000014e75"))
+    descriptor = state.manifest["groups"]["source_presentation"]["object"]
+    path = state.store.root / "objects" / (descriptor["sha256"] + ".json")
+    path.chmod(0o600)
+    path.write_text("{}")
+    with pytest.raises(ValueError, match="component bytes"):
+        state.replace_comment(offset=0, text="new", expected_revision=state.revision)
+    assert state.store.resolve_head() == state.revision
+
+
+@pytest.mark.parametrize(
+    "stage",
+    ["objects_durable", "manifest_durable", "head_pending_durable", "head_published"],
+)
+def test_process_crash_leaves_complete_old_or_new_state(current, stage):
+    original, document, state = current
+    pid = os.fork()
+    if pid == 0:
+
+        def crash(at):
+            if at == stage:
+                os._exit(73)
+
+        state.replace_comment(
+            offset=0, text="new text", expected_revision=state.revision, fault=crash
+        )
+        os._exit(1)
+    _, status = os.waitpid(pid, 0)
+    assert os.waitstatus_to_exitcode(status) == 73
+    head = state.store.resolve_head()
+    reopened = state.store.open_current(original, revision=head)
+    actual = reopened.document()
+    if stage == "head_published":
+        assert head != state.revision
+        assert actual["policy"]["entry_comments"][0]["comment"] == "new text"
+    else:
+        assert head == state.revision
+        assert actual == document
+    # No older manifest or unreferenced pending file is needed for reopen.
+    for path in state.store.root.glob("*.json"):
+        if path != state.store.path(head):
+            path.unlink()
+    assert state.store.open_current(original, revision=head).document() == actual
+
+
+def test_lazy_rendered_lookup_has_explicit_unloaded_evidence(current):
+    original, _, state = current
+    reopened = state.store.open_current(original, revision=state.revision)
+    view = reopened.view()
+    result = view.query(0, expected_revision=state.revision, rendered=True)
+    assert result["facts_loaded"] is False
+    assert result["scope"] == "component_revision_rendered_lookup"
+    assert len(reopened._loaded) < len(reopened.manifest["groups"])
+    with pytest.raises(ValueError, match="revision"):
+        view.query(0, expected_revision="0" * 64)
+
+
+def test_schema_backend_and_manifest_changes_refuse(current):
+    import copy
+
+    original, _, state = current
+    for field, value in (("schema", "future"), ("backend_sha256", "0" * 64)):
+        manifest = copy.deepcopy(state.manifest)
+        manifest["header"][field] = value
+        with pytest.raises(ValueError, match="schema|backend"):
+            cp.CurrentDefinitions(state.store, dc.seal(manifest), original)
+    manifest = copy.deepcopy(state.manifest)
+    manifest["groups"].pop("source_presentation")
+    with pytest.raises(ValueError, match="modified"):
+        cp.CurrentDefinitions(state.store, manifest, original)
+
+
+def test_comment_export_matches_clean_emitter(current):
+    from amiga_reversing.tools import source_definition_records as sr
+
+    original, document, state = current
+    changed = state.replace_comment(
+        offset=0, text="new text", expected_revision=state.revision
+    )
+    expected = replace_existing_entry_comment(
+        document,
+        original,
+        offset=0,
+        text="new text",
+        expected_revision=document["revision"],
+    )
+    with_artifacts = []
+    try:
+        for doc in (changed.document(), expected):
+            with_artifacts.append(sr.open_source_artifact(doc, original))
+        assert (
+            with_artifacts[0].source_package_payload()
+            == with_artifacts[1].source_package_payload()
+        )
+        assert "new text" in with_artifacts[0].source_package_payload()["source_text"]
+    finally:
+        for artifact in with_artifacts:
+            artifact.close()
+
+
+def test_component_export_fresh_process(current, tmp_path):
+    import json
+    import subprocess
+    import sys
+
+    original, document, state = current
+    output = tmp_path / "export"
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "amiga_reversing.tools.source_definition_records",
+            "export",
+            "--component-state",
+            "--revision-store",
+            str(state.store.root),
+            "--revision",
+            state.revision,
+            "--original",
+            str(original),
+            "--output",
+            str(output),
+        ],
+        cwd=dc.ROOT,
+        check=True,
+        capture_output=True,
+    )
+    receipt = json.loads((output / "receipt.json").read_bytes())
+    assert receipt["component_revision"] == state.revision
+    assert receipt["revision"] == document["revision"]
+    assert receipt["disk_verified"] is False
+    assert receipt["profile"]["semantic_analysis_runs"] == 0
+
+
+def test_optional_measurement_entry_point(current, tmp_path):
+    import json
+    import subprocess
+    import sys
+
+    original, document, _ = current
+    checkpoint = tmp_path / "input-definitions.json"
+    checkpoint.write_bytes(dc.canonical(document))
+    output = tmp_path / "measure"
+    subprocess.run(
+        [
+            sys.executable,
+            "tests/fixtures/definition_component_measure.py",
+            "--checkpoint",
+            str(checkpoint),
+            "--original",
+            str(original),
+            "--output",
+            str(output),
+            "--comment-offset",
+            "0",
+            "--query-offset",
+            "0",
+        ],
+        cwd=dc.ROOT,
+        check=True,
+        capture_output=True,
+    )
+    receipt = json.loads((output / "measurement.json").read_bytes())
+    assert receipt["inverse_revision_and_materialized_definitions_exact"]
+    assert len(receipt["runs"]) == 3
+    assert all(not r["whole_document_materialized"] for r in receipt["runs"])
