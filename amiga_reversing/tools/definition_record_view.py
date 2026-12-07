@@ -16,6 +16,7 @@ from pathlib import Path
 from amiga_reversing.disasm.app_access_audit import _decode_retained_instruction
 from amiga_reversing.tools import definition_checkpoint as dc
 from amiga_reversing.tools import definition_components as cc
+from amiga_reversing.tools import definition_expression_ownership as eo
 from amiga_reversing.tools import definition_record_dependencies as rd
 from amiga_reversing.tools import source_definition_records as sr
 from amiga_reversing.tools.definition_edit_session import _owner_preflight
@@ -324,11 +325,8 @@ def save(
     current._fresh_export_subject(current.original)
     current.authenticate_objects()
     authenticated = time.perf_counter()
-    views = (
-        copy.deepcopy(current.value(GROUP))
-        if GROUP in current.manifest["groups"]
-        else []
-    )
+    expression_owners = eo.Transaction(current)
+    views = expression_owners.view_groups[GROUP]
     matches = [v for v in views if v["producer"] == producer]
     if remove:
         if len(matches) != 1:
@@ -353,37 +351,19 @@ def save(
         views.append(view)
         views.sort(key=lambda v: v["producer"])
     derived = time.perf_counter()
-    expressions = copy.deepcopy(current.value("source_globals/expressions"))
+    expression_owner = eo.owner_id("record", producer, view["end"])
     if remove:
-        for expr in view["expressions"]:
-            if [
-                e
-                for e in expressions
-                if e.get("kind") == 1
-                and e.get("source_offset") == expr["source_offset"]
-                and e.get("operand_index") == expr["operand_index"]
-            ] != [expr]:
-                raise ValueError("stale or ambiguous dependent expression")
-            expressions.remove(expr)
+        expression_owners.release(expression_owner)
     else:
-        for expr in view["expressions"]:
-            if any(
-                e.get("kind") == 1
-                and e.get("source_offset") == expr["source_offset"]
-                and e.get("operand_index") == 1
-                for e in expressions
-            ):
-                raise ValueError("competing operand expression")
-            at = next(
-                (
-                    n
-                    for n, e in enumerate(expressions)
-                    if e.get("kind") == 1
-                    and e.get("source_offset", -1) > expr["source_offset"]
-                ),
-                len(expressions),
-            )
-            expressions.insert(at, expr)
+        expression_owners.replace(
+            expression_owner,
+            producer,
+            view["end"],
+            [eo.key(row) for row in view["expressions"]],
+            view["expressions"],
+            absent=True,
+        )
+        view["expression_owner"] = expression_owner
     pages = copy.deepcopy(_pages(current, "source_selections", producer, view["end"]))
     group = current.manifest["groups"]["source_selections"]
     all_rows = (
@@ -420,13 +400,7 @@ def save(
                 changed["chunks"][page].update(cc._put(current.store.root, rows))
         else:
             changed["object"] = cc._put(current.store.root, pages[0][1])
-        manifest["groups"]["source_globals/expressions"] = cc._group(
-            current.store.root, ["source_globals", "expressions"], expressions
-        )
-        if views:
-            manifest["groups"][GROUP] = cc._group(current.store.root, [GROUP], views)
-        else:
-            manifest["groups"].pop(GROUP, None)
+        expression_owners.write(current, manifest)
         manifest = cc._publish(current.store, manifest, fault=fault)
     released = time.perf_counter()
     result = cc.CurrentDefinitions(current.store, manifest, current.original)

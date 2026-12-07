@@ -398,3 +398,99 @@ def test_split_worker_job_status_pinned_read_and_explicit_refresh(leaf):
         p.stdin.close()
         p.wait(timeout=10)
         assert p.returncode == 0, p.stderr.read()
+
+
+def test_record_and_routine_share_cells_without_undo_order(leaf, tmp_path):
+    from amiga_reversing.tools import definition_routine_inputs as ri
+
+    original = tmp_path / "mixed.bin"
+    start = len(leaf.raw)
+    original.write_bytes(leaf.raw + bytes.fromhex("302b00026708d16b0004446b00064e75"))
+    policy = leaf.document()["policy"]
+    policy["custom_structs"].append(
+        {
+            "name": "Receiver",
+            "size": 8,
+            "fields": [
+                {"name": n, "offset": o, "size": 2, "type": "word"}
+                for n, o in (("phase", 2), ("amount", 4), ("step", 6))
+            ],
+        }
+    )
+    policy["entry_register_seeds"] = [
+        {
+            "entry_offset": start,
+            "kind": "struct_ptr",
+            "register": "A3",
+            "struct_name": "Receiver",
+            "note": "independent receiver",
+        }
+    ]
+    policy["seeded_code_entrypoints"] = [{"addr": start, "hunk": 0}]
+    doc, artifact, _ = dc.migrate(
+        original,
+        policy,
+        member="mixed",
+        source_revision="fixture",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    artifact.close()
+    combined = []
+    for record_first in (True, False):
+        for record_reset_first in (True, False):
+            store = RevisionStore(
+                tmp_path / f"mixed-{record_first}-{record_reset_first}"
+            )
+            baseline = store.import_current(doc, original, expected_parent=None)
+            current = baseline
+            for kind in (
+                ("record", "routine") if record_first else ("routine", "record")
+            ):
+                if kind == "record":
+                    current = bind(current)
+                else:
+                    current = current.set_routine_source_inputs(
+                        start=start,
+                        end=start + 16,
+                        enabled_registers=[],
+                        expected_revision=current.revision,
+                    )
+            combined.append(current.revision)
+            current = store.open_current(original, revision=current.revision)
+            for kind in (
+                ("record", "routine") if record_reset_first else ("routine", "record")
+            ):
+                if kind == "record":
+                    current = current.remove_record_view(
+                        producer=0, expected_revision=current.revision
+                    )
+                else:
+                    current = current.reset_routine_source_inputs(
+                        start=start, expected_revision=current.revision
+                    )
+            assert current.revision == baseline.revision
+            assert ri.GROUP not in current.manifest["groups"]
+    assert len(set(combined)) == 1
+
+
+def test_legacy_record_transform_adopts_shared_ownership(leaf, tmp_path, monkeypatch):
+    from amiga_reversing.tools import definition_expression_ownership as eo
+
+    document = bind(leaf).document()
+    document.pop(eo.GROUP)
+    del document[rv.GROUP][0]["expression_owner"]
+    current = RevisionStore(tmp_path / "legacy-record").import_current(
+        dc.seal(document), leaf.original, expected_parent=None
+    )
+    monkeypatch.setattr(dc, "migrate", lambda *a, **k: pytest.fail("readmission"))
+    monkeypatch.setattr(
+        dc, "open_artifact", lambda *a, **k: pytest.fail("whole analysis")
+    )
+    assert (
+        current.remove_record_view(
+            producer=0, expected_revision=current.revision
+        ).revision
+        == leaf.revision
+    )

@@ -13,6 +13,7 @@ from pathlib import Path
 
 from amiga_reversing.tools import definition_checkpoint as dc
 from amiga_reversing.tools import definition_components as cc
+from amiga_reversing.tools import definition_expression_ownership as eo
 from amiga_reversing.tools import definition_record_view as rv
 from amiga_reversing.tools import source_definition_records as sr
 from amiga_reversing.tools.definition_revisions import _pin_decoder
@@ -236,7 +237,8 @@ def save(
         raise ValueError("invalid routine input entry")
     current._fresh_export_subject(current.original)
     current.authenticate_objects()
-    views = current.value(GROUP) if GROUP in current.manifest["groups"] else []
+    expression_owners = eo.Transaction(current)
+    views = expression_owners.view_groups[GROUP]
     matches = [v for v in views if v["start"] == start]
     if len(matches) > 1:
         raise ValueError("ambiguous routine input owner")
@@ -301,48 +303,14 @@ def save(
         ):
             raise ValueError("native routine ownership changed")
         row["instruction_definition"] = result["instruction_definition"]
-    accepted_expressions = current.value("source_globals/expressions")
-    expressions = list(accepted_expressions)
+    locations = [(1, 0, own["offset"], own["operand_index"]) for own in owned]
+    base_expressions = expression_owners.rows(locations)
+    base_by_key = {eo.key(row): row for row in base_expressions}
     current_expressions = []
-    for own in owned:
-        matches = [
-            e
-            for e in expressions
-            if e.get("kind") == 1
-            and e.get("source_offset", 0) == own["offset"]
-            and e.get("operand_index", 0) == own["operand_index"]
-        ]
-        # Existing branch/other-operand references are independent and retained.
-        expected = next(
-            (
-                e
-                for e in (previous["current_expressions"] if previous else matches)
-                if e.get("source_offset", 0) == own["offset"]
-                and e.get("operand_index", 0) == own["operand_index"]
-            ),
-            None,
-        )
-        if matches != ([] if expected is None else [expected]):
-            raise ValueError("changed or ambiguous routine operand expression")
-        if expected is not None:
-            if expected.get("expression") != own["expression"]:
-                raise ValueError("competing routine expression")
-            expressions.remove(expected)
-    base_expressions = (
-        previous["base_expressions"]
-        if previous
-        else [
-            e
-            for e in accepted_expressions
-            if any(
-                e.get("kind") == 1
-                and e.get("source_offset", 0) == o["offset"]
-                and e.get("operand_index", 0) == o["operand_index"]
-                for o in owned
-            )
-        ]
-    )
-    for own in owned:
+    for own, location in zip(owned, locations, strict=True):
+        expression = base_by_key[location]
+        if expression.get("expression") != own["expression"]:
+            raise ValueError("competing routine expression")
         row = next(u for u in replacements if u["source_offset"] == own["offset"])
         ref = row["instruction_definition"]["encoding_operands"][own["operand_index"]][
             "symbol_ref"
@@ -350,46 +318,14 @@ def save(
         if ref.get("has_name"):
             if ref["name"] != own["expression"]:
                 raise ValueError("unexpected native routine expression")
-            expression = next(
-                e
-                for e in base_expressions
-                if e.get("source_offset", 0) == own["offset"]
-                and e.get("operand_index", 0) == own["operand_index"]
-            )
             current_expressions.append(expression)
-    # Keep only the ten/small owned expression positions, not a second copy
-    # of the global table. Unrelated expression changes require re-admission.
-    if previous:
-        if (
-            dc.sha(dc.canonical(accepted_expressions))
-            != previous["current_expression_identity"]
-        ):
-            raise ValueError(
-                "changed expression table requires undoing later source views or fresh routine admission"
-            )
-        base_positions = previous["base_expression_positions"]
-        base_order = list(expressions)
-        for ordinal, expression in base_positions:
-            base_order.insert(ordinal, expression)
+    expression_owner = eo.owner_id("routine", start, end)
+    if requested == baseline:
+        expression_owners.release(expression_owner)
     else:
-        base_order = accepted_expressions
-        base_positions = [
-            [n, e] for n, e in enumerate(base_order) if e in base_expressions
-        ]
-    enabled_keys = {
-        (e.get("source_offset", 0), e.get("operand_index", 0))
-        for e in current_expressions
-    }
-    owned_keys = {
-        (e.get("source_offset", 0), e.get("operand_index", 0)) for e in base_expressions
-    }
-    expressions = [
-        e
-        for e in base_order
-        if e.get("kind") != 1
-        or (e.get("source_offset", 0), e.get("operand_index", 0)) not in owned_keys
-        or (e.get("source_offset", 0), e.get("operand_index", 0)) in enabled_keys
-    ]
+        expression_owners.replace(
+            expression_owner, start, end, locations, current_expressions
+        )
     if previous:
         views.remove(previous)
     if requested == baseline:
@@ -406,10 +342,7 @@ def save(
                 "inputs": requested,
                 "base_units": base_units,
                 "current_units": replacements,
-                "base_expressions": base_expressions,
-                "current_expressions": current_expressions,
-                "base_expression_positions": base_positions,
-                "current_expression_identity": dc.sha(dc.canonical(expressions)),
+                "expression_owner": expression_owner,
                 "native_dependencies": native["dependencies"],
             }
         )
@@ -444,13 +377,7 @@ def save(
                 target["chunks"][page].update(cc._put(current.store.root, chunk))
         else:
             target["object"] = cc._put(current.store.root, pages[0][1])
-        manifest["groups"]["source_globals/expressions"] = cc._group(
-            current.store.root, ["source_globals", "expressions"], expressions
-        )
-        if views:
-            manifest["groups"][GROUP] = cc._group(current.store.root, [GROUP], views)
-        else:
-            manifest["groups"].pop(GROUP, None)
+        expression_owners.write(current, manifest)
         manifest = cc._publish(current.store, manifest, fault=fault)
     saved = current._successor(manifest)
     saved.commit_profile = {

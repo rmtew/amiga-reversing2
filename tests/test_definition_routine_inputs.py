@@ -358,9 +358,7 @@ def test_interior_register_input_refuses_before_native(routine, tmp_path, monkey
     assert current.store.resolve_head() == current.revision
 
 
-def test_disjoint_routine_views_undo_in_reverse_order_without_readmission(
-    routine, tmp_path
-):
+def test_disjoint_routine_views_compose_and_reset_in_either_order(routine, tmp_path):
     original = tmp_path / "pair.bin"
     original.write_bytes(routine.raw * 2)
     policy = routine.document()["policy"]
@@ -381,21 +379,51 @@ def test_disjoint_routine_views_undo_in_reverse_order_without_readmission(
     baseline = RevisionStore(tmp_path / "pair").import_current(
         doc, original, expected_parent=None
     )
-    first = disable(baseline)
-    second = first.set_routine_source_inputs(
-        start=16, end=32, enabled_registers=[], expected_revision=first.revision
-    )
-    with pytest.raises(ValueError, match="undoing later source views"):
-        second.reset_routine_source_inputs(start=0, expected_revision=second.revision)
-    assert second.store.resolve_head() == second.revision
-    earlier = second.reset_routine_source_inputs(
-        start=16, expected_revision=second.revision
-    )
-    assert earlier.revision == first.revision
-    restored = earlier.reset_routine_source_inputs(
-        start=0, expected_revision=earlier.revision
-    )
-    assert restored.revision == baseline.revision
+    combined = []
+    for apply_order in ((0, 16), (16, 0)):
+        for reset_order in ((0, 16), (16, 0)):
+            working = RevisionStore(
+                tmp_path / ("working-" + str(apply_order) + str(reset_order))
+            )
+            current = working.import_current(doc, original, expected_parent=None)
+            for start in apply_order:
+                current = current.set_routine_source_inputs(
+                    start=start,
+                    end=start + 16,
+                    enabled_registers=[],
+                    expected_revision=current.revision,
+                )
+            combined.append(current.revision)
+            document = current.document()
+            portable = RevisionStore(
+                tmp_path / ("portable-" + str(apply_order) + str(reset_order))
+            )
+            current = portable.import_current(document, original, expected_parent=None)
+            current = current.add_comment(
+                offset=4,
+                text="Independent annotation",
+                expected_revision=current.revision,
+            )
+            for start in reset_order:
+                current = current.reset_routine_source_inputs(
+                    start=start, expected_revision=current.revision
+                )
+                text = current.view().query(
+                    start, expected_revision=current.revision, rendered=True
+                )["rendered_instruction"]
+                assert "Cell_phase" in text
+                current = portable.open_current(original, revision=current.revision)
+            assert (
+                "Independent annotation"
+                in current.view().query(
+                    4, expected_revision=current.revision, rendered=True
+                )["rendered_instruction"]
+            )
+            current = current.remove_comment(
+                offset=4, expected_revision=current.revision
+            )
+            assert current.revision == baseline.revision
+    assert len(set(combined)) == 1
 
 
 def test_successor_reuses_only_exact_components_and_old_reader_is_unchanged(routine):
@@ -454,3 +482,48 @@ def test_reused_buffer_never_bypasses_fresh_file_authentication(routine):
     with pytest.raises(ValueError, match="component bytes"):
         changed.reset_routine_source_inputs(start=0, expected_revision=changed.revision)
     assert changed.store.resolve_head() == changed.revision
+
+
+def test_legacy_current_transform_adopts_shared_ownership_without_analysis(
+    routine, tmp_path, monkeypatch
+):
+    from amiga_reversing.tools import definition_expression_ownership as eo
+
+    changed = disable(routine)
+    doc = changed.document()
+    ownership = doc.pop(eo.GROUP)
+    claims = ownership["owners"][0]["claims"]
+    legacy = doc[ri.GROUP][0]
+    del legacy["expression_owner"]
+    legacy["base_expressions"] = [c["baseline"] for c in claims]
+    legacy["current_expressions"] = [
+        c["value"] for c in claims if c["value"] is not None
+    ]
+    legacy["base_expression_positions"] = sorted(
+        [[c["ordinal"], c["baseline"]] for c in claims]
+    )
+    legacy["current_expression_identity"] = dc.sha(
+        dc.canonical(doc["source_globals"]["expressions"])
+    )
+    legacy = RevisionStore(tmp_path / "legacy").import_current(
+        dc.seal(doc), routine.original, expected_parent=None
+    )
+    monkeypatch.setattr(dc, "migrate", lambda *a, **k: pytest.fail("readmission"))
+    monkeypatch.setattr(
+        dc, "open_artifact", lambda *a, **k: pytest.fail("whole analysis")
+    )
+    restored = legacy.reset_routine_source_inputs(
+        start=0, expected_revision=legacy.revision
+    )
+    assert restored.revision == routine.revision
+
+
+def test_ownership_coherence_required_for_portable_snapshot(routine, tmp_path):
+    from amiga_reversing.tools import definition_expression_ownership as eo
+
+    doc = disable(routine).document()
+    doc.pop(eo.GROUP)
+    with pytest.raises(ValueError, match="missing shared expression ownership"):
+        RevisionStore(tmp_path / "missing").import_current(
+            dc.seal(doc), routine.original, expected_parent=None
+        )

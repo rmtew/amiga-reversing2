@@ -226,6 +226,7 @@ def import_current(store, document, original, *, expected_parent):
                 "record_projection_inputs",
                 "source_record_views",
                 "source_routine_inputs",
+                "source_expression_ownership",
             )
         }
         for name in ("policy", "definitions", "source_globals"):
@@ -267,6 +268,11 @@ def import_current(store, document, original, *, expected_parent):
             groups["source_routine_inputs"] = _group(
                 store.root, ["source_routine_inputs"], views
             )
+        from amiga_reversing.tools import definition_expression_ownership as eo
+
+        eo.validate_document(document)
+        if eo.GROUP in document:
+            groups[eo.GROUP] = _group(store.root, [eo.GROUP], document[eo.GROUP])
         if "record_projection_inputs" in document:
             groups["record_projection_inputs"] = _group(
                 store.root,
@@ -428,6 +434,9 @@ class CurrentDefinitions:
                 }
             )
         )
+        from amiga_reversing.tools import definition_expression_ownership as eo
+
+        eo.validate_document(document)
         return dc.seal(document)
 
     def _fresh_export_subject(self, original):
@@ -475,6 +484,9 @@ class CurrentDefinitions:
             target[group["path"][-1]] = value
         document["revision"] = self.revision
         dc.validate_definition_rows(document, raw)
+        from amiga_reversing.tools import definition_expression_ownership as eo
+
+        eo.validate_document(document)
         return document, raw
 
     def record_array_projection(self, *, section, start, end, struct_name, array_count):
