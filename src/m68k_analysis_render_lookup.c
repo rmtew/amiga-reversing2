@@ -3239,7 +3239,11 @@ static void typed_state_copy_register_identity_result(M68kRenderTypedState *stat
    * register that the callee may have clobbered. */
   if (destination_kind == M68K_ANALYSIS_REGISTER_ADDRESS)
     typed_state_clear_addr_alias_for_reg(state, destination_index);
-  if (input_struct_id != AMIGA_OS_STRUCT_ID_NONE)
+  /* An identity result already carries its proved pointee coordinates. A
+   * fresh assignment of the SAME type would erase array/cursor and physical
+   * origin facts. Introduce a nominal interpretation only when it is new;
+   * incompatible known types are rejected by the caller before this copy. */
+  if (input_struct_id != AMIGA_OS_STRUCT_ID_NONE && source->struct_id != input_struct_id)
     typed_state_set_reg_struct_id(state, destination_kind, destination_index, input_struct_id,
       &source->provenance);
 }
@@ -20177,7 +20181,7 @@ int m68k_analysis_render_lookup_call_boundaries(M68kRenderLookup *lookup,const M
         i?",":"",sites[i],c->byte_count,known?"true":"false",target_section,target) ||
         json_builder_append_json_string(&b,summary?summary->function_summary_id:"")) {free(selected);goto done;}
     char *probe=NULL;
-    if(m68k_analysis_call_effect_probe(summary,&probe) || json_builder_append(&b,",\"effect_probe\":") ||
+    if(m68k_analysis_call_effect_probe(lookup->policy,summary,&probe) || json_builder_append(&b,",\"effect_probe\":") ||
         json_builder_append(&b,probe) || json_builder_append(&b,"}")) {free(probe);free(selected);goto done;}
     free(probe);
   }
@@ -20194,18 +20198,63 @@ int m68k_analysis_render_lookup_call_boundaries(M68kRenderLookup *lookup,const M
 /* A discriminating fixture input to the actual ordinary call-effect transfer.
  * This is an observation of effects, not a second transfer implementation or
  * a register-state import API. No guest or platform runtime state is touched. */
-int m68k_analysis_call_effect_probe(const M68kAnalysisFunctionSummary *summary,char **out) {
-  M68kRenderTypedState state={0};JsonBuilder b={0};unsigned data=0,address=0;
+int m68k_analysis_call_effect_probe(const M68kAnalysisPolicy *policy,const M68kAnalysisFunctionSummary *summary,char **out) {
+  M68kRenderTypedState state={0},before;M68kRenderLookup lookup={0};M68kObject object={0};
+  JsonBuilder b={0};unsigned data=0,address=0;
+  lookup.policy=policy;lookup.object=&object;object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
   if(!out) return -1;*out=NULL;
   for(unsigned r=0;r<8;++r) {
     state.data_regs[r].known=state.addr_regs[r].known=1;
     state.data_regs[r].struct_id=state.addr_regs[r].struct_id=AMIGA_OS_STRUCT_ID_LIB;
+    state.addr_regs[r].pointer_value_known=state.addr_regs[r].pointer_candidate_count=1;
+    state.addr_regs[r].pointer_value=state.addr_regs[r].pointer_candidates[0]=0x1000+r*0x100;
+    state.addr_regs[r].raw_long_value_known=state.addr_regs[r].raw_long_candidate_count=1;
+    state.addr_regs[r].raw_long_value=state.addr_regs[r].raw_long_candidates[0]=0x1000+r*0x100;
+    state.addr_regs[r].array_element_count=4;state.addr_regs[r].array_element_index=1;
+    state.addr_regs[r].byte_cursor=2;
+    state.addr_regs[r].table_origin.has_origin=1;state.addr_regs[r].table_origin.table_start_offset=0x200+r*16;
+    typed_state_set_memory_base(&state,2,r,0,0x200+r*16);
   }
+  if(summary) for(unsigned i=0;i<summary->input_count;++i) {
+    const M68kAnalysisFunctionSummaryInput *input=&summary->inputs[i];
+    if(input->seed_kind==M68K_ANALYSIS_REGISTER_SEED_STRUCT_PTR) {
+      uint16_t id=lookup_policy_struct_id_by_name(policy,input->struct_name);
+      if(id==AMIGA_OS_STRUCT_ID_NONE) return -1;
+      for(unsigned j=0;j<input->location.register_count;++j) {
+        const M68kFunctionSummaryAbiRegisterMember *reg=&input->location.registers[j];
+        M68kRenderTypedRegValue *v=reg->register_kind==M68K_ANALYSIS_REGISTER_ADDRESS ? &state.addr_regs[reg->register_index] : &state.data_regs[reg->register_index];
+        v->struct_id=id;
+      }
+    }
+  }
+  before=state;
   state.base_slot_count=1;state.base_slots[0].known=1;state.base_slots[0].storage_id=1;
   state.base_slots[0].value.known=1;state.base_slots[0].value.struct_id=AMIGA_OS_STRUCT_ID_LIB;
   typed_state_apply_function_summary_effects(&state,summary);
+  typed_state_apply_function_summary_results(&state,&before,&lookup,summary,0,0);
   for(unsigned r=0;r<8;++r) {if(state.data_regs[r].known) data|=1U<<r;if(state.addr_regs[r].known) address|=1U<<r;}
   if(json_builder_create(&b) || json_builder_appendf(&b,
-      "{\"preserved_data_mask\":%u,\"preserved_address_mask\":%u,\"canonical_cells_remaining\":%zu}",data,address,state.base_slot_count)) {json_builder_destroy(&b);return -1;}
+      "{\"preserved_data_mask\":%u,\"preserved_address_mask\":%u,\"canonical_cells_remaining\":%zu,\"identity_results\":[",data,address,state.base_slot_count)) {json_builder_destroy(&b);return -1;}
+  int first=1;
+  if(summary) for(unsigned i=0;i<summary->result_count;++i) {
+    const M68kAnalysisFunctionSummaryResult *result=&summary->results[i];
+    if(result->kind!=M68K_ANALYSIS_FUNCTION_SUMMARY_RESULT_IDENTITY_INPUT || result->input_index>=summary->input_count) continue;
+    const M68kAnalysisFunctionSummaryInput *input=&summary->inputs[result->input_index];
+    if(input->location.kind==M68K_FUNCTION_SUMMARY_ABI_LOCATION_STACK || result->location.kind==M68K_FUNCTION_SUMMARY_ABI_LOCATION_STACK) continue;
+    for(unsigned j=0;j<result->location.register_count;++j) {
+      const M68kFunctionSummaryAbiRegisterMember *src=&input->location.registers[j],*dst=&result->location.registers[j];
+      const M68kRenderTypedRegValue *a=typed_state_register_value(&before,src->register_kind,src->register_index);
+      const M68kRenderTypedRegValue *v=typed_state_register_value(&state,dst->register_kind,dst->register_index);
+      int memory_equal=src->register_kind==M68K_ANALYSIS_REGISTER_ADDRESS && dst->register_kind==M68K_ANALYSIS_REGISTER_ADDRESS &&
+        typed_memory_bases_equal(&before.memory_base_regs[src->register_index],&state.memory_base_regs[dst->register_index]);
+      if(json_builder_appendf(&b,"%s{\"input_index\":%u,\"known\":%u,\"pointer_origin_preserved\":%s,\"array_count\":%u,\"array_index\":%u,\"cursor\":%d,\"memory_origin_preserved\":%s,\"table_origin_preserved\":%s}",
+          first?"":",",result->input_index,v->known,
+          a->pointer_value_known && v->pointer_value_known && a->pointer_value==v->pointer_value ? "true":"false",
+          v->array_element_count,v->array_element_index,v->byte_cursor,memory_equal?"true":"false",
+          typed_table_origins_equal(&a->table_origin,&v->table_origin)?"true":"false")) {json_builder_destroy(&b);return -1;}
+      first=0;
+    }
+  }
+  if(json_builder_append(&b,"]}")) {json_builder_destroy(&b);return -1;}
   *out=json_builder_build(&b);json_builder_destroy(&b);return *out?0:-1;
 }

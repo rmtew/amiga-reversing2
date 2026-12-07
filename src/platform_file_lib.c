@@ -14153,7 +14153,7 @@ int platform_file_call_effect_probe(const char *metadata,char **out,char **error
   if(!out || !error) return -1;*out=NULL;*error=NULL;
   m68k_analysis_policy_init_default(&policy);
   if(configure_analysis_policy_for_alloc(&policy,"amiga-raw",metadata,NULL,&diagnostics) || policy.function_summary_count!=1) goto done;
-  rc=m68k_analysis_call_effect_probe(&policy.function_summaries[0],out);
+  rc=m68k_analysis_call_effect_probe(&policy,&policy.function_summaries[0],out);
  done:
   m68k_analysis_policy_destroy(&policy);
   return rc ? listing_artifact_set_error(error,&diagnostics,"call effect definition refused") : 0;

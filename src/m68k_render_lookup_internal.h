@@ -1335,7 +1335,7 @@ typedef int (*M68kRecordTrialSink)(uint32_t,const M68kRenderIRPreview *,const M6
 /* Review admission/export of semantic call definitions, without typed flow. */
 int m68k_analysis_render_lookup_call_boundaries(M68kRenderLookup *,const M68kDecodeIR *,uint8_t **,
   const uint32_t *,size_t,M68kSourceAnalysisIR *,char **);
-int m68k_analysis_call_effect_probe(const M68kAnalysisFunctionSummary *,char **);
+int m68k_analysis_call_effect_probe(const M68kAnalysisPolicy *,const M68kAnalysisFunctionSummary *,char **);
 int m68k_render_ir_call_boundaries(const M68kObject *,M68kAnalysisPolicy *,const M68kFactIR *,
   const M68kAcceptedSourceProgram *,const uint32_t *,size_t,M68kSourceAnalysisIR *,char **);
 /* Review-only resident semantic session. Authoritative input remains portable

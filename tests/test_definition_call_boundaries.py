@@ -65,6 +65,7 @@ def test_selected_summary_and_unknown_share_actual_transfer(captured):
         "preserved_data_mask": 0,
         "preserved_address_mask": 0,
         "canonical_cells_remaining": 0,
+        "identity_results": [],
     }
 
 
@@ -108,7 +109,7 @@ except ValueError as e: print(str(e))
 def test_wrong_same_size_bytes_stale_subject_schema_and_tampering_refuse(captured):
     original, doc, d, path, _ = captured
     stale = copy.deepcopy(cb.subject(doc))
-    stale["accepted_revision"] = "0" * 64
+    stale["accepted_facts_sha256"] = "0" * 64
     with pytest.raises(ValueError, match="stale boundary subject"):
         cb.Boundaries(
             path, original, expected_revision=d["revision"], expected_subject=stale
@@ -206,3 +207,187 @@ def test_malformed_definition_relationship_refuses(captured, mutation):
             expected_revision=changed["revision"],
             expected_subject=cb.subject(doc),
         )
+
+
+def test_typed_identity_results_keep_origin_and_aliases(tmp_path):
+    original = tmp_path / "typed.bin"
+    original.write_bytes(bytes.fromhex("610000084e904e754e712248204a4e75"))
+    locations = [
+        {
+            "location": {"kind": "register", "register": f"{kind}{n}", "width": 4},
+            "effect": "clobbered" if kind == "A" and n in (0, 1) else "preserved",
+        }
+        for kind in ("D", "A")
+        for n in range(8)
+    ]
+    p = {
+        "entry_comments": [],
+        "custom_structs": [
+            {
+                "name": "Cell",
+                "size": 8,
+                "fields": [{"name": "value", "offset": 0, "size": 2, "type": "word"}],
+            }
+        ],
+        "function_summaries": [
+            {
+                "function_summary_id": "typed_identity",
+                "hunk": 0,
+                "callable_kind": "direct",
+                "entry_offset": 10,
+                "inputs": [
+                    {
+                        "location": {"kind": "register", "register": "A0", "width": 4},
+                        "value_kind": "struct_ptr",
+                        "struct_name": "Cell",
+                    }
+                ],
+                "results": [
+                    {
+                        "kind": "identity_input",
+                        "location": {"kind": "register", "register": "A1", "width": 4},
+                        "input_index": 0,
+                    }
+                ],
+                "effects": {
+                    "schema_version": 1,
+                    "registers": {"state": "explicit", "locations": locations},
+                    "memory": {"state": "explicit", "effects": []},
+                    "escapes": {"state": "explicit", "escapes": []},
+                },
+                "note": "Exact input identity on return.",
+            }
+        ],
+    }
+    doc, artifact, _ = dc.migrate(
+        original,
+        p,
+        member="typed",
+        source_revision="clean",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    analysis, _ = artifact.analysis_payload()
+    artifact.close()
+    cap, _ = cb.admit(doc, original, [0, 4], expected_revision=doc["revision"])
+    clean = analysis["sections"][0]["function_summaries"][0]
+    for key in ("inputs", "results", "effects", "terminal_reason"):
+        assert cap["summaries"][0][key] == clean[key]
+    path = tmp_path / "typed.json"
+    path.write_bytes(dc.canonical(cap))
+    b = cb.Boundaries(
+        path,
+        original,
+        expected_revision=cap["revision"],
+        expected_subject=cb.subject(doc),
+    )
+    b.require_closed(0)
+    transferred = b.probe_effects(0)
+    assert (
+        transferred["preserved_address_mask"] & 1 == 0
+    )  # Clobbered source register is not resurrected.
+    result = transferred["identity_results"][0]
+    assert result == {
+        "input_index": 0,
+        "known": 1,
+        "pointer_origin_preserved": True,
+        "array_count": 4,
+        "array_index": 1,
+        "cursor": 2,
+        "memory_origin_preserved": True,
+        "table_origin_preserved": True,
+    }
+    # The same actual writer commits annotations; their lexical facets do not
+    # require re-admission of the call definition.
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    base = RevisionStore(tmp_path / "state").import_current(
+        doc, original, expected_parent=None
+    )
+    annotated = base.add_comment(
+        offset=0, text="Unrelated annotation.", expected_revision=base.revision
+    )
+    with pytest.raises(ValueError, match="stale component writer base"):
+        base.add_comment(
+            offset=6, text="Stale writer.", expected_revision=base.revision
+        )
+    after = annotated.document()
+    assert cb.subject(after) == cb.subject(doc)
+    reused = cb.Boundaries(
+        path,
+        original,
+        expected_revision=cap["revision"],
+        expected_subject=cb.subject(after),
+    )
+    assert reused.probe_effects(0) == b.probe_effects(0)
+    assert (
+        annotated.remove_comment(
+            offset=0, expected_revision=annotated.revision
+        ).revision
+        == base.revision
+    )
+    label_change = copy.deepcopy(after)
+    label_change["source_globals"]["labels"].append(
+        {"name": "new_interior", "source_section_index": 0, "source_offset": 1}
+    )
+    with pytest.raises(ValueError, match="stale boundary subject"):
+        cb.Boundaries(
+            path,
+            original,
+            expected_revision=cap["revision"],
+            expected_subject=cb.subject(dc.seal(label_change)),
+        )
+    shape_change = copy.deepcopy(after)
+    shape_change["source_selections"][0]["source_size"] += 2
+    with pytest.raises(ValueError, match="stale boundary subject"):
+        cb.Boundaries(
+            path,
+            original,
+            expected_revision=cap["revision"],
+            expected_subject=cb.subject(dc.seal(shape_change)),
+        )
+    changed = copy.deepcopy(after)
+    changed["policy"]["custom_structs"][0]["size"] = 10
+    changed = dc.seal(changed)
+    with pytest.raises(ValueError, match="stale boundary subject"):
+        cb.Boundaries(
+            path,
+            original,
+            expected_revision=cap["revision"],
+            expected_subject=cb.subject(changed),
+        )
+
+
+@pytest.mark.parametrize(
+    "boundary", ["stack_input", "platform_input", "generated_result", "invalid_result"]
+)
+def test_unimported_interfaces_refuse_instead_of_dropping_them(captured, boundary):
+    _, _, definitions, _, _ = captured
+    summary = copy.deepcopy(definitions["summaries"][0])
+    if boundary in ("stack_input", "platform_input"):
+        summary["inputs"] = [
+            {
+                "location": {
+                    "kind": "stack" if boundary == "stack_input" else "register",
+                    "register": "A0",
+                    "width": 4,
+                },
+                "seed_kind": 3,
+                "struct_name": "",
+                "platform_input_identity": "opaque"
+                if boundary == "platform_input"
+                else None,
+            }
+        ]
+    elif boundary == "generated_result":
+        summary["results"] = [
+            {
+                "kind": "layout_base",
+                "location": {"kind": "register", "register": "A0", "width": 4},
+            }
+        ]
+    else:
+        summary["result_contract_invalid"] = 1
+    with pytest.raises(ValueError, match="requires wider|require wider|invalid result"):
+        cb._effect_policy(summary)

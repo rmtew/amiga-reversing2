@@ -16,12 +16,48 @@ from amiga_reversing.tools import definition_checkpoint as dc
 from amiga_reversing.tools import source_definition_records as sr
 from amiga_reversing.tools.definition_record_dependencies import semantic_policy_sha256
 
-SCHEMA = "accepted-call-boundary-definitions-review-v1"
+SCHEMA = "accepted-call-boundary-definitions-review-v2"
 
 
 def subject(document):
     return {
-        "accepted_revision": document["revision"],
+        # The native admission reads acceptance shapes and labels, not lexical
+        # instruction text. Keep comments outside semantic invalidation.
+        "acceptance_shape_sha256": dc.sha(
+            dc.canonical(
+                [
+                    {
+                        k: row[k]
+                        for k in (
+                            "kind",
+                            "source_offset",
+                            "source_size",
+                            "source_section_index",
+                            "section_index",
+                        )
+                        if k in row
+                    }
+                    | (
+                        {
+                            "owner": row.get(
+                                "selected_owner", row.get("fragment_context_owner")
+                            )
+                        }
+                        if "selected_owner" in row or "fragment_context_owner" in row
+                        else {}
+                    )
+                    | (
+                        {"target_cpu": row["instruction_definition"]["target_cpu"]}
+                        if "instruction_definition" in row
+                        else {}
+                    )
+                    for row in document["source_selections"]
+                ]
+            )
+        ),
+        "source_labels_sha256": dc.sha(
+            dc.canonical(document["source_globals"]["labels"])
+        ),
         "accepted_backend": document["backend_sha256"],
         "input": document["input"],
         "context": document["context"],
@@ -124,12 +160,40 @@ def admit(document, original, sites, *, expected_revision):
         )
     native_done = time.perf_counter()
     summaries = captured["analysis"]["sections"][0]["function_summaries"]
+    wanted = {
+        p["struct_name"]
+        for summary in summaries
+        for p in summary.get("inputs", [])
+        if p.get("struct_name")
+    }
+    all_types = {t["name"]: t for t in document["policy"].get("custom_structs", [])}
+    types = []
+    pending = sorted(wanted)
+    visited = set()
+    while pending:
+        name = pending.pop(0)
+        if name in visited:
+            continue
+        visited.add(name)
+        if name not in all_types:
+            continue  # Native builtin identity; importer verifies it.
+        row = all_types[name]
+        types.append(row)
+        pending.extend(
+            n
+            for n in [row.get("base_struct")]
+            + [f.get("struct") for f in row.get("fields", [])]
+            if n
+        )
+    types.sort(key=lambda row: row["name"])
     definitions = dc.seal(
         {
             "schema": SCHEMA,
             "subject": binding,
             "producer_backend": dc.cb.native_backend_identity(dc.ROOT)["sha256"],
             "producer_python_sha256": dc.sha(Path(__file__).read_bytes()),
+            "admitted_revision": document["revision"],
+            "types": types,
             "sites": captured["sites"],
             "summaries": summaries,
         }
@@ -145,14 +209,35 @@ def admit(document, original, sites, *, expected_revision):
 
 
 def _effect_policy(summary):
-    # Effects have exactly the existing policy JSON grammar. Typed interfaces
-    # and results need the complete call-transfer importer; never drop them.
-    if (
-        summary.get("inputs")
-        or summary.get("results")
-        or summary.get("result_contract_invalid")
-    ):
-        raise ValueError("typed interface/results require wider boundary import")
+    # Identity input/result interfaces use the existing metadata grammar and
+    # ordinary transfer. Unsupported generated/stack forms stay explicit.
+    if summary.get("result_contract_invalid"):
+        raise ValueError("invalid result contract")
+    inputs = []
+    for row in summary.get("inputs", []):
+        if row.get("platform_input_identity") or row["location"]["kind"] == "stack":
+            raise ValueError(
+                "platform/stack input requires wider source boundary import"
+            )
+        if row["seed_kind"] == 2 and row.get("struct_name"):
+            inputs.append(
+                {
+                    "location": row["location"],
+                    "value_kind": "struct_ptr",
+                    "struct_name": row["struct_name"],
+                }
+            )
+        elif row["seed_kind"] == 3 and not row.get("struct_name"):
+            inputs.append({"location": row["location"], "value_kind": "abi_pointer"})
+        else:
+            raise ValueError("unrecognized input identity")
+    results = []
+    for row in summary.get("results", []):
+        if row.get("kind") != "identity_input" or row["location"]["kind"] == "stack":
+            raise ValueError(
+                "generated/stack result requires wider source boundary import"
+            )
+        results.append(copy.deepcopy(row))
     if summary.get("terminal_reason") != "none":
         raise ValueError("invalid or incomplete callable boundary")
     effects = summary["effects"]
@@ -167,9 +252,9 @@ def _effect_policy(summary):
         "callable_kind": "direct",
         "entry_offset": summary["entry_offset"],
         "effects": copy.deepcopy(effects),
-        "inputs": [],
-        "results": [],
-        "note": "Accepted effect definition; no typed/result projection.",
+        "inputs": inputs,
+        "results": results,
+        "note": "Accepted typed identity and effect definition.",
     }
 
 
@@ -317,7 +402,14 @@ class Boundaries:
         fn.restype = C.c_int
         with tempfile.TemporaryDirectory(prefix="call-effect-definition-") as tmp:
             path = Path(tmp) / "policy.json"
-            path.write_bytes(dc.canonical({"function_summaries": [definition]}))
+            path.write_bytes(
+                dc.canonical(
+                    {
+                        "function_summaries": [definition],
+                        "custom_structs": self.document["types"],
+                    }
+                )
+            )
             result = _invoke(dll, fn, [str(path).encode()])
         self._fresh()
         if result != row["effect_probe"]:
