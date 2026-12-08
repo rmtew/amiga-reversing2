@@ -21,6 +21,12 @@ by [the executable workflow contract](contracts/restore-workflow-v1.json),
 including red operations and latency failures, rather than the availability of
 individual fast operations.
 
+Current-definition reference queries page accepted source operand bindings and
+pointer expressions, including nominal symbols with unknown physical targets.
+They use the shared limit/cursor contract and reject stale cursors after a save.
+Native runtime/manual data-reference detail is not yet imported; responses state
+that scope explicitly. Missing references never establish dead or unexecuted code.
+
 ## Hash-verified disk members without mounted media
 
 Disk-set Restore defaults to its existing full-media mode. For offline analysis

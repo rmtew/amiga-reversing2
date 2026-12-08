@@ -13,6 +13,7 @@ from tests.restore_workflow.cases import (
     frozen_export,
     independent_rebuild,
     mutate,
+    references,
     source,
 )
 from tests.restore_workflow.fixture import (
@@ -139,6 +140,9 @@ def test_current_normal_verify_and_review_pin_source_without_old_history():
 
 @pytest.mark.parametrize(('query', 'message'), [
     ({'kind': 'references', 'source_offset': -1}, 'coordinates'),
+    ({'kind': 'references', 'source_offset': None}, 'coordinates'),
+    ({'kind': 'references', 'symbol': None}, 'symbol'),
+    ({'kind': 'references', 'source_offset': 12, 'unrecognized_filter': True}, 'unsupported'),
     ({'kind': 'references', 'source_offset': 12, 'direction': 'arbitrary'}, 'direction'),
     ({'kind': 'instructions', 'source_offset': 20, 'end_offset': 18}, 'half-open'),
     ({'kind': 'instructions', 'source_offset': 0, 'end_offset': 44, 'section_index': 1}, 'half-open'),
@@ -170,3 +174,37 @@ def test_current_rejects_unrepresented_source_context_before_discovery(key, valu
         descriptor.write_text(json.dumps(changed))
         with pytest.raises(AssertionError, match='raw address context'):
             session.call('state')
+
+
+@pytest.mark.parametrize('current', [False, True])
+def test_normal_reference_symbol_pages_and_stale_cursor(current):
+    with project_fixture() as fixture, real_server() as origin:
+        session = Session(origin, fixture)
+        if current:
+            admitted(session)
+        else:
+            session.ready()
+        result = references(session)
+        assert result['multi_hit']['same_revision_distinct_pages']
+        assert result['multi_hit']['stale_cursor_refused']
+        assert result['multi_hit']['symbol_equals_exact_offset']
+
+
+def test_source_reference_index_never_promotes_fact_anchors_or_unknown_pointees():
+    from amiga_reversing.disasm.restoration_current import _source_references
+
+    class Source:
+        def _iter_rows(self, name):
+            if name == 'source_selections':
+                yield {'kind': 'relocation_anchor', 'section_index': 0, 'source_offset': 0}
+                yield {'kind': 'bytes', 'section_index': 0, 'source_offset': 2}
+                yield {'kind': 'instruction', 'section_index': 0, 'source_offset': 4,
+                       'instruction_definition': {'symbol_accesses': [
+                           {'symbol_name': 'Pair_second', 'has_target': 0}]}}
+            elif name != 'source_globals/expressions':
+                raise AssertionError('a source query must not classify raw fact records')
+
+    rows = list(_source_references(Source()))
+    assert len(rows) == 1 and rows[0]['source_offset'] == 4
+    assert rows[0]['symbol'] == 'Pair_second'
+    assert rows[0]['target_section_index'] is rows[0]['target_offset'] is None

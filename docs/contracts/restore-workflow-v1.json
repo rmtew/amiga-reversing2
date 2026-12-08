@@ -27,7 +27,7 @@
     {
       "id": "references",
       "operation": "query",
-      "expect": "Incoming/outgoing references for records, helper and shared receiver."
+      "expect": "Incoming/outgoing references, physical and unlocated typed-symbol lookup, distinct same-revision limit-1 pages, equivalent exact-offset lookup and stale cursor refusal after save; nominal fields keep unknown physical targets."
     },
     {
       "id": "rename",
@@ -123,7 +123,7 @@
       {
         "name": "reference_queries",
         "operation": "query",
-        "minimum_samples": 4,
+        "minimum_samples": 9,
         "budget": 0.25
       }
     ],

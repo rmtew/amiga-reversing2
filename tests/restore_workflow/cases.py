@@ -8,7 +8,12 @@ import time
 from unittest.mock import patch
 
 from amiga_reversing.disasm.manual_action_catalog import target_action_catalog
-from tests.restore_workflow.fixture import fresh_server, watch_ordinary_work
+from tests.restore_workflow.fixture import (
+    SOURCE,
+    fresh_server,
+    project_fixture,
+    watch_ordinary_work,
+)
 
 
 class ContractFailure(AssertionError):
@@ -69,7 +74,92 @@ def references(session):
         check(any(r['source_offset'] == reader and r['target_offset'] == offset for r in result['items']),
               f'missing original reference {reader} -> {offset}')
         observed[str(offset)] = len(result['items'])
-    return {'incoming_counts': observed}
+    return {'incoming_counts': observed, 'multi_hit': paged_references(session)}
+
+
+def paged_references(session):
+    """Exercise the documented symbol path, pages, and revision invalidation."""
+    current = session.ready().get('authority') == 'current_definitions_review_v1'
+    with project_fixture(source_path=SOURCE.with_name('reference.s'), metadata_fields={
+        'seeded_entities': [{'hunk': 0, 'addr': 10, 'end': 12, 'type': 'data',
+            'name': 'shared_word', 'unit': 'word', 'subtype': 'opaque_data',
+            'seed_origin': 'manual_analysis', 'review_status': 'seeded',
+            'citation': 'Public two-reader fixture.'}]}) as fixture:
+        nested = type(session)(session.origin, fixture)
+        nested.requests = session.requests  # Retain failed page requests too.
+        nested.phase = 'admission'
+        if current:
+            nested.call('state', migrate_current_definitions=True)
+        nested.ready()
+        nested.phase = 'case'
+        with watch_ordinary_work() as work:
+            first = nested.call('query', kind='references', symbol='shared_word', direction='incoming', limit=1)
+            check(first['total'] >= 2 and len(first['items']) == 1 and first.get('next_cursor'),
+                  'multi-hit symbol lookup ignored its limit or returned no next cursor')
+            second = nested.call('query', kind='references', symbol='shared_word', direction='incoming',
+                                 limit=1, cursor=first['next_cursor'])
+            check(second['revision'] == first['revision'] and len(second['items']) == 1,
+                  'second symbol page is not pinned to the same revision')
+            check(first['items'][0]['source_offset'] != second['items'][0]['source_offset'],
+                  'symbol pages repeat the same reader')
+            exact = nested.call('query', kind='references', section_index=0, source_offset=10,
+                                direction='incoming', limit=1)
+            check(exact['items'] == first['items'], 'symbol and exact owner reference pages disagree')
+        mutate(nested, 'comment.edit', {'text': 'Invalidate this reference cursor.'}, offset=0)
+        try:
+            nested.call('query', kind='references', symbol='shared_word', direction='incoming',
+                        limit=1, cursor=first['next_cursor'])
+        except OperationRefusal as exc:
+            check('stale_cursor' in str(exc), 'old page refused for an unrelated reason')
+        else:
+            raise AssertionError('reference cursor survived a source revision change')
+        if current:
+            check(not any(work.values()), 'paged references replayed or rediscovered the owner')
+        return {'same_revision_distinct_pages': True, 'symbol_equals_exact_offset': True,
+                'stale_cursor_refused': True, 'ordinary_work': work,
+                'fixture_sha256': hashlib.sha256(fixture['raw']).hexdigest(),
+                'unlocated_typed_symbol': unlocated_symbol_references(session, current)}
+
+
+def unlocated_symbol_references(session, current):
+    from amiga_reversing.disasm.target_metadata import (
+        CustomStructFieldMetadata,
+        CustomStructMetadata,
+        EntryRegisterSeedKind,
+        EntryRegisterSeedMetadata,
+        TargetMetadata,
+        TargetMetadataReviewStatus,
+        TargetMetadataSeedOrigin,
+        target_metadata_json_payload,
+    )
+    metadata = TargetMetadata(target_type='raw_binary',
+        entry_register_seeds=(EntryRegisterSeedMetadata(entry_offset=0, register='A0',
+            kind=EntryRegisterSeedKind.STRUCT_PTR, struct_name='Pair', note='Public nominal input.'),),
+        custom_structs=(CustomStructMetadata(name='Pair', size=4,
+            fields=(CustomStructFieldMetadata(name='second', type='WORD', offset=2, size=2),),
+            seed_origin=TargetMetadataSeedOrigin.MANUAL_ANALYSIS,
+            review_status=TargetMetadataReviewStatus.SEEDED, citation='Public reference fixture.'),))
+    with project_fixture(source_path=SOURCE.with_name('reference-type.s'),
+                         metadata_fields=target_metadata_json_payload(metadata)) as fixture:
+        nested = type(session)(session.origin, fixture)
+        nested.requests = session.requests
+        nested.phase = 'admission'
+        if current:
+            nested.call('state', migrate_current_definitions=True)
+        nested.ready()
+        nested.phase = 'case'
+        first = nested.call('query', kind='references', symbol='Pair_second', limit=1)
+        check(first['total'] == 2 and len(first['items']) == 1 and first.get('next_cursor'),
+              'typed symbol without a physical pointee lost its reference pages')
+        second = nested.call('query', kind='references', symbol='Pair_second', limit=1,
+                             cursor=first['next_cursor'])
+        check(len(second['items']) == 1 and second['revision'] == first['revision']
+              and second['items'][0]['source_offset'] != first['items'][0]['source_offset'],
+              'typed symbol pages did not preserve distinct consumers')
+        check(all(r.get('target_offset') is None for r in first['items']+second['items']),
+              'nominal field reference invented a physical pointee')
+        return {'two_readers': True, 'physical_pointee': 'unknown',
+                'fixture_sha256': hashlib.sha256(fixture['raw']).hexdigest()}
 
 
 def browse(session):

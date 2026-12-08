@@ -353,6 +353,77 @@ def _verification_identity(current):
             for key in ('schema', 'member', 'input', 'context', 'backend_sha256')}
 
 
+def _source_references(current):
+    """Read accepted source decisions, not speculative facts or relocation anchors."""
+    import ctypes as C
+
+    from amiga_reversing.tools import source_definition_records as sr
+    from amiga_reversing.tools.definition_revisions import _pin_decoder
+
+    for row in current._iter_rows('source_selections'):
+        instruction = row.get('instruction_definition')
+        if row['kind'] != 'instruction' or instruction is None:
+            continue
+        for access in instruction.get('symbol_accesses', []):
+            has_target = bool(access.get('has_target'))
+            yield {'section_index': row['section_index'], 'source_offset': row['source_offset'],
+                   'target_section_index': access.get('target_section_index', 0) if has_target else None,
+                   'target_offset': access.get('target_offset', 0) if has_target else None,
+                   'symbol': access.get('symbol_name', ''), 'operand_index': access.get('operand_index', 0),
+                   'comment_only': bool(access.get('comment_only')), 'kind': 'symbol_reference',
+                   'provenance': 'typed_operand'}
+    # Use the renderer's own predicate, including its domain/width/part checks.
+    # No planner, whole-member decode or analyser is constructed for this query.
+    predicate = None
+    for row in current._iter_rows('source_globals/expressions'):
+        if predicate is None:
+            dll, _ = _pin_decoder(current.manifest['header']['backend_sha256'])
+            predicate = dll.m68k_render_planned_expression_is_source_pointer
+            predicate.argtypes, predicate.restype = [C.POINTER(sr.Expression)], C.c_int
+        expression = sr._record(sr.Expression, dict(row))
+        if predicate(C.byref(expression)):
+            yield {'section_index': row.get('source_section_index', 0), 'source_offset': row.get('source_offset', 0),
+                   'target_section_index': row.get('target_section_index', 0), 'target_offset': row.get('target_offset', 0),
+                   'symbol': row['target_symbol'], 'operand_index': None, 'comment_only': False,
+                   'kind': 'symbol_reference', 'provenance': 'typed_data_pointer',
+                   **{key: row.get(key, 0) for key in ('pointer_width', 'pointer_address_domain', 'pointer_value_part')}}
+
+
+def _references(current, body):
+    from amiga_reversing.disasm.restoration import _envelope, _page, _pagination
+
+    keys = {'kind', 'section_index', 'source_offset', 'symbol', 'direction'}
+    if set(body)-keys-{'operation', 'expected_revision', 'limit', 'cursor', 'offset'}:
+        raise ValueError('unsupported current-definition reference filter')
+    filters = {key: value for key, value in body.items() if key in keys}
+    page_offset, limit = _pagination(body, current.revision, filters)
+    section, offset = body.get('section_index', 0), body.get('source_offset')
+    symbol, direction = body.get('symbol'), body.get('direction', 'both')
+    if (type(section) is not int or section != 0 or
+            ('source_offset' in body and (type(offset) is not int or not 0 <= offset < len(current.raw))) or
+            direction not in ('incoming', 'outgoing', 'both')):
+        raise ValueError('references require exact current-member coordinates and a valid direction')
+    if 'symbol' in body and (not isinstance(symbol, str) or not symbol or len(symbol) > 256):
+        raise ValueError('symbol must be a nonempty string of at most 256 characters')
+    items = []
+    for row in _source_references(current):
+        if symbol is not None and row['symbol'] != symbol:
+            continue
+        incoming = row['target_section_index'] == section and (offset is None or row['target_offset'] == offset)
+        outgoing = row['section_index'] == section and (offset is None or row['source_offset'] == offset)
+        # Without a coordinate anchor, include nominal symbols whose physical
+        # target is unknown, exactly as the existing native query does.
+        if 'section_index' not in body and offset is None:
+            items.append(row)
+            continue
+        if (direction in ('incoming', 'both') and incoming) or (direction in ('outgoing', 'both') and outgoing):
+            items.append(row)
+    return _envelope(_page(items, page_offset, limit, 'accepted source operands and pointer expressions',
+                          ['Native runtime/manual data-reference detail is not imported by this source-only query.',
+                           'Missing inbound references do not prove dead or unexecuted code.']),
+                     _revision(current), filters)
+
+
 def _review(current, target_id, body):
     """Review exact evidence; never rewrite definitions or promote a newer HEAD."""
     from amiga_reversing.disasm import restoration_verification as verification
@@ -419,20 +490,7 @@ def execute(directory, target_id, body, *, project_root):
     if operation == 'review':
         return _review(current, target_id, body)
     if operation == 'query' and body.get('kind') == 'references':
-        offset, direction = body.get('source_offset'), body.get('direction', 'both')
-        if (body.get('section_index', 0) != 0 or type(offset) is not int
-                or not 0 <= offset < len(current.raw) or direction not in ('incoming', 'outgoing', 'both')):
-            raise ValueError('references require exact current-member coordinates and a valid direction')
-        items = []
-        for row in current._iter_rows('definitions/facts'):
-            if row['kind'] not in (3, 4, 7):
-                continue  # Existing native fact kinds, not opcode recognition.
-            if ((direction in ('incoming', 'both') and row['target_offset'] == offset)
-                    or (direction in ('outgoing', 'both') and row['offset'] == offset)):
-                items.append({'section_index': row['section_index'], 'source_offset': row['offset'],
-                              'target_section_index': row['target_section_index'], 'target_offset': row['target_offset'],
-                              'provenance': 'admitted_native_fact'})
-        return {**_revision(current), 'items': items, 'total': len(items), 'has_more': False}
+        return _references(current, body)
     if operation == 'query' and body.get('kind') == 'instructions':
         start, end = body.get('source_offset', 0), body.get('end_offset', len(current.raw))
         if (body.get('section_index', 0) != 0 or type(start) is not int or type(end) is not int

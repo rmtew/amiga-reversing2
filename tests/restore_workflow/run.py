@@ -255,8 +255,11 @@ def qualification_inputs():
     # remove it from the pin. HEAD plus the unstaged diff alone misses both.
     paths.update(p.relative_to(ROOT).as_posix() for p in (ROOT/'amiga_reversing').rglob('*.py'))
     paths.add('tests/test_restoration_current_route.py')
+    paths.add('tests/test_current_definition_intents.py')
     paths.update({'docs/contracts/restore-workflow-v1.json', 'docs/contracts/restore-workflow-coverage-v1.json',
-                  'tests/restore_workflow/original.s', 'tools/vasmm68k_mot.exe'})
+                  'tests/restore_workflow/original.s', 'tests/restore_workflow/reference.s',
+                  'tests/restore_workflow/reference-type.s',
+                  'tools/vasmm68k_mot.exe'})
     sdk = ROOT/'ext/amiga_includes/ndk_2.0/include'
     if sdk.is_dir():
         paths.update(p.relative_to(ROOT).as_posix() for p in sdk.rglob('*') if p.is_file())

@@ -58,11 +58,11 @@ def watch_ordinary_work():
 
 
 @contextlib.contextmanager
-def project_fixture():
+def project_fixture(*, source_path=SOURCE, metadata_fields=None):
     (ROOT/'targets').mkdir(exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix='amiga_restore_contract_', dir=ROOT/'targets'))
     try:
-        raw, _ = c_backend.assemble_platform_source_text_with_c_backend('amiga-raw', SOURCE.read_text(), project_root=ROOT)
+        raw, _ = c_backend.assemble_platform_source_text_with_c_backend('amiga-raw', source_path.read_text(), project_root=ROOT)
         original = directory/'original.bin'
         original.write_bytes(raw)
         projects.initialize_project_metadata(directory, origin={'kind':'synthetic_restore_contract'})
@@ -71,8 +71,10 @@ def project_fixture():
         metadata = target_metadata_json_payload(TargetMetadata(target_type='raw_binary', entry_register_seeds=()))
         metadata['seeded_code_labels'] = [{'hunk':0,'addr':0,'name':'fixture_entry','seed_origin':'manual_analysis',
                                           'review_status':'seeded','citation':'Public synthetic entry.'}]
+        metadata.update(metadata_fields or {})
         (directory/'target_metadata.json').write_text(json.dumps(metadata))
-        yield {'target':directory.name,'root':directory,'original':original,'raw':raw,'offsets':{'entry':0,'helper':22,'records':28,'candidate':36,'receiver':40}}
+        offsets = {'entry':0,'helper':22,'records':28,'candidate':36,'receiver':40} if source_path == SOURCE else {}
+        yield {'target':directory.name,'root':directory,'original':original,'raw':raw,'offsets':offsets}
     finally:
         # This server belongs only to the fixture. Close native handles before removal.
         server._LISTING_PROJECTION_SERVICE.reset()
