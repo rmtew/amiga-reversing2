@@ -64,16 +64,30 @@ def verify(target_id: str, subject_revision: str, *, artifact=None) -> dict:
                 workflow_id="restoration_verify",
                 artifact=artifact,
             )
+    if paths.output_path is not None:
+        publish_rendered_source(rendering, paths.output_path, target_id=target_id, project_root=PROJECT_ROOT)
+    return verify_rendered(target_id, subject_revision, rendering,
+                           read_binary_source_bytes(paths.binary_source))
+
+
+def verify_rendered(target_id, subject_revision, rendering, original, *,
+                    verification_target_id=None, verification_project_root=None,
+                    current_definition_identity=None):
+    """Run the same independent gates on one already pinned source rendering.
+
+    Source acquisition and owner locking belong to the caller. A private frozen
+    owner can use its own project root; receipts still name the live target and
+    the immutable source revision, never a newer HEAD.
+    """
     source, profile = rendering.source_text, rendering.listing_profile
     source_bytes = source.encode("utf-8")
     directory = _directory(target_id)
     source_path = directory / f"{_hash(source_bytes)}.s"
     if rendering.source_package is None:
         source_path.write_bytes(source_bytes)
-    if paths.output_path is not None:
-        publish_rendered_source(rendering, paths.output_path, target_id=target_id, project_root=PROJECT_ROOT)
     report = run_reproduction(
-        target_id,
+        verification_target_id or target_id,
+        project_root=verification_project_root or PROJECT_ROOT,
         assembler="our",
         persist_report=False,
         pre_rendered_source_text=source,
@@ -81,8 +95,12 @@ def verify(target_id: str, subject_revision: str, *, artifact=None) -> dict:
         pre_rendered_source_package=rendering.source_package,
     )
     if rendering.source_package is not None:
-        source_path = Path(report["source_path"])
-    original = read_binary_source_bytes(paths.binary_source)
+        if verification_project_root is None:
+            source_path = Path(report['source_path'])
+        else:
+            from amiga_reversing.disasm.source_package import materialize_source_package
+            source_path = materialize_source_package(
+                rendering.source_package, directory/'source-packages'/rendering.source_package['sha256'])
     comparison = report.get("comparison") or {}
     exact = comparison.get("full_file_exact") is True
     rebuilt_path = None
@@ -96,7 +114,8 @@ def verify(target_id: str, subject_revision: str, *, artifact=None) -> dict:
             rebuilt_path = directory / f"{output_hash}.bin"
             rebuilt_path.write_bytes(rebuilt)
     oracle = run_vasm_oracle(
-        target_id,
+        verification_target_id or target_id,
+        project_root=verification_project_root or PROJECT_ROOT,
         pre_rendered_source_text=source,
         pre_rendered_source_profile=profile,
         pre_rendered_source_package=rendering.source_package,
@@ -107,6 +126,8 @@ def verify(target_id: str, subject_revision: str, *, artifact=None) -> dict:
         target_id,
         {
             "kind": "verification",
+            **({'current_definition_identity': current_definition_identity}
+               if current_definition_identity is not None else {}),
             "framework_exact": framework_exact,
             "target_id": target_id,
             "subject_revision": subject_revision,

@@ -244,23 +244,36 @@ def _native_source_export(target_name,paths,assembler_profile,project_root,*,min
         payload["layout_runtime_qualified"] = False
 
     if native_package is not None:
-        from amiga_reversing.disasm.source_package import (
-            build_source_package,
-            collect_package_includes,
-        )
-        payload["source_text"] = _join_header_and_source(header, str(native_package["source_text"]),
-            assembler_profile=assembler_profile)
-        if structure_macros:
-            payload["structure_macros"] = native_package["structure_macros"]
         include_root = project_root / "ext" / "amiga_includes" / "ndk_2.0" / "include"
         if rendering.listing_profile.get("backend") == "atari-st":
             include_root = project_root / "ext" / "atarist_includes" / "devpac_3_10" / "include"
-        if minimum_asset_size is not None:
-            includes = collect_package_includes(str(payload["source_text"]), include_root)
-            payload["package"] = build_source_package(payload, native_package["assets"], minimum_asset_size,
-                includes=includes)
+        _attach_native_source_package(payload, native_package, minimum_asset_size=minimum_asset_size,
+                                      include_root=include_root, structure_macros=structure_macros)
     if application_contract is not None:
         payload=hosted_application_export.attach(payload,application_contract,project_root)
+    return payload
+
+
+def _attach_native_source_package(payload, native_package, *, minimum_asset_size,
+                                  include_root, structure_macros=False):
+    """One transport for the existing native emitter's admitted asset ranges.
+
+    Both analysed and current-definition source use this boundary. It packages
+    the emitted entry point and SDK dependencies; it never discovers assets or
+    changes their ownership, coordinates or names.
+    """
+    from amiga_reversing.disasm.source_package import (
+        build_source_package,
+        collect_package_includes,
+    )
+    payload['source_text'] = _join_header_and_source(payload['header'], str(native_package['source_text']),
+                                                    assembler_profile=payload['assembler_profile'])
+    if structure_macros:
+        payload['structure_macros'] = native_package['structure_macros']
+    if minimum_asset_size is not None:
+        includes = collect_package_includes(payload['source_text'], include_root)
+        payload['package'] = build_source_package(payload, native_package['assets'], minimum_asset_size,
+                                                 includes=includes)
     return payload
 
 

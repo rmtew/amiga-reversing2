@@ -298,5 +298,7 @@
     ]
   },
   "coverage_map": "docs/contracts/restore-workflow-coverage-v1.json",
-  "concurrency_result_contract": "Completion must expose the exact job base/result revisions, explicit conflict or recompute outcome where dependencies overlap, and actual discarded/retried work counts. Foreground equality alone is not a conflict witness. Unrelated semantic output plus comment must survive a fresh reopen. Frozen verification requires stale normal-review rejection and a matching-receipt acceptance control."
+  "concurrency_result_contract": "Completion must expose the exact job base/result revisions, explicit conflict or recompute outcome where dependencies overlap, and actual discarded/retried work counts. Foreground equality alone is not a conflict witness. Unrelated semantic output plus comment must survive a fresh reopen. Frozen verification requires stale normal-review rejection and a matching-receipt acceptance control.",
+  "post_admission_work": "Warm annotation, the bounded record-binding save, and frozen export must record zero history projection, decision history read, whole-member construction and checkpoint-discovery entries. Reopen uses the same counters. Counters are nested entry counts, never summed as wall time or independent jobs.",
+  "unrelated_job_acceptance": "The completion identifies the original gated job, accepted with zero whole-job discards/retries and exactly one observed analysis invocation. Reconciled component count is reported separately. Real overlap is the control where retry is legitimate."
 }

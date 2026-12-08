@@ -8,7 +8,7 @@ import time
 from unittest.mock import patch
 
 from amiga_reversing.disasm.manual_action_catalog import target_action_catalog
-from tests.restore_workflow.fixture import fresh_server
+from tests.restore_workflow.fixture import fresh_server, watch_ordinary_work
 
 
 class ContractFailure(AssertionError):
@@ -96,7 +96,10 @@ def rename(session):
 
 def comments(session):
     before = source(session)
-    first = mutate(session, 'comment.edit', {'text': 'Public fixture reads first word.'}, offset=12)
+    with watch_ordinary_work() as work:
+        first = mutate(session, 'comment.edit', {'text': 'Public fixture reads first word.'}, offset=12)
+    if any(work.values()):
+        raise ContractFailure('ordinary annotation replayed history or constructed whole-member analysis', {'ordinary_work': work})
     check('Public fixture reads first word.' in source(session), 'first comment absent from rendered view')
     second = mutate(session, 'comment.edit', {'text': 'Public fixture reads a word.'}, offset=12)
     text = source(session)
@@ -106,7 +109,7 @@ def comments(session):
     check('Public fixture reads first word.' in source(session), 'replacement undo lost prior comment')
     undo(session, first['action'])
     check(source(session) == before, 'last-comment removal did not restore exact source')
-    return {'first_replace_last': True, 'exact_inverse': True}
+    return {'first_replace_last': True, 'exact_inverse': True, 'ordinary_work': work}
 
 
 def types(session):
@@ -150,22 +153,30 @@ def layouts(session):
     return {'exact_inverse': True}
 
 
-def prepare_record(session):
+def prepare_record(session, *, watch_binding=False):
     operations = []
     operations.append(mutate(session, 'target.custom_struct.add', {'name': 'Pair', 'size': 4,
         'fields': [{'name': 'first', 'type': 'WORD', 'offset': 0, 'size': 2},
                    {'name': 'second', 'type': 'WORD', 'offset': 2, 'size': 2}]}))
     operations.append(mutate(session, 'target.data_block.layout.create', {'layout_id': 'pairs',
         'hunk': 0, 'source_start': 28, 'source_end': 36, 'name': 'record_pairs', 'default_unit': 'word'}))
-    operations.append(mutate(session, 'target.data_block.element.set', {'layout_id': 'pairs',
+    parameters = {'layout_id': 'pairs',
         'offset': 0, 'width': 8, 'kind': 'array', 'array_count': 2, 'array_stride': 4,
-        'binding_kind': 'custom_struct', 'type_id': 'Pair'}))
+        'binding_kind': 'custom_struct', 'type_id': 'Pair'}
+    if watch_binding:
+        with watch_ordinary_work() as work:
+            operations.append(mutate(session, 'target.data_block.element.set', parameters))
+        if any(work.values()):
+            raise ContractFailure('bounded binding replayed history or constructed whole-member analysis', {'bounded_work': work})
+        operations[-1]['bounded_work'] = work
+    else:
+        operations.append(mutate(session, 'target.data_block.element.set', parameters))
     return operations
 
 
 def record_binding(session):
     before = source(session)
-    operations = prepare_record(session)
+    operations = prepare_record(session, watch_binding=True)
     text = source(session)
     check('Pair_second(a0)' in text, 'callee second-field consumer did not become symbolic')
     # A zero displacement may be omitted by the existing renderer. The
@@ -174,7 +185,8 @@ def record_binding(session):
     for operation in reversed(operations):
         undo(session, operation['action'])
     check(source(session) == before, 'binding removal did not withdraw exact dependents')
-    return {'count': 2, 'stride': 4, 'consumer_offsets': [12, 22], 'exact_inverse': True}
+    return {'count': 2, 'stride': 4, 'consumer_offsets': [12, 22], 'exact_inverse': True,
+            'bounded_work': operations[-1]['bounded_work']}
 
 
 def code_data(session):
@@ -198,11 +210,14 @@ def frozen_export(session):
     revision = session.ready()['revision']
     mutate(session, 'comment.edit', {'text': 'Newer than frozen export.'}, offset=12)
     # Same request in old/new. Legacy rejects it rather than silently exporting HEAD.
-    result = session.call('export', revision=revision)
+    with watch_ordinary_work() as work:
+        result = session.call('export', revision=revision)
+    if any(work.values()):
+        raise ContractFailure('frozen export replayed history or constructed whole-member analysis', {'export_work': work})
     check(result.get('revision') == revision, 'frozen export has no exact revision binding')
     check(result.get('source_text') == before, 'frozen export drifted to newer current definitions')
     check('Newer than frozen export.' in source(session), 'frozen export lost the newer foreground save')
-    return {'revision': revision}
+    return {'revision': revision, 'export_work': work}
 
 
 def independent_rebuild(session):

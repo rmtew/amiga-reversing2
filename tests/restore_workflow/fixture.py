@@ -26,6 +26,38 @@ SOURCE = Path(__file__).with_name('original.s')
 
 
 @contextlib.contextmanager
+def watch_ordinary_work():
+    """Entry counters reused on real normal operations; nested, never summed."""
+    from amiga_reversing.disasm import decision_journal, manual_actions
+    from amiga_reversing.tools import definition_checkpoint
+    counts = {'whole_member_builds': 0, 'checkpoint_discovery': 0,
+              'history_replay_passes': 0, 'decision_history_reads': 0}
+    changed = []
+
+    def wrap_aliases(original, key):
+        def measured(*args, **kwargs):
+            counts[key] += 1
+            return original(*args, **kwargs)
+        for module in tuple(sys.modules.values()):
+            if getattr(module, '__name__', '').startswith('amiga_reversing.'):
+                for name, value in tuple(vars(module).items()):
+                    if value is original:
+                        changed.append((module, name, original, measured))
+                        setattr(module, name, measured)
+
+    wrap_aliases(c_backend.build_listing_artifact_profile_from_binary_source, 'whole_member_builds')
+    wrap_aliases(definition_checkpoint.open_artifact, 'checkpoint_discovery')
+    wrap_aliases(manual_actions._project_actions, 'history_replay_passes')
+    wrap_aliases(decision_journal.read_decision_journal, 'decision_history_reads')
+    try:
+        yield counts
+    finally:
+        for module, name, original, measured in reversed(changed):
+            if getattr(module, name) is measured:
+                setattr(module, name, original)
+
+
+@contextlib.contextmanager
 def project_fixture():
     (ROOT/'targets').mkdir(exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix='amiga_restore_contract_', dir=ROOT/'targets'))
@@ -60,39 +92,7 @@ def real_server():
 
 def _serve_fresh(connection):
     # Spawn, not fork: no resident native artifacts or parent's disposable indexes.
-    calls = {'whole_member_builds': 0, 'checkpoint_discovery': 0, 'history_replay_passes': 0, 'decision_history_reads': 0}
-    original = server.build_project_listing_artifact_profile
-
-    def counted(*args, **kwargs):
-        calls['whole_member_builds'] += 1
-        return original(*args, **kwargs)
-
-    server.build_project_listing_artifact_profile = counted
-    from amiga_reversing.tools import definition_checkpoint
-    real_discovery = definition_checkpoint.open_artifact
-
-    def discovery(*args, **kwargs):
-        calls['checkpoint_discovery'] += 1
-        return real_discovery(*args, **kwargs)
-
-    definition_checkpoint.open_artifact = discovery
-    from amiga_reversing.disasm import decision_journal, manual_actions
-
-    def instrument_aliases(original, key):
-        def measured(*args, **kwargs):
-            calls[key] += 1
-            return original(*args, **kwargs)
-        # Include already-imported aliases; later imports receive the wrapped
-        # module function. Do not replace results or stub native artifacts.
-        for module in tuple(sys.modules.values()):
-            if getattr(module, '__name__', '').startswith('amiga_reversing.'):
-                for name, value in tuple(vars(module).items()):
-                    if value is original:
-                        setattr(module, name, measured)
-
-    instrument_aliases(manual_actions._project_actions, 'history_replay_passes')
-    instrument_aliases(decision_journal.read_decision_journal, 'decision_history_reads')
-    with real_server() as origin:
+    with watch_ordinary_work() as calls, real_server() as origin:
         connection.send(origin)
         connection.recv()
         connection.send(calls)

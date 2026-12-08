@@ -1,0 +1,446 @@
+"""Review integration of current definitions through the normal Restore route.
+
+There is no alternate client or renderer here. Explicit one-time admission is
+opt-in on a disposable raw project; afterwards only current definitions and
+the authenticated original are read. Unimplemented normal operations refuse
+rather than falling back to history replay. Production projects are unchanged.
+"""
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import json
+import tempfile
+from pathlib import Path
+
+from amiga_reversing.disasm.behaviour_validation import LoadedSource
+
+STORE_DIRECTORY = '.restore-current'
+LOADED_SOURCE = LoadedSource(__file__)
+
+
+def installed(directory):
+    return (Path(directory)/STORE_DIRECTORY/'HEAD').is_file()
+
+
+def _source(directory, project_root):
+    from amiga_reversing.disasm.binary_source import (
+        RawAddressModel,
+        RawBinarySource,
+        resolve_target_binary_source,
+    )
+    source = resolve_target_binary_source(directory, project_root)
+    if not isinstance(source, RawBinarySource):
+        raise ValueError('current-definition admission currently requires a raw owner; disk-set migration remains unsupported')
+    if source.address_model is not RawAddressModel.RUNTIME_ABSOLUTE or source.code_start_offset != 0:
+        raise ValueError('unsupported current-definition raw address context; local offsets or prefixed code need explicit admission')
+    return source
+
+
+def admit(directory, *, project_root):
+    """The only legacy read. It may replay once and run whole-member discovery."""
+    from amiga_reversing.disasm.effective_metadata import effective_metadata_text
+    from amiga_reversing.disasm.target_history import target_lock
+    from amiga_reversing.tools import definition_checkpoint as dc
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+
+    directory = Path(directory)
+    if not directory.is_dir() or directory.parent.resolve() != (Path(project_root)/'targets').resolve():
+        raise ValueError('current-definition admission currently requires one existing top-level raw project')
+    with target_lock(directory):
+        store = RevisionStore(directory/STORE_DIRECTORY)
+        if store.resolve_head() is not None:
+            raise ValueError('already admitted; ordinary reopen must not repeat admission')
+        source = _source(directory, project_root)
+        text = effective_metadata_text(directory, binary_source=source)
+        policy = json.loads(text) if text else {}
+        document, artifact, elapsed = dc.migrate(
+            source.path, policy, member=directory.name,
+            source_revision=hashlib.sha256(text.encode()).hexdigest(),
+            load_address=source.load_address, entry_address=source.entrypoint,
+            capture_source_definitions=True)
+        artifact.close()
+        current = store.import_current(document, source.path, expected_parent=None)
+        return {'admission_seconds': elapsed, 'revision': current.revision,
+                'one_time_history_read': True, 'review_only': True}
+
+
+def open_current(directory, *, project_root, revision=None):
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+    source = _source(Path(directory), project_root)
+    store = RevisionStore(Path(directory)/STORE_DIRECTORY)
+    pinned = revision if revision is not None else store.resolve_head()
+    if pinned is None:
+        raise ValueError('current definitions not admitted')
+    current = store.open_current(source.path, revision=pinned)
+    header = current.manifest['header']
+    if (header['member'] != Path(directory).name or
+            header['context']['load_address'] != source.load_address or
+            header['context']['entry_address'] != source.entrypoint):
+        raise ValueError('current-definition project/source binding changed')
+    return current
+
+
+def _revision(current):
+    return {'revision': current.revision, 'subject_revision': current.revision,
+            'authority': 'current_definitions_review_v1'}
+
+
+def _require(current, expected):
+    if expected != current.revision:
+        raise ValueError('stale_revision: refresh the normal current-definition view and retry')
+
+
+def _comment(current, offset):
+    key = 'policy/entry_comments'
+    rows = current.value(key) if key in current.manifest['groups'] else []
+    matches = [r for r in rows if r.get('hunk', 0) in (None, 0) and r.get('addr') == offset]
+    if len(matches) > 1:
+        raise ValueError('ambiguous current comment owner')
+    return matches[0]['comment'] if matches else None
+
+
+def _save_comment(current, offset, text):
+    old = _comment(current, offset)
+    if text is None:
+        if old is None:
+            raise ValueError('current comment absent')
+        return current.remove_comment(offset=offset, expected_revision=current.revision)
+    if old is None:
+        return current.add_comment(offset=offset, text=text, expected_revision=current.revision)
+    return current.replace_comment(offset=offset, text=text, expected_revision=current.revision)
+
+
+def _interpret(current, target_id, body):
+    from amiga_reversing.disasm.manual_action_catalog import (
+        listing_catalog_manual_payload,
+    )
+    _require(current, body.get('expected_revision'))
+    if body.get('command_id') != 'comment.edit':
+        raise ValueError('current-definition catalog mutation not yet implemented: '+str(body.get('command_id')))
+    context = body.get('context', {})
+    locator = context.get('locator', {})
+    inspected = _inspect(current, target_id, {'source_offset': locator.get('start_offset'), 'row_kind': locator.get('kind')})
+    if context != inspected['commands']['context']:
+        raise ValueError('stale_locator: obtain a current normal inspect context')
+    evidence = body.get('evidence', {})
+    if (not str(evidence.get('reason', '')).strip()
+            or evidence.get('evidence_refs', evidence.get('source_evidence_refs')) != [inspected['locator']['row_key']]):
+        raise ValueError('comment requires its exact current source evidence')
+    _, payload = listing_catalog_manual_payload(inspected['source_definition_row'], 'comment.edit',
+                                               parameters=body.get('parameters'))
+    comment = payload['comment']
+    if 'replace_imported_comment' in body.get('parameters', {}):
+        raise ValueError('explicit imported-comment replacement needs its owner binding; unsupported here')
+    changed = _save_comment(current, locator['start_offset'], comment['text'])
+    token = f'definition-comment:{current.revision}:{changed.revision}:{locator["start_offset"]}'
+    return {**_revision(changed), 'action': {'action_id': token, 'kind': 'current_comment'},
+            'semantic_analysis_runs': 0, 'commit_profile': changed.commit_profile}
+
+
+def _rollback(current, body):
+    _require(current, body.get('expected_revision'))
+    try:
+        tag, before, after, offset = body['action_id'].split(':')
+        offset = int(offset)
+    except (KeyError, ValueError, AttributeError) as exc:
+        raise ValueError('rollback requires the current-definition edit receipt') from exc
+    if tag != 'definition-comment' or body.get('redo', False):
+        raise ValueError('unsupported current-definition inverse')
+    previous = current.store.open_current(current.original, revision=before)
+    saved = current.store.open_current(current.original, revision=after)
+    if previous.manifest['header'] != current.manifest['header'] or saved.manifest['header'] != current.manifest['header']:
+        raise ValueError('inverse subject mismatch')
+    if _comment(current, offset) != _comment(saved, offset):
+        raise ValueError('conflicting_undo: this comment changed; preserve current work and refresh')
+    changed = _save_comment(current, offset, _comment(previous, offset))
+    return {**_revision(changed), 'semantic_analysis_runs': 0}
+
+
+def _instruction(current, offset):
+    with contextlib.closing(current.view()) as view:
+        result = view.query(offset, expected_revision=current.revision, rendered=True)
+    span = result.get('accepted_instruction_span')
+    if span is None or span['offset'] != offset:
+        raise ValueError('not an exact accepted instruction boundary')
+    return {'section_index': 0, 'source_offset': offset, 'size': span['size'],
+            'bytes': current.raw[offset:offset+span['size']].hex(),
+            'text': result['rendered_instruction'].strip(),
+            'operand_facts': result['instruction_evidence'].get('operand_facts', []),
+            'typed_accesses_available': False,
+            'unknowns': ['Optional native diagnostics are not loaded by this source view.']}
+
+
+def _row(current, target_id, body):
+    offset = body.get('source_offset')
+    if body.get('section_index', 0) != 0 or type(offset) is not int or not 0 <= offset < len(current.raw):
+        raise ValueError('inspect requires exact source coordinates in the current member')
+    kind = body.get('row_kind', 'instruction')
+    if kind == 'label':
+        labels = [r for r in current.value('source_globals/labels') if r.get('source_offset', 0) == offset]
+        if len(labels) != 1:
+            raise ValueError('explicit label selection required for ambiguous source labels')
+        # A storage label and its runtime alias are one admitted definition,
+        # not two competing owners or a reason to rerun discovery.
+        label = labels[0]
+        name = label.get('storage_name') or label['name']
+        row = {'kind': 'label', 'label': name, 'text': name+':', 'end_offset': offset}
+        instructions = []
+    else:
+        instruction = _instruction(current, offset)
+        row = {'kind': 'instruction', 'text': instruction['text'], 'bytes': instruction['bytes'],
+               'end_offset': offset+instruction['size']}
+        instructions = [instruction]
+    key = f's0:{offset:08X}:{row["kind"]}'
+    row.update(section_index=0, addr=offset, start_offset=offset, stable_key=key, row_key=key)
+    locator = {'target_id': target_id, 'projection_hash': current.revision, 'row_key': key,
+               'section_index': 0, 'start_offset': offset, 'end_offset': row['end_offset'],
+               'kind': row['kind']}
+    return row, locator, instructions
+
+
+def _commands(actions, context):
+    result = []
+    for action in actions:
+        supported = action['action_id'] in {'comment.edit', 'target.source_export'}
+        result.append({**action, 'command_id': action['action_id'],
+                       'enabled': bool(action.get('enabled', True)) and supported,
+                       'appends_to_manual_action_log': False, 'durable_store': 'current_definitions',
+                       'target_context': context,
+                       **({'unavailable_reason': 'Current-definition dispatch not implemented; no legacy replay fallback.'} if not supported else {})})
+    return result
+
+
+def _inspect(current, target_id, body):
+    from amiga_reversing.disasm.manual_action_catalog import listing_row_action_catalog
+    row, locator, instructions = _row(current, target_id, body)
+    context = {'kind': 'row', 'locator': locator}
+    commands = _commands(listing_row_action_catalog(row), context)
+    return {**_revision(current), 'locator': locator,
+            'instructions': {'items': instructions},
+            'commands': {'context': {'kind': 'row', 'locator': locator}, 'commands': commands},
+            'source_definition_row': row,
+            'unknowns': ['Only accepted source definitions are loaded; native full diagnostics remain optional.']}
+
+
+def catalog(directory, target_id, parameters, *, project_root):
+    LOADED_SOURCE.require_current()
+    from amiga_reversing.disasm.manual_action_catalog import (
+        listing_range_action_catalog,
+        listing_row_action_catalog,
+        target_action_catalog,
+    )
+    current = open_current(directory, project_root=project_root)
+    kind = parameters.get('context')
+    if kind == 'target':
+        context, actions = {'kind': 'target'}, target_action_catalog()
+    elif kind in {'row', 'range'}:
+        locators = json.loads(parameters.get('locators', '[]')) if kind == 'range' else [json.loads(parameters.get('locator', '{}'))]
+        if not isinstance(locators, list) or not locators or len(locators) > 512:
+            raise ValueError('catalog needs a bounded exact locator selection')
+        rows = []
+        for ordinal, locator in enumerate(locators):
+            if not isinstance(locator, dict):
+                raise ValueError('invalid current-definition locator')
+            row, expected, _ = _row(current, target_id, {'source_offset': locator.get('start_offset'), 'row_kind': locator.get('kind')})
+            if locator != expected:
+                raise ValueError('stale_locator: reload the current revision')
+            row['row_index'] = ordinal  # Selection order, not a generated source line.
+            rows.append(row)
+        context = {'kind': kind, **({'locators': locators} if kind == 'range' else {'locator': locators[0]})}
+        actions = listing_range_action_catalog(rows) if kind == 'range' else listing_row_action_catalog(rows[0])
+    else:
+        raise ValueError('current-definition catalog context not implemented: '+str(kind))
+    return {**_revision(current), 'context': context, 'commands': _commands(actions, context),
+            'scope': 'accepted current definitions; unsupported dispatch is disabled explicitly'}
+
+
+def export(directory, target_id, parameters, *, project_root):
+    LOADED_SOURCE.require_current()
+    from amiga_reversing.disasm.source_export import (
+        _join_header_and_source,
+        _source_export_header,
+    )
+    from amiga_reversing.tools import source_definition_records as sr
+
+    allowed = {'revision', 'assembler_profile', 'binary_assets', 'minimum_asset_size', 'structure_macros'}
+    if set(parameters)-allowed:
+        raise ValueError('unsupported current-definition export options')
+    if parameters.get('assembler_profile', 'vasm') != 'vasm' or parameters.get('structure_macros', 'false') not in (False, 'false'):
+        raise ValueError('current-definition export currently supports canonical vasm output only')
+    binary_assets = parameters.get('binary_assets', 'false')
+    if not (type(binary_assets) is bool or type(binary_assets) is str and binary_assets in ('false', 'true')):
+        raise ValueError('binary_assets must be boolean')
+    binary_assets = binary_assets in (True, 'true')
+    minimum_asset_size = parameters.get('minimum_asset_size', 256)
+    if isinstance(minimum_asset_size, str) and minimum_asset_size.isascii() and minimum_asset_size.isdecimal():
+        minimum_asset_size = int(minimum_asset_size)
+    if type(minimum_asset_size) is not int or not 1 <= minimum_asset_size <= 0xFFFFFFFF:
+        raise ValueError('minimum_asset_size must be 1..4294967295')
+    current = open_current(directory, project_root=project_root, revision=parameters.get('revision'))
+    policy = {key.removeprefix('policy/'): current.value(key) for key in current.manifest['groups'] if key.startswith('policy/')}
+    metadata_hash = hashlib.sha256((json.dumps(policy, sort_keys=True, indent=2)+'\n').encode()).hexdigest()
+    with contextlib.closing(sr.open_source_artifact(current, current.original)) as artifact:
+        # Existing single native source-definition renderer, no semantic analyser.
+        text, profile = artifact.inline_source_text_with_profile()
+        native_package = artifact.source_package_payload(minimum_asset_size) if binary_assets else None
+    header = _source_export_header(target_id, assembler_profile='vasm', metadata_hash=metadata_hash,
+                                   target_identity_sha256=current.manifest['header']['input']['sha256'])
+    payload = {**_revision(current), 'source_text': _join_header_and_source(header, text, assembler_profile='vasm'),
+            'status': 'ok', 'target': target_id, 'metadata_hash': metadata_hash,
+            'target_identity_sha256': current.manifest['header']['input']['sha256'],
+            'filename': target_id+'-vasm.s', 'assembler_profile': 'vasm', 'header': header,
+            'listing_profile': profile, 'non_verification': True,
+            'semantic_analysis_runs': 0}
+    if native_package is not None:
+        from amiga_reversing.disasm.source_export import _attach_native_source_package
+        _attach_native_source_package(payload, native_package, minimum_asset_size=minimum_asset_size,
+                                      include_root=Path(project_root)/'ext/amiga_includes/ndk_2.0/include')
+    return payload
+
+
+def _verify(current, target_id, *, project_root):
+    """Freeze definitions for the canonical gate; never lease the live owner."""
+    from amiga_reversing.disasm import restoration_verification as verification
+    from amiga_reversing.disasm.binary_source import (
+        resolve_target_binary_source,
+        write_source_descriptor,
+    )
+    from amiga_reversing.tools import source_definition_records as sr
+
+    verification.LOADED_SOURCE.require_current()
+    policy = {key.removeprefix('policy/'): current.value(key)
+              for key in current.manifest['groups'] if key.startswith('policy/')}
+    # The legacy verification envelope requires provenance on entry comments;
+    # the portable lexical lane intentionally needs only position and text.
+    # Bind missing envelope provenance to this definition, never a fake journal.
+    policy['entry_comments'] = [
+        {'seed_origin': 'manual_analysis', 'review_status': 'seeded',
+         'citation': f'current_definition:{current.revision}:entry_comments:{row["addr"]}', **row}
+        for row in policy.get('entry_comments', [])]
+    # The existing verifier still expects a project and policy file. Materialize
+    # only that small input envelope, not history, a copied project or analysis.
+    # Tools/SDK are the exact existing tools; original bytes are never copied.
+    with tempfile.TemporaryDirectory(prefix='restore-current-proof-') as folder:
+        root = Path(folder)
+        for name in ('src', 'tools', 'ext'):
+            (root/name).symlink_to(Path(project_root)/name, target_is_directory=True)
+        owner = root/'targets'/target_id
+        owner.mkdir(parents=True)
+        metadata = owner/'target_metadata.json'
+        metadata.write_text(json.dumps(policy))
+        write_source_descriptor(owner, {'kind': 'raw_binary', 'path': str(current.original),
+            'address_model': 'runtime_absolute',
+            'load_address': current.manifest['header']['context']['load_address'],
+            'entrypoint': current.manifest['header']['context']['entry_address'], 'code_start_offset': 0})
+        binary_source = resolve_target_binary_source(owner, root)
+        with contextlib.closing(sr.open_source_artifact(current, current.original)) as artifact:
+            rendering = verification.render_source_from_binary_source_or_raise(
+                target_id=target_id, binary_source=binary_source, target_dir=owner,
+                metadata_path=metadata, project_root=root,
+                workflow_id='restoration_verify_current', artifact=artifact)
+        result = verification.verify_rendered(target_id, current.revision, rendering, current.raw,
+                                              verification_project_root=root,
+                                              current_definition_identity=_verification_identity(current))
+        current._fresh_export_subject(current.original)
+        current.authenticate_objects()
+        verification.LOADED_SOURCE.require_current()
+        return {**_revision(current), **result, 'frozen_revision': current.revision}
+
+
+def _verification_identity(current):
+    return {key: current.manifest['header'][key]
+            for key in ('schema', 'member', 'input', 'context', 'backend_sha256')}
+
+
+def _review(current, target_id, body):
+    """Review exact evidence; never rewrite definitions or promote a newer HEAD."""
+    from amiga_reversing.disasm import restoration_verification as verification
+    verification.LOADED_SOURCE.require_current()
+    _require(current, body.get('expected_revision'))
+    if body.get('decision') != 'accept':
+        raise ValueError('current-definition review currently supports exact-source acceptance only')
+    reason = body.get('reason')
+    if not isinstance(reason, str) or not reason.strip() or len(reason) > 4096:
+        raise ValueError('review requires a nonempty reason of at most 4096 characters')
+    saved = verification.load_receipt(target_id, body.get('verification_id'))
+    if (saved.get('subject_revision') != current.revision
+            or saved.get('current_definition_identity') != _verification_identity(current)):
+        raise ValueError('stale_verification: proof does not match current source subject')
+    verification._verified_receipt(target_id, current.revision, saved)
+    if saved.get('original_sha256') != current.manifest['header']['input']['sha256']:
+        raise ValueError('verification original differs from current definitions')
+    try:
+        tag, before, after, offset = body['action_id'].split(':')
+        offset = int(offset)
+    except (KeyError, ValueError, AttributeError) as exc:
+        raise ValueError('review requires a current-definition edit receipt') from exc
+    if tag != 'definition-comment':
+        raise ValueError('review of this current-definition intent is not implemented')
+    prior = current.store.open_current(current.original, revision=before)
+    changed = current.store.open_current(current.original, revision=after)
+    if (prior.manifest['header'] != current.manifest['header']
+            or changed.manifest['header'] != current.manifest['header']
+            or _comment(prior, offset) == _comment(changed, offset)
+            or _comment(current, offset) != _comment(changed, offset)):
+        raise ValueError('reviewed annotation is stale or belongs to another subject')
+    # A review is a disposable proof receipt, not an edit history or a new
+    # definition revision. Its exact subject remains historical after a save.
+    reviewed = verification._persist(target_id, {
+        'kind': 'current_definition_review', 'target_id': target_id,
+        'subject_revision': current.revision, 'verification_id': saved['receipt_id'],
+        'selected_action_id': body['action_id'], 'reason': reason, 'action': 'accept_fact'})
+    return {**_revision(current), 'decision': {**reviewed, 'decision_id': reviewed['receipt_id']},
+            'verification': saved, 'source_definitions_changed': False}
+
+
+def execute(directory, target_id, body, *, project_root):
+    LOADED_SOURCE.require_current()
+    operation = body.get('operation')
+    if operation == 'state' and body.get('migrate_current_definitions') is True:
+        receipt = admit(directory, project_root=project_root)
+    else:
+        receipt = None
+    current = open_current(directory, project_root=project_root)
+    if 'expected_revision' in body:
+        _require(current, body['expected_revision'])
+    if operation == 'state':
+        return {**_revision(current), 'ready': True, 'job': None,
+                'admission': receipt, 'semantic_analysis_runs': 0}
+    if operation == 'inspect':
+        return _inspect(current, target_id, body)
+    if operation == 'interpret':
+        return _interpret(current, target_id, body)
+    if operation == 'rollback':
+        return _rollback(current, body)
+    if operation == 'verify':
+        _require(current, body.get('expected_revision'))
+        return _verify(current, target_id, project_root=project_root)
+    if operation == 'review':
+        return _review(current, target_id, body)
+    if operation == 'query' and body.get('kind') == 'references':
+        offset, direction = body.get('source_offset'), body.get('direction', 'both')
+        if (body.get('section_index', 0) != 0 or type(offset) is not int
+                or not 0 <= offset < len(current.raw) or direction not in ('incoming', 'outgoing', 'both')):
+            raise ValueError('references require exact current-member coordinates and a valid direction')
+        items = []
+        for row in current._iter_rows('definitions/facts'):
+            if row['kind'] not in (3, 4, 7):
+                continue  # Existing native fact kinds, not opcode recognition.
+            if ((direction in ('incoming', 'both') and row['target_offset'] == offset)
+                    or (direction in ('outgoing', 'both') and row['offset'] == offset)):
+                items.append({'section_index': row['section_index'], 'source_offset': row['offset'],
+                              'target_section_index': row['target_section_index'], 'target_offset': row['target_offset'],
+                              'provenance': 'admitted_native_fact'})
+        return {**_revision(current), 'items': items, 'total': len(items), 'has_more': False}
+    if operation == 'query' and body.get('kind') == 'instructions':
+        start, end = body.get('source_offset', 0), body.get('end_offset', len(current.raw))
+        if (body.get('section_index', 0) != 0 or type(start) is not int or type(end) is not int
+                or not 0 <= start < end <= len(current.raw)):
+            raise ValueError('instructions require a valid current-member half-open range')
+        offsets = [r['source_offset'] for r in current._iter_rows('source_selections')
+                   if r['kind'] == 'instruction' and start <= r['source_offset'] < end]
+        if len(offsets) > 512:
+            raise ValueError('instruction query exceeds bounded view; select at most 512 accepted instructions')
+        return {**_revision(current), 'items': [_instruction(current, offset) for offset in offsets]}
+    raise ValueError(f'current-definition normal operation not yet implemented: {operation}')

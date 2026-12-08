@@ -499,6 +499,12 @@ def _discard_read_snapshot(target_id):
 
 def execute(target_id: str, body: dict) -> dict:
     """One shared operation boundary for HTTP, UI, CLI and MCP."""
+    from amiga_reversing.disasm import restoration_current
+    if not isinstance(target_id, str) or not target_id or '/' in target_id or '\\' in target_id or target_id in {'.', '..'}:
+        raise ValueError('invalid project name')
+    directory = _server().PROJECT_ROOT / 'targets' / target_id
+    if restoration_current.installed(directory) or (body.get('operation') == 'state' and body.get('migrate_current_definitions') is True):
+        return restoration_current.execute(directory, target_id, body, project_root=_server().PROJECT_ROOT)
     from amiga_reversing.disasm.disk_set import execute_owner, is_disk_set
     owner = _server().PROJECT_ROOT / "targets" / target_id
     if owner.parent == _server().PROJECT_ROOT / "targets" and is_disk_set(owner):

@@ -251,6 +251,10 @@ def compatibility_tests():
 def qualification_inputs():
     coverage = json.loads(COVERAGE.read_text())
     paths = {p.relative_to(ROOT).as_posix() for p in Path(__file__).parent.glob('*.py')}
+    # A candidate may introduce an untracked provider, and staging must not
+    # remove it from the pin. HEAD plus the unstaged diff alone misses both.
+    paths.update(p.relative_to(ROOT).as_posix() for p in (ROOT/'amiga_reversing').rglob('*.py'))
+    paths.add('tests/test_restoration_current_route.py')
     paths.update({'docs/contracts/restore-workflow-v1.json', 'docs/contracts/restore-workflow-coverage-v1.json',
                   'tests/restore_workflow/original.s', 'tools/vasmm68k_mot.exe'})
     sdk = ROOT/'ext/amiga_includes/ndk_2.0/include'
@@ -260,7 +264,7 @@ def qualification_inputs():
                  for mapping in coverage[group].values() for node in mapping.get('nodes', []))
     return {'files': {p: hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in sorted(paths)},
             'head': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
-            'tracked_diff_sha256': hashlib.sha256(subprocess.check_output(['git', 'diff', '--binary'], cwd=ROOT)).hexdigest()}
+            'tracked_diff_sha256': hashlib.sha256(subprocess.check_output(['git', 'diff', 'HEAD', '--binary'], cwd=ROOT)).hexdigest()}
 
 
 def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
@@ -274,7 +278,7 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
               'contract_sha256': hashlib.sha256(CONTRACT.read_bytes()).hexdigest(),
               'fixture_source_sha256': hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
               'revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
-              'implementation_dirty': bool(subprocess.check_output(['git', 'diff', '--name-only'], cwd=ROOT, text=True).strip()),
+              'implementation_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=normal'], cwd=ROOT, text=True).strip()),
               'inventory': observed_inventory, 'cases': [], 'measurements': {'static_inventory_seconds': inventory_seconds},
               'qualification_inputs': inputs,
               'release_qualified': False, 'implementation': implementation}
@@ -282,7 +286,7 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
     result['native_backend_sha256'] = c_backend.native_backend_identity(ROOT)['sha256']
     result['harness_sha256'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                                 for p in Path(__file__).parent.glob('*.py')}
-    result['worktree_diff_sha256'] = hashlib.sha256(subprocess.check_output(['git', 'diff', '--binary'], cwd=ROOT)).hexdigest()
+    result['worktree_diff_sha256'] = hashlib.sha256(subprocess.check_output(['git', 'diff', 'HEAD', '--binary'], cwd=ROOT)).hexdigest()
     with real_server() as origin:
         for case in contract['required_cases']:
             report = {'id': case['id'], 'correctness': 'fail', 'latency': 'unmeasured'}

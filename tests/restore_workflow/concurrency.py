@@ -37,6 +37,20 @@ def checked_completion(state, base, *, conflict):
     return job
 
 
+def checked_original_completion(state, base, *, job_id, analysis_invocations):
+    """An unrelated annotation must not turn acceptance into a hidden retry."""
+    job = checked_completion(state, base, conflict=False)
+    check(job.get('outcome') in {'completed', 'accepted'},
+          'originally gated analysis was not accepted')
+    check(job.get('job_id') == job_id and isinstance(job_id, str),
+          'completion does not identify the originally gated job')
+    check(analysis_invocations == 1 and job['discarded_work'] == job['retried_work'] == 0,
+          'unrelated save discarded or reran the originally gated analysis')
+    check(type(job.get('reconciled_components')) is int and job['reconciled_components'] >= 0,
+          'narrow reconciliation work was not reported separately')
+    return job
+
+
 def overlap(session, *, verification=False, conflicting=False):
     if not verification:
         prepare_record(session)
@@ -59,6 +73,7 @@ def overlap(session, *, verification=False, conflicting=False):
 
     def slow(*args, **kwargs):
         with gate_lock:
+            clocks['analysis_invocations'] = clocks.get('analysis_invocations', 0)+1
             first = not entered.is_set()
             if first:
                 clocks['entered'] = time.perf_counter()
@@ -136,7 +151,8 @@ def overlap(session, *, verification=False, conflicting=False):
                         {'struct_name': 'Pair', 'offset': 2, 'name': 'background_second'}, wait_ready=False)
         evidence['background_dispatch_seconds'] = next(r['seconds'] for r in reversed(session.requests)
                                                      if r['operation'] == 'interpret' and r['exit_code'] == 0)
-        session.call('state')  # Dispatch once; do not race foreground with polling.
+        state = session.call('state')  # Dispatch once; do not race foreground with polling.
+        clocks['job_id'] = (state.get('job') or {}).get('job_id')
         return result
 
     with ThreadPoolExecutor(max_workers=2) as pool, patch.object(slow_owner, slow_name, slow), patch.object(target_history, 'target_lock', observed_lock), patch.object(server, 'route_request', route):
@@ -183,7 +199,11 @@ def overlap(session, *, verification=False, conflicting=False):
         check('Saved while native work was gated.' in text, 'background completion lost foreground comment')
         if not verification:
             check('Pair_background_second(a0)' in text, 'completed semantic result lost its actual dependent operand')
-            job = checked_completion(completed_state, revision, conflict=False)
+            job = checked_original_completion(completed_state, revision,
+                                             job_id=clocks.get('job_id'),
+                                             analysis_invocations=clocks['analysis_invocations'])
+            evidence['reconciled_components'] = job['reconciled_components']
+            evidence['analysis_invocations'] = clocks['analysis_invocations']
             for key in ('discarded_work', 'retried_work'):
                 evidence[key] = job[key]
             with fresh_server() as (origin, _):

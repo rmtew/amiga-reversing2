@@ -1,5 +1,26 @@
 # Restoration interfaces
 
+## Current-definition integration in the review branch
+
+The review branch can explicitly admit a disposable top-level raw project with
+the normal `state` request `{"migrate_current_definitions": true}`. This is a
+one-time authenticated migration. Subsequent normal CLI/HTTP/MCP reads, comment
+edits and inverses, frozen `export` (optional `revision`), `verify` and exact
+comment `review` use the portable component revision. They do not require the
+old metadata or journals. Export supports the existing native asset package;
+verification uses the existing assemblers on a private frozen owner envelope
+and leaves the live owner available. Review receipts certify their exact
+revision and do not change source definitions.
+
+This integration is **partial and review-only**. New type/layout/binding and
+code/data mutations, broader semantic propagation, disk-owner migration and
+remaining UI routes still refuse explicitly. Unsupported catalog commands are
+disabled; admission never silently falls back to history replay. Existing
+unadmitted projects retain the production workflow. Qualification is governed
+by [the executable workflow contract](contracts/restore-workflow-v1.json),
+including red operations and latency failures, rather than the availability of
+individual fast operations.
+
 ## Hash-verified disk members without mounted media
 
 Disk-set Restore defaults to its existing full-media mode. For offline analysis

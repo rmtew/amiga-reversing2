@@ -1,0 +1,172 @@
+"""Opt-in current state uses the user's normal CLI, never an alternate client."""
+import json
+import subprocess
+from unittest.mock import patch
+
+import pytest
+
+from amiga_reversing.disasm import c_backend
+from amiga_reversing.tools import definition_checkpoint as dc
+from tests.restore_workflow.cases import (
+    browse,
+    comments,
+    frozen_export,
+    independent_rebuild,
+    mutate,
+    source,
+)
+from tests.restore_workflow.fixture import (
+    ROOT,
+    project_fixture,
+    real_server,
+    watch_ordinary_work,
+)
+from tests.restore_workflow.run import Session
+
+
+def admitted(session):
+    result = session.call('state', migrate_current_definitions=True)
+    assert result['authority'] == 'current_definitions_review_v1'
+    assert result['admission']['one_time_history_read'] is True
+    return result
+
+
+def test_normal_admitted_browse_comment_frozen_export_and_source_rebuild(tmp_path):
+    with project_fixture() as fixture, real_server() as origin:
+        session = Session(origin, fixture)
+        admitted(session)
+        # One-time migration may read history. Ordinary work has no access to
+        # any old metadata, history, package or native discovery constructor.
+        (fixture['root']/'target_metadata.json').unlink()
+        (fixture['root']/'manual_actions.jsonl').write_text('unavailable old history\n')
+        (fixture['root']/'decision_journal.jsonl').write_text('unavailable old decisions\n')
+        with patch.object(dc, 'open_artifact', side_effect=AssertionError('ordinary native discovery')):
+            browse(session)
+            comments(session)
+            frozen_export(session)
+            # Source-only proof; normal verify/review is still a required red.
+            text = source(session)
+            rebuilt, _ = c_backend.assemble_platform_source_text_with_c_backend('amiga-raw', text, project_root=ROOT)
+            assert rebuilt == fixture['raw']
+            (tmp_path/'out.s').write_text(text)
+            subprocess.run([str(ROOT/'tools/vasmm68k_mot.exe'), '-Fbin', '-quiet', '-o', str(tmp_path/'out.bin'), str(tmp_path/'out.s')], check=True, capture_output=True)
+            assert (tmp_path/'out.bin').read_bytes() == fixture['raw']
+        assert (fixture['root']/'manual_actions.jsonl').read_text() == 'unavailable old history\n'
+
+
+def test_normal_current_stale_save_and_wrong_same_size_original_refuse():
+    with project_fixture() as fixture, real_server() as origin:
+        session = Session(origin, fixture)
+        initial = admitted(session)
+        inspected = session.call('inspect', section_index=0, source_offset=12)
+        mutate(session, 'comment.edit', {'text': 'Keep this accepted annotation.'}, offset=12)
+        with pytest.raises(AssertionError, match='stale_revision'):
+            session.call('interpret', expected_revision=initial['revision'], command_id='comment.edit',
+                         context=inspected['commands']['context'], parameters={'text': 'stale'},
+                         evidence={'reason': 'stale test', 'evidence_refs': [inspected['locator']['row_key']]})
+        assert 'Keep this accepted annotation.' in source(session)
+        original = fixture['original'].read_bytes()
+        fixture['original'].write_bytes(bytes([original[0]^1])+original[1:])
+        with pytest.raises(AssertionError, match='original input bytes'):
+            session.call('state')
+        fixture['original'].write_bytes(original)
+        assert 'Keep this accepted annotation.' in source(session)
+
+
+def test_legacy_export_never_silently_ignores_frozen_revision():
+    with project_fixture() as fixture, real_server() as origin:
+        session = Session(origin, fixture)
+        session.ready()
+        with pytest.raises(AssertionError, match='refusing to export mutable HEAD'):
+            session.call('export', revision=session.ready()['revision'])
+        assert not (fixture['root']/'.restore-current').exists()
+
+
+def test_current_binding_change_and_unsupported_mutation_do_not_fall_back():
+    with project_fixture() as fixture, real_server() as origin:
+        session = Session(origin, fixture)
+        state = admitted(session)
+        with pytest.raises(AssertionError, match='not yet implemented'):
+            session.call('interpret', expected_revision=state['revision'],
+                         command_id='target.custom_struct.add', context={'kind': 'target'},
+                         parameters={'name': 'Pair', 'size': 4})
+        assert not (fixture['root']/'manual_actions.jsonl').exists()
+        path = fixture['root']/'source_binary.json'
+        descriptor = json.loads(path.read_text())
+        descriptor['load_address'] += 2
+        descriptor['entrypoint'] += 2
+        path.write_text(json.dumps(descriptor))
+        with pytest.raises(AssertionError, match='binding changed'):
+            session.call('state')
+
+
+def test_normal_current_asset_package_uses_same_native_transport_without_discovery(tmp_path):
+    from amiga_reversing.disasm.source_package import validate_source_package
+    with project_fixture() as fixture, real_server() as origin:
+        session = Session(origin, fixture)
+        admitted(session)
+        with watch_ordinary_work() as work:
+            result = session.call('export', binary_assets=True, minimum_asset_size=1)
+        assert not any(work.values())
+        files = validate_source_package(result['package'])
+        source_file = result['package']['manifest']['source']
+        assert files[source_file].decode() == result['source_text']
+        for name, data in files.items():
+            path = tmp_path/name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        rebuilt, _ = c_backend.assemble_platform_source_text_with_c_backend(
+            'amiga-raw', result['source_text'], project_root=ROOT)
+        assert rebuilt == fixture['raw']
+        subprocess.run([str(ROOT/'tools/vasmm68k_mot.exe'), '-Fbin', '-quiet',
+                        '-o', str(tmp_path/'out.bin'), str(tmp_path/source_file)],
+                       cwd=tmp_path, check=True, capture_output=True)
+        assert (tmp_path/'out.bin').read_bytes() == fixture['raw']
+
+
+def test_current_normal_verify_and_review_pin_source_without_old_history():
+    with project_fixture() as fixture, real_server() as origin:
+        session = Session(origin, fixture)
+        admitted(session)
+        (fixture['root']/'target_metadata.json').unlink()
+        (fixture['root']/'manual_actions.jsonl').write_text('unavailable old history\n')
+        (fixture['root']/'decision_journal.jsonl').write_text('unavailable old decisions\n')
+        with patch.object(dc, 'open_artifact', side_effect=AssertionError('verification rediscovered source')):
+            result = independent_rebuild(session)
+        assert result['old_receipt_refused'] and result['matching_receipt_accepted']
+        assert result['native_byte_exact'] and result['vasm_byte_exact']
+
+
+@pytest.mark.parametrize(('query', 'message'), [
+    ({'kind': 'references', 'source_offset': -1}, 'coordinates'),
+    ({'kind': 'references', 'source_offset': 12, 'direction': 'arbitrary'}, 'direction'),
+    ({'kind': 'instructions', 'source_offset': 20, 'end_offset': 18}, 'half-open'),
+    ({'kind': 'instructions', 'source_offset': 0, 'end_offset': 44, 'section_index': 1}, 'half-open'),
+])
+def test_current_query_does_not_silently_ignore_invalid_scope(query, message):
+    with project_fixture() as fixture, real_server() as origin:
+        session = Session(origin, fixture)
+        admitted(session)
+        with pytest.raises(AssertionError, match=message):
+            session.call('query', **query)
+
+
+@pytest.mark.parametrize(('key', 'value'), [('address_model', 'local_offset'), ('code_start_offset', 2)])
+def test_current_rejects_unrepresented_source_context_before_discovery(key, value):
+    with project_fixture() as fixture, real_server() as origin:
+        session = Session(origin, fixture)
+        descriptor = fixture['root']/'source_binary.json'
+        previous = descriptor.read_text()
+        changed = json.loads(previous)
+        changed[key] = value
+        if key == 'code_start_offset':
+            changed['entrypoint'] = changed['load_address'] + value
+        descriptor.write_text(json.dumps(changed))
+        with (patch.object(dc, 'migrate', side_effect=AssertionError('must refuse before admission')),
+              pytest.raises(AssertionError, match='raw address context')):
+            session.call('state', migrate_current_definitions=True)
+        descriptor.write_text(previous)
+        admitted(session)
+        descriptor.write_text(json.dumps(changed))
+        with pytest.raises(AssertionError, match='raw address context'):
+            session.call('state')

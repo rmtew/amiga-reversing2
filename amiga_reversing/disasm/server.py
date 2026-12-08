@@ -909,6 +909,8 @@ def _reproduction_profile_payload(project_name: str) -> dict[str, object]:
 
 
 def _source_export_payload(project_name: str, query: dict[str, list[str]]) -> dict[str, object]:
+    if 'revision' in query:
+        raise ValueError('frozen current-definition revision unavailable on this legacy owner; refusing to export mutable HEAD')
     project = get_project(project_name)
     from amiga_reversing.disasm.disk_set import DiskSet, is_disk_set
     if project.kind is ProjectKind.DISK and is_disk_set(Path(project.target_dir)):
@@ -3926,6 +3928,32 @@ def route_request(
     # native artifact replacement. Acquire it before the job lock everywhere.
     parts = [part for part in path.split("/") if part]
     if len(parts) >= 3 and parts[:2] == ["api", "projects"] and parts[2] != "create":
+        from amiga_reversing.disasm import restoration_current
+        name = parts[2]
+        if Path(name).name != name or name in {'.', '..'}:
+            raise ValueError('invalid project name')
+        # Opt-in current owners never pass through get_project's historical
+        # projection or the legacy whole-operation target lease. Their writer
+        # authenticates and moves an immutable component HEAD under its lock.
+        current_directory = PROJECT_ROOT / 'targets' / name
+        if restoration_current.installed(current_directory) or (
+                method == 'POST' and len(parts) == 4 and parts[3] == 'restoration'
+                and isinstance(body, dict) and body.get('operation') == 'state'
+                and body.get('migrate_current_definitions') is True):
+            if method == 'POST' and len(parts) == 4 and parts[3] == 'restoration':
+                from amiga_reversing.disasm.restoration import execute
+                return {'ok': True, 'data': execute(name, body)}
+            if method == 'GET' and len(parts) == 4 and parts[3] == 'source-export':
+                parameters = {key: values[0] for key, values in query.items() if len(values) == 1}
+                if len(parameters) != len(query):
+                    raise ValueError('duplicate current-definition export parameter')
+                return {'ok': True, 'data': restoration_current.export(current_directory, name, parameters, project_root=PROJECT_ROOT)}
+            if method == 'GET' and len(parts) == 4 and parts[3] == 'commands':
+                parameters = {key: values[0] for key, values in query.items() if len(values) == 1}
+                if len(parameters) != len(query):
+                    raise ValueError('duplicate current-definition catalog parameter')
+                return {'ok': True, 'data': restoration_current.catalog(current_directory, name, parameters, project_root=PROJECT_ROOT)}
+            raise ValueError('current-definition normal route not yet implemented; legacy replay is not a fallback')
         from amiga_reversing.disasm.target_history import target_lock
         directory = Path(get_project(parts[2]).target_dir)
         # Only immutable draft workers own their short stock pin leases and a

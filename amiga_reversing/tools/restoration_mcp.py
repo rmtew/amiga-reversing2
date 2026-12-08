@@ -48,9 +48,12 @@ def create_server(client: RestorationClient):
         binary_assets: bool = False, minimum_asset_size: int = 256,
         structure_macros: bool = False,
         layout_id: str | None = None,
+        revision: str | None = None,
     ) -> dict[str, object]:
         """Export source or a vasm ZIP package through the shared source-export operation. Export is not verification."""
         options = {"layout_id": layout_id} if layout_id is not None else {}
+        if revision is not None:
+            options['revision'] = revision
         return call(project, "export", assembler_profile=assembler_profile,
                     binary_assets=binary_assets, minimum_asset_size=minimum_asset_size,
                     structure_macros=structure_macros, **options)
