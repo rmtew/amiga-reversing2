@@ -2008,6 +2008,26 @@ def _project_actions(
     review_items: list[dict[str, object]],
     canonical_layouts: Sequence[dict[str, object]] = (),
 ) -> ManualActionLogProjection:
+    """Legacy replay entry; current definitions call the shared reducer directly."""
+    return _reduce_action_records(
+        path, pinned_target_identity=pinned_target_identity,
+        current_target_identity=current_target_identity, binary_source=binary_source,
+        stronger_metadata=stronger_metadata, assembler_profile=assembler_profile,
+        actions=actions, review_items=review_items, canonical_layouts=canonical_layouts)
+
+
+def _reduce_action_records(
+    path: Path,
+    *,
+    pinned_target_identity: dict[str, object],
+    current_target_identity: dict[str, object] | None,
+    binary_source: BinarySource | None,
+    stronger_metadata: TargetMetadata | None,
+    assembler_profile: AssemblerProfile,
+    actions: list[_ManualAction],
+    review_items: list[dict[str, object]],
+    canonical_layouts: Sequence[dict[str, object]] = (),
+) -> ManualActionLogProjection:
     undone_action_ids: set[str] = set()
     seen_action_ids: set[str] = set()
     for action in actions:

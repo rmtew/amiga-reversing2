@@ -202,6 +202,82 @@ def _manual_action_citation(action_object: Mapping[str, object], id_field: str) 
     return f"manual_action_log:{action_id}"
 
 
+def reduce_definition_type_intent(target_dir, metadata, command_id, parameters, *,
+                                  binary_source, intent_identity):
+    """Reduce one current type intent with the existing authoring semantics.
+
+    This returns proposed definition fields, not accepted analysis or a save.
+    The caller must invalidate/recompute their source dependents before commit.
+    No history, persisted metadata, source planner or analysis is read here.
+    Unknown effective-policy extensions stay outside this codec's ownership.
+    """
+    import copy
+    import re
+
+    from amiga_reversing.disasm.assembler_profiles import load_assembler_profile
+    from amiga_reversing.disasm.manual_action_catalog import target_catalog_manual_payload
+    from amiga_reversing.disasm.manual_actions import (
+        ManualActionKind,
+        _ManualAction,
+        _reduce_action_records,
+        build_target_identity,
+        validate_manual_action_payload,
+    )
+    from amiga_reversing.disasm.target_metadata import target_metadata_json_payload
+
+    if not isinstance(metadata, TargetMetadata):
+        raise TypeError('current type intent requires canonical current definitions')
+    if not isinstance(intent_identity, str) or not re.fullmatch(r'current_definition:[0-9a-f]{64}', intent_identity):
+        raise ValueError('current type intent requires an immutable definition identity')
+    allowed = {
+        'target.custom_struct.add', 'target.custom_struct.rename', 'target.custom_struct.remove',
+        'target.custom_struct_field.add', 'target.custom_struct_field.rename', 'target.custom_struct_field.remove',
+    }
+    if command_id not in allowed:
+        raise ValueError('current-definition reducer has not qualified this command family')
+    kind, payload = target_catalog_manual_payload(command_id, parameters)
+    validate_manual_action_payload(payload)
+    payload = copy.deepcopy(payload)
+    if command_id == 'target.custom_struct.add':
+        if any(row.name == payload['custom_struct']['name'] for row in metadata.custom_structs):
+            raise ValueError('current type already exists; choose an explicit change')
+        payload['custom_struct'].update(custom_struct_id=intent_identity, _current_definition_intent=True)
+    else:
+        value = payload.get('custom_struct', payload.get('custom_struct_field', {}))
+        name = value.get('previous_name', value.get('struct_name', value.get('name')))
+        owner = next((row for row in metadata.custom_structs if row.name == name), None)
+        if owner is None:
+            raise ValueError('current type owner does not exist')
+        if command_id == 'target.custom_struct.rename' and any(
+                row.name == value['name'] and row.name != owner.name for row in metadata.custom_structs):
+            raise ValueError('current type rename would replace another owner')
+        if 'custom_struct_field' in payload and command_id != 'target.custom_struct_field.add':
+            if not any(field.offset == value.get('offset') for field in owner.fields):
+                raise ValueError('current type field does not exist')
+    identity = build_target_identity(binary_source)
+    projection = _reduce_action_records(
+        Path(target_dir), pinned_target_identity=identity, current_target_identity=identity,
+        binary_source=binary_source, stronger_metadata=metadata,
+        assembler_profile=load_assembler_profile('vasm'),
+        actions=[_ManualAction(intent_identity, 1, 'current-definition', ManualActionKind(kind), payload)],
+        review_items=[])
+    if projection.review_items:
+        raise ValueError('current definition intent requires conflict resolution')
+    structs, reference_shapes, renamed_fields = _apply_custom_type_definitions(metadata.custom_structs, projection)
+    candidate = replace(metadata,
+        custom_structs=tuple({row.name: row for row in structs}.values()),
+        seeded_entities=tuple(_rename_seeded_custom_field_references(
+            list(metadata.seeded_entities), reference_shapes, renamed_fields)))
+    changed_fields = [key for key in ('custom_structs', 'seeded_entities')
+                      if getattr(metadata, key) != getattr(candidate, key)]
+    changed = target_metadata_json_payload(candidate, selected_fields=changed_fields)
+    return candidate, {'changed_definition_fields': changed,
+                       'intent_identity': intent_identity, 'intent_reductions': 1,
+                       'history_records_replayed': 0, 'semantic_analysis_runs': 0,
+                       'accepted_source_updated': False, 'requires_dependency_recomputation': True,
+                       'validation_scope': 'catalog parameters and current type ownership; native admission pending'}
+
+
 def _manual_seed_comment(seed: dict[str, object]) -> str | None:
     """Project authored prose, never synthesize renderer comments from controls.
 
@@ -850,8 +926,10 @@ def _manual_custom_struct_to_metadata(struct: dict[str, object]) -> CustomStruct
         fields=tuple(fields),
         seed_origin=TargetMetadataSeedOrigin.MANUAL_ANALYSIS,
         review_status=TargetMetadataReviewStatus.SEEDED,
-        citation=f"manual_action_log:{_manual_seed_text(struct, 'custom_struct_id') or name}",
-        source="manual_action_log",
+        citation=(_manual_seed_text(struct, 'custom_struct_id')
+                  if struct.get('_current_definition_intent') is True else
+                  f"manual_action_log:{_manual_seed_text(struct, 'custom_struct_id') or name}"),
+        source='current_definition' if struct.get('_current_definition_intent') is True else 'manual_action_log',
         base_offset=base_offset if base_offset is not None else 0,
         base_struct=_manual_seed_text(struct, "base_struct"),
         tag_offset=_manual_seed_int(struct, "tag_offset"),
@@ -2513,6 +2591,80 @@ def _manual_execution_view_key(view: dict[str, object]) -> tuple[int, int, int] 
     return source_start, source_end, base_addr
 
 
+def _apply_custom_type_definitions(custom_structs, projection):
+    """Shared type definitions only; no journal or derived record expansion."""
+    custom_structs = list(custom_structs)
+    custom_struct_projections = projection.custom_structs
+    renamed_custom_struct_projections = projection.renamed_custom_structs
+    removed_custom_struct_projections = projection.removed_custom_structs
+    custom_struct_field_projections = projection.custom_struct_fields
+    renamed_custom_struct_field_projections = projection.renamed_custom_struct_fields
+    removed_custom_struct_field_projections = projection.removed_custom_struct_fields
+    removed_custom_struct_names = {
+        removed_struct_name
+        for struct in removed_custom_struct_projections
+        if (removed_struct_name := _manual_seed_text(struct, "name")) is not None
+    }
+    renamed_custom_structs = {
+        previous_struct_name: new_struct_name
+        for struct in renamed_custom_struct_projections
+        if (rename := _manual_custom_struct_rename(struct)) is not None
+        for previous_struct_name, new_struct_name in (rename,)
+    }
+    if renamed_custom_structs:
+        custom_structs = [
+            replace(struct, name=renamed_custom_structs.get(struct.name, struct.name))
+            for struct in custom_structs
+        ]
+    if removed_custom_struct_names:
+        custom_structs = [
+            struct
+            for struct in custom_structs
+            if struct.name not in removed_custom_struct_names
+        ]
+    removed_custom_struct_field_keys = {
+        removed_field_key
+        for field in removed_custom_struct_field_projections
+        if (removed_field_key := _manual_custom_struct_field_key(field)) is not None
+    }
+    renamed_custom_struct_fields = {
+        renamed_field_key: renamed_field_name
+        for field in renamed_custom_struct_field_projections
+        if (renamed_field_key := _manual_custom_struct_field_key(field)) is not None
+        if (renamed_field_name := _manual_seed_text(field, "name")) is not None
+    }
+    for struct in custom_struct_projections:
+        custom_struct = _manual_custom_struct_to_metadata(struct)
+        if custom_struct is not None:
+            if struct.get("bounded_record_declaration"):
+                from .record_arrays import record_shape
+                prior = next((s for s in custom_structs if s.name == custom_struct.name), None)
+                if prior is not None:
+                    # Compare the effective existing field contract, not its
+                    # pre-journal import names. Retain the original object here:
+                    # the normal projection below applies these facts once.
+                    effective_prior = _custom_struct_with_manual_field_projection(
+                        prior, custom_struct_field_projections,
+                        removed_custom_struct_field_keys, renamed_custom_struct_fields,
+                    )
+                    if record_shape(effective_prior) != record_shape(custom_struct):
+                        raise ValueError("record declaration conflicts with existing custom type")
+                    continue  # Reuse the original type, including its provenance.
+            custom_structs.append(custom_struct)
+    reference_types = list(custom_structs)
+    if custom_struct_field_projections or renamed_custom_struct_fields or removed_custom_struct_field_keys:
+        custom_structs = [
+            _custom_struct_with_manual_field_projection(
+                struct,
+                custom_struct_field_projections,
+                removed_custom_struct_field_keys,
+                renamed_custom_struct_fields,
+            )
+            for struct in custom_structs
+        ]
+    return custom_structs, reference_types, renamed_custom_struct_fields
+
+
 def _apply_manual_seed_projection(
     target_dir: Path, metadata: TargetMetadata | None, *,
     projection: ManualActionLogProjection, binary_source: BinarySource | None = None,
@@ -2666,28 +2818,8 @@ def _apply_manual_seed_projection(
             for view in execution_views
             if (view.source_start, view.source_end, view.base_addr) not in removed_execution_view_keys
         ]
-    removed_custom_struct_names = {
-        removed_struct_name
-        for struct in removed_custom_struct_projections
-        if (removed_struct_name := _manual_seed_text(struct, "name")) is not None
-    }
-    renamed_custom_structs = {
-        previous_struct_name: new_struct_name
-        for struct in renamed_custom_struct_projections
-        if (rename := _manual_custom_struct_rename(struct)) is not None
-        for previous_struct_name, new_struct_name in (rename,)
-    }
-    if renamed_custom_structs:
-        custom_structs = [
-            replace(struct, name=renamed_custom_structs.get(struct.name, struct.name))
-            for struct in custom_structs
-        ]
-    if removed_custom_struct_names:
-        custom_structs = [
-            struct
-            for struct in custom_structs
-            if struct.name not in removed_custom_struct_names
-        ]
+    custom_structs, type_reference_shapes, renamed_custom_struct_fields = _apply_custom_type_definitions(
+        custom_structs, projection)
     removed_rsset_layout_region_keys = {
         removed_region_key
         for region in removed_rsset_layout_region_projections
@@ -2890,48 +3022,9 @@ def _apply_manual_seed_projection(
         if a5_entry_comment is not None:
             entry_comments.append(a5_entry_comment)
     merged_target_equates = {equate.name: equate for equate in target_equates}
-    removed_custom_struct_field_keys = {
-        removed_field_key
-        for field in removed_custom_struct_field_projections
-        if (removed_field_key := _manual_custom_struct_field_key(field)) is not None
-    }
-    renamed_custom_struct_fields = {
-        renamed_field_key: renamed_field_name
-        for field in renamed_custom_struct_field_projections
-        if (renamed_field_key := _manual_custom_struct_field_key(field)) is not None
-        if (renamed_field_name := _manual_seed_text(field, "name")) is not None
-    }
-    for struct in custom_struct_projections:
-        custom_struct = _manual_custom_struct_to_metadata(struct)
-        if custom_struct is not None:
-            if struct.get("bounded_record_declaration"):
-                from .record_arrays import record_shape
-                prior = next((s for s in custom_structs if s.name == custom_struct.name), None)
-                if prior is not None:
-                    # Compare the effective existing field contract, not its
-                    # pre-journal import names. Retain the original object here:
-                    # the normal projection below applies these facts once.
-                    effective_prior = _custom_struct_with_manual_field_projection(
-                        prior, custom_struct_field_projections,
-                        removed_custom_struct_field_keys, renamed_custom_struct_fields,
-                    )
-                    if record_shape(effective_prior) != record_shape(custom_struct):
-                        raise ValueError("record declaration conflicts with existing custom type")
-                    continue  # Reuse the original type, including its provenance.
-            custom_structs.append(custom_struct)
     seeded_entities = _rename_seeded_custom_field_references(
-        seeded_entities, custom_structs, renamed_custom_struct_fields,
+        seeded_entities, type_reference_shapes, renamed_custom_struct_fields,
     )
-    if custom_struct_field_projections or renamed_custom_struct_fields or removed_custom_struct_field_keys:
-        custom_structs = [
-            _custom_struct_with_manual_field_projection(
-                struct,
-                custom_struct_field_projections,
-                removed_custom_struct_field_keys,
-                renamed_custom_struct_fields,
-            )
-            for struct in custom_structs
-        ]
     merged_custom_structs = {struct.name: struct for struct in custom_structs}
     for region in rsset_layout_region_projections:
         rsset_layout_region = _manual_rsset_layout_region_to_metadata(region)

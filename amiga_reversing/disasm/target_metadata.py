@@ -2330,8 +2330,24 @@ def _function_summary_location_payload(location: object) -> dict[str, object]:
     return {"kind": kind, "registers": list(registers), "width": width}
 
 
-def target_metadata_json_payload(metadata: TargetMetadata) -> dict[str, object]:
-    payload = asdict(metadata)
+@dataclass(frozen=True)
+class _MetadataFieldValue:
+    value: object
+
+
+def target_metadata_json_payload(metadata: TargetMetadata, *, selected_fields=None) -> dict[str, object]:
+    """Use one wire codec for complete state or explicitly selected fields."""
+    if selected_fields is None:
+        payload = asdict(metadata)
+    else:
+        if (not isinstance(selected_fields, list | tuple | set | frozenset)
+                or any(not isinstance(name, str) or name not in metadata.__dataclass_fields__
+                       for name in selected_fields)):
+            raise ValueError('selected metadata fields must name current definitions')
+        # Use the same dataclass and normalization codec, without deep-copying
+        # unrelated definitions merely to serialize one changed component.
+        payload = {name: asdict(_MetadataFieldValue(getattr(metadata, name)))['value']
+                   for name in sorted(set(selected_fields))}
     for item in payload.get("suppressed_seeded_items", ()):
         if item.get("source_fingerprint") is None:
             item.pop("source_fingerprint", None)
