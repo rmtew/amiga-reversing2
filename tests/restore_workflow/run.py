@@ -26,8 +26,8 @@ from amiga_reversing.disasm.manual_action_catalog import target_action_catalog
 from tests.restore_workflow.cases import CASES, OperationRefusal
 from tests.restore_workflow.fixture import ROOT, SOURCE, project_fixture, real_server
 
-CONTRACT = ROOT / 'docs/contracts/restore-workflow-v1.json'
-COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v1.json'
+CONTRACT = ROOT / 'docs/contracts/restore-workflow-v2.json'
+COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v2.json'
 
 
 def validate_mapping(mapping, functions=None):
@@ -108,6 +108,7 @@ class Session:
     def __init__(self, origin, fixture):
         self.origin, self.fixture, self.requests = origin, fixture, []
         self.phase = 'case'
+        self._pending_requests = {}
 
     def call(self, operation, **parameters):
         command = [sys.executable, '-m', 'amiga_reversing.tools.restoration',
@@ -142,6 +143,8 @@ class Session:
             # error line while keeping the complete response in the receipt.
             error = str(public.get('error', public))
             raise OperationRefusal(f'{operation}: {error.splitlines()[-1] if error else value}', public)
+        if value.get('pending'):
+            self._pending_requests[value['job']['job_id']] = (started, self.requests[-1])
         return value
 
     def ready(self):
@@ -162,18 +165,17 @@ class Session:
         if not response.get('pending'):
             return response
         job_id = response['job']['job_id']
-        started = time.perf_counter()
-        dispatch = next(r for r in reversed(self.requests) if r['operation'] in {'interpret', 'interpret_batch'})
+        started, dispatch = self._pending_requests[job_id]
         deadline = time.monotonic()+120
         while True:
-            state = self.call('state')
+            state = self.call('state', job_id=job_id)
             job = state.get('job') or {}
             if job.get('job_id') != job_id:
                 raise AssertionError('pending semantic result was lost/replaced; refresh current state')
             if job['status'] == 'failed':
                 raise OperationRefusal('semantic propagation: '+job['error'], job)
             if job['status'] == 'completed':
-                dispatch['durable_seconds'] = dispatch['seconds']+time.perf_counter()-started
+                dispatch.setdefault('durable_seconds', time.perf_counter()-started)
                 return {**job['result'], 'job': job}
             if time.monotonic() > deadline:
                 raise AssertionError('semantic job did not finish before watchdog')
@@ -246,6 +248,13 @@ def case_metrics(case_id, requests, evidence, *, correctness, contract):
     return metrics, verdict
 
 
+def requirement_groups(cases, contract):
+    by_id = {case['id']: case for case in cases}
+    return {name: {'cases': ids, 'status': 'pass' if all(
+                by_id.get(identity, {}).get('correctness') == 'pass' for identity in ids) else 'fail'}
+            for name, ids in contract.get('requirement_groups', {}).items()}
+
+
 def compatibility_tests():
     """Run precisely the named compatibility controls, not another full solve."""
     coverage = json.loads(COVERAGE.read_text())
@@ -303,7 +312,7 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
     observed_inventory = inventory()
     inventory_seconds = time.perf_counter()-started_inventory
     contract = json.loads(CONTRACT.read_text())
-    result = {'schema': 'restore-workflow-result-v1',
+    result = {'schema': 'restore-workflow-result-v2',
               'contract_sha256': hashlib.sha256(CONTRACT.read_bytes()).hexdigest(),
               'fixture_source_sha256': hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
               'revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
@@ -330,8 +339,7 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
             # Same public nominal callee contract on both implementations.
             # Record creation/binding has its own required scenario; it must
             # not prevent the independent propagation assertions from running.
-            fields = nominal_pair_metadata(entry=22) if case['id'] in {
-                'concurrent_unrelated', 'concurrent_conflict'} else None
+            fields = nominal_pair_metadata(entry=22) if case['id'] == 'concurrent_unrelated' else None
             with project_fixture(metadata_fields=fields) as fixture:
                 session = Session(origin, fixture)
                 session.phase = 'admission'
@@ -360,6 +368,7 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
                     correctness=report['correctness'], contract=contract)
                 report['requests'] = session.requests
     result['correctness_status'] = 'pass' if all(c['correctness'] == 'pass' for c in result['cases']) else 'fail'
+    result['requirement_groups'] = requirement_groups(result['cases'], contract)
     result['latency_status'] = 'pass' if all(c['latency'] == 'pass' for c in result['cases']) else 'fail'
     # Catalog inventory is deliberately not credited as execution coverage.
     # Missing per-operation mappings must remain visible even after the first

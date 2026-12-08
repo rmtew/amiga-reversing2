@@ -10,6 +10,7 @@ import threading
 import time
 import uuid
 
+from amiga_reversing.disasm import restoration_owner_definitions as owners
 from amiga_reversing.tools import definition_checkpoint as dc
 from amiga_reversing.tools import source_definition_records as sr
 
@@ -21,11 +22,15 @@ TYPE_COMMANDS = frozenset({
     'target.custom_struct_field.remove',
 })
 LEXICAL = frozenset({'policy/entry_comments'})
+COMMANDS = TYPE_COMMANDS | owners.COMMANDS
 
 
-def job(current):
+def job(current, job_id=None):
     with _lock:
-        value = _jobs.get(str(current.store.root.resolve()))
+        jobs = _jobs.get(str(current.store.root.resolve()), {})
+        if job_id is not None and job_id not in jobs:
+            raise ValueError('unknown semantic job; refresh the accepted current revision')
+        value = jobs.get(job_id) if job_id is not None else next(reversed(jobs.values()), None)
         return dict(value) if value else None
 
 
@@ -55,10 +60,10 @@ def _check_type_scope(before, after):
                     raise ValueError('wider analysis required: pointer/nested or nonprimitive type dependency')
                 if field.get('struct') in changed or field.get('pointer_struct') in changed:
                     raise ValueError('wider analysis required: incoming nested type dependency')
-    for policy in (before, after):
-        if any(row.get('struct_name') in changed for row in policy.get('seeded_entities', [])):
+    for policy, affected in ((before, changed), (after, changed & old.keys())):
+        if any(row.get('struct_name') in affected for row in policy.get('seeded_entities', [])):
             raise ValueError('wider analysis required: materialized physical field owner')
-        if any((element.get('type_binding') or {}).get('bound_type_id') in changed
+        if any((element.get('type_binding') or {}).get('bound_type_id') in affected
                for layout in policy.get('data_block_layouts', []) for element in layout.get('elements', [])):
             raise ValueError('wider analysis required: materialized record binding')
 
@@ -67,19 +72,21 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
     """Dispatch in the existing owner process; only commit creates saved state."""
     key = str(current.store.root.resolve())
     with _lock:
-        if _jobs.get(key, {}).get('status') == 'running':
-            raise ValueError('dependency_conflict: semantic propagation pending; refresh after completion and retry')
         pending = {'job_id': uuid.uuid4().hex, 'status': 'running',
                    'base_revision': current.revision, 'result_revision': None,
                    'discarded_work': 0, 'retried_work': 0, 'reconciled_components': 0,
                    'scope': 'whole_accepted_cfg_reconciliation'}
-        _jobs[key] = pending
+        _jobs.setdefault(key, {})[pending['job_id']] = pending
     def worker():
         try:
             changed = _save(current, directory, source, intents, comments, pending)
             tag = 'definition-semantic-with-comments' if comments else 'definition-semantic'
             action = {'action_id': f'{tag}:{current.revision}:{changed.revision}',
                       'kind': 'current_semantic', 'atomic_entries': entry_count}
+            if single and intents[0][0] in owners.COMMANDS:
+                owner_id = intents[0][1]['layout_id']
+                action['data_block_layout'] = next((row for row in changed.value('policy/data_block_layouts')
+                                                     if row['layout_id'] == owner_id), None)
             result = {'revision': changed.revision, 'subject_revision': changed.revision,
                       'authority': 'current_definitions_review_v1',
                       **({'action': action} if single else {'actions': [action]}),
@@ -87,9 +94,14 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
             with _lock:
                 pending.update(status='completed', result=result)
         except BaseException as exc:
+            try:
+                observed = current.store.resolve_head()
+            except (ValueError, OSError):
+                observed = None
             with _lock:
                 pending.update(status='failed', outcome='conflict' if 'dependency_conflict' in str(exc) else 'refused',
-                               error=str(exc), discarded_work=1)
+                               error=str(exc), discarded_work=1, observed_revision=observed,
+                               changed_components=getattr(exc, 'changed_components', []))
     threading.Thread(target=worker, name='restore-current-propagation', daemon=True).start()
     return dict(pending)
 
@@ -108,7 +120,13 @@ def _save(current, directory, source, intents, comments, pending):
         # Comments have no semantic effect and remain owned by the lexical
         # writer. Do not feed stale comment text into the native source planner.
         policy = {**baseline['policy'], 'entry_comments': []}
+        candidate = {**baseline, 'policy': policy}
         for command, parameters in intents:
+            if command in owners.COMMANDS:
+                candidate = owners.apply(candidate, directory, source, command, parameters,
+                                         intent_identity='current_definition:'+current.revision)
+                policy = candidate['policy']
+                continue
             # Shared codec uses JSON arrays, not Python tuple wire values.
             metadata, intent = reduce_definition_type_intent(
                 directory, TargetMetadata.from_dict(policy), command, parameters,
@@ -116,11 +134,13 @@ def _save(current, directory, source, intents, comments, pending):
             del metadata
             policy.update(json.loads(dc.canonical(intent['changed_definition_fields'])))
         _check_type_scope(baseline['policy'], policy)
-        candidate = _reseal({**baseline, 'policy': policy})
+        candidate = _reseal({**candidate, 'policy': policy})
         artifact, captured, _ = dc.reconcile_artifact(candidate, current.original)
         with contextlib.closing(artifact):
             candidate = sr.capture_source_definitions(candidate, artifact, captured)
             profile = dict(artifact._definition_profile)
+        with _lock:
+            pending['reconciliation'] = profile
         candidate['policy']['entry_comments'] = baseline['policy'].get('entry_comments', [])
         for offset, text in comments:
             rows = candidate['policy']['entry_comments']
@@ -129,6 +149,8 @@ def _save(current, directory, source, intents, comments, pending):
             rows.sort(key=lambda row: (row.get('hunk') or 0, row['addr']))
         candidate = _reseal(candidate)
         removed = {'record_projection_inputs'} & current.manifest['groups'].keys()
+        if owners.GROUP not in candidate and owners.GROUP in current.manifest['groups']:
+            removed.add(owners.GROUP)
         prepared = current.prepare_update(candidate, ignore_groups=() if comments else LEXICAL, remove_groups=removed)
         changed = prepared.commit()
         with _lock:
@@ -136,10 +158,9 @@ def _save(current, directory, source, intents, comments, pending):
                            reconciled_components=changed.commit_profile['reconciled_components'],
                            reconciliation=profile, seconds=time.perf_counter()-started)
         return changed
-    except BaseException as exc:
+    except BaseException:
         with _lock:
-            pending.update(status='failed', outcome='conflict' if 'dependency_conflict' in str(exc) else 'refused',
-                           error=str(exc), seconds=time.perf_counter()-started, discarded_work=1)
+            pending.update(seconds=time.perf_counter()-started)
         raise
 
 
@@ -157,4 +178,5 @@ def undo(current, before, after, *, restore_comments=False):
     document = prior.document()
     if not restore_comments:
         document['policy']['entry_comments'] = current.document()['policy'].get('entry_comments', [])
-    return current.prepare_update(_reseal(document), ignore_groups=ignored).commit()
+    removed = {owners.GROUP} if owners.GROUP not in document and owners.GROUP in current.manifest['groups'] else set()
+    return current.prepare_update(_reseal(document), ignore_groups=ignored, remove_groups=removed).commit()

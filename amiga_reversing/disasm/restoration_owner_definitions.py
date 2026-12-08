@@ -1,0 +1,111 @@
+"""Independent current assertions and deterministic data-owner composition.
+
+The portable input group retains assertions which an effective wire projection
+can merge/cover. It contains definitions, never binary data or operation history.
+Normal layout edits use the same reducer and projector as legacy admission.
+"""
+import json
+
+from amiga_reversing.tools import definition_checkpoint as dc
+
+GROUP = 'source_policy_inputs'
+SCHEMA = 'restore-independent-data-policy-v1'
+FAMILIES = ('seeded_entities', 'manual_representations', 'target_equates',
+            'manual_runtime_address_refs', 'manual_data_references')
+COMMANDS = frozenset({'target.data_block.layout.create', 'target.data_block.layout.rename',
+                     'target.data_block.layout.resize', 'target.data_block.layout.remove',
+                     'target.data_block.element.set'})
+
+
+def fingerprint(policy):
+    return dc.sha(dc.canonical({name: policy.get(name, []) for name in FAMILIES}))
+
+
+def _known_columns(raw_fields, normalized_fields):
+    for family in FAMILIES:
+        raw, normalized = raw_fields.get(family, []), normalized_fields[family]
+        if len(raw) != len(normalized) or any(set(row) - set(normalized[index]) for index, row in enumerate(raw)):
+            raise ValueError('wider owner composition required: unknown definition columns in '+family)
+
+
+def validate(document):
+    group = document.get(GROUP)
+    if group is None:
+        return
+    if (not isinstance(group, dict) or set(group) != {
+            'schema', 'input', 'backend_sha256', 'independent', 'projected_sha256'} or
+            group['schema'] != SCHEMA or group['input'] != document['input'] or
+            group['backend_sha256'] != document['backend_sha256'] or
+            set(group['independent']) != set(FAMILIES) or
+            group['projected_sha256'] != fingerprint(document['policy'])):
+        raise ValueError('stale or incompatible independent data definitions')
+
+
+def apply(document, directory, source, command, parameters, *, intent_identity):
+    from amiga_reversing.disasm.effective_metadata import (
+        reduce_definition_layout_intent,
+    )
+    from amiga_reversing.disasm.target_metadata import (
+        TargetMetadata,
+        target_metadata_json_payload,
+    )
+
+    validate(document)
+    policy = document['policy']
+    group = document.get(GROUP)
+    if group is None:
+        if policy.get('data_block_layouts'):
+            raise ValueError('wider migration required: imported owners lack independent assertion provenance')
+        group = {'schema': SCHEMA, 'input': document['input'],
+                 'backend_sha256': document['backend_sha256'],
+                 'independent': {key: policy.get(key, []) for key in FAMILIES}}
+    metadata = TargetMetadata.from_dict(policy)
+    old = target_metadata_json_payload(metadata)
+    # Do not erase a future native/source-defining column that this Python
+    # owner projector cannot represent. Missing optional defaults may normalize;
+    # unrecognized authored definitions must instead take an explicit fallback.
+    _known_columns(policy, old)
+    independent = TargetMetadata.from_dict({**policy, **group['independent']})
+    _known_columns(group['independent'], target_metadata_json_payload(independent, selected_fields=FAMILIES))
+    candidate = reduce_definition_layout_intent(directory, metadata, command, parameters,
+        binary_source=source, intent_identity=intent_identity,
+        independent_fields={key: getattr(independent, key) for key in FAMILIES})
+    wire = target_metadata_json_payload(candidate)
+    owned = {*FAMILIES, 'data_block_layouts'}
+    if any(wire[key] != old[key] for key in old if key not in owned):
+        raise ValueError('wider owner composition required: additional definition family changed')
+    result = {**document, 'policy': {**policy, **json.loads(dc.canonical({key: wire[key] for key in owned}))}}
+    if candidate.data_block_layouts:
+        result[GROUP] = {**group, 'projected_sha256': fingerprint(result['policy'])}
+    else:
+        result.pop(GROUP, None)
+    check_scope(result)
+    return result
+
+
+def check_scope(document):
+    from amiga_reversing.disasm.record_arrays import validate_record_array_geometry
+    from amiga_reversing.disasm.restoration_current_semantics import _check_type_scope
+    records = {row['name']: row for row in document['policy'].get('custom_structs', [])}
+    for owner in document['policy'].get('data_block_layouts', []):
+        if (owner['hunk'] != 0 or owner['source_end'] > document['input']['size'] or
+                owner.get('runtime_start') is not None or owner.get('pointer_table') is not None):
+            raise ValueError('wider owner analysis required: runtime or pointer-table ownership')
+        if any(span['section_index'] == 0 and span['offset'] < owner['source_end'] and
+               owner['source_start'] < span['offset']+span['size']
+               for span in document['definitions']['spans']):
+            raise ValueError('wider owner analysis required: owner intersects accepted code')
+        for element in owner['elements']:
+            binding = element.get('type_binding')
+            if element.get('reference_interpretation'):
+                raise ValueError('wider owner analysis required: interpreted data reference')
+            if not binding:
+                continue
+            if binding.get('binding_kind') != 'custom_struct' or set(binding) & {
+                    'record_contract', 'record_list_preserve_source_owner', 'record_field_presentation'}:
+                raise ValueError('wider owner analysis required: non-scalar or composed binding')
+            record = records.get(binding.get('bound_type_id'))
+            if record is None:
+                raise ValueError('record binding requires an existing current type')
+            _check_type_scope({'custom_structs': []}, {'custom_structs': [record]})
+            validate_record_array_geometry(element, record, owner)

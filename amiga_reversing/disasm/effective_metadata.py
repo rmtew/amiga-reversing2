@@ -199,7 +199,61 @@ def _manual_semantic_hint_source_locator(hint: dict[str, object]) -> str:
 
 def _manual_action_citation(action_object: Mapping[str, object], id_field: str) -> str:
     action_id = _manual_seed_text(action_object, id_field) or "unnamed"
+    if action_object.get('_current_definition_intent') is True:
+        return 'current_definition:'+action_id
     return f"manual_action_log:{action_id}"
+
+
+def reduce_definition_layout_intent(target_dir, metadata, command_id, parameters, *,
+                                    binary_source, intent_identity, independent_fields):
+    """Compose one current owner intent using the ordinary reducer/projector.
+
+    Independent fields are current definitions, not a prior effective snapshot
+    to expand again. The normal projector derives all active owner contributions
+    once. Imported merged owners need a one-time provenance migration first.
+    """
+    import copy
+
+    from amiga_reversing.disasm.assembler_profiles import load_assembler_profile
+    from amiga_reversing.disasm.manual_action_catalog import (
+        target_catalog_manual_payload,
+    )
+    from amiga_reversing.disasm.manual_actions import (
+        ManualActionKind,
+        _ManualAction,
+        _reduce_action_records,
+        build_target_identity,
+        validate_manual_action_payload,
+    )
+
+    allowed = {'target.data_block.layout.create', 'target.data_block.layout.rename',
+               'target.data_block.layout.resize', 'target.data_block.layout.remove',
+               'target.data_block.element.set'}
+    if command_id not in allowed:
+        raise ValueError('current owner command family is not qualified')
+    if not re.fullmatch(r'current_definition:[0-9a-f]{64}', intent_identity):
+        raise ValueError('current owner intent requires an immutable definition identity')
+    kind, payload = target_catalog_manual_payload(command_id, parameters)
+    validate_manual_action_payload(payload)
+    payload = copy.deepcopy(payload)
+    value = payload.get('data_block_layout', payload.get('data_block_element'))
+    owner = next((row for row in metadata.data_block_layouts if row.layout_id == value['layout_id']), None)
+    if (command_id == 'target.data_block.layout.create') == (owner is not None):
+        raise ValueError('current layout owner already exists' if owner else 'current layout owner does not exist')
+    if command_id != 'target.data_block.layout.resize':
+        value['_current_definition_intent'] = True
+    identity = build_target_identity(binary_source)
+    projection = _reduce_action_records(
+        Path(target_dir), pinned_target_identity=identity, current_target_identity=identity,
+        binary_source=binary_source, stronger_metadata=metadata,
+        assembler_profile=load_assembler_profile('vasm'),
+        canonical_layouts=[asdict(row) for row in metadata.data_block_layouts],
+        actions=[_ManualAction(intent_identity, 1, 'current-definition', ManualActionKind(kind), payload)],
+        review_items=[])
+    if projection.review_items:
+        raise ValueError('current owner intent requires conflict resolution')
+    inputs = replace(metadata, **independent_fields)
+    return _apply_manual_seed_projection(Path(target_dir), inputs, projection=projection, binary_source=binary_source)
 
 
 def reduce_definition_type_intent(target_dir, metadata, command_id, parameters, *,
@@ -215,7 +269,9 @@ def reduce_definition_type_intent(target_dir, metadata, command_id, parameters, 
     import re
 
     from amiga_reversing.disasm.assembler_profiles import load_assembler_profile
-    from amiga_reversing.disasm.manual_action_catalog import target_catalog_manual_payload
+    from amiga_reversing.disasm.manual_action_catalog import (
+        target_catalog_manual_payload,
+    )
     from amiga_reversing.disasm.manual_actions import (
         ManualActionKind,
         _ManualAction,
@@ -251,9 +307,9 @@ def reduce_definition_type_intent(target_dir, metadata, command_id, parameters, 
         if command_id == 'target.custom_struct.rename' and any(
                 row.name == value['name'] and row.name != owner.name for row in metadata.custom_structs):
             raise ValueError('current type rename would replace another owner')
-        if 'custom_struct_field' in payload and command_id != 'target.custom_struct_field.add':
-            if not any(field.offset == value.get('offset') for field in owner.fields):
-                raise ValueError('current type field does not exist')
+        if ('custom_struct_field' in payload and command_id != 'target.custom_struct_field.add'
+                and not any(field.offset == value.get('offset') for field in owner.fields)):
+            raise ValueError('current type field does not exist')
     identity = build_target_identity(binary_source)
     projection = _reduce_action_records(
         Path(target_dir), pinned_target_identity=identity, current_target_identity=identity,
@@ -1221,7 +1277,9 @@ def _manual_data_block_layout_to_metadata(
             elements=projected_elements,
             seed_origin=TargetMetadataSeedOrigin.MANUAL_ANALYSIS,
             review_status=TargetMetadataReviewStatus.SEEDED,
-            citation=_manual_action_citation(layout, "layout_id"),
+            citation=(layout['citation'] if isinstance(layout.get('citation'), str)
+                      and layout['citation'].startswith('current_definition:')
+                      else _manual_action_citation(layout, "layout_id")),
         )
     except AssertionError:
         return None

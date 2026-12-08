@@ -245,6 +245,7 @@ def import_current(store, document, original, *, expected_parent):
                 "source_record_views",
                 "source_routine_inputs",
                 "source_expression_ownership",
+                "source_policy_inputs",
             )
         }
         for name in ("policy", "definitions", "source_globals"):
@@ -252,6 +253,10 @@ def import_current(store, document, original, *, expected_parent):
                 groups[name + "/" + field] = _group(store.root, [name, field], value)
         for name in ("source_selections", "source_presentation"):
             groups[name] = _group(store.root, [name], document[name])
+        from amiga_reversing.disasm import restoration_owner_definitions as owners
+        owners.validate(document)
+        if owners.GROUP in document:
+            groups[owners.GROUP] = _group(store.root, [owners.GROUP], document[owners.GROUP])
         if "source_record_views" in document:
             if not isinstance(document["source_record_views"], list):
                 raise ValueError("incompatible source record-view binding")
@@ -488,7 +493,7 @@ class CurrentDefinitions:
         raw = self._fresh_export_subject(original)
         document = dict(self.manifest["header"])
         for group in self.manifest["groups"].values():
-            if group["path"] == ["record_projection_inputs"]:
+            if group["path"] in (["record_projection_inputs"], ["source_policy_inputs"]):
                 # Analysis/edit observations are not emitter inputs. Still
                 # authenticate their bytes; do not parse them for export.
                 _read(self.store.root, group["object"], parse=False)
@@ -790,12 +795,16 @@ class CurrentDefinitions:
         This consumes accepted decisions, never an analyser cache or a journal.
         """
         if (set(ignore_groups) - {'policy/entry_comments', 'record_projection_inputs'} or
-                set(remove_groups) - {'record_projection_inputs'}):
+                set(remove_groups) - {'record_projection_inputs', 'source_policy_inputs'}):
             raise ValueError('semantic dependencies cannot be ignored or removed')
         dc.validate(document, self.original)
+        from amiga_reversing.disasm import restoration_owner_definitions as owners
+        owners.validate(document)
         if any(document.get(key) != value for key, value in self.manifest['header'].items()):
             raise ValueError('semantic update changed immutable subject binding')
         changes = {}
+        if owners.GROUP in document and owners.GROUP not in self.manifest['groups']:
+            changes[owners.GROUP] = _group(self.store.root, [owners.GROUP], document[owners.GROUP])
         # Definitions may add a previously empty policy field. Never silently
         # drop it just because admission omitted the empty component.
         existing = self.manifest['groups']
@@ -815,6 +824,13 @@ class CurrentDefinitions:
         return PreparedUpdate(self, changes, frozenset(ignore_groups), frozenset(remove_groups))
 
 
+class DefinitionDependencyConflict(ValueError):
+    def __init__(self, changed_components):
+        self.changed_components = sorted(changed_components)
+        super().__init__('dependency_conflict: current semantic definitions changed ('+
+                         ', '.join(self.changed_components)+'); refresh and retry')
+
+
 class PreparedUpdate:
     """One exact-parent write with explicit read dependencies and reconciliation."""
     def __init__(self, base, changes, ignored, removed):
@@ -831,9 +847,10 @@ class PreparedUpdate:
             if live.manifest['header'] != base.manifest['header']:
                 raise ValueError('dependency_conflict: owner/input/backend binding changed')
             keys = live.manifest['groups'].keys() | base.manifest['groups'].keys()
-            if any(live.manifest['groups'].get(key) != base.manifest['groups'].get(key)
-                   for key in keys if key not in self.ignored):
-                raise ValueError('dependency_conflict: current semantic definitions changed; refresh and retry')
+            changed = [key for key in keys if key not in self.ignored
+                       and live.manifest['groups'].get(key) != base.manifest['groups'].get(key)]
+            if changed:
+                raise DefinitionDependencyConflict(changed)
             live.authenticate_objects()
             groups = dict(live.manifest['groups'])
             groups.update(self.changes)

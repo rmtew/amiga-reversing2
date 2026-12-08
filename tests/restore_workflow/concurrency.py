@@ -51,7 +51,7 @@ def checked_original_completion(state, base, *, job_id, analysis_invocations):
     return job
 
 
-def overlap(session, *, verification=False, conflicting=False):
+def overlap(session, *, verification=False):
     current = session.ready().get('authority') == 'current_definitions_review_v1'
     if not verification and 'Pair_second(a0)' not in source(session):
         prepare_record(session)
@@ -140,9 +140,6 @@ def overlap(session, *, verification=False, conflicting=False):
         # Current rendered context, never a stale locator copied from before
         # the semantic edit. A pending result must not be passed off as current.
         foreground.call('inspect', section_index=0, source_offset=12)
-        if conflicting:
-            return mutate(foreground, 'target.custom_struct_field.rename',
-                          {'struct_name': 'Pair', 'offset': 2, 'name': 'foreground_second'})
         return mutate(foreground, 'comment.edit', {'text': 'Saved while native work was gated.'}, offset=12)
 
     slow_owner = restoration_verification if verification else definition_checkpoint if current else server
@@ -166,7 +163,6 @@ def overlap(session, *, verification=False, conflicting=False):
         revision = base_state['revision']
         base_subject = base_state['subject_revision']
         started = time.perf_counter()
-        rejected = False
         background = pool.submit(session.call, 'verify', expected_revision=revision) if verification else pool.submit(semantic_work)
         try:
             check(entered.wait(30), 'real native work never reached test barrier')
@@ -178,17 +174,12 @@ def overlap(session, *, verification=False, conflicting=False):
             try:
                 foreground_result = front.result(timeout=30)
             except OperationRefusal as exc:
-                error = str(exc.payload.get('error', ''))
-                if conflicting and (exc.payload.get('code') == 'dependency_conflict' or error.startswith('dependency_conflict:')):
-                    rejected = True
-                    evidence.update(conflict_outcome='explicit_foreground_dependency_refusal', rejected_foreground_edits=1)
-                else:
-                    raise ContractFailure(f'foreground refused during wider propagation: {exc}', evidence) from exc
+                raise ContractFailure(f'foreground refused during wider propagation: {exc}', evidence) from exc
             evidence['foreground_before_release'] = True
             evidence['useful_overlap_seconds'] = time.perf_counter()-clocks['foreground_start']
             samples = [r['seconds'] for r in foreground.requests if r['exit_code'] == 0 and r['operation'] in {'inspect', 'interpret'}]
             evidence['foreground_seconds'] = max(samples) if samples else None
-            foreground_source = source(foreground)
+            source(foreground)
         finally:
             clocks['released'] = time.perf_counter()
             release.set()
@@ -203,39 +194,23 @@ def overlap(session, *, verification=False, conflicting=False):
             evidence['background_completion_seconds'] = time.perf_counter()-started
             evidence['test_gate_held_seconds'] = clocks['released']-clocks.get('entered', clocks['released'])
     text = source(session)
-    if not conflicting:
-        check('Saved while native work was gated.' in text, 'background completion lost foreground comment')
-        if not verification:
-            check('Pair_background_second(a0)' in text, 'completed semantic result lost its actual dependent operand')
-            job = checked_original_completion(completed_state, revision,
-                                             job_id=clocks.get('job_id'),
-                                             analysis_invocations=clocks['analysis_invocations'])
-            evidence['reconciled_components'] = job['reconciled_components']
-            evidence['analysis_invocations'] = clocks['analysis_invocations']
-            for key in ('discarded_work', 'retried_work'):
-                evidence[key] = job[key]
-            with fresh_server() as (origin, _):
-                reopened = type(session)(origin, session.fixture)
-                reopened.ready()
-                fresh_text = source(reopened)
-                check('Pair_background_second(a0)' in fresh_text and 'Saved while native work was gated.' in fresh_text,
-                      'fresh reopen lost either dependent semantic output or foreground annotation')
-                session.requests.extend(reopened.requests)
-    else:
-        job = checked_completion(completed_state, revision, conflict=not rejected)
-        if not rejected:
-            check(text == foreground_source, 'background overwrote the overlapping foreground definition')
+    check('Saved while native work was gated.' in text, 'background completion lost foreground comment')
+    if not verification:
+        check('Pair_background_second(a0)' in text, 'completed semantic result lost its actual dependent operand')
+        job = checked_original_completion(completed_state, revision,
+                                         job_id=clocks.get('job_id'),
+                                         analysis_invocations=clocks['analysis_invocations'])
+        evidence['reconciled_components'] = job['reconciled_components']
+        evidence['analysis_invocations'] = clocks['analysis_invocations']
         for key in ('discarded_work', 'retried_work'):
             evidence[key] = job[key]
-        if rejected:
-            check('Pair_background_second(a0)' in text, 'refused foreground edit corrupted the completed proposal')
-            mutate(session, 'target.custom_struct_field.rename', {'struct_name': 'Pair', 'offset': 2, 'name': 'foreground_second'})
-            text = source(session)
-            evidence.update(explicit_refresh_retry=True, retried_requests=1)
-        else:
-            evidence['conflict_outcome'] = job['outcome']
-        check('Pair_foreground_second(a0)' in text and 'Pair_background_second(a0)' not in text,
-              'conflicting dependent operands do not match saved foreground definition')
+        with fresh_server() as (origin, _):
+            reopened = type(session)(origin, session.fixture)
+            reopened.ready()
+            fresh_text = source(reopened)
+            check('Pair_background_second(a0)' in fresh_text and 'Saved while native work was gated.' in fresh_text,
+                  'fresh reopen lost either dependent semantic output or foreground annotation')
+            session.requests.extend(reopened.requests)
     if verification:
         result = background.result()
         check(result.get('subject_revision') == base_subject or result.get('verified_revision') == revision,
@@ -251,3 +226,94 @@ def overlap(session, *, verification=False, conflicting=False):
 def PathLike(path):
     from pathlib import Path
     return Path(path).resolve()
+
+
+def owner_jobs(session, *, conflicting):
+    """Two actual semantic jobs; busy rejection cannot pass either control."""
+    from amiga_reversing.tools import definition_checkpoint as dc
+    from tests.restore_workflow.cases import clean_reopen_agreement
+
+    prepare_record(session)
+    entered, release = threading.Event(), threading.Event()
+    original = dc.reconcile_artifact
+    calls = []
+    lock = threading.Lock()
+    dispatched = None
+    foreground = type(session)(session.origin, session.fixture)
+    evidence = {'overlapping_owner': conflicting, 'busy_rejection_is_dependency_proof': False,
+                'analysis_scope': 'whole accepted CFG', 'discarded_work': None, 'retried_work': None}
+
+    def gated(*args, **kwargs):
+        with lock:
+            calls.append(threading.get_ident())
+            first = len(calls) == 1
+        if first:
+            entered.set()
+            check(release.wait(30), 'semantic owner gate watchdog expired')
+        return original(*args, **kwargs)
+
+    try:
+        with patch.object(dc, 'reconcile_artifact', gated):
+            dispatched = mutate(session, 'target.data_block.element.set',
+                {'layout_id': 'pairs', 'offset': 0, 'width': 4, 'kind': 'array',
+                 'array_count': 1, 'array_stride': 4, 'binding_kind': 'custom_struct', 'type_id': 'Pair'},
+                wait_ready=False)
+            check(entered.wait(30), 'background owner reconciliation never started')
+            start = time.perf_counter()
+            if conflicting:
+                mutate(foreground, 'target.data_block.layout.remove', {'layout_id': 'pairs'})
+                check('Pair_second(a0)' not in source(foreground), 'foreground owner removal did not retract its consumer')
+            else:
+                row = foreground.call('inspect', source_offset=12)
+                ev = {'reason': 'Separate data owner at [36,40), adjacent to but disjoint from [28,36).',
+                      'evidence_refs': [row['locator']['row_key']]}
+                response = foreground.call('interpret_batch', expected_revision=row['revision'], entries=[
+                    {'command_id': 'target.data_block.layout.create', 'context': {'kind': 'target'},
+                     'parameters': {'layout_id': 'tail', 'hunk': 0, 'source_start': 36, 'source_end': 40,
+                                    'name': 'tail_record', 'default_unit': 'word'}, 'evidence': ev},
+                    {'command_id': 'target.data_block.element.set', 'context': {'kind': 'target'},
+                     'parameters': {'layout_id': 'tail', 'offset': 0, 'width': 4, 'kind': 'array',
+                                    'array_count': 1, 'array_stride': 4, 'binding_kind': 'custom_struct', 'type_id': 'Pair'},
+                     'evidence': ev}])
+                foreground.complete(response)
+                check('tail_record' in source(foreground), 'independent foreground record was not saved')
+            evidence['useful_overlap_seconds'] = time.perf_counter()-start
+            evidence['foreground_before_release'] = not release.is_set()
+            evidence['native_invocations_before_release'] = len(calls)
+    except OperationRefusal as exc:
+        raise ContractFailure('second semantic job was refused before dependency reconciliation: '+str(exc), evidence) from exc
+    finally:
+        release.set()
+        session.requests.extend(foreground.requests)
+        if dispatched is not None:
+            try:
+                result = session.complete(dispatched)
+                evidence['background_outcome'] = 'accepted'
+                evidence.update({key: result['job'][key] for key in ('discarded_work', 'retried_work')})
+            except OperationRefusal as exc:
+                evidence['background_outcome'] = exc.payload.get('outcome')
+                evidence['background_error'] = str(exc)
+                evidence['changed_components'] = exc.payload.get('changed_components', [])
+                evidence.update({key: exc.payload.get(key) for key in ('discarded_work', 'retried_work')})
+    check(evidence.get('native_invocations_before_release') == 2,
+          'semantic overlap was not tested through two actual native jobs')
+    if conflicting:
+        check(evidence.get('background_outcome') == 'conflict' and evidence.get('discarded_work') == 1,
+              'overlapping owner did not produce an explicit stale dependency refusal')
+        check('Pair_second(a0)' not in source(session), 'refused background result overwrote owner removal')
+        clean_reopen_agreement(session)
+        mutate(session, 'target.data_block.layout.create',
+               {'layout_id': 'pairs', 'hunk': 0, 'source_start': 28, 'source_end': 36,
+                'name': 'record_pairs', 'default_unit': 'word'})
+        mutate(session, 'target.data_block.element.set',
+               {'layout_id': 'pairs', 'offset': 0, 'width': 4, 'kind': 'array', 'array_count': 1,
+                'array_stride': 4, 'binding_kind': 'custom_struct', 'type_id': 'Pair'})
+        check('Pair_second(a0)' in source(session), 'explicit refreshed retry did not restore the intended binding')
+        evidence['explicit_refresh_retry'] = True
+    else:
+        if evidence.get('background_outcome') != 'accepted':
+            raise ContractFailure('independent semantic owners still hit the conservative whole-subject read set', evidence)
+        check(evidence['discarded_work'] == evidence['retried_work'] == 0, 'independent owner required discarded/replayed analysis')
+        check('tail_record' in source(session) and 'Pair_second(a0)' in source(session), 'independent owner result was lost')
+        clean_reopen_agreement(session)
+    return evidence

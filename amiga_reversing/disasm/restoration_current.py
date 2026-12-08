@@ -117,7 +117,7 @@ def _interpret(current, target_id, body):
     )
     _require(current, body.get('expected_revision'))
     from amiga_reversing.disasm import restoration_current_semantics as semantics
-    if body.get('command_id') in semantics.TYPE_COMMANDS:
+    if body.get('command_id') in semantics.COMMANDS:
         return _semantic_interpret(current, target_id, body)
     if body.get('command_id') != 'comment.edit':
         raise ValueError('current-definition catalog mutation not yet implemented: '+str(body.get('command_id')))
@@ -173,7 +173,7 @@ def _semantic_batch(current, target_id, body, *, single=False):
                 raise ValueError('semantic edit requires an exact accepted source row') from exc
             if ref != inspected['locator']['row_key']:
                 raise ValueError('semantic evidence mismatch')
-        if command in semantics.TYPE_COMMANDS:
+        if command in semantics.COMMANDS:
             if context != {'kind': 'target'} or not any(
                     item['action_id'] == command for item in target_action_catalog()):
                 raise ValueError('semantic edit requires the current target catalog context')
@@ -272,10 +272,10 @@ def _row(current, target_id, body):
 
 
 def _commands(actions, context):
-    from amiga_reversing.disasm.restoration_current_semantics import TYPE_COMMANDS
+    from amiga_reversing.disasm.restoration_current_semantics import COMMANDS
     result = []
     for action in actions:
-        supported = action['action_id'] in {'comment.edit', 'target.source_export'} | TYPE_COMMANDS
+        supported = action['action_id'] in {'comment.edit', 'target.source_export'} | COMMANDS
         result.append({**action, 'command_id': action['action_id'],
                        'enabled': bool(action.get('enabled', True)) and supported,
                        'appends_to_manual_action_log': False, 'durable_store': 'current_definitions',
@@ -550,7 +550,7 @@ def execute(directory, target_id, body, *, project_root):
         _require(current, body['expected_revision'])
     if operation == 'state':
         from amiga_reversing.disasm.restoration_current_semantics import job
-        return {**_revision(current), 'ready': True, 'job': job(current),
+        return {**_revision(current), 'ready': True, 'job': job(current, body.get('job_id')),
                 'admission': receipt, 'semantic_analysis_runs': 0}
     if operation == 'inspect':
         return _inspect(current, target_id, body)

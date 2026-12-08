@@ -12,11 +12,11 @@ verification uses the existing assemblers on a private frozen owner envelope
 and leaves the live owner available. Review receipts certify their exact
 revision and do not change source definitions.
 
-Normal scalar custom-type and field add/rename/remove requests now dispatch semantic
+Normal scalar custom-type and field add/rename/remove requests dispatch semantic
 propagation against an immutable accepted revision. `interpret_batch` can combine
 these type intents and exact-row comments in one atomic save. A response with
 `pending: true, saved: false` is not a saved edit: poll normal `state`, match the
-job ID, and use its completed `result` or explicit failure. `ready` describes the
+job ID (`state` accepts `job_id`), and use its completed `result` or explicit failure. `ready` describes the
 currently accepted, browsable revision; a running job never makes proposed facts
 appear current. Jobs are disposable: after a server interruption inspect HEAD
 and refresh instead of assuming an unacknowledged job committed.
@@ -24,25 +24,46 @@ and refresh instead of assuming an unacknowledged job committed.
 This first semantic lane uses the existing native type/source solver over the
 **whole accepted CFG**, without original control discovery, listing rows, source
 text, asset packaging or assembly. It is not yet bounded incremental Main
-analysis. Pointer/nested fields, changes to materialized physical record owners,
+analysis. Pointer/nested fields, changes to a bound record's type definition,
 an indirect call/jump or previously scoped source view require wider
-analysis and refuses. New source decisions are published only if the complete
+analysis and refuse. New source decisions are published only if the complete
 semantic read set still matches. An unrelated comment is preserved by the short
 atomic component writer, without discarding or rerunning the native job. A
-second semantic job conflicts explicitly; refresh after completion and retry.
+second semantic job can run against the same pinned base. Its result is checked
+against the live semantic read set at publication; a changed dependency refuses
+the stale result. Busy rejection is not used as evidence of dependency overlap.
+The conservative whole-subject read set still rejects independent semantic
+owners, so that positive concurrency control remains red. Refresh/retry is explicit.
 For a batch that authors comments too, that comment component is a dependency.
 Inverse receipts restore the saved semantic decisions, preserving unrelated
 comments; a changed semantic dependency refuses the inverse. Clean comparisons
 currently qualify public raw fixtures, not a disk-set or F.O.F.T. pilot.
 
-This integration is **partial and review-only**. Layout/binding and
-code/data mutations, narrower dependency propagation, disk-owner migration and
+Raw layouts support create, display-name change, end resize and removal, plus
+dense scalar custom-record array bindings and their replacement/removal. Owner edits
+use the existing intent reducer and effective-policy projector. A portable
+`source_policy_inputs` group preserves independent assertions separately from
+their derived wire rows, allowing the old contribution to be retracted before
+the current owners are composed once. This is current definition provenance,
+not a native cache or edit log. It binds original/schema/backend and the exact
+projected families; it contains no input bytes. Original imported owners without
+that provenance refuse edits pending a one-time migration. Unknown definition
+columns refuse rather than disappearing during composition. A new type, its
+first owner/binding and an annotation can share one atomic batch; changing an
+already-bound type still requires the wider path. Source export uses
+the accepted source decisions and does not run this projector.
+
+This integration is **partial and review-only**. Code/data mutations, pointer or
+composed record owners, narrower dependency propagation, disk-owner migration and
 remaining UI routes still refuse explicitly. Unsupported catalog commands are
 disabled; admission never silently falls back to history replay. Existing
 unadmitted projects retain the production workflow. Qualification is governed
-by [the executable workflow contract](contracts/restore-workflow-v1.json),
+by [the executable workflow contract v2](contracts/restore-workflow-v2.json),
 including red operations and latency failures, rather than the availability of
 individual fast operations.
+The v1 contract and its receipts remain frozen. V2 qualifies dependency
+concurrency only when both independent semantic success and genuine overlapping
+dependency refusal/recompute pass; a busy refusal is historical safety evidence.
 
 Current-definition reference queries page accepted source operand bindings and
 pointer expressions, including nominal symbols with unknown physical targets.

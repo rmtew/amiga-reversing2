@@ -230,8 +230,8 @@ def record_shape(value):
     return {"name": name, "size": size, "fields": result}
 
 
-def validate_record_array(element, record, layout):
-    """Validate extent, exact stride and prior leaf ownership with safe bounds."""
+def validate_record_array_geometry(element, record, layout):
+    """Shared dense-record extent and alignment admission, without ownership."""
     shape = record_shape(record)
     offset, width, count, stride = (
         element.get(k) for k in ("offset", "width", "array_count", "array_stride")
@@ -261,6 +261,13 @@ def validate_record_array(element, record, layout):
         raise ValueError("record array falls outside its owner layout")
     if (start + offset) % 2 and any(_WIDTHS[f["type"]] > 1 for f in shape["fields"]):
         raise ValueError("record array requires aligned multi-byte fields")
+    return shape
+
+
+def validate_record_array(element, record, layout):
+    """Validate extent, exact stride and prior leaf ownership with safe bounds."""
+    shape = validate_record_array_geometry(element, record, layout)
+    offset, width, count = (element.get(k) for k in ('offset', 'width', 'array_count'))
     binding = element.get("type_binding") or {}
     field_presentation = binding.get("record_field_presentation")
     preserve_names = binding.get("record_preserve_scalar_names")

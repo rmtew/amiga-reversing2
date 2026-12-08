@@ -1,4 +1,5 @@
 """The acceptance harness must exercise the real normal route and fail closed."""
+import hashlib
 import json
 
 import pytest
@@ -11,10 +12,12 @@ from tests.restore_workflow.concurrency import (
 from tests.restore_workflow.fixture import project_fixture, real_server
 from tests.restore_workflow.run import (
     CONTRACT,
+    COVERAGE,
     Session,
     case_metrics,
     inventory,
     qualification_inputs,
+    requirement_groups,
 )
 
 
@@ -25,6 +28,29 @@ def test_every_required_interaction_has_executable_assertions():
     assert set(ids) == set(CASES)
     assert contract['budgets_seconds']['bounded_semantic_save'] == 5
     assert contract['budgets_seconds']['cold_saved_project_open'] == 3
+
+
+def test_strengthened_contract_keeps_the_frozen_predecessor_bytes():
+    for path in (CONTRACT, COVERAGE):
+        document = json.loads(path.read_text())
+        assert document['schema'].endswith('-v2')
+        predecessor = document['predecessor']
+        raw = (path.parent/predecessor['path']).read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == predecessor['sha256']
+        assert json.loads(raw)['schema'].endswith('-v1')
+
+
+def test_completion_metrics_bind_the_exact_job_and_include_time_since_dispatch(monkeypatch):
+    client = Session('unused', {})
+    first, second = {'seconds': .1}, {'seconds': .2}
+    client._pending_requests = {'first': (10., first), 'second': (11., second)}
+    monkeypatch.setattr(client, 'call', lambda operation, **kwargs: {'job': {
+        'job_id': kwargs['job_id'], 'status': 'completed', 'result': {'revision': kwargs['job_id']}}})
+    monkeypatch.setattr('tests.restore_workflow.run.time.perf_counter', lambda: 13.)
+    assert client.complete({'pending': True, 'job': {'job_id': 'first'}})['revision'] == 'first'
+    assert first['durable_seconds'] == 3. and 'durable_seconds' not in second
+    assert client.complete({'pending': True, 'job': {'job_id': 'second'}})['revision'] == 'second'
+    assert second['durable_seconds'] == 2.
 
 
 def test_candidate_pin_includes_new_normal_provider_and_its_tests():
@@ -84,6 +110,18 @@ def test_identical_foreground_without_explicit_conflict_is_not_green():
     state['job']['result_revision'] = 'older'
     with pytest.raises(AssertionError, match='revision binding'):
         checked_completion(state, 'base', conflict=True)
+
+
+def test_busy_safety_and_overlapping_refusal_cannot_qualify_dependency_concurrency_alone():
+    contract = json.loads(CONTRACT.read_text())
+    group = 'dependency_concurrency'
+    cases = [{'id': 'concurrent_conflict', 'correctness': 'pass'},
+             {'id': 'concurrent_semantic_independent', 'correctness': 'fail', 'reason': 'busy or coarse read set'}]
+    assert requirement_groups(cases, contract)[group]['status'] == 'fail'
+    cases[1]['correctness'] = 'pass'
+    assert requirement_groups(cases, contract)[group]['status'] == 'pass'
+    cases[0]['correctness'] = 'fail'
+    assert requirement_groups(cases, contract)[group]['status'] == 'fail'
 
 
 @pytest.mark.parametrize(('change', 'invocations', 'message'), [

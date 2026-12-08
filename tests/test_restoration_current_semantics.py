@@ -167,8 +167,7 @@ def test_native_reconciliation_matches_clean_source_decisions_and_refuses_indire
         dc.reconcile_artifact(doc, original)
 
 
-@pytest.mark.parametrize('conflicting', [False, True])
-def test_normal_propagation_allows_browse_and_comments_with_explicit_semantic_conflict(conflicting):
+def test_normal_propagation_preserves_comment_without_restarting_the_native_job():
     fields = nominal_pair_metadata()
     with project_fixture(source_path=SOURCE.with_name('reference-type.s'), metadata_fields=fields) as fixture, real_server() as origin:
         session = Session(origin, fixture)
@@ -200,9 +199,6 @@ def test_normal_propagation_allows_browse_and_comments_with_explicit_semantic_co
                 running = foreground.call('state')
                 assert running['ready'] is True and running['job']['status'] == 'running'
                 assert foreground.call('inspect', source_offset=0)['revision'] == running['revision']
-                if conflicting:
-                    with pytest.raises(AssertionError, match='dependency_conflict'):
-                        rename(foreground, 'foreground')
                 annotation = mutate(foreground, 'comment.edit', {'text': 'Concurrent lexical work.'}, offset=0)
                 assert 'Concurrent lexical work.' in source(foreground)
                 dispatched = future.result(timeout=30)
@@ -224,8 +220,3 @@ def test_normal_propagation_allows_browse_and_comments_with_explicit_semantic_co
             assert 'Pair_second(a0)' in source(reopened)
             undo(reopened, annotation['action'])
             assert source(reopened) == before
-        if conflicting:
-            retry = session.complete(rename(session, 'foreground'))
-            assert 'Pair_foreground(a0)' in source(session)
-            undo(session, retry['action'])
-            assert source(session) == before

@@ -39,6 +39,40 @@ def source(session):
     return result['source_text']
 
 
+def clean_reopen_agreement(session):
+    """Independent full-analysis oracle, off the timed authoring path."""
+    import contextlib
+    import json
+
+    from amiga_reversing.disasm import restoration_current
+    from amiga_reversing.disasm.binary_source import resolve_target_binary_source
+    from amiga_reversing.disasm.effective_metadata import effective_metadata_text
+    from amiga_reversing.tools import definition_checkpoint as dc
+    from tests.restore_workflow.fixture import ROOT, fresh_server
+
+    expected = source(session)
+    current = session.ready().get('authority') == 'current_definitions_review_v1'
+    document = (restoration_current.open_current(session.fixture['root'], project_root=ROOT).document()
+                if current else None)
+    policy = (document['policy'] if current else json.loads(effective_metadata_text(
+        session.fixture['root'], binary_source=resolve_target_binary_source(session.fixture['root'], ROOT))))
+    clean, artifact, _ = dc.migrate(session.fixture['original'], policy, member=session.fixture['target'],
+        source_revision='independent-workflow-control', load_address=0x1000, entry_address=0x1000,
+        capture_source_definitions=True)
+    with contextlib.closing(artifact):
+        text, _ = artifact.inline_source_text_with_profile()
+    check(expected.replace('\r\n', '\n').endswith(text), 'saved source differs from independent clean analysis')
+    if current:
+        for name in ('source_globals', 'source_selections', 'source_presentation'):
+            check(document[name] == clean[name], 'saved '+name+' differs from clean analysis')
+    with fresh_server() as (origin, _):
+        reopened = type(session)(origin, session.fixture)
+        check(source(reopened) == expected, 'fresh reopen lost source or ownership semantics')
+        session.requests.extend(reopened.requests)
+    return {'same_engine_clean_source': True, 'fresh_reopen': True,
+            'optional_full_diagnostics_parity': 'not_claimed'}
+
+
 def mutate(session, command_id, parameters, *, offset=None, row_kind=None, wait_ready=True):
     if offset is None:
         command = next(c for c in target_action_catalog() if c['action_id'] == command_id)
@@ -243,11 +277,13 @@ def layouts(session):
           'layout rename did not update its authoritative definition')
     resized = mutate(session, 'target.data_block.layout.resize',
                      {'layout_id': 'pairs', 'expected_source_end': 36, 'source_end': 34})
+    active = clean_reopen_agreement(session)
     removed = mutate(session, 'target.data_block.layout.remove', {'layout_id': 'pairs'})
+    absent = clean_reopen_agreement(session)
     for result in (removed, resized, renamed, created):
         undo(session, result['action'])
     check(source(session) == before, 'layout inverse mismatch')
-    return {'exact_inverse': True}
+    return {'exact_inverse': True, 'active': active, 'removed': absent}
 
 
 def prepare_record(session, *, watch_binding=False):
@@ -264,8 +300,8 @@ def prepare_record(session, *, watch_binding=False):
         with watch_ordinary_work() as work:
             operations.append(mutate(session, 'target.data_block.element.set', parameters))
         if any(work.values()):
-            raise ContractFailure('bounded binding replayed history or constructed whole-member analysis', {'bounded_work': work})
-        operations[-1]['bounded_work'] = work
+            raise ContractFailure('record binding replayed history or original whole-member discovery', {'ordinary_work': work})
+        operations[-1]['ordinary_work'] = work
     else:
         operations.append(mutate(session, 'target.data_block.element.set', parameters))
     return operations
@@ -279,11 +315,32 @@ def record_binding(session):
     # A zero displacement may be omitted by the existing renderer. The
     # nonzero callee operand is the discriminating add/retraction assertion.
     check('(a0),d0' in text, 'caller first-word read changed')
+    bound = clean_reopen_agreement(session)
+    frozen = session.ready()['revision']
+    proof = session.call('verify', expected_revision=frozen)
+    check(proof.get('framework_exact') is True and proof.get('exact') is True,
+          'changed record source failed normal native/vasm verification')
+    check(proof.get('subject_revision') == frozen, 'record proof certifies a different source revision')
+    cleared = mutate(session, 'target.data_block.element.set',
+                     {'layout_id': 'pairs', 'offset': 0, 'width': 8, 'kind': 'array',
+                      'array_count': 4, 'array_stride': 2})
+    check('Pair_second(a0)' not in source(session), 'changing binding failed to retract dependent field access')
+    changed = clean_reopen_agreement(session)
+    undo(session, cleared['action'])
+    check('Pair_second(a0)' in source(session), 'binding inverse did not restore dependent field access')
+    removed = mutate(session, 'target.data_block.layout.remove', {'layout_id': 'pairs'})
+    check('Pair_second(a0)' not in source(session), 'removing owner retained its dependent field access')
+    absent = clean_reopen_agreement(session)
+    undo(session, removed['action'])
     for operation in reversed(operations):
         undo(session, operation['action'])
     check(source(session) == before, 'binding removal did not withdraw exact dependents')
     return {'count': 2, 'stride': 4, 'consumer_offsets': [12, 22], 'exact_inverse': True,
-            'bounded_work': operations[-1]['bounded_work']}
+            'ordinary_work': operations[-1]['ordinary_work'],
+            'bound': bound, 'changed': changed, 'removed': absent,
+            'changed_subject_rebuild': {'native_exact': True, 'vasm_exact': True, 'revision': frozen,
+                                        'scope': 'public raw fixture; no disk placements or game proof'},
+            'analysis_scope': 'whole accepted CFG; small fixture does not prove bounded real-scale work'}
 
 
 def code_data(session):
@@ -430,8 +487,13 @@ def concurrent_unrelated(session):
 
 
 def concurrent_conflict(session):
-    from tests.restore_workflow.concurrency import overlap
-    return overlap(session, conflicting=True)
+    from tests.restore_workflow.concurrency import owner_jobs
+    return owner_jobs(session, conflicting=True)
+
+
+def concurrent_semantic_independent(session):
+    from tests.restore_workflow.concurrency import owner_jobs
+    return owner_jobs(session, conflicting=False)
 
 
 def frozen_verification(session):
@@ -477,5 +539,6 @@ CASES = {'browse_render': browse, 'references': references, 'rename': rename,
          'callers_shared_storage': callers_shared_storage,
          'concurrent_unrelated': concurrent_unrelated,
          'concurrent_conflict': concurrent_conflict,
+         'concurrent_semantic_independent': concurrent_semantic_independent,
          'frozen_verification_overlap': frozen_verification,
          'disk_set_replacement': disk_set_replacement}
