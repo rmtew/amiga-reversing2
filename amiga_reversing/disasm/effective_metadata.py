@@ -2726,6 +2726,7 @@ def _apply_custom_type_definitions(custom_structs, projection):
 def _apply_manual_seed_projection(
     target_dir: Path, metadata: TargetMetadata | None, *,
     projection: ManualActionLogProjection, binary_source: BinarySource | None = None,
+    materialize_current_owners: bool = False,
 ) -> TargetMetadata | None:
     conflicted_seed_ids: set[str] = set()
     conflicted_label_ids: set[str] = set()
@@ -2782,7 +2783,8 @@ def _apply_manual_seed_projection(
     execution_view_projections = projection.execution_views
     removed_execution_view_projections = projection.removed_execution_views
     if (
-        not required_seeds
+        not materialize_current_owners
+        and not required_seeds
         and projection.source_output_policy is None
         and not labels
         and not comments

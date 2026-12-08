@@ -26,8 +26,8 @@ from amiga_reversing.disasm.manual_action_catalog import target_action_catalog
 from tests.restore_workflow.cases import CASES, OperationRefusal
 from tests.restore_workflow.fixture import ROOT, SOURCE, project_fixture, real_server
 
-CONTRACT = ROOT / 'docs/contracts/restore-workflow-v2.json'
-COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v2.json'
+CONTRACT = ROOT / 'docs/contracts/restore-workflow-v3.json'
+COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v3.json'
 
 
 def validate_mapping(mapping, functions=None):
@@ -194,7 +194,7 @@ def scoped_inventory(session):
     session.phase = 'inventory'
     try:
         first = session.call('inspect', section_index=0, source_offset=12)
-        second = session.call('inspect', section_index=0, source_offset=14)
+        second = session.call('inspect', section_index=0, source_offset=session.fixture['offsets'].get('call', 14))
         client = RestorationClient(session.origin)
         client.call(session.fixture['target'], 'state')
         prefix = '/api/projects/'+session.fixture['target']+'/commands?'
@@ -291,9 +291,12 @@ def qualification_inputs():
     paths.update(p.relative_to(ROOT).as_posix() for p in (ROOT/'amiga_reversing').rglob('*.py'))
     paths.add('tests/test_restoration_current_route.py')
     paths.add('tests/test_current_definition_intents.py')
+    paths.add('tests/test_restoration_owner_composition.py')
+    paths.update({CONTRACT.relative_to(ROOT).as_posix(), COVERAGE.relative_to(ROOT).as_posix()})
     paths.update({'docs/contracts/restore-workflow-v1.json', 'docs/contracts/restore-workflow-coverage-v1.json',
                   'tests/restore_workflow/original.s', 'tests/restore_workflow/reference.s',
-                  'tests/restore_workflow/reference-type.s',
+                  'tests/restore_workflow/reference-type.s', 'tests/restore_workflow/two-owners.s',
+                  'docs/contracts/restore-workflow-v2.json', 'docs/contracts/restore-workflow-coverage-v2.json',
                   'tools/vasmm68k_mot.exe'})
     sdk = ROOT/'ext/amiga_includes/ndk_2.0/include'
     if sdk.is_dir():
@@ -312,9 +315,9 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
     observed_inventory = inventory()
     inventory_seconds = time.perf_counter()-started_inventory
     contract = json.loads(CONTRACT.read_text())
-    result = {'schema': 'restore-workflow-result-v2',
+    result = {'schema': 'restore-workflow-result-v3',
               'contract_sha256': hashlib.sha256(CONTRACT.read_bytes()).hexdigest(),
-              'fixture_source_sha256': hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
+              'default_fixture_source_sha256': hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
               'revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
               'implementation_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=normal'], cwd=ROOT, text=True).strip()),
               'inventory': observed_inventory, 'cases': [], 'measurements': {'static_inventory_seconds': inventory_seconds},
@@ -340,10 +343,14 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
             # Record creation/binding has its own required scenario; it must
             # not prevent the independent propagation assertions from running.
             fields = nominal_pair_metadata(entry=22) if case['id'] == 'concurrent_unrelated' else None
-            with project_fixture(metadata_fields=fields) as fixture:
+            fixture_source = SOURCE.with_name('two-owners.s') if case['id'] in {
+                'concurrent_semantic_independent', 'concurrent_conflict'} else SOURCE
+            with project_fixture(source_path=fixture_source, metadata_fields=fields) as fixture:
                 session = Session(origin, fixture)
                 session.phase = 'admission'
-                result['fixture_payload_sha256'] = hashlib.sha256(fixture['raw']).hexdigest()
+                report['fixture_source'] = fixture_source.relative_to(ROOT).as_posix()
+                report['fixture_source_sha256'] = hashlib.sha256(fixture_source.read_bytes()).hexdigest()
+                report['fixture_payload_sha256'] = hashlib.sha256(fixture['raw']).hexdigest()
                 started = time.perf_counter()
                 try:
                     if implementation == 'current':

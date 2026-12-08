@@ -134,6 +134,19 @@ class SourceSelection(C.Structure):
 SelectionSink = C.CFUNCTYPE(C.c_int, C.POINTER(SourceSelection), C.c_void_p)
 
 
+class Dependency(C.Structure):
+    _fields_ = [('kind', U8), ('section', U32), ('consumer', U32), ('target_section', U32),
+                ('target', U32), ('width', U16), ('resolved_type', U16), ('displacement', C.c_int32),
+                ('name', C.c_char_p), ('array_count', U16), ('array_index', U16), ('byte_cursor', C.c_int32),
+                ('result_name', C.c_char_p), ('base_register', U8), ('register_index', U8),
+                ('field_value_kind', U8), ('field_size', U16), ('origin_kind', U8),
+                ('origin_base_register', U8), ('provenance_kind', U8), ('origin_displacement', C.c_int32),
+                ('producer_offset', U32), ('has_source_root', U8)]
+
+
+DependencySink = C.CFUNCTYPE(C.c_int, C.c_void_p, C.POINTER(Dependency))
+
+
 class IO(C.Structure):
     _fields_ = [
         ("facts", C.POINTER(Facts)),
@@ -143,6 +156,7 @@ class IO(C.Structure):
         ("label_count", SIZE),
         ("capture", Sink),
         ("user", C.c_void_p),
+        ('dependencies', DependencySink),
     ]
 
 
@@ -386,6 +400,20 @@ def _construct_artifact(document, original, *, capture, capture_source_selection
 
     arrays = {}
     io = IO()
+    @DependencySink
+    def save_dependency(_user, pointer):
+        try:
+            row = pointer.contents
+            captured.setdefault('source_dependencies', []).append({
+                name: (getattr(row, name).decode('utf-8') if getattr(row, name) else None)
+                if kind is C.c_char_p else int(getattr(row, name))
+                for name, kind in Dependency._fields_})
+            return 0
+        except Exception as exc:
+            captured['dependency_error'] = str(exc)
+            return -1
+    if capture_source_selections:
+        io.dependencies = save_dependency
     if capture:
         io.capture = save
     else:

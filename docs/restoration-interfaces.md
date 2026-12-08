@@ -32,11 +32,25 @@ atomic component writer, without discarding or rerunning the native job. A
 second semantic job can run against the same pinned base. Its result is checked
 against the live semantic read set at publication; a changed dependency refuses
 the stale result. Busy rejection is not used as evidence of dependency overlap.
-The conservative whole-subject read set still rejects independent semantic
-owners, so that positive concurrency control remains red. Refresh/retry is explicit.
+For fixed-extent scalar bindings on existing, nonoverlapping raw owners, a
+native read-only-subject witness can qualify composition. The ordinary solver
+records converged source-type origins and positive/absent type lookups; these
+are semantic inputs, not a claim about a runtime pointer target. Composition
+requires unchanged types, code, independent assertions and address-input graph,
+closed direct control and no stores, unknown roots, indexed accesses or
+implicit stack operations beyond closed calls/returns. Imported pointer/reference
+inputs require wider composition. It refuses a consumer shared by concurrently changed owners.
+Source operands, data selections and source-addressed declarations/labels are
+three-way patched by their existing identities, never by text substitution.
+Creation/removal, changed partitions and unsupported dependencies retain the
+whole-subject conflict. Refresh/retry is explicit; no automatic native rerun.
+The immutable native result is accepted without discard when this proof holds.
 For a batch that authors comments too, that comment component is a dependency.
-Inverse receipts restore the saved semantic decisions, preserving unrelated
-comments; a changed semantic dependency refuses the inverse. Clean comparisons
+Inverse receipts restore saved semantic decisions, preserving unrelated
+comments. A qualified owner inverse retracts only its own accepted definition
+and derived source cells, so disjoint bindings can be undone in either order.
+An overlapping owner or changed upstream dependency refuses; a prior whole
+snapshot is never used to overwrite independent accepted work. Clean comparisons
 currently qualify public raw fixtures, not a disk-set or F.O.F.T. pilot.
 
 Raw layouts support create, display-name change, end resize and removal, plus
@@ -58,11 +72,12 @@ composed record owners, narrower dependency propagation, disk-owner migration an
 remaining UI routes still refuse explicitly. Unsupported catalog commands are
 disabled; admission never silently falls back to history replay. Existing
 unadmitted projects retain the production workflow. Qualification is governed
-by [the executable workflow contract v2](contracts/restore-workflow-v2.json),
+by [the executable workflow contract v3](contracts/restore-workflow-v3.json),
 including red operations and latency failures, rather than the availability of
 individual fast operations.
-The v1 contract and its receipts remain frozen. V2 qualifies dependency
-concurrency only when both independent semantic success and genuine overlapping
+The v1/v2 contracts and their receipts remain frozen. V3 adds actual field
+consumers for both owners and independent inverses in both orders. It qualifies
+dependency concurrency only when both independent semantic success and genuine overlapping
 dependency refusal/recompute pass; a busy refusal is historical safety evidence.
 
 Current-definition reference queries page accepted source operand bindings and

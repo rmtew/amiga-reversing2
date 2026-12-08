@@ -18,6 +18,7 @@ typedef struct M68kDefinitionSpan {
 typedef int (*M68kDefinitionSink)(const M68kFactIR *, const M68kDefinitionSpan *, size_t,
   const M68kLabelRequest *, size_t, void *);
 struct M68kRenderSourceSelection;
+struct M68kRoutineDependency;
 typedef int (*M68kDefinitionSourceSelectionSink)(const struct M68kRenderSourceSelection *, void *);
 typedef struct M68kDefinitionIO {
   const M68kFactIR *facts;
@@ -27,6 +28,7 @@ typedef struct M68kDefinitionIO {
   size_t label_count;
   M68kDefinitionSink capture;
   void *user;
+  int (*dependencies)(void *, const struct M68kRoutineDependency *);
 } M68kDefinitionIO;
 
 

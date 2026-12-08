@@ -246,6 +246,7 @@ def import_current(store, document, original, *, expected_parent):
                 "source_routine_inputs",
                 "source_expression_ownership",
                 "source_policy_inputs",
+                "source_dependencies",
             )
         }
         for name in ("policy", "definitions", "source_globals"):
@@ -257,6 +258,8 @@ def import_current(store, document, original, *, expected_parent):
         owners.validate(document)
         if owners.GROUP in document:
             groups[owners.GROUP] = _group(store.root, [owners.GROUP], document[owners.GROUP])
+        if 'source_dependencies' in document:
+            groups['source_dependencies'] = _group(store.root, ['source_dependencies'], document['source_dependencies'])
         if "source_record_views" in document:
             if not isinstance(document["source_record_views"], list):
                 raise ValueError("incompatible source record-view binding")
@@ -493,7 +496,7 @@ class CurrentDefinitions:
         raw = self._fresh_export_subject(original)
         document = dict(self.manifest["header"])
         for group in self.manifest["groups"].values():
-            if group["path"] in (["record_projection_inputs"], ["source_policy_inputs"]):
+            if group["path"] in (["record_projection_inputs"], ["source_policy_inputs"], ['source_dependencies']):
                 # Analysis/edit observations are not emitter inputs. Still
                 # authenticate their bytes; do not parse them for export.
                 _read(self.store.root, group["object"], parse=False)
@@ -805,6 +808,8 @@ class CurrentDefinitions:
         changes = {}
         if owners.GROUP in document and owners.GROUP not in self.manifest['groups']:
             changes[owners.GROUP] = _group(self.store.root, [owners.GROUP], document[owners.GROUP])
+        if 'source_dependencies' in document and 'source_dependencies' not in self.manifest['groups']:
+            changes['source_dependencies'] = _group(self.store.root, ['source_dependencies'], document['source_dependencies'])
         # Definitions may add a previously empty policy field. Never silently
         # drop it just because admission omitted the empty component.
         existing = self.manifest['groups']

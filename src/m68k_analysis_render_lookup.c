@@ -13249,7 +13249,8 @@ static int typed_flow_workflow_prepare(M68kRenderTypedFlowWorkflow *workflow,
   size_t section_index;
   if (workflow == NULL || lookup == NULL || decode == NULL || accepted_start == NULL) return -1;
   memset(workflow, 0, sizeof(*workflow));
-  if ((!lookup_uses_amiga_semantics(lookup) && !lookup_has_custom_record_seed(lookup)) ||
+  if ((!lookup_uses_amiga_semantics(lookup) && !lookup_has_custom_record_seed(lookup) &&
+       !lookup->definition_dependencies) ||
       !render_lookup_has_typed_flow_sources(lookup, decode, accepted_start)) {
     return 0;
   }
@@ -13590,6 +13591,99 @@ static void typed_flow_filter_nonapp_fallbacks(M68kRenderLookup *lookup, const M
 }
 
 #include "m68k_counter_relative_loop.inc"
+
+/* A composition witness, not a new transfer/resolver. Only immutable literal
+ * address inputs, read-only memory and closed direct control are admitted.
+ * Unknowns remain explicit refusals. Observe each converged input once, even
+ * where source-type lookup misses: a newly bound owner may resolve that miss. */
+static int typed_flow_record_definition_dependencies(M68kRenderLookup *lookup,
+    const M68kDecodeIR *decode, uint8_t **accepted, const M68kRenderTypedFlowWorkflow *flow) {
+  if (!lookup->definition_dependencies) return 0;
+  for (size_t s=0;s<decode->section_count;++s) {
+    const M68kDecodeSectionIR *section=&decode->sections[s];
+    const M68kRenderTypedFlowGraph *g=flow->graphs && s<flow->section_count ? &flow->graphs[s] : NULL;
+    for (size_t i=0;i<section->candidate_count;++i) {
+      const M68kDecodeCandidate *c=&section->candidates[i];
+      if (!accepted_start_at(section,accepted[s],c->offset)) continue;
+      M68kInstructionIR ins; const M68kSimFormMetadata *m=analysis_cfg_candidate_metadata(c,&ins);
+      M68kRoutineDependency proof={.kind=M68K_ROUTINE_CLOSED_SOURCE_SUBJECT,
+        .section=(uint32_t)s,.consumer=c->offset,.width=c->byte_count,.resolved_type=1};
+      const M68kRenderTypedFlowNode *node=NULL;
+      M68kRenderTypedState input; M68kRenderPlatformState platform;
+      if(g && c->offset<g->node_by_offset_count && g->node_by_offset[c->offset]<g->node_count)
+        node=&g->nodes[g->node_by_offset[c->offset]];
+      if(!m || !node || !node->has_in) proof.name="missing converged instruction input";
+      else {
+        typed_flow_instruction_input(lookup,section,node,&input,&platform);
+        if(m->sp_effect_count && m->flow_kind!=M68K_SIM_FLOW_CALL && m->flow_kind!=M68K_SIM_FLOW_RETURN)
+          proof.name="implicit stack effect";
+        if(m->flow_conditional || (m->flow_kind!=M68K_SIM_FLOW_NONE && m->flow_kind!=M68K_SIM_FLOW_SEQUENTIAL &&
+            m->flow_kind!=M68K_SIM_FLOW_RETURN && m->flow_kind!=M68K_SIM_FLOW_CALL))
+          proof.name="data-dependent or unsupported control";
+        if(m->flow_kind==M68K_SIM_FLOW_CALL) {
+          size_t ts; uint32_t to;
+          if(!candidate_direct_control_target(lookup,s,c,&ts,&to) || ts>=decode->section_count ||
+              !accepted_start_at(&decode->sections[ts],accepted[ts],to)) proof.name="opaque call";
+        }
+        for(uint8_t k=0;k<ins.operand_count && k<4;++k) {
+          uint8_t access=platform_operand_memory_access(&ins,k),reg; int16_t displacement;
+          size_t ts=SIZE_MAX; uint32_t to=0; int root=0;
+          if(access==M68K_SIM_ACCESS_MEMORY_WRITE ||
+              m->operand_access_kinds[k]==M68K_SIM_ACCESS_REGISTER_LIST_WRITE ||
+              m->operand_access_kinds[k]==M68K_SIM_ACCESS_REGISTER_LIST_READ ||
+              m68k_sim_operand_ea_update(&ins,k) || m->operand_ea_uses_index[k])
+            proof.name="destructive, indexed or multiple memory effect";
+          if(operand_address_register_index_local(&ins.operands[k],&reg) &&
+              m->operand_access_kinds[k]==M68K_SIM_ACCESS_REGISTER_WRITE) {
+            size_t target_section; uint32_t target; uint8_t dest;
+            int literal=candidate_loads_data_target_to_address_reg(c,&ins,&target_section,&target,&dest) ||
+              candidate_loads_runtime_address_ref_target_to_address_reg(lookup,s,c,&ins,&target_section,&target,&dest);
+            /* An immutable, directly addressed source load is also a literal
+             * input; no pointee/type claim is imported from its numeric bits. */
+            if(!literal && ins.operand_count==2 && k==1 &&
+                platform_operand_memory_access(&ins,0)==M68K_SIM_ACCESS_MEMORY_READ)
+              literal=candidate_local_target_for_operand(c,0,&target_section,&target);
+            if(!literal || reg==7) proof.name="nonliteral address producer";
+          }
+          if(access==M68K_SIM_ACCESS_MEMORY_READ) {
+            if(operand_is_address_memory_local(&ins.operands[k],&reg,&displacement)) {
+              if(reg<7 && input.memory_base_regs[reg].known) {
+                ts=input.memory_base_regs[reg].section_index;to=input.memory_base_regs[reg].offset;root=1;
+              }
+            } else root=candidate_local_target_for_operand(c,k,&ts,&to);
+            if(!root || ts>=decode->section_count || to>=decode->sections[ts].size)
+              proof.name="unknown memory root";
+            else {
+              M68kRoutineDependency d={.kind=M68K_ROUTINE_SOURCE_MEMORY_ROOT,.section=(uint32_t)s,
+                .consumer=c->offset,.target_section=(uint32_t)ts,.target=to,
+                .width=m68k_sim_operand_width_bytes(&ins,k),.has_source_root=1};
+              if(lookup->definition_dependencies(lookup->definition_dependencies_user,&d)) return -1;
+              d.kind=M68K_ROUTINE_SOURCE_TYPE;
+              d.resolved_type=lookup_policy_struct_id_for_static_data_target(lookup,ts,to,
+                &d.array_count,&d.array_index,&d.byte_cursor,NULL);
+              d.result_name=lookup_policy_struct_name_by_id(lookup->policy,d.resolved_type);
+              if(lookup->definition_dependencies(lookup->definition_dependencies_user,&d)) return -1;
+            }
+          }
+          if(k==0 && m->operand_access_kinds[k]==M68K_SIM_ACCESS_COMPUTE_ADDRESS &&
+              candidate_local_target_for_operand(c,k,&ts,&to)) {
+            M68kRoutineDependency d={.kind=M68K_ROUTINE_SOURCE_MEMORY_ROOT,.section=(uint32_t)s,
+              .consumer=c->offset,.target_section=(uint32_t)ts,.target=to,.has_source_root=1};
+            if(lookup->definition_dependencies(lookup->definition_dependencies_user,&d)) return -1;
+            d.kind=M68K_ROUTINE_SOURCE_TYPE;
+            d.resolved_type=lookup_policy_struct_id_for_static_data_target(lookup,ts,to,
+              &d.array_count,&d.array_index,&d.byte_cursor,NULL);
+            d.result_name=lookup_policy_struct_name_by_id(lookup->policy,d.resolved_type);
+            if(lookup->definition_dependencies(lookup->definition_dependencies_user,&d)) return -1;
+          }
+        }
+      }
+      proof.resolved_type=proof.name ? 0 : 1;
+      if(lookup->definition_dependencies(lookup->definition_dependencies_user,&proof)) return -1;
+    }
+  }
+  return 0;
+}
 
 static int typed_flow_record_final_accesses(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
     uint8_t **accepted_start, const M68kRenderTypedFlowWorkflow *workflow) {
@@ -19356,6 +19450,8 @@ int m68k_analysis_render_lookup_run_platform_passes(M68kRenderLookup *lookup, co
   typed_flow_filter_nonapp_fallbacks(lookup, decode, &typed_flow_workflow);
   if (callable_dispatch_capture(lookup, decode, &typed_flow_workflow)) goto typed_flow_fail;
   if (collect_control_word_selectors(lookup,decode,&typed_flow_workflow)!=0) goto typed_flow_fail;
+  /* Observe the final inputs before the loop proof loans node value storage. */
+  if (typed_flow_record_definition_dependencies(lookup,decode,accepted_start,&typed_flow_workflow)) goto typed_flow_fail;
   /* Loop proof deliberately borrows node value storage after projection. */
   if (typed_flow_record_app_loop_ranges(lookup, decode, accepted_start, &typed_flow_workflow, 0) != 0) goto typed_flow_fail;
   if (typed_prune_resolved_indexed_diagnostics(lookup) != 0 || lookup->source_domain_error) goto typed_flow_fail;

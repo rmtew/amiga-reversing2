@@ -109,3 +109,49 @@ def check_scope(document):
                 raise ValueError('record binding requires an existing current type')
             _check_type_scope({'custom_structs': []}, {'custom_structs': [record]})
             validate_record_array_geometry(element, record, owner)
+
+
+def compose(document, directory, source):
+    """Materialize the current independent assertions and owner list once.
+
+    Used after a dependency-checked owner merge or inverse. No authored action,
+    replay, source inference or prior effective projection supplies its inputs.
+    """
+    from dataclasses import replace
+    from pathlib import Path
+
+    from amiga_reversing.disasm.assembler_profiles import load_assembler_profile
+    from amiga_reversing.disasm.effective_metadata import _apply_manual_seed_projection
+    from amiga_reversing.disasm.manual_actions import (
+        _reduce_action_records,
+        build_target_identity,
+    )
+    from amiga_reversing.disasm.target_metadata import (
+        TargetMetadata,
+        target_metadata_json_payload,
+    )
+
+    group = document.get(GROUP)
+    if group is None:
+        raise ValueError('dependency_conflict: missing independent owner definitions')
+    # The lexical writer owns compact comment rows. Do not reinterpret or
+    # normalize that unrelated component through the metadata authoring codec.
+    parse_policy = {**document['policy'], 'entry_comments': []}
+    metadata = TargetMetadata.from_dict(parse_policy)
+    _known_columns(document['policy'], target_metadata_json_payload(metadata))
+    independent = TargetMetadata.from_dict({**parse_policy, **group['independent']})
+    _known_columns(group['independent'], target_metadata_json_payload(independent, selected_fields=FAMILIES))
+    identity = build_target_identity(source)
+    projection = _reduce_action_records(Path(directory), pinned_target_identity=identity,
+        current_target_identity=identity, binary_source=source, stronger_metadata=metadata,
+        assembler_profile=load_assembler_profile('vasm'), canonical_layouts=document['policy']['data_block_layouts'],
+        actions=[], review_items=[])
+    inputs = replace(metadata, **{key: getattr(independent, key) for key in FAMILIES})
+    result = _apply_manual_seed_projection(Path(directory), inputs, projection=projection,
+        binary_source=source, materialize_current_owners=True)
+    wire = target_metadata_json_payload(result)
+    owned = {*FAMILIES, 'data_block_layouts'}
+    policy = {**document['policy'], **json.loads(dc.canonical({key: wire[key] for key in owned}))}
+    output = {**document, 'policy': policy, GROUP: {**group, 'projected_sha256': fingerprint(policy)}}
+    check_scope(output)
+    return output

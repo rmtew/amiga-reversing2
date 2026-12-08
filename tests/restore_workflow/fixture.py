@@ -92,7 +92,9 @@ def project_fixture(*, source_path=SOURCE, metadata_fields=None):
                                           'review_status':'seeded','citation':'Public synthetic entry.'}]
         metadata.update(metadata_fields or {})
         (directory/'target_metadata.json').write_text(json.dumps(metadata))
-        offsets = {'entry':0,'helper':22,'records':28,'candidate':36,'receiver':40} if source_path == SOURCE else {}
+        offsets = ({'entry':0,'call':14,'helper':22,'records':28,'candidate':36,'receiver':40} if source_path == SOURCE else
+                   {'entry':0,'call':16,'helper':24,'records':30,'candidate':38,'receiver':42}
+                   if source_path == SOURCE.with_name('two-owners.s') else {})
         yield {'target':directory.name,'root':directory,'original':original,'raw':raw,'offsets':offsets}
     finally:
         # This server belongs only to the fixture. Close native handles before removal.

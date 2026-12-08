@@ -210,7 +210,9 @@ def _rollback(current, body):
             tag, before, after = token.split(':')
         except ValueError as exc:
             raise ValueError('invalid semantic inverse receipt') from exc
-        changed = semantics.undo(current, before, after, restore_comments=tag.endswith('-with-comments'))
+        directory = current.store.root.parent
+        changed = semantics.undo(current, before, after, restore_comments=tag.endswith('-with-comments'),
+                                 directory=directory, source=_source(directory, directory.parent.parent))
         return {**_revision(changed), 'semantic_analysis_runs': 0}
     try:
         tag, before, after, offset = body['action_id'].split(':')

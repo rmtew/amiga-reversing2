@@ -859,7 +859,8 @@ typedef struct M68kRoutineInputDefinition {
 typedef enum M68kRoutineDependencyKind {
   M68K_ROUTINE_INPUT=1, M68K_ROUTINE_SOURCE_TYPE, M68K_ROUTINE_FIELD,
   M68K_ROUTINE_CONTROL_EDGE, M68K_ROUTINE_CALL, M68K_ROUTINE_MEMORY_ACCESS,
-  M68K_ROUTINE_POINTER_FIELD, M68K_ROUTINE_EXIT_REGISTER
+  M68K_ROUTINE_POINTER_FIELD, M68K_ROUTINE_EXIT_REGISTER,
+  M68K_ROUTINE_CLOSED_SOURCE_SUBJECT, M68K_ROUTINE_SOURCE_MEMORY_ROOT
 } M68kRoutineDependencyKind;
 typedef struct M68kRoutineDependency {
   uint8_t kind; /* MEMORY_ACCESS is a site, not a complete cell/alias read set. */
@@ -875,6 +876,7 @@ typedef struct M68kRoutineDependency {
   uint8_t origin_kind, origin_base_register, provenance_kind;
   int32_t origin_displacement;
   uint32_t producer_offset;
+  uint8_t has_source_root;
 } M68kRoutineDependency;
 typedef int (*M68kRoutineInputProvider)(void *,uint32_t,uint32_t,M68kRoutineInputDefinition *);
 typedef int (*M68kRoutineDependencySink)(void *,const M68kRoutineDependency *);
@@ -908,6 +910,10 @@ int m68k_analysis_render_lookup_solve_routine(M68kRenderLookup *,const M68kDecod
 
 struct M68kRenderLookup {
   M68kRoutineInputs *routine_inputs; /* Borrowed during a bounded solve only. */
+  /* Observe converged source dependencies without supplying entry state or
+   * changing the ordinary solver's root/call policy. */
+  M68kRoutineDependencySink definition_dependencies;
+  void *definition_dependencies_user;
   const M68kFactIR *control_facts; /* Borrowed for this source-analysis lifetime. */
   M68kRenderClosedDispatch *dispatch_requests; /* Non-admitting snapshots before loop storage loans. */
   size_t dispatch_request_count, dispatch_request_capacity;

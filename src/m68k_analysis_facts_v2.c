@@ -11970,6 +11970,10 @@ definitions_ready:
   if (m68k_render_lookup_build(&render_lookup, object, &decode, &facts, policy, accepted_start,
       label_lookup.points, label_lookup.point_count) != 0) goto fail;
   render_lookup_live = 1;
+  if (definitions) {
+    render_lookup.definition_dependencies = definitions->dependencies;
+    render_lookup.definition_dependencies_user = definitions->user;
+  }
   end = clock();
   render_preview->lookup_seconds = elapsed_seconds_local(start, end);
   start = clock();

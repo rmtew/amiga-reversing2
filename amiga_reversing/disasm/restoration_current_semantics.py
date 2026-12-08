@@ -13,6 +13,7 @@ import uuid
 from amiga_reversing.disasm import restoration_owner_definitions as owners
 from amiga_reversing.tools import definition_checkpoint as dc
 from amiga_reversing.tools import source_definition_records as sr
+from amiga_reversing.tools.definition_components import DefinitionDependencyConflict
 
 _lock = threading.Lock()
 _jobs = {}
@@ -81,7 +82,8 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
         try:
             changed = _save(current, directory, source, intents, comments, pending)
             tag = 'definition-semantic-with-comments' if comments else 'definition-semantic'
-            action = {'action_id': f'{tag}:{current.revision}:{changed.revision}',
+            parent = changed.commit_profile.get('effective_parent_revision', current.revision)
+            action = {'action_id': f'{tag}:{parent}:{changed.revision}',
                       'kind': 'current_semantic', 'atomic_entries': entry_count}
             if single and intents[0][0] in owners.COMMANDS:
                 owner_id = intents[0][1]['layout_id']
@@ -139,6 +141,7 @@ def _save(current, directory, source, intents, comments, pending):
         with contextlib.closing(artifact):
             candidate = sr.capture_source_definitions(candidate, artifact, captured)
             profile = dict(artifact._definition_profile)
+            profile['subject_accepted_instructions'] = len(candidate['definitions']['spans'])
         with _lock:
             pending['reconciliation'] = profile
         candidate['policy']['entry_comments'] = baseline['policy'].get('entry_comments', [])
@@ -152,7 +155,23 @@ def _save(current, directory, source, intents, comments, pending):
         if owners.GROUP not in candidate and owners.GROUP in current.manifest['groups']:
             removed.add(owners.GROUP)
         prepared = current.prepare_update(candidate, ignore_groups=() if comments else LEXICAL, remove_groups=removed)
-        changed = prepared.commit()
+        try:
+            changed = prepared.commit()
+        except DefinitionDependencyConflict:
+            if comments:
+                raise
+            # The original native result is retained. Reconcile only a proved
+            # independent owner/source delta, then use the ordinary exact-head
+            # writer again. A second movement refuses; no hidden solver retry.
+            from amiga_reversing.disasm.restoration_owner_composition import compose
+            live = current.store.open_current(current.original, revision=current.store.resolve_head())
+            merged, composition = compose(baseline, candidate, live.document(), directory, source)
+            changed = live.prepare_update(merged, ignore_groups=LEXICAL).commit()
+            changed.commit_profile.update(effective_parent_revision=live.revision,
+                                          dependency_composition=composition)
+            keys = live.manifest['groups'].keys() | current.manifest['groups'].keys()
+            changed.commit_profile['reconciled_components'] += sum(
+                live.manifest['groups'].get(k) != current.manifest['groups'].get(k) for k in keys)
         with _lock:
             pending.update(outcome='accepted', result_revision=changed.revision,
                            reconciled_components=changed.commit_profile['reconciled_components'],
@@ -164,17 +183,25 @@ def _save(current, directory, source, intents, comments, pending):
         raise
 
 
-def undo(current, before, after, *, restore_comments=False):
+def undo(current, before, after, *, restore_comments=False, directory=None, source=None):
     """Restore accepted decisions only while their semantic read set matches."""
     saved = current.store.open_current(current.original, revision=after)
     prior = current.store.open_current(current.original, revision=before)
     keys = current.manifest['groups'].keys() | saved.manifest['groups'].keys()
     ignored = () if restore_comments else LEXICAL
     if (current.manifest['header'] != saved.manifest['header'] or
-            prior.manifest['header'] != saved.manifest['header'] or any(
+            prior.manifest['header'] != saved.manifest['header']):
+        raise ValueError('dependency_conflict: semantic inverse owner/input/backend binding changed')
+    if any(
                 current.manifest['groups'].get(key) != saved.manifest['groups'].get(key)
-                for key in keys if key not in ignored)):
-        raise ValueError('dependency_conflict: semantic inverse needs refresh; current definitions changed')
+                for key in keys if key not in ignored):
+        if restore_comments or directory is None or source is None:
+            raise ValueError('dependency_conflict: semantic inverse needs refresh; current definitions changed')
+        from amiga_reversing.disasm.restoration_owner_composition import compose
+        document, profile = compose(saved.document(), prior.document(), current.document(), directory, source)
+        changed = current.prepare_update(document, ignore_groups=LEXICAL).commit()
+        changed.commit_profile['dependency_composition'] = profile
+        return changed
     document = prior.document()
     if not restore_comments:
         document['policy']['entry_comments'] = current.document()['policy'].get('entry_comments', [])

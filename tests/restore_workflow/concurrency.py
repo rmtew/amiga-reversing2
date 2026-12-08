@@ -233,7 +233,14 @@ def owner_jobs(session, *, conflicting):
     from amiga_reversing.tools import definition_checkpoint as dc
     from tests.restore_workflow.cases import clean_reopen_agreement
 
-    prepare_record(session)
+    for name, second in [('Pair', 'second'), ('Other', 'other_second')]:
+        mutate(session, 'target.custom_struct.add', {'name': name, 'size': 4, 'fields': [
+            {'name': 'first', 'type': 'WORD', 'offset': 0, 'size': 2},
+            {'name': second, 'type': 'WORD', 'offset': 2, 'size': 2}]})
+    a, b = session.fixture['offsets']['records'], session.fixture['offsets']['candidate']
+    for identity, start, end, name in [('pairs', a, a+8, 'record_pairs'), ('tail', b, b+4, 'tail_record')]:
+        mutate(session, 'target.data_block.layout.create', {'layout_id': identity, 'hunk': 0,
+            'source_start': start, 'source_end': end, 'name': name, 'default_unit': 'word'})
     entered, release = threading.Event(), threading.Event()
     original = dc.reconcile_artifact
     calls = []
@@ -242,6 +249,18 @@ def owner_jobs(session, *, conflicting):
     foreground = type(session)(session.origin, session.fixture)
     evidence = {'overlapping_owner': conflicting, 'busy_rejection_is_dependency_proof': False,
                 'analysis_scope': 'whole accepted CFG', 'discarded_work': None, 'retried_work': None}
+
+    def measured_work(result):
+        profile = result['job']['reconciliation']
+        native = profile['native_profile']
+        return {'scope': profile['scope'], 'native_runs': result['semantic_analysis_runs'],
+                'listing_rows_built': profile['listing_rows_built'],
+                'control_discovery_seconds': native['control_discovery_seconds'],
+                'control_read_proof_passes': native['control_read_proof_passes'],
+                'source_text_bytes': native['preview_source_bytes'],
+                'subject_accepted_instructions': profile['subject_accepted_instructions'],
+                'solver_visit_count': 'not_exposed',
+                'seconds': result['job']['seconds']}
 
     def gated(*args, **kwargs):
         with lock:
@@ -255,28 +274,23 @@ def owner_jobs(session, *, conflicting):
     try:
         with patch.object(dc, 'reconcile_artifact', gated):
             dispatched = mutate(session, 'target.data_block.element.set',
-                {'layout_id': 'pairs', 'offset': 0, 'width': 4, 'kind': 'array',
-                 'array_count': 1, 'array_stride': 4, 'binding_kind': 'custom_struct', 'type_id': 'Pair'},
+                {'layout_id': 'pairs', 'offset': 0, 'width': 8, 'kind': 'array',
+                 'array_count': 2, 'array_stride': 4, 'binding_kind': 'custom_struct', 'type_id': 'Pair'},
                 wait_ready=False)
             check(entered.wait(30), 'background owner reconciliation never started')
             start = time.perf_counter()
             if conflicting:
-                mutate(foreground, 'target.data_block.layout.remove', {'layout_id': 'pairs'})
-                check('Pair_second(a0)' not in source(foreground), 'foreground owner removal did not retract its consumer')
+                mutate(foreground, 'target.data_block.element.set', {'layout_id': 'pairs', 'offset': 0,
+                    'width': 8, 'kind': 'array', 'array_count': 2, 'array_stride': 4,
+                    'binding_kind': 'custom_struct', 'type_id': 'Other'})
+                check('Other_other_second(a0)' in source(foreground), 'foreground overlapping binding was not saved')
             else:
-                row = foreground.call('inspect', source_offset=12)
-                ev = {'reason': 'Separate data owner at [36,40), adjacent to but disjoint from [28,36).',
-                      'evidence_refs': [row['locator']['row_key']]}
-                response = foreground.call('interpret_batch', expected_revision=row['revision'], entries=[
-                    {'command_id': 'target.data_block.layout.create', 'context': {'kind': 'target'},
-                     'parameters': {'layout_id': 'tail', 'hunk': 0, 'source_start': 36, 'source_end': 40,
-                                    'name': 'tail_record', 'default_unit': 'word'}, 'evidence': ev},
-                    {'command_id': 'target.data_block.element.set', 'context': {'kind': 'target'},
-                     'parameters': {'layout_id': 'tail', 'offset': 0, 'width': 4, 'kind': 'array',
-                                    'array_count': 1, 'array_stride': 4, 'binding_kind': 'custom_struct', 'type_id': 'Pair'},
-                     'evidence': ev}])
-                foreground.complete(response)
-                check('tail_record' in source(foreground), 'independent foreground record was not saved')
+                second_result = mutate(foreground, 'target.data_block.element.set', {'layout_id': 'tail', 'offset': 0,
+                    'width': 4, 'kind': 'array', 'array_count': 1, 'array_stride': 4,
+                    'binding_kind': 'custom_struct', 'type_id': 'Pair'})
+                check('Pair_second(a1)' in source(foreground), 'independent foreground derived operand was not saved')
+                evidence['foreground_native_work'] = measured_work(second_result)
+                mutate(foreground, 'comment.edit', {'text': 'Keep both independent owner observations.'}, offset=12)
             evidence['useful_overlap_seconds'] = time.perf_counter()-start
             evidence['foreground_before_release'] = not release.is_set()
             evidence['native_invocations_before_release'] = len(calls)
@@ -290,6 +304,8 @@ def owner_jobs(session, *, conflicting):
                 result = session.complete(dispatched)
                 evidence['background_outcome'] = 'accepted'
                 evidence.update({key: result['job'][key] for key in ('discarded_work', 'retried_work')})
+                evidence['background_native_work'] = measured_work(result)
+                evidence['composition'] = result['commit_profile'].get('dependency_composition')
             except OperationRefusal as exc:
                 evidence['background_outcome'] = exc.payload.get('outcome')
                 evidence['background_error'] = str(exc)
@@ -300,11 +316,8 @@ def owner_jobs(session, *, conflicting):
     if conflicting:
         check(evidence.get('background_outcome') == 'conflict' and evidence.get('discarded_work') == 1,
               'overlapping owner did not produce an explicit stale dependency refusal')
-        check('Pair_second(a0)' not in source(session), 'refused background result overwrote owner removal')
+        check('Other_other_second(a0)' in source(session), 'refused background result overwrote the accepted overlapping binding')
         clean_reopen_agreement(session)
-        mutate(session, 'target.data_block.layout.create',
-               {'layout_id': 'pairs', 'hunk': 0, 'source_start': 28, 'source_end': 36,
-                'name': 'record_pairs', 'default_unit': 'word'})
         mutate(session, 'target.data_block.element.set',
                {'layout_id': 'pairs', 'offset': 0, 'width': 4, 'kind': 'array', 'array_count': 1,
                 'array_stride': 4, 'binding_kind': 'custom_struct', 'type_id': 'Pair'})
@@ -314,6 +327,40 @@ def owner_jobs(session, *, conflicting):
         if evidence.get('background_outcome') != 'accepted':
             raise ContractFailure('independent semantic owners still hit the conservative whole-subject read set', evidence)
         check(evidence['discarded_work'] == evidence['retried_work'] == 0, 'independent owner required discarded/replayed analysis')
-        check('tail_record' in source(session) and 'Pair_second(a0)' in source(session), 'independent owner result was lost')
+        check('Pair_second(a1)' in source(session) and 'Pair_second(a0)' in source(session), 'independent owner result was lost')
+        check('Keep both independent owner observations.' in source(session), 'composition lost the foreground annotation')
         clean_reopen_agreement(session)
+        from tests.restore_workflow.cases import undo
+        # B committed before the gated A. First undo B non-LIFO, proving that
+        # inverse ownership is independent of dispatch or acceptance order.
+        undo(session, second_result['action'])
+        check('Pair_second(a1)' not in source(session) and 'Pair_second(a0)' in source(session),
+              'inverse of the first accepted binding lost the second or retained its operand')
+        clean_reopen_agreement(session)
+        second_result = mutate(session, 'target.data_block.element.set', {'layout_id': 'tail', 'offset': 0,
+            'width': 4, 'kind': 'array', 'array_count': 1, 'array_stride': 4,
+            'binding_kind': 'custom_struct', 'type_id': 'Pair'})
+        undo(session, result['action'])
+        check('Pair_second(a0)' not in source(session), 'non-LIFO undo retained the first derived operand')
+        check('Pair_second(a1)' in source(session), 'non-LIFO undo removed the second derived operand')
+        clean_reopen_agreement(session)
+        later = mutate(session, 'target.data_block.element.set', {'layout_id': 'pairs', 'offset': 0,
+            'width': 8, 'kind': 'array', 'array_count': 2, 'array_stride': 4,
+            'binding_kind': 'custom_struct', 'type_id': 'Other'})
+        try:
+            undo(session, result['action'])
+        except OperationRefusal as exc:
+            check('conflict' in str(exc), 'overlapping undo refused for an unrelated reason')
+        else:
+            raise ContractFailure('an old undo overwrote a later overlapping binding', evidence)
+        check('Other_other_second(a0)' in source(session), 'stale inverse lost the later accepted change')
+        undo(session, later['action'])
+        check('Pair_second(a1)' in source(session),
+              'overlap recovery lost the second owner')
+        undo(session, second_result['action'])
+        check('Pair_second(a1)' not in source(session) and 'Pair_second(a0)' not in source(session),
+              'final independent inverse failed exact owner withdrawal')
+        clean_reopen_agreement(session)
+        check('Keep both independent owner observations.' in source(session), 'independent inverses lost the annotation')
+        evidence['non_lifo_undo'] = 'first operand withdrawn, second retained after fresh clean comparison'
     return evidence
