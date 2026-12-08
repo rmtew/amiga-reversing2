@@ -127,6 +127,9 @@ class Session:
         public = json.loads(json.dumps(value).replace(str(ROOT), '${ROOT}').replace(self.fixture['target'], '${TARGET}'))
         self.requests.append({'operation': operation, 'exit_code': process.returncode,
                               'seconds': elapsed, 'result': public,
+                              **({'durable_seconds': elapsed} if not process.returncode and
+                                 operation in {'interpret', 'interpret_batch', 'rollback'} and
+                                 not value.get('pending') else {}),
                               'phase': self.phase,
                               'command_id': parameters.get('command_id'),
                               'parameter_keys': sorted(parameters),
@@ -153,6 +156,28 @@ class Session:
             if time.monotonic() > deadline:
                 raise AssertionError('native admission watchdog expired')
             time.sleep(0.025)
+
+    def complete(self, response):
+        """A dispatched proposal is not a saved edit. Follow its exact job."""
+        if not response.get('pending'):
+            return response
+        job_id = response['job']['job_id']
+        started = time.perf_counter()
+        dispatch = next(r for r in reversed(self.requests) if r['operation'] in {'interpret', 'interpret_batch'})
+        deadline = time.monotonic()+120
+        while True:
+            state = self.call('state')
+            job = state.get('job') or {}
+            if job.get('job_id') != job_id:
+                raise AssertionError('pending semantic result was lost/replaced; refresh current state')
+            if job['status'] == 'failed':
+                raise OperationRefusal('semantic propagation: '+job['error'], job)
+            if job['status'] == 'completed':
+                dispatch['durable_seconds'] = dispatch['seconds']+time.perf_counter()-started
+                return {**job['result'], 'job': job}
+            if time.monotonic() > deadline:
+                raise AssertionError('semantic job did not finish before watchdog')
+            time.sleep(.02)
 
 
 def scoped_inventory(session):
@@ -206,7 +231,8 @@ def case_metrics(case_id, requests, evidence, *, correctness, contract):
             value = evidence.get(definition['evidence']) if isinstance(evidence, dict) else None
             samples = [value] if type(value) in (float, int) and math.isfinite(value) and value >= 0 else []
         else:
-            samples = [r['seconds'] for r in requests if r['exit_code'] == 0 and r.get('phase') == 'case'
+            field = definition.get('sample_field', 'seconds')
+            samples = [r[field] for r in requests if r['exit_code'] == 0 and r.get('phase') == 'case' and field in r
                        and r['operation'] == definition['operation']
                        and ('command_ids' not in definition or r['command_id'] in definition['command_ids'])
                        and ('parameter' not in definition or definition['parameter'] in r['parameter_keys'])]
@@ -300,7 +326,13 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
             if case['id'] not in CASES:
                 report['reason'] = 'unimplemented_contract_assertions: not accepted as a pass'
                 continue
-            with project_fixture() as fixture:
+            from tests.restore_workflow.fixture import nominal_pair_metadata
+            # Same public nominal callee contract on both implementations.
+            # Record creation/binding has its own required scenario; it must
+            # not prevent the independent propagation assertions from running.
+            fields = nominal_pair_metadata(entry=22) if case['id'] in {
+                'concurrent_unrelated', 'concurrent_conflict'} else None
+            with project_fixture(metadata_fields=fields) as fixture:
                 session = Session(origin, fixture)
                 session.phase = 'admission'
                 result['fixture_payload_sha256'] = hashlib.sha256(fixture['raw']).hexdigest()

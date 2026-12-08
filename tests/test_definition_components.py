@@ -60,6 +60,58 @@ def test_lossless_current_state_and_lexical_inverse(current, monkeypatch):
         )
 
 
+def test_prepared_semantics_preserves_concurrent_lexical_save_and_refuses_semantic_movement(current):
+    _, document, state = current
+    changed = dict(document)
+    changed['policy'] = {**document['policy'], 'custom_structs': [
+        {'name': 'Pair', 'size': 4, 'fields': []}]}
+    changed = dc.seal({**changed, 'admission_policy_sha256': dc.sha(dc.canonical(changed['policy']))})
+    prepared = state.prepare_update(changed, ignore_groups={'policy/entry_comments'})
+    annotation = state.replace_comment(offset=0, text='concurrent text', expected_revision=state.revision)
+    accepted = prepared.commit()
+    assert accepted.document()['policy']['custom_structs'] == changed['policy']['custom_structs']
+    assert accepted.document()['policy']['entry_comments'] == annotation.document()['policy']['entry_comments']
+    assert accepted.commit_profile['reconciled_components'] == 1
+    assert accepted.commit_profile['whole_document_written_under_lock'] is False
+    with pytest.raises(ValueError, match='dependency_conflict'):
+        prepared.commit()
+    assert state.store.resolve_head() == accepted.revision
+
+
+def test_prepared_semantics_checks_original_again_at_commit(current):
+    original, document, state = current
+    prepared = state.prepare_update(document, ignore_groups={'policy/entry_comments'})
+    original.write_bytes(bytes.fromhex('203c000000024e75'))
+    with pytest.raises(ValueError, match='original input'):
+        prepared.commit()
+    assert state.store.resolve_head() == state.revision
+
+
+def test_semantic_writer_cannot_ignore_a_real_dependency(current):
+    _, document, state = current
+    with pytest.raises(ValueError, match='dependencies cannot be ignored'):
+        state.prepare_update(document, ignore_groups={'source_selections'})
+    with pytest.raises(ValueError, match='dependencies cannot be ignored'):
+        state.prepare_update(document, remove_groups={'definitions/facts'})
+
+
+def test_semantic_completion_cannot_create_an_ignored_absent_comment_lane(current, tmp_path):
+    original, document, _ = current
+    policy = {**document['policy']}
+    policy.pop('entry_comments')
+    document = dc.seal({**document, 'policy': policy,
+                        'admission_policy_sha256': dc.sha(dc.canonical(policy))})
+    state = RevisionStore(tmp_path/'without-comments').import_current(document, original, expected_parent=None)
+    candidate = {**document, 'policy': {**policy, 'entry_comments': []}}
+    candidate = dc.seal({**candidate, 'admission_policy_sha256': dc.sha(dc.canonical(candidate['policy']))})
+    prepared = state.prepare_update(candidate, ignore_groups={'policy/entry_comments'})
+    with pytest.raises(ValueError, match='schema admission required'):
+        state.add_comment(offset=0, text='First comment during propagation.', expected_revision=state.revision)
+    accepted = prepared.commit()
+    assert accepted.revision == state.revision
+    assert 'policy/entry_comments' not in accepted.manifest['groups']
+
+
 def test_wrong_input_and_tampered_unused_component_refuse(current):
     original, _, state = current
     original.write_bytes(bytes.fromhex("203c000000024e75"))

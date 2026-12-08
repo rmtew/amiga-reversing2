@@ -25,6 +25,25 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(__file__).with_name('original.s')
 
 
+def nominal_pair_metadata(*, entry=0):
+    """A documented nominal routine input; no physical pointee is asserted."""
+    from amiga_reversing.disasm.target_metadata import (
+        CustomStructFieldMetadata,
+        CustomStructMetadata,
+        EntryRegisterSeedKind,
+        EntryRegisterSeedMetadata,
+        TargetMetadataReviewStatus,
+        TargetMetadataSeedOrigin,
+    )
+    return target_metadata_json_payload(TargetMetadata(target_type='raw_binary',
+        entry_register_seeds=(EntryRegisterSeedMetadata(entry_offset=entry, register='A0',
+            kind=EntryRegisterSeedKind.STRUCT_PTR, struct_name='Pair', note='Public nominal routine input.'),),
+        custom_structs=(CustomStructMetadata(name='Pair', size=4,
+            fields=(CustomStructFieldMetadata(name='second', type='WORD', offset=2, size=2),),
+            seed_origin=TargetMetadataSeedOrigin.MANUAL_ANALYSIS,
+            review_status=TargetMetadataReviewStatus.SEEDED, citation='Public record contract.'),)))
+
+
 @contextlib.contextmanager
 def watch_ordinary_work():
     """Entry counters reused on real normal operations; nested, never summed."""

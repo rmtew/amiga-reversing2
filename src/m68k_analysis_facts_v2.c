@@ -11553,7 +11553,8 @@ static int facts_v2_collect_profile_internal(const M68kObject *object, const M68
   memset(&label_lookup, 0, sizeof(label_lookup));
   memset(&accepted_index, 0, sizeof(accepted_index));
   runtime_address_space_init(&runtime_addresses, workflow.arena);
-  render_text_preview = preview_source_enabled_local();
+  render_text_preview = definitions && definitions->facts && !collect_asm_source_text && out_asm_source_plan
+    ? 0 : preview_source_enabled_local();
   render_asm_source = force_asm_source || (allow_env_asm_source && asm_source_enabled_local());
   source_analysis_required = source_analysis != NULL || render_asm_source || mark_source_blockers;
   if (source_analysis == NULL && source_analysis_required) {
@@ -11601,6 +11602,20 @@ static int facts_v2_collect_profile_internal(const M68kObject *object, const M68
       /* Decode only the saved instruction boundary, never seed reachability. */
       if(m68k_decode_ir_ensure_candidate_at(&decode,r->section_index,r->offset,max_cpu,&c,diagnostics) ||
           !c || c->byte_count!=r->size) goto fail;
+      if (!collect_asm_source_text && out_asm_source_plan) {
+        M68kInstructionIR instruction;
+        if (m68k_decode_candidate_to_instruction(c, &instruction)) goto fail;
+        const M68kSimFormMetadata *metadata = m68k_sim_metadata_for_instruction(&instruction);
+        /* Reconciliation imports the accepted CFG, not its discovery proof.
+         * A changed type may expose new indirect targets. Until their input
+         * dependency closure is admitted, require ordinary wider analysis. */
+        if (!metadata || ((metadata->flow_kind == M68K_SIM_FLOW_CALL ||
+            metadata->flow_kind == M68K_SIM_FLOW_JUMP) &&
+            !candidate_has_decoded_direct_control_target(c))) {
+          fail_stage = "wider analysis required: indirect control dependency";
+          goto fail;
+        }
+      }
       for(uint32_t k=0;k<r->size;k++) if(accepted_bytes[r->section_index][r->offset+k]) goto fail;
       accepted_start[r->section_index][r->offset]=1;
       memset(accepted_bytes[r->section_index]+r->offset,1,r->size);
@@ -12422,4 +12437,17 @@ int m68k_facts_v2_definition_plan_alloc(const M68kObject *object,const M68kAnaly
     M68kRenderEvidenceIR *evidence,const M68kDefinitionIO *definitions,M68kDiagSink diagnostics) {
   return m68k_facts_v2_definition_plan_with_selection_sink_alloc(object,policy,plan,profile,analysis,evidence,
     definitions,NULL,diagnostics);
+}
+
+int m68k_facts_v2_reconcile_definition_plan_alloc(const M68kObject *object,const M68kAnalysisPolicy *policy,
+    M68kRenderPlan *plan,M68kFactsV2Profile *profile,M68kSourceAnalysisIR *analysis,
+    M68kRenderEvidenceIR *evidence,const M68kDefinitionIO *definitions,
+    M68kDefinitionSourceSelectionSink selection,M68kDiagSink diagnostics) {
+  if(!definitions || !definitions->facts || definitions->capture || !selection) return -1;
+  memset(analysis,0,sizeof(*analysis));m68k_render_plan_init(plan);
+  if(m68k_ir_render_evidence_create(evidence)) return -1;
+  int status=facts_v2_collect_profile_internal(object,policy,profile,1,0,0,1,0,NULL,analysis,plan,evidence,
+    NULL,NULL,NULL,NULL,diagnostics,definitions,selection);
+  if(status)m68k_ir_render_evidence_destroy(evidence);
+  return status;
 }

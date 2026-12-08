@@ -266,11 +266,41 @@ def open_artifact(
     document, original, *, capture=False, capture_source_selections=False
 ):
     """Only direct native policy parsing; no target, history, server or package input."""
+    return _construct_artifact(document, original, capture=capture,
+                               capture_source_selections=capture_source_selections, reconcile_only=False)
+
+
+def reconcile_artifact(document, original):
+    """Recompute accepted-CFG source decisions; no discovery or text/listing build.
+
+    This is explicitly wider semantic work, not ordinary reopen/view/export.
+    The caller must reconcile its result and commit against an exact parent.
+    """
+    artifact, captured, elapsed = _construct_artifact(
+        document, original, capture=False, capture_source_selections=True, reconcile_only=True)
+    try:
+        summary, profile = artifact.summary_payload()
+        native = profile['facts_v2']
+        if (summary['total_rows'] != 0 or native['control_discovery_seconds'] != 0
+                or native['control_read_proof_passes'] != 0 or native['asm_source_plan_bytes'] != 0
+                or native['preview_source_bytes'] != 0):
+            raise ValueError('semantic reconciliation attempted discovery or text/listing emission')
+        artifact._definition_profile.update(scope='whole_accepted_cfg_reconciliation',
+                                            listing_rows_built=0, native_profile=native)
+        return artifact, captured, elapsed
+    except BaseException:
+        artifact.close()
+        raise
+
+
+def _construct_artifact(document, original, *, capture, capture_source_selections, reconcile_only):
     opened_at = time.perf_counter()
     authenticated = validate(document, original)
     authenticated_at = time.perf_counter()
     dll = cb._platform_file_dll(ROOT)
-    if capture_source_selections:
+    if reconcile_only:
+        function = dll.platform_file_definition_reconcile_raw_path_create
+    elif capture_source_selections:
         try:
             function = dll.platform_file_definition_checkpoint_with_selection_sink_raw_path_create
         except AttributeError as exc:

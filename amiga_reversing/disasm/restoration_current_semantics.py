@@ -1,0 +1,160 @@
+"""Current-definition reconciliation used by the normal Restore dispatcher.
+
+Jobs are disposable request state. Definitions and source decisions live only
+in the component store. This first lane recomputes the whole accepted CFG;
+indirect control and externally scoped views require wider analysis.
+"""
+import contextlib
+import json
+import threading
+import time
+import uuid
+
+from amiga_reversing.tools import definition_checkpoint as dc
+from amiga_reversing.tools import source_definition_records as sr
+
+_lock = threading.Lock()
+_jobs = {}
+TYPE_COMMANDS = frozenset({
+    'target.custom_struct.add', 'target.custom_struct.rename', 'target.custom_struct.remove',
+    'target.custom_struct_field.add', 'target.custom_struct_field.rename',
+    'target.custom_struct_field.remove',
+})
+LEXICAL = frozenset({'policy/entry_comments'})
+
+
+def job(current):
+    with _lock:
+        value = _jobs.get(str(current.store.root.resolve()))
+        return dict(value) if value else None
+
+
+def _reseal(document):
+    return dc.seal({**document, 'admission_policy_sha256': dc.sha(dc.canonical(document['policy']))})
+
+
+def _check_type_scope(before, after):
+    """Keep derived physical-owner and control admission out of this first lane.
+
+    Nominal scalar fields can change source operands without changing accepted
+    instruction/data ownership. Pointer/nested fields and materialized physical
+    records additionally require retractable discovery/owner definitions.
+    """
+    old = {row['name']: row for row in before.get('custom_structs', [])}
+    new = {row['name']: row for row in after.get('custom_structs', [])}
+    changed = {name for name in old.keys() | new.keys() if old.get(name) != new.get(name)}
+    widths = {'BYTE': 1, 'UBYTE': 1, 'SBYTE': 1, 'WORD': 2, 'UWORD': 2,
+              'SWORD': 2, 'LONG': 4, 'ULONG': 4, 'SLONG': 4}
+    for family in (old, new):
+        for name, record in family.items():
+            for field in record.get('fields', []):
+                if name in changed and (
+                        field.get('value_kind', 'scalar') != 'scalar' or
+                        field.get('struct') or field.get('pointer_struct') or field.get('named_base') or
+                        field.get('equate_group') or widths.get(field['type']) != field['size']):
+                    raise ValueError('wider analysis required: pointer/nested or nonprimitive type dependency')
+                if field.get('struct') in changed or field.get('pointer_struct') in changed:
+                    raise ValueError('wider analysis required: incoming nested type dependency')
+    for policy in (before, after):
+        if any(row.get('struct_name') in changed for row in policy.get('seeded_entities', [])):
+            raise ValueError('wider analysis required: materialized physical field owner')
+        if any((element.get('type_binding') or {}).get('bound_type_id') in changed
+               for layout in policy.get('data_block_layouts', []) for element in layout.get('elements', [])):
+            raise ValueError('wider analysis required: materialized record binding')
+
+
+def start(current, directory, source, intents, *, comments=(), single=True, entry_count=1):
+    """Dispatch in the existing owner process; only commit creates saved state."""
+    key = str(current.store.root.resolve())
+    with _lock:
+        if _jobs.get(key, {}).get('status') == 'running':
+            raise ValueError('dependency_conflict: semantic propagation pending; refresh after completion and retry')
+        pending = {'job_id': uuid.uuid4().hex, 'status': 'running',
+                   'base_revision': current.revision, 'result_revision': None,
+                   'discarded_work': 0, 'retried_work': 0, 'reconciled_components': 0,
+                   'scope': 'whole_accepted_cfg_reconciliation'}
+        _jobs[key] = pending
+    def worker():
+        try:
+            changed = _save(current, directory, source, intents, comments, pending)
+            tag = 'definition-semantic-with-comments' if comments else 'definition-semantic'
+            action = {'action_id': f'{tag}:{current.revision}:{changed.revision}',
+                      'kind': 'current_semantic', 'atomic_entries': entry_count}
+            result = {'revision': changed.revision, 'subject_revision': changed.revision,
+                      'authority': 'current_definitions_review_v1',
+                      **({'action': action} if single else {'actions': [action]}),
+                      'semantic_analysis_runs': 1, 'commit_profile': changed.commit_profile}
+            with _lock:
+                pending.update(status='completed', result=result)
+        except BaseException as exc:
+            with _lock:
+                pending.update(status='failed', outcome='conflict' if 'dependency_conflict' in str(exc) else 'refused',
+                               error=str(exc), discarded_work=1)
+    threading.Thread(target=worker, name='restore-current-propagation', daemon=True).start()
+    return dict(pending)
+
+
+def _save(current, directory, source, intents, comments, pending):
+    """Reconcile once off the writer lock, then publish on an exact read set."""
+    from amiga_reversing.disasm.effective_metadata import reduce_definition_type_intent
+    from amiga_reversing.disasm.target_metadata import TargetMetadata
+
+    started = time.perf_counter()
+    try:
+        baseline = current.document()
+        if any(baseline.get(name) for name in (
+                'source_record_views', 'source_routine_inputs', 'source_expression_ownership')):
+            raise ValueError('wider analysis required: scoped source dependencies need reconciliation')
+        # Comments have no semantic effect and remain owned by the lexical
+        # writer. Do not feed stale comment text into the native source planner.
+        policy = {**baseline['policy'], 'entry_comments': []}
+        for command, parameters in intents:
+            # Shared codec uses JSON arrays, not Python tuple wire values.
+            metadata, intent = reduce_definition_type_intent(
+                directory, TargetMetadata.from_dict(policy), command, parameters,
+                binary_source=source, intent_identity='current_definition:'+current.revision)
+            del metadata
+            policy.update(json.loads(dc.canonical(intent['changed_definition_fields'])))
+        _check_type_scope(baseline['policy'], policy)
+        candidate = _reseal({**baseline, 'policy': policy})
+        artifact, captured, _ = dc.reconcile_artifact(candidate, current.original)
+        with contextlib.closing(artifact):
+            candidate = sr.capture_source_definitions(candidate, artifact, captured)
+            profile = dict(artifact._definition_profile)
+        candidate['policy']['entry_comments'] = baseline['policy'].get('entry_comments', [])
+        for offset, text in comments:
+            rows = candidate['policy']['entry_comments']
+            rows[:] = [row for row in rows if row.get('hunk', 0) not in (None, 0) or row.get('addr') != offset]
+            rows.append({'hunk': 0, 'addr': offset, 'comment': text})
+            rows.sort(key=lambda row: (row.get('hunk') or 0, row['addr']))
+        candidate = _reseal(candidate)
+        removed = {'record_projection_inputs'} & current.manifest['groups'].keys()
+        prepared = current.prepare_update(candidate, ignore_groups=() if comments else LEXICAL, remove_groups=removed)
+        changed = prepared.commit()
+        with _lock:
+            pending.update(outcome='accepted', result_revision=changed.revision,
+                           reconciled_components=changed.commit_profile['reconciled_components'],
+                           reconciliation=profile, seconds=time.perf_counter()-started)
+        return changed
+    except BaseException as exc:
+        with _lock:
+            pending.update(status='failed', outcome='conflict' if 'dependency_conflict' in str(exc) else 'refused',
+                           error=str(exc), seconds=time.perf_counter()-started, discarded_work=1)
+        raise
+
+
+def undo(current, before, after, *, restore_comments=False):
+    """Restore accepted decisions only while their semantic read set matches."""
+    saved = current.store.open_current(current.original, revision=after)
+    prior = current.store.open_current(current.original, revision=before)
+    keys = current.manifest['groups'].keys() | saved.manifest['groups'].keys()
+    ignored = () if restore_comments else LEXICAL
+    if (current.manifest['header'] != saved.manifest['header'] or
+            prior.manifest['header'] != saved.manifest['header'] or any(
+                current.manifest['groups'].get(key) != saved.manifest['groups'].get(key)
+                for key in keys if key not in ignored)):
+        raise ValueError('dependency_conflict: semantic inverse needs refresh; current definitions changed')
+    document = prior.document()
+    if not restore_comments:
+        document['policy']['entry_comments'] = current.document()['policy'].get('entry_comments', [])
+    return current.prepare_update(_reseal(document), ignore_groups=ignored).commit()

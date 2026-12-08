@@ -55,6 +55,7 @@ def mutate(session, command_id, parameters, *, offset=None, row_kind=None, wait_
                           evidence={'reason': 'Public fixture producer and consumer at exact source coordinates.',
                                     'evidence_refs': [evidence['locator']['row_key']]})
     if wait_ready:
+        result = session.complete(result)
         session.ready()
     return result
 
@@ -204,23 +205,29 @@ def comments(session):
 
 def types(session):
     before = source(session)
-    created = mutate(session, 'target.custom_struct.add', {'name': 'Pair', 'size': 4,
+    created = mutate(session, 'target.custom_struct.add', {'name': 'Pair', 'size': 6,
         'fields': [{'name': 'first', 'type': 'WORD', 'offset': 0, 'size': 2},
                    {'name': 'second', 'type': 'WORD', 'offset': 2, 'size': 2}]})
     check('Pair' in source(session), 'created record declaration absent')
+    field_added = mutate(session, 'target.custom_struct_field.add',
+                         {'struct_name': 'Pair', 'name': 'third', 'type': 'WORD', 'offset': 4, 'size': 2})
+    check('Pair_third' in source(session), 'added field declaration absent')
+    field_removed = mutate(session, 'target.custom_struct_field.remove', {'struct_name': 'Pair', 'offset': 4})
+    check('Pair_third' not in source(session), 'removed field declaration remains')
     inspected = session.call('inspect', section_index=0, source_offset=12)
     evidence = {'reason': 'Pair field declaration and original word reader share this current revision.',
                 'evidence_refs': [inspected['locator']['row_key']]}
-    changed = session.call('interpret_batch', expected_revision=inspected['revision'], entries=[
+    changed = session.complete(session.call('interpret_batch', expected_revision=inspected['revision'], entries=[
         {'command_id': 'target.custom_struct_field.rename', 'context': {'kind': 'target'},
          'parameters': {'struct_name': 'Pair', 'offset': 2, 'name': 'other'}, 'evidence': evidence},
         {'command_id': 'comment.edit', 'context': inspected['commands']['context'],
-         'parameters': {'text': 'Type and reader annotation share one atomic save.'}, 'evidence': evidence}])
+         'parameters': {'text': 'Type and reader annotation share one atomic save.'}, 'evidence': evidence}]))
     session.ready()
     check('other' in source(session), 'changed record field absent')
     removed = mutate(session, 'target.custom_struct.remove', {'name': 'Pair'})
     check('Pair' not in source(session), 'removed record declaration remains')
-    for action in [removed['action'], *reversed(changed['actions']), created['action']]:
+    for action in [removed['action'], *reversed(changed['actions']), field_removed['action'],
+                   field_added['action'], created['action']]:
         undo(session, action)
     check(source(session) == before, 'type add/change/remove inverse mismatch')
     return {'exact_inverse': True}
@@ -432,6 +439,35 @@ def frozen_verification(session):
     return overlap(session, verification=True)
 
 
+def disk_set_replacement(session):
+    """A raw-owner pass cannot certify the required disk-owner replacement."""
+    import shutil
+    import tempfile
+    from pathlib import Path
+
+    from tests.restore_workflow.fixture import ROOT
+    from tests.test_disk_set import fixture as disk_fixture
+
+    with tempfile.TemporaryDirectory() as tmp:
+        _, target, paths, _ = disk_fixture(Path(tmp))
+        destination = Path(tempfile.mkdtemp(prefix='restore_contract_disk_', dir=ROOT/'targets'))
+        try:
+            shutil.copytree(target, destination, dirs_exist_ok=True)
+            nested = type(session)(session.origin, {'target': destination.name, 'root': destination})
+            nested.requests = session.requests
+            admitted = nested.call('state', migrate_current_definitions=True, media_paths=paths)
+            check(admitted.get('authority') == 'current_definitions_review_v1',
+                  'disk owner silently used replay instead of the replacement')
+            for member in ('main', 'overlay', 'return_view'):
+                page = nested.call('query', kind='instructions', member_id=member, media_paths=paths, limit=1)
+                check(page.get('authority') == 'current_definitions_review_v1', 'disk member left current definitions')
+            # Migration-only would not qualify the required editing workflow.
+            raise ContractFailure('disk-set durable semantic save/reopen and frozen export remain unqualified',
+                                  {'admission': True, 'member_browse': True, 'semantic_save': False})
+        finally:
+            shutil.rmtree(destination)
+
+
 CASES = {'browse_render': browse, 'references': references, 'rename': rename,
          'comments': comments, 'types_create_change_remove': types,
          'layouts_create_change_remove': layouts, 'record_binding': record_binding,
@@ -441,4 +477,5 @@ CASES = {'browse_render': browse, 'references': references, 'rename': rename,
          'callers_shared_storage': callers_shared_storage,
          'concurrent_unrelated': concurrent_unrelated,
          'concurrent_conflict': concurrent_conflict,
-         'frozen_verification_overlap': frozen_verification}
+         'frozen_verification_overlap': frozen_verification,
+         'disk_set_replacement': disk_set_replacement}

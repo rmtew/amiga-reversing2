@@ -782,6 +782,76 @@ class CurrentDefinitions:
     def view(self):
         return ComponentView(self)
 
+    def prepare_update(self, document, *, ignore_groups=(), remove_groups=()):
+        """Prepare changed immutable objects off the writer lock.
+
+        The full read set is conservative. Only explicitly lexical/disposable
+        groups may move concurrently; publication rechecks everything else.
+        This consumes accepted decisions, never an analyser cache or a journal.
+        """
+        if (set(ignore_groups) - {'policy/entry_comments', 'record_projection_inputs'} or
+                set(remove_groups) - {'record_projection_inputs'}):
+            raise ValueError('semantic dependencies cannot be ignored or removed')
+        dc.validate(document, self.original)
+        if any(document.get(key) != value for key, value in self.manifest['header'].items()):
+            raise ValueError('semantic update changed immutable subject binding')
+        changes = {}
+        # Definitions may add a previously empty policy field. Never silently
+        # drop it just because admission omitted the empty component.
+        existing = self.manifest['groups']
+        for family in ('policy', 'definitions', 'source_globals'):
+            for field, value in document[family].items():
+                name = family+'/'+field
+                if name not in existing and name not in ignore_groups and name not in remove_groups:
+                    changes[name] = _group(self.store.root, [family, field], value)
+        for name, group in self.manifest['groups'].items():
+            if name in ignore_groups or name in remove_groups:
+                continue
+            value = document
+            for part in group['path']:
+                value = value[part]
+            if value != self.value(name):
+                changes[name] = _group(self.store.root, group['path'], value)
+        return PreparedUpdate(self, changes, frozenset(ignore_groups), frozenset(remove_groups))
+
+
+class PreparedUpdate:
+    """One exact-parent write with explicit read dependencies and reconciliation."""
+    def __init__(self, base, changes, ignored, removed):
+        self.base, self.changes = base, changes
+        self.ignored, self.removed = ignored, removed
+
+    def commit(self):
+        base = self.base
+        with base.store._lock(exclusive=True):
+            head = base.store._head_unlocked()
+            if head is None:
+                raise ValueError('stale semantic owner disappeared')
+            live = CurrentDefinitions.open(base.store, base.original, revision=head)
+            if live.manifest['header'] != base.manifest['header']:
+                raise ValueError('dependency_conflict: owner/input/backend binding changed')
+            keys = live.manifest['groups'].keys() | base.manifest['groups'].keys()
+            if any(live.manifest['groups'].get(key) != base.manifest['groups'].get(key)
+                   for key in keys if key not in self.ignored):
+                raise ValueError('dependency_conflict: current semantic definitions changed; refresh and retry')
+            live.authenticate_objects()
+            groups = dict(live.manifest['groups'])
+            groups.update(self.changes)
+            for key in self.removed:
+                groups.pop(key, None)
+            manifest = {**live.manifest, 'groups': groups}
+            if 'record_projection_inputs' in self.removed:
+                manifest.pop('record_projection_affinity', None)
+            reconciled = sum(live.manifest['groups'].get(key) != base.manifest['groups'].get(key)
+                             for key in self.ignored)
+            manifest = _publish(base.store, manifest)
+        result = live._successor(manifest)
+        result.commit_profile = {'changed_components': len(self.changes),
+                                 'reconciled_components': reconciled,
+                                 'base_revision': base.revision, 'result_revision': result.revision,
+                                 'whole_document_written_under_lock': False}
+        return result
+
 
 class ComponentView(ImmutableDefinitionView):
     def __init__(self, current):

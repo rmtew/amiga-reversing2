@@ -116,6 +116,9 @@ def _interpret(current, target_id, body):
         listing_catalog_manual_payload,
     )
     _require(current, body.get('expected_revision'))
+    from amiga_reversing.disasm import restoration_current_semantics as semantics
+    if body.get('command_id') in semantics.TYPE_COMMANDS:
+        return _semantic_interpret(current, target_id, body)
     if body.get('command_id') != 'comment.edit':
         raise ValueError('current-definition catalog mutation not yet implemented: '+str(body.get('command_id')))
     context = body.get('context', {})
@@ -138,8 +141,77 @@ def _interpret(current, target_id, body):
             'semantic_analysis_runs': 0, 'commit_profile': changed.commit_profile}
 
 
+def _semantic_interpret(current, target_id, body):
+    return _semantic_batch(current, target_id, {'entries': [body]}, single=True)
+
+
+def _semantic_batch(current, target_id, body, *, single=False):
+    from amiga_reversing.disasm import restoration_current_semantics as semantics
+    from amiga_reversing.disasm.manual_action_catalog import (
+        listing_catalog_manual_payload,
+        target_action_catalog,
+    )
+    entries = body.get('entries')
+    if not isinstance(entries, list) or not entries or len(entries) > 128:
+        raise ValueError('semantic batch requires a bounded nonempty entry list')
+    intents, comments = [], []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ValueError('invalid semantic entry')
+        command, context = entry.get('command_id'), entry.get('context')
+        evidence = entry.get('evidence', {})
+        refs = evidence.get('evidence_refs', evidence.get('source_evidence_refs'))
+        if not str(evidence.get('reason', '')).strip() or not isinstance(refs, list) or not refs:
+            raise ValueError('semantic edit requires current source evidence')
+        for ref in refs:
+            try:
+                section, offset, kind = ref.split(':')
+                if section != 's0':
+                    raise ValueError('wrong section')
+                inspected = _inspect(current, target_id, {'source_offset': int(offset, 16), 'row_kind': kind})
+            except (ValueError, AttributeError) as exc:
+                raise ValueError('semantic edit requires an exact accepted source row') from exc
+            if ref != inspected['locator']['row_key']:
+                raise ValueError('semantic evidence mismatch')
+        if command in semantics.TYPE_COMMANDS:
+            if context != {'kind': 'target'} or not any(
+                    item['action_id'] == command for item in target_action_catalog()):
+                raise ValueError('semantic edit requires the current target catalog context')
+            intents.append((command, entry.get('parameters')))
+        elif command == 'comment.edit':
+            locator = (context or {}).get('locator', {})
+            inspected = _inspect(current, target_id, {'source_offset': locator.get('start_offset'),
+                                                      'row_kind': locator.get('kind')})
+            if context != inspected['commands']['context'] or refs != [inspected['locator']['row_key']]:
+                raise ValueError('stale_locator: batch comment needs its exact current row')
+            if 'replace_imported_comment' in entry.get('parameters', {}):
+                raise ValueError('imported comment replacement is unsupported')
+            _, payload = listing_catalog_manual_payload(inspected['source_definition_row'], command,
+                                                        parameters=entry.get('parameters'))
+            comments.append((locator['start_offset'], payload['comment']['text']))
+        else:
+            raise ValueError('current-definition batch mutation not yet implemented: '+str(command))
+    if not intents:
+        raise ValueError('lexical-only batch dispatch not yet qualified')
+    directory = current.store.root.parent
+    source = _source(directory, directory.parent.parent)
+    job = semantics.start(current, directory, source, intents, comments=comments,
+                          single=single, entry_count=len(entries))
+    return {**_revision(current), 'pending': True, 'job': job,
+            'saved': False, 'semantic_analysis_runs': 0}
+
+
 def _rollback(current, body):
     _require(current, body.get('expected_revision'))
+    token = body.get('action_id', '')
+    if token.startswith(('definition-semantic:', 'definition-semantic-with-comments:')) and not body.get('redo', False):
+        from amiga_reversing.disasm import restoration_current_semantics as semantics
+        try:
+            tag, before, after = token.split(':')
+        except ValueError as exc:
+            raise ValueError('invalid semantic inverse receipt') from exc
+        changed = semantics.undo(current, before, after, restore_comments=tag.endswith('-with-comments'))
+        return {**_revision(changed), 'semantic_analysis_runs': 0}
     try:
         tag, before, after, offset = body['action_id'].split(':')
         offset = int(offset)
@@ -200,9 +272,10 @@ def _row(current, target_id, body):
 
 
 def _commands(actions, context):
+    from amiga_reversing.disasm.restoration_current_semantics import TYPE_COMMANDS
     result = []
     for action in actions:
-        supported = action['action_id'] in {'comment.edit', 'target.source_export'}
+        supported = action['action_id'] in {'comment.edit', 'target.source_export'} | TYPE_COMMANDS
         result.append({**action, 'command_id': action['action_id'],
                        'enabled': bool(action.get('enabled', True)) and supported,
                        'appends_to_manual_action_log': False, 'durable_store': 'current_definitions',
@@ -476,12 +549,16 @@ def execute(directory, target_id, body, *, project_root):
     if 'expected_revision' in body:
         _require(current, body['expected_revision'])
     if operation == 'state':
-        return {**_revision(current), 'ready': True, 'job': None,
+        from amiga_reversing.disasm.restoration_current_semantics import job
+        return {**_revision(current), 'ready': True, 'job': job(current),
                 'admission': receipt, 'semantic_analysis_runs': 0}
     if operation == 'inspect':
         return _inspect(current, target_id, body)
     if operation == 'interpret':
         return _interpret(current, target_id, body)
+    if operation == 'interpret_batch':
+        _require(current, body.get('expected_revision'))
+        return _semantic_batch(current, target_id, body)
     if operation == 'rollback':
         return _rollback(current, body)
     if operation == 'verify':

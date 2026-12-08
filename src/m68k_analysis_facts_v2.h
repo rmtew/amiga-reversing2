@@ -278,4 +278,10 @@ int m68k_facts_v2_definition_plan_with_selection_sink_alloc(const M68kObject *, 
   M68kRenderPlan *, M68kFactsV2Profile *, M68kSourceAnalysisIR *, M68kRenderEvidenceIR *,
   const M68kDefinitionIO *, M68kDefinitionSourceSelectionSink, M68kDiagSink);
 
+/* Recompute source decisions over saved accepted boundaries. Never discovers
+ * code or emits listing/source text. Unknown control changes require admission. */
+int m68k_facts_v2_reconcile_definition_plan_alloc(const M68kObject *, const M68kAnalysisPolicy *,
+  M68kRenderPlan *, M68kFactsV2Profile *, M68kSourceAnalysisIR *, M68kRenderEvidenceIR *,
+  const M68kDefinitionIO *, M68kDefinitionSourceSelectionSink, M68kDiagSink);
+
 #endif

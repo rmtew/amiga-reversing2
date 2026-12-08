@@ -168,12 +168,15 @@
     },
     "target.custom_struct_field.add": {
       "catalog_definition_sha256": "ea066f0e0113a26b35d34921ba55c4817213daa5ae492b41bad67de52e1dd3df",
-      "kind": "existing_test",
-      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "kind": "required_case",
       "nodes": [
-        "tests/test_manual_action_catalog.py::test_target_custom_struct_field_add_and_edit_command_payloads"
+        "tests/test_manual_action_catalog.py::test_target_custom_struct_field_add_and_edit_command_payloads",
+        "tests/test_restoration_current_semantics.py::test_new_field_resolves_then_withdraws_previously_unknown_consumers_against_clean_analysis"
       ],
-      "scope": "field schema/payload; record consumer integration covered by record_binding"
+      "scope": "Normal scalar-field add/remove and inverse; supplemental current-route test resolves and withdraws two previously unlocated nominal consumers against same-engine clean analysis.",
+      "cases": [
+        "types_create_change_remove"
+      ]
     },
     "target.custom_struct_field.edit": {
       "catalog_definition_sha256": "a1bb4deb35ef159efa1f9e9bd2813cdd798f2c5f31e759436c80f87c260bb456",
@@ -186,12 +189,15 @@
     },
     "target.custom_struct_field.remove": {
       "catalog_definition_sha256": "f96a63006adf6a523ae2a097f4bdb77197f9687c5edb48e1aa7d78078dae1154",
-      "kind": "existing_test",
-      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "kind": "required_case",
       "nodes": [
-        "tests/test_manual_action_catalog.py::test_target_custom_struct_field_remove_command_payload"
+        "tests/test_manual_action_catalog.py::test_target_custom_struct_field_remove_command_payload",
+        "tests/test_restoration_current_semantics.py::test_new_field_resolves_then_withdraws_previously_unknown_consumers_against_clean_analysis"
       ],
-      "scope": "field removal identity; removal/retraction covered by types and record_binding"
+      "scope": "Normal scalar-field add/remove and inverse; supplemental current-route test resolves and withdraws two previously unlocated nominal consumers against same-engine clean analysis.",
+      "cases": [
+        "types_create_change_remove"
+      ]
     },
     "target.custom_struct_field.rename": {
       "cases": [
@@ -647,7 +653,8 @@
     },
     "export": {
       "cases": [
-        "frozen_export"
+        "frozen_export",
+        "disk_set_replacement"
       ],
       "kind": "required_case"
     },
@@ -712,7 +719,8 @@
     },
     "query": {
       "cases": [
-        "references"
+        "references",
+        "disk_set_replacement"
       ],
       "kind": "required_case",
       "nodes": [
@@ -752,7 +760,8 @@
     },
     "state": {
       "cases": [
-        "saved_open_reopen"
+        "saved_open_reopen",
+        "disk_set_replacement"
       ],
       "kind": "required_case"
     },

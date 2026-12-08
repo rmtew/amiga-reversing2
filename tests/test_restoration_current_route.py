@@ -89,8 +89,8 @@ def test_current_binding_change_and_unsupported_mutation_do_not_fall_back():
         state = admitted(session)
         with pytest.raises(AssertionError, match='not yet implemented'):
             session.call('interpret', expected_revision=state['revision'],
-                         command_id='target.custom_struct.add', context={'kind': 'target'},
-                         parameters={'name': 'Pair', 'size': 4})
+                         command_id='target.code.seed', context={'kind': 'target'},
+                         parameters={'hunk': 0, 'addr': 36})
         assert not (fixture['root']/'manual_actions.jsonl').exists()
         path = fixture['root']/'source_binary.json'
         descriptor = json.loads(path.read_text())

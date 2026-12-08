@@ -52,8 +52,10 @@ def checked_original_completion(state, base, *, job_id, analysis_invocations):
 
 
 def overlap(session, *, verification=False, conflicting=False):
-    if not verification:
+    current = session.ready().get('authority') == 'current_definitions_review_v1'
+    if not verification and 'Pair_second(a0)' not in source(session):
         prepare_record(session)
+    if not verification:
         check('Pair_second(a0)' in source(session), 'baseline dependent operand absent')
     entered, release, foreground_routed = (threading.Event() for _ in range(3))
     lease_observations = []
@@ -69,7 +71,10 @@ def overlap(session, *, verification=False, conflicting=False):
     real_lock = target_history.target_lock
     real_route = server.route_request
     local = threading.local()
-    function = restoration_verification.render_source_from_binary_source_or_raise if verification else server.build_project_listing_artifact_profile
+    from amiga_reversing.tools import definition_checkpoint
+    function = (restoration_verification.render_source_from_binary_source_or_raise if verification
+                else definition_checkpoint.reconcile_artifact if current
+                else server.build_project_listing_artifact_profile)
 
     def slow(*args, **kwargs):
         with gate_lock:
@@ -140,8 +145,9 @@ def overlap(session, *, verification=False, conflicting=False):
                           {'struct_name': 'Pair', 'offset': 2, 'name': 'foreground_second'})
         return mutate(foreground, 'comment.edit', {'text': 'Saved while native work was gated.'}, offset=12)
 
-    slow_owner = restoration_verification if verification else server
-    slow_name = 'render_source_from_binary_source_or_raise' if verification else 'build_project_listing_artifact_profile'
+    slow_owner = restoration_verification if verification else definition_checkpoint if current else server
+    slow_name = ('render_source_from_binary_source_or_raise' if verification
+                 else 'reconcile_artifact' if current else 'build_project_listing_artifact_profile')
     evidence = {'native_stage_barrier': slow_name, 'foreground_before_release': False,
                 'lease_available': lease_observations, 'lease_waits_seconds': lease_waits,
                 'discarded_work': None, 'retried_work': None}
@@ -186,7 +192,9 @@ def overlap(session, *, verification=False, conflicting=False):
         finally:
             clocks['released'] = time.perf_counter()
             release.set()
-            background.result(timeout=60)
+            dispatched = background.result(timeout=60)
+            if not verification:
+                session.complete(dispatched)
             if 'front' in locals():
                 with contextlib.suppress(AssertionError):
                     front.result(timeout=60)

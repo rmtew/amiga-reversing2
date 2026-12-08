@@ -14022,7 +14022,8 @@ fail:
 static int definition_checkpoint_raw_path_create_internal(const char *platform_name, const char *path,
     uint32_t entry_address, uint32_t has_runtime_load_address, uint32_t runtime_load_address,
     const char *metadata_path, const char *include_dir, PlatformFileListingArtifact **out_artifact,
-    char **out_error, const M68kDefinitionIO *definitions, M68kDefinitionSourceSelectionSink source_selection_capture) {
+    char **out_error, const M68kDefinitionIO *definitions, M68kDefinitionSourceSelectionSink source_selection_capture,
+    int reconcile_only) {
   M68kDiagList diagnostics = {0};
   PlatformFileListingArtifact *artifact = NULL;
   (void)include_dir;
@@ -14045,9 +14046,14 @@ static int definition_checkpoint_raw_path_create_internal(const char *platform_n
     goto fail;
   enrich_policy_pointer_targets_from_object_local(&artifact->policy, &artifact->object);
   if (!validate_effective_policy_against_object_local(&diagnostics, &artifact->object, &artifact->policy)) goto fail;
-  if(m68k_facts_v2_definition_plan_with_selection_sink_alloc(&artifact->object,&artifact->policy,&artifact->source_plan,
-      &artifact->profile,&artifact->source_analysis,&artifact->render_evidence,definitions,source_selection_capture,m68k_diag_sink(&diagnostics))) goto fail;
+  int rc = reconcile_only
+    ? m68k_facts_v2_reconcile_definition_plan_alloc(&artifact->object,&artifact->policy,&artifact->source_plan,
+        &artifact->profile,&artifact->source_analysis,&artifact->render_evidence,definitions,source_selection_capture,m68k_diag_sink(&diagnostics))
+    : m68k_facts_v2_definition_plan_with_selection_sink_alloc(&artifact->object,&artifact->policy,&artifact->source_plan,
+        &artifact->profile,&artifact->source_analysis,&artifact->render_evidence,definitions,source_selection_capture,m68k_diag_sink(&diagnostics));
+  if(rc) goto fail;
   artifact->render_evidence_live=1;
+  if(reconcile_only) { *out_artifact=artifact; return 0; }
   if(listing_artifact_index_runtime_views(artifact)) goto fail;
   if(source_file_listing_row_index_from_render_plan(NULL,&artifact->source_plan,artifact->object.platform_backend_kind,
       &artifact->source_analysis.policy,&artifact->source_analysis,"full",0,256U,artifact->listing_index_arena,
@@ -14431,7 +14437,7 @@ int platform_file_definition_checkpoint_raw_path_create(const char *platform_nam
     const char *metadata_path, const char *include_dir, PlatformFileListingArtifact **out_artifact,
     char **out_error, const M68kDefinitionIO *definitions) {
   return definition_checkpoint_raw_path_create_internal(platform_name,path,entry_address,has_runtime_load_address,
-    runtime_load_address,metadata_path,include_dir,out_artifact,out_error,definitions,NULL);
+    runtime_load_address,metadata_path,include_dir,out_artifact,out_error,definitions,NULL,0);
 }
 
 int platform_file_definition_checkpoint_with_selection_sink_raw_path_create(const char *platform_name, const char *path,
@@ -14439,7 +14445,15 @@ int platform_file_definition_checkpoint_with_selection_sink_raw_path_create(cons
     const char *metadata_path, const char *include_dir, PlatformFileListingArtifact **out_artifact,
     char **out_error, const M68kDefinitionIO *definitions, PlatformFileDefinitionSelectionSink source_selection_capture) {
   return definition_checkpoint_raw_path_create_internal(platform_name,path,entry_address,has_runtime_load_address,
-    runtime_load_address,metadata_path,include_dir,out_artifact,out_error,definitions,source_selection_capture);
+    runtime_load_address,metadata_path,include_dir,out_artifact,out_error,definitions,source_selection_capture,0);
+}
+
+int platform_file_definition_reconcile_raw_path_create(const char *platform_name, const char *path,
+    uint32_t entry_address, uint32_t has_runtime_load_address, uint32_t runtime_load_address,
+    const char *metadata_path, const char *include_dir, PlatformFileListingArtifact **out_artifact,
+    char **out_error, const M68kDefinitionIO *definitions, PlatformFileDefinitionSelectionSink selection) {
+  return definition_checkpoint_raw_path_create_internal(platform_name,path,entry_address,has_runtime_load_address,
+    runtime_load_address,metadata_path,include_dir,out_artifact,out_error,definitions,selection,1);
 }
 
 int platform_file_facts_v2_listing_artifact_flat_m68k_buffer_create(

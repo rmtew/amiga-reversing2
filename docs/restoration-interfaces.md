@@ -12,8 +12,31 @@ verification uses the existing assemblers on a private frozen owner envelope
 and leaves the live owner available. Review receipts certify their exact
 revision and do not change source definitions.
 
-This integration is **partial and review-only**. New type/layout/binding and
-code/data mutations, broader semantic propagation, disk-owner migration and
+Normal scalar custom-type and field add/rename/remove requests now dispatch semantic
+propagation against an immutable accepted revision. `interpret_batch` can combine
+these type intents and exact-row comments in one atomic save. A response with
+`pending: true, saved: false` is not a saved edit: poll normal `state`, match the
+job ID, and use its completed `result` or explicit failure. `ready` describes the
+currently accepted, browsable revision; a running job never makes proposed facts
+appear current. Jobs are disposable: after a server interruption inspect HEAD
+and refresh instead of assuming an unacknowledged job committed.
+
+This first semantic lane uses the existing native type/source solver over the
+**whole accepted CFG**, without original control discovery, listing rows, source
+text, asset packaging or assembly. It is not yet bounded incremental Main
+analysis. Pointer/nested fields, changes to materialized physical record owners,
+an indirect call/jump or previously scoped source view require wider
+analysis and refuses. New source decisions are published only if the complete
+semantic read set still matches. An unrelated comment is preserved by the short
+atomic component writer, without discarding or rerunning the native job. A
+second semantic job conflicts explicitly; refresh after completion and retry.
+For a batch that authors comments too, that comment component is a dependency.
+Inverse receipts restore the saved semantic decisions, preserving unrelated
+comments; a changed semantic dependency refuses the inverse. Clean comparisons
+currently qualify public raw fixtures, not a disk-set or F.O.F.T. pilot.
+
+This integration is **partial and review-only**. Layout/binding and
+code/data mutations, narrower dependency propagation, disk-owner migration and
 remaining UI routes still refuse explicitly. Unsupported catalog commands are
 disabled; admission never silently falls back to history replay. Existing
 unadmitted projects retain the production workflow. Qualification is governed

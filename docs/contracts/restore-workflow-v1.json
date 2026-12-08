@@ -93,6 +93,11 @@
       "id": "frozen_verification_overlap",
       "operation": "verify",
       "expect": "Current work continues while frozen source verified; receipt names exact subject."
+    },
+    {
+      "id": "disk_set_replacement",
+      "operation": "state",
+      "expect": "Replacement migration/open, scoped member views and durable semantic save/reopen plus frozen export for the synthetic disk-set owner; raw fixture and legacy disk tests cannot qualify it."
     }
   ],
   "inventory_rule": "Inventory CLI operations, shared service operations, target/row/range catalog commands and experimental draft operations before execution. Each must be mapped to a required case or a named existing external-service test. Missing mappings and unsupported interactions are failures, never omitted/skipped.",
@@ -164,13 +169,15 @@
           "target.custom_struct.remove"
         ],
         "minimum_samples": 2,
-        "budget": 5
+        "budget": 5,
+        "sample_field": "durable_seconds"
       },
       {
         "name": "atomic_type_and_comment",
         "operation": "interpret_batch",
         "minimum_samples": 1,
-        "budget": 5
+        "budget": 5,
+        "sample_field": "durable_seconds"
       }
     ],
     "layouts_create_change_remove": [
@@ -294,6 +301,14 @@
       {
         "name": "verification_completion",
         "evidence": "background_completion_seconds"
+      }
+    ],
+    "disk_set_replacement": [
+      {
+        "name": "disk_current_browse",
+        "operation": "query",
+        "minimum_samples": 3,
+        "budget": 0.25
       }
     ]
   },
