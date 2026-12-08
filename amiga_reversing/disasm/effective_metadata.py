@@ -286,17 +286,21 @@ def reduce_definition_type_intent(target_dir, metadata, command_id, parameters, 
     if not isinstance(intent_identity, str) or not re.fullmatch(r'current_definition:[0-9a-f]{64}', intent_identity):
         raise ValueError('current type intent requires an immutable definition identity')
     allowed = {
-        'target.custom_struct.add', 'target.custom_struct.rename', 'target.custom_struct.remove',
-        'target.custom_struct_field.add', 'target.custom_struct_field.rename', 'target.custom_struct_field.remove',
+        'target.custom_struct.add', 'target.custom_struct.edit', 'target.custom_struct.rename', 'target.custom_struct.remove',
+        'target.custom_struct_field.add', 'target.custom_struct_field.edit',
+        'target.custom_struct_field.rename', 'target.custom_struct_field.remove',
     }
     if command_id not in allowed:
         raise ValueError('current-definition reducer has not qualified this command family')
     kind, payload = target_catalog_manual_payload(command_id, parameters)
     validate_manual_action_payload(payload)
     payload = copy.deepcopy(payload)
-    if command_id == 'target.custom_struct.add':
-        if any(row.name == payload['custom_struct']['name'] for row in metadata.custom_structs):
+    if command_id in {'target.custom_struct.add', 'target.custom_struct.edit'}:
+        exists = any(row.name == payload['custom_struct']['name'] for row in metadata.custom_structs)
+        if command_id.endswith('.add') and exists:
             raise ValueError('current type already exists; choose an explicit change')
+        if command_id.endswith('.edit') and not exists:
+            raise ValueError('current type owner does not exist')
         payload['custom_struct'].update(custom_struct_id=intent_identity, _current_definition_intent=True)
     else:
         value = payload.get('custom_struct', payload.get('custom_struct_field', {}))
@@ -332,6 +336,49 @@ def reduce_definition_type_intent(target_dir, metadata, command_id, parameters, 
                        'history_records_replayed': 0, 'semantic_analysis_runs': 0,
                        'accepted_source_updated': False, 'requires_dependency_recomputation': True,
                        'validation_scope': 'catalog parameters and current type ownership; native admission pending'}
+
+
+def reduce_definition_label_intent(target_dir, metadata, payload, *, binary_source, intent_identity):
+    """One exact current label action through the existing label projector.
+
+    Physical owner expansion needs its independent assertion inputs; callers
+    keep that wider case out of this first global-label lane.
+    """
+    import copy
+
+    from amiga_reversing.disasm.assembler_profiles import load_assembler_profile
+    from amiga_reversing.disasm.manual_actions import (
+        ManualActionKind,
+        _ManualAction,
+        _reduce_action_records,
+        build_target_identity,
+        validate_manual_action_payload,
+    )
+    from amiga_reversing.disasm.target_metadata import target_metadata_json_payload
+
+    if not re.fullmatch(r'current_definition:[0-9a-f]{64}', intent_identity):
+        raise ValueError('label intent requires an immutable definition identity')
+    if metadata.data_block_layouts:
+        raise ValueError('wider label analysis required: physical owner composition')
+    payload = copy.deepcopy(payload)
+    validate_manual_action_payload(payload)
+    if payload['label'].get('scope', 'global') != 'global':
+        raise ValueError('wider label analysis required: source-local ownership')
+    payload['label'].update(label_id=intent_identity, _current_definition_intent=True)
+    identity = build_target_identity(binary_source)
+    projection = _reduce_action_records(Path(target_dir), pinned_target_identity=identity,
+        current_target_identity=identity, binary_source=binary_source, stronger_metadata=metadata,
+        assembler_profile=load_assembler_profile('vasm'), actions=[_ManualAction(
+            intent_identity, 1, 'current-definition', ManualActionKind.CREATE_MANUAL_LABEL, payload)], review_items=[])
+    if projection.review_items:
+        raise ValueError('current label intent requires conflict resolution')
+    candidate = _apply_manual_seed_projection(Path(target_dir), metadata, projection=projection,
+                                              binary_source=binary_source)
+    old, new = target_metadata_json_payload(metadata), target_metadata_json_payload(candidate)
+    allowed = {'seeded_code_labels', 'absolute_code_labels', 'seeded_entities'}
+    if any(old[k] != new[k] for k in old if k not in allowed):
+        raise ValueError('wider label analysis required: additional definition family changed')
+    return {k: new[k] for k in allowed if old[k] != new[k]}
 
 
 def _manual_seed_comment(seed: dict[str, object]) -> str | None:
@@ -479,7 +526,7 @@ def _manual_label_to_code_label(label: dict[str, object], metadata=None, labels=
         seed_origin=TargetMetadataSeedOrigin.MANUAL_ANALYSIS,
         review_status=TargetMetadataReviewStatus.SEEDED,
         citation=_manual_action_citation(label, "label_id"),
-        source_id="manual_action_log",
+        source_id="current_definition" if label.get('_current_definition_intent') is True else "manual_action_log",
         source_locator=_manual_label_source_locator(label),
     )
 

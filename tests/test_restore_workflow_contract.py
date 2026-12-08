@@ -17,6 +17,7 @@ from tests.restore_workflow.run import (
     case_metrics,
     inventory,
     qualification_inputs,
+    replacement_checklist,
     requirement_groups,
 )
 
@@ -30,14 +31,41 @@ def test_every_required_interaction_has_executable_assertions():
     assert contract['budgets_seconds']['cold_saved_project_open'] == 3
 
 
+def test_candidate_checklist_never_promotes_legacy_mapping_pending_or_failed_dispatch():
+    coverage = {'commands': {
+        'target.custom_struct.edit': {'kind': 'existing_test', 'nodes': ['legacy_test']},
+        'pending': {'kind': 'required_case'}, 'failed': {'kind': 'required_case'},
+        'outside': {'kind': 'outside_surface', 'reason': 'Transient presentation gesture.'},
+        'retired': {'kind': 'retired', 'reason': 'Explicit migration removed this alias.'}},
+        'scoped_commands': {}, 'operations': {'inspect': {'kind': 'required_case'}}}
+    request = {'phase': 'case', 'operation': 'interpret', 'exit_code': 0,
+               'dispatched_commands': ['target.custom_struct.edit'], 'durable_seconds': .2}
+    result = {'implementation': 'current', 'revision': 'pinned', 'implementation_dirty': False,
+              'contract_sha256': 'contract', 'native_backend_sha256': 'engine', 'worktree_diff_sha256': 'delta',
+              'qualification_inputs': {'files': {'client': 'hash'}}, 'cases': [
+                  {'id': 'types', 'correctness': 'pass', 'latency': 'fail', 'requests': [request,
+                      {**request, 'dispatched_commands': ['failed'], 'exit_code': 1},
+                      {k:v for k,v in {**request, 'dispatched_commands': ['pending']}.items() if k != 'durable_seconds'}]}]}
+    table = replacement_checklist(result, coverage)
+    states = {e['id']: e['status'] for e in table['entries'] if e['surface'] == 'commands'}
+    assert states == {'target.custom_struct.edit': 'proven_on_replacement', 'pending': 'not_yet_proven',
+                      'failed': 'not_yet_proven', 'outside': 'out_of_scope', 'retired': 'retired'}
+    assert table['candidate']['revision'] == 'pinned'
+    result['cases'][0]['correctness'] = 'fail'
+    assert not any(e['status'] == 'proven_on_replacement' for e in replacement_checklist(result, coverage)['entries'])
+    result['cases'][0]['correctness'] = 'pass'
+    result['implementation'] = 'legacy'
+    assert not any(e['status'] == 'proven_on_replacement' for e in replacement_checklist(result, coverage)['entries'])
+
+
 def test_strengthened_contract_keeps_the_frozen_predecessor_bytes():
     for path in (CONTRACT, COVERAGE):
         document = json.loads(path.read_text())
-        assert document['schema'].endswith('-v3')
+        assert document['schema'].endswith('-v4')
         predecessor = document['predecessor']
         raw = (path.parent/predecessor['path']).read_bytes()
         assert hashlib.sha256(raw).hexdigest() == predecessor['sha256']
-        assert json.loads(raw)['schema'].endswith('-v2')
+        assert json.loads(raw)['schema'].endswith('-v3')
 
 
 def test_completion_metrics_bind_the_exact_job_and_include_time_since_dispatch(monkeypatch):
@@ -98,6 +126,22 @@ def test_error_or_incorrect_result_does_not_qualify_latency():
     metrics, verdict = case_metrics('frozen_export', requests, {}, correctness='fail', contract=contract)
     assert metrics[0]['status'] == 'missing'
     assert verdict == 'not_qualified'
+
+
+def test_rename_dispatch_is_not_save_latency_and_each_retained_edit_needs_its_own_sample():
+    contract = json.loads(CONTRACT.read_text())
+    requests = [{'exit_code': 0, 'phase': 'case', 'operation': 'interpret', 'command_id': 'label.rename',
+                 'seconds': .01, 'parameter_keys': []} for _ in range(3)]
+    metrics, verdict = case_metrics('rename', requests, {}, correctness='pass', contract=contract)
+    assert metrics[0]['status'] == 'missing' and metrics[1]['status'] == 'within_budget'
+    assert verdict == 'incomplete'
+    for row in requests:
+        row['durable_seconds'] = .4
+    metrics, verdict = case_metrics('rename', requests, {}, correctness='pass', contract=contract)
+    assert metrics[0]['status'] == 'over_budget' and verdict == 'fail'
+    types, _ = case_metrics('types_create_change_remove', [], {}, correctness='pass', contract=contract)
+    assert {m['name'] for m in types if m['status'] == 'missing'} >= {
+        'retained_type_edit_save', 'retained_field_edit_save'}
 
 
 def test_identical_foreground_without_explicit_conflict_is_not_green():

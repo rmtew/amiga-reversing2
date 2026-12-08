@@ -70,6 +70,11 @@ def test_current_type_intent_refuses_missing_owner_wrong_identity_and_unqualifie
         two, _ = apply(fixture, one, 'target.custom_struct.add', {'name': 'Two', 'size': 2})
         with pytest.raises(ValueError, match='replace another owner'):
             apply(fixture, two, 'target.custom_struct.rename', {'previous_name': 'One', 'name': 'Two'})
+        with pytest.raises(ValueError, match='does not exist'):
+            apply(fixture, baseline, 'target.custom_struct.edit', {'name': 'Missing', 'size': 2})
+        with pytest.raises(ValueError, match='field does not exist'):
+            apply(fixture, one, 'target.custom_struct_field.edit',
+                  {'struct_name': 'One', 'offset': 0, 'name': 'missing', 'type': 'WORD', 'size': 2})
 
 
 def test_current_citation_marker_does_not_reinterpret_legacy_prefix():

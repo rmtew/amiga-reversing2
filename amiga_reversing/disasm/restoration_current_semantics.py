@@ -18,9 +18,9 @@ from amiga_reversing.tools.definition_components import DefinitionDependencyConf
 _lock = threading.Lock()
 _jobs = {}
 TYPE_COMMANDS = frozenset({
-    'target.custom_struct.add', 'target.custom_struct.rename', 'target.custom_struct.remove',
+    'target.custom_struct.add', 'target.custom_struct.edit', 'target.custom_struct.rename', 'target.custom_struct.remove',
     'target.custom_struct_field.add', 'target.custom_struct_field.rename',
-    'target.custom_struct_field.remove',
+    'target.custom_struct_field.remove', 'target.custom_struct_field.edit',
 })
 LEXICAL = frozenset({'policy/entry_comments'})
 COMMANDS = TYPE_COMMANDS | owners.COMMANDS
@@ -124,6 +124,16 @@ def _save(current, directory, source, intents, comments, pending):
         policy = {**baseline['policy'], 'entry_comments': []}
         candidate = {**baseline, 'policy': policy}
         for command, parameters in intents:
+            if command == 'label.rename':
+                from amiga_reversing.disasm.effective_metadata import (
+                    reduce_definition_label_intent,
+                )
+                if owners.GROUP in candidate:
+                    raise ValueError('wider label analysis required: physical owner composition')
+                policy.update(json.loads(dc.canonical(reduce_definition_label_intent(
+                    directory, TargetMetadata.from_dict(policy), parameters, binary_source=source,
+                    intent_identity='current_definition:'+current.revision))))
+                continue
             if command in owners.COMMANDS:
                 candidate = owners.apply(candidate, directory, source, command, parameters,
                                          intent_identity='current_definition:'+current.revision)

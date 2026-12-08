@@ -26,8 +26,8 @@ from amiga_reversing.disasm.manual_action_catalog import target_action_catalog
 from tests.restore_workflow.cases import CASES, OperationRefusal
 from tests.restore_workflow.fixture import ROOT, SOURCE, project_fixture, real_server
 
-CONTRACT = ROOT / 'docs/contracts/restore-workflow-v3.json'
-COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v3.json'
+CONTRACT = ROOT / 'docs/contracts/restore-workflow-v4.json'
+COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v4.json'
 
 
 def validate_mapping(mapping, functions=None):
@@ -35,9 +35,9 @@ def validate_mapping(mapping, functions=None):
     kind = mapping.get('kind')
     if kind == 'required_case' and (not mapping.get('cases') or not set(mapping['cases']) <= CASES.keys()):
         raise ValueError('coverage names a missing required case')
-    if kind == 'outside_surface' and not mapping.get('reason'):
+    if kind in {'outside_surface', 'retired'} and not mapping.get('reason'):
         raise ValueError('outside-surface command needs a specific reason')
-    if kind not in {'required_case', 'existing_test', 'outside_surface'}:
+    if kind not in {'required_case', 'existing_test', 'outside_surface', 'retired'}:
         raise ValueError('unsupported coverage disposition')
     if kind == 'existing_test' and not mapping.get('nodes'):
         raise ValueError('existing-test coverage must name executable tests')
@@ -127,6 +127,9 @@ class Session:
             value = {'error': output.strip()}
         public = json.loads(json.dumps(value).replace(str(ROOT), '${ROOT}').replace(self.fixture['target'], '${TARGET}'))
         self.requests.append({'operation': operation, 'exit_code': process.returncode,
+                              'dispatched_commands': ([parameters['command_id']] if parameters.get('command_id') else
+                                  [entry.get('command_id') for entry in (parameters.get('entries') if isinstance(parameters.get('entries'), list) else [])
+                                   if isinstance(entry, dict)]),
                               'seconds': elapsed, 'result': public,
                               **({'durable_seconds': elapsed} if not process.returncode and
                                  operation in {'interpret', 'interpret_batch', 'rollback'} and
@@ -255,6 +258,65 @@ def requirement_groups(cases, contract):
             for name, ids in contract.get('requirement_groups', {}).items()}
 
 
+def replacement_checklist(result, coverage):
+    """Actual candidate dispatch is proof; a legacy test mapping is not.
+
+    No extra target query or analysis. Pending/failed jobs, failed scenarios,
+    and inventory-only reads cannot qualify a retained command. The proof
+    scope stays the exercised fixture and operation, never a universal claim.
+    """
+    commands, operations = {}, {}
+    if result['implementation'] == 'current':
+        for case in result['cases']:
+            if case['correctness'] != 'pass':
+                continue
+            for request in case.get('requests', []):
+                if request['exit_code'] or request['phase'] != 'case':
+                    continue
+                if 'migrate_current_definitions' in request.get('parameter_keys', []):
+                    continue  # Admission does not prove ordinary saved-project reopen.
+                mutation = request['operation'] in {'interpret', 'interpret_batch', 'rollback'}
+                if mutation and 'durable_seconds' not in request:
+                    continue
+                proof = {'case': case['id'], 'fixture_source_sha256': case.get('fixture_source_sha256'),
+                         'latency': case['latency']}
+                operations.setdefault(request['operation'], []).append(proof)
+                for name in request.get('dispatched_commands', []):
+                    commands.setdefault(name, []).append(proof)
+    entries = []
+    for family in ('commands', 'scoped_commands', 'operations'):
+        for identity, mapping in sorted(coverage[family].items()):
+            observed = (operations if family == 'operations' else commands).get(identity, [])
+            status = ('out_of_scope' if mapping['kind'] == 'outside_surface' else
+                      'retired' if mapping['kind'] == 'retired' else
+                      'proven_on_replacement' if observed else 'not_yet_proven')
+            entries.append({'surface': family, 'id': identity, 'status': status,
+                            'proofs': list({json.dumps(p, sort_keys=True): p for p in observed}.values()),
+                            'mapping_kind': mapping['kind'], 'mapped_scope': mapping.get('scope'),
+                            'catalog_definition_sha256': mapping.get('catalog_definition_sha256'),
+                            'reason': mapping.get('reason') if status in {'out_of_scope', 'retired'} else
+                                'Completed normal replacement dispatch in a passing fixture scenario.' if observed else
+                                'No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.'})
+            if family == 'operations' and identity in MEMBER_OPERATIONS:
+                scoped = [p for p in observed if p['case'] == 'disk_set_replacement']
+                entries.append({'surface': 'disk_set_operations', 'id': identity,
+                    'status': 'proven_on_replacement' if scoped else 'not_yet_proven', 'proofs': scoped,
+                    'mapping_kind': mapping['kind'],
+                    'reason': 'Raw fixture proof does not qualify the disk-set owner route.'})
+    return {'schema': 'restore-candidate-command-checklist-v1',
+            'candidate': {k: result[k] for k in ('revision', 'implementation_dirty', 'contract_sha256',
+                                                'native_backend_sha256', 'worktree_diff_sha256')},
+            'qualification_files_sha256': hashlib.sha256(json.dumps(result['qualification_inputs']['files'],
+                sort_keys=True, separators=(',', ':')).encode()).hexdigest(),
+            'entries': entries,
+            'counts': {status: sum(e['status'] == status for e in entries) for status in
+                ('proven_on_replacement', 'not_yet_proven', 'retired', 'out_of_scope')},
+            'experimental_clients': [{'id': name, 'status': 'not_yet_proven',
+                'reason': 'Existing alternate draft client is not replacement proof; migration/retirement remains a release gate.'}
+                for name in result.get('inventory', {}).get('experimental_clients', [])],
+            'limit': 'Proof is the named replacement scenario, not all possible inputs. Correctness and latency are separate.'}
+
+
 def compatibility_tests():
     """Run precisely the named compatibility controls, not another full solve."""
     coverage = json.loads(COVERAGE.read_text())
@@ -297,6 +359,7 @@ def qualification_inputs():
                   'tests/restore_workflow/original.s', 'tests/restore_workflow/reference.s',
                   'tests/restore_workflow/reference-type.s', 'tests/restore_workflow/two-owners.s',
                   'docs/contracts/restore-workflow-v2.json', 'docs/contracts/restore-workflow-coverage-v2.json',
+                  'docs/contracts/restore-workflow-v3.json', 'docs/contracts/restore-workflow-coverage-v3.json',
                   'tools/vasmm68k_mot.exe'})
     sdk = ROOT/'ext/amiga_includes/ndk_2.0/include'
     if sdk.is_dir():
@@ -315,7 +378,7 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
     observed_inventory = inventory()
     inventory_seconds = time.perf_counter()-started_inventory
     contract = json.loads(CONTRACT.read_text())
-    result = {'schema': 'restore-workflow-result-v3',
+    result = {'schema': 'restore-workflow-result-v4',
               'contract_sha256': hashlib.sha256(CONTRACT.read_bytes()).hexdigest(),
               'default_fixture_source_sha256': hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
               'revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
@@ -386,6 +449,7 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
     result['unsupported_entry_interactions'] = [operation for operation in result['inventory']['service_missing_from_cli']
         if result['inventory']['operations'][operation].get('kind') != 'outside_surface']
     result['entry_point_status'] = 'fail' if result['unsupported_entry_interactions'] else 'pass'
+    result['replacement_checklist'] = replacement_checklist(result, json.loads(COVERAGE.read_text()))
     result['compatibility'] = compatibility_tests() if run_compatibility else {'status': 'not_run', 'reason': 'use --compatibility for full qualification'}
     result['inputs_stable'] = inputs == qualification_inputs()
     result['native_backend_identity_stable'] = result['native_backend_sha256'] == c_backend.native_backend_identity(ROOT)['sha256']

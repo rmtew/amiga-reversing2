@@ -32,6 +32,62 @@ def admitted(session):
     return result
 
 
+def test_shared_label_catalog_rename_fresh_reopen_inverse_and_stale_refusal():
+    from urllib.parse import urlencode
+
+    from amiga_reversing.disasm.restoration_client import RestorationClient
+    from tests.restore_workflow.cases import rename
+    with project_fixture() as fixture, real_server() as origin:
+        session = Session(origin, fixture)
+        admitted(session)
+        before = source(session)
+        inspected = session.call('inspect', source_offset=28, row_kind='label')
+        client = RestorationClient(origin)
+        client.call(fixture['target'], 'state')
+        url = '/api/projects/'+fixture['target']+'/commands?'+urlencode({
+            'context': 'row', 'locator': json.dumps(inspected['locator'])})
+        catalog = client._request(url)['data']
+        assert next(c for c in catalog['commands'] if c['command_id']=='label.rename')['enabled']
+        assert rename(session)['exact_inverse']
+        assert source(session) == before
+        mutate(session, 'comment.edit', {'text': 'A newer revision.'}, offset=12)
+        with pytest.raises(AssertionError, match='stale_revision'):
+            session.call('interpret', expected_revision=inspected['revision'], command_id='label.rename',
+                         context=inspected['commands']['context'], parameters={'name':'stale_name'},
+                         evidence={'reason':'Old inspected label.', 'evidence_refs':[inspected['locator']['row_key']]})
+        assert 'stale_name' not in source(session) and 'A newer revision.' in source(session)
+
+
+def test_rename_keeps_comments_owned_by_source_and_runtime_declarations():
+    from amiga_reversing.disasm import restoration_current
+    from amiga_reversing.disasm.target_metadata import (
+        AbsoluteCodeLabelMetadata,
+        SeededCodeLabelMetadata,
+        TargetMetadata,
+        TargetMetadataReviewStatus,
+        TargetMetadataSeedOrigin,
+        target_metadata_json_payload,
+    )
+    from tests.restore_workflow.cases import clean_reopen_agreement, undo
+    fields = target_metadata_json_payload(TargetMetadata(target_type='raw_binary', entry_register_seeds=(),
+        seeded_code_labels=(SeededCodeLabelMetadata(addr=0, hunk=0, name='fixture_entry', comment='Entry explanation.', seed_origin=TargetMetadataSeedOrigin.MANUAL_ANALYSIS,
+            review_status=TargetMetadataReviewStatus.SEEDED, citation='Public fixture.'),),
+        absolute_code_labels=(AbsoluteCodeLabelMetadata(addr=0x101c, name='original_data', comment='Data explanation.', seed_origin=TargetMetadataSeedOrigin.MANUAL_ANALYSIS,
+            review_status=TargetMetadataReviewStatus.SEEDED, citation='Public fixture.'),)))
+    with project_fixture(metadata_fields=fields) as fixture, real_server() as origin:
+        session = Session(origin, fixture)
+        admitted(session)
+        before = source(session)
+        for offset, name, family, comment in [(0, 'named_entry', 'seeded_code_labels', 'Entry explanation.'),
+                (28, 'named_data', 'absolute_code_labels', 'Data explanation.')]:
+            changed = mutate(session, 'label.rename', {'name':name}, offset=offset, row_kind='label')
+            doc = restoration_current.open_current(fixture['root'], project_root=ROOT).document()
+            assert next(r for r in doc['policy'][family] if r['name']==name)['comment'] == comment
+            clean_reopen_agreement(session)
+            undo(session, changed['action'])
+            assert source(session) == before
+
+
 def test_normal_admitted_browse_comment_frozen_export_and_source_rebuild(tmp_path):
     with project_fixture() as fixture, real_server() as origin:
         session = Session(origin, fixture)

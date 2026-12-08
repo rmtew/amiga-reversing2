@@ -119,6 +119,8 @@ def _interpret(current, target_id, body):
     from amiga_reversing.disasm import restoration_current_semantics as semantics
     if body.get('command_id') in semantics.COMMANDS:
         return _semantic_interpret(current, target_id, body)
+    if body.get('command_id') == 'label.rename':
+        return _semantic_interpret(current, target_id, body)
     if body.get('command_id') != 'comment.edit':
         raise ValueError('current-definition catalog mutation not yet implemented: '+str(body.get('command_id')))
     context = body.get('context', {})
@@ -173,7 +175,20 @@ def _semantic_batch(current, target_id, body, *, single=False):
                 raise ValueError('semantic edit requires an exact accepted source row') from exc
             if ref != inspected['locator']['row_key']:
                 raise ValueError('semantic evidence mismatch')
-        if command in semantics.COMMANDS:
+        if command == 'label.rename':
+            from amiga_reversing.disasm.listing_context import (
+                selected_listing_element_context,
+            )
+            locator = (context or {}).get('locator', {})
+            inspected = _inspect(current, target_id, {'source_offset': locator.get('start_offset'), 'row_kind': 'label'})
+            if context != inspected['commands']['context'] or refs != [inspected['locator']['row_key']]:
+                raise ValueError('stale_locator: rename requires its exact current label')
+            row = inspected['source_definition_row']
+            selected = selected_listing_element_context(row, {'element_kind': 'label'})
+            _, payload = listing_catalog_manual_payload(row, command, element_context=selected,
+                                                        parameters=entry.get('parameters'))
+            intents.append((command, payload))
+        elif command in semantics.COMMANDS:
             if context != {'kind': 'target'} or not any(
                     item['action_id'] == command for item in target_action_catalog()):
                 raise ValueError('semantic edit requires the current target catalog context')
@@ -258,7 +273,24 @@ def _row(current, target_id, body):
         # not two competing owners or a reason to rerun discovery.
         label = labels[0]
         name = label.get('storage_name') or label['name']
-        row = {'kind': 'label', 'label': name, 'text': name+':', 'end_offset': offset}
+        runtime_rows = current.value('policy/absolute_code_labels') if 'policy/absolute_code_labels' in current.manifest['groups'] else []
+        runtime_owner = any(r['name'] == name and r['addr'] == label.get('runtime_address') for r in runtime_rows)
+        source_name = bool(label.get('storage_name')) or (not label.get('name_is_generated') and not runtime_owner)
+        row = {'kind': 'label', 'label': name, 'text': name+':', 'end_offset': offset,
+               'canonical_label': name, 'canonical_label_address_domain': 'source' if source_name else 'runtime',
+               'canonical_label_address': offset if source_name else label['runtime_address'],
+               'canonical_label_hunk': 0}
+        declarations = runtime_rows if not source_name else [
+            r for family in ('seeded_code_labels', 'seeded_code_entrypoints', 'seeded_entities')
+            if 'policy/'+family in current.manifest['groups'] for r in current.value('policy/'+family)
+            if r.get('hunk') in (None, 0)]
+        address = offset if source_name else label['runtime_address']
+        comments = {r['comment'] for r in declarations
+                    if r.get('name') == name and r.get('addr') == address and r.get('comment')}
+        if len(comments) == 1:
+            row['source_label_comment'] = next(iter(comments))
+        elif comments:
+            row['source_label_comment_ambiguous'] = True
         instructions = []
     else:
         instruction = _instruction(current, offset)
@@ -277,7 +309,7 @@ def _commands(actions, context):
     from amiga_reversing.disasm.restoration_current_semantics import COMMANDS
     result = []
     for action in actions:
-        supported = action['action_id'] in {'comment.edit', 'target.source_export'} | COMMANDS
+        supported = action['action_id'] in {'comment.edit', 'target.source_export', 'label.rename'} | COMMANDS
         result.append({**action, 'command_id': action['action_id'],
                        'enabled': bool(action.get('enabled', True)) and supported,
                        'appends_to_manual_action_log': False, 'durable_store': 'current_definitions',
@@ -286,11 +318,22 @@ def _commands(actions, context):
     return result
 
 
+def _row_actions(row):
+    from amiga_reversing.disasm.manual_action_catalog import (
+        listing_element_action_catalog,
+        listing_row_action_catalog,
+    )
+    actions = listing_row_action_catalog(row)
+    if row['kind'] == 'label':
+        actions += [a for a in listing_element_action_catalog(row, {'element_kind': 'label'})
+                    if a['action_id'] == 'label.rename']
+    return actions
+
+
 def _inspect(current, target_id, body):
-    from amiga_reversing.disasm.manual_action_catalog import listing_row_action_catalog
     row, locator, instructions = _row(current, target_id, body)
     context = {'kind': 'row', 'locator': locator}
-    commands = _commands(listing_row_action_catalog(row), context)
+    commands = _commands(_row_actions(row), context)
     return {**_revision(current), 'locator': locator,
             'instructions': {'items': instructions},
             'commands': {'context': {'kind': 'row', 'locator': locator}, 'commands': commands},
@@ -302,7 +345,6 @@ def catalog(directory, target_id, parameters, *, project_root):
     LOADED_SOURCE.require_current()
     from amiga_reversing.disasm.manual_action_catalog import (
         listing_range_action_catalog,
-        listing_row_action_catalog,
         target_action_catalog,
     )
     current = open_current(directory, project_root=project_root)
@@ -323,7 +365,7 @@ def catalog(directory, target_id, parameters, *, project_root):
             row['row_index'] = ordinal  # Selection order, not a generated source line.
             rows.append(row)
         context = {'kind': kind, **({'locators': locators} if kind == 'range' else {'locator': locators[0]})}
-        actions = listing_range_action_catalog(rows) if kind == 'range' else listing_row_action_catalog(rows[0])
+        actions = listing_range_action_catalog(rows) if kind == 'range' else _row_actions(rows[0])
     else:
         raise ValueError('current-definition catalog context not implemented: '+str(kind))
     return {**_revision(current), 'context': context, 'commands': _commands(actions, context),

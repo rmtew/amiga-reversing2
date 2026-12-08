@@ -53,6 +53,15 @@ An overlapping owner or changed upstream dependency refuses; a prior whole
 snapshot is never used to overwrite independent accepted work. Clean comparisons
 currently qualify public raw fixtures, not a disk-set or F.O.F.T. pilot.
 
+Retained `target.custom_struct.edit` and `target.custom_struct_field.edit`
+commands dispatch through the same reducer and atomic semantic writer. Edit
+requires the existing definition/field; it cannot silently create a missing
+owner. The normal label catalog also exposes global `label.rename` for an
+exact current label, preserving source versus runtime identity through repeated
+renames and inverses. That lane currently refuses physical layout owners and
+source-local labels. These saves still use whole accepted-CFG reconciliation;
+rename dispatch latency is separate from request-to-durable-save latency.
+
 Raw layouts support create, display-name change, end resize and removal, plus
 dense scalar custom-record array bindings and their replacement/removal. Owner edits
 use the existing intent reducer and effective-policy projector. A portable
@@ -72,13 +81,20 @@ composed record owners, narrower dependency propagation, disk-owner migration an
 remaining UI routes still refuse explicitly. Unsupported catalog commands are
 disabled; admission never silently falls back to history replay. Existing
 unadmitted projects retain the production workflow. Qualification is governed
-by [the executable workflow contract v3](contracts/restore-workflow-v3.json),
+by [the executable workflow contract v4](contracts/restore-workflow-v4.json),
 including red operations and latency failures, rather than the availability of
 individual fast operations.
-The v1/v2 contracts and their receipts remain frozen. V3 adds actual field
+The v1/v2/v3 contracts and their receipts remain frozen. V3 adds actual field
 consumers for both owners and independent inverses in both orders. It qualifies
 dependency concurrency only when both independent semantic success and genuine overlapping
 dependency refusal/recompute pass; a busy refusal is historical safety evidence.
+V4 additionally executes both retained type-edit commands on existing definitions
+and tests repeated data-alias and source-entry renames. Each harness result emits
+a candidate-pinned `replacement_checklist`: completed replacement dispatch in a
+passing scenario, not yet proven, explicitly retired, or out of scope. Legacy
+compatibility tests and merely mapped command IDs do not count as replacement
+proof; pending/failed jobs do not count as saves. Raw and disk-set operation
+proofs remain separate, and correctness never hides a missed latency budget.
 
 Current-definition reference queries page accepted source operand bindings and
 pointer expressions, including nominal symbols with unknown physical targets.

@@ -214,8 +214,23 @@ def rename(session):
     changed = source(session)
     check('record_values:' in changed, 'renamed owner missing')
     check('record_values(pc)' in changed, 'dependent operand did not update')
+    clean_reopen_agreement(session)
+    rebuilt = session.call('verify', expected_revision=session.ready()['revision'])
+    check(rebuilt.get('original_sha256') == rebuilt.get('output_sha256') == hashlib.sha256(session.fixture['raw']).hexdigest(),
+          'renamed source did not independently rebuild to the fixture original')
+    renamed_again = mutate(session, 'label.rename', {'name': 'record_values_again'}, offset=28, row_kind='label')
+    check('record_values_again(pc)' in source(session), 'runtime alias lost its identity on second rename')
+    clean_reopen_agreement(session)
+    undo(session, renamed_again['action'])
+    check(source(session) == changed, 'second rename inverse did not preserve the first')
     undo(session, renamed['action'])
     check(source(session) == before, 'rename inverse did not restore exact source')
+    clean_reopen_agreement(session)
+    entry = mutate(session, 'label.rename', {'name': 'entry_renamed'}, offset=0, row_kind='label')
+    check('entry_renamed:' in source(session), 'source entry identity was not renamed')
+    clean_reopen_agreement(session)
+    undo(session, entry['action'])
+    check(source(session) == before, 'entry rename inverse was not exact')
     return {'dependent_operand': 'record_values(pc)', 'exact_inverse': True}
 
 
@@ -264,7 +279,33 @@ def types(session):
                    field_added['action'], created['action']]:
         undo(session, action)
     check(source(session) == before, 'type add/change/remove inverse mismatch')
-    return {'exact_inverse': True}
+    from tests.restore_workflow.fixture import nominal_pair_metadata, project_fixture
+    with project_fixture(metadata_fields=nominal_pair_metadata(entry=22)) as fixture:
+        nested = type(session)(session.origin, fixture)
+        nested.requests = session.requests  # Preserve refused alias dispatch as well as successful work.
+        if session.ready().get('authority') == 'current_definitions_review_v1':
+            nested.call('state', migrate_current_definitions=True)
+        nested.ready()
+        original = source(nested)
+        check('Pair_second(a0)' in original, 'existing type consumer missing')
+        edited = mutate(nested, 'target.custom_struct.edit', {'name': 'Pair', 'size': 4,
+            'fields': [{'name': 'edited', 'type': 'WORD', 'offset': 2, 'size': 2}]})
+        check('Pair_edited(a0)' in source(nested) and 'Pair_second(a0)' not in source(nested),
+              'retained type-edit command did not replace the existing field')
+        clean_reopen_agreement(nested)
+        field = mutate(nested, 'target.custom_struct_field.edit', {'struct_name': 'Pair',
+            'offset': 2, 'name': 'field_edited', 'type': 'WORD', 'size': 2})
+        check('Pair_field_edited(a0)' in source(nested) and 'Pair_edited(a0)' not in source(nested),
+              'retained field-edit command did not update its dependent operand')
+        clean_reopen_agreement(nested)
+        undo(nested, field['action'])
+        check('Pair_edited(a0)' in source(nested), 'field-edit inverse lost the earlier edit')
+        undo(nested, edited['action'])
+        check(source(nested) == original, 'retained edit inverses were not exact')
+        clean_reopen_agreement(nested)
+    return {'exact_inverse': True, 'retained_edit_dispatch': [
+        'target.custom_struct.edit', 'target.custom_struct_field.edit'],
+        'dependent_operand': 'Pair_field_edited(a0)', 'fresh_reopen_and_clean_comparison': True}
 
 
 def layouts(session):
