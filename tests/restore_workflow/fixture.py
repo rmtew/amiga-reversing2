@@ -1,0 +1,99 @@
+"""Public synthetic source, real assemblers and actual server routing.
+
+No fake listing/native artifacts and no user target mutation. The disposable
+fixture lives under the configured project root so the normal entry point's
+path/provenance resolver is exercised without monkeypatching domain services.
+"""
+import contextlib
+import json
+import multiprocessing
+import shutil
+import tempfile
+import threading
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+from amiga_reversing.disasm import c_backend, projects, server
+from amiga_reversing.disasm.binary_source import write_source_descriptor
+from amiga_reversing.disasm.target_metadata import (
+    TargetMetadata,
+    target_metadata_json_payload,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = Path(__file__).with_name('original.s')
+
+
+@contextlib.contextmanager
+def project_fixture():
+    (ROOT/'targets').mkdir(exist_ok=True)
+    directory = Path(tempfile.mkdtemp(prefix='amiga_restore_contract_', dir=ROOT/'targets'))
+    try:
+        raw, _ = c_backend.assemble_platform_source_text_with_c_backend('amiga-raw', SOURCE.read_text(), project_root=ROOT)
+        original = directory/'original.bin'
+        original.write_bytes(raw)
+        projects.initialize_project_metadata(directory, origin={'kind':'synthetic_restore_contract'})
+        write_source_descriptor(directory, {'kind':'raw_binary','path':str(original),'address_model':'runtime_absolute',
+            'load_address':0x1000,'entrypoint':0x1000,'code_start_offset':0})
+        metadata = target_metadata_json_payload(TargetMetadata(target_type='raw_binary', entry_register_seeds=()))
+        metadata['seeded_code_labels'] = [{'hunk':0,'addr':0,'name':'fixture_entry','seed_origin':'manual_analysis',
+                                          'review_status':'seeded','citation':'Public synthetic entry.'}]
+        (directory/'target_metadata.json').write_text(json.dumps(metadata))
+        yield {'target':directory.name,'root':directory,'original':original,'raw':raw,'offsets':{'entry':0,'helper':22,'records':28,'candidate':36,'receiver':40}}
+    finally:
+        # This server belongs only to the fixture. Close native handles before removal.
+        server._LISTING_PROJECTION_SERVICE.reset()
+        shutil.rmtree(directory)
+
+
+@contextlib.contextmanager
+def real_server():
+    httpd = ThreadingHTTPServer(('127.0.0.1',0),server.DisasmApiHandler)
+    worker = threading.Thread(target=httpd.serve_forever,daemon=True)
+    worker.start()
+    try:
+        yield f'http://127.0.0.1:{httpd.server_port}'
+    finally:
+        httpd.shutdown();httpd.server_close();worker.join()
+
+
+def _serve_fresh(connection):
+    # Spawn, not fork: no resident native artifacts or parent's disposable indexes.
+    calls = {'whole_member_builds': 0}
+    original = server.build_project_listing_artifact_profile
+
+    def counted(*args, **kwargs):
+        calls['whole_member_builds'] += 1
+        return original(*args, **kwargs)
+
+    server.build_project_listing_artifact_profile = counted
+    with real_server() as origin:
+        connection.send(origin)
+        connection.recv()
+        connection.send(calls)
+    connection.close()
+
+
+@contextlib.contextmanager
+def fresh_server():
+    """A genuine new interpreter; statistics count real work, not fake results."""
+    context = multiprocessing.get_context('spawn')
+    parent, child = context.Pipe()
+    process = context.Process(target=_serve_fresh, args=(child,))
+    process.start()
+    child.close()
+    statistics = {}
+    try:
+        if not parent.poll(30):
+            raise AssertionError('fresh server startup watchdog expired')
+        yield parent.recv(), statistics
+    finally:
+        if process.is_alive():
+            parent.send('stop')
+            if parent.poll(30):
+                statistics.update(parent.recv())
+            process.join(30)
+        if process.is_alive():
+            process.terminate(); process.join()
+            raise AssertionError('fresh server shutdown watchdog expired')
+        parent.close()

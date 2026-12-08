@@ -92,6 +92,32 @@ def test_duplicate_target_across_families_is_not_silently_chosen(family):
     with pytest.raises(ValueError,match='multiple game families'):catalog.target_link(root,'st_program')
 
 
+def test_unrelated_unavailable_owner_does_not_block_project_open(family):
+    root,value,_,_,_=family
+    other=copy.deepcopy(value);other['id']='uninstalled'
+    binding=other['targets'].pop('st_program')
+    binding['context']=dict(kind='disk_set_member',owner='missing_owner',member='main')
+    other['targets']['uninstalled_main']=binding
+    (root/'games/uninstalled.json').write_text(json.dumps(other))
+    assert catalog.target_link(root,'new_unlinked_project')=={}
+    assert catalog.target_link(root,'st_program')['game_family']=='fixture'
+    # A matching family still goes through the exact existing admission path.
+    with pytest.raises((FileNotFoundError,ValueError)):
+        catalog.target_link(root,'uninstalled_main')
+
+
+def test_target_selection_validates_the_same_fresh_bytes_it_selected(family):
+    root,value,_,_,_=family
+    catalog.load_family(root,'fixture')  # Populate the older stat-keyed cache.
+    path=root/'games/fixture.json';stamp=path.stat()
+    changed=path.read_text().replace('"schema_version": 1','"schema_version": 2')
+    assert len(changed)==stamp.st_size
+    path.write_text(changed)
+    os.utime(path,ns=(stamp.st_atime_ns,stamp.st_mtime_ns))
+    with pytest.raises(ValueError,match='unsupported game catalog schema'):
+        catalog.target_link(root,'st_program')
+
+
 def test_unique_counterpart_refuses_ambiguity_and_changed_data():
     left=b'prefix meaningful code suffix'
     result=catalog.unique_counterpart(left,7,15,b'---meaningful code---')
