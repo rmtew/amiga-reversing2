@@ -4,18 +4,23 @@ No private workbench commands are accepted as a substitute. A refusal is a red
 case with its exact returned reason, never an omitted interaction.
 """
 import hashlib
-import subprocess
-import tempfile
-from pathlib import Path
+import time
+from unittest.mock import patch
 
 from amiga_reversing.disasm.manual_action_catalog import target_action_catalog
-from tests.restore_workflow.fixture import ROOT, fresh_server
+from tests.restore_workflow.fixture import fresh_server
 
 
 class ContractFailure(AssertionError):
     def __init__(self, reason, evidence):
         super().__init__(reason)
         self.evidence = evidence
+
+
+class OperationRefusal(AssertionError):
+    def __init__(self, message, payload):
+        super().__init__(message)
+        self.payload = payload
 
 
 def check(condition, message):
@@ -110,13 +115,20 @@ def types(session):
         'fields': [{'name': 'first', 'type': 'WORD', 'offset': 0, 'size': 2},
                    {'name': 'second', 'type': 'WORD', 'offset': 2, 'size': 2}]})
     check('Pair' in source(session), 'created record declaration absent')
-    changed = mutate(session, 'target.custom_struct_field.rename',
-                     {'struct_name': 'Pair', 'offset': 2, 'name': 'other'})
+    inspected = session.call('inspect', section_index=0, source_offset=12)
+    evidence = {'reason': 'Pair field declaration and original word reader share this current revision.',
+                'evidence_refs': [inspected['locator']['row_key']]}
+    changed = session.call('interpret_batch', expected_revision=inspected['revision'], entries=[
+        {'command_id': 'target.custom_struct_field.rename', 'context': {'kind': 'target'},
+         'parameters': {'struct_name': 'Pair', 'offset': 2, 'name': 'other'}, 'evidence': evidence},
+        {'command_id': 'comment.edit', 'context': inspected['commands']['context'],
+         'parameters': {'text': 'Type and reader annotation share one atomic save.'}, 'evidence': evidence}])
+    session.ready()
     check('other' in source(session), 'changed record field absent')
     removed = mutate(session, 'target.custom_struct.remove', {'name': 'Pair'})
     check('Pair' not in source(session), 'removed record declaration remains')
-    for result in (removed, changed, created):
-        undo(session, result['action'])
+    for action in [removed['action'], *reversed(changed['actions']), created['action']]:
+        undo(session, action)
     check(source(session) == before, 'type add/change/remove inverse mismatch')
     return {'exact_inverse': True}
 
@@ -138,8 +150,7 @@ def layouts(session):
     return {'exact_inverse': True}
 
 
-def record_binding(session):
-    before = source(session)
+def prepare_record(session):
     operations = []
     operations.append(mutate(session, 'target.custom_struct.add', {'name': 'Pair', 'size': 4,
         'fields': [{'name': 'first', 'type': 'WORD', 'offset': 0, 'size': 2},
@@ -149,6 +160,12 @@ def record_binding(session):
     operations.append(mutate(session, 'target.data_block.element.set', {'layout_id': 'pairs',
         'offset': 0, 'width': 8, 'kind': 'array', 'array_count': 2, 'array_stride': 4,
         'binding_kind': 'custom_struct', 'type_id': 'Pair'}))
+    return operations
+
+
+def record_binding(session):
+    before = source(session)
+    operations = prepare_record(session)
     text = source(session)
     check('Pair_second(a0)' in text, 'callee second-field consumer did not become symbolic')
     # A zero displacement may be omitted by the existing renderer. The
@@ -165,6 +182,12 @@ def code_data(session):
     result = mutate(session, 'target.code.seed', {'hunk': 0, 'addr': 36, 'name': 'candidate_entry'})
     instructions = session.call('query', kind='instructions', section_index=0, source_offset=36, end_offset=40)
     check([r['bytes'] for r in instructions['items']] == ['7009', '4e75'], 'code decision did not discover referenced body')
+    label = mutate(session, 'target.code_label.add', {'hunk': 0, 'addr': 22, 'name': 'helper_named'})
+    check('helper_named' in source(session), 'explicit helper owner label absent')
+    removed = mutate(session, 'target.code_label.remove', {'label_id': label['action']['label']['label_id']})
+    check('helper_named' not in source(session), 'removed helper label remains')
+    undo(session, removed['action'])
+    undo(session, label['action'])
     undo(session, result['action'])
     check(source(session) == before, 'code removal changed original source definitions')
     return {'instruction_bytes': ['7009', '4e75'], 'exact_inverse': True}
@@ -183,35 +206,70 @@ def frozen_export(session):
 
 
 def independent_rebuild(session):
-    text = source(session)
-    from amiga_reversing.disasm import c_backend
-    native, _ = c_backend.assemble_platform_source_text_with_c_backend('amiga-raw', text, project_root=ROOT)
-    check(native == session.fixture['raw'], 'native source rebuild differs from original')
-    with tempfile.TemporaryDirectory(prefix='restore-contract-oracle-') as temporary:
-        path = Path(temporary)
-        (path/'fixture.s').write_text(text)
-        process = subprocess.run([str(ROOT/'tools/vasmm68k_mot.exe'), '-Fbin', '-quiet',
-                                  '-o', str(path/'fixture.bin'), str(path/'fixture.s')],
-                                 capture_output=True, text=True, timeout=30)
-        check(process.returncode == 0, f'independent assembler refused: {process.stderr}')
-        check((path/'fixture.bin').read_bytes() == session.fixture['raw'], 'independent rebuild differs from original')
-    return {'native_byte_exact': True, 'vasm_byte_exact': True, 'size': len(native),
-            'limit': 'not a frozen-revision media receipt; frozen overlap tested separately'}
+    from amiga_reversing.disasm import restoration_verification
+    timings = {}
+
+    def timer(name, function):
+        def measured(*args, **kwargs):
+            started = time.perf_counter()
+            try:
+                return function(*args, **kwargs)
+            finally:
+                timings[name] = time.perf_counter()-started
+        return measured
+
+    state = session.ready()
+    with patch.object(restoration_verification, 'run_reproduction', timer('native_rebuild_seconds', restoration_verification.run_reproduction)), patch.object(
+            restoration_verification, 'run_vasm_oracle', timer('independent_rebuild_seconds', restoration_verification.run_vasm_oracle)):
+        verified = session.call('verify', expected_revision=state['revision'])
+    digest = hashlib.sha256(session.fixture['raw']).hexdigest()
+    check(verified.get('framework_exact') is True and verified.get('exact') is True, 'normal verify did not pass both assemblers')
+    check(verified.get('original_sha256') == verified.get('output_sha256') == digest, 'normal rebuild did not match fixture original')
+    check(verified.get('oracle', {}).get('output_sha256') == digest, 'independent oracle output identity mismatch')
+    check(verified.get('subject_revision') == state['subject_revision'], 'normal proof names a different subject')
+    action = mutate(session, 'comment.edit', {'text': 'New definitions need their own proof receipt.'}, offset=12)
+    review = stale_and_matching_review(session, verified['receipt_id'], action['action']['action_id'])
+    return {**timings, 'native_byte_exact': True, 'vasm_byte_exact': True, 'size': len(session.fixture['raw']),
+            **review, 'receipt_id': verified['receipt_id'], 'limit': 'raw fixture proof; IPF placements require real acceptance later'}
+
+
+def stale_and_matching_review(session, receipt_id, action):
+    """Normal review must refuse the old proof and accept a matching control."""
+    current = session.ready()['revision']
+    try:
+        session.call('review', expected_revision=current, action_id=action, decision='accept',
+                     reason='Must not accept newer definitions against old frozen proof.', verification_id=receipt_id)
+    except OperationRefusal as exc:
+        check('current source subject' in str(exc) or 'stale_verification' in str(exc),
+              'old receipt refusal did not identify stale proof (unsupported review is not evidence)')
+    else:
+        raise AssertionError('old frozen receipt certified newer definitions')
+    check(session.ready()['revision'] == current, 'stale review changed current state')
+    matching = session.call('verify', expected_revision=current)
+    positive = session.call('review', expected_revision=session.ready()['revision'], action_id=action,
+                            decision='accept', reason='Matching frozen revision positive control.',
+                            verification_id=matching['receipt_id'])
+    check(positive.get('decision', {}).get('action') == 'accept_fact', 'matching receipt positive control failed')
+    return {'old_receipt_refused': True, 'matching_receipt_accepted': True,
+            'verification_subjects': 2, 'matching_control_is_retry': False}
 
 
 def saved_open(session):
     mutate(session, 'comment.edit', {'text': 'Survives fresh process reopen.'}, offset=12)
     before = source(session)
     revision = session.ready()['revision']
+    started = time.perf_counter()
     with fresh_server() as (origin, counts):
         reopened = type(session)(origin, session.fixture)
         state = reopened.ready()
+        opened = time.perf_counter()
         check(state['revision'] == revision, 'fresh process changed saved revision')
         check(source(reopened) == before, 'fresh process lost current source definitions')
         session.requests.extend(reopened.requests)
-    if counts['whole_member_builds']:
-        raise ContractFailure('ordinary saved reopen reran whole-member construction', counts)
-    return {**counts, 'exact_source_reopen': True}
+    evidence = {**counts, 'exact_source_reopen': True, 'cold_reopen_seconds': opened-started}
+    if any(counts.values()):
+        raise ContractFailure('ordinary saved reopen replayed history or reran whole-member construction', evidence)
+    return evidence
 
 
 def durable_undo(session):
@@ -219,16 +277,18 @@ def durable_undo(session):
     first = mutate(session, 'comment.edit', {'text': 'First independent comment.'}, offset=12)
     second = mutate(session, 'comment.edit', {'text': 'Unrelated callee comment.'}, offset=22)
     undo(session, first['action'])
+    started = time.perf_counter()
     with fresh_server() as (origin, _):
         reopened = type(session)(origin, session.fixture)
         reopened.ready()
+        opened = time.perf_counter()
         text = source(reopened)
         check('First independent comment.' not in text, 'undone comment remained after restart')
         check('Unrelated callee comment.' in text, 'undo lost unrelated save')
         undo(reopened, second['action'])
         check(source(reopened) == before, 'durable inverse differs after restart')
         session.requests.extend(reopened.requests)
-    return {'unrelated_save_preserved': True, 'fresh_process_exact_inverse': True}
+    return {'unrelated_save_preserved': True, 'fresh_process_exact_inverse': True, 'cold_reopen_seconds': opened-started}
 
 
 def callers_shared_storage(session):

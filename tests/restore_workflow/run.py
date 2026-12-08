@@ -11,18 +11,46 @@ import argparse
 import ast
 import hashlib
 import json
+import math
 import os
 import subprocess
 import sys
+import tempfile
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
+from urllib.parse import urlencode
 
 from amiga_reversing.disasm.disk_set_state import MEMBER_OPERATIONS
 from amiga_reversing.disasm.manual_action_catalog import target_action_catalog
-from tests.restore_workflow.cases import CASES
+from tests.restore_workflow.cases import CASES, OperationRefusal
 from tests.restore_workflow.fixture import ROOT, SOURCE, project_fixture, real_server
 
 CONTRACT = ROOT / 'docs/contracts/restore-workflow-v1.json'
+COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v1.json'
+
+
+def validate_mapping(mapping, functions=None):
+    functions = {} if functions is None else functions
+    kind = mapping.get('kind')
+    if kind == 'required_case' and (not mapping.get('cases') or not set(mapping['cases']) <= CASES.keys()):
+        raise ValueError('coverage names a missing required case')
+    if kind == 'outside_surface' and not mapping.get('reason'):
+        raise ValueError('outside-surface command needs a specific reason')
+    if kind not in {'required_case', 'existing_test', 'outside_surface'}:
+        raise ValueError('unsupported coverage disposition')
+    if kind == 'existing_test' and not mapping.get('nodes'):
+        raise ValueError('existing-test coverage must name executable tests')
+    for node in mapping.get('nodes', []):
+        relative, function = node.split('::')
+        path = ROOT/relative
+        if not path.resolve().is_relative_to((ROOT/'tests').resolve()):
+            raise ValueError('coverage node outside tests')
+        if relative not in functions:
+            functions[relative] = {n.name for n in ast.walk(ast.parse(path.read_text())) if isinstance(n, ast.FunctionDef)}
+        if function not in functions[relative]:
+            raise ValueError('missing coverage test: '+node)
+    return mapping
 
 
 def inventory():
@@ -43,33 +71,43 @@ def inventory():
                     service.add(value.value)
                 elif isinstance(value, (ast.Set, ast.Tuple, ast.List)):
                     service.update(ast.literal_eval(value))
-    catalog = [{'id': c['action_id'], 'action': c.get('action'), 'effect': c.get('effect'),
-                'category': c.get('category'), 'required_parameters': c.get('parameter_schema', {}).get('required', []),
-                'coverage': 'not_yet_mapped_to_executable_case'} for c in target_action_catalog()]
-    case_commands = {}
-    case_tree = ast.parse(Path(__file__).with_name('cases.py').read_text())
-    for name, implementation in CASES.items():
-        function = next(n for n in case_tree.body if isinstance(n, ast.FunctionDef) and n.name == implementation.__name__)
-        for value in ast.walk(function):
-            if isinstance(value, ast.Constant) and isinstance(value.value, str):
-                case_commands.setdefault(value.value, []).append(name)
-    for command in catalog:
-        if command['id'] in case_commands:
-            command['coverage'] = {'required_cases': case_commands[command['id']],
-                                   'limit': 'representative operation, not every parameter combination'}
+    coverage = json.loads(COVERAGE.read_text())
+    functions = {}
+    catalog = []
+    unmapped, changed = [], []
+    for command in target_action_catalog():
+        identity = command['action_id']
+        mapping = coverage['commands'].get(identity)
+        if mapping is None:
+            unmapped.append(identity)
+        else:
+            validate_mapping(mapping, functions)
+            if mapping['catalog_definition_sha256'] != hashlib.sha256(json.dumps(command, sort_keys=True, separators=(',', ':')).encode()).hexdigest():
+                changed.append(identity)
+        catalog.append({'id': identity, 'action': command.get('action'), 'coverage': mapping})
+    operations = {}
+    for operation in sorted(service | set(cli) | set(MEMBER_OPERATIONS)):
+        mapping = coverage['operations'].get(operation)
+        if mapping is None:
+            unmapped.append('operation:'+operation)
+        else:
+            validate_mapping(mapping, functions)
+        operations[operation] = mapping
     return {'cli_operations': sorted(cli), 'raw_service_operations': sorted(service),
             'disk_set_member_operations': list(MEMBER_OPERATIONS),
             'service_missing_from_cli': sorted((service | set(MEMBER_OPERATIONS))-set(cli)),
             'target_catalog': catalog,
             'row_range_catalog': {'status': 'requires_current_native_context'},
             'experimental_clients': ['amiga_reversing.tools.definition_edit_session'],
-            'unmapped_target_commands': [c['id'] for c in catalog if isinstance(c['coverage'], str)],
-            'coverage_status': 'incomplete: each required case needs executable assertions; inventory is not coverage'}
+            'operations': operations, 'unmapped_target_commands': unmapped,
+            'changed_catalog_definitions': changed,
+            'coverage_status': 'mapped, not execution proof' if not unmapped and not changed else 'incomplete'}
 
 
 class Session:
     def __init__(self, origin, fixture):
         self.origin, self.fixture, self.requests = origin, fixture, []
+        self.phase = 'case'
 
     def call(self, operation, **parameters):
         command = [sys.executable, '-m', 'amiga_reversing.tools.restoration',
@@ -89,6 +127,9 @@ class Session:
         public = json.loads(json.dumps(value).replace(str(ROOT), '${ROOT}').replace(self.fixture['target'], '${TARGET}'))
         self.requests.append({'operation': operation, 'exit_code': process.returncode,
                               'seconds': elapsed, 'result': public,
+                              'phase': self.phase,
+                              'command_id': parameters.get('command_id'),
+                              'parameter_keys': sorted(parameters),
                               'latency_budget_seconds': (
                                   0.25 if operation in {'inspect', 'query'} or
                                   (operation == 'interpret' and parameters.get('command_id') in {'comment.edit', 'label.rename'})
@@ -97,7 +138,7 @@ class Session:
             # argparse usage is not the domain failure. Preserve its final
             # error line while keeping the complete response in the receipt.
             error = str(public.get('error', public))
-            raise AssertionError(f'{operation}: {error.splitlines()[-1] if error else value}')
+            raise OperationRefusal(f'{operation}: {error.splitlines()[-1] if error else value}', public)
         return value
 
     def ready(self):
@@ -114,15 +155,129 @@ class Session:
             time.sleep(0.025)
 
 
-def run(case_ids=None):
+def scoped_inventory(session):
+    """Existing served UI catalog, over the same needed warm native fixture.
+
+    This is inventory only. Authoring, queries, export and verification still
+    go through the normal CLI. No second analysis or fabricated rows.
+    """
+    from amiga_reversing.disasm.restoration_client import RestorationClient
+    started = time.perf_counter()
+    previous = session.phase
+    session.phase = 'inventory'
+    try:
+        first = session.call('inspect', section_index=0, source_offset=12)
+        second = session.call('inspect', section_index=0, source_offset=14)
+        client = RestorationClient(session.origin)
+        client.call(session.fixture['target'], 'state')
+        prefix = '/api/projects/'+session.fixture['target']+'/commands?'
+        scopes = {'target': client._request(prefix+'context=target')['data'], 'row': first['commands'],
+                  'range': client._request(prefix+urlencode({'context': 'range', 'locators': json.dumps([first['locator'], second['locator']])}))['data']}
+        definitions = json.loads(COVERAGE.read_text())
+        mappings = {**definitions['commands'], **definitions['scoped_commands'],
+                    'comment.edit': {'kind': 'required_case', 'cases': ['comments']}}
+        output, errors = {}, []
+        functions = {}
+        for scope, catalog in scopes.items():
+            rows = []
+            for command in catalog['commands']:
+                identity = command['command_id']
+                mapping = mappings.get(identity)
+                if mapping is None:
+                    errors.append('unmapped scoped command:'+identity)
+                else:
+                    validate_mapping(mapping, functions)
+                    if mapping.get('requires_disabled') and command['enabled']:
+                        errors.append('uncontracted placeholder became enabled:'+identity)
+                rows.append({'id': identity, 'enabled': command['enabled'], 'coverage': mapping})
+            output[scope] = rows
+        return {'catalogs': output, 'errors': errors, 'seconds': time.perf_counter()-started,
+                'transport': 'normal served UI /commands inventory; CLI mutation scenarios unchanged',
+                'scope': 'actual canonical target and instruction-row/range catalogs; not every possible typed element shape'}
+    finally:
+        session.phase = previous
+
+
+def case_metrics(case_id, requests, evidence, *, correctness, contract):
+    """A successful incidental request cannot qualify the intended operation."""
+    metrics = []
+    for definition in contract['case_metrics'][case_id]:
+        if 'evidence' in definition:
+            value = evidence.get(definition['evidence']) if isinstance(evidence, dict) else None
+            samples = [value] if type(value) in (float, int) and math.isfinite(value) and value >= 0 else []
+        else:
+            samples = [r['seconds'] for r in requests if r['exit_code'] == 0 and r.get('phase') == 'case'
+                       and r['operation'] == definition['operation']
+                       and ('command_ids' not in definition or r['command_id'] in definition['command_ids'])
+                       and ('parameter' not in definition or definition['parameter'] in r['parameter_keys'])]
+        complete = len(samples) >= definition.get('minimum_samples', 1)
+        status = ('missing' if not complete else 'unbudgeted' if 'budget' not in definition
+                  else 'over_budget' if max(samples) > definition['budget'] else 'within_budget')
+        metrics.append({**definition, 'samples_seconds': samples, 'status': status,
+                        'qualified_by_correctness': correctness == 'pass'})
+    verdict = ('not_qualified' if correctness != 'pass' else 'incomplete' if any(m['status'] == 'missing' for m in metrics)
+               else 'fail' if any(m['status'] == 'over_budget' for m in metrics) else 'pass')
+    return metrics, verdict
+
+
+def compatibility_tests():
+    """Run precisely the named compatibility controls, not another full solve."""
+    coverage = json.loads(COVERAGE.read_text())
+    nodes = sorted({node for group in ('commands', 'scoped_commands', 'operations')
+                    for mapping in coverage[group].values() for node in mapping.get('nodes', [])})
+    started = time.perf_counter()
+    with tempfile.TemporaryDirectory(prefix='restore-contract-tests-') as directory:
+        report = Path(directory)/'junit.xml'
+        process = subprocess.run([sys.executable, '-m', 'pytest', *nodes, '-q', '--tb=short', '--junitxml='+str(report)],
+                                 cwd=ROOT, capture_output=True, text=True, timeout=600,
+                                 env={**os.environ, 'AMIGA_C_BACKEND_DLL_ROOT': str(ROOT)})
+        if not report.is_file():
+            return {'status': 'fail', 'nodes': nodes, 'seconds': time.perf_counter()-started,
+                    'reason': 'test collection failed', 'diagnostic': process.stdout.replace(str(ROOT), '${ROOT}')[-12000:]}
+        root = ET.parse(report).getroot()
+        tests = []
+        for case in root.iter('testcase'):
+            failed = case.find('failure') is not None or case.find('error') is not None
+            skipped = case.find('skipped') is not None
+            tests.append({'class': case.get('classname'), 'name': case.get('name'),
+                          'status': 'fail' if failed else 'unavailable' if skipped else 'pass',
+                          'seconds': float(case.get('time', '0'))})
+        return {'status': 'pass' if process.returncode == 0 and all(t['status'] == 'pass' for t in tests) else 'fail',
+                'nodes': nodes, 'tests': tests, 'seconds': time.perf_counter()-started,
+                'exit_code': process.returncode, 'backend_root': '${ROOT}',
+                **({'diagnostic': process.stdout.replace(str(ROOT), '${ROOT}')[-12000:]} if process.returncode else {})}
+
+
+def qualification_inputs():
+    coverage = json.loads(COVERAGE.read_text())
+    paths = {p.relative_to(ROOT).as_posix() for p in Path(__file__).parent.glob('*.py')}
+    paths.update({'docs/contracts/restore-workflow-v1.json', 'docs/contracts/restore-workflow-coverage-v1.json',
+                  'tests/restore_workflow/original.s', 'tools/vasmm68k_mot.exe'})
+    sdk = ROOT/'ext/amiga_includes/ndk_2.0/include'
+    if sdk.is_dir():
+        paths.update(p.relative_to(ROOT).as_posix() for p in sdk.rglob('*') if p.is_file())
+    paths.update(node.split('::')[0] for group in ('commands', 'scoped_commands', 'operations')
+                 for mapping in coverage[group].values() for node in mapping.get('nodes', []))
+    return {'files': {p: hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in sorted(paths)},
+            'head': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+            'tracked_diff_sha256': hashlib.sha256(subprocess.check_output(['git', 'diff', '--binary'], cwd=ROOT)).hexdigest()}
+
+
+def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
+    inputs = qualification_inputs()
+    started_run = time.perf_counter()
+    started_inventory = time.perf_counter()
+    observed_inventory = inventory()
+    inventory_seconds = time.perf_counter()-started_inventory
     contract = json.loads(CONTRACT.read_text())
     result = {'schema': 'restore-workflow-result-v1',
               'contract_sha256': hashlib.sha256(CONTRACT.read_bytes()).hexdigest(),
               'fixture_source_sha256': hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
               'revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
               'implementation_dirty': bool(subprocess.check_output(['git', 'diff', '--name-only'], cwd=ROOT, text=True).strip()),
-              'inventory': inventory(), 'cases': [], 'measurements': {},
-              'release_qualified': False}
+              'inventory': observed_inventory, 'cases': [], 'measurements': {'static_inventory_seconds': inventory_seconds},
+              'qualification_inputs': inputs,
+              'release_qualified': False, 'implementation': implementation}
     from amiga_reversing.disasm import c_backend
     result['native_backend_sha256'] = c_backend.native_backend_identity(ROOT)['sha256']
     result['harness_sha256'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
@@ -140,39 +295,58 @@ def run(case_ids=None):
                 continue
             with project_fixture() as fixture:
                 session = Session(origin, fixture)
+                session.phase = 'admission'
                 result['fixture_payload_sha256'] = hashlib.sha256(fixture['raw']).hexdigest()
                 started = time.perf_counter()
                 try:
+                    if implementation == 'current':
+                        admission = session.call('state', migrate_current_definitions=True)
+                        report['one_time_admission_seconds'] = time.perf_counter()-started
+                        if admission.get('authority') != 'current_definitions_review_v1':
+                            raise AssertionError('replacement request silently fell back to legacy authority')
                     session.ready()
                     admitted = time.perf_counter()
                     report['admission_seconds'] = admitted-started
+                    if result['inventory']['row_range_catalog'].get('status') == 'requires_current_native_context':
+                        result['inventory']['row_range_catalog'] = scoped_inventory(session)
+                    session.phase = 'case'
                     report['evidence'] = CASES[case['id']](session)
                     report['correctness'] = 'pass'
-                except (AssertionError, ValueError, KeyError, StopIteration) as exc:
+                except Exception as exc:
                     report['reason'] = f'{type(exc).__name__}: {exc}'
                     if hasattr(exc, 'evidence'):
                         report['evidence'] = exc.evidence
                 report['total_seconds'] = time.perf_counter()-started
-                measured = [r for r in session.requests if r['latency_budget_seconds'] is not None]
-                report['latency'] = ('fail' if any(r['seconds'] > r['latency_budget_seconds'] for r in measured)
-                                     else 'pass' if measured else 'unmeasured')
+                report['metrics'], report['latency'] = case_metrics(case['id'], session.requests, report.get('evidence'),
+                    correctness=report['correctness'], contract=contract)
                 report['requests'] = session.requests
     result['correctness_status'] = 'pass' if all(c['correctness'] == 'pass' for c in result['cases']) else 'fail'
     result['latency_status'] = 'pass' if all(c['latency'] == 'pass' for c in result['cases']) else 'fail'
     # Catalog inventory is deliberately not credited as execution coverage.
     # Missing per-operation mappings must remain visible even after the first
     # sixteen representative scenarios turn green.
-    result['inventory_status'] = 'fail' if result['inventory']['unmapped_target_commands'] else 'pass'
-    result['status'] = 'pass' if all(result[k] == 'pass' for k in ('correctness_status', 'latency_status', 'inventory_status')) else 'fail'
+    scoped = result['inventory']['row_range_catalog']
+    result['inventory_status'] = 'fail' if (result['inventory']['unmapped_target_commands']
+        or result['inventory']['changed_catalog_definitions'] or 'catalogs' not in scoped or scoped['errors']) else 'pass'
+    result['unsupported_entry_interactions'] = [operation for operation in result['inventory']['service_missing_from_cli']
+        if result['inventory']['operations'][operation].get('kind') != 'outside_surface']
+    result['entry_point_status'] = 'fail' if result['unsupported_entry_interactions'] else 'pass'
+    result['compatibility'] = compatibility_tests() if run_compatibility else {'status': 'not_run', 'reason': 'use --compatibility for full qualification'}
+    result['inputs_stable'] = inputs == qualification_inputs()
+    result['native_backend_identity_stable'] = result['native_backend_sha256'] == c_backend.native_backend_identity(ROOT)['sha256']
+    result['measurements']['total_run_seconds'] = time.perf_counter()-started_run
+    result['status'] = 'pass' if all(result[k] == 'pass' for k in ('correctness_status', 'latency_status', 'inventory_status', 'entry_point_status')) and result['compatibility']['status'] == 'pass' and result['inputs_stable'] and result['native_backend_identity_stable'] else 'fail'
     return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--receipt', type=Path, required=True)
+    parser.add_argument('--implementation', choices=('legacy', 'current'), default='legacy')
+    parser.add_argument('--compatibility', action='store_true', help='run the exact named catalog/operation compatibility controls')
     parser.add_argument('--case', action='append', choices=[c['id'] for c in json.loads(CONTRACT.read_text())['required_cases']])
     args = parser.parse_args()
-    result = run(args.case)
+    result = run(args.case, implementation=args.implementation, run_compatibility=args.compatibility)
     # Keep public receipts compact. Complete responses are inspected in-process;
     # their selected assertions and exact refusal are retained below. There is
     # no game media, snapshot or rendered game listing in this fixture report.

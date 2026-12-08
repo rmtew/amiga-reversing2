@@ -1,0 +1,1173 @@
+{
+  "commands": {
+    "listing.selection_down": {
+      "catalog_definition_sha256": "44b299dfd849c1b70719998dadf58327d74293b6b3ebf8edb6131337fb84948d",
+      "kind": "outside_surface",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    "listing.selection_up": {
+      "catalog_definition_sha256": "1110ce7b18a11067e4161c8c8bc4875ee668919b39de4faef896d302887a39f0",
+      "kind": "outside_surface",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    "listing.viewport_page_down": {
+      "catalog_definition_sha256": "62a1dc13cf9abe5997fffe79097fc76145a47f897c06093551bdab885df2e0c1",
+      "kind": "outside_surface",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    "listing.viewport_page_up": {
+      "catalog_definition_sha256": "39aded5a8e1c12b9a55c02543fbcc384828831c8ed7acda13ef6ed2c36e6c08d",
+      "kind": "outside_surface",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    "navigation.follow_reference": {
+      "catalog_definition_sha256": "ee53b6f3035beb6de72e68bbd0e4556402e2661291e6f246b67c5f98eb98f4ac",
+      "kind": "outside_surface",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    "navigation.history_back": {
+      "catalog_definition_sha256": "d6f8d4a97414771d7977938214d030b9072dd5549fb5cf9d0c8969067504003d",
+      "kind": "outside_surface",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    "navigation.history_forward": {
+      "catalog_definition_sha256": "c0ee7fb2678e46da58aa667c2b463a0b206429bd318c5ee5f09c68f7b6627bcb",
+      "kind": "outside_surface",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    "navigation.next_hunk": {
+      "catalog_definition_sha256": "f2b3d6b65a75a295863f921c12bf4b840f9d443329e2697e924eaf668d6adeb4",
+      "kind": "outside_surface",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    "navigation.next_label": {
+      "catalog_definition_sha256": "da396481657bcc52b028b6c00b2c5d2fc146a30049ed3a76ae6fde1d2a8b3a6b",
+      "kind": "outside_surface",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    "navigation.previous_hunk": {
+      "catalog_definition_sha256": "3bbdb8e1eed55419446773dd5fda06e94f4d0866ac53f02d6c77d2f6b0eeac8f",
+      "kind": "outside_surface",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    "navigation.previous_label": {
+      "catalog_definition_sha256": "2014b6c26a0d21e1a9dc9143851667fc2a028af20a1006413334b4e165cfdb77",
+      "kind": "outside_surface",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    "target.absolute_storage_slot.add": {
+      "cases": [
+        "callers_shared_storage"
+      ],
+      "catalog_definition_sha256": "2dc31e8aea37cf5fae392e241427e09d61105a23e2fcf17fd84e6c8b2658f581",
+      "kind": "required_case",
+      "scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases."
+    },
+    "target.absolute_storage_slot.remove": {
+      "catalog_definition_sha256": "a265113fa2e1af95789972e92691d25c94001e85af35ef131a56538d6c58aacb",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_target_absolute_storage_slot_catalog_payloads"
+      ],
+      "scope": "pointer-storage identity payload and removal; pointee uncertainty covered by callers_shared_storage"
+    },
+    "target.bootstrap.add": {
+      "catalog_definition_sha256": "d9185f9cf0be49ad5c2a31fb3d3208826c21a7571e9f0c92e7257d23d2011b87",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_bootstrap_layouts.py::test_bootstrap_catalog_history_and_effective_projection"
+      ],
+      "scope": "bootstrap schema, policy projection and binding; native variant separately qualified"
+    },
+    "target.code.hardware_indexed_input.add": {
+      "catalog_definition_sha256": "9ceaadcf6bb8e467a07256a37956e92f2dc32cd49427e35f9f111b1afcbe6b01",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_hardware_relative_tracking.py::test_indexed_input_contract_uses_catalog_native_admission_and_explicit_source_note"
+      ],
+      "scope": "native indexed entry admission and explicit source note"
+    },
+    "target.code.register_seed.add": {
+      "cases": [
+        "callers_shared_storage"
+      ],
+      "catalog_definition_sha256": "0cc6957b17dc8dd53146bb0a63f01956a5eed98ebc2305966488dceb6ea069f4",
+      "kind": "required_case",
+      "scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases."
+    },
+    "target.code.register_seed.remove": {
+      "catalog_definition_sha256": "0fd276a82ada8632df610194900f41889f5ab5b31570529a3c6548020e47a886",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_target_code_seed_payload_creates_named_source_entrypoint"
+      ],
+      "scope": "register-seed removal identity; add/use/inverse in callers_shared_storage"
+    },
+    "target.code.seed": {
+      "cases": [
+        "code_data_decisions"
+      ],
+      "catalog_definition_sha256": "ac4992a14b890ad29fbc65730da4f0da2d36c875f5d449e53255f5ba202f5490",
+      "kind": "required_case",
+      "scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases."
+    },
+    "target.code_label.add": {
+      "cases": [
+        "code_data_decisions"
+      ],
+      "catalog_definition_sha256": "bd21774409649400875e81e64cc6fb3ceeaf22569eb90b275a3b80ef9bf22585",
+      "kind": "required_case",
+      "scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases."
+    },
+    "target.code_label.remove": {
+      "cases": [
+        "code_data_decisions"
+      ],
+      "catalog_definition_sha256": "db076716dbff9143355bed85fad82db5a1783b924af7c5e3032c634fdf7f7f82",
+      "kind": "required_case",
+      "scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases."
+    },
+    "target.custom_struct.add": {
+      "cases": [
+        "types_create_change_remove",
+        "record_binding"
+      ],
+      "catalog_definition_sha256": "018f889a379a502960df1c231a08867342d15fc54a9dff9950f1f1c0ad2f729e",
+      "kind": "required_case",
+      "scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases."
+    },
+    "target.custom_struct.edit": {
+      "catalog_definition_sha256": "1b56d3d77d615c5b92a4a71634813e2e88351b85300a2bfb176b0d806ed4338b",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_disasm_server.py::test_command_manual_action_execute_returns_custom_struct_local_effect"
+      ],
+      "scope": "parametrized normal command mutation, shared custom-struct family end-to-end in types case"
+    },
+    "target.custom_struct.remove": {
+      "cases": [
+        "types_create_change_remove"
+      ],
+      "catalog_definition_sha256": "4f7d69653d2df431b04d08173dd7921418cdbebf58052961350879af1115e0ad",
+      "kind": "required_case",
+      "scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases."
+    },
+    "target.custom_struct.rename": {
+      "catalog_definition_sha256": "c7843f4a3ec3d5bcc6e8630a13a7baa48fc847a56277809f45faa14e9d03d80b",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_target_custom_struct_rename_command_payload"
+      ],
+      "scope": "type rename identity/payload; shared reducer must preserve dependent bindings"
+    },
+    "target.custom_struct_field.add": {
+      "catalog_definition_sha256": "ea066f0e0113a26b35d34921ba55c4817213daa5ae492b41bad67de52e1dd3df",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_target_custom_struct_field_add_and_edit_command_payloads"
+      ],
+      "scope": "field schema/payload; record consumer integration covered by record_binding"
+    },
+    "target.custom_struct_field.edit": {
+      "catalog_definition_sha256": "a1bb4deb35ef159efa1f9e9bd2813cdd798f2c5f31e759436c80f87c260bb456",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_target_custom_struct_field_add_and_edit_command_payloads"
+      ],
+      "scope": "field schema/payload; record consumer integration covered by record_binding"
+    },
+    "target.custom_struct_field.remove": {
+      "catalog_definition_sha256": "f96a63006adf6a523ae2a097f4bdb77197f9687c5edb48e1aa7d78078dae1154",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_target_custom_struct_field_remove_command_payload"
+      ],
+      "scope": "field removal identity; removal/retraction covered by types and record_binding"
+    },
+    "target.custom_struct_field.rename": {
+      "cases": [
+        "types_create_change_remove",
+        "concurrent_unrelated",
+        "concurrent_conflict"
+      ],
+      "catalog_definition_sha256": "dd7d89c2edac67c7c0f47863caedcb0ba2a15ca7b826869a0de449e4c91ae0c9",
+      "kind": "required_case",
+      "scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases."
+    },
+    "target.data.name": {
+      "catalog_definition_sha256": "f9f5dfe8e13d3228ef9b1f9316daac363beb68e66a2b4d44dbcf98167d329190",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_target_name_only_uses_the_same_extentless_data_identity"
+      ],
+      "scope": "name-only versus ownership extent distinction"
+    },
+    "target.data.seed": {
+      "catalog_definition_sha256": "2dbb4607b2df7b39b60c2ef31562c311f4db8c3a0986b10b4583d8265df5273e",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_target_data_seed.py::test_target_data_seed_uses_existing_required_data_fact"
+      ],
+      "scope": "required data admission through the existing fact representation"
+    },
+    "target.data_block.element.interpret_ref": {
+      "catalog_definition_sha256": "ad061cb4a66dedb6deb152d571863c31dfd796309aa179c99324fb9b9083a553",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_base_displacement_data_refs.py::test_relative_to_absolute_reinterpretation_cleans_persisted_reference"
+      ],
+      "scope": "reference reinterpretation and withdrawal, native source contract"
+    },
+    "target.data_block.element.set": {
+      "cases": [
+        "record_binding"
+      ],
+      "catalog_definition_sha256": "18a215f1f119ff904d5200ded703cb5d7347bbec9a31cdc63e6709ec297102a8",
+      "kind": "required_case",
+      "scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases."
+    },
+    "target.data_block.elements.rename": {
+      "catalog_definition_sha256": "d6ce429fe9dfd681b0169ce223f500849b2fe8cca8176f7706f2b50fb9134014",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_element_rename.py::test_bulk_element_rename_preserves_bindings_references_and_undo"
+      ],
+      "scope": "bulk name transformation preserves references, bindings and inverse"
+    },
+    "target.data_block.layout.create": {
+      "cases": [
+        "layouts_create_change_remove",
+        "record_binding"
+      ],
+      "catalog_definition_sha256": "b32965308e19f4baadca03790ef999c939f1754682d106b41af10b6270194b85",
+      "kind": "required_case",
+      "scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases."
+    },
+    "target.data_block.layout.describe": {
+      "catalog_definition_sha256": "244e1b7bdd1e5a2b9e48216e80576cb4e6f9c91aaca8aeccd7b6d04dda85c8bf",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_layout_rename.py::test_layout_sparse_edit_runs_through_revision_checked_server_command"
+      ],
+      "scope": "sparse description/name edit through revision-checked normal command"
+    },
+    "target.data_block.layout.remove": {
+      "cases": [
+        "layouts_create_change_remove"
+      ],
+      "catalog_definition_sha256": "f43747b8584e422731521d42e9096e94b66367d79a9813dec51f9dcbb247200a",
+      "kind": "required_case",
+      "scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases."
+    },
+    "target.data_block.layout.rename": {
+      "cases": [
+        "layouts_create_change_remove"
+      ],
+      "catalog_definition_sha256": "6da07e9d662b015ca58dc0aec749900805900669c0b737aae0c47a089be2eca7",
+      "kind": "required_case",
+      "scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases."
+    },
+    "target.data_block.layout.resize": {
+      "cases": [
+        "layouts_create_change_remove"
+      ],
+      "catalog_definition_sha256": "9ab9b10c2fc99f0a761c1bf8a461ee3b6c21eb6ab553452e829ebcc3df55b1c6",
+      "kind": "required_case",
+      "scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases."
+    },
+    "target.equate.add": {
+      "catalog_definition_sha256": "d704424b2e8297b4baa30997c6b317d512011842876e7714b7dfa15c69b165dd",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_target_equate_catalog_payloads"
+      ],
+      "scope": "equate add/edit/remove payload identity"
+    },
+    "target.equate.edit": {
+      "catalog_definition_sha256": "261aa04215008104215885ce9649e95e1b829e40fa161593ee4499246df54be9",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_disasm_server.py::test_command_manual_action_execute_appends_target_equate_action"
+      ],
+      "scope": "normal command dispatch and authored equate application"
+    },
+    "target.equate.remove": {
+      "catalog_definition_sha256": "50704bcb63a2c1996472c71af2e46a26133e4b4c5f4a839d853ac9952e77c09d",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_disasm_server.py::test_command_manual_action_execute_returns_target_equate_local_effect"
+      ],
+      "scope": "normal command dispatch and remove effect"
+    },
+    "target.equate.rename": {
+      "catalog_definition_sha256": "f47a66b20e30d8e2196ba321b0a1540cfd08cfb30aef03ed537e8dce3a2fbd66",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_reversing_loop.py::test_target_equate_rename_verifier_checks_renamed_equate_state"
+      ],
+      "scope": "equate rename decision checks; no new semantic interpretation inferred"
+    },
+    "target.equate.represent": {
+      "catalog_definition_sha256": "ca74999ccfc5825dbf0cf9a064641730dc1703d74a7126ad306eed3ed58b55ee",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_reversing_loop.py::test_target_equate_representation_verifier_checks_rendered_definition"
+      ],
+      "scope": "representation reflected in generated declaration"
+    },
+    "target.execution_view.add": {
+      "catalog_definition_sha256": "420b4beb4a600265412f9fd97c965ea8767e0f49a9d44b769b862719d508a61f",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_target_execution_view_add_and_edit_command_payloads"
+      ],
+      "scope": "mapped source-view identity and context payload"
+    },
+    "target.execution_view.edit": {
+      "catalog_definition_sha256": "311c98740dfd00ea3872bba0efb66a2973cf73f8aec365dd4b3c0504fef94ba6",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_target_execution_view_add_and_edit_command_payloads"
+      ],
+      "scope": "mapped source-view identity and context payload"
+    },
+    "target.execution_view.remove": {
+      "catalog_definition_sha256": "23e8b351d7a2966bc49ae24b5a04a2ee843cabbda6e8ec19d15da3ec18d10062",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_target_execution_view_remove_command_payload"
+      ],
+      "scope": "explicit view removal identity, not an assumed runtime unmapping"
+    },
+    "target.function_summary.add": {
+      "catalog_definition_sha256": "0c3deab45f3d96316cffd347bdfc1ee856ba1d9dbcb04df69739f2132c1f1ac2",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_preserved_loaded_pointer_identity.py::test_saved_loaded_pointer_requires_explicit_identity_result"
+      ],
+      "scope": "call inputs/results with saved pointer identity; unknown calls remain unknown"
+    },
+    "target.function_summary.remove": {
+      "catalog_definition_sha256": "8c2a6cd5143e6d900dda9fb521a55b7d56ae1ba52eca0566842baaff0fe44cb3",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_target_code_seed_payload_creates_named_source_entrypoint"
+      ],
+      "scope": "typed summary removal identity; wider invalidation remains conservative"
+    },
+    "target.layout_export": {
+      "catalog_definition_sha256": "72b2011fb16034d914030658176ac04d529ff4c1fc9d43d1bc15f2edddd965ef",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_source_package_interfaces.py::test_layout_export_palette_action_uses_existing_non_mutating_export"
+      ],
+      "scope": "layout option uses the existing non-mutating export"
+    },
+    "target.memory_layout.add": {
+      "catalog_definition_sha256": "c51b6508662d7390c1a61c9e296e24970586deb581d3141ecefea31371d5e4ab",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_memory_layouts.py::test_commands_share_normal_catalog_validation"
+      ],
+      "scope": "authored layout placement schema through shared catalog"
+    },
+    "target.memory_region.add": {
+      "catalog_definition_sha256": "f1fbd3426820ee683ccbfdcd3465ec78a72a65297953f4c53e4fd8a631957ec0",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_memory_regions.py::test_overlapping_region_actions_preserve_identity_and_undo"
+      ],
+      "scope": "memory owner overlap, identity and inverse"
+    },
+    "target.memory_region.update": {
+      "catalog_definition_sha256": "550e17da4777ef436c822b6f48c0d36e864d469661566349b50cb63183b4080f",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_memory_layouts.py::test_identity_preserving_region_update_and_layout_replay"
+      ],
+      "scope": "region update with retained identity and placement dependencies"
+    },
+    "target.open_command_palette": {
+      "catalog_definition_sha256": "dc990fc71442cc6629c2e124fb315fadf99493d8d1905d44d07baecae8c60961",
+      "kind": "outside_surface",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    "target.open_navigation": {
+      "catalog_definition_sha256": "f83529377e9d451113d19e6cb3f4f9825258a65c71075f3b118c86ff847b919e",
+      "kind": "outside_surface",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    "target.open_reproduction_report": {
+      "catalog_definition_sha256": "e26ca82d91450a137f3156bf7e9b9eb1e8c0c48863d50e3d727c4a392f9b8e06",
+      "kind": "outside_surface",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    "target.open_review": {
+      "catalog_definition_sha256": "f48e778a0f9f6d4e9b81e69f31e63f910b89382e33d7a1f34e3602d652d51179",
+      "kind": "outside_surface",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    "target.purpose.assess": {
+      "catalog_definition_sha256": "680feb52dd1b5702c26cd0edb13a114663d0b5185ce025445a50c89d05cdbb8f",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_purpose_assessments.py::test_catalog_replay_remove_undo_redo_preserve_identity_and_native_policy"
+      ],
+      "scope": "purpose is an explicit authored claim, not extra classified bytes"
+    },
+    "target.purpose.remove": {
+      "catalog_definition_sha256": "029904685e3ab26267d0dc3143a19481f99bbc63d898b9d71d327b1c15246cce",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_purpose_assessments.py::test_catalog_replay_remove_undo_redo_preserve_identity_and_native_policy"
+      ],
+      "scope": "claim removal/undo preserves unrelated native policy"
+    },
+    "target.reproduction_profile": {
+      "catalog_definition_sha256": "145f1325cdf80133635f4e567c6e04128fecb956e4ccb453e216e8de11594b96",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_disasm_server.py::test_route_reproduction_profile_list_show_set_without_manual_log"
+      ],
+      "scope": "verification configuration mutates through normal route without action history"
+    },
+    "target.rsset_region.add": {
+      "catalog_definition_sha256": "9709916d48cc762d6898ad3fe41045b886d2fa18d0b2e575f5df0e6193844c81",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_rsset_rename_extent.py::test_explicit_byte_rsset_rename_preserves_neighbor_and_exact_bytes"
+      ],
+      "scope": "existing rsset state, extent and native/independent byte checks"
+    },
+    "target.rsset_region.edit": {
+      "catalog_definition_sha256": "8842ff79127c6358fe56acc6c5f89d7c191314397893e0775cebbd46bab5e0aa",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_target_rsset_layout_region_edit_and_rename_command_payloads"
+      ],
+      "scope": "sparse rsset edit payload with preserved extent"
+    },
+    "target.rsset_region.remove": {
+      "catalog_definition_sha256": "4d1418812f4a2d5de264193da816ede4da22706790659fd0efae3dc552026f09",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_target_rsset_layout_region_remove_command_payload"
+      ],
+      "scope": "rsset removal identity and domain"
+    },
+    "target.rsset_region.rename": {
+      "catalog_definition_sha256": "86ab6ccf6d4b5d8ad75ae87f7622e30b359c29b34e044972042620f9a4be25d1",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_rsset_rename_extent.py::test_explicit_byte_rsset_rename_preserves_neighbor_and_exact_bytes"
+      ],
+      "scope": "renaming preserves neighbor ownership and exact bytes"
+    },
+    "target.runtime_data_range.add": {
+      "catalog_definition_sha256": "f88aa08495b42f1ed03804e1097b5b4bf2a5cdb54e792af700c4a825719c4b62",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_target_runtime_data_range_add_and_remove_command_payloads"
+      ],
+      "scope": "runtime range schema and source evidence; does not claim a runtime witness"
+    },
+    "target.runtime_data_range.remove": {
+      "catalog_definition_sha256": "bbe361de73df0ba4ae37e085417f2c6676191cd8eb5ed8d2d8f0c017fdf0d591",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_target_runtime_data_range_add_and_remove_command_payloads"
+      ],
+      "scope": "range identity on removal"
+    },
+    "target.runtime_observation_view.add": {
+      "catalog_definition_sha256": "5170d148db45a94478883ffa01b7f2c2883b0ec09237cc399d87c94fc315d673",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_target_runtime_observation_view_add_and_remove_command_payloads"
+      ],
+      "scope": "context-bound observation admission, not global reachability"
+    },
+    "target.runtime_observation_view.remove": {
+      "catalog_definition_sha256": "0fb8e06d261b18e06339ff3834e754a488c59231390c75d40fe9f19b67fb8c9e",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_target_runtime_observation_view_add_and_remove_command_payloads"
+      ],
+      "scope": "observation view removal identity"
+    },
+    "target.seed.remove": {
+      "catalog_definition_sha256": "7d4c8a25768cbe6f8713c3da05588dc16521a3afa3ab5e9af2c4bf4ceb483274",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_target_code_seed_payload_creates_named_source_entrypoint"
+      ],
+      "scope": "seed inverse identity; actual dependent code/data inverse in code_data_decisions"
+    },
+    "target.source_export": {
+      "catalog_definition_sha256": "034974e9881d299a3076bcbdda3baa2d0b1cfcd089f7ed977a22dea203ba46b6",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_source_package_interfaces.py::test_source_export_route_returns_complete_archive"
+      ],
+      "scope": "shared complete source/package transport; frozen behavior in frozen_export"
+    },
+    "target.source_output.configure": {
+      "catalog_definition_sha256": "8c808dfd99a7099be16db30ddb2b440e71e7e2a9770a0c0ab3fa8c519d30a5ff",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_source_output_policy.py::test_policy_command_requires_current_revision_before_execution"
+      ],
+      "scope": "source-output policy requires exact current revision"
+    },
+    "target.string.seed": {
+      "catalog_definition_sha256": "2e75706349f636c17da77ba61b3ee349c5c5f35e5a15014ca598758bbe40a42f",
+      "kind": "existing_test",
+      "limit": "Compatibility coverage at the named test boundary, not independent proof that every replacement dispatch is wired.",
+      "nodes": [
+        "tests/test_target_data_seed.py::test_target_string_seed_uses_existing_ascii_fact_without_listing_rows"
+      ],
+      "scope": "supported encoding and existing native text admission"
+    }
+  },
+  "operations": {
+    "allocation_plan": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restoration_operations.py::test_runtime_allocation_plan_requires_current_revision_and_keeps_refusal"
+      ],
+      "scope": "Allocation evidence and exact revision guard; does not assert successful OS allocation."
+    },
+    "behaviour": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_behaviour_adapters.py::test_cli_nonpass_receipt_never_has_success_exit"
+      ],
+      "scope": "Normal CLI nonpass exit; runtime proof remains independent of source editing."
+    },
+    "build": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_disk_set.py::test_dos_ndos_set_uses_one_project_and_rebuilds_all_images_from_sources"
+      ],
+      "scope": "Disk owner build; raw fixture independent rebuild remains required."
+    },
+    "command": {
+      "kind": "outside_surface",
+      "nodes": [
+        "tests/test_disasm_server.py::test_route_manual_command_resolves_row_without_all_rows_materialization"
+      ],
+      "reason": "Legacy no-evidence command shim. Evidence-bearing interpret owns replacement authoring; retain compatibility until reviewed retirement."
+    },
+    "draft_create": {
+      "kind": "outside_surface",
+      "nodes": [
+        "tests/test_disk_set_drafts.py::test_draft_replays_real_catalog_without_projection_or_stock_mutation",
+        "tests/test_disk_set_drafts.py::test_stale_parent_is_diagnosable_but_never_promotable",
+        "tests/test_disk_set_drafts.py::test_unsupported_promote_does_not_hold_stock_lease_waiting_for_private_job"
+      ],
+      "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed."
+    },
+    "draft_project": {
+      "kind": "outside_surface",
+      "nodes": [
+        "tests/test_disk_set_drafts.py::test_draft_replays_real_catalog_without_projection_or_stock_mutation",
+        "tests/test_disk_set_drafts.py::test_stale_parent_is_diagnosable_but_never_promotable",
+        "tests/test_disk_set_drafts.py::test_unsupported_promote_does_not_hold_stock_lease_waiting_for_private_job"
+      ],
+      "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed."
+    },
+    "draft_promote": {
+      "kind": "outside_surface",
+      "nodes": [
+        "tests/test_disk_set_drafts.py::test_draft_replays_real_catalog_without_projection_or_stock_mutation",
+        "tests/test_disk_set_drafts.py::test_stale_parent_is_diagnosable_but_never_promotable",
+        "tests/test_disk_set_drafts.py::test_unsupported_promote_does_not_hold_stock_lease_waiting_for_private_job"
+      ],
+      "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed."
+    },
+    "draft_query": {
+      "kind": "outside_surface",
+      "nodes": [
+        "tests/test_disk_set_drafts.py::test_draft_replays_real_catalog_without_projection_or_stock_mutation",
+        "tests/test_disk_set_drafts.py::test_stale_parent_is_diagnosable_but_never_promotable",
+        "tests/test_disk_set_drafts.py::test_unsupported_promote_does_not_hold_stock_lease_waiting_for_private_job"
+      ],
+      "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed."
+    },
+    "draft_verify": {
+      "kind": "outside_surface",
+      "nodes": [
+        "tests/test_disk_set_drafts.py::test_draft_replays_real_catalog_without_projection_or_stock_mutation",
+        "tests/test_disk_set_drafts.py::test_stale_parent_is_diagnosable_but_never_promotable",
+        "tests/test_disk_set_drafts.py::test_unsupported_promote_does_not_hold_stock_lease_waiting_for_private_job"
+      ],
+      "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed."
+    },
+    "export": {
+      "cases": [
+        "frozen_export"
+      ],
+      "kind": "required_case"
+    },
+    "history": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restoration_operations.py::test_reads_preserve_legacy_annotations_and_unknown_fields"
+      ],
+      "scope": "History query compatibility; new normal reads cannot use replay as state authority."
+    },
+    "inspect": {
+      "cases": [
+        "browse_render"
+      ],
+      "kind": "required_case"
+    },
+    "interpret": {
+      "cases": [
+        "rename",
+        "comments",
+        "record_binding",
+        "code_data_decisions"
+      ],
+      "kind": "required_case"
+    },
+    "interpret_batch": {
+      "cases": [
+        "types_create_change_remove"
+      ],
+      "kind": "required_case",
+      "nodes": [
+        "tests/test_restoration_batch.py::test_mixed_batch_one_append_invalidation_and_exact_rebuild"
+      ]
+    },
+    "memory_build": {
+      "kind": "outside_surface",
+      "nodes": [
+        "tests/test_memory_regions.py::test_native_derived_access_proof_checks_bounds_and_escapes"
+      ],
+      "reason": "Intentional derived artifact with changed memory placement, outside the original-byte replacement acceptance. Keep guarded legacy behavior until reviewed migration."
+    },
+    "memory_plan": {
+      "kind": "outside_surface",
+      "nodes": [
+        "tests/test_memory_regions.py::test_native_plan_rejects_open_or_incompatible_moves"
+      ],
+      "reason": "Intentional relocation/derived-artifact planning, outside original-byte reconstruction editing. Keep its existing engine; not an ordinary save prerequisite."
+    },
+    "plan_local_scopes": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_source_local_scope_plan.py::test_normal_plan_apply_replay_future_owner_rename_and_undo"
+      ],
+      "scope": "Revision/owner-bounded local label plan. Current CLI absence is reported as unsupported."
+    },
+    "probe": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restoration_verification.py::test_probe_uses_rebuilt_and_preserves_negative_limits"
+      ],
+      "scope": "Bounded rebuilt-runtime observation guard; mocked emulator test, not a new gameplay witness."
+    },
+    "query": {
+      "cases": [
+        "references"
+      ],
+      "kind": "required_case",
+      "nodes": [
+        "tests/test_restoration_operations.py::test_cursor_pages_are_bound_to_filters_and_revision",
+        "tests/test_restoration_operations.py::test_typed_pointer_query_uses_revision_bound_cursor_and_rejects_ignored_filters"
+      ]
+    },
+    "regenerate": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_disk_set_state.py::test_regenerate_refreshes_all_owned_sources_without_annotations"
+      ],
+      "scope": "Disk owner regeneration; no per-edit regeneration requirement."
+    },
+    "review": {
+      "cases": [
+        "frozen_verification_overlap"
+      ],
+      "kind": "required_case",
+      "nodes": [
+        "tests/test_restoration_operations.py::test_review_requires_current_exact_verification_receipt"
+      ]
+    },
+    "review_batch": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restoration_review_batch.py::test_batch_matches_single_reviews_and_sequential_supersessions",
+        "tests/test_restoration_interfaces.py::test_cli_review_batch_forwards_ids_and_shared_proof"
+      ],
+      "scope": "Atomic shared proof/decision behavior and actual normal CLI transport."
+    },
+    "rollback": {
+      "cases": [
+        "durable_undo_reopen"
+      ],
+      "kind": "required_case"
+    },
+    "state": {
+      "cases": [
+        "saved_open_reopen"
+      ],
+      "kind": "required_case"
+    },
+    "verify": {
+      "cases": [
+        "independent_rebuild",
+        "frozen_verification_overlap"
+      ],
+      "kind": "required_case"
+    },
+    "verify_member": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_disk_set_state.py::test_member_verify_accepts_only_current_canonical_owner_receipts"
+      ],
+      "scope": "Owned-member verification proof. Current CLI absence is an explicit unsupported interaction, not coverage credit."
+    }
+  },
+  "schema": "restore-workflow-coverage-v1",
+  "scope": "Normal authoritative definition workflow. Named lower-level compatibility tests complement, and do not replace, the normal-entry representative scenarios. Outside-surface exclusions are only transient UI gestures. All other interactions remain required or explicitly unsupported.",
+  "scoped_commands": {
+    "range.data_block.element.remove": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_disasm_server.py::test_route_manual_action_catalog_execute_range_uses_explicit_applicable_subranges"
+      ],
+      "scope": "normal range command uses explicit applicable element subranges"
+    },
+    "range.data_block.element.represent": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_manual_action_catalog.py::test_range_data_block_element_represent_uses_applicable_subranges"
+      ],
+      "scope": "representation cannot fill inapplicable gaps"
+    },
+    "range.data_block.element.set": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_scoped_record_lists.py::test_scalar_grid_primitive_widths_round_trip"
+      ],
+      "scope": "scalar grid fields preserve primitive widths and exact native/vasm output"
+    },
+    "range.data_block.layout.create": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_record_text_presentation.py::test_record_ascii_payload_uses_existing_escaping_and_exact_media_gate"
+      ],
+      "scope": "owned record layout and text packaging plus exact media proof"
+    },
+    "range.data_block.record_list.declare": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_scoped_record_lists.py::test_shared_member_list_uses_owner_scope_and_rejects_outside_extent"
+      ],
+      "scope": "shared-member list owner/stride/extent validation"
+    },
+    "range.data_block.records.declare": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_record_runtime_scalar_names.py::test_scoped_record_roundtrip_preserves_root_interior_history_and_owner"
+      ],
+      "scope": "scoped record declaration, native source and owner/inverse"
+    },
+    "range.review_note.add": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_range_note_owns_the_selection_not_one_row"
+      ],
+      "scope": "range-note extent differs from a row note"
+    },
+    "range.seed.code": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.seed.data.audio_table": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.seed.data.bitmap": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.seed.data.byte": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.seed.data.copper_list": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.seed.data.length_prefixed_string": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.seed.data.long": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.seed.data.lookup_table": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.seed.data.named": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.seed.data.named_string": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.seed.data.opaque_data": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.seed.data.palette": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.seed.data.pointer_table": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.seed.data.raw": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.seed.data.scalar_table": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.seed.data.sound_sample": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.seed.data.sprite": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.seed.data.string": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.seed.data.string_control_stream": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.seed.data.word": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "range.semantic.helpers": {
+      "kind": "outside_surface",
+      "reason": "Disabled discovery placeholder, not an executable command. It must stay disabled until it has a real contract; it earns no replacement coverage.",
+      "requires_disabled": true
+    },
+    "review_note.add": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_disasm_server.py::test_command_manual_action_execute_appends_review_note_action"
+      ],
+      "scope": "normal row-note mutation"
+    },
+    "review_note.clear": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_disasm_server.py::test_command_manual_action_execute_edits_and_clears_review_note"
+      ],
+      "scope": "normal note edit/clear mutation"
+    },
+    "review_note.edit": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_disasm_server.py::test_command_manual_action_execute_edits_and_clears_review_note"
+      ],
+      "scope": "normal note edit/clear mutation"
+    },
+    "row.seed.code": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "row.seed.data.audio_table": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "row.seed.data.bitmap": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "row.seed.data.byte": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "row.seed.data.copper_list": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "row.seed.data.length_prefixed_string": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "row.seed.data.long": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "row.seed.data.lookup_table": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "row.seed.data.named": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "row.seed.data.named_string": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "row.seed.data.opaque_data": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "row.seed.data.palette": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "row.seed.data.pointer_table": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "row.seed.data.raw": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "row.seed.data.scalar_table": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "row.seed.data.sound_sample": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "row.seed.data.sprite": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "row.seed.data.string": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "row.seed.data.string_control_stream": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    },
+    "row.seed.data.word": {
+      "kind": "existing_test",
+      "nodes": [
+        "tests/test_restore_workflow_catalog_roles.py::test_role_alias_preserves_catalog_defaults_and_exact_source_extent",
+        "tests/test_restore_workflow_catalog_roles.py::test_range_translation_does_not_fill_an_inapplicable_gap"
+      ],
+      "scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases."
+    }
+  }
+}

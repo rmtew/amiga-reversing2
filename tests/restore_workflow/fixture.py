@@ -8,6 +8,7 @@ import contextlib
 import json
 import multiprocessing
 import shutil
+import sys
 import tempfile
 import threading
 from http.server import ThreadingHTTPServer
@@ -59,7 +60,7 @@ def real_server():
 
 def _serve_fresh(connection):
     # Spawn, not fork: no resident native artifacts or parent's disposable indexes.
-    calls = {'whole_member_builds': 0}
+    calls = {'whole_member_builds': 0, 'checkpoint_discovery': 0, 'history_replay_passes': 0, 'decision_history_reads': 0}
     original = server.build_project_listing_artifact_profile
 
     def counted(*args, **kwargs):
@@ -67,6 +68,30 @@ def _serve_fresh(connection):
         return original(*args, **kwargs)
 
     server.build_project_listing_artifact_profile = counted
+    from amiga_reversing.tools import definition_checkpoint
+    real_discovery = definition_checkpoint.open_artifact
+
+    def discovery(*args, **kwargs):
+        calls['checkpoint_discovery'] += 1
+        return real_discovery(*args, **kwargs)
+
+    definition_checkpoint.open_artifact = discovery
+    from amiga_reversing.disasm import decision_journal, manual_actions
+
+    def instrument_aliases(original, key):
+        def measured(*args, **kwargs):
+            calls[key] += 1
+            return original(*args, **kwargs)
+        # Include already-imported aliases; later imports receive the wrapped
+        # module function. Do not replace results or stub native artifacts.
+        for module in tuple(sys.modules.values()):
+            if getattr(module, '__name__', '').startswith('amiga_reversing.'):
+                for name, value in tuple(vars(module).items()):
+                    if value is original:
+                        setattr(module, name, measured)
+
+    instrument_aliases(manual_actions._project_actions, 'history_replay_passes')
+    instrument_aliases(decision_journal.read_decision_journal, 'decision_history_reads')
     with real_server() as origin:
         connection.send(origin)
         connection.recv()
