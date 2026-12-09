@@ -664,6 +664,13 @@ def prepare_program(dll, document):
     return result, keep
 
 
+def memory_region_source_identity(document):
+    """Optional native report depends on accepted references, not just declarations."""
+    from amiga_reversing.tools import definition_checkpoint as dc
+    return dc.sha(dc.canonical({key:document[key] for key in (
+        'definitions','source_globals','source_selections')}))
+
+
 def capture_source_definitions(document, artifact, captured):
     """One-time admission capture, while the original analyser owner is live.
 
@@ -690,12 +697,17 @@ def capture_source_definitions(document, artifact, captured):
         function.restype = C.c_int
         document[field] = json.loads(artifact._text_from_artifact_call(function))
     document["source_selections"] = captured["source_selections"]
-    if 'source_dependencies' in captured:
+    if 'source_dependencies' in captured or document['policy'].get('memory_regions'):
         document['source_dependencies'] = {
             'schema': 'restore-source-dependencies-v1', 'input': document['input'],
             'backend_sha256': document['backend_sha256'],
             'policy_sha256': dc.sha(dc.canonical({k: v for k, v in document['policy'].items() if k != 'entry_comments'})),
-            'rows': captured['source_dependencies']}
+            'rows': captured.get('source_dependencies',[])}
+        if document['policy'].get('memory_regions'):
+            # Disposable native diagnostics over the exact accepted source plan.
+            # Not portable authority, runtime evidence or relocation admission.
+            document['source_dependencies']['memory_regions'] = artifact.memory_regions_payload()
+            document['source_dependencies']['memory_region_source_sha256'] = memory_region_source_identity(document)
     document["source_definition_admission_sha256"] = dc.sha(
         dc.canonical(
             {

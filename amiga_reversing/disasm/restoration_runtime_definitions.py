@@ -16,7 +16,7 @@ FAMILIES = {
     'runtime_observation_view': ('runtime_observation_views', 'runtime_observation_view', 'execution_view_id'),
     'runtime_data_range': ('runtime_data_ranges', 'runtime_data_range', 'runtime_data_range_id'),
 }
-COMMANDS = frozenset('target.'+stem+'.'+op for stem,ops in (
+COMMANDS = frozenset({'target.memory_region.add','target.memory_region.update'}) | frozenset('target.'+stem+'.'+op for stem,ops in (
     ('execution_view',('add','edit','remove')),
     ('runtime_observation_view',('add','remove')),
     ('runtime_data_range',('add','remove'))) for op in ops)
@@ -36,6 +36,8 @@ def control_views(policy):
 
 
 def reduce(directory, policy, command, parameters, *, source, identity, size):
+    if command.startswith('target.memory_region.'):
+        return _region(policy,command,parameters)
     stem, operation = command.split('.')[1:]
     family, payload_name, id_key = FAMILIES[stem]
     args = dict(parameters)
@@ -138,3 +140,21 @@ def check_scope(policy,size):
         if row['runtime_data_range_id'] in ids or any(address < other['runtime_address']+other['size'] and other['runtime_address'] < address+width for other in ranges):
             raise ValueError('ambiguous overlapping typed runtime ranges')
         ids.add(row['runtime_data_range_id']);ranges.append(row)
+
+
+def _region(policy,command,parameters):
+    """Current declarations, not inferred RAM contents or a relocation permit."""
+    from amiga_reversing.disasm.memory_regions import validate_region
+    _,payload=target_catalog_manual_payload(command,parameters)
+    row=validate_region(payload['memory_region'])
+    rows=[validate_region(dict(r)) for r in policy.get('memory_regions',[])]
+    matches=[i for i,r in enumerate(rows) if r['region_id']==row['region_id']]
+    if len(matches)>1:raise ValueError('ambiguous current memory region identity')
+    if command.endswith('.add'):
+        if matches:raise ValueError('memory region exists; choose explicit update')
+        if len(rows)>=32:raise ValueError('memory region native capacity exceeded')
+        rows.append(row)
+    else:
+        if not matches:raise ValueError('memory region update requires existing identity')
+        rows[matches[0]]=row
+    return {'memory_regions':rows},payload

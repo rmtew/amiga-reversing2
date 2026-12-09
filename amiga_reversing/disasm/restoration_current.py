@@ -697,6 +697,41 @@ def _definitions(current, body):
     return {**_revision(current),'available':True,'path':path,'items':values}
 
 
+def _memory_regions(current,body):
+    """Read the exact saved native reference report, never reconstruct on browse."""
+    from amiga_reversing.tools import definition_checkpoint as dc
+    from amiga_reversing.disasm.restoration import _envelope,_page,_pagination
+    if set(body)-{'operation','kind','expected_revision','limit','cursor','offset'}:
+        raise ValueError('memory regions support only revision-pinned pagination')
+    filters={'kind':'memory_regions'}
+    offset,limit=_pagination(body,current.revision,filters)
+    policy={g['path'][1]:current.value(name) for name,g in current.manifest['groups'].items()
+            if g['path'][0]=='policy' and g['path'][1]!='entry_comments'}
+    items=[]
+    if policy.get('memory_regions'):
+        group=current.manifest['groups'].get('source_dependencies')
+        report=(current._chunk('source_dependencies',group['object']) if group and 'source_dependency_rows' in current.manifest['groups']
+                else current.value('source_dependencies') if group else {})
+        if (report.get('schema')!='restore-source-dependencies-v1' or
+                report.get('input')!=current.manifest['header']['input'] or
+                report.get('backend_sha256')!=current.manifest['header']['backend_sha256'] or
+                report.get('policy_sha256')!=dc.sha(dc.canonical(policy)) or
+                'memory_regions' not in report or
+                any(name in current.manifest['groups'] for name in ('source_record_views','source_routine_inputs','source_expression_ownership'))):
+            raise ValueError('analysis_not_ready: native memory-region references do not cover this revision')
+        from amiga_reversing.tools.source_definition_records import memory_region_source_identity
+        subject={key:({g['path'][1]:current.value(name) for name,g in current.manifest['groups'].items()
+                        if g['path'][0]==key} if key in ('definitions','source_globals') else current.value(key))
+                 for key in ('definitions','source_globals','source_selections')}
+        if report.get('memory_region_source_sha256')!=memory_region_source_identity(subject):
+            raise ValueError('analysis_not_ready: accepted source references changed after region analysis')
+        items=report['memory_regions']['items']
+    return _envelope(_page(items,offset,limit,'accepted native memory-region references',[
+        'Region declarations are authored assumptions, not runtime observations.',
+        'Reference closure excludes unclassified bytes, future callbacks and unmodeled IRQ/alias lifetimes.',
+        'A declaration or absent reference does not prove initialization, free memory or safe relocation.']),_revision(current),filters)
+
+
 def _observed_inputs(current, body):
     """Read recorded converged inputs, never infer an unknown from omission."""
     from amiga_reversing.tools import definition_checkpoint as dc
@@ -869,6 +904,8 @@ def execute(directory, target_id, body, *, project_root):
         return _definitions(current,body)
     if operation == 'query' and body.get('kind') == 'references':
         return _references(current, body)
+    if operation == 'query' and body.get('kind') == 'memory_regions':
+        return _memory_regions(current, body)
     if operation == 'query' and body.get('kind') == 'instruction_inputs':
         return _observed_inputs(current, body)
     if operation == 'query' and body.get('kind') == 'instructions':

@@ -1944,6 +1944,32 @@ The adapter uses the official `mcp>=2.3,<3` Python SDK, structured tool results 
 stdio lifecycle: [SDK documentation](https://py.sdk.modelcontextprotocol.io/) and
 [transport documentation](https://py.sdk.modelcontextprotocol.io/run/).
 
+## Current-definition memory-region references (review branch)
+
+Normal `target.memory_region.add` and `target.memory_region.update` use the
+shared region validator and atomic current-definition writer. Exact inverse
+withdraws the declaration and its report. Raw and disk routes select the same
+canonical owner; linked views share that owner, while same-address overlays do
+not. Region size, address, alignment, lifetime and DMA policy are authored
+assumptions, not observed RAM contents or proof of allocation/relocation safety.
+
+`query {"kind":"memory_regions"}` reads a disposable native reference report
+captured during admission or semantic reconciliation, with ordinary immutable
+revision pagination. It does not construct an analyser on browse. Reports bind
+the original input, backend, non-comment policy and accepted source definitions;
+changed or missing bindings return `analysis_not_ready`, never an empty proof.
+Unrelated comments preserve the report, but their new revision invalidates old
+pagination cursors. Complete semantic-source fingerprint checks and whole-owner
+native reconciliation remain visible costs; this route is not a bounded Main
+performance qualification. Native reports preserve overlap, pointer-path,
+stack/liveness and unresolved obligations rather than asserting global closure.
+
+Indexed hardware inputs remain unqualified on this replacement route: the
+existing converged-input recorder retains typed address-register facts, not the
+solver's distinct relative-hardware/finite-word domain. Returning an authored
+seed as if it were a converged native result would not satisfy the contract.
+No new hardware input lane or runtime evidence is implied here.
+
 ## Runtime memory regions and derived artifacts
 
 [Proposal 046](proposals/046-canonical-memory-layouts.md) describes the proposed

@@ -295,6 +295,8 @@ def execute(directory,target_id,body,*,project_root):
     elif operation=='review':result=_review(project,current,owner,selected,target_id)
     elif operation=='query' and body.get('kind')=='definitions':
         result=normal._definitions(current,{k:v for k,v in selected.items() if k not in {'member_id','media_paths'}})
+    elif operation=='query' and body.get('kind')=='memory_regions':
+        result=normal._memory_regions(current,{k:v for k,v in selected.items() if k not in {'member_id','media_paths'}})
     elif operation=='query' and body.get('kind')=='references':
         # These fields have already selected/authenticated the project owner.
         # Preserve the normal reader's strict filter contract for everything

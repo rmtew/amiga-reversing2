@@ -11,6 +11,7 @@ from typing import TypeGuard, cast
 from .amiga_metadata import ResidentAutoinitMetadata
 from .binary_source import BinarySourceKind
 from .pointer_domains import validate_pointer_domain, validate_runtime_address_symbol
+from .memory_regions import validate_region
 
 TARGET_METADATA_FILE_NAME = "target_metadata.json"
 TARGET_SEEDED_METADATA_FILE_NAME = "target_seeded_metadata.json"
@@ -2112,6 +2113,7 @@ class TargetMetadata:
     execution_views: tuple[ExecutionViewMetadata, ...] = ()
     runtime_observation_views: tuple[dict[str, object], ...] = ()
     runtime_data_ranges: tuple[dict[str, object], ...] = ()
+    memory_regions: tuple[dict[str, object], ...] = ()
     suppressed_seeded_items: tuple[SuppressedSeededItemMetadata, ...] = ()
     source_output_policy: SourceOutputPolicyMetadata = SourceOutputPolicyMetadata()
 
@@ -2231,6 +2233,7 @@ class TargetMetadata:
             ),
             runtime_observation_views=tuple(dict(_json_object(row)) for row in _json_list(payload.get("runtime_observation_views", []))),
             runtime_data_ranges=tuple(dict(_json_object(row)) for row in _json_list(payload.get("runtime_data_ranges", []))),
+            memory_regions=tuple(validate_region(dict(_json_object(row))) for row in _json_list(payload.get("memory_regions", []))),
             suppressed_seeded_items=tuple(
                 SuppressedSeededItemMetadata.from_dict(_json_object(item_payload))
                 for item_payload in _json_list(suppressed_seeded_items)
@@ -2430,7 +2433,7 @@ def target_metadata_json_payload(metadata: TargetMetadata, *, selected_fields=No
         # unrelated definitions merely to serialize one changed component.
         payload = {name: asdict(_MetadataFieldValue(getattr(metadata, name)))['value']
                    for name in sorted(set(selected_fields))}
-    for optional in ("runtime_observation_views", "runtime_data_ranges"):
+    for optional in ("runtime_observation_views", "runtime_data_ranges", "memory_regions"):
         if not payload.get(optional):
             payload.pop(optional, None)
     for view in payload.get("execution_views", ()):
@@ -3050,6 +3053,7 @@ def merge_target_metadata(manual: TargetMetadata, seeded: TargetMetadata) -> Tar
         ),
         runtime_observation_views=manual.runtime_observation_views or seeded.runtime_observation_views,
         runtime_data_ranges=manual.runtime_data_ranges or seeded.runtime_data_ranges,
+        memory_regions=manual.memory_regions or seeded.memory_regions,
         suppressed_seeded_items=manual.suppressed_seeded_items,
     )
 
