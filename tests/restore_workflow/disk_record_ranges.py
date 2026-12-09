@@ -1,5 +1,5 @@
 """Disk scope is witnessed independently of the shared raw range behavior."""
-import copy
+import hashlib
 import json
 import shutil
 import tempfile
@@ -24,8 +24,10 @@ def disk_record_ranges(parent):
     with tempfile.TemporaryDirectory() as folder:
         destination=Path(tempfile.mkdtemp(prefix='restore_disk_ranges_',dir=ROOT/'targets'));destination.rmdir()
         raw,_=c_backend.assemble_platform_source_text_with_c_backend('amiga-raw',ASM,project_root=ROOT)
+        overlay_text=ASM.replace('1,2,3,4,5,6,7','101,102,103,104,105,106,107').replace('8,9','108,109')
+        overlay,_=c_backend.assemble_platform_source_text_with_c_backend('amiga-raw',overlay_text,project_root=ROOT)
         _,target,paths,manifest=fixture(Path(folder),project_root=ROOT,target_name=destination.name,
-            main_data=raw,main_text=ASM,return_offset=14)
+            main_data=raw,main_text=ASM,return_offset=14,overlay_data=overlay,overlay_text=overlay_text)
         try:
             view=next(m for m in manifest['members'] if m['id']=='return_view')
             view.update(kind='data',size=14,sha256=digest(raw[14:28]))
@@ -36,13 +38,25 @@ def disk_record_ranges(parent):
             c=type(parent)(parent.origin,{'target':target.name,'root':target});c.requests=parent.requests
             c.call('state',migrate_current_definitions=True,media_paths=paths);base=c.ready()['revision']
             baseline=c.call('export',revision=base)['package'];files=validate_source_package(baseline)
+            adjacent=None
             def main_text():
                 package=c.call('export',revision=c.ready()['revision'])['package']
                 current=validate_source_package(package)
                 check(current['overlay.s']==files['overlay.s'] and current['palette.s']==files['palette.s'],'disk range mutated independent owner source')
+                if adjacent is not None:
+                    check(next(o for o in definitions() if o['layout_id']=='adjacent')==adjacent,'range edit changed adjacent Main owner')
                 return current['main.s'].decode()
             def definitions(member='main'):
                 return c.call('query',member_id=member,kind='definitions',path='policy/data_block_layouts')['items']
+            def reopened():
+                revision=c.ready()['revision'];expected=c.call('export',revision=revision)['package']
+                layouts=definitions()
+                with fresh_server() as (origin,work):
+                    fresh=type(c)(origin,c.fixture)
+                    check(fresh.call('export',revision=revision)['package']==expected,'disk range source differs after fresh reopen')
+                    check(fresh.call('query',member_id='return_view',kind='definitions',path='policy/data_block_layouts')['items']==layouts,'linked owner definitions differ after reopen')
+                    check(fresh.call('query',member_id='overlay',kind='definitions',path='policy/data_block_layouts')['items']==[],'overlay changed after reopen')
+                check(not any(work.values()),'disk range reopen replayed or rediscovered code')
             def inverse(action):
                 return c.call('rollback',member_id='return_view',expected_revision=c.ready()['revision'],action_id=action['action_id'])
             def change(command,params):
@@ -53,6 +67,8 @@ def disk_record_ranges(parent):
             check((owner['source_start'],owner['source_end'])==(14,28),'linked extent was not canonicalized exactly once')
             check(definitions('return_view')==definitions() and not definitions('overlay'),'linked state split or overlay received Main owner')
             owner_id=owner['layout_id']
+            def owned():return next(o for o in definitions() if o['layout_id']==owner_id)
+            reopened()
             # Range contexts are canonical, but admission remains constrained to
             # the selected linked view and exact immutable owner revision.
             def catalog_reject(member,locators):
@@ -63,11 +79,27 @@ def disk_record_ranges(parent):
                 else:raise AssertionError('wrong/stale/out-of-view disk catalog accepted')
             row=c.call('inspect',member_id='return_view',source_offset=0,row_kind='data')
             catalog_reject('overlay',[row['locator']])
+            _,overlay_catalog=selection(c,14,28,member='overlay')
+            check(any(a['command_id']=='range.data_block.layout.create' and a.get('enabled') for a in overlay_catalog['commands']),'independent overlay positive catalog control failed')
             outside=c.call('inspect',member_id='main',source_offset=28,row_kind='data')
             catalog_reject('return_view',[outside['locator']])
+            outside_label=c.call('inspect',member_id='main',source_offset=28,row_kind='label')
+            catalog_reject('return_view',[outside_label['locator']])
+            escaped=request(c,28,32,'range.data_block.layout.create',{'name':'escape'},member='main')
+            before_escape=c.ready()['revision']
+            try:c.complete(c.call('interpret',**{**escaped,'member_id':'return_view'}),member_id='return_view')
+            except OperationRefusal:pass
+            else:raise AssertionError('direct range save escaped selected linked extent')
+            check(c.ready()['revision']==before_escape,'out-of-view save changed project')
             try:c.call('interpret',**{**args,'member_id':'overlay','expected_revision':c.ready()['revision']})
             except OperationRefusal:pass
             else:raise AssertionError('Main range context redirected to overlay')
+            neighbour=c.call('inspect',member_id='main',source_offset=28,row_kind='data')
+            neighbour_save=c.complete(c.call('interpret',member_id='main',expected_revision=neighbour['revision'],
+                command_id='target.data_block.layout.create',context=neighbour['target_context'],parameters={
+                    'layout_id':'adjacent','hunk':0,'source_start':28,'source_end':32,'name':'adjacentWords','default_unit':'word'},
+                evidence={'reason':'Independent adjacent Main owner.','evidence_refs':[neighbour['locator']['row_key']]}),member_id='main')
+            adjacent=next(o for o in definitions() if o['layout_id']=='adjacent')
             # Ordinary target setup uses the same canonical owner reducer.
             selected=c.call('inspect',member_id='return_view',source_offset=0,row_kind='data')
             array=c.complete(c.call('interpret',member_id='return_view',expected_revision=selected['revision'],
@@ -78,25 +110,60 @@ def disk_record_ranges(parent):
             primitive=main_text()
             represented,_=change('range.data_block.element.represent',{'representation':'binary'})
             check('dc.b %00000000,%00000001' in main_text(),'disk representation absent from native source')
+            reopened()
             inverse(represented['action']);check(main_text()==primitive,'disk representation inverse differs')
             removed,_=change('range.data_block.element.remove',{})
-            check(not definitions()[0]['elements'],'disk element removal did not persist')
+            check(not owned()['elements'],'disk element removal did not persist')
+            main_text();reopened()
             inverse(removed['action']);check(main_text()==primitive,'disk element inverse differs')
             records,_=change('range.data_block.records.declare',dict(record_type='WordRow',record_size=2,record_count=7,record_stride=2,fields=FIELDS,field_presentation=True))
             check('WordRow_value' in main_text(),'disk record declaration absent from source')
+            reopened()
             inverse(records['action']);check(main_text()==primitive,'disk record inverse differs')
             listed,_=change('range.data_block.record_list.declare',{'record_types':TYPES,'runs':RUNS})
             text=main_text();check('Pair_y(a0)' in text and 'Triple_b' in text,'disk list lost dependent native operand/fields')
-            check([(e['offset'],e['width']) for e in definitions()[0]['elements']]==[(0,4),(4,6),(10,4)],'disk partition differs')
-            with fresh_server() as (origin,_):
-                fresh=type(c)(origin,c.fixture)
-                check(fresh.call('export',revision=c.ready()['revision'])['package']==c.call('export',revision=c.ready()['revision'])['package'],'disk range source differs after fresh reopen')
-                check(fresh.call('query',member_id='overlay',kind='definitions',path='policy/data_block_layouts')['items']==[],'overlay changed after reopen')
+            check([(e['offset'],e['width']) for e in owned()['elements']]==[(0,4),(4,6),(10,4)],'disk partition differs')
+            reopened()
             proof=c.call('verify',expected_revision=c.ready()['revision'])
-            check(proof['exact'] and proof['media_exact'] and proof['all_placement_coverage'],'frozen record disk rebuild is not exact')
-            for action in (listed['action'],array['action'],created['action']):inverse(action)
+            check(proof['exact'] and proof['coverage']['complete'],'frozen record disk rebuild is not exact')
+            check({k:v['sha256'] for k,v in proof['media'].items()}==
+                  {k:hashlib.sha256(Path(v).read_bytes()).hexdigest() for k,v in paths.items()},'rebuilt media differs, including opaque tail')
+            check(all(m['native_exact'] and m['vasm_exact'] for m in proof['members'].values()
+                      if m['kind']=='independent_assembly'),'frozen owners did not assemble independently')
+            for action in (listed['action'],array['action'],neighbour_save['action'],created['action']):inverse(action)
             check(c.ready()['revision']==base and c.call('export',revision=base)['package']==baseline,'disk range inverse did not restore exact project/source')
+            # Labels are zero-width source points, not empty data ranges.
+            # The shared bound must preserve this existing scoped operation.
+            adjacent=None
+            label=c.call('inspect',member_id='return_view',source_offset=0,row_kind='label')
+            client=RestorationClient(c.origin);client.call(target.name,'state')
+            label_catalog=client._request('/api/projects/'+target.name+'/commands?'+urlencode({
+                'member_id':'return_view','context':'row','locator':json.dumps(label['locator'])}))['data']
+            rename=next(a for a in label_catalog['commands'] if a['command_id']=='label.rename')
+            check(rename.get('enabled'),'bounded label point catalog disabled')
+            renamed=c.complete(c.call('interpret',member_id='return_view',expected_revision=label['revision'],
+                command_id='label.rename',context=rename['target_context'],parameters={'name':'disk_values_renamed'},
+                evidence={'reason':'Retain admitted zero-width label point semantics.','evidence_refs':[label['locator']['row_key']]}),member_id='return_view')
+            check('disk_values_renamed' in main_text(),'point-scoped label rename lost native source effect')
+            inverse(renamed['action'])
+            check(c.ready()['revision']==base and c.call('export',revision=base)['package']==baseline,'point label inverse differs')
+            # One lightweight route check covers the genuinely different
+            # data-only canonical owner; the five effects above are shared.
+            palette_args=request(c,0,4,'range.data_block.layout.create',{'name':'paletteRows','default_unit':'byte'},member='palette')
+            palette_save=c.complete(c.call('interpret',**palette_args),member_id='palette')
+            palette_owner=definitions('palette')[0]
+            check((palette_owner['source_start'],palette_owner['source_end'])==(0,4) and not definitions(),'data-only range selected another canonical owner')
+            with fresh_server() as (origin,work):
+                fresh=type(c)(origin,c.fixture)
+                check(fresh.call('query',member_id='palette',kind='definitions',path='policy/data_block_layouts')['items']==[palette_owner],'data-only range owner lost on reopen')
+            check(not any(work.values()),'data-only catalog reopen replayed or discovered')
+            c.call('rollback',member_id='palette',expected_revision=c.ready()['revision'],action_id=palette_save['action']['action_id'])
+            check(c.ready()['revision']==base and c.call('export',revision=base)['package']==baseline,'data-only range inverse differs')
             return dict(canonical_extent=True,all_five_routes=True,wrong_stale_and_view_refused=True,
-                overlay_preserved=True,fresh_reopen=True,exact_inverse=True,media_exact=True,
+                overlay_preserved=True,fresh_reopen=True,exact_inverse=True,media_exact=True,data_only_route=True,label_point_preserved=True,
+                frozen_proof={'subject_revision':proof['subject_revision'],'source_package_sha256':proof['source_package_sha256'],
+                    'coverage_complete':proof['coverage']['complete'],
+                    'media_sha256':{k:v['sha256'] for k,v in proof['media'].items()},
+                    'members':{k:{f:v.get(f) for f in ('kind','native_exact','vasm_exact','sha256')} for k,v in proof['members'].items()}},
                 scope='Public synthetic disk only; normal disk range catalog and canonical owner reducer, not raw-route credit or game qualification.')
         finally:shutil.rmtree(target,ignore_errors=True)

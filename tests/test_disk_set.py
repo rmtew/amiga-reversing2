@@ -25,7 +25,7 @@ from tests.test_import_adf import _ffs_adf_with_single_file
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, target_name="amiga_disk_fixture", context_overrides=None, extra_owners=0, return_offset=2, main_metadata=None, image_size=None):
+def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, target_name="amiga_disk_fixture", context_overrides=None, extra_owners=0, return_offset=2, main_metadata=None, image_size=None, overlay_data=None, overlay_text=None):
     project = Path(project_root) if project_root is not None else tmp_path / "project"
     target = project / "targets" / target_name
     target.mkdir(parents=True)
@@ -41,6 +41,10 @@ def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, targ
         "return_view": bytes.fromhex("4e75"),
         "palette": bytes.fromhex("01020304"),
     }
+    if overlay_data is not None:
+        payloads['overlay'] = overlay_data
+    if overlay_text is not None:
+        texts['overlay'] = overlay_text
     if main_data is not None:
         payloads["main"] = main_data
     if main_text is not None:
@@ -94,7 +98,7 @@ def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, targ
     dos = _ffs_adf_with_single_file(payloads["main"])
     ndos = bytearray(len(dos))
     ndos[:4] = b"NDOS"
-    ndos[256:260] = payloads["overlay"]
+    ndos[256:256+len(payloads["overlay"])] = payloads["overlay"]
     ndos[512:516] = payloads["palette"]
     for n in range(extra_owners):
         ndos[1024+4*n:1028+4*n]=payloads[f'extra_{n}']

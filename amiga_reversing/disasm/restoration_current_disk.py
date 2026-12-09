@@ -272,6 +272,27 @@ def _review(project,current,owner,body,target_id):
     return {'decision':receipt,'source_definitions_changed':False}
 
 
+def catalog(directory,target_id,parameters,*,project_root):
+    """Use the normal source catalog on one authenticated canonical owner.
+
+    Inspect locators already name canonical source coordinates. Never rebase
+    them twice or let a linked view select bytes outside its declared extent.
+    """
+    LOADED_SOURCE.require_current()
+    from amiga_reversing.disasm import restoration_current as normal
+    if set(parameters)-{'context','locator','locators','member_id'}:
+        raise ValueError('unsupported current disk catalog parameters')
+    if parameters.get('context') not in {'row','range'}:
+        raise ValueError('current disk source catalog requires row or range context')
+    project,values,_=_open(directory,parameters,project_root)
+    current,member,owner,bias=_selected(project,values,parameters)
+    result=normal._catalog(current,target_id+':'+owner,parameters,
+        source_bounds=(bias,bias+project.plan.members[member]['size']))
+    project.validate_inputs()
+    return {**result,**_envelope(project),'member_id':member,'canonical_owner':owner,
+            'owner_revision':current.revision,'view_source_bias':bias}
+
+
 def execute(directory,target_id,body,*,project_root):
     LOADED_SOURCE.require_current()
     from amiga_reversing.disasm import restoration_current as normal
@@ -311,6 +332,13 @@ def execute(directory,target_id,body,*,project_root):
                 'owner_revision':new.revision,'base_owner_revision':old.revision}
     current,member,owner,bias=_selected(project,values,body)
     selected=_body(body,bias,project.plan.members[member]['size'])
+    if operation in {'interpret','interpret_batch'}:
+        entries=selected.get('entries') if operation=='interpret_batch' else [selected]
+        if not isinstance(entries,list) or any(not isinstance(e,dict) for e in entries):
+            raise ValueError('disk semantic edit requires owner-scoped entries')
+        for entry in entries:
+            normal._check_source_context_bounds(entry.get('context'),
+                (bias,bias+project.plan.members[member]['size']))
     if 'expected_revision' in selected:selected['expected_revision']=current.revision
     scoped=target_id+':'+owner
     target_context={'kind':'target','canonical_owner':owner,'owner_revision':current.revision}

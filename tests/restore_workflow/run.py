@@ -312,7 +312,7 @@ def replacement_checklist(result, coverage):
             'entries': entries,
             'counts': {status: sum(e['status'] == status for e in entries) for status in
                 ('proven_on_replacement', 'not_yet_proven', 'retired', 'out_of_scope')},
-            'shared_owner_routing': {'case':'disk_set_replacement','data_owner_case':'disk_data_owner',
+            'shared_owner_routing': {'case':'disk_set_replacement','data_owner_case':'disk_data_owner','range_catalog_case':'disk_record_ranges',
                 'rule':'Common reducer behavior is shared, not duplicated per raw/disk command. Linked, overlay, data-only and member-input differences retain real normal-route tests.'},
             'experimental_clients': [{'id': name, 'status': 'not_yet_proven',
                 'reason': 'Existing alternate draft client is not replacement proof; migration/retirement remains a release gate.'}

@@ -571,12 +571,36 @@ def catalog(directory, target_id, parameters, *, project_root):
     LOADED_SOURCE.require_current()
     from amiga_reversing.disasm import restoration_current_disk as disk
     if disk.is_current(directory):
-        raise ValueError('current disk catalog member scoping not yet implemented; inspect supplies exact row commands')
-    from amiga_reversing.disasm.manual_action_catalog import (
-        listing_range_action_catalog,
-        target_action_catalog,
-    )
+        return disk.catalog(directory,target_id,parameters,project_root=project_root)
     current = open_current(directory, project_root=project_root)
+    return _catalog(current,target_id,parameters)
+
+
+def _check_source_locator_bounds(locator,bounds):
+    if not isinstance(locator,dict):
+        raise ValueError('invalid current-definition source locator')
+    start,end=locator.get('start_offset'),locator.get('end_offset')
+    if type(start) is not int or type(end) is not int:
+        raise ValueError('source selection outside selected disk view')
+    # An admitted label locates a byte; it does not own an empty data range.
+    point=locator.get('kind')=='label' and start==end
+    if not (bounds[0] <= start < bounds[1] and
+            (point or start < end <= bounds[1])):
+        raise ValueError('source selection outside selected disk view')
+
+
+def _check_source_context_bounds(context,bounds):
+    if not isinstance(context,dict) or context.get('kind') not in {'row','range'}:
+        return  # Target contexts have their separate canonical-owner admission.
+    locators=[context.get('locator')] if context['kind']=='row' else context.get('locators')
+    if not isinstance(locators,list) or not 1<=len(locators)<=512:
+        raise ValueError('bounded source selection requires exact locators')
+    for locator in locators:
+        _check_source_locator_bounds(locator,bounds)
+
+
+def _catalog(current,target_id,parameters,*,source_bounds=None):
+    from amiga_reversing.disasm.manual_action_catalog import listing_range_action_catalog,target_action_catalog
     kind = parameters.get('context')
     if kind == 'target':
         context, actions = {'kind': 'target'}, target_action_catalog()
@@ -588,6 +612,8 @@ def catalog(directory, target_id, parameters, *, project_root):
         for ordinal, locator in enumerate(locators):
             if not isinstance(locator, dict):
                 raise ValueError('invalid current-definition locator')
+            if source_bounds is not None:
+                _check_source_locator_bounds(locator,source_bounds)
             row, expected, _ = _row(current, target_id, {'source_offset': locator.get('start_offset'), 'row_kind': locator.get('kind')})
             if locator != expected:
                 raise ValueError('stale_locator: reload the current revision')
