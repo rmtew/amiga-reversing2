@@ -19,6 +19,7 @@ def scoped_elements(session):
     bound=source(session)
     target=next(c for c in target_action_catalog() if c['action_id']=='target.data_block.element.set')
     client=RestorationClient(session.origin)
+    client.call(session.fixture['target'], 'state')  # Negotiate the normal HTTP contract before catalog GET.
     routes=[]
     for selection in ('row','range'):
         first=session.call('inspect',source_offset=28,row_kind='data')

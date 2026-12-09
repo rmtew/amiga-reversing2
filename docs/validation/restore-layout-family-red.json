@@ -1,0 +1,9 @@
+{
+  "schema": "restore-normal-layout-family-red-v1",
+  "baseline_revision": "2dcb2ec051414f08de2ffb24848769693ce641df",
+  "command": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --case retained_layout_metadata --case retained_element_reference --case retained_scoped_routes --receipt /tmp/layout-family-red.json",
+  "correctness": {"retained_layout_metadata": "unimplemented target.data_block.layout.describe", "retained_element_reference": "unimplemented target.data_block.element.interpret_ref", "retained_scoped_routes": "no enabled row route to shared element reducer"},
+  "assertions_or_budgets_changed": false,
+  "fixture_correction": {"file": "tests/restore_workflow/routing.py", "reason": "The direct range-catalog GET used a fresh transport without its required HTTP contract handshake. Call normal state first. Existing scoped retraction, stale locator and exact inverse assertions remain unchanged.", "observed_after_row_route_implementation": "Server/client version mismatch; hard refresh required (client=missing, server=2)", "limit": "The original red assertions run before this latent range-fixture defect; no implementation credit is assigned to the handshake correction."},
+  "scope": "Public synthetic raw source only; not disk-set or real-media qualification. Other frozen cases were not run in this focused baseline."
+}
