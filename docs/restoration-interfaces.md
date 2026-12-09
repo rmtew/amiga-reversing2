@@ -116,6 +116,26 @@ reconciliation still visits the accepted CFG, so fixture timings are not a
 Main-scale incremental-analysis qualification. Ordinary lexical saves and
 frozen exports do not use this control path.
 
+The next disk-set boundary now has a library-only input definition:
+`DiskSet.input_definitions()` and `DiskSet.from_input_definitions(...)` reuse
+the existing member/link/coordinate validation and codec registry. The first
+qualified scope is `byte_ranges`. The flat JSON contains input identities,
+ownership, address contexts and codec recipes, with no source package,
+analysis policy, journals, original bytes or private input paths. It can reopen
+and recover original members in a fresh process after the entire legacy tree
+is removed. Linked views retain their canonical owner; an independent overlay
+at the same address remains independent, and opaque media bytes survive codec
+re-encoding. Original media is still required and freshly authenticated.
+
+This is input portability, not completed Restore admission or source proof.
+The normal disk-set replacement case remains red. Legacy analysis, regeneration
+and build refuse on an input-only plan instead of replaying old state. Next,
+current owner definitions need one atomic project revision across canonical
+owners, linked read-only views and data-only members; a single raw-owner HEAD
+cannot certify that compound frozen source or media result. Keep data-only
+members without an invented executable entry. No production route switches to
+the input-only API.
+
 This integration is **partial and review-only**. Data decisions withdrawing
 accepted instructions, pointer or
 composed record owners, narrower dependency propagation, disk-owner migration and

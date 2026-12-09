@@ -1,0 +1,40 @@
+{
+  "schema": "restore-disk-input-definitions-qualification-v1",
+  "created_utc": "2026-12-09T01:33:24.952652+00:00",
+  "parent": "fa2b995ec1214461eca4db2e2ad38c00692f5964",
+  "scope": "Review-only library input portability, synthetic byte_ranges media; not normal Restore disk admission, edited-source export or runtime qualification.",
+  "files": {
+    "amiga_reversing/disasm/disk_set.py": "0efaedd2c910dacf53ea7398f50e46014b65d7e4bb399c7f4b2a5cd49a24ae12",
+    "amiga_reversing/disasm/disk_codecs.py": "7893074b5c2e6e0b26c63888a845109d46883f9212f1d0153a57f3c441da9fee",
+    "tests/test_disk_input_definitions.py": "89939baa476779172069150b023ae00e0cfff7af56547f974c9647e1e2b1e4a0",
+    "tests/test_disk_set.py": "7ad755cde42a4844efcededc1f9d6d62bb1400a03ec649736d9a9e619c7a5565"
+  },
+  "test": {
+    "command": "AMIGA_C_BACKEND_DLL_ROOT=$REPO PYTHONPATH=. python -m pytest -q tests/test_disk_input_definitions.py tests/test_disk_set.py",
+    "tests": 41,
+    "failures": 0,
+    "errors": 0,
+    "pytest_seconds": 2.066,
+    "log_sha256": "37d1521540f126f3031c85b4ea83bb2947f9338b7869a3e0515fd0179d440b40",
+    "junit_sha256": "df260b1a535f2b43d194b33b8647a46bc93870f06a603fae7993a69b5b7a289b"
+  },
+  "controls": [
+    "Fresh interpreter opens flat input definitions plus authenticated originals after deleting legacy target tree.",
+    "Linked view resolves canonical owner+offset; independent same-address overlay stays independent.",
+    "Input-only reopen and recovery observe zero history replay, decision read, discovery or whole-member build counters.",
+    "Wrong same-size original, schema/tool mismatch, stale digest, mutated owner, malformed recipe, extra payload keys and ambiguous ownership refuse.",
+    "No legacy analysis, source-package or build fallback from input-only plans.",
+    "Existing DiskSet compatibility tests rebuild both synthetic images from sources with native and vasm; opaque tail and direct/linked placement coverage checked.",
+    "New portable input test only re-encodes original extracted bytes; it does not claim a checkpoint source rebuild."
+  ],
+  "retries": [
+    {
+      "result": "Earlier legacy tests lacked explicit backend root in temporary project; corrected environment, no implementation exception."
+    },
+    {
+      "result": "Shared codec validator changed malformed-recipe error wording; adjusted refusal test regex, still refused."
+    }
+  ],
+  "ordinary_disk_replacement": "red: atomic compound current-definition owner manifest, data-only source admission and normal client integration remain unimplemented",
+  "latency": "No normal disk workflow speed qualification; 2-second suite time is test execution only."
+}
