@@ -114,8 +114,10 @@ def admit(directory, body, *, project_root, fault=None):
 def _open(directory, body, project_root, *, revision=None):
     project=ProjectDefinitions.open(_root(directory),directory,project_root,revision=revision)
     paths,location=_paths(directory,body,project_root)
-    values,_,_=project.plan.recover(paths)
-    project.validate_inputs=lambda: project.plan.recover(paths)
+    from amiga_reversing.disasm.authenticated_media import recover
+    proof=recover(project.plan,paths)
+    values=proof.values
+    project.validate_inputs=proof.check
     return project,values,paths
 
 
@@ -190,7 +192,7 @@ def export(directory,target_id,parameters,*,project_root):
     project,values,paths=_open(directory,{},project_root,revision=parameters.get('revision'))
     package=_render(project,values)
     files=validate_source_package(package)
-    project.plan.recover(paths)
+    project.validate_inputs()
     return {**_envelope(project),'source_text':files[package['manifest']['source']].decode(),
             'package':package,'filename':target_id+'-vasm.s','assembler_profile':'vasm',
             'semantic_analysis_runs':0,'scope':'whole_disk_set_source_package','non_verification':True}

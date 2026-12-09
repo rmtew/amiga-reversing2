@@ -363,6 +363,7 @@ def qualification_inputs():
     paths.add('tests/test_definition_control_reachability.py')
     paths.add('tests/test_restore_workflow_contract.py')
     paths.add('tests/test_restore_scope_measurements.py')
+    paths.add('tests/test_authenticated_media.py')
     paths.update({'tests/test_current_disk_definitions.py','tests/test_disk_set.py','tests/test_disk_input_definitions.py'})
     paths.update({CONTRACT.relative_to(ROOT).as_posix(), COVERAGE.relative_to(ROOT).as_posix(), RETAINED.relative_to(ROOT).as_posix()})
     paths.update({'docs/contracts/restore-workflow-v1.json', 'docs/contracts/restore-workflow-coverage-v1.json',

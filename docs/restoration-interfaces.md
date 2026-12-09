@@ -126,8 +126,18 @@ original payload, generated packages, private input locations or edit history.
 Each owner header also binds the exact input-plan revision; changed phase or
 placement definitions cannot reuse old accepted facts. Unprefixed runtime-absolute
 owners are the currently qualified address scope. Private media locations live
-separately and originals are authenticated on
-open/export and again before owner publication. Ordinary operations never
+separately. On Linux, the existing server process authenticates the complete
+originals once with watches installed before recovery. Subsequent reads and
+owner publication require uninterrupted kernel change-watch coverage plus
+file identity checks; timestamps alone cannot authorize reuse. Writes, path
+replacement, deletion, metadata changes, unknown/lost watches or queue overflow
+invalidate the proof. A held writer refuses rather than rehashing under its
+lock; the next read may authenticate afresh outside it. Restart always requires
+full authentication. Watch support is optional: unavailable platforms retain
+canonical full authentication on every access and publication. That portable
+fallback is safe but is not a bounded-work qualification. These private input bytes are disposable process state,
+not checkpoint authority or analysis results. Explicit independent full-media
+verification retains the canonical recovery/assembly/placement checks. Ordinary operations never
 reopen legacy metadata, journals or source packages.
 
 The normal disk contract exercises linked-view comment and semantic code-label
