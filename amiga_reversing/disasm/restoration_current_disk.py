@@ -253,28 +253,33 @@ def _verify_member(project,values,body,target_id,normal):
     return {**saved,**_envelope(project),'member_id':member,'frozen_revision':project.revision}
 
 
-def _review(project,current,owner,body,target_id):
-    from amiga_reversing.disasm import restoration_current as normal
-    from amiga_reversing.disasm import restoration_verification as verification
-    if body.get('decision')!='accept' or not str(body.get('reason','')).strip():raise ValueError('exact disk review requires an acceptance reason')
-    proof=verification.load_receipt(target_id,body.get('verification_id'),project_root=project.project_root)
-    if (proof.get('kind')!='current_definition_disk_build' or not proof.get('exact')
-            or proof.get('subject_revision')!=project.revision
-            or proof.get('current_owner_revisions')!=project.manifest['owners']):
-        raise ValueError('stale_verification: receipt does not match complete current project')
-    try:tag,before,after,offset=body['action_id'].split(':');offset=int(offset)
-    except (KeyError,ValueError) as exc:raise ValueError('review requires a current disk edit receipt') from exc
-    if tag!='definition-comment':raise ValueError('disk review currently qualifies comment edit receipts')
-    prior=current.store.open_current(current.original,revision=before)
-    saved=current.store.open_current(current.original,revision=after)
-    if (prior.manifest['header']!=current.manifest['header'] or saved.manifest['header']!=current.manifest['header']
-            or normal._comment(prior,offset)==normal._comment(saved,offset)
-            or normal._comment(saved,offset)!=normal._comment(current,offset)):
-        raise ValueError('wrong_owner_or_stale_edit: disk receipt belongs to another owner')
-    receipt=verification._persist(target_id,{'kind':'current_definition_disk_review','target_id':target_id,
-        'subject_revision':project.revision,'canonical_owner':owner,'verification_id':proof['receipt_id'],
-        'selected_action_id':body['action_id'],'action':'accept_fact','reason':body['reason']},project_root=project.project_root)
-    return {'decision':receipt,'source_definitions_changed':False}
+def _review_identity(project,current,owner,body):
+    from .restoration_current import _verification_identity
+    member=body['member_id'];_,bias=project.plan.owner(member)
+    return {'owner_identity':_verification_identity(current),'canonical_owner':owner,
+        'selected_member_id':member,'source_bounds':[bias,bias+project.plan.members[member]['size']],
+        'project_inputs_sha256':dc.sha(dc.canonical(project.manifest['inputs']))}
+
+
+_REVIEW_ROUTING={'member_id','media_paths','input_mode','member_paths'}
+
+
+def _review(project,current,owner,body,target_id,*,batch=False):
+    from . import restoration_current_reviews as reviews
+    from . import restoration_verification as verification
+    verification.LOADED_SOURCE.require_current()
+    ids,reason=reviews.request(body,batch=batch,routing=_REVIEW_ROUTING)
+    identity=_review_identity(project,current,owner,body)
+    with project.store._lock(exclusive=False):
+        if project.current_head()['revision']!=project.revision:raise ValueError('stale_revision: review project moved')
+        proof=verification.load_receipt(target_id,body.get('verification_id'),project_root=project.project_root)
+        if (proof.get('kind')!='current_definition_disk_build' or proof.get('exact') is not True
+                or proof.get('subject_revision')!=project.revision
+                or proof.get('current_owner_revisions')!=project.manifest['owners']):
+            raise ValueError('stale_verification: receipt does not match complete current project')
+        reviews.selections(current,ids,bounds=identity['source_bounds'])
+        project.validate_inputs();project.fresh()
+        return reviews.publish(target_id,project.revision,identity,ids,reason,proof,batch=batch,disk=True,project_root=project.project_root)
 
 
 def catalog(directory,target_id,parameters,*,project_root):
@@ -367,7 +372,10 @@ def execute(directory,target_id,body,*,project_root):
     elif operation=='interpret':result=normal._interpret(current,scoped,selected)
     elif operation=='interpret_batch':result=normal._semantic_batch(current,scoped,selected)
     elif operation=='rollback':result=normal._rollback(current,selected)
-    elif operation=='review':result=_review(project,current,owner,selected,target_id)
+    elif operation in {'review','review_batch'}:result=_review(project,current,owner,selected,target_id,batch=operation=='review_batch')
+    elif operation=='query' and body.get('kind')=='review_receipt':
+        from .restoration_current_reviews import read
+        result=read(target_id,selected,project.revision,_review_identity(project,current,owner,selected),routing=_REVIEW_ROUTING,project_root=project.project_root)
     elif operation=='query' and body.get('kind')=='review_notes':
         from .restoration_current_notes import query
         result=query(current,{k:v for k,v in selected.items() if k not in {'member_id','media_paths','input_mode','member_paths'}})

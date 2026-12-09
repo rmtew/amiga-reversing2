@@ -882,7 +882,12 @@
       "cases": [
         "retained_atomic_reviews"
       ],
-      "scope": "Atomic shared exact-source acceptance for the same saved comment edit receipts as current single review; unsupported semantic/reject/defer selections refuse explicitly. No journal mutation."
+      "scope": "Atomic shared exact-source acceptance for the same saved comment edit receipts as current single review; unsupported semantic/reject/defer selections refuse explicitly. No journal mutation.",
+      "nodes": [
+        "tests/test_restoration_review_batch.py::test_batch_matches_single_reviews_and_sequential_supersessions",
+        "tests/test_restoration_interfaces.py::test_cli_review_batch_forwards_ids_and_shared_proof",
+        "tests/test_current_atomic_reviews.py::test_receipt_publication_is_atomic_and_keeps_prior_evidence"
+      ]
     },
     "rollback": {
       "cases": [
@@ -1610,7 +1615,7 @@
         "role": "source_transformation_proposal",
         "ordinary_workflow_assessment": "Owner-bounded local-label planning changes maintainable source naming/scope; browse and rename do not supply a complete collision/owner plan.",
         "source_evidence": "amiga_reversing/disasm/disk_set_state.py:plan_member_local_scopes; tests/test_source_local_scope_plan.py:test_normal_plan_apply_replay_future_owner_rename_and_undo",
-        "next_boundary": "Retain a current-definition proposal/read boundary and atomic source-name mutation; legacy-only replay/apply tests remain unqualified.",
+        "next_boundary": "The existing planner reads imported target_metadata.json plus current metadata via imported_local_family. Establish a portable imported-namespace provenance boundary before routing it; do not read legacy state as current authority or infer ownership from label prefixes. Planning must remain a proposal, not a save.",
         "qualification": "retained_unqualified",
         "legacy_safety_tests": [
           "tests/test_source_local_scope_plan.py::test_normal_plan_apply_replay_future_owner_rename_and_undo"
@@ -1645,7 +1650,11 @@
         "legacy_safety_tests": [
           "tests/test_restoration_review_batch.py::test_batch_matches_single_reviews_and_sequential_supersessions",
           "tests/test_restoration_interfaces.py::test_cli_review_batch_forwards_ids_and_shared_proof"
-        ]
+        ],
+        "current_scope_candidate": {
+          "case": "retained_atomic_reviews",
+          "scope": "Exact-source comment edit acceptance and atomic receipt, same supported decisions as current single review. Legacy semantic/defer/reject decisions are not silently accepted."
+        }
       }
     }
   }

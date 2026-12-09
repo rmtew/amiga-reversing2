@@ -995,45 +995,31 @@ def _references(current, body):
                      _revision(current), filters)
 
 
-def _review(current, target_id, body):
-    """Review exact evidence; never rewrite definitions or promote a newer HEAD."""
-    from amiga_reversing.disasm import restoration_verification as verification
+def _review_identity(current):
+    return {'owner_identity':_verification_identity(current),'source_bounds':[0,len(current.raw)]}
+
+
+def _review(current,target_id,body,*,batch=False):
+    """One proof, every selection validated, one receipt under the writer protocol."""
+    from . import restoration_current_reviews as reviews
+    from . import restoration_verification as verification
     verification.LOADED_SOURCE.require_current()
-    _require(current, body.get('expected_revision'))
-    if body.get('decision') != 'accept':
-        raise ValueError('current-definition review currently supports exact-source acceptance only')
-    reason = body.get('reason')
-    if not isinstance(reason, str) or not reason.strip() or len(reason) > 4096:
-        raise ValueError('review requires a nonempty reason of at most 4096 characters')
-    saved = verification.load_receipt(target_id, body.get('verification_id'))
-    if (saved.get('subject_revision') != current.revision
-            or saved.get('current_definition_identity') != _verification_identity(current)):
-        raise ValueError('stale_verification: proof does not match current source subject')
-    verification._verified_receipt(target_id, current.revision, saved)
-    if saved.get('original_sha256') != current.manifest['header']['input']['sha256']:
-        raise ValueError('verification original differs from current definitions')
-    try:
-        tag, before, after, offset = body['action_id'].split(':')
-        offset = int(offset)
-    except (KeyError, ValueError, AttributeError) as exc:
-        raise ValueError('review requires a current-definition edit receipt') from exc
-    if tag != 'definition-comment':
-        raise ValueError('review of this current-definition intent is not implemented')
-    prior = current.store.open_current(current.original, revision=before)
-    changed = current.store.open_current(current.original, revision=after)
-    if (prior.manifest['header'] != current.manifest['header']
-            or changed.manifest['header'] != current.manifest['header']
-            or _comment(prior, offset) == _comment(changed, offset)
-            or _comment(current, offset) != _comment(changed, offset)):
-        raise ValueError('reviewed annotation is stale or belongs to another subject')
-    # A review is a disposable proof receipt, not an edit history or a new
-    # definition revision. Its exact subject remains historical after a save.
-    reviewed = verification._persist(target_id, {
-        'kind': 'current_definition_review', 'target_id': target_id,
-        'subject_revision': current.revision, 'verification_id': saved['receipt_id'],
-        'selected_action_id': body['action_id'], 'reason': reason, 'action': 'accept_fact'})
-    return {**_revision(current), 'decision': {**reviewed, 'decision_id': reviewed['receipt_id']},
-            'verification': saved, 'source_definitions_changed': False}
+    ids,reason=reviews.request(body,batch=batch)
+    _require(current,body.get('expected_revision'))
+    with current.store._lock(exclusive=False):
+        if current.store._head_unlocked()!=current.revision:raise ValueError('stale_revision: review subject moved')
+        try:
+            saved=verification._verified_receipt(target_id,current.revision,{'receipt_id':body.get('verification_id')})
+        except ValueError as exc:
+            if 'Verification subject is stale' in str(exc):
+                raise ValueError('stale_verification: proof does not match current source subject') from exc
+            raise
+        if (saved.get('current_definition_identity')!=_verification_identity(current)
+                or saved.get('original_sha256')!=current.manifest['header']['input']['sha256']):
+            raise ValueError('stale_verification: proof does not match current source subject')
+        reviews.selections(current,ids,bounds=(0,len(current.raw)))
+        current.store.open_current(current.original,revision=current.revision)
+        return {**_revision(current),**reviews.publish(target_id,current.revision,_review_identity(current),ids,reason,saved,batch=batch)}
 
 
 def execute(directory, target_id, body, *, project_root):
@@ -1066,8 +1052,11 @@ def execute(directory, target_id, body, *, project_root):
     if operation == 'verify':
         _require(current, body.get('expected_revision'))
         return _verify(current, target_id, project_root=project_root,directory=directory,options=body)
-    if operation == 'review':
-        return _review(current, target_id, body)
+    if operation in {'review','review_batch'}:
+        return _review(current,target_id,body,batch=operation=='review_batch')
+    if operation=='query' and body.get('kind')=='review_receipt':
+        from .restoration_current_reviews import read
+        return {**_revision(current),**read(target_id,body,current.revision,_review_identity(current))}
     if operation == 'query' and body.get('kind') == 'source_diff':
         from amiga_reversing.tools.definition_source_diff import compare
         if set(body)-{'operation','kind','base_revision','revision','expected_revision'}:

@@ -918,7 +918,8 @@
         "unrelated_preserved",
         "fresh_readback",
         "disk_owner_bound",
-        "no_legacy_fallback"
+        "no_legacy_fallback",
+        "concurrent_subject_refused"
       ],
       "commands": [
         "review_batch"

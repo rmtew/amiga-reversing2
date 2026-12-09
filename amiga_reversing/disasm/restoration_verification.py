@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import tempfile
 from pathlib import Path
 
 from amiga_reversing.disasm.binary_source import read_binary_source_bytes
@@ -47,7 +48,14 @@ def _directory(target_id: str, *, project_root: Path | None = None) -> Path:
 def _persist(target_id: str, receipt: dict, *, project_root: Path | None = None) -> dict:
     encoded = json.dumps(receipt, sort_keys=True, separators=(",", ":")).encode()
     identity = _hash(encoded)
-    (_directory(target_id, project_root=project_root) / f"{identity}.json").write_bytes(encoded)
+    directory=_directory(target_id,project_root=project_root)
+    fd,temporary=tempfile.mkstemp(prefix='.receipt-',suffix='.tmp',dir=directory)
+    try:
+        with os.fdopen(fd,'wb') as stream:
+            stream.write(encoded);stream.flush();os.fsync(stream.fileno())
+        os.replace(temporary,directory/f'{identity}.json')
+    finally:
+        if os.path.exists(temporary):os.unlink(temporary)
     return {**receipt, "receipt_id": identity}
 
 
