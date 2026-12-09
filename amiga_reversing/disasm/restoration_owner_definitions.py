@@ -249,7 +249,7 @@ def rebind_type_identities(before, candidate, names, directory, source):
 
 
 def apply_independent_seed(document,directory,source,command,parameters,*,identity,spans,size):
-    """Refine an independent literal without flattening neighbouring owners.
+    """Apply an independent seed without flattening neighbouring owners.
 
     The normal seed reducer owns assertions; the existing owner composer then
     derives their combined policy. No derived owner field is fed back as a new
@@ -259,8 +259,8 @@ def apply_independent_seed(document,directory,source,command,parameters,*,identi
     validate(document)
     if GROUP not in document or not isinstance(parameters,definitions.SelectedSeed):
         raise ValueError('wider assertion reconciliation required: independent ownership unavailable')
-    seed=parameters.payload['seed'];start,end=seed['addr'],seed['end']
-    if command not in {'target.data.seed','target.data.name'} or any(
+    seed=parameters.payload['seed'];start=seed['addr'];end=seed.get('end',start+1)
+    if command not in {'target.code.seed','target.data.seed','target.data.name'} or any(
             o['hunk']==seed['hunk'] and o['source_start']<end and start<o['source_end']
             for o in document['policy']['data_block_layouts']):
         raise ValueError('selected assertion overlaps a physical source owner')
@@ -268,7 +268,12 @@ def apply_independent_seed(document,directory,source,command,parameters,*,identi
     independent_policy={**document['policy'],**group['independent'],'data_block_layouts':[]}
     changed,details=definitions.reduce(directory,independent_policy,command,parameters,source=source,
         identity=identity,spans=spans,size=size)
-    if set(changed)-set(FAMILIES):
+    if set(changed)-(set(FAMILIES)|{'seeded_code_entrypoints'}):
         raise ValueError('independent literal changed another definition family')
-    result=compose({**document,GROUP:{**group,'independent':{**group['independent'],**changed}}},directory,source)
+    # Code roots are already independent authoritative policy, not derived
+    # data-owner assertions. Keep that boundary through owner recomposition.
+    independent={key:value for key,value in changed.items() if key in FAMILIES}
+    other={key:value for key,value in changed.items() if key not in FAMILIES}
+    result=compose({**document,'policy':{**document['policy'],**other},
+        GROUP:{**group,'independent':{**group['independent'],**independent}}},directory,source)
     return result,details

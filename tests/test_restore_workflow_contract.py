@@ -373,3 +373,14 @@ def test_review_note_timing_counts_only_normal_note_saves_at_annotation_budget()
     notes[-1]['durable_seconds']=.3
     _,state=case_metrics('portable_review_notes',notes,{},correctness='pass',contract=contract)
     assert state=='fail'
+
+
+def test_remaining_operation_review_never_supplies_replacement_credit():
+    coverage=json.loads(COVERAGE.read_text())
+    review=coverage['remaining_operation_review']['operations']
+    assert set(review)=={'allocation_plan','behaviour','build','history','plan_local_scopes','probe','regenerate','review_batch'}
+    for op,record in review.items():
+        assert record['qualification']=='retained_unqualified'
+        assert record['ordinary_workflow_assessment'] and record['source_evidence'] and record['next_boundary']
+        assert coverage['operations'][op]['kind']=='existing_test'
+        assert record['legacy_safety_tests']==coverage['operations'][op]['nodes']

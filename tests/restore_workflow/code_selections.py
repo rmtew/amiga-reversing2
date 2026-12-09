@@ -1,5 +1,6 @@
 """Code-entry selections use native reachability, not a second decoder."""
 import copy
+import hashlib
 import json
 import tempfile
 import shutil
@@ -62,7 +63,7 @@ def code_selections(parent):
                 clean_reopen_agreement(c)
                 proof=c.call('verify',expected_revision=c.ready()['revision']);check(proof['exact'] and proof['framework_exact'],'selected code failed independent rebuild')
                 # Existing accepted instructions also have a legal entry boundary.
-                second=selected(c,mode,offset=12,kind='instruction');extra=c.complete(c.call('interpret',**second))
+                second=selected(c,mode,offset=12,kind='instruction',extra=(14,'instruction') if mode=='range' else None);extra=c.complete(c.call('interpret',**second))
                 check(instructions(c)=={2,6,10,12,14},'second accepted root changed code boundaries')
                 undo(c,extra['action']);check(source(c)==text,'accepted-root inverse differs')
                 undo(c,saved['action']);check(source(c)==before and not instructions(c),'root inverse retained code or changed unrelated source')
@@ -86,10 +87,11 @@ def disk_route(parent):
     from tests.test_disk_set import fixture
     from amiga_reversing.disasm.c_backend import assemble_platform_source_text_with_c_backend
     from amiga_reversing.disasm.source_package import validate_source_package
+    from amiga_reversing.disasm.target_metadata import TargetMetadata,target_metadata_json_payload
     with tempfile.TemporaryDirectory() as folder:
         root=Path(tempfile.mkdtemp(prefix='restore_code_',dir=ROOT/'targets'));root.rmdir()
         raw,_=assemble_platform_source_text_with_c_backend('amiga-raw',ASM,project_root=ROOT)
-        _,root,paths,_=fixture(Path(folder),main_data=raw,main_text=ASM,main_metadata={'target_type':'raw_binary',**FIELDS},project_root=ROOT,target_name=root.name)
+        _,root,paths,_=fixture(Path(folder),main_data=raw,main_text=ASM,return_offset=10,main_metadata={**target_metadata_json_payload(TargetMetadata(target_type='raw_binary',entry_register_seeds=())),**FIELDS},project_root=ROOT,target_name=root.name)
         try:
             c=type(parent)(parent.origin,{'root':root,'target':root.name});c.requests=parent.requests;c.call('state',migrate_current_definitions=True,media_paths=paths)
             base=c.ready()['revision'];before=c.call('export',revision=base)['package'];files=validate_source_package(before)
@@ -100,6 +102,9 @@ def disk_route(parent):
             with fresh_server() as (origin,counts):
                 fresh=type(c)(origin,c.fixture);check(fresh.call('export',revision=c.ready()['revision'])['package']==current,'disk code source differs after reopen')
             check(not any(counts.values()),'disk code reopen repeated analysis')
+            proof=c.call('verify',expected_revision=c.ready()['revision'])
+            check(proof['exact'] and proof['coverage']['complete'],'disk code-root rebuild incomplete')
+            check({k:v['sha256'] for k,v in proof['media'].items()}=={k:hashlib.sha256(Path(v).read_bytes()).hexdigest() for k,v in paths.items()},'code-root media/opaque tail differs')
             c.call('rollback',member_id='main',expected_revision=c.ready()['revision'],action_id=saved['action']['action_id'])
             check(c.ready()['revision']==base and c.call('export',revision=base)['package']==before,'disk code inverse differs')
         finally:shutil.rmtree(root,ignore_errors=True)
