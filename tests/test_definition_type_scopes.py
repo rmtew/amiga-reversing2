@@ -124,3 +124,70 @@ def test_original_local_result_reconciles_first_comment_without_retry(tmp_path,m
         assert 'First foreground comment.' in str(fresh.value('policy/entry_comments'))
         assert fresh.value('policy/custom_structs')[0]['fields']==[]
         assert all('Pair_second' not in str(row) for row in fresh.value('source_selections'))
+
+
+@pytest.mark.parametrize('mode',['sequential','gated','dependency'])
+def test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses(tmp_path,monkeypatch,mode):
+    """Field-plus-register composition is not two disjoint field proofs."""
+    import threading
+    from tests.restore_workflow.fixture import real_server,fresh_server
+    from tests.restore_workflow.run import Session
+    from tests.restore_workflow.cases import clean_reopen_agreement,source,OperationRefusal
+    from tests.restore_workflow.working_session import _fixture_source
+    text,metadata=_fixture_source(0,0)
+    metadata['entry_register_seeds'].append({**metadata['entry_register_seeds'][0],
+        'entry_offset':12,'register':'A1','struct_name':'Other'})
+    path=tmp_path/'disjoint.s';path.write_text(text)
+    with project_fixture(source_path=path,metadata_fields=metadata) as fixture,real_server() as origin:
+        client=Session(origin,fixture);client.call('state',migrate_current_definitions=True)
+        entered,release=threading.Event(),threading.Event();calls=[]
+        native=scopes.window
+        def gated(*args,**kwargs):
+            calls.append(1)
+            if mode!='sequential' and len(calls)==1:
+                entered.set();assert release.wait(30),'native field gate watchdog'
+            return native(*args,**kwargs)
+        monkeypatch.setattr(scopes,'window',gated)
+        def start(c,name,new,offset):
+            row=c.call('inspect',source_offset=offset)
+            return c.call('interpret',expected_revision=row['revision'],
+                command_id='target.custom_struct_field.rename',context={'kind':'target'},
+                parameters={'struct_name':name,'offset':2,'name':new},
+                evidence={'reason':'Independent accepted scalar reader.','evidence_refs':[row['locator']['row_key']]})
+        def complete(c,response):
+            result=c.complete(response)
+            job=c.call('state',job_id=response['job']['job_id'])['job']
+            assert job['scope']=='closed_scalar_type_owners','unrelated field edit fell back to whole-owner reconciliation'
+            assert job['discarded_work']==0 and job['retried_work']==0
+            return result
+        first=start(client,'Pair','first_update',6)
+        if mode=='sequential':
+            complete(client,first)
+            with fresh_server() as (fresh_origin,_):
+                fresh=Session(fresh_origin,fixture)
+                second=start(fresh,'Other','second_update',12)
+                complete(fresh,second)
+        else:
+            try:
+                assert entered.wait(15),'first edit never reached real native propagation'
+                if mode=='dependency':
+                    row=client.call('inspect',source_offset=6)
+                    other=client.call('interpret',expected_revision=row['revision'],
+                        command_id='target.code.register_seed.add',context={'kind':'target'},
+                        parameters={'hunk':0,'addr':6,'register':'A0','struct_name':'Other'},
+                        evidence={'reason':'Actual input of the pending Pair reader changes.','evidence_refs':[row['locator']['row_key']]})
+                    client.complete(other)
+                else:
+                    complete(client,start(client,'Other','second_update',12))
+            finally:release.set()
+            if mode=='dependency':
+                with pytest.raises(OperationRefusal,match='dependency_conflict'):client.complete(first)
+                text=source(client)
+                assert 'Other_extra(a0)' in text and 'Pair_first_update' not in text
+                clean_reopen_agreement(client)
+                return
+            complete(client,first)
+        assert len(calls)==2,'independent work was recomputed or did not use the bounded solver'
+        text=source(client)
+        assert 'Pair_first_update(a0)' in text and 'Other_second_update(a1)' in text
+        clean_reopen_agreement(client)
