@@ -586,7 +586,7 @@ new full-suite qualification of the follow-up revision.
 |---|---|---|
 | Completion authentication under the semantic writer lock: `ScopedComponentUpdate.commit` → `_publish` → `definition_resources.before_publish` | **Open / replace only with equivalent publication guard.** Pinned disk scale jobs each read the full 13,703,416-byte tool image under lock; holds 23.766–70.536 ms, waits 0.035–0.105 ms. Consumed object hashes under lock 18,570–23,926 bytes; project serialization 486–488 bytes. Media hash/extraction event counters were absent in these job rows, not positive measured zero samples. | Move bulk validation off-lock only after a revision-bound tool/input publication protocol proves an equivalent final guard. Same-size replacement during save, wrong media/owner, corruption, stale publication and interruption must still refuse or remain atomic. Do not substitute timestamps or a watch-only guard. The source path currently permits external replacement without a coordinated tool-head writer, so a pre-lock digest alone is not an equivalent guard. Target: no full tool-image bytes under this lock; report hold/wait and all object/media work. |
 | Process memory beyond the idle pool: `source_resource`, bounded routine/query/FFI and server thread lifetimes | **Leak closed by listing-policy ownership fix below; process-budget accounting remains open.** Historical red evidence: Latest isolated server went from 42.24 MB to 133.82 MB libc live allocation over 12 distinct field+comment revisions. Idle pool then had zero entries/leases and eight 44,088-byte total job records. Explicit diagnostic collection reclaimed 1,974 Python objects but left 133.54 MB live and 233.73 MB RSS (234.93 MB high-water). This does not establish a native leak, allocator attribution or stable process bound. | Sample the existing sequence at browse/save/emission/release boundaries, then use native allocation ownership counters to identify live owners. Prove sustained plateau/reclamation and exact held-reader output without relying on forced collection in ordinary operation. Pool accounting alone cannot close this finding. |
-| Live scoped-diff index work: `OwnerIndex` read paths / `working_session.evaluate` | **Open / retain failure.** Source-definition bytes and semantics stay fixed; the exact total object-hash comparison still grows with unrelated disk index metadata. | Preserve total counters and the frozen gate; prove the actual consumed dependency/index work meets its contract. No green by omitting index bytes or restarting the original job. |
+| Live scoped-diff index work: `OwnerIndex` read paths / `working_session.evaluate` | **Read-work closure qualified at `da0f8a40`.** The exact total-work gate passes, with no omitted metadata and no original-job retry. New-node persistence remains open below. | Keep cold/warm and fixed-touch counters; current key paths trade more small I/O for fixed read scope and are not yet the final efficient representation. |
 
 The final focused witness additionally drives v1-to-v2 migration through the real
 CLI/HTTP entry point, and requires the actual save's own validation sample (an
@@ -759,8 +759,8 @@ concurrent saves and frozen rebuild remain separate gates.
 
 | Finding / retirement item | Current disposition and closure proof |
 |---|---|
-| Variable unrelated-owner diff work | Focused gate passes on key paths, warm/cold and 0/8/32 owners; full candidate qualification pending. Total hash/parse counters remain enabled, with the increased base work disclosed. |
-| Tool image read under every semantic writer lock | Removed only on supported unchanged guarded bindings; portable/lost/dirty proof does full final authentication. Final-check race and pinned-image semantics are explicit and tested. Full candidate qualification pending. |
+| Variable unrelated-owner diff work | **Qualified read-work fix at `da0f8a40`**: full live-session gate passes. Total hash/parse counters remain enabled, with the increased base work and the newly measured write amplification below disclosed. |
+| Tool image read under every semantic writer lock | **Guarded proposal rejected by mmap counterexample; full final digest retained.** `da0f8a40` deliberately keeps this gate red. The proposed zero-read observations above are historical, not current proof. |
 | Bucketed index authoring, `migrate_flat` | Removed after current writers switched; one read-only legacy codec and explicit migration remain until saved-project retirement is approved. |
 | Native source-program charge omits some policy capacity | Still open. The one-typed-owner plateau and untyped 8/32-owner fixtures do not prove the nominal 32 MiB pool bound. Requested next allocation witness: 1 versus 5/8 simultaneously idle typed owners, actual owned native bytes against charge/eviction, held-reader and exact-byte controls. This is a conditional lead, not a measured regression; no extra allocation run was made during this index/guard slice. |
 | Native copied-range source defect / five retained operations | Unchanged, unproved and still gates. No pilot, old-path cutover, default/main or target publication while red. |
@@ -797,3 +797,65 @@ native compile, private-media admission or disk replay was needed. A bounded fin
 proof now requires an enforceably immutable input/tool authority or coordinated
 writer protocol; the existing mutable-path contract cannot be preserved by event
 watching. The remaining image I/O is an explicit blocker, not a qualified speed win.
+
+#### Pinned safe qualification and index persistence audit
+
+`da0f8a40c00364213054f588227449ca084a8499` completed the one full safe-candidate
+qualification in 866.784 s (including 43.988 s compatibility): 45/46 scenarios,
+159/159 compatibility tests, stable source/tool identities and independent frozen
+native/vasm/media rebuilds. The live mixed-session and exact scoped-diff work gate
+passes: independent jobs are accepted with zero discarded/retried work, foreground
+work completes before deterministic release, and the genuine-overlap control
+reports a conflict. Useful foreground save overlap is 0.418–0.583 s; diff queries
+are 0.155–0.212 s with zero full snapshot construction and a missing-change
+negative control. These are the actual fixture observations, not a Main-size claim.
+
+The sole failing correctness/work scenario is `disk_work_scale`'s unchanged
+`whole_image_hash_under_writer_lock` requirement. The native image contributes
+13,703,440 bytes per semantic publication; media contributes the complete
+1,802,240 / 2,703,360 / 4,505,600 original bytes in the fixed-touch media variants,
+without codec extraction. Save lock holds are 105–164 ms; waits are 0.036–0.074 ms.
+These reads are not hidden behind a warm cache or asynchronous work. Keeping
+mutable-path currency means they cannot be replaced by the disproved event/stat
+capability. Next viable authority cut: enforceably immutable byte objects, or an
+explicitly reviewed revision-pinned-input contract instead of mutable-path currency.
+No such contract change is made here.
+
+Six latency groups remain red: rename (maximum 301 ms), independent inverse
+(291 ms), disk browse (306 ms), disk scaling foreground (267 ms), review-note save
+(291 ms), and local-scope planning (324 ms). The same five retained operations and
+the unchanged native copied-range failure remain open. Overall acceptance is red;
+no F.O.F.T. pilot, old-path retirement, default switch or target publication follows.
+
+The post-run focused index witness measures successful creation and syncs in the
+existing normal writer, not a count inferred from puts. Both cases use the same
+public linked/overlay/data-owner disk fixture, a unique comment, a process restart
+and exact inverse. The inverse attempts the same path but finds existing objects
+and performs **zero** index file/directory syncs.
+
+| Owner key | New index objects / bytes | File + directory syncs | Index sync time | Save lock hold / wait | Normal durable save |
+|---|---:|---:|---:|---:|---:|
+| `main` (4 UTF-8 bytes) | 38 / 5,491 | 38 + 38 | 48.6 ms | 97.6 / 0.039 ms | 262 ms |
+| `music_bank_instrument_voice_state_canonical_owner_0` (51 bytes) | 461 / 67,296 | 461 + 461 | 608.9 ms | 916.7 / 0.040 ms | 1,198 ms |
+
+| Open index finding | Disposition / next discriminating proof |
+|---|---|
+| `ProjectOwnerStore._publish_component_head` → `OwnerIndex.with_value` → `definition_components._put` creates and individually syncs one object per encoded key bit under the exclusive writer lock. | **Confirmed / replace before treating this as the final efficient representation.** Compare compact durable path pages against grouped off-lock immutable staging on this exact new-save witness. Grouping directory syncs alone still leaves hundreds of separately synced files. Retain stale/disjoint-owner reconciliation, crash/interruption, original-byte rebuild and held-reader controls. No unimplemented alternative is credited as faster or correct. |
+
+Both focused persistence cases pass in 12.90 s. One initial fixture prefix
+substitution was missing and failed before admission (0.52 s); it was corrected
+and partial fixtures removed. The existing resource/held-reader witness then
+passes 3/3 in 55.64 s: twenty post-warm exports span 240,064 live allocator bytes,
+all use 13 descriptors, frozen output survives eviction, and exact inverse/fresh
+reopen and post-release reclamation pass. This is still **one typed owner**; it
+does not close the requested 1-vs-5/8 typed-owner native-capacity/charge finding.
+
+Process accounting: zero native compilations or real-media admissions in this
+slice; the unsafe first qualification was stopped after about a minute rather
+than re-certified. Its two new safety controls fail in 2.61 s before the fix.
+Final focused source/input controls take 53.02 s; the complete safe qualification
+is the 866.784 s run above. Post-run work is additive observer/test/report only;
+production source is unchanged from that pinned candidate. Export and rebuild
+work is only the required harness cases/retention controls, not extra reports or
+benchmarks. The compact receipt records the exact candidate and measurements;
+a later documentation/test commit does not acquire a new full-run certification.

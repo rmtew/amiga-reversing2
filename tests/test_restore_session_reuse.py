@@ -9,15 +9,15 @@ from pathlib import Path
 
 import pytest
 
+from amiga_reversing.disasm import c_backend
+from amiga_reversing.disasm.source_package import validate_source_package
 from tests.restore_workflow.fixture import (
     ROOT,
-    real_server,
     fresh_server,
     nominal_pair_metadata,
+    real_server,
 )
 from tests.restore_workflow.run import Session
-from amiga_reversing.disasm.source_package import validate_source_package
-from amiga_reversing.disasm import c_backend
 
 
 def phase(work, name):
@@ -62,8 +62,8 @@ def test_revision_owned_resources_through_normal_entry(tmp_path, unrelated_owner
                 from amiga_reversing.tools import definition_checkpoint as dc
                 from amiga_reversing.tools.definition_components import _publish
                 from amiga_reversing.tools.definition_projects import (
-                    ProjectDefinitions,
                     LEGACY_SCHEMA,
+                    ProjectDefinitions,
                 )
 
                 admitted = ProjectDefinitions.open(
@@ -357,6 +357,111 @@ def test_revision_owned_resources_through_normal_entry(tmp_path, unrelated_owner
         print(json.dumps(evidence, sort_keys=True))
         assert not failures, "revision-owned reuse remains red: " + json.dumps(
             evidence, sort_keys=True
+        )
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+@pytest.mark.parametrize(
+    "member", ["main", "music_bank_instrument_voice_state_canonical_owner_0"]
+)
+def test_new_index_save_durability_work_through_normal_entry(tmp_path, member):
+    """Measure actual new-object durability; inverse is the existing-object control."""
+    import time
+
+    from tests.test_disk_set import fixture
+
+    root = Path(tempfile.mkdtemp(prefix="restore_index_write_", dir=ROOT / "targets"))
+    root.rmdir()
+    text = "A genuinely new persisted index value."
+    try:
+        _, root, paths, _ = fixture(
+            tmp_path,
+            project_root=ROOT,
+            target_name=root.name,
+            extra_owners=1,
+            extra_owner_prefix="music_bank_instrument_voice_state_canonical_owner_",
+        )
+        with real_server() as origin:
+            c = Session(origin, {"root": root, "target": root.name})
+            base = c.call("state", migrate_current_definitions=True, media_paths=paths)[
+                "revision"
+            ]
+        control = {}
+        with fresh_server(profile_scope=True, scope_control=control) as (
+            origin,
+            saved_stats,
+        ):
+            c = Session(origin, {"root": root, "target": root.name})
+            row = c.call("inspect", member_id=member, source_offset=0)
+            control["mark"]("new_index_save")
+            began = time.perf_counter()
+            saved = c.call(
+                "interpret",
+                member_id=member,
+                expected_revision=row["revision"],
+                command_id="comment.edit",
+                context=row["commands"]["context"],
+                parameters={"text": text},
+                evidence={
+                    "reason": "Index durability audit.",
+                    "evidence_refs": [row["locator"]["row_key"]],
+                },
+            )
+            save_seconds = time.perf_counter() - began
+        control = {}
+        with fresh_server(profile_scope=True, scope_control=control) as (
+            origin,
+            inverse_stats,
+        ):
+            c = Session(origin, {"root": root, "target": root.name})
+            row = c.call("inspect", member_id=member, source_offset=0)
+            assert row["revision"] == saved["revision"] and text in str(row)
+            control["mark"]("index_inverse")
+            c.call(
+                "rollback",
+                member_id=member,
+                expected_revision=row["revision"],
+                action_id=saved["action"]["action_id"],
+            )
+            assert c.ready()["revision"] == base
+        first = saved_stats["definition_scope"]["new_index_save:interpret"]
+        inverse = inverse_stats["definition_scope"]["index_inverse:rollback"]
+        assert (
+            saved_stats["definition_scope"]["__coverage__"]["index_persistence"] is True
+        )
+        assert first["index_objects_created"] > 0
+        assert (
+            first["index_objects_created"]
+            == first["index_file_syncs"]
+            == first["index_directory_syncs"]
+        )
+        assert (
+            first["index_objects_created_under_lock"] == first["index_objects_created"]
+        )
+        assert inverse["index_put_attempts"] > 0
+        assert (
+            inverse.get("index_objects_created", 0)
+            == inverse.get("index_file_syncs", 0)
+            == inverse.get("index_directory_syncs", 0)
+            == 0
+        )
+        print(
+            json.dumps(
+                {
+                    "member": member,
+                    "utf8_key_bytes": len(member.encode()),
+                    "save_seconds": save_seconds,
+                    "save_work": {
+                        k: v for k, v in first.items() if k != "object_hashes"
+                    },
+                    "inverse_work": {
+                        k: v for k, v in inverse.items() if k != "object_hashes"
+                    },
+                    "fresh_reopen_and_exact_inverse": True,
+                },
+                sort_keys=True,
+            )
         )
     finally:
         shutil.rmtree(root, ignore_errors=True)

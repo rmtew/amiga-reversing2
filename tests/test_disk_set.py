@@ -25,7 +25,7 @@ from tests.test_import_adf import _ffs_adf_with_single_file
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, target_name="amiga_disk_fixture", context_overrides=None, extra_owners=0, return_offset=2, main_metadata=None, image_size=None, overlay_data=None, overlay_text=None):
+def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, target_name="amiga_disk_fixture", context_overrides=None, extra_owners=0, return_offset=2, main_metadata=None, image_size=None, overlay_data=None, overlay_text=None, extra_owner_prefix="extra_"):
     project = Path(project_root) if project_root is not None else tmp_path / "project"
     target = project / "targets" / target_name
     target.mkdir(parents=True)
@@ -52,7 +52,7 @@ def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, targ
     if return_offset!=2:
         payloads['return_view']=payloads['main'][return_offset:return_offset+2]
     for n in range(extra_owners):
-        name=f'extra_{n}'
+        name=f'{extra_owner_prefix}{n}'
         payloads[name]=payloads['overlay']
         texts[name]=texts['overlay']
     (target / "analysis").mkdir()
@@ -101,7 +101,7 @@ def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, targ
     ndos[256:256+len(payloads["overlay"])] = payloads["overlay"]
     ndos[512:516] = payloads["palette"]
     for n in range(extra_owners):
-        ndos[1024+4*n:1028+4*n]=payloads[f'extra_{n}']
+        ndos[1024+4*n:1028+4*n]=payloads[f'{extra_owner_prefix}{n}']
     ndos[-7:] = b"UNKNOWN"
     if image_size is not None:
         assert image_size>=len(ndos)
@@ -111,7 +111,7 @@ def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, targ
     media, paths = [], {}
     for name, bindings in [
         ("dos", [("main", 910 * 512)]),
-        ("custom", [("overlay", 256), ("palette", 512)]+[(f"extra_{n}",1024+4*n) for n in range(extra_owners)]),
+        ("custom", [("overlay", 256), ("palette", 512)]+[(f"{extra_owner_prefix}{n}",1024+4*n) for n in range(extra_owners)]),
     ]:
         image = images[name]
         path = tmp_path / (name + ".adf")

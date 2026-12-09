@@ -1,5 +1,7 @@
 """Test-only counters around real work, with explicit request/job/lock phases."""
 import contextlib
+import os
+import stat
 import threading
 import time
 from pathlib import Path
@@ -27,7 +29,7 @@ def request_phase(operation):
 
 @contextlib.contextmanager
 def measured():
-    from amiga_reversing.disasm import disk_codecs, disk_set, c_backend
+    from amiga_reversing.disasm import c_backend, disk_codecs, disk_set
     from amiga_reversing.disasm import restoration_current_semantics as sem
     from amiga_reversing.tools import definition_checkpoint as dc
     from amiga_reversing.tools import definition_components as cc
@@ -51,6 +53,36 @@ def measured():
         add('tool_binding_checks',1)
         try:return binding_check(tool)
         finally:add('tool_full_auth_checks',1)
+    # Observe actual new index objects and successful durability operations,
+    # rather than assuming every put creates content. The normal writer runs.
+    from amiga_reversing.tools import definition_project_index as indexes
+    index_put=indexes._put
+    replace=os.replace
+    fsync=os.fsync
+    result['__coverage__']['index_persistence']=True
+    def measured_index_put(*args,**kwargs):
+        add('index_put_attempts',1)
+        before=getattr(_LOCAL,'index_put',False);_LOCAL.index_put=True
+        try:return index_put(*args,**kwargs)
+        finally:_LOCAL.index_put=before
+    def measured_replace(source,destination,*args,**kwargs):
+        path=Path(destination)
+        observed=getattr(_LOCAL,'index_put',False) and path.parent.name=='objects'
+        existed=path.exists() if observed else None
+        value=replace(source,destination,*args,**kwargs)
+        if observed and not existed:
+            add('index_objects_created',1)
+            add('index_written_bytes',path.stat().st_size)
+        return value
+    def measured_fsync(fd):
+        observed=getattr(_LOCAL,'index_put',False)
+        directory=stat.S_ISDIR(os.fstat(fd).st_mode) if observed else False
+        began=time.perf_counter()
+        value=fsync(fd)
+        if observed:
+            add('index_directory_syncs' if directory else 'index_file_syncs',1)
+            add('index_fsync_seconds',time.perf_counter()-began)
+        return value
     hash_content=resources.content_hash
     def measured_content(raw,path=None,*,category="definition"):
         if path is not None and Path(path).parent.name=='objects':
@@ -193,7 +225,7 @@ def measured():
         with request_phase('semantic_job'):return save(*args,**kwargs)
     # digest aliases are direct calls in DiskSet and the registered codec.
     with contextlib.ExitStack() as patches:
-        for observer in (patch.object(disk_set.DiskSet,'_authenticated_media',measured_media_reader),patch.object(resources.ToolBinding,'check',measured_binding),patch.object(c_backend,'_load_dll',measured_load),patch.object(source_records,'_create_source_artifact',measured_dto),patch.object(resources,'content_hash',measured_content),patch.object(resources,'parse_object',measured_parse),patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_validate_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
+        for observer in (patch.object(indexes,'_put',measured_index_put),patch.object(os,'replace',measured_replace),patch.object(os,'fsync',measured_fsync),patch.object(disk_set.DiskSet,'_authenticated_media',measured_media_reader),patch.object(resources.ToolBinding,'check',measured_binding),patch.object(c_backend,'_load_dll',measured_load),patch.object(source_records,'_create_source_artifact',measured_dto),patch.object(resources,'content_hash',measured_content),patch.object(resources,'parse_object',measured_parse),patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_validate_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
             dc,'sha',measured_sha),patch.object(ProjectDefinitions,'open_owner',measured_owner),patch.object(
             disk_set.DiskSet,'recover',measured_recover),patch.object(Path,'read_bytes',measured_bytes),patch.object(
             disk_codecs,'digest',measured_digest),patch.object(disk_set,'digest',measured_digest),patch.object(
