@@ -2926,6 +2926,31 @@ static int append_metadata_execution_view_local(const char *object_start, const 
     provenance, use_mask);
 }
 
+static int layout_required_u32_local(const char *,const char *,const char *,uint32_t *);
+
+static int append_metadata_runtime_data_range_local(const char *start,const char *end,M68kAnalysisPolicy *policy) {
+  M68kAnalysisRuntimeDataRange r={0};char provenance[256]={0};
+  if(!layout_required_u32_local(start,end,"runtime_address",&r.address) ||
+      !layout_required_u32_local(start,end,"size",&r.size) || !r.size ||
+      !layout_required_u32_local(start,end,"element_count",&r.count) || !r.count || r.count>UINT16_MAX ||
+      !layout_required_u32_local(start,end,"element_stride",&r.stride) || !r.stride ||
+      (uint64_t)r.count*r.stride!=r.size || (uint64_t)r.address+r.size>UINT64_C(0x100000000) ||
+      !json_optional_string_field_local(start,end,"runtime_data_range_id",r.id,sizeof(r.id)) || !r.id[0] ||
+      !json_optional_string_field_local(start,end,"name",r.name,sizeof(r.name)) || !r.name[0] ||
+      !json_optional_string_field_local(start,end,"struct_name",r.struct_name,sizeof(r.struct_name)) || !r.struct_name[0] ||
+      !json_optional_string_field_local(start,end,"observation_provenance",provenance,sizeof(provenance)) || !provenance[0] ||
+      policy->runtime_data_range_count>=M68K_ANALYSIS_RUNTIME_DATA_RANGE_LIMIT) return 0;
+  /* Legacy debugger declarations may name an unresolved/platform layout.
+   * Retain their scope; the ordinary transfer grants no type without an exact
+   * known record/stride. Current edits separately require that stronger proof. */
+  for(size_t i=0;i<policy->runtime_data_range_count;i++) {
+    const M68kAnalysisRuntimeDataRange *old=&policy->runtime_data_ranges[i];
+    if(!strcmp(old->id,r.id) || ((uint64_t)r.address< (uint64_t)old->address+old->size &&
+        (uint64_t)old->address<(uint64_t)r.address+r.size)) return 0;
+  }
+  policy->runtime_data_ranges[policy->runtime_data_range_count++]=r;return 1;
+}
+
 static int append_metadata_runtime_observation_view_local(const char *object_start, const char *object_end,
     M68kAnalysisPolicy *policy) {
   uint32_t source_start = 0U;
@@ -3733,27 +3758,7 @@ static uint8_t policy_runtime_range_supports_use_local(const M68kAnalysisRuntime
 
 static int policy_runtime_address_to_source_offset_for_use_local(const M68kAnalysisPolicy *policy,
     uint32_t runtime_address, uint8_t use_mask, uint32_t *out_section_index, uint32_t *out_offset) {
-  uint16_t index;
-  uint8_t found = 0U;
-  uint8_t best_provenance = 0U;
-  uint32_t best_size = UINT32_MAX;
-  if (policy == NULL || out_section_index == NULL || out_offset == NULL) return 0;
-  for (index = 0U; index < policy->runtime_range_count; ++index) {
-    const M68kAnalysisRuntimeRange *range = &policy->runtime_ranges[index];
-    uint32_t delta;
-    if (!range->has_section_index || !policy_runtime_range_supports_use_local(range, use_mask) ||
-        runtime_address < range->runtime_address) continue;
-    delta = runtime_address - range->runtime_address;
-    if ((range->size != 0U && delta >= range->size) || range->offset > UINT32_MAX - delta) continue;
-    if (found && (range->provenance < best_provenance ||
-        (range->provenance == best_provenance && range->size >= best_size))) continue;
-    *out_section_index = range->section_index;
-    *out_offset = range->offset + delta;
-    best_provenance = range->provenance;
-    best_size = range->size;
-    found = 1U;
-  }
-  return found;
+  return m68k_analysis_policy_runtime_source(policy,runtime_address,use_mask,out_section_index,out_offset);
 }
 
 static int policy_runtime_address_to_source_offset_local(const M68kAnalysisPolicy *policy,
@@ -9870,6 +9875,15 @@ static int append_metadata_generic_policy_text_local(const char *text, M68kAnaly
       return -1;
     }
     cursor = object_end;
+  }
+  cursor = json_find_array_local(text, "runtime_data_ranges", &array_end);
+  while(cursor && cursor<array_end) {
+    const char *end;const char *start=json_next_object_local(cursor,array_end,&end);
+    if(!start) break;
+    if(!append_metadata_runtime_data_range_local(start,end,policy)) {
+      platform_file_add_policy_parse_error_local(policy,diagnostics.list,"failed parsing typed runtime allocation");return -1;
+    }
+    cursor=end;
   }
   cursor = json_find_array_local(text, "runtime_observation_views", &array_end);
   while (cursor != NULL && cursor < array_end) {

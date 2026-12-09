@@ -2834,6 +2834,33 @@ static void routine_dependency(const M68kRenderLookup *lookup,uint8_t kind,
   routine_record_dependency(lookup,&d);
 }
 
+static int typed_declared_runtime_allocation(const M68kRenderLookup *lookup,uint32_t address,
+    M68kRenderTypedRegValue *out,size_t section,uint32_t producer) {
+  if(!lookup || !lookup->policy) return 0;
+  for(size_t i=0;i<lookup->policy->runtime_data_range_count;i++) {
+    const M68kAnalysisRuntimeDataRange *r=&lookup->policy->runtime_data_ranges[i];
+    if(address<r->address || address-r->address>=r->size) continue;
+    /* Do not silently pick current RAM over a competing source-image alias.
+     * That boundary needs an explicit epoch/overwrite contract. */
+    uint32_t target_section,target;
+    if(m68k_analysis_policy_runtime_source(lookup->policy,address,
+        M68K_ANALYSIS_RUNTIME_RANGE_USE_POINTER_TARGET,&target_section,&target)) return 0;
+    uint16_t id=lookup_policy_struct_id_by_name(lookup->policy,r->struct_name);
+    if(id==AMIGA_OS_STRUCT_ID_NONE || lookup_policy_struct_size_by_id(lookup->policy,id)!=r->stride) return 0;
+    memset(out,0,sizeof(*out));out->known=1;out->struct_id=id;
+    out->array_element_count=(uint16_t)r->count;
+    out->array_element_index=(uint16_t)((address-r->address)/r->stride);
+    out->byte_cursor=(int32_t)((address-r->address)%r->stride);
+    out->pointer_value_known=out->pointer_candidate_count=1;
+    out->pointer_value=out->pointer_candidates[0]=address;
+    out->raw_long_value_known=out->raw_long_candidate_count=1;
+    out->raw_long_value=out->raw_long_candidates[0]=address;
+    out->provenance=typed_provenance_make(M68K_PLATFORM_TYPE_PROVENANCE_POLICY_SEED,section,producer);
+    return 1;
+  }
+  return 0;
+}
+
 static uint16_t lookup_policy_struct_id_for_static_data_target(const M68kRenderLookup *lookup,
     size_t section_index, uint32_t offset, uint16_t *out_array_element_count,
     uint16_t *out_array_element_index, int32_t *out_byte_cursor, uint16_t *out_conflict_struct_id) {
@@ -9704,8 +9731,14 @@ static void typed_state_update_after_instruction(M68kRenderTypedState *state, M6
         typed_state_set_memory_base(state, 2U, dest_reg, target_section_index, target_offset);
         typed_memory_base_bind_pointer_table(&state->memory_base_regs[dest_reg], lookup);
         {
-          uint32_t target_runtime_address = 0U;
-          if (lookup_source_runtime_address(lookup, target_section_index, target_offset,
+          uint32_t target_runtime_address = 0U, literal_section = 0U, literal_offset = 0U;
+          /* A scoped alias does not change the literal loaded by LEA. Do not
+           * replace it with the source image's other canonical placement. */
+          int literal_mapping = operand_absolute_offset_local(&instruction->operands[0],&target_runtime_address) &&
+            m68k_analysis_policy_runtime_source(lookup->policy,target_runtime_address,
+              M68K_ANALYSIS_RUNTIME_RANGE_USE_POINTER_TARGET,&literal_section,&literal_offset) &&
+            literal_section==target_section_index && literal_offset==target_offset;
+          if (literal_mapping || lookup_source_runtime_address(lookup, target_section_index, target_offset,
               &target_runtime_address)) {
             /* A static address remains a pointer value even when overlapping
              * structured-data facts leave its pointee type conflicted.  Do
@@ -9743,6 +9776,12 @@ static void typed_state_update_after_instruction(M68kRenderTypedState *state, M6
         value->raw_long_value = value->raw_long_candidates[0] = immediate_value;
         value->provenance = typed_provenance_make(M68K_PLATFORM_TYPE_PROVENANCE_CONSTANT_VALUE,
           section_index, offset);
+      }
+      if(!state->memory_base_regs[dest_reg].known &&
+          operand_absolute_offset_local(&instruction->operands[0],&immediate_value)) {
+        M68kRenderTypedRegValue declared;
+        if(typed_declared_runtime_allocation(lookup,immediate_value,&declared,section_index,offset))
+          state->addr_regs[dest_reg]=declared;
       }
       /* An address into an untyped byte array is still an address. Keep this
        * independent of pointee-struct inference and of a self-LEA overwrite. */
@@ -13974,6 +14013,20 @@ static int candidate_loads_runtime_address_ref_target_to_address_reg(const M68kR
       instruction->mnemonic_id != M68K_ASM_MNEMONIC_LEA || instruction->operand_count != 2U ||
       !operand_address_register_index_local(&instruction->operands[1], &dest_reg)) {
     return 0;
+  }
+  uint32_t literal, mapped_section, mapped_offset;
+  if(operand_absolute_offset_local(&instruction->operands[0],&literal) &&
+      m68k_analysis_policy_runtime_source(lookup->policy,literal,
+        M68K_ANALYSIS_RUNTIME_RANGE_USE_POINTER_TARGET,&mapped_section,&mapped_offset)) {
+    if(mapped_section>=lookup->object->section_count || mapped_offset>=lookup->object->sections[mapped_section].size) return 0;
+    /* An independently discovered copy is not erased by a declaration. */
+    for(size_t i=0;i<lookup->runtime_address_range_count;i++) {
+      const M68kFact *r=lookup->runtime_address_ranges[i].fact;
+      if(!r || !r->has_runtime_address || literal<r->runtime_address || literal-r->runtime_address>=r->size) continue;
+      if(r->section_index!=mapped_section || (uint64_t)r->offset+literal-r->runtime_address!=mapped_offset) return 0;
+    }
+    *out_section_index=mapped_section;*out_offset=mapped_offset;*out_reg=dest_reg;
+    return 1;
   }
   for (runtime_ref_index = lookup->runtime_address_ref_count; runtime_ref_index > 0U; --runtime_ref_index) {
     const M68kFact *fact = lookup->runtime_address_refs[runtime_ref_index - 1U].fact;

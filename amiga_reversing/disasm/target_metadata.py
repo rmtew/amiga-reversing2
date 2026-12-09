@@ -1827,6 +1827,10 @@ class ExecutionViewMetadata:
     citation: str
     comment: str | None = None
 
+    execution_view_id: str | None = None
+    runtime_view_provenance: str | None = None
+    runtime_view_use: str | None = None
+
     def __post_init__(self) -> None:
         _assert_target_metadata_review_fields(self.seed_origin, self.review_status)
 
@@ -1857,6 +1861,9 @@ class ExecutionViewMetadata:
             review_status=review_status,
             citation=citation,
             comment=comment,
+            execution_view_id=payload.get("execution_view_id"),
+            runtime_view_provenance=payload.get("runtime_view_provenance"),
+            runtime_view_use=payload.get("runtime_view_use"),
         )
 
 
@@ -2103,6 +2110,8 @@ class TargetMetadata:
     manual_data_references: tuple[ManualDataReferenceMetadata, ...] = ()
     data_block_layouts: tuple[DataBlockLayoutMetadata, ...] = ()
     execution_views: tuple[ExecutionViewMetadata, ...] = ()
+    runtime_observation_views: tuple[dict[str, object], ...] = ()
+    runtime_data_ranges: tuple[dict[str, object], ...] = ()
     suppressed_seeded_items: tuple[SuppressedSeededItemMetadata, ...] = ()
     source_output_policy: SourceOutputPolicyMetadata = SourceOutputPolicyMetadata()
 
@@ -2220,6 +2229,8 @@ class TargetMetadata:
                 ExecutionViewMetadata.from_dict(_json_object(view_payload))
                 for view_payload in _json_list(execution_views)
             ),
+            runtime_observation_views=tuple(dict(_json_object(row)) for row in _json_list(payload.get("runtime_observation_views", []))),
+            runtime_data_ranges=tuple(dict(_json_object(row)) for row in _json_list(payload.get("runtime_data_ranges", []))),
             suppressed_seeded_items=tuple(
                 SuppressedSeededItemMetadata.from_dict(_json_object(item_payload))
                 for item_payload in _json_list(suppressed_seeded_items)
@@ -2390,6 +2401,7 @@ def rename_custom_type_identities(metadata: TargetMetadata, names: Mapping[str, 
         'absolute_storage_slots': lambda row: references(row, ('pointer_struct',)),
         'rsset_layout_regions': lambda row: references(row, ('struct_name', 'pointer_struct')),
         'data_block_layouts': layout,
+        'runtime_data_ranges': lambda row: {**row, 'struct_name': names.get(row['struct_name'], row['struct_name'])},
     }
     changed = {}
     for family, transform in transforms.items():
@@ -2418,6 +2430,13 @@ def target_metadata_json_payload(metadata: TargetMetadata, *, selected_fields=No
         # unrelated definitions merely to serialize one changed component.
         payload = {name: asdict(_MetadataFieldValue(getattr(metadata, name)))['value']
                    for name in sorted(set(selected_fields))}
+    for optional in ("runtime_observation_views", "runtime_data_ranges"):
+        if not payload.get(optional):
+            payload.pop(optional, None)
+    for view in payload.get("execution_views", ()):
+        for key in ("execution_view_id", "runtime_view_provenance", "runtime_view_use"):
+            if view.get(key) is None:
+                view.pop(key, None)
     for item in payload.get("suppressed_seeded_items", ()):
         if item.get("source_fingerprint") is None:
             item.pop("source_fingerprint", None)
@@ -3029,6 +3048,8 @@ def merge_target_metadata(manual: TargetMetadata, seeded: TargetMetadata) -> Tar
             manual.execution_views,
             seeded.execution_views,
         ),
+        runtime_observation_views=manual.runtime_observation_views or seeded.runtime_observation_views,
+        runtime_data_ranges=manual.runtime_data_ranges or seeded.runtime_data_ranges,
         suppressed_seeded_items=manual.suppressed_seeded_items,
     )
 

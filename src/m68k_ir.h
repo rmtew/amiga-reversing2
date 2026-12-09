@@ -677,6 +677,14 @@ typedef enum M68kAnalysisRuntimeRangeUse {
   M68K_ANALYSIS_RUNTIME_RANGE_USE_POINTER_TARGET = 2
 } M68kAnalysisRuntimeRangeUse;
 
+/* An authored runtime allocation type; no original bytes or stored pointer
+ * values are supplied by this declaration. */
+#define M68K_ANALYSIS_RUNTIME_DATA_RANGE_LIMIT 64U
+typedef struct M68kAnalysisRuntimeDataRange {
+  uint32_t address, size, count, stride;
+  char id[96], name[64], struct_name[64];
+} M68kAnalysisRuntimeDataRange;
+
 typedef struct M68kAnalysisRuntimeRange {
   uint8_t has_section_index;
   uint8_t provenance;
@@ -963,6 +971,8 @@ typedef struct M68kAnalysisPolicy {
   M68kAnalysisNamedLabel *named_labels;
   M68kAnalysisEntryComment entry_comments_inline[4];
   M68kAnalysisEntryComment *entry_comments;
+  uint16_t runtime_data_range_count;
+  M68kAnalysisRuntimeDataRange runtime_data_ranges[M68K_ANALYSIS_RUNTIME_DATA_RANGE_LIMIT];
   M68kAnalysisRuntimeRange runtime_ranges[M68K_ANALYSIS_RUNTIME_RANGE_LIMIT];
   M68kAnalysisRuntimeEntryPoint runtime_entry_points[M68K_ANALYSIS_RUNTIME_ENTRY_POINT_LIMIT];
   M68kAnalysisRssetLayoutRegion rsset_layout_regions_inline[4];
@@ -3171,6 +3181,11 @@ void m68k_render_policy_init_for_syntax(M68kRenderPolicy *policy, uint8_t syntax
 int m68k_ir_parse_syntax_mode_name(const char *text, uint8_t *out_syntax_mode);
 void m68k_analysis_policy_init_default(M68kAnalysisPolicy *policy);
 /* 0: unmapped, 1: unique, 2: ambiguous. No section-offset fallback. */
+/* Unique configured/observed source identity for the requested evidence use.
+ * Missing or conflicting mappings return zero; observations never gain control. */
+int m68k_analysis_policy_runtime_source(const M68kAnalysisPolicy *policy, uint32_t address,
+    uint8_t use_mask, uint32_t *section, uint32_t *offset);
+
 int m68k_analysis_policy_resolve_pointer_address(const M68kAnalysisPolicy *policy, uint32_t value,
   uint32_t *out_section, uint32_t *out_offset);
 void m68k_analysis_policy_destroy(M68kAnalysisPolicy *policy);

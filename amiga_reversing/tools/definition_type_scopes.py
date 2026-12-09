@@ -100,7 +100,7 @@ def capture(document,raw):
         uses=[r for r in provenance.get('rows',[]) if r.get('kind')==11 and name in (r.get('name'),r.get('result_name'))]
         covered=all(r.get('section',0)==0 and not r.get('has_source_root') and any(
             root['start']<=r['consumer']<root['end'] for root in record['roots']) for r in uses)
-        physical=any(r.get('struct_name')==name for r in document['policy'].get('seeded_entities',[])) or any(
+        physical=any(r.get('struct_name')==name for r in document['policy'].get('runtime_data_ranges',[])) or any(r.get('struct_name')==name for r in document['policy'].get('seeded_entities',[])) or any(
             (e.get('type_binding') or {}).get('bound_type_id')==name
             for layout in document['policy'].get('data_block_layouts',[]) for e in layout.get('elements',[]))
         incoming=[other for other,targets in references.items() if other!=name and name in targets]

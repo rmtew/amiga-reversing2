@@ -9,6 +9,7 @@ from dataclasses import fields, replace
 from pathlib import Path
 
 from amiga_reversing.disasm import effective_metadata as em
+from amiga_reversing.disasm import restoration_runtime_definitions as runtime
 from amiga_reversing.disasm.assembler_profiles import load_assembler_profile
 from amiga_reversing.disasm.manual_action_catalog import target_catalog_manual_payload
 from amiga_reversing.disasm.manual_actions import (
@@ -28,7 +29,7 @@ DECLARATIONS = frozenset({'target.equate.add','target.equate.edit','target.equat
     'target.rsset_region.rename','target.rsset_region.remove'})
 
 
-COMMANDS = DECLARATIONS | frozenset({'target.code.seed','target.data.seed','target.string.seed','target.data.name',
+COMMANDS = DECLARATIONS | runtime.COMMANDS | frozenset({'target.code.seed','target.data.seed','target.string.seed','target.data.name',
     'target.seed.remove','target.code_label.add','target.code_label.remove',
     'target.code.register_seed.add','target.code.register_seed.remove',
     'target.absolute_storage_slot.add','target.absolute_storage_slot.remove',
@@ -64,6 +65,8 @@ def _data_scope(metadata, value):
 def reduce(directory, policy, command, parameters, *, source, identity, spans, size):
     if command not in COMMANDS:
         raise ValueError('unsupported current definition family')
+    if command in runtime.COMMANDS:
+        return runtime.reduce(directory, policy, command, parameters, source=source, identity=identity, size=size)
     metadata = TargetMetadata.from_dict(policy)
     if metadata.data_block_layouts:
         raise ValueError('wider assertion reconciliation required: physical owners')

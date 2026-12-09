@@ -11522,6 +11522,14 @@ static int collect_control_read_proofs(const M68kObject *object,const M68kDecode
  * provenance is pruned by the same reachability pass used by a clean run;
  * only newly reachable instructions enter the ordinary discovery queue.
  * Dynamic/relocated ownership needs a stronger boundary and refuses here. */
+/* A literal absolute CALL/JMP is direct even before a runtime mapping owns
+ * its destination. Keeping that call does not claim a target or empty effects. */
+static int definition_direct_control(const M68kDecodeCandidate *candidate) {
+  uint32_t address;
+  return candidate_has_decoded_direct_control_target(candidate) ||
+    candidate_absolute_control_address(candidate,&address);
+}
+
 static int definition_control_fact_supported(const M68kFact *f) {
   if (f->section_index != 0) return 0;
   switch (f->kind) {
@@ -11571,7 +11579,7 @@ static int definition_control_reconcile(const M68kObject *object, M68kDecodeIR *
     M68kFactIR *facts, const M68kAnalysisPolicy *policy, M68kFactsV2LabelLookup *labels,
     M68kFactsV2WorkQueue *queue, M68kRuntimeAddressSpace *runtime,
     M68kFactsV2RelocationLookup *relocations, uint8_t **starts, uint8_t **bytes,
-    M68kFactsV2Profile *profile, Arena *arena, uint8_t cpu, M68kDiagSink diagnostics) {
+    M68kFactsV2Profile *profile, Arena *arena, uint8_t cpu, M68kDiagSink diagnostics, int runtime_views) {
   M68kFactIR roots, retained;
   uint32_t admitted=0;
   int status=-1;
@@ -11597,11 +11605,30 @@ static int definition_control_reconcile(const M68kObject *object, M68kDecodeIR *
    * history. These are the clean engine's existing seed definitions. */
   runtime->count=0;
   if(seed_facts_from_object(object,policy,&roots,labels,queue,runtime,profile)) goto done;
-  stage="single complete runtime mapping";
-  if(runtime->count!=1 || runtime->ranges[0].section_index!=0 ||
-      runtime->ranges[0].source_offset!=0 || runtime->ranges[0].size!=decode->sections[0].size) goto done;
+  stage="bounded runtime source mappings";
+  if(!runtime_views) {
+    if(runtime->count!=1 || runtime->ranges[0].section_index!=0 ||
+        runtime->ranges[0].source_offset!=0 || runtime->ranges[0].size!=decode->sections[0].size) goto done;
+  } else {
+    int complete=0;
+    for(size_t n=0;n<runtime->count;n++) {
+      const M68kRuntimeAddressRange *r=&runtime->ranges[n];
+      if(r->section_index || r->source_offset>decode->sections[0].size ||
+          r->size>decode->sections[0].size-r->source_offset) goto done;
+      if(!r->source_offset && r->size==decode->sections[0].size) complete=1;
+    }
+    if(!complete) goto done;
+  }
   for(size_t n=0;n<roots.fact_count;n++)
     if(m68k_fact_ir_append(&retained,&roots.facts[n])) goto done;
+  if(runtime_views) {
+    /* A map edit invalidates old absolute control edges. Retain no old code
+     * merely because its caller was previously reachable in another mapping.
+     * This is whole-owner root traversal, not a bounded local type update. */
+    memset(starts[0],0,decode->sections[0].size);
+    memset(bytes[0],0,decode->sections[0].size);
+    goto publish_current_roots;
+  }
   /* Old acceptance records must not keep a withdrawn root alive. Non-root
    * CODE_START facts are control edges, not independent executable roots. */
   for(size_t n=0;n<facts->fact_count;n++) {
@@ -11648,6 +11675,7 @@ static int definition_control_reconcile(const M68kObject *object, M68kDecodeIR *
     }
     m68k_fact_ir_destroy(&retained); retained=filtered;
   }
+publish_current_roots:
   m68k_fact_ir_destroy(facts); *facts=retained; m68k_fact_ir_init(&retained);
   queue->definition_control=1;
   stage="new-root native queue";
@@ -11663,7 +11691,7 @@ static int definition_control_reconcile(const M68kObject *object, M68kDecodeIR *
     if(m68k_decode_candidate_to_instruction(c,&ins)) goto done;
     const M68kSimFormMetadata *m=m68k_sim_metadata_for_instruction(&ins);
     if(!m || ((m->flow_kind==M68K_SIM_FLOW_CALL || m->flow_kind==M68K_SIM_FLOW_JUMP) &&
-        !candidate_has_decoded_direct_control_target(c))) goto done;
+        !definition_direct_control(c))) goto done;
   }
   for(size_t n=0;n<facts->fact_count;n++)
     if(!definition_control_fact_supported(&facts->facts[n]) ||
@@ -11805,7 +11833,7 @@ static int facts_v2_collect_profile_internal(const M68kObject *object, const M68
          * dependency closure is admitted, require ordinary wider analysis. */
         if (!metadata || ((metadata->flow_kind == M68K_SIM_FLOW_CALL ||
             metadata->flow_kind == M68K_SIM_FLOW_JUMP) &&
-            !candidate_has_decoded_direct_control_target(c))) {
+            !definition_direct_control(c))) {
           fail_stage = "wider analysis required: indirect control dependency";
           goto fail;
         }
@@ -11843,7 +11871,8 @@ static int facts_v2_collect_profile_internal(const M68kObject *object, const M68
       fail_stage="wider control analysis required: unsupported root provenance or indirect control";
       clock_t control_started=clock();
       if(definition_control_reconcile(object,&decode,&facts,policy,&label_lookup,&queue,&runtime_addresses,
-          &relocation_lookup,accepted_start,accepted_bytes,out_profile,workflow.arena,max_cpu,diagnostics)) goto fail;
+          &relocation_lookup,accepted_start,accepted_bytes,out_profile,workflow.arena,max_cpu,diagnostics,
+          definitions->reconcile_control==2)) goto fail;
       out_profile->control_discovery_seconds=elapsed_seconds_local(control_started,clock());
       goto definitions_ready;
     }

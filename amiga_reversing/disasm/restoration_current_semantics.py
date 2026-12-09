@@ -191,8 +191,12 @@ def _save(current, directory, source, intents, comments, pending):
         equivalent={name for old,new in identity_destinations.items() if old!=new and new in final
                     and projected.get(new)==final[new] for name in (old,new)}
         _check_type_scope(baseline['policy'], policy, equivalent_identities=equivalent)
+        from amiga_reversing.disasm.restoration_runtime_definitions import check_scope,control_views
+        check_scope(policy,baseline['input']['size'])
         candidate = _reseal({**candidate, 'policy': policy})
-        control = policy.get('seeded_code_entrypoints',[]) != baseline['policy'].get('seeded_code_entrypoints',[])
+        runtime_views = control_views(policy) != control_views(baseline['policy'])
+        control = (policy.get('seeded_code_entrypoints',[]) != baseline['policy'].get('seeded_code_entrypoints',[])
+                   or runtime_views)
         if control:
             if baseline['context']['entry_address'] is None:
                 raise ValueError('code-root changes require explicit data-to-code owner admission; current owner is data-only')
@@ -201,7 +205,7 @@ def _save(current, directory, source, intents, comments, pending):
             if any(r['kind'] in (1,2) and r['reason'] in (1,2,3) and r['offset'] not in roots
                    for r in baseline['definitions']['facts']):
                 raise ValueError('wider control analysis required: independent root has no current owner definition')
-        artifact, captured, _ = dc.reconcile_artifact(candidate, current.original, **({'control':True} if control else {}))
+        artifact, captured, _ = dc.reconcile_artifact(candidate, current.original, **({'control':True, 'runtime_views':runtime_views} if control else {}))
         with contextlib.closing(artifact):
             if control:
                 candidate = {**candidate,'definitions':{k:captured[k] for k in candidate['definitions']}}

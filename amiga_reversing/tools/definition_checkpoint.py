@@ -289,7 +289,7 @@ def open_artifact(
                                capture_source_selections=capture_source_selections, reconcile_only=False)
 
 
-def reconcile_artifact(document, original, *, control=False):
+def reconcile_artifact(document, original, *, control=False, runtime_views=False):
     """Recompute accepted-CFG source decisions; no discovery or text/listing build.
 
     This is explicitly wider semantic work, not ordinary reopen/view/export.
@@ -297,7 +297,7 @@ def reconcile_artifact(document, original, *, control=False):
     """
     artifact, captured, elapsed = _construct_artifact(
         document, original, capture=False, capture_source_selections=True, reconcile_only=True,
-        reconcile_control=control)
+        reconcile_control=2 if runtime_views else control)
     try:
         summary, profile = artifact.summary_payload()
         native = profile['facts_v2']
@@ -310,7 +310,8 @@ def reconcile_artifact(document, original, *, control=False):
         if control:
             old = {(r['section_index'],r['offset'],r['size']) for r in document['definitions']['spans']}
             new = {(r['section_index'],r['offset'],r['size']) for r in captured['spans']}
-            artifact._definition_profile.update(scope='native_root_reachability_and_accepted_cfg_reconciliation',
+            artifact._definition_profile.update(scope=('native_runtime_view_current_roots_reconciliation' if runtime_views else 'native_root_reachability_and_accepted_cfg_reconciliation'),
+                whole_owner_root_rebuild=bool(runtime_views),
                 control_work={'prior_instructions':len(old),'retained':len(old & new),
                     'admitted':len(new-old),'retracted':len(old-new),
                     'prior_facts_count':len(document['definitions']['facts']),

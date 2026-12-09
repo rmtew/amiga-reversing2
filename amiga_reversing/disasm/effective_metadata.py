@@ -945,6 +945,8 @@ def _manual_execution_view_to_metadata(view: dict[str, object]) -> ExecutionView
         review_status=TargetMetadataReviewStatus.SEEDED,
         citation=_manual_action_citation(view, "execution_view_id"),
         comment=_manual_seed_text(view, "comment"),
+        runtime_view_provenance=_manual_seed_text(view, "runtime_view_provenance"),
+        runtime_view_use=_manual_seed_text(view, "runtime_view_use"),
     )
 
 
@@ -3557,6 +3559,14 @@ def _a5_decision_identity_matches_ref(identity: Mapping[str, object], ref: Mappi
     return True
 
 
+def _merge_runtime_declarations(current, added, removed, key):
+    """One-time legacy projection preserves independent current declarations."""
+    withdrawn={key(row) for row in removed}
+    merged={key(row):dict(row) for row in current if key(row) not in withdrawn}
+    merged.update({key(row):dict(row) for row in added})
+    return list(merged.values())
+
+
 def effective_metadata_text(
     target_dir: Path, *, include_decision_journal: bool = True,
     pending_actions: Sequence[dict[str, object]] = (), binary_source: BinarySource | None = None,
@@ -3568,31 +3578,30 @@ def effective_metadata_text(
     if metadata is None:
         return ""
     payload = target_metadata_json_payload(metadata)
-    if projection.runtime_observation_views:
-        observations = [dict(view) for view in projection.runtime_observation_views]
-        # A runtime observation is valid pointer-address evidence, but is not
-        # control-flow evidence.  Feed that scope through the shared C view
-        # representation while preserving the projection for debugger lookup.
-        raw_execution_views = payload.get("execution_views")
-        execution_views = list(raw_execution_views) if isinstance(raw_execution_views, list) else []
-        execution_views.extend(
-            {
-                **view,
-                "runtime_view_provenance": "observed",
-                "runtime_view_use": "pointer_target",
-            }
-            for view in observations
-        )
-        payload["execution_views"] = execution_views
+    observations = _merge_runtime_declarations(
+        payload.get("runtime_observation_views", []), projection.runtime_observation_views,
+        projection.removed_runtime_observation_views, _manual_execution_view_key)
+    if observations:
+        # Retain the existing pointer-only native view representation; neither
+        # a saved declaration nor a migration attests that execution occurred.
+        views = list(payload.get("execution_views", []))
+        views.extend({**view, "runtime_view_provenance":"observed", "runtime_view_use":"pointer_target"}
+                     for view in observations)
+        payload["execution_views"] = views
         payload["runtime_observation_views"] = observations
+    else:
+        payload.pop("runtime_observation_views", None)
     if projection.memory_regions:
         payload["memory_regions"] = [dict(region) for region in projection.memory_regions]
     if projection.memory_layouts:
         payload["memory_layouts"] = [dict(layout) for layout in projection.memory_layouts]
     if projection.bootstrap_contracts:
         payload["bootstrap_contracts"] = [dict(contract) for contract in projection.bootstrap_contracts]
-    if projection.runtime_data_ranges:
-        payload["runtime_data_ranges"] = [dict(data_range) for data_range in projection.runtime_data_ranges]
+    data_ranges = _merge_runtime_declarations(payload.get("runtime_data_ranges", []),
+        projection.runtime_data_ranges, projection.removed_runtime_data_ranges,
+        lambda row: row["runtime_address"])
+    if data_ranges: payload["runtime_data_ranges"] = data_ranges
+    else: payload.pop("runtime_data_ranges", None)
     _add_source_context(target_dir, payload)
     _add_source_descriptor_execution_view(target_dir, payload, binary_source=binary_source)
     return json.dumps(payload, indent=2, sort_keys=True) + "\n"

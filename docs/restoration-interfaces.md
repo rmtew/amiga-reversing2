@@ -154,6 +154,37 @@ range-catalog discovery remains explicitly unavailable, not a legacy fallback.
 These owner mutations still materialize/reconcile the canonical owner; neither
 the fixed native work nor a fast synthetic example qualifies project-scale latency.
 
+Execution-view add/edit/remove, pointer-only observation-view add/remove and
+runtime typed-range add/remove use current declarations, the shared catalog /
+reducer and the existing native solver/writer. Reads through `definitions`
+retain stable IDs, coordinates and declared provenance. None of these records
+attests that execution happened or that RAM retained original bytes. Existing
+pointer-only execution rows keep their use/provenance across migration and edit.
+Removal can resolve an exact current ID; catalog preflight uses its saved
+coordinates. Contradictory supplied coordinates, unknown IDs, overlapping
+incompatible maps/ranges, invalid record strides and out-of-input spans refuse.
+
+A control-enabled view changes reachability only through the existing native
+root queue. It withdraws old absolute edges and rebuilds the canonical owner's
+reachable graph from its current roots, preserving unresolved effects and
+refusing genuinely indirect/unclosed control. Names/comments do not trigger that
+root rebuild; pointer-only scopes cannot grant executable roots. All these saves
+still reconcile the accepted owner, and control-map edits traverse wider code.
+They are not a bounded local edit path or a project-scale latency qualification.
+
+Literal LEA consumers use the shared unique mapping resolver with an explicit
+pointer-target permission; ambiguous identities remain unknown. The actual
+literal is preserved when the same source has another placement. A declared
+runtime allocation can provide an exact custom-record count/stride/cursor at a
+literal address outside mapped source, without supplying memory contents or a
+source-byte origin. Loaded pointer contents remain unknown without independent
+proof. Other pointer producers, competing source aliases, unknown/shared effects
+and broader dynamic lifetimes remain outside this qualified slice. Field/type
+changes referenced by runtime ranges take wider reconciliation; deletion or size
+changes that leave a dangling/inconsistent range refuse atomically. Legacy
+unresolved debugger range declarations remain readable but grant no inferred
+type. No extra semantic constructor is used for ordinary reopen or frozen export.
+
 Equate add/edit/representation/rename/remove and bounded plain RSSET region
 add/edit/rename/remove use the existing definition reducer, ordinary projector,
 native reconciliation and atomic writer. Omitted attributes survive edits;

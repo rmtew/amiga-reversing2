@@ -6382,3 +6382,21 @@ int m68k_ir_source_analysis_append_section(M68kSourceAnalysisIR *source_analysis
   source_analysis->sections[source_analysis->section_count++] = copy;
   return 0;
 }
+
+int m68k_analysis_policy_runtime_source(const M68kAnalysisPolicy *policy, uint32_t address,
+    uint8_t use_mask, uint32_t *section, uint32_t *offset) {
+  int found=0;
+  if(!policy || !section || !offset || !use_mask) return 0;
+  for(size_t i=0;i<policy->runtime_range_count;i++) {
+    const M68kAnalysisRuntimeRange *r=&policy->runtime_ranges[i];
+    uint8_t use=r->use_mask ? r->use_mask :
+      M68K_ANALYSIS_RUNTIME_RANGE_USE_CONTROL_FLOW|M68K_ANALYSIS_RUNTIME_RANGE_USE_POINTER_TARGET;
+    if(!r->has_section_index || (use&use_mask)!=use_mask || address<r->runtime_address) continue;
+    uint32_t delta=address-r->runtime_address;
+    if((r->size && delta>=r->size) || delta>UINT32_MAX-r->offset) continue;
+    uint32_t target=r->offset+delta;
+    if(found && (*section!=r->section_index || *offset!=target)) return 0;
+    *section=r->section_index;*offset=target;found=1;
+  }
+  return found;
+}
