@@ -995,3 +995,6 @@ CASES["disk_record_ranges"] = disk_record_ranges
 
 from tests.restore_workflow.review_notes import portable_review_notes
 CASES["portable_review_notes"] = portable_review_notes
+
+from tests.restore_workflow.string_selections import string_selections
+CASES["retained_string_selections"] = string_selections

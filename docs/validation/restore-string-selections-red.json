@@ -1,0 +1,43 @@
+{
+  "schema": "restore-string-selections-red-v1",
+  "base_revision": "aa72634ea7d86e20c9188691bdf2af696b42af50",
+  "contract": "docs/contracts/restore-workflow-v15.json",
+  "contract_sha256": "56eb4ea3136f2a9b3abf5577dae1ba4ebef08375f9b664273378bb458b4b042a",
+  "case": {
+    "admission_seconds": 0.9582304149953416,
+    "correctness": "fail",
+    "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+    "fixture_source": "tests/restore_workflow/original.s",
+    "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+    "id": "retained_string_selections",
+    "latency": "not_qualified",
+    "metrics": [
+      {
+        "budget": 5,
+        "command_ids": [
+          "row.seed.data.string",
+          "row.seed.data.named_string",
+          "row.seed.data.length_prefixed_string",
+          "row.seed.data.string_control_stream",
+          "range.seed.data.string",
+          "range.seed.data.named_string",
+          "range.seed.data.length_prefixed_string",
+          "range.seed.data.string_control_stream"
+        ],
+        "minimum_samples": 8,
+        "name": "string_selection_saves",
+        "operation": "interpret",
+        "qualified_by_correctness": false,
+        "sample_field": "durable_seconds",
+        "samples_seconds": [],
+        "status": "missing"
+      }
+    ],
+    "one_time_admission_seconds": 0.5860811509919586,
+    "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: row.seed.data.string",
+    "total_seconds": 5.8874881679948885
+  },
+  "full_result_sha256": "0d2eb60313e9719a27a643cfdce4e6251680c76ac9c28e1e6133d47ee5ce76f1",
+  "reproduce": "python -m tests.restore_workflow.run --implementation current --case retained_string_selections --receipt /tmp/string-red.json",
+  "scope": "Test-only real selected data unit and neighbouring owner; first requested string route explicitly unsupported. No credit for later unexecuted routes."
+}
