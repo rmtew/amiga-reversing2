@@ -12,5 +12,20 @@
     "Prior 45 scenario results retained, not rerun here.",
     "Regenerate remains unqualified; no replacement dispatch credit.",
     "All prior latency and native copied-range blockers remain."
-  ]
+  ],
+  "fixture_corrections": {
+    "first_candidate": "First implementation reached real output, but the test expected .adf instead of the canonical byte_ranges .img suffix. No green credit was taken.",
+    "counter_check": "Fresh-process counters are now asserted only after child shutdown returns actual counts, rather than while the result dictionary is still empty.",
+    "red_recheck": {
+      "sha256": "f3132c981072a3e18da87535866d284be9e0aeed5e5caa61ad05f47bf34b15f9",
+      "reason": "OperationRefusal: build: exact disk member_id required"
+    },
+    "negative_oracle_controls": [
+      "media bytes",
+      "native/vasm file disagreement",
+      "wrong persisted revision",
+      "missing independent re-decode",
+      "wrong linked owner"
+    ]
+  }
 }

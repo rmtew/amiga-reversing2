@@ -724,7 +724,9 @@
     "build": {
       "kind": "required_case",
       "nodes": [
-        "tests/test_disk_set.py::test_dos_ndos_set_uses_one_project_and_rebuilds_all_images_from_sources"
+        "tests/test_disk_set.py::test_dos_ndos_set_uses_one_project_and_rebuilds_all_images_from_sources",
+        "tests/test_current_frozen_build.py::test_persisted_build_oracle_accepts_matching_output",
+        "tests/test_current_frozen_build.py::test_persisted_build_oracle_rejects_false_exact_flags"
       ],
       "scope": "Whole-disk current-definition publication only; raw independent verification stays separate.",
       "cases": [

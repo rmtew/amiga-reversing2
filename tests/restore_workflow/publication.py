@@ -9,8 +9,6 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tests.restore_workflow.fixture import ROOT, fresh_server
-from tests.restore_workflow.cases import check, OperationRefusal
-from tests.restore_workflow.atomic_reviews import disk_note
 
 
 def digest(data):
@@ -19,17 +17,21 @@ def digest(data):
 
 def rebuilt_images(output, paths, proof):
     """Read actual published files; report flags alone cannot pass this oracle."""
+    from tests.restore_workflow.cases import check
     check(proof['exact'] and proof['coverage']['complete'] and proof['coverage']['independent_redecode'],
           'frozen build lacks independent exact placement proof')
     for name, original in paths.items():
-        built = (output/(name+'.adf')).read_bytes()
+        built = (output/(name+'.img')).read_bytes()
         check(built == Path(original).read_bytes(), 'actual rebuilt media differs from authenticated original')
         check(digest(built) == proof['media'][name]['sha256'], 'persisted media hash differs from receipt')
-    check((output/'custom.adf').read_bytes()[-7:] == b'UNKNOWN', 'opaque media tail was not preserved')
+    check((output/'custom.img').read_bytes()[-7:] == b'UNKNOWN', 'opaque media tail was not preserved')
     check(set(proof['members']) == {'main','overlay','palette','return_view'}, 'canonical/linked members omitted')
     for name in ('main','overlay','palette'):
         check(proof['members'][name]['native_exact'] and proof['members'][name]['vasm_exact'],
               'both independent assemblers did not qualify a canonical member')
+        native=(output/(name+'-native.bin')).read_bytes();vasm=(output/(name+'-vasm.bin')).read_bytes()
+        check(native==vasm and digest(native)==proof['members'][name]['sha256'],
+              'actual independently assembled member files differ from receipt')
     check(proof['members']['return_view']['owner'] == 'main' and
           proof['members']['return_view']['separate_analysis_owner'] is False, 'linked member became a separate owner')
     check(json.loads((output/'receipt.json').read_text())['revision'] == proof['subject_revision'],
@@ -37,6 +39,7 @@ def rebuilt_images(output, paths, proof):
 
 
 def refused(c, args, message):
+    from tests.restore_workflow.cases import OperationRefusal
     try:
         c.call('build', **args)
     except OperationRefusal:
@@ -45,6 +48,8 @@ def refused(c, args, message):
 
 
 def frozen_build(parent):
+    from tests.restore_workflow.cases import check, OperationRefusal
+    from tests.restore_workflow.atomic_reviews import disk_note
     from tests.test_disk_set import fixture
     from amiga_reversing.disasm.disk_set import DiskSet
     with tempfile.TemporaryDirectory() as folder:
@@ -62,14 +67,14 @@ def frozen_build(parent):
                     shutil.rmtree(item) if item.is_dir() else item.unlink()
             with fresh_server() as (origin, counters):
                 cold = type(parent)(origin,c.fixture);cold.requests=c.requests
-                before = dict(counters)
                 proof = cold.call('build', expected_revision=base, output=str(temporary/'first'))
                 check(proof['subject_revision'] == base and proof['frozen_revision'] == base,
                       'build lost exact frozen project identity')
                 check(proof['current_owner_revisions'] == cold.ready()['owners'], 'build lost canonical owner revisions')
                 check(proof['source_package_sha256'] == package['sha256'], 'build did not consume exact frozen exported package')
                 rebuilt_images(temporary/'first',paths,proof)
-                check(counters == before, 'publication replayed history or whole-member discovery')
+            check(counters == dict(whole_member_builds=0,checkpoint_discovery=0,history_replay_passes=0,decision_history_reads=0),
+                  'publication replayed history or whole-member discovery')
             refused(c,dict(expected_revision='0'*64,output=str(temporary/'stale')), 'stale build succeeded')
             for member in ('main','return_view','overlay','missing'):
                 refused(c,dict(expected_revision=base,member_id=member,output=str(temporary/('member-'+member))),
