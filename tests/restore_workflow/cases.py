@@ -986,3 +986,6 @@ CASES = {**{name:globals()[name] for name in ('retained_equates','retained_rsset
 
 from tests.restore_workflow.retained_routes import seed_primitives,export_transport
 CASES.update(retained_seed_primitives=seed_primitives,retained_export_transport=export_transport)
+
+from tests.restore_workflow.record_ranges import record_ranges
+CASES["retained_record_ranges"] = record_ranges
