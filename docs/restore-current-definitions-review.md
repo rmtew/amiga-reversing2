@@ -585,7 +585,7 @@ new full-suite qualification of the follow-up revision.
 | Open finding | Exact evidence and disposition | Required proof before closing |
 |---|---|---|
 | Completion authentication under the semantic writer lock: `ScopedComponentUpdate.commit` → `_publish` → `definition_resources.before_publish` | **Open / replace only with equivalent publication guard.** Pinned disk scale jobs each read the full 13,703,416-byte tool image under lock; holds 23.766–70.536 ms, waits 0.035–0.105 ms. Consumed object hashes under lock 18,570–23,926 bytes; project serialization 486–488 bytes. Media hash/extraction event counters were absent in these job rows, not positive measured zero samples. | Move bulk validation off-lock only after a revision-bound tool/input publication protocol proves an equivalent final guard. Same-size replacement during save, wrong media/owner, corruption, stale publication and interruption must still refuse or remain atomic. Do not substitute timestamps or a watch-only guard. The source path currently permits external replacement without a coordinated tool-head writer, so a pre-lock digest alone is not an equivalent guard. Target: no full tool-image bytes under this lock; report hold/wait and all object/media work. |
-| Process memory beyond the idle pool: `source_resource`, bounded routine/query/FFI and server thread lifetimes | **Open / localize before replacing.** Latest isolated server went from 42.24 MB to 133.82 MB libc live allocation over 12 distinct field+comment revisions. Idle pool then had zero entries/leases and eight 44,088-byte total job records. Explicit diagnostic collection reclaimed 1,974 Python objects but left 133.54 MB live and 233.73 MB RSS (234.93 MB high-water). This does not establish a native leak, allocator attribution or stable process bound. | Sample the existing sequence at browse/save/emission/release boundaries, then use native allocation ownership counters to identify live owners. Prove sustained plateau/reclamation and exact held-reader output without relying on forced collection in ordinary operation. Pool accounting alone cannot close this finding. |
+| Process memory beyond the idle pool: `source_resource`, bounded routine/query/FFI and server thread lifetimes | **Leak closed by listing-policy ownership fix below; process-budget accounting remains open.** Historical red evidence: Latest isolated server went from 42.24 MB to 133.82 MB libc live allocation over 12 distinct field+comment revisions. Idle pool then had zero entries/leases and eight 44,088-byte total job records. Explicit diagnostic collection reclaimed 1,974 Python objects but left 133.54 MB live and 233.73 MB RSS (234.93 MB high-water). This does not establish a native leak, allocator attribution or stable process bound. | Sample the existing sequence at browse/save/emission/release boundaries, then use native allocation ownership counters to identify live owners. Prove sustained plateau/reclamation and exact held-reader output without relying on forced collection in ordinary operation. Pool accounting alone cannot close this finding. |
 | Live scoped-diff index work: `OwnerIndex` read paths / `working_session.evaluate` | **Open / retain failure.** Source-definition bytes and semantics stay fixed; the exact total object-hash comparison still grows with unrelated disk index metadata. | Preserve total counters and the frozen gate; prove the actual consumed dependency/index work meets its contract. No green by omitting index bytes or restarting the original job. |
 
 The final focused witness additionally drives v1-to-v2 migration through the real
@@ -596,3 +596,48 @@ credit. The compact resource receipt records the whole-suite and focused runs
 separately, including six remaining latency groups, five unproved operations and
 the unchanged native copied-range defect. No cutover, real-media pilot, default
 change, target export or retirement is authorized by these results.
+
+
+### Listing-policy ownership closure
+
+The existing mixed-session witness now samples browse, completed save, changed
+export and held-program emission separately. On the old backend, only construction
+of a changed exported source program added about 7.7 MB per iteration; saves and
+emission from the held old program were flat, with one worker (three server threads
+including the control/HTTP threads). The old backend fails the new live-allocation
+plateau assertion. This is measured ownership evidence, not attribution from RSS.
+
+`platform_file_facts_v2_listing_artifact_destroy` destroyed the render plan and
+copied source analysis but omitted its independently owned `artifact->policy`.
+`policy_add_custom_struct_local` allocates 256 custom-structure slots: the current
+ABI's table is exactly 7,656,448 bytes, matching the measured slope. The stream
+destructor already released its own policy. The artifact destructor now releases
+its policy after the plan and copied analysis, before object destruction, on both
+normal close and partial/error cleanup. No analysis or source decision changed.
+
+The same normal CLI/HTTP witness now makes 24 distinct field-plus-note revisions,
+checks the actual changed operands, holds the original program across eviction,
+checks exact frozen output and exact inverse/reopen. Across twenty post-warm-up
+exports, live allocation is 37.50–37.70 MB (200,752-byte span in the first isolated
+fixed run); the asserted maximum span is 4 MiB. After held release, inverses and
+idle eviction, live allocation returns near 11 MB. No forced collection is used
+to pass the plateau. RSS/high-water and reserved arenas are reported independently;
+this is not a guarantee that glibc immediately returns its reserved heap to the OS.
+A focused source-emitter test also repeats successful close and native interior-label
+refusal with an owned nonempty type policy. Old decoder-view test advice requiring
+a duplicate image was removed: shared sealed ownership is checked, including seals,
+closed-view refusal and a still-usable independent view; conservative fallback
+ownership remains checked where the loaded image is not immutable.
+
+| Remaining allocation finding | Disposition / next proof |
+|---|---|
+| `policy_add_custom_struct_local`: first type reserves all 256 slots; `PlatformFileListingArtifact` embeds large input/analysis policy records even for source-only use. | **Open / reduce only with shared storage-growth and owner-lifetime controls.** The leak is fixed, but one live metadata table still reserves 7.66 MB. Measure needed capacity and preserve the 256-record bound, copying/borrowed ownership, inheritance, failure atomicity and source equality before changing the common storage model. |
+| `source_resource` native-program pool charge is an estimate, excluding some fixed/policy storage. | **Open / account accurately.** Pool byte counters are not a bound on total native heap. Expose the actual owned storage categories before changing retention policy; do not hide copies or regain speed by retaining all historical programs. |
+
+Focused iteration used one native backend compilation (14.38 s), a 0.27 s C-test
+relink, and one native C-suite execution (10.51 s): 906 pass, only the previously
+open copied-range source failure remains. The plateau red run took 17.58 s; its
+24-revision fixed run took 30.87 s. Source/lifecycle tests pass 33/33 in 7.44 s.
+The old full qualification remains separately pinned; the next full qualification
+runs once on this coherent ownership candidate. No extra real-media admission,
+F.O.F.T. pilot, target publication, merge or default change.

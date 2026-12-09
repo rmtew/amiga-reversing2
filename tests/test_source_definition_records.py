@@ -393,9 +393,7 @@ def test_immutable_decoder_is_sealed_not_a_mutable_path_snapshot(
         view.close()
 
 
-def test_closing_one_view_does_not_close_or_reuse_shared_sealed_tooling(
-    source_fixture, tmp_path
-):
+def test_closing_one_view_keeps_shared_sealed_tooling_live(source_fixture, tmp_path):
     from amiga_reversing.tools.definition_revisions import RevisionStore
 
     original, document, _ = source_fixture
@@ -405,7 +403,22 @@ def test_closing_one_view_does_not_close_or_reuse_shared_sealed_tooling(
     second = store.open_view(original, revision=revision)
     assert first._decoder_fd == second._decoder_fd
     assert first._pinned_decoder._handle == second._pinned_decoder._handle
-    assert first._pinned_decoder._handle != dc.cb._platform_file_dll(dc.ROOT)._handle
+    loaded = dc.cb._platform_file_dll(dc.ROOT)
+    if getattr(loaded, "_amiga_immutable_image", False):
+        assert first._pinned_decoder._handle == loaded._handle
+    else:
+        assert first._pinned_decoder._handle != loaded._handle
+    import fcntl
+    from amiga_reversing.tools import definition_revisions as revisions
+
+    seals = fcntl.fcntl(first._decoder_fd, revisions.F_GET_SEALS)
+    required = (
+        revisions.F_SEAL_WRITE
+        | revisions.F_SEAL_GROW
+        | revisions.F_SEAL_SHRINK
+        | revisions.F_SEAL_SEAL
+    )
+    assert seals & required == required
     first.close()
     with pytest.raises(ValueError, match="closed"):
         first.query(0, expected_revision=revision)
@@ -486,3 +499,67 @@ def test_source_instruction_cannot_be_promoted_outside_accepted_spans(source_fix
     changed = dc.seal(changed)
     with pytest.raises(ValueError, match="disagree with accepted admission"):
         sr.open_source_artifact(changed, original)
+
+
+def test_owned_policy_released_on_source_program_close_and_refusal(source_fixture):
+    """Native source artifacts own their input policy separately from analysis."""
+    from amiga_reversing.tools.definition_resources import memory_status
+
+    original, _, _ = source_fixture
+    policy = {
+        "custom_structs": [
+            {
+                "name": "UnusedRecord",
+                "size": 4,
+                "fields": [{"name": "value", "type": "WORD", "offset": 2, "size": 2}],
+            }
+        ]
+    }
+    document, admitted, _ = dc.migrate(
+        original,
+        policy,
+        member="fixture",
+        source_revision="policy-lifetime",
+        load_address=0,
+        entry_address=0,
+        capture_source_definitions=True,
+    )
+    try:
+        expected = admitted.source_package_payload()
+    finally:
+        admitted.close()
+    invalid = copy.deepcopy(document)
+    invalid["source_globals"]["labels"].append(
+        {"source_section_index": 0, "source_offset": 2, "name": "requiredInterior"}
+    )
+    invalid["source_definition_admission_sha256"] = dc.sha(
+        dc.canonical(
+            {
+                key: invalid[key]
+                for key in (
+                    "source_globals",
+                    "source_selections",
+                    "source_presentation",
+                )
+            }
+        )
+    )
+    invalid = dc.seal(invalid)
+
+    def exercise():
+        artifact = sr.open_source_artifact(document, original)
+        try:
+            assert artifact.source_package_payload() == expected
+        finally:
+            artifact.close()
+        with pytest.raises(ValueError, match="source-definition emitter refused"):
+            sr.open_source_artifact(invalid, original)
+
+    exercise()  # First-use allocator/setup is reported separately from retention.
+    before = memory_status()["allocator_live_bytes"]
+    if before is None:
+        pytest.skip("libc live-allocation measurement unavailable")
+    for _ in range(12):
+        exercise()
+    after = memory_status()["allocator_live_bytes"]
+    assert after - before < 4 * 1024 * 1024, (before, after)

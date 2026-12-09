@@ -22,6 +22,7 @@ class ResourceControl:
 
         return {
             "pid": os.getpid(),
+            "threads": len(__import__("threading").enumerate()),
             "memory": resources.memory_status(),
             "resources": resources.POOL.counters(),
             "owned_native_images": len(c_backend._OWNED_NATIVE_IMAGES),

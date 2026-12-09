@@ -362,6 +362,9 @@ def memory_status():
         function.restype = MallInfo
         info = function()
         result["allocator_live_bytes"] = int(info.uordblks + info.hblkhd)
+        result["allocator_heap_live_bytes"] = int(info.uordblks)
+        result["allocator_mmap_bytes"] = int(info.hblkhd)
+        result["allocator_arena_bytes"] = int(info.arena)
     except AttributeError, OSError:
         pass
     return result

@@ -15969,6 +15969,10 @@ void platform_file_facts_v2_listing_artifact_destroy(PlatformFileListingArtifact
   m68k_render_plan_destroy(&artifact->source_plan);
   m68k_runtime_map_destroy(&artifact->runtime_map);
   m68k_ir_source_analysis_destroy(&artifact->source_analysis);
+  /* The configured input policy owns metadata tables independently of the
+   * copied source-analysis policy and the render plan. Also release it for
+   * source-only programs and partially constructed/error artifacts. */
+  m68k_analysis_policy_destroy(&artifact->policy);
   m68k_object_destroy(&artifact->object);
   arena_destroy(artifact->listing_index_arena);
   free(artifact->backend_name);

@@ -151,8 +151,11 @@ def test_revision_owned_resources_through_normal_entry(tmp_path, unrelated_owner
                 sustained.append(held)
                 actions = []
                 try:
-                    for n in range(12):
+                    for n in range(24):
                         row = c.call("inspect", member_id="main", source_offset=0)
+                        sustained.append(
+                            {**resource("sample"), "stage": "browse", "iteration": n}
+                        )
                         evidence = {
                             "reason": "Atomic scalar field and observation across retained revisions.",
                             "evidence_refs": [row["locator"]["row_key"]],
@@ -183,9 +186,15 @@ def test_revision_owned_resources_through_normal_entry(tmp_path, unrelated_owner
                             ],
                         )
                         saved = c.complete(pending, member_id="main")
+                        sustained.append(
+                            {**resource("sample"), "stage": "save", "iteration": n}
+                        )
                         saved["action"] = saved["actions"][0]
                         actions.append(saved["action"])
                         current = validate_source_package(c.call("export")["package"])
+                        sustained.append(
+                            {**resource("sample"), "stage": "export", "iteration": n}
+                        )
                         assert (
                             set(current) == set(original_files)
                             and f"Distinct sustained revision {n}."
@@ -198,7 +207,9 @@ def test_revision_owned_resources_through_normal_entry(tmp_path, unrelated_owner
                             resource("evict")
                         retained = resource("render")
                         assert retained["sha256"] == expected
-                        sustained.append(retained)
+                        sustained.append(
+                            {**retained, "stage": "held_render", "iteration": n}
+                        )
                 finally:
                     released = resource("release")
                     assert released["held_native_handle_closed"]
@@ -228,6 +239,16 @@ def test_revision_owned_resources_through_normal_entry(tmp_path, unrelated_owner
                     len({sample["owned_native_images"] for sample in sustained}) == 1
                 ), "native image copies accumulated"
                 sustained.append(resource("collect"))
+                steady = [
+                    s["memory"]["allocator_live_bytes"]
+                    for s in sustained
+                    if s.get("stage") == "export" and s["iteration"] >= 4
+                ]
+                assert len(steady) == 20 and all(type(value) is int for value in steady)
+                assert max(steady) - min(steady) <= 4 * 1024 * 1024, (
+                    "completed exports retain growing live allocation",
+                    steady,
+                )
         with fresh_server() as (origin, ordinary):
             reopened = Session(origin, c.fixture)
             assert (
