@@ -1,0 +1,391 @@
+{
+  "additional_control_file_sha256": "0f8898708f77766d4b60ff319f352af531ac76c1201d24f1a0b184d1b0994488",
+  "baseline_red": {
+    "case": "types_create_change_remove",
+    "correctness": "fail",
+    "inputs_stable": true,
+    "reason": "AssertionError: type rename did not move the actual nominal consumer",
+    "receipt_sha256": "2506c6cee6dbb7ed0aacb052a2673eb078b954aeb785ab1d74879f824f17a944",
+    "revision": "3c2a4fbd482a6efa4c61dcded35deac7d05fcfd9"
+  },
+  "changes": [
+    "Shared schema identity transformation moves exact custom-type declarations and references. No source-text replacement, new resolver or user command.",
+    "Current intent returns all changed definition families; the existing projector uses the same reference transformation before expanding record owners.",
+    "Custom record bindings and independent current assertions recompose through the existing owner projector, preserving count/stride/range and platform namespace.",
+    "Original-to-final scalar definition equivalence is required to retain materialized ownership through identity moves; shape edits and pointer/nested inputs retain conservative refusal.",
+    "Normal native reconciliation, atomic revision writer, immutable export, overlap checks and inverses are retained."
+  ],
+  "command": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --compatibility --receipt /tmp/type-identity-v9.json",
+  "contract": "docs/contracts/restore-workflow-v9.json",
+  "contract_sha256": "c091916971e759ea0ebe1f040f9016fd75bab2cf0baf2a4fb225252ec2c98f1b",
+  "focused_before_full": {
+    "inputs_stable": true,
+    "live_correctness": "pass",
+    "live_latency": "pass",
+    "receipt_sha256": "68e30f030f5134d158567134f8a8b5cb0567b4db8d9262a54d4b9e506d03ede0",
+    "types_correctness": "pass",
+    "types_latency": "pass"
+  },
+  "focused_controls": {
+    "additional_test": {
+      "node": "tests/test_definition_type_identity.py::test_current_reducer_and_existing_projector_share_nominal_identity_semantics",
+      "passed": 1
+    },
+    "effects": [
+      "Nominal register/call inputs, typed storage, nested fields, inheritance/tag roots and custom record bindings move; literal symbols/comments/evidence and platform bindings do not.",
+      "Real normal nominal consumer source matches independent clean analysis, survives fresh reopen and undo preserves an independent note.",
+      "Bound scalar array remains two rows of stride four, reopens with new bound type, matches clean source and exact inverse revision.",
+      "Two chained identity moves form one atomic batch and restore the exact prior revision.",
+      "Rename followed by materialized field removal refuses with unchanged source and HEAD.",
+      "Equivalent names do not bypass pointer/nested scope checks.",
+      "Existing projector and current reducer agree for the nominal identity move."
+    ],
+    "file": "tests/test_definition_type_identity.py",
+    "final_frozen_record_assertion": {
+      "node": "tests/test_definition_type_identity.py::test_normal_record_binding_rename_recomposes_and_reopens_without_flattening",
+      "note": "After the full run, strengthened the existing test to assert normal native/vasm byte proof for the renamed state; reran this test. No production code changed.",
+      "passed": 1
+    },
+    "measured_run": {
+      "note": "Six new identity controls plus existing current-intent/owner tests, before adding the seventh projector-equality test. Production code is the same.",
+      "passed": 21,
+      "seconds": 76.77
+    },
+    "new_tests": 7,
+    "suite": "PYTHONPATH=. python -m pytest tests/test_definition_type_identity.py tests/test_current_definition_intents.py tests/test_restoration_owner_definitions.py -q"
+  },
+  "frozen_contract_modified": false,
+  "full_v9": {
+    "checklist": {
+      "not_yet_proven": 83,
+      "out_of_scope": 30,
+      "proven_on_replacement": 35,
+      "retired": 0
+    },
+    "compatibility_seconds": 47.389865930999804,
+    "compatibility_status": "pass",
+    "compatibility_tests": 150,
+    "correctness_failed": 14,
+    "correctness_passed": 21,
+    "failed_cases": [
+      {
+        "id": "disk_data_owner",
+        "reason": "ContractFailure: normal data-owner browse is unavailable; atomic data save not qualified"
+      },
+      {
+        "id": "retained_equates",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.equate.add"
+      },
+      {
+        "id": "retained_rsset",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.rsset_region.add"
+      },
+      {
+        "id": "retained_layout_metadata",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.data_block.layout.describe"
+      },
+      {
+        "id": "retained_element_reference",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.data_block.element.interpret_ref"
+      },
+      {
+        "id": "retained_execution_views",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.execution_view.add"
+      },
+      {
+        "id": "retained_observation_views",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.runtime_observation_view.add"
+      },
+      {
+        "id": "retained_runtime_ranges",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.runtime_data_range.add"
+      },
+      {
+        "id": "retained_memory_regions",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.memory_region.add"
+      },
+      {
+        "id": "retained_hardware_inputs",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.code.hardware_indexed_input.add"
+      },
+      {
+        "id": "retained_source_assets",
+        "reason": "AssertionError: verification did not certify the actual frozen exported source/asset tree"
+      },
+      {
+        "id": "retained_output_policy",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.source_output.configure"
+      },
+      {
+        "id": "retained_scoped_routes",
+        "reason": "OperationRefusal: inspect: no accepted rendered instruction at this source position"
+      },
+      {
+        "id": "retained_member_input",
+        "reason": "OperationRefusal: retained member-only fixture cannot resolve the removed top-level synthetic media path; actual member-input acceptance remains unqualified."
+      }
+    ],
+    "inputs_stable": true,
+    "inventory_status": "pass",
+    "latency_misses": [
+      "rename",
+      "comments",
+      "durable_undo_reopen",
+      "concurrent_unrelated",
+      "ordinary_work_scale",
+      "disk_work_scale",
+      "live_working_session"
+    ],
+    "latency_status": "fail",
+    "native_backend_identity_stable": true,
+    "new_red_cases": [],
+    "receipt_sha256": "e6c55162e0d49a1d239810b49b4b3c7bac420ef6f1386649c1abc4e34f9a5dee",
+    "release_qualified": false,
+    "removed_red_cases": [
+      "types_create_change_remove"
+    ],
+    "retained_coverage_status": "fail",
+    "revision": "79b2c4bcfaad78e1c2b08c49e615e0eefc84dcb2",
+    "status": "fail"
+  },
+  "implementation_commit": "79b2c4bcfaad78e1c2b08c49e615e0eefc84dcb2",
+  "limits": [
+    "Review branch only. No production/default/main/target switch or real F.O.F.T. pilot.",
+    "Renames still use whole accepted-CFG reconciliation, explicitly reported; synthetic timing is not bounded real-Main scale proof.",
+    "Schema reference rewriting alone does not admit pointer/nested/shared alias semantics or infer runtime pointees.",
+    "Missing independent owner provenance and unsupported record contracts refuse; arbitrary concurrent semantic inverse is not newly qualified.",
+    "All remaining retained-command, owner/input-route and latency gates remain red."
+  ],
+  "native_backend_sha256": "93d3b1e05a74467364769c0db05cc3eadd63eec0256ad4f0bb8c7d6f6ae5bfb6",
+  "native_backend_unchanged_from_prior": true,
+  "next_exact_step": "Implement exact data-row inspection from immutable accepted source selections through normal Restore; then exercise frozen disk_data_owner without inventing code and reuse its existing typed-save/clean-reopen/wrong-owner/frozen-media/undo controls.",
+  "normal_entry_cases": {
+    "live_working_session": {
+      "correctness": "pass",
+      "evidence": {
+        "completed_save_max_seconds": 0.5548060979999718,
+        "diff_max_seconds": 0.33458812900062185,
+        "failures": [],
+        "foreground_max_seconds": 0.28524506699613994,
+        "frozen_rebuild_count": 1,
+        "timing_limit": "A missing completion is not a zero-valued success; correctness remains red."
+      },
+      "latency": "fail",
+      "metrics": [
+        {
+          "budget": 0.25,
+          "evidence": "foreground_max_seconds",
+          "name": "foreground_browse",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.28524506699613994
+          ],
+          "status": "over_budget"
+        },
+        {
+          "budget": 5,
+          "evidence": "completed_save_max_seconds",
+          "name": "completed_save_excluding_controlled_gate",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.5548060979999718
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 0.25,
+          "evidence": "diff_max_seconds",
+          "name": "scoped_diff",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.33458812900062185
+          ],
+          "status": "over_budget"
+        }
+      ],
+      "samples": [
+        {
+          "background_outcome": "accepted",
+          "discarded_work": 0,
+          "failures": [],
+          "foreground_completed_before_release": true,
+          "missing_change_negative_control": true,
+          "mode": "raw",
+          "native_jobs": 2,
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 0,
+          "unrelated_types": 0
+        },
+        {
+          "background_outcome": "accepted",
+          "discarded_work": 0,
+          "failures": [],
+          "foreground_completed_before_release": true,
+          "missing_change_negative_control": true,
+          "mode": "raw",
+          "native_jobs": 2,
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 64,
+          "unrelated_owners": 0,
+          "unrelated_types": 0
+        },
+        {
+          "background_outcome": "accepted",
+          "discarded_work": 0,
+          "failures": [],
+          "foreground_completed_before_release": true,
+          "missing_change_negative_control": true,
+          "mode": "raw",
+          "native_jobs": 2,
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 0,
+          "unrelated_types": 16
+        },
+        {
+          "background_outcome": "accepted",
+          "discarded_work": 0,
+          "failures": [],
+          "foreground_completed_before_release": true,
+          "missing_change_negative_control": true,
+          "mode": "disk",
+          "native_jobs": 2,
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 0,
+          "unrelated_types": 0
+        },
+        {
+          "background_outcome": "accepted",
+          "discarded_work": 0,
+          "failures": [],
+          "foreground_completed_before_release": true,
+          "missing_change_negative_control": true,
+          "mode": "disk",
+          "native_jobs": 2,
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 8,
+          "unrelated_types": 0
+        },
+        {
+          "background_outcome": "conflict",
+          "discarded_work": 1,
+          "failures": [],
+          "foreground_completed_before_release": true,
+          "missing_change_negative_control": true,
+          "mode": "raw",
+          "native_jobs": 2,
+          "overlapping_control": true,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 0,
+          "unrelated_types": 0
+        }
+      ],
+      "total_seconds": 32.59761180800706
+    },
+    "types_create_change_remove": {
+      "correctness": "pass",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.custom_struct.add",
+            "target.custom_struct.remove"
+          ],
+          "minimum_samples": 2,
+          "name": "type_saves",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.4585962830024073,
+            0.34688947899849154
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5,
+          "minimum_samples": 1,
+          "name": "atomic_type_and_comment",
+          "operation": "interpret_batch",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.4237707509964821
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.custom_struct.edit"
+          ],
+          "minimum_samples": 1,
+          "name": "retained_type_edit_save",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.29848176099767443
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.custom_struct_field.edit"
+          ],
+          "minimum_samples": 1,
+          "name": "retained_field_edit_save",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.3046141389932018
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "total_seconds": 22.44222570800048
+    }
+  },
+  "preexisting_unmapped_tests": {
+    "baseline": "3c2a4fbd",
+    "baseline_command": "PYTHONPATH=. AMIGA_C_BACKEND_DLL_ROOT=<matching-backend-root> python -m pytest tests/test_restoration_current_semantics.py::test_unqualified_pointer_type_and_interior_code_label_leave_head_unchanged tests/test_restoration_current_semantics.py::test_normal_propagation_preserves_comment_without_restarting_the_native_job -q",
+    "baseline_failed": 2,
+    "baseline_seconds": 35.62,
+    "failures": [
+      "The interior-label assertion still expects not implemented although code-root routes already exist on the baseline.",
+      "The old propagation test gates only whole-CFG reconcile_artifact; the existing bounded field route never enters that gate. Frozen live-session coverage gates both real native routes."
+    ],
+    "scope": "An exploratory whole-file safety run included two obsolete tests outside the frozen v8/v9 named compatibility selection. They are unchanged; no replacement credit is claimed."
+  },
+  "renamed_record_frozen_proof": {
+    "exact": true,
+    "framework_exact": true,
+    "frozen_revision": "361ee78efe00df7917ad96c2e0358a3b8ee77b16eeb545d22dc22e7094883e8e",
+    "original_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+    "output_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+    "source_sha256": "c5439c0a28e3d9ef9d446ac9a9f6e4d9f34cc04f3cd07c8ef134f849c1678bfb",
+    "subject_revision": "361ee78efe00df7917ad96c2e0358a3b8ee77b16eeb545d22dc22e7094883e8e"
+  },
+  "review_base": "3c2a4fbd482a6efa4c61dcded35deac7d05fcfd9",
+  "schema": "restore-type-identity-lifecycle-v1",
+  "source_files_sha256": {
+    "amiga_reversing/disasm/effective_metadata.py": "4e81ce8e850effca072bac02b30e6eee85d003d42eaf6ac8983b95028d83b024",
+    "amiga_reversing/disasm/restoration_current_semantics.py": "85949fde5c1a36b063b9083c312936acd543bb26aa216cda8e6c856175c9d582",
+    "amiga_reversing/disasm/restoration_owner_definitions.py": "cb790e563d393657d23d10850e8b85cc40ca01c4d8b64397ec5c46082ee17005",
+    "amiga_reversing/disasm/target_metadata.py": "45c42288b820106dc8cd08c527450f2ee03a5f82c1f9314768c428929662c66c",
+    "docs/restoration-interfaces.md": "b25d4ec431b7ef112207480f8279af73565e3f3767a0dc3578e77e60ed2682fd",
+    "tests/test_definition_type_identity.py": "76cadaae25f577dcbc5ab9c5f7fead7f6a51e0b76dca4547e77f6a52437b41b9"
+  }
+}

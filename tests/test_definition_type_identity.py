@@ -90,6 +90,11 @@ def test_normal_record_binding_rename_recomposes_and_reopens_without_flattening(
         binding=fresh.value('policy/data_block_layouts')[0]['elements'][0]
         assert binding['array_count']==2 and binding['array_stride']==4 and binding['width']==8
         assert binding['type_binding']['bound_type_id']=='RenamedPair'
+        # Explicit frozen proof is separate from the ordinary semantic save.
+        proof=client.call('verify',expected_revision=fresh.revision)
+        assert proof['exact'] and proof['framework_exact']
+        assert proof['frozen_revision']==fresh.revision
+        assert proof['original_sha256']==proof['output_sha256']
         undo(client,renamed['action'])
         assert source(client)==before and client.ready()['revision']==base
         clean_reopen_agreement(client)
