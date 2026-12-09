@@ -32,9 +32,13 @@ def verdict(result,spec):
             alias=group.get('operation_aliases',{}).get(command)
             if alias is not None and (not group['id'].startswith('operations:') or alias!=command):
                 raise ValueError('a command alias still needs its own observed route')
+            transport=group.get('command_transports',{}).get(command)
+            if transport is not None and (command!='target.source_export' or transport!='GET source-export'):
+                raise ValueError('unqualified frontend command transport')
             routes[command]=any(r.get('exit_code')==0 and r.get('phase')=='case' and (
                 (alias is not None and r['operation']==alias and (alias not in {'interpret','interpret_batch','rollback'} or 'durable_seconds' in r)) or
-                (command in r.get('dispatched_commands',[]) and 'durable_seconds' in r)) for r in requests)
+                (command in r.get('dispatched_commands',[]) and 'durable_seconds' in r) or
+                (transport is not None and r.get('normal_transport')==transport and command in r.get('transport_commands',[]))) for r in requests)
         missing=[k for k,v in routes.items() if not v]
         rows.append({'id':group['id'],'status':'pass' if effect and not missing else 'fail',
                      'effect_witness':effect,'assertions':assertions,'routes':routes,

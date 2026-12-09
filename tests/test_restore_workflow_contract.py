@@ -71,7 +71,7 @@ def test_candidate_checklist_never_promotes_legacy_mapping_pending_or_failed_dis
 
 
 def test_strengthened_contract_keeps_the_frozen_predecessor_bytes():
-    for path,version,prior in ((CONTRACT,9,8),(COVERAGE,8,7)):
+    for path,version,prior in ((CONTRACT,10,9),(COVERAGE,9,8)):
         document = json.loads(path.read_text())
         assert document['schema'].endswith('-v'+str(version))
         predecessor = document['predecessor']
@@ -249,7 +249,14 @@ def test_retained_spec_accounts_for_every_inventory_row_without_legacy_credit():
     spec = json.loads(RETAINED.read_text())
     coverage = json.loads(COVERAGE.read_text())
     expected = {family+':'+name for family in ('commands', 'scoped_commands', 'operations') for name in coverage[family]}
-    assert {g['id'] for g in spec['groups']} == expected
+    represented=[]
+    for g in spec['groups']:
+        if g['id'].startswith('family:'):
+            assert g['surface'] in ('commands','scoped_commands','operations')
+            represented.extend(g['surface']+':'+name for name in g['commands'])
+        else:represented.append(g['id'])
+    assert len(represented)==len(set(represented))
+    assert set(represented)==expected
     for group in spec['groups']:
         if group.get('disposition') == 'excluded':
             assert group['reason'].strip()
@@ -332,3 +339,21 @@ def test_declaration_value_probe_keeps_one_raw_section_and_detects_missing_or_wr
     with pytest.raises(AssertionError,match='wrong actual value'):
         probe_constant(subject,'contract_rate',19)
     with pytest.raises(RuntimeError):probe_constant(subject,'missing_rate',17)
+
+
+def test_only_actual_export_transport_can_supply_read_only_command_route():
+    from tests.restore_workflow.coverage import verdict
+    spec={'groups':[{'id':'family:source-export-transport','case':'export',
+      'assertions':['exact_tree'],'commands':['target.source_export'],
+      'command_transports':{'target.source_export':'GET source-export'}}]}
+    result={'implementation':'current','cases':[{'id':'export','correctness':'pass',
+        'evidence':{'exact_tree':True},'requests':[]}]}
+    assert verdict(result,spec)['status']=='fail'  # Catalog/effect alone is not routing.
+    result['cases'][0]['requests']=[{'exit_code':0,'phase':'case','operation':'source_export_transport',
+        'normal_transport':'GET source-export','transport_commands':['target.source_export']}]
+    assert verdict(result,spec)['status']=='pass'
+    result['cases'][0]['correctness']='fail'
+    assert verdict(result,spec)['status']=='fail'
+    spec['groups'][0]['commands']=['target.data.seed']
+    spec['groups'][0]['command_transports']={'target.data.seed':'GET source-export'}
+    with pytest.raises(ValueError,match='unqualified frontend'):verdict(result,spec)

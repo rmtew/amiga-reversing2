@@ -26,9 +26,9 @@ from amiga_reversing.disasm.manual_action_catalog import target_action_catalog
 from tests.restore_workflow.cases import CASES, OperationRefusal
 from tests.restore_workflow.fixture import ROOT, SOURCE, project_fixture, real_server
 
-CONTRACT = ROOT / 'docs/contracts/restore-workflow-v9.json'
-COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v8.json'
-RETAINED = ROOT / 'docs/contracts/restore-retained-capabilities-v8.json'
+CONTRACT = ROOT / 'docs/contracts/restore-workflow-v10.json'
+COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v9.json'
+RETAINED = ROOT / 'docs/contracts/restore-retained-capabilities-v9.json'
 
 
 def validate_mapping(mapping, functions=None):
@@ -288,7 +288,7 @@ def replacement_checklist(result, coverage):
                 proof = {'case': case['id'], 'fixture_source_sha256': case.get('fixture_source_sha256'),
                          'latency': case['latency']}
                 operations.setdefault(request['operation'], []).append(proof)
-                for name in request.get('dispatched_commands', []):
+                for name in request.get('dispatched_commands', []) + ([name for name in request.get('transport_commands',[]) if name=='target.source_export'] if request.get('normal_transport')=='GET source-export' else []):
                     commands.setdefault(name, []).append(proof)
     entries = []
     for family in ('commands', 'scoped_commands', 'operations'):
@@ -393,7 +393,7 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
     observed_inventory = inventory()
     inventory_seconds = time.perf_counter()-started_inventory
     contract = json.loads(CONTRACT.read_text())
-    result = {'schema': 'restore-workflow-result-v9',
+    result = {'schema': 'restore-workflow-result-v10',
               'contract_sha256': hashlib.sha256(CONTRACT.read_bytes()).hexdigest(),
               'default_fixture_source_sha256': hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
               'revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),

@@ -983,3 +983,6 @@ CASES = {**{name:globals()[name] for name in ('retained_equates','retained_rsset
          'frozen_verification_overlap': frozen_verification,
          'disk_set_replacement': disk_set_replacement,
          'live_working_session':live_working_session}
+
+from tests.restore_workflow.retained_routes import seed_primitives,export_transport
+CASES.update(retained_seed_primitives=seed_primitives,retained_export_transport=export_transport)
