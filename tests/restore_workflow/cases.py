@@ -1001,3 +1001,6 @@ CASES["retained_string_selections"] = string_selections
 
 from tests.restore_workflow.asset_pointer_selections import asset_pointer_selections
 CASES['retained_asset_pointer_selections'] = asset_pointer_selections
+
+from tests.restore_workflow.code_selections import code_selections
+CASES['retained_code_selections'] = code_selections
