@@ -17,6 +17,8 @@ class ResourceControl:
         self.stack = None
         self.artifact = None
         self.publication = None
+        self.pressure = None
+        self.pressure_trim = None
 
     def source_programs(self):
         # Test-only observation. Pin each real resource without holding the
@@ -32,9 +34,56 @@ class ResourceControl:
                 with lock:
                     method=getattr(artifact,'owned_capacity_payload',None)
                     capacity=method() if method is not None else None
-                    rows.append({'charge':charge,'active_before_observation':active,
+                    rows.append({'identity':key[2],'charge':charge,'active_before_observation':active,
                                  'capacity':capacity})
         return rows
+
+    def arm_pressure(self):
+        if self.pressure is not None:
+            raise ValueError("pressure observer already armed")
+        pool = resources.POOL
+        self.pressure = {"limit": pool.limit, "entry_limit": pool.max_entries,
+                         "idle_demand": {}, "events": []}
+        self.pressure_trim = pool._trim_locked
+        def trim():
+            # Observe existing measured ownership, not another native read while
+            # the bookkeeping lock is held. Never retain a native object here.
+            programs = [(key, entry) for key, entry in pool.live.items()
+                        if key[0] == 'source-dto']
+            handles = [entry[0][0]._handle.value for _, entry in programs]
+            row = {"charged": pool.bytes, "entries": len(pool.live),
+                   "idle_charge": sum(e[1] for e in pool.idle.values()),
+                   "active_charge": sum(e[1] for e in pool.live.values() if e[2]),
+                   "source_idle_native": 0, "source_active_native": 0,
+                   "unique_native_ownership": len(set(handles)) == len(handles)}
+            for key, entry in programs:
+                cap = entry[0][0]._definition_profile['native_owned_capacity']
+                assert cap['available']
+                lane = 'source_active_native' if entry[2] else 'source_idle_native'
+                row[lane] += cap['owned_requested_bytes']
+                if not entry[2]:
+                    self.pressure['idle_demand'][key[2]] = {
+                        'charge':entry[1], 'native':cap['owned_requested_bytes']}
+            expired = self.pressure_trim()
+            row.update(expired=len(expired), source_native_evicted=sum(
+                e[0][0]._definition_profile['native_owned_capacity']['owned_requested_bytes']
+                for e in expired if isinstance(e[0],tuple) and e[0] and
+                hasattr(e[0][0],'_definition_profile') and
+                'native_owned_capacity' in e[0][0]._definition_profile), retained_charge=pool.bytes,
+                       byte_pressure=row['charged'] > pool.limit,
+                       entry_pressure=row['entries'] > pool.max_entries)
+            if expired or row['byte_pressure']:
+                self.pressure['events'].append(row)
+            return expired
+        pool._trim_locked = trim
+        return {"armed": True, "limit": pool.limit, "entry_limit": pool.max_entries}
+
+    def stop_pressure(self):
+        if self.pressure_trim is not None:
+            resources.POOL._trim_locked = self.pressure_trim
+        result = self.pressure
+        self.pressure = self.pressure_trim = None
+        return result
 
     def sample(self):
         from amiga_reversing.disasm import c_backend, restoration_current_semantics
@@ -59,6 +108,10 @@ class ResourceControl:
 
     def call(self, body):
         method = body["method"]
+        if method == "pressure_arm":
+            return self.arm_pressure()
+        if method == "pressure_stop":
+            return self.stop_pressure()
         if method == "publication_arm":
             from tests.restore_workflow.publication_control import PublicationControl
 
@@ -141,6 +194,7 @@ class ResourceControl:
         return hashlib.sha256(text.encode()).hexdigest()
 
     def close(self):
+        self.stop_pressure()
         if self.publication is not None:
             self.publication.close()
             self.publication = None

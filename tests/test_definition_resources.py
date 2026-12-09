@@ -387,3 +387,25 @@ def test_long_shared_prefix_route_compression_census(tmp_path, peers):
     print(json.dumps(report, sort_keys=True))
     assert unary > 100 and branches <= 4
     assert runs + branches + 1 < len(digits) + 1
+
+
+def test_compressed_runs_insert_withdraw_and_merge_exactly(tmp_path):
+    from amiga_reversing.tools import definition_project_index as ix
+
+    assert ix.FORMAT == 'definition-key-runs-v1', 'run codec not integrated'
+    values={'main':1,'music_bank_instrument_voice_state_canonical_owner_0':2,
+            'music_bank_instrument_voice_state_canonical_owner_1':3,'é':4,'':5}
+    before=ix.OwnerIndex.create(tmp_path,values)
+    assert dict(before)==values
+    with pytest.raises(KeyError):before['absent']
+    for key in ('ma','main\0','music_bank_instrument_voice_state_canonical_owner_32','a','éx'):
+        added=before.with_value(key,{'new':key})
+        assert dict(added)=={**values,key:{'new':key}}
+        assert added.without_value(key).descriptor==before.descriptor
+        assert dict(before)==values
+    for key in values:
+        removed=before.without_value(key)
+        assert dict(removed)=={k:v for k,v in values.items() if k!=key}
+        assert removed.with_value(key,values[key]).descriptor==before.descriptor
+    with pytest.raises(KeyError):before.without_value('absent')
+    assert ix.OwnerIndex.create(tmp_path,{}).with_value('a',1).without_value('a').descriptor==ix.OwnerIndex.create(tmp_path,{}).descriptor

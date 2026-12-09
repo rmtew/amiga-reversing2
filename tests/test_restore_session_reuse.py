@@ -451,6 +451,8 @@ def test_new_index_save_durability_work_through_normal_entry(tmp_path, member, e
         assert (
             saved_stats["definition_scope"]["__coverage__"]["index_persistence"] is True
         )
+        assert first["index_objects_created"] <= 12, "uncompressed route still creates an object per nibble"
+        assert first["index_written_bytes"] <= 12*1100
         assert first["index_objects_created"] > 0
         assert first["index_objects_created"] == first["index_file_syncs"]
         # Compact fixed-four-bit pages, rather than an object per key bit.
@@ -519,5 +521,71 @@ def test_typed_owner_capacity_charge_and_held_eviction(tmp_path, typed_owners):
             assert released['held_native_handle_closed']
             assert after['resources']['retained_bytes']<=32*1024*1024
         assert not any(v for k,v in ordinary.items() if k!='definition_scope')
+    finally:
+        shutil.rmtree(root,ignore_errors=True)
+
+
+def test_idle_byte_pressure_preserves_older_revision_reader(tmp_path):
+    """Cross measured idle demand, not entry count; eviction stays automatic."""
+    from tests.test_disk_set import fixture
+
+    root=Path(tempfile.mkdtemp(prefix='restore_byte_pressure_',dir=ROOT/'targets'))
+    root.rmdir()
+    note='New revision while an old source reader remains active.'
+    try:
+        _,root,paths,_=fixture(tmp_path,project_root=ROOT,target_name=root.name,
+            extra_owners=12,code_metadata=nominal_pair_metadata())
+        with real_server() as origin:
+            c=Session(origin,{'root':root,'target':root.name})
+            base=c.call('state',migrate_current_definitions=True,media_paths=paths)['revision']
+        control={}
+        with fresh_server(scope_control=control) as (origin,stats):
+            c=Session(origin,{'root':root,'target':root.name})
+            resource=control['resource']
+            old=validate_source_package(c.call('export',revision=base)['package'])
+            held=resource('hold',directory=str(root),media_paths=paths,
+                project_root=str(ROOT),revision=base)
+            assert held['sha256']==hashlib.sha256(old['main.s']).hexdigest()
+            # Setup clears idle artifacts. The old lease stays active. No manual
+            # eviction or entry-limit change is used during the pressure phase.
+            resource('evict')
+            row=c.call('inspect',member_id='main',source_offset=0)
+            saved=c.call('interpret',member_id='main',expected_revision=row['revision'],
+                command_id='comment.edit',context=row['commands']['context'],
+                parameters={'text':note},evidence={'reason':'Held revision byte-pressure control.',
+                    'evidence_refs':[row['locator']['row_key']]})
+            assert saved['revision']!=base
+            resource('pressure_arm')
+            new=validate_source_package(c.call('export',revision=saved['revision'])['package'])
+            pressure=resource('pressure_stop')
+            after=resource('sample')
+            assert set(old)==set(new)
+            assert [p for p in old if old[p]!=new[p]]==['main.s']
+            assert note.encode() in new['main.s'] and note.encode() not in old['main.s']
+            assert resource('render')['sha256']==held['sha256']
+            idle_demand=sum(v['charge'] for v in pressure['idle_demand'].values())
+            assert idle_demand>pressure['limit']==32*1024*1024
+            events=pressure['events']
+            assert events and all(not e['entry_pressure'] for e in events)
+            assert any(e['byte_pressure'] and e['source_native_evicted']>0 for e in events)
+            assert all(e['unique_native_ownership'] for e in events)
+            assert all(e['active_charge']>0 and e['source_active_native']>0 for e in events)
+            assert after['resources']['retained_bytes']<=pressure['limit']
+            assert all(e['retained_charge']<=pressure['limit'] for e in events)
+            # Report demand versus actual active/idle retention; a working limit
+            # prevents actual retained idle bytes from ever staying above 32MiB.
+            report={'idle_demand_charge':idle_demand,'idle_demand_native':sum(
+                v['native'] for v in pressure['idle_demand'].values()),
+                'unique_idle_programs':len(pressure['idle_demand']),
+                'limit':pressure['limit'],'entry_limit':pressure['entry_limit'],
+                'events':events,'retained_after_export':after['resources'],
+                'exact_old_new_output':True,'held_revision':base,'new_revision':saved['revision']}
+            released=resource('release')
+            assert released['held_native_handle_closed']
+            resource('evict')
+            assert resource('sample')['resources']['active']==0
+            assert validate_source_package(c.call('export',revision=base)['package'])==old
+            assert validate_source_package(c.call('export',revision=saved['revision'])['package'])==new
+            print(json.dumps(report,sort_keys=True))
     finally:
         shutil.rmtree(root,ignore_errors=True)

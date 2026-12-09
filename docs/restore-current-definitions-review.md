@@ -1120,3 +1120,23 @@ on each capacity measurement. Keep optional analysis ownership / compact policy
 layout as one auditable follow-up with fail-closed shape detection; don't call the
 meter or the base artifact allocation-free. The arena capacity helpers themselves
 use maintained capacity counters. No pilot, cutover, default/main or target change.
+
+#### Byte-pressure and compressed-path normal-route contract
+
+At `95f97222`, the held-reader pressure witness passes (4.73 s): 15 distinct
+new programs demand 42,206,372 charged idle bytes / 41,901,992 requested native
+bytes. Automatic byte eviction begins at 33,875,382 charged bytes with 44 entries,
+below the 256-entry cap. Active and idle ownership are reported separately;
+actual retained idle charge does not exceed the working limit. The old reader
+renders exactly, only the new main comment changes, and both revisions export
+exactly after release and fresh reconstruction. No manual eviction occurs in
+the pressure phase; setup alone clears previous idle resources.
+
+The compressed-path acceptance baseline is frozen before implementation:
+normal short save passes the <=12-new-index-objects guard; all three long-owner
+cases (0/8/32 shared-prefix peers) fail at 116 objects; the insert/withdraw/merge
+case fails because no run codec exists. **4 red, 1 green in 16.27 s**. Reuse the
+same normal save/lookup/export, durability, migration and exact-work controls.
+Record sync, other lock-held, and outside-lock costs separately; reducing syncs
+cannot certify a 250 ms end-to-end result. Keep full authentication, copied-range,
+latency, coverage and cutover gates unchanged.
