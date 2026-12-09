@@ -1007,3 +1007,6 @@ CASES['retained_code_selections'] = code_selections
 
 from tests.restore_workflow.atomic_reviews import atomic_reviews
 CASES['retained_atomic_reviews'] = atomic_reviews
+
+from tests.restore_workflow.local_scope_plans import local_scope_plans
+CASES['retained_local_scope_plans'] = local_scope_plans
