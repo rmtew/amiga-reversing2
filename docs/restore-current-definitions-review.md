@@ -638,6 +638,25 @@ Focused iteration used one native backend compilation (14.38 s), a 0.27 s C-test
 relink, and one native C-suite execution (10.51 s): 906 pass, only the previously
 open copied-range source failure remains. The plateau red run took 17.58 s; its
 24-revision fixed run took 30.87 s. Source/lifecycle tests pass 33/33 in 7.44 s.
-The old full qualification remains separately pinned; the next full qualification
-runs once on this coherent ownership candidate. No extra real-media admission,
+The old full qualification remains separately pinned. One full qualification
+of this ownership candidate (`bb5460d0`) finished in 833.286 s on clean stable inputs:
+45/46 scenarios, 159/159 compatibility checks and independent frozen source/media
+rebuild passed. Only the preserved live-session index-work gate fails; rename,
+disk-work foreground latency and local-scope planning remain over 250 ms. Native C
+remains 906 pass / one known copied-range failure. No prior success is transferred
+to a different backend or revision. No extra real-media admission,
 F.O.F.T. pilot, target publication, merge or default change.
+
+
+The publication guard is unchanged. Read-only inspection identifies a bounded
+next proof: factor the common authenticated-file binding already used by
+`authenticated_media.MediaProof`, authenticate bytes only after establishing
+continuous invalidation, bind the result to the owned sealed native image and
+current tool/root revision, and validate that capability at publication. Lost,
+overflowed or unavailable watches must fail closed or use full portable
+re-authentication. A pre-lock hash alone, timestamp guard or watch alone is not
+equivalent. Before using this for tools, prove same-size mutation/replacement
+between hash and save, changed bindings, restart, ordinary unchanged save and
+positive final-guard instrumentation through the normal route. It is not yet
+implemented; the complete native-image read remains under the lock. Preserve
+all object/media counters and the scoped-diff total index-work failure.

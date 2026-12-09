@@ -169,14 +169,42 @@
     "source_and_lifecycle_seconds": 7.44,
     "source_and_lifecycle_tests": 33
   },
+  "full_qualification": {
+    "backend_sha256": "af964009772c3a0f144720286c37cd02e0f30255703572011de13e9638b5ecf3",
+    "clean_pinned_inputs": true,
+    "compatibility_passed": 159,
+    "compatibility_seconds": 45.45164655300323,
+    "failures": [
+      {
+        "id": "live_working_session",
+        "reason": "ContractFailure: combined live working session remains unqualified"
+      }
+    ],
+    "framework_revision": "bb5460d0ca4dd1d47dc6547b23eb220e1533d33a",
+    "frozen_source_media_rebuild": "pass",
+    "latency_over_budget_groups": [
+      "rename",
+      "disk_work_scale",
+      "retained_local_scope_plans"
+    ],
+    "receipt_sha256": "afe675a2774b262eeac8bf79202370d6018e6418fdd0d40d2d35385110f6789c",
+    "retained_coverage_status": "fail",
+    "scenarios_passed": 45,
+    "scenarios_total": 46,
+    "seconds": 833.2855700750079
+  },
   "iteration_accounting": {
     "C_test_relink_seconds": 0.27,
     "backend_compiles": 1,
     "compile_seconds": 14.38,
     "concurrency": "Native C suite and final resource witness ran independently in parallel; their wall times are not normal latency comparisons.",
-    "full_qualification_runs_so_far": 0,
+    "full_qualification_runs_so_far": 1,
+    "full_qualification_seconds": 833.2855700750079,
+    "one_time_admission_seconds_sum_included": 12.802069283978199,
+    "outer_admission_seconds_sum_included": 19.64926319605729,
     "overhead": "One command could not start because /usr/bin/time is absent; shell time used. One focused test exposed stale duplicate-decoder ownership advice, replaced with actual sealed shared ownership and close-isolation proof.",
-    "probe_compile_seconds": 0.039
+    "probe_compile_seconds": 0.039,
+    "transport": "Tool connection reset during qualification; existing PID/log checked, no restart or duplicate setup. Result retained and inputs stable."
   },
   "measurement_limits": [
     "Live allocation is libc uordblks+hblkhd; RSS/reserved arena/high-water are separate.",
@@ -187,7 +215,6 @@
   "new_backend_sha256": "af964009772c3a0f144720286c37cd02e0f30255703572011de13e9638b5ecf3",
   "old_backend_sha256": "20cd80901ec4245873f7d5a553cd3481b70e718b30c6a295392f22ee9671fe54",
   "parent_framework": "2875f4c02810cf0773bd141c5d83fa88146777f9",
-  "pending_full_qualification": "Run once on exact commit containing this implementation; no earlier success certifies it.",
   "preserved_gates": [
     "scoped diff total index work",
     "under-lock complete-image authentication until equivalent final guard",
@@ -196,6 +223,22 @@
     "dependency/concurrent/selective inverse",
     "retained operations and native copied-range gap"
   ],
+  "publication_guard_review": {
+    "candidate_shared_boundary": "Extract common authenticated file binding from existing authenticated_media.MediaProof: install invalidation before byte authentication, bind to the owned sealed tool/revision, retain continuous invalidation through final publication and full-authentication portable fallback.",
+    "current_guard": "Complete native-image validation remains in before_publish under the exclusive writer lock.",
+    "implemented_change": false,
+    "limit": "This is a scoped proof plan, not an implemented or qualified shortcut. A pre-lock hash or watch alone does not replace the current guard.",
+    "required_controls": [
+      "same-size edit/replacement between admission and publication",
+      "lost/unavailable/overflowed watch",
+      "changed root/tool binding",
+      "fresh process",
+      "matching unchanged save",
+      "immutable held tool use",
+      "no lost foreground edits",
+      "positive final guard sample alongside actual image/object/media bytes"
+    ]
+  },
   "schema": "restore-listing-policy-ownership-v1",
   "scope": "Public synthetic inputs only; draft PR #1. No FoFT pilot, private media, target export, merge or default change.",
   "status": "focused ownership proof; full replacement gates remain red",
@@ -303,5 +346,62 @@
     "red_log_sha256": "701736a364c060e40ed954bbd9b83d641420fc881fc2f8425198d9cd4790c934",
     "red_seconds": 17.58,
     "rule": "After four warm-up revisions, max-min live libc allocation over completed exports <=4 MiB, without explicit collection."
-  }
+  },
+  "writer_lock_samples": [
+    {
+      "exclusive_lock_held_seconds": 0.0284935560048325,
+      "exclusive_lock_wait_seconds": 4.173100751359016e-05,
+      "extraction_bytes_under_lock": null,
+      "image_hash_bytes_under_lock": null,
+      "mode": "owners",
+      "native_tool_auth_read_bytes_under_lock": 13703440,
+      "object_hash_bytes_under_lock": 18570,
+      "project_validation_serialized_bytes_under_lock": 486,
+      "unrelated_owners": 0
+    },
+    {
+      "exclusive_lock_held_seconds": 0.10118615100509487,
+      "exclusive_lock_wait_seconds": 4.315300611779094e-05,
+      "extraction_bytes_under_lock": null,
+      "image_hash_bytes_under_lock": null,
+      "mode": "owners",
+      "native_tool_auth_read_bytes_under_lock": 13703440,
+      "object_hash_bytes_under_lock": 21098,
+      "project_validation_serialized_bytes_under_lock": 486,
+      "unrelated_owners": 8
+    },
+    {
+      "exclusive_lock_held_seconds": 0.030937069008359686,
+      "exclusive_lock_wait_seconds": 4.6383996959775686e-05,
+      "extraction_bytes_under_lock": null,
+      "image_hash_bytes_under_lock": null,
+      "mode": "owners",
+      "native_tool_auth_read_bytes_under_lock": 13703440,
+      "object_hash_bytes_under_lock": 23926,
+      "project_validation_serialized_bytes_under_lock": 488,
+      "unrelated_owners": 32
+    },
+    {
+      "exclusive_lock_held_seconds": 0.02523838498746045,
+      "exclusive_lock_wait_seconds": 3.6883007851429284e-05,
+      "extraction_bytes_under_lock": null,
+      "image_hash_bytes_under_lock": null,
+      "mode": "media",
+      "native_tool_auth_read_bytes_under_lock": 13703440,
+      "object_hash_bytes_under_lock": 18570,
+      "project_validation_serialized_bytes_under_lock": 486,
+      "unrelated_owners": 0
+    },
+    {
+      "exclusive_lock_held_seconds": 0.028616174997296184,
+      "exclusive_lock_wait_seconds": 4.3154010199941695e-05,
+      "extraction_bytes_under_lock": null,
+      "image_hash_bytes_under_lock": null,
+      "mode": "media",
+      "native_tool_auth_read_bytes_under_lock": 13703440,
+      "object_hash_bytes_under_lock": 18570,
+      "project_validation_serialized_bytes_under_lock": 486,
+      "unrelated_owners": 0
+    }
+  ]
 }
