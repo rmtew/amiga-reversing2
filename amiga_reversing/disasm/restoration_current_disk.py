@@ -252,6 +252,21 @@ def execute(directory,target_id,body,*,project_root):
     if operation=='verify':
         result=_verify(project,values,paths,target_id)
         return {**result,**_envelope(project),'frozen_revision':project.revision}
+    if operation=='query' and body.get('kind')=='source_diff':
+        from amiga_reversing.tools.definition_source_diff import compare
+        if set(body)-{'operation','kind','base_revision','revision','expected_revision','member_id','media_paths'}:
+            raise ValueError('unsupported source diff filter')
+        if not isinstance(body.get('base_revision'),str) or not isinstance(body.get('revision'),str):
+            raise ValueError('source diff requires two explicit immutable project revisions')
+        before=ProjectDefinitions.open(_root(directory),directory,project_root,revision=body['base_revision'])
+        after=ProjectDefinitions.open(_root(directory),directory,project_root,revision=body['revision'])
+        if before.manifest['inputs']!=project.manifest['inputs'] or after.manifest['inputs']!=project.manifest['inputs']:
+            raise ValueError('source diff project input ownership changed')
+        old,member,owner,bias=_selected(before,values,body)
+        new,_,_,_=_selected(after,values,body)
+        result=compare(old,new,base_revision=before.revision,revision=after.revision)
+        return {**result,**_envelope(after),'member_id':member,'canonical_owner':owner,'view_source_bias':bias,
+                'owner_revision':new.revision,'base_owner_revision':old.revision}
     current,member,owner,bias=_selected(project,values,body)
     selected=_body(body,bias,project.plan.members[member]['size'])
     if 'expected_revision' in selected:selected['expected_revision']=current.revision

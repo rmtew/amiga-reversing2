@@ -14339,13 +14339,14 @@ int platform_file_routine_source_definitions(const void *raw,uint32_t size,
 int platform_file_routine_layout_definitions(const void *raw,uint32_t size,
     const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *baseline_metadata,
     const char *candidate_metadata,uint32_t start,uint32_t end,
-    const M68kRoutineRegisterInput *inputs,size_t input_count,char **out,char **error) {
+    const M68kRoutineRegisterInput *inputs,size_t input_count,
+    const M68kRoutineRegisterInput *requested,size_t requested_count,char **out,char **error) {
   M68kDiagList diagnostics={0};M68kAnalysisPolicy before,after;int rc=-1;
   if(!out || !error) return -1;*out=NULL;*error=NULL;
   m68k_analysis_policy_init_default(&before);m68k_analysis_policy_init_default(&after);
   if(!configure_analysis_policy_for_alloc(&before,"amiga-raw",baseline_metadata,NULL,&diagnostics) &&
      !configure_analysis_policy_for_alloc(&after,"amiga-raw",candidate_metadata,NULL,&diagnostics))
-    rc=m68k_render_routine_layout_definitions(raw,size,definitions,count,&before,&after,start,end,inputs,input_count,out);
+    rc=m68k_render_routine_layout_definitions(raw,size,definitions,count,&before,&after,start,end,inputs,input_count,requested,requested_count,out);
   m68k_analysis_policy_destroy(&before);m68k_analysis_policy_destroy(&after);
   if(rc) {
     if(*out) {platform_file_add_error(&diagnostics,*out);free(*out);*out=NULL;}

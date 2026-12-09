@@ -1,0 +1,128 @@
+"""Revision-pinned deltas of accepted source decisions, without rendering.
+
+Only changed immutable cells are opened. Routine attribution requires an
+admitted boundary; labels or lack of inbound references do not establish one.
+This is a decision diff, not a claim of runtime behavior or full diagnostics.
+"""
+
+from collections import Counter
+import json
+
+from amiga_reversing.tools import definition_checkpoint as dc
+
+
+def _changed_rows(before, after, name):
+    groups = [owner.manifest['groups'].get(name) for owner in (before, after)]
+    if groups[0] == groups[1]:
+        return [], []
+    result = []
+    for side, owner in enumerate((before, after)):
+        group, other = groups[side], groups[1-side]
+        if group is None:
+            result.append([])
+        elif group['kind'] == 'value':
+            result.append(owner._chunk(name, group['object']))
+        else:
+            rows = []
+            for key, descriptor in group['chunks'].items():
+                if other and other.get('chunks', {}).get(key) == descriptor:
+                    continue
+                values = owner._chunk(name, descriptor)
+                rows.extend([row for _, row in values] if group['kind'] == 'paged-list' else values)
+            result.append(rows)
+    return result
+
+
+def _keyed(rows, key):
+    result = {}
+    for row in rows:
+        identity = key(row)
+        if identity in result:
+            raise ValueError('ambiguous accepted source decision in diff')
+        result[identity] = dict(row)
+    return result
+
+
+def compare(before, after, *, base_revision=None, revision=None):
+    if before.manifest['header'] != after.manifest['header']:
+        raise ValueError('source diff requires identical authenticated input, owner, context and backend')
+    offsets = set()
+    operand_key = lambda r: (r.get('source_section_index', 0), r.get('source_offset', 0), r.get('operand_index', 0))
+    rows = _changed_rows(before, after, 'source_globals/expressions')
+    old, new = [_keyed([r for r in values if r['kind'] == 1], operand_key) for values in rows]
+    operands = []
+    references = {'added': [], 'removed': []}
+    for key in sorted(old.keys() | new.keys()):
+        a, b = old.get(key), new.get(key)
+        if a == b:
+            continue
+        cell = {'section_index': key[0], 'source_offset': key[1], 'operand_index': key[2],
+                'before': a.get('expression') if a else None, 'after': b.get('expression') if b else None}
+        operands.append(cell)
+        offsets.add(key[:2])
+        # These are accepted symbolic operand expressions, not invented
+        # pointees. Their physical address is unknown unless supplied below.
+        for kind, row in (('removed', a), ('added', b)):
+            if row is not None:
+                references[kind].append({'section_index': key[0], 'source_offset': key[1],
+                    'operand_index': key[2], 'symbol': row['expression'], 'physical_target': None})
+    # Preserve other planned expressions and source globals as explicit
+    # decision deltas too; the symbolic operand subset is not the entire file.
+    def delta(values):
+        a,b=[Counter(dc.canonical(dict(row)) for row in side) for side in values]
+        result={'removed':[json.loads(row) for row in sorted(a-b) for _ in range((a-b)[row])],
+                'added':[json.loads(row) for row in sorted(b-a) for _ in range((b-a)[row])]}
+        for rows in result.values():
+            offsets.update((row.get('source_section_index',0),row['source_offset']) for row in rows if 'source_offset' in row)
+        return result
+    expression_decisions=delta(rows)
+    globals_changed={}
+    for family in ('declarations','labels','runtime_aliases'):
+        name='source_globals/'+family
+        values=_changed_rows(before,after,name)
+        changed=delta(values)
+        if any(changed.values()):globals_changed[family]=changed
+    source_key = lambda r: (r.get('section_index', 0), r['source_offset'])
+    old_units, new_units = [_keyed(values, source_key) for values in _changed_rows(before, after, 'source_selections')]
+    changed_units = []
+    for key in sorted(old_units.keys() | new_units.keys()):
+        a, b = old_units.get(key), new_units.get(key)
+        if a != b:
+            offsets.add(key)
+            changed_units.append({'section_index': key[0], 'source_offset': key[1],
+                                  'before': a, 'after': b})
+    comment_key = lambda r: (r.get('hunk') or 0, r['addr'])
+    a, b = [_keyed(values, comment_key) for values in _changed_rows(before, after, 'policy/entry_comments')]
+    comments = []
+    for key in sorted(a.keys() | b.keys()):
+        if a.get(key) != b.get(key):
+            offsets.add(key)
+            comments.append({'section_index': key[0], 'source_offset': key[1],
+                             'before': a.get(key, {}).get('comment'), 'after': b.get(key, {}).get('comment')})
+    routines, unassigned = set(), []
+    for section, offset in sorted(offsets):
+        candidates = set()
+        if section == 0:
+            for owner in (before, after):
+                for name, group in owner.manifest['groups'].items():
+                    if (not name.startswith('source_routine_boundaries/') or
+                            not group.get('start', -1) <= offset < group.get('end', -1)):
+                        continue
+                    # Admission stores this exact boundary summary in the
+                    # sealed manifest. Do not reopen its whole dependency
+                    # proof just to attribute a source coordinate. Full
+                    # snapshot verification still checks object/index parity.
+                    if group.get('closed') is True:
+                        candidates.add(group['start'])
+        if len(candidates) == 1:
+            routines.update(candidates)
+        else:
+            unassigned.append({'section_index': section, 'source_offset': offset,
+                               'reason': 'no unique admitted routine boundary'})
+    return {'base_revision': base_revision or before.revision, 'revision': revision or after.revision,
+            'affected_routines': sorted(routines), 'operands': operands, 'references': references,
+            'comments': comments, 'source_decisions': changed_units, 'unassigned': unassigned,
+            'source_expression_decisions':expression_decisions,'global_definitions':globals_changed,
+            'changed_components': sorted(name for name in before.manifest['groups'].keys() | after.manifest['groups'].keys()
+                                         if before.manifest['groups'].get(name) != after.manifest['groups'].get(name)),
+            'semantic_analysis_runs': 0, 'full_render_runs': 0}

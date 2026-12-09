@@ -162,7 +162,7 @@ struct M68kRoutineRegisterInput;
 struct M68kRoutineInputDefinition;
 PLATFORM_FILE_API int platform_file_routine_layout_definitions(const void *,uint32_t,
   const struct M68kAcceptedInstructionDefinition *,size_t,const char *,const char *,uint32_t,uint32_t,
-  const struct M68kRoutineRegisterInput *,size_t,char **,char **);
+  const struct M68kRoutineRegisterInput *,size_t,const struct M68kRoutineRegisterInput *,size_t,char **,char **);
 PLATFORM_FILE_API int platform_file_routine_source_definitions(const void *,uint32_t,
   const struct M68kAcceptedInstructionDefinition *,size_t,const char *,uint32_t,uint32_t,
   const struct M68kRoutineRegisterInput *,size_t,const struct M68kRoutineRegisterInput *,size_t,char **,char **);

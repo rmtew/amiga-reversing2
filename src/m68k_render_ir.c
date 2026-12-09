@@ -7147,7 +7147,7 @@ static int routine_source_registers(const M68kAnalysisPolicy *policy,const M68kR
     const M68kRoutineRegisterInput *r=&in[n];
     if(r->address_register>=7 || (seen&(1U<<r->address_register)) || !r->struct_name ||
         !r->struct_name[0] || r->array_count || r->array_index || r->byte_cursor ||
-        r->has_source_origin || r->alias_of!=-1) return 0;
+        r->has_source_origin || r->alias_of!=-1 || !policy_has_custom_struct_named(policy,r->struct_name)) return 0;
     seen|=(uint8_t)(1U<<r->address_register);
   }
   return 1;
@@ -7210,14 +7210,14 @@ static int routine_source_definitions(const uint8_t *raw,uint32_t size,
     const M68kAnalysisPolicy *candidate_policy,int layout_change,uint32_t start,uint32_t end,const M68kRoutineRegisterInput *baseline,size_t baseline_count,
     const M68kRoutineRegisterInput *requested,size_t requested_count,char **out) {
   if(!raw || !definitions || !count || count>512 || !policy || !out || start>=end || end>size || end-start>4096 ||
-      !candidate_policy || !baseline_count || !routine_source_registers(policy,baseline,baseline_count) ||
-      !routine_source_registers(policy,requested,requested_count)) return -1;
+      !candidate_policy || (!layout_change && !baseline_count) || !routine_source_registers(policy,baseline,baseline_count) ||
+      !routine_source_registers(candidate_policy,requested,requested_count)) return -1;
   *out=NULL;
   const char *stage="source preflight";uint32_t active_offset=start;size_t materializations=0;
   for(size_t n=0;n<requested_count;++n) {
     size_t k=0;for(;k<baseline_count;++k) if(requested[n].address_register==baseline[k].address_register &&
       !strcmp(requested[n].struct_name,baseline[k].struct_name)) break;
-    if(k==baseline_count) return -1;
+    if(k==baseline_count && !layout_change) return -1;
   }
   M68kObject object;M68kSection source={0};M68kDecodeIR decode;M68kFactIR facts;
   M68kRenderLookup lookup={0};M68kRenderTypedAccess *old_accesses=NULL;JsonBuilder result={0};int rc=-1;
@@ -7472,8 +7472,9 @@ int m68k_render_routine_source_definitions(const uint8_t *raw,uint32_t size,
 }
 int m68k_render_routine_layout_definitions(const uint8_t *raw,uint32_t size,
     const M68kAcceptedInstructionDefinition *d,size_t count,const M68kAnalysisPolicy *before,const M68kAnalysisPolicy *after,
-    uint32_t start,uint32_t end,const M68kRoutineRegisterInput *inputs,size_t input_count,char **out) {
-  return routine_source_definitions(raw,size,d,count,before,after,1,start,end,inputs,input_count,inputs,input_count,out);
+    uint32_t start,uint32_t end,const M68kRoutineRegisterInput *inputs,size_t input_count,
+    const M68kRoutineRegisterInput *requested,size_t requested_count,char **out) {
+  return routine_source_definitions(raw,size,d,count,before,after,1,start,end,inputs,input_count,requested,requested_count,out);
 }
 
 int m68k_render_call_source_inputs(const uint8_t *raw,uint32_t size,

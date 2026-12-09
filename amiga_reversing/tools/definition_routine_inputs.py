@@ -61,7 +61,7 @@ class EntryInput(C.Structure):
     ]
 
 
-def _native(raw, units, types, baseline, requested, dll, *, candidate_types=None):
+def _native(raw, units, types, baseline, requested, dll, *, candidate_types=None, candidate_inputs=None):
     """No full program hydration, source planner, or whole-member analysis."""
     definitions = (sr.Instruction * len(units))(
         *(sr.instruction(u["instruction_definition"]) for u in units)
@@ -79,6 +79,8 @@ def _native(raw, units, types, baseline, requested, dll, *, candidate_types=None
             )
         )
 
+    if candidate_types is not None:
+        requested = baseline if candidate_inputs is None else candidate_inputs
     before, after = inputs(baseline), inputs(requested)
     source = C.create_string_buffer(raw, len(raw))
     output, error = C.c_void_p(), C.c_void_p()
@@ -100,7 +102,7 @@ def _native(raw, units, types, baseline, requested, dll, *, candidate_types=None
         C.POINTER(C.c_void_p),
     ]
     if layout_change:
-        f.argtypes = f.argtypes[:5] + [C.c_char_p] + f.argtypes[5:9] + f.argtypes[-2:]
+        f.argtypes = f.argtypes[:5] + [C.c_char_p] + f.argtypes[5:]
     f.restype = C.c_int
     try:
         with tempfile.TemporaryDirectory(prefix="routine-source-inputs-") as folder:
@@ -112,8 +114,7 @@ def _native(raw, units, types, baseline, requested, dll, *, candidate_types=None
                 candidate.write_bytes(dc.canonical({"custom_structs": candidate_types}))
                 args.append(str(candidate).encode())
             args.extend([units[0]["source_offset"], units[-1]["source_offset"] + units[-1]["source_size"], before, len(before)])
-            if not layout_change:
-                args.extend([after, len(after)])
+            args.extend([after, len(after)])
             if f(*args, C.byref(output), C.byref(error)):
                 raise ValueError(
                     C.string_at(error.value).decode()

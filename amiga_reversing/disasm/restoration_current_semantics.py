@@ -122,12 +122,11 @@ def _save(current, directory, source, intents, comments, pending):
 
     started = time.perf_counter()
     try:
-        if not comments:
-            from amiga_reversing.tools import definition_type_scopes
-            try:
-                return definition_type_scopes.save(current,directory,source,intents,pending=pending)
-            except definition_type_scopes.WiderAnalysisRequired as refusal:
-                pending['bounded_preflight_refusal'] = str(refusal)
+        from amiga_reversing.tools import definition_type_scopes
+        try:
+            return definition_type_scopes.save(current,directory,source,intents,pending=pending,comments=comments)
+        except definition_type_scopes.WiderAnalysisRequired as refusal:
+            pending['bounded_preflight_refusal'] = str(refusal)
         materialized_at=time.perf_counter()
         baseline = current.document()
         materialization_seconds=time.perf_counter()-materialized_at

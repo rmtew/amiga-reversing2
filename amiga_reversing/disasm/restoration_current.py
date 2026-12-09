@@ -523,19 +523,29 @@ def _observed_inputs(current, body):
     _instruction(current, offset)
     if 'source_dependencies' not in current.manifest['groups']:
         return {**_revision(current), 'available':False, 'items':[], 'reason':'No recorded converged input.'}
-    group = current.value('source_dependencies')
+    local_rows=current.manifest['groups'].get('source_dependency_rows')
+    group=(current._chunk('source_dependencies',current.manifest['groups']['source_dependencies']['object'])
+           if local_rows else current.value('source_dependencies'))
     if group.get('observed_inputs_unavailable'):
         return {**_revision(current), 'available':False, 'items':[], 'reason':group['observed_inputs_unavailable']}
-    policy = {g['path'][1]: current.value(name) for name,g in current.manifest['groups'].items()
-              if g['path'][0]=='policy' and g['path'][1]!='entry_comments'}
+    if any(start<=offset<end for start,end in group.get('unavailable_ranges',[])):
+        return {**_revision(current),'available':False,'items':[], 'reason':'Scoped source update withdrew this optional converged observation.'}
+    if group.get('component_bound'):
+        policy_matches=group.get('scope_epoch_identity')==dc.sha(dc.canonical(current.manifest['groups'].get('source_scope_epoch')))
+    else:
+        policy = {g['path'][1]: current.value(name) for name,g in current.manifest['groups'].items()
+                  if g['path'][0]=='policy' and g['path'][1]!='entry_comments'}
+        policy_matches=group.get('policy_sha256')==dc.sha(dc.canonical(policy))
     if (group.get('schema')!='restore-source-dependencies-v1' or
             group.get('input')!=current.manifest['header']['input'] or
             group.get('backend_sha256')!=current.manifest['header']['backend_sha256'] or
-            group.get('policy_sha256')!=dc.sha(dc.canonical(policy)) or
+            not policy_matches or
             any(name in current.manifest['groups'] for name in (
                 'source_record_views','source_routine_inputs','source_expression_ownership'))):
         return {**_revision(current), 'available':False, 'items':[], 'reason':'Recorded input does not cover current semantic definitions.'}
-    rows = [r for r in group['rows'] if r['kind']==11 and r['section']==0 and r['consumer']==offset]
+    all_rows=([r for d in local_rows['chunks'].values() if d['start']<=offset<d['end']
+               for r in current._chunk('source_dependency_rows',d)] if local_rows else group['rows'])
+    rows = [r for r in all_rows if r['kind']==11 and r['section']==0 and r['consumer']==offset]
     items = {}
     for row in rows:
         value = {'register':'A'+str(row['register_index']), 'struct_name':row['result_name'],
@@ -659,6 +669,15 @@ def execute(directory, target_id, body, *, project_root):
         return _verify(current, target_id, project_root=project_root)
     if operation == 'review':
         return _review(current, target_id, body)
+    if operation == 'query' and body.get('kind') == 'source_diff':
+        from amiga_reversing.tools.definition_source_diff import compare
+        if set(body)-{'operation','kind','base_revision','revision','expected_revision'}:
+            raise ValueError('unsupported source diff filter')
+        if not isinstance(body.get('base_revision'),str) or not isinstance(body.get('revision'),str):
+            raise ValueError('source diff requires two explicit immutable revisions')
+        before=open_current(directory,project_root=project_root,revision=body['base_revision'])
+        after=open_current(directory,project_root=project_root,revision=body['revision'])
+        return compare(before,after)
     if operation == 'query' and body.get('kind') == 'references':
         return _references(current, body)
     if operation == 'query' and body.get('kind') == 'instruction_inputs':

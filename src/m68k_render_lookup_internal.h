@@ -901,7 +901,7 @@ int m68k_render_routine_source_definitions(const uint8_t *,uint32_t,
   const M68kRoutineRegisterInput *,size_t,const M68kRoutineRegisterInput *,size_t,char **);
 int m68k_render_routine_layout_definitions(const uint8_t *,uint32_t,
   const M68kAcceptedInstructionDefinition *,size_t,const M68kAnalysisPolicy *,const M68kAnalysisPolicy *,
-  uint32_t,uint32_t,const M68kRoutineRegisterInput *,size_t,char **);
+  uint32_t,uint32_t,const M68kRoutineRegisterInput *,size_t,const M68kRoutineRegisterInput *,size_t,char **);
 int m68k_render_call_source_context(const uint8_t *,uint32_t,
   const M68kAcceptedInstructionDefinition *,size_t,const M68kAnalysisPolicy *,uint32_t,uint32_t,
   const M68kRoutineInputDefinition *,uint32_t,char **);

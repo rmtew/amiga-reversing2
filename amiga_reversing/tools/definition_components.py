@@ -178,8 +178,10 @@ def _partition_key(row, path):
 
 
 def _ordered_bucket(path, row):
+    if path == ['source_dependencies','rows']:
+        return f"{row.get('section',0):08x}:{row['consumer']:08x}"
     if path == ["source_globals", "declarations"]:
-        return "layouts" if row.get("kind") == 3 else "other"
+        return "layout:"+row['name'] if row.get("kind") == 3 else "other"
     return f"{row.get('source_section_index', 0):08x}:{row.get('source_offset', 0) // PAGE:08x}"
 
 
@@ -199,11 +201,31 @@ def _ordered_group(path, value, put):
     for chunk in chunks.values():
         rows = chunk.pop("rows")
         chunk.update(put(rows), count=len(rows))
+        if path == ['source_dependencies','rows']:
+            chunk.update(start=rows[0]['consumer'],end=rows[0]['consumer']+1)
     return {"path": path, "kind": "ordered-list", "count": len(value), "order": order, "chunks": chunks}
 
 
 def _group_layout(path, value, put):
-    if path in (["source_globals", "declarations"], ["source_globals", "expressions"]) and isinstance(value, list):
+    if path == ['policy','entry_register_seeds'] and isinstance(value,list) and all(
+            type(r.get('entry_offset')) is int for r in value) and len({(r['entry_offset'],r['register']) for r in value})==len(value):
+        order=[];chunks={}
+        for row in value:
+            from amiga_reversing.disasm.manual_action_catalog import target_catalog_manual_payload
+            _,payload=target_catalog_manual_payload('target.code.register_seed.add',{
+                'hunk':row.get('hunk') or 0,'addr':row['entry_offset'],'register':row['register'],'struct_name':row.get('struct_name') or 'unknown'})
+            key=f"{row['entry_offset']:08x}:{row['register']}"
+            order.append(key);chunks[key]={**put([row]),'start':row['entry_offset'],'end':row['entry_offset']+1,
+                'types':[row['struct_name']] if row.get('struct_name') else [],'count':1,'bucket':key,
+                'assertion_id':payload['register_seed']['register_seed_id']}
+        return {'path':path,'kind':'ordered-list','scope_keys':'register-seed','order':order,'chunks':chunks,'count':len(value)}
+    if path == ['policy','custom_structs'] and isinstance(value,list):
+        chunks={}
+        for ordinal,row in enumerate(value):
+            if row['name'] in chunks:raise ValueError('ambiguous named type owner')
+            chunks[row['name']]={**put([[ordinal,row]]),'ordinal':ordinal}
+        return {'path':path,'kind':'paged-list','scope_keys':'name','count':len(value),'chunks':chunks}
+    if path in (["source_globals", "declarations"], ["source_globals", "expressions"], ['source_dependencies','rows']) and isinstance(value, list):
         return _ordered_group(path, value, put)
     if (
         isinstance(value, list)
@@ -242,6 +264,8 @@ def _group_layout(path, value, put):
             "count": len(value),
             "chunks": chunks,
         }
+    if len(path)==2 and path[0]=="source_routine_boundaries":
+        return {"path":path,"kind":"value","object":put(value),"start":value["start"],"end":value["end"],"closed":value["closed"]}
     return {"path": path, "kind": "value", "object": put(value)}
 
 
@@ -325,6 +349,8 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
     raw = dc.validate(document, original)
     from amiga_reversing.tools import definition_type_scopes as type_scopes
     inputs = type_scopes.capture(document, raw) if capture_type_inputs else document.get("source_type_inputs", {})
+    inputs = dict(inputs)
+    boundaries = inputs.pop('__routines__', document.get('source_routine_boundaries', {}))
     if document.get("source_definition_admission_sha256") != dc.sha(
         dc.canonical(
             {
@@ -358,6 +384,8 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
                 "source_policy_inputs",
                 "source_dependencies",
                 "source_type_inputs",
+                "source_routine_boundaries",
+                "source_scope_epoch",
             )
         }
         for name in ("policy", "definitions", "source_globals"):
@@ -365,12 +393,17 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
                 groups[name + "/" + field] = _group(store.root, [name, field], value)
         for name in ("source_selections", "source_presentation"):
             groups[name] = _group(store.root, [name], document[name])
+        if capture_type_inputs or 'source_scope_epoch' in document:
+            epoch=document.get('source_scope_epoch',{'schema':'accepted-routine-scope-epoch-v1',
+                'admitted_entry_inputs':dc.sha(dc.canonical(document['policy'].get('entry_register_seeds',[])))})
+            groups['source_scope_epoch']=_group(store.root,['source_scope_epoch'],epoch)
         from amiga_reversing.disasm import restoration_owner_definitions as owners
         owners.validate(document)
         if owners.GROUP in document:
             groups[owners.GROUP] = _group(store.root, [owners.GROUP], document[owners.GROUP])
         if 'source_dependencies' in document:
-            groups['source_dependencies'] = _group(store.root, ['source_dependencies'], document['source_dependencies'])
+            groups['source_dependencies'] = _group(store.root, ['source_dependencies'], {k:v for k,v in document['source_dependencies'].items() if k!='rows'})
+            groups['source_dependency_rows'] = _group(store.root,['source_dependencies','rows'],document['source_dependencies']['rows'])
         if "source_record_views" in document:
             if not isinstance(document["source_record_views"], list):
                 raise ValueError("incompatible source record-view binding")
@@ -426,10 +459,15 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
                 raise ValueError("source-type input binding changed")
             if capture_type_inputs:
                 record["dependencies"] = scope_dependencies
-                record["other_types_identity"] = dc.sha(dc.canonical([t for t in document["policy"].get("custom_structs", []) if t["name"] != name]))
+                record['other_type_components_identity'] = type_scopes.other_components_identity(groups,name)
             elif record.get("dependencies") != scope_dependencies:
                 raise ValueError("stale source-type input dependencies")
             groups[type_scopes.PREFIX+name] = _group(store.root, ["source_type_inputs", name], record)
+        for key,record in boundaries.items():
+            if record.get('schema')!=type_scopes.ROUTINE_SCHEMA or record.get('binding')!={k:document[k] for k in ('input','backend_sha256','context')}:
+                raise ValueError('routine boundary input binding differs')
+            if capture_type_inputs:record={**record,'dependencies':scope_dependencies}
+            groups[type_scopes.ROUTINES+key]=_group(store.root,['source_routine_boundaries',key],record)
         manifest = {"schema": SCHEMA, "header": header, "groups": groups}
         if "record_projection_inputs" in document:
             from amiga_reversing.tools.definition_record_dependencies import (
@@ -604,7 +642,8 @@ class CurrentDefinitions:
             target = document
             for part in group["path"][:-1]:
                 target = target.setdefault(part, {})
-            target[group["path"][-1]] = self.value(name)
+            target[group["path"][-1]] = (copy.deepcopy(self._chunk(name,group['object']))
+                if name=='source_dependencies' and 'source_dependency_rows' in self.manifest['groups'] else self.value(name))
         document["admission_policy_sha256"] = dc.sha(dc.canonical(document["policy"]))
         document["source_definition_admission_sha256"] = dc.sha(
             dc.canonical(
@@ -641,10 +680,11 @@ class CurrentDefinitions:
         raw = self._fresh_export_subject(original)
         document = dict(self.manifest["header"])
         for group in self.manifest["groups"].values():
-            if group["path"][0] == "source_type_inputs" or group["path"] in (["record_projection_inputs"], ["source_policy_inputs"], ['source_dependencies']):
+            if group["path"][0] in {"source_type_inputs",'source_routine_boundaries','source_dependencies','source_scope_epoch'} or group["path"] in (["record_projection_inputs"], ["source_policy_inputs"]):
                 # Analysis/edit observations are not emitter inputs. Still
                 # authenticate their bytes; do not parse them for export.
-                _read(self.store.root, group["object"], parse=False)
+                for row in ([group['object']] if group['kind']=='value' else group['chunks'].values()):
+                    _read(self.store.root,row,parse=False)
                 continue
             if group["kind"] == "value":
                 value = _read(self.store.root, group["object"])
@@ -981,8 +1021,17 @@ class CurrentDefinitions:
             value = document
             for part in group['path']:
                 value = value[part]
-            if value != self.value(name):
+            if name=='source_dependencies' and 'source_dependency_rows' in self.manifest['groups']:
+                value={k:v for k,v in value.items() if k!='rows'}
+                old_value=self._chunk(name,group['object'])
+            else:old_value=self.value(name)
+            if value != old_value:
                 changes[name] = _group(self.store.root, group['path'], value)
+        if 'source_scope_epoch' in self.manifest['groups'] and document['policy'].get('entry_register_seeds',[])!=self.value('policy/entry_register_seeds'):
+            # Wider reconciliation may introduce escaping consumers/callers.
+            # Only the bounded routine writer can preserve the prior closure.
+            changes['source_scope_epoch']=_group(self.store.root,['source_scope_epoch'],{
+                'schema':'accepted-routine-scope-epoch-v1','admitted_entry_inputs':dc.sha(dc.canonical(document['policy'].get('entry_register_seeds',[])))})
         return PreparedUpdate(self, changes, frozenset(ignore_groups), frozenset(remove_groups))
 
 
@@ -992,10 +1041,11 @@ class ScopedComponentUpdate:
     A request may supply its consumed/written object set. Other callers retain
     complete authentication; full export/verification never uses this scope.
     """
-    def __init__(self, base, changes, expected, *, objects=None, inventory_ignored=None):
+    def __init__(self, base, changes, expected, *, objects=None, inventory_ignored=None, reconcile=None):
         self.base, self.changes, self.expected = base, changes, expected
         self.objects = objects
         self.inventory_ignored = inventory_ignored
+        self.reconcile = reconcile
 
     @classmethod
     def restore(cls, current, prior, expected, *, ignored=()):
@@ -1042,10 +1092,16 @@ class ScopedComponentUpdate:
                                - set(self.inventory_ignored))
             if changed:
                 raise DefinitionDependencyConflict(changed)
+            changes=self.changes
+            if self.reconcile is not None:
+                self.reconcile(base,live)
+                from amiga_reversing.tools.definition_component_merge import merge
+                changes=merge(base,live,changes)
+                if self.objects is not None:self.objects.require_changes(live.manifest['groups'],changes)
             authenticated = (live.authenticate_objects() if self.objects is None
                              else self.objects.authenticate(live.store.root))
             groups = dict(live.manifest["groups"])
-            groups.update(self.changes)
+            groups.update(changes)
             manifest = _publish(base.store, {**live.manifest, "groups": groups})
         result = live._successor(manifest)
         result.commit_profile = {"base_revision": base.revision, "result_revision": result.revision,

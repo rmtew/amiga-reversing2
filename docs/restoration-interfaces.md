@@ -21,17 +21,27 @@ currently accepted, browsable revision; a running job never makes proposed facts
 appear current. Jobs are disposable: after a server interruption inspect HEAD
 and refresh instead of assuming an unacknowledged job committed.
 
-This first semantic lane uses the existing native type/source solver over the
-**whole accepted CFG**, without original control discovery, listing rows, source
-text, asset packaging or assembly. It is not yet bounded incremental Main
-analysis. Pointer/nested fields, changes to a bound record's type definition,
-an indirect call/jump or previously scoped source view require wider
-analysis and refuse. New source decisions are published only if the complete
-semantic read set still matches. An unrelated comment is preserved by the short
-atomic component writer, without discarding or rerunning the native job. A
-second semantic job can run against the same pinned base. Its result is checked
-against the live semantic read set at publication; a changed dependency refuses
-the stale result. Busy rejection is not used as evidence of dependency overlap.
+At admission, the existing solver can capture portable boundaries for short,
+straight-line, read-only routines with scalar nominal inputs. These accepted
+records include positive and absent type lookups. An existing scalar field
+change reconciles its current closed consumers; a nominal input add/remove can
+use a closed entry with no known inbound. This is not proof that an entry is
+unreachable at runtime. Calls, stores, address-register changes, indexed or
+pointer/nested inputs and escaping consumers retain the wider path. Old
+checkpoints without the required boundaries also fall back explicitly.
+
+A bounded field edit and its exact-row note share one atomic save. The writer
+checks current type inputs, consumer membership (including formerly absent
+lookups), source cells, control/alias policy and admitted proof identities.
+Independent cells can compose with the retained native result without discard
+or retry. A changed dependency or overlapping note refuses. A second semantic
+job can run against the same base; busy rejection is not evidence of dependency
+overlap. Broader edits still use the whole accepted CFG and report that work,
+without original control discovery, source text, packaging or assembly. Optional
+converged-input observations are withdrawn where not recomputed; source parity
+does not imply complete diagnostics parity. Immutable root/index serialization
+still costs its size, separately from the measured bounded solver/copy work.
+
 For fixed-extent scalar bindings on existing, nonoverlapping raw owners, a
 native read-only-subject witness can qualify composition. The ordinary solver
 records converged source-type origins and positive/absent type lookups; these
@@ -45,7 +55,8 @@ three-way patched by their existing identities, never by text substitution.
 Creation/removal, changed partitions and unsupported dependencies retain the
 whole-subject conflict. Refresh/retry is explicit; no automatic native rerun.
 The immutable native result is accepted without discard when this proof holds.
-For a batch that authors comments too, that comment component is a dependency.
+For a batch that authors comments too, each changed note is a dependency;
+independent notes can compose only through the checked source-cell writer.
 Inverse receipts restore saved semantic decisions, preserving unrelated
 comments. A qualified owner inverse retracts only its own accepted definition
 and derived source cells, so disjoint bindings can be undone in either order.
@@ -83,6 +94,20 @@ value. Independent source composition preserves its closed source/dependency
 proof but retracts these optional model snapshots; it does not claim a clean
 solver's coalesced array extents. Ordinary browsing still omits optional full
 native diagnostics.
+
+`query` with `kind: "source_diff"`, `base_revision` and `revision` compares two
+explicit immutable source revisions. Disk requests also select `member_id`;
+linked views compare their canonical owner and report the view bias. Both
+revisions must bind the same original, owner, context and backend. The result
+compares changed accepted instruction/data decisions, symbolic operand
+expressions and annotations without full render, analysis or rebuild. Operand
+`references` name accepted expressions; `physical_target: null` establishes no
+pointee. `source_decisions` retains changes outside this symbolic subset.
+Routine attribution uses the admitted boundary index; unproved/ambiguous
+coordinates remain `unassigned`. An old result never certifies a newer head.
+The frozen harness compares the exact affected set to independent full rendering,
+including a deliberately omitted-change negative control. Whole root descriptor
+comparison remains visible; unchanged definition objects are not opened.
 
 Raw layouts support create, display-name change, end resize and removal, plus
 dense scalar custom-record array bindings and their replacement/removal. Owner edits
