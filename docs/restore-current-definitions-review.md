@@ -1081,3 +1081,42 @@ splitting a run, inverse merging, stale/corrupt bindings and interrupted durable
 staging, before adopting a format. Full authentication under lock remains the
 larger explicit contract cost; neither compression nor a watch can silently
 change its final binding semantics.
+
+#### Pinned allocation qualification and next index boundary
+
+Candidate `ea16f36bb6d4e15f8d98d67e8868331a1065d266` completed one full normal-entry
+qualification in **742.67 s**, including **159/159 compatibility** tests (41.13 s).
+Inputs and native identity stayed stable; **45/46** scenarios pass. Independent
+frozen native/vasm/media rebuilds and concurrency/undo controls pass. The sole
+correctness/work failure remains `whole_image_hash_under_writer_lock`: the new
+15,061,840-byte tool image and 1,802,240–4,505,600 original-media bytes are still
+fully authenticated at publication. The authority contract has not been weakened.
+
+Seven measured budget misses remain: rename durable saves (max 273 ms), scaled
+raw foreground/browse (254/271 ms), member-only browse (292 ms), live foreground
+browse/scoped diff (305/326 ms), and local-scope planning (280 ms). Keep these red;
+this is not a controlled latency comparison with the previous native image. The
+live-session semantics still compose without discard/retry; the real overlap
+refuses. Disk scoped diff stays exactly **77,036** authenticated object bytes
+(70,862 index + 6,174 definitions), with 0/8 unrelated owners, no full snapshot.
+Five retained operations remain unproved: allocation_plan, behaviour, history,
+probe, regenerate. The known native copied-range failure also remains open.
+
+The disposable index-only run probe, outside the qualified writer, measured
+116 → 4/6 new files, 119,108 → 1,402/3,470 written bytes and 124–232 → 3–7 ms for
+paired existing-key changes. Three samples per codec at 0/8/32 shared-prefix peers
+preserve all mappings and inverse roots. The first current-code sample was
+177 ms. These are diagnostic samples while qualification ran, not end-to-end
+save budgets; absent-key splitting/merging, final HEAD publication and interruption
+are unqualified. Shared-prefix peers add real branches (4 → 6 objects), so the
+exact-total-work gate must still be met, not silently replaced by a render count.
+The measured benefit warrants that next candidate; it does not select a format.
+The throwaway writer is not retained as a second operational path.
+
+Fresh ownership review also isolates the remaining base footprint: the policy is
+1,350,840 bytes; the embedded source-analysis structure is 1,351,056 bytes (mostly
+another policy). Its source-only shape check currently scans that empty structure
+on each capacity measurement. Keep optional analysis ownership / compact policy
+layout as one auditable follow-up with fail-closed shape detection; don't call the
+meter or the base artifact allocation-free. The arena capacity helpers themselves
+use maintained capacity counters. No pilot, cutover, default/main or target change.
