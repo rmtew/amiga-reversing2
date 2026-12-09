@@ -209,17 +209,27 @@ def test_flat_project_migration_through_normal_entry_is_one_time_and_exact(tmp_p
     assert reopened.plan.input_definitions() == flat['inputs']
     assert result['revision'] == reopened.revision
     assert reopened.revision == admitted.revision, 'deterministic root migration changed definitions'
-    with pytest.raises(ValueError, match='already has indexed'):
-        current_disk.execute(target, target.name, {**request, 'expected_revision': reopened.revision}, project_root=project)
+    with pytest.raises(ValueError, match="already has indexed"):
+        current_disk.execute(
+            target,
+            target.name,
+            {**request, "expected_revision": reopened.revision},
+            project_root=project,
+        )
 
 
-def test_bucketed_project_migrates_through_cli_without_replay(tmp_path):
-    """One-time v2 -> v3 migration, with real old input/owner index layouts."""
+@pytest.mark.parametrize("old_kind", ["bucketed", "binary"])
+def test_bucketed_project_migrates_through_cli_without_replay(tmp_path, old_kind):
+    """One-time v2/v3 -> v4 migration with actual old index layouts."""
     import shutil
     import tempfile
     from amiga_reversing.tools import definition_checkpoint as dc
     from amiga_reversing.tools.definition_components import _put, _publish
-    from amiga_reversing.tools.definition_projects import PREVIOUS_SCHEMA, SCHEMA
+    from amiga_reversing.tools.definition_projects import (
+        PREVIOUS_SCHEMA,
+        KEY_PATH_SCHEMA,
+        SCHEMA,
+    )
     from tests.restore_workflow.fixture import ROOT, real_server, watch_ordinary_work
     from tests.restore_workflow.run import Session
     from tests.restore_workflow.cases import OperationRefusal
@@ -245,11 +255,50 @@ def test_bucketed_project_migrates_through_cli_without_replay(tmp_path):
 
             def bucket(items):
                 assert len(items) <= 16
-                return _put(
-                    admitted.store.root,
-                    {"leaf": sorted(items.items())},
-                    category="index",
-                )
+                if old_kind == "bucketed":
+                    return _put(
+                        admitted.store.root,
+                        {"leaf": sorted(items.items())},
+                        category="index",
+                    )
+                # Frozen v3 fixture construction only. No old production writer.
+                tree = {}
+                empty = _put(admitted.store.root, {"empty": True}, category="index")
+                for key, value in items.items():
+                    node = tree
+                    bits = [
+                        b
+                        for byte in key.encode()
+                        for b in (
+                            1,
+                            *((byte >> shift) & 1 for shift in range(7, -1, -1)),
+                        )
+                    ] + [0]
+                    for bit in bits:
+                        node = node.setdefault(bit, {})
+                    node["leaf"] = (key, value)
+
+                def emit(node):
+                    if not node:
+                        return empty
+                    if "leaf" in node:
+                        key, value = node["leaf"]
+                        return _put(
+                            admitted.store.root,
+                            {"key": key, "value": value},
+                            category="index",
+                        )
+                    return _put(
+                        admitted.store.root,
+                        {
+                            "branch": [
+                                emit(node.get(bit, {}))["sha256"] for bit in (0, 1)
+                            ]
+                        },
+                        category="index",
+                    )
+
+                return {**emit(tree), "format": "definition-key-path-v1"}
 
             manifest = flat["manifest"]
             old_inputs = {
@@ -291,9 +340,24 @@ def test_bucketed_project_migrates_through_cli_without_replay(tmp_path):
                     k: _put(admitted.store.root, v) for k, v in flat["recipes"].items()
                 },
             }
+            if old_kind == "binary":
+                old_inputs = {
+                    **admitted.manifest["inputs"],
+                    "members": old_inputs["members"],
+                    "links": old_inputs["links"],
+                }
+                from amiga_reversing.tools.definition_binary_index import (
+                    BinaryOwnerIndex,
+                )
+
+                assert not hasattr(BinaryOwnerIndex, "create") and not hasattr(
+                    BinaryOwnerIndex, "with_value"
+                )
             legacy = dc.seal(
                 {
-                    "schema": PREVIOUS_SCHEMA,
+                    "schema": PREVIOUS_SCHEMA
+                    if old_kind == "bucketed"
+                    else KEY_PATH_SCHEMA,
                     "inputs": _put(admitted.store.root, old_inputs),
                     "owners": bucket(owners),
                 }
@@ -364,3 +428,71 @@ def test_changed_input_descriptor_cannot_reuse_a_self_declared_revision(tmp_path
         current_disk._open(target, {"media_paths": paths}, project)[0].revision
         == accepted.revision
     )
+
+
+def test_grouped_index_flush_failure_never_publishes_partial_project(
+    tmp_path, monkeypatch
+):
+    import shutil
+    import tempfile
+    from amiga_reversing.tools import definition_components as cc
+    from tests.restore_workflow.fixture import ROOT, real_server, fresh_server
+    from tests.restore_workflow.run import Session
+    from tests.restore_workflow.cases import OperationRefusal
+
+    root = Path(tempfile.mkdtemp(prefix="restore_page_flush_", dir=ROOT / "targets"))
+    root.rmdir()
+    try:
+        _, root, paths, _ = fixture(tmp_path, project_root=ROOT, target_name=root.name)
+        with real_server() as origin:
+            c = Session(origin, {"root": root, "target": root.name})
+            base = c.call("state", migrate_current_definitions=True, media_paths=paths)[
+                "revision"
+            ]
+            row = c.call("inspect", member_id="main", source_offset=0)
+            request = {
+                "member_id": "main",
+                "expected_revision": row["revision"],
+                "command_id": "comment.edit",
+                "context": row["commands"]["context"],
+                "parameters": {"text": "Atomic durable page retry."},
+                "evidence": {
+                    "reason": "Interrupted index directory flush.",
+                    "evidence_refs": [row["locator"]["row_key"]],
+                },
+            }
+            flush = cc._fsync_directory
+            reached = []
+
+            def failed(path):
+                if cc._DIRECTORY_SCOPE.get() is not None:
+                    reached.append(str(path))
+                    raise OSError("injected index directory sync failure")
+                return flush(path)
+
+            with monkeypatch.context() as patch:
+                patch.setattr(cc, "_fsync_directory", failed)
+                with pytest.raises(OperationRefusal, match="directory sync failure"):
+                    c.call("interpret", **request)
+            assert (
+                reached and (root / ".restore-current/HEAD").read_text().strip() == base
+            )
+            assert "Atomic durable page retry." not in str(
+                c.call("inspect", member_id="main", source_offset=0)
+            )
+            saved = c.call("interpret", **request)
+        with fresh_server() as (origin, _):
+            c = Session(origin, {"root": root, "target": root.name})
+            row = c.call("inspect", member_id="main", source_offset=0)
+            assert row["revision"] == saved[
+                "revision"
+            ] and "Atomic durable page retry." in str(row)
+            c.call(
+                "rollback",
+                member_id="main",
+                expected_revision=row["revision"],
+                action_id=saved["action"]["action_id"],
+            )
+            assert c.ready()["revision"] == base
+    finally:
+        shutil.rmtree(root, ignore_errors=True)

@@ -216,37 +216,91 @@ def test_grouped_object_durability_flushes_existing_retry_names(tmp_path, monkey
         return original(path)
     monkeypatch.setattr(cc, '_fsync_directory', flushed)
     with cc.durable_objects(tmp_path):
-        a=cc._put(tmp_path, {'a':1})
-        cc._put(tmp_path, {'b':2})
+        a = cc._put(tmp_path, {"a": 1})
+        cc._put(tmp_path, {"b": 2})
         assert events == []
-    assert events == [str(tmp_path/'objects')]
+    assert events == [str(tmp_path / "objects")]
     events.clear()
-    with pytest.raises(RuntimeError, match='interrupted'):
+    with pytest.raises(RuntimeError, match="interrupted"):
         with cc.durable_objects(tmp_path):
-            orphan=cc._put(tmp_path, {'orphan':3})
-            raise RuntimeError('interrupted before directory flush')
+            orphan = cc._put(tmp_path, {"orphan": 3})
+            raise RuntimeError("interrupted before directory flush")
     assert events == []
     with cc.durable_objects(tmp_path):
-        assert cc._put(tmp_path, {'orphan':3}) == orphan
-        assert cc._put(tmp_path, {'a':1}) == a
-    assert events == [str(tmp_path/'objects')]
+        assert cc._put(tmp_path, {"orphan": 3}) == orphan
+        assert cc._put(tmp_path, {"a": 1}) == a
+    assert events == [str(tmp_path / "objects")]
 
 
 def test_failed_directory_flush_existing_object_retry_is_durable(tmp_path, monkeypatch):
     from amiga_reversing.tools import definition_components as cc
 
-    flush=cc._fsync_directory
+    flush = cc._fsync_directory
+
     def failed(path):
-        raise OSError('directory sync interrupted')
-    monkeypatch.setattr(cc, '_fsync_directory', failed)
-    with pytest.raises(OSError, match='interrupted'):
+        raise OSError("directory sync interrupted")
+
+    monkeypatch.setattr(cc, "_fsync_directory", failed)
+    with pytest.raises(OSError, match="interrupted"):
         with cc.durable_objects(tmp_path):
-            orphan=cc._put(tmp_path, {'retry':4})
-    assert (tmp_path/'objects'/(orphan['sha256']+'.json')).exists()
+            orphan = cc._put(tmp_path, {"retry": 4})
+    assert (tmp_path / "objects" / (orphan["sha256"] + ".json")).exists()
+    events = []
+
+    def observed(path):
+        events.append(path)
+        return flush(path)
+
+    monkeypatch.setattr(cc, "_fsync_directory", observed)
+    assert cc._put(tmp_path, {"retry": 4}) == orphan
+    assert events == [tmp_path / "objects"]
+
+
+def test_compact_pages_pack_exact_prefix_code_and_reject_invalid_pages(tmp_path):
+    from amiga_reversing.tools import definition_project_index as index
+    from amiga_reversing.tools.definition_components import _put
+
+    for key in [
+        "",
+        "a",
+        "aa",
+        "a\0",
+        "é",
+        "music_bank_instrument_voice_state_canonical_owner_0",
+        "x" * 4096,
+    ]:
+        bits = [
+            b
+            for byte in key.encode()
+            for b in (1, *((byte >> shift) & 1 for shift in range(7, -1, -1)))
+        ] + [0]
+        bits += [0] * ((-len(bits)) % 4)
+        expected = tuple(
+            sum(bits[i + j] << (3 - j) for j in range(4))
+            for i in range(0, len(bits), 4)
+        )
+        assert index._digits(key) == expected
+    with pytest.raises(ValueError, match="4096"):
+        index._digits("x" * 4097)
+    for invalid in ["f" * 1023, "F" * 1024, "g" * 1024, ["a" * 64] * 16]:
+        row = _put(tmp_path, {"page": invalid}, category="index")
+        with pytest.raises(ValueError, match="key-page"):
+            index.OwnerIndex(tmp_path, {**row, "format": index.FORMAT})["main"]
+
+
+def test_grouped_directory_identity_is_canonical_and_nested(tmp_path, monkeypatch):
+    from pathlib import Path
+    from amiga_reversing.tools import definition_components as cc
+
+    monkeypatch.chdir(tmp_path)
+    flush=cc._fsync_directory
     events=[]
     def observed(path):
         events.append(path)
         return flush(path)
     monkeypatch.setattr(cc, '_fsync_directory', observed)
-    assert cc._put(tmp_path, {'retry':4}) == orphan
+    with cc.durable_objects(Path('.')):
+        cc._put(Path('.'), {'relative':1})
+        with cc.durable_objects(tmp_path):
+            cc._put(tmp_path, {'absolute':2})
     assert events == [tmp_path/'objects']

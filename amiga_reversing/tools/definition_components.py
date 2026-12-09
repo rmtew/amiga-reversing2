@@ -116,7 +116,7 @@ def _fsync_directory(path):
         os.close(fd)
 
 
-_DIRECTORY_SCOPE = contextvars.ContextVar('definition_directory_scope', default=None)
+_DIRECTORY_SCOPE = contextvars.ContextVar("definition_directory_scope", default=None)
 
 
 @contextlib.contextmanager
@@ -143,9 +143,10 @@ def durable_objects(root):
 
 
 def _durable_directory(directory):
+    directory = Path(directory).absolute()
     scope = _DIRECTORY_SCOPE.get()
-    if scope is not None and Path(directory).absolute().parent == scope[0]:
-        scope[1].add(Path(directory))
+    if scope is not None and directory.parent == scope[0]:
+        scope[1].add(directory)
     else:
         _fsync_directory(directory)
 
@@ -173,6 +174,7 @@ def _put(root, value, *, category="definition"):
     _durable_directory(directory)
     descriptor = {"sha256": digest, "size": len(raw)}
     from amiga_reversing.tools import definition_resources as resources
+
     if resources.current() is not None:
         # Admit the exact normalized written representation once. Later reads
         # authenticate its backing bytes but never parse our own output again.

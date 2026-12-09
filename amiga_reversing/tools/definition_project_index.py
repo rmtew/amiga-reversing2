@@ -1,11 +1,12 @@
-"""Portable persistent key paths, with no unrelated bindings in lookup buckets.
+"""Fixed four-bit durable key pages, independent of unrelated bindings.
 
-A prefix-free UTF-8 key chooses one binary edge per encoded bit. Branches have
-fixed arity and contain only child content IDs; the selected key determines the
-amount of lookup work. Values remain ordinary JSON definitions. Old bucketed
-roots are readable solely for explicit one-time migration.
+Routing is the same prefix-free UTF-8 sequence as binary v1, packed four bits
+per page. Sixteen child content IDs occupy one contiguous fixed-width string;
+only the selected ID is sliced on lookup. No sibling definitions are loaded.
+Old formats are read-only migration inputs, never alternative writers.
 """
 
+import re
 from collections.abc import Mapping
 
 from amiga_reversing.tools import definition_checkpoint as dc
@@ -13,24 +14,41 @@ from amiga_reversing.tools import definition_resources as resources
 from amiga_reversing.tools.definition_components import _put as _store
 from amiga_reversing.tools.definition_components import durable_objects
 
-FORMAT = "definition-key-path-v1"
+FORMAT = "definition-key-page-v1"
+BINARY_FORMAT = "definition-key-path-v1"
 _EMPTY = {"empty": True}
 EMPTY = dc.sha(dc.canonical(_EMPTY))
+EMPTY_PAGE = EMPTY * 16
+_PAGE = re.compile(r"[0-9a-f]{1024}\Z")
+MAX_DEPTH = (9 * 4096 + 4) // 4
 
 
-def _bits(key):
+def _digits(key):
     if not isinstance(key, str):
         raise ValueError("index key must be a string")
-    # A 1 introduces each UTF-8 byte; 0 terminates the string. No digest
-    # truncation, collision assumption or ambiguity between a key and prefix.
     encoded = key.encode("utf-8")
     if len(encoded) > 4096:
         raise ValueError("definition index key exceeds 4096 UTF-8 bytes")
-    return tuple(
-        bit
-        for byte in encoded
-        for bit in (1, *((byte >> shift) & 1 for shift in range(7, -1, -1)))
-    ) + (0,)
+    # Introduce each byte with 1; end with 0, then pad the final nibble.
+    # Prefix-free keys stay distinct, including empty, NUL and UTF-8 keys.
+    digits = []
+    pending = bits = 0
+    for byte in encoded:
+        pending = (pending << 9) | 0x100 | byte
+        bits += 9
+        while bits >= 4:
+            bits -= 4
+            digits.append((pending >> bits) & 15)
+        pending &= (1 << bits) - 1
+    pending <<= 1
+    bits += 1
+    if bits >= 4:
+        bits -= 4
+        digits.append((pending >> bits) & 15)
+        pending &= (1 << bits) - 1
+    if bits:
+        digits.append(pending << (4 - bits))
+    return tuple(digits)
 
 
 def _put(root, value):
@@ -38,18 +56,15 @@ def _put(root, value):
 
 
 def _node(root, identity, *, size=None):
-    if (
-        not isinstance(identity, str)
-        or len(identity) != 64
-        or any(c not in "0123456789abcdef" for c in identity)
-    ):
+    if not isinstance(identity, str) or re.fullmatch(r"[0-9a-f]{64}", identity) is None:
         raise ValueError("invalid definition index identity")
-    path = root / "objects" / (identity + ".json")
-    raw = resources.read(path, sha256=identity, size=size, category="index")
+    raw = resources.read(
+        root / "objects" / (identity + ".json"),
+        sha256=identity,
+        size=size,
+        category="index",
+    )
     frame = resources.current()
-    # Tiny routing records are decoded once per operation into compact tuples.
-    # Keep them out of the cross-revision source-page LRU: unrelated index
-    # construction must not evict an admitted source page or change query work.
     cache = getattr(frame, "index_nodes", None) if frame else None
     if cache is None and frame is not None:
         cache = frame.index_nodes = {}
@@ -60,17 +75,11 @@ def _node(root, identity, *, size=None):
         result = ("empty",)
     elif (
         isinstance(value, dict)
-        and set(value) == {"branch"}
-        and isinstance(value["branch"], list)
-        and len(value["branch"]) == 2
-        and all(
-            isinstance(s, str)
-            and len(s) == 64
-            and all(c in "0123456789abcdef" for c in s)
-            for s in value["branch"]
-        )
+        and set(value) == {"page"}
+        and isinstance(value["page"], str)
+        and _PAGE.fullmatch(value["page"])
     ):
-        result = ("branch", *value["branch"])
+        result = ("page", value["page"])
     elif (
         isinstance(value, dict)
         and set(value) == {"key", "value"}
@@ -78,7 +87,7 @@ def _node(root, identity, *, size=None):
     ):
         result = ("leaf", value["key"], resources.freeze(value["value"]))
     else:
-        raise ValueError("invalid definition key-path node")
+        raise ValueError("invalid definition key-page node")
     if cache is not None:
         cache[identity] = result
     return result
@@ -95,19 +104,24 @@ class OwnerIndex(Mapping):
             raise ValueError("invalid definition index root binding")
         self.root, self.descriptor = root, descriptor
         self.legacy = None
-        if "format" in descriptor and descriptor["format"] != FORMAT:
-            raise ValueError("incompatible definition index format")
-        if descriptor.get("format") != FORMAT:
+        format = descriptor.get("format")
+        if format == BINARY_FORMAT:
+            from amiga_reversing.tools.definition_binary_index import BinaryOwnerIndex
+
+            self.legacy = BinaryOwnerIndex(root, descriptor)
+        elif format is None:
             from amiga_reversing.tools.definition_legacy_index import LegacyOwnerIndex
 
             self.legacy = LegacyOwnerIndex(root, descriptor)
+        elif format != FORMAT:
+            raise ValueError("incompatible definition index format")
 
     def __getitem__(self, key):
         if self.legacy is not None:
             return self.legacy[key]
-        bits = _bits(key)
+        digits = _digits(key)
         identity = self.descriptor["sha256"]
-        for depth in range(len(bits) + 1):
+        for depth in range(len(digits) + 1):
             row = _node(
                 self.root,
                 identity,
@@ -116,30 +130,27 @@ class OwnerIndex(Mapping):
             if row[0] == "empty":
                 raise KeyError(key)
             if row[0] == "leaf":
-                if depth != len(bits) or row[1] != key:
-                    raise ValueError("key-path leaf has wrong ownership")
+                if depth != len(digits) or row[1] != key:
+                    raise ValueError("key-page leaf has wrong ownership")
                 return row[2]
-            if depth == len(bits):
+            if depth == len(digits):
                 raise ValueError("index path exceeds key boundary")
-            identity = row[1 + bits[depth]]
-        raise AssertionError("unreachable key path")
+            at = digits[depth] * 64
+            identity = row[1][at : at + 64]
+        raise AssertionError("unreachable key page")
 
     def __iter__(self):
         if self.legacy is not None:
             yield from self.legacy
             return
-        # One mutable path and explicit enter/leave events avoid copying an
-        # ever-longer prefix tuple at every node during a full inventory.
-        stack = [(self.descriptor["sha256"], None)]
-        prefix = []
-        has_empty = False
+        stack, prefix, has_empty = [(self.descriptor["sha256"], None)], [], False
         while stack:
-            identity, bit = stack.pop()
+            identity, digit = stack.pop()
             if identity is None:
                 prefix.pop()
                 continue
-            if bit is not None:
-                prefix.append(bit)
+            if digit is not None:
+                prefix.append(digit)
                 stack.append((None, None))
             row = _node(
                 self.root,
@@ -149,20 +160,20 @@ class OwnerIndex(Mapping):
             if row[0] == "empty":
                 continue
             if row[0] == "leaf":
-                if _bits(row[1]) != tuple(prefix):
-                    raise ValueError("key-path leaf has wrong ownership")
+                if _digits(row[1]) != tuple(prefix):
+                    raise ValueError("key-page leaf has wrong ownership")
                 yield row[1]
             else:
-                if len(prefix) > 9 * 4096:
+                if len(prefix) >= MAX_DEPTH:
                     raise ValueError("definition index key exceeds inventory bound")
-                for direction in (1, 0):
-                    child = row[1 + direction]
+                for direction in range(15, -1, -1):
+                    child = row[1][direction * 64 : (direction + 1) * 64]
                     if child == EMPTY:
                         has_empty = True
                     else:
                         stack.append((child, direction))
         if has_empty:
-            _node(self.root, EMPTY)  # Full inventory authenticates the nil object once.
+            _node(self.root, EMPTY)
 
     def __len__(self):
         return sum(1 for _ in self)
@@ -175,69 +186,68 @@ class OwnerIndex(Mapping):
 
     @classmethod
     def create(cls, root, items):
-        empty = _put(root, _EMPTY)
-        tree = {}
-        for key, value in items.items():
-            node = tree
-            for bit in _bits(key):
-                node = node.setdefault(bit, {})
-            node["leaf"] = (key, value)
-        # Iterative postorder avoids recursion limits for legitimate long IDs.
-        stack = [(tree, False)]
-        complete = {}
-        while stack:
-            node, visited = stack.pop()
-            if "leaf" in node:
-                key, value = node["leaf"]
-                complete[id(node)] = _put(root, {"key": key, "value": value})
-            elif not node:
-                complete[id(node)] = empty
-            elif visited:
-                complete[id(node)] = _put(
-                    root,
-                    {
-                        "branch": [
-                            complete[id(node[b])]["sha256"]
-                            if b in node
-                            else empty["sha256"]
-                            for b in (0, 1)
-                        ]
-                    },
-                )
-            else:
-                stack.append((node, True))
-                stack.extend((node[b], False) for b in (1, 0) if b in node)
-        return cls(root, {**complete[id(tree)], "format": FORMAT})
+        with durable_objects(root):
+            empty = _put(root, _EMPTY)
+            tree = {}
+            for key, value in items.items():
+                node = tree
+                for digit in _digits(key):
+                    node = node.setdefault(digit, {})
+                node["leaf"] = (key, value)
+            stack, complete = [(tree, False)], {}
+            while stack:
+                node, visited = stack.pop()
+                if "leaf" in node:
+                    key, value = node["leaf"]
+                    complete[id(node)] = _put(root, {"key": key, "value": value})
+                elif not node:
+                    complete[id(node)] = empty
+                elif visited:
+                    complete[id(node)] = _put(
+                        root,
+                        {
+                            "page": "".join(
+                                complete[id(node[d])]["sha256"] if d in node else EMPTY
+                                for d in range(16)
+                            )
+                        },
+                    )
+                else:
+                    stack.append((node, True))
+                    stack.extend((child, False) for child in node.values())
+            descriptor = {**complete[id(tree)], "format": FORMAT}
+        return cls(root, descriptor)
 
     def with_value(self, key, value):
-        with durable_objects(self.root):
-            return self._updated(key, value)
-
-    def _updated(self, key, value):
         if self.legacy is not None:
             raise ValueError("legacy definition index requires explicit migration")
-        bits = _bits(key)
-        path = []
-        identity = self.descriptor["sha256"]
-        for depth, bit in enumerate(bits):
-            row = _node(
-                self.root,
-                identity,
-                size=self.descriptor["size"] if depth == 0 else None,
-            )
-            if row[0] == "empty":
-                children = [EMPTY, EMPTY]
-            elif row[0] == "branch":
-                children = list(row[1:])
-            else:
-                raise ValueError("key-path leaf precedes key boundary")
-            path.append((bit, children))
-            identity = children[bit]
-        last = _node(self.root, identity)
-        if last[0] not in ("empty", "leaf") or last[0] == "leaf" and last[1] != key:
-            raise ValueError("key-path leaf has wrong ownership")
-        descriptor = _put(self.root, {"key": key, "value": value})
-        for bit, children in reversed(path):
-            children[bit] = descriptor["sha256"]
-            descriptor = _put(self.root, {"branch": children})
-        return OwnerIndex(self.root, {**descriptor, "format": FORMAT})
+        with durable_objects(self.root):
+            digits, path = _digits(key), []
+            identity = self.descriptor["sha256"]
+            for depth, digit in enumerate(digits):
+                row = _node(
+                    self.root,
+                    identity,
+                    size=self.descriptor["size"] if depth == 0 else None,
+                )
+                if row[0] == "empty":
+                    page = EMPTY_PAGE
+                elif row[0] == "page":
+                    page = row[1]
+                else:
+                    raise ValueError("key-page leaf precedes key boundary")
+                path.append((digit, page))
+                at = digit * 64
+                identity = page[at : at + 64]
+            last = _node(self.root, identity)
+            if last[0] not in ("empty", "leaf") or last[0] == "leaf" and last[1] != key:
+                raise ValueError("key-page leaf has wrong ownership")
+            descriptor = _put(self.root, {"key": key, "value": value})
+            for digit, page in reversed(path):
+                at = digit * 64
+                descriptor = _put(
+                    self.root,
+                    {"page": page[:at] + descriptor["sha256"] + page[at + 64 :]},
+                )
+            descriptor = {**descriptor, "format": FORMAT}
+        return OwnerIndex(self.root, descriptor)

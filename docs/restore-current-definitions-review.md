@@ -880,3 +880,61 @@ cannot reduce the binary-path object/file-sync count. Compact pages trade larger
 constant routing records for fewer allocations, path lookups and durability calls.
 Keep the full tool/media hashes and mmap negatives; no authority contract changes.
 The multi-typed-owner policy-capacity/charge witness remains a separate open row.
+
+#### Compact page selection and retirement
+
+The test-first contract at `a1b536e8` is red in 14.40 s: no grouped constructor
+and 38/461 objects exceed the new page bounds. The `34be24b6` grouped-binary
+comparison reduces directory syncs to one but retains 38/461 separate file syncs.
+Compact pages keep the original prefix-free key encoding, packing four bits
+per fixed 1,035-byte record. Sixteen child hashes occupy one contiguous string;
+lookup slices one hash, not sixteen separately allocated child objects. Page
+count and bytes depend on the selected key, not unrelated owner population.
+No unrelated definitions or subtrees are read, and no opaque cache is authority.
+
+| Same new-save witness | Original binary | Grouped binary | Compact pages + grouping |
+|---|---:|---:|---:|
+| short / long new objects | 38 / 461 | 38 / 461 | 11 / 116 |
+| short / long file + directory syncs | 76 / 922 | 39 / 462 | 12 / 117 |
+| short / long written bytes | 5,491 / 67,296 | 5,491 / 67,296 | 10,439 / 119,161 |
+| short / long lock hold | 98 / 917 ms | 82 / 736 ms | 43 / 207 ms |
+| short / long completed save | 262 / 1,198 ms | 204 / 1,008 ms | 196 / 381 ms |
+
+These are sequential instrumented fixture observations, not a hardware-wide
+speed guarantee. More routing bytes are an explicit tradeoff for fewer records,
+allocations, file operations and syncs. The long key still misses the ordinary
+250 ms budget. The first grouped observer omitted the later directory flush;
+its 18.72 s probe was not credited. The corrected observer surrounds the actual
+constructor and confirms one successful directory sync.
+
+Choose compact pages with grouped durability. Full off-lock staging is **not**
+implemented or claimed: `ScopedComponentUpdate.commit` / `PreparedUpdate.commit`
+construct the final owner revision after reconciling live unrelated edits under
+the lock. Speculating another project root outside it requires a broader rebase
+protocol; this representation improves every existing writer without changing
+those concurrency rules. Directory grouping alone cannot solve the object count.
+
+`durable_objects` syncs new file contents before rename, then groups the name
+sync. Existing names are included too: a failed group can leave authentic but
+not-yet-durable orphan names. Retry, including standalone construction, therefore
+syncs the directory instead of assuming existence proves durability. Failure at
+the group flush leaves HEAD unchanged; normal retry, fresh reopen and exact
+inverse pass. Nested canonical scopes flush once. The durable root/HEAD order,
+read-set authentication and full source/media proof stay unchanged.
+
+Schema v4 requires compact owner/member/link indexes. V1 flat, v2 bucketed and
+v3 binary checkpoints migrate once from current portable definitions with no
+journal or control discovery, preserving owner revisions and the exact original
+input contract. Binary **create/update writers are removed**; only the explicit
+read-only codec remains until approved saved-project retirement. Tests exercise
+the actual v2/v3 layouts through the CLI and assert the old codec has no writers.
+
+Focused results: 29 unit/migration/corruption/atomicity controls in 17.18 s;
+27 mmap/authentication and held-reader/eviction controls in 68.31 s; independent
+semantic saves/selective undo and live-session total-work correctness pass. The
+live session has a 260 ms diff outlier and stays latency-red, with zero independent
+job discard/retry and an explicit true-overlap conflict. No native compile or
+private-media admission occurred. Full tool/media authentication, its lock cost,
+the known native copied-range failure, five retained operations, and the requested
+1-vs-5/8 typed-owner capacity/charge witness remain open. Full candidate qualification
+follows the freeze; old receipts never certify this changed storage implementation.

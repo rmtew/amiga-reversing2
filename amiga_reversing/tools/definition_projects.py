@@ -18,7 +18,9 @@ from amiga_reversing.tools.definition_revisions import RevisionStore
 
 LEGACY_SCHEMA = "restore-current-project-review-v1"
 PREVIOUS_SCHEMA = "restore-current-project-review-v2"
-SCHEMA = "restore-current-project-review-v3"
+KEY_PATH_SCHEMA = "restore-current-project-review-v3"
+SCHEMA = "restore-current-project-review-v4"
+INDEXED_SCHEMAS = (SCHEMA, KEY_PATH_SCHEMA, PREVIOUS_SCHEMA)
 _IMPLEMENTATION = dc.sha(Path(__file__).read_bytes())
 
 
@@ -28,7 +30,7 @@ class ProjectDefinitions:
         self.directory, self.project_root = Path(directory), Path(project_root)
         self._validate(manifest)
         self.record = manifest
-        if manifest["schema"] in (SCHEMA, PREVIOUS_SCHEMA):
+        if manifest["schema"] in INDEXED_SCHEMAS:
             inputs = _read(self.store.root, manifest["inputs"], category="input-index")
             if manifest["schema"] == SCHEMA:
                 from amiga_reversing.tools.definition_project_index import FORMAT
@@ -36,9 +38,13 @@ class ProjectDefinitions:
                 if (
                     manifest["owners"].get("format") != FORMAT
                     or inputs.get("schema") != "restore-indexed-inputs-v2"
+                    or any(
+                        inputs.get(k, {}).get("format") != FORMAT
+                        for k in ("members", "links")
+                    )
                 ):
                     raise ValueError(
-                        "current project requires key-path indexes; explicit migration required"
+                        "current project requires compact key pages; explicit migration required"
                     )
             owners = OwnerIndex(self.store.root, manifest["owners"])
         else:
@@ -80,7 +86,7 @@ class ProjectDefinitions:
             str(self.project_root.absolute()),
             inputs["revision"],
             manifest["inputs"].get("sha256")
-            if manifest["schema"] in (SCHEMA, PREVIOUS_SCHEMA)
+            if manifest["schema"] in INDEXED_SCHEMAS
             else inputs["revision"],
         )
         if frame:
@@ -97,11 +103,11 @@ class ProjectDefinitions:
         if (
             not isinstance(manifest, dict)
             or set(manifest) != {"schema", "inputs", "owners", "revision"}
-            or manifest["schema"] not in (SCHEMA, PREVIOUS_SCHEMA, LEGACY_SCHEMA)
+            or manifest["schema"] not in (*INDEXED_SCHEMAS, LEGACY_SCHEMA)
             or manifest != dc.seal(manifest)
         ):
             raise ValueError("invalid current project revision")
-        if manifest["schema"] in (SCHEMA, PREVIOUS_SCHEMA):
+        if manifest["schema"] in INDEXED_SCHEMAS:
             for field in ("inputs", "owners"):
                 if (
                     not isinstance(manifest[field], dict)
@@ -166,7 +172,7 @@ class ProjectDefinitions:
             **value,
             "inputs": self.manifest["inputs"],
             "owners": OwnerIndex(self.store.root, value["owners"])
-            if value["schema"] in (SCHEMA, PREVIOUS_SCHEMA)
+            if value["schema"] in INDEXED_SCHEMAS
             else value["owners"],
         }
 
@@ -244,7 +250,11 @@ class AdmissionOwnerStore(RevisionStore):
 
 def migrate_project(project, *, expected_revision):
     """Explicit one-time portable index migration, with no history or analysis."""
-    if project.record["schema"] not in (LEGACY_SCHEMA, PREVIOUS_SCHEMA):
+    if project.record["schema"] not in (
+        LEGACY_SCHEMA,
+        PREVIOUS_SCHEMA,
+        KEY_PATH_SCHEMA,
+    ):
         raise ValueError("project already has indexed current definitions")
     if expected_revision != project.revision:
         raise ValueError("stale project migration base")

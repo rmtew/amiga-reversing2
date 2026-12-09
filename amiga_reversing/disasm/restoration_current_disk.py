@@ -18,6 +18,8 @@ from amiga_reversing.tools import definition_checkpoint as dc
 from amiga_reversing.tools.definition_components import _publish
 from amiga_reversing.tools.definition_projects import (
     SCHEMA,
+    INDEXED_SCHEMAS,
+    LEGACY_SCHEMA,
     AdmissionOwnerStore,
     ProjectDefinitions,
 )
@@ -33,7 +35,7 @@ def _root(directory):
 def is_current(directory):
     store=RevisionStore(_root(directory))
     revision=store.resolve_head()
-    return revision is not None and json.loads(store.path(revision).read_bytes()).get('schema') in (SCHEMA,'restore-current-project-review-v2','restore-current-project-review-v1')
+    return revision is not None and json.loads(store.path(revision).read_bytes()).get('schema') in (*INDEXED_SCHEMAS, LEGACY_SCHEMA)
 
 
 def _paths(directory, body, project_root):

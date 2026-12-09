@@ -1,0 +1,293 @@
+{
+  "comparison": {
+    "baseline": [
+      {
+        "fresh_reopen_and_exact_inverse": true,
+        "inverse_work": {
+          "exclusive_lock_held_seconds": 0.028616826006327756,
+          "exclusive_lock_wait_seconds": 3.7564997910521924e-05,
+          "index_metadata_hash_bytes": 38486,
+          "index_metadata_hash_bytes_under_lock": 24734,
+          "index_put_attempts": 38,
+          "index_put_attempts_under_lock": 38
+        },
+        "member": "main",
+        "save_seconds": 0.2622255180031061,
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.0975811230018735,
+          "exclusive_lock_wait_seconds": 3.859899879898876e-05,
+          "index_directory_syncs": 38,
+          "index_directory_syncs_under_lock": 38,
+          "index_file_syncs": 38,
+          "index_file_syncs_under_lock": 38,
+          "index_fsync_seconds": 0.04863432601268869,
+          "index_fsync_seconds_under_lock": 0.04863432601268869,
+          "index_metadata_hash_bytes": 38486,
+          "index_metadata_hash_bytes_under_lock": 24734,
+          "index_objects_created": 38,
+          "index_objects_created_under_lock": 38,
+          "index_put_attempts": 38,
+          "index_put_attempts_under_lock": 38,
+          "index_written_bytes": 5491,
+          "index_written_bytes_under_lock": 5491
+        },
+        "utf8_key_bytes": 4
+      },
+      {
+        "fresh_reopen_and_exact_inverse": true,
+        "inverse_work": {
+          "exclusive_lock_held_seconds": 0.11801404500147328,
+          "exclusive_lock_wait_seconds": 3.869700594805181e-05,
+          "index_metadata_hash_bytes": 409504,
+          "index_metadata_hash_bytes_under_lock": 272048,
+          "index_put_attempts": 461,
+          "index_put_attempts_under_lock": 461
+        },
+        "member": "music_bank_instrument_voice_state_canonical_owner_0",
+        "save_seconds": 1.197730818996206,
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.9167388909991132,
+          "exclusive_lock_wait_seconds": 3.9960010326467454e-05,
+          "index_directory_syncs": 461,
+          "index_directory_syncs_under_lock": 461,
+          "index_file_syncs": 461,
+          "index_file_syncs_under_lock": 461,
+          "index_fsync_seconds": 0.6089256822451716,
+          "index_fsync_seconds_under_lock": 0.6089256822451716,
+          "index_metadata_hash_bytes": 409504,
+          "index_metadata_hash_bytes_under_lock": 272048,
+          "index_objects_created": 461,
+          "index_objects_created_under_lock": 461,
+          "index_put_attempts": 461,
+          "index_put_attempts_under_lock": 461,
+          "index_written_bytes": 67296,
+          "index_written_bytes_under_lock": 67296
+        },
+        "utf8_key_bytes": 51
+      }
+    ],
+    "compact_pages": {
+      "includes": "v2/v3 migration and two new-save witnesses",
+      "passed": 4,
+      "samples": [
+        {
+          "annotation_250ms": "within_budget",
+          "fresh_reopen_and_exact_inverse": true,
+          "inverse_work": {
+            "exclusive_lock_held_seconds": 0.027038949003326707,
+            "exclusive_lock_wait_seconds": 5.678599700331688e-05,
+            "image_read_bytes_under_lock": 1802240,
+            "index_directory_syncs": 1,
+            "index_file_syncs": 0,
+            "index_fsync_seconds": 0.00013655501243192703,
+            "index_metadata_hash_bytes": 70858,
+            "index_metadata_hash_bytes_under_lock": 45868,
+            "index_objects_created": 0,
+            "index_put_attempts": 11,
+            "index_written_bytes": 0,
+            "native_tool_auth_read_bytes_under_lock": 13703440
+          },
+          "member": "main",
+          "save_seconds": 0.1957064820016967,
+          "save_work": {
+            "exclusive_lock_held_seconds": 0.04328742799407337,
+            "exclusive_lock_wait_seconds": 4.09760104957968e-05,
+            "image_read_bytes_under_lock": 1802240,
+            "index_directory_syncs": 1,
+            "index_file_syncs": 11,
+            "index_fsync_seconds": 0.007418997993227094,
+            "index_metadata_hash_bytes": 70858,
+            "index_metadata_hash_bytes_under_lock": 45868,
+            "index_objects_created": 11,
+            "index_put_attempts": 11,
+            "index_written_bytes": 10439,
+            "native_tool_auth_read_bytes_under_lock": 13703440
+          },
+          "utf8_key_bytes": 4
+        },
+        {
+          "annotation_250ms": "over_budget",
+          "fresh_reopen_and_exact_inverse": true,
+          "inverse_work": {
+            "exclusive_lock_held_seconds": 0.048242739008856006,
+            "exclusive_lock_wait_seconds": 4.112000169698149e-05,
+            "image_read_bytes_under_lock": 1802240,
+            "index_directory_syncs": 1,
+            "index_file_syncs": 0,
+            "index_fsync_seconds": 0.00018986100621987134,
+            "index_metadata_hash_bytes": 723378,
+            "index_metadata_hash_bytes_under_lock": 480850,
+            "index_objects_created": 0,
+            "index_put_attempts": 116,
+            "index_written_bytes": 0,
+            "native_tool_auth_read_bytes_under_lock": 13703440
+          },
+          "member": "music_bank_instrument_voice_state_canonical_owner_0",
+          "save_seconds": 0.38103276200126857,
+          "save_work": {
+            "exclusive_lock_held_seconds": 0.20716837400686927,
+            "exclusive_lock_wait_seconds": 3.8843994843773544e-05,
+            "image_read_bytes_under_lock": 1802240,
+            "index_directory_syncs": 1,
+            "index_file_syncs": 116,
+            "index_fsync_seconds": 0.08250816508370917,
+            "index_metadata_hash_bytes": 723378,
+            "index_metadata_hash_bytes_under_lock": 480850,
+            "index_objects_created": 116,
+            "index_put_attempts": 116,
+            "index_written_bytes": 119161,
+            "native_tool_auth_read_bytes_under_lock": 13703440
+          },
+          "utf8_key_bytes": 51
+        }
+      ],
+      "seconds": 12.8
+    },
+    "grouped_binary": {
+      "result": "durability unit passes; two expected compact-object bound failures",
+      "revision": "34be24b6",
+      "samples": [
+        {
+          "annotation_250ms": "within_budget",
+          "fresh_reopen_and_exact_inverse": true,
+          "inverse_work": {
+            "exclusive_lock_held_seconds": 0.12786742599564604,
+            "exclusive_lock_wait_seconds": 0.00010869900870602578,
+            "image_read_bytes_under_lock": 1802240,
+            "index_directory_syncs": 1,
+            "index_file_syncs": 0,
+            "index_fsync_seconds": 0.0021741730015492067,
+            "index_metadata_hash_bytes": 38486,
+            "index_metadata_hash_bytes_under_lock": 24734,
+            "index_objects_created": 0,
+            "index_put_attempts": 38,
+            "index_written_bytes": 0,
+            "native_tool_auth_read_bytes_under_lock": 13703440
+          },
+          "member": "main",
+          "save_seconds": 0.20354363499791361,
+          "save_work": {
+            "exclusive_lock_held_seconds": 0.08163314299599733,
+            "exclusive_lock_wait_seconds": 3.5873992601409554e-05,
+            "image_read_bytes_under_lock": 1802240,
+            "index_directory_syncs": 1,
+            "index_file_syncs": 38,
+            "index_fsync_seconds": 0.02872953304904513,
+            "index_metadata_hash_bytes": 38486,
+            "index_metadata_hash_bytes_under_lock": 24734,
+            "index_objects_created": 38,
+            "index_put_attempts": 38,
+            "index_written_bytes": 5491,
+            "native_tool_auth_read_bytes_under_lock": 13703440
+          },
+          "utf8_key_bytes": 4
+        },
+        {
+          "annotation_250ms": "over_budget",
+          "fresh_reopen_and_exact_inverse": true,
+          "inverse_work": {
+            "exclusive_lock_held_seconds": 0.12333286099601537,
+            "exclusive_lock_wait_seconds": 4.1575010982342064e-05,
+            "image_read_bytes_under_lock": 1802240,
+            "index_directory_syncs": 1,
+            "index_file_syncs": 0,
+            "index_fsync_seconds": 0.0004213250067550689,
+            "index_metadata_hash_bytes": 409504,
+            "index_metadata_hash_bytes_under_lock": 272048,
+            "index_objects_created": 0,
+            "index_put_attempts": 461,
+            "index_written_bytes": 0,
+            "native_tool_auth_read_bytes_under_lock": 13703440
+          },
+          "member": "music_bank_instrument_voice_state_canonical_owner_0",
+          "save_seconds": 1.0083668070001295,
+          "save_work": {
+            "exclusive_lock_held_seconds": 0.7355819660006091,
+            "exclusive_lock_wait_seconds": 4.028400871902704e-05,
+            "image_read_bytes_under_lock": 1802240,
+            "index_directory_syncs": 1,
+            "index_file_syncs": 461,
+            "index_fsync_seconds": 0.32885518376133405,
+            "index_metadata_hash_bytes": 409504,
+            "index_metadata_hash_bytes_under_lock": 272048,
+            "index_objects_created": 461,
+            "index_put_attempts": 461,
+            "index_written_bytes": 67296,
+            "native_tool_auth_read_bytes_under_lock": 13703440
+          },
+          "utf8_key_bytes": 51
+        }
+      ],
+      "seconds": 17.87
+    },
+    "observer_repair": {
+      "reason": "first grouped probe counted only fsyncs inside put; corrected observer also spans grouped directory flush. Not credited as zero directory syncs.",
+      "seconds": 18.72
+    }
+  },
+  "design": {
+    "authentication": "full final tool/media hashing retained; mmap shortcut rejected",
+    "authority": "portable facts, authenticated original bytes and durable roots unchanged; no cache/journal authority",
+    "durability": "sync every new file before rename; group one object-directory sync, including existing retry names; root/HEAD protocol unchanged",
+    "lookup_bound": "ceil((9*UTF-8 key length+1)/4) pages plus leaf; no unrelated binding records",
+    "off_lock_staging": "not implemented: final owner revision is derived from live reconciled groups inside ScopedComponentUpdate.commit / PreparedUpdate.commit; moving speculative parent publication adds concurrency/rebase machinery. This is grouped durability under the existing lock, not an off-lock claim.",
+    "page_bytes": 1035,
+    "retirement": "binary authoring removed; definition_binary_index has read-only migration codec; old bucketed codec remains read-only; schema v4 current, v1/v2/v3 explicit migration",
+    "routing": "unchanged prefix-free UTF-8, four bits per page, 16 fixed child content IDs in one contiguous hexadecimal string",
+    "why_selected": "fewer created objects, syscalls and temporary trie records than binary grouping; bounded larger byte budget measured honestly"
+  },
+  "focused_controls": {
+    "auth_mmap_held_reader_retention": {
+      "passed": 27,
+      "seconds": 68.31
+    },
+    "native_compiles": 0,
+    "unit_atomicity_migration": {
+      "passed": 29,
+      "seconds": 17.18
+    },
+    "unrun_cases": "partial runner lists other cases as failed/not_run; they were not exercised or credited",
+    "workflow": [
+      {
+        "case": "concurrent_semantic_independent",
+        "correctness": "pass",
+        "latency": "pass",
+        "seconds": 16.752921792009147
+      },
+      {
+        "case": "live_working_session",
+        "correctness": "pass",
+        "latency": "fail",
+        "seconds": 23.275013582999236
+      }
+    ]
+  },
+  "full_qualification": {
+    "status": "pending on frozen candidate"
+  },
+  "open": [
+    "mutable-path authentication requires full tool/media reads under lock; no new authority contract",
+    "long-owner annotation remains above 250 ms",
+    "one-vs-five/eight simultaneously typed owners: actual native policy capacity versus retention charge not yet measured",
+    "known native copied-range defect and five retained operations unchanged"
+  ],
+  "parent_framework": "6b428774f5736b54e24bace69073d972e0f91cf5",
+  "reproduction": {
+    "full": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --compatibility --receipt /tmp/restore-compact-pages-qualified.json",
+    "new_save": "PYTHONPATH=. python -m pytest -q -s tests/test_restore_session_reuse.py::test_new_index_save_durability_work_through_normal_entry",
+    "unit_migration_atomicity": "PYTHONPATH=. python -m pytest -q tests/test_definition_resources.py tests/test_current_disk_definitions.py"
+  },
+  "schema": "restore-compact-index-pages-v1",
+  "status": "focused controls pass; full candidate qualification pending; review only",
+  "test_first": {
+    "failed": 3,
+    "reasons": [
+      "grouped durable constructor missing",
+      "38 new objects exceeds compact short-key bound",
+      "461 new objects exceeds compact long-key bound"
+    ],
+    "revision": "a1b536e8",
+    "seconds": 14.4,
+    "tests": 3
+  }
+}
