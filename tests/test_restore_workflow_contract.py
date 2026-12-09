@@ -73,11 +73,11 @@ def test_candidate_checklist_never_promotes_legacy_mapping_pending_or_failed_dis
 def test_strengthened_contract_keeps_the_frozen_predecessor_bytes():
     for path in (CONTRACT, COVERAGE):
         document = json.loads(path.read_text())
-        assert document['schema'].endswith('-v6')
+        assert document['schema'].endswith('-v7')
         predecessor = document['predecessor']
         raw = (path.parent/predecessor['path']).read_bytes()
         assert hashlib.sha256(raw).hexdigest() == predecessor['sha256']
-        assert json.loads(raw)['schema'].endswith('-v5')
+        assert json.loads(raw)['schema'].endswith('-v6')
 
 
 def test_completion_metrics_bind_the_exact_job_and_include_time_since_dispatch(monkeypatch):
@@ -196,3 +196,12 @@ def test_unrelated_success_cannot_hide_discard_or_whole_job_retry(change, invoca
     state['job'].update(change)
     with pytest.raises(AssertionError, match=message):
         checked_original_completion(state, 'base', job_id='original', analysis_invocations=invocations)
+
+
+def test_scale_gate_requires_measured_work_not_only_fast_fixture_dispatch():
+    contract=json.loads(CONTRACT.read_text())
+    assert contract['requirement_groups']['ordinary_work_performance']==['ordinary_work_scale']
+    metrics,verdict=case_metrics('ordinary_work_scale',[],{},correctness='pass',contract=contract)
+    assert verdict=='incomplete' and all(m['status']=='missing' for m in metrics)
+    assert requirement_groups([{'id':'ordinary_work_scale','correctness':'fail'}],contract)['ordinary_work_performance']['status']=='fail'
+    assert len(contract['case_metrics']['ordinary_work_scale'])==3

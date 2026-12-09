@@ -30,6 +30,7 @@ typedef struct M68kDefinitionIO {
   void *user;
   int (*dependencies)(void *, const struct M68kRoutineDependency *);
   uint8_t reconcile_control; /* Explicit root change; never ordinary reopen. */
+  uint8_t data_only; /* No executable entry: current data owner, not a guessed root. */
 } M68kDefinitionIO;
 
 

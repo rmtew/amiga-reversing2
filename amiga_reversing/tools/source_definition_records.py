@@ -753,7 +753,7 @@ def open_source_artifact(document, original):
         relative_dispatches=arrays["relative_dispatches"],
         relative_dispatch_count=len(arrays["relative_dispatches"]),
     )
-    io = dc.IO(facts=C.pointer(facts))
+    io = dc.IO(facts=C.pointer(facts), data_only=int(document["context"]["entry_address"] is None))
     function = dll.platform_file_source_definitions_raw_path_create
     function.argtypes = [
         C.c_char_p,
@@ -779,7 +779,7 @@ def open_source_artifact(document, original):
         status = function(
             context["platform"].encode(),
             str(source).encode(),
-            context["entry_address"],
+            context["entry_address"] if context["entry_address"] is not None else 0,
             1,
             context["load_address"],
             str(metadata).encode(),

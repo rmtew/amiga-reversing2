@@ -180,6 +180,9 @@ def _publish(store, manifest, *, fault=None):
             Path(temp).unlink(missing_ok=True)
     if fault:
         fault("manifest_durable")
+    if hasattr(store, "_publish_component_head"):
+        store._publish_component_head(manifest, fault=fault)
+        return manifest
     fd, temp = tempfile.mkstemp(prefix=".head-pending-", dir=store.root)
     try:
         with os.fdopen(fd, "w") as stream:

@@ -158,6 +158,7 @@ class IO(C.Structure):
         ("user", C.c_void_p),
         ('dependencies', DependencySink),
         ('reconcile_control', U8),
+        ('data_only', U8),
     ]
 
 
@@ -240,6 +241,9 @@ def validate(document, original, *, expected_revision=None):
 def validate_definition_rows(document, raw):
     """Shared row/domain and interior-label guards, after envelope authentication."""
     defs = document["definitions"]
+    if document['context'].get('entry_address') is None and (defs['spans'] or any(
+            r['kind'] in (1,2) for r in defs['facts'])):
+        raise ValueError('data-only current owner cannot contain executable roots or instructions')
     for name, cls in [
         ("facts", Fact),
         ("label_requests", Label),
@@ -427,6 +431,7 @@ def _construct_artifact(document, original, *, capture, capture_source_selection
             return -1
     if capture_source_selections:
         io.dependencies = save_dependency
+    io.data_only = int(document["context"]["entry_address"] is None)
     io.reconcile_control = int(reconcile_control)
     if capture or reconcile_control:
         io.capture = save
@@ -464,7 +469,7 @@ def _construct_artifact(document, original, *, capture, capture_source_selection
         parameters = [
             context["platform"].encode(),
             str(snapshot).encode(),
-            context["entry_address"],
+            context["entry_address"] if context["entry_address"] is not None else 0,
             1,
             context["load_address"],
             str(metadata).encode(),

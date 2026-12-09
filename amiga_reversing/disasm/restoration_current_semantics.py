@@ -29,7 +29,7 @@ COMMANDS = TYPE_COMMANDS | owners.COMMANDS | definitions.COMMANDS
 
 def job(current, job_id=None):
     with _lock:
-        jobs = _jobs.get(str(current.store.root.resolve()), {})
+        jobs = _jobs.get(getattr(current.store, 'job_identity', str(current.store.root.resolve())), {})
         if job_id is not None and job_id not in jobs:
             raise ValueError('unknown semantic job; refresh the accepted current revision')
         value = jobs.get(job_id) if job_id is not None else next(reversed(jobs.values()), None)
@@ -72,7 +72,7 @@ def _check_type_scope(before, after):
 
 def start(current, directory, source, intents, *, comments=(), single=True, entry_count=1):
     """Dispatch in the existing owner process; only commit creates saved state."""
-    key = str(current.store.root.resolve())
+    key = getattr(current.store, 'job_identity', str(current.store.root.resolve()))
     with _lock:
         pending = {'job_id': uuid.uuid4().hex, 'status': 'running',
                    'base_revision': current.revision, 'result_revision': None,
@@ -96,6 +96,9 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
                       'authority': 'current_definitions_review_v1',
                       **({'action': action} if single else {'actions': [action]}),
                       'semantic_analysis_runs': 1, 'commit_profile': changed.commit_profile}
+            project_revision=getattr(changed.store,'published_project_revision',None)
+            if project_revision is not None:
+                result.update(owner_revision=changed.revision,revision=project_revision,subject_revision=project_revision)
             with _lock:
                 pending.update(status='completed', result=result)
         except BaseException as exc:
@@ -118,7 +121,10 @@ def _save(current, directory, source, intents, comments, pending):
 
     started = time.perf_counter()
     try:
+        materialized_at=time.perf_counter()
         baseline = current.document()
+        materialization_seconds=time.perf_counter()-materialized_at
+        materialized_rows=sum(len(v) for v in baseline['definitions'].values())+len(baseline['source_selections'])
         if any(baseline.get(name) for name in (
                 'source_record_views', 'source_routine_inputs', 'source_expression_ownership')):
             raise ValueError('wider analysis required: scoped source dependencies need reconciliation')
@@ -160,6 +166,8 @@ def _save(current, directory, source, intents, comments, pending):
         candidate = _reseal({**candidate, 'policy': policy})
         control = policy.get('seeded_code_entrypoints',[]) != baseline['policy'].get('seeded_code_entrypoints',[])
         if control:
+            if baseline['context']['entry_address'] is None:
+                raise ValueError('code-root changes require explicit data-to-code owner admission; current owner is data-only')
             roots = {baseline['context']['entry_address']-baseline['context']['load_address']}
             roots.update(r['addr'] for r in baseline['policy'].get('seeded_code_entrypoints',[]) if r.get('hunk',0) in (None,0))
             if any(r['kind'] in (1,2) and r['reason'] in (1,2,3) and r['offset'] not in roots
@@ -172,6 +180,17 @@ def _save(current, directory, source, intents, comments, pending):
             candidate = sr.capture_source_definitions(candidate, artifact, captured)
             profile = dict(artifact._definition_profile)
             profile['subject_accepted_instructions'] = len(candidate['definitions']['spans'])
+            profile['ordinary_work']={'baseline_materialization_seconds':materialization_seconds,
+                'whole_owner_document_materialized':True,'materialized_definition_rows':materialized_rows,
+                'accepted_cfg_input_instructions':len(baseline['definitions']['spans']),
+                'accepted_cfg_input_bytes':sum(r['size'] for r in baseline['definitions']['spans']),
+                'source_selections_replanned':len(candidate['source_selections']),
+                'original_bytes_authenticated':baseline['input']['size'],'distinct_semantic_owners_reopened':1,
+                'decoded_instruction_visits':None,'copied_definition_bytes':None,
+                'counter_limits':'No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.',
+                'native_stages':{k:v for k,v in profile.get('native_profile',{}).items()
+                    if k in {'queue_iterations','platform_analysis_typed_graph_seconds','platform_analysis_typed_flow_seconds'}},
+                'scope':'whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate'}
         with _lock:
             pending['reconciliation'] = profile
             pending['scope'] = profile['scope']

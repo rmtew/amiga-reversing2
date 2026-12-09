@@ -735,6 +735,13 @@ class DiskSet:
     def _analysis_input(self, member_id, values):
         if self.current_input_definitions is not None:
             raise ValueError('current input plan requires current owner definitions; legacy analysis is not a fallback')
+        source = self._member_source(member_id, values)
+        owner, _ = self.owner(member_id)
+        metadata = file_at(self.root, self.members[owner]["analysis"]["metadata"]["path"])
+        return source, metadata
+
+    def _member_source(self, member_id, values):
+        """Authenticate a recovered canonical member; no policy or history read."""
         from amiga_reversing.disasm.binary_source import (
             BinarySourceKind,
             RawAddressModel,
@@ -742,6 +749,8 @@ class DiskSet:
         )
 
         owner, _ = self.owner(member_id)
+        if len(values[owner]) != self.members[owner]['size'] or digest(values[owner]) != self.members[owner]['sha256']:
+            raise ValueError('recovered canonical member identity differs')
         cache = self.project_root / ".amiga_reversing/disk-set-artifacts"
         if any(p.is_symlink() for p in (cache, *cache.parents)):
             raise ValueError("private member cache cannot traverse symlinks")
@@ -771,7 +780,7 @@ class DiskSet:
                 return self.platform + "-raw"
 
         c = self.members[owner]["context"]
-        source = MemberSource(
+        return MemberSource(
             kind=BinarySourceKind.RAW_BINARY,
             path=path,
             address_model=RawAddressModel(c["address_model"]),
@@ -782,10 +791,6 @@ class DiskSet:
             analysis_cache_path=cache / (self.revision + "-" + owner),
             platform=self.manifest["platform"],
         )
-        metadata = file_at(
-            self.root, self.members[owner]["analysis"]["metadata"]["path"]
-        )
-        return source, metadata
 
     def query(self, member_id, body, media_paths):
         """Read-only native analysis, scoped before local C coordinates are used."""
@@ -1125,6 +1130,37 @@ class DiskSet:
         values, images, _ = self.recover(media_paths)
         output = self._private_build_output(output)
         built, builds = self._assemble_members(output, values, set(self.members), vasm=vasm)
+        return self._finish_build(output,media_paths,images,built,builds,
+            validate_subject=lambda: self._validate_live_build(), revision=self.revision)
+
+    def _validate_live_build(self):
+        if DiskSet.load(self.root,project_root=self.project_root).revision != self.revision:
+            raise ValueError('disk-set state changed during build')
+
+    def build_snapshot(self, output, media_paths, package, *, frozen_revision, validate_subject, vasm):
+        """Exact gate for freshly rendered, pinned current definitions.
+
+        No legacy regeneration or persisted source package is read. The caller
+        supplies a revision validator; native/vasm assembly, codec re-decode and
+        all placement checks are shared with the established disk gate below.
+        """
+        if self.current_input_definitions is None:
+            raise ValueError('current source snapshot requires portable disk inputs')
+        self._require_input_definitions()
+        validate_source_package(package)
+        if (package['manifest']['target'] != self.manifest['id'] or
+                package['manifest']['target_identity_sha256'] != subject_identity(self.manifest)):
+            raise ValueError('snapshot package belongs to another disk subject')
+        validate_subject()
+        values,images,_=self.recover(media_paths)
+        output=self._private_build_output(output)
+        # A scoped source package view, not another mutable owner or project.
+        snapshot=DiskSet(self.root,self.project_root,self.manifest,package)
+        built,builds=snapshot._assemble_members(output,values,set(self.members),vasm=vasm)
+        return self._finish_build(output,media_paths,images,built,builds,
+            validate_subject=validate_subject,revision=frozen_revision)
+
+    def _finish_build(self, output, media_paths, images, built, builds, *, validate_subject, revision):
         media_receipts, direct_placements, embedded_placements = {}, [], []
         for m in self.manifest["media"]:
             recipe = self._recipe(m)
@@ -1205,15 +1241,11 @@ class DiskSet:
                 "whole_file_exact": True,
                 "codec_receipt": receipt,
             }
-        if (
-            DiskSet.load(self.root, project_root=self.project_root).revision
-            != self.revision
-        ):
-            raise ValueError("disk-set state changed during build")
+        validate_subject()
         receipt = {
             "kind": "disk_set_build",
             "target": self.manifest["id"],
-            "revision": self.revision,
+            "revision": revision,
             "members": builds,
             "media": media_receipts,
             "coverage": {

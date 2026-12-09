@@ -1,0 +1,292 @@
+"""Normal review Restore disk routing over one current-definition project HEAD.
+
+This is a scoped adapter to the existing owner reducers, solver and renderer.
+Only one-time admission reads legacy policy. Frozen rebuilding uses the same
+DiskSet placement and independent assembler gate on newly rendered sources.
+"""
+import contextlib
+import json
+import tempfile
+import time
+from pathlib import Path
+
+from amiga_reversing.disasm.behaviour_validation import LoadedSource
+from amiga_reversing.disasm.disk_set import DiskSet, compose_source_package
+from amiga_reversing.tools import definition_checkpoint as dc
+from amiga_reversing.tools.definition_components import _publish
+from amiga_reversing.tools.definition_projects import (
+    SCHEMA,
+    AdmissionOwnerStore,
+    ProjectDefinitions,
+)
+from amiga_reversing.tools.definition_revisions import RevisionStore
+
+LOADED_SOURCE = LoadedSource(__file__)
+
+
+def _root(directory):
+    return Path(directory)/'.restore-current'
+
+
+def is_current(directory):
+    store=RevisionStore(_root(directory))
+    revision=store.resolve_head()
+    return revision is not None and json.loads(store.path(revision).read_bytes()).get('schema')==SCHEMA
+
+
+def _paths(directory, body, project_root):
+    # Input locations are private runtime configuration, not portable facts.
+    from amiga_reversing.disasm.restoration_verification import _directory
+    path=_directory(Path(directory).name,project_root=project_root)/'disk-input-locations.json'
+    paths=body.get('media_paths')
+    if paths is None:
+        if not path.is_file():raise ValueError('authenticated disk media paths required')
+        paths=json.loads(path.read_bytes())
+    if not isinstance(paths,dict) or any(not isinstance(v,str) for v in paths.values()):
+        raise ValueError('disk media paths must name the original files')
+    return paths,path
+
+
+def admit(directory, body, *, project_root, fault=None):
+    from amiga_reversing.disasm.disk_set_state import (
+        _verify_snapshot_values,
+        state_context,
+    )
+    from amiga_reversing.disasm.effective_metadata import effective_metadata_text
+    from amiga_reversing.disasm.target_history import target_lock
+    LOADED_SOURCE.require_current()
+    started=time.perf_counter()
+    directory=Path(directory)
+    paths,location=_paths(directory,body,project_root)
+    with target_lock(directory):
+        store=RevisionStore(_root(directory))
+        if store.resolve_head() is not None:raise ValueError('already admitted current project')
+        legacy=DiskSet.load(directory,project_root=project_root)
+        plan=legacy.input_definitions()
+        if legacy.manifest['platform']!='amiga':raise ValueError('current disk admission currently qualified for amiga only')
+        for member in legacy.members.values():
+            if member['source'] is None:continue
+            context=member['context']
+            if context['address_model']!='runtime_absolute' or (member['kind']!='data' and context['code_start_offset']!=0):
+                raise ValueError('current disk admission requires unprefixed runtime-absolute canonical owners')
+        values,_,_=legacy.recover(paths)
+        _verify_snapshot_values(legacy,values,set(legacy.members))
+        owners={}
+        stage=AdmissionOwnerStore(store.root)
+        for name,member in legacy.members.items():
+            if member['source'] is None:continue
+            source=legacy._member_source(name,values)
+            if member['analysis'] is not None:
+                _,metadata=legacy._analysis_input(name,values)
+                if member['analysis'].get('state'):
+                    with state_context(legacy,name):
+                        text=effective_metadata_text(directory,binary_source=source)
+                    policy=json.loads(text)
+                else:policy=json.loads(metadata.read_bytes())
+            else:
+                from amiga_reversing.disasm.target_metadata import (
+                    TargetMetadata,
+                    target_metadata_json_payload,
+                )
+                policy=target_metadata_json_payload(TargetMetadata(target_type='raw_binary',entry_register_seeds=()))
+            document,artifact,_=dc.migrate(source.path,policy,member=name,
+                source_revision=legacy.revision,load_address=source.load_address,
+                entry_address=member['context']['entrypoint'],capture_source_definitions=True)
+            artifact.close()
+            document=dc.seal({**document,'disk_owner_binding':{'input_revision':plan['revision'],'owner':name}})
+            if member['kind']=='data' and document['definitions']['spans']:
+                raise ValueError('data-only owner acquired executable instructions')
+            current=stage.import_current(document,source.path,expected_parent=None)
+            owners[name]=current.revision
+            if fault:fault('owner_staged')
+        manifest=dc.seal({'schema':SCHEMA,'inputs':plan,'owners':owners})
+        ProjectDefinitions(store.root,directory,project_root,manifest)
+        if legacy.recover(paths)[0]!=values:raise ValueError('original media changed during admission')
+        with store._lock(exclusive=True):
+            if store._head_unlocked() is not None:raise ValueError('stale project admission')
+            _publish(store,manifest,fault=fault)
+        # Not used until authentication succeeds; no original bytes in this file.
+        location.write_text(json.dumps(paths))
+    return {'revision':manifest['revision'],'admission_seconds':time.perf_counter()-started,
+            'one_time_history_read':True,'review_only':True}
+
+
+def _open(directory, body, project_root, *, revision=None):
+    project=ProjectDefinitions.open(_root(directory),directory,project_root,revision=revision)
+    paths,location=_paths(directory,body,project_root)
+    values,_,_=project.plan.recover(paths)
+    project.validate_inputs=lambda: project.plan.recover(paths)
+    return project,values,paths
+
+
+def _envelope(project):
+    return {'revision':project.revision,'subject_revision':project.revision,
+            'authority':'current_definitions_review_v1', 'owners':project.manifest['owners'],
+            'linked_views':{k:{'owner':project.plan.owner(k)[0],'offset':project.plan.owner(k)[1]}
+                for k,v in project.plan.members.items() if v['source'] is None}}
+
+
+def _selected(project, values, body):
+    member=body.get('member_id')
+    if member not in project.plan.members:raise ValueError('exact disk member_id required')
+    owner,bias=project.plan.owner(member)
+    source=project.plan._member_source(owner,values)
+    current=project.open_owner(owner,source.path)
+    # Existing normal semantic reducer needs the true source, not a child target.
+    current.store.bound_source=source
+    current.store.target_directory=project.directory
+    return current,member,owner,bias
+
+
+def _body(body,bias,size):
+    value=dict(body)
+    if 'source_offset' in value:
+        offset=value['source_offset']
+        if type(offset) is not int or not 0<=offset<size:raise ValueError('source offset outside selected disk view')
+        value['source_offset']=offset+bias
+    if 'end_offset' in value:
+        end=value['end_offset']
+        if type(end) is not int or not 0<end<=size:raise ValueError('end offset outside selected disk view')
+        value['end_offset']=end+bias
+    return value
+
+
+def _render(project,values):
+    from amiga_reversing.disasm.source_package import build_source_package
+    from amiga_reversing.tools.source_definition_records import open_source_artifact
+    packages={}
+    for name in project.manifest['owners']:
+        source=project.plan._member_source(name,values)
+        current=project.open_owner(name,source.path)
+        with contextlib.closing(open_source_artifact(current,source.path)) as artifact:
+            text,_=artifact.inline_source_text_with_profile()
+            native=artifact.source_package_payload(256)
+        # Native assets use the existing package attachment path, including
+        # declaration fixups and exact original span admission.
+        from amiga_reversing.disasm.source_export import _attach_native_source_package
+        payload={'source_text':text,'filename':name+'.s','target':name,'assembler_profile':'vasm',
+                 'metadata_hash':dc.sha(dc.canonical(current.manifest['groups'])),
+                 'target_identity_sha256':current.manifest['header']['input']['sha256'],'header':''}
+        if native is not None:
+            _attach_native_source_package(payload,native,minimum_asset_size=256,
+                include_root=project.project_root/'ext/amiga_includes/ndk_2.0/include')
+            packages[name]=payload['package']
+        else:packages[name]=build_source_package(payload,[],256)
+    project.fresh()
+    return compose_source_package(project.plan.manifest,packages)
+
+
+def export(directory,target_id,parameters,*,project_root):
+    LOADED_SOURCE.require_current()
+    from amiga_reversing.disasm.source_package import validate_source_package
+    if set(parameters)-{'revision','assembler_profile','binary_assets','minimum_asset_size','structure_macros'}:
+        raise ValueError('unsupported current disk export options')
+    if parameters.get('assembler_profile','vasm')!='vasm' or parameters.get('structure_macros','false') not in (False,'false'):
+        raise ValueError('current disk source uses canonical vasm output')
+    if parameters.get('minimum_asset_size',256) not in (256,'256'):
+        raise ValueError('current disk export currently uses canonical 256-byte asset admission')
+    if 'binary_assets' in parameters and parameters['binary_assets'] not in (True,'true'):
+        raise ValueError('current disk export is a complete source/assets package')
+    project,values,paths=_open(directory,{},project_root,revision=parameters.get('revision'))
+    package=_render(project,values)
+    files=validate_source_package(package)
+    project.plan.recover(paths)
+    return {**_envelope(project),'source_text':files[package['manifest']['source']].decode(),
+            'package':package,'filename':target_id+'-vasm.s','assembler_profile':'vasm',
+            'semantic_analysis_runs':0,'scope':'whole_disk_set_source_package','non_verification':True}
+
+
+def _verify(project,values,paths,target_id):
+    from amiga_reversing.disasm import restoration_verification as verification
+    package=_render(project,values)
+    with tempfile.TemporaryDirectory(prefix='restore-current-disk-proof-') as folder:
+        output=Path(folder)/'rebuilt'
+        proof=project.plan.build_snapshot(output,paths,package,
+            frozen_revision=project.revision,validate_subject=project.fresh,
+            vasm=project.project_root/'tools/vasmm68k_mot.exe')
+    return verification._persist(target_id,{'target_id':target_id,
+        'subject_revision':project.revision,'current_owner_revisions':project.manifest['owners'],
+        'source_package_sha256':package['sha256'],**proof,'kind':'current_definition_disk_build','exact':True},project_root=project.project_root)
+
+
+def _review(project,current,owner,body,target_id):
+    from amiga_reversing.disasm import restoration_current as normal
+    from amiga_reversing.disasm import restoration_verification as verification
+    if body.get('decision')!='accept' or not str(body.get('reason','')).strip():raise ValueError('exact disk review requires an acceptance reason')
+    proof=verification.load_receipt(target_id,body.get('verification_id'),project_root=project.project_root)
+    if (proof.get('kind')!='current_definition_disk_build' or not proof.get('exact')
+            or proof.get('subject_revision')!=project.revision
+            or proof.get('current_owner_revisions')!=project.manifest['owners']):
+        raise ValueError('stale_verification: receipt does not match complete current project')
+    try:tag,before,after,offset=body['action_id'].split(':');offset=int(offset)
+    except (KeyError,ValueError) as exc:raise ValueError('review requires a current disk edit receipt') from exc
+    if tag!='definition-comment':raise ValueError('disk review currently qualifies comment edit receipts')
+    prior=current.store.open_current(current.original,revision=before)
+    saved=current.store.open_current(current.original,revision=after)
+    if (prior.manifest['header']!=current.manifest['header'] or saved.manifest['header']!=current.manifest['header']
+            or normal._comment(prior,offset)==normal._comment(saved,offset)
+            or normal._comment(saved,offset)!=normal._comment(current,offset)):
+        raise ValueError('wrong_owner_or_stale_edit: disk receipt belongs to another owner')
+    receipt=verification._persist(target_id,{'kind':'current_definition_disk_review','target_id':target_id,
+        'subject_revision':project.revision,'canonical_owner':owner,'verification_id':proof['receipt_id'],
+        'selected_action_id':body['action_id'],'action':'accept_fact','reason':body['reason']},project_root=project.project_root)
+    return {'decision':receipt,'source_definitions_changed':False}
+
+
+def execute(directory,target_id,body,*,project_root):
+    LOADED_SOURCE.require_current()
+    from amiga_reversing.disasm import restoration_current as normal
+    from amiga_reversing.disasm import restoration_current_semantics as semantics
+    admission=None
+    if body.get('operation')=='state' and body.get('migrate_current_definitions') is True:
+        admission=admit(directory,body,project_root=project_root)
+    project,values,paths=_open(directory,body,project_root)
+    if 'expected_revision' in body and body['expected_revision']!=project.revision:
+        raise ValueError('stale_revision: refresh the compound disk project')
+    operation=body.get('operation')
+    if operation=='state' and 'member_id' not in body:
+        if 'job_id' in body:raise ValueError('disk semantic job state requires canonical member_id')
+        return {**_envelope(project),'ready':True,'admission':admission,'semantic_analysis_runs':0}
+    if operation=='verify':
+        result=_verify(project,values,paths,target_id)
+        return {**result,**_envelope(project),'frozen_revision':project.revision}
+    current,member,owner,bias=_selected(project,values,body)
+    selected=_body(body,bias,project.plan.members[member]['size'])
+    if 'expected_revision' in selected:selected['expected_revision']=current.revision
+    scoped=target_id+':'+owner
+    target_context={'kind':'target','canonical_owner':owner,'owner_revision':current.revision}
+    def target_intent(entry):
+        if entry.get('command_id') in semantics.COMMANDS:
+            if entry.get('context')!=target_context:
+                raise ValueError('wrong_owner_or_stale_context: obtain this canonical owner target context')
+            return {**entry,'context':{'kind':'target'}}
+        return entry
+    if operation=='interpret':selected=target_intent(selected)
+    if operation=='interpret_batch':
+        if not isinstance(selected.get('entries'),list):raise ValueError('disk semantic batch needs owner-scoped entries')
+        selected={**selected,'entries':[target_intent(e) for e in selected['entries']]}
+    if operation=='state':
+        job=semantics.job(current,body.get('job_id'))
+        result={'ready':True,'job':job,'semantic_analysis_runs':0}
+    elif operation=='inspect':
+        result=normal._inspect(current,scoped,selected)
+        result['comment']=normal._comment(current,selected['source_offset'])
+        result['target_context']=target_context
+    elif operation=='interpret':result=normal._interpret(current,scoped,selected)
+    elif operation=='interpret_batch':result=normal._semantic_batch(current,scoped,selected)
+    elif operation=='rollback':result=normal._rollback(current,selected)
+    elif operation=='review':result=_review(project,current,owner,selected,target_id)
+    elif operation=='query' and body.get('kind')=='references':result=normal._references(current,selected)
+    elif operation=='query' and body.get('kind')=='instructions':
+        start=selected.get('source_offset',bias);end=selected.get('end_offset',bias+project.plan.members[member]['size'])
+        offsets=[r['source_offset'] for r in current._iter_rows('source_selections')
+                 if r['kind']=='instruction' and start<=r['source_offset']<end]
+        if len(offsets)>512:raise ValueError('bounded current disk instruction query exceeds 512 instructions')
+        result={'items':[normal._instruction(current,offset) for offset in offsets]}
+    else:raise ValueError('current disk operation not yet implemented: '+str(operation))
+    # Owner publication moved the single project HEAD, never a child HEAD.
+    if operation in {'interpret','interpret_batch','rollback'} and not result.get('pending'):
+        project=ProjectDefinitions.open(_root(directory),directory,project_root,
+            revision=getattr(current.store,'published_project_revision',None))
+    return {**result,**_envelope(project),'member_id':member,'canonical_owner':owner,
+            'owner_source_offset':selected.get('source_offset'),'owner_revision':project.manifest['owners'][owner]}

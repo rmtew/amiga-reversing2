@@ -208,8 +208,8 @@ def _semantic_batch(current, target_id, body, *, single=False):
             raise ValueError('current-definition batch mutation not yet implemented: '+str(command))
     if not intents:
         raise ValueError('lexical-only batch dispatch not yet qualified')
-    directory = current.store.root.parent
-    source = _source(directory, directory.parent.parent)
+    directory = getattr(current.store, "target_directory", current.store.root.parent)
+    source = getattr(current.store, "bound_source", None) or _source(directory, directory.parent.parent)
     job = semantics.start(current, directory, source, intents, comments=comments,
                           single=single, entry_count=len(entries))
     return {**_revision(current), 'pending': True, 'job': job,
@@ -225,9 +225,9 @@ def _rollback(current, body):
             tag, before, after = token.split(':')
         except ValueError as exc:
             raise ValueError('invalid semantic inverse receipt') from exc
-        directory = current.store.root.parent
+        directory = getattr(current.store, "target_directory", current.store.root.parent)
         changed = semantics.undo(current, before, after, restore_comments=tag.endswith('-with-comments'),
-                                 directory=directory, source=_source(directory, directory.parent.parent))
+                                 directory=directory, source=getattr(current.store, "bound_source", None) or _source(directory, directory.parent.parent))
         return {**_revision(changed), 'semantic_analysis_runs': 0}
     try:
         tag, before, after, offset = body['action_id'].split(':')
@@ -343,6 +343,9 @@ def _inspect(current, target_id, body):
 
 def catalog(directory, target_id, parameters, *, project_root):
     LOADED_SOURCE.require_current()
+    from amiga_reversing.disasm import restoration_current_disk as disk
+    if disk.is_current(directory):
+        raise ValueError('current disk catalog member scoping not yet implemented; inspect supplies exact row commands')
     from amiga_reversing.disasm.manual_action_catalog import (
         listing_range_action_catalog,
         target_action_catalog,
@@ -374,6 +377,9 @@ def catalog(directory, target_id, parameters, *, project_root):
 
 def export(directory, target_id, parameters, *, project_root):
     LOADED_SOURCE.require_current()
+    from amiga_reversing.disasm import restoration_current_disk as disk
+    if disk.is_current(directory):
+        return disk.export(directory,target_id,parameters,project_root=project_root)
     from amiga_reversing.disasm.source_export import (
         _join_header_and_source,
         _source_export_header,
@@ -623,6 +629,10 @@ def _review(current, target_id, body):
 
 def execute(directory, target_id, body, *, project_root):
     LOADED_SOURCE.require_current()
+    from amiga_reversing.disasm import restoration_current_disk as disk
+    from amiga_reversing.disasm.disk_set import is_disk_set
+    if disk.is_current(directory) or (body.get('migrate_current_definitions') is True and is_disk_set(directory)):
+        return disk.execute(directory,target_id,body,project_root=project_root)
     operation = body.get('operation')
     if operation == 'state' and body.get('migrate_current_definitions') is True:
         receipt = admit(directory, project_root=project_root)

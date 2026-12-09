@@ -14049,9 +14049,13 @@ static int definition_checkpoint_raw_path_create_internal(const char *platform_n
     goto fail;
   if (!policy_add_raw_runtime_load_range_local(&artifact->policy, &artifact->object,
         (uint8_t)(has_runtime_load_address != 0U), runtime_load_address, &diagnostics) ||
-      !policy_set_raw_entry_address_local(&artifact->policy, &artifact->object, entry_address,
-        (uint8_t)(has_runtime_load_address != 0U), &diagnostics))
+      (!(definitions && definitions->data_only) && !policy_set_raw_entry_address_local(&artifact->policy, &artifact->object, entry_address,
+        (uint8_t)(has_runtime_load_address != 0U), &diagnostics)))
     goto fail;
+  if (definitions && definitions->data_only) {
+    artifact->policy.disable_implicit_entry_points = 1U;
+    artifact->object.sections[0].kind = M68K_SECTION_DATA;
+  }
   enrich_policy_pointer_targets_from_object_local(&artifact->policy, &artifact->object);
   if (!validate_effective_policy_against_object_local(&diagnostics, &artifact->object, &artifact->policy)) goto fail;
   int rc = reconcile_only
@@ -14114,8 +14118,12 @@ int platform_file_source_definitions_raw_path_create(const char *platform_name, 
   if (!artifact || configure_analysis_policy_for_alloc(&artifact->policy, platform_name, metadata_path, NULL, &diagnostics) ||
       load_raw_object_from_path(platform_name, path, &artifact->object, m68k_diag_sink(&diagnostics)) ||
       !policy_add_raw_runtime_load_range_local(&artifact->policy, &artifact->object, (uint8_t)(has_runtime_load_address != 0), runtime_load_address, &diagnostics) ||
-      !policy_set_raw_entry_address_local(&artifact->policy, &artifact->object, entry_address,
-        (uint8_t)(has_runtime_load_address != 0), &diagnostics)) goto fail;
+      (!definitions->data_only && !policy_set_raw_entry_address_local(&artifact->policy, &artifact->object, entry_address,
+        (uint8_t)(has_runtime_load_address != 0), &diagnostics))) goto fail;
+  if (definitions->data_only) {
+    artifact->policy.disable_implicit_entry_points = 1U;
+    artifact->object.sections[0].kind = M68K_SECTION_DATA;
+  }
   enrich_policy_pointer_targets_from_object_local(&artifact->policy, &artifact->object);
   if (!validate_effective_policy_against_object_local(&diagnostics, &artifact->object, &artifact->policy)) goto fail;
   artifact->source_definition_parse_seconds = elapsed_seconds(started, clock());

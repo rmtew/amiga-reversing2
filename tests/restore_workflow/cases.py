@@ -727,7 +727,7 @@ def frozen_verification(session):
 
 
 def disk_set_replacement(session):
-    """A raw-owner pass cannot certify the required disk-owner replacement."""
+    """The same normal route must own the compound revision, never child HEADs."""
     import shutil
     import tempfile
     from pathlib import Path
@@ -736,26 +736,185 @@ def disk_set_replacement(session):
     from tests.test_disk_set import fixture as disk_fixture
 
     with tempfile.TemporaryDirectory() as tmp:
-        _, target, paths, _ = disk_fixture(Path(tmp))
         destination = Path(tempfile.mkdtemp(prefix='restore_contract_disk_', dir=ROOT/'targets'))
+        destination.rmdir()
+        _, target, paths, _ = disk_fixture(Path(tmp),project_root=ROOT,target_name=destination.name)
         try:
-            shutil.copytree(target, destination, dirs_exist_ok=True)
             nested = type(session)(session.origin, {'target': destination.name, 'root': destination})
             nested.requests = session.requests
             admitted = nested.call('state', migrate_current_definitions=True, media_paths=paths)
             check(admitted.get('authority') == 'current_definitions_review_v1',
                   'disk owner silently used replay instead of the replacement')
+            check(set(admitted['owners']) == {'main','overlay','palette'}, 'canonical owner inventory differs')
+            check(admitted['linked_views'] == {'return_view':{'owner':'main','offset':2}}, 'linked view became mutable state')
+            base = admitted['revision']
+            # The replacement must not reopen the legacy package, metadata,
+            # source or journals. Only current definitions and originals remain.
+            for child in destination.iterdir():
+                if child.name=='.restore-current':continue
+                if child.is_dir():shutil.rmtree(child)
+                else:child.unlink()
+            baseline_export=nested.call('export',revision=base)
             for member in ('main', 'overlay', 'return_view'):
                 page = nested.call('query', kind='instructions', member_id=member, media_paths=paths, limit=1)
                 check(page.get('authority') == 'current_definitions_review_v1', 'disk member left current definitions')
-            # Migration-only would not qualify the required editing workflow.
-            raise ContractFailure('disk-set durable semantic save/reopen and frozen export remain unqualified',
-                                  {'admission': True, 'member_browse': True, 'semantic_save': False})
+            row = nested.call('inspect', member_id='return_view', source_offset=0, media_paths=paths)
+            check(row['canonical_owner']=='main' and row['owner_source_offset']==2, 'view coordinates not mapped to owner')
+            changed = nested.call('interpret', member_id='return_view', expected_revision=base, media_paths=paths,
+                command_id='comment.edit', parameters={'text':'Canonical linked return.'},
+                context=row['commands']['context'], evidence={'reason':'Linked-view ownership control.',
+                    'evidence_refs':[row['locator']['row_key']]})
+            state = nested.call('state', media_paths=paths)
+            check(changed['owner_revision']==state['owners']['main'],'saved response returned an older owner revision')
+            frozen_export=nested.call('export',revision=base)
+            check(frozen_export['revision']==base and frozen_export['package']==baseline_export['package'],
+                  'frozen compound export followed newer owner state')
+            check(state['owners']['main'] != admitted['owners']['main'], 'canonical owner not saved')
+            check(state['owners']['overlay']==admitted['owners']['overlay'] and
+                  state['owners']['palette']==admitted['owners']['palette'], 'unrelated owner changed')
+            for member in ('main','return_view'):
+                observed=nested.call('inspect',member_id=member,source_offset=2 if member=='main' else 0,media_paths=paths)
+                check('Canonical linked return.' in str(observed), 'linked comment not visible in owner')
+            overlay=nested.call('inspect',member_id='overlay',source_offset=2,media_paths=paths)
+            check('Canonical linked return.' not in str(overlay), 'same-address overlay acquired linked edit')
+            from tests.restore_workflow.fixture import fresh_server
+            with fresh_server() as (origin, work):
+                fresh=type(session)(origin,nested.fixture);fresh.requests=nested.requests
+                reopened=fresh.call('inspect',member_id='return_view',source_offset=0,media_paths=paths)
+                check('Canonical linked return.' in str(reopened), 'fresh process lost canonical save')
+            check(not any(work.values()),'disk reopen replayed or discovered code')
+            proof=nested.call('verify',expected_revision=state['revision'],media_paths=paths)
+            check(proof['exact'] and proof['coverage']['complete'], 'frozen rebuilt media proof incomplete')
+            check({k:v['sha256'] for k,v in proof['media'].items()}==
+                  {k:hashlib.sha256(Path(v).read_bytes()).hexdigest() for k,v in paths.items()},
+                  'replacement rebuilt image or opaque tail differs from authenticated originals')
+            check(all(r['native_exact'] and r['vasm_exact'] for r in proof['members'].values()
+                      if r['kind']=='independent_assembly'), 'replacement did not independently assemble owners')
+            # Correct proof/action accepted; wrong owner and stale revisions are explicit controls.
+            matching=nested.call('review',member_id='main',expected_revision=state['revision'],media_paths=paths,
+                verification_id=proof['receipt_id'],action_id=changed['action']['action_id'],decision='accept',reason='Exact compound source proof.')
+            check(matching['decision']['action']=='accept_fact','matching current proof refused')
+            for body in (
+                {'operation':'review','member_id':'overlay','expected_revision':state['revision'],
+                 'verification_id':proof['receipt_id'],'action_id':changed['action']['action_id'],'decision':'accept','reason':'Wrong owner control.'},
+                {'operation':'rollback','member_id':'main','expected_revision':base,'action_id':changed['action']['action_id']}):
+                op=body.pop('operation')
+                try:nested.call(op,media_paths=paths,**body)
+                except OperationRefusal:pass
+                else:raise AssertionError('wrong-owner/stale disk receipt accepted')
+            inverse=nested.call('rollback',member_id='return_view',expected_revision=state['revision'],
+                action_id=changed['action']['action_id'],media_paths=paths)
+            check(inverse['revision']==base,'linked inverse did not restore exact compound revision')
+            try:nested.call('review',member_id='main',expected_revision=base,media_paths=paths,
+                verification_id=proof['receipt_id'],action_id=changed['action']['action_id'],decision='accept',reason='Stale proof control.')
+            except OperationRefusal:pass
+            else:raise AssertionError('old proof certified the restored revision')
+            # Semantic edit must save, reopen and undo through the same normal writer too.
+            row=nested.call('inspect',member_id='return_view',source_offset=0,media_paths=paths)
+            edit=nested.call('interpret',member_id='return_view',expected_revision=base,media_paths=paths,
+                command_id='target.code_label.add',parameters={'hunk':0,'addr':2,'name':'linked_return'},
+                context=row['target_context'],evidence={'reason':'Canonical code-label control.','evidence_refs':[row['locator']['row_key']]})
+            if edit.get('pending'):
+                edit=nested.complete(edit,media_paths=paths,member_id='main')
+            state=nested.call('state',media_paths=paths)
+            label=nested.call('inspect',member_id='main',source_offset=2,row_kind='label',media_paths=paths)
+            check('linked_return' in str(label),'semantic owner label did not save')
+            semantic_revision=edit['revision']
+            overlay_row=nested.call('inspect',member_id='overlay',source_offset=0,media_paths=paths)
+            later=nested.call('interpret',member_id='overlay',expected_revision=state['revision'],media_paths=paths,
+                command_id='comment.edit',parameters={'text':'Later unrelated overlay work.'},
+                context=overlay_row['commands']['context'],evidence={'reason':'Historical job result control.',
+                    'evidence_refs':[overlay_row['locator']['row_key']]})
+            observed_job=nested.call('state',member_id='main',job_id=edit['job']['job_id'],media_paths=paths)
+            check(observed_job['job']['result']['revision']==semantic_revision and observed_job['revision']==later['revision'],
+                  'historical semantic result was relabelled as the newer project')
+            check(observed_job['job']['discarded_work']==observed_job['job']['retried_work']==0,
+                  'unrelated owner save discarded or retried the original job')
+            inverse=nested.call('rollback',member_id='main',expected_revision=later['revision'],
+                action_id=edit['action']['action_id'],media_paths=paths)
+            check('Later unrelated overlay work.' in str(nested.call('inspect',member_id='overlay',source_offset=0,media_paths=paths)),
+                  'selective semantic inverse lost the independent owner comment')
+            nested.call('rollback',member_id='overlay',expected_revision=inverse['revision'],
+                action_id=later['action']['action_id'],media_paths=paths)
+            check(nested.call('state',media_paths=paths)['revision']==base,'semantic and independent owner inverses not exact')
+            from tests.test_current_disk_definitions import interruption_control
+            interruption_control(destination,paths,ROOT)
+            return {'linked_owner':'main','overlay_unchanged':True,'fresh_no_replay':True,
+                    'source_assembled_media_exact':True,'stale_and_wrong_owner_refused':True,
+                    'atomic_interruption_control':True,'semantic_save_inverse':True,'historical_job_revision_preserved':True,
+                    'qualification_fixture':{'kind':'synthetic_disk_set',
+                        'definition_source':'tests/test_disk_set.py',
+                        'media':{k:{'size':Path(v).stat().st_size,'sha256':hashlib.sha256(Path(v).read_bytes()).hexdigest()}
+                                 for k,v in paths.items()},'canonical_owners':['main','overlay','palette'],
+                        'linked_views':{'return_view':{'owner':'main','offset':2,'size':2}}}}
+
         finally:
             shutil.rmtree(destination)
 
 
-CASES = {'browse_render': browse, 'references': references, 'rename': rename,
+def ordinary_work_scale(session):
+    """Fixed nominal field edit, increasing unrelated accepted CFG/data.
+
+    This is a release gate, not a Main-scale timing claim from a tiny fixture.
+    Full analysis is permitted for one-time admission; ordinary saves must not
+    materialize/reconcile the growing unrelated accepted graph.
+    """
+    import tempfile
+    from pathlib import Path
+
+    from tests.restore_workflow.fixture import nominal_pair_metadata
+    samples=[]
+    with tempfile.TemporaryDirectory() as temporary:
+        for count in (0,64,192):
+            path=Path(temporary)/'scaled.s'
+            path.write_text(' SECTION code,code\n ORG $1000\n move.w 2(a0),d0\n rts\n'+
+                ''.join(' moveq #0,d1\n rts\n' for _ in range(count))+
+                (' dc.b '+','.join('$00' for _ in range(16))+'\n')*(1+count//4))
+            metadata=nominal_pair_metadata()
+            metadata['seeded_code_entrypoints']=[{'hunk':0,'addr':6+i*4,'name':f'unrelated_{i}',
+                'seed_origin':'manual_analysis','review_status':'seeded','citation':'Independent public scale root.'}
+                for i in range(count)]
+            with project_fixture(source_path=path,metadata_fields=metadata) as fixture:
+                nested=type(session)(session.origin,fixture);nested.requests=session.requests
+                nested.phase='scale_admission'
+                admission_started=time.perf_counter()
+                nested.call('state',migrate_current_definitions=True)
+                admission_seconds=time.perf_counter()-admission_started
+                nested.phase='case'
+                baseline=source(nested)
+                observed=nested.call('inspect',source_offset=0)
+                check('second' in str(observed),'scale baseline field missing')
+                request_started=time.perf_counter()
+                edit=nested.call('interpret',expected_revision=observed['revision'],
+                    command_id='target.custom_struct_field.remove',context={'kind':'target'},
+                    parameters={'struct_name':'Pair','offset':2},
+                    evidence={'reason':'Fixed local scale dependency.','evidence_refs':[observed['locator']['row_key']]})
+                foreground_seconds=time.perf_counter()-request_started
+                saved=nested.complete(edit)
+                durable_seconds=time.perf_counter()-request_started
+                work=saved['job']['reconciliation'].get('ordinary_work')
+                check(isinstance(work,dict),'ordinary semantic work has no measured scope counters')
+                changed=nested.call('inspect',source_offset=0)
+                check('second' not in changed['instructions']['items'][0]['text'] and '2(a0)' in changed['instructions']['items'][0]['text'],
+                      'scale field removal did not retract its actual dependent operand')
+                export_started=time.perf_counter();source(nested);export_seconds=time.perf_counter()-export_started
+                undo(nested,saved['action'])
+                check(source(nested)==baseline,'scale inverse lost unrelated accepted source')
+                samples.append({'unrelated_routines':count,'source_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
+                    'payload_sha256':hashlib.sha256(fixture['raw']).hexdigest(),'admission_seconds':admission_seconds,
+                    'foreground_seconds':foreground_seconds,'durable_seconds':durable_seconds,
+                    'export_seconds':export_seconds,'work':work})
+    evidence={'scales':samples,'foreground_max_seconds':max(s['foreground_seconds'] for s in samples),
+        'durable_max_seconds':max(s['durable_seconds'] for s in samples),
+        'export_max_seconds':max(s['export_seconds'] for s in samples),
+        'scope_limit':'Synthetic fixed-dependency ordinary edit, not broad control admission or real-project qualification.'}
+    if (any(s['work']['whole_owner_document_materialized'] for s in samples) or
+            any(s['work']['accepted_cfg_input_instructions']>2 for s in samples)):
+        raise ContractFailure('ordinary bounded semantic save still materializes/reconciles unrelated accepted CFG',evidence)
+    return evidence
+
+
+CASES = {'ordinary_work_scale':ordinary_work_scale, 'browse_render': browse, 'references': references, 'rename': rename,
          'comments': comments, 'types_create_change_remove': types,
          'layouts_create_change_remove': layouts, 'record_binding': record_binding,
          'code_data_decisions': code_data, 'code_label_lifecycle':code_labels, 'shared_code_reachability':shared_code_reachability, 'data_definition_lifecycle': data_definition_lifecycle,

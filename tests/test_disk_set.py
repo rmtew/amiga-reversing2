@@ -25,9 +25,9 @@ from tests.test_import_adf import _ffs_adf_with_single_file
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def fixture(tmp_path, *, main_data=None, main_text=None):
-    project = tmp_path / "project"
-    target = project / "targets/amiga_disk_fixture"
+def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, target_name="amiga_disk_fixture", context_overrides=None):
+    project = Path(project_root) if project_root is not None else tmp_path / "project"
+    target = project / "targets" / target_name
     target.mkdir(parents=True)
     initialize_project_metadata(target, origin={"kind": "synthetic_disk_set"})
     texts = {
@@ -83,6 +83,8 @@ def fixture(tmp_path, *, main_data=None, main_text=None):
                 "analysis": analysis,
             }
         )
+    for member in members:
+        member['context'].update((context_overrides or {}).get(member['id'], {}))
     dos = _ffs_adf_with_single_file(payloads["main"])
     ndos = bytearray(len(dos))
     ndos[:4] = b"NDOS"

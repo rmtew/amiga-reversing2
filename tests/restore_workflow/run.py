@@ -26,8 +26,8 @@ from amiga_reversing.disasm.manual_action_catalog import target_action_catalog
 from tests.restore_workflow.cases import CASES, OperationRefusal
 from tests.restore_workflow.fixture import ROOT, SOURCE, project_fixture, real_server
 
-CONTRACT = ROOT / 'docs/contracts/restore-workflow-v6.json'
-COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v6.json'
+CONTRACT = ROOT / 'docs/contracts/restore-workflow-v7.json'
+COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v7.json'
 
 
 def validate_mapping(mapping, functions=None):
@@ -165,7 +165,7 @@ class Session:
                 raise AssertionError('native admission watchdog expired')
             time.sleep(0.025)
 
-    def complete(self, response):
+    def complete(self, response, **state_parameters):
         """A dispatched proposal is not a saved edit. Follow its exact job."""
         if not response.get('pending'):
             return response
@@ -173,7 +173,7 @@ class Session:
         started, dispatch = self._pending_requests[job_id]
         deadline = time.monotonic()+120
         while True:
-            state = self.call('state', job_id=job_id)
+            state = self.call('state', job_id=job_id, **state_parameters)
             job = state.get('job') or {}
             if job.get('job_id') != job_id:
                 raise AssertionError('pending semantic result was lost/replaced; refresh current state')
@@ -184,7 +184,7 @@ class Session:
                 dispatch['semantic_job_seconds'] = job.get('seconds')
                 dispatch['native_stages'] = {k:v for k,v in job.get('reconciliation', {}).items()
                     if k in {'authentication_seconds','hydration_seconds','construction_and_freshness_seconds',
-                             'scope','listing_rows_built','subject_accepted_instructions','control_work'}}
+                             'scope','listing_rows_built','subject_accepted_instructions','control_work','ordinary_work'}}
                 return {**job['result'], 'job': job}
             if time.monotonic() > deadline:
                 raise AssertionError('semantic job did not finish before watchdog')
@@ -303,6 +303,12 @@ def replacement_checklist(result, coverage):
                             'reason': mapping.get('reason') if status in {'out_of_scope', 'retired'} else
                                 'Completed normal replacement dispatch in a passing fixture scenario.' if observed else
                                 'No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.'})
+            if family in {'commands','scoped_commands'}:
+                scoped=[p for p in observed if p['case']=='disk_set_replacement']
+                entries.append({'surface':'disk_set_'+family,'id':identity,
+                    'status':'proven_on_replacement' if scoped else 'not_yet_proven','proofs':scoped,
+                    'mapping_kind':mapping['kind'],
+                    'reason':'Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.'})
             if family == 'operations' and identity in MEMBER_OPERATIONS:
                 scoped = [p for p in observed if p['case'] == 'disk_set_replacement']
                 entries.append({'surface': 'disk_set_operations', 'id': identity,
@@ -364,10 +370,13 @@ def qualification_inputs():
     paths.add('tests/test_recorded_definition_inputs.py')
     paths.add('tests/test_current_definition_data_scope.py')
     paths.add('tests/test_definition_control_reachability.py')
+    paths.add('tests/test_restore_workflow_contract.py')
+    paths.update({'tests/test_current_disk_definitions.py','tests/test_disk_set.py','tests/test_disk_input_definitions.py'})
     paths.update({CONTRACT.relative_to(ROOT).as_posix(), COVERAGE.relative_to(ROOT).as_posix()})
     paths.update({'docs/contracts/restore-workflow-v1.json', 'docs/contracts/restore-workflow-coverage-v1.json',
                   'tests/restore_workflow/original.s', 'tests/restore_workflow/reference.s',
                   'tests/restore_workflow/reference-type.s', 'tests/restore_workflow/two-owners.s', 'tests/restore_workflow/ordinary-data.s', 'tests/restore_workflow/unknown-call.s', 'tests/restore_workflow/absolute-slot.s', 'tests/restore_workflow/shared-roots.s', 'tests/restore_workflow/unknown-new-root.s',
+                  'docs/contracts/restore-workflow-v6.json', 'docs/contracts/restore-workflow-coverage-v6.json',
                   'docs/contracts/restore-workflow-v5.json', 'docs/contracts/restore-workflow-coverage-v5.json',
                   'docs/contracts/restore-workflow-v4.json', 'docs/contracts/restore-workflow-coverage-v4.json',
                   'docs/contracts/restore-workflow-v2.json', 'docs/contracts/restore-workflow-coverage-v2.json',
@@ -428,6 +437,8 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
                 report['fixture_source'] = fixture_source.relative_to(ROOT).as_posix()
                 report['fixture_source_sha256'] = hashlib.sha256(fixture_source.read_bytes()).hexdigest()
                 report['fixture_payload_sha256'] = hashlib.sha256(fixture['raw']).hexdigest()
+                if case['id'] in {'disk_set_replacement','ordinary_work_scale'}:
+                    report['outer_fixture_scope']='Harness bootstrap only; actual acceptance inputs are pinned in case evidence.'
                 started = time.perf_counter()
                 try:
                     if implementation == 'current':

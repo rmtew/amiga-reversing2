@@ -116,33 +116,46 @@ reconciliation still visits the accepted CFG, so fixture timings are not a
 Main-scale incremental-analysis qualification. Ordinary lexical saves and
 frozen exports do not use this control path.
 
-The next disk-set boundary now has a library-only input definition:
-`DiskSet.input_definitions()` and `DiskSet.from_input_definitions(...)` reuse
-the existing member/link/coordinate validation and codec registry. The first
-qualified scope is `byte_ranges`. The flat JSON contains input identities,
-ownership, address contexts and codec recipes, with no source package,
-analysis policy, journals, original bytes or private input paths. It can reopen
-and recover original members in a fresh process after the entire legacy tree
-is removed. Linked views retain their canonical owner; an independent overlay
-at the same address remains independent, and opaque media bytes survive codec
-re-encoding. Original media is still required and freshly authenticated.
+Review-only disk migration now uses one atomic immutable project manifest over
+existing canonical owner components, rather than per-member mutable HEADs.
+`DiskSet.input_definitions()` preserves original hashes, recipes, coordinates
+and links; the project manifest pins every canonical code and data-only owner.
+Data-only admission has no executable entry. Linked views resolve an owner plus
+an offset; same-address overlays remain separate. No portable definition stores
+original payload, generated packages, private input locations or edit history.
+Each owner header also binds the exact input-plan revision; changed phase or
+placement definitions cannot reuse old accepted facts. Unprefixed runtime-absolute
+owners are the currently qualified address scope. Private media locations live
+separately and originals are authenticated on
+open/export and again before owner publication. Ordinary operations never
+reopen legacy metadata, journals or source packages.
 
-This is input portability, not completed Restore admission or source proof.
-The normal disk-set replacement case remains red. Legacy analysis, regeneration
-and build refuse on an input-only plan instead of replaying old state. Next,
-current owner definitions need one atomic project revision across canonical
-owners, linked read-only views and data-only members; a single raw-owner HEAD
-cannot certify that compound frozen source or media result. Keep data-only
-members without an invented executable entry. No production route switches to
-the input-only API.
+The normal disk contract exercises linked-view comment and semantic code-label
+save/inverse, fresh-process readback after deleting legacy files, independent
+overlay preservation, matching/stale/wrong-owner review receipts, frozen old
+source export after a newer save, and interruption before/after the single HEAD
+replace. Completed jobs keep their committed project revision after later saves;
+they are never relabelled as newer conclusions. The frozen source uses the existing emitter/package code and the same
+native/vasm assembly, codec re-decode and full-media placement gate; an input-only
+re-encode is not a replacement rebuild. The qualified codec is `byte_ranges` on
+public synthetic Amiga inputs. IPF admission, all retained disk commands and
+real-game qualification remain separate gates; unimplemented operations refuse.
+
+Contract v7 also makes ordinary semantic work at scale a hard pre-pilot gate.
+A fixed nominal field removal and dependent-operand retraction are measured with increasing unrelated accepted code
+and data. Foreground response, durable completion, export and one-time admission
+are separate. A fast small example is still red if it materializes/reconciles
+the unrelated accepted CFG. Current row/input counters expose that work; they
+are not estimates of bytes copied or a claim of bounded native analysis. Broad
+root changes may legitimately require wider work off the foreground path.
 
 This integration is **partial and review-only**. Data decisions withdrawing
 accepted instructions, pointer or
-composed record owners, narrower dependency propagation, disk-owner migration and
+composed record owners, narrower dependency propagation, complete disk command coverage and
 remaining UI routes still refuse explicitly. Unsupported catalog commands are
 disabled; admission never silently falls back to history replay. Existing
 unadmitted projects retain the production workflow. Qualification is governed
-by [the executable workflow contract v6](contracts/restore-workflow-v6.json),
+by [the executable workflow contract v7](contracts/restore-workflow-v7.json),
 including red operations and latency failures, rather than the availability of
 individual fast operations.
 The v1/v2/v3 contracts and their receipts remain frozen. V3 adds actual field
