@@ -2118,9 +2118,10 @@ def _reduce_action_records(
                 item = action.payload.get(key)
                 if isinstance(item, dict) and isinstance(item.get("layout_id"), str):
                     hydrate_layout(item["layout_id"])
-            for item in action.payload.get("data_block_element_renames", ()):
-                if isinstance(item, dict):
-                    hydrate_layout(item.get("layout_id"))
+            for key in ("data_block_element_renames", "data_block_elements"):
+                for item in action.payload.get(key, ()):
+                    if isinstance(item, dict):
+                        hydrate_layout(item.get("layout_id"))
         if action.kind is ManualActionKind.SET_SOURCE_OUTPUT_POLICY:
             from amiga_reversing.disasm.target_metadata import (
                 SourceOutputPolicyMetadata,

@@ -3441,6 +3441,23 @@ static void render_asm_structured_raw_data_with_labels(M68kRenderIRPreview *prev
         cursor += representation->size;
         continue;
       }
+      /* Numeric/character owner presentations apply to every literal in the
+       * selected half-open range, including portions split by source labels.
+       * Keep symbolic/relocation expressions on their checked path above. */
+      for (uint16_t ri = 0U; ri < lookup->policy->manual_representation_count; ++ri) {
+        const M68kAnalysisManualRepresentation *rep = &lookup->policy->manual_representations[ri];
+        if (!rep->has_section_index || rep->section_index != section->section_index || rep->has_operand_index ||
+            rep->offset > current || current - rep->offset >= rep->size ||
+            (rep->style_id != M68K_ANALYSIS_REPRESENTATION_STYLE_BINARY &&
+             rep->style_id != M68K_ANALYSIS_REPRESENTATION_STYLE_CHARACTER)) continue;
+        uint32_t remaining = rep->size - (current - rep->offset);
+        if (chunk_size > remaining) chunk_size = remaining;
+        render_asm_manual_representation_dc_b(preview, section, accepted_start, current, chunk_size,
+          lookup, rep, row_comment);
+        if (io_logical_pc != NULL) *io_logical_pc += chunk_size;
+        cursor += chunk_size;
+        goto next_literal_chunk;
+      }
       /* A later scalar interpretation is a boundary within the same owner. */
       chunk_size = next_manual_representation_offset(lookup, section->section_index,
         current, current + chunk_size) - current;
@@ -3499,6 +3516,7 @@ static void render_asm_structured_raw_data_with_labels(M68kRenderIRPreview *prev
     }
     if (io_logical_pc != NULL) *io_logical_pc += chunk_size;
     cursor += chunk_size;
+next_literal_chunk: ;
   }
 }
 

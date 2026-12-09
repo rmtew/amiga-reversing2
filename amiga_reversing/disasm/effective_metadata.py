@@ -234,20 +234,28 @@ def reduce_definition_layout_intent(target_dir, metadata, command_id, parameters
         raise ValueError('current owner command family is not qualified')
     if not re.fullmatch(r'current_definition:[0-9a-f]{64}', intent_identity):
         raise ValueError('current owner intent requires an immutable definition identity')
-    kind, payload = target_catalog_manual_payload(command_id, parameters)
+    from .restoration_owner_definitions import SelectedOwner
+    if isinstance(parameters, SelectedOwner):
+        kind, payload = parameters.action, parameters.payload
+        if kind not in {'create_manual_data_block_layout', 'remove_manual_data_block_element',
+                        'represent_manual_data_block_element', 'declare_manual_record_array',
+                        'extend_manual_record_array', 'declare_manual_record_list'}:
+            raise ValueError('unqualified selected owner action')
+    else:
+        kind, payload = target_catalog_manual_payload(command_id, parameters)
     validate_manual_action_payload(payload)
     payload = copy.deepcopy(payload)
-    values = (payload['data_block_element_renames'] if 'data_block_element_renames' in payload else
+    values = (payload.get('data_block_elements') or payload.get('data_block_element_renames') or
               [next(payload[key] for key in ('data_block_layout', 'data_block_element', 'data_block_interpreted_ref') if key in payload)])
     for value in values:
         matches = [row for row in metadata.data_block_layouts if row.layout_id == value['layout_id']]
         if len(matches) > 1:
             raise ValueError('ambiguous current layout owner')
         owner = matches[0] if matches else None
-        if command_id != 'target.data_block.layout.create' and owner is None:
+        if kind != 'create_manual_data_block_layout' and owner is None:
             raise ValueError('current layout owner does not exist')
     value = values[0]
-    if (command_id == 'target.data_block.layout.create') == (owner is not None):
+    if (kind == 'create_manual_data_block_layout') == (owner is not None):
         raise ValueError('current layout owner already exists' if owner else 'current layout owner does not exist')
     if command_id not in {'target.data_block.layout.resize', 'target.data_block.elements.rename'}:
         value['_current_definition_intent'] = True

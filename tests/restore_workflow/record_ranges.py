@@ -1,5 +1,6 @@
 """Range codecs must reach real current owner composition, not legacy replay."""
 import copy
+import hashlib
 import json
 import tempfile
 from pathlib import Path
@@ -53,8 +54,16 @@ def record_ranges(parent):
             adjacent=copy.deepcopy(neighbour())
             array=mutate(c,'target.data_block.element.set',{'layout_id':owner['layout_id'],'offset':0,'width':14,'kind':'array','array_count':7,'array_stride':2});actions.append(array['action'])
             primitive=source(c);primitive_revision=c.ready()['revision']
+            for command,params in (
+                ('range.data_block.element.represent',{'representation':'binary','layout_id':'neighbour'}),
+                ('range.data_block.element.remove',{'width':18})):
+                try:c.complete(c.call('interpret',**request(c,14,28,command,params)))
+                except OperationRefusal:pass
+                else:raise AssertionError('range escaped its exact owner/extent')
+                check(c.ready()['revision']==primitive_revision and neighbour()==adjacent,'refusal mutated an owner')
+
             represented,args=change(14,28,'range.data_block.element.represent',{'representation':'binary'})
-            check('%0000000000000001' in source(c),'range representation did not reach native source')
+            check('dc.b %00000000,%00000001' in source(c),'range representation did not reach native source')
             try:c.call('interpret',**args)
             except OperationRefusal:pass
             else:raise AssertionError('stale range admitted')
@@ -74,6 +83,14 @@ def record_ranges(parent):
             element=current['elements'][0]
             check(element['array_count']==7 and element['array_stride']==2 and element['type_binding']['bound_type_id']=='WordRow','record type/shape lost')
             check('WordRow_value' in source(c) and '; value' in source(c),'record field presentation absent')
+            record_revision=c.ready()['revision']
+            for command,params in (('range.data_block.element.remove',{}),
+                                   ('range.data_block.element.represent',{'representation':'binary'})):
+                try:c.complete(c.call('interpret',**request(c,14,16,command,params)))
+                except OperationRefusal:pass
+                else:raise AssertionError('partial selection changed a larger record element')
+                check(c.ready()['revision']==record_revision,'partial element refusal changed HEAD')
+
             check(neighbour()==adjacent,'record declaration changed adjacent owner')
             clean_reopen_agreement(c);undo(c,actions.pop());check(source(c)==primitive,'record inverse differs')
             change(14,28,'range.data_block.record_list.declare',{'record_types':TYPES,'runs':RUNS})
@@ -81,8 +98,28 @@ def record_ranges(parent):
             check([(e['offset'],e['width'],e['type_binding']['bound_type_id']) for e in current['elements']]==[(0,4,'Pair'),(4,6,'Triple'),(10,4,'Pair')],'list partition/type identity differs')
             text=source(c);check('Pair_y(a0)' in text and 'Triple_b' in text,'list did not change actual native consumer and declarations')
             check(neighbour()==adjacent,'list changed adjacent owner')
+            list_revision=c.ready()['revision']
+            changed_types=copy.deepcopy(TYPES);changed_types[0]['fields'][0]['name']='different'
+            for start,end,params in (
+                (14,18,{'record_types':TYPES,'runs':[RUNS[0]]}),
+                (14,28,{'record_types':TYPES,'runs':[RUNS[0]]}),
+                (14,28,{'record_types':changed_types,'runs':RUNS})):
+                try:c.complete(c.call('interpret',**request(c,start,end,'range.data_block.record_list.declare',params)))
+                except OperationRefusal:pass
+                else:raise AssertionError('partial/underfilled/type-conflicting list admitted')
+                check(c.ready()['revision']==list_revision and neighbour()==adjacent,'bad partition changed saved state')
+
             clean_reopen_agreement(c)
             for action in reversed(actions):undo(c,action)
             check(source(c)==original and c.ready()['revision']==base,'range workflow inverse is not exact')
+            # A new owner plus dependent type is one original range request,
+            # not a fabricated intermediate catalog or two durable saves.
+            initial,_=change(14,28,'range.data_block.layout.create',{'name':'initialRows','default_unit':'word','record':record})
+            check('WordRow_value' in source(c),'initial record lost dependent declaration')
+            clean_reopen_agreement(c);undo(c,initial['action'])
+            check(source(c)==original and c.ready()['revision']==base,'initial compound inverse is not exact')
             return dict(exact_extent_and_partition=True,native_source_effects=True,adjacent_owner_preserved=True,
-                        reopen_and_inverse=True,invalid_admission_refused=True)
+                        reopen_and_inverse=True,invalid_admission_refused=True,
+                        fixture_source_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                        fixture_payload_sha256=hashlib.sha256(f['raw']).hexdigest(),
+                        scope='Raw-member range catalog. Disk range catalog remains explicitly unsupported; no disk-route credit. Whole accepted-CFG reconciliation remains visible.')

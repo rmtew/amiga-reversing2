@@ -5,6 +5,7 @@ can merge/cover. It contains definitions, never binary data or operation history
 Normal layout edits use the same reducer and projector as legacy admission.
 """
 import json
+from dataclasses import dataclass
 
 from amiga_reversing.tools import definition_checkpoint as dc
 
@@ -16,6 +17,18 @@ COMMANDS = frozenset({'target.data_block.layout.create', 'target.data_block.layo
                      'target.data_block.layout.resize', 'target.data_block.layout.remove',
                      'target.data_block.element.set', 'target.data_block.layout.describe',
                      'target.data_block.elements.rename', 'target.data_block.element.interpret_ref'})
+
+
+@dataclass(frozen=True)
+class SelectedOwner:
+    """Validated row/range codec result, never accepted from JSON clients."""
+    action: str
+    payload: dict
+
+    def get(self, key, default=None):
+        values = self.payload.get('data_block_elements') or [self.payload.get(
+            'data_block_layout', self.payload.get('data_block_element', {}))]
+        return values[0].get(key, default)
 
 
 def fingerprint(policy):
@@ -86,6 +99,13 @@ def apply(document, directory, source, command, parameters, *, intent_identity):
         independent_fields={key: getattr(independent, key) for key in FAMILIES})
     wire = target_metadata_json_payload(candidate)
     owned = {*FAMILIES, 'data_block_layouts'}
+    if isinstance(parameters, SelectedOwner) and parameters.action in {
+            'declare_manual_record_array', 'extend_manual_record_array', 'declare_manual_record_list'}:
+        for raw, normalized in zip(policy.get('custom_structs', []), old['custom_structs']):
+            if set(raw)-set(normalized) or any(set(f)-set(n) for f,n in zip(raw.get('fields', []),normalized['fields'])):
+                raise ValueError('wider record composition required: unknown type definition columns')
+        owned.add('custom_structs')
+
     if any(wire[key] != old[key] for key in old if key not in owned):
         raise ValueError('wider owner composition required: additional definition family changed')
     result = {**document, 'policy': {**policy, **json.loads(dc.canonical({key: wire[key] for key in owned}))}}
@@ -115,14 +135,17 @@ def check_scope(document, *, source=None):
                 _check_reference(document, owner, element, source)
             if not binding:
                 continue
-            if binding.get('binding_kind') != 'custom_struct' or set(binding) & {
-                    'record_contract', 'record_list_preserve_source_owner', 'record_field_presentation'}:
+            if binding.get('binding_kind') != 'custom_struct':
                 raise ValueError('wider owner analysis required: non-scalar or composed binding')
             record = records.get(binding.get('bound_type_id'))
             if record is None:
                 raise ValueError('record binding requires an existing current type')
             _check_type_scope({'custom_structs': []}, {'custom_structs': [record]})
             validate_record_array_geometry(element, record, owner)
+            if binding.get('record_contract') is not None:
+                from amiga_reversing.disasm.record_arrays import record_shape
+                if binding['record_contract'] != record_shape(record):
+                    raise ValueError('composed record differs from its current nominal type')
 
 
 def _check_reference(document, owner, element, source):

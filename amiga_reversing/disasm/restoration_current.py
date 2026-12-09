@@ -115,6 +115,11 @@ def _save_comment(current, offset, text):
 # current owner reducer. This map declares qualified operations, not aliases to
 # the replay dispatcher. Exact selected contexts are revalidated before use.
 SCOPED_OWNERS = {
+    'range.data_block.layout.create': 'target.data_block.layout.create',
+    'range.data_block.element.remove': 'target.data_block.element.set',
+    'range.data_block.element.represent': 'target.data_block.element.set',
+    'range.data_block.records.declare': 'target.data_block.element.set',
+    'range.data_block.record_list.declare': 'target.data_block.element.set',
     'row.data_block.element.set': 'target.data_block.element.set',
     'row.data_block.element.bind_type': 'target.data_block.element.set',
     'row.data_block.element.clear_type': 'target.data_block.element.set',
@@ -195,6 +200,47 @@ def _scoped_owner_intents(current, target_id, command, context, parameters, refs
         payloads = [listing_catalog_manual_payload(rows[0], command, parameters=parameters)]
     else:
         payloads = listing_range_catalog_manual_payload(rows, command, parameters=parameters)
+    composed = command in {
+        'range.data_block.layout.create', 'range.data_block.element.remove',
+        'range.data_block.element.represent', 'range.data_block.records.declare',
+        'range.data_block.record_list.declare'}
+    if composed:
+        from .restoration_owner_definitions import SelectedOwner
+        # Revalidate each codec-owned extent, including all list partitions.
+        # New-owner declarations may carry a dependent initial record, but the
+        # whole result remains one atomic semantic transaction.
+        selected_owners = {r['active_data_block_layout']['layout_id']: r['active_data_block_layout']
+                           for r in rows if r.get('active_data_block_layout')}
+        result = []
+        for action, payload in payloads:
+            if action == 'create_manual_data_block_layout':
+                owner = payload['data_block_layout']
+                if (any(r.get('active_data_block_layout') for r in rows
+                        if r['start_offset'] < owner['source_end'] and owner['source_start'] < r['end_offset'])
+                        or owner['source_start'] < rows[0]['start_offset'] or owner['source_end'] > rows[-1]['end_offset']):
+                    raise ValueError('new owner exceeds the exact unowned selection')
+            else:
+                elements = payload.get('data_block_elements') or [payload['data_block_element']]
+                layout_id = elements[0]['layout_id']
+                owner = selected_owners.get(layout_id)
+                if owner is None:
+                    owner = next((p['data_block_layout'] for a,p in payloads
+                                  if a == 'create_manual_data_block_layout' and p['data_block_layout']['layout_id'] == layout_id), None)
+                if owner is None:
+                    raise ValueError('record range requires a selected owner')
+                elements = payload.get('data_block_elements') or [payload['data_block_element']]
+                for element in elements:
+                    start = owner['source_start'] + element['offset']
+                    width = element.get('width', 1)
+                    if action in {'remove_manual_data_block_element','represent_manual_data_block_element'}:
+                        existing = next((e for e in owner.get('elements', []) if e['offset'] == element['offset']), None)
+                        if existing is not None:
+                            width = max(width, existing['width'])
+                    if (element['layout_id'] != owner['layout_id'] or not
+                            rows[0]['start_offset'] <= start < start+width <= rows[-1]['end_offset']):
+                        raise ValueError('scoped element exceeds the exact selected owner range')
+            result.append((SCOPED_OWNERS[command], SelectedOwner(action, payload)))
+        return result
     result = []
     for _, payload in payloads:
         value = next(payload[key] for key in (
