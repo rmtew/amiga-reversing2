@@ -311,6 +311,18 @@
       }
     ]
   },
+  "publication_guard_safety_followup": {
+    "candidate": "53bfc482",
+    "control": "pre-existing dirty writable mmap changes original bytes without event/mtime/ctime change",
+    "full_qualification": "interrupted after safety counterexample; not a qualification result",
+    "normal_route_red": {
+      "failed": 2,
+      "seconds": 2.61,
+      "tests": 2
+    },
+    "required_disposition": "retain complete final tool authentication; authenticate mutable media on every reuse; event-only invalidation is insufficient",
+    "status": "refuted"
+  },
   "schema": "restore-key-path-publication-proof-v1",
   "status": "focused proof; full qualification pending",
   "tests": {

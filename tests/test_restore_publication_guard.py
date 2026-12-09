@@ -7,6 +7,7 @@ currency at HEAD replacement. The last boundary still authenticates content.
 
 import hashlib
 import json
+import mmap
 import shutil
 from concurrent.futures import ThreadPoolExecutor
 
@@ -26,6 +27,7 @@ CASES = [
     ("before_check", False, "none", None),
     ("before_check", True, "none", None),
     ("before_check", False, "write", None),
+    ("before_check", False, "mmap", None),
     ("before_check", True, "write", None),
     ("before_check", False, "replace_same", None),
     ("before_check", True, "replace_same", None),
@@ -43,7 +45,7 @@ def test_tool_binding_at_final_check_and_head_replace(
     tmp_path, monkeypatch, stage, portable, mutation, loss
 ):
     text = "Saved using the admitted sealed decoder."
-    accepted = stage == "at_replace" or mutation not in ("write", "rebind")
+    accepted = stage == "at_replace" or mutation not in ("write", "mmap", "rebind")
     with project_fixture() as fixture:
         with real_server() as origin:
             Session(origin, fixture).call("state", migrate_current_definitions=True)
@@ -61,6 +63,9 @@ def test_tool_binding_at_final_check_and_head_replace(
         ):
             (build / name).symlink_to(tool.name)
         original = tool.read_bytes()
+        mapped_file = tool.open('r+b')
+        mapped = mmap.mmap(mapped_file.fileno(), 0)
+        mapped[-1] = mapped[-1]  # Dirty before the authentication boundary.
         monkeypatch.setenv("AMIGA_C_BACKEND_DLL_ROOT", str(tool_root))
         control = {}
         with fresh_server(profile_scope=True, scope_control=control) as (origin, stats):
@@ -97,6 +102,8 @@ def test_tool_binding_at_final_check_and_head_replace(
                     assert reached["checks_completed"] == int(stage == "at_replace")
                     if mutation == "write":
                         tool.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+                    elif mutation == "mmap":
+                        mapped[-1] ^= 1
                     elif mutation == "replace_same":
                         replacement = build / "replacement"
                         replacement.write_bytes(original)
@@ -145,6 +152,8 @@ def test_tool_binding_at_final_check_and_head_replace(
             finally:
                 resource("publication_release")
                 resource("publication_disarm")
+                mapped.close()
+                mapped_file.close()
                 tool.write_bytes(original)
             control["mark"]("guard_after")
             after = head_path.read_text().strip()

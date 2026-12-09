@@ -764,3 +764,17 @@ concurrent saves and frozen rebuild remain separate gates.
 | Bucketed index authoring, `migrate_flat` | Removed after current writers switched; one read-only legacy codec and explicit migration remain until saved-project retirement is approved. |
 | Native source-program charge omits some policy capacity | Still open. The one-typed-owner plateau and untyped 8/32-owner fixtures do not prove the nominal 32 MiB pool bound. Requested next allocation witness: 1 versus 5/8 simultaneously idle typed owners, actual owned native bytes against charge/eviction, held-reader and exact-byte controls. This is a conditional lead, not a measured regression; no extra allocation run was made during this index/guard slice. |
 | Native copied-range source defect / five retained operations | Unchanged, unproved and still gates. No pilot, old-path cutover, default/main or target publication while red. |
+
+#### Writable-mapping counterexample (supersedes guarded-tool proposal)
+
+The final review of `53bfc482` disproved event/stat continuity as a byte proof.
+A writable mmap dirtied before authentication changes bytes afterwards without
+inotify events or a new mtime/ctime. Both the existing media reuse and the proposed
+tool guard accepted this change. Two executable red controls fail in 2.61 s,
+including an ordinary CLI save before its final check. The full candidate run was
+interrupted rather than certifying a known-unsafe candidate. The focused index
+results stand independently; the zero-image-read claim is withdrawn.
+
+| Finding | Disposition / required proof |
+|---|---|
+| `FileChangeGuard.check` cannot authenticate mmap writes | Retain full final tool hashing. Make mutable-media reuse authenticate complete media bytes; event checks remain early invalidation only. Preserve this negative control and all replacement/stale/atomicity checks. No bounded-final-read claim without stronger immutable input authority or an enforceable writer protocol. |

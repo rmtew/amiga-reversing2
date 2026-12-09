@@ -177,3 +177,28 @@ def test_unqualified_filesystem_uses_full_authentication(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match='media identity'):
         proof.check()
     auth.close()
+
+
+def test_writable_mapping_change_cannot_reuse_authenticated_media(tmp_path):
+    import mmap
+
+    auth.close()
+    project, target, paths, _ = fixture(tmp_path)
+    plan = DiskSet.load(target, project_root=project)
+    path = Path(paths['custom'])
+    with path.open('r+b') as file, mmap.mmap(file.fileno(), 0) as mapping:
+        # Establish an already-dirty page before authentication. A later write
+        # need not issue inotify events or change inode timestamps.
+        mapping[-1] = mapping[-1]
+        proof = auth.recover(plan, paths)
+        before = path.stat()
+        mapping[-1] ^= 1
+        after = path.stat()
+        assert path.read_bytes()[-1] == mapping[-1]
+        with pytest.raises(ValueError, match='media identity'):
+            proof.check()
+        assert proof.invalid
+        # Timestamp equality is observation, never this test's admission rule.
+        print({'mtime_changed': before.st_mtime_ns != after.st_mtime_ns,
+               'ctime_changed': before.st_ctime_ns != after.st_ctime_ns})
+    auth.close()
