@@ -218,9 +218,9 @@ def test_flat_project_migration_through_normal_entry_is_one_time_and_exact(tmp_p
         )
 
 
-@pytest.mark.parametrize("old_kind", ["bucketed", "binary"])
-def test_bucketed_project_migrates_through_cli_without_replay(tmp_path, old_kind):
-    """One-time v2/v3 -> v4 migration with actual old index layouts."""
+@pytest.mark.parametrize("old_kind", ["bucketed", "binary", "pages"])
+def test_bucketed_project_migrates_through_cli_without_replay(tmp_path, old_kind, monkeypatch):
+    """One-time v2/v3/v4 -> v5 migration with actual old index layouts."""
     import shutil
     import tempfile
     from amiga_reversing.tools import definition_checkpoint as dc
@@ -228,6 +228,7 @@ def test_bucketed_project_migrates_through_cli_without_replay(tmp_path, old_kind
     from amiga_reversing.tools.definition_projects import (
         PREVIOUS_SCHEMA,
         KEY_PATH_SCHEMA,
+        PAGE_SCHEMA,
         SCHEMA,
     )
     from tests.restore_workflow.fixture import ROOT, real_server, watch_ordinary_work
@@ -254,6 +255,9 @@ def test_bucketed_project_migrates_through_cli_without_replay(tmp_path, old_kind
             owners = dict(admitted.manifest["owners"])
 
             def bucket(items):
+                if old_kind == "pages":
+                    from tests.restore_workflow.index_fixtures import page_fixture
+                    return page_fixture(admitted.store.root, items)
                 assert len(items) <= 16
                 if old_kind == "bucketed":
                     return _put(
@@ -340,7 +344,7 @@ def test_bucketed_project_migrates_through_cli_without_replay(tmp_path, old_kind
                     k: _put(admitted.store.root, v) for k, v in flat["recipes"].items()
                 },
             }
-            if old_kind == "binary":
+            if old_kind in ("binary", "pages"):
                 old_inputs = {
                     **admitted.manifest["inputs"],
                     "members": old_inputs["members"],
@@ -357,7 +361,7 @@ def test_bucketed_project_migrates_through_cli_without_replay(tmp_path, old_kind
                 {
                     "schema": PREVIOUS_SCHEMA
                     if old_kind == "bucketed"
-                    else KEY_PATH_SCHEMA,
+                    else PAGE_SCHEMA if old_kind == "pages" else KEY_PATH_SCHEMA,
                     "inputs": _put(admitted.store.root, old_inputs),
                     "owners": bucket(owners),
                 }
@@ -378,6 +382,19 @@ def test_bucketed_project_migrates_through_cli_without_replay(tmp_path, old_kind
                     media_paths=paths,
                 )
             assert admitted.store.resolve_head() == legacy["revision"]
+            if old_kind == "pages":
+                from amiga_reversing.tools import definition_components as cc
+                flush=cc._fsync_directory
+                def interrupted(path):
+                    if cc._DIRECTORY_SCOPE.get() is not None:
+                        raise OSError("injected migration directory sync failure")
+                    return flush(path)
+                with monkeypatch.context() as patch:
+                    patch.setattr(cc,"_fsync_directory",interrupted)
+                    with pytest.raises(OperationRefusal,match="directory sync failure"):
+                        session.call("state",migrate_current_definitions=True,
+                            expected_revision=legacy["revision"],media_paths=paths)
+                assert admitted.store.resolve_head()==legacy["revision"]
             with watch_ordinary_work() as work:
                 migrated = session.call(
                     "state",

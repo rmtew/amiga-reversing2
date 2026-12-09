@@ -362,13 +362,7 @@ def test_revision_owned_resources_through_normal_entry(tmp_path, unrelated_owner
         shutil.rmtree(root, ignore_errors=True)
 
 
-@pytest.mark.parametrize(
-    "member,extra_owners", [("main",1),
-        ("music_bank_instrument_voice_state_canonical_owner_0",1),
-        ("music_bank_instrument_voice_state_canonical_owner_0",9),
-        ("music_bank_instrument_voice_state_canonical_owner_0",33)]
-)
-def test_new_index_save_durability_work_through_normal_entry(tmp_path, member, extra_owners):
+def _new_index_save_durability_work(tmp_path, member, extra_owners):
     """Measure actual new-object durability; inverse is the existing-object control."""
     import time
 
@@ -472,8 +466,29 @@ def test_new_index_save_durability_work_through_normal_entry(tmp_path, member, e
         # Existing names may be orphans from interrupted staging; one directory
         # sync reestablishes the constructor's durability postcondition too.
         assert inverse["index_directory_syncs"] == 1
+        return {"member":member,"peers":extra_owners-1,"save_seconds":save_seconds,
+                "save_work":first,"inverse_work":inverse}
     finally:
         shutil.rmtree(root, ignore_errors=True)
+
+
+def test_new_index_save_durability_work_through_normal_entry(tmp_path):
+    cases=[("main",1)] + [
+        ("music_bank_instrument_voice_state_canonical_owner_0",n) for n in (1,9,33)]
+    samples=[]
+    for number,(member,count) in enumerate(cases):
+        folder=tmp_path/str(number);folder.mkdir()
+        samples.append(_new_index_save_durability_work(folder,member,count))
+    # Peers introduce actual routing branches: expose that cost, then prove
+    # increasing that shared-prefix bucket does not walk the other owners.
+    eight,thirtytwo=(s['save_work'] for s in samples[-2:])
+    exact=('index_objects_created','index_written_bytes','index_file_syncs',
+           'index_directory_syncs','index_metadata_hash_bytes','index_put_attempts',
+           'index_metadata_hash_bytes_under_lock','definition_object_hash_bytes',
+           'object_hash_bytes','object_json_bytes_parsed','project_validation_serialized_bytes',
+           'native_tool_auth_read_bytes','image_read_bytes','canonical_owner_opens')
+    assert {k:eight[k] for k in exact}=={k:thirtytwo[k] for k in exact}
+    assert all(s['save_work']['canonical_owner_opens']==1 for s in samples)
 
 
 @pytest.mark.parametrize('typed_owners', [1, 5, 8])

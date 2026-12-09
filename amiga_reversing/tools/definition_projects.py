@@ -19,8 +19,9 @@ from amiga_reversing.tools.definition_revisions import RevisionStore
 LEGACY_SCHEMA = "restore-current-project-review-v1"
 PREVIOUS_SCHEMA = "restore-current-project-review-v2"
 KEY_PATH_SCHEMA = "restore-current-project-review-v3"
-SCHEMA = "restore-current-project-review-v4"
-INDEXED_SCHEMAS = (SCHEMA, KEY_PATH_SCHEMA, PREVIOUS_SCHEMA)
+PAGE_SCHEMA = "restore-current-project-review-v4"
+SCHEMA = "restore-current-project-review-v5"
+INDEXED_SCHEMAS = (SCHEMA, PAGE_SCHEMA, KEY_PATH_SCHEMA, PREVIOUS_SCHEMA)
 _IMPLEMENTATION = dc.sha(Path(__file__).read_bytes())
 
 
@@ -32,19 +33,24 @@ class ProjectDefinitions:
         self.record = manifest
         if manifest["schema"] in INDEXED_SCHEMAS:
             inputs = _read(self.store.root, manifest["inputs"], category="input-index")
-            if manifest["schema"] == SCHEMA:
-                from amiga_reversing.tools.definition_project_index import FORMAT
+            if manifest["schema"] in (SCHEMA, PAGE_SCHEMA):
+                from amiga_reversing.tools.definition_project_index import (
+                    FORMAT,
+                    PAGE_FORMAT,
+                )
+
+                expected_format = FORMAT if manifest["schema"] == SCHEMA else PAGE_FORMAT
 
                 if (
-                    manifest["owners"].get("format") != FORMAT
+                    manifest["owners"].get("format") != expected_format
                     or inputs.get("schema") != "restore-indexed-inputs-v2"
                     or any(
-                        inputs.get(k, {}).get("format") != FORMAT
+                        inputs.get(k, {}).get("format") != expected_format
                         for k in ("members", "links")
                     )
                 ):
                     raise ValueError(
-                        "current project requires compact key pages; explicit migration required"
+                        "project requires matching key codec; explicit migration required"
                     )
             owners = OwnerIndex(self.store.root, manifest["owners"])
         else:
@@ -254,6 +260,7 @@ def migrate_project(project, *, expected_revision):
         LEGACY_SCHEMA,
         PREVIOUS_SCHEMA,
         KEY_PATH_SCHEMA,
+        PAGE_SCHEMA,
     ):
         raise ValueError("project already has indexed current definitions")
     if expected_revision != project.revision:
@@ -277,7 +284,7 @@ def migrate_project(project, *, expected_revision):
     return {
         "revision": candidate["revision"],
         "prior_revision": project.revision,
-        "migration": "project_to_key_path_index",
+        "migration": "project_to_compressed_key_index",
         "one_time_history_read": False,
         "semantic_analysis_runs": 0,
     }

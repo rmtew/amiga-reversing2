@@ -1140,3 +1140,61 @@ same normal save/lookup/export, durability, migration and exact-work controls.
 Record sync, other lock-held, and outside-lock costs separately; reducing syncs
 cannot certify a 250 ms end-to-end result. Keep full authentication, copied-range,
 latency, coverage and cutover gates unchanged.
+
+
+#### Compressed-path candidate and byte-pressure closure
+
+The stronger pressure witness now records actual native eviction: 2,796,924
+requested source-program bytes in the first byte-triggered event. Unique idle
+program demand is 42,206,372 charged bytes, with the older revision active;
+active/idle capacity are separate and native handles are unique. The entry cap
+is not reached. Actual retention remains below the working byte cap. Both frozen
+source trees reopen exactly and only the authored main comment differs. This
+closes the missing byte-limit-driven eviction proof from the 1/5/8-owner rows.
+
+`OwnerIndex` now uses a three-nibble fixed directory followed by compressed unary
+runs and real branch pages. The initial all-compressed root failed the existing
+cold/warm fixed-work assertion (0.48 s); that assertion was kept unchanged. The
+fixed directory covers the rounded first encoded UTF-8 character, so unrelated
+initial buckets cannot reshape the path. Shared-prefix collisions still add real
+branches and remain visible. No output cache, second analyzer or per-command map.
+Run routes are compact contiguous bytes (148-byte container for 115 nibbles versus
+968 for the old tuple container); this is object-size accounting, not an RSS or
+allocator-count claim. One-time creation uses sorted routes and an iterative range
+stack, avoiding the old per-nibble dictionary trie.
+
+The **normal** 51-byte-owner save drops 116 → 6/8 new files and 119,161 →
+4,471/6,539 written index bytes. With 8/32 shared-prefix peers, exact measured
+index work is equal: 47,648 authenticated bytes; only one canonical owner opens.
+The short-key fixed-work cold/warm/eviction assertion also remains green.
+Absent insertion splits runs, removal merges them, and re-add/remove returns the
+exact original root, including deep 4,096-byte keys, UTF-8, NUL and empty keys.
+The latest focused run is **14 pass / 36.74 s**, including pressure, normal saves,
+encoding and before-check/at-replace publication controls. Index/migration safety
+is **38 pass / 27.94 s**, including interrupted v4 migration and durable retry.
+
+Keep the latency evidence honest: initial focused long saves were 147–188 ms;
+the strengthened comparison measured 135–168 ms; the final compact-route run
+measured **173 / 286 / 228 ms** for 0/8/32 peers. The 286 ms sample is still over
+250 ms: 13 ms sync, 46 ms other exclusive work, **227 ms outside the exclusive
+lock**. It is not rerun away or qualified by earlier faster samples. Full tool
+and media authentication is unchanged. See the
+[normal-route receipt](validation/restore-compressed-path-normal-route.json) for
+all phase/work samples and the expected red baseline.
+
+**Retirement:** v4 page authoring is removed from production code. The read-only
+`definition_page_index.PageOwnerIndex` retains only authenticated lookup/iteration
+for explicit migration; its old fixture encoder lives only in tests. Project v5
+pins run indexes for owners, member bindings and linked views. Existing v1–v4
+projects require the same explicit, stale-checked, authenticated one-time migration;
+no journal, native analysis or source generation runs during it. Matching/wrong
+codec cache controls, corruption, interrupted directory flush, frozen owner/input
+scope and exact inverse remain tested. Retain all old readers until the agreed
+saved-project retirement gate; no production project is migrated in this pass.
+
+No native rebuild or private-media admission was needed (backend identity
+`087dd953...` unchanged). Focused fixture repairs cost 14.96 s; the compact-route
+helper re-export repair cost an 11.03 s failed run, with 20 unaffected controls
+passing. One coherent full qualification remains pending. The copied-range,
+coverage, authentication and remaining foreground gates are unchanged; no pilot,
+default/main/target change or cutover follows a focused pass.

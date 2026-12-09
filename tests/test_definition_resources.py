@@ -344,7 +344,7 @@ def test_capacity_growth_evicts_idle_without_losing_active_reader():
 
 @pytest.mark.parametrize('peers', [0, 8, 32])
 def test_long_shared_prefix_route_compression_census(tmp_path, peers):
-    """Evaluate run compression on real pages, without adopting another codec.
+    """Retain the original uncompressed census beside the integrated codec.
 
     The run/page counts are structural, not a speedup or publication proof.
     Normal-entry durability measurements live beside the existing save witness.
@@ -361,13 +361,17 @@ def test_long_shared_prefix_route_compression_census(tmp_path, peers):
     after = before.with_value(key, 'b' * 64)
     assert dict(after) == {**values, key: 'b' * 64}
     assert after.with_value(key, values[key]).descriptor == before.descriptor
+    from tests.restore_workflow.index_fixtures import page_fixture
+    from amiga_reversing.tools import definition_page_index as old_codec
+    old = old_codec.PageOwnerIndex(tmp_path, page_fixture(tmp_path, values))
+    assert dict(old) == values
     digits = index._digits(key)
-    identity = before.descriptor['sha256']
+    identity = old.descriptor['sha256']
     unary = branches = runs = 0
     previous_unary = False
     with r.operation():
         for digit in digits:
-            row = index._node(tmp_path, identity)
+            row = old_codec._node(tmp_path, identity)
             assert row[0] == 'page'
             count = sum(row[1][n:n+64] != index.EMPTY for n in range(0, 1024, 64))
             is_unary = count == 1
@@ -376,7 +380,7 @@ def test_long_shared_prefix_route_compression_census(tmp_path, peers):
             runs += is_unary and not previous_unary
             previous_unary = is_unary
             identity = row[1][digit*64:(digit+1)*64]
-        assert index._node(tmp_path, identity)[1] == key
+        assert old_codec._node(tmp_path, identity)[1] == key
     report = {'shared_prefix_peers': peers, 'key_bytes': len(key.encode()),
               'route_pages': len(digits), 'unary_pages': unary,
               'branch_pages': branches, 'maximal_unary_runs': runs,
@@ -409,3 +413,62 @@ def test_compressed_runs_insert_withdraw_and_merge_exactly(tmp_path):
         assert removed.with_value(key,values[key]).descriptor==before.descriptor
     with pytest.raises(KeyError):before.without_value('absent')
     assert ix.OwnerIndex.create(tmp_path,{}).with_value('a',1).without_value('a').descriptor==ix.OwnerIndex.create(tmp_path,{}).descriptor
+    import sys
+    key='music_bank_instrument_voice_state_canonical_owner_0'
+    solo=ix.OwnerIndex.create(tmp_path,{key:1})
+    route=ix._route(key);identity=solo.descriptor['sha256']
+    assert isinstance(route,bytes)
+    for digit in route[:ix.DIRECTORY_DEPTH]:
+        node=ix._node(tmp_path,identity)
+        assert node[0]=='page'
+        identity=node[1][digit*64:(digit+1)*64]
+    node=ix._node(tmp_path,identity)
+    assert node[0]=='run' and isinstance(node[1],bytes)
+    assert sys.getsizeof(node[1])<sys.getsizeof(tuple(node[1]))
+
+
+def test_runs_canonical_order_deep_prefix_and_malformed_nodes(tmp_path):
+    import random
+    from amiga_reversing.tools import definition_project_index as ix
+    from amiga_reversing.tools.definition_components import _put
+
+    rng=random.Random(812)
+    keys=['','\0','a','aa','a\0','é','👾','x'*4095+'a','x'*4095+'b']
+    keys += ['shared_prefix_'+'a'*(n%23)+str(n) for n in range(64)]
+    values={key:n for n,key in enumerate(keys)}
+    before=ix.OwnerIndex.create(tmp_path,values)
+    order=list(values);rng.shuffle(order)
+    assert ix.OwnerIndex.create(tmp_path,{k:values[k] for k in order}).descriptor==before.descriptor
+    for key in order:
+        with r.operation():
+            changed=before.with_value(key,{'new':values[key]})
+            assert changed[key]=={'new':values[key]}
+            assert changed.with_value(key,values[key]).descriptor==before.descriptor
+            missing=before.without_value(key)
+            assert dict(missing)=={k:v for k,v in values.items() if k!=key}
+            assert missing.with_value(key,values[key]).descriptor==before.descriptor
+    assert dict(before)==values
+    for invalid in ('','X','0'*(ix.MAX_DEPTH+1)):
+        bad=_put(tmp_path,{'run':invalid,'next':before.descriptor['sha256']},category='index')
+        for warm in (False,True):
+            with r.operation():
+                if warm: assert before['a']==values['a']
+                with pytest.raises(ValueError):ix.OwnerIndex(tmp_path,{**bad,'format':ix.FORMAT})['a']
+    from amiga_reversing.tools.definition_page_index import PageOwnerIndex
+    assert not hasattr(PageOwnerIndex,'create') and not hasattr(PageOwnerIndex,'with_value')
+
+
+def test_run_and_page_codec_contexts_remain_distinct(tmp_path):
+    from amiga_reversing.tools import definition_project_index as ix
+    from tests.restore_workflow.index_fixtures import page_fixture
+
+    descriptor=page_fixture(tmp_path,{'main':1})
+    old=ix.OwnerIndex(tmp_path,descriptor)
+    new=ix.OwnerIndex.create(tmp_path,{'main':1})
+    for warm in (False,True):
+        with r.operation():
+            if warm:assert old['main']==new['main']==1
+            with pytest.raises(ValueError):
+                ix.OwnerIndex(tmp_path,{**descriptor,'format':ix.FORMAT})['main']
+            with pytest.raises(ValueError):
+                ix.OwnerIndex(tmp_path,{**new.descriptor,'format':ix.PAGE_FORMAT})['main']
