@@ -999,3 +999,16 @@ profiles omit the input custom-type table and the pool's charge remains an
 estimate; neither the one-typed-owner plateau nor untyped extra owners closes it.
 No new native meter, table-capacity change, pilot, default/main switch or target
 publication is made in this checkpoint.
+
+#### Typed-owner capacity witness (test-first)
+
+The 1/5/8-owner normal-route witness makes every requested code owner typed,
+exports through normal Restore, holds a real source reader across idle eviction,
+checks identical output and exact close/reclamation, and records isolated memory
+separately from source-program charge. Initial red: all three cases fail because
+owned native capacity is unavailable (7.08 s), not because a missing field is zero.
+The native meter must count requested owned storage, including policy capacities,
+artifact allocation, object/plan/index arenas and the expression index, excluding
+borrowed memory and allocator/RSS overhead. Unsupported artifact shapes must say
+unavailable. Check charge >= measured native ownership and safe idle eviction;
+active readers may exceed the idle budget and must remain valid.

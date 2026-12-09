@@ -468,3 +468,50 @@ def test_new_index_save_durability_work_through_normal_entry(tmp_path, member):
         assert inverse["index_directory_syncs"] == 1
     finally:
         shutil.rmtree(root, ignore_errors=True)
+
+
+@pytest.mark.parametrize('typed_owners', [1, 5, 8])
+def test_typed_owner_capacity_charge_and_held_eviction(tmp_path, typed_owners):
+    """Native requested capacity, not RSS/arena used, qualifies retention charge."""
+    from tests.test_disk_set import fixture
+    root=Path(tempfile.mkdtemp(prefix='restore_typed_capacity_',dir=ROOT/'targets'))
+    root.rmdir()
+    metadata=nominal_pair_metadata()
+    try:
+        _,root,paths,_=fixture(tmp_path, project_root=ROOT,target_name=root.name,
+            extra_owners=max(0,typed_owners-2),main_metadata=metadata,
+            code_metadata=metadata if typed_owners>1 else None)
+        with real_server() as origin:
+            c=Session(origin,{'root':root,'target':root.name})
+            base=c.call('state',migrate_current_definitions=True,media_paths=paths)['revision']
+        control={}
+        with fresh_server(scope_control=control) as (origin,ordinary):
+            c=Session(origin,{'root':root,'target':root.name})
+            resource=control['resource']
+            before=resource('sample')
+            exported=validate_source_package(c.call('export',revision=base)['package'])
+            after=resource('sample')
+            held=resource('hold',directory=str(root),media_paths=paths,
+                project_root=str(ROOT),revision=base)
+            expected=held['sha256']
+            evicted=resource('evict')
+            assert resource('render')['sha256']==expected
+            released=resource('release')
+            resource('evict')
+            final=resource('sample')
+            repeated=validate_source_package(c.call('export',revision=base)['package'])
+            assert repeated==exported
+            report={'typed_owners':typed_owners,'before':before,'after_export':after,
+                'held':held,'evicted_with_reader':evicted,'released':released,'final':final,
+                'exact_export_and_held_output':True}
+            print(json.dumps(report,sort_keys=True))
+            programs=after['source_programs']
+            assert programs and all(p['capacity'] is not None for p in programs), 'native owned capacity unavailable'
+            assert all(p['capacity']['available'] for p in programs)
+            assert all(p['charge']>=p['capacity']['owned_requested_bytes'] for p in programs), 'native source-program ownership exceeds retention charge'
+            assert final['resources']['entries']==final['resources']['active']==0
+            assert released['held_native_handle_closed']
+            assert after['resources']['retained_bytes']<=32*1024*1024
+        assert not any(v for k,v in ordinary.items() if k!='definition_scope')
+    finally:
+        shutil.rmtree(root,ignore_errors=True)

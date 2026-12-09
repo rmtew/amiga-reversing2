@@ -25,7 +25,7 @@ from tests.test_import_adf import _ffs_adf_with_single_file
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, target_name="amiga_disk_fixture", context_overrides=None, extra_owners=0, return_offset=2, main_metadata=None, image_size=None, overlay_data=None, overlay_text=None, extra_owner_prefix="extra_"):
+def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, target_name="amiga_disk_fixture", context_overrides=None, extra_owners=0, return_offset=2, main_metadata=None, image_size=None, overlay_data=None, overlay_text=None, extra_owner_prefix="extra_", code_metadata=None):
     project = Path(project_root) if project_root is not None else tmp_path / "project"
     target = project / "targets" / target_name
     target.mkdir(parents=True)
@@ -61,7 +61,7 @@ def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, targ
         analysis = None
         if name not in {"return_view", "palette"}:
             metadata = json.dumps(
-                (main_metadata if name=='main' and main_metadata is not None else target_metadata_json_payload(
+                (main_metadata if name=='main' and main_metadata is not None else code_metadata if code_metadata is not None else target_metadata_json_payload(
                     TargetMetadata(target_type="raw_binary", entry_register_seeds=())
                 ))
             ).encode()

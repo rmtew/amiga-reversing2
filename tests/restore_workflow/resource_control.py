@@ -18,6 +18,24 @@ class ResourceControl:
         self.artifact = None
         self.publication = None
 
+    def source_programs(self):
+        # Test-only observation. Pin each real resource without holding the
+        # bookkeeping lock across a native query; never inspect freed handles.
+        with resources.POOL.lock:
+            entries=[(key,e[1],e[2]) for key,e in resources.POOL.live.items()
+                     if key[0]=='source-dto']
+        rows=[]
+        def retired():
+            raise ValueError('sampled source resource retired; retry observation')
+        for key,charge,active in entries:
+            with resources.POOL.lease(key,retired) as (artifact,lock):
+                with lock:
+                    method=getattr(artifact,'owned_capacity_payload',None)
+                    capacity=method() if method is not None else None
+                    rows.append({'charge':charge,'active_before_observation':active,
+                                 'capacity':capacity})
+        return rows
+
     def sample(self):
         from amiga_reversing.disasm import c_backend, restoration_current_semantics
 
@@ -29,6 +47,7 @@ class ResourceControl:
             else None,
             "memory": resources.memory_status(),
             "resources": resources.POOL.counters(),
+            "source_programs": self.source_programs(),
             "owned_native_images": len(c_backend._OWNED_NATIVE_IMAGES),
             "semantic_jobs": restoration_current_semantics.retained_job_resources(),
             "held_native_allocation": (
