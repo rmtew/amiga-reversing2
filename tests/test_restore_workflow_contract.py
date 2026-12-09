@@ -71,7 +71,7 @@ def test_candidate_checklist_never_promotes_legacy_mapping_pending_or_failed_dis
 
 
 def test_strengthened_contract_keeps_the_frozen_predecessor_bytes():
-    for path,version,prior in ((CONTRACT,12,11),(COVERAGE,11,10)):
+    for path,version,prior in ((CONTRACT,13,12),(COVERAGE,12,11)):
         document = json.loads(path.read_text())
         assert document['schema'].endswith('-v'+str(version))
         predecessor = document['predecessor']
