@@ -304,3 +304,24 @@ def test_grouped_directory_identity_is_canonical_and_nested(tmp_path, monkeypatc
         with cc.durable_objects(tmp_path):
             cc._put(tmp_path, {'absolute':2})
     assert events == [tmp_path/'objects']
+
+
+def test_index_codec_cache_never_admits_a_wrong_format(tmp_path):
+    from amiga_reversing.tools import definition_project_index as index
+    from amiga_reversing.tools.definition_components import _put
+
+    leaf = _put(tmp_path, {'key':'','value':'same-owned-value'},category='index')
+    nil = _put(tmp_path, {'empty':True},category='index')
+    binary = _put(tmp_path, {'branch':[leaf['sha256'],nil['sha256']]},category='index')
+    old = index.OwnerIndex(tmp_path,{**binary,'format':index.BINARY_FORMAT})
+    page = index.OwnerIndex.create(tmp_path,{'':'same-owned-value'})
+    for warm in (False, True):
+        with r.operation():
+            if warm:
+                assert old[''] == page[''] == 'same-owned-value'
+            wrong = index.OwnerIndex(tmp_path,{**binary,'format':index.FORMAT})
+            with pytest.raises(ValueError,match='key-page'):
+                wrong['']
+            wrong = index.OwnerIndex(tmp_path,{**page.descriptor,'format':index.BINARY_FORMAT})
+            with pytest.raises(ValueError):
+                wrong['']

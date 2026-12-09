@@ -1,4 +1,13 @@
 {
+  "codec_isolation_review": {
+    "candidate": "d5c5a38d6b2302f02f6b83bf64701664150948cc",
+    "fix_required": "format-owned per-operation parsed-node identities; original bytes still authenticated on every read",
+    "full_run": "interrupted after about two minutes; not a qualification result",
+    "reason": "same content ID cached under old binary codec could bypass strict page parser; cold refusal versus warm acceptance for empty key",
+    "red_seconds": 0.0,
+    "red_tests": 1,
+    "status": "wrong-format cache-history counterexample"
+  },
   "comparison": {
     "baseline": [
       {
