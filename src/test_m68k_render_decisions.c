@@ -402,6 +402,27 @@ static int test_accepted_copper_command_uses_explicit_value_and_notes(void) {
   return 0;
 }
 
+static int test_accepted_copper_register_symbol_preserves_complete_word(void) {
+  const uint8_t bytes[][4] = {{0x00,0x0E,0x00,0x00}, {0x10,0x0E,0x00,0x00}};
+  const char *expected[] = {"\tdc.w clxdat,$0000\n", "\tdc.w $100E,$0000\n"};
+  for (unsigned i = 0U; i < 2U; ++i) {
+    M68kDecodeSectionIR section;
+    M68kRenderIRPreview preview;
+    M68kRenderPlanRow *row;
+    memset(&section, 0, sizeof(section)); section.data = bytes[i]; section.size = 4U;
+    M68kAcceptedCopperCommandEmission decision = {0U,0U,NULL,NULL,NULL};
+    m68k_render_ir_preview_init(&preview); preview.collect_asm_source_text = 1U;
+    preview.platform_backend_kind = M68K_PLATFORM_BACKEND_AMIGA_HUNK;
+    M68K_C_ASSERT_INT(0, m68k_render_plan_row_builder_begin(&preview.asm_source_row_builder,
+      &preview.asm_source_rows, M68K_RENDER_PLAN_ROW_DATA, 0U));
+    M68K_C_ASSERT_INT(1, m68k_render_ir_emit_accepted_copper_command(&preview, &section, &decision));
+    M68K_C_ASSERT_INT(0, m68k_render_plan_row_builder_commit(&preview.asm_source_row_builder, &row));
+    M68K_C_ASSERT_STR(expected[i], row->text);
+    m68k_render_ir_preview_destroy(&preview);
+  }
+  return 0;
+}
+
 static int test_accepted_copper_command_refuses_wrong_source_or_binding(void) {
   const uint8_t bytes[] = {0x01, 0x80, 0x01, 0x23};
   M68kDecodeSectionIR section;
@@ -510,6 +531,7 @@ int m68k_c_render_decision_tests(void) {
     {"global_definitions_import_refuses_stale_graph_bounds_and_collisions_atomically", test_global_definitions_import_refuses_stale_graph_bounds_and_collisions_atomically},
     {"instruction_definition_derives_noncanonical_payload_from_source", test_instruction_definition_derives_noncanonical_payload_from_source},
     {"accepted_copper_command_uses_explicit_value_and_notes", test_accepted_copper_command_uses_explicit_value_and_notes},
+    {"accepted_copper_register_symbol_preserves_complete_word", test_accepted_copper_register_symbol_preserves_complete_word},
     {"accepted_copper_command_refuses_wrong_source_or_binding", test_accepted_copper_command_refuses_wrong_source_or_binding},
     {"accepted_tables_consume_only_frozen_expressions_and_source", test_accepted_tables_consume_only_frozen_expressions_and_source},
     {"accepted_table_refuses_owner_width_and_extent", test_accepted_table_refuses_owner_width_and_extent},

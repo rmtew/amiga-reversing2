@@ -4465,7 +4465,9 @@ static int format_copper_register_symbol(uint16_t copper_register_word, char *bu
   uint16_t custom_base_id = PLATFORM_FACTS_V2_HARDWARE_BASE_ID_NONE;
   if (buf == NULL || buf_size == 0U) return 0;
   buf[0] = '\0';
-  if ((copper_register_word & 1U) != 0U) return 0;
+  /* A register symbol describes only the masked offset. Noncanonical
+   * stored high bits must survive source export, even on ignored bits. */
+  if ((uint32_t)copper_register_word != offset) return 0;
   if (!platform_facts_v2_custom_hardware_base_id(M68K_PLATFORM_BACKEND_AMIGA_HUNK, &custom_base_id)) return 0;
   symbol = platform_facts_v2_hardware_base_offset_symbol(M68K_PLATFORM_BACKEND_AMIGA_HUNK,
     custom_base_id, offset, buf, buf_size);

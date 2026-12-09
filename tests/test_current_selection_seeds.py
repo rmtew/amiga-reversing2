@@ -86,3 +86,21 @@ def test_selected_name_keeps_unit_and_short_long_refuses(tmp_path):
         row=c.call('query',kind='definitions',path='policy/seeded_entities')['items'][0]
         assert row['name']=='RenamedWord' and row['unit']=='word' and row['end']==4
         undo(c,named['action']);undo(c,word['action']);assert source(c)==before
+
+
+def test_pointer_selection_requires_complete_stored_cells(tmp_path):
+    from tests.restore_workflow.record_ranges import request
+    path=tmp_path/'short.s';path.write_text(' SECTION code,code\n ORG $1000\n rts\n dc.w $1234\n')
+    with project_fixture(source_path=path) as f,real_server() as origin:
+        c=Session(origin,f);c.call('state',migrate_current_definitions=True);base=c.ready()['revision'];before=source(c)
+        for mode in ('row','range'):
+            for role in ('pointer_table','audio_table'):
+                command=mode+'.seed.data.'+role
+                if mode=='range':args=request(c,2,4,command,{})
+                else:
+                    row=c.call('inspect',source_offset=2,row_kind='data')
+                    args=dict(expected_revision=row['revision'],command_id=command,context=row['commands']['context'],parameters={},
+                        evidence={'reason':'Two bytes cannot hold a complete stored pointer cell.','evidence_refs':[row['locator']['row_key']]})
+                with pytest.raises(OperationRefusal,match='complete units'):
+                    c.complete(c.call('interpret',**args))
+                assert c.ready()['revision']==base and source(c)==before

@@ -54,12 +54,16 @@ def _register(row):
     return row.hunk or 0, row.entry_offset, row.register
 
 
-def _data_scope(metadata, value):
-    """Scalar/text edits may not absorb another owner or refine an asset."""
+def _data_scope(metadata, value, *, selected=False):
+    """Selected formats cannot absorb another owner or refine an asset."""
     def structured(row):
         return (row.struct_name or row.field_name or row.pointer_struct or
                 row.subtype not in (None, 'raw', 'data', 'scalar_table', 'lookup_table', 'string', 'length_prefixed_string', 'string_control_stream'))
-    if structured(value):
+    # A scoped format declaration can classify previously primitive data; it
+    # does not admit refining another structured/asset assertion or owner.
+    selected_role = selected and value.subtype in {
+        'bitmap','sound_sample','opaque_data','sprite','copper_list','palette','pointer_table','audio_table'}
+    if structured(value) and not selected_role:
         raise ValueError('wider data ownership required: structured or intentional asset')
     start, end = value.addr, value.end or value.addr+1
     for prior in metadata.seeded_entities:
@@ -185,7 +189,7 @@ def reduce(directory, policy, command, parameters, *, source, identity, spans, s
             value,delete = matches[0],True
     rows = list(getattr(metadata,family))
     if family == 'seeded_entities':
-        _data_scope(metadata, value)
+        _data_scope(metadata, value, selected=isinstance(parameters,SelectedSeed))
     if command=='target.code.hardware_indexed_input.add':
         value=replace(value,source_evidence_id=payload['register_seed']['register_seed_id'])
     if not delete and hasattr(value, 'citation'):

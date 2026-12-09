@@ -133,7 +133,7 @@ SCOPED_OWNERS = {
 
 
 SCOPED_SEEDS=frozenset(selection+'.seed.data.'+role for selection in ('row','range')
-    for role in ('raw','named','byte','word','long','scalar_table','lookup_table','string','named_string','length_prefixed_string','string_control_stream'))
+    for role in ('raw','named','byte','word','long','scalar_table','lookup_table','string','named_string','length_prefixed_string','string_control_stream','bitmap','sound_sample','opaque_data','sprite','copper_list','palette','pointer_table','audio_table'))
 
 
 def _selected_seed_intents(current,target_id,command,context,parameters,refs):
@@ -177,7 +177,7 @@ def _selected_seed_intents(current,target_id,command,context,parameters,refs):
         # Reuse the canonical primitive extent/unit check without replacing
         # the scoped role or name. Required defaults cannot be overridden.
         target_catalog_manual_payload('target.data.seed',{'hunk':seed['hunk'],'addr':seed['addr'],
-            'end':seed['end'],'unit':seed['unit'],'name':seed.get('name') or 'selected_data'})
+            'end':seed['end'],'unit':('long' if seed['unit']=='pointer' else seed['unit']),'name':seed.get('name') or 'selected_data'})
         normalized='target.data.name' if command.endswith('.named') else 'target.data.seed'
         result.append((normalized,SelectedSeed(payload)))
     return result
