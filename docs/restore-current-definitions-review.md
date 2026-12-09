@@ -840,7 +840,7 @@ and performs **zero** index file/directory syncs.
 
 | Open index finding | Disposition / next discriminating proof |
 |---|---|
-| `ProjectOwnerStore._publish_component_head` → `OwnerIndex.with_value` → `definition_components._put` creates and individually syncs one object per encoded key bit under the exclusive writer lock. | **Confirmed / replace before treating this as the final efficient representation.** Compare compact durable path pages against grouped off-lock immutable staging on this exact new-save witness. Grouping directory syncs alone still leaves hundreds of separately synced files. Retain stale/disjoint-owner reconciliation, crash/interruption, original-byte rebuild and held-reader controls. No unimplemented alternative is credited as faster or correct. |
+| `ProjectOwnerStore._publish_component_head` → `OwnerIndex.with_value` → `definition_components._put` binary-path object/sync amplification. | **Binary writer replaced and qualified at `8b0152fb`** by fixed four-bit pages plus grouped directory durability below. New objects fall 38/461 → 11/116; one directory sync includes existing retry names. More page bytes and the final long-owner 400 ms save remain explicit. Full off-lock staging is not implemented or credited; no concurrency rule or authority is relaxed. |
 
 Both focused persistence cases pass in 12.90 s. One initial fixture prefix
 substitution was missing and failed before admission (0.52 s); it was corrected
@@ -950,3 +950,52 @@ and explicit null/future formats are controlled. The migration/atomicity/tool
 control set passes 37/37 in 37.79 s; final format controls pass 17/17 in 1.56 s.
 This is a transient index correction, not another persisted cache or a relaxed
 authentication rule. The final full check must pin the corrected candidate.
+
+#### Corrected compact-page qualification
+
+The complete frozen run pins `8b0152fb682f8060f764d9edcbddeda9c3a14c64`,
+with a clean worktree and stable source/backend identities: **45/46 scenarios**,
+**159/159 compatibility controls**, **813.623 s**. The sole work/correctness
+failure is still `whole_image_hash_under_writer_lock`; immutable authority has
+not been introduced, so each semantic save fully authenticates the 13,703,440-byte
+tool and its 1.8–4.5 MB original media. Native C is unchanged (906 pass / known
+copied-range failure retained, not rerun). Five retained operations remain
+unproved. Rename (375 ms maximum) and local-scope planning (344 ms) miss their
+250 ms budgets. Disk-scaling timings themselves fit, but cannot qualify a
+scenario whose work assertion fails. Overall acceptance is red.
+
+All tested disjoint-save/selective-undo, genuine conflict, migration, frozen
+receipt, source/asset and independent native/vasm/media rebuild controls pass.
+The live-session correctness **and latency** gates pass. Its disk scoped diff
+authenticates exactly **77,036 bytes**, including **70,862 index bytes** and
+6,174 source-definition bytes at both 0 and 8 unrelated owners; no omitted
+metadata, full source render or discarded/retried independent job. These larger
+bytes versus binary pages are recorded, not converted into a claimed reduction.
+Maximum observed live browse is 195 ms and scoped diff is 167 ms.
+
+The final corrected candidate's separate normal new-save witness passes 2/2 in
+8.52 s, with fresh reopen and exact inverse. Short/51-byte owner saves are
+**203/400 ms**, lock holds **42/180 ms**, new objects **11/116**, written bytes
+**10,439/119,161**, and one directory sync. Exact inverse creates no new files
+and performs one directory sync to include possible orphan names. The long save
+remains latency-red; the earlier 196/381 ms prototype samples are not relabelled
+as final-candidate timings.
+
+Process accounting: final scenarios consume 768.670 s, compatibility 42.746 s,
+static inventory 0.547 s and fixture/server/orchestration remainder 1.660 s. Outer
+admissions total 19.613 s **inside** scenario time; nested scale admissions are
+reported per sample and not added again. There were no native compiles or private
+media admissions. The earlier candidate check was stopped after the codec-cache
+counterexample, not rerun unchanged or reported as a pass. Observer repair and
+all focused run timings are retained in the compact receipt. Post-run changes
+are audit/receipt only; they do not acquire a new code qualification.
+
+Next allocation checkpoint remains the requested **1 versus 5/8 simultaneously
+idle typed owners**, including actual native owned capacities versus the pool
+charge and held-reader/eviction correctness. Read-only review located the meter
+boundary: input-policy ownership/capacity, copied policy, artifact storage and
+owned arena **capacity** must be distinguished from arena used bytes. Current
+profiles omit the input custom-type table and the pool's charge remains an
+estimate; neither the one-typed-owner plateau nor untyped extra owners closes it.
+No new native meter, table-capacity change, pilot, default/main switch or target
+publication is made in this checkpoint.

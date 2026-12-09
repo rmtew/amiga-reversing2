@@ -256,6 +256,80 @@
     "routing": "unchanged prefix-free UTF-8, four bits per page, 16 fixed child content IDs in one contiguous hexadecimal string",
     "why_selected": "fewer created objects, syscalls and temporary trie records than binary grouping; bounded larger byte budget measured honestly"
   },
+  "final_normal_save": {
+    "passed": 2,
+    "reason_for_repeat": "codec isolation changed the transient node lookup after the prototype comparison; final candidate measured separately",
+    "revision": "8b0152fb682f8060f764d9edcbddeda9c3a14c64",
+    "samples": [
+      {
+        "annotation_250ms": "within_budget",
+        "fresh_reopen_and_exact_inverse": true,
+        "inverse_work": {
+          "exclusive_lock_held_seconds": 0.0314195370010566,
+          "exclusive_lock_wait_seconds": 4.2813990148715675e-05,
+          "extraction_bytes_under_lock": 0,
+          "image_read_bytes_under_lock": 1802240,
+          "index_directory_syncs": 1,
+          "index_file_syncs": 0,
+          "index_fsync_seconds": 0.00017128100444097072,
+          "index_objects_created": 0,
+          "index_written_bytes": 0,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 62638
+        },
+        "member": "main",
+        "save_seconds": 0.20318931000656448,
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.042475077003473416,
+          "exclusive_lock_wait_seconds": 4.648200410883874e-05,
+          "extraction_bytes_under_lock": 0,
+          "image_read_bytes_under_lock": 1802240,
+          "index_directory_syncs": 1,
+          "index_file_syncs": 11,
+          "index_fsync_seconds": 0.008033748003072105,
+          "index_objects_created": 11,
+          "index_written_bytes": 10439,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 62638
+        },
+        "utf8_key_bytes": 4
+      },
+      {
+        "annotation_250ms": "over_budget",
+        "fresh_reopen_and_exact_inverse": true,
+        "inverse_work": {
+          "exclusive_lock_held_seconds": 0.06126582098659128,
+          "exclusive_lock_wait_seconds": 4.8241010517813265e-05,
+          "extraction_bytes_under_lock": 0,
+          "image_read_bytes_under_lock": 1802240,
+          "index_directory_syncs": 1,
+          "index_file_syncs": 0,
+          "index_fsync_seconds": 0.00020377698820084333,
+          "index_objects_created": 0,
+          "index_written_bytes": 0,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 497620
+        },
+        "member": "music_bank_instrument_voice_state_canonical_owner_0",
+        "save_seconds": 0.3996034310112009,
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.17953032700461335,
+          "exclusive_lock_wait_seconds": 4.388799425214529e-05,
+          "extraction_bytes_under_lock": 0,
+          "image_read_bytes_under_lock": 1802240,
+          "index_directory_syncs": 1,
+          "index_file_syncs": 116,
+          "index_fsync_seconds": 0.09276687892270274,
+          "index_objects_created": 116,
+          "index_written_bytes": 119161,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 497620
+        },
+        "utf8_key_bytes": 51
+      }
+    ],
+    "seconds": 8.52
+  },
   "focused_controls": {
     "auth_mmap_held_reader_retention": {
       "passed": 27,
@@ -283,7 +357,373 @@
     ]
   },
   "full_qualification": {
-    "status": "pending on frozen candidate"
+    "compatibility": {
+      "passed": 159,
+      "seconds": 42.74555662399507,
+      "status": "pass"
+    },
+    "contract_sha256": "3cf3fed3e5564a21bae701113c634b74b31ffd3bdb3793e6dc764d1a93e04ed1",
+    "dirty": false,
+    "disk_samples": [
+      {
+        "admission_seconds": 0.45452382499934174,
+        "cold_reopen_seconds": 0.2997026790108066,
+        "durable_seconds": 0.3369489939941559,
+        "export_seconds": 0.21410940001078416,
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.04543613600253593,
+          "exclusive_lock_wait_seconds": 4.811800317838788e-05,
+          "extraction_bytes_under_lock": 0,
+          "image_read_bytes_under_lock": 1802240,
+          "index_directory_syncs": 1,
+          "index_file_syncs": 11,
+          "index_fsync_seconds": 0.00659506898955442,
+          "index_objects_created": 11,
+          "index_written_bytes": 10439,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 60424
+        },
+        "unrelated_owners": 0
+      },
+      {
+        "admission_seconds": 0.7913975569972536,
+        "cold_reopen_seconds": 0.2256243000010727,
+        "durable_seconds": 0.3079256740020355,
+        "export_seconds": 0.34416691699880175,
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.0641268269973807,
+          "exclusive_lock_wait_seconds": 4.3638006900437176e-05,
+          "extraction_bytes_under_lock": 0,
+          "image_read_bytes_under_lock": 1802240,
+          "index_directory_syncs": 1,
+          "index_file_syncs": 11,
+          "index_fsync_seconds": 0.020688728007371537,
+          "index_objects_created": 11,
+          "index_written_bytes": 10439,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 60424
+        },
+        "unrelated_owners": 8
+      },
+      {
+        "admission_seconds": 1.5661469379992923,
+        "cold_reopen_seconds": 0.25053865599329583,
+        "durable_seconds": 0.2996472119993996,
+        "export_seconds": 0.5972103910025908,
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.048522930999752134,
+          "exclusive_lock_wait_seconds": 4.069400893058628e-05,
+          "extraction_bytes_under_lock": 0,
+          "image_read_bytes_under_lock": 1802240,
+          "index_directory_syncs": 1,
+          "index_file_syncs": 11,
+          "index_fsync_seconds": 0.014968321964261122,
+          "index_objects_created": 11,
+          "index_written_bytes": 10439,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 60426
+        },
+        "unrelated_owners": 32
+      },
+      {
+        "admission_seconds": 0.6216526030038949,
+        "cold_reopen_seconds": 0.2976495180046186,
+        "durable_seconds": 0.3663303469948005,
+        "export_seconds": 0.2397060520015657,
+        "media_bytes": 2703360,
+        "mode": "media",
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.055813047001720406,
+          "exclusive_lock_wait_seconds": 4.3024992919526994e-05,
+          "extraction_bytes_under_lock": 0,
+          "image_read_bytes_under_lock": 2703360,
+          "index_directory_syncs": 1,
+          "index_file_syncs": 11,
+          "index_fsync_seconds": 0.013958462033770047,
+          "index_objects_created": 11,
+          "index_written_bytes": 10439,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 60426
+        },
+        "unrelated_owners": 0
+      },
+      {
+        "admission_seconds": 0.5965396800020244,
+        "cold_reopen_seconds": 0.2619792230107123,
+        "durable_seconds": 0.3349232330074301,
+        "export_seconds": 0.24891945499985013,
+        "media_bytes": 4505600,
+        "mode": "media",
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.05256934200588148,
+          "exclusive_lock_wait_seconds": 5.974200030323118e-05,
+          "extraction_bytes_under_lock": 0,
+          "image_read_bytes_under_lock": 4505600,
+          "index_directory_syncs": 1,
+          "index_file_syncs": 11,
+          "index_fsync_seconds": 0.010061170993139967,
+          "index_objects_created": 11,
+          "index_written_bytes": 10439,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 60426
+        },
+        "unrelated_owners": 0
+      }
+    ],
+    "failed_latency": [
+      {
+        "case": "rename",
+        "metrics": [
+          {
+            "budget": 0.25,
+            "command_ids": [
+              "label.rename"
+            ],
+            "minimum_samples": 1,
+            "name": "rename_save",
+            "operation": "interpret",
+            "qualified_by_correctness": true,
+            "sample_field": "durable_seconds",
+            "samples_seconds": [
+              0.37530436798988376,
+              0.28928562501096167,
+              0.2970380939950701
+            ],
+            "status": "over_budget"
+          }
+        ]
+      },
+      {
+        "case": "disk_work_scale",
+        "metrics": []
+      },
+      {
+        "case": "retained_local_scope_plans",
+        "metrics": [
+          {
+            "budget": 0.25,
+            "minimum_samples": 3,
+            "name": "local_scope_plan_foreground",
+            "operation": "plan_local_scopes",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              0.13218588799645659,
+              0.14538970199646428,
+              0.19350232899887487,
+              0.15543940300995018,
+              0.14309009599674027,
+              0.34430314500059467,
+              0.3046977250050986
+            ],
+            "status": "over_budget"
+          }
+        ]
+      }
+    ],
+    "failed_work": [
+      "whole_image_hash_under_writer_lock"
+    ],
+    "frozen_cases": [
+      {
+        "case": "frozen_verification_overlap",
+        "correctness": "pass",
+        "seconds": 3.0059348729992053
+      },
+      {
+        "case": "disk_set_replacement",
+        "correctness": "pass",
+        "seconds": 12.483484147989657
+      },
+      {
+        "case": "retained_frozen_build",
+        "correctness": "pass",
+        "seconds": 6.888683424011106
+      }
+    ],
+    "full_result_sha256": "371beee910c4f44f32027a64968c2e90348e569bba5697c8d88d8ad757a4999e",
+    "harness_sha256": {
+      "__init__.py": "4b997d6ae1b6a10b70030529313c9094247d3ac18cd96ec23eabbb0db7b2e16d",
+      "asset_pointer_selections.py": "7c3dba10f235518fd81525158f6c27b08fef9ca56a85924ae8569eefa38db527",
+      "atomic_reviews.py": "c2543d445ba2f0aa4a2b98627b5adf168ba1a7286c8741f7be128a80792c36fc",
+      "cases.py": "4e8e4b294609cb2ac185252d0e8a123085e844f7a73dd15ca878a1d708cde1c9",
+      "code_selections.py": "4fb1b4d47b01325592cf308fbf84d1d2b1c8a72cde7b2e2ec93f86aca1a01e5e",
+      "concurrency.py": "f521f84c2db61d9019290133f91f4e66cd3fe6e8795b254c1711c11e3ab9eea4",
+      "coverage.py": "6d65cef335ad02f050e10028f7dca967d5f9b5aa909c5211f06c0a523addbacf",
+      "disk_record_ranges.py": "864514516d08eebfe0855587e11d4bb6d922e0ea41049a7c56c175214e770a12",
+      "extended.py": "d21a28e791d1486278386aae08b4e01c39c19f8fe689bfb94c94268e6fe19464",
+      "families.py": "d15ad4876476464c352cccc0590cc51e646d236ed9b4c35c95980abcd1d3dae8",
+      "fixture.py": "7fb46aa71f082e4a83b13281574260bd3fb221cc2edb6a517dd735e6a45a2079",
+      "local_scope_plans.py": "2e7b1ba953fdd57a654fd1cdbf55a0a1ddcc097f723f2d23fdcf89ff497dfaf4",
+      "profiling.py": "cc4e67018b9ce0b34603608e5dea59398eeafe53214fdee53f85a4c243e6b71a",
+      "publication.py": "cd784fa36eeac3b3824629470edd7469820e0e26a8018348e5705e5fa7b931d3",
+      "publication_control.py": "c55887a057ad6475ca8e7e8fdcb2ce33b80f42ae4623043c0490c88d63534acf",
+      "record_ranges.py": "d11e5d7e0421d6165e54ea460c58ed2529e527ddf307201903640c5d7ae6e02b",
+      "resource_control.py": "994c7af69c3708e7e0db54be7c5f0db5cf119c279e0205410480aed622d8242b",
+      "retained_routes.py": "0a463f447e8037af13e377d60051e50ac33f25773775b0d0d4bf22710053d064",
+      "review_notes.py": "0be3c65f31ec79de3f8aa541bcbe444e27ea619ecb1cd9d4d7b19612c4c193b9",
+      "routing.py": "fb7de48b54cbaf6fcc7dae6313aa6dac6bca061a821bec6f1e3d9c4fc85ac531",
+      "run.py": "c9bffae52f491e401ac19f4b23fd09d273f2ad1e47f458b6748d86fc7de0f63d",
+      "scaling.py": "d6a48f279a134aadb544388d3b5a8fcbf9eeed43bf09af8ebac72de666f81704",
+      "scope.py": "8c598bda550c82cc8ad9910a61b15882cbacd0854c2b2e89d420db26adea05dd",
+      "string_selections.py": "1e221a6b5bbbf8428c52d956c3f0f19e3da9519261ac4b55838302b0b16ded41",
+      "working_session.py": "fdcde367cbe8df15f8c85c31f10632d876cb09bf67cd375d5ee1e7ff3d44135b"
+    },
+    "inputs_stable": true,
+    "live_session": {
+      "completed_save_max_seconds": 0.3258034579921514,
+      "correctness": "pass",
+      "diff_max_seconds": 0.16694465299951844,
+      "foreground_max_seconds": 0.19457296399923507,
+      "frozen_rebuild_count": 1,
+      "latency": "pass",
+      "samples": [
+        {
+          "actual_diff_work": {
+            "live_diff:query": {
+              "definition_object_hash_bytes": 6174,
+              "index_metadata_hash_bytes": 0,
+              "object_hash_bytes": 6174,
+              "object_json_bytes_parsed": 0
+            }
+          },
+          "background_outcome": "accepted",
+          "diff_seconds": 0.12997555900074076,
+          "discarded_work": 0,
+          "mode": "raw",
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 0,
+          "unrelated_types": 0
+        },
+        {
+          "actual_diff_work": {
+            "live_diff:query": {
+              "definition_object_hash_bytes": 6174,
+              "index_metadata_hash_bytes": 0,
+              "object_hash_bytes": 6174,
+              "object_json_bytes_parsed": 0
+            }
+          },
+          "background_outcome": "accepted",
+          "diff_seconds": 0.15441080500022508,
+          "discarded_work": 0,
+          "mode": "raw",
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 64,
+          "unrelated_owners": 0,
+          "unrelated_types": 0
+        },
+        {
+          "actual_diff_work": {
+            "live_diff:query": {
+              "definition_object_hash_bytes": 6174,
+              "index_metadata_hash_bytes": 0,
+              "object_hash_bytes": 6174,
+              "object_json_bytes_parsed": 0
+            }
+          },
+          "background_outcome": "accepted",
+          "diff_seconds": 0.13669728400418535,
+          "discarded_work": 0,
+          "mode": "raw",
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 0,
+          "unrelated_types": 16
+        },
+        {
+          "actual_diff_work": {
+            "live_diff:query": {
+              "definition_object_hash_bytes": 6174,
+              "index_metadata_hash_bytes": 70862,
+              "object_hash_bytes": 77036,
+              "object_json_bytes_parsed": 33423
+            }
+          },
+          "background_outcome": "accepted",
+          "diff_seconds": 0.16694465299951844,
+          "discarded_work": 0,
+          "mode": "disk",
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 0,
+          "unrelated_types": 0
+        },
+        {
+          "actual_diff_work": {
+            "live_diff:query": {
+              "definition_object_hash_bytes": 6174,
+              "index_metadata_hash_bytes": 70862,
+              "object_hash_bytes": 77036,
+              "object_json_bytes_parsed": 33423
+            }
+          },
+          "background_outcome": "accepted",
+          "diff_seconds": 0.1519666469976073,
+          "discarded_work": 0,
+          "mode": "disk",
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 8,
+          "unrelated_types": 0
+        },
+        {
+          "actual_diff_work": {
+            "live_diff:query": {
+              "definition_object_hash_bytes": 3456,
+              "index_metadata_hash_bytes": 0,
+              "object_hash_bytes": 3456,
+              "object_json_bytes_parsed": 0
+            }
+          },
+          "background_outcome": "conflict",
+          "diff_seconds": 0.13900013000238687,
+          "discarded_work": 1,
+          "mode": "raw",
+          "overlapping_control": true,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 0,
+          "unrelated_types": 0
+        }
+      ]
+    },
+    "native_backend_identity_stable": true,
+    "native_backend_sha256": "af964009772c3a0f144720286c37cd02e0f30255703572011de13e9638b5ecf3",
+    "native_suite": "unchanged backend; prior 906 pass / known copied-range failure retained, no native rebuild/re-run",
+    "passed": 45,
+    "release_qualified": false,
+    "retained_unproved": [
+      "operations:allocation_plan",
+      "operations:behaviour",
+      "operations:history",
+      "operations:probe",
+      "operations:regenerate"
+    ],
+    "review_branch_diff": "implementation differs from cff85898 by design; no main/default or target publication",
+    "revision": "8b0152fb682f8060f764d9edcbddeda9c3a14c64",
+    "seconds": 813.6226838610019,
+    "status": "fail",
+    "timing_partition": {
+      "compatibility_seconds": 42.74555662399507,
+      "fixture_server_orchestration_remainder_seconds": 1.6601987709873356,
+      "nested_scale_admissions": "present in each sample; not added again to wall time",
+      "outer_admission_seconds_subset_of_scenarios": 19.613026721970527,
+      "scenario_seconds": 768.6702519300161,
+      "static_inventory_seconds": 0.5466765360033605
+    },
+    "total_cases": 46
   },
   "open": [
     "mutable-path authentication requires full tool/media reads under lock; no new authority contract",
@@ -294,11 +734,12 @@
   "parent_framework": "6b428774f5736b54e24bace69073d972e0f91cf5",
   "reproduction": {
     "full": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --compatibility --receipt /tmp/restore-compact-pages-qualified.json",
+    "full_candidate": "8b0152fb682f8060f764d9edcbddeda9c3a14c64",
     "new_save": "PYTHONPATH=. python -m pytest -q -s tests/test_restore_session_reuse.py::test_new_index_save_durability_work_through_normal_entry",
     "unit_migration_atomicity": "PYTHONPATH=. python -m pytest -q tests/test_definition_resources.py tests/test_current_disk_definitions.py"
   },
   "schema": "restore-compact-index-pages-v1",
-  "status": "focused controls pass; full candidate qualification pending; review only",
+  "status": "review-only partial qualification: selected compact pages; 45/46 correctness, 159 compatibility; authentication work, latency and retained gates remain red",
   "test_first": {
     "failed": 3,
     "reasons": [
