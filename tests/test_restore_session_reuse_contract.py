@@ -55,6 +55,22 @@ def test_resource_work_gate_has_matching_positive_and_absence_controls():
     )
 
 
+def test_resource_work_gate_cannot_borrow_save_validation_from_an_inspect():
+    altered = phases()
+    save = altered["annotation"]["operations"]["interpret"]
+    del save["project_validations"]
+    altered["annotation"]["operations"]["inspect"] = copy.deepcopy(
+        phases()["first_export"]["operations"]["export"]
+    )
+    assert reuse_violations(COVERAGE, altered, image_size=100)
+    for phase in phases():
+        altered = phases()
+        del next(iter(altered[phase]["operations"].values()))[
+            "project_validation_serialized_bytes"
+        ]
+        assert reuse_violations(COVERAGE, altered, image_size=100)
+
+
 def test_resource_work_gate_detects_repeated_costs_and_missing_positive():
     for phase in phases():
         for name, value in [

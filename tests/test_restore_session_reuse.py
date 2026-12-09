@@ -58,6 +58,36 @@ def test_revision_owned_resources_through_normal_entry(tmp_path, unrelated_owner
             c = Session(origin, {"root": root, "target": root.name})
             c.call("state", migrate_current_definitions=True, media_paths=paths)
             base = c.ready()["revision"]
+            if unrelated_owners == 0:
+                # One-time v1 root fixture; migrate through the real CLI/HTTP.
+                from amiga_reversing.tools import definition_checkpoint as dc
+                from amiga_reversing.tools.definition_components import _publish
+                from amiga_reversing.tools.definition_projects import (
+                    ProjectDefinitions,
+                    LEGACY_SCHEMA,
+                )
+
+                admitted = ProjectDefinitions.open(
+                    root / ".restore-current", root, ROOT
+                )
+                flat = dc.seal(
+                    {
+                        "schema": LEGACY_SCHEMA,
+                        "inputs": admitted.plan.input_definitions(),
+                        "owners": dict(admitted.manifest["owners"]),
+                    }
+                )
+                with admitted.store._lock(exclusive=True):
+                    _publish(admitted.store, flat)
+                migrated = c.call(
+                    "state",
+                    migrate_current_definitions=True,
+                    media_paths=paths,
+                    expected_revision=flat["revision"],
+                )
+                assert migrated["revision"] == base
+                assert migrated["admission"]["one_time_history_read"] is False
+                assert migrated["admission"]["semantic_analysis_runs"] == 0
         image = c_backend.native_backend_identity(ROOT)
         image_size = Path(image["path"]).stat().st_size
         for item in root.iterdir():
@@ -161,7 +191,9 @@ def test_revision_owned_resources_through_normal_entry(tmp_path, unrelated_owner
                             and f"Distinct sustained revision {n}."
                             in current["main.s"].decode()
                         )
-                        assert f"Pair_field_{n}(a0)" in current["main.s"].decode(), "derived operand missing"
+                        assert f"Pair_field_{n}(a0)" in current["main.s"].decode(), (
+                            "derived operand missing"
+                        )
                         if n in (3, 7):
                             resource("evict")
                         retained = resource("render")
@@ -195,6 +227,7 @@ def test_revision_owned_resources_through_normal_entry(tmp_path, unrelated_owner
                 assert (
                     len({sample["owned_native_images"] for sample in sustained}) == 1
                 ), "native image copies accumulated"
+                sustained.append(resource("collect"))
         with fresh_server() as (origin, ordinary):
             reopened = Session(origin, c.fixture)
             assert (

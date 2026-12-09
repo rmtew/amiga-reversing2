@@ -25,7 +25,7 @@ class ResourceControl:
             "memory": resources.memory_status(),
             "resources": resources.POOL.counters(),
             "owned_native_images": len(c_backend._OWNED_NATIVE_IMAGES),
-            "semantic_jobs":restoration_current_semantics.retained_job_resources(),
+            "semantic_jobs": restoration_current_semantics.retained_job_resources(),
             "held_native_allocation": (
                 self.artifact._definition_profile.get("native_allocation")
                 if self.artifact is not None
@@ -35,6 +35,12 @@ class ResourceControl:
 
     def call(self, body):
         method = body["method"]
+        if method == "collect":
+            # Diagnostic only: never used to make ordinary-work budgets pass.
+            import gc
+
+            collected = gc.collect()
+            return {**self.sample(), "diagnostic_collected_objects": collected}
         if method == "sample":
             return self.sample()
         if method == "evict":

@@ -572,3 +572,27 @@ fixed. Do not relabel this as green or hide it in asynchronous work. The native
 copied-range and retained-command gates also remain mandatory. This implementation
 is a coherent foundation for qualification, not approval to cut over or run the
 real F.O.F.T. pilot.
+
+Qualification of `5834d3ed` ran once on clean pinned inputs: 909.525 s,
+44/46 scenarios, 159/159 compatibility tests, frozen source/media rebuild passed.
+The unchanged live-session total-hash gate remains red. The other failure was a
+regression in refusal context: wrong originals/components were still refused,
+but the resource error hid the original/component identity. The follow-up keeps
+the same check and restores its context; the exact normal-route durable-undo,
+wrong-original and touched-corruption scenario passes separately. This is not a
+new full-suite qualification of the follow-up revision.
+
+| Open finding | Exact evidence and disposition | Required proof before closing |
+|---|---|---|
+| Completion authentication under the semantic writer lock: `ScopedComponentUpdate.commit` → `_publish` → `definition_resources.before_publish` | **Open / replace only with equivalent publication guard.** Pinned disk scale jobs each read the full 13,703,416-byte tool image under lock; holds 23.766–70.536 ms, waits 0.035–0.105 ms. Consumed object hashes under lock 18,570–23,926 bytes; project serialization 486–488 bytes. Media hash/extraction event counters were absent in these job rows, not positive measured zero samples. | Move bulk validation off-lock only after a revision-bound tool/input publication protocol proves an equivalent final guard. Same-size replacement during save, wrong media/owner, corruption, stale publication and interruption must still refuse or remain atomic. Do not substitute timestamps or a watch-only guard. The source path currently permits external replacement without a coordinated tool-head writer, so a pre-lock digest alone is not an equivalent guard. Target: no full tool-image bytes under this lock; report hold/wait and all object/media work. |
+| Process memory beyond the idle pool: `source_resource`, bounded routine/query/FFI and server thread lifetimes | **Open / localize before replacing.** Latest isolated server went from 42.24 MB to 133.82 MB libc live allocation over 12 distinct field+comment revisions. Idle pool then had zero entries/leases and eight 44,088-byte total job records. Explicit diagnostic collection reclaimed 1,974 Python objects but left 133.54 MB live and 233.73 MB RSS (234.93 MB high-water). This does not establish a native leak, allocator attribution or stable process bound. | Sample the existing sequence at browse/save/emission/release boundaries, then use native allocation ownership counters to identify live owners. Prove sustained plateau/reclamation and exact held-reader output without relying on forced collection in ordinary operation. Pool accounting alone cannot close this finding. |
+| Live scoped-diff index work: `OwnerIndex` read paths / `working_session.evaluate` | **Open / retain failure.** Source-definition bytes and semantics stay fixed; the exact total object-hash comparison still grows with unrelated disk index metadata. | Preserve total counters and the frozen gate; prove the actual consumed dependency/index work meets its contract. No green by omitting index bytes or restarting the original job. |
+
+The final focused witness additionally drives v1-to-v2 migration through the real
+CLI/HTTP entry point, and requires the actual save's own validation sample (an
+inspect cannot lend it a passing sample). Missing project-validation counters
+fail. Diagnostic collection is outside ordinary timing and supplies no budget
+credit. The compact resource receipt records the whole-suite and focused runs
+separately, including six remaining latency groups, five unproved operations and
+the unchanged native copied-range defect. No cutover, real-media pilot, default
+change, target export or retirement is authorized by these results.

@@ -97,7 +97,10 @@ def _authenticate(header, original):
     if header["schema"] != dc.SCHEMA:
         raise ValueError("incompatible current definition schema")
     from amiga_reversing.tools import definition_resources as resources
-    raw = resources.read(original,sha256=header['input']['sha256'],size=header['input']['size'])
+    try:
+        raw = resources.read(original,sha256=header['input']['sha256'],size=header['input']['size'])
+    except ValueError as error:
+        raise ValueError('original input bytes do not match current state') from error
     if {"size": len(raw), "sha256": dc.sha(raw)} != header["input"]:
         raise ValueError("original input bytes do not match current state")
     if dc.cb.native_backend_identity(dc.ROOT)["sha256"] != header["backend_sha256"]:
@@ -153,7 +156,10 @@ def _read(root, descriptor, *, parse=True, category="definition"):
     if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
         raise ValueError("invalid component identity")
     from amiga_reversing.tools import definition_resources as resources
-    raw = resources.read(root / "objects" / (digest + ".json"),sha256=digest,size=descriptor['size'],force=not parse,category=category)
+    try:
+        raw = resources.read(root / "objects" / (digest + ".json"),sha256=digest,size=descriptor['size'],force=not parse,category=category)
+    except ValueError as error:
+        raise ValueError('component bytes do not match identity') from error
     return resources.parsed(raw,identity=digest) if parse else len(raw)
 
 

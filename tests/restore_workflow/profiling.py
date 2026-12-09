@@ -62,13 +62,14 @@ def reuse_violations(coverage,phases,*,image_size):
         if not native:failures.append(name+' native validation sample unavailable')
         for row in native:
             if not 0<row['native_tool_auth_read_bytes']<=2*image_size:failures.append(name+' repeated operation-level tool validation')
+            if not row.get('project_validations',0) or not row.get('project_validation_serialized_bytes',0):failures.append(name+' project validation sample unavailable')
             if row.get('project_validation_serialized_bytes',0)>4096:failures.append(name+' whole project validation grows')
             if row.get('project_validation_serialized_bytes_under_lock',0)>2048:failures.append(name+' whole project validation under lock')
         if name=='annotation':
             saves=[operations[op] for op in ('interpret','semantic_job') if op in operations and operations[op].get('phase_entries',0)>0]
             if not saves:failures.append('save operation sample unavailable')
             if saves and not any('native_tool_auth_read_bytes' in row and row['native_tool_auth_read_bytes']>0 for row in saves):failures.append('save native validation sample unavailable')
-            if not any(row.get('project_validations',0)>0 for row in operations.values()):failures.append('save validation sample unavailable')
+            if not any(row.get('project_validations',0)>0 and row.get('project_validation_serialized_bytes_under_lock',0)>0 for row in saves):failures.append('save validation sample unavailable')
     first_rows=phases.get('first_export',{}).get('operations',{}).values()
     if not any(row.get('source_dto_constructions',0)>0 and row.get('owner_render_calls',0)>0 for row in first_rows):failures.append('first source construction positive control unavailable')
     for name,maximum in (('repeat_export',0),('changed_export',1)):
