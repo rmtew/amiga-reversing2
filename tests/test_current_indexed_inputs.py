@@ -33,6 +33,9 @@ def test_native_indexed_input_kill_word_overwrite_and_merges(tmp_path,body,offse
         added=mutate(c,'target.code.hardware_indexed_input.add',{'hunk':0,'addr':0,'register':'A0',
             'hardware_indexed':DOMAIN,'note':'Explicit synthetic input assumption, not observed hardware.'})
         assert observed(c,0)['hardware_indexed']==DOMAIN
+        shown=c.call('inspect',source_offset=0)
+        assert shown['revision']==added['revision']
+        assert shown['instructions']['items'][0]['bytes']==f['raw'][:2].hex()
         later=observed(c,offset)
         assert later['hardware_indexed'] is None
         assert later['hardware_domain']['base_symbol']==base

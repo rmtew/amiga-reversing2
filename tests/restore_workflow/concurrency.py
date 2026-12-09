@@ -72,7 +72,7 @@ def overlap(session, *, verification=False):
     real_route = server.route_request
     local = threading.local()
     from amiga_reversing.tools import definition_checkpoint
-    function = (restoration_verification.render_source_from_binary_source_or_raise if verification
+    function = ((restoration_verification.verify_rendered if current else restoration_verification.render_source_from_binary_source_or_raise) if verification
                 else definition_checkpoint.reconcile_artifact if current
                 else server.build_project_listing_artifact_profile)
 
@@ -143,7 +143,7 @@ def overlap(session, *, verification=False):
         return mutate(foreground, 'comment.edit', {'text': 'Saved while native work was gated.'}, offset=12)
 
     slow_owner = restoration_verification if verification else definition_checkpoint if current else server
-    slow_name = ('render_source_from_binary_source_or_raise' if verification
+    slow_name = (('verify_rendered' if current else 'render_source_from_binary_source_or_raise') if verification
                  else 'reconcile_artifact' if current else 'build_project_listing_artifact_profile')
     evidence = {'native_stage_barrier': slow_name, 'foreground_before_release': False,
                 'lease_available': lease_observations, 'lease_waits_seconds': lease_waits,
