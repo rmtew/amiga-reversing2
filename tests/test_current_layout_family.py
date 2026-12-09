@@ -51,11 +51,16 @@ def test_normal_description_name_and_reference_are_visible_retract_and_reopen():
         refs=c.call('query',kind='references',symbol=symbol,direction='incoming',source_offset=28)
         assert [(r['source_offset'],r['target_offset']) for r in refs['items'] if r['source_offset']==40]==[(40,28)]
         clean_reopen_agreement(c)
+        proof=c.call('verify',expected_revision=c.ready()['revision'])
+        assert proof['exact'] and proof['framework_exact']
+        assert proof['original_sha256']==proof['output_sha256']
         for mode in ('source_only', 'none'):
             variant=change('target.data_block.element.interpret_ref',{**ref,'xref_generation_mode':mode})
             incoming=c.call('query',kind='references',source_offset=28,direction='incoming')['items']
             outgoing=c.call('query',kind='references',source_offset=40,direction='outgoing')['items']
             assert not [r for r in incoming if r['source_offset']==40]
+            nominal=c.call('query',kind='references',symbol=symbol,direction='incoming')['items']
+            assert not [r for r in nominal if r['source_offset']==40]
             assert bool([r for r in outgoing if r['source_offset']==40]) == (mode=='source_only')
             undo(c,actions.pop())
         undo(c,actions.pop())

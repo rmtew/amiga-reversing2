@@ -764,6 +764,8 @@ def _references(current, body):
         raise ValueError('symbol must be a nonempty string of at most 256 characters')
     items = []
     for row in _source_references(current):
+        if direction == 'incoming' and row.get('xref_generation_mode') == 'source_only':
+            continue
         if symbol is not None and row['symbol'] != symbol:
             continue
         incoming = row.get('xref_generation_mode') != 'source_only' and row['target_section_index'] == section and (offset is None or row['target_offset'] == offset)

@@ -250,6 +250,7 @@ def test_source_reference_index_never_promotes_fact_anchors_or_unknown_pointees(
     from amiga_reversing.disasm.restoration_current import _source_references
 
     class Source:
+        manifest = {'groups': {}}  # No accepted owner/reference policy in this fixture.
         def _iter_rows(self, name):
             if name == 'source_selections':
                 yield {'kind': 'relocation_anchor', 'section_index': 0, 'source_offset': 0}
