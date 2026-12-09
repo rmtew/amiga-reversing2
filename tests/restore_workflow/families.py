@@ -219,7 +219,7 @@ def hardware_inputs(parent):
             session=type(parent)(parent.origin,fixture);session.requests=parent.requests
             session.call('state',migrate_current_definitions=True)
             before=source(session)
-            indexed={'base_symbol':'CUSTOM','index_register':'D0','stride':2,'index_values':[0,1]}
+            indexed={'base_symbol':'_custom','index_register':'D0','stride':2,'index_values':[0,1]}
             added=act(session,'target.code.hardware_indexed_input.add',{'hunk':0,'addr':0,'register':'A0',
                 'hardware_indexed':indexed,'note':'Explicit public finite input domain, not a natural execution claim.'})
             inputs=session.call('query',kind='instruction_inputs',source_offset=0)
