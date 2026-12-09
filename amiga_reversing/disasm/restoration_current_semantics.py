@@ -41,7 +41,7 @@ def _reseal(document):
     return dc.seal({**document, 'admission_policy_sha256': dc.sha(dc.canonical(document['policy']))})
 
 
-def _check_type_scope(before, after):
+def _check_type_scope(before, after, *, equivalent_identities=()):
     """Keep derived physical-owner and control admission out of this first lane.
 
     Nominal scalar fields can change source operands without changing accepted
@@ -63,7 +63,11 @@ def _check_type_scope(before, after):
                     raise ValueError('wider analysis required: pointer/nested or nonprimitive type dependency')
                 if field.get('struct') in changed or field.get('pointer_struct') in changed:
                     raise ValueError('wider analysis required: incoming nested type dependency')
-    for policy, affected in ((before, changed), (after, changed & old.keys())):
+    # Renaming an identical scalar record does not alter its physical
+    # interpretation. Only an explicit identity projection may establish this;
+    # shape/field edits and all pointer/nested checks above remain conservative.
+    physical_changed=changed-set(equivalent_identities)
+    for policy, affected in ((before, physical_changed), (after, physical_changed & old.keys())):
         if any(row.get('struct_name') in affected for row in policy.get('seeded_entities', [])):
             raise ValueError('wider analysis required: materialized physical field owner')
         if any((element.get('type_binding') or {}).get('bound_type_id') in affected
@@ -118,7 +122,7 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
 def _save(current, directory, source, intents, comments, pending):
     """Reconcile once off the writer lock, then publish on an exact read set."""
     from amiga_reversing.disasm.effective_metadata import reduce_definition_type_intent
-    from amiga_reversing.disasm.target_metadata import TargetMetadata
+    from amiga_reversing.disasm.target_metadata import TargetMetadata, target_metadata_json_payload
 
     started = time.perf_counter()
     try:
@@ -139,6 +143,8 @@ def _save(current, directory, source, intents, comments, pending):
         policy = {**baseline['policy'], 'entry_comments': []}
         candidate = {**baseline, 'policy': policy}
         authored = []
+        scope_before = baseline['policy']
+        identity_destinations={row['name']:row['name'] for row in baseline['policy'].get('custom_structs',[])}
         for command, parameters in intents:
             if command in definitions.COMMANDS:
                 fields, details = definitions.reduce(directory, policy, command, parameters, source=source,
@@ -163,12 +169,24 @@ def _save(current, directory, source, intents, comments, pending):
                 policy = candidate['policy']
                 continue
             # Shared codec uses JSON arrays, not Python tuple wire values.
+            definition_before={**candidate,'policy':dict(policy)}
             metadata, intent = reduce_definition_type_intent(
                 directory, TargetMetadata.from_dict(policy), command, parameters,
                 binary_source=source, intent_identity='current_definition:'+current.revision)
             del metadata
             policy.update(json.loads(dc.canonical(intent['changed_definition_fields'])))
-        _check_type_scope(baseline['policy'], policy)
+            names=intent.get('renamed_type_identities',{})
+            if names:
+                from amiga_reversing.disasm.target_metadata import rename_custom_type_identities
+                scope_before=json.loads(dc.canonical(target_metadata_json_payload(rename_custom_type_identities(TargetMetadata.from_dict(scope_before),names))))
+                identity_destinations={old:names.get(new,new) for old,new in identity_destinations.items()}
+                candidate=owners.rebind_type_identities(definition_before,{**candidate,'policy':policy},names,directory,source)
+                policy=candidate['policy']
+        projected={row['name']:row for row in scope_before.get('custom_structs',[])}
+        final={row['name']:row for row in policy.get('custom_structs',[])}
+        equivalent={name for old,new in identity_destinations.items() if old!=new and new in final
+                    and projected.get(new)==final[new] for name in (old,new)}
+        _check_type_scope(baseline['policy'], policy, equivalent_identities=equivalent)
         candidate = _reseal({**candidate, 'policy': policy})
         control = policy.get('seeded_code_entrypoints',[]) != baseline['policy'].get('seeded_code_entrypoints',[])
         if control:

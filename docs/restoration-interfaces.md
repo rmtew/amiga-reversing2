@@ -64,6 +64,17 @@ An overlapping owner or changed upstream dependency refuses; a prior whole
 snapshot is never used to overwrite independent accepted work. Clean comparisons
 currently qualify public raw fixtures, not a disk-set or F.O.F.T. pilot.
 
+A custom-type identity move updates schema references together with its
+declaration: nominal inputs, declared call inputs, typed storage, nested type
+references and custom record bindings. Symbols, notes, evidence and platform
+bindings are separate identities and are not text-substituted. Supported scalar
+record owners recompose from their independent assertions before native source
+reconciliation. Only an equal original-to-final scalar definition can retain
+physical ownership through the move; a shape change, pointer/nested dependency
+or missing owner provenance still refuses. Chained moves share one atomic
+writer and inverse. This wider lane still reports whole accepted-CFG work; it
+is not a bounded Main performance qualification.
+
 Retained `target.custom_struct.edit` and `target.custom_struct_field.edit`
 commands dispatch through the same reducer and atomic semantic writer. Edit
 requires the existing definition/field; it cannot silently create a missing

@@ -328,10 +328,13 @@ def reduce_definition_type_intent(target_dir, metadata, command_id, parameters, 
         custom_structs=tuple({row.name: row for row in structs}.values()),
         seeded_entities=tuple(_rename_seeded_custom_field_references(
             list(metadata.seeded_entities), reference_shapes, renamed_fields)))
-    changed_fields = [key for key in ('custom_structs', 'seeded_entities')
-                      if getattr(metadata, key) != getattr(candidate, key)]
+    from .target_metadata import rename_custom_type_identities
+    renamed_types = dict(_manual_custom_struct_rename(row) for row in projection.renamed_custom_structs)
+    candidate = rename_custom_type_identities(candidate, renamed_types, definitions=False)
+    changed_fields = [field.name for field in fields(TargetMetadata)
+                      if getattr(metadata, field.name) != getattr(candidate, field.name)]
     changed = target_metadata_json_payload(candidate, selected_fields=changed_fields)
-    return candidate, {'changed_definition_fields': changed,
+    return candidate, {'changed_definition_fields': changed, 'renamed_type_identities': renamed_types,
                        'intent_identity': intent_identity, 'intent_reductions': 1,
                        'history_records_replayed': 0, 'semantic_analysis_runs': 0,
                        'accepted_source_updated': False, 'requires_dependency_recomputation': True,
@@ -3207,6 +3210,23 @@ def _apply_manual_seed_projection(
     effective_data_block_layouts = list(merged_data_block_layouts.values())
     for label in labels:
         effective_data_block_layouts = _rename_manual_layout_owner(effective_data_block_layouts, label)
+    if renamed_custom_struct_projections:
+        # Resolve identity changes before expanding record owners. Applying
+        # this only to the final wire rows would lose the binding's old type.
+        from .target_metadata import rename_custom_type_identities
+        moved=rename_custom_type_identities(replace(metadata,
+            custom_structs=tuple(merged_custom_structs.values()),
+            entry_register_seeds=tuple(entry_register_seeds),function_summaries=tuple(function_summaries),
+            seeded_entities=tuple(seeded_entities),rsset_layout_regions=tuple(merged_rsset_layout_regions.values()),
+            absolute_storage_slots=tuple(merged_absolute_storage_slots.values()),
+            data_block_layouts=tuple(effective_data_block_layouts)),
+            dict(_manual_custom_struct_rename(row) for row in renamed_custom_struct_projections),definitions=False)
+        merged_custom_structs={row.name:row for row in moved.custom_structs}
+        entry_register_seeds=list(moved.entry_register_seeds);function_summaries=list(moved.function_summaries)
+        seeded_entities=list(moved.seeded_entities)
+        merged_rsset_layout_regions={(row.layout_name or "app",row.base_symbol or "__amiga_app_base__",row.offset):row for row in moved.rsset_layout_regions}
+        merged_absolute_storage_slots={row.address:row for row in moved.absolute_storage_slots}
+        effective_data_block_layouts=list(moved.data_block_layouts)
     # A bound structure emits its fields, not the enclosing element's display
     # representation. Preserve an explicit symbolic identity of an exact scalar
     # field; broad/partial overlaps and pointer identities keep their owners.

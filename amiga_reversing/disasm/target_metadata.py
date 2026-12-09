@@ -2330,6 +2330,63 @@ def _function_summary_location_payload(location: object) -> dict[str, object]:
     return {"kind": kind, "registers": list(registers), "width": width}
 
 
+def rename_custom_type_identities(metadata: TargetMetadata, names: Mapping[str, str], *, definitions=True) -> TargetMetadata:
+    """Move exact schema references with a custom type's current identity.
+
+    Never replace text in symbols, notes, expressions or evidence. Platform
+    record bindings inhabit a separate namespace. This is a definition delta,
+    not inferred pointer contents or permission to skip dependency analysis.
+    """
+    if not names:
+        return metadata
+
+    def references(row, attributes):
+        changed = {key: names[value] for key in attributes
+                   if (value := getattr(row, key)) in names and names[value] != value}
+        return replace(row, **changed) if changed else row
+
+    def record(row):
+        moved = references(row, ('base_struct', 'tag_root_struct'))
+        fields = tuple(references(field, ('struct', 'pointer_struct')) for field in row.fields)
+        changes = {}
+        if fields != row.fields:
+            changes['fields'] = fields
+        if definitions and row.name in names:
+            changes['name'] = names[row.name]
+        return replace(moved, **changes) if changes else moved
+
+    def summary(row):
+        inputs = tuple(references(item, ('struct_name',)) for item in row.inputs)
+        return replace(row, inputs=inputs) if inputs != row.inputs else row
+
+    def element(row):
+        binding = row.type_binding
+        if binding and binding.get('binding_kind') == 'custom_struct' and binding.get('bound_type_id') in names:
+            return replace(row, type_binding={**binding, 'bound_type_id':names[binding['bound_type_id']]})
+        return row
+
+    def layout(row):
+        elements = tuple(element(item) for item in row.elements)
+        return replace(row, elements=elements) if elements != row.elements else row
+
+    transforms = {
+        'custom_structs': record,
+        'entry_register_seeds': lambda row: references(row, ('struct_name',)),
+        'function_summaries': summary,
+        'seeded_entities': lambda row: references(row, ('struct_name', 'pointer_struct')),
+        'absolute_storage_slots': lambda row: references(row, ('pointer_struct',)),
+        'rsset_layout_regions': lambda row: references(row, ('struct_name', 'pointer_struct')),
+        'data_block_layouts': layout,
+    }
+    changed = {}
+    for family, transform in transforms.items():
+        before = getattr(metadata, family)
+        after = tuple(transform(row) for row in before)
+        if after != before:
+            changed[family] = after
+    return replace(metadata, **changed) if changed else metadata
+
+
 @dataclass(frozen=True)
 class _MetadataFieldValue:
     value: object

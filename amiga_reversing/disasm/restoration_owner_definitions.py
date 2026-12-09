@@ -155,3 +155,29 @@ def compose(document, directory, source):
     output = {**document, 'policy': policy, GROUP: {**group, 'projected_sha256': fingerprint(policy)}}
     check_scope(output)
     return output
+
+
+def rebind_type_identities(before, candidate, names, directory, source):
+    """Keep independent assertions and materialized owner rows in agreement.
+
+    The shared definition reducer moved references, not bytes or geometry.
+    Recompose supported owners from their existing independent inputs. Missing
+    provenance and unsupported record contracts still refuse explicitly.
+    """
+    validate(before)
+    group=before.get(GROUP)
+    if group is None:
+        if before['policy'].get('data_block_layouts'):
+            raise ValueError('wider migration required: type consumer owners lack independent assertion provenance')
+        return candidate
+    from amiga_reversing.disasm.target_metadata import (
+        TargetMetadata, rename_custom_type_identities, target_metadata_json_payload,
+    )
+    independent=TargetMetadata.from_dict({**before['policy'],**group['independent']})
+    normalized=target_metadata_json_payload(independent,selected_fields=FAMILIES)
+    _known_columns(group['independent'],normalized)
+    moved=rename_custom_type_identities(independent,names)
+    result={**candidate,GROUP:{**group,
+        'independent':json.loads(dc.canonical(target_metadata_json_payload(moved,selected_fields=FAMILIES))),
+        'projected_sha256':fingerprint(candidate['policy'])}}
+    return compose(result,directory,source)
