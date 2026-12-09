@@ -10,7 +10,7 @@ from amiga_reversing.disasm.restoration_client import RestorationClient,Restorat
 from amiga_reversing.disasm.source_package import validate_source_package
 from tests.restore_workflow.fixture import ROOT,fresh_server
 from tests.restore_workflow.cases import check,OperationRefusal
-from tests.restore_workflow.record_ranges import request,selection,FIELDS,TYPES,RUNS
+from tests.restore_workflow.record_ranges import request,selection,TYPES,RUNS
 
 ASM=' SECTION code,code\n ORG $1000\n lea values(pc),a0\n move.w 2(a0),d0\n lea neighbour(pc),a1\n rts\nvalues:\n dc.w 1,2,3,4,5,6,7\nneighbour:\n dc.w 8,9\n'
 
@@ -116,9 +116,16 @@ def disk_record_ranges(parent):
             check(not owned()['elements'],'disk element removal did not persist')
             main_text();reopened()
             inverse(removed['action']);check(main_text()==primitive,'disk element inverse differs')
-            records,_=change('range.data_block.records.declare',dict(record_type='WordRow',record_size=2,record_count=7,record_stride=2,fields=FIELDS,field_presentation=True))
-            check('WordRow_value' in main_text(),'disk record declaration absent from source')
+            fields=[dict(name=name,type='WORD',offset=2*i,size=2) for i,name in enumerate(
+                ('first','second','third','fourth','fifth','sixth','seventh'))]
+            records,_=change('range.data_block.records.declare',dict(record_type='PanelRow',record_size=14,record_count=1,record_stride=14,fields=fields,field_presentation=True))
+            record_source=main_text()
+            check('PanelRow_second(a0)' in record_source,'disk record declaration did not resolve its real consumer')
             reopened()
+            typed_removal,_=change('range.data_block.element.remove',{})
+            check(not owned()['elements'] and 'PanelRow_second(a0)' not in main_text(),'typed owner removal retained its dependent operand')
+            reopened()
+            inverse(typed_removal['action']);check(main_text()==record_source,'typed removal inverse lost its dependent source')
             inverse(records['action']);check(main_text()==primitive,'disk record inverse differs')
             listed,_=change('range.data_block.record_list.declare',{'record_types':TYPES,'runs':RUNS})
             text=main_text();check('Pair_y(a0)' in text and 'Triple_b' in text,'disk list lost dependent native operand/fields')
@@ -160,7 +167,7 @@ def disk_record_ranges(parent):
             c.call('rollback',member_id='palette',expected_revision=c.ready()['revision'],action_id=palette_save['action']['action_id'])
             check(c.ready()['revision']==base and c.call('export',revision=base)['package']==baseline,'data-only range inverse differs')
             return dict(canonical_extent=True,all_five_routes=True,wrong_stale_and_view_refused=True,
-                overlay_preserved=True,fresh_reopen=True,exact_inverse=True,media_exact=True,data_only_route=True,label_point_preserved=True,
+                overlay_preserved=True,fresh_reopen=True,exact_inverse=True,media_exact=True,data_only_route=True,label_point_preserved=True,typed_operand_add_and_retract=True,
                 frozen_proof={'subject_revision':proof['subject_revision'],'source_package_sha256':proof['source_package_sha256'],
                     'coverage_complete':proof['coverage']['complete'],
                     'media_sha256':{k:v['sha256'] for k,v in proof['media'].items()},
