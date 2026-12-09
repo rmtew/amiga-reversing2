@@ -400,6 +400,8 @@ def code_data(session):
     check('candidate_changed:' in source(session), 'code seed replacement left its prior name')
     clean_reopen_agreement(session)
     deleted = mutate(session, 'target.seed.remove', {'seed_id':result['action']['seed']['seed_id']})
+    check(result['job']['reconciliation']['control_work']['admitted']==2 and
+          deleted['job']['reconciliation']['control_work']['retracted']==2, 'native root work was not accounted')
     check(not session.call('query', kind='instructions', source_offset=36, end_offset=40)['items'],
           'removing the only code root did not retract its instructions')
     clean_reopen_agreement(session)
@@ -407,7 +409,8 @@ def code_data(session):
     undo(session, changed['action'])
     undo(session, result['action'])
     check(source(session) == before, 'code removal changed original source definitions')
-    return {'instruction_bytes': ['7009', '4e75'], 'exact_inverse': True}
+    return {'instruction_bytes': ['7009', '4e75'], 'exact_inverse': True,
+            'native_admission':result['job']['reconciliation'], 'native_retraction':deleted['job']['reconciliation']}
 
 
 def code_labels(session):
@@ -424,6 +427,45 @@ def code_labels(session):
     undo(session, label['action'])
     check(source(session) == before, 'code-label removal changed original source definitions')
     return {'caller_operand_add_change_remove':True,'exact_inverse':True,'admits_code':False}
+
+
+def shared_code_reachability(session):
+    before = source(session)
+    note = mutate(session, 'comment.edit', {'text':'Independent root commentary.'}, offset=0)
+    record = mutate(session, 'target.custom_struct.add', {'name':'SavedRecord','size':2,
+        'fields':[{'name':'value','type':'WORD','offset':0,'size':2}]})
+    data = mutate(session, 'target.data.seed', {'hunk':0,'addr':34,'end':38,'name':'saved_payload','unit':'word'})
+    independent = source(session)
+    check('SavedRecord_value' in independent, 'unrelated type is not represented in the fixture source')
+    a = mutate(session, 'target.code.seed', {'hunk':0,'addr':10,'name':'root_a'})
+    b = mutate(session, 'target.code.seed', {'hunk':0,'addr':18,'name':'root_b'})
+    both = source(session)
+    def offsets():
+        return {r['source_offset'] for r in session.call('query',kind='instructions',source_offset=10,end_offset=34)['items']}
+    check(offsets()=={10,12,16,18,20,24,26,30,32}, 'both root closures were not admitted')
+    def callers():
+        return {r['source_offset'] for r in session.call('query',kind='references',source_offset=26,direction='incoming')['items']}
+    check({12,20} <= callers(), 'shared callee lacks both real callers')
+    removed_a = mutate(session, 'target.seed.remove', {'seed_id':a['action']['seed']['seed_id']})
+    check(removed_a['job']['reconciliation']['control_work']['retracted']==3, 'unique code retraction count differs')
+    check(offsets()=={18,20,24,26,30,32}, 'unique root A code remained or shared code was removed')
+    check(12 not in callers() and 20 in callers(), 'caller reference was not selectively retracted')
+    check('saved_payload' in source(session) and 'Independent root commentary.' in source(session), 'unrelated source was lost')
+    check('SavedRecord_value' in source(session), 'unrelated type was lost')
+    clean_reopen_agreement(session)
+    removed_b = mutate(session, 'target.seed.remove', {'seed_id':b['action']['seed']['seed_id']})
+    check(not offsets() and not callers(), 'last-root removal retained orphan code or caller references')
+    check(source(session)==independent, 'last-root removal changed unrelated accepted definitions')
+    clean_reopen_agreement(session)
+    undo(session,removed_b['action'])
+    undo(session,removed_a['action'])
+    check(source(session)==both, 'shared-root inverse did not restore both source states')
+    for result in (b,a,data,record,note): undo(session,result['action'])
+    check(source(session)==before, 'complete shared-root inverse differs')
+    clean_reopen_agreement(session)
+    return {'shared_callee':26,'unique_a':[10,12,16],'shared_retained':[26,30,32],
+            'clean_reopen':True,'exact_inverse':True,'unrelated_definitions_preserved':True,
+            'control_work':[r['job']['reconciliation'] for r in (a,b,removed_a,removed_b)]}
 
 
 def data_definition_lifecycle(session):
@@ -480,7 +522,23 @@ def indirect_dependency_refusal(session):
             raise AssertionError('opaque indirect was treated as a closed/no-effect call')
         seconds = time.perf_counter()-started
         check(nested.ready()['revision'] == revision and source(nested) == baseline, 'refusal changed accepted state')
-    return {'explicit_indirect_refusal':True,'state_preserved':True,'refusal_seconds':seconds}
+    with project_fixture(source_path=SOURCE.with_name('unknown-new-root.s')) as fixture:
+        nested = type(session)(session.origin, fixture)
+        nested.requests = session.requests
+        nested.call('state',migrate_current_definitions=True)
+        before = source(nested)
+        revision = nested.ready()['revision']
+        started = time.perf_counter()
+        try:
+            mutate(nested,'target.code.seed',{'hunk':0,'addr':2,'name':'unknown_root'})
+        except OperationRefusal as exc:
+            check('indirect' in str(exc), 'new opaque root failed without its control boundary')
+        else:
+            raise AssertionError('newly admitted indirect root bypassed the conservative control guard')
+        admission_refusal_seconds = time.perf_counter()-started
+        check(nested.ready()['revision']==revision and source(nested)==before,'new-root refusal changed accepted state')
+    return {'explicit_indirect_refusal':True,'new_indirect_root_refused':True,
+            'state_preserved':True,'refusal_seconds':seconds,'admission_refusal_seconds':admission_refusal_seconds}
 
 
 def frozen_export(session):
@@ -700,7 +758,7 @@ def disk_set_replacement(session):
 CASES = {'browse_render': browse, 'references': references, 'rename': rename,
          'comments': comments, 'types_create_change_remove': types,
          'layouts_create_change_remove': layouts, 'record_binding': record_binding,
-         'code_data_decisions': code_data, 'code_label_lifecycle':code_labels, 'data_definition_lifecycle': data_definition_lifecycle,
+         'code_data_decisions': code_data, 'code_label_lifecycle':code_labels, 'shared_code_reachability':shared_code_reachability, 'data_definition_lifecycle': data_definition_lifecycle,
          'indirect_dependency_refusal': indirect_dependency_refusal, 'frozen_export': frozen_export,
          'independent_rebuild': independent_rebuild,
          'saved_open_reopen': saved_open, 'durable_undo_reopen': durable_undo,

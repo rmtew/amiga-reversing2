@@ -80,8 +80,9 @@ def reduce(directory, policy, command, parameters, *, source, identity, spans, s
         key = _point
         if value is None or value.hunk != 0 or not 0 <= value.addr < size or (getattr(value,'end',None) or size)>size:
             raise ValueError('current seed lies outside the authenticated source')
-        if code and not any(r['section_index']==0 and r['offset']==value.addr for r in spans):
-            raise ValueError('control_admission_required: new code root is outside the accepted CFG')
+        if code and any((r.hunk or 0)==0 and r.addr<=value.addr<(r.end or r.addr+1)
+                        for r in metadata.seeded_entities):
+            raise ValueError('code root overlaps an existing data assertion; retract that owner first')
         if not code and any(r['offset'] < (value.end or value.addr+1) and value.addr < r['offset']+r['size'] for r in spans):
             raise ValueError('control_admission_required: data decision would withdraw accepted instructions')
         value = replace(value, source_id='current_definition', citation=identity)
@@ -93,8 +94,6 @@ def reduce(directory, policy, command, parameters, *, source, identity, spans, s
             raise ValueError('seed removal requires one existing assertion identity')
         family,value = matches[0]
         key,delete = _point,True
-        if family=='seeded_code_entrypoints':
-            raise ValueError('control_admission_required: code-root retraction needs its reachability contribution')
     elif command.startswith('target.code_label.'):
         family,key = 'seeded_code_labels',_point
         if command.endswith('.add'):

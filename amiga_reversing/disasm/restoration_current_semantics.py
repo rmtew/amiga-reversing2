@@ -158,13 +158,23 @@ def _save(current, directory, source, intents, comments, pending):
             policy.update(json.loads(dc.canonical(intent['changed_definition_fields'])))
         _check_type_scope(baseline['policy'], policy)
         candidate = _reseal({**candidate, 'policy': policy})
-        artifact, captured, _ = dc.reconcile_artifact(candidate, current.original)
+        control = policy.get('seeded_code_entrypoints',[]) != baseline['policy'].get('seeded_code_entrypoints',[])
+        if control:
+            roots = {baseline['context']['entry_address']-baseline['context']['load_address']}
+            roots.update(r['addr'] for r in baseline['policy'].get('seeded_code_entrypoints',[]) if r.get('hunk',0) in (None,0))
+            if any(r['kind'] in (1,2) and r['reason'] in (1,2,3) and r['offset'] not in roots
+                   for r in baseline['definitions']['facts']):
+                raise ValueError('wider control analysis required: independent root has no current owner definition')
+        artifact, captured, _ = dc.reconcile_artifact(candidate, current.original, **({'control':True} if control else {}))
         with contextlib.closing(artifact):
+            if control:
+                candidate = {**candidate,'definitions':{k:captured[k] for k in candidate['definitions']}}
             candidate = sr.capture_source_definitions(candidate, artifact, captured)
             profile = dict(artifact._definition_profile)
             profile['subject_accepted_instructions'] = len(candidate['definitions']['spans'])
         with _lock:
             pending['reconciliation'] = profile
+            pending['scope'] = profile['scope']
         candidate['policy']['entry_comments'] = baseline['policy'].get('entry_comments', [])
         for offset, text in comments:
             rows = candidate['policy']['entry_comments']

@@ -98,13 +98,31 @@ first owner/binding and an annotation can share one atomic batch; changing an
 already-bound type still requires the wider path. Source export uses
 the accepted source decisions and does not run this projector.
 
-This integration is **partial and review-only**. New code-root admission,
-code-root retraction, data decisions withdrawing accepted instructions, pointer or
+Explicit code-root add/change/remove uses native `CODE_START` provenance and
+the existing reachability pruner. Control targets are edges, not independent
+roots after their caller is withdrawn. Current policy roots replace their old
+contribution; retained acceptance is rebased on a live proof and uniquely owned
+instructions, references and generated labels retract. The ordinary queue only
+discovers newly reachable code. A shared-callee control preserves a second
+root, unrelated data/type/comment definitions, fresh reopen and exact inverse.
+Root names are fallback source names; explicit authored declarations still win.
+
+This first control boundary covers a single unrelocated source owner with one
+complete runtime mapping and decoder-proved direct edges. Relative dispatch,
+dynamic/copy provenance, indirect control, unjustified accepted regions and
+unowned independent roots refuse conservatively. It validates the prior root
+closure as well as the changed one; both provenance scans are counted. Source
+reconciliation still visits the accepted CFG, so fixture timings are not a
+Main-scale incremental-analysis qualification. Ordinary lexical saves and
+frozen exports do not use this control path.
+
+This integration is **partial and review-only**. Data decisions withdrawing
+accepted instructions, pointer or
 composed record owners, narrower dependency propagation, disk-owner migration and
 remaining UI routes still refuse explicitly. Unsupported catalog commands are
 disabled; admission never silently falls back to history replay. Existing
 unadmitted projects retain the production workflow. Qualification is governed
-by [the executable workflow contract v5](contracts/restore-workflow-v5.json),
+by [the executable workflow contract v6](contracts/restore-workflow-v6.json),
 including red operations and latency failures, rather than the availability of
 individual fast operations.
 The v1/v2/v3 contracts and their receipts remain frozen. V3 adds actual field
@@ -125,6 +143,11 @@ until their own assertions pass. Client timings include process/handshake costs;
 the receipt separately records the actual domain-route duration and remaining
 client time where an exact same-process match exists. Native semantic duration
 and request-to-durable completion remain separate measurements.
+V6 additionally requires normal code-root admission/change/removal and the
+shared-callee retraction control. Existing and newly admitted indirect calls
+must both refuse without moving accepted state. Work counters report actual
+native provenance-edge visits and discovery queue iterations, separately from
+the retained/admitted/retracted instruction counts.
 
 Current-definition reference queries page accepted source operand bindings and
 pointer expressions, including nominal symbols with unknown physical targets.

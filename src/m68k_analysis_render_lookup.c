@@ -624,6 +624,7 @@ static int analysis_lookup_materialized_runtime_address_source_offset(const M68k
 static const char *analysis_lookup_policy_label_name(const M68kRenderLookup *lookup, size_t section_index,
     uint32_t offset, uint8_t domain) {
   uint16_t index;
+  const char *fallback=NULL;
   const M68kAnalysisPolicy *policy = lookup != NULL ? lookup->policy : NULL;
   if (policy == NULL) return NULL;
   for (index = 0U; index < policy->named_label_count && index < M68K_ANALYSIS_NAMED_LABEL_LIMIT; ++index) {
@@ -635,9 +636,10 @@ static const char *analysis_lookup_policy_label_name(const M68kRenderLookup *loo
     } else if (section_index != 0U) {
       continue;
     }
-    return label->name;
+    if(label->is_source_declaration) return label->name;
+    if(!fallback) fallback=label->name;
   }
-  return NULL;
+  return fallback;
 }
 
 static int analysis_lookup_has_policy_label(const M68kRenderLookup *lookup, size_t section_index,

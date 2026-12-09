@@ -157,6 +157,7 @@ class IO(C.Structure):
         ("capture", Sink),
         ("user", C.c_void_p),
         ('dependencies', DependencySink),
+        ('reconcile_control', U8),
     ]
 
 
@@ -284,30 +285,42 @@ def open_artifact(
                                capture_source_selections=capture_source_selections, reconcile_only=False)
 
 
-def reconcile_artifact(document, original):
+def reconcile_artifact(document, original, *, control=False):
     """Recompute accepted-CFG source decisions; no discovery or text/listing build.
 
     This is explicitly wider semantic work, not ordinary reopen/view/export.
     The caller must reconcile its result and commit against an exact parent.
     """
     artifact, captured, elapsed = _construct_artifact(
-        document, original, capture=False, capture_source_selections=True, reconcile_only=True)
+        document, original, capture=False, capture_source_selections=True, reconcile_only=True,
+        reconcile_control=control)
     try:
         summary, profile = artifact.summary_payload()
         native = profile['facts_v2']
-        if (summary['total_rows'] != 0 or native['control_discovery_seconds'] != 0
+        if (summary['total_rows'] != 0 or (not control and native['control_discovery_seconds'] != 0)
                 or native['control_read_proof_passes'] != 0 or native['asm_source_plan_bytes'] != 0
                 or native['preview_source_bytes'] != 0):
             raise ValueError('semantic reconciliation attempted discovery or text/listing emission')
         artifact._definition_profile.update(scope='whole_accepted_cfg_reconciliation',
                                             listing_rows_built=0, native_profile=native)
+        if control:
+            old = {(r['section_index'],r['offset'],r['size']) for r in document['definitions']['spans']}
+            new = {(r['section_index'],r['offset'],r['size']) for r in captured['spans']}
+            artifact._definition_profile.update(scope='native_root_reachability_and_accepted_cfg_reconciliation',
+                control_work={'prior_instructions':len(old),'retained':len(old & new),
+                    'admitted':len(new-old),'retracted':len(old-new),
+                    'prior_facts_count':len(document['definitions']['facts']),
+                    'provenance_edge_reads':native['control_root_provenance_edge_reads'],
+                    'queue_iterations':native.get('queue_iterations'),
+                    'control_discovery_seconds':native['control_discovery_seconds']})
         return artifact, captured, elapsed
     except BaseException:
         artifact.close()
         raise
 
 
-def _construct_artifact(document, original, *, capture, capture_source_selections, reconcile_only):
+def _construct_artifact(document, original, *, capture, capture_source_selections, reconcile_only,
+                        reconcile_control=False):
     opened_at = time.perf_counter()
     authenticated = validate(document, original)
     authenticated_at = time.perf_counter()
@@ -414,9 +427,10 @@ def _construct_artifact(document, original, *, capture, capture_source_selection
             return -1
     if capture_source_selections:
         io.dependencies = save_dependency
-    if capture:
+    io.reconcile_control = int(reconcile_control)
+    if capture or reconcile_control:
         io.capture = save
-    else:
+    if not capture:
         defs = document["definitions"]
         arrays = {
             k: _array(t, defs[k])

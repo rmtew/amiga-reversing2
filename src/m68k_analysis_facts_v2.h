@@ -29,6 +29,7 @@ typedef struct M68kDefinitionIO {
   M68kDefinitionSink capture;
   void *user;
   int (*dependencies)(void *, const struct M68kRoutineDependency *);
+  uint8_t reconcile_control; /* Explicit root change; never ordinary reopen. */
 } M68kDefinitionIO;
 
 
@@ -226,6 +227,7 @@ typedef struct M68kFactsV2Profile {
   double control_discovery_seconds;
   double control_read_proof_seconds;
   uint32_t control_read_proof_passes;
+  uint64_t control_root_provenance_edge_reads;
   uint64_t control_read_pointer_proofs;
   uint64_t control_read_selector_proofs;
 } M68kFactsV2Profile;
@@ -275,13 +277,15 @@ int m68k_facts_v2_definition_plan_alloc(const M68kObject *, const M68kAnalysisPo
   const M68kDefinitionIO *, M68kDiagSink);
 
 
-/* Review-only admission capture; the original IO layout/entry point is stable. */
+/* Review-only admission capture through the shared source-selection interface.
+ * IO consumers and saved subjects bind the exact native backend identity. */
 int m68k_facts_v2_definition_plan_with_selection_sink_alloc(const M68kObject *, const M68kAnalysisPolicy *,
   M68kRenderPlan *, M68kFactsV2Profile *, M68kSourceAnalysisIR *, M68kRenderEvidenceIR *,
   const M68kDefinitionIO *, M68kDefinitionSourceSelectionSink, M68kDiagSink);
 
-/* Recompute source decisions over saved accepted boundaries. Never discovers
- * code or emits listing/source text. Unknown control changes require admission. */
+/* Recompute source decisions over saved accepted boundaries, without listing
+ * text. Explicit reconcile_control additionally replaces root contributions
+ * and admits new direct code using the existing queue; unknown effects refuse. */
 int m68k_facts_v2_reconcile_definition_plan_alloc(const M68kObject *, const M68kAnalysisPolicy *,
   M68kRenderPlan *, M68kFactsV2Profile *, M68kSourceAnalysisIR *, M68kRenderEvidenceIR *,
   const M68kDefinitionIO *, M68kDefinitionSourceSelectionSink, M68kDiagSink);

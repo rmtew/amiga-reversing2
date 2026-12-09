@@ -2346,12 +2346,15 @@ static int append_metadata_entry_point_local(const char *object_start, const cha
   char entry_arg[64];
   char seed_origin[64];
   char source_path[192];
+  char name[64];
   uint8_t provenance = M68K_ANALYSIS_ENTRY_POINT_PROVENANCE_TARGET_METADATA;
   seed_origin[0] = '\0';
   source_path[0] = '\0';
+  name[0] = '\0';
   if (!json_number_field_local(object_start, object_end, "addr", &offset, &has_offset) ||
       !json_number_field_local(object_start, object_end, "hunk", &hunk, &has_hunk) ||
       !json_optional_string_field_local(object_start, object_end, "seed_origin", seed_origin, sizeof(seed_origin)) ||
+      !json_optional_string_field_local(object_start, object_end, "name", name, sizeof(name)) ||
       !json_optional_string_field_local(object_start, object_end, "source_path", source_path, sizeof(source_path)))
     return 0;
   if (!has_offset) return 1;
@@ -2362,7 +2365,10 @@ static int append_metadata_entry_point_local(const char *object_start, const cha
   }
   if (has_hunk) snprintf(entry_arg, sizeof(entry_arg), "%u:%u", (unsigned)hunk, (unsigned)offset);
   else snprintf(entry_arg, sizeof(entry_arg), "%u", (unsigned)offset);
-  return platform_file_analysis_policy_add_entry_point_arg_with_provenance(policy, entry_arg, provenance);
+  if (!platform_file_analysis_policy_add_entry_point_arg_with_provenance(policy, entry_arg, provenance)) return 0;
+  /* A root's optional name is a fallback, not a competing authored label.
+   * Explicit code/data declarations retain their existing precedence. */
+  return !name[0] || policy_add_named_label_local(policy,has_hunk ? hunk : 0U,offset,name);
 }
 
 static const char *json_array_field_local(const char *object_start, const char *object_end, const char *key,
@@ -11964,6 +11970,7 @@ static int json_builder_append_facts_v2_profile(JsonBuilder *builder, const M68k
     "\"control_discovery_seconds\":%.6f,"
     "\"control_read_proof_seconds\":%.6f,"
     "\"control_read_proof_passes\":%u,"
+    "\"control_root_provenance_edge_reads\":%" PRIu64 ","
     "\"control_read_pointer_proofs\":%" PRIu64 ","
     "\"control_read_selector_proofs\":%" PRIu64 ","
     "\"asm_source_hash\":\"%016" PRIx64 "\""
@@ -12131,6 +12138,7 @@ static int json_builder_append_facts_v2_profile(JsonBuilder *builder, const M68k
     profile->control_discovery_seconds,
     profile->control_read_proof_seconds,
     (unsigned)profile->control_read_proof_passes,
+    (uint64_t)profile->control_root_provenance_edge_reads,
     (uint64_t)profile->control_read_pointer_proofs,
     (uint64_t)profile->control_read_selector_proofs,
     (uint64_t)profile->asm_source_hash);
