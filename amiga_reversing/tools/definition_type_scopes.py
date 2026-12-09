@@ -439,7 +439,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments):
     strict={name:groups[name] for name in dependencies(groups)}
     # Header/control policy identities remain strict. Source cells and entry
     # roles are admitted by the exact dependency guard and merge above.
-    changed=cc.ScopedComponentUpdate(current,changes,strict,objects=objects,inventory_ignored={'policy/entry_comments'},reconcile=guard).commit()
+    changed=cc.ScopedComponentUpdate(current,changes,strict,objects=objects,inventory_ignored={'policy/entry_comments','review_notes'},reconcile=guard).commit()
     profile['seconds']=time.perf_counter()-began
     pending.update(outcome='accepted',result_revision=changed.revision,reconciled_components=changed.commit_profile['reconciled_components'],seconds=profile['seconds'])
     changed.intent_details=authored

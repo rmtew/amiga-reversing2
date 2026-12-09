@@ -60,6 +60,9 @@ def admit(directory, *, project_root):
             load_address=source.load_address, entry_address=source.entrypoint,
             capture_source_definitions=True)
         artifact.close()
+        from .manual_actions import load_manual_projection
+        from .restoration_current_notes import migrate
+        document=migrate(document,load_manual_projection(directory,binary_source=source))
         current = store.import_current(document, source.path, expected_parent=None, capture_type_inputs=True)
         return {'admission_seconds': elapsed, 'revision': current.revision,
                 'one_time_history_read': True, 'review_only': True}
@@ -271,6 +274,9 @@ def _interpret(current, target_id, body):
     )
     _require(current, body.get('expected_revision'))
     from amiga_reversing.disasm import restoration_current_semantics as semantics
+    from amiga_reversing.disasm import restoration_current_notes as notes
+    if body.get('command_id') in notes.COMMANDS:
+        return notes.interpret(current,target_id,body)
     if body.get('command_id') in semantics.COMMANDS or body.get('command_id') in SCOPED_OWNERS or body.get('command_id') in SCOPED_SEEDS:
         return _semantic_interpret(current, target_id, body)
     if body.get('command_id') == 'label.rename':
@@ -377,6 +383,9 @@ def _semantic_batch(current, target_id, body, *, single=False):
 def _rollback(current, body):
     _require(current, body.get('expected_revision'))
     token = body.get('action_id', '')
+    if token.startswith('definition-note:') and not body.get('redo',False):
+        from .restoration_current_notes import undo
+        return undo(current,token)
     if token.startswith(('definition-semantic:', 'definition-semantic-with-comments:')) and not body.get('redo', False):
         from amiga_reversing.disasm import restoration_current_semantics as semantics
         try:
@@ -532,7 +541,8 @@ def _commands(actions, context):
     from amiga_reversing.disasm.restoration_current_semantics import COMMANDS
     result = []
     for action in actions:
-        supported = action['action_id'] in {'comment.edit', 'target.source_export', 'label.rename'} | COMMANDS | SCOPED_OWNERS.keys() | SCOPED_SEEDS
+        from .restoration_current_notes import COMMANDS as NOTE_COMMANDS
+        supported = action['action_id'] in {'comment.edit', 'target.source_export', 'label.rename'} | COMMANDS | SCOPED_OWNERS.keys() | SCOPED_SEEDS | NOTE_COMMANDS
         if action['action_id'] in SCOPED_SEEDS:
             locators=([context.get('locator',{})] if context.get('kind')=='row' else context.get('locators',[]))
             supported=supported and any(r.get('kind')=='data' for r in locators)
@@ -560,10 +570,13 @@ def _inspect(current, target_id, body):
     row, locator, instructions = _row(current, target_id, body)
     context = {'kind': 'row', 'locator': locator}
     commands = _commands(_row_actions(row), context)
+    from .restoration_current_notes import query
+    observed=[n for n in query(current)['items'] if n['addr']==row['start_offset'] or
+              n['target_kind']=='range' and n['addr']<=row['start_offset']<n.get('end',n['addr'])]
     return {**_revision(current), 'locator': locator,
             'instructions': {'items': instructions},
             'commands': {'context': {'kind': 'row', 'locator': locator}, 'commands': commands},
-            'source_definition_row': row,
+            'source_definition_row': row,'review_notes':observed,
             'unknowns': ['Only accepted source definitions are loaded; native full diagnostics remain optional.']}
 
 
@@ -1045,6 +1058,9 @@ def execute(directory, target_id, body, *, project_root):
         before=open_current(directory,project_root=project_root,revision=body['base_revision'])
         after=open_current(directory,project_root=project_root,revision=body['revision'])
         return compare(before,after)
+    if operation == 'query' and body.get('kind') == 'review_notes':
+        from .restoration_current_notes import query
+        return query(current,body)
     if operation == 'query' and body.get('kind') == 'definitions':
         return _definitions(current,body)
     if operation == 'query' and body.get('kind') == 'references':

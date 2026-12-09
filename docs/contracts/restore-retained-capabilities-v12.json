@@ -1319,7 +1319,8 @@
         "fresh_reopen",
         "selective_inverse",
         "conflicting_inverse_refused",
-        "disk_owner_scope"
+        "disk_owner_scope",
+        "semantic_note_overlap"
       ]
     }
   ]

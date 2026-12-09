@@ -93,6 +93,11 @@ def admit(directory, body, *, project_root, fault=None):
                 source_revision=legacy.revision,load_address=source.load_address,
                 entry_address=member['context']['entrypoint'],capture_source_definitions=True)
             artifact.close()
+            from .manual_actions import load_manual_projection
+            from .restoration_current_notes import migrate
+            if member['analysis'] is not None and member['analysis'].get('state'):
+                with state_context(legacy,name):
+                    document=migrate(document,load_manual_projection(directory,binary_source=source))
             document=dc.seal({**document,'disk_owner_binding':{'input_revision':plan['revision'],'owner':name}})
             if member['kind']=='data' and document['definitions']['spans']:
                 raise ValueError('data-only owner acquired executable instructions')
@@ -363,6 +368,9 @@ def execute(directory,target_id,body,*,project_root):
     elif operation=='interpret_batch':result=normal._semantic_batch(current,scoped,selected)
     elif operation=='rollback':result=normal._rollback(current,selected)
     elif operation=='review':result=_review(project,current,owner,selected,target_id)
+    elif operation=='query' and body.get('kind')=='review_notes':
+        from .restoration_current_notes import query
+        result=query(current,{k:v for k,v in selected.items() if k not in {'member_id','media_paths','input_mode','member_paths'}})
     elif operation=='query' and body.get('kind')=='definitions':
         result=normal._definitions(current,{k:v for k,v in selected.items() if k not in {'member_id','media_paths','input_mode','member_paths'}})
     elif operation=='query' and body.get('kind')=='memory_regions':

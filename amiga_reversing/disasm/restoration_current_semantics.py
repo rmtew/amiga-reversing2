@@ -24,7 +24,7 @@ TYPE_COMMANDS = frozenset({
     'target.custom_struct_field.add', 'target.custom_struct_field.rename',
     'target.custom_struct_field.remove', 'target.custom_struct_field.edit',
 })
-LEXICAL = frozenset({'policy/entry_comments'})
+LEXICAL = frozenset({'policy/entry_comments','review_notes'})
 COMMANDS = TYPE_COMMANDS | owners.COMMANDS | definitions.COMMANDS
 
 
@@ -236,7 +236,7 @@ def _save(current, directory, source, intents, comments, pending):
         removed = {'record_projection_inputs'} & current.manifest['groups'].keys()
         if owners.GROUP not in candidate and owners.GROUP in current.manifest['groups']:
             removed.add(owners.GROUP)
-        prepared = current.prepare_update(candidate, ignore_groups=() if comments else LEXICAL, remove_groups=removed)
+        prepared = current.prepare_update(candidate, ignore_groups={'review_notes'} if comments else LEXICAL, remove_groups=removed)
         try:
             changed = prepared.commit()
         except DefinitionDependencyConflict:
@@ -271,7 +271,7 @@ def undo(current, before, after, *, restore_comments=False, directory=None, sour
     saved = current.store.open_current(current.original, revision=after)
     prior = current.store.open_current(current.original, revision=before)
     keys = current.manifest['groups'].keys() | saved.manifest['groups'].keys()
-    ignored = () if restore_comments else LEXICAL
+    ignored = {'review_notes'} if restore_comments else LEXICAL
     if (current.manifest['header'] != saved.manifest['header'] or
             prior.manifest['header'] != saved.manifest['header']):
         raise ValueError('dependency_conflict: semantic inverse owner/input/backend binding changed')

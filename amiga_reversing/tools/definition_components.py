@@ -207,6 +207,14 @@ def _ordered_group(path, value, put):
 
 
 def _group_layout(path, value, put):
+    if path == ['review_notes']:
+        chunks={}
+        for row in value:
+            key=row['note_id']
+            if key in chunks:raise ValueError('duplicate current review note')
+            chunks[key]={**put([row]),'count':1,'start':row['addr'],'end':row.get('end',row['addr'])}
+        return {'path':path,'kind':'ordered-list','scope_keys':'note_id','order':sorted(chunks),'chunks':chunks,'count':len(chunks)}
+
     if path == ['policy','entry_register_seeds'] and isinstance(value,list) and all(
             type(r.get('entry_offset')) is int for r in value) and len({(r['entry_offset'],r['register']) for r in value})==len(value):
         order=[];chunks={}
@@ -383,6 +391,7 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
                 "source_routine_inputs",
                 "source_expression_ownership",
                 "source_policy_inputs",
+                "review_notes",
                 "source_dependencies",
                 "source_type_inputs",
                 "source_routine_boundaries",
@@ -394,6 +403,8 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
                 groups[name + "/" + field] = _group(store.root, [name, field], value)
         for name in ("source_selections", "source_presentation"):
             groups[name] = _group(store.root, [name], document[name])
+        if 'review_notes' in document:
+            groups['review_notes']=_group(store.root,['review_notes'],document['review_notes'])
         if capture_type_inputs or 'source_scope_epoch' in document:
             epoch=document.get('source_scope_epoch',{'schema':'accepted-routine-scope-epoch-v1',
                 'admitted_entry_inputs':dc.sha(dc.canonical(document['policy'].get('entry_register_seeds',[])))})
@@ -681,7 +692,7 @@ class CurrentDefinitions:
         raw = self._fresh_export_subject(original)
         document = dict(self.manifest["header"])
         for group in self.manifest["groups"].values():
-            if group["path"][0] in {"source_type_inputs",'source_routine_boundaries','source_dependencies','source_scope_epoch'} or group["path"] in (["record_projection_inputs"], ["source_policy_inputs"]):
+            if group["path"][0] in {"source_type_inputs",'source_routine_boundaries','source_dependencies','source_scope_epoch'} or group["path"] in (["record_projection_inputs"], ["source_policy_inputs"], ["review_notes"]):
                 # Analysis/edit observations are not emitter inputs. Still
                 # authenticate their bytes; do not parse them for export.
                 for row in ([group['object']] if group['kind']=='value' else group['chunks'].values()):
@@ -858,6 +869,44 @@ class CurrentDefinitions:
             self, self.original, start=start, end=end, struct_name=struct_name
         )
 
+    def update_review_note(self,note_id,expected,replacement,*,objects):
+        """Compare one current note, preserving unrelated live state atomically."""
+        from amiga_reversing.disasm import restoration_current_notes as notes
+        with self.store._lock(exclusive=True):
+            head=self.store._head_unlocked()
+            live=CurrentDefinitions.open(self.store,self.original,revision=head)
+            if live.manifest['header']!=self.manifest['header']:
+                raise ValueError('note owner/input binding changed')
+            # A source change during preflight cannot silently re-anchor a note.
+            if any(live.manifest['groups'].get(k)!=self.manifest['groups'].get(k)
+                   for k in ('source_selections','source_globals/labels')):
+                raise ValueError('stale note source scope; refresh and retry')
+            group=live.manifest['groups'].get(notes.GROUP)
+            if group is not None and (group['kind']!='ordered-list' or group.get('scope_keys')!='note_id'):
+                raise ValueError('incompatible current note component')
+            descriptor=group['chunks'].get(note_id) if group else None
+            values=live._chunk(notes.GROUP,descriptor) if descriptor else []
+            if len(values)>1 or (values[0] if values else None)!=expected:
+                raise ValueError('conflicting_undo_or_note_write: preserve current note and refresh')
+            if replacement is not None and replacement.get('binding')!=notes.binding(live):
+                raise ValueError('review-note owner/input mismatch')
+            chunks=dict(group['chunks']) if group else {}
+            if replacement is None:chunks.pop(note_id,None)
+            else:
+                chunks[note_id]={**_put(self.store.root,[replacement]),'count':1,
+                    'start':replacement['addr'],'end':replacement.get('end',replacement['addr'])}
+            groups=dict(live.manifest['groups'])
+            if chunks:groups[notes.GROUP]={'path':[notes.GROUP],'kind':'ordered-list','scope_keys':'note_id',
+                'order':sorted(chunks),'chunks':chunks,'count':len(chunks)}
+            else:groups.pop(notes.GROUP,None)
+            authenticated=objects.authenticate(self.store.root)
+            manifest=_publish(self.store,{**live.manifest,'groups':groups})
+        result=live._successor(manifest)
+        result.commit_profile={'semantic_analysis_runs':0,'whole_document_materialized':False,
+            'changed_note_components':1,'authenticated_component_bytes':authenticated,
+            'effective_parent_revision':live.revision}
+        return result
+
     def replace_comment(self, *, offset, text, expected_revision, fault=None):
         """Durable lexical commit: one small object + complete atomic manifest."""
         if expected_revision != self.revision:
@@ -999,7 +1048,7 @@ class CurrentDefinitions:
         groups may move concurrently; publication rechecks everything else.
         This consumes accepted decisions, never an analyser cache or a journal.
         """
-        if (set(ignore_groups) - {'policy/entry_comments', 'record_projection_inputs'} or
+        if (set(ignore_groups) - {'policy/entry_comments', 'record_projection_inputs', 'review_notes'} or
                 set(remove_groups) - {'record_projection_inputs', 'source_policy_inputs'}):
             raise ValueError('semantic dependencies cannot be ignored or removed')
         dc.validate(document, self.original)
