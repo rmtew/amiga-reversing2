@@ -30,6 +30,18 @@ unreachable at runtime. Calls, stores, address-register changes, indexed or
 pointer/nested inputs and escaping consumers retain the wider path. Old
 checkpoints without the required boundaries also fall back explicitly.
 
+Named type cells carry a reproducible reference summary from their actual
+schema fields (nested/pointer/inheritance/tag-root relationships). The bounded
+field proof checks positive routine type inputs and the presence or absence of
+incoming type relationships, rather than every unrelated type's content hash.
+Changing a disjoint scalar field preserves the admitted proof; a new incoming
+relationship, changed actual routine input, source cell or owned type still
+invalidates it. Referenced types retain wider analysis. Ordinary writers derive
+the summaries; selected-cell reads and complete export check them against the
+current definitions. Missing older summaries require wider analysis, never an
+assumed absence. No proof refresh, additional resolver or native cache is used.
+Root/index traversal remains visible, separately from bounded native work.
+
 A bounded field edit and its exact-row note share one atomic save. The writer
 checks current type inputs, consumer membership (including formerly absent
 lookups), source cells, control/alias policy and admitted proof identities.

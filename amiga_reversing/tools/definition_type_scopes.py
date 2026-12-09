@@ -10,6 +10,7 @@ import copy
 from amiga_reversing.tools import definition_checkpoint as dc
 from amiga_reversing.tools import definition_routine_inputs as routines
 from amiga_reversing.tools.definition_revisions import _pin_decoder
+from amiga_reversing.disasm.target_metadata import custom_type_references
 
 SCHEMA = 'accepted-scalar-type-inputs-v1'
 PREFIX = 'source_type_inputs/'
@@ -58,6 +59,7 @@ def nominal_inputs(seeds,start):
 def capture(document,raw):
     """Admission only: prove closed readers and negative type/input lookups."""
     types=document['policy'].get('custom_structs',[])
+    references={row['name']:custom_type_references(row) for row in types}
     records={t['name']:{'schema':SCHEMA,'name':t['name'],'closed':False,'roots':[],
              'reason':'no qualified nominal routine boundary'} for t in types}
     if any(document.get(k) for k in ('source_record_views','source_routine_inputs','source_expression_ownership')):
@@ -101,21 +103,32 @@ def capture(document,raw):
         physical=any(r.get('struct_name')==name for r in document['policy'].get('seeded_entities',[])) or any(
             (e.get('type_binding') or {}).get('bound_type_id')==name
             for layout in document['policy'].get('data_block_layouts',[]) for e in layout.get('elements',[]))
-        incoming=[t['name'] for t in types if t['name']!=name and any(
-            field.get('struct')==name or field.get('pointer_struct')==name for field in t.get('fields',[]))]
-        record.update(binding=binding,lookup_consumers=sorted({r['consumer'] for r in uses}),incoming_types=incoming,eligible=covered and not physical and not incoming)
-        if record['roots'] and covered and not physical and not incoming:
+        incoming=[other for other,targets in references.items() if other!=name and name in targets]
+        own_references=bool(references[name])
+        record.update(binding=binding,lookup_consumers=sorted({r['consumer'] for r in uses}),incoming_types=incoming,eligible=covered and not physical and not incoming and not own_references)
+        if record['roots'] and covered and not physical and not incoming and not own_references:
             record.update(closed=True,reason='complete nominal scalar lookup coverage; native closed read-only owners')
         elif not covered:record['reason']='native type lookups escape the closed nominal owners'
-        elif physical or incoming:record['reason']='physical/nested owner needs wider reconciliation'
+        elif physical or incoming or own_references:record['reason']='physical/referenced type owner needs wider reconciliation'
     records['__routines__']=boundaries
     return records
 
 
-def other_components_identity(groups,name):
+def incoming_type_dependencies(groups,name):
+    """Positive/absent reverse type-name lookups, not unrelated leaf content.
+
+    Atomic type writers derive this small summary from each current cell. Full
+    source export verifies it against the already-read declaration rows. Older
+    or incomplete summaries require wider analysis, never an assumed absence.
+    """
     group=groups.get('policy/custom_structs',{})
     if group.get('scope_keys')!='name':raise WiderAnalysisRequired('named type components need admission')
-    return dc.sha(dc.canonical({key:value for key,value in group['chunks'].items() if key!=name}))
+    for descriptor in group['chunks'].values():
+        references=descriptor.get('references')
+        if (not isinstance(references,list) or any(not isinstance(value,str) or not value for value in references)
+                or references!=sorted(set(references))):
+            raise WiderAnalysisRequired('type reference lookup index needs admission')
+    return sorted(key for key,descriptor in group['chunks'].items() if key!=name and name in descriptor['references'])
 
 
 def named_type(current,name):
@@ -125,6 +138,8 @@ def named_type(current,name):
     descriptor=group['chunks'][name];rows=current._chunk('policy/custom_structs',descriptor)
     if len(rows)!=1 or rows[0][0]!=descriptor['ordinal'] or rows[0][1]['name']!=name:
         raise ValueError('type component identity differs')
+    if 'references' in descriptor and descriptor['references']!=custom_type_references(rows[0][1]):
+        raise ValueError('type reference index differs from its current declaration')
     return rows[0][1]
 
 
@@ -237,7 +252,7 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
     strict=dependencies(base.manifest['groups'])
     type_group=base.manifest['groups']['policy/custom_structs']
     expected_types={name:type_group['chunks'][name] for name in type_names}
-    contexts={name:other_components_identity(base.manifest['groups'],name) for name in field_names}
+    contexts={name:incoming_type_dependencies(base.manifest['groups'],name) for name in field_names}
     expected_seeds={(r['start'],r['end']):seed_rows(base,r['start'],r['end']) for r in roots}
     expected_units={(r['start'],r['end']):[(key,desc) for key,desc in base.manifest['groups']['source_selections']['chunks'].items()
                     if r['start']<=desc['start']<r['end']] for r in roots}
@@ -255,7 +270,7 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
         if dependencies(live.manifest['groups'])!=strict:changed.append('routine control/input epoch')
         actual=live.manifest['groups']['policy/custom_structs'].get('chunks',{})
         if any(actual.get(name)!=value for name,value in expected_types.items()):changed.append('routine type inputs')
-        if any(other_components_identity(live.manifest['groups'],name)!=value for name,value in contexts.items()):changed.append('incoming type context')
+        if any(incoming_type_dependencies(live.manifest['groups'],name)!=value for name,value in contexts.items()):changed.append('incoming type context')
         if any(type_entries(live,name)!=value for name,value in memberships.items()):changed.append('type consumer membership')
         for (start,end),rows in expected_seeds.items():
             if seed_rows(live,start,end)!=rows:changed.append('policy/entry_register_seeds: routine entry roles')
@@ -320,7 +335,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments):
             record=current._borrow_value(key)
             if not record.get('eligible',record.get('closed')) or record.get('dependencies')!=dependencies(groups):
                 raise WiderAnalysisRequired('type owner dependencies changed or are not closed')
-            if record.get('other_type_components_identity')!=other_components_identity(groups,name):
+            if record.get('incoming_type_dependencies')!=incoming_type_dependencies(groups,name):
                 raise WiderAnalysisRequired('incoming type context changed')
             starts=type_entries(current,name)
             if not starts:raise WiderAnalysisRequired('type has no closed current consumers')
@@ -356,6 +371,8 @@ def _save(current,directory,source,intents,*,pending,objects,comments):
             delta,details=definitions.reduce(directory,policy,command,parameters,source=source,identity='current_definition:'+current.revision,spans=spans,size=len(current.raw))
             policy.update(json.loads(dc.canonical(delta)));authored.append(details)
     new=policy['custom_structs']
+    if any(custom_type_references(row) for row in old+new):
+        raise WiderAnalysisRequired('referenced type inputs need wider reconciliation')
     _check_type_scope({'custom_structs':old} if fields else {'custom_structs':[]},{'custom_structs':new})
     after_roles=baseline_roles if fields else {start:nominal_inputs(policy['entry_register_seeds'],start) for start in roots}
     guard=_dependency_guard(current,list(roots.values()),type_names,field_names,comments)
@@ -377,7 +394,8 @@ def _save(current,directory,source,intents,*,pending,objects,comments):
         for row in new:
             if row['name'] not in field_names:continue
             desc=table['chunks'][row['name']]
-            changed_types['chunks'][row['name']]={**desc,**cc._put(current.store.root,[[desc['ordinal'],row]])}
+            changed_types['chunks'][row['name']]={**desc,**cc._put(current.store.root,[[desc['ordinal'],row]]),
+                'references':custom_type_references(row)}
         changes['policy/custom_structs']=changed_types
         changes['source_globals/declarations']=_replace_layouts(current,old_declarations,new_declarations,work)
     else:

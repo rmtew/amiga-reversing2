@@ -223,7 +223,8 @@ def _group_layout(path, value, put):
         chunks={}
         for ordinal,row in enumerate(value):
             if row['name'] in chunks:raise ValueError('ambiguous named type owner')
-            chunks[row['name']]={**put([[ordinal,row]]),'ordinal':ordinal}
+            from amiga_reversing.disasm.target_metadata import custom_type_references
+            chunks[row['name']]={**put([[ordinal,row]]),'ordinal':ordinal,'references':custom_type_references(row)}
         return {'path':path,'kind':'paged-list','scope_keys':'name','count':len(value),'chunks':chunks}
     if path in (["source_globals", "declarations"], ["source_globals", "expressions"], ['source_dependencies','rows']) and isinstance(value, list):
         return _ordered_group(path, value, put)
@@ -459,7 +460,7 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
                 raise ValueError("source-type input binding changed")
             if capture_type_inputs:
                 record["dependencies"] = scope_dependencies
-                record['other_type_components_identity'] = type_scopes.other_components_identity(groups,name)
+                record['incoming_type_dependencies'] = type_scopes.incoming_type_dependencies(groups,name)
             elif record.get("dependencies") != scope_dependencies:
                 raise ValueError("stale source-type input dependencies")
             groups[type_scopes.PREFIX+name] = _group(store.root, ["source_type_inputs", name], record)
@@ -714,6 +715,10 @@ class CurrentDefinitions:
                 value = [r[1] for r in rows]
             else:
                 raise ValueError("unknown component representation")
+            if group['path']==['policy','custom_structs'] and group.get('scope_keys')=='name' and any(
+                    'references' in descriptor for descriptor in group['chunks'].values()):
+                if group!=_group_identity(group['path'],value):
+                    raise ValueError('type reference index differs from current definitions')
             target = document
             for part in group["path"][:-1]:
                 target = target.setdefault(part, {})

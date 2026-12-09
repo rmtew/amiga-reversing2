@@ -2330,6 +2330,19 @@ def _function_summary_location_payload(location: object) -> dict[str, object]:
     return {"kind": kind, "registers": list(registers), "width": width}
 
 
+def custom_type_references(record):
+    """Exact type-name relationships from the current declaration schema.
+
+    Names/prose and equal numeric values do not imply a type relationship.
+    This projection is reproducible from a declaration, not another resolver.
+    """
+    def get(row, key, default=None):
+        return row.get(key, default) if isinstance(row, Mapping) else getattr(row,key,default)
+    names={get(record,key) for key in ('base_struct','tag_root_struct')}
+    names.update(get(field,key) for field in get(record,'fields',()) for key in ('struct','pointer_struct'))
+    return sorted(name for name in names if name)
+
+
 def rename_custom_type_identities(metadata: TargetMetadata, names: Mapping[str, str], *, definitions=True) -> TargetMetadata:
     """Move exact schema references with a custom type's current identity.
 
