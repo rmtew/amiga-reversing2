@@ -1,0 +1,527 @@
+{
+  "assertions_or_budgets_weakened": false,
+  "baseline": {
+    "command": "PYTHONPATH=. python -m pytest tests/test_definition_type_scopes.py -k normal_disjoint -q",
+    "corrected_red_reference": "ef0fe9a5",
+    "corrected_red_seconds": 10.94,
+    "failed": 2,
+    "fixture_corrections": [
+      "The sequential second save deliberately uses a fresh server process, so its native work cannot be counted by a local monkeypatch. Both actual job work reports are now required; local gate counts remain exact per process.",
+      "The same-routine positive-input fixture initially appended to a tuple returned by the metadata codec. JSON-normalized it before constructing the second type; no implementation credit for that setup error."
+    ],
+    "passed_actual_dependency_control": 1,
+    "reasons": [
+      "Sequential second disjoint field save falls back to whole-owner reconciliation.",
+      "Gated independent first job refuses after the unrelated field save: incoming type context."
+    ],
+    "receipt": "docs/validation/restore-disjoint-fields-red.json",
+    "red_preserved": "After the counter correction, reran the same normal scenarios against the detached pinned reference. The two genuine failures remain and the dependency control passes. Candidate additionally checks unchanged proof identities.",
+    "test_only_commit": "6752ccf1"
+  },
+  "changes": [
+    "Current type cells carry a deterministic relationship summary from schema struct/pointer/inheritance/tag-root fields.",
+    "Replace all-other-type content hashes with positive routine input identities and explicit incoming type-name lookup presence/absence. Actual source/routine/control/membership guards remain.",
+    "Existing atomic type writers derive summaries from actual current definitions. Selected type reads and complete source export verify summary/cell equality; older/missing summaries visibly fall back.",
+    "No extra resolver, journal, native cache, baseline refresh or source text rewrite. The original native bounded solver and writer still compute/publish source changes."
+  ],
+  "contract": "docs/contracts/restore-workflow-v9.json",
+  "contract_sha256": "c091916971e759ea0ebe1f040f9016fd75bab2cf0baf2a4fb225252ec2c98f1b",
+  "full_v9": {
+    "checklist": {
+      "not_yet_proven": 74,
+      "out_of_scope": 30,
+      "proven_on_replacement": 44,
+      "retired": 0
+    },
+    "compatibility_status": "pass",
+    "compatibility_tests": 150,
+    "correctness_failed": 11,
+    "correctness_passed": 24,
+    "failed_cases": [
+      {
+        "id": "retained_layout_metadata",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.data_block.layout.describe"
+      },
+      {
+        "id": "retained_element_reference",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.data_block.element.interpret_ref"
+      },
+      {
+        "id": "retained_execution_views",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.execution_view.add"
+      },
+      {
+        "id": "retained_observation_views",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.runtime_observation_view.add"
+      },
+      {
+        "id": "retained_runtime_ranges",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.runtime_data_range.add"
+      },
+      {
+        "id": "retained_memory_regions",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.memory_region.add"
+      },
+      {
+        "id": "retained_hardware_inputs",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.code.hardware_indexed_input.add"
+      },
+      {
+        "id": "retained_source_assets",
+        "reason": "AssertionError: verification did not certify the actual frozen exported source/asset tree"
+      },
+      {
+        "id": "retained_output_policy",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.source_output.configure"
+      },
+      {
+        "id": "retained_scoped_routes",
+        "reason": "AssertionError: no enabled row route to the shared element reducer"
+      },
+      {
+        "id": "retained_member_input",
+        "reason": "OperationRefusal: removed top-level synthetic media unavailable; retained member-only input is still unqualified."
+      }
+    ],
+    "inputs_stable": true,
+    "latency_misses": [
+      "rename",
+      "comments",
+      "durable_undo_reopen",
+      "disk_work_scale",
+      "live_working_session"
+    ],
+    "latency_status": "fail",
+    "native_backend_identity_stable": true,
+    "new_red_cases": [],
+    "receipt_sha256": "6e7cd2aa51d523597c59e7c72f1781aa6b6be5c8f8d3ed79405ee0b6fc94599e",
+    "release_qualified": false,
+    "revision": "8bbca0e1f62f1c339ffd379ecabe27d158676c42",
+    "status": "fail"
+  },
+  "implementation_commit": "8bbca0e1f62f1c339ffd379ecabe27d158676c42",
+  "limits": [
+    "Review draft only: no real F.O.F.T. pilot, main/default/production or target changes.",
+    "Independence proved for separate closed type/routine owners. Shared routine/type inputs remain positive dependencies and may refuse; no instruction-granularity or unknown alias/call closure claim.",
+    "Referenced, inherited, pointer or physical-owner source types retain wider analysis; missing old summaries require wider work, not silent proof refresh.",
+    "Manifest/index traversal and source export still cost their explicit size. Fixed native touched work is not a claim of zero metadata I/O or real-Main latency qualification.",
+    "Full suite correctness and latency still have red gates; no replacement or retirement qualification."
+  ],
+  "native_backend_sha256": "93d3b1e05a74467364769c0db05cc3eadd63eec0256ad4f0bb8c7d6f6ae5bfb6",
+  "native_backend_unchanged": true,
+  "next_exact_step": "Continue retained layout metadata (describe/elements.rename) through the existing owner reducer and exact boundaries, preserving independent assertions; use frozen retained_layout_metadata and full source/reopen/inverse controls.",
+  "normal_command": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --compatibility --receipt /tmp/restore-v9.json",
+  "normal_results": {
+    "disk_data_owner": {
+      "correctness": "pass",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 5.0,
+          "name": "data_owner_semantic_save",
+          "operation": "interpret_batch",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.5929795030024252
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "total_seconds": 8.086233904999972
+    },
+    "disk_work_scale": {
+      "correctness": "pass",
+      "latency": "fail",
+      "metrics": [
+        {
+          "budget": 0.25,
+          "evidence": "foreground_max_seconds",
+          "name": "scaled_foreground_max",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.18911355300224386
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5.0,
+          "evidence": "durable_max_seconds",
+          "name": "scaled_durable_max",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.41641312999854563
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5.0,
+          "evidence": "export_max_seconds",
+          "name": "scaled_export_max",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            6.9565152439972735
+          ],
+          "status": "over_budget"
+        },
+        {
+          "budget": 3.0,
+          "evidence": "cold_reopen_max_seconds",
+          "name": "scaled_cold_reopen_max",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.25401253599557094
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 0.25,
+          "evidence": "browse_max_seconds",
+          "name": "scaled_browse_max",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.31533443400257966
+          ],
+          "status": "over_budget"
+        }
+      ],
+      "total_seconds": 83.13825816699682
+    },
+    "live_working_session": {
+      "correctness": "pass",
+      "evidence": {
+        "completed_save_max_seconds": 0.4396433350048028,
+        "diff_max_seconds": 0.3526154320061323,
+        "failures": [],
+        "foreground_max_seconds": 0.22929535300499992,
+        "frozen_rebuild_count": 1,
+        "timing_limit": "A missing completion is not a zero-valued success; correctness remains red."
+      },
+      "latency": "fail",
+      "metrics": [
+        {
+          "budget": 0.25,
+          "evidence": "foreground_max_seconds",
+          "name": "foreground_browse",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.22929535300499992
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5,
+          "evidence": "completed_save_max_seconds",
+          "name": "completed_save_excluding_controlled_gate",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.4396433350048028
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 0.25,
+          "evidence": "diff_max_seconds",
+          "name": "scoped_diff",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.3526154320061323
+          ],
+          "status": "over_budget"
+        }
+      ],
+      "samples": [
+        {
+          "background_outcome": "accepted",
+          "discarded_work": 0,
+          "failures": [],
+          "foreground_completed_before_release": true,
+          "mode": "raw",
+          "native_jobs": 2,
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 0,
+          "unrelated_types": 0
+        },
+        {
+          "background_outcome": "accepted",
+          "discarded_work": 0,
+          "failures": [],
+          "foreground_completed_before_release": true,
+          "mode": "raw",
+          "native_jobs": 2,
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 64,
+          "unrelated_owners": 0,
+          "unrelated_types": 0
+        },
+        {
+          "background_outcome": "accepted",
+          "discarded_work": 0,
+          "failures": [],
+          "foreground_completed_before_release": true,
+          "mode": "raw",
+          "native_jobs": 2,
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 0,
+          "unrelated_types": 16
+        },
+        {
+          "background_outcome": "accepted",
+          "discarded_work": 0,
+          "failures": [],
+          "foreground_completed_before_release": true,
+          "mode": "disk",
+          "native_jobs": 2,
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 0,
+          "unrelated_types": 0
+        },
+        {
+          "background_outcome": "accepted",
+          "discarded_work": 0,
+          "failures": [],
+          "foreground_completed_before_release": true,
+          "mode": "disk",
+          "native_jobs": 2,
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 8,
+          "unrelated_types": 0
+        },
+        {
+          "background_outcome": "conflict",
+          "discarded_work": 1,
+          "failures": [],
+          "foreground_completed_before_release": true,
+          "mode": "raw",
+          "native_jobs": 2,
+          "overlapping_control": true,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 0,
+          "unrelated_types": 0
+        }
+      ],
+      "total_seconds": 34.41860901899781
+    },
+    "ordinary_work_scale": {
+      "correctness": "pass",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 0.25,
+          "evidence": "foreground_max_seconds",
+          "name": "scaled_foreground_max",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.20934829900215846
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5.0,
+          "evidence": "durable_max_seconds",
+          "name": "scaled_durable_max",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.4744411779975053
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5.0,
+          "evidence": "export_max_seconds",
+          "name": "scaled_export_max",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.3424520459957421
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 3.0,
+          "evidence": "cold_reopen_max_seconds",
+          "name": "scaled_cold_reopen_max",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.23931069699756335
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 0.25,
+          "evidence": "browse_max_seconds",
+          "name": "scaled_browse_max",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.2311578470034874
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "total_seconds": 28.235190166000393
+    },
+    "retained_equates": {
+      "correctness": "pass",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.equate.add",
+            "target.equate.edit",
+            "target.equate.represent",
+            "target.equate.rename",
+            "target.equate.remove"
+          ],
+          "minimum_samples": 1,
+          "name": "durable_definition_save",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.47946044099808205,
+            0.31584774300426943,
+            0.3297102319993428,
+            0.3217961939953966,
+            0.31490629100153456
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "total_seconds": 19.706943934004812
+    },
+    "retained_rsset": {
+      "correctness": "pass",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.rsset_region.add",
+            "target.rsset_region.edit",
+            "target.rsset_region.rename",
+            "target.rsset_region.remove"
+          ],
+          "minimum_samples": 1,
+          "name": "durable_definition_save",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.3206491349992575,
+            0.43022790400573285,
+            0.48087108400068246,
+            0.4700300300028175
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "total_seconds": 15.53494688099454
+    },
+    "types_create_change_remove": {
+      "correctness": "pass",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.custom_struct.add",
+            "target.custom_struct.remove"
+          ],
+          "minimum_samples": 2,
+          "name": "type_saves",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.5440683699998772,
+            0.41997160499886377
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5,
+          "minimum_samples": 1,
+          "name": "atomic_type_and_comment",
+          "operation": "interpret_batch",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.5706157570020878
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.custom_struct.edit"
+          ],
+          "minimum_samples": 1,
+          "name": "retained_type_edit_save",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.30287080900598085
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.custom_struct_field.edit"
+          ],
+          "minimum_samples": 1,
+          "name": "retained_field_edit_save",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.2943483019989799
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "total_seconds": 23.797566307002853
+    }
+  },
+  "post_declaration_control": {
+    "authored_representation_count": 0,
+    "numeric_operand_became_symbolic": false,
+    "result": "passed; equal numeric value did not create a symbolic operand or representation.",
+    "route": "Normal CLI with move.l #1,d0, then target.equate.add unused_one=1; actual exported operand and current authored references checked."
+  },
+  "review_base": "0375efba",
+  "safety": {
+    "actual_input_negative": "Foreground replacement of the pending routine register input explicitly conflicts; accepted replacement source survives.",
+    "command": "PYTHONPATH=. python -m pytest tests/test_definition_type_scopes.py tests/test_definition_type_kernel.py tests/test_definition_components.py tests/test_definition_mixed_batches.py tests/test_current_data_rows.py tests/test_current_declarations.py tests/test_current_disk_definitions.py tests/test_definition_type_identity.py -q",
+    "concurrent": "Deterministically gate first real native field propagation. Independent second field saves; original first result composes without rerun or discard, both exact operands survive.",
+    "followup_file": "tests/test_definition_type_scopes.py",
+    "integrity_negatives": [
+      "Mismatched summary/cell fails selected type lookup and full source export.",
+      "Missing summary is wider-analysis required, not an invented absence."
+    ],
+    "new_edge_negative": "Ordinarily add a Wrapper inheriting Pair. The new incoming edge invalidates the old no-incoming proof and forces the existing wider native solver; clean source agrees.",
+    "passed": 83,
+    "positive_type_negative": "Both types actually read in the same routine: changing the Other input type causes routine type/source dependency conflict, preserving the accepted edit.",
+    "seconds": 92.12,
+    "sequential": "Separate closed type/routine field edits both remain bounded, second after fresh-server reopen; unchanged admitted proof descriptors, two instructions/four solver visits per save, no discard/retry, clean full source/reopen agreement."
+  },
+  "schema": "restore-type-reference-dependencies-v1",
+  "source_files_sha256": {
+    "amiga_reversing/disasm/target_metadata.py": "62579c01532979ccd21fc8e018f71e492082ef82674c40a2f4c0c9921c8a7cf2",
+    "amiga_reversing/tools/definition_components.py": "38ab3f340d9fe72f9407b8e05aa584857351bd7a840a54a73c371ba148473c2a",
+    "amiga_reversing/tools/definition_type_scopes.py": "a0bcfd8fafa06910ca1f1f8790f8b511bdb8bb17930c3cfd147e8e9ebe9681ff",
+    "docs/restoration-interfaces.md": "24b5f94deae3f8550a03bd51c0b047759ab3e57d64e10a30b42685018f45588e",
+    "tests/test_definition_type_scopes.py": "8e8bfaac7a11fa4525f206d276edb9c98e3dbe3e5166ac88f41a4cc4e368f423"
+  }
+}
