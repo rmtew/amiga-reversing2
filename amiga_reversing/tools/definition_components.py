@@ -1035,31 +1035,39 @@ class CurrentDefinitions:
         return PreparedUpdate(self, changes, frozenset(ignore_groups), frozenset(remove_groups))
 
 
+def root_metadata(manifest):
+    return {key:value for key,value in manifest.items() if key not in {'groups','revision'}}
+
+
 class ScopedComponentUpdate:
     """Sparse publication of native-reconciled source decisions on a read set.
 
     A request may supply its consumed/written object set. Other callers retain
     complete authentication; full export/verification never uses this scope.
     """
-    def __init__(self, base, changes, expected, *, objects=None, inventory_ignored=None, reconcile=None):
+    def __init__(self, base, changes, expected, *, objects=None, inventory_ignored=None, reconcile=None, removed=()):
         self.base, self.changes, self.expected = base, changes, expected
         self.objects = objects
         self.inventory_ignored = inventory_ignored
         self.reconcile = reconcile
+        self.removed = frozenset(removed)
+        if self.removed & self.changes.keys():
+            raise ValueError("conflicting group replacement and retraction")
 
     @classmethod
     def restore(cls, current, prior, expected, *, ignored=()):
         """Restore accepted component decisions, authenticating changed objects.
 
         This is an exact semantic inverse; dependency composition stays with
-        the ordinary solver when another semantic owner has moved. Deleted
-        top-level groups retain the wider path until separately qualified.
+        the ordinary solver when another semantic owner has moved. Group
+        additions can retract, but other root metadata must still match.
         """
         if prior.manifest['header'] != current.manifest['header']:
             raise ValueError('inverse immutable subject differs')
         groups=current.manifest['groups']; previous=prior.manifest['groups']
-        if any(name not in previous for name in groups if name not in ignored):
-            raise ValueError('scoped inverse requires top-level group removal')
+        if root_metadata(prior.manifest)!=root_metadata(current.manifest):
+            raise ValueError('scoped inverse root metadata differs')
+        removed=(groups.keys()-previous.keys())-set(ignored)
         changes={name:group for name,group in previous.items()
                  if name not in ignored and group != groups.get(name)}
         access=ObjectAccess(current.store.root)
@@ -1070,7 +1078,7 @@ class ScopedComponentUpdate:
             for key,row in refs.items():
                 if row!=inherited.get(key):
                     access.add(current.store.root,row)
-        return cls(current,changes,expected,objects=access,inventory_ignored=ignored)
+        return cls(current,changes,expected,objects=access,inventory_ignored=ignored,removed=removed)
 
     def commit(self):
         base = self.base
@@ -1083,7 +1091,11 @@ class ScopedComponentUpdate:
             live = CurrentDefinitions.open(base.store, base.original, revision=head)
             if live.manifest["header"] != base.manifest["header"]:
                 raise ValueError("dependency_conflict: scoped input binding changed")
+            if root_metadata(live.manifest)!=root_metadata(base.manifest):
+                raise DefinitionDependencyConflict(['root metadata'])
             changed = [name for name, value in self.expected.items() if live.manifest["groups"].get(name) != value]
+            if any(name not in self.expected or name not in base.manifest['groups'] for name in self.removed):
+                raise ValueError('group retraction requires an exact accepted dependency')
             if self.inventory_ignored is not None:
                 # Negative group lookups are dependencies too. In particular,
                 # a concurrently added source/alias policy must invalidate a
@@ -1102,10 +1114,11 @@ class ScopedComponentUpdate:
                              else self.objects.authenticate(live.store.root))
             groups = dict(live.manifest["groups"])
             groups.update(changes)
+            for name in self.removed:groups.pop(name,None)
             manifest = _publish(base.store, {**live.manifest, "groups": groups})
         result = live._successor(manifest)
         result.commit_profile = {"base_revision": base.revision, "result_revision": result.revision,
-            "effective_parent_revision": live.revision, "changed_components": len(self.changes),
+            "effective_parent_revision": live.revision, "changed_components": len(self.changes)+len(self.removed),
             "reconciled_components": int(live.revision != base.revision),
             "authenticated_component_bytes": authenticated,
             "authenticated_consumed_objects": None if self.objects is None else len(self.objects.consumed),

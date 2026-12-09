@@ -292,6 +292,25 @@ def _row(current, target_id, body):
         elif comments:
             row['source_label_comment_ambiguous'] = True
         instructions = []
+    elif kind == 'data':
+        group=current.manifest['groups']['source_selections']
+        if group['kind']!='paged-list':
+            raise ValueError('data source selections require an address partition')
+        units=[unit for descriptor in group['chunks'].values()
+               if descriptor['start']<=offset<descriptor['end']
+               for _,unit in current._chunk('source_selections',descriptor)
+               if unit['section_index']==0 and unit['source_offset']==offset]
+        if len(units)!=1 or units[0]['kind']=='instruction':
+            raise ValueError('not an exact accepted data boundary')
+        unit=units[0];end=offset+unit['source_size']
+        if not offset<end<=len(current.raw):
+            raise ValueError('accepted data extent outside authenticated owner')
+        # Browse the accepted definition. Do not reinterpret bytes, invent an
+        # instruction or present a placeholder as rendered assembly. The full
+        # source uses the same existing native emitter through frozen export.
+        row={'kind':'data','text':'','end_offset':end,
+             'accepted_source_definition':dict(unit),'rendered_text_available':False}
+        instructions=[]
     else:
         instruction = _instruction(current, offset)
         row = {'kind': 'instruction', 'text': instruction['text'], 'bytes': instruction['bytes'],

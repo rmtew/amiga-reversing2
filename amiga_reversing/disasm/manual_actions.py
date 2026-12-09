@@ -1159,6 +1159,8 @@ def _manual_seed_binary_source_conflict_items(
     if not isinstance(binary_source, RawBinarySource):
         return []
     entrypoint = binary_source.analysis_entrypoint
+    if entrypoint is None:
+        return []  # Data-only owners have no stronger executable root.
     source_id = f"source_entrypoint:h0:${entrypoint:08x}"
     items: list[dict[str, object]] = []
     for seed in seeds.values():

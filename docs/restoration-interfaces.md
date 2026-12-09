@@ -97,6 +97,22 @@ Primitive data edits refuse overlapping independent assertions, structured
 owners and intentional assets, including an interior start inside such an
 owner; they cannot silently refine an asset into inline scalar data.
 
+`inspect` with `row_kind: "data"` returns the exact accepted non-instruction
+source definition and extent, with an empty instruction list. It does not
+classify a raw selection as understood data or invent rendered assembly:
+`rendered_text_available` is false and frozen export remains the native source
+view. Interior offsets and executable selections refuse this row kind. The
+same reader is used for raw projects and canonical disk data owners. An absent
+entrypoint stays absent during shared seed validation; a real entry at zero
+still blocks a conflicting data assertion.
+
+Exact component inverses restore the original immutable references and can
+retract groups introduced by the saved edit. They require matching root
+metadata and explicit dependencies for every removed group. Unrelated notes
+survive where excluded from that read set; stale semantic or root changes still
+refuse. This preserves even older equivalent component representations without
+reserializing them into a different revision.
+
 An explicit `query` request with `kind: "instruction_inputs"` reads recorded
 converged memory-operand inputs when they cover the exact current definitions.
 Nominal types and established physical targets are separate fields. Omitted or

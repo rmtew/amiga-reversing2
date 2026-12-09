@@ -281,7 +281,8 @@ def undo(current, before, after, *, restore_comments=False, directory=None, sour
     # changed object references are consumed; optional full-snapshot proof is
     # independent of an ordinary save. Nonlocal composition above still uses
     # the shared solver and preserves its conservative conflict checks.
-    if all(key in prior.manifest['groups'] for key in current.manifest['groups'] if key not in ignored):
+    from amiga_reversing.tools.definition_components import root_metadata
+    if root_metadata(current.manifest)==root_metadata(prior.manifest):
         from amiga_reversing.tools.definition_components import ScopedComponentUpdate
         expected={key:value for key,value in saved.manifest['groups'].items() if key not in ignored}
         return ScopedComponentUpdate.restore(current,prior,expected,ignored=ignored).commit()
