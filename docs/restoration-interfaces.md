@@ -1964,11 +1964,29 @@ native reconciliation remain visible costs; this route is not a bounded Main
 performance qualification. Native reports preserve overlap, pointer-path,
 stack/liveness and unresolved obligations rather than asserting global closure.
 
-Indexed hardware inputs remain unqualified on this replacement route: the
-existing converged-input recorder retains typed address-register facts, not the
-solver's distinct relative-hardware/finite-word domain. Returning an authored
-seed as if it were a converged native result would not satisfy the contract.
-No new hardware input lane or runtime evidence is implied here.
+Indexed hardware contracts use the same register-input reducer, native solve
+and atomic writer. The optional input recorder retains the converged native
+relative-hardware domain and finite D-register words (sets, masks, bounds and
+input-contract flags), separate from typed pointees. Unknown and unavailable
+remain distinct. Overwrites and joins are native results, never policy echoes.
+The `hardware_indexed` shorthand is exposed only at the authored entry when the
+native sets match; downstream marginal sets do not prove index correlation.
+Diagnostic relative packets do not feed ordinary transfer or effect identity.
+These are conditional static input assumptions, not observed hardware values.
+
+Frozen raw verification uses the normal revision-pinned export, including its
+chosen asset package, rather than independently choosing inline presentation.
+The receipt binds that exact tree hash. Saved output policy supplies export
+defaults; explicit options remain scoped to the requested export/proof. Policy
+changes and inverses use the shared writer, not another source generator.
+
+Current disk `input_mode: "member"` uses existing canonical-owner member hash
+admission, without recovering unavailable media. Linked views resolve to their
+complete owner file; partial child and wrong-owner files refuse. `verify_member`
+renders only that saved owner and reuses the independent native/vasm verifier;
+its receipt explicitly omits media identity and placement proof. Full `verify`
+and full-disk review cannot accept member-only inputs or member receipts.
+Member paths remain private request inputs, not portable definitions.
 
 ## Runtime memory regions and derived artifacts
 

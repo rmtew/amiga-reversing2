@@ -543,6 +543,7 @@ typedef struct M68kRenderTypedFlowNode {
   uint8_t has_in;
   uint8_t has_out;
   uint8_t word_proof_ready; /* Converged scalar inputs/outputs occupy existing platform packets. */
+  M68kHardwareRelativeBase definition_relative_inputs[8]; /* Optional diagnostic snapshot; never fed into transfer. */
   uint8_t source_snapshot_root; /* Canonical snapshot/RAW-image bits; never an arbitrary code seed. */
 } M68kRenderTypedFlowNode;
 
@@ -879,6 +880,8 @@ typedef struct M68kRoutineDependency {
   uint32_t producer_offset;
   uint8_t has_source_root;
   uint8_t pointer_value_known;
+  uint8_t hardware_input_available;
+  const char *hardware_inputs_json; /* Converged platform domain; callback-borrowed. */
 } M68kRoutineDependency;
 typedef int (*M68kRoutineInputProvider)(void *,uint32_t,uint32_t,M68kRoutineInputDefinition *);
 typedef int (*M68kRoutineDependencySink)(void *,const M68kRoutineDependency *);

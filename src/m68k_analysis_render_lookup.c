@@ -12741,6 +12741,7 @@ static int hardware_relative_analyze_graph(M68kRenderLookup *lookup, const M68kD
    * Failed/incomplete solves leave unknown values, never a stale proof. */
   for (index = 0U; index < graph->node_count; ++index) {
     graph->nodes[index].word_proof_ready = 0U;
+    memset(graph->nodes[index].definition_relative_inputs,0,sizeof(graph->nodes[index].definition_relative_inputs));
     memset(graph->nodes[index].platform_in.word_values, 0, sizeof(graph->nodes[index].platform_in.word_values));
     memset(graph->nodes[index].platform_out.word_values, 0, sizeof(graph->nodes[index].platform_out.word_values));
   }
@@ -12898,6 +12899,11 @@ static int hardware_relative_analyze_graph(M68kRenderLookup *lookup, const M68kD
       sizeof(inputs[index].word_values));
     memcpy(graph->nodes[index].platform_out.word_values, outputs[index].word_values,
       sizeof(outputs[index].word_values));
+    /* Retain the converged relative domain beside the existing word packet.
+     * Empty packets retract old hints; no second solver or policy echo. */
+    if(lookup->definition_dependencies)
+      memcpy(graph->nodes[index].definition_relative_inputs, inputs[index].relative_hardware,
+        sizeof(inputs[index].relative_hardware));
     graph->nodes[index].word_proof_ready = 1U;
     if (!record_accesses || !has_in[index]) continue;
     M68kRenderPlatformState proof = inputs[index];
@@ -13633,6 +13639,34 @@ static void typed_flow_filter_nonapp_fallbacks(M68kRenderLookup *lookup, const M
 
 #include "m68k_counter_relative_loop.inc"
 
+/* Optional diagnostics over the same converged native platform packet.
+ * Values, masks and bounds remain separate; an empty set is top, not zero. */
+static int definition_word_domain(JsonBuilder *b,const M68kHardwareWordSet *w) {
+  if(json_builder_append(b,"{\"values\":[")) return -1;
+  for(unsigned i=0;i<w->count;i++)
+    if((i && json_builder_append(b,",")) || json_builder_appendf(b,"%u",w->values[i])) return -1;
+  return json_builder_appendf(b,"],\"known_bits_mask\":%u,\"known_bits_value\":%u,"
+    "\"has_bounds\":%s,\"lower_bound\":%u,\"upper_bound\":%u,\"requires_input_contract\":%s}",
+    w->known_bits_mask,w->known_bits_value,w->has_bounds ? "true":"false",w->lower_bound,w->upper_bound,
+    w->requires_input_contract ? "true":"false");
+}
+static char *definition_hardware_input(const M68kRenderPlatformState *state,uint8_t reg) {
+  JsonBuilder b={0};char *result=NULL;
+  const M68kHardwareRelativeBase *relative=&state->relative_hardware[reg];
+  const char *base=relative->base_id ? platform_facts_v2_hardware_base_symbol(
+    M68K_PLATFORM_BACKEND_AMIGA_HUNK,relative->base_id) : NULL;
+  if(json_builder_create(&b) || json_builder_append(&b,"{\"base_symbol\":")) goto done;
+  if(base ? json_builder_append_json_string(&b,base) : json_builder_append(&b,"null")) goto done;
+  if(json_builder_append(&b,",\"byte_offsets\":") || definition_word_domain(&b,&relative->offsets) ||
+      json_builder_append(&b,",\"data_registers\":{")) goto done;
+  for(unsigned i=0;i<8;i++)
+    if((i && json_builder_append(&b,",")) || json_builder_appendf(&b,"\"D%u\":",i) ||
+        definition_word_domain(&b,&state->word_values[i])) goto done;
+  if(json_builder_append(&b,"}}")) goto done;
+  result=json_builder_build(&b);
+done: json_builder_destroy(&b);return result;
+}
+
 /* A composition witness, not a new transfer/resolver. Only immutable literal
  * address inputs, read-only memory and closed direct control are admitted.
  * Unknowns remain explicit refusals. Observe each converged input once, even
@@ -13687,7 +13721,20 @@ static int typed_flow_record_definition_dependencies(M68kRenderLookup *lookup,
               .target=v->pointer_target_known ? v->pointer_target_offset : 0,
               .provenance_kind=v->provenance.kind,.producer_offset=v->provenance.offset,
               .origin_kind=v->origin.kind,.origin_displacement=v->origin.displacement};
-            if(lookup->definition_dependencies(lookup->definition_dependencies_user,&d)) return -1;
+            char *hardware=NULL;
+            d.hardware_input_available=node->word_proof_ready;
+            if(d.hardware_input_available) {
+              /* Entry contracts are applied by the native transfer, exactly as
+               * in the independent hardware solve. They remain assumptions. */
+              memcpy(platform.relative_hardware,node->definition_relative_inputs,sizeof(platform.relative_hardware));
+              hardware_relative_apply_policy_inputs(&platform,lookup->policy,(uint32_t)s,c->offset);
+              hardware=definition_hardware_input(&platform,reg);
+              if(!hardware) return -1;
+              d.hardware_inputs_json=hardware;
+            }
+            int recorded=lookup->definition_dependencies(lookup->definition_dependencies_user,&d);
+            free(hardware);
+            if(recorded) return -1;
           }
           if(access==M68K_SIM_ACCESS_MEMORY_WRITE ||
               m->operand_access_kinds[k]==M68K_SIM_ACCESS_REGISTER_LIST_WRITE ||

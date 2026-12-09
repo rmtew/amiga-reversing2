@@ -113,6 +113,16 @@ def admit(directory, body, *, project_root, fault=None):
 
 def _open(directory, body, project_root, *, revision=None):
     project=ProjectDefinitions.open(_root(directory),directory,project_root,revision=revision)
+    if body.get('input_mode','media')=='member':
+        member=body.get('member_id')
+        if member not in project.plan.members:raise ValueError('member input requires exact member_id')
+        values=project.plan.analysis_values(member,body)
+        def check():
+            if project.plan.analysis_values(member,body)!=values:raise ValueError('member input changed during operation')
+        project.validate_inputs=check
+        return project,values,{}
+    if body.get('input_mode','media')!='media' or body.get('member_paths'):
+        raise ValueError('select exactly one input_mode: media or member')
     paths,location=_paths(directory,body,project_root)
     from amiga_reversing.disasm.authenticated_media import recover
     proof=recover(project.plan,paths)
@@ -153,30 +163,31 @@ def _body(body,bias,size):
     return value
 
 
-def _render(project,values):
+def _render_owner(project,values,name):
     from amiga_reversing.disasm.source_package import build_source_package
     from amiga_reversing.tools.source_definition_records import open_source_artifact
-    packages={}
-    for name in project.manifest['owners']:
-        source=project.plan._member_source(name,values)
-        current=project.open_owner(name,source.path)
-        with contextlib.closing(open_source_artifact(current,source.path)) as artifact:
-            text,_=artifact.inline_source_text_with_profile()
-            native=artifact.source_package_payload(256)
-        # Native assets use the existing package attachment path, including
-        # declaration fixups and exact original span admission.
-        from amiga_reversing.disasm.source_export import _attach_native_source_package
-        payload={'source_text':text,'filename':name+'.s','target':name,'assembler_profile':'vasm',
-                 'metadata_hash':dc.sha(dc.canonical(current.manifest['groups'])),
-                 'target_identity_sha256':current.manifest['header']['input']['sha256'],'header':''}
-        if native is not None:
-            _attach_native_source_package(payload,native,minimum_asset_size=256,
-                include_root=project.project_root/'ext/amiga_includes/ndk_2.0/include')
-            packages[name]=payload['package']
-        else:packages[name]=build_source_package(payload,[],256)
+    source=project.plan._member_source(name,values)
+    current=project.open_owner(name,source.path)
+    with contextlib.closing(open_source_artifact(current,source.path)) as artifact:
+        text,_=artifact.inline_source_text_with_profile()
+        native=artifact.source_package_payload(256)
+    # Native assets use the existing package attachment path, including
+    # declaration fixups and exact original span admission.
+    from amiga_reversing.disasm.source_export import _attach_native_source_package
+    payload={'source_text':text,'filename':name+'.s','target':name,'assembler_profile':'vasm',
+             'metadata_hash':dc.sha(dc.canonical(current.manifest['groups'])),
+             'target_identity_sha256':current.manifest['header']['input']['sha256'],'header':''}
+    if native is not None:
+        _attach_native_source_package(payload,native,minimum_asset_size=256,
+            include_root=project.project_root/'ext/amiga_includes/ndk_2.0/include')
+        return payload['package']
+    return build_source_package(payload,[],256)
+
+
+def _render(project,values):
+    packages={name:_render_owner(project,values,name) for name in project.manifest['owners']}
     project.fresh()
     return compose_source_package(project.plan.manifest,packages)
-
 
 def export(directory,target_id,parameters,*,project_root):
     LOADED_SOURCE.require_current()
@@ -209,6 +220,32 @@ def _verify(project,values,paths,target_id):
     return verification._persist(target_id,{'target_id':target_id,
         'subject_revision':project.revision,'current_owner_revisions':project.manifest['owners'],
         'source_package_sha256':package['sha256'],**proof,'kind':'current_definition_disk_build','exact':True},project_root=project.project_root)
+
+
+def _verify_member(project,values,body,target_id,normal):
+    if set(body)-{'operation','expected_revision','input_mode','member_paths','member_id'}:
+        raise ValueError('unsupported current member verification options')
+    from amiga_reversing.disasm import restoration_verification as verification
+    from amiga_reversing.disasm.source_package import validate_source_package
+    from amiga_reversing.disasm.source_rendering import SourceRenderingResult
+    current,member,owner,_=_selected(project,values,body)
+    package=_render_owner(project,values,owner)
+    files=validate_source_package(package)
+    rendering=SourceRenderingResult(status='ok',source_text=files[package['manifest']['source']].decode(),
+        listing_profile={},workflow_profile={},metadata_hash=package['manifest']['metadata_hash'],
+        target_identity_sha256=current.manifest['header']['input']['sha256'],source_package=package)
+    proof=normal._verify(current,target_id+'__member__'+owner,project_root=project.project_root,
+        directory=project.directory,options={'operation':'verify'},rendering=rendering)
+    if not proof.get('exact'):raise ValueError('current member source verification is not exact')
+    project.validate_inputs();project.fresh()
+    result={'target_id':target_id,'subject_revision':project.revision,'canonical_owner':owner,
+        'owner_revision':current.revision,'kind':'current_definition_disk_member_build',
+        'source_package_sha256':package['sha256'],'verification_scope':'member','input_mode':'member',
+        'media_verification':'not_performed','media_exact':None,'all_placement_coverage':None,'runtime':'not tested',
+        'exact':True,'members':{owner:{'native_exact':proof['framework_exact'],'vasm_exact':proof['exact'],
+            'sha256':proof['output_sha256'],'bytes':len(values[owner])}},'member_verification_id':proof['receipt_id']}
+    saved=verification._persist(target_id,result,project_root=project.project_root)
+    return {**saved,**_envelope(project),'member_id':member,'frozen_revision':project.revision}
 
 
 def _review(project,current,owner,body,target_id):
@@ -249,6 +286,11 @@ def execute(directory,target_id,body,*,project_root):
     if operation=='state' and 'member_id' not in body:
         if 'job_id' in body:raise ValueError('disk semantic job state requires canonical member_id')
         return {**_envelope(project),'ready':True,'admission':admission,'semantic_analysis_runs':0}
+    if operation=='verify' and body.get('input_mode')=='member':
+        raise ValueError('full-media verification requires authenticated original media, not member inputs')
+    if operation=='verify_member':
+        if body.get('input_mode')!='member':raise ValueError('verify_member requires input_mode member')
+        return _verify_member(project,values,body,target_id,normal)
     if operation=='verify':
         result=_verify(project,values,paths,target_id)
         return {**result,**_envelope(project),'frozen_revision':project.revision}
@@ -294,14 +336,14 @@ def execute(directory,target_id,body,*,project_root):
     elif operation=='rollback':result=normal._rollback(current,selected)
     elif operation=='review':result=_review(project,current,owner,selected,target_id)
     elif operation=='query' and body.get('kind')=='definitions':
-        result=normal._definitions(current,{k:v for k,v in selected.items() if k not in {'member_id','media_paths'}})
+        result=normal._definitions(current,{k:v for k,v in selected.items() if k not in {'member_id','media_paths','input_mode','member_paths'}})
     elif operation=='query' and body.get('kind')=='memory_regions':
-        result=normal._memory_regions(current,{k:v for k,v in selected.items() if k not in {'member_id','media_paths'}})
+        result=normal._memory_regions(current,{k:v for k,v in selected.items() if k not in {'member_id','media_paths','input_mode','member_paths'}})
     elif operation=='query' and body.get('kind')=='references':
         # These fields have already selected/authenticated the project owner.
         # Preserve the normal reader's strict filter contract for everything
         # else; routing metadata is not a source-reference predicate.
-        result=normal._references(current,{k:v for k,v in selected.items() if k not in {'member_id','media_paths'}})
+        result=normal._references(current,{k:v for k,v in selected.items() if k not in {'member_id','media_paths','input_mode','member_paths'}})
     elif operation=='query' and body.get('kind')=='instructions':
         start=selected.get('source_offset',bias);end=selected.get('end_offset',bias+project.plan.members[member]['size'])
         offsets=[r['source_offset'] for r in current._iter_rows('source_selections')

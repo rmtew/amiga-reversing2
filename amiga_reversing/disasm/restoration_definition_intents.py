@@ -29,9 +29,9 @@ DECLARATIONS = frozenset({'target.equate.add','target.equate.edit','target.equat
     'target.rsset_region.rename','target.rsset_region.remove'})
 
 
-COMMANDS = DECLARATIONS | runtime.COMMANDS | frozenset({'target.code.seed','target.data.seed','target.string.seed','target.data.name',
+COMMANDS = DECLARATIONS | runtime.COMMANDS | frozenset({'target.source_output.configure','target.code.seed','target.data.seed','target.string.seed','target.data.name',
     'target.seed.remove','target.code_label.add','target.code_label.remove',
-    'target.code.register_seed.add','target.code.register_seed.remove',
+    'target.code.register_seed.add','target.code.register_seed.remove','target.code.hardware_indexed_input.add',
     'target.absolute_storage_slot.add','target.absolute_storage_slot.remove',
     'target.function_summary.add','target.function_summary.remove'})
 
@@ -67,6 +67,9 @@ def reduce(directory, policy, command, parameters, *, source, identity, spans, s
         raise ValueError('unsupported current definition family')
     if command in runtime.COMMANDS:
         return runtime.reduce(directory, policy, command, parameters, source=source, identity=identity, size=size)
+    if command=='target.source_output.configure':
+        _,payload=target_catalog_manual_payload(command,parameters)
+        return {'source_output_policy':payload['source_output_policy']},payload
     metadata = TargetMetadata.from_dict(policy)
     if metadata.data_block_layouts:
         raise ValueError('wider assertion reconciliation required: physical owners')
@@ -123,16 +126,17 @@ def reduce(directory, policy, command, parameters, *, source, identity, spans, s
             matches = [r for r in metadata.seeded_code_labels if r.source_locator=='ManualLabel:'+payload['label_id']]
             if len(matches)!=1: raise ValueError('label removal requires one existing assertion identity')
             value,delete = matches[0],True
-    elif command.startswith('target.code.register_seed.'):
+    elif command.startswith('target.code.register_seed.') or command=='target.code.hardware_indexed_input.add':
         family,key = 'entry_register_seeds',_register
         if command.endswith('.add'):
             value = em._manual_register_seed_to_metadata(projection.register_seeds[0])
-            if value is None or value.struct_name not in {r.name for r in metadata.custom_structs}:
+            if value is None or (value.kind.value!='hardware_indexed' and value.struct_name not in {r.name for r in metadata.custom_structs}):
                 raise ValueError('register input requires an existing named type')
             if not any(r['section_index']==0 and r['offset']==value.entry_offset for r in spans):
                 raise ValueError('register input requires an accepted instruction boundary')
         else:
             def logical(row):
+                if row.kind.value=='hardware_indexed':return row.source_evidence_id
                 if row.entry_offset is None: return None
                 _, data = target_catalog_manual_payload('target.code.register_seed.add', {'hunk':row.hunk or 0,
                     'addr':row.entry_offset,'register':row.register,'struct_name':row.struct_name or 'unknown'})
@@ -163,6 +167,8 @@ def reduce(directory, policy, command, parameters, *, source, identity, spans, s
     rows = list(getattr(metadata,family))
     if family == 'seeded_entities':
         _data_scope(metadata, value)
+    if command=='target.code.hardware_indexed_input.add':
+        value=replace(value,source_evidence_id=payload['register_seed']['register_seed_id'])
     if not delete and hasattr(value, 'citation'):
         value = replace(value, citation=identity)
     matches = [i for i,r in enumerate(rows) if key(r)==key(value)]

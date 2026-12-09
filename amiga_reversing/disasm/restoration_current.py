@@ -523,16 +523,17 @@ def export(directory, target_id, parameters, *, project_root):
         raise ValueError('unsupported current-definition export options')
     if parameters.get('assembler_profile', 'vasm') != 'vasm' or parameters.get('structure_macros', 'false') not in (False, 'false'):
         raise ValueError('current-definition export currently supports canonical vasm output only')
-    binary_assets = parameters.get('binary_assets', 'false')
+    current = open_current(directory, project_root=project_root, revision=parameters.get('revision'))
+    output_policy=(current.value('policy/source_output_policy') if 'policy/source_output_policy' in current.manifest['groups'] else {})
+    binary_assets = parameters.get('binary_assets', output_policy.get('mode')=='binary_assets')
     if not (type(binary_assets) is bool or type(binary_assets) is str and binary_assets in ('false', 'true')):
         raise ValueError('binary_assets must be boolean')
     binary_assets = binary_assets in (True, 'true')
-    minimum_asset_size = parameters.get('minimum_asset_size', 256)
+    minimum_asset_size = parameters.get('minimum_asset_size', output_policy.get('minimum_asset_size',256))
     if isinstance(minimum_asset_size, str) and minimum_asset_size.isascii() and minimum_asset_size.isdecimal():
         minimum_asset_size = int(minimum_asset_size)
     if type(minimum_asset_size) is not int or not 1 <= minimum_asset_size <= 0xFFFFFFFF:
         raise ValueError('minimum_asset_size must be 1..4294967295')
-    current = open_current(directory, project_root=project_root, revision=parameters.get('revision'))
     policy = {key.removeprefix('policy/'): current.value(key) for key in current.manifest['groups'] if key.startswith('policy/')}
     metadata_hash = hashlib.sha256((json.dumps(policy, sort_keys=True, indent=2)+'\n').encode()).hexdigest()
     with contextlib.closing(sr.open_source_artifact(current, current.original)) as artifact:
@@ -554,7 +555,7 @@ def export(directory, target_id, parameters, *, project_root):
     return payload
 
 
-def _verify(current, target_id, *, project_root):
+def _verify(current, target_id, *, project_root, directory, options, rendering=None):
     """Freeze definitions for the canonical gate; never lease the live owner."""
     from amiga_reversing.disasm import restoration_verification as verification
     from amiga_reversing.disasm.binary_source import (
@@ -564,6 +565,15 @@ def _verify(current, target_id, *, project_root):
     from amiga_reversing.tools import source_definition_records as sr
 
     verification.LOADED_SOURCE.require_current()
+    allowed={'operation','expected_revision','binary_assets','minimum_asset_size','assembler_profile','structure_macros'}
+    if set(options)-allowed:raise ValueError('unsupported current-definition verification options')
+    if rendering is None:
+        exported=export(directory,target_id,{**{k:v for k,v in options.items() if k not in {'operation','expected_revision'}},
+                                            'revision':current.revision},project_root=project_root)
+        from amiga_reversing.disasm.source_rendering import SourceRenderingResult
+        rendering=SourceRenderingResult(status='ok',source_text=exported['source_text'],
+            listing_profile=exported['listing_profile'],workflow_profile={},metadata_hash=exported['metadata_hash'],
+            target_identity_sha256=exported['target_identity_sha256'],source_package=exported.get('package'))
     policy = {key.removeprefix('policy/'): current.value(key)
               for key in current.manifest['groups'] if key.startswith('policy/')}
     # The legacy verification envelope requires provenance on entry comments;
@@ -589,11 +599,6 @@ def _verify(current, target_id, *, project_root):
             'load_address': current.manifest['header']['context']['load_address'],
             'entrypoint': current.manifest['header']['context']['entry_address'], 'code_start_offset': 0})
         binary_source = resolve_target_binary_source(owner, root)
-        with contextlib.closing(sr.open_source_artifact(current, current.original)) as artifact:
-            rendering = verification.render_source_from_binary_source_or_raise(
-                target_id=target_id, binary_source=binary_source, target_dir=owner,
-                metadata_path=metadata, project_root=root,
-                workflow_id='restoration_verify_current', artifact=artifact)
         result = verification.verify_rendered(target_id, current.revision, rendering, current.raw,
                                               verification_project_root=root,
                                               current_definition_identity=_verification_identity(current))
@@ -691,6 +696,7 @@ def _definitions(current, body):
         raise ValueError('unknown current policy family')
     if path in current.manifest['groups']:
         values=current.value(path)
+        if family=='source_output_policy' and isinstance(values,dict):values=[values]
         if not isinstance(values,list):raise ValueError('definition query requires a collection family')
     elif field.default==():values=[]  # Exact absence in this immutable revision.
     else:raise ValueError('definition query requires a collection family')
@@ -773,6 +779,25 @@ def _observed_inputs(current, body):
                  'source_target':{'section_index':row['target_section'],'source_offset':row['target']}
                      if row['has_source_root'] else None,
                  'array_count':row['array_count'],'array_index':row['array_index'],'byte_cursor':row['byte_cursor']}
+        domain=json.loads(row['hardware_inputs_json']) if row.get('hardware_inputs_json') else None
+        value['hardware_domain_available']=bool(row.get('hardware_input_available'))
+        value['hardware_domain']=domain
+        value['hardware_indexed']=None
+        if value['hardware_domain_available'] and domain:
+            # A declared coordinate system may describe a solved finite domain
+            # only at its declared entry and when both native sets agree.
+            # Marginal sets downstream do not prove their original correlation.
+            matches=[]
+            for seed in (current.value('policy/entry_register_seeds') if 'policy/entry_register_seeds' in current.manifest['groups'] else []):
+                declared=seed.get('hardware_indexed')
+                if seed.get('register')!=value['register'] or seed.get('entry_offset')!=offset or not declared:continue
+                words=domain['data_registers'][declared['index_register']]
+                offsets=domain['byte_offsets']
+                if (domain['base_symbol']==declared['base_symbol'] and words['values']==declared['index_values'] and
+                    offsets['values']==[x*declared['stride'] for x in words['values']] and
+                    offsets['requires_input_contract'] and words['requires_input_contract']):
+                    if declared not in matches:matches.append(declared)
+            if len(matches)==1:value['hardware_indexed']=matches[0]
         if value['register'] in items and items[value['register']]!=value:
             raise ValueError('ambiguous recorded register input')
         items[value['register']] = value
@@ -888,7 +913,7 @@ def execute(directory, target_id, body, *, project_root):
         return _rollback(current, body)
     if operation == 'verify':
         _require(current, body.get('expected_revision'))
-        return _verify(current, target_id, project_root=project_root)
+        return _verify(current, target_id, project_root=project_root,directory=directory,options=body)
     if operation == 'review':
         return _review(current, target_id, body)
     if operation == 'query' and body.get('kind') == 'source_diff':
