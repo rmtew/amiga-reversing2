@@ -43,6 +43,14 @@ def record_ranges(parent):
         with project_fixture(source_path=path) as f:
             c=type(parent)(parent.origin,f);c.requests=parent.requests
             c.call('state',migrate_current_definitions=True);original=source(c);base=c.ready()['revision'];actions=[]
+            byte_proofs=[]
+            def exact_bytes(kind):
+                proof=c.call('verify',expected_revision=c.ready()['revision'])
+                check(proof['exact'] and proof['framework_exact'] and
+                      proof['original_sha256']==proof['output_sha256'],'selected source state did not rebuild exact original bytes')
+                byte_proofs.append({'kind':kind,'exact':True,'framework_exact':True,
+                    'original_sha256':proof['original_sha256'],'output_sha256':proof['output_sha256']})
+
             def change(start,end,command,params):
                 args=request(c,start,end,command,params)
                 saved=c.complete(c.call('interpret',**args));actions.append(saved['action']);return saved,args
@@ -64,6 +72,7 @@ def record_ranges(parent):
 
             represented,args=change(14,28,'range.data_block.element.represent',{'representation':'binary'})
             check('dc.b %00000000,%00000001' in source(c),'range representation did not reach native source')
+            exact_bytes('binary')
             try:c.call('interpret',**args)
             except OperationRefusal:pass
             else:raise AssertionError('stale range admitted')
@@ -83,6 +92,7 @@ def record_ranges(parent):
             element=current['elements'][0]
             check(element['array_count']==7 and element['array_stride']==2 and element['type_binding']['bound_type_id']=='WordRow','record type/shape lost')
             check('WordRow_value' in source(c) and '; value' in source(c),'record field presentation absent')
+            exact_bytes('homogeneous')
             record_revision=c.ready()['revision']
             for command,params in (('range.data_block.element.remove',{}),
                                    ('range.data_block.element.represent',{'representation':'binary'})):
@@ -97,6 +107,7 @@ def record_ranges(parent):
             current=next(o for o in c.call('query',kind='definitions',path='policy/data_block_layouts')['items'] if o['layout_id']==owner['layout_id'])
             check([(e['offset'],e['width'],e['type_binding']['bound_type_id']) for e in current['elements']]==[(0,4,'Pair'),(4,6,'Triple'),(10,4,'Pair')],'list partition/type identity differs')
             text=source(c);check('Pair_y(a0)' in text and 'Triple_b' in text,'list did not change actual native consumer and declarations')
+            exact_bytes('heterogeneous')
             check(neighbour()==adjacent,'list changed adjacent owner')
             list_revision=c.ready()['revision']
             changed_types=copy.deepcopy(TYPES);changed_types[0]['fields'][0]['name']='different'
@@ -120,6 +131,7 @@ def record_ranges(parent):
             check(source(c)==original and c.ready()['revision']==base,'initial compound inverse is not exact')
             return dict(exact_extent_and_partition=True,native_source_effects=True,adjacent_owner_preserved=True,
                         reopen_and_inverse=True,invalid_admission_refused=True,
+                        changed_state_byte_proofs=byte_proofs,
                         fixture_source_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                         fixture_payload_sha256=hashlib.sha256(f['raw']).hexdigest(),
                         scope='Raw-member range catalog. Disk range catalog remains explicitly unsupported; no disk-route credit. Whole accepted-CFG reconciliation remains visible.')
