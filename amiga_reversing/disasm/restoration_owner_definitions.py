@@ -246,3 +246,29 @@ def rebind_type_identities(before, candidate, names, directory, source):
         'independent':json.loads(dc.canonical(target_metadata_json_payload(moved,selected_fields=FAMILIES))),
         'projected_sha256':fingerprint(candidate['policy'])}}
     return compose(result,directory,source)
+
+
+def apply_independent_seed(document,directory,source,command,parameters,*,identity,spans,size):
+    """Refine an independent literal without flattening neighbouring owners.
+
+    The normal seed reducer owns assertions; the existing owner composer then
+    derives their combined policy. No derived owner field is fed back as a new
+    independent assertion or silently overwritten by the seed.
+    """
+    from . import restoration_definition_intents as definitions
+    validate(document)
+    if GROUP not in document or not isinstance(parameters,definitions.SelectedSeed):
+        raise ValueError('wider assertion reconciliation required: independent ownership unavailable')
+    seed=parameters.payload['seed'];start,end=seed['addr'],seed['end']
+    if command not in {'target.data.seed','target.data.name'} or any(
+            o['hunk']==seed['hunk'] and o['source_start']<end and start<o['source_end']
+            for o in document['policy']['data_block_layouts']):
+        raise ValueError('selected assertion overlaps a physical source owner')
+    group=document[GROUP]
+    independent_policy={**document['policy'],**group['independent'],'data_block_layouts':[]}
+    changed,details=definitions.reduce(directory,independent_policy,command,parameters,source=source,
+        identity=identity,spans=spans,size=size)
+    if set(changed)-set(FAMILIES):
+        raise ValueError('independent literal changed another definition family')
+    result=compose({**document,GROUP:{**group,'independent':{**group['independent'],**changed}}},directory,source)
+    return result,details

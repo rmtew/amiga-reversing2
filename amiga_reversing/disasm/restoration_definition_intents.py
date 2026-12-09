@@ -58,7 +58,7 @@ def _data_scope(metadata, value):
     """Scalar/text edits may not absorb another owner or refine an asset."""
     def structured(row):
         return (row.struct_name or row.field_name or row.pointer_struct or
-                row.subtype not in (None, 'raw', 'data', 'scalar_table', 'lookup_table', 'string'))
+                row.subtype not in (None, 'raw', 'data', 'scalar_table', 'lookup_table', 'string', 'length_prefixed_string', 'string_control_stream'))
     if structured(value):
         raise ValueError('wider data ownership required: structured or intentional asset')
     start, end = value.addr, value.end or value.addr+1
@@ -200,6 +200,8 @@ def reduce(directory, policy, command, parameters, *, source, identity, spans, s
             value = replace(prior,name=value.name)
     if matches:
         prior = rows[matches[0]]
+        if not delete and isinstance(parameters,SelectedSeed) and value.name is None:
+            value=replace(value,name=prior.name)
         if not delete and hasattr(value,'comment') and not value.comment:
             value = replace(value,comment=prior.comment)
         if delete: rows.pop(matches[0])

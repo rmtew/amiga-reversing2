@@ -133,7 +133,7 @@ SCOPED_OWNERS = {
 
 
 SCOPED_SEEDS=frozenset(selection+'.seed.data.'+role for selection in ('row','range')
-    for role in ('raw','named','byte','word','long','scalar_table','lookup_table'))
+    for role in ('raw','named','byte','word','long','scalar_table','lookup_table','string','named_string','length_prefixed_string','string_control_stream'))
 
 
 def _selected_seed_intents(current,target_id,command,context,parameters,refs):
@@ -145,8 +145,14 @@ def _selected_seed_intents(current,target_id,command,context,parameters,refs):
     if set(context)!={'kind',key}:raise ValueError('unknown selected seed context fields')
     locators=[context[key]] if kind=='row' else context[key]
     if not isinstance(locators,list) or not 1<=len(locators)<=512:raise ValueError('selected seed needs a bounded source selection')
-    if parameters is not None and (not isinstance(parameters,dict) or set(parameters)-{'name'}):
+    allowed={'name','end'} if command=='range.seed.data.named_string' else {'name'}
+    if parameters is not None and (not isinstance(parameters,dict) or set(parameters)-allowed):
         raise ValueError('selected seed defaults cannot be overridden by hidden parameters')
+    if command.endswith('.named_string'):
+        if not isinstance(parameters,dict) or not isinstance(parameters.get('name'),str) or not parameters['name'].strip():
+            raise ValueError('named string requires its explicit source name')
+        if kind=='range' and type(parameters.get('end')) is not int:
+            raise ValueError('named range string requires an explicit integer end')
     rows=[]
     for locator in locators:
         if not isinstance(locator,dict):raise ValueError('invalid selected seed locator')
@@ -163,7 +169,9 @@ def _selected_seed_intents(current,target_id,command,context,parameters,refs):
             raise ValueError('selected primitive must remain a current-member data seed')
         covered=[r for r in rows if r['start_offset']<seed['end'] and seed['addr']<r['end_offset']]
         if (not covered or any(r['kind']!='data' for r in covered) or
-            covered[0]['start_offset']!=seed['addr'] or covered[-1]['end_offset']!=seed['end'] or
+            covered[0]['start_offset']!=seed['addr'] or
+            (covered[-1]['end_offset']!=seed['end'] and not
+             (command=='range.seed.data.named_string' and seed['end']<=covered[-1]['end_offset'])) or
             any(a['end_offset']!=b['start_offset'] for a,b in zip(covered,covered[1:]))):
             raise ValueError('selected seed crosses an unsupported source boundary')
         # Reuse the canonical primitive extent/unit check without replacing

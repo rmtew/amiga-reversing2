@@ -151,6 +151,11 @@ def _save(current, directory, source, intents, comments, pending):
         identity_destinations={row['name']:row['name'] for row in baseline['policy'].get('custom_structs',[])}
         for command, parameters in intents:
             if command in definitions.COMMANDS:
+                if policy.get('data_block_layouts') and isinstance(parameters,definitions.SelectedSeed):
+                    candidate,details=owners.apply_independent_seed(candidate,directory,source,command,parameters,
+                        identity='current_definition:'+current.revision,spans=baseline['definitions']['spans'],size=baseline['input']['size'])
+                    policy=candidate['policy'];authored.append(details)
+                    continue
                 fields, details = definitions.reduce(directory, policy, command, parameters, source=source,
                     identity='current_definition:'+current.revision, spans=baseline['definitions']['spans'],
                     size=baseline['input']['size'])

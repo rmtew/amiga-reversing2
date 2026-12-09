@@ -1,5 +1,4 @@
 """One shared selection loop; distinct current/native string representations."""
-import copy
 import tempfile
 import shutil
 from pathlib import Path
@@ -17,7 +16,8 @@ def string_selections(parent):
     with tempfile.TemporaryDirectory() as folder:
         path=Path(folder)/'strings.s';path.write_text(ASM)
         fields={'seeded_entities':[{'type':'data','hunk':0,'addr':a,'end':b,'unit':'byte','subtype':'raw',
-                'seed_origin':'manual_analysis','review_status':'seeded','citation':'Explicit public literal extent.'} for a,b in RANGES]}
+                'seed_origin':'manual_analysis','review_status':'seeded','citation':'Explicit public literal extent.',
+                **({'name':'ExistingText'} if a==18 else {})} for a,b in RANGES]}
         with project_fixture(source_path=path,metadata_fields=fields) as f:
             c=type(parent)(parent.origin,f);c.requests=parent.requests
             c.call('state',migrate_current_definitions=True);base=c.ready()['revision'];original=source(c)
@@ -38,14 +38,20 @@ def string_selections(parent):
                         except OperationRefusal:pass
                         else:raise AssertionError('hidden string defaults or source extent accepted')
                         check(c.ready()['revision']==revision,'refused string selection changed HEAD')
+                    if role=='named_string':
+                        for incomplete in ({},*([{'name':'MissingEnd'},{'name':'BadEnd','end':True}] if mode=='range' else [])):
+                            try:c.complete(c.call('interpret',**{**args,'parameters':incomplete}))
+                            except OperationRefusal:pass
+                            else:raise AssertionError('named-string schema requirement was ignored')
                     saved=c.complete(c.call('interpret',**args));text=source(c)
                     entity=next(r for r in c.call('query',kind='definitions',path='policy/seeded_entities')['items'] if r['addr']==start)
                     expected_role='string' if role=='named_string' else role
                     check(entity['subtype']==expected_role and entity['unit']=='byte','string role/unit collapsed')
                     check(entity['encoding']==(None if role=='string_control_stream' else 'ascii'),'control stream invented an ASCII contract')
                     check(entity['end']==(21 if role=='named_string' and mode=='range' else end),'string escaped or lost its selected extent')
+                    if role=='string':check(entity['name']=='ExistingText','plain classification erased an authored name')
                     if role=='named_string':check('HumanText:' in text and 'HumanText(pc),a0' in text,'named string failed its real consumer')
-                    elif role=='length_prefixed_string':check('dc.b $41,"'+('X'*65)+'"' in text,'length prefix was rendered as a printable text byte')
+                    elif role=='length_prefixed_string':check('dc.b $41,"'+('X'*65)+'"' in text,'length prefix lost its numeric prefix and quoted payload')
                     elif role=='string_control_stream':check('$01,$48,$49,$0D,$42,$59,$FF,$00' in text,'control stream was flattened to ordinary ASCII')
                     else:check('"A"' in text and '$22' in text and '"B"' in text,'plain string lost quoting/escape semantics')
                     check(c.call('query',kind='definitions',path='policy/data_block_layouts')['items']==owner,'string edit changed adjacent owner')
@@ -58,9 +64,15 @@ def string_selections(parent):
                     except OperationRefusal:pass
                     else:raise AssertionError('stale string selection accepted')
                     clean_reopen_agreement(c)
-                    if mode=='row':
+                    if mode=='row' or (mode=='range' and role=='named_string'):
                         proof=c.call('verify',expected_revision=c.ready()['revision']);check(proof['exact'] and proof['framework_exact'],'string source failed independent assembly')
                     undo(c,saved['action']);check(source(c)==before,'string inverse changed source')
+            protected=request(c,98,102,'range.seed.data.named_string',{'name':'MustNotReplaceOwner','end':102})
+            revision=c.ready()['revision']
+            try:c.complete(c.call('interpret',**protected))
+            except OperationRefusal:pass
+            else:raise AssertionError('string selection replaced a physical owner')
+            check(c.ready()['revision']==revision and source(c)==before,'owner refusal changed state')
             undo(c,neighbour['action']);check(c.ready()['revision']==base and source(c)==original,'string workflow inverse not exact')
     disk_route(parent)
     return dict(distinct_semantics=True,native_source=True,bounds_and_stale=True,adjacent_owner=True,fresh_inverse=True,disk_data_route=True,
