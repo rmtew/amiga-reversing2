@@ -962,6 +962,11 @@ def retained_member_input(session):
     return member_input(session)
 
 
+def live_working_session(session):
+    from tests.restore_workflow.working_session import working_session
+    return working_session(session)
+
+
 CASES = {**{name:globals()[name] for name in ('retained_equates','retained_rsset','retained_layout_metadata',
     'retained_element_reference','retained_execution_views','retained_observation_views','retained_runtime_ranges',
     'retained_memory_regions','retained_hardware_inputs','retained_source_assets','retained_output_policy',
@@ -976,4 +981,5 @@ CASES = {**{name:globals()[name] for name in ('retained_equates','retained_rsset
          'concurrent_conflict': concurrent_conflict,
          'concurrent_semantic_independent': concurrent_semantic_independent,
          'frozen_verification_overlap': frozen_verification,
-         'disk_set_replacement': disk_set_replacement}
+         'disk_set_replacement': disk_set_replacement,
+         'live_working_session':live_working_session}

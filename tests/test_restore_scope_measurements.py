@@ -20,13 +20,20 @@ def test_actual_recovery_and_object_hash_bytes_have_lock_phase_controls(tmp_path
         from amiga_reversing.tools import definition_checkpoint as dc
         from amiga_reversing.tools.definition_projects import SCHEMA, ProjectDefinitions
         plan=owner.input_definitions()
-        ProjectDefinitions(tmp_path/'project-head',target,project,dc.seal({'schema':SCHEMA,
-            'inputs':plan,'owners':dict.fromkeys(('main','overlay','palette'),'1'*64)}))
+        manifest=dc.seal({'schema':SCHEMA,'inputs':plan,'owners':dict.fromkeys(('main','overlay','palette'),'1'*64)})
+        store=RevisionStore(tmp_path/'project-head');store.root.mkdir();cc._publish(store,manifest)
+        current=ProjectDefinitions(store.root,target,project,manifest)
+        assert results['positive:read'].get('project_owner_revision_checks',0)==0
+        # Owner-reference traversal now belongs to explicit full freshness,
+        # not ordinary selected-owner resolution. Keep the positive control
+        # proving that all three real checks are still counted there.
+        current.fresh()
         descriptor=cc._put(tmp_path,{'truth':'synthetic'})
         with RevisionStore(tmp_path/'lock')._lock(exclusive=True):
             cc._read(tmp_path,descriptor)
     row=results['positive:read']
     assert row['project_owner_revision_checks']==3
+    assert row['project_full_snapshot_checks']==1
     assert row['project_validation_serialized_bytes']>0
     assert row['recoveries']==1 and row['codec_extractions']==2
     assert row['image_read_bytes']==images and row['image_hash_bytes']==images*3

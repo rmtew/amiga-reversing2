@@ -48,15 +48,25 @@ def measured():
     owner=ProjectDefinitions.open_owner;recover=disk_set.DiskSet.recover
     extract=disk_codecs.ByteRanges.extract;digest=disk_codecs.digest
     lock=RevisionStore._lock;save=sem._save;read_bytes=Path.read_bytes
-    validate=ProjectDefinitions._validate;revision_path=RevisionStore.path;canonical=dc.canonical
+    validate=ProjectDefinitions._validate;fresh=ProjectDefinitions.fresh;revision_path=RevisionStore.path;canonical=dc.canonical
     def measured_validate(*args,**kwargs):
         previous=getattr(_LOCAL,'project_validation',False);_LOCAL.project_validation=True
         add('project_validations',1)
         try:return validate(*args,**kwargs)
         finally:_LOCAL.project_validation=previous
     def measured_path(*args,**kwargs):
-        if getattr(_LOCAL,'project_validation',False):add('project_owner_revision_checks',1)
+        revision=args[1] if len(args)>1 else kwargs.get('revision')
+        if (getattr(_LOCAL,'project_validation',False)
+                and revision!=getattr(_LOCAL,'project_root_revision',None)):
+            add('project_owner_revision_checks',1)
         return revision_path(*args,**kwargs)
+    def measured_fresh(project):
+        previous=getattr(_LOCAL,'project_validation',False)
+        root=getattr(_LOCAL,'project_root_revision',None)
+        _LOCAL.project_validation=True;_LOCAL.project_root_revision=project.revision
+        add('project_full_snapshot_checks',1)
+        try:return fresh(project)
+        finally:_LOCAL.project_validation=previous;_LOCAL.project_root_revision=root
     def measured_canonical(value):
         data=canonical(value)
         if getattr(_LOCAL,'project_validation',False):add('project_validation_serialized_bytes',len(data))
@@ -124,7 +134,7 @@ def measured():
     def measured_save(*args,**kwargs):
         with request_phase('semantic_job'):return save(*args,**kwargs)
     # digest aliases are direct calls in DiskSet and the registered codec.
-    with patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
+    with patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
             dc,'sha',measured_sha),patch.object(ProjectDefinitions,'open_owner',measured_owner),patch.object(
             disk_set.DiskSet,'recover',measured_recover),patch.object(Path,'read_bytes',measured_bytes),patch.object(
             disk_codecs,'digest',measured_digest),patch.object(disk_set,'digest',measured_digest),patch.object(

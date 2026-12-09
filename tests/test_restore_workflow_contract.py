@@ -71,13 +71,13 @@ def test_candidate_checklist_never_promotes_legacy_mapping_pending_or_failed_dis
 
 
 def test_strengthened_contract_keeps_the_frozen_predecessor_bytes():
-    for path in (CONTRACT, COVERAGE):
+    for path,version,prior in ((CONTRACT,9,8),(COVERAGE,8,7)):
         document = json.loads(path.read_text())
-        assert document['schema'].endswith('-v8')
+        assert document['schema'].endswith('-v'+str(version))
         predecessor = document['predecessor']
         raw = (path.parent/predecessor['path']).read_bytes()
         assert hashlib.sha256(raw).hexdigest() == predecessor['sha256']
-        assert json.loads(raw)['schema'].endswith('-v7')
+        assert json.loads(raw)['schema'].endswith('-v'+str(prior))
 
 
 def test_completion_metrics_bind_the_exact_job_and_include_time_since_dispatch(monkeypatch):

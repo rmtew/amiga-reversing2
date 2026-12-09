@@ -26,7 +26,7 @@ from amiga_reversing.disasm.manual_action_catalog import target_action_catalog
 from tests.restore_workflow.cases import CASES, OperationRefusal
 from tests.restore_workflow.fixture import ROOT, SOURCE, project_fixture, real_server
 
-CONTRACT = ROOT / 'docs/contracts/restore-workflow-v8.json'
+CONTRACT = ROOT / 'docs/contracts/restore-workflow-v9.json'
 COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v8.json'
 RETAINED = ROOT / 'docs/contracts/restore-retained-capabilities-v8.json'
 
@@ -362,6 +362,7 @@ def qualification_inputs():
     paths.add('tests/test_current_definition_data_scope.py')
     paths.add('tests/test_definition_control_reachability.py')
     paths.add('tests/test_restore_workflow_contract.py')
+    paths.add('tests/test_restore_live_session_contract.py')
     paths.add('tests/test_restore_scope_measurements.py')
     paths.add('tests/test_authenticated_media.py')
     paths.update({'tests/test_current_disk_definitions.py','tests/test_disk_set.py','tests/test_disk_input_definitions.py'})
@@ -392,7 +393,7 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
     observed_inventory = inventory()
     inventory_seconds = time.perf_counter()-started_inventory
     contract = json.loads(CONTRACT.read_text())
-    result = {'schema': 'restore-workflow-result-v8',
+    result = {'schema': 'restore-workflow-result-v9',
               'contract_sha256': hashlib.sha256(CONTRACT.read_bytes()).hexdigest(),
               'default_fixture_source_sha256': hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
               'revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
@@ -433,7 +434,7 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
                 report['fixture_source'] = fixture_source.relative_to(ROOT).as_posix()
                 report['fixture_source_sha256'] = hashlib.sha256(fixture_source.read_bytes()).hexdigest()
                 report['fixture_payload_sha256'] = hashlib.sha256(fixture['raw']).hexdigest()
-                if case['id'] in {'disk_set_replacement','ordinary_work_scale','disk_work_scale','disk_data_owner','retained_member_input'}:
+                if case['id'] in {'disk_set_replacement','ordinary_work_scale','disk_work_scale','disk_data_owner','retained_member_input','live_working_session'}:
                     report['outer_fixture_scope']='Harness bootstrap only; actual acceptance inputs are pinned in case evidence.'
                 started = time.perf_counter()
                 print('case '+case['id']+' started', file=sys.stderr, flush=True)
