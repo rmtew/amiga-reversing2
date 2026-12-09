@@ -51,7 +51,9 @@ def probe_constant(session,symbol,value):
     from amiga_reversing.disasm.c_backend import (
         assemble_platform_source_text_with_c_backend,
     )
-    text=source(session)+'\n SECTION contract_probe,data\n DC.L '+symbol+'\n'
+    # Raw exports have one section. Keep the appended probe there; adding
+    # a second section fails before the symbol/value assertion is exercised.
+    text=source(session)+'\n DC.L '+symbol+'\n'
     actual,_=assemble_platform_source_text_with_c_backend('amiga-raw',text,project_root=ROOT)
     check(actual==session.fixture['raw']+int(value).to_bytes(4,'big'),'exported declaration has the wrong actual value')
 

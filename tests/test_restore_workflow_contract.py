@@ -313,3 +313,22 @@ def test_all_literal_public_assembly_recipes_compile_before_unsupported_routes()
                 raw,_=assemble_platform_source_text_with_c_backend('amiga-raw',node.args[0].value,project_root=ROOT)
                 sizes[function.name]=len(raw)
     assert sizes=={'pointer_fixture':20,'hardware_inputs':4,'asset_fixture':514,'view_control_authority':12}
+
+
+def test_declaration_value_probe_keeps_one_raw_section_and_detects_missing_or_wrong_value():
+    from amiga_reversing.disasm.c_backend import assemble_platform_source_text_with_c_backend as assemble
+    from tests.restore_workflow.families import probe_constant
+    from tests.restore_workflow.fixture import ROOT
+    text=' SECTION code,code\n ORG $1000\n DC.W $1111\n'
+    with pytest.raises(RuntimeError,match='exactly one section'):
+        assemble('amiga-raw',text+' SECTION extra,data\n DC.L 17\n',project_root=ROOT)
+    class Subject:
+        fixture={'raw':bytes.fromhex('1111')}
+        def call(self,operation):
+            assert operation=='export'
+            return {'source_text':text+' contract_rate EQU 17\n'}
+    subject=Subject()
+    probe_constant(subject,'contract_rate',17)
+    with pytest.raises(AssertionError,match='wrong actual value'):
+        probe_constant(subject,'contract_rate',19)
+    with pytest.raises(RuntimeError):probe_constant(subject,'missing_rate',17)
