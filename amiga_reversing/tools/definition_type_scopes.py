@@ -172,6 +172,12 @@ def _replace_expressions(current,before,after,work):
 
 def save(current,directory,source,intents,*,pending):
     """Existing normal type commands over admitted native read-only owners."""
+    from amiga_reversing.tools import definition_components as cc
+    with cc.object_access(current.store.root) as objects:
+        return _save(current,directory,source,intents,pending=pending,objects=objects)
+
+
+def _save(current,directory,source,intents,*,pending,objects):
     import time
 
     from amiga_reversing.disasm.effective_metadata import reduce_definition_type_intent
@@ -252,13 +258,14 @@ def save(current,directory,source,intents,*,pending):
     changes['source_selections']=replacement
     # Preserve all semantic conflicts while allowing independent annotations.
     readset.update({name:group for name,group in groups.items() if name!='policy/entry_comments'})
-    changed=cc.ScopedComponentUpdate(current,changes,readset).commit()
+    changed=cc.ScopedComponentUpdate(current,changes,readset,objects=objects,
+        inventory_ignored={'policy/entry_comments'}).commit()
     profile={'scope':'closed_scalar_type_owners','metadata_descriptor_bytes':len(dc.canonical(selected)),
-        'publication_authentication':'existing full-object check; not bounded yet','ordinary_work':{
+        'publication_authentication':'consumed and written immutable objects; full snapshot verification remains explicit','ordinary_work':{
         'whole_owner_document_materialized':False,'copied_definition_bytes':work.copied,
         'decoded_instruction_visits':decodes,'dependency_nodes_visited':visits,
         'definition_materializations':materializations,'source_selections_replanned':len(unit_updates),
-        'distinct_semantic_owners_reopened':1,'counter_limits':'Canonical bytes of copied JSON definition values; native decoded candidates and solver visits. Immutable manifest descriptor work is separate. Complete object authentication remains in the existing writer.'},
+        'distinct_semantic_owners_reopened':1,'counter_limits':'Canonical bytes of copied JSON definition values; native decoded candidates and solver visits. Immutable manifest descriptor work and original/tool authentication are separate.'},
         'selected_nodes':nodes,'native_visits':visits,'seconds':time.perf_counter()-began}
     pending.update(reconciliation=profile,scope=profile['scope'],outcome='accepted',result_revision=changed.revision,
         reconciled_components=changed.commit_profile['reconciled_components'],seconds=profile['seconds'])

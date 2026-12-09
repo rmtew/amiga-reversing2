@@ -34,8 +34,13 @@ class ProjectDefinitions:
         owners = {k for k,v in plan.members.items() if v['source'] is not None}
         if not isinstance(manifest['owners'],dict) or set(manifest['owners']) != owners:
             raise ValueError('incomplete canonical current project owners')
-        for revision in manifest['owners'].values():
-            self.store.path(revision)
+        # The sealed project binds the complete canonical inventory. Owner
+        # references are resolved and authenticated when consumed, through
+        # open_owner/current-head publication. Do not walk untouched owners
+        # merely to resolve one member. Full render/verification consumes all
+        # owners and fresh() additionally validates every reference spelling.
+        # Parsing/sealing this thin root still costs its serialized size; it
+        # is not a claim of constant work for arbitrarily large root metadata.
 
     @classmethod
     def open(cls, root, directory, project_root, *, revision=None):
@@ -57,6 +62,8 @@ class ProjectDefinitions:
         self._validate(value)
         if value != self.manifest:
             raise ValueError('immutable project revision changed')
+        for revision in value['owners'].values():
+            self.store.path(revision)
 
     def current_head(self):
         revision = self.store._head_unlocked()

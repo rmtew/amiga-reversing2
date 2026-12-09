@@ -6,6 +6,8 @@ Git owns history. Unreferenced objects/pending files are disposable.
 """
 
 import copy
+import contextlib
+import contextvars
 import json
 import os
 import tempfile
@@ -23,6 +25,62 @@ from amiga_reversing.tools.definition_revisions import (
 SCHEMA = "restore-current-components-review-v1"
 PAGE = 0x4000
 _CODEC = dc.sha(Path(__file__).read_bytes())
+_OBJECT_SCOPE = contextvars.ContextVar('definition_object_scope', default=None)
+
+
+class ObjectAccess:
+    """Request-owned authentication set, never a cache or persisted authority.
+
+    Cached parsed values count as consumed too. Publication reauthenticates
+    their backing objects and every object written by this computation. An
+    untouched object's digest is inherited; full snapshot checks still read it.
+    """
+    def __init__(self, root):
+        self.root = Path(root)
+        self.consumed, self.written = {}, {}
+
+    def add(self, root, descriptor, *, written=False):
+        if Path(root) != self.root:
+            return
+        values = self.written if written else self.consumed
+        key = descriptor['sha256']
+        row = {'sha256': key, 'size': descriptor['size']}
+        if key in values and values[key] != row:
+            raise ValueError('ambiguous immutable object identity')
+        values[key] = row
+
+    def authenticate(self, root):
+        if Path(root) != self.root:
+            raise ValueError('object authentication owner differs')
+        objects = {**self.consumed, **self.written}
+        return sum(_read(root, row, parse=False) for row in objects.values())
+
+    def require_changes(self, groups, changes):
+        """Every new object reference must originate in this prepared write.
+
+        Descriptor comparison is outside the publication lock. Unchanged
+        inherited references are not read; the immutable parent binds them.
+        """
+        def refs(group):
+            return {'value': group['object']} if group['kind'] == 'value' else group['chunks']
+        for name, group in changes.items():
+            prior = refs(groups[name]) if name in groups else {}
+            for key, row in refs(group).items():
+                if row == prior.get(key):
+                    continue
+                registered = self.written.get(row['sha256']) or self.consumed.get(row['sha256'])
+                if registered != {'sha256':row['sha256'], 'size':row['size']}:
+                    raise ValueError('new immutable object lacks prepared write authentication')
+
+
+@contextlib.contextmanager
+def object_access(root):
+    access = ObjectAccess(root)
+    token = _OBJECT_SCOPE.set(access)
+    try:
+        yield access
+    finally:
+        _OBJECT_SCOPE.reset(token)
 
 
 def _seal(value):
@@ -75,7 +133,11 @@ def _put(root, value):
             _fsync_directory(directory)
         finally:
             Path(temporary).unlink(missing_ok=True)
-    return {"sha256": digest, "size": len(raw)}
+    descriptor = {"sha256": digest, "size": len(raw)}
+    access = _OBJECT_SCOPE.get()
+    if access is not None:
+        access.add(root, descriptor, written=True)
+    return descriptor
 
 
 def _read(root, descriptor, *, parse=True):
@@ -408,6 +470,9 @@ class CurrentDefinitions:
         return cls(store, manifest, original)
 
     def _chunk(self, key, descriptor):
+        access = _OBJECT_SCOPE.get()
+        if access is not None:
+            access.add(self.store.root, descriptor)
         identity = descriptor["sha256"]
         if identity not in self._loaded:
             self._loaded[identity] = _read(self.store.root, descriptor)
@@ -924,14 +989,43 @@ class CurrentDefinitions:
 class ScopedComponentUpdate:
     """Sparse publication of native-reconciled source decisions on a read set.
 
-    Unchanged objects still use the existing complete corruption check until
-    its authentication boundary is independently qualified.
+    A request may supply its consumed/written object set. Other callers retain
+    complete authentication; full export/verification never uses this scope.
     """
-    def __init__(self, base, changes, expected):
+    def __init__(self, base, changes, expected, *, objects=None, inventory_ignored=None):
         self.base, self.changes, self.expected = base, changes, expected
+        self.objects = objects
+        self.inventory_ignored = inventory_ignored
+
+    @classmethod
+    def restore(cls, current, prior, expected, *, ignored=()):
+        """Restore accepted component decisions, authenticating changed objects.
+
+        This is an exact semantic inverse; dependency composition stays with
+        the ordinary solver when another semantic owner has moved. Deleted
+        top-level groups retain the wider path until separately qualified.
+        """
+        if prior.manifest['header'] != current.manifest['header']:
+            raise ValueError('inverse immutable subject differs')
+        groups=current.manifest['groups']; previous=prior.manifest['groups']
+        if any(name not in previous for name in groups if name not in ignored):
+            raise ValueError('scoped inverse requires top-level group removal')
+        changes={name:group for name,group in previous.items()
+                 if name not in ignored and group != groups.get(name)}
+        access=ObjectAccess(current.store.root)
+        for name,group in changes.items():
+            refs={'value':group['object']} if group['kind']=='value' else group['chunks']
+            old=groups.get(name,{})
+            inherited={'value':old['object']} if old.get('kind')=='value' else old.get('chunks',{})
+            for key,row in refs.items():
+                if row!=inherited.get(key):
+                    access.add(current.store.root,row)
+        return cls(current,changes,expected,objects=access,inventory_ignored=ignored)
 
     def commit(self):
         base = self.base
+        if self.objects is not None:
+            self.objects.require_changes(base.manifest['groups'], self.changes)
         with base.store._lock(exclusive=True):
             head = base.store._head_unlocked()
             if head is None:
@@ -940,9 +1034,16 @@ class ScopedComponentUpdate:
             if live.manifest["header"] != base.manifest["header"]:
                 raise ValueError("dependency_conflict: scoped input binding changed")
             changed = [name for name, value in self.expected.items() if live.manifest["groups"].get(name) != value]
+            if self.inventory_ignored is not None:
+                # Negative group lookups are dependencies too. In particular,
+                # a concurrently added source/alias policy must invalidate a
+                # proof captured when that component was absent.
+                changed.extend((live.manifest['groups'].keys() ^ base.manifest['groups'].keys())
+                               - set(self.inventory_ignored))
             if changed:
                 raise DefinitionDependencyConflict(changed)
-            live.authenticate_objects()
+            authenticated = (live.authenticate_objects() if self.objects is None
+                             else self.objects.authenticate(live.store.root))
             groups = dict(live.manifest["groups"])
             groups.update(self.changes)
             manifest = _publish(base.store, {**live.manifest, "groups": groups})
@@ -950,6 +1051,9 @@ class ScopedComponentUpdate:
         result.commit_profile = {"base_revision": base.revision, "result_revision": result.revision,
             "effective_parent_revision": live.revision, "changed_components": len(self.changes),
             "reconciled_components": int(live.revision != base.revision),
+            "authenticated_component_bytes": authenticated,
+            "authenticated_consumed_objects": None if self.objects is None else len(self.objects.consumed),
+            "authenticated_written_objects": None if self.objects is None else len(self.objects.written),
             "whole_document_written_under_lock": False}
         return result
 

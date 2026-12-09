@@ -1,8 +1,9 @@
 """Current-definition reconciliation used by the normal Restore dispatcher.
 
 Jobs are disposable request state. Definitions and source decisions live only
-in the component store. This first lane recomputes the whole accepted CFG;
-indirect control and externally scoped views require wider analysis.
+in the component store. Closed scalar-layout owners use the ordinary native
+routine solver; exact inverses restore accepted definitions directly. Broader
+control, alias and call-dependent changes retain conservative reconciliation.
 """
 import contextlib
 import json
@@ -259,6 +260,14 @@ def undo(current, before, after, *, restore_comments=False, directory=None, sour
         changed = current.prepare_update(document, ignore_groups=LEXICAL).commit()
         changed.commit_profile['dependency_composition'] = profile
         return changed
+    # Exact inverse restores current accepted definitions directly. Only the
+    # changed object references are consumed; optional full-snapshot proof is
+    # independent of an ordinary save. Nonlocal composition above still uses
+    # the shared solver and preserves its conservative conflict checks.
+    if all(key in prior.manifest['groups'] for key in current.manifest['groups'] if key not in ignored):
+        from amiga_reversing.tools.definition_components import ScopedComponentUpdate
+        expected={key:value for key,value in saved.manifest['groups'].items() if key not in ignored}
+        return ScopedComponentUpdate.restore(current,prior,expected,ignored=ignored).commit()
     document = prior.document()
     if not restore_comments:
         document['policy']['entry_comments'] = current.document()['policy'].get('entry_comments', [])
