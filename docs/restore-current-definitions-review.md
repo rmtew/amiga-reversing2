@@ -859,3 +859,24 @@ production source is unchanged from that pinned candidate. Export and rebuild
 work is only the required harness cases/retention controls, not extra reports or
 benchmarks. The compact receipt records the exact candidate and measurements;
 a later documentation/test commit does not acquire a new full-run certification.
+
+#### Compact index comparison contract (test-first)
+
+Compare the measured binary path with grouped durability first, then fixed
+four-bit key pages using the same source keys/leaf ownership and authenticated
+content-addressed objects. No hashed-key shortcut, unrelated owner bucket scan,
+analysis cache or new authoring route. Current normal writer must satisfy:
+
+- new index objects <= ceil((9 * UTF-8 key bytes + 1) / 4) + one leaf;
+- page bytes <= 1,050 per routing page plus 512 for the fixture leaf;
+- one object-directory sync per completed path, including reuse after interruption;
+- file sync per actually new object, zero new objects/file syncs on exact inverse;
+- unchanged exact cold/warm/evicted lookup-work comparisons and original bytes;
+- failed staging never advances HEAD; retry authenticates and durably publishes
+  existing orphan names; disjoint saves and held readers keep their contracts.
+
+Grouped durability alone is a comparison candidate, not the final writer: it
+cannot reduce the binary-path object/file-sync count. Compact pages trade larger
+constant routing records for fewer allocations, path lookups and durability calls.
+Keep the full tool/media hashes and mmap negatives; no authority contract changes.
+The multi-typed-owner policy-capacity/charge witness remains a separate open row.

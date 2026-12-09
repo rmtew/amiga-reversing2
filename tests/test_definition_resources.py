@@ -203,3 +203,30 @@ def test_prefix_unicode_and_wrong_leaf_root_bindings(tmp_path):
         OwnerIndex(tmp_path, {**wrong, "format": FORMAT})["a"]
     with pytest.raises(ValueError, match="format"):
         OwnerIndex(tmp_path, {**index.descriptor, "format": "future"})
+
+
+def test_grouped_object_durability_flushes_existing_retry_names(tmp_path, monkeypatch):
+    from amiga_reversing.tools import definition_components as cc
+
+    assert hasattr(cc, 'durable_objects'), 'normal immutable constructor lacks grouped durability'
+    events=[]
+    original=cc._fsync_directory
+    def flushed(path):
+        events.append(str(path))
+        return original(path)
+    monkeypatch.setattr(cc, '_fsync_directory', flushed)
+    with cc.durable_objects(tmp_path):
+        a=cc._put(tmp_path, {'a':1})
+        cc._put(tmp_path, {'b':2})
+        assert events == []
+    assert events == [str(tmp_path/'objects')]
+    events.clear()
+    with pytest.raises(RuntimeError, match='interrupted'):
+        with cc.durable_objects(tmp_path):
+            orphan=cc._put(tmp_path, {'orphan':3})
+            raise RuntimeError('interrupted before directory flush')
+    assert events == []
+    with cc.durable_objects(tmp_path):
+        assert cc._put(tmp_path, {'orphan':3}) == orphan
+        assert cc._put(tmp_path, {'a':1}) == a
+    assert events == [str(tmp_path/'objects')]

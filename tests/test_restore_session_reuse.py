@@ -431,11 +431,12 @@ def test_new_index_save_durability_work_through_normal_entry(tmp_path, member):
             saved_stats["definition_scope"]["__coverage__"]["index_persistence"] is True
         )
         assert first["index_objects_created"] > 0
-        assert (
-            first["index_objects_created"]
-            == first["index_file_syncs"]
-            == first["index_directory_syncs"]
-        )
+        assert first["index_objects_created"] == first["index_file_syncs"]
+        # Compact fixed-four-bit pages, rather than an object per key bit.
+        pages = (9 * len(member.encode()) + 4) // 4
+        assert first["index_objects_created"] <= pages + 1
+        assert first["index_written_bytes"] <= pages * 1050 + 512
+        assert first["index_directory_syncs"] == 1
         assert (
             first["index_objects_created_under_lock"] == first["index_objects_created"]
         )
@@ -443,9 +444,11 @@ def test_new_index_save_durability_work_through_normal_entry(tmp_path, member):
         assert (
             inverse.get("index_objects_created", 0)
             == inverse.get("index_file_syncs", 0)
-            == inverse.get("index_directory_syncs", 0)
             == 0
         )
+        # Existing names may be orphans from interrupted staging; one directory
+        # sync reestablishes the constructor's durability postcondition too.
+        assert inverse["index_directory_syncs"] == 1
         print(
             json.dumps(
                 {
