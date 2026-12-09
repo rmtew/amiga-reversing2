@@ -61,7 +61,7 @@ class EntryInput(C.Structure):
     ]
 
 
-def _native(raw, units, types, baseline, requested, dll):
+def _native(raw, units, types, baseline, requested, dll, *, candidate_types=None):
     """No full program hydration, source planner, or whole-member analysis."""
     definitions = (sr.Instruction * len(units))(
         *(sr.instruction(u["instruction_definition"]) for u in units)
@@ -82,7 +82,8 @@ def _native(raw, units, types, baseline, requested, dll):
     before, after = inputs(baseline), inputs(requested)
     source = C.create_string_buffer(raw, len(raw))
     output, error = C.c_void_p(), C.c_void_p()
-    f = dll.platform_file_routine_source_definitions
+    layout_change = candidate_types is not None
+    f = dll.platform_file_routine_layout_definitions if layout_change else dll.platform_file_routine_source_definitions
     f.argtypes = [
         C.c_void_p,
         C.c_uint32,
@@ -98,26 +99,22 @@ def _native(raw, units, types, baseline, requested, dll):
         C.POINTER(C.c_void_p),
         C.POINTER(C.c_void_p),
     ]
+    if layout_change:
+        f.argtypes = f.argtypes[:5] + [C.c_char_p] + f.argtypes[5:9] + f.argtypes[-2:]
     f.restype = C.c_int
     try:
         with tempfile.TemporaryDirectory(prefix="routine-source-inputs-") as folder:
             metadata = Path(folder) / "types.json"
             metadata.write_bytes(dc.canonical({"custom_structs": types}))
-            if f(
-                source,
-                len(raw),
-                definitions,
-                len(units),
-                str(metadata).encode(),
-                units[0]["source_offset"],
-                units[-1]["source_offset"] + units[-1]["source_size"],
-                before,
-                len(before),
-                after,
-                len(after),
-                C.byref(output),
-                C.byref(error),
-            ):
+            args = [source, len(raw), definitions, len(units), str(metadata).encode()]
+            if layout_change:
+                candidate = Path(folder) / "candidate.json"
+                candidate.write_bytes(dc.canonical({"custom_structs": candidate_types}))
+                args.append(str(candidate).encode())
+            args.extend([units[0]["source_offset"], units[-1]["source_offset"] + units[-1]["source_size"], before, len(before)])
+            if not layout_change:
+                args.extend([after, len(after)])
+            if f(*args, C.byref(output), C.byref(error)):
                 raise ValueError(
                     C.string_at(error.value).decode()
                     if error.value

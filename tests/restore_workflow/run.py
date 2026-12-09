@@ -424,6 +424,7 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
             fields = nominal_pair_metadata(entry=22) if case['id'] == 'concurrent_unrelated' else None
             fixture_source = SOURCE.with_name('two-owners.s') if case['id'] in {
                 'concurrent_semantic_independent', 'concurrent_conflict'} else (
+                    SOURCE.with_name('propagating-call.s') if case['id']=='concurrent_unrelated' else
                     SOURCE.with_name('absolute-slot.s') if case['id']=='callers_shared_storage' else
                     SOURCE.with_name('shared-roots.s') if case['id']=='shared_code_reachability' else SOURCE)
             with project_fixture(source_path=fixture_source, metadata_fields=fields) as fixture:

@@ -96,7 +96,7 @@ def admit(directory, body, *, project_root, fault=None):
             document=dc.seal({**document,'disk_owner_binding':{'input_revision':plan['revision'],'owner':name}})
             if member['kind']=='data' and document['definitions']['spans']:
                 raise ValueError('data-only owner acquired executable instructions')
-            current=stage.import_current(document,source.path,expected_parent=None)
+            current=stage.import_current(document,source.path,expected_parent=None,capture_type_inputs=True)
             owners[name]=current.revision
             if fault:fault('owner_staged')
         manifest=dc.seal({'schema':SCHEMA,'inputs':plan,'owners':owners})

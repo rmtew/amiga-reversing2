@@ -7154,8 +7154,9 @@ static int routine_source_registers(const M68kAnalysisPolicy *policy,const M68kR
 }
 static int routine_source_projection(const M68kDecodeSectionIR *section,
     const M68kAcceptedInstructionDefinition *definition,const M68kRenderLookup *before,
-    const M68kRenderLookup *after,char **out) {
+    const M68kRenderLookup *after,int layout_change,size_t *materializations,char **out) {
   M68kRenderPlannedInstruction planned;
+  if(materializations) ++*materializations;
   if(!m68k_render_instruction_definition_materialize(section,definition,&planned)) return -1;
   M68kInstructionIR expected=planned.instruction,expected_display=planned.render_instruction;
   for(size_t n=0;n<before->typed_access_count;++n) {
@@ -7193,22 +7194,26 @@ static int routine_source_projection(const M68kDecodeSectionIR *section,
   for(size_t n=0;n<after->typed_access_count;++n) {
     const M68kRenderTypedAccess *a=&after->typed_accesses[n];if(a->offset!=definition->source_offset) continue;
     const M68kRenderTypedAccess *old=lookup_typed_access_for_operand(before,0,a->offset,a->operand_index);
-    if(!old || strcmp(old->field_expr,a->field_expr) || planned.symbol_access_count>=4) return -1;
+    if((!layout_change && (!old || strcmp(old->field_expr,a->field_expr))) || planned.symbol_access_count>=4) return -1;
+    if(layout_change && (a->array_element_addend || a->base_cursor || a->field_byte_offset || a->inherited || a->nested ||
+        a->field_size!=m68k_sim_operand_width_bytes(&planned.instruction,a->operand_index))) return -1;
+    if(layout_change && !old && (definition->encoding_operands[a->operand_index].symbol_ref.has_name ||
+        definition->display_operands[a->operand_index].symbol_ref.has_name)) return -1;
     M68kRenderPlannedSymbolAccess *access=&planned.symbol_accesses[planned.symbol_access_count++];memset(access,0,sizeof(*access));
     access->operand_index=a->operand_index;access->access_kind=M68K_RENDERED_SYMBOL_ACCESS_OPERAND;
     snprintf(access->symbol_name,sizeof(access->symbol_name),"%s",a->field_expr);
   }
   return render_accepted_instruction_selection(section,definition,&planned,out);
 }
-int m68k_render_routine_source_definitions(const uint8_t *raw,uint32_t size,
+static int routine_source_definitions(const uint8_t *raw,uint32_t size,
     const M68kAcceptedInstructionDefinition *definitions,size_t count,const M68kAnalysisPolicy *policy,
-    uint32_t start,uint32_t end,const M68kRoutineRegisterInput *baseline,size_t baseline_count,
+    const M68kAnalysisPolicy *candidate_policy,int layout_change,uint32_t start,uint32_t end,const M68kRoutineRegisterInput *baseline,size_t baseline_count,
     const M68kRoutineRegisterInput *requested,size_t requested_count,char **out) {
   if(!raw || !definitions || !count || count>512 || !policy || !out || start>=end || end>size || end-start>4096 ||
-      !baseline_count || !routine_source_registers(policy,baseline,baseline_count) ||
+      !candidate_policy || !baseline_count || !routine_source_registers(policy,baseline,baseline_count) ||
       !routine_source_registers(policy,requested,requested_count)) return -1;
   *out=NULL;
-  const char *stage="source preflight";uint32_t active_offset=start;
+  const char *stage="source preflight";uint32_t active_offset=start;size_t materializations=0;
   for(size_t n=0;n<requested_count;++n) {
     size_t k=0;for(;k<baseline_count;++k) if(requested[n].address_register==baseline[k].address_register &&
       !strcmp(requested[n].struct_name,baseline[k].struct_name)) break;
@@ -7229,6 +7234,7 @@ int m68k_render_routine_source_definitions(const uint8_t *raw,uint32_t size,
   uint32_t cursor=start;
   for(size_t n=0;n<count;++n) {
     const M68kAcceptedInstructionDefinition *d=&definitions[n];M68kRenderPlannedInstruction p;active_offset=d->source_offset;
+    ++materializations;
     if(d->source_section_index || d->source_offset!=cursor || !d->source_size || d->source_size>end-cursor ||
         !m68k_render_instruction_definition_materialize(&decode.sections[0],d,&p) ||
         m68k_decode_ir_ensure_candidate_at(&decode,0,cursor,d->target_cpu,NULL,m68k_diag_sink(NULL))) goto done;
@@ -7236,8 +7242,10 @@ int m68k_render_routine_source_definitions(const uint8_t *raw,uint32_t size,
     if(!m || m->multi_transfer_direction || (m->sp_effect_count && m->flow_kind!=M68K_SIM_FLOW_RETURN) ||
         m->flow_kind==M68K_SIM_FLOW_CALL || m->flow_kind==M68K_SIM_FLOW_TRAP ||
         (m->flow_kind==M68K_SIM_FLOW_RETURN && m->return_restore_kind!=M68K_SIM_RETURN_RESTORE_PC_ONLY)) goto done;
+    if(layout_change && m->flow_kind!=M68K_SIM_FLOW_SEQUENTIAL && m->flow_kind!=M68K_SIM_FLOW_RETURN) goto done;
     for(uint8_t k=0;k<p.instruction.operand_count && k<4;++k) {
       uint8_t access=platform_operand_access_kind(&p.instruction,k),reg,loaded_reg;int16_t displacement;
+      if(layout_change && access==M68K_SIM_ACCESS_MEMORY_WRITE) goto done;
       if(access==M68K_SIM_ACCESS_REGISTER_LIST_READ || access==M68K_SIM_ACCESS_REGISTER_LIST_WRITE ||
           m68k_sim_operand_ea_update(&p.instruction,k)!=M68K_SIM_EA_UPDATE_NONE) goto done;
       /* A pointer-producing field load uses the ordinary transfer. Scalar
@@ -7248,6 +7256,8 @@ int m68k_render_routine_source_definitions(const uint8_t *raw,uint32_t size,
         operand_address_register_index_local(&p.instruction.operands[m->dest_operand_index],&loaded_reg) && loaded_reg<7 &&
         m68k_sim_operand_width_bytes(&p.instruction,m->source_operand_index)==4 &&
         operand_is_address_memory_local(&p.instruction.operands[m->source_operand_index],&reg,&displacement) && reg<7;
+      if(layout_change && access==M68K_SIM_ACCESS_REGISTER_WRITE) for(uint8_t r=0;r<8;++r)
+        if(operand_is_address_register_local(&p.instruction.operands[k],r)) goto done;
       if(access==M68K_SIM_ACCESS_REGISTER_WRITE) for(uint8_t r=0;r<8;++r)
         if(operand_is_address_register_local(&p.instruction.operands[k],r) &&
             !(field_load && k==m->dest_operand_index && r<7)) goto done;
@@ -7259,6 +7269,7 @@ int m68k_render_routine_source_definitions(const uint8_t *raw,uint32_t size,
       }
     }
     mask[cursor]=1;cursor+=d->source_size;
+    if(layout_change && m->flow_kind==M68K_SIM_FLOW_RETURN) {count=n+1;end=cursor;break;}
   }
   stage="baseline routine solve";
   if(cursor!=end || m68k_render_lookup_build(&lookup,&object,&decode,&facts,policy,accepted,NULL,0) ||
@@ -7271,14 +7282,18 @@ int m68k_render_routine_source_definitions(const uint8_t *raw,uint32_t size,
   /* Every memory operand must have a complete existing field ownership proof.
    * No absolute/shared/stack/pointer memory interpretation is filled in. */
   for(size_t n=0;n<count;++n) {
-    M68kRenderPlannedInstruction p;if(!m68k_render_instruction_definition_materialize(&decode.sections[0],&definitions[n],&p)) goto done;
+    M68kRenderPlannedInstruction p;++materializations;if(!m68k_render_instruction_definition_materialize(&decode.sections[0],&definitions[n],&p)) goto done;
     const M68kSimFormMetadata *m=m68k_sim_metadata_for_instruction(&p.instruction);
     for(uint8_t k=0;k<p.instruction.operand_count && k<4;++k)
       if(platform_operand_memory_access(&p.instruction,k)!=M68K_SIM_ACCESS_NONE &&
-          !lookup_typed_access_for_operand(&old,0,definitions[n].source_offset,k)) goto done;
+          !lookup_typed_access_for_operand(&old,0,definitions[n].source_offset,k) && !layout_change) goto done;
   }
   stage="candidate routine solve";
   values.registers=requested;values.count=requested_count;values.identity="requested-source-inputs";
+  if(layout_change) {
+    m68k_render_lookup_destroy(&lookup);
+    if(m68k_render_lookup_build(&lookup,&object,&decode,&facts,candidate_policy,accepted,NULL,0)) goto done;
+  }
   if(m68k_analysis_render_lookup_solve_routine(&lookup,&decode,accepted,start,end,&inputs,&second) || second.recorded_nodes!=count ||
       json_builder_appendf(&result,"{\"nodes\":%zu,\"visits\":%zu,\"owned\":[",second.nodes,second.visits)) goto done;
   for(size_t n=0;n<old_count;++n) {
@@ -7290,11 +7305,35 @@ int m68k_render_routine_source_definitions(const uint8_t *raw,uint32_t size,
   stage="owned source projection";
   for(size_t n=0;n<count;++n) {
     active_offset=definitions[n].source_offset;
-    char *row=NULL;if(routine_source_projection(&decode.sections[0],&definitions[n],&old,&lookup,&row)) {free(row);goto done;}
+    char *row=NULL;if(routine_source_projection(&decode.sections[0],&definitions[n],&old,&lookup,layout_change,&materializations,&row)) {free(row);goto done;}
     int failure=(n && json_builder_append(&result,",")) || json_builder_append(&result,row);free(row);if(failure) goto done;
   }
   if(json_builder_append(&result,"],\"dependencies\":[") || json_builder_append_builder(&result,&values.dependencies) ||
-      json_builder_append(&result,"]}")) goto done;
+      json_builder_append(&result,"]")) goto done;
+  if(layout_change) {
+    const M68kAnalysisPolicy *policies[2]={policy,candidate_policy};
+    for(size_t k=0;k<2;++k) {
+      M68kRenderIRPreview declarations;char *json=NULL;
+      m68k_render_ir_preview_init(&declarations);
+      int failed=!render_asm_declare_custom_struct_layouts(&declarations,policies[k]);
+      const M68kRenderLookup *field_lookup=k ? &lookup : &old;
+      for(size_t n=0;!failed && n<field_lookup->typed_access_count;++n) {
+        const M68kRenderTypedAccess *a=&field_lookup->typed_accesses[n];
+        M68kRenderPlannedExpression e={0};
+        e.kind=M68K_RENDER_PLANNED_EXPRESSION_INSTRUCTION_OPERAND;
+        e.outcome=M68K_RENDER_PLANNED_EXPRESSION_SYMBOLIC;
+        e.source_offset=a->offset;e.operand_index=a->operand_index;
+        snprintf(e.expression,sizeof(e.expression),"%s",a->field_expr);
+        failed=m68k_render_plan_append_expression(&declarations.asm_source_plan,&e)!=0;
+      }
+      failed=failed ||
+        m68k_render_global_definitions_json_alloc(&declarations.asm_source_plan,&json) ||
+        json_builder_append(&result,k ? ",\"candidate_type_globals\":" : ",\"baseline_type_globals\":") ||
+        json_builder_append(&result,json ? json : "null");
+      free(json);m68k_render_ir_preview_destroy(&declarations);if(failed) goto done;
+    }
+  }
+  if(json_builder_appendf(&result,",\"end\":%u,\"total_visits\":%zu,\"decoded_candidates\":%u,\"definition_materializations\":%zu}",end,first.visits+second.visits,decode.decoded_candidate_count,materializations)) goto done;
   *out=json_builder_build(&result);rc=*out ? 0 : -1;
 done:
   if(rc && !*out) {
@@ -7425,6 +7464,17 @@ done:
   return rc;
 }
 
+
+int m68k_render_routine_source_definitions(const uint8_t *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *d,size_t count,const M68kAnalysisPolicy *policy,uint32_t start,uint32_t end,
+    const M68kRoutineRegisterInput *before,size_t before_count,const M68kRoutineRegisterInput *after,size_t after_count,char **out) {
+  return routine_source_definitions(raw,size,d,count,policy,policy,0,start,end,before,before_count,after,after_count,out);
+}
+int m68k_render_routine_layout_definitions(const uint8_t *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *d,size_t count,const M68kAnalysisPolicy *before,const M68kAnalysisPolicy *after,
+    uint32_t start,uint32_t end,const M68kRoutineRegisterInput *inputs,size_t input_count,char **out) {
+  return routine_source_definitions(raw,size,d,count,before,after,1,start,end,inputs,input_count,inputs,input_count,out);
+}
 
 int m68k_render_call_source_inputs(const uint8_t *raw,uint32_t size,
     const M68kAcceptedInstructionDefinition *definitions,size_t count,const M68kAnalysisPolicy *policy,

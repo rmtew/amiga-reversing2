@@ -91,6 +91,8 @@ def _read(root, descriptor, *, parse=True):
 def _partition_key(row, path):
     if path == ["source_selections"]:
         return row["section_index"], row["source_offset"]
+    if path == ["source_globals", "labels"]:
+        return row.get("source_section_index", 0), row.get("source_offset", 0)
     if path[0] == "definitions" and path[1] in (
         "facts",
         "spans",
@@ -113,16 +115,44 @@ def _partition_key(row, path):
     return None
 
 
+def _ordered_bucket(path, row):
+    if path == ["source_globals", "declarations"]:
+        return "layouts" if row.get("kind") == 3 else "other"
+    return f"{row.get('source_section_index', 0):08x}:{row.get('source_offset', 0) // PAGE:08x}"
+
+
+def _ordered_group(path, value, put):
+    """Ordered current cells; changed lengths never renumber unrelated objects."""
+    chunks, order, occurrences = {}, [], defaultdict(int)
+    previous = None
+    for row in value:
+        bucket = _ordered_bucket(path, row)
+        if bucket != previous:
+            key = bucket + ":" + str(occurrences[bucket])
+            occurrences[bucket] += 1
+            order.append(key)
+            chunks[key] = {"bucket": bucket, "rows": []}
+            previous = bucket
+        chunks[key]["rows"].append(row)
+    for chunk in chunks.values():
+        rows = chunk.pop("rows")
+        chunk.update(put(rows), count=len(rows))
+    return {"path": path, "kind": "ordered-list", "count": len(value), "order": order, "chunks": chunks}
+
+
 def _group_layout(path, value, put):
+    if path in (["source_globals", "declarations"], ["source_globals", "expressions"]) and isinstance(value, list):
+        return _ordered_group(path, value, put)
     if (
         isinstance(value, list)
         and value
         and all(_partition_key(r, path) is not None for r in value)
     ):
+        page_size = 2 if path == ["source_selections"] else 1 if path == ["source_globals", "labels"] else PAGE
         pages = defaultdict(list)
         for ordinal, row in enumerate(value):
             section, offset = _partition_key(row, path)
-            pages[f"{section:08x}:{offset // PAGE:08x}"].append([ordinal, row])
+            pages[f"{section:08x}:{offset // page_size:08x}"].append([ordinal, row])
         chunks = {}
         for key, rows in sorted(pages.items()):
             offsets = [_partition_key(r, path)[1] for _, r in rows]
@@ -131,7 +161,20 @@ def _group_layout(path, value, put):
                 for o, (_, r) in zip(offsets, rows, strict=True)
             ]
             chunks[key] = {**put(rows), "start": min(offsets), "end": max(ends)}
+        if path == ["source_globals", "labels"]:
+            scope = None
+            prior_section = None
+            for ordinal, row in sorted(enumerate(value), key=lambda pair: (pair[1].get("source_section_index", 0), pair[1].get("source_offset", 0), pair[0])):
+                section, offset = _partition_key(row, path)
+                if section != prior_section:
+                    scope, prior_section = None, section
+                key = f"{section:08x}:{offset:08x}"
+                name = row.get("name", "")
+                if name and not name.startswith(".") and "\\" not in name:
+                    scope = [key, ordinal]
+                chunks[key]["scope"] = scope
         return {
+            **({"page_size": page_size} if page_size != PAGE else {}),
             "path": path,
             "kind": "paged-list",
             "count": len(value),
@@ -215,9 +258,11 @@ def _record_input_affinity(manifest):
     )
 
 
-def import_current(store, document, original, *, expected_parent):
+def import_current(store, document, original, *, expected_parent, capture_type_inputs=False):
     """One-time migration from a validated materialized checkpoint, no replay."""
-    dc.validate(document, original)
+    raw = dc.validate(document, original)
+    from amiga_reversing.tools import definition_type_scopes as type_scopes
+    inputs = type_scopes.capture(document, raw) if capture_type_inputs else document.get("source_type_inputs", {})
     if document.get("source_definition_admission_sha256") != dc.sha(
         dc.canonical(
             {
@@ -250,6 +295,7 @@ def import_current(store, document, original, *, expected_parent):
                 "source_expression_ownership",
                 "source_policy_inputs",
                 "source_dependencies",
+                "source_type_inputs",
             )
         }
         for name in ("policy", "definitions", "source_globals"):
@@ -308,6 +354,20 @@ def import_current(store, document, original, *, expected_parent):
                 ["record_projection_inputs"],
                 document["record_projection_inputs"],
             )
+        scope_dependencies = type_scopes.dependencies(groups)
+        for name, value in inputs.items():
+            record = copy.deepcopy(value)
+            binding = {k: document[k] for k in ("input", "backend_sha256", "context")}
+            if record.get("schema") != type_scopes.SCHEMA or record.get("name") != name:
+                raise ValueError("incompatible source-type input definition")
+            if record.get("closed") and record.get("binding") != binding:
+                raise ValueError("source-type input binding changed")
+            if capture_type_inputs:
+                record["dependencies"] = scope_dependencies
+                record["other_types_identity"] = dc.sha(dc.canonical([t for t in document["policy"].get("custom_structs", []) if t["name"] != name]))
+            elif record.get("dependencies") != scope_dependencies:
+                raise ValueError("stale source-type input dependencies")
+            groups[type_scopes.PREFIX+name] = _group(store.root, ["source_type_inputs", name], record)
         manifest = {"schema": SCHEMA, "header": header, "groups": groups}
         if "record_projection_inputs" in document:
             from amiga_reversing.tools.definition_record_dependencies import (
@@ -364,6 +424,19 @@ class CurrentDefinitions:
         group = self.manifest["groups"][name]
         if group["kind"] == "value":
             return self._chunk(name, group["object"])
+        if group["kind"] == "ordered-list":
+            if len(group["order"]) != len(set(group["order"])) or set(group["order"]) != set(group["chunks"]):
+                raise ValueError("invalid ordered component index")
+            rows = []
+            for key in group["order"]:
+                chunk = group["chunks"][key]
+                values = self._chunk(name, chunk)
+                if not isinstance(values, list) or len(values) != chunk["count"]:
+                    raise ValueError("invalid ordered component count")
+                rows.extend(values)
+            if len(rows) != group["count"]:
+                raise ValueError("incomplete ordered component")
+            return rows
         rows = [r for d in group["chunks"].values() for r in self._chunk(name, d)]
         rows.sort(key=lambda r: r[0])
         if [r[0] for r in rows] != list(range(group["count"])):
@@ -390,6 +463,10 @@ class CurrentDefinitions:
             if not isinstance(rows, list):
                 raise ValueError("row iteration requires a current list")
             for row in rows:
+                yield MappingProxyType(row)
+            return
+        if group["kind"] == "ordered-list":
+            for row in self._borrow_value(name):
                 yield MappingProxyType(row)
             return
         if group["kind"] != "paged-list":
@@ -499,13 +576,25 @@ class CurrentDefinitions:
         raw = self._fresh_export_subject(original)
         document = dict(self.manifest["header"])
         for group in self.manifest["groups"].values():
-            if group["path"] in (["record_projection_inputs"], ["source_policy_inputs"], ['source_dependencies']):
+            if group["path"][0] == "source_type_inputs" or group["path"] in (["record_projection_inputs"], ["source_policy_inputs"], ['source_dependencies']):
                 # Analysis/edit observations are not emitter inputs. Still
                 # authenticate their bytes; do not parse them for export.
                 _read(self.store.root, group["object"], parse=False)
                 continue
             if group["kind"] == "value":
                 value = _read(self.store.root, group["object"])
+            elif group["kind"] == "ordered-list":
+                if len(group["order"]) != len(set(group["order"])) or set(group["order"]) != set(group["chunks"]):
+                    raise ValueError("invalid ordered component index")
+                value = []
+                for key in group["order"]:
+                    descriptor = group["chunks"][key]
+                    rows = _read(self.store.root, descriptor)
+                    if len(rows) != descriptor["count"]:
+                        raise ValueError("invalid ordered component count")
+                    value.extend(rows)
+                if len(value) != group["count"]:
+                    raise ValueError("incomplete ordered component")
             elif group["kind"] == "paged-list":
                 rows = [
                     r
@@ -730,8 +819,8 @@ class CurrentDefinitions:
             authenticated_bytes = self.authenticate_objects()
             if "policy/entry_comments" not in self.manifest["groups"]:
                 raise ValueError("comment lane absent; schema admission required")
-            key = f"{0:08x}:{offset // PAGE:08x}"
             units = self.manifest["groups"]["source_selections"]
+            key = f"{0:08x}:{offset // units.get("page_size", PAGE):08x}"
             if units["kind"] != "paged-list" or key not in units["chunks"]:
                 raise ValueError("comment requires an admitted source boundary")
             matches = [
@@ -832,6 +921,39 @@ class CurrentDefinitions:
         return PreparedUpdate(self, changes, frozenset(ignore_groups), frozenset(remove_groups))
 
 
+class ScopedComponentUpdate:
+    """Sparse publication of native-reconciled source decisions on a read set.
+
+    Unchanged objects still use the existing complete corruption check until
+    its authentication boundary is independently qualified.
+    """
+    def __init__(self, base, changes, expected):
+        self.base, self.changes, self.expected = base, changes, expected
+
+    def commit(self):
+        base = self.base
+        with base.store._lock(exclusive=True):
+            head = base.store._head_unlocked()
+            if head is None:
+                raise ValueError("semantic owner disappeared")
+            live = CurrentDefinitions.open(base.store, base.original, revision=head)
+            if live.manifest["header"] != base.manifest["header"]:
+                raise ValueError("dependency_conflict: scoped input binding changed")
+            changed = [name for name, value in self.expected.items() if live.manifest["groups"].get(name) != value]
+            if changed:
+                raise DefinitionDependencyConflict(changed)
+            live.authenticate_objects()
+            groups = dict(live.manifest["groups"])
+            groups.update(self.changes)
+            manifest = _publish(base.store, {**live.manifest, "groups": groups})
+        result = live._successor(manifest)
+        result.commit_profile = {"base_revision": base.revision, "result_revision": result.revision,
+            "effective_parent_revision": live.revision, "changed_components": len(self.changes),
+            "reconciled_components": int(live.revision != base.revision),
+            "whole_document_written_under_lock": False}
+        return result
+
+
 class DefinitionDependencyConflict(ValueError):
     def __init__(self, changed_components):
         self.changed_components = sorted(changed_components)
@@ -921,15 +1043,30 @@ class ComponentView(ImmutableDefinitionView):
         self._labels = defaultdict(list)
         self._label_requests = defaultdict(list)
         self._seeds = defaultdict(list)
-        if self._source_scopes is None:
-            labels = self.current.value("source_globals/labels")
+        if self._source_scopes is None or self.current.manifest["groups"]["source_globals/labels"].get("page_size") == 1:
+            label_group = self.current.manifest["groups"]["source_globals/labels"]
             self._source_scopes = []
-            for label in sorted(labels, key=lambda r: r.get("source_offset", 0)):
-                name = label.get("name", "")
-                if name and not name.startswith(".") and "\\" not in name:
-                    self._source_scopes.append(
-                        (label.get("source_offset", 0), name[:63])
-                    )
+            if label_group["kind"] == "paged-list" and label_group.get("page_size") == 1:
+                candidates = [d for d in label_group["chunks"].values() if d["start"] <= offset]
+                nearest = max(candidates, key=lambda d: d["start"], default=None)
+                scope = nearest.get("scope") if nearest else None
+                if scope is not None:
+                    key, ordinal = scope
+                    rows = self.current._chunk("source_globals/labels", label_group["chunks"][key])
+                    matches = [r for n, r in rows if n == ordinal]
+                    if len(matches) != 1:
+                        raise ValueError("invalid source-scope owner index")
+                    label = matches[0]
+                    name = label.get("name", "")
+                    if not name or name.startswith(".") or "\\" in name or label.get("source_offset", 0) > offset:
+                        raise ValueError("invalid source-scope owner")
+                    self._source_scopes.append((label.get("source_offset", 0), name[:63]))
+            else:
+                labels = self.current.value("source_globals/labels")
+                for label in sorted(labels, key=lambda r: r.get("source_offset", 0)):
+                    name = label.get("name", "")
+                    if name and not name.startswith(".") and "\\" not in name:
+                        self._source_scopes.append((label.get("source_offset", 0), name[:63]))
         result = super().query(
             offset, expected_revision=expected_revision, rendered=rendered
         )

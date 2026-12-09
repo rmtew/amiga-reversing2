@@ -60,7 +60,7 @@ def admit(directory, *, project_root):
             load_address=source.load_address, entry_address=source.entrypoint,
             capture_source_definitions=True)
         artifact.close()
-        current = store.import_current(document, source.path, expected_parent=None)
+        current = store.import_current(document, source.path, expected_parent=None, capture_type_inputs=True)
         return {'admission_seconds': elapsed, 'revision': current.revision,
                 'one_time_history_read': True, 'review_only': True}
 

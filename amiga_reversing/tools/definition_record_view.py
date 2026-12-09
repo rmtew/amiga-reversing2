@@ -63,7 +63,7 @@ def _pages(current, key, start, end):
         (page, current._chunk(key, descriptor))
         for page, descriptor in group["chunks"].items()
         if int(page[:8], 16) == 0
-        and start // cc.PAGE <= int(page[9:], 16) <= (end - 1) // cc.PAGE
+        and start // group.get("page_size", cc.PAGE) <= int(page[9:], 16) <= (end - 1) // group.get("page_size", cc.PAGE)
     ]
 
 

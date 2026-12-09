@@ -138,10 +138,10 @@ class RevisionStore:
             os.replace(temporary, self.root / "HEAD")
             return document["revision"]
 
-    def import_current(self, document, original, *, expected_parent):
+    def import_current(self, document, original, *, expected_parent, capture_type_inputs=False):
         from amiga_reversing.tools.definition_components import import_current
 
-        return import_current(self, document, original, expected_parent=expected_parent)
+        return import_current(self, document, original, expected_parent=expected_parent, capture_type_inputs=capture_type_inputs)
 
     def open_current(self, original, *, revision):
         from amiga_reversing.tools.definition_components import CurrentDefinitions
