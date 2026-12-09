@@ -123,7 +123,8 @@ def real_server():
         started = time.perf_counter()
         try:
             from tests.restore_workflow.scope import request_phase
-            with request_phase(body.get('operation') if isinstance(body,dict) else method):
+            from tests.restore_workflow.profiling import capture
+            with request_phase(body.get('operation') if isinstance(body,dict) else method), capture(path,body):
                 return original_route(method,path,query,body)
         finally:
             parts = path.split('/')
