@@ -141,7 +141,7 @@ class Dependency(C.Structure):
                 ('result_name', C.c_char_p), ('base_register', U8), ('register_index', U8),
                 ('field_value_kind', U8), ('field_size', U16), ('origin_kind', U8),
                 ('origin_base_register', U8), ('provenance_kind', U8), ('origin_displacement', C.c_int32),
-                ('producer_offset', U32), ('has_source_root', U8)]
+                ('producer_offset', U32), ('has_source_root', U8), ('pointer_value_known', U8)]
 
 
 DependencySink = C.CFUNCTYPE(C.c_int, C.c_void_p, C.POINTER(Dependency))

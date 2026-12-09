@@ -57,6 +57,8 @@ def subject():
 def source_equal(a, b, *, policy=True):
     for key in (('policy',) if policy else ()) + ('source_globals', 'source_selections', 'source_presentation'):
         assert a[key] == b[key], key
+    assert a['source_dependencies'].get('observed_inputs_unavailable')
+    assert not any(r['kind'] == 11 for r in a['source_dependencies']['rows'])
 
 
 @pytest.mark.parametrize('reverse', [False, True])

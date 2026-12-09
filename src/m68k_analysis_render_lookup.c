@@ -13628,6 +13628,26 @@ static int typed_flow_record_definition_dependencies(M68kRenderLookup *lookup,
         for(uint8_t k=0;k<ins.operand_count && k<4;++k) {
           uint8_t access=platform_operand_memory_access(&ins,k),reg; int16_t displacement;
           size_t ts=SIZE_MAX; uint32_t to=0; int root=0;
+          if (operand_is_address_memory_local(&ins.operands[k],&reg,&displacement) && reg<7) {
+            /* A declared pointee role and an established source target are
+             * distinct solver facts. Do not map a backing cell's origin to
+             * the value read from it, or synthesize an unknown from absence.
+             * Only observed converged memory-operand inputs are recorded. */
+            const M68kRenderTypedRegValue *v=&input.addr_regs[reg];
+            int known=v->known && !v->type_conflicted;
+            M68kRoutineDependency d={.kind=M68K_ROUTINE_OBSERVED_ADDRESS_INPUT,
+              .section=(uint32_t)s,.consumer=c->offset,.register_index=reg,
+              .width=m68k_sim_operand_width_bytes(&ins,k),
+              .resolved_type=known ? v->struct_id : AMIGA_OS_STRUCT_ID_NONE,
+              .result_name=known ? lookup_policy_struct_name_by_id(lookup->policy,v->struct_id) : NULL,
+              .array_count=v->array_element_count,.array_index=v->array_element_index,.byte_cursor=v->byte_cursor,
+              .has_source_root=v->pointer_target_known,.pointer_value_known=v->pointer_value_known,
+              .target_section=v->pointer_target_known ? (uint32_t)v->pointer_target_section_index : 0,
+              .target=v->pointer_target_known ? v->pointer_target_offset : 0,
+              .provenance_kind=v->provenance.kind,.producer_offset=v->provenance.offset,
+              .origin_kind=v->origin.kind,.origin_displacement=v->origin.displacement};
+            if(lookup->definition_dependencies(lookup->definition_dependencies_user,&d)) return -1;
+          }
           if(access==M68K_SIM_ACCESS_MEMORY_WRITE ||
               m->operand_access_kinds[k]==M68K_SIM_ACCESS_REGISTER_LIST_WRITE ||
               m->operand_access_kinds[k]==M68K_SIM_ACCESS_REGISTER_LIST_READ ||

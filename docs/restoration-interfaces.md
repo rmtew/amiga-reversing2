@@ -62,6 +62,28 @@ renames and inverses. That lane currently refuses physical layout owners and
 source-local labels. These saves still use whole accepted-CFG reconciliation;
 rename dispatch latency is separate from request-to-durable-save latency.
 
+Current scalar/text data seed, data-name and existing code-label assertions use
+the same catalog validation, current-definition reducer and native semantic
+writer. Add/change/remove retracts the old contribution, including dependent
+operands. Register inputs, direct function summaries and absolute storage slots
+use this writer too. Their declared roles are distinct from concrete pointer
+contents: a storage name alone does not establish the downstream pointee. The
+normal harness compares a numeric nonzero-displacement consumer against the
+same consumer with an explicit pointer-input and call-identity contract, then
+undoes both. Source-backed slot names retain authored label precedence.
+Primitive data edits refuse overlapping independent assertions, structured
+owners and intentional assets, including an interior start inside such an
+owner; they cannot silently refine an asset into inline scalar data.
+
+An explicit `query` request with `kind: "instruction_inputs"` reads recorded
+converged memory-operand inputs when they cover the exact current definitions.
+Nominal types and established physical targets are separate fields. Omitted or
+unrecomputed snapshots return `available: false`, never a fabricated unknown
+value. Independent source composition preserves its closed source/dependency
+proof but retracts these optional model snapshots; it does not claim a clean
+solver's coalesced array extents. Ordinary browsing still omits optional full
+native diagnostics.
+
 Raw layouts support create, display-name change, end resize and removal, plus
 dense scalar custom-record array bindings and their replacement/removal. Owner edits
 use the existing intent reducer and effective-policy projector. A portable
@@ -76,12 +98,13 @@ first owner/binding and an annotation can share one atomic batch; changing an
 already-bound type still requires the wider path. Source export uses
 the accepted source decisions and does not run this projector.
 
-This integration is **partial and review-only**. Code/data mutations, pointer or
+This integration is **partial and review-only**. New code-root admission,
+code-root retraction, data decisions withdrawing accepted instructions, pointer or
 composed record owners, narrower dependency propagation, disk-owner migration and
 remaining UI routes still refuse explicitly. Unsupported catalog commands are
 disabled; admission never silently falls back to history replay. Existing
 unadmitted projects retain the production workflow. Qualification is governed
-by [the executable workflow contract v4](contracts/restore-workflow-v4.json),
+by [the executable workflow contract v5](contracts/restore-workflow-v5.json),
 including red operations and latency failures, rather than the availability of
 individual fast operations.
 The v1/v2/v3 contracts and their receipts remain frozen. V3 adds actual field
@@ -95,6 +118,13 @@ passing scenario, not yet proven, explicitly retired, or out of scope. Legacy
 compatibility tests and merely mapped command IDs do not count as replacement
 proof; pending/failed jobs do not count as saves. Raw and disk-set operation
 proofs remain separate, and correctness never hides a missed latency budget.
+V5 adds independent data-definition and code-label lifecycles, actual
+caller/shared-storage operands and recorded-input checks, and a genuine opaque
+indirect-call refusal. It keeps code reachability and disk-set replacement red
+until their own assertions pass. Client timings include process/handshake costs;
+the receipt separately records the actual domain-route duration and remaining
+client time where an exact same-process match exists. Native semantic duration
+and request-to-durable completion remain separate measurements.
 
 Current-definition reference queries page accepted source operand bindings and
 pointer expressions, including nominal symbols with unknown physical targets.

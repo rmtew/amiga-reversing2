@@ -11,8 +11,10 @@ import shutil
 import sys
 import tempfile
 import threading
+import time
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+from unittest.mock import patch
 
 from amiga_reversing.disasm import c_backend, projects, server
 from amiga_reversing.disasm.binary_source import write_source_descriptor
@@ -23,6 +25,18 @@ from amiga_reversing.disasm.target_metadata import (
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(__file__).with_name('original.s')
+_ROUTE_TIMINGS = []
+_TIMING_LOCK = threading.Lock()
+
+
+def observed_route_time(start, end, operation, target):
+    with _TIMING_LOCK:
+        rows = [r for r in _ROUTE_TIMINGS if start<=r[0]<=r[1]<=end and r[2:]==(operation,target)]
+    if len(rows)!=1:
+        return {'available':False, 'reason':'No unique same-process domain route in this client interval.'}
+    duration = rows[0][1]-rows[0][0]
+    return {'available':True, 'server_route_seconds':duration, 'outside_server_seconds':max(0,end-start-duration),
+            'limit':'Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.'}
 
 
 def nominal_pair_metadata(*, entry=0):
@@ -95,7 +109,7 @@ def project_fixture(*, source_path=SOURCE, metadata_fields=None):
         offsets = ({'entry':0,'call':14,'helper':22,'records':28,'candidate':36,'receiver':40} if source_path == SOURCE else
                    {'entry':0,'call':16,'helper':24,'records':30,'candidate':38,'receiver':42}
                    if source_path == SOURCE.with_name('two-owners.s') else {})
-        yield {'target':directory.name,'root':directory,'original':original,'raw':raw,'offsets':offsets}
+        yield {'target':directory.name,'root':directory,'original':original,'raw':raw,'offsets':offsets, 'evidence_offset':12 if source_path == SOURCE else 0}
     finally:
         # This server belongs only to the fixture. Close native handles before removal.
         server._LISTING_PROJECTION_SERVICE.reset()
@@ -104,11 +118,22 @@ def project_fixture(*, source_path=SOURCE, metadata_fields=None):
 
 @contextlib.contextmanager
 def real_server():
+    original_route = server.route_request
+    def observed(method, path, query, body=None):
+        started = time.perf_counter()
+        try:
+            return original_route(method,path,query,body)
+        finally:
+            parts = path.split('/')
+            target = parts[3] if len(parts)>3 and parts[1:3]==['api','projects'] else None
+            with _TIMING_LOCK:
+                _ROUTE_TIMINGS.append((started,time.perf_counter(),body.get('operation') if isinstance(body,dict) else None,target))
     httpd = ThreadingHTTPServer(('127.0.0.1',0),server.DisasmApiHandler)
     worker = threading.Thread(target=httpd.serve_forever,daemon=True)
     worker.start()
     try:
-        yield f'http://127.0.0.1:{httpd.server_port}'
+        with patch.object(server,'route_request',observed):
+            yield f'http://127.0.0.1:{httpd.server_port}'
     finally:
         httpd.shutdown();httpd.server_close();worker.join()
 

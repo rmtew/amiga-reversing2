@@ -31,6 +31,18 @@ def test_every_required_interaction_has_executable_assertions():
     assert contract['budgets_seconds']['cold_saved_project_open'] == 3
 
 
+def test_route_timing_requires_one_matching_route_in_the_actual_client_interval(monkeypatch):
+    from tests.restore_workflow import fixture
+    monkeypatch.setattr(fixture, '_ROUTE_TIMINGS', [(2., 3., 'inspect', 'target')])
+    value = fixture.observed_route_time(1., 5., 'inspect', 'target')
+    assert value['available'] and value['server_route_seconds'] == 1.
+    assert value['outside_server_seconds'] == 3.
+    assert not fixture.observed_route_time(1., 5., 'interpret', 'target')['available']
+    assert not fixture.observed_route_time(2.5, 5., 'inspect', 'target')['available']
+    fixture._ROUTE_TIMINGS.append((3., 4., 'inspect', 'target'))
+    assert not fixture.observed_route_time(1., 5., 'inspect', 'target')['available']
+
+
 def test_candidate_checklist_never_promotes_legacy_mapping_pending_or_failed_dispatch():
     coverage = {'commands': {
         'target.custom_struct.edit': {'kind': 'existing_test', 'nodes': ['legacy_test']},
@@ -61,11 +73,11 @@ def test_candidate_checklist_never_promotes_legacy_mapping_pending_or_failed_dis
 def test_strengthened_contract_keeps_the_frozen_predecessor_bytes():
     for path in (CONTRACT, COVERAGE):
         document = json.loads(path.read_text())
-        assert document['schema'].endswith('-v4')
+        assert document['schema'].endswith('-v5')
         predecessor = document['predecessor']
         raw = (path.parent/predecessor['path']).read_bytes()
         assert hashlib.sha256(raw).hexdigest() == predecessor['sha256']
-        assert json.loads(raw)['schema'].endswith('-v3')
+        assert json.loads(raw)['schema'].endswith('-v4')
 
 
 def test_completion_metrics_bind_the_exact_job_and_include_time_since_dispatch(monkeypatch):

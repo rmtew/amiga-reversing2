@@ -179,6 +179,9 @@ def overlap(session, *, verification=False):
             evidence['useful_overlap_seconds'] = time.perf_counter()-clocks['foreground_start']
             samples = [r['seconds'] for r in foreground.requests if r['exit_code'] == 0 and r['operation'] in {'inspect', 'interpret'}]
             evidence['foreground_seconds'] = max(samples) if samples else None
+            evidence['foreground_route_timing'] = [
+                {'operation':r['operation'],'seconds':r['seconds'],'route_timing':r.get('route_timing')}
+                for r in foreground.requests if r['operation'] in {'inspect','interpret'} and r['exit_code']==0]
             source(foreground)
         finally:
             clocks['released'] = time.perf_counter()

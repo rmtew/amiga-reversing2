@@ -10,6 +10,7 @@ import threading
 import time
 import uuid
 
+from amiga_reversing.disasm import restoration_definition_intents as definitions
 from amiga_reversing.disasm import restoration_owner_definitions as owners
 from amiga_reversing.tools import definition_checkpoint as dc
 from amiga_reversing.tools import source_definition_records as sr
@@ -23,7 +24,7 @@ TYPE_COMMANDS = frozenset({
     'target.custom_struct_field.remove', 'target.custom_struct_field.edit',
 })
 LEXICAL = frozenset({'policy/entry_comments'})
-COMMANDS = TYPE_COMMANDS | owners.COMMANDS
+COMMANDS = TYPE_COMMANDS | owners.COMMANDS | definitions.COMMANDS
 
 
 def job(current, job_id=None):
@@ -85,6 +86,8 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
             parent = changed.commit_profile.get('effective_parent_revision', current.revision)
             action = {'action_id': f'{tag}:{parent}:{changed.revision}',
                       'kind': 'current_semantic', 'atomic_entries': entry_count}
+            if single and getattr(changed, 'intent_details', None):
+                action.update(changed.intent_details[0])
             if single and intents[0][0] in owners.COMMANDS:
                 owner_id = intents[0][1]['layout_id']
                 action['data_block_layout'] = next((row for row in changed.value('policy/data_block_layouts')
@@ -123,7 +126,15 @@ def _save(current, directory, source, intents, comments, pending):
         # writer. Do not feed stale comment text into the native source planner.
         policy = {**baseline['policy'], 'entry_comments': []}
         candidate = {**baseline, 'policy': policy}
+        authored = []
         for command, parameters in intents:
+            if command in definitions.COMMANDS:
+                fields, details = definitions.reduce(directory, policy, command, parameters, source=source,
+                    identity='current_definition:'+current.revision, spans=baseline['definitions']['spans'],
+                    size=baseline['input']['size'])
+                policy.update(fields)
+                authored.append(details)
+                continue
             if command == 'label.rename':
                 from amiga_reversing.disasm.effective_metadata import (
                     reduce_definition_label_intent,
@@ -186,6 +197,7 @@ def _save(current, directory, source, intents, comments, pending):
             pending.update(outcome='accepted', result_revision=changed.revision,
                            reconciled_components=changed.commit_profile['reconciled_components'],
                            reconciliation=profile, seconds=time.perf_counter()-started)
+        changed.intent_details = authored
         return changed
     except BaseException:
         with _lock:

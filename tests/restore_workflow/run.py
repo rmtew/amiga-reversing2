@@ -26,8 +26,8 @@ from amiga_reversing.disasm.manual_action_catalog import target_action_catalog
 from tests.restore_workflow.cases import CASES, OperationRefusal
 from tests.restore_workflow.fixture import ROOT, SOURCE, project_fixture, real_server
 
-CONTRACT = ROOT / 'docs/contracts/restore-workflow-v4.json'
-COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v4.json'
+CONTRACT = ROOT / 'docs/contracts/restore-workflow-v5.json'
+COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v5.json'
 
 
 def validate_mapping(mapping, functions=None):
@@ -119,6 +119,8 @@ class Session:
                                  capture_output=True, cwd=ROOT,
                                  env={**os.environ, 'PYTHONPATH': str(ROOT)}, timeout=125)
         elapsed = time.perf_counter()-started
+        from tests.restore_workflow.fixture import observed_route_time
+        timing = observed_route_time(started, started+elapsed, operation, self.fixture['target'])
         output = process.stdout if process.returncode == 0 else process.stderr
         # No target paths, random temporary names, native state or binary payloads.
         try:
@@ -130,7 +132,7 @@ class Session:
                               'dispatched_commands': ([parameters['command_id']] if parameters.get('command_id') else
                                   [entry.get('command_id') for entry in (parameters.get('entries') if isinstance(parameters.get('entries'), list) else [])
                                    if isinstance(entry, dict)]),
-                              'seconds': elapsed, 'result': public,
+                              'seconds': elapsed, 'result': public, 'route_timing':timing,
                               **({'durable_seconds': elapsed} if not process.returncode and
                                  operation in {'interpret', 'interpret_batch', 'rollback'} and
                                  not value.get('pending') else {}),
@@ -179,6 +181,10 @@ class Session:
                 raise OperationRefusal('semantic propagation: '+job['error'], job)
             if job['status'] == 'completed':
                 dispatch.setdefault('durable_seconds', time.perf_counter()-started)
+                dispatch['semantic_job_seconds'] = job.get('seconds')
+                dispatch['native_stages'] = {k:v for k,v in job.get('reconciliation', {}).items()
+                    if k in {'authentication_seconds','hydration_seconds','construction_and_freshness_seconds',
+                             'scope','listing_rows_built','subject_accepted_instructions'}}
                 return {**job['result'], 'job': job}
             if time.monotonic() > deadline:
                 raise AssertionError('semantic job did not finish before watchdog')
@@ -354,10 +360,14 @@ def qualification_inputs():
     paths.add('tests/test_restoration_current_route.py')
     paths.add('tests/test_current_definition_intents.py')
     paths.add('tests/test_restoration_owner_composition.py')
+    paths.add('tests/test_absolute_storage_names.py')
+    paths.add('tests/test_recorded_definition_inputs.py')
+    paths.add('tests/test_current_definition_data_scope.py')
     paths.update({CONTRACT.relative_to(ROOT).as_posix(), COVERAGE.relative_to(ROOT).as_posix()})
     paths.update({'docs/contracts/restore-workflow-v1.json', 'docs/contracts/restore-workflow-coverage-v1.json',
                   'tests/restore_workflow/original.s', 'tests/restore_workflow/reference.s',
-                  'tests/restore_workflow/reference-type.s', 'tests/restore_workflow/two-owners.s',
+                  'tests/restore_workflow/reference-type.s', 'tests/restore_workflow/two-owners.s', 'tests/restore_workflow/ordinary-data.s', 'tests/restore_workflow/unknown-call.s', 'tests/restore_workflow/absolute-slot.s',
+                  'docs/contracts/restore-workflow-v4.json', 'docs/contracts/restore-workflow-coverage-v4.json',
                   'docs/contracts/restore-workflow-v2.json', 'docs/contracts/restore-workflow-coverage-v2.json',
                   'docs/contracts/restore-workflow-v3.json', 'docs/contracts/restore-workflow-coverage-v3.json',
                   'tools/vasmm68k_mot.exe'})
@@ -378,7 +388,7 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
     observed_inventory = inventory()
     inventory_seconds = time.perf_counter()-started_inventory
     contract = json.loads(CONTRACT.read_text())
-    result = {'schema': 'restore-workflow-result-v4',
+    result = {'schema': 'restore-workflow-result-v5',
               'contract_sha256': hashlib.sha256(CONTRACT.read_bytes()).hexdigest(),
               'default_fixture_source_sha256': hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
               'revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
@@ -407,7 +417,8 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
             # not prevent the independent propagation assertions from running.
             fields = nominal_pair_metadata(entry=22) if case['id'] == 'concurrent_unrelated' else None
             fixture_source = SOURCE.with_name('two-owners.s') if case['id'] in {
-                'concurrent_semantic_independent', 'concurrent_conflict'} else SOURCE
+                'concurrent_semantic_independent', 'concurrent_conflict'} else (
+                    SOURCE.with_name('absolute-slot.s') if case['id']=='callers_shared_storage' else SOURCE)
             with project_fixture(source_path=fixture_source, metadata_fields=fields) as fixture:
                 session = Session(origin, fixture)
                 session.phase = 'admission'

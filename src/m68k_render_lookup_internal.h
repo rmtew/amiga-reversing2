@@ -860,7 +860,8 @@ typedef enum M68kRoutineDependencyKind {
   M68K_ROUTINE_INPUT=1, M68K_ROUTINE_SOURCE_TYPE, M68K_ROUTINE_FIELD,
   M68K_ROUTINE_CONTROL_EDGE, M68K_ROUTINE_CALL, M68K_ROUTINE_MEMORY_ACCESS,
   M68K_ROUTINE_POINTER_FIELD, M68K_ROUTINE_EXIT_REGISTER,
-  M68K_ROUTINE_CLOSED_SOURCE_SUBJECT, M68K_ROUTINE_SOURCE_MEMORY_ROOT
+  M68K_ROUTINE_CLOSED_SOURCE_SUBJECT, M68K_ROUTINE_SOURCE_MEMORY_ROOT,
+  M68K_ROUTINE_OBSERVED_ADDRESS_INPUT
 } M68kRoutineDependencyKind;
 typedef struct M68kRoutineDependency {
   uint8_t kind; /* MEMORY_ACCESS is a site, not a complete cell/alias read set. */
@@ -877,6 +878,7 @@ typedef struct M68kRoutineDependency {
   int32_t origin_displacement;
   uint32_t producer_offset;
   uint8_t has_source_root;
+  uint8_t pointer_value_known;
 } M68kRoutineDependency;
 typedef int (*M68kRoutineInputProvider)(void *,uint32_t,uint32_t,M68kRoutineInputDefinition *);
 typedef int (*M68kRoutineDependencySink)(void *,const M68kRoutineDependency *);

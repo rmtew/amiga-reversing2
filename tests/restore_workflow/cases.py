@@ -65,6 +65,11 @@ def clean_reopen_agreement(session):
     if current:
         for name in ('source_globals', 'source_selections', 'source_presentation'):
             check(document[name] == clean[name], 'saved '+name+' differs from clean analysis')
+        observed = lambda d: sorted(json.dumps(r, sort_keys=True) for r in d.get('source_dependencies', {}).get('rows', []) if r['kind'] == 11)
+        if document.get('source_dependencies', {}).get('observed_inputs_unavailable'):
+            check(not observed(document), 'unrecomputed converged inputs were retained')
+        else:
+            check(observed(document) == observed(clean), 'saved converged inputs differ from clean analysis')
     with fresh_server() as (origin, _):
         reopened = type(session)(origin, session.fixture)
         check(source(reopened) == expected, 'fresh reopen lost source or ownership semantics')
@@ -77,7 +82,7 @@ def mutate(session, command_id, parameters, *, offset=None, row_kind=None, wait_
     if offset is None:
         command = next(c for c in target_action_catalog() if c['action_id'] == command_id)
         context = command['target_context']
-        evidence = session.call('inspect', section_index=0, source_offset=12)
+        evidence = session.call('inspect', section_index=0, source_offset=session.fixture.get('evidence_offset', 12))
     else:
         evidence = session.call('inspect', section_index=0, source_offset=offset,
                                 **({'row_kind': row_kind} if row_kind else {}))
@@ -231,7 +236,9 @@ def rename(session):
     clean_reopen_agreement(session)
     undo(session, entry['action'])
     check(source(session) == before, 'entry rename inverse was not exact')
-    return {'dependent_operand': 'record_values(pc)', 'exact_inverse': True}
+    return {'dependent_operand': 'record_values(pc)', 'exact_inverse': True,
+            'timing':[{k:r[k] for k in ('seconds','durable_seconds','route_timing','semantic_job_seconds','native_stages') if k in r}
+                      for r in session.requests if r.get('command_id')=='label.rename']}
 
 
 def comments(session):
@@ -389,15 +396,91 @@ def code_data(session):
     result = mutate(session, 'target.code.seed', {'hunk': 0, 'addr': 36, 'name': 'candidate_entry'})
     instructions = session.call('query', kind='instructions', section_index=0, source_offset=36, end_offset=40)
     check([r['bytes'] for r in instructions['items']] == ['7009', '4e75'], 'code decision did not discover referenced body')
-    label = mutate(session, 'target.code_label.add', {'hunk': 0, 'addr': 22, 'name': 'helper_named'})
-    check('helper_named' in source(session), 'explicit helper owner label absent')
-    removed = mutate(session, 'target.code_label.remove', {'label_id': label['action']['label']['label_id']})
-    check('helper_named' not in source(session), 'removed helper label remains')
-    undo(session, removed['action'])
-    undo(session, label['action'])
+    changed = mutate(session, 'target.code.seed', {'hunk':0,'addr':36,'name':'candidate_changed'})
+    check('candidate_changed:' in source(session), 'code seed replacement left its prior name')
+    clean_reopen_agreement(session)
+    deleted = mutate(session, 'target.seed.remove', {'seed_id':result['action']['seed']['seed_id']})
+    check(not session.call('query', kind='instructions', source_offset=36, end_offset=40)['items'],
+          'removing the only code root did not retract its instructions')
+    clean_reopen_agreement(session)
+    undo(session, deleted['action'])
+    undo(session, changed['action'])
     undo(session, result['action'])
     check(source(session) == before, 'code removal changed original source definitions')
     return {'instruction_bytes': ['7009', '4e75'], 'exact_inverse': True}
+
+
+def code_labels(session):
+    before = source(session)
+    label = mutate(session, 'target.code_label.add', {'hunk': 0, 'addr': 22, 'name': 'helper_named'})
+    check('helper_named' in source(session), 'explicit helper owner label absent')
+    relabel = mutate(session, 'target.code_label.add', {'hunk':0,'addr':22,'name':'helper_changed'})
+    check('helper_changed' in source(session) and 'helper_named' not in source(session), 'code-label replacement did not update caller')
+    clean_reopen_agreement(session)
+    removed = mutate(session, 'target.code_label.remove', {'label_id': label['action']['label']['label_id']})
+    check('helper_named' not in source(session), 'removed helper label remains')
+    undo(session, removed['action'])
+    undo(session, relabel['action'])
+    undo(session, label['action'])
+    check(source(session) == before, 'code-label removal changed original source definitions')
+    return {'caller_operand_add_change_remove':True,'exact_inverse':True,'admits_code':False}
+
+
+def data_definition_lifecycle(session):
+    with project_fixture(source_path=SOURCE.with_name('ordinary-data.s')) as fixture:
+        nested = type(session)(session.origin, fixture)
+        nested.requests = session.requests
+        if session.ready().get('authority') == 'current_definitions_review_v1':
+            nested.call('state', migrate_current_definitions=True)
+        nested.ready()
+        baseline = source(nested)
+        name = mutate(nested, 'target.data.name', {'hunk':0,'addr':12,'name':'named_values'})
+        check('named_values(pc)' in source(nested), 'data name did not reach its reader')
+        renamed = mutate(nested, 'target.data.name', {'hunk':0,'addr':12,'name':'updated_values'})
+        check('updated_values(pc)' in source(nested) and 'named_values(pc)' not in source(nested), 'data name replacement did not retract')
+        clean_reopen_agreement(nested)
+        undo(nested, renamed['action'])
+        undo(nested, name['action'])
+        data = mutate(nested, 'target.data.seed', {'hunk':0,'addr':12,'end':20,'unit':'word','name':'word_values'})
+        changed = mutate(nested, 'target.data.seed', {'hunk':0,'addr':12,'end':20,'unit':'long','name':'long_values'})
+        check('long_values(pc)' in source(nested) and 'word_values(pc)' not in source(nested), 'primitive data change lost consumer')
+        clean_reopen_agreement(nested)
+        removed = mutate(nested, 'target.seed.remove', {'seed_id':data['action']['seed']['seed_id']})
+        check('long_values' not in source(nested), 'data removal retained its derived reference')
+        clean_reopen_agreement(nested)
+        for result in (removed, changed, data): undo(nested, result['action'])
+        text = mutate(nested, 'target.string.seed', {'hunk':0,'addr':20,'end':24,'name':'message_text'})
+        check('message_text(pc)' in source(nested) and '"OK"' in source(nested), 'text definition was not readable/linked')
+        text_changed = mutate(nested, 'target.string.seed', {'hunk':0,'addr':20,'end':24,'name':'updated_message'})
+        clean_reopen_agreement(nested)
+        text_removed = mutate(nested, 'target.seed.remove', {'seed_id':text['action']['seed']['seed_id']})
+        check('updated_message' not in source(nested), 'text removal retained its source identity')
+        for result in (text_removed, text_changed, text): undo(nested, result['action'])
+        check(source(nested) == baseline, 'data/name/text exact inverse failed')
+        clean_reopen_agreement(nested)
+    return {'name_and_primitive_and_text':True,'clean_reopen':True,'exact_inverse':True}
+
+
+def indirect_dependency_refusal(session):
+    from tests.restore_workflow.fixture import nominal_pair_metadata
+    fields = nominal_pair_metadata()
+    fields['entry_register_seeds'] = ()
+    with project_fixture(source_path=SOURCE.with_name('unknown-call.s'), metadata_fields=fields) as fixture:
+        nested = type(session)(session.origin, fixture)
+        nested.requests = session.requests
+        nested.call('state', migrate_current_definitions=True)
+        baseline = source(nested)
+        revision = nested.ready()['revision']
+        started = time.perf_counter()
+        try:
+            mutate(nested, 'target.code.register_seed.add', {'hunk':0,'addr':0,'register':'A3','struct_name':'Pair'})
+        except OperationRefusal as exc:
+            check('indirect control' in str(exc), 'unknown indirect refused without proving the intended boundary')
+        else:
+            raise AssertionError('opaque indirect was treated as a closed/no-effect call')
+        seconds = time.perf_counter()-started
+        check(nested.ready()['revision'] == revision and source(nested) == baseline, 'refusal changed accepted state')
+    return {'explicit_indirect_refusal':True,'state_preserved':True,'refusal_seconds':seconds}
 
 
 def frozen_export(session):
@@ -503,23 +586,66 @@ def durable_undo(session):
 
 def callers_shared_storage(session):
     before = source(session)
-    operations = [mutate(session, 'target.custom_struct.add', {'name': 'Pair', 'size': 4,
-        'fields': [{'name': 'first', 'type': 'WORD', 'offset': 0, 'size': 2},
-                   {'name': 'second', 'type': 'WORD', 'offset': 2, 'size': 2}]})]
-    operations.append(mutate(session, 'target.code.register_seed.add',
-                             {'hunk': 0, 'addr': 22, 'register': 'A0', 'struct_name': 'Pair'}))
-    check('Pair_second(a0)' in source(session), 'routine input did not update helper consumer')
-    operations.append(mutate(session, 'target.absolute_storage_slot.add',
-                             {'address': 0x1028, 'size': 4, 'symbol': 'active_record',
-                              'storage_kind': 'struct_pointer', 'pointer_struct': 'Pair'}))
-    instructions = session.call('query', kind='instructions', section_index=0, source_offset=18, end_offset=20)
-    check(not any(a.get('struct_name') == 'Pair' for r in instructions['items'] for a in r.get('typed_accesses', [])),
-          'unproved shared receiver contents became a global Pair pointee')
-    for operation in reversed(operations):
-        undo(session, operation['action'])
-    check(source(session) == before, 'caller/shared-storage inverse differs')
-    return {'routine_input': 22, 'shared_receiver': 40, 'consumer': 18,
-            'unproved_shared_pointee_remains_unknown': True, 'exact_inverse': True}
+    types = [mutate(session, 'target.custom_struct.add', {'name':name, 'size':4,
+        'fields':[{'name':field,'type':'WORD','offset':2,'size':2}]})
+        for name,field in [('Pair','second'),('Other','other_second')]]
+    def input_at(offset, register):
+        result = session.call('query', kind='instruction_inputs', source_offset=offset)
+        check(result.get('available') is True, 'no recorded converged input: optional/absent diagnostics are not proof')
+        return next(r for r in result['items'] if r['register']==register)
+    direct = session.call('query', kind='references', source_offset=14, direction='outgoing')
+    check(any(r.get('target_offset')==24 for r in direct['items']), 'direct-call resolved control missing')
+    seed = mutate(session, 'target.code.register_seed.add', {'hunk':0,'addr':24,'register':'A0','struct_name':'Pair'})
+    check('Pair_second(a0)' in source(session) and input_at(24,'A0')['struct_name']=='Pair', 'routine input did not reach helper')
+    changed = mutate(session, 'target.code.register_seed.add', {'hunk':0,'addr':24,'register':'A0','struct_name':'Other'})
+    check('Other_other_second(a0)' in source(session) and 'Pair_second(a0)' not in source(session), 'input replacement did not retract old field')
+    clean_reopen_agreement(session)
+    removed = mutate(session, 'target.code.register_seed.remove', {'register_seed_id':seed['action']['register_seed']['register_seed_id']})
+    check('Other_other_second(a0)' not in source(session), 'removed input retained a helper field')
+    clean_reopen_agreement(session)
+    for result in (removed, changed, seed): undo(session,result['action'])
+    summary = mutate(session, 'target.function_summary.add', {'hunk':0,'callable_kind':'direct','entry_offset':24,
+        'inputs':[{'location':{'kind':'register','register':'A0','width':4},'struct_name':'Pair'}]})
+    check(input_at(24,'A0')['struct_name']=='Pair' and 'Pair_second(a0)' in source(session), 'call contract did not reach helper')
+    summary_changed = mutate(session, 'target.function_summary.add', {'hunk':0,'callable_kind':'direct','entry_offset':24,
+        'inputs':[{'location':{'kind':'register','register':'A0','width':4},'struct_name':'Other'}]})
+    check('Other_other_second(a0)' in source(session), 'changed call contract was stale')
+    summary_removed = mutate(session, 'target.function_summary.remove', {'function_summary_id':summary['action']['function_summary']['function_summary_id']})
+    check('Other_other_second(a0)' not in source(session), 'removed call contract retained its operand')
+    clean_reopen_agreement(session)
+    for result in (summary_removed,summary_changed,summary): undo(session,result['action'])
+    slot = mutate(session, 'target.absolute_storage_slot.add', {'address':0x102A,'size':4,
+        'symbol':'active_record','storage_kind':'struct_pointer','pointer_struct':'Pair'})
+    check('active_record' in session.call('inspect',source_offset=8)['instructions']['items'][0]['text'], 'slot did not reach load operand')
+    check(input_at(18,'A2')['source_target'] is None, 'declared pointee role invented a physical pointer target')
+    downstream = lambda: session.call('inspect',source_offset=18)['instructions']['items'][0]['text']
+    check('Pair_second(a2)' not in downstream() and '2(a2)' in downstream(), 'storage declaration alone invented downstream pointer identity')
+    clean_reopen_agreement(session)
+    pointer_input = mutate(session, 'target.code.register_seed.add', {'hunk':0,'addr':12,'register':'A2','struct_name':'Pair'})
+    identity = mutate(session, 'target.function_summary.add', {'hunk':0,'callable_kind':'direct','entry_offset':24,
+        'inputs':[{'location':{'kind':'register','register':'A2','width':4},'value_kind':'abi_pointer'}],
+        'results':[{'kind':'identity_input','location':{'kind':'register','register':'A2','width':4},'input_index':0}],
+        'effects':{'schema_version':1,'registers':{'state':'explicit','locations':[
+            {'location':{'kind':'register','register':f'{kind}{i}','width':4},
+             'effect':'preserved' if kind=='A' and i in (2,7) else 'clobbered'}
+            for kind in ('D','A') for i in range(8)]},'memory':{'state':'unknown'},'escapes':{'state':'unknown'}}})
+    check('Pair_second(a2)' in downstream(), 'explicit call identity did not preserve loaded pointer role')
+    clean_reopen_agreement(session)
+    undo(session,identity['action'])
+    undo(session,pointer_input['action'])
+    check('Pair_second(a2)' not in downstream(), 'removing identity retained the dependent field')
+    slot_changed = mutate(session, 'target.absolute_storage_slot.add', {'address':0x102A,'size':4,
+        'symbol':'changed_record','storage_kind':'pointer'})
+    check('changed_record' in session.call('inspect',source_offset=8)['instructions']['items'][0]['text'], 'slot replacement did not update load')
+    slot_removed = mutate(session, 'target.absolute_storage_slot.remove', {'address':0x102A})
+    check('changed_record' not in source(session), 'removed slot identity remained')
+    clean_reopen_agreement(session)
+    for result in (slot_removed,slot_changed,slot): undo(session,result['action'])
+    for result in reversed(types): undo(session,result['action'])
+    check(source(session)==before, 'caller/shared-storage inverse differs')
+    clean_reopen_agreement(session)
+    return {'resolved_direct_call':True,'recorded_input_model':True,'nominal_role_is_not_physical_target':True,
+            'add_change_remove':True,'exact_inverse':True}
 
 
 def concurrent_unrelated(session):
@@ -574,7 +700,8 @@ def disk_set_replacement(session):
 CASES = {'browse_render': browse, 'references': references, 'rename': rename,
          'comments': comments, 'types_create_change_remove': types,
          'layouts_create_change_remove': layouts, 'record_binding': record_binding,
-         'code_data_decisions': code_data, 'frozen_export': frozen_export,
+         'code_data_decisions': code_data, 'code_label_lifecycle':code_labels, 'data_definition_lifecycle': data_definition_lifecycle,
+         'indirect_dependency_refusal': indirect_dependency_refusal, 'frozen_export': frozen_export,
          'independent_rebuild': independent_rebuild,
          'saved_open_reopen': saved_open, 'durable_undo_reopen': durable_undo,
          'callers_shared_storage': callers_shared_storage,

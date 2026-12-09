@@ -187,6 +187,12 @@ def compose(base, desired, live, directory, source):
     witness = copy.deepcopy(groups_roots[2][0])
     witness['rows'] = [r for r in witness['rows'] if (r['section'], r['consumer']) not in affected]
     witness['rows'] += [r for r in groups_roots[1][0]['rows'] if (r['section'], r['consumer']) in affected]
+    # The source delta is closed, but neighbouring same-type owners may be
+    # coalesced differently by a clean solver (array_count, for example).
+    # These optional model snapshots are not the dependency proof. Retract
+    # them instead of presenting stitched snapshots as converged inputs.
+    witness['rows'] = [r for r in witness['rows'] if r['kind'] != 11]
+    witness['observed_inputs_unavailable'] = 'Independent source composition did not recompute converged model inputs.'
     witness['rows'].sort(key=lambda r: (r['section'], r['consumer'], r['kind'], r['target_section'], r['target']))
     witness['policy_sha256'] = dc.sha(dc.canonical({k: v for k, v in result['policy'].items() if k != 'entry_comments'}))
     result[GROUP] = witness

@@ -814,6 +814,18 @@ static void format_runtime_asm_label(const M68kRenderLookup *lookup, char *buf, 
     snprintf(buf, buf_size, "%s", policy_name);
     return;
   }
+  /* A proved runtime/source mapping may use the declared cell identity for
+   * its generated label. Authored runtime/source labels retain precedence. */
+  if (lookup && lookup->policy && !lookup_policy_label_name(lookup, section_index,
+      source_offset, M68K_ANALYSIS_LABEL_DOMAIN_SOURCE)) {
+    for (size_t i=0; i<lookup->policy->absolute_storage_slot_count; ++i) {
+      const M68kAnalysisAbsoluteStorageSlot *slot=&lookup->policy->absolute_storage_slots[i];
+      if (slot->address==runtime_address && slot->symbol[0]) {
+        snprintf(buf, buf_size, "%s", slot->symbol);
+        return;
+      }
+    }
+  }
   policy_name = lookup_inferred_text_label_name(lookup, section_index, source_offset);
   if (policy_name != NULL) {
     snprintf(buf, buf_size, "%s", policy_name);
@@ -12156,17 +12168,35 @@ static int attach_absolute_memory_slot_symbols(M68kRenderIRPreview *preview,
     const M68kAnalysisAbsoluteStorageSlot *declared_slot;
     uint32_t address = 0U;
     uint32_t width;
-    if (operand->symbol_ref.has_name != 0U ||
-        !render_absolute_ref_access_kind(metadata->operand_access_kinds[operand_index]) ||
+    if (!render_absolute_ref_access_kind(metadata->operand_access_kinds[operand_index]) ||
         !operand_absolute_offset_local(operand, &address)) {
       continue;
     }
+    declared_slot = render_absolute_storage_slot_for_address(lookup, address);
+    /* An explicit storage definition owns this exact absolute operand before
+     * a generated address alias. Preserve authored symbols and partial reads;
+     * naming the cell establishes no value or physical pointee contract. */
+    width = m68k_sim_operand_width_bytes(instruction, (uint8_t)operand_index);
+    if (declared_slot && width == declared_slot->size &&
+        (!operand->symbol_ref.has_name || operand->symbol_ref.name_is_generated)) {
+      if (operand->symbol_ref.has_name && !strcmp(operand->symbol_ref.name, declared_slot->symbol)) {
+        operand->symbol_ref.name_is_generated = 0U;
+        continue;
+      }
+      /* Existing source labels already own their address. Do not replace
+       * them with an unrelated numeric EQU and strand the source reference. */
+      if (operand->symbol_ref.has_section_offset) continue;
+      if (!declare_layout_runtime_symbol(preview, declared_slot->symbol, address)) return 0;
+      attach_generic_symbol(operand, declared_slot->symbol);
+      operand->symbol_ref.name_is_generated = 0U;
+      continue;
+    }
+    if (operand->symbol_ref.has_name != 0U) continue;
     observation = source_analysis_absolute_observation_for_operand(source_analysis, section->section_index,
       candidate->offset, operand_index, address, metadata->operand_access_kinds[operand_index]);
     if (observation == NULL) continue;
     width = observation->access_width != 0U ? observation->access_width :
       render_instruction_access_width(instruction, metadata->operand_access_kinds[operand_index]);
-    declared_slot = render_absolute_storage_slot_for_address(lookup, address);
     if (width == 0U || (address >= 0x10000U && declared_slot == NULL)) {
       continue;
     }

@@ -506,6 +506,45 @@ def _source_references(current):
                    **{key: row.get(key, 0) for key in ('pointer_width', 'pointer_address_domain', 'pointer_value_part')}}
 
 
+def _observed_inputs(current, body):
+    """Read recorded converged inputs, never infer an unknown from omission."""
+    from amiga_reversing.tools import definition_checkpoint as dc
+    if set(body)-{'operation','kind','source_offset','section_index','expected_revision'}:
+        raise ValueError('unsupported recorded-input filter')
+    offset = body.get('source_offset')
+    if body.get('section_index', 0) != 0 or type(offset) is not int:
+        raise ValueError('input query requires exact current-member source coordinates')
+    _instruction(current, offset)
+    if 'source_dependencies' not in current.manifest['groups']:
+        return {**_revision(current), 'available':False, 'items':[], 'reason':'No recorded converged input.'}
+    group = current.value('source_dependencies')
+    if group.get('observed_inputs_unavailable'):
+        return {**_revision(current), 'available':False, 'items':[], 'reason':group['observed_inputs_unavailable']}
+    policy = {g['path'][1]: current.value(name) for name,g in current.manifest['groups'].items()
+              if g['path'][0]=='policy' and g['path'][1]!='entry_comments'}
+    if (group.get('schema')!='restore-source-dependencies-v1' or
+            group.get('input')!=current.manifest['header']['input'] or
+            group.get('backend_sha256')!=current.manifest['header']['backend_sha256'] or
+            group.get('policy_sha256')!=dc.sha(dc.canonical(policy)) or
+            any(name in current.manifest['groups'] for name in (
+                'source_record_views','source_routine_inputs','source_expression_ownership'))):
+        return {**_revision(current), 'available':False, 'items':[], 'reason':'Recorded input does not cover current semantic definitions.'}
+    rows = [r for r in group['rows'] if r['kind']==11 and r['section']==0 and r['consumer']==offset]
+    items = {}
+    for row in rows:
+        value = {'register':'A'+str(row['register_index']), 'struct_name':row['result_name'],
+                 'pointer_value_known_in_model':bool(row['pointer_value_known']),
+                 'source_target':{'section_index':row['target_section'],'source_offset':row['target']}
+                     if row['has_source_root'] else None,
+                 'array_count':row['array_count'],'array_index':row['array_index'],'byte_cursor':row['byte_cursor']}
+        if value['register'] in items and items[value['register']]!=value:
+            raise ValueError('ambiguous recorded register input')
+        items[value['register']] = value
+    return {**_revision(current), 'available':bool(rows), 'items':list(items.values()),
+            'scope':'Recorded converged memory-operand inputs; nominal type, physical target and runtime observation are distinct.',
+            **({'reason':'No converged memory-operand input was recorded.'} if not rows else {})}
+
+
 def _references(current, body):
     from amiga_reversing.disasm.restoration import _envelope, _page, _pagination
 
@@ -612,6 +651,8 @@ def execute(directory, target_id, body, *, project_root):
         return _review(current, target_id, body)
     if operation == 'query' and body.get('kind') == 'references':
         return _references(current, body)
+    if operation == 'query' and body.get('kind') == 'instruction_inputs':
+        return _observed_inputs(current, body)
     if operation == 'query' and body.get('kind') == 'instructions':
         start, end = body.get('source_offset', 0), body.get('end_offset', len(current.raw))
         if (body.get('section_index', 0) != 0 or type(start) is not int or type(end) is not int
