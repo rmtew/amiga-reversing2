@@ -16,22 +16,24 @@ TYPES=[dict(name='Pair',size=4,fields=[dict(name='x',type='WORD',offset=0,size=2
 RUNS=[dict(record_type='Pair',count=1),dict(record_type='Triple',count=1),dict(record_type='Pair',count=1)]
 
 
-def selection(c,start,end):
+def selection(c,start,end,*,member=None):
+    routing={} if member is None else {"member_id":member}
     rows=[];cursor=start
     while cursor<end:
-        row=c.call('inspect',source_offset=cursor,row_kind='data');rows.append(row)
-        cursor=row['source_definition_row']['end_offset']
+        row=c.call('inspect',source_offset=cursor,row_kind='data',**routing);rows.append(row)
+        bias=row.get('owner_source_offset',cursor)-cursor
+        cursor=row['source_definition_row']['end_offset']-bias
     check(cursor==end,'selection must end on a real accepted source boundary')
     client=RestorationClient(c.origin);client.call(c.fixture['target'],'state')
     catalog=client._request('/api/projects/'+c.fixture['target']+'/commands?'+urlencode({
-        'context':'range','locators':json.dumps([r['locator'] for r in rows])}))['data']
+        'context':'range','locators':json.dumps([r['locator'] for r in rows]),**routing}))['data']
     return rows,catalog
 
 
-def request(c,start,end,command,params):
-    rows,page=selection(c,start,end)
+def request(c,start,end,command,params,*,member=None):
+    rows,page=selection(c,start,end,member=member)
     chosen=next(r for r in page['commands'] if r['command_id']==command)
-    return dict(expected_revision=rows[0]['revision'],command_id=command,context=chosen['target_context'],parameters=params,
+    return dict(**({} if member is None else {'member_id':member}),expected_revision=rows[0]['revision'],command_id=command,context=chosen['target_context'],parameters=params,
         evidence={'reason':'Exact public record owner and independently addressed adjacent owner.',
                   'evidence_refs':[r['locator']['row_key'] for r in rows]})
 

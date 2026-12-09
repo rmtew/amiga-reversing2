@@ -989,3 +989,6 @@ CASES.update(retained_seed_primitives=seed_primitives,retained_export_transport=
 
 from tests.restore_workflow.record_ranges import record_ranges
 CASES["retained_record_ranges"] = record_ranges
+
+from tests.restore_workflow.disk_record_ranges import disk_record_ranges
+CASES["disk_record_ranges"] = disk_record_ranges
