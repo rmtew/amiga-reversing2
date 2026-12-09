@@ -1,0 +1,293 @@
+{
+  "changes": [
+    "Normal inspect row_kind=data reads the exact immutable non-instruction source definition and extent. It neither renders fabricated assembly nor declares raw unknown selections understood.",
+    "Shared raw-source entrypoint property and seed-conflict validator preserve absent data-only roots. A real entrypoint at zero still conflicts with required data.",
+    "Existing atomic semantic writer and native data planner save a real typed record in the canonical data owner; no new data interpreter or mutation route.",
+    "Shared component inverse can retract newly introduced groups while restoring prior immutable references, preserving old equivalent storage representations exactly.",
+    "Group removal requires explicit exact dependencies; root metadata is checked both when preparing and again under the writer lock. Unrelated notes survive under the existing lexical exclusion."
+  ],
+  "contract": "docs/contracts/restore-workflow-v9.json",
+  "contract_sha256": "c091916971e759ea0ebe1f040f9016fd75bab2cf0baf2a4fb225252ec2c98f1b",
+  "first_missing_edges": [
+    {
+      "attempt": "normal data-row read only",
+      "case": "disk_data_owner",
+      "reason": "Shared seed validation formatted None as a hexadecimal executable entrypoint.",
+      "result": "red"
+    },
+    {
+      "attempt": "preserve absent entrypoint",
+      "case": "disk_data_owner",
+      "reason": "Save/reopen/clean native source/full media proof succeeded, but inverse reserialized an empty value type table as a paged-list and changed the revision.",
+      "result": "red"
+    },
+    {
+      "all_frozen_assertions_retained": true,
+      "attempt": "exact immutable component inverse with group retraction",
+      "case": "disk_data_owner",
+      "result": "pass"
+    }
+  ],
+  "frozen_contract_modified": false,
+  "full_v9": {
+    "checklist": {
+      "not_yet_proven": 83,
+      "out_of_scope": 30,
+      "proven_on_replacement": 35,
+      "retired": 0
+    },
+    "compatibility_status": "pass",
+    "compatibility_tests": 150,
+    "correctness_failed": 13,
+    "correctness_passed": 22,
+    "failed_cases": [
+      {
+        "id": "retained_equates",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.equate.add"
+      },
+      {
+        "id": "retained_rsset",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.rsset_region.add"
+      },
+      {
+        "id": "retained_layout_metadata",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.data_block.layout.describe"
+      },
+      {
+        "id": "retained_element_reference",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.data_block.element.interpret_ref"
+      },
+      {
+        "id": "retained_execution_views",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.execution_view.add"
+      },
+      {
+        "id": "retained_observation_views",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.runtime_observation_view.add"
+      },
+      {
+        "id": "retained_runtime_ranges",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.runtime_data_range.add"
+      },
+      {
+        "id": "retained_memory_regions",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.memory_region.add"
+      },
+      {
+        "id": "retained_hardware_inputs",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.code.hardware_indexed_input.add"
+      },
+      {
+        "id": "retained_source_assets",
+        "reason": "AssertionError: verification did not certify the actual frozen exported source/asset tree"
+      },
+      {
+        "id": "retained_output_policy",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.source_output.configure"
+      },
+      {
+        "id": "retained_scoped_routes",
+        "reason": "AssertionError: no enabled row route to the shared element reducer"
+      },
+      {
+        "id": "retained_member_input",
+        "reason": "OperationRefusal: retained member-only fixture cannot resolve the removed top-level synthetic media path; member-input acceptance remains unqualified."
+      }
+    ],
+    "inputs_stable": true,
+    "inventory_status": "pass",
+    "latency_misses": [
+      "rename",
+      "comments",
+      "ordinary_work_scale",
+      "disk_work_scale",
+      "live_working_session"
+    ],
+    "latency_status": "fail",
+    "native_backend_identity_stable": true,
+    "new_red_cases": [],
+    "receipt_sha256": "2e0e97f29312de8b5b1be478b6cfa1c83e166bf590fe1a2effb866c2e27e5e34",
+    "release_qualified": false,
+    "removed_red_cases": [
+      "disk_data_owner"
+    ],
+    "retained_coverage_status": "fail",
+    "revision": "eb389cd0928bdd44fd30ea6abea7495818972a54",
+    "status": "fail"
+  },
+  "implementation_commit": "eb389cd0928bdd44fd30ea6abea7495818972a54",
+  "limits": [
+    "Review branch only: production defaults, main, target exports and real F.O.F.T. pilot remain unchanged.",
+    "Data browse returns accepted definition metadata with rendered_text_available=false. Actual source rendering remains the existing native frozen export, not an additional row emitter.",
+    "A non-instruction source selection may be raw/unclassified; this read does not classify it or prove runtime use.",
+    "Exact inverse is still conservative after unrelated semantic changes; dependency-aware composition remains with the existing solver.",
+    "Synthetic raw/disk correctness and timing are not real Main or portable/cold media scale qualification. Remaining retained-command, input-route, source/asset and latency failures remain red."
+  ],
+  "native_backend_sha256": "93d3b1e05a74467364769c0db05cc3eadd63eec0256ad4f0bb8c7d6f6ae5bfb6",
+  "next_exact_step": "Extend the shared definition reducer for retained_equates add/edit/represent/rename/remove. Use the existing appended DC.L symbol assembler probe for actual value, fresh persisted metadata/source and exact inverses. Do not infer instruction references merely from matching numeric constants. Do not start the real pilot before all v9 gates qualify.",
+  "normal_command": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --compatibility --receipt /tmp/restore-v9.json",
+  "normal_entry_results": {
+    "disk_data_owner": {
+      "correctness": "pass",
+      "evidence": {
+        "data_only_typed_source": true,
+        "exact_inverse": true,
+        "fresh_reopen": true,
+        "independent_whole_media": true,
+        "no_code_root": true,
+        "shared_native_clean_agreement": true,
+        "wrong_owner_refused": true
+      },
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 5.0,
+          "name": "data_owner_semantic_save",
+          "operation": "interpret_batch",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.4919635440019192
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "total_seconds": 6.843632808995608
+    },
+    "live_working_session": {
+      "correctness": "pass",
+      "evidence": {
+        "completed_save_max_seconds": 0.39594102300179657,
+        "diff_max_seconds": 0.25112919499952113,
+        "failures": [],
+        "foreground_max_seconds": 0.20789561700075865,
+        "frozen_rebuild_count": 1,
+        "timing_limit": "A missing completion is not a zero-valued success; correctness remains red."
+      },
+      "latency": "fail",
+      "metrics": [
+        {
+          "budget": 0.25,
+          "evidence": "foreground_max_seconds",
+          "name": "foreground_browse",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.20789561700075865
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5,
+          "evidence": "completed_save_max_seconds",
+          "name": "completed_save_excluding_controlled_gate",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.39594102300179657
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 0.25,
+          "evidence": "diff_max_seconds",
+          "name": "scoped_diff",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.25112919499952113
+          ],
+          "status": "over_budget"
+        }
+      ],
+      "total_seconds": 31.40235622900218
+    },
+    "types_create_change_remove": {
+      "correctness": "pass",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.custom_struct.add",
+            "target.custom_struct.remove"
+          ],
+          "minimum_samples": 2,
+          "name": "type_saves",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.4907038669989561,
+            0.30116682600055356
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5,
+          "minimum_samples": 1,
+          "name": "atomic_type_and_comment",
+          "operation": "interpret_batch",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.5611011749933823
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.custom_struct.edit"
+          ],
+          "minimum_samples": 1,
+          "name": "retained_type_edit_save",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.32933179099927656
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.custom_struct_field.edit"
+          ],
+          "minimum_samples": 1,
+          "name": "retained_field_edit_save",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.2579672930005472
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "total_seconds": 22.9737505890007
+    }
+  },
+  "review_base": "26676714",
+  "safety": {
+    "command": "PYTHONPATH=. python -m pytest tests/test_current_data_rows.py tests/test_current_disk_definitions.py tests/test_definition_components.py tests/test_definition_type_identity.py -q",
+    "effects": [
+      "Absent runtime-absolute and local-offset entrypoints remain absent; zero-entry positive conflicts remain.",
+      "Normal raw data browse returns an exact saved source decision and no instruction/render claim; code and interior data offsets refuse.",
+      "Exact inverse retracts the added current-definition group, preserves an independent note, and never materializes the whole document.",
+      "Unpinned removals, stale accepted dependencies, foreign root metadata and a root changed after preparation refuse without losing the newer state."
+    ],
+    "fixture_correction": "The reused component fixture already has a comment at offset zero. The initial new test mistakenly used add_comment and failed before its assertion; corrected it to replace_comment and reran. This fixture error receives no implementation credit.",
+    "new_control_file": "tests/test_current_data_rows.py",
+    "passed": 48,
+    "seconds": 47.99
+  },
+  "schema": "restore-current-data-owner-v1",
+  "source_files_sha256": {
+    "amiga_reversing/disasm/binary_source.py": "e1443539ea4e51a726f5456067c53cbf9219ebeac4aa076e7d2b1922e68a01db",
+    "amiga_reversing/disasm/manual_actions.py": "f7f6128c62a8f986ebc7071c79f1169e1d5c32c48d807774ee1ecc1ca3d8373f",
+    "amiga_reversing/disasm/restoration_current.py": "cac6fd625bca6597d10e91be2ce8f8cbb60b239886f037668cb30b1082773889",
+    "amiga_reversing/disasm/restoration_current_semantics.py": "7162e5c17e471c5b1d9fc31188ce65f084dcef4867da9d5eee69bf1734d0f190",
+    "amiga_reversing/tools/definition_components.py": "7c7f07d147de58cad42442b9118d9b29fc55e8dcc14fb13451eedf3d1f22a1d1",
+    "docs/restoration-interfaces.md": "436a8bbfc4fc2f6ce0c26e2dfcf2231bb204aac2c702192dc08d1dd9208b04b6",
+    "tests/test_current_data_rows.py": "0f5848c7e471969d2387d976ecb5641c5395dd097ff3b4d013e328034fd2e8ac"
+  }
+}
