@@ -1004,3 +1004,6 @@ CASES['retained_asset_pointer_selections'] = asset_pointer_selections
 
 from tests.restore_workflow.code_selections import code_selections
 CASES['retained_code_selections'] = code_selections
+
+from tests.restore_workflow.atomic_reviews import atomic_reviews
+CASES['retained_atomic_reviews'] = atomic_reviews
