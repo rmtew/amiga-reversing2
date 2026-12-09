@@ -1,0 +1,210 @@
+"""Portable indexed input bindings; canonical recovery/build stays in DiskSet.
+
+Ordinary owner lookup reads only its binding and radix path. Explicit full
+recovery reconstructs the original flat input contract in a detached resource
+frame: admission metadata is not silently added to an edit's read set.
+"""
+
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+
+from amiga_reversing.disasm.disk_set import DiskSet
+from amiga_reversing.tools import definition_checkpoint as dc
+from amiga_reversing.tools.definition_components import _put as _store
+from amiga_reversing.tools.definition_components import _read as _load
+
+
+def _put(root, value):
+    return _store(root, value, category="input-index")
+
+
+def _read(root, row):
+    return _load(root, row, category="input-index")
+
+
+from amiga_reversing.tools import definition_resources as resources
+from amiga_reversing.tools.definition_project_index import OwnerIndex
+
+SCHEMA = "restore-indexed-inputs-v1"
+
+
+class MemberBindings(Mapping):
+    def __init__(self, root, descriptor):
+        self.root, self.index = root, OwnerIndex(root, descriptor)
+
+    def __iter__(self):
+        return iter(self.index)
+
+    def __len__(self):
+        return len(self.index)
+
+    def __getitem__(self, name):
+        return _read(self.root, self.index[name])
+
+
+class MemberRows(Sequence):
+    def __init__(self, members, order, root):
+        self.members, self.order, self.root = members, order, root
+
+    def __len__(self):
+        return len(self.members)
+
+    def __getitem__(self, index):
+        order = _read(self.root, self.order)
+        if isinstance(index, slice):
+            return [self.members[name] for name in order[index]]
+        return self.members[order[index]]
+
+
+class IndexedInputPlan(DiskSet):
+    @staticmethod
+    def encode(root, record):
+        # This is one-time admission/migration, never a hot-path conversion.
+        manifest = record["manifest"]
+        members = OwnerIndex.create(
+            root, {m["id"]: _put(root, m) for m in manifest["members"]}
+        )
+        links = OwnerIndex.create(
+            root,
+            {
+                r["member"]: r
+                for r in manifest["relationships"]
+                if r["kind"] == "embedded"
+            },
+        )
+        media = [
+            {
+                "summary": {k: v for k, v in m.items() if k != "outputs"},
+                "record": _put(root, m),
+            }
+            for m in manifest["media"]
+        ]
+        return _put(
+            root,
+            {
+                "schema": SCHEMA,
+                "revision": record["revision"],
+                "record_schema": record["schema"],
+                "extras": {
+                    k: v
+                    for k, v in record.items()
+                    if k not in ("schema", "manifest", "recipes", "revision")
+                },
+                "header": {
+                    k: v
+                    for k, v in manifest.items()
+                    if k not in ("members", "media", "relationships")
+                },
+                "members": members.descriptor,
+                "member_order": _put(root, [m["id"] for m in manifest["members"]]),
+                "links": links.descriptor,
+                "relationships": _put(root, manifest["relationships"]),
+                "media": media,
+                "recipes": {
+                    name: _put(root, recipe)
+                    for name, recipe in record["recipes"].items()
+                },
+            },
+        )
+
+    def __init__(self, store_root, directory, project_root, record):
+        self.store_root = Path(store_root)
+        self.root = Path(directory)
+        self.project_root = Path(project_root)
+        self.record = record
+        self.package = None
+        self.current_input_definitions = record
+        self._bindings = MemberBindings(self.store_root, record["members"])
+        self._links = OwnerIndex(self.store_root, record["links"])
+        self.manifest = {
+            **record["header"],
+            "members": MemberRows(
+                self._bindings, record["member_order"], self.store_root
+            ),
+            "media": [dict(m["summary"]) for m in record["media"]],
+        }
+
+    @property
+    def revision(self):
+        return self.record["revision"]
+
+    @property
+    def members(self):
+        return self._bindings
+
+    def _require_input_definitions(self):
+        if (
+            self.current_input_definitions is not self.record
+            or self.package is not None
+        ):
+            raise ValueError("indexed input capability rebound")
+
+    def owner(self, member_id):
+        self._require_input_definitions()
+        if member_id not in self.members:
+            raise ValueError("unknown disk-set member")
+        bias = 0
+        seen = set()
+        while member_id in self._links:
+            if member_id in seen:
+                raise ValueError("cyclic indexed member relationship")
+            seen.add(member_id)
+            link = self._links[member_id]
+            bias += link["offset"]
+            member_id = link["owner"]
+        return member_id, bias
+
+    def linked_views(self):
+        return {
+            name: {"owner": self.owner(name)[0], "offset": self.owner(name)[1]}
+            for name in self._links
+        }
+
+    def input_definitions(self):
+        manifest = {
+            **self.record["header"],
+            "members": [
+                self.members[name]
+                for name in _read(self.store_root, self.record["member_order"])
+            ],
+            "media": [
+                _read(self.store_root, m["record"]) for m in self.record["media"]
+            ],
+            "relationships": _read(self.store_root, self.record["relationships"]),
+        }
+        record = dc.seal(
+            {
+                **self.record["extras"],
+                "schema": self.record["record_schema"],
+                "manifest": manifest,
+                "recipes": {
+                    name: _read(self.store_root, row)
+                    for name, row in self.record["recipes"].items()
+                },
+            }
+        )
+        if record["revision"] != self.record["revision"]:
+            raise ValueError("indexed input reconstruction identity differs")
+        return record
+
+    def full(self):
+        return DiskSet.from_input_definitions(
+            self.root, self.input_definitions(), project_root=self.project_root
+        )
+
+    def full_manifest(self):
+        return self.input_definitions()["manifest"]
+
+    def recover(self, paths):
+        with resources.detached_operation():
+            return self.full().recover(paths)
+
+    def build_snapshot(self, *args, **kwargs):
+        with resources.detached_operation():
+            return self.full().build_snapshot(*args, **kwargs)
+
+    def analysis_values(self, member_id, body):
+        # The retained member-file boundary also validates related linked rows.
+        # Reuse that canonical codec; it performs no solver or history replay.
+        with resources.detached_operation():
+            return self.full().analysis_values(member_id, body)

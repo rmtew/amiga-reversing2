@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import tempfile
+import threading
 import time
 import zipfile
 from collections.abc import Callable, Iterator
@@ -50,6 +51,8 @@ from amiga_reversing.disasm.target_metadata import SourceOutputPolicyMetadata
 
 LOADED_SOURCE = LoadedSource(__file__)
 _LOADED_NATIVE_FILES: dict[str, str] = {}
+_OWNED_NATIVE_IMAGES = {}
+_NATIVE_IMAGE_LOCK = threading.RLock()
 
 
 def _projection_environment_identity():
@@ -71,7 +74,7 @@ class NativeBackendStale(RuntimeError):
     """A cached native implementation requires an owning-process restart."""
 
 
-def _require_loaded_native_identity(dll):
+def _validate_loaded_native_identity(dll):
     path,identity,project_root,name=dll._amiga_loaded_identity
     current_root=Path(os.environ.get('AMIGA_C_BACKEND_DLL_ROOT',project_root)).resolve()
     if ((current_root/'src/build'/name).resolve()!=Path(path) or
@@ -80,9 +83,22 @@ def _require_loaded_native_identity(dll):
     return {'path':path,'sha256':identity}
 
 
+def _require_loaded_native_identity(dll):
+    from amiga_reversing.tools.definition_resources import current
+    frame=current()
+    if frame is not None:
+        # Root changes are never hidden by reuse inside an operation.
+        path,identity,project_root,name=dll._amiga_loaded_identity
+        root=Path(os.environ.get('AMIGA_C_BACKEND_DLL_ROOT',project_root)).resolve()
+        if (root/'src/build'/name).resolve()!=Path(path):
+            raise NativeBackendStale('Native backend binding changed')
+        return frame.tool(dll,_validate_loaded_native_identity)
+    return _validate_loaded_native_identity(dll)
+
+
 def native_backend_identity(project_root: Path = PROJECT_ROOT) -> dict[str, str]:
     """Identity captured at native load; a changed file requires restart."""
-    return _require_loaded_native_identity(_platform_file_dll(project_root))
+    return _require_loaded_native_identity(_cached_platform_file_dll(project_root))
 
 type ApiCallRowKey = tuple[int, int]
 
@@ -2105,13 +2121,56 @@ def _load_dll(project_root: Path, name: str) -> CDLL:
     if hasattr(os, "add_dll_directory"):
         _dll_directory_handles.append(os.add_dll_directory(str(build_dir)))
     resolved=str(dll_path.resolve())
-    identity=hashlib.sha256(dll_path.read_bytes()).hexdigest()
+    image=dll_path.read_bytes()
+    identity=hashlib.sha256(image).hexdigest()
     if _LOADED_NATIVE_FILES.setdefault(resolved,identity)!=identity:
         raise NativeBackendStale('Native backend changed after load; restart the owning process')
-    dll=CDLL(str(dll_path))
-    dll._amiga_loaded_identity=(resolved,identity,str(project_root.resolve()),name)
+    with _NATIVE_IMAGE_LOCK:
+        existing=_OWNED_NATIVE_IMAGES.get((resolved,identity))
+    if existing is not None:
+        _require_loaded_native_identity(existing)
+        return existing
+    # Execute an owned sealed image, never mutable source-file mappings. The
+    # source path remains freshly authenticated by the operation binding.
+    image_fd=None
+    if hasattr(os,'memfd_create'):
+        import fcntl
+        image_fd=os.memfd_create('restore-native-image',os.MFD_CLOEXEC|os.MFD_ALLOW_SEALING)
+        try:
+            with os.fdopen(os.dup(image_fd),'wb') as stream:stream.write(image)
+            # Linux UAPI asm-generic/fcntl.h; some Python builds omit these.
+            add_seals = getattr(fcntl, 'F_ADD_SEALS', 1033)
+            seal_seal = getattr(fcntl, 'F_SEAL_SEAL', 0x0001)
+            seal_shrink = getattr(fcntl, 'F_SEAL_SHRINK', 0x0002)
+            seal_grow = getattr(fcntl, 'F_SEAL_GROW', 0x0004)
+            seal_write = getattr(fcntl, 'F_SEAL_WRITE', 0x0008)
+            fcntl.fcntl(image_fd, add_seals,
+                        seal_seal | seal_shrink | seal_grow | seal_write)
+            dll=CDLL('/proc/self/fd/'+str(image_fd))
+        except BaseException:
+            os.close(image_fd);raise
+        import atexit
+        def close_image(fd=image_fd):os.close(fd)
+        atexit.register(close_image)
+        dll._amiga_close_image=close_image
+    else:
+        # Conservative existing path: no authentication reuse without an owned
+        # immutable executable image on this platform.
+        dll=CDLL(str(dll_path))
+    dll._amiga_immutable_image=image_fd is not None
+    dll._amiga_image_fd=image_fd
+    dll._amiga_loaded_identity=(resolved,identity,str(dll_root),name)
     _require_loaded_native_identity(dll)
-    return dll
+    with _NATIVE_IMAGE_LOCK:
+        existing=_OWNED_NATIVE_IMAGES.setdefault((resolved,identity),dll)
+    if existing is not dll:
+        import _ctypes
+        if os.name=='nt':_ctypes.FreeLibrary(dll._handle)
+        else:_ctypes.dlclose(dll._handle)
+        if image_fd is not None:
+            atexit.unregister(dll._amiga_close_image)
+            dll._amiga_close_image()
+    return existing
 
 
 def _configure_text_function(dll: CDLL, function_name: str, input_arg_count: int) -> None:

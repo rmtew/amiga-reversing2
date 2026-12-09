@@ -1,80 +1,236 @@
-"""Test-first resource reuse on the existing normal entry, not another runner.
+"""Normal-route resource proof with isolated memory and a held frozen reader."""
 
-Correct source/undo/reopen is a positive control before deterministic work
-assertions. The existing 46 scenarios own semantic/concurrency/release coverage.
-Latency remains reported separately by their unchanged budgets.
-"""
-import gc
+import hashlib
 import json
+import os
 import shutil
 import tempfile
-import tracemalloc
 from pathlib import Path
 
 import pytest
 
-from tests.restore_workflow.fixture import ROOT,real_server,fresh_server
+from tests.restore_workflow.fixture import (
+    ROOT,
+    real_server,
+    fresh_server,
+    nominal_pair_metadata,
+)
 from tests.restore_workflow.run import Session
 from tests.restore_workflow.atomic_reviews import disk_note
-from tests.restore_workflow.scope import measured,set_phase
 from amiga_reversing.disasm.source_package import validate_source_package
 from amiga_reversing.disasm import c_backend
 
 
-def phase(work,name):
-    return {metric:sum(value for key,row in work.items() if key.startswith(name+':')
-                       for metric2,value in row.items() if metric2==metric and isinstance(value,(int,float)))
-            for metric in ('native_tool_auth_read_bytes','object_json_bytes_parsed','owner_render_calls',
-                           'current_snapshot_constructions','component_view_constructions')}
+def phase(work, name):
+    rows = {
+        key.split(":", 1)[1]: dict(row)
+        for key, row in work.items()
+        if key.startswith(name + ":")
+    }
+    return {
+        "active": any(row.get("phase_entries", 0) > 0 for row in rows.values()),
+        "operations": rows,
+    }
 
 
-@pytest.mark.parametrize('unrelated_owners',[0,32])
-def test_revision_owned_resources_through_normal_entry(tmp_path,unrelated_owners):
+@pytest.mark.parametrize("unrelated_owners", [0, 8, 32])
+def test_revision_owned_resources_through_normal_entry(tmp_path, unrelated_owners):
     from tests.test_disk_set import fixture
-    root=Path(tempfile.mkdtemp(prefix='restore_resource_',dir=ROOT/'targets'));root.rmdir()
-    _,root,paths,_=fixture(tmp_path,project_root=ROOT,target_name=root.name,extra_owners=unrelated_owners)
+
+    root = Path(tempfile.mkdtemp(prefix="restore_resource_", dir=ROOT / "targets"))
+    root.rmdir()
+    text = " SECTION code,code\n ORG $1000\n move.w 2(a0),d0\n rts\n"
+    raw, _ = c_backend.assemble_platform_source_text_with_c_backend(
+        "amiga-raw", text, project_root=ROOT
+    )
+    _, root, paths, _ = fixture(
+        tmp_path,
+        project_root=ROOT,
+        target_name=root.name,
+        extra_owners=unrelated_owners,
+        main_data=raw,
+        main_text=text,
+        return_offset=4,
+        main_metadata=nominal_pair_metadata(),
+    )
     try:
         with real_server() as origin:
-            c=Session(origin,{'root':root,'target':root.name})
-            c.call('state',migrate_current_definitions=True,media_paths=paths);base=c.ready()['revision']
-            image=c_backend.native_backend_identity(ROOT);image_size=Path(image['path']).stat().st_size
-            for item in root.iterdir():
-                if item.name!='.restore-current':shutil.rmtree(item) if item.is_dir() else item.unlink()
-            with measured() as work:
-                set_phase('first_export');first=c.call('export',revision=base)
-                gc.collect();tracemalloc.start();start=tracemalloc.take_snapshot()
+            c = Session(origin, {"root": root, "target": root.name})
+            c.call("state", migrate_current_definitions=True, media_paths=paths)
+            base = c.ready()["revision"]
+        image = c_backend.native_backend_identity(ROOT)
+        image_size = Path(image["path"]).stat().st_size
+        for item in root.iterdir():
+            if item.name != ".restore-current":
+                shutil.rmtree(item) if item.is_dir() else item.unlink()
+        control = {}
+        sustained = []
+        with fresh_server(profile_scope=True, scope_control=control) as (
+            origin,
+            statistics,
+        ):
+            c = Session(origin, {"root": root, "target": root.name})
+            mark = control["mark"]
+            resource = control["resource"]
+            mark("first_export")
+            first = c.call("export", revision=base)
+            mark("repeat_export")
+            repeat = c.call("export", revision=base)
+            original_files = validate_source_package(first["package"])
+            assert validate_source_package(repeat["package"]) == original_files
+            mark("annotation")
+            edit = disk_note(c, "main", 0, "Resource lifetime positive control.")
+            mark("changed_export")
+            changed = c.call("export")
+            changed_files = validate_source_package(changed["package"])
+            assert set(changed_files) == set(original_files), (
+                "changed export added/removed paths"
+            )
+            differences = [
+                name
+                for name in original_files
+                if original_files[name] != changed_files[name]
+            ]
+            assert len(differences) == 1 and differences[0].endswith("main.s")
+            mark("inverse")
+            c.call(
+                "rollback",
+                member_id="main",
+                expected_revision=c.ready()["revision"],
+                action_id=edit["action"]["action_id"],
+            )
+            assert (
+                c.ready()["revision"] == base
+                and validate_source_package(c.call("export")["package"])
+                == original_files
+            )
+            if unrelated_owners == 0:
+                mark("retention")
+                held = resource(
+                    "hold",
+                    directory=str(root),
+                    media_paths=paths,
+                    project_root=str(ROOT),
+                    revision=base,
+                )
+                assert held["pid"] != os.getpid(), (
+                    "memory probe is not isolated server process"
+                )
+                expected = hashlib.sha256(original_files["main.s"]).hexdigest()
+                assert held["sha256"] == expected
+                sustained.append(held)
+                actions = []
                 try:
-                    set_phase('repeat_export');repeat=c.call('export',revision=base)
-                    memory_peak=tracemalloc.get_traced_memory()[1]
-                    retained=tracemalloc.take_snapshot().compare_to(start,'filename')
-                    retained_count=sum(max(0,s.count_diff) for s in retained)
-                    retained_bytes=sum(max(0,s.size_diff) for s in retained)
-                finally:tracemalloc.stop()
-                original_files=validate_source_package(first['package'])
-                assert validate_source_package(repeat['package'])==original_files
-                set_phase('annotation');edit=disk_note(c,'main',0,'Resource lifetime positive control.')
-                set_phase('changed_export');changed=c.call('export')
-                changed_files=validate_source_package(changed['package'])
-                differences=[name for name in original_files if original_files[name]!=changed_files[name]]
-                assert len(differences)==1 and differences[0].endswith('main.s')
-                set_phase('inverse')
-                c.call('rollback',member_id='main',expected_revision=c.ready()['revision'],action_id=edit['action']['action_id'])
-                assert c.ready()['revision']==base and validate_source_package(c.call('export')['package'])==original_files
-            with fresh_server() as (fresh,counts):
-                reopened=Session(fresh,c.fixture)
-                assert validate_source_package(reopened.call('export',revision=base)['package'])==original_files
-            assert not any(counts.values())
-            assert all(work['__coverage__'][name] is True for name in (
-                'native_tool_auth_read_bytes','current_snapshot_constructions','component_view_constructions','owner_render_calls'))
-            repeated=phase(work,'repeat_export');changed_work=phase(work,'changed_export')
-            from tests.restore_workflow.profiling import reuse_violations
-            failures=reuse_violations(work['__coverage__'],repeated,changed_work,image_size=image_size)
-            evidence={'unrelated_owners':unrelated_owners,'repeated_export':repeated,'changed_export':changed_work,
-                      'memory_process_python_peak_bytes':memory_peak,'retained_positive_allocation_count':retained_count,
-                      'retained_positive_bytes':retained_bytes,'total_allocations':'unavailable: snapshot deltas are retained allocations only',
-                      'native_cache_misses':'unavailable: perf is not installed','positive_controls':'exact file tree, owner isolation, inverse and fresh reopen pass',
-                      'violations':failures}
-            print(json.dumps(evidence,sort_keys=True))
-            assert not failures,'revision-owned reuse remains red: '+json.dumps(evidence,sort_keys=True)
+                    for n in range(12):
+                        row = c.call("inspect", member_id="main", source_offset=0)
+                        evidence = {
+                            "reason": "Atomic scalar field and observation across retained revisions.",
+                            "evidence_refs": [row["locator"]["row_key"]],
+                        }
+                        pending = c.call(
+                            "interpret_batch",
+                            member_id="main",
+                            expected_revision=row["revision"],
+                            entries=[
+                                {
+                                    "command_id": "target.custom_struct_field.rename",
+                                    "context": row["target_context"],
+                                    "parameters": {
+                                        "struct_name": "Pair",
+                                        "offset": 2,
+                                        "name": f"field_{n}",
+                                    },
+                                    "evidence": evidence,
+                                },
+                                {
+                                    "command_id": "comment.edit",
+                                    "context": row["commands"]["context"],
+                                    "parameters": {
+                                        "text": f"Distinct sustained revision {n}."
+                                    },
+                                    "evidence": evidence,
+                                },
+                            ],
+                        )
+                        saved = c.complete(pending, member_id="main")
+                        saved["action"] = saved["actions"][0]
+                        actions.append(saved["action"])
+                        current = validate_source_package(c.call("export")["package"])
+                        assert (
+                            set(current) == set(original_files)
+                            and f"Distinct sustained revision {n}."
+                            in current["main.s"].decode()
+                        )
+                        assert f"Pair_field_{n}(a0)" in current["main.s"].decode(), "derived operand missing"
+                        if n in (3, 7):
+                            resource("evict")
+                        retained = resource("render")
+                        assert retained["sha256"] == expected
+                        sustained.append(retained)
+                finally:
+                    released = resource("release")
+                    assert released["held_native_handle_closed"]
+                    sustained.append(released)
+                for action in reversed(actions):
+                    c.call(
+                        "rollback",
+                        member_id="main",
+                        expected_revision=c.ready()["revision"],
+                        action_id=action["action_id"],
+                    )
+                assert (
+                    c.ready()["revision"] == base
+                    and validate_source_package(c.call("export")["package"])
+                    == original_files
+                )
+                assert released["semantic_jobs"]["records"] <= 8
+                assert released["semantic_jobs"]["active"] == 0
+                resource("evict")
+                reclaimed = resource("sample")
+                sustained.append(reclaimed)
+                assert (
+                    reclaimed["resources"]["entries"] == 0
+                    and reclaimed["resources"]["active"] == 0
+                )
+                assert (
+                    len({sample["owned_native_images"] for sample in sustained}) == 1
+                ), "native image copies accumulated"
+        with fresh_server() as (origin, ordinary):
+            reopened = Session(origin, c.fixture)
+            assert (
+                validate_source_package(
+                    reopened.call("export", revision=base)["package"]
+                )
+                == original_files
+            )
+        assert not any(ordinary.values())
+        from tests.restore_workflow.profiling import reuse_violations
+
+        work = statistics["definition_scope"]
+        phases = {
+            name: phase(work, name)
+            for name in (
+                "first_export",
+                "repeat_export",
+                "changed_export",
+                "annotation",
+            )
+        }
+        failures = reuse_violations(work["__coverage__"], phases, image_size=image_size)
+        evidence = {
+            "unrelated_owners": unrelated_owners,
+            "phases": phases,
+            "server_memory_and_retention": sustained,
+            "ordinary_replay": {
+                k: v for k, v in statistics.items() if k != "definition_scope"
+            },
+            "violations": failures,
+            "memory_scope": "Isolated server process RSS/high-water includes native mappings and allocations; allocator_live_bytes is current libc allocation, not allocation count.",
+            "native_cache_misses": "unavailable: perf is not installed",
+        }
+        print(json.dumps(evidence, sort_keys=True))
+        assert not failures, "revision-owned reuse remains red: " + json.dumps(
+            evidence, sort_keys=True
+        )
     finally:
-        set_phase('unmarked');shutil.rmtree(root,ignore_errors=True)
+        shutil.rmtree(root, ignore_errors=True)

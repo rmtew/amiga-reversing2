@@ -1,0 +1,145 @@
+"""Resource lifetime, authority and persistent-path negative controls."""
+
+import copy
+import hashlib
+import threading
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
+
+from amiga_reversing.tools import definition_resources as r
+from amiga_reversing.tools.definition_project_index import OwnerIndex
+
+
+def test_shared_pages_are_readonly_and_writer_copy_is_isolated(tmp_path):
+    raw = b'{"rows":[{"offset":2}]}'
+    with r.operation():
+        page = r.parsed(raw)
+        with pytest.raises(TypeError):
+            page["rows"][0]["offset"] = 4
+        writable = copy.deepcopy(page)
+        writable["rows"][0]["offset"] = 6
+    with r.operation():
+        assert r.parsed(raw)["rows"][0]["offset"] == 2
+
+
+def test_eviction_keeps_active_lease_and_retires_previous_owner():
+    pool = r.ResourcePool(limit=8, entries=2)
+    disposed = []
+
+    def build(name):
+        return lambda: (name, 6, lambda value: disposed.append(value))
+
+    with pool.lease(("owner", 1), build("old"), family="owner") as old:
+        with pool.lease(("owner", 2), build("new"), family="owner"):
+            assert old == "old" and "old" not in disposed
+        assert "old" not in disposed
+    assert "old" in disposed and pool.counters()["retained_bytes"] <= 8
+    pool.clear()
+    assert pool.counters()["entries"] == 0
+
+
+def test_slow_builder_does_not_block_another_resource():
+    pool = r.ResourcePool()
+    entered = threading.Event()
+    release = threading.Event()
+
+    def build():
+        entered.set()
+        assert release.wait(10)
+        return "A", 1, None
+
+    def slow():
+        with pool.lease("A", build):
+            pass
+
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        pending = workers.submit(slow)
+        try:
+            assert entered.wait(10)
+            with pool.lease("B", lambda: ("B", 1, None)) as b:
+                assert b == "B" and not release.is_set()
+        finally:
+            release.set()
+        pending.result(timeout=10)
+
+
+def test_operation_detects_same_size_changed_input_and_consumed_corruption(tmp_path):
+    path = tmp_path / "original"
+    path.write_bytes(b"original")
+    with pytest.raises(ValueError, match="changed"):
+        with r.operation():
+            assert (
+                r.read(path, sha256=hashlib.sha256(b"original").hexdigest())
+                == b"original"
+            )
+            replacement = tmp_path / "replacement"
+            replacement.write_bytes(b"changed!")
+            replacement.replace(path)
+    with pytest.raises(ValueError, match="identity"):
+        with r.operation():
+            r.read(path, sha256=hashlib.sha256(b"original").hexdigest())
+
+
+@pytest.mark.parametrize("count", [3, 35, 257])
+def test_owner_index_path_copy_and_exact_inverse(tmp_path, count):
+    (tmp_path / "objects").mkdir()
+    original = {
+        f"owner_{n}": hashlib.sha256(str(n).encode()).hexdigest() for n in range(count)
+    }
+    before = OwnerIndex.create(tmp_path, original)
+    first = before["owner_0"]
+    changed = before.with_value("owner_0", "f" * 64)
+    assert changed["owner_0"] == "f" * 64 and before["owner_0"] == first
+    assert all(changed[k] == v for k, v in original.items() if k != "owner_0")
+    assert changed.with_value("owner_0", first).descriptor == before.descriptor
+
+
+def test_clear_retires_active_resource_only_after_lease_release():
+    pool = r.ResourcePool()
+    disposed = []
+    with pool.lease("A", lambda: ("live", 8, disposed.append)) as value:
+        pool.clear()
+        assert value == "live" and disposed == []
+    assert disposed == ["live"] and pool.counters()["entries"] == 0
+
+
+def test_completed_job_retention_never_discards_active_work(monkeypatch):
+    from amiga_reversing.disasm import restoration_current_semantics as semantics
+
+    jobs = {"owner": {"running": {"status": "running"}}}
+    jobs["owner"].update(
+        {
+            str(n): {"status": "completed", "_finished": n, "_charge": 10}
+            for n in range(12)
+        }
+    )
+    monkeypatch.setattr(semantics, "_jobs", jobs)
+    with semantics._lock:
+        semantics._prune_jobs_locked()
+    assert "running" in jobs["owner"]
+    assert len(jobs["owner"]) == 9
+    assert set(jobs["owner"]) == {"running", *(str(n) for n in range(4, 12))}
+    assert semantics.retained_job_resources() == {
+        "records": 9,
+        "active": 1,
+        "completed_bytes": 80,
+    }
+    monkeypatch.setattr(semantics, "_MAX_COMPLETED_BYTES", 15)
+    with semantics._lock:
+        semantics._prune_jobs_locked()
+    assert set(jobs["owner"]) == {"running", "11"}
+
+
+def test_corrupt_consumed_index_refuses_instead_of_using_retained_page(tmp_path):
+    (tmp_path / "objects").mkdir()
+    index = OwnerIndex.create(tmp_path, {"main": "a" * 64})
+    with r.operation():
+        assert index["main"] == "a" * 64
+    path = tmp_path / "objects" / (index.descriptor["sha256"] + ".json")
+    raw = path.read_bytes()
+    path.chmod(0o600)
+    path.write_bytes(raw.replace(b"main", b"evil"))
+    with pytest.raises(ValueError):
+        with r.operation():
+            index["main"]

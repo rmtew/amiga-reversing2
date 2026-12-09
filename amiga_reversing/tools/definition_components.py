@@ -96,7 +96,8 @@ def _authenticate(header, original):
         raise ValueError("component state requires default settings")
     if header["schema"] != dc.SCHEMA:
         raise ValueError("incompatible current definition schema")
-    raw = Path(original).read_bytes()
+    from amiga_reversing.tools import definition_resources as resources
+    raw = resources.read(original,sha256=header['input']['sha256'],size=header['input']['size'])
     if {"size": len(raw), "sha256": dc.sha(raw)} != header["input"]:
         raise ValueError("original input bytes do not match current state")
     if dc.cb.native_backend_identity(dc.ROOT)["sha256"] != header["backend_sha256"]:
@@ -112,7 +113,7 @@ def _fsync_directory(path):
         os.close(fd)
 
 
-def _put(root, value):
+def _put(root, value, *, category="definition"):
     raw = dc.canonical(value)
     digest = dc.sha(raw)
     directory = root / "objects"
@@ -134,20 +135,26 @@ def _put(root, value):
         finally:
             Path(temporary).unlink(missing_ok=True)
     descriptor = {"sha256": digest, "size": len(raw)}
+    from amiga_reversing.tools import definition_resources as resources
+    if resources.current() is not None:
+        # Admit the exact normalized written representation once. Later reads
+        # authenticate its backing bytes but never parse our own output again.
+        resources.read(path,sha256=digest,size=len(raw),force=True,category=category)
+        resources.parsed(raw,identity=digest)
+
     access = _OBJECT_SCOPE.get()
     if access is not None:
         access.add(root, descriptor, written=True)
     return descriptor
 
 
-def _read(root, descriptor, *, parse=True):
+def _read(root, descriptor, *, parse=True, category="definition"):
     digest = descriptor["sha256"]
     if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
         raise ValueError("invalid component identity")
-    raw = (root / "objects" / (digest + ".json")).read_bytes()
-    if len(raw) != descriptor["size"] or dc.sha(raw) != digest:
-        raise ValueError("component bytes do not match identity")
-    return json.loads(raw) if parse else len(raw)
+    from amiga_reversing.tools import definition_resources as resources
+    raw = resources.read(root / "objects" / (digest + ".json"),sha256=digest,size=descriptor['size'],force=not parse,category=category)
+    return resources.parsed(raw,identity=digest) if parse else len(raw)
 
 
 def _partition_key(row, path):
@@ -316,6 +323,9 @@ def _publish(store, manifest, *, fault=None):
             _fsync_directory(store.root)
         finally:
             Path(temp).unlink(missing_ok=True)
+    from amiga_reversing.tools import definition_resources as resources
+    if resources.current() is not None:
+        resources.read(path,sha256=dc.sha(raw),size=len(raw),force=True,category='manifest')
     if fault:
         fault("manifest_durable")
     if hasattr(store, "_publish_component_head"):
@@ -329,6 +339,8 @@ def _publish(store, manifest, *, fault=None):
             os.fsync(stream.fileno())
         if fault:
             fault("head_pending_durable")
+        from amiga_reversing.tools.definition_resources import before_publish
+        before_publish()
         os.replace(temp, store.root / "HEAD")
         _fsync_directory(store.root)
         if fault:
@@ -926,7 +938,7 @@ class CurrentDefinitions:
             key = f"{0:08x}:{offset // PAGE:08x}"
             if group["kind"] != "paged-list" or key not in group["chunks"]:
                 raise ValueError("existing comment not found")
-            rows = _read(self.store.root, group["chunks"][key])
+            rows = copy.deepcopy(_read(self.store.root, group["chunks"][key]))
             matches = [
                 r
                 for _, r in rows

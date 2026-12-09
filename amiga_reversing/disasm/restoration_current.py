@@ -6,6 +6,8 @@ the authenticated original are read. Unimplemented normal operations refuse
 rather than falling back to history replay. Production projects are unchanged.
 """
 from __future__ import annotations
+from amiga_reversing.tools.definition_resources import scoped as resource_scoped
+
 
 import contextlib
 import hashlib
@@ -660,6 +662,7 @@ def _catalog(current,target_id,parameters,*,source_bounds=None):
             'scope': 'accepted current definitions; unsupported dispatch is disabled explicitly'}
 
 
+@resource_scoped
 def export(directory, target_id, parameters, *, project_root):
     LOADED_SOURCE.require_current()
     from amiga_reversing.disasm import restoration_current_disk as disk
@@ -689,7 +692,7 @@ def export(directory, target_id, parameters, *, project_root):
         raise ValueError('minimum_asset_size must be 1..4294967295')
     policy = {key.removeprefix('policy/'): current.value(key) for key in current.manifest['groups'] if key.startswith('policy/')}
     metadata_hash = hashlib.sha256((json.dumps(policy, sort_keys=True, indent=2)+'\n').encode()).hexdigest()
-    with contextlib.closing(sr.open_source_artifact(current, current.original)) as artifact:
+    with sr.source_resource(current, current.original) as artifact:
         # Existing single native source-definition renderer, no semantic analyser.
         text, profile = artifact.inline_source_text_with_profile()
         native_package = artifact.source_package_payload(minimum_asset_size) if binary_assets else None
@@ -1023,6 +1026,7 @@ def _review(current,target_id,body,*,batch=False):
         return {**_revision(current),**reviews.publish(target_id,current.revision,_review_identity(current),ids,reason,saved,batch=batch)}
 
 
+@resource_scoped
 def execute(directory, target_id, body, *, project_root):
     LOADED_SOURCE.require_current()
     from amiga_reversing.disasm import restoration_current_disk as disk

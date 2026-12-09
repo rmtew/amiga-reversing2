@@ -4,6 +4,8 @@ This is a scoped adapter to the existing owner reducers, solver and renderer.
 Only one-time admission reads legacy policy. Frozen rebuilding uses the same
 DiskSet placement and independent assembler gate on newly rendered sources.
 """
+from amiga_reversing.tools.definition_resources import scoped as resource_scoped
+
 import contextlib
 import json
 import tempfile
@@ -31,7 +33,7 @@ def _root(directory):
 def is_current(directory):
     store=RevisionStore(_root(directory))
     revision=store.resolve_head()
-    return revision is not None and json.loads(store.path(revision).read_bytes()).get('schema')==SCHEMA
+    return revision is not None and json.loads(store.path(revision).read_bytes()).get('schema') in (SCHEMA,'restore-current-project-review-v1')
 
 
 def _paths(directory, body, project_root):
@@ -104,7 +106,7 @@ def admit(directory, body, *, project_root, fault=None):
             current=stage.import_current(document,source.path,expected_parent=None,capture_type_inputs=True)
             owners[name]=current.revision
             if fault:fault('owner_staged')
-        manifest=dc.seal({'schema':SCHEMA,'inputs':plan,'owners':owners})
+        manifest=ProjectDefinitions.indexed(store,plan,owners)
         ProjectDefinitions(store.root,directory,project_root,manifest)
         if legacy.recover(paths)[0]!=values:raise ValueError('original media changed during admission')
         with store._lock(exclusive=True):
@@ -136,11 +138,15 @@ def _open(directory, body, project_root, *, revision=None):
     return project,values,paths
 
 
-def _envelope(project):
-    return {'revision':project.revision,'subject_revision':project.revision,
-            'authority':'current_definitions_review_v1', 'owners':project.manifest['owners'],
-            'linked_views':{k:{'owner':project.plan.owner(k)[0],'offset':project.plan.owner(k)[1]}
-                for k,v in project.plan.members.items() if v['source'] is None}}
+def _envelope(project,*,inventory=False):
+    value={'revision':project.revision,'subject_revision':project.revision,
+           'authority':'current_definitions_review_v1'}
+    if inventory:
+        value['owners']=dict(project.manifest['owners'])
+        value['linked_views']=(project.plan.linked_views() if hasattr(project.plan,'linked_views') else
+            {k:{'owner':project.plan.owner(k)[0],'offset':project.plan.owner(k)[1]}
+             for k,v in project.plan.members.items() if v['source'] is None})
+    return value
 
 
 def _selected(project, values, body):
@@ -170,12 +176,12 @@ def _body(body,bias,size):
 
 def _render_owner(project,values,name):
     from amiga_reversing.disasm.source_package import build_source_package
-    from amiga_reversing.tools.source_definition_records import open_source_artifact
+    from amiga_reversing.tools.source_definition_records import source_resource
     source=project.plan._member_source(name,values)
     current=project.open_owner(name,source.path)
-    with contextlib.closing(open_source_artifact(current,source.path)) as artifact:
-        text,_=artifact.inline_source_text_with_profile()
+    with source_resource(current,source.path) as artifact:
         native=artifact.source_package_payload(256)
+        text=native['source_text'] if native is not None else artifact.inline_source_text_with_profile()[0]
     # Native assets use the existing package attachment path, including
     # declaration fixups and exact original span admission.
     from amiga_reversing.disasm.source_export import _attach_native_source_package
@@ -192,8 +198,9 @@ def _render_owner(project,values,name):
 def _render(project,values):
     packages={name:_render_owner(project,values,name) for name in project.manifest['owners']}
     project.fresh()
-    return compose_source_package(project.plan.manifest,packages)
+    return compose_source_package(project.plan.full_manifest() if hasattr(project.plan,'full_manifest') else project.plan.manifest,packages)
 
+@resource_scoped
 def export(directory,target_id,parameters,*,project_root):
     LOADED_SOURCE.require_current()
     from amiga_reversing.disasm.source_package import validate_source_package
@@ -230,7 +237,7 @@ def _verify(project,values,paths,target_id,*,output=None):
         # both ways and independently re-decodes every physical placement.
         proof=rebuild(output)
     return verification._persist(target_id,{'target_id':target_id,
-        'subject_revision':project.revision,'current_owner_revisions':project.manifest['owners'],
+        'subject_revision':project.revision,'current_owner_revisions':dict(project.manifest['owners']),
         'source_package_sha256':package['sha256'],**proof,'kind':'current_definition_disk_build','exact':True},project_root=project.project_root)
 
 
@@ -289,6 +296,7 @@ def _review(project,current,owner,body,target_id,*,batch=False):
         return reviews.publish(target_id,project.revision,identity,ids,reason,proof,batch=batch,disk=True,project_root=project.project_root)
 
 
+@resource_scoped
 def catalog(directory,target_id,parameters,*,project_root):
     """Use the normal source catalog on one authenticated canonical owner.
 
@@ -310,20 +318,29 @@ def catalog(directory,target_id,parameters,*,project_root):
             'owner_revision':current.revision,'view_source_bias':bias}
 
 
+@resource_scoped
 def execute(directory,target_id,body,*,project_root):
     LOADED_SOURCE.require_current()
     from amiga_reversing.disasm import restoration_current as normal
     from amiga_reversing.disasm import restoration_current_semantics as semantics
     admission=None
     if body.get('operation')=='state' and body.get('migrate_current_definitions') is True:
-        admission=admit(directory,body,project_root=project_root)
+        if is_current(directory):
+            from amiga_reversing.tools.definition_projects import migrate_flat
+            existing,_,_=_open(directory,body,project_root)
+            admission=migrate_flat(existing,expected_revision=body.get('expected_revision'))
+            # The request pins the migration's parent; subsequent dispatch
+            # observes the atomically published new root, not a stale edit.
+            body={k:v for k,v in body.items() if k!='expected_revision'}
+        else:
+            admission=admit(directory,body,project_root=project_root)
     project,values,paths=_open(directory,body,project_root)
     if 'expected_revision' in body and body['expected_revision']!=project.revision:
         raise ValueError('stale_revision: refresh the compound disk project')
     operation=body.get('operation')
     if operation=='state' and 'member_id' not in body:
         if 'job_id' in body:raise ValueError('disk semantic job state requires canonical member_id')
-        return {**_envelope(project),'ready':True,'admission':admission,'semantic_analysis_runs':0}
+        return {**_envelope(project,inventory=True),'ready':True,'admission':admission,'semantic_analysis_runs':0}
     if operation=='build':
         if set(body)-{'operation','expected_revision','media_paths','input_mode','output'}:
             raise ValueError('whole-media build does not accept member selection or extra options')
@@ -430,5 +447,5 @@ def execute(directory,target_id,body,*,project_root):
     if operation in {'interpret','interpret_batch','rollback'} and not result.get('pending'):
         project=ProjectDefinitions.open(_root(directory),directory,project_root,
             revision=getattr(current.store,'published_project_revision',None))
-    return {**result,**_envelope(project),'member_id':member,'canonical_owner':owner,
+    return {**result,**_envelope(project,inventory=operation=='state' and 'job_id' not in body),'member_id':member,'canonical_owner':owner,
             'owner_source_offset':selected.get('source_offset'),'owner_revision':project.manifest['owners'][owner]}

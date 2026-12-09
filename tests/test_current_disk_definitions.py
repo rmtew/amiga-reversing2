@@ -71,11 +71,11 @@ def test_compound_owner_inventory_and_binding_refuse(tmp_path):
     project,target,paths,_=fixture(tmp_path)
     current_disk.admit(target,{'media_paths':paths},project_root=project)
     admitted,values,_=current_disk._open(target,{'media_paths':paths},project)
-    bad=json.loads(json.dumps(admitted.manifest))
+    bad=json.loads(json.dumps({**admitted.manifest,'schema':'restore-current-project-review-v1','inputs':admitted.plan.input_definitions(),'owners':dict(admitted.manifest['owners'])}))
     bad['owners'].pop('palette')
     with pytest.raises(ValueError,match='incomplete canonical'):
         ProjectDefinitions(admitted.store.root,target,project,dc.seal(bad))
-    bad=json.loads(json.dumps(admitted.manifest));bad['owners']['main']=bad['owners']['overlay']
+    bad=json.loads(json.dumps({**admitted.manifest,'schema':'restore-current-project-review-v1','inputs':admitted.plan.input_definitions(),'owners':dict(admitted.manifest['owners'])}));bad['owners']['main']=bad['owners']['overlay']
     wrong=ProjectDefinitions(admitted.store.root,target,project,dc.seal(bad))
     source=admitted.plan._member_source('main',values)
     with pytest.raises(ValueError,match='input bytes|binding'):
@@ -126,7 +126,7 @@ def test_changed_input_plan_cannot_reuse_old_owner_semantics(tmp_path):
     project,target,paths,_=fixture(tmp_path)
     current_disk.admit(target,{'media_paths':paths},project_root=project)
     admitted,values,_=current_disk._open(target,{'media_paths':paths},project)
-    manifest=json.loads(json.dumps(admitted.manifest))
+    manifest=json.loads(json.dumps({**admitted.manifest,'schema':'restore-current-project-review-v1','inputs':admitted.plan.input_definitions(),'owners':dict(admitted.manifest['owners'])}))
     manifest['inputs']['manifest']['members'][0]['context']['phase']='decoded_snapshot'
     manifest['inputs']=dc.seal(manifest['inputs'])
     changed=ProjectDefinitions(admitted.store.root,target,project,dc.seal(manifest))
@@ -186,3 +186,28 @@ def test_unsupported_canonical_context_refuses_before_discovery(tmp_path,context
         current_disk.admit(target,{'media_paths':paths},project_root=project)
     assert not any(calls.values())
     assert not (target/'.restore-current/HEAD').exists()
+
+
+def test_flat_project_migration_through_normal_entry_is_one_time_and_exact(tmp_path):
+    """Only the root/index representation changes; existing owners stay exact."""
+    from amiga_reversing.tools import definition_checkpoint as dc
+    from amiga_reversing.tools.definition_components import _publish
+    from amiga_reversing.tools.definition_projects import LEGACY_SCHEMA, SCHEMA
+    project, target, paths, _ = fixture(tmp_path)
+    current_disk.admit(target, {'media_paths': paths}, project_root=project)
+    admitted, _, _ = current_disk._open(target, {'media_paths': paths}, project)
+    owners = dict(admitted.manifest['owners'])
+    flat = dc.seal({'schema': LEGACY_SCHEMA, 'inputs': admitted.plan.input_definitions(), 'owners': owners})
+    with admitted.store._lock(exclusive=True):
+        _publish(admitted.store, flat)
+    request = {'operation': 'state', 'migrate_current_definitions': True,
+               'expected_revision': flat['revision'], 'media_paths': paths}
+    result = current_disk.execute(target, target.name, request, project_root=project)
+    reopened = ProjectDefinitions.open(admitted.store.root, target, project)
+    assert reopened.record['schema'] == SCHEMA
+    assert dict(reopened.manifest['owners']) == owners
+    assert reopened.plan.input_definitions() == flat['inputs']
+    assert result['revision'] == reopened.revision
+    assert reopened.revision == admitted.revision, 'deterministic root migration changed definitions'
+    with pytest.raises(ValueError, match='already has indexed'):
+        current_disk.execute(target, target.name, {**request, 'expected_revision': reopened.revision}, project_root=project)

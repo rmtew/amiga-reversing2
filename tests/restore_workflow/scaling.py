@@ -51,7 +51,10 @@ def _measure(parent,fixture,*,disk=False):
     root=fixture['root']/'.restore-current'
     revision=(root/'HEAD').read_text().strip()
     manifest=json.loads((root/(revision+'.json')).read_bytes())
-    if disk:manifest=json.loads((root/(manifest['owners']['main']+'.json')).read_bytes())
+    if disk:
+        from amiga_reversing.tools.definition_projects import ProjectDefinitions
+        owner=ProjectDefinitions.open(root,fixture['root'],ROOT,revision=revision).manifest['owners']['main']
+        manifest=json.loads((root/(owner+'.json')).read_bytes())
     # Public fixture certificate: far pages contain independent moveq/rts
     # roots and zero data; the fixed nominal pointer has no physical origin.
     unrelated={chunk['sha256'] for group in manifest['groups'].values() if group['kind']=='paged-list'

@@ -588,6 +588,12 @@ class DiskSet:
         return json.loads(checked_file(self.root,media['recipe']))
 
     def _require_input_definitions(self):
+        owned=getattr(self,'_restore_input_capability',None)
+        if owned is not None:
+            if (self.current_input_definitions is not owned[0] or self.manifest is not owned[1]
+                    or getattr(self,'_member_index',None) is not owned[2] or self.package is not None):
+                raise ValueError('immutable input capability was rebound')
+            return
         self._validate_input_definitions(self.current_input_definitions)
         if self.manifest!=self.current_input_definitions['manifest'] or self.package is not None:
             raise ValueError('current disk input owner changed without a new definition revision')
@@ -603,6 +609,9 @@ class DiskSet:
 
     @property
     def members(self):
+        if getattr(self,'_restore_input_capability',None) is not None:
+            self._require_input_definitions()
+            return self._member_index
         if self.current_input_definitions is not None:
             self._require_input_definitions()
             return {m['id']:json.loads(json.dumps(m)) for m in self.manifest['members']}

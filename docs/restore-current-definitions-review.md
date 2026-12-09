@@ -537,3 +537,38 @@ all 46 scenarios and 159 compatibility controls with unchanged budgets. Only aft
 those and the remaining retained/native gates pass may the separately defined
 real-media pilot or legacy retirement be considered. No default, main or target
 publication changes belong to this checkpoint.
+
+### Tested-stack audit and retirement register (revision-owned implementation)
+
+This extends the existing review, not a second workflow. V1's frozen red receipt
+is retained; `restore-session-reuse-v2.json` makes the stronger operation/save,
+path-set and held-reader controls explicit. Definitions and external authenticated
+originals remain portable authority. Parsed pages and native source programs are
+disposable. No complete emitted file tree or package is retained as a cache.
+
+| Path / entry | Evidence and disposition | Closure or remaining proof |
+|---|---|---|
+| `c_backend._require_loaded_native_identity`, `_load_dll`; normal entry/export | **Replace** repeated nested whole-image checks with operation-bound entry/completion validation and one owned sealed loaded image. Global lock is bookkeeping only. | Linux first/repeat/changed export and real save counters; mutable replacement/root guards retained. Unsupported platforms retain conservative direct checks; performance there unqualified. |
+| `definition_components._read/_put`, `definition_resources.OperationFrame` | **Replace** repeated JSON parsing with authenticated content-addressed immutable pages; copy only writer-owned changes. Every consumed backing object remains freshly authenticated, including corruption after warm reuse. | Pool has byte/entry bounds; active native leases survive eviction. Per-operation consumed raw bytes remain live until completion and can be large for full exports. |
+| `definition_projects.ProjectOwnerStore`, `definition_project_index.OwnerIndex` | **Replace** flat project owner directory under lock with bounded radix path-copy nodes and a small atomic root. | 0/8/32 owner normal-route save validation/serialization; exact selective inverse, wrong owner, stale input and interruption controls. Explicit v1 migration preserves owner identities. |
+| `definition_input_index.IndexedInputPlan` | **Replace** eager member dictionary recreation for ordinary selected-owner lookup; **keep** canonical DiskSet recovery/build for admission and explicit whole-media proof. | Cold recovery still authenticates/extracts all media and can scale with unrelated media. No cold-media scalability claim. |
+| `source_definition_records.source_resource`, `restoration_current_disk._render_owner` | **Replace** repeated native source-plan construction and duplicate inline emission. One existing emitter, per-program mutex, no result-tree cache. | Exact complete path/content parity, changed-owner isolation, held original output across 12 distinct mixed revisions and eviction. Native charge is an estimate; RSS/high-water and emitted arena statistics reported separately. |
+| `restoration_current_semantics._jobs` | **Replace** unbounded completed records and per-job threads with bounded disposable results and eight workers. | Active jobs never evicted; explicit expired-poll refusal. Accepted definitions/action tokens remain durable. Broad fallback still performs whole-owner work; not credited as bounded. |
+| `definition_components.CurrentDefinitions` owner/group directory and `ComponentView` | **Open / replace if measured**: flat group/type metadata and repeated Python dictionary/span construction remain. | Need fixed-touch owner-metadata/copy counters before changing layout. Project-root improvement does not close this item. |
+| Native decoder, facts/dataflow, dependency reconciliation | **Keep** existing solver/provenance/negative lookups; no duplicated interpreter. Existing bounded saves and broad fallback remain distinct. | Full harness controls work counts and conflicts. Native copied-range defect remains open; no efficiency claim for unprofiled inner loops. |
+| Native source planner/emitter arenas (`util_arena.h`, `platform_file_lib.c` allocation profile) | **Keep / inspect** contiguous arena ownership; expose existing source-plan allocation subset from the actual emission. | Process RSS/HWM includes native and Python; libc live allocation is not allocation count. Full allocator/copy and CPU cache-miss measurements unavailable; `perf` absent. No claim that test passage proves cache locality. |
+| Assembler/disassembler and full DiskSet rebuild | **Keep** independent exact native/vasm/placement checks on frozen revision, off ordinary edits. | Synthetic full harness qualification; real-media pilot remains gated. Simulator/Copperline not exercised in this change, no audible/IRQ/runtime claim. |
+| `open_source_artifact` owned compatibility entry, direct mutable decoder fallback, legacy v1 reader | **Keep temporarily**, callers still include migration/verification and compatibility tests. | Retire only after caller inventory and agreed migration/retirement gates; no deletion from live production/default workflow in this draft. |
+
+Normal operation responses now carry only selected owner/revision scope. Explicit
+project `state` without job polling returns the full owners/linked-view inventory;
+ordinary inspect, job polls and saves no longer serialize it. This is a deliberate
+review API shape change, not a stale inventory cache. A frozen collector still
+pins the exact project root and visits all owners for complete export/proof.
+
+The existing live-session exact-total hash scaling assertion remains visible:
+indexed metadata paths add measured reads even though source-definition work is
+fixed. Do not relabel this as green or hide it in asynchronous work. The native
+copied-range and retained-command gates also remain mandatory. This implementation
+is a coherent foundation for qualification, not approval to cut over or run the
+real F.O.F.T. pilot.

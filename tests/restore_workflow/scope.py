@@ -36,7 +36,7 @@ def measured():
     global _RECORDER
     result={'__coverage__':{'schema':'restore-test-scope-v1',
         'scope':'Python I/O, codec, component and writer hooks; native visits require a separate measured producer.',
-        'native_tool_auth_read_bytes':True,'current_snapshot_constructions':True,'component_view_constructions':True,'owner_render_calls':True}}
+        'native_tool_auth_read_bytes':True,'current_snapshot_constructions':True,'component_view_constructions':True,'owner_render_calls':True,'source_dto_constructions':True,'definition_object_hash_bytes':True,'index_metadata_hash_bytes':True}}
     guard=threading.Lock()
     def add(key,value):
         phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
@@ -45,11 +45,36 @@ def measured():
             row[key]=row.get(key,0)+value
             if getattr(_LOCAL,'exclusive',False):
                 row[key+'_under_lock']=row.get(key+'_under_lock',0)+value
+    from amiga_reversing.tools import definition_resources as resources
+    hash_content=resources.content_hash
+    def measured_content(raw,path=None,*,category="definition"):
+        if path is not None and Path(path).parent.name=='objects':
+            add('object_hash_bytes',len(raw))
+            add('definition_object_hash_bytes' if category=='definition' else 'index_metadata_hash_bytes',len(raw))
+            phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
+            with guard:
+                hashes=result.setdefault(phase,{}).setdefault('object_hashes',{})
+                identity=Path(path).stem;hashes[identity]=hashes.get(identity,0)+len(raw)
+        return hash_content(raw,path,category=category)
+    parse_object=resources.parse_object
+    def measured_parse(raw):
+        add('object_json_bytes_parsed',len(raw))
+        return parse_object(raw)
     document=cc.CurrentDefinitions.document;read=cc._read;sha=dc.sha
     construct=cc.CurrentDefinitions.__init__;view_construct=cc.ComponentView.__init__
-    native_auth=c_backend._require_loaded_native_identity
+    native_auth=c_backend._validate_loaded_native_identity
+    load_native=c_backend._load_dll
+    def measured_load(*args,**kwargs):
+        previous=getattr(_LOCAL,'native_load',False);_LOCAL.native_load=True
+        try:return load_native(*args,**kwargs)
+        finally:_LOCAL.native_load=previous
     from amiga_reversing.disasm import restoration_current_disk
     render_owner=restoration_current_disk._render_owner
+    from amiga_reversing.tools import source_definition_records as source_records
+    create_dto=source_records._create_source_artifact
+    def measured_dto(*args,**kwargs):
+        add('source_dto_constructions',1)
+        return create_dto(*args,**kwargs)
     owner=ProjectDefinitions.open_owner;recover=disk_set.DiskSet.recover
     extract=disk_codecs.ByteRanges.extract;digest=disk_codecs.digest
     lock=RevisionStore._lock;save=sem._save;read_bytes=Path.read_bytes
@@ -99,7 +124,6 @@ def measured():
         _LOCAL.object=True;_LOCAL.object_id=args[1]['sha256']
         try:
             value=read(*args,**kwargs)
-            if kwargs.get('parse',True):add('object_json_bytes_parsed',args[1]['size'])
             return value
         finally:_LOCAL.object=before;_LOCAL.object_id=old_id
     def measured_sha(data):
@@ -129,6 +153,7 @@ def measured():
     def measured_bytes(path):
         value=read_bytes(path)
         if getattr(_LOCAL,'native_auth',False):add('native_tool_auth_read_bytes',len(value))
+        elif getattr(_LOCAL,'native_load',False):add('native_image_admission_read_bytes',len(value))
         if str(path.resolve()) in (getattr(_LOCAL,'images',None) or {}):add('image_read_bytes',len(value))
         return value
     def measured_digest(data):
@@ -154,12 +179,14 @@ def measured():
     def measured_save(*args,**kwargs):
         with request_phase('semantic_job'):return save(*args,**kwargs)
     # digest aliases are direct calls in DiskSet and the registered codec.
-    with patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_require_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
+    with contextlib.ExitStack() as patches:
+        for observer in (patch.object(c_backend,'_load_dll',measured_load),patch.object(source_records,'_create_source_artifact',measured_dto),patch.object(resources,'content_hash',measured_content),patch.object(resources,'parse_object',measured_parse),patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_validate_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
             dc,'sha',measured_sha),patch.object(ProjectDefinitions,'open_owner',measured_owner),patch.object(
             disk_set.DiskSet,'recover',measured_recover),patch.object(Path,'read_bytes',measured_bytes),patch.object(
             disk_codecs,'digest',measured_digest),patch.object(disk_set,'digest',measured_digest),patch.object(
             disk_codecs.ByteRanges,'extract',classmethod(measured_extract)),patch.object(RevisionStore,'_lock',measured_lock),patch.object(
-            sem,'_save',measured_save):
+            sem,'_save',measured_save)):
+            patches.enter_context(observer)
         _RECORDER=add
         try:yield result
         finally:_RECORDER=None

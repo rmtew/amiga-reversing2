@@ -5,6 +5,8 @@ in the component store. Closed scalar-layout owners use the ordinary native
 routine solver; exact inverses restore accepted definitions directly. Broader
 control, alias and call-dependent changes retain conservative reconciliation.
 """
+from amiga_reversing.tools.definition_resources import scoped as resource_scoped
+
 import contextlib
 import json
 import threading
@@ -19,6 +21,35 @@ from amiga_reversing.tools.definition_components import DefinitionDependencyConf
 
 _lock = threading.Lock()
 _jobs = {}
+# Job records are disposable coordination, never edit history. Accepted
+# definitions and action tokens remain durable after result eviction.
+_MAX_ACTIVE_JOBS=8
+_MAX_COMPLETED_PER_OWNER=8
+_MAX_COMPLETED_BYTES=8*1024*1024
+_MAX_COMPLETED_JOBS=128
+from concurrent.futures import ThreadPoolExecutor
+_workers=ThreadPoolExecutor(max_workers=_MAX_ACTIVE_JOBS,thread_name_prefix='restore-propagation')
+
+
+def _prune_jobs_locked():
+    completed=[]
+    for owner,records in list(_jobs.items()):
+        ready=[(key,value) for key,value in records.items() if value['status'] in ('completed','failed')]
+        for key,value in ready[:-_MAX_COMPLETED_PER_OWNER]:records.pop(key,None)
+        completed.extend((value.get('_finished',0),owner,key,value.get('_charge',0))
+                         for key,value in records.items() if value['status'] in ('completed','failed'))
+    completed.sort();total=sum(row[3] for row in completed)
+    while completed and (len(completed)>_MAX_COMPLETED_JOBS or total>_MAX_COMPLETED_BYTES):
+        _,owner,key,charge=completed.pop(0);_jobs[owner].pop(key,None);total-=charge
+    for owner in [owner for owner,records in _jobs.items() if not records]:_jobs.pop(owner)
+
+
+def retained_job_resources():
+    with _lock:
+        records=[value for group in _jobs.values() for value in group.values()]
+        return {'records':len(records),'active':sum(v['status']=='running' for v in records),
+                'completed_bytes':sum(v.get('_charge',0) for v in records)}
+
 TYPE_COMMANDS = frozenset({
     'target.custom_struct.add', 'target.custom_struct.edit', 'target.custom_struct.rename', 'target.custom_struct.remove',
     'target.custom_struct_field.add', 'target.custom_struct_field.rename',
@@ -32,9 +63,9 @@ def job(current, job_id=None):
     with _lock:
         jobs = _jobs.get(getattr(current.store, 'job_identity', str(current.store.root.resolve())), {})
         if job_id is not None and job_id not in jobs:
-            raise ValueError('unknown semantic job; refresh the accepted current revision')
+            raise ValueError('unknown semantic job; result may have expired; refresh the accepted current revision before retrying')
         value = jobs.get(job_id) if job_id is not None else next(reversed(jobs.values()), None)
-        return dict(value) if value else None
+        return {k:v for k,v in value.items() if not k.startswith('_')} if value else None
 
 
 def _reseal(document):
@@ -79,6 +110,9 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
     """Dispatch in the existing owner process; only commit creates saved state."""
     key = getattr(current.store, 'job_identity', str(current.store.root.resolve()))
     with _lock:
+        _prune_jobs_locked()
+        if sum(v['status']=='running' for group in _jobs.values() for v in group.values())>=_MAX_ACTIVE_JOBS:
+            raise ValueError('analysis capacity busy; current definitions and foreground reads remain available')
         pending = {'job_id': uuid.uuid4().hex, 'status': 'running',
                    'base_revision': current.revision, 'result_revision': None,
                    'discarded_work': 0, 'retried_work': 0, 'reconciled_components': 0,
@@ -109,20 +143,27 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
             if project_revision is not None:
                 result.update(owner_revision=changed.revision,revision=project_revision,subject_revision=project_revision)
             with _lock:
-                pending.update(status='completed', result=result)
+                pending.update(_terminal='completed', result=result)
         except BaseException as exc:
             try:
                 observed = current.store.resolve_head()
             except (ValueError, OSError):
                 observed = None
             with _lock:
-                pending.update(status='failed', outcome='conflict' if 'dependency_conflict' in str(exc) else 'refused',
+                pending.update(_terminal='failed', outcome='conflict' if 'dependency_conflict' in str(exc) else 'refused',
                                error=str(exc), discarded_work=1, observed_revision=observed,
                                changed_components=getattr(exc, 'changed_components', []))
-    threading.Thread(target=worker, name='restore-current-propagation', daemon=True).start()
-    return dict(pending)
+        finally:
+            from amiga_reversing.tools.definition_resources import retained_size
+            charge=retained_size(pending)
+            with _lock:
+                pending.update(status=pending.pop('_terminal','failed'),_charge=charge,_finished=time.monotonic())
+                _prune_jobs_locked()
+    _workers.submit(worker)
+    return {k:v for k,v in pending.items() if not k.startswith('_')}
 
 
+@resource_scoped
 def _save(current, directory, source, intents, comments, pending):
     """Reconcile once off the writer lock, then publish on an exact read set."""
     from amiga_reversing.disasm.effective_metadata import reduce_definition_type_intent

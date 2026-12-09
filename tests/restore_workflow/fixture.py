@@ -145,12 +145,20 @@ def _serve_fresh(connection, profile_scope=False):
     # Spawn, not fork: no resident native artifacts or parent's disposable indexes.
     from tests.restore_workflow.scope import measured, set_phase
     with watch_ordinary_work() as calls, (measured() if profile_scope else contextlib.nullcontext({})) as scope, real_server() as origin:
+        from tests.restore_workflow.resource_control import ResourceControl
+        control=ResourceControl()
         connection.send(origin)
         while True:
             command=connection.recv()
             if command=='stop':break
-            if not isinstance(command,tuple) or len(command)!=2 or command[0]!='phase':raise ValueError('bad fixture control')
-            set_phase(command[1]);connection.send('phase_set')
+            if not isinstance(command,tuple) or len(command)!=2:raise ValueError('bad fixture control')
+            if command[0]=='phase':
+                set_phase(command[1]);connection.send('phase_set')
+            elif command[0]=='resource':
+                try:connection.send(control.call(command[1]))
+                except Exception as error:connection.send({'error':str(error)})
+            else:raise ValueError('bad fixture control')
+        control.close()
         connection.send({**calls,'definition_scope':scope} if profile_scope else calls)
     connection.close()
 
@@ -173,6 +181,13 @@ def fresh_server(*, profile_scope=False, scope_control=None):
                 parent.send(('phase',label))
                 if not parent.poll(30) or parent.recv()!='phase_set':raise AssertionError('scope phase handoff failed')
             scope_control['mark']=mark
+            def resource(method,**parameters):
+                parent.send(('resource',{'method':method,**parameters}))
+                if not parent.poll(60):raise AssertionError('resource fixture watchdog')
+                result=parent.recv()
+                if 'error' in result:raise AssertionError(result['error'])
+                return result
+            scope_control['resource']=resource
         yield origin, statistics
     finally:
         if process.is_alive():

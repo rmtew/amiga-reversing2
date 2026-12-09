@@ -49,19 +49,29 @@ def summarize(directory):
     return result
 
 
-def reuse_violations(coverage,repeated,changed,*,image_size):
-    """Work gate: missing observers are unqualified, never zero work."""
-    required=('native_tool_auth_read_bytes','current_snapshot_constructions',
-              'component_view_constructions','owner_render_calls')
-    if not all(coverage.get(name) is True for name in required):
-        return ['resource work instrumentation unavailable']
-    if any(name not in repeated for name in ('native_tool_auth_read_bytes','object_json_bytes_parsed',
-                                             'owner_render_calls','current_snapshot_constructions')) or 'owner_render_calls' not in changed:
-        return ['resource work samples unavailable']
+def reuse_violations(coverage,phases,*,image_size):
+    """Actual operation/save work, never inferred from absent phase counters."""
+    required=('native_tool_auth_read_bytes','source_dto_constructions','owner_render_calls')
+    if not all(coverage.get(name) is True for name in required):return ['resource work instrumentation unavailable']
     failures=[]
-    if repeated['native_tool_auth_read_bytes']>2*image_size:failures.append('tool authentication repeated per nested call/owner')
-    if repeated['object_json_bytes_parsed']:failures.append('unchanged definition pages reparsed')
-    if repeated['owner_render_calls']:failures.append('unchanged owner rendering reconstructed')
-    if repeated['current_snapshot_constructions']:failures.append('unchanged canonical snapshots reconstructed')
-    if changed['owner_render_calls']>1:failures.append('annotation rebuilt unrelated owner rendering')
+    for name in ('first_export','repeat_export','changed_export','annotation'):
+        phase=phases.get(name)
+        if not phase or not phase.get('active'):failures.append(name+' instrumentation inactive');continue
+        operations=phase.get('operations',{})
+        native=[row for row in operations.values() if row.get('phase_entries',0)>0 and 'native_tool_auth_read_bytes' in row]
+        if not native:failures.append(name+' native validation sample unavailable')
+        for row in native:
+            if not 0<row['native_tool_auth_read_bytes']<=2*image_size:failures.append(name+' repeated operation-level tool validation')
+            if row.get('project_validation_serialized_bytes',0)>4096:failures.append(name+' whole project validation grows')
+            if row.get('project_validation_serialized_bytes_under_lock',0)>2048:failures.append(name+' whole project validation under lock')
+        if name=='annotation':
+            saves=[operations[op] for op in ('interpret','semantic_job') if op in operations and operations[op].get('phase_entries',0)>0]
+            if not saves:failures.append('save operation sample unavailable')
+            if saves and not any('native_tool_auth_read_bytes' in row and row['native_tool_auth_read_bytes']>0 for row in saves):failures.append('save native validation sample unavailable')
+            if not any(row.get('project_validations',0)>0 for row in operations.values()):failures.append('save validation sample unavailable')
+    first_rows=phases.get('first_export',{}).get('operations',{}).values()
+    if not any(row.get('source_dto_constructions',0)>0 and row.get('owner_render_calls',0)>0 for row in first_rows):failures.append('first source construction positive control unavailable')
+    for name,maximum in (('repeat_export',0),('changed_export',1)):
+        rows=phases.get(name,{}).get('operations',{}).values()
+        if sum(row.get('source_dto_constructions',0) for row in rows)>maximum:failures.append(name+' unrelated source programs reconstructed')
     return failures

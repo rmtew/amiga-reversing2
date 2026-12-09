@@ -44,6 +44,11 @@ def _pin_decoder(expected_identity):
     identity = dc.cb.native_backend_identity(dc.ROOT)
     if identity["sha256"] != expected_identity:
         raise ValueError("decoder identity disagrees with immutable revision")
+    loaded=dc.cb._platform_file_dll(dc.ROOT)
+    if getattr(loaded,'_amiga_immutable_image',False):
+        # Share the same process-owned sealed executable image with ordinary
+        # native calls; do not allocate a second complete library per reader.
+        return loaded,loaded._amiga_image_fd
     with _decoder_lock:
         if _decoder_owner is not None:
             if _decoder_owner[0] != expected_identity:

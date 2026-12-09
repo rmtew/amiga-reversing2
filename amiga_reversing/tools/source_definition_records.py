@@ -1,4 +1,6 @@
 """Review-only named accepted-source DTOs; no analysis, source text or payload cache."""
+import contextlib
+
 
 import ctypes as C
 
@@ -719,7 +721,53 @@ def capture_source_definitions(document, artifact, captured):
     return dc.seal(document)
 
 
-def open_source_artifact(document, original):
+@contextlib.contextmanager
+def source_resource(current,original):
+    """Lease existing native source plans, never source-package/text results.
+
+    A changed owner replaces its idle prior resource; historical users retain
+    their lease. The native emitter is serialized only per shared DTO.
+    """
+    import threading
+    from amiga_reversing.tools import definition_resources as resources
+    from amiga_reversing.tools import definition_checkpoint as dc
+    frame=resources.current()
+    if frame is None:
+        with contextlib.closing(_create_source_artifact(current,original)) as artifact:yield artifact
+        return
+    current._fresh_export_subject(original)
+    # Register/authenticate every consumed source component on each export;
+    # shared parsed pages and DTOs never excuse corrupt backing objects.
+    ignored=('source_type_inputs','source_routine_boundaries','source_dependencies','source_scope_epoch')
+    groups={k:v for k,v in current.manifest['groups'].items()
+            if not k.startswith(ignored) and k not in ('record_projection_inputs','source_policy_inputs','review_notes')}
+    for group in current.manifest['groups'].values():
+        for row in ([group['object']] if group['kind']=='value' else group['chunks'].values()):
+            from amiga_reversing.tools.definition_components import _read
+            _read(current.store.root,row,parse=False)
+    identity=dc.sha(dc.canonical([current.manifest['header'],groups]))
+    key=('source-dto',str(current.store.root.absolute()),identity)
+    family=('source-dto',str(current.store.root.absolute()),current.manifest['header']['member'])
+    def build():
+        artifact=_create_source_artifact(current,original)
+        # Conservative retention charge, not a native allocation measurement.
+        # Process RSS/native-inclusive high-water is measured independently.
+        charge=sum(r['size'] for g in groups.values() for r in ([g['object']] if g['kind']=='value' else g['chunks'].values()))*4+len(current.raw)
+        return (artifact,threading.RLock()),charge,lambda pair:pair[0].close()
+    with resources.POOL.lease(key,build,family=family) as (artifact,lock):
+        with lock:
+            artifact._definition_current=current
+            artifact.definition_revision=current.revision
+            yield artifact
+
+
+def open_source_artifact(document,original):
+    # Compatibility entry for owned, non-shared callers; ordinary exporters
+    # use source_resource so close() cannot invalidate another active reader.
+    return _create_source_artifact(document,original)
+
+
+def _create_source_artifact(document, original):
     """Review-only source emitter over explicit definitions, no analysis artifact."""
     import tempfile
     import time
@@ -815,9 +863,9 @@ def open_source_artifact(document, original):
 
     class SourceArtifact(dc.cb.CListingArtifact):
         def _fresh_export_inputs(self):
-            if current is not None:
-                current._fresh_export_subject(original_path)
-                current.authenticate_objects()
+            if self._definition_current is not None:
+                self._definition_current._fresh_export_subject(original_path)
+                self._definition_current.authenticate_objects()
             current_bytes = original_path.read_bytes()
             if {
                 "size": len(current_bytes),
@@ -829,9 +877,8 @@ def open_source_artifact(document, original):
 
         def inline_source_text_with_profile(self):
             text, profile = super().inline_source_text_with_profile()
-            self._definition_profile["native_stages"] = profile.get(
-                "source_definition_timing"
-            )
+            self._definition_profile["native_stages"] = profile.get("source_definition_timing")
+            self._definition_profile["native_allocation"] = profile.get("allocation")
             return text, profile
 
         def source_package_payload(self, *args, **kwargs):
@@ -844,6 +891,7 @@ def open_source_artifact(document, original):
             raise ValueError("source-only artifact has no full analysis diagnostics")
 
     artifact = SourceArtifact(dll, handle)
+    artifact._definition_current=current
     artifact.definition_revision = pinned_revision
     try:
         if current is not None:
