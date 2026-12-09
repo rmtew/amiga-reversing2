@@ -1,4 +1,5 @@
 """Read-only source-scope proposals from explicit current-definition snapshots."""
+import contextlib
 from amiga_reversing.disasm.behaviour_validation import LoadedSource
 from amiga_reversing.tools import definition_checkpoint as dc
 from .source_local_scopes import imported_local_family
@@ -18,6 +19,15 @@ def validate_request(body,owner,*,routing=()):
     return revision
 
 
+def accepted_boundary(snapshot,offset):
+    """Read accepted metadata, never try to render an unclassified position."""
+    LOADED_SOURCE.require_current()
+    with contextlib.closing(snapshot.view()) as view:
+        result=view.query(offset,expected_revision=snapshot.revision,rendered=False)
+    span=result.get('accepted_instruction_span')
+    return span is not None and span['offset']==offset
+
+
 def plan(current,namespace,target_id,body,*,owner,subject,bounds):
     """Use namespace/label codecs and bounded views, not full projection or analysis."""
     LOADED_SOURCE.require_current()
@@ -28,7 +38,8 @@ def plan(current,namespace,target_id,body,*,owner,subject,bounds):
         raise ValueError('wrong_namespace_binding: input, decoder, address context or owner differs')
     offset=body['source_offset']
     if not bounds[0]<=offset<bounds[1]:raise ValueError('namespace owner outside selected source view')
-    normal._instruction(current,offset);normal._instruction(namespace,offset)
+    if not accepted_boundary(current,offset) or not accepted_boundary(namespace,offset):
+        raise ValueError('namespace owner is not an exact accepted instruction boundary')
     for selected in (current,namespace):
         row,_,_=normal._row(selected,target_id,{'source_offset':offset,'row_kind':'label'})
         if row['canonical_label_address_domain']!='source' or row['canonical_label_address']!=offset:
@@ -58,9 +69,7 @@ def plan(current,namespace,target_id,body,*,owner,subject,bounds):
     if family['owner_name']!=family['current_owner_name']:entries.append(entry(offset,{'name':desired}))
     for child in family.pop('candidates'):
         at=child['source_offset']
-        try:normal._instruction(current,at)
-        except ValueError as exc:
-            if str(exc)!='not an exact accepted instruction boundary':raise
+        if not accepted_boundary(current,at):
             family['deferred'].append({**child,'reason':'not_an_accepted_instruction_boundary'});continue
         try:entries.append(entry(at,{'name':child['local_name'],'scope':'local','owner_offset':offset}))
         except ValueError as exc:
