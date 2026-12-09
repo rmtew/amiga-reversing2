@@ -762,7 +762,7 @@ concurrent saves and frozen rebuild remain separate gates.
 | Variable unrelated-owner diff work | **Qualified read-work fix at `da0f8a40`**: full live-session gate passes. Total hash/parse counters remain enabled, with the increased base work and the newly measured write amplification below disclosed. |
 | Tool image read under every semantic writer lock | **Guarded proposal rejected by mmap counterexample; full final digest retained.** `da0f8a40` deliberately keeps this gate red. The proposed zero-read observations above are historical, not current proof. |
 | Bucketed index authoring, `migrate_flat` | Removed after current writers switched; one read-only legacy codec and explicit migration remain until saved-project retirement is approved. |
-| Native source-program charge omits some policy capacity | Still open. The one-typed-owner plateau and untyped 8/32-owner fixtures do not prove the nominal 32 MiB pool bound. Requested next allocation witness: 1 versus 5/8 simultaneously idle typed owners, actual owned native bytes against charge/eviction, held-reader and exact-byte controls. This is a conditional lead, not a measured regression; no extra allocation run was made during this index/guard slice. |
+| Native source-program charge omits policy capacity | Confirmed and fixed by the typed-owner witness below: charge native requested ownership separately from the Python retention estimate; allocate custom tables to admitted count; remeasure lazy growth before idle retention. Old/unsupported meters disable idle retention. Held readers survive eviction/release. Base artifact footprint and Python estimate remain explicitly open limits; the pool is not an RSS bound. |
 | Native copied-range source defect / five retained operations | Unchanged, unproved and still gates. No pilot, old-path cutover, default/main or target publication while red. |
 
 #### Writable-mapping counterexample (supersedes guarded-tool proposal)
@@ -1024,3 +1024,60 @@ image `af964009...` is retained privately for matching old saved checkpoints.
 Meter compilation hit an incorrect JSON-builder API name; other built objects
 were retained and the corrected platform rebuild took 14.93 s. No original media
 or source/asset payload is part of the receipt or capacity API.
+
+
+#### Typed-owner allocation correction and focused review
+
+The same 1/5/8-owner normal-entry witness now retains 8,304,084 / 16,729,676 /
+25,120,448 requested native bytes, with pool charges of 8,405,872 / 16,905,382 /
+25,368,108 bytes. All requested typed owners are actually present. Custom tables
+have count = capacity (one record here: 29,908 bytes instead of 7,656,448), without
+moving records while fields are populated. The parser locates its bounded entries
+once, allocates the required table once, then uses the existing field parser and
+inheritance/tag checks. Native source output is unchanged.
+
+`source_resource` adds native ownership to its separately labelled Python estimate
+and remeasures before a lease becomes idle, covering lazily allocated indexes.
+`ResourcePool.reweight` evicts idle resources outside its bookkeeping lock; active
+leases remain usable even above the managed budget. Old matching native images
+without the meter still emit exactly but cannot leave idle source programs behind.
+The former charge formula is retired as a complete source-program charge, retained
+only as a Python estimate. The former unconditional 256-record parser allocation
+is removed. No persisted definitions or migration format changes.
+
+Focused controls: 9 allocation/growth/0–256-type/overflow cases pass in 7.57 s;
+71 component/source/resource controls pass in 15.25 s; two old-backend compatibility
+controls pass in 0.63 s. Empty policy-container preservation was a real import
+regression exposed by that compatibility fixture; root markers now preserve empty
+containers while ignored child lanes retain their independent checks. The native
+suite remains 906 pass / one pre-existing copied-range failure (8.03 s); relink
+17.93 s. The proportional-allocation platform rebuild took 12.19 s, separate from
+the earlier corrected meter rebuild (14.93 s). No full media run was used during
+these iterations. See [capacity receipt](validation/restore-typed-owner-capacity.json).
+
+Open allocation limits: the source artifact/names allocation is still about
+2.70 MB, even untyped; the meter excludes allocator rounding/overhead and the
+Python estimate is not a measured process bound. These limits must not disappear
+behind the pool's 32 MiB label. The native meter deliberately refuses ownership
+shapes outside the source-only constructor rather than reporting false zeroes.
+
+#### Long shared-prefix index evaluation
+
+The existing normal save now includes 0/8/32 long shared-prefix peers, not just
+unrelated short names. Fresh-process reopen and exact inverse pass. For the
+51-byte owner, completed saves are 336 / 413 / 349 ms, with 116 newly durable
+objects and 119,161 written bytes in each case. Total index authentication stays
+723,380 bytes (480,851 under lock), independent of peer count; each save still
+performs 116 file syncs and one directory sync. These timings are new samples,
+not an apples-to-apples speedup against the prior 400 ms run.
+
+The actual 115-page route has 114 unary pages without peers, 112 with 8/32 peers;
+two maximal unary runs in all cases. A run-plus-branch representation could reduce
+this route to 4/6 objects including its leaf. This is a structural census, **not**
+a measured compressed-writer result. No new format or fan-out tuning is selected
+on that basis. The next discriminating comparison is a private temporary
+compressed-run writer through this same normal-save witness, including a sibling
+splitting a run, inverse merging, stale/corrupt bindings and interrupted durable
+staging, before adopting a format. Full authentication under lock remains the
+larger explicit contract cost; neither compression nor a watch can silently
+change its final binding semantics.

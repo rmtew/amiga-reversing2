@@ -326,3 +326,64 @@ def test_index_codec_cache_never_admits_a_wrong_format(tmp_path):
             wrong = index.OwnerIndex(tmp_path,{**page.descriptor,'format':index.BINARY_FORMAT})
             with pytest.raises(ValueError):
                 wrong['']
+
+
+def test_capacity_growth_evicts_idle_without_losing_active_reader():
+    pool = r.ResourcePool(limit=8)
+    disposed = []
+    with pool.lease('held', lambda: ('held', 3, disposed.append)) as held:
+        with pool.lease('idle', lambda: ('idle', 3, disposed.append)):
+            pass
+        pool.reweight('held', 9)
+        assert held == 'held' and disposed == ['idle']
+        assert pool.counters()['active'] == 1 and pool.counters()['retained_bytes'] == 9
+    assert disposed == ['idle', 'held'] and pool.counters()['entries'] == 0
+    with pytest.raises(ValueError, match='active lease'):
+        pool.reweight('held', 3)
+
+
+@pytest.mark.parametrize('peers', [0, 8, 32])
+def test_long_shared_prefix_route_compression_census(tmp_path, peers):
+    """Evaluate run compression on real pages, without adopting another codec.
+
+    The run/page counts are structural, not a speedup or publication proof.
+    Normal-entry durability measurements live beside the existing save witness.
+    """
+    import json
+
+    from amiga_reversing.tools import definition_project_index as index
+
+    prefix = 'music_bank_instrument_voice_state_canonical_owner_'
+    key = prefix + '0'
+    values = {key: 'a' * 64, 'main': 'm' * 64,
+              **{prefix + str(n): str(n) for n in range(1, peers + 1)}}
+    before = index.OwnerIndex.create(tmp_path, values)
+    after = before.with_value(key, 'b' * 64)
+    assert dict(after) == {**values, key: 'b' * 64}
+    assert after.with_value(key, values[key]).descriptor == before.descriptor
+    digits = index._digits(key)
+    identity = before.descriptor['sha256']
+    unary = branches = runs = 0
+    previous_unary = False
+    with r.operation():
+        for digit in digits:
+            row = index._node(tmp_path, identity)
+            assert row[0] == 'page'
+            count = sum(row[1][n:n+64] != index.EMPTY for n in range(0, 1024, 64))
+            is_unary = count == 1
+            unary += is_unary
+            branches += not is_unary
+            runs += is_unary and not previous_unary
+            previous_unary = is_unary
+            identity = row[1][digit*64:(digit+1)*64]
+        assert index._node(tmp_path, identity)[1] == key
+    report = {'shared_prefix_peers': peers, 'key_bytes': len(key.encode()),
+              'route_pages': len(digits), 'unary_pages': unary,
+              'branch_pages': branches, 'maximal_unary_runs': runs,
+              'run_plus_branch_plus_leaf_objects': runs + branches + 1,
+              'current_route_plus_leaf_objects': len(digits) + 1,
+              'exact_lookup_and_inverse': True,
+              'kind': 'structural candidate only; no compressed writer measured'}
+    print(json.dumps(report, sort_keys=True))
+    assert unary > 100 and branches <= 4
+    assert runs + branches + 1 < len(digits) + 1

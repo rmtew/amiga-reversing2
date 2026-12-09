@@ -454,6 +454,8 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
             )
         }
         for name in ("policy", "definitions", "source_globals"):
+            if not document[name]:
+                groups[name] = _group(store.root, [name], {})
             for field, value in document[name].items():
                 groups[name + "/" + field] = _group(store.root, [name, field], value)
         for name in ("source_selections", "source_presentation"):
@@ -1134,6 +1136,10 @@ class CurrentDefinitions:
                 value={k:v for k,v in value.items() if k!='rows'}
                 old_value=self._chunk(name,group['object'])
             else:old_value=self.value(name)
+            if group['path'] in (["policy"], ["definitions"], ["source_globals"]) and old_value == {}:
+                # Empty root markers preserve containers; their child fields
+                # remain independent definitions (including ignored lanes).
+                continue
             if value != old_value:
                 changes[name] = _group(self.store.root, group['path'], value)
         if 'source_scope_epoch' in self.manifest['groups'] and document['policy'].get('entry_register_seeds',[])!=self.value('policy/entry_register_seeds'):

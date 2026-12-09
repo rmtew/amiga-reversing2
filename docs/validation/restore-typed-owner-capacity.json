@@ -1,0 +1,344 @@
+{
+  "baseline": [
+    {
+      "custom_record_capacity": [
+        0,
+        256
+      ],
+      "exact_export_and_held_output": true,
+      "final_pool": {
+        "active": 0,
+        "builds": 35,
+        "entries": 0,
+        "evictions": 1,
+        "families": 0,
+        "hits": 155,
+        "retained_bytes": 0
+      },
+      "held_handle_closed": true,
+      "isolated_server_memory": {
+        "allocator_arena_bytes": 41656320,
+        "allocator_heap_live_bytes": 25465808,
+        "allocator_live_bytes": 26829776,
+        "allocator_mmap_bytes": 1363968,
+        "high_water_bytes": 72990720,
+        "rss_bytes": 63959040
+      },
+      "owned_native_requested_bytes": 15930624,
+      "pool_charged_bytes": 101788,
+      "source_program_charged_bytes": 46828,
+      "source_programs": 3,
+      "typed_owners": 1
+    },
+    {
+      "custom_record_capacity": [
+        0,
+        256
+      ],
+      "exact_export_and_held_output": true,
+      "final_pool": {
+        "active": 0,
+        "builds": 41,
+        "entries": 0,
+        "evictions": 1,
+        "families": 0,
+        "hits": 297,
+        "retained_bytes": 0
+      },
+      "held_handle_closed": true,
+      "isolated_server_memory": {
+        "allocator_arena_bytes": 82354176,
+        "allocator_heap_live_bytes": 64371024,
+        "allocator_live_bytes": 65734992,
+        "allocator_mmap_bytes": 1363968,
+        "high_water_bytes": 72859648,
+        "rss_bytes": 70328320
+      },
+      "owned_native_requested_bytes": 54862376,
+      "pool_charged_bytes": 175706,
+      "source_program_charged_bytes": 112712,
+      "source_programs": 6,
+      "typed_owners": 5
+    },
+    {
+      "custom_record_capacity": [
+        0,
+        256
+      ],
+      "exact_export_and_held_output": true,
+      "final_pool": {
+        "active": 0,
+        "builds": 47,
+        "entries": 0,
+        "evictions": 1,
+        "families": 0,
+        "hits": 435,
+        "retained_bytes": 0
+      },
+      "held_handle_closed": true,
+      "isolated_server_memory": {
+        "allocator_arena_bytes": 111996928,
+        "allocator_heap_live_bytes": 95735712,
+        "allocator_live_bytes": 97099680,
+        "allocator_mmap_bytes": 1363968,
+        "high_water_bytes": 81793024,
+        "rss_bytes": 80961536
+      },
+      "owned_native_requested_bytes": 86132768,
+      "pool_charged_bytes": 247660,
+      "source_program_charged_bytes": 176480,
+      "source_programs": 9,
+      "typed_owners": 8
+    }
+  ],
+  "candidate": [
+    {
+      "custom_record_capacity": [
+        0,
+        1
+      ],
+      "exact_export_and_held_output": true,
+      "final_pool": {
+        "active": 0,
+        "builds": 35,
+        "entries": 0,
+        "evictions": 1,
+        "families": 0,
+        "hits": 155,
+        "retained_bytes": 0
+      },
+      "held_handle_closed": true,
+      "isolated_server_memory": {
+        "allocator_arena_bytes": 34017280,
+        "allocator_heap_live_bytes": 17836096,
+        "allocator_live_bytes": 19200064,
+        "allocator_mmap_bytes": 1363968,
+        "high_water_bytes": 73003008,
+        "rss_bytes": 65294336
+      },
+      "owned_native_requested_bytes": 8304084,
+      "pool_charged_bytes": 8405872,
+      "source_program_charged_bytes": 8350912,
+      "source_programs": 3,
+      "typed_owners": 1
+    },
+    {
+      "custom_record_capacity": [
+        0,
+        1
+      ],
+      "exact_export_and_held_output": true,
+      "final_pool": {
+        "active": 0,
+        "builds": 41,
+        "entries": 0,
+        "evictions": 1,
+        "families": 0,
+        "hits": 297,
+        "retained_bytes": 0
+      },
+      "held_handle_closed": true,
+      "isolated_server_memory": {
+        "allocator_arena_bytes": 42508288,
+        "allocator_heap_live_bytes": 26239344,
+        "allocator_live_bytes": 27603312,
+        "allocator_mmap_bytes": 1363968,
+        "high_water_bytes": 73027584,
+        "rss_bytes": 70086656
+      },
+      "owned_native_requested_bytes": 16729676,
+      "pool_charged_bytes": 16905382,
+      "source_program_charged_bytes": 16842388,
+      "source_programs": 6,
+      "typed_owners": 5
+    },
+    {
+      "custom_record_capacity": [
+        0,
+        1
+      ],
+      "exact_export_and_held_output": true,
+      "final_pool": {
+        "active": 0,
+        "builds": 47,
+        "entries": 0,
+        "evictions": 1,
+        "families": 0,
+        "hits": 435,
+        "retained_bytes": 0
+      },
+      "held_handle_closed": true,
+      "isolated_server_memory": {
+        "allocator_arena_bytes": 50978816,
+        "allocator_heap_live_bytes": 34723296,
+        "allocator_live_bytes": 36087264,
+        "allocator_mmap_bytes": 1363968,
+        "high_water_bytes": 75501568,
+        "rss_bytes": 74723328
+      },
+      "owned_native_requested_bytes": 25120448,
+      "pool_charged_bytes": 25368108,
+      "source_program_charged_bytes": 25296928,
+      "source_programs": 9,
+      "typed_owners": 8
+    }
+  ],
+  "capacity_definition": "Owned live malloc-requested storage, including policy/arena capacity and headers; excludes allocator overhead, shared code and Python. Python retention estimate is added separately. RSS and used arena bytes are not ownership.",
+  "compression_decision": "No new durable format selected. Existing normal route is measured; run census is structural only and cannot certify compressed writer latency/crash behavior. Next comparison must exercise same normal save and exact-work controls with branch splitting/merging.",
+  "focused_checks": {
+    "component_source_resource_units": "71 passed in 15.25s",
+    "native": "906 pass, 1 pre-existing copied-range failure; 8.028s",
+    "native_test_relink_seconds": 17.927228030006518,
+    "old_matching_backend": "2 passed in 0.63s",
+    "typed_growth_reset_and_limits": "9 passed in 7.57s"
+  },
+  "iteration_accounting": {
+    "corrected_meter_platform_compile_seconds": 14.93107,
+    "first_meter_compile": "failed: incorrect JSON builder API; unaffected compiled objects retained; elapsed not captured",
+    "fixture_repairs": "source artifact lifetime and empty root-container preservation; ignored-comment lane control retained",
+    "full_qualification": "pending coherent candidate",
+    "media_admission": "synthetic only, included in fixture tests; no private media replay",
+    "proportional_policy_platform_compile_seconds": 12.190484
+  },
+  "limits": [
+    "32MiB is a managed retention budget, not a process RSS bound; active readers can exceed it.",
+    "Python retention is an estimate; native ownership is explicit requested capacity.",
+    "Base source artifact still requests about 2.70MB even without custom types.",
+    "Unsupported/old native meter makes source programs uncacheable, not zero cost."
+  ],
+  "native_library_sha256": "087dd9536d03447ada1283753935ca8921fbcca16c502e924dc7cf5372539572",
+  "parent_framework": "edde3e256c4553bdc8bfa61a0ce13c880b89e0e9",
+  "remaining_gates": [
+    "full authentication under exclusive publication lock",
+    "250ms latency misses",
+    "native copied-range failure",
+    "five unproved retained operations",
+    "real pilot and old-path retirement remain gated"
+  ],
+  "run_compression_census": [
+    {
+      "branch_pages": 1,
+      "current_route_plus_leaf_objects": 116,
+      "exact_lookup_and_inverse": true,
+      "key_bytes": 51,
+      "kind": "structural candidate only; no compressed writer measured",
+      "maximal_unary_runs": 2,
+      "route_pages": 115,
+      "run_plus_branch_plus_leaf_objects": 4,
+      "shared_prefix_peers": 0,
+      "unary_pages": 114
+    },
+    {
+      "branch_pages": 3,
+      "current_route_plus_leaf_objects": 116,
+      "exact_lookup_and_inverse": true,
+      "key_bytes": 51,
+      "kind": "structural candidate only; no compressed writer measured",
+      "maximal_unary_runs": 2,
+      "route_pages": 115,
+      "run_plus_branch_plus_leaf_objects": 6,
+      "shared_prefix_peers": 8,
+      "unary_pages": 112
+    },
+    {
+      "branch_pages": 3,
+      "current_route_plus_leaf_objects": 116,
+      "exact_lookup_and_inverse": true,
+      "key_bytes": 51,
+      "kind": "structural candidate only; no compressed writer measured",
+      "maximal_unary_runs": 2,
+      "route_pages": 115,
+      "run_plus_branch_plus_leaf_objects": 6,
+      "shared_prefix_peers": 32,
+      "unary_pages": 112
+    }
+  ],
+  "schema": "restore-typed-owner-capacity-v1",
+  "scope": "Public synthetic normal Restore; no target or original media publication.",
+  "shared_prefix_normal_saves": [
+    {
+      "completed_save_seconds": 0.15596060499956366,
+      "fresh_reopen_and_exact_inverse": true,
+      "inverse_created_objects": 0,
+      "owner_key_bytes": 4,
+      "shared_prefix_peers": 0,
+      "work": {
+        "canonical_owner_opens": 1,
+        "exclusive_lock_held_seconds": 0.04104846899281256,
+        "exclusive_lock_wait_seconds": 4.973800969310105e-05,
+        "image_hash_bytes_under_lock": 1802240,
+        "index_directory_syncs": 1,
+        "index_file_syncs": 11,
+        "index_fsync_seconds": 0.008089388997177593,
+        "index_metadata_hash_bytes": 70858,
+        "index_metadata_hash_bytes_under_lock": 45868,
+        "index_objects_created": 11,
+        "index_written_bytes": 10439,
+        "native_tool_auth_read_bytes_under_lock": 15061840
+      }
+    },
+    {
+      "completed_save_seconds": 0.3363867489970289,
+      "fresh_reopen_and_exact_inverse": true,
+      "inverse_created_objects": 0,
+      "owner_key_bytes": 51,
+      "shared_prefix_peers": 0,
+      "work": {
+        "canonical_owner_opens": 1,
+        "exclusive_lock_held_seconds": 0.1752879679988837,
+        "exclusive_lock_wait_seconds": 4.0094004361890256e-05,
+        "image_hash_bytes_under_lock": 1802240,
+        "index_directory_syncs": 1,
+        "index_file_syncs": 116,
+        "index_fsync_seconds": 0.07184772902110126,
+        "index_metadata_hash_bytes": 723378,
+        "index_metadata_hash_bytes_under_lock": 480850,
+        "index_objects_created": 116,
+        "index_written_bytes": 119161,
+        "native_tool_auth_read_bytes_under_lock": 15061840
+      }
+    },
+    {
+      "completed_save_seconds": 0.413299552994431,
+      "fresh_reopen_and_exact_inverse": true,
+      "inverse_created_objects": 0,
+      "owner_key_bytes": 51,
+      "shared_prefix_peers": 8,
+      "work": {
+        "canonical_owner_opens": 1,
+        "exclusive_lock_held_seconds": 0.1627613020100398,
+        "exclusive_lock_wait_seconds": 4.075799370184541e-05,
+        "image_hash_bytes_under_lock": 1802240,
+        "index_directory_syncs": 1,
+        "index_file_syncs": 116,
+        "index_fsync_seconds": 0.08572026703041047,
+        "index_metadata_hash_bytes": 723380,
+        "index_metadata_hash_bytes_under_lock": 480851,
+        "index_objects_created": 116,
+        "index_written_bytes": 119161,
+        "native_tool_auth_read_bytes_under_lock": 15061840
+      }
+    },
+    {
+      "completed_save_seconds": 0.34891847099061124,
+      "fresh_reopen_and_exact_inverse": true,
+      "inverse_created_objects": 0,
+      "owner_key_bytes": 51,
+      "shared_prefix_peers": 32,
+      "work": {
+        "canonical_owner_opens": 1,
+        "exclusive_lock_held_seconds": 0.1919851909915451,
+        "exclusive_lock_wait_seconds": 4.089600406587124e-05,
+        "image_hash_bytes_under_lock": 1802240,
+        "index_directory_syncs": 1,
+        "index_file_syncs": 116,
+        "index_fsync_seconds": 0.08474340305838268,
+        "index_metadata_hash_bytes": 723380,
+        "index_metadata_hash_bytes_under_lock": 480851,
+        "index_objects_created": 116,
+        "index_written_bytes": 119161,
+        "native_tool_auth_read_bytes_under_lock": 15061840
+      }
+    }
+  ]
+}

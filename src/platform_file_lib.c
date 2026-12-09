@@ -3339,13 +3339,6 @@ static int policy_add_custom_struct_local(M68kAnalysisPolicy *policy, const char
       policy->custom_struct_count >= M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT) {
     return 0;
   }
-  if (policy->custom_structs == NULL) {
-    policy->custom_structs = (M68kAnalysisCustomStruct *)calloc(M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT,
-      sizeof(*policy->custom_structs));
-    if (policy->custom_structs == NULL) return 0;
-    policy->custom_struct_capacity = M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT;
-    policy->custom_struct_owner = 1U;
-  }
   if (policy->custom_struct_count >= policy->custom_struct_capacity) return 0;
   for (index = 0U; index < policy->custom_struct_count; ++index) {
     if (strcmp(policy->custom_structs[index].name, name) == 0) return 0;
@@ -9808,6 +9801,9 @@ static int append_metadata_generic_policy_text_local(const char *text, M68kAnaly
     }
     cursor = object_end;
   }
+  const char *custom_starts[M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT];
+  const char *custom_ends[M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT];
+  size_t custom_count = 0U;
   cursor = json_find_array_local(text, "custom_structs", &array_end);
   while (cursor != NULL && cursor < array_end) {
     const char *object_end;
@@ -9818,15 +9814,37 @@ static int append_metadata_generic_policy_text_local(const char *text, M68kAnaly
       platform_file_add_policy_parse_error_local(policy, diagnostics.list, "custom structs require object entries");
       return -1;
     }
-    if (!append_metadata_custom_struct_local(object_start, object_end, policy)) {
+    if (custom_count >= M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT) {
       platform_file_add_policy_parse_error_local(policy, diagnostics.list, "failed parsing target metadata custom struct");
       return -1;
     }
+    custom_starts[custom_count] = object_start;
+    custom_ends[custom_count++] = object_end;
     cursor = json_skip_ws_local(object_end, array_end);
     if (cursor < array_end) {
       if (*cursor != ',') return -1;
       cursor = json_skip_ws_local(cursor + 1, array_end);
       if (cursor == array_end) return -1;
+    }
+  }
+  /* All metadata entries are now bounded/located. Allocate once, before any
+   * record is populated or any derived lookup can retain a record pointer. */
+  size_t custom_required = (size_t)policy->custom_struct_count + custom_count;
+  if (custom_required > M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT) return -1;
+  if (custom_required > policy->custom_struct_capacity) {
+    M68kAnalysisCustomStruct *records = calloc(custom_required, sizeof(*records));
+    if (!records) return -1;
+    if (policy->custom_struct_count) memcpy(records, policy->custom_structs,
+      (size_t)policy->custom_struct_count * sizeof(*records));
+    if (policy->custom_struct_owner) free(policy->custom_structs);
+    policy->custom_structs = records;
+    policy->custom_struct_capacity = (uint16_t)custom_required;
+    policy->custom_struct_owner = 1U;
+  }
+  for (size_t n=0; n<custom_count; n++) {
+    if (!append_metadata_custom_struct_local(custom_starts[n], custom_ends[n], policy)) {
+      platform_file_add_policy_parse_error_local(policy, diagnostics.list, "failed parsing target metadata custom struct");
+      return -1;
     }
   }
   if (!m68k_analysis_policy_custom_structs_valid(policy)) {

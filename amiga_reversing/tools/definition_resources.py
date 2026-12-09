@@ -118,28 +118,37 @@ class ResourcePool:
                 entry[2] -= 1
                 if not entry[2]:
                     self.idle[key] = entry
-                retired = [k for k, v in self.idle.items() if v[4]]
-                for old in retired:
-                    item = self.idle.pop(old)
-                    self.live.pop(old)
-                    self.bytes -= item[1]
-                    self.evictions += 1
-                    expired.append(item)
-                    if item[5] is not None and self.families.get(item[5]) == old:
-                        self.families.pop(item[5], None)
-                while self.idle and (
-                    self.bytes > self.limit or len(self.live) > self.max_entries
-                ):
-                    old, item = self.idle.popitem(last=False)
-                    self.live.pop(old)
-                    self.bytes -= item[1]
-                    self.evictions += 1
-                    expired.append(item)
-                    if item[5] is not None and self.families.get(item[5]) == old:
-                        self.families.pop(item[5], None)
-            for value, _, _, dispose, _, _family in expired:
-                if dispose:
-                    dispose(value)
+                expired = self._trim_locked()
+            self._dispose(expired)
+
+    def _trim_locked(self):
+        expired = []
+        retired = [k for k, v in self.idle.items() if v[4]]
+        for old in retired:
+            item = self.idle.pop(old)
+            self.live.pop(old)
+            self.bytes -= item[1]
+            self.evictions += 1
+            expired.append(item)
+            if item[5] is not None and self.families.get(item[5]) == old:
+                self.families.pop(item[5], None)
+        while self.idle and (
+            self.bytes > self.limit or len(self.live) > self.max_entries
+        ):
+            old, item = self.idle.popitem(last=False)
+            self.live.pop(old)
+            self.bytes -= item[1]
+            self.evictions += 1
+            expired.append(item)
+            if item[5] is not None and self.families.get(item[5]) == old:
+                self.families.pop(item[5], None)
+        return expired
+
+    @staticmethod
+    def _dispose(expired):
+        for value, _, _, dispose, _, _family in expired:
+            if dispose:
+                dispose(value)
 
     def clear(self):
         # Existing leases remain valid; idle entries are disposed separately.
@@ -157,6 +166,19 @@ class ResourcePool:
         for value, _, _, dispose, _, _family in expired:
             if dispose:
                 dispose(value)
+
+    def reweight(self, key, weight):
+        """Update an active lease and evict idle capacity outside the owner lock."""
+        if type(weight) is not int or weight < 0:
+            raise ValueError("invalid resource capacity")
+        with self.lock:
+            entry = self.live.get(key)
+            if entry is None or not entry[2]:
+                raise ValueError("capacity update requires an active lease")
+            self.bytes += weight - entry[1]
+            entry[1] = weight
+            expired = self._trim_locked()
+        self._dispose(expired)
 
     def counters(self):
         with self.lock:

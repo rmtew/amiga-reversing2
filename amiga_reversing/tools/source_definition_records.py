@@ -748,17 +748,44 @@ def source_resource(current,original):
     identity=dc.sha(dc.canonical([current.manifest['header'],groups]))
     key=('source-dto',str(current.store.root.absolute()),identity)
     family=('source-dto',str(current.store.root.absolute()),current.manifest['header']['member'])
+    python_estimate=sum(r['size'] for g in groups.values() for r in ([g['object']] if g['kind']=='value' else g['chunks'].values()))*4+len(current.raw)
+    def measured_charge(artifact):
+        import sys
+        capacity=artifact.owned_capacity_payload()
+        artifact._definition_profile['native_owned_capacity']=capacity
+        artifact._definition_profile['python_retention_estimate']=python_estimate
+        if capacity.get('available') is not True:
+            # Old/unsupported backends still emit correctly but never leave an
+            # unmetered idle native program in this bounded pool.
+            return sys.maxsize
+        owned=capacity.get('owned_requested_bytes')
+        if type(owned) is not int or owned <= 0:
+            raise ValueError('invalid native source-program capacity')
+        return python_estimate+owned
     def build():
         artifact=_create_source_artifact(current,original)
-        # Conservative retention charge, not a native allocation measurement.
-        # Process RSS/native-inclusive high-water is measured independently.
-        charge=sum(r['size'] for g in groups.values() for r in ([g['object']] if g['kind']=='value' else g['chunks'].values()))*4+len(current.raw)
+        try:
+            charge=measured_charge(artifact)
+        except BaseException:
+            artifact.close()
+            raise
         return (artifact,threading.RLock()),charge,lambda pair:pair[0].close()
     with resources.POOL.lease(key,build,family=family) as (artifact,lock):
         with lock:
             artifact._definition_current=current
             artifact.definition_revision=current.revision
-            yield artifact
+            try:
+                yield artifact
+            finally:
+                try:
+                    charge=measured_charge(artifact)
+                except BaseException:
+                    import sys
+                    resources.POOL.reweight(key,sys.maxsize)
+                    raise
+                # Source/index helpers can lazily add retained storage. Include
+                # it before the lease becomes idle, without rendering again.
+                resources.POOL.reweight(key,charge)
 
 
 def open_source_artifact(document,original):

@@ -363,9 +363,12 @@ def test_revision_owned_resources_through_normal_entry(tmp_path, unrelated_owner
 
 
 @pytest.mark.parametrize(
-    "member", ["main", "music_bank_instrument_voice_state_canonical_owner_0"]
+    "member,extra_owners", [("main",1),
+        ("music_bank_instrument_voice_state_canonical_owner_0",1),
+        ("music_bank_instrument_voice_state_canonical_owner_0",9),
+        ("music_bank_instrument_voice_state_canonical_owner_0",33)]
 )
-def test_new_index_save_durability_work_through_normal_entry(tmp_path, member):
+def test_new_index_save_durability_work_through_normal_entry(tmp_path, member, extra_owners):
     """Measure actual new-object durability; inverse is the existing-object control."""
     import time
 
@@ -379,7 +382,7 @@ def test_new_index_save_durability_work_through_normal_entry(tmp_path, member):
             tmp_path,
             project_root=ROOT,
             target_name=root.name,
-            extra_owners=1,
+            extra_owners=extra_owners,
             extra_owner_prefix="music_bank_instrument_voice_state_canonical_owner_",
         )
         with real_server() as origin:
@@ -432,6 +435,7 @@ def test_new_index_save_durability_work_through_normal_entry(tmp_path, member):
                 {
                     "member": member,
                     "utf8_key_bytes": len(member.encode()),
+                    "shared_prefix_peers": extra_owners-1,
                     "save_seconds": save_seconds,
                     "save_work": {
                         k: v for k, v in first.items() if k != "object_hashes"
@@ -508,6 +512,8 @@ def test_typed_owner_capacity_charge_and_held_eviction(tmp_path, typed_owners):
             programs=after['source_programs']
             assert programs and all(p['capacity'] is not None for p in programs), 'native owned capacity unavailable'
             assert all(p['capacity']['available'] for p in programs)
+            assert sum(p['capacity']['custom_struct_count']>0 for p in programs)==typed_owners
+            assert all(p['capacity']['custom_struct_capacity']==p['capacity']['custom_struct_count'] for p in programs)
             assert all(p['charge']>=p['capacity']['owned_requested_bytes'] for p in programs), 'native source-program ownership exceeds retention charge'
             assert final['resources']['entries']==final['resources']['active']==0
             assert released['held_native_handle_closed']

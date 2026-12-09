@@ -563,3 +563,74 @@ def test_owned_policy_released_on_source_program_close_and_refusal(source_fixtur
         exercise()
     after = memory_status()["allocator_live_bytes"]
     assert after - before < 4 * 1024 * 1024, (before, after)
+
+
+def test_native_capacity_getter_counts_owned_storage_without_render(source_fixture, monkeypatch):
+    import ctypes
+    original, document, expected = source_fixture
+    import contextlib
+    with contextlib.closing(sr.open_source_artifact(document, original)) as artifact:
+        # A getter is not another emission/analysis constructor.
+        monkeypatch.setattr(artifact, 'inline_source_text_with_profile',
+                            lambda: pytest.fail('meter rendered source'))
+        cap = artifact.owned_capacity_payload()
+        assert cap['available'] is True
+        assert cap['owned_requested_bytes'] == sum(cap[k] for k in (
+            'artifact_and_names_bytes','policy_owned_heap_bytes','object_arena_owned_bytes',
+            'render_plan_owned_bytes','listing_index_owned_bytes'))
+        assert cap['artifact_and_names_bytes'] > 0 and cap['render_plan_owned_bytes'] > 0
+        dll=artifact._dll
+        dll.arena_create.argtypes=[ctypes.c_size_t];dll.arena_create.restype=ctypes.c_void_p
+        dll.arena_owned_requested_bytes.argtypes=[ctypes.c_void_p];dll.arena_owned_requested_bytes.restype=ctypes.c_size_t
+        dll.arena_destroy.argtypes=[ctypes.c_void_p]
+        dll.arena_alloc.argtypes=[ctypes.c_void_p,ctypes.c_size_t];dll.arena_alloc.restype=ctypes.c_void_p
+        dll.arena_reset.argtypes=[ctypes.c_void_p]
+        arena=dll.arena_create(1)
+        try:
+            before=dll.arena_owned_requested_bytes(arena)
+            assert before>4096
+            assert dll.arena_alloc(arena,8000)
+            assert dll.arena_owned_requested_bytes(arena)>before+8000
+            dll.arena_reset(arena)
+            assert dll.arena_owned_requested_bytes(arena)==before
+        finally:
+            dll.arena_destroy(arena)
+
+
+def test_unmetered_backend_never_retains_an_idle_source_program(source_fixture, tmp_path, monkeypatch):
+    from amiga_reversing.tools import definition_resources as resources
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+    original, document, expected = source_fixture
+    current=RevisionStore(tmp_path/'current').import_current(document, original, expected_parent=None)
+    assert current.document() == document
+    resources.POOL.clear()
+    monkeypatch.setattr(dc.cb.CListingArtifact, 'owned_capacity_payload',
+                        lambda self:{'available':False,'reason':'old backend'})
+    with resources.operation(), sr.source_resource(current,original) as artifact:
+        assert artifact.source_package_payload()==expected
+        handle=artifact
+    assert not handle._handle.value
+    assert not any(k[0]=='source-dto' for k in resources.POOL.live)
+
+
+@pytest.mark.parametrize('count',[0,1,8,33,256])
+def test_metadata_type_capacity_is_proportional_and_source_exact(tmp_path,count):
+    original=tmp_path/'types.bin';original.write_bytes(bytes.fromhex('70014e75'))
+    policy={'custom_structs':[{'name':f'Type{n}','size':2,
+        'fields':[{'name':'value','type':'WORD','offset':0,'size':2}]} for n in range(count)]}
+    document,admitted,_=dc.migrate(original,policy,member='fixture',source_revision='capacity',
+        load_address=0,entry_address=0,capture_source_definitions=True)
+    try:expected=admitted.source_package_payload()
+    finally:admitted.close()
+    artifact=sr.open_source_artifact(document,original)
+    try:
+        cap=artifact.owned_capacity_payload()
+        assert cap['available'] and cap['custom_struct_count']==cap['custom_struct_capacity']==count
+        assert artifact.source_package_payload()==expected
+    finally:artifact.close()
+    if count==256:
+        policy['custom_structs'].append({'name':'Overflow','size':2,
+            'fields':[{'name':'value','type':'WORD','offset':0,'size':2}]})
+        with pytest.raises((ValueError,RuntimeError)):
+            dc.migrate(original,policy,member='fixture',source_revision='too-many-types',
+                load_address=0,entry_address=0,capture_source_definitions=True)
