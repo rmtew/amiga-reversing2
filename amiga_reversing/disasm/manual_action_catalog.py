@@ -4663,7 +4663,6 @@ def _data_block_element_context(rows: list[Mapping[str, object]]) -> dict[str, o
     active_element = _active_data_block_element(first, context)
     if active_element is not None:
         for key in (
-            "width",
             "kind",
             "name",
             "array_count",

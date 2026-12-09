@@ -228,7 +228,8 @@ def reduce_definition_layout_intent(target_dir, metadata, command_id, parameters
 
     allowed = {'target.data_block.layout.create', 'target.data_block.layout.rename',
                'target.data_block.layout.resize', 'target.data_block.layout.remove',
-               'target.data_block.element.set'}
+               'target.data_block.element.set', 'target.data_block.layout.describe',
+               'target.data_block.elements.rename', 'target.data_block.element.interpret_ref'}
     if command_id not in allowed:
         raise ValueError('current owner command family is not qualified')
     if not re.fullmatch(r'current_definition:[0-9a-f]{64}', intent_identity):
@@ -236,11 +237,19 @@ def reduce_definition_layout_intent(target_dir, metadata, command_id, parameters
     kind, payload = target_catalog_manual_payload(command_id, parameters)
     validate_manual_action_payload(payload)
     payload = copy.deepcopy(payload)
-    value = payload.get('data_block_layout', payload.get('data_block_element'))
-    owner = next((row for row in metadata.data_block_layouts if row.layout_id == value['layout_id']), None)
+    values = (payload['data_block_element_renames'] if 'data_block_element_renames' in payload else
+              [next(payload[key] for key in ('data_block_layout', 'data_block_element', 'data_block_interpreted_ref') if key in payload)])
+    for value in values:
+        matches = [row for row in metadata.data_block_layouts if row.layout_id == value['layout_id']]
+        if len(matches) > 1:
+            raise ValueError('ambiguous current layout owner')
+        owner = matches[0] if matches else None
+        if command_id != 'target.data_block.layout.create' and owner is None:
+            raise ValueError('current layout owner does not exist')
+    value = values[0]
     if (command_id == 'target.data_block.layout.create') == (owner is not None):
         raise ValueError('current layout owner already exists' if owner else 'current layout owner does not exist')
-    if command_id != 'target.data_block.layout.resize':
+    if command_id not in {'target.data_block.layout.resize', 'target.data_block.elements.rename'}:
         value['_current_definition_intent'] = True
     identity = build_target_identity(binary_source)
     projection = _reduce_action_records(

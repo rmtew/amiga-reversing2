@@ -113,7 +113,10 @@ owner; they cannot silently refine an asset into inline scalar data.
 source definition and extent, with an empty instruction list. It does not
 classify a raw selection as understood data or invent rendered assembly:
 `rendered_text_available` is false and frozen export remains the native source
-view. Interior offsets and executable selections refuse this row kind. The
+view. Other interior offsets and executable selections refuse this row kind. A closed
+custom-record array also exposes its exact row starts using the accepted count,
+stride and record-size geometry. The response retains its aggregate parent
+source definition; no new code/data classification or per-row render is implied. The
 same reader is used for raw projects and canonical disk data owners. An absent
 entrypoint stays absent during shared seed validation; a real entry at zero
 still blocks a conflicting data assertion.
@@ -132,6 +135,24 @@ paths, non-collections and unsupported filters refuse. Disk queries resolve the
 selected canonical owner, including linked views, independently of overlays.
 This is an authenticated component read, not optional native diagnostics or a
 source render.
+
+Current layout descriptions and element renames use the same owner reducer,
+independent policy composition and atomic reconciliation as other owner edits.
+Omitted bounds/elements/references survive; unknown owner/element columns refuse
+rather than disappear through the codec. Absolute reference admission requires
+an exact complete byte/word/long element, authenticated source literal, canonical
+target and matching source/runtime domain. Other domains retain wider admission.
+References expose the accepted source spelling where available, without counting
+the same planned edge twice, and honor source-only/disabled xref modes.
+
+Row element set/bind/clear, row description/reference interpretation, and range
+element set use the existing listing codecs before the same current owner reducer.
+The server rechecks each immutable locator, source evidence and selected boundary;
+supplied parameters cannot redirect an edit to another owner or widen its span.
+Raw and canonical disk-owner row routes share this validation. General disk
+range-catalog discovery remains explicitly unavailable, not a legacy fallback.
+These owner mutations still materialize/reconcile the canonical owner; neither
+the fixed native work nor a fast synthetic example qualifies project-scale latency.
 
 Equate add/edit/representation/rename/remove and bounded plain RSSET region
 add/edit/rename/remove use the existing definition reducer, ordinary projector,

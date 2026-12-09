@@ -14,7 +14,8 @@ FAMILIES = ('seeded_entities', 'manual_representations', 'target_equates',
             'manual_runtime_address_refs', 'manual_data_references')
 COMMANDS = frozenset({'target.data_block.layout.create', 'target.data_block.layout.rename',
                      'target.data_block.layout.resize', 'target.data_block.layout.remove',
-                     'target.data_block.element.set'})
+                     'target.data_block.element.set', 'target.data_block.layout.describe',
+                     'target.data_block.elements.rename', 'target.data_block.element.interpret_ref'})
 
 
 def fingerprint(policy):
@@ -26,6 +27,18 @@ def _known_columns(raw_fields, normalized_fields):
         raw, normalized = raw_fields.get(family, []), normalized_fields[family]
         if len(raw) != len(normalized) or any(set(row) - set(normalized[index]) for index, row in enumerate(raw)):
             raise ValueError('wider owner composition required: unknown definition columns in '+family)
+
+
+def _known_owner_columns(raw, normalized):
+    before, after = raw.get('data_block_layouts', []), normalized.get('data_block_layouts', [])
+    if len(before) != len(after):
+        raise ValueError('unknown owner definition columns')
+    for owner, parsed in zip(before, after):
+        if set(owner)-set(parsed):
+            raise ValueError('unknown owner definition columns')
+        elements, accepted = owner.get('elements', []), parsed['elements']
+        if len(elements) != len(accepted) or any(set(row)-set(accepted[i]) for i,row in enumerate(elements)):
+            raise ValueError('unknown element definition columns')
 
 
 def validate(document):
@@ -65,6 +78,7 @@ def apply(document, directory, source, command, parameters, *, intent_identity):
     # owner projector cannot represent. Missing optional defaults may normalize;
     # unrecognized authored definitions must instead take an explicit fallback.
     _known_columns(policy, old)
+    _known_owner_columns(policy, old)
     independent = TargetMetadata.from_dict({**policy, **group['independent']})
     _known_columns(group['independent'], target_metadata_json_payload(independent, selected_fields=FAMILIES))
     candidate = reduce_definition_layout_intent(directory, metadata, command, parameters,
@@ -79,11 +93,11 @@ def apply(document, directory, source, command, parameters, *, intent_identity):
         result[GROUP] = {**group, 'projected_sha256': fingerprint(result['policy'])}
     else:
         result.pop(GROUP, None)
-    check_scope(result)
+    check_scope(result, source=source)
     return result
 
 
-def check_scope(document):
+def check_scope(document, *, source=None):
     from amiga_reversing.disasm.record_arrays import validate_record_array_geometry
     from amiga_reversing.disasm.restoration_current_semantics import _check_type_scope
     records = {row['name']: row for row in document['policy'].get('custom_structs', [])}
@@ -98,7 +112,7 @@ def check_scope(document):
         for element in owner['elements']:
             binding = element.get('type_binding')
             if element.get('reference_interpretation'):
-                raise ValueError('wider owner analysis required: interpreted data reference')
+                _check_reference(document, owner, element, source)
             if not binding:
                 continue
             if binding.get('binding_kind') != 'custom_struct' or set(binding) & {
@@ -109,6 +123,33 @@ def check_scope(document):
                 raise ValueError('record binding requires an existing current type')
             _check_type_scope({'custom_structs': []}, {'custom_structs': [record]})
             validate_record_array_geometry(element, record, owner)
+
+
+def _check_reference(document, owner, element, source):
+    """Qualify one exact absolute cell against authenticated canonical bytes.
+
+    Displacement/linked domains need their existing wider admission. A declared
+    literal alone never certifies the bytes or the target's runtime mapping.
+    """
+    from amiga_reversing.disasm.binary_source import read_binary_source_bytes
+    ref = element['reference_interpretation']
+    if (source is None or ref.get('reference_kind') != 'absolute' or
+            ref.get('target_hunk') != 0 or ref.get('width') not in (1, 2, 4) or
+            ref.get('offset') != element['offset'] or ref.get('width') != element['width']):
+        raise ValueError('wider owner analysis required: reference domain')
+    start = owner['source_start'] + ref['offset']
+    width = ref['width']
+    raw = read_binary_source_bytes(source)
+    target = ref['target_offset']
+    if not (owner['source_start'] <= start < start+width <= owner['source_end'] <= len(raw)
+            and 0 <= target < len(raw)):
+        raise ValueError('interpreted reference lies outside the authenticated source owner')
+    actual = int.from_bytes(raw[start:start+width], 'big')
+    if actual != ref['source_value']:
+        raise ValueError('interpreted reference source literal differs from authenticated bytes')
+    expected = target + document['context']['load_address'] if ref.get('runtime_address') is not None else target
+    if actual != expected:
+        raise ValueError('interpreted reference target does not match its authenticated address domain')
 
 
 def compose(document, directory, source):
@@ -139,6 +180,7 @@ def compose(document, directory, source):
     parse_policy = {**document['policy'], 'entry_comments': []}
     metadata = TargetMetadata.from_dict(parse_policy)
     _known_columns(document['policy'], target_metadata_json_payload(metadata))
+    _known_owner_columns(document['policy'], target_metadata_json_payload(metadata))
     independent = TargetMetadata.from_dict({**parse_policy, **group['independent']})
     _known_columns(group['independent'], target_metadata_json_payload(independent, selected_fields=FAMILIES))
     identity = build_target_identity(source)
@@ -153,7 +195,7 @@ def compose(document, directory, source):
     owned = {*FAMILIES, 'data_block_layouts'}
     policy = {**document['policy'], **json.loads(dc.canonical({key: wire[key] for key in owned}))}
     output = {**document, 'policy': policy, GROUP: {**group, 'projected_sha256': fingerprint(policy)}}
-    check_scope(output)
+    check_scope(output, source=source)
     return output
 
 

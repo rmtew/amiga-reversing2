@@ -94,7 +94,11 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
             if single and getattr(changed, 'intent_details', None):
                 action.update(changed.intent_details[0])
             if single and intents[0][0] in owners.COMMANDS:
-                owner_id = intents[0][1]['layout_id']
+                parameters = intents[0][1]
+                owner_id = parameters.get('layout_id')
+                if owner_id is None:
+                    ids = {row['layout_id'] for row in parameters.get('renames', [])}
+                    owner_id = next(iter(ids)) if len(ids) == 1 else None
                 action['data_block_layout'] = next((row for row in changed.value('policy/data_block_layouts')
                                                      if row['layout_id'] == owner_id), None)
             result = {'revision': changed.revision, 'subject_revision': changed.revision,

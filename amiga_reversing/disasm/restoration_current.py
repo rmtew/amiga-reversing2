@@ -111,13 +111,78 @@ def _save_comment(current, offset, text):
     return current.replace_comment(offset=offset, text=text, expected_revision=current.revision)
 
 
+# Scoped commands pass through the existing row/range codecs, then the same
+# current owner reducer. This map declares qualified operations, not aliases to
+# the replay dispatcher. Exact selected contexts are revalidated before use.
+SCOPED_OWNERS = {
+    'row.data_block.element.set': 'target.data_block.element.set',
+    'row.data_block.element.bind_type': 'target.data_block.element.set',
+    'row.data_block.element.clear_type': 'target.data_block.element.set',
+    'range.data_block.element.set': 'target.data_block.element.set',
+    'row.data_block.layout.describe': 'target.data_block.layout.describe',
+    'row.data_block.element.interpret_ref': 'target.data_block.element.interpret_ref',
+}
+
+
+def _scoped_owner_intents(current, target_id, command, context, parameters, refs):
+    from amiga_reversing.disasm.manual_action_catalog import (
+        listing_catalog_manual_payload, listing_range_catalog_manual_payload,
+    )
+    if not isinstance(context, dict) or context.get('kind') not in {'row', 'range'}:
+        raise ValueError('scoped owner edit requires an exact row or range context')
+    kind = context['kind']
+    locators = [context.get('locator')] if kind == 'row' else context.get('locators')
+    if not isinstance(locators, list) or not locators or len(locators) > 512:
+        raise ValueError('scoped owner selection must be bounded and nonempty')
+    if set(context) != {'kind', 'locator' if kind == 'row' else 'locators'}:
+        raise ValueError('unsupported scoped owner context')
+    rows = []
+    for index, locator in enumerate(locators):
+        if not isinstance(locator, dict):
+            raise ValueError('invalid scoped owner locator')
+        row, expected, _ = _row(current, target_id, {
+            'source_offset': locator.get('start_offset'), 'row_kind': locator.get('kind')})
+        if locator != expected:
+            raise ValueError('stale_locator: reload the exact current source selection')
+        row['row_index'] = index
+        rows.append(row)
+    if refs != [row['row_key'] for row in rows]:
+        raise ValueError('scoped owner edit requires its exact selected source evidence')
+    if kind == 'row':
+        payloads = [listing_catalog_manual_payload(rows[0], command, parameters=parameters)]
+    else:
+        payloads = listing_range_catalog_manual_payload(rows, command, parameters=parameters)
+    result = []
+    for _, payload in payloads:
+        value = next(payload[key] for key in (
+            'data_block_layout', 'data_block_element', 'data_block_interpreted_ref') if key in payload)
+        value = dict(value)
+        # The row codec resolves this exact boundary. Do not let supplied
+        # identity parameters redirect it to a different owner or source span.
+        owner = rows[0].get('active_data_block_layout')
+        if owner is None or value['layout_id'] != owner['layout_id']:
+            raise ValueError('scoped owner identity differs from the selected source owner')
+        if 'offset' in value:
+            start = owner['source_start'] + value['offset']
+            width = value.get('width', rows[-1]['end_offset'] - rows[0]['start_offset'])
+            if not rows[0]['start_offset'] <= start < start+width <= rows[-1]['end_offset']:
+                raise ValueError('scoped element lies outside the exact selected source boundaries')
+        binding = value.pop('type_binding', None)
+        if binding:
+            if binding.get('binding_kind') != 'custom_struct' or any(key.startswith('record_') for key in binding):
+                raise ValueError('wider scoped binding requires composed record admission')
+            value.update(binding_kind=binding['binding_kind'], type_id=binding['bound_type_id'])
+        result.append((SCOPED_OWNERS[command], value))
+    return result
+
+
 def _interpret(current, target_id, body):
     from amiga_reversing.disasm.manual_action_catalog import (
         listing_catalog_manual_payload,
     )
     _require(current, body.get('expected_revision'))
     from amiga_reversing.disasm import restoration_current_semantics as semantics
-    if body.get('command_id') in semantics.COMMANDS:
+    if body.get('command_id') in semantics.COMMANDS or body.get('command_id') in SCOPED_OWNERS:
         return _semantic_interpret(current, target_id, body)
     if body.get('command_id') == 'label.rename':
         return _semantic_interpret(current, target_id, body)
@@ -188,6 +253,8 @@ def _semantic_batch(current, target_id, body, *, single=False):
             _, payload = listing_catalog_manual_payload(row, command, element_context=selected,
                                                         parameters=entry.get('parameters'))
             intents.append((command, payload))
+        elif command in SCOPED_OWNERS:
+            intents.extend(_scoped_owner_intents(current, target_id, command, context, entry.get('parameters'), refs))
         elif command in semantics.COMMANDS:
             if context != {'kind': 'target'} or not any(
                     item['action_id'] == command for item in target_action_catalog()):
@@ -260,6 +327,39 @@ def _instruction(current, offset):
             'unknowns': ['Optional native diagnostics are not loaded by this source view.']}
 
 
+def _array_record_end(current, unit, offset):
+    """Logical row bounds from an accepted fixed array, not a byte heuristic.
+
+    Keep the parent source definition on the response. Source emission remains
+    its original aggregate unit; browsing exposes only proved record starts.
+    """
+    from amiga_reversing.disasm.record_arrays import validate_record_array_geometry
+    if unit['kind'] != 'structured_data' or 'policy/data_block_layouts' not in current.manifest['groups']:
+        return None
+    records = {r['name']: r for r in current.value('policy/custom_structs')} if 'policy/custom_structs' in current.manifest['groups'] else {}
+    ends = []
+    for owner in current.value('policy/data_block_layouts'):
+        if owner['hunk'] != 0:
+            continue
+        for element in owner['elements']:
+            binding = element.get('type_binding') or {}
+            record = records.get(binding.get('bound_type_id'))
+            if element['kind'] != 'array' or binding.get('binding_kind') != 'custom_struct' or record is None:
+                continue
+            start = owner['source_start'] + element['offset']
+            end = start + element['width']
+            if not start <= offset < end:
+                continue
+            validate_record_array_geometry(element, record, owner)
+            stride = element['array_stride']
+            if (offset-start) % stride or unit['source_offset'] > start or unit['source_offset']+unit['source_size'] < end:
+                continue
+            ends.append(offset+stride)
+    if len(ends) > 1:
+        raise ValueError('ambiguous accepted array record boundary')
+    return ends[0] if ends else None
+
+
 def _row(current, target_id, body):
     offset = body.get('source_offset')
     if body.get('section_index', 0) != 0 or type(offset) is not int or not 0 <= offset < len(current.raw):
@@ -299,10 +399,14 @@ def _row(current, target_id, body):
         units=[unit for descriptor in group['chunks'].values()
                if descriptor['start']<=offset<descriptor['end']
                for _,unit in current._chunk('source_selections',descriptor)
-               if unit['section_index']==0 and unit['source_offset']==offset]
+               if unit['section_index']==0 and unit['source_offset']<=offset<unit['source_offset']+unit['source_size']]
         if len(units)!=1 or units[0]['kind']=='instruction':
             raise ValueError('not an exact accepted data boundary')
-        unit=units[0];end=offset+unit['source_size']
+        unit=units[0]
+        record_end = _array_record_end(current, unit, offset)
+        if offset != unit['source_offset'] and record_end is None:
+            raise ValueError('not an exact accepted data boundary')
+        end = record_end if record_end is not None else offset+unit['source_size']
         if not offset<end<=len(current.raw):
             raise ValueError('accepted data extent outside authenticated owner')
         # Browse the accepted definition. Do not reinterpret bytes, invent an
@@ -316,6 +420,15 @@ def _row(current, target_id, body):
         row = {'kind': 'instruction', 'text': instruction['text'], 'bytes': instruction['bytes'],
                'end_offset': offset+instruction['size']}
         instructions = [instruction]
+    if row['kind'] == 'data':
+        row['bytes'] = current.raw[offset:row['end_offset']].hex()
+        owners = [owner for owner in current.value('policy/data_block_layouts')
+                  if owner['hunk'] == 0 and owner['source_start'] <= offset
+                  and row['end_offset'] <= owner['source_end']] if 'policy/data_block_layouts' in current.manifest['groups'] else []
+        if len(owners) > 1:
+            raise ValueError('ambiguous current data owner at selected source boundary')
+        if owners:
+            row['active_data_block_layout'] = owners[0]
     key = f's0:{offset:08X}:{row["kind"]}'
     row.update(section_index=0, addr=offset, start_offset=offset, stable_key=key, row_key=key)
     locator = {'target_id': target_id, 'projection_hash': current.revision, 'row_key': key,
@@ -328,7 +441,7 @@ def _commands(actions, context):
     from amiga_reversing.disasm.restoration_current_semantics import COMMANDS
     result = []
     for action in actions:
-        supported = action['action_id'] in {'comment.edit', 'target.source_export', 'label.rename'} | COMMANDS
+        supported = action['action_id'] in {'comment.edit', 'target.source_export', 'label.rename'} | COMMANDS | SCOPED_OWNERS.keys()
         result.append({**action, 'command_id': action['action_id'],
                        'enabled': bool(action.get('enabled', True)) and supported,
                        'appends_to_manual_action_log': False, 'durable_store': 'current_definitions',
@@ -502,6 +615,12 @@ def _source_references(current):
     from amiga_reversing.tools import source_definition_records as sr
     from amiga_reversing.tools.definition_revisions import _pin_decoder
 
+    layouts = current.value('policy/data_block_layouts') if 'policy/data_block_layouts' in current.manifest['groups'] else []
+    owner_refs = {ref['data_block_ref_id']: ref for owner in layouts
+                  for element in owner['elements'] if (ref := element.get('reference_interpretation'))}
+    reference_cells = {(owner['hunk'], owner['source_start']+ref['offset'], ref['target_hunk'], ref['target_offset']): ref
+                       for owner in layouts for element in owner['elements']
+                       if (ref := element.get('reference_interpretation'))}
     for row in current._iter_rows('source_selections'):
         instruction = row.get('instruction_definition')
         if row['kind'] != 'instruction' or instruction is None:
@@ -517,18 +636,46 @@ def _source_references(current):
     # Use the renderer's own predicate, including its domain/width/part checks.
     # No planner, whole-member decode or analyser is constructed for this query.
     predicate = None
+    emitted_data_targets = set()
     for row in current._iter_rows('source_globals/expressions'):
         if predicate is None:
             dll, _ = _pin_decoder(current.manifest['header']['backend_sha256'])
             predicate = dll.m68k_render_planned_expression_is_source_pointer
             predicate.argtypes, predicate.restype = [C.POINTER(sr.Expression)], C.c_int
         expression = sr._record(sr.Expression, dict(row))
-        if predicate(C.byref(expression)):
+        key = (row.get('source_section_index', 0), row.get('source_offset', 0), row.get('target_section_index', 0), row.get('target_offset', 0))
+        owned = reference_cells.get(key, {})
+        # The emitter's manual-symbol path explicitly consumes this accepted
+        # runtime expression (render_asm_manual_symbol_representation). Its
+        # physical edge comes from the admitted owner, never a numeric guess.
+        owned_runtime = (row.get('reason') == 'source_bound_runtime_reference'
+                         and row.get('has_target') and owned.get('reference_kind') == 'absolute'
+                         and row.get('pointer_width') == owned.get('width')
+                         and row.get('logical_address') == owned.get('source_value'))
+        if predicate(C.byref(expression)) or owned_runtime:
+            mode = owned.get('xref_generation_mode', 'bidirectional')
+            if mode == 'none':
+                continue
+            emitted_data_targets.add(key)
             yield {'section_index': row.get('source_section_index', 0), 'source_offset': row.get('source_offset', 0),
                    'target_section_index': row.get('target_section_index', 0), 'target_offset': row.get('target_offset', 0),
                    'symbol': row['target_symbol'], 'operand_index': None, 'comment_only': False,
-                   'kind': 'symbol_reference', 'provenance': 'typed_data_pointer',
+                   'kind': 'symbol_reference', 'provenance': 'typed_data_pointer', 'xref_generation_mode': mode,
                    **{key: row.get(key, 0) for key in ('pointer_width', 'pointer_address_domain', 'pointer_value_part')}}
+
+    if 'policy/manual_runtime_address_refs' in current.manifest['groups']:
+        from amiga_reversing.disasm.effective_metadata import _data_block_interpreted_ref_symbol
+        for ref in current.value('policy/manual_runtime_address_refs'):
+            if ref.get('owner_kind') != 'data_block_interpreted_ref' or ref.get('xref_generation_mode') == 'none':
+                continue
+            if (ref.get('hunk') or 0, ref['addr'], ref['target_hunk'], ref['target_offset']) in emitted_data_targets:
+                continue
+            yield {'section_index': ref.get('hunk') or 0, 'source_offset': ref['addr'],
+                   'target_section_index': ref['target_hunk'], 'target_offset': ref['target_offset'],
+                   'symbol': _data_block_interpreted_ref_symbol(owner_refs.get(ref.get('owner_id'), {})) or '',
+                   'operand_index': None, 'comment_only': False,
+                   'kind': 'symbol_reference', 'provenance': 'accepted_data_owner_reference',
+                   'xref_generation_mode': ref.get('xref_generation_mode', 'bidirectional')}
 
 
 def _definitions(current, body):
@@ -619,7 +766,7 @@ def _references(current, body):
     for row in _source_references(current):
         if symbol is not None and row['symbol'] != symbol:
             continue
-        incoming = row['target_section_index'] == section and (offset is None or row['target_offset'] == offset)
+        incoming = row.get('xref_generation_mode') != 'source_only' and row['target_section_index'] == section and (offset is None or row['target_offset'] == offset)
         outgoing = row['section_index'] == section and (offset is None or row['source_offset'] == offset)
         # Without a coordinate anchor, include nominal symbols whose physical
         # target is unknown, exactly as the existing native query does.
@@ -629,7 +776,7 @@ def _references(current, body):
         if (direction in ('incoming', 'both') and incoming) or (direction in ('outgoing', 'both') and outgoing):
             items.append(row)
     return _envelope(_page(items, page_offset, limit, 'accepted source operands and pointer expressions',
-                          ['Native runtime/manual data-reference detail is not imported by this source-only query.',
+                          ['Only accepted source operands, pointer expressions and explicit owner runtime references are included.',
                            'Missing inbound references do not prove dead or unexecuted code.']),
                      _revision(current), filters)
 
