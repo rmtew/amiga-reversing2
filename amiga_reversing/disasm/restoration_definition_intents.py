@@ -5,7 +5,7 @@ assertions, never journal events; Git/revisions retain history. Discovery and
 source reconciliation belong to the existing native solver, not this reducer.
 """
 import json
-from dataclasses import fields, replace
+from dataclasses import dataclass, fields, replace
 from pathlib import Path
 
 from amiga_reversing.disasm import effective_metadata as em
@@ -36,6 +36,16 @@ COMMANDS = DECLARATIONS | runtime.COMMANDS | frozenset({'target.source_output.co
     'target.function_summary.add','target.function_summary.remove'})
 
 
+@dataclass(frozen=True)
+class SelectedSeed:
+    """Internal catalog result after exact source-selection validation.
+
+    JSON clients cannot supply this type. It carries no inferred fields or
+    legacy state; the ordinary seed codec/reducer still validates its contents.
+    """
+    payload: dict
+
+
 def _point(row):
     return row.hunk or 0, row.addr
 
@@ -48,7 +58,7 @@ def _data_scope(metadata, value):
     """Scalar/text edits may not absorb another owner or refine an asset."""
     def structured(row):
         return (row.struct_name or row.field_name or row.pointer_struct or
-                row.subtype not in (None, 'raw', 'data', 'scalar_table', 'string'))
+                row.subtype not in (None, 'raw', 'data', 'scalar_table', 'lookup_table', 'string'))
     if structured(value):
         raise ValueError('wider data ownership required: structured or intentional asset')
     start, end = value.addr, value.end or value.addr+1
@@ -73,7 +83,14 @@ def reduce(directory, policy, command, parameters, *, source, identity, spans, s
     metadata = TargetMetadata.from_dict(policy)
     if metadata.data_block_layouts:
         raise ValueError('wider assertion reconciliation required: physical owners')
-    kind, payload = target_catalog_manual_payload(command, parameters)
+    if isinstance(parameters,SelectedSeed):
+        if command not in {'target.code.seed','target.data.seed','target.data.name'}:
+            raise ValueError('selected seed cannot redirect another definition family')
+        kind,payload='create_manual_seed',parameters.payload
+        if payload.get('seed',{}).get('kind')!=('code' if command=='target.code.seed' else 'data'):
+            raise ValueError('selected seed kind disagrees with its current reducer')
+    else:
+        kind, payload = target_catalog_manual_payload(command, parameters)
     validate_manual_action_payload(payload)
     if command in DECLARATIONS:
         payload = _declaration_payload(metadata,command,payload,identity)
@@ -98,6 +115,8 @@ def reduce(directory, policy, command, parameters, *, source, identity, spans, s
         code = command == 'target.code.seed'
         family = 'seeded_code_entrypoints' if code else 'seeded_entities'
         value = (em._manual_seed_to_code_entrypoint if code else em._manual_seed_to_data_entity)(seed)
+        if isinstance(parameters,SelectedSeed) and value is not None:
+            value=replace(value,source_id='current_definition')
         key = _point
         if value is None or value.hunk != 0 or not 0 <= value.addr < size or (getattr(value,'end',None) or size)>size:
             raise ValueError('current seed lies outside the authenticated source')

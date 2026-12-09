@@ -34,6 +34,7 @@ def seed_primitives(parent):
                     command=selection+'.seed.data.'+role
                     first,page,refs=selected(c,8,selection=selection)
                     chosen=next(r for r in page['commands'] if r['command_id']==command)
+                    check(chosen.get('enabled'),'real primitive data route is disabled')
                     params={'name':'Scoped_'+role}
                     args={'command_id':command,'context':chosen['target_context'],'parameters':params,
                         'evidence':{'reason':'Exact public data selection and original PC-relative reader.', 'evidence_refs':refs}}

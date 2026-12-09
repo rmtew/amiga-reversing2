@@ -1944,6 +1944,30 @@ The adapter uses the official `mcp>=2.3,<3` Python SDK, structured tool results 
 stdio lifecycle: [SDK documentation](https://py.sdk.modelcontextprotocol.io/) and
 [transport documentation](https://py.sdk.modelcontextprotocol.io/run/).
 
+## Retained selection routes (review branch)
+
+The v10 workflow contract groups the 58 unproved entries at `4ab2e0be` by
+actual entry point and effect. This is a pinned audit, not a second inventory
+or analysis store. Missing family evidence stays red even when an unrelated
+representative scenario succeeds. Legacy tests and catalog presence are not
+replacement credit; every retained row/range spelling still needs real routing.
+
+Primitive row/range seeds (`raw`, `named`, `byte`, `word`, `long`, `scalar_table`,
+`lookup_table`) validate exact current locators and applicable data subranges,
+then carry the catalog's validated seed to the existing definition reducer and
+native reconciler. Only the selected name is a user override; hidden kind,
+role, unit or coordinate changes refuse. Existing physical owners, composite
+records and intentional assets retain their guards. This is wider accepted-CFG
+work, not a newly bounded semantic lane or a claim about an asset's game meaning.
+
+The `target.source_export` UI descriptor invokes `exportSource`, which uses
+`GET /api/projects/<target>/source-export`; it is not an `interpret` mutation.
+The harness tests that actual current-definition endpoint against the normal
+CLI's frozen source/asset tree and fresh reopen. Transport credit is restricted
+to this read-only descriptor and a passing effect witness. The tested scope is
+canonical vasm and packaged vasm; this does not qualify Devpac or macro variants.
+No new alias to the legacy dispatcher is introduced.
+
 ## Current-definition memory-region references (review branch)
 
 Normal `target.memory_region.add` and `target.memory_region.update` use the

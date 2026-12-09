@@ -124,6 +124,49 @@ SCOPED_OWNERS = {
 }
 
 
+SCOPED_SEEDS=frozenset(selection+'.seed.data.'+role for selection in ('row','range')
+    for role in ('raw','named','byte','word','long','scalar_table','lookup_table'))
+
+
+def _selected_seed_intents(current,target_id,command,context,parameters,refs):
+    from amiga_reversing.disasm.manual_action_catalog import listing_catalog_manual_payload,listing_range_catalog_manual_payload,target_catalog_manual_payload
+    from amiga_reversing.disasm.restoration_definition_intents import SelectedSeed
+    if not isinstance(context,dict) or context.get('kind') not in {'row','range'}:
+        raise ValueError('selected seed requires exact row or range scope')
+    kind=context['kind'];key='locator' if kind=='row' else 'locators'
+    if set(context)!={'kind',key}:raise ValueError('unknown selected seed context fields')
+    locators=[context[key]] if kind=='row' else context[key]
+    if not isinstance(locators,list) or not 1<=len(locators)<=512:raise ValueError('selected seed needs a bounded source selection')
+    if parameters is not None and (not isinstance(parameters,dict) or set(parameters)-{'name'}):
+        raise ValueError('selected seed defaults cannot be overridden by hidden parameters')
+    rows=[]
+    for locator in locators:
+        if not isinstance(locator,dict):raise ValueError('invalid selected seed locator')
+        row,expected,_=_row(current,target_id,{'source_offset':locator.get('start_offset'),'row_kind':locator.get('kind')})
+        if locator!=expected:raise ValueError('stale_locator: refresh selected seed context')
+        row['row_index']=len(rows);rows.append(row)
+    if refs!=[row['row_key'] for row in rows]:raise ValueError('selected seed requires exact source evidence')
+    payloads=([listing_catalog_manual_payload(rows[0],command,parameters=parameters)] if kind=='row'
+              else listing_range_catalog_manual_payload(rows,command,parameters=parameters))
+    result=[]
+    for action,payload in payloads:
+        seed=payload.get('seed',{})
+        if action!='create_manual_seed' or seed.get('kind')!='data' or seed.get('hunk')!=0:
+            raise ValueError('selected primitive must remain a current-member data seed')
+        covered=[r for r in rows if r['start_offset']<seed['end'] and seed['addr']<r['end_offset']]
+        if (not covered or any(r['kind']!='data' for r in covered) or
+            covered[0]['start_offset']!=seed['addr'] or covered[-1]['end_offset']!=seed['end'] or
+            any(a['end_offset']!=b['start_offset'] for a,b in zip(covered,covered[1:]))):
+            raise ValueError('selected seed crosses an unsupported source boundary')
+        # Reuse the canonical primitive extent/unit check without replacing
+        # the scoped role or name. Required defaults cannot be overridden.
+        target_catalog_manual_payload('target.data.seed',{'hunk':seed['hunk'],'addr':seed['addr'],
+            'end':seed['end'],'unit':seed['unit'],'name':seed.get('name') or 'selected_data'})
+        normalized='target.data.name' if command.endswith('.named') else 'target.data.seed'
+        result.append((normalized,SelectedSeed(payload)))
+    return result
+
+
 def _scoped_owner_intents(current, target_id, command, context, parameters, refs):
     from amiga_reversing.disasm.manual_action_catalog import (
         listing_catalog_manual_payload, listing_range_catalog_manual_payload,
@@ -182,7 +225,7 @@ def _interpret(current, target_id, body):
     )
     _require(current, body.get('expected_revision'))
     from amiga_reversing.disasm import restoration_current_semantics as semantics
-    if body.get('command_id') in semantics.COMMANDS or body.get('command_id') in SCOPED_OWNERS:
+    if body.get('command_id') in semantics.COMMANDS or body.get('command_id') in SCOPED_OWNERS or body.get('command_id') in SCOPED_SEEDS:
         return _semantic_interpret(current, target_id, body)
     if body.get('command_id') == 'label.rename':
         return _semantic_interpret(current, target_id, body)
@@ -253,6 +296,8 @@ def _semantic_batch(current, target_id, body, *, single=False):
             _, payload = listing_catalog_manual_payload(row, command, element_context=selected,
                                                         parameters=entry.get('parameters'))
             intents.append((command, payload))
+        elif command in SCOPED_SEEDS:
+            intents.extend(_selected_seed_intents(current,target_id,command,context,entry.get('parameters'),refs))
         elif command in SCOPED_OWNERS:
             intents.extend(_scoped_owner_intents(current, target_id, command, context, entry.get('parameters'), refs))
         elif command in semantics.COMMANDS:
@@ -441,7 +486,10 @@ def _commands(actions, context):
     from amiga_reversing.disasm.restoration_current_semantics import COMMANDS
     result = []
     for action in actions:
-        supported = action['action_id'] in {'comment.edit', 'target.source_export', 'label.rename'} | COMMANDS | SCOPED_OWNERS.keys()
+        supported = action['action_id'] in {'comment.edit', 'target.source_export', 'label.rename'} | COMMANDS | SCOPED_OWNERS.keys() | SCOPED_SEEDS
+        if action['action_id'] in SCOPED_SEEDS:
+            locators=([context.get('locator',{})] if context.get('kind')=='row' else context.get('locators',[]))
+            supported=supported and any(r.get('kind')=='data' for r in locators)
         result.append({**action, 'command_id': action['action_id'],
                        'enabled': bool(action.get('enabled', True)) and supported,
                        'appends_to_manual_action_log': False, 'durable_store': 'current_definitions',
