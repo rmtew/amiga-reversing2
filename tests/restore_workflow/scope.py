@@ -27,7 +27,7 @@ def request_phase(operation):
 
 @contextlib.contextmanager
 def measured():
-    from amiga_reversing.disasm import disk_codecs, disk_set
+    from amiga_reversing.disasm import disk_codecs, disk_set, c_backend
     from amiga_reversing.disasm import restoration_current_semantics as sem
     from amiga_reversing.tools import definition_checkpoint as dc
     from amiga_reversing.tools import definition_components as cc
@@ -35,7 +35,8 @@ def measured():
     from amiga_reversing.tools.definition_revisions import RevisionStore
     global _RECORDER
     result={'__coverage__':{'schema':'restore-test-scope-v1',
-        'scope':'Python I/O, codec, component and writer hooks; native visits require a separate measured producer.'}}
+        'scope':'Python I/O, codec, component and writer hooks; native visits require a separate measured producer.',
+        'native_tool_auth_read_bytes':True,'current_snapshot_constructions':True,'component_view_constructions':True,'owner_render_calls':True}}
     guard=threading.Lock()
     def add(key,value):
         phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
@@ -45,6 +46,10 @@ def measured():
             if getattr(_LOCAL,'exclusive',False):
                 row[key+'_under_lock']=row.get(key+'_under_lock',0)+value
     document=cc.CurrentDefinitions.document;read=cc._read;sha=dc.sha
+    construct=cc.CurrentDefinitions.__init__;view_construct=cc.ComponentView.__init__
+    native_auth=c_backend._require_loaded_native_identity
+    from amiga_reversing.disasm import restoration_current_disk
+    render_owner=restoration_current_disk._render_owner
     owner=ProjectDefinitions.open_owner;recover=disk_set.DiskSet.recover
     extract=disk_codecs.ByteRanges.extract;digest=disk_codecs.digest
     lock=RevisionStore._lock;save=sem._save;read_bytes=Path.read_bytes
@@ -71,6 +76,20 @@ def measured():
         data=canonical(value)
         if getattr(_LOCAL,'project_validation',False):add('project_validation_serialized_bytes',len(data))
         return data
+    def measured_construct(*args,**kwargs):
+        add('current_snapshot_constructions',1)
+        return construct(*args,**kwargs)
+    def measured_view(*args,**kwargs):
+        add('component_view_constructions',1)
+        return view_construct(*args,**kwargs)
+    def measured_native(*args,**kwargs):
+        add('native_tool_auth_calls',1)
+        before=getattr(_LOCAL,'native_auth',False);_LOCAL.native_auth=True
+        try:return native_auth(*args,**kwargs)
+        finally:_LOCAL.native_auth=before
+    def measured_render(*args,**kwargs):
+        add('owner_render_calls',1)
+        return render_owner(*args,**kwargs)
     def measured_document(current):
         value=document(current);add('document_calls',1)
         add('document_definition_rows',len(value['source_selections'])+sum(len(v) for v in value['definitions'].values()))
@@ -109,6 +128,7 @@ def measured():
         finally:_LOCAL.images=before
     def measured_bytes(path):
         value=read_bytes(path)
+        if getattr(_LOCAL,'native_auth',False):add('native_tool_auth_read_bytes',len(value))
         if str(path.resolve()) in (getattr(_LOCAL,'images',None) or {}):add('image_read_bytes',len(value))
         return value
     def measured_digest(data):
@@ -134,7 +154,7 @@ def measured():
     def measured_save(*args,**kwargs):
         with request_phase('semantic_job'):return save(*args,**kwargs)
     # digest aliases are direct calls in DiskSet and the registered codec.
-    with patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
+    with patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_require_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
             dc,'sha',measured_sha),patch.object(ProjectDefinitions,'open_owner',measured_owner),patch.object(
             disk_set.DiskSet,'recover',measured_recover),patch.object(Path,'read_bytes',measured_bytes),patch.object(
             disk_codecs,'digest',measured_digest),patch.object(disk_set,'digest',measured_digest),patch.object(

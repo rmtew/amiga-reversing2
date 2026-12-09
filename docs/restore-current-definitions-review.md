@@ -373,3 +373,167 @@ comment, legacy transition, withdrawal, fresh reopen/portable copy, concurrent
 stale-save refusal and exact reset. Its ordinary timings are separate from full
 snapshot materialization/repacking, which remains off the edit path. Input,
 decoder, all component files and the locked parent are still checked as before.
+
+## Revision-owned reuse decision (test-first, December 2026)
+
+This supersedes the proposed single duplicate-hash optimization. Production
+code is unchanged at this checkpoint. The [resource contract](contracts/restore-session-reuse-v1.json)
+and `tests/test_restore_session_reuse.py` define a foundation, not another fast
+workbench. The 46-case workflow/159 compatibility controls and existing open
+coverage, timing and copied-range gates remain prerequisites for replacement.
+
+### Measured paths and lifetimes
+
+At `dcb1d50a`, the unprofiled fixed-touch disk fixture exports in 0.799, 2.042
+and 6.766 seconds with 0, 8 and 32 unrelated owners. Its save's consumed object
+work stays at 16,379 hash bytes / 7,582 parsed bytes, while measured exclusive
+lock hold is 32–49 ms and wait is under 0.05 ms. The measured export problem is
+not evidence for removing publication locks. Ordinary rename durable samples
+are 308–422 ms; comment samples 231–292 ms. These are samples, not qualified
+budgets or cross-machine comparisons. Initial admission is 0.622–5.642 seconds;
+cold state reopen 0.201–0.268 seconds in this fixture. CLI/handshake costs are
+outside the server route and remain separately measured.
+
+The instrumented sample attributes 60.46 of 74.11 cumulative export seconds
+to 4,281 backend validations. It demonstrates repeated work, not a 60-second
+latency estimate: profiling adds overhead and cumulative costs overlap. A
+14 MiB Python `bytes` allocation/read/hash occurs on each successful native
+identity check. The immutable decoder already exists, but callers repeatedly
+revalidate its mutable source path. A two-to-one hash reduction alone would
+leave the resource and lifetime mistake in place.
+
+| Path | Current implementation and repeated work | Required boundary |
+| --- | --- | --- |
+| Open / inspect | `restoration_current.open_current` → `RevisionStore.open_current` → `CurrentDefinitions.open/__init__`: read/seal manifest, authenticate original/tool, create `_loaded={}`. Disk `_open` additionally rebuilds `ProjectDefinitions`/`DiskSet` mappings and resolves the canonical owner. | One authenticated operation snapshot; reuse immutable owner/page representations by identity, never a mutable latest-state object. |
+| Bounded view | `ComponentView.__init__/query`: pin decoder, scan page descriptors, rebuild unit dicts, span dict/list/start arrays, sort, and create several empty maps; scope labels may be walked again. | Direct page/range lookup; immutable offset-sorted hot records and lazy indexes shared by the snapshot. Copy only response rows. |
+| References | `restoration_current._source_references`: walks source selections for reference lookup; nominal symbols and physical targets have distinct semantics. | One sparse reverse/forward index over accepted expression/reference IDs, with those meanings preserved; page/index invalidation follows changed source decisions. |
+| Annotation / save | Existing atomic component writers authenticate consumed/new objects, compose with live HEAD and publish one root. `_chunk` retains parsed JSON only within one `CurrentDefinitions`. | Retain writer/read-set rules; reuse read-only parsed pages without sharing mutable writer containers. Clone only changed pages. |
+| Semantic worker | `restoration_current_semantics._save` first tries `definition_type_scopes.save`; fallback materializes `current.document()`, creates candidate copies and reconciles accepted CFG/source decisions. | Dependency-driven routine/region deltas using the same solver. Unknown boundaries remain visible wider work, never reported as a bounded save. |
+| Frozen source export | Disk `_render` opens every owner; `open_source_artifact` creates an isolated full DTO/native artifact, and its text/package/freshness paths repeatedly authenticate the subject. Package attachment/composition validates/copies output again. | Freeze once; consume revision-owned accepted DTOs and the existing emitter. Reuse unchanged owner render products. Whole output traversal is legitimate, repeated whole-subject hydration is not. |
+| Independent proof | `_verify` / `DiskSet.build_snapshot` assemble native and vasm, reconstruct media, re-decode and check all placements. | Keep independent, fresh and explicit. Never certify from cached analysis/render conclusions. |
+
+Authority remains the portable current definition pages plus authenticated
+originals. Native arenas, decoded rows, dependency indexes, rendered fragments
+and package buffers are disposable. Reopen without them must be correct; an
+ordinary edit must not need a journal or an earlier generated package.
+
+The new same-revision normal-route witness makes the allocation/work problem
+concrete. With 0/32 unrelated owners, a repeat export constructs 3/35 owner
+snapshots and renders, parses 9,163/130,059 definition bytes, and reads/hashes
+616,653,720 / 7,194,293,400 native-image bytes. A main-owner annotation renders
+all 3/35 owners again. Python process peaks are about 14.6/15.6 MB; positive
+retained snapshot deltas are 3,714/11,860 allocations (445 KB/1.36 MB). The peak
+is not cumulative allocated bytes or native high-water. The multi-gigabyte
+repeated byte buffers are measured work; cache misses are not inferred from it.
+This prioritizes a shared owned program/snapshot lifetime over changing lock
+policy or tuning one instruction/dictionary.
+
+### Chosen model: resource leases over immutable snapshots
+
+Use the existing server, component objects, writer protocol, solver and emitter.
+Introduce one resource owner beneath the normal current-definition boundary,
+not caches in individual routes. A request/job/frozen collector leases:
+
+1. **Program/input capabilities.** A content-authenticated, owned immutable
+   loaded tool image (extend the existing sealed decoder ownership), exact
+   source/member bytes, schema/settings and renderer identities. Live mutable
+   path bindings are checked at operation entry and before publication/completion;
+   checks are not repeated for every nested helper or owner. A replaced source
+   cannot change the code being executed. Watches may accelerate invalidation;
+   unavailable/overflowed watches retain portable full content authentication.
+   No timestamp-only acceptance. Original payloads remain private, outside the
+   portable definition checkpoint. Cold process authentication is real work and
+   reported separately; no hidden background admission.
+2. **Canonical revision snapshots.** Key by project, canonical owner, immutable
+   owner revision, original bytes and tool/settings identity. Linked views add
+   bounds, not another mutable owner. An independent overlay at the same address
+   has a different owner ID. HEAD is resolved through the writer protocol; a
+   leased historical snapshot never claims to be the later HEAD.
+3. **Immutable pages and shaped indexes.** Reuse authenticated parsed pages and
+   accepted source decisions; register every consumed descriptor with the
+   operation's existing `ObjectAccess`. Authentication of a consumed backing
+   object still occurs once per operation/publication: a loaded parsed page is
+   not permission to ignore corruption. An untouched object is not falsely
+   declared consumed. Full snapshot verification still checks everything.
+   Separate mutable scratch and result deltas from these read-only resources.
+4. **Pinned collectors.** Export holds exact owner leases, consumes existing
+   accepted definitions and calls the one emitter. Avoid inline-text plus package
+   construction doing the same whole-tree work twice. Cache only derived owner
+   products under complete keys; comments/labels/settings/assets are dependencies.
+   Independent assembly/media proof always runs outside that reuse decision.
+
+Resources have bounded memory ownership and explicit lease counts. Eviction
+removes an unused lookup entry, not the backing resource of an active save.
+Recovery for owner A cannot hold a global map lock while owner B browses.
+Discarding all derived resources or restarting reconstructs only needed indexes
+from current definitions. Persistent source pages are not an opaque native cache.
+
+### Data layout and invalidation
+
+Keep existing portable JSON pages initially. They are cold storage, not the
+hot-loop shape. Build page-local, offset-sorted records once: stable owner,
+section/offset and expression IDs; numeric start/end/kind/operand columns;
+interned symbol IDs with strings outside the hot record. Use binary search or
+existing page keys for address lookup; compact adjacency offset/ID arrays for
+references and dependency edges. Do not allocate a Python dictionary per span
+on every browse. Native solver scratch is per-job and reusable/bounded; it is
+not stored as authoritative arena bytes. Copy-on-write changed pages and bounded
+response serialization replace `deepcopy` of full owners.
+
+The exact widths, page size and native/Python boundary need measured record
+counts and working-set sizes before implementation; “contiguous” alone is not
+proof. Existing counters measure actual consumed/hash/parse work, constructors,
+owner rendering and lock wait/hold. The new red witness records Python peak
+memory and positive retained allocation deltas. Those deltas are **not total
+allocation counts**, and Python tracing misses native allocation high-water.
+`perf` is unavailable in this environment: no cache-miss result is claimed.
+Native allocation/copy instrumentation is a prerequisite before declaring a
+native layout win. No language rewrite is proposed.
+
+A changed fact invalidates its read-dependent slices, not every type/owner:
+positive reads include exact cells, spans, callees, alias domains and modeled
+shared effects. Negative lookups record the queried namespace/key/interval so an
+insertion invalidates the miss. Unknown alias/call effects remain conservative.
+A worker computes from a pinned read set, then compares it with current HEAD
+under the short writer lock. Independent saves compose with the original delta
+without a whole-job discard/retry; genuine overlap conflicts or recomputes
+explicitly. Selective inverse owns only its saved changes and derived expressions.
+No stale result is relabelled current. Keep old snapshots leased for in-flight
+reads/export; expose result revision and pending propagation explicitly.
+
+The current thin project/group root can still serialize an owner/type directory
+linearly. Do not call that bounded merely because hot pages are retained. If the
+fixed-touch counters expose it, use the existing component object mechanism for
+a paged persistent owner/group index and path-copy only changed nodes. That is a
+reviewed schema migration, not a required up-front rewrite or a whole-project
+copy under another name.
+
+### Alternatives and proof sequence
+
+- Reject per-command result caches: duplicated invalidation rules and wrong
+  lifetime; they do not solve cold/session restart or composed saves.
+- Reject native arena persistence and cached accepted conclusions as authority.
+- Reject an eager whole-project session warm-up: it hides admission and copies
+  unrelated data before the first useful operation.
+- Choose lazy revision-owned resources with operation-owned authentication,
+  dependency deltas and one frozen collector. Start at the program/input and
+  snapshot boundary; optimize data layout only where the measured loop needs it.
+
+First run `tests/test_restore_session_reuse.py` against the unchanged core. It
+uses real CLI/HTTP operations, the existing public disk fixture, 0/32 unrelated
+owners, exact file-tree/annotation isolation/inverse/fresh-reopen controls, then
+asserts work reuse. Its red result cannot be replaced by “dispatch succeeded”.
+Reuse the unchanged scale, live-session, independent/overlapping edit, negative
+lookup and frozen-proof controls rather than adding duplicate scenario families.
+Record cold and warm separately, actual bytes/work, foreground vs durable time,
+CLI/transport vs server, allocation evidence and lock contention. No wall-clock
+sleep proves overlap; deterministic gates do.
+
+Next implement the shared resource lease beneath the normal entry, including
+immutable tool ownership, complete binding validation and active-lease eviction
+safety. Prove source/view/output parity and changed/corrupt/stale input refusal
+before extending parsed-page/index reuse and changed-owner export. Then re-run
+all 46 scenarios and 159 compatibility controls with unchanged budgets. Only after
+those and the remaining retained/native gates pass may the separately defined
+real-media pilot or legacy retirement be considered. No default, main or target
+publication changes belong to this checkpoint.

@@ -47,3 +47,21 @@ def summarize(directory):
             entry=row['calls'].setdefault(key,{'primitive_calls':0,'total_calls':0,'self_seconds':0,'cumulative_seconds':0})
             for k,value in (('primitive_calls',primitive),('total_calls',total),('self_seconds',self_seconds),('cumulative_seconds',cumulative)):entry[k]+=value
     return result
+
+
+def reuse_violations(coverage,repeated,changed,*,image_size):
+    """Work gate: missing observers are unqualified, never zero work."""
+    required=('native_tool_auth_read_bytes','current_snapshot_constructions',
+              'component_view_constructions','owner_render_calls')
+    if not all(coverage.get(name) is True for name in required):
+        return ['resource work instrumentation unavailable']
+    if any(name not in repeated for name in ('native_tool_auth_read_bytes','object_json_bytes_parsed',
+                                             'owner_render_calls','current_snapshot_constructions')) or 'owner_render_calls' not in changed:
+        return ['resource work samples unavailable']
+    failures=[]
+    if repeated['native_tool_auth_read_bytes']>2*image_size:failures.append('tool authentication repeated per nested call/owner')
+    if repeated['object_json_bytes_parsed']:failures.append('unchanged definition pages reparsed')
+    if repeated['owner_render_calls']:failures.append('unchanged owner rendering reconstructed')
+    if repeated['current_snapshot_constructions']:failures.append('unchanged canonical snapshots reconstructed')
+    if changed['owner_render_calls']>1:failures.append('annotation rebuilt unrelated owner rendering')
+    return failures
