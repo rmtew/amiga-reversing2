@@ -33,7 +33,7 @@ def _root(directory):
 def is_current(directory):
     store=RevisionStore(_root(directory))
     revision=store.resolve_head()
-    return revision is not None and json.loads(store.path(revision).read_bytes()).get('schema') in (SCHEMA,'restore-current-project-review-v1')
+    return revision is not None and json.loads(store.path(revision).read_bytes()).get('schema') in (SCHEMA,'restore-current-project-review-v2','restore-current-project-review-v1')
 
 
 def _paths(directory, body, project_root):
@@ -326,9 +326,9 @@ def execute(directory,target_id,body,*,project_root):
     admission=None
     if body.get('operation')=='state' and body.get('migrate_current_definitions') is True:
         if is_current(directory):
-            from amiga_reversing.tools.definition_projects import migrate_flat
+            from amiga_reversing.tools.definition_projects import migrate_project
             existing,_,_=_open(directory,body,project_root)
-            admission=migrate_flat(existing,expected_revision=body.get('expected_revision'))
+            admission=migrate_project(existing,expected_revision=body.get('expected_revision'))
             # The request pins the migration's parent; subsequent dispatch
             # observes the atomically published new root, not a stale edit.
             body={k:v for k,v in body.items() if k!='expected_revision'}

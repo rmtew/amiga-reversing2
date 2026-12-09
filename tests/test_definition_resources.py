@@ -139,7 +139,67 @@ def test_corrupt_consumed_index_refuses_instead_of_using_retained_page(tmp_path)
     path = tmp_path / "objects" / (index.descriptor["sha256"] + ".json")
     raw = path.read_bytes()
     path.chmod(0o600)
-    path.write_bytes(raw.replace(b"main", b"evil"))
+    path.write_bytes(bytes([raw[0] ^ 1]) + raw[1:])
     with pytest.raises(ValueError):
         with r.operation():
             index["main"]
+
+
+def test_key_path_work_is_fixed_cold_warm_and_after_eviction(tmp_path, monkeypatch):
+    """Real content hashes/parse bytes, not owner counts or omitted counters."""
+    measurements = []
+    for count in (0, 8, 32):
+        directory = tmp_path / str(count)
+        directory.mkdir()
+        values = {"main": "a" * 64, **{f"unrelated_{n}": str(n) for n in range(count)}}
+        index = OwnerIndex.create(directory, values)
+        changed = index.with_value("main", "b" * 64)
+        r.POOL.clear()
+        samples = []
+        for cold in (True, False, True):
+            if cold:
+                r.POOL.clear()
+            work = {"hash": 0, "parse": 0, "reads": 0}
+            original_hash, original_parse = r.content_hash, r.parse_object
+
+            def hashed(raw, path=None, *, category="definition"):
+                if category == "index":
+                    work["hash"] += len(raw)
+                    work["reads"] += 1
+                return original_hash(raw, path, category=category)
+
+            def parsed(raw):
+                work["parse"] += len(raw)
+                return original_parse(raw)
+
+            with monkeypatch.context() as patch:
+                patch.setattr(r, "content_hash", hashed)
+                patch.setattr(r, "parse_object", parsed)
+                with r.operation():
+                    assert index["main"] == "a" * 64
+                    assert changed["main"] == "b" * 64
+                    assert index["main"] == "a" * 64
+            samples.append(work)
+        assert samples[0] == samples[1] == samples[2]
+        assert changed.with_value("main", "a" * 64).descriptor == index.descriptor
+        measurements.append(samples[0])
+    assert measurements[0] == measurements[1] == measurements[2]
+    assert measurements[0]["hash"] > 0 and measurements[0]["parse"] > 0
+
+
+def test_prefix_unicode_and_wrong_leaf_root_bindings(tmp_path):
+    from amiga_reversing.tools.definition_project_index import FORMAT
+    from amiga_reversing.tools.definition_components import _put
+
+    values = {"": "empty-key", "a": 1, "aa": 2, "a\x00": 3, "\u00e9": 4}
+    index = OwnerIndex.create(tmp_path, values)
+    assert dict(index) == values
+    with pytest.raises(KeyError):
+        index["absent"]
+    with pytest.raises(ValueError, match="identity"):
+        OwnerIndex(tmp_path, {**index.descriptor, "size": 1})["a"]
+    wrong = _put(tmp_path, {"key": "another", "value": 1}, category="index")
+    with pytest.raises(ValueError, match="ownership"):
+        OwnerIndex(tmp_path, {**wrong, "format": FORMAT})["a"]
+    with pytest.raises(ValueError, match="format"):
+        OwnerIndex(tmp_path, {**index.descriptor, "format": "future"})

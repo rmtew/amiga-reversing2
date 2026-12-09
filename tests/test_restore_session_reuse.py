@@ -16,7 +16,6 @@ from tests.restore_workflow.fixture import (
     nominal_pair_metadata,
 )
 from tests.restore_workflow.run import Session
-from tests.restore_workflow.atomic_reviews import disk_note
 from amiga_reversing.disasm.source_package import validate_source_package
 from amiga_reversing.disasm import c_backend
 
@@ -109,7 +108,40 @@ def test_revision_owned_resources_through_normal_entry(tmp_path, unrelated_owner
             original_files = validate_source_package(first["package"])
             assert validate_source_package(repeat["package"]) == original_files
             mark("annotation")
-            edit = disk_note(c, "main", 0, "Resource lifetime positive control.")
+            row = c.call("inspect", member_id="main", source_offset=0)
+            evidence = {
+                "reason": "Atomic nominal field and note control.",
+                "evidence_refs": [row["locator"]["row_key"]],
+            }
+            edit = c.complete(
+                c.call(
+                    "interpret_batch",
+                    member_id="main",
+                    expected_revision=row["revision"],
+                    entries=[
+                        {
+                            "command_id": "target.custom_struct_field.rename",
+                            "context": row["target_context"],
+                            "parameters": {
+                                "struct_name": "Pair",
+                                "offset": 2,
+                                "name": "probe_second",
+                            },
+                            "evidence": evidence,
+                        },
+                        {
+                            "command_id": "comment.edit",
+                            "context": row["commands"]["context"],
+                            "parameters": {
+                                "text": "Resource lifetime positive control."
+                            },
+                            "evidence": evidence,
+                        },
+                    ],
+                ),
+                member_id="main",
+            )
+            edit["action"] = edit["actions"][0]
             mark("changed_export")
             changed = c.call("export")
             changed_files = validate_source_package(changed["package"])
@@ -122,6 +154,34 @@ def test_revision_owned_resources_through_normal_entry(tmp_path, unrelated_owner
                 if original_files[name] != changed_files[name]
             ]
             assert len(differences) == 1 and differences[0].endswith("main.s")
+            assert "Pair_probe_second(a0)" in changed_files["main.s"].decode()
+            mark("warm_diff")
+            warm_diff = c.call(
+                "query",
+                kind="source_diff",
+                member_id="main",
+                base_revision=base,
+                revision=edit["revision"],
+            )
+            resource("evict")
+            mark("cold_diff")
+            cold_diff = c.call(
+                "query",
+                kind="source_diff",
+                member_id="main",
+                base_revision=base,
+                revision=edit["revision"],
+            )
+            assert warm_diff == cold_diff
+            assert cold_diff["affected_routines"] == [0]
+            assert [(row["before"], row["after"]) for row in cold_diff["operands"]] == [
+                ("Pair_second", "Pair_probe_second")
+            ]
+            assert (
+                cold_diff["semantic_analysis_runs"]
+                == cold_diff["full_render_runs"]
+                == 0
+            )
             mark("inverse")
             c.call(
                 "rollback",
@@ -245,6 +305,16 @@ def test_revision_owned_resources_through_normal_entry(tmp_path, unrelated_owner
                     if s.get("stage") == "export" and s["iteration"] >= 4
                 ]
                 assert len(steady) == 20 and all(type(value) is int for value in steady)
+                descriptors = [
+                    s["open_fds"]
+                    for s in sustained
+                    if s.get("stage") == "export" and s["iteration"] >= 4
+                ]
+                assert all(type(value) is int for value in descriptors)
+                assert max(descriptors) - min(descriptors) <= 3, (
+                    "operation guards leak descriptors",
+                    descriptors,
+                )
                 assert max(steady) - min(steady) <= 4 * 1024 * 1024, (
                     "completed exports retain growing live allocation",
                     steady,
@@ -268,6 +338,8 @@ def test_revision_owned_resources_through_normal_entry(tmp_path, unrelated_owner
                 "repeat_export",
                 "changed_export",
                 "annotation",
+                "warm_diff",
+                "cold_diff",
             )
         }
         failures = reuse_violations(work["__coverage__"], phases, image_size=image_size)

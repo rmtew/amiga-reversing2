@@ -19,13 +19,32 @@ def _put(root, value):
 
 
 def _read(root, row):
+    if set(row) == {"sha256"}:
+        digest = row["sha256"]
+        if (
+            not isinstance(digest, str)
+            or len(digest) != 64
+            or any(c not in "0123456789abcdef" for c in digest)
+        ):
+            raise ValueError("invalid indexed input identity")
+        raw = resources.read(
+            root / "objects" / (digest + ".json"), sha256=digest, category="input-index"
+        )
+        return resources.parsed(raw, identity=digest)
     return _load(root, row, category="input-index")
+
+
+def _reference(root, value):
+    # Content identity binds both content and length. Avoid redundant variable
+    # size fields in the hot routing root; cold sections authenticate on use.
+    return {"sha256": _put(root, value)["sha256"]}
 
 
 from amiga_reversing.tools import definition_resources as resources
 from amiga_reversing.tools.definition_project_index import OwnerIndex
 
-SCHEMA = "restore-indexed-inputs-v1"
+LEGACY_SCHEMA = "restore-indexed-inputs-v1"
+SCHEMA = "restore-indexed-inputs-v2"
 
 
 class MemberBindings(Mapping):
@@ -54,6 +73,20 @@ class MemberRows(Sequence):
         if isinstance(index, slice):
             return [self.members[name] for name in order[index]]
         return self.members[order[index]]
+
+
+class MediaRows(Sequence):
+    def __init__(self, root, reference):
+        self.root, self.reference = root, reference
+
+    def __len__(self):
+        return len(_read(self.root, self.reference))
+
+    def __getitem__(self, index):
+        rows = _read(self.root, self.reference)
+        if isinstance(index, slice):
+            return [row["summary"] for row in rows[index]]
+        return rows[index]["summary"]
 
 
 class IndexedInputPlan(DiskSet):
@@ -96,14 +129,19 @@ class IndexedInputPlan(DiskSet):
                     if k not in ("members", "media", "relationships")
                 },
                 "members": members.descriptor,
-                "member_order": _put(root, [m["id"] for m in manifest["members"]]),
+                "member_order": _reference(
+                    root, [m["id"] for m in manifest["members"]]
+                ),
                 "links": links.descriptor,
-                "relationships": _put(root, manifest["relationships"]),
-                "media": media,
-                "recipes": {
-                    name: _put(root, recipe)
-                    for name, recipe in record["recipes"].items()
-                },
+                "relationships": _reference(root, manifest["relationships"]),
+                "media": _reference(root, media),
+                "recipes": _reference(
+                    root,
+                    {
+                        name: _reference(root, recipe)
+                        for name, recipe in record["recipes"].items()
+                    },
+                ),
             },
         )
 
@@ -111,7 +149,11 @@ class IndexedInputPlan(DiskSet):
         self.store_root = Path(store_root)
         self.root = Path(directory)
         self.project_root = Path(project_root)
+        if record.get("schema") not in (SCHEMA, LEGACY_SCHEMA):
+            raise ValueError("incompatible indexed input schema")
+        record = resources.freeze(record)
         self.record = record
+        self.authentication_identity = dc.sha(dc.canonical(record))
         self.package = None
         self.current_input_definitions = record
         self._bindings = MemberBindings(self.store_root, record["members"])
@@ -121,7 +163,11 @@ class IndexedInputPlan(DiskSet):
             "members": MemberRows(
                 self._bindings, record["member_order"], self.store_root
             ),
-            "media": [dict(m["summary"]) for m in record["media"]],
+            "media": (
+                MediaRows(self.store_root, record["media"])
+                if record["schema"] == SCHEMA
+                else [dict(m["summary"]) for m in record["media"]]
+            ),
         }
 
     @property
@@ -168,7 +214,12 @@ class IndexedInputPlan(DiskSet):
                 for name in _read(self.store_root, self.record["member_order"])
             ],
             "media": [
-                _read(self.store_root, m["record"]) for m in self.record["media"]
+                _read(self.store_root, m["record"])
+                for m in (
+                    _read(self.store_root, self.record["media"])
+                    if self.record["schema"] == SCHEMA
+                    else self.record["media"]
+                )
             ],
             "relationships": _read(self.store_root, self.record["relationships"]),
         }
@@ -179,7 +230,11 @@ class IndexedInputPlan(DiskSet):
                 "manifest": manifest,
                 "recipes": {
                     name: _read(self.store_root, row)
-                    for name, row in self.record["recipes"].items()
+                    for name, row in (
+                        _read(self.store_root, self.record["recipes"])
+                        if self.record["schema"] == SCHEMA
+                        else self.record["recipes"]
+                    ).items()
                 },
             }
         )

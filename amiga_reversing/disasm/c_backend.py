@@ -74,13 +74,19 @@ class NativeBackendStale(RuntimeError):
     """A cached native implementation requires an owning-process restart."""
 
 
-def _validate_loaded_native_identity(dll):
+def _validate_native_binding(dll):
     path,identity,project_root,name=dll._amiga_loaded_identity
     current_root=Path(os.environ.get('AMIGA_C_BACKEND_DLL_ROOT',project_root)).resolve()
-    if ((current_root/'src/build'/name).resolve()!=Path(path) or
-            hashlib.sha256(Path(path).read_bytes()).hexdigest()!=identity):
-        raise NativeBackendStale('Native backend changed; restart the owning process')
+    if (current_root/'src/build'/name).resolve()!=Path(path):
+        raise NativeBackendStale('Native backend binding changed')
     return {'path':path,'sha256':identity}
+
+
+def _validate_loaded_native_identity(dll):
+    identity = _validate_native_binding(dll)
+    if hashlib.sha256(Path(identity['path']).read_bytes()).hexdigest()!=identity['sha256']:
+        raise NativeBackendStale('Native backend changed; restart the owning process')
+    return identity
 
 
 def _require_loaded_native_identity(dll):
@@ -92,7 +98,7 @@ def _require_loaded_native_identity(dll):
         root=Path(os.environ.get('AMIGA_C_BACKEND_DLL_ROOT',project_root)).resolve()
         if (root/'src/build'/name).resolve()!=Path(path):
             raise NativeBackendStale('Native backend binding changed')
-        return frame.tool(dll,_validate_loaded_native_identity)
+        return frame.tool(dll,_validate_loaded_native_identity,binding=_validate_native_binding,failure=NativeBackendStale)
     return _validate_loaded_native_identity(dll)
 
 

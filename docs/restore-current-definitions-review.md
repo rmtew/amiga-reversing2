@@ -648,8 +648,8 @@ to a different backend or revision. No extra real-media admission,
 F.O.F.T. pilot, target publication, merge or default change.
 
 
-The publication guard is unchanged. Read-only inspection identifies a bounded
-next proof: factor the common authenticated-file binding already used by
+At the `bb5460d0` ownership checkpoint the publication guard was unchanged.
+The following index/guard slice takes up its bounded next proof: factor the common authenticated-file binding already used by
 `authenticated_media.MediaProof`, authenticate bytes only after establishing
 continuous invalidation, bind the result to the owned sealed native image and
 current tool/root revision, and validate that capability at publication. Lost,
@@ -657,6 +657,110 @@ overflowed or unavailable watches must fail closed or use full portable
 re-authentication. A pre-lock hash alone, timestamp guard or watch alone is not
 equivalent. Before using this for tools, prove same-size mutation/replacement
 between hash and save, changed bindings, restart, ordinary unchanged save and
-positive final-guard instrumentation through the normal route. It is not yet
-implemented; the complete native-image read remains under the lock. Preserve
+positive final-guard instrumentation through the normal route. At that checkpoint it was not yet
+implemented; the complete native-image read remained under the lock. Preserve
 all object/media counters and the scoped-diff total index-work failure.
+
+### Fixed key-path definitions and publication boundary
+
+The scoped-diff failure is now addressed in the shared definition/input store,
+not by excluding metadata from work counters. The old index authenticated a
+variable-size leaf bucket containing unrelated owners. `OwnerIndex` now stores a
+prefix-free UTF-8 binary key path: every byte has a 1 introducer, followed by its
+eight bits, and a 0 terminates the key. Each branch stores exactly two child
+content IDs, and a leaf stores the full key and ordinary JSON value. No digest
+truncation/collision assumption, padded counter floor, side database or alternate
+source interpreter is introduced. Lookup/update work depends on that key's byte
+length; immutable updates copy only its path. Inventory uses one mutable prefix
+and enter/leave events, avoiding quadratic prefix copying. Tiny index nodes are
+decoded once per operation into tuples rather than polluting the source-page LRU.
+
+Variable cold input sections (media records, member order and recipes) are reached
+through content IDs and authenticate on use. A hash binds content **and length**;
+redundant varying child-size fields no longer enlarge the hot input root. Root
+bindings still validate their declared sizes. The input-plan and authenticated-
+media keys now include the exact input-definition identity: a self-declared old
+semantic revision cannot make changed definitions reuse an old plan or proof.
+A changed order with a falsely retained revision is rejected by the real path.
+
+New projects use project schema v3 / indexed-input schema v2. V1/v2 checkpoints
+remain readable only through their compatibility codecs and migrate explicitly,
+without journal replay, original control discovery or rewritten owner definitions.
+`migrate_project` replaces `migrate_flat`; the bucketed index writer is removed.
+`definition_legacy_index` is a read-only migration dependency, not another authoring
+path. Remove it only after the agreed saved-project migration/retirement gate.
+Normal CLI migration tests preserve every owner revision and the exact original
+input contract, reject a stale base, and restore the same deterministic v3 root.
+
+The existing unchanged live-session assertion passes. In the focused paired
+fixture the total disk diff object-hash work changed from 12,330 / 16,480 bytes
+(0/8 unrelated owners) to 43,590 / 43,590 bytes, with 17,239 parse bytes in both.
+This increases base work while eliminating unrelated growth. An additional
+normal-route nominal-field-plus-comment witness measures 0/8/32 owners: warm and
+cold-after-eviction hash work is exactly 40,556 bytes in each case; parse work is
+17,239 warm and 20,278 cold. The actual dependent operand, affected routine,
+comment, references, inverse and fresh readback are checked. Independent edits
+still compose without discarded/retried work and true overlap still refuses.
+No full render, full snapshot materialization or analysis is used for the diff.
+
+The representation has a measured cost: compared with the retained same-input
+32-owner sample, initial admission rose from about 0.95 s to 2.95 s, cold reopen
+from 0.22 s to 0.43 s, and export from 0.64 s to 0.83 s. Durable save was 0.38 s.
+These are observed single samples, not statistical speedups. Retain the design
+provisionally for its bounded work and exactness; full latency gates remain real.
+The extra small immutable files are an explicit allocation/I/O tradeoff, not a
+claim that all layout/cache-locality work is complete. Packing is future work
+only if it preserves the same portable definitions, sparse authentication and
+measured total work without introducing another authority.
+
+#### What the final publication check promises
+
+The project writer serializes **definition HEAD** changes. It does not serialize
+uncoordinated external writes to decoder files. A deterministic normal-route
+baseline at 7e1c494c confirms the check-to-HEAD race: changing the decoder file
+before the final check refuses and leaves HEAD unchanged; changing it after the
+check, at the actual HEAD `os.replace`, can commit. The saved header still names
+the admitted sealed image, and the next normal read refuses the changed path.
+The old complete digest therefore never guaranteed atomic source-path currency
+at HEAD replacement. That stronger guarantee would require a coordinated tool
+publisher/immutable installation contract; it is not silently claimed here.
+
+The new shared `FileChangeGuard` factors the existing media invalidation mechanism.
+For a tool, it is installed **before** complete byte authentication, binds that
+identity to the process-owned sealed executable and exact root/path binding, and
+remains alive through the operation. Every operation, including first use in a
+fresh process, authenticates bytes. The final guard revalidates root binding and
+continuous invalidation. It is not a watch/pre-lock digest alone. Unavailable,
+unqualified filesystem or unsupported ABI uses full authentication. Lost/closed/
+overflowed/dirty tool guards perform complete authentication at the final boundary;
+a watch event is not itself content identity. An identical replacement is accepted
+only after that full check, preserving the prior content-boundary semantics.
+Changed bytes or changed root bindings refuse before HEAD publication. Guards
+close with their operation; pool eviction cannot invalidate a retained reader.
+
+This optimization is qualified only for the selected Linux LP64 local-filesystem
+capabilities (ext-family, tmpfs and overlay); other filesystems/ABIs use the full
+path. Linux statfs layout and filesystem constants are taken from the host's
+`bits/statfs.h` / `linux/magic.h`, not inferred from timestamps. Event draining is
+bounded; an exhausted/lost proof requires reauthentication. Media retains its
+existing stricter dirty-proof refusal and full canonical portable recovery.
+The final check remains a finite boundary: a later external write may race with
+HEAD exactly as before, but never relabels the result with another image digest.
+
+Twelve deterministic CLI/HTTP guard controls prove both sides of that boundary,
+fresh saved-project reopen, unavailable watches, identical replacement, persistent
+same-size mutation, lost/overflowed watches and changed root binding. Clean guarded
+save has a **positive** final binding-check sample and zero native-image bytes
+under lock. The matching portable/invalidation controls read all 13,703,440 image
+bytes under that same lock; changed content refuses. Both modes preserve actual
+saved comment diffs, source digest provenance and next-read refusal after a late
+change. No observer absence is treated as successful validation. Exact source,
+concurrent saves and frozen rebuild remain separate gates.
+
+| Finding / retirement item | Current disposition and closure proof |
+|---|---|
+| Variable unrelated-owner diff work | Focused gate passes on key paths, warm/cold and 0/8/32 owners; full candidate qualification pending. Total hash/parse counters remain enabled, with the increased base work disclosed. |
+| Tool image read under every semantic writer lock | Removed only on supported unchanged guarded bindings; portable/lost/dirty proof does full final authentication. Final-check race and pinned-image semantics are explicit and tested. Full candidate qualification pending. |
+| Bucketed index authoring, `migrate_flat` | Removed after current writers switched; one read-only legacy codec and explicit migration remain until saved-project retirement is approved. |
+| Native source-program charge omits some policy capacity | Still open. The one-typed-owner plateau and untyped 8/32-owner fixtures do not prove the nominal 32 MiB pool bound. Requested next allocation witness: 1 versus 5/8 simultaneously idle typed owners, actual owned native bytes against charge/eviction, held-reader and exact-byte controls. This is a conditional lead, not a measured regression; no extra allocation run was made during this index/guard slice. |
+| Native copied-range source defect / five retained operations | Unchanged, unproved and still gates. No pilot, old-path cutover, default/main or target publication while red. |

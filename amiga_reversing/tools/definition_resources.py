@@ -176,6 +176,73 @@ POOL = ResourcePool()
 _FRAME = contextvars.ContextVar("restore_resource_frame", default=None)
 
 
+def _make_tool_guard(dll):
+    from amiga_reversing.disasm.authenticated_files import FileChangeGuard
+
+    return FileChangeGuard({"tool": dll._amiga_loaded_identity[0]})
+
+
+class ToolBinding:
+    """Owned image identity plus source-path validation at explicit boundaries.
+
+    The final check and HEAD replacement are not a transaction with external
+    tool-file writers. Execution/result provenance remains the sealed image's
+    digest; a later path change never relabels that result as another decoder.
+    """
+
+    def __init__(self, dll, validate, binding, failure):
+        from amiga_reversing.disasm.authenticated_files import WatchUnavailable
+
+        self.dll, self.validate, self.binding, self.failure = (
+            dll,
+            validate,
+            binding,
+            failure,
+        )
+        self.guard = None
+        if binding is not None and getattr(dll, "_amiga_immutable_image", False):
+            try:
+                self.guard = _make_tool_guard(dll)
+            except WatchUnavailable:
+                pass  # Portable complete validation is retained at publication.
+            except (OSError, ValueError) as error:
+                raise failure(
+                    "Native backend changed or binding unavailable"
+                ) from error
+        try:
+            # Establish the digest after installing invalidation, never from
+            # stat/watch events alone. This runs cold and on every operation.
+            self.identity = validate(dll)
+            if self.guard is not None:
+                self._guard_check()
+        except BaseException:
+            self.close()
+            raise
+
+    def _guard_check(self):
+        try:
+            self.guard.check()
+        except OSError, ValueError:
+            # Invalidations are not content identity. Preserve the prior
+            # content-boundary semantics (including an identical replacement)
+            # by performing complete authentication when continuity is lost.
+            # A dirty/lost guard never grants a fast success.
+            self.guard.close()
+            self.guard = None
+            return self.validate(self.dll)
+
+    def check(self):
+        if self.guard is None:
+            return self.validate(self.dll)
+        self.binding(self.dll)
+        self._guard_check()
+        return self.identity
+
+    def close(self):
+        if self.guard is not None:
+            self.guard.close()
+
+
 class OperationFrame:
     def __init__(self):
         self.files = {}
@@ -207,14 +274,18 @@ class OperationFrame:
             raise ValueError("consumed input bytes do not match identity")
         return raw
 
-    def tool(self, dll, validate):
+    def tool(self, dll, validate, *, binding=None, failure=ValueError):
         key = dll._amiga_loaded_identity
-        if not getattr(dll, "_amiga_immutable_image", False):
-            return validate(dll)
         if key not in self.tools:
-            self.tools[key] = (dll, validate, validate(dll))
+            self.tools[key] = ToolBinding(dll, validate, binding, failure)
             self.generation += 1
-        return self.tools[key][2]
+        if not getattr(dll, "_amiga_immutable_image", False):
+            return validate(dll)  # Mutable loaders never gain an identity shortcut.
+        return self.tools[key].identity
+
+    def close(self):
+        for tool in self.tools.values():
+            tool.close()
 
     def check(self):
         if self.checking:
@@ -227,8 +298,8 @@ class OperationFrame:
                     != expected
                 ):
                     raise ValueError("consumed input changed during operation")
-            for dll, validate, _ in tuple(self.tools.values()):
-                validate(dll)
+            for tool in tuple(self.tools.values()):
+                tool.check()
         finally:
             self.checking = False
 
@@ -288,6 +359,7 @@ def operation():
         if frame.published_generation != frame.generation:
             frame.check()
     finally:
+        frame.close()
         _FRAME.reset(token)
 
 

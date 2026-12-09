@@ -211,3 +211,156 @@ def test_flat_project_migration_through_normal_entry_is_one_time_and_exact(tmp_p
     assert reopened.revision == admitted.revision, 'deterministic root migration changed definitions'
     with pytest.raises(ValueError, match='already has indexed'):
         current_disk.execute(target, target.name, {**request, 'expected_revision': reopened.revision}, project_root=project)
+
+
+def test_bucketed_project_migrates_through_cli_without_replay(tmp_path):
+    """One-time v2 -> v3 migration, with real old input/owner index layouts."""
+    import shutil
+    import tempfile
+    from amiga_reversing.tools import definition_checkpoint as dc
+    from amiga_reversing.tools.definition_components import _put, _publish
+    from amiga_reversing.tools.definition_projects import PREVIOUS_SCHEMA, SCHEMA
+    from tests.restore_workflow.fixture import ROOT, real_server, watch_ordinary_work
+    from tests.restore_workflow.run import Session
+    from tests.restore_workflow.cases import OperationRefusal
+
+    directory = Path(
+        tempfile.mkdtemp(prefix="restore_index_migrate_", dir=ROOT / "targets")
+    )
+    directory.rmdir()
+    try:
+        _, target, paths, _ = fixture(
+            tmp_path, project_root=ROOT, target_name=directory.name
+        )
+        with real_server() as origin:
+            session = Session(origin, {"root": target, "target": target.name})
+            initial = session.call(
+                "state", migrate_current_definitions=True, media_paths=paths
+            )
+            admitted = ProjectDefinitions.open(
+                target / ".restore-current", target, ROOT
+            )
+            flat = admitted.plan.input_definitions()
+            owners = dict(admitted.manifest["owners"])
+
+            def bucket(items):
+                assert len(items) <= 16
+                return _put(
+                    admitted.store.root,
+                    {"leaf": sorted(items.items())},
+                    category="index",
+                )
+
+            manifest = flat["manifest"]
+            old_inputs = {
+                "schema": "restore-indexed-inputs-v1",
+                "revision": flat["revision"],
+                "record_schema": flat["schema"],
+                "extras": {
+                    k: v
+                    for k, v in flat.items()
+                    if k not in ("schema", "manifest", "recipes", "revision")
+                },
+                "header": {
+                    k: v
+                    for k, v in manifest.items()
+                    if k not in ("members", "media", "relationships")
+                },
+                "members": bucket(
+                    {m["id"]: _put(admitted.store.root, m) for m in manifest["members"]}
+                ),
+                "member_order": _put(
+                    admitted.store.root, [m["id"] for m in manifest["members"]]
+                ),
+                "links": bucket(
+                    {
+                        r["member"]: r
+                        for r in manifest["relationships"]
+                        if r["kind"] == "embedded"
+                    }
+                ),
+                "relationships": _put(admitted.store.root, manifest["relationships"]),
+                "media": [
+                    {
+                        "summary": {k: v for k, v in m.items() if k != "outputs"},
+                        "record": _put(admitted.store.root, m),
+                    }
+                    for m in manifest["media"]
+                ],
+                "recipes": {
+                    k: _put(admitted.store.root, v) for k, v in flat["recipes"].items()
+                },
+            }
+            legacy = dc.seal(
+                {
+                    "schema": PREVIOUS_SCHEMA,
+                    "inputs": _put(admitted.store.root, old_inputs),
+                    "owners": bucket(owners),
+                }
+            )
+            with admitted.store._lock(exclusive=True):
+                _publish(admitted.store, legacy)
+            old = ProjectDefinitions.open(admitted.store.root, target, ROOT)
+            assert (
+                old.plan.authentication_identity
+                != admitted.plan.authentication_identity
+            )
+            assert old.plan.input_definitions() == flat
+            with pytest.raises(OperationRefusal, match="stale project migration"):
+                session.call(
+                    "state",
+                    migrate_current_definitions=True,
+                    expected_revision="f" * 64,
+                    media_paths=paths,
+                )
+            assert admitted.store.resolve_head() == legacy["revision"]
+            with watch_ordinary_work() as work:
+                migrated = session.call(
+                    "state",
+                    migrate_current_definitions=True,
+                    expected_revision=legacy["revision"],
+                    media_paths=paths,
+                )
+            assert not any(work.values())
+            assert migrated["admission"]["semantic_analysis_runs"] == 0
+            assert migrated["admission"]["one_time_history_read"] is False
+            reopened = ProjectDefinitions.open(admitted.store.root, target, ROOT)
+            assert reopened.record["schema"] == SCHEMA
+            assert dict(reopened.manifest["owners"]) == owners
+            assert reopened.plan.input_definitions() == flat
+            assert reopened.revision == initial["revision"]
+            linked = next(
+                k for k, v in migrated["linked_views"].items() if v["owner"] == "main"
+            )
+            observed = session.call("inspect", member_id=linked, source_offset=0)
+            assert observed["canonical_owner"] == "main"
+    finally:
+        shutil.rmtree(directory, ignore_errors=True)
+
+
+def test_changed_input_descriptor_cannot_reuse_a_self_declared_revision(tmp_path):
+    from amiga_reversing.tools import definition_checkpoint as dc
+    from amiga_reversing.tools.definition_components import _put, _publish
+    from amiga_reversing.tools.definition_input_index import _read, _reference
+
+    project, target, paths, _ = fixture(tmp_path)
+    current_disk.admit(target, {"media_paths": paths}, project_root=project)
+    accepted, _, _ = current_disk._open(target, {"media_paths": paths}, project)
+    # Same claimed semantic input ID and original bytes, different exact input
+    # definitions. Neither the plan nor media-proof cache may hide this change.
+    root = dict(accepted.manifest["inputs"])
+    order = list(_read(accepted.store.root, root["member_order"]))
+    root["member_order"] = _reference(accepted.store.root, list(reversed(order)))
+    bad = dc.seal({**accepted.record, "inputs": _put(accepted.store.root, root)})
+    with accepted.store._lock(exclusive=True):
+        _publish(accepted.store, bad)
+    try:
+        with pytest.raises(ValueError, match="reconstruction identity"):
+            current_disk._open(target, {"media_paths": paths}, project)
+    finally:
+        with accepted.store._lock(exclusive=True):
+            _publish(accepted.store, accepted.record)
+    assert (
+        current_disk._open(target, {"media_paths": paths}, project)[0].revision
+        == accepted.revision
+    )

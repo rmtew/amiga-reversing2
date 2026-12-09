@@ -4,19 +4,21 @@ There is one writer lock and HEAD. Owner objects/manifests are durable before
 that HEAD moves; links never acquire an owner or their own mutable revision.
 No original bytes, generated package, solver cache or edit history is stored.
 """
+
 import json
 from pathlib import Path
 
 from amiga_reversing.disasm.disk_set import DiskSet
 from amiga_reversing.tools import definition_checkpoint as dc
-from amiga_reversing.tools.definition_components import _publish, _read, _put
-from amiga_reversing.tools.definition_project_index import OwnerIndex
-from amiga_reversing.tools.definition_input_index import IndexedInputPlan
 from amiga_reversing.tools import definition_resources as resources
+from amiga_reversing.tools.definition_components import _publish, _read
+from amiga_reversing.tools.definition_input_index import IndexedInputPlan
+from amiga_reversing.tools.definition_project_index import OwnerIndex
 from amiga_reversing.tools.definition_revisions import RevisionStore
 
-LEGACY_SCHEMA = 'restore-current-project-review-v1'
-SCHEMA = 'restore-current-project-review-v2'
+LEGACY_SCHEMA = "restore-current-project-review-v1"
+PREVIOUS_SCHEMA = "restore-current-project-review-v2"
+SCHEMA = "restore-current-project-review-v3"
 _IMPLEMENTATION = dc.sha(Path(__file__).read_bytes())
 
 
@@ -25,153 +27,247 @@ class ProjectDefinitions:
         self.store = RevisionStore(root)
         self.directory, self.project_root = Path(directory), Path(project_root)
         self._validate(manifest)
-        self.record=manifest
-        if manifest['schema']==SCHEMA:
-            inputs=_read(self.store.root,manifest['inputs'],category='input-index')
-            owners=OwnerIndex(self.store.root,manifest['owners'])
+        self.record = manifest
+        if manifest["schema"] in (SCHEMA, PREVIOUS_SCHEMA):
+            inputs = _read(self.store.root, manifest["inputs"], category="input-index")
+            if manifest["schema"] == SCHEMA:
+                from amiga_reversing.tools.definition_project_index import FORMAT
+
+                if (
+                    manifest["owners"].get("format") != FORMAT
+                    or inputs.get("schema") != "restore-indexed-inputs-v2"
+                ):
+                    raise ValueError(
+                        "current project requires key-path indexes; explicit migration required"
+                    )
+            owners = OwnerIndex(self.store.root, manifest["owners"])
         else:
-            inputs,owners=manifest['inputs'],manifest['owners']
-        self.manifest={**manifest,'inputs':inputs,'owners':owners}
+            inputs, owners = manifest["inputs"], manifest["owners"]
+        self.manifest = {**manifest, "inputs": inputs, "owners": owners}
+
         def plan():
-            if inputs.get('schema')=='restore-indexed-inputs-v1':
-                return IndexedInputPlan(self.store.root,directory,project_root,inputs),resources.retained_size(inputs),None
-            value=DiskSet.from_input_definitions(directory,inputs,project_root=project_root)
+            if inputs.get("schema") in (
+                "restore-indexed-inputs-v1",
+                "restore-indexed-inputs-v2",
+            ):
+                return (
+                    IndexedInputPlan(self.store.root, directory, project_root, inputs),
+                    resources.retained_size(inputs),
+                    None,
+                )
+            value = DiskSet.from_input_definitions(
+                directory, inputs, project_root=project_root
+            )
             from types import MappingProxyType
-            record=resources.freeze(value.current_input_definitions)
-            value.current_input_definitions=record;value.manifest=record['manifest']
-            value._member_index=MappingProxyType({m['id']:m for m in value.manifest['members']})
-            value._restore_input_capability=(value.current_input_definitions,value.manifest,value._member_index)
-            return value,resources.retained_size(record),None
-        frame=resources.current()
-        key=('input-plan',str(self.directory.absolute()),str(self.project_root.absolute()),inputs['revision'])
+
+            record = resources.freeze(value.current_input_definitions)
+            value.current_input_definitions = record
+            value.manifest = record["manifest"]
+            value._member_index = MappingProxyType(
+                {m["id"]: m for m in value.manifest["members"]}
+            )
+            value._restore_input_capability = (
+                value.current_input_definitions,
+                value.manifest,
+                value._member_index,
+            )
+            return value, resources.retained_size(record), None
+
+        frame = resources.current()
+        key = (
+            "input-plan",
+            str(self.directory.absolute()),
+            str(self.project_root.absolute()),
+            inputs["revision"],
+            manifest["inputs"].get("sha256")
+            if manifest["schema"] in (SCHEMA, PREVIOUS_SCHEMA)
+            else inputs["revision"],
+        )
         if frame:
             # The immutable Python plan remains alive through this facade's
             # strong reference; it has no invalidating native destructor.
-            with resources.POOL.lease(key,plan) as value:self.plan=value
-        else:self.plan=plan()[0]
+            with resources.POOL.lease(key, plan) as value:
+                self.plan = value
+        else:
+            self.plan = plan()[0]
 
     def _validate(self, manifest):
         if dc.sha(Path(__file__).read_bytes()) != _IMPLEMENTATION:
-            raise ValueError('project store implementation changed; restart owner')
-        if (not isinstance(manifest,dict) or set(manifest) != {'schema','inputs','owners','revision'}
-                or manifest['schema'] not in (SCHEMA,LEGACY_SCHEMA) or manifest != dc.seal(manifest)):
-            raise ValueError('invalid current project revision')
-        if manifest['schema']==SCHEMA:
-            for field in ('inputs','owners'):
-                if not isinstance(manifest[field],dict) or not {'sha256','size'}<=manifest[field].keys():
-                    raise ValueError('invalid indexed project binding')
+            raise ValueError("project store implementation changed; restart owner")
+        if (
+            not isinstance(manifest, dict)
+            or set(manifest) != {"schema", "inputs", "owners", "revision"}
+            or manifest["schema"] not in (SCHEMA, PREVIOUS_SCHEMA, LEGACY_SCHEMA)
+            or manifest != dc.seal(manifest)
+        ):
+            raise ValueError("invalid current project revision")
+        if manifest["schema"] in (SCHEMA, PREVIOUS_SCHEMA):
+            for field in ("inputs", "owners"):
+                if (
+                    not isinstance(manifest[field], dict)
+                    or not {"sha256", "size"} <= manifest[field].keys()
+                ):
+                    raise ValueError("invalid indexed project binding")
         else:
-            plan=DiskSet.from_input_definitions(self.directory,manifest['inputs'],project_root=self.project_root)
-            if set(manifest['owners'])!={k for k,v in plan.members.items() if v['source'] is not None}:
-                raise ValueError('incomplete canonical current project owners')
+            plan = DiskSet.from_input_definitions(
+                self.directory, manifest["inputs"], project_root=self.project_root
+            )
+            if set(manifest["owners"]) != {
+                k for k, v in plan.members.items() if v["source"] is not None
+            }:
+                raise ValueError("incomplete canonical current project owners")
 
     @staticmethod
-    def indexed(store,inputs,owners):
-        return dc.seal({'schema':SCHEMA,'inputs':IndexedInputPlan.encode(store.root,inputs),
-                        'owners':OwnerIndex.create(store.root,owners).descriptor})
+    def indexed(store, inputs, owners):
+        return dc.seal(
+            {
+                "schema": SCHEMA,
+                "inputs": IndexedInputPlan.encode(store.root, inputs),
+                "owners": OwnerIndex.create(store.root, owners).descriptor,
+            }
+        )
 
     @classmethod
     def open(cls, root, directory, project_root, *, revision=None):
         store = RevisionStore(root)
         revision = revision or store.resolve_head()
         if revision is None:
-            raise ValueError('current project is not admitted')
-        manifest = json.loads(resources.read(store.path(revision),category="project-root"))
-        if manifest.get('revision') != revision:
-            raise ValueError('project revision filename differs')
-        return cls(root,directory,project_root,manifest)
+            raise ValueError("current project is not admitted")
+        manifest = json.loads(
+            resources.read(store.path(revision), category="project-root")
+        )
+        if manifest.get("revision") != revision:
+            raise ValueError("project revision filename differs")
+        return cls(root, directory, project_root, manifest)
 
     @property
     def revision(self):
-        return self.manifest['revision']
+        return self.manifest["revision"]
 
     def fresh(self):
-        value = json.loads(resources.read(self.store.path(self.revision),category="project-root"))
+        value = json.loads(
+            resources.read(self.store.path(self.revision), category="project-root")
+        )
         self._validate(value)
         if value != self.record:
-            raise ValueError('immutable project revision changed')
-        for revision in self.manifest['owners'].values():
+            raise ValueError("immutable project revision changed")
+        for revision in self.manifest["owners"].values():
             self.store.path(revision)
 
     def current_head(self):
         revision = self.store._head_unlocked()
-        value = json.loads(resources.read(self.store.path(revision),category="project-root"))
+        value = json.loads(
+            resources.read(self.store.path(revision), category="project-root")
+        )
         self._validate(value)
-        if value['inputs'] != self.record['inputs']:
-            raise ValueError('current project input ownership changed')
-        return {**value,'inputs':self.manifest['inputs'],
-                'owners':OwnerIndex(self.store.root,value['owners']) if value['schema']==SCHEMA else value['owners']}
+        if value["inputs"] != self.record["inputs"]:
+            raise ValueError("current project input ownership changed")
+        return {
+            **value,
+            "inputs": self.manifest["inputs"],
+            "owners": OwnerIndex(self.store.root, value["owners"])
+            if value["schema"] in (SCHEMA, PREVIOUS_SCHEMA)
+            else value["owners"],
+        }
 
     def owner_store(self, owner):
-        if owner not in self.manifest['owners']:
-            raise ValueError('not a canonical project owner')
+        if owner not in self.manifest["owners"]:
+            raise ValueError("not a canonical project owner")
         return ProjectOwnerStore(self, owner)
 
     def open_owner(self, owner, original):
         store = self.owner_store(owner)
-        current = store.open_current(original,revision=self.manifest['owners'][owner])
+        current = store.open_current(original, revision=self.manifest["owners"][owner])
         member = self.plan.members[owner]
-        header = current.manifest['header']
-        context = member['context']
-        if (header.get('disk_owner_binding') != {'input_revision':self.manifest['inputs']['revision'],'owner':owner}
-                or header['member'] != owner or header['input'] != {'size':member['size'],'sha256':member['sha256']}
-                or header['context']['load_address'] != context['load_address']
-                or header['context']['entry_address'] != context['entrypoint']):
-            raise ValueError('current canonical owner binding differs')
+        header = current.manifest["header"]
+        context = member["context"]
+        if (
+            header.get("disk_owner_binding")
+            != {"input_revision": self.manifest["inputs"]["revision"], "owner": owner}
+            or header["member"] != owner
+            or header["input"] != {"size": member["size"], "sha256": member["sha256"]}
+            or header["context"]["load_address"] != context["load_address"]
+            or header["context"]["entry_address"] != context["entrypoint"]
+        ):
+            raise ValueError("current canonical owner binding differs")
         return current
 
 
 class ProjectOwnerStore(RevisionStore):
     """Same owner writer/components, with its HEAD published by the project."""
+
     def __init__(self, project, owner):
         super().__init__(project.store.root)
         self.project, self.owner = project, owner
-        self.job_identity = str(self.root.resolve())+":"+owner
+        self.job_identity = str(self.root.resolve()) + ":" + owner
 
     def _head_unlocked(self):
-        return self.project.current_head()['owners'][self.owner]
+        return self.project.current_head()["owners"][self.owner]
 
     def _publish_component_head(self, manifest, *, fault=None):
-        revision=self.project.store._head_unlocked()
-        parent=json.loads(resources.read(self.project.store.path(revision),category="project-root"))
+        revision = self.project.store._head_unlocked()
+        parent = json.loads(
+            resources.read(self.project.store.path(revision), category="project-root")
+        )
         self.project._validate(parent)
-        if parent['inputs']!=self.project.record['inputs']:
-            raise ValueError('current project input ownership changed')
-        if parent['schema']!=SCHEMA:
-            raise ValueError('legacy flat project requires explicit indexed migration before editing')
-        validate_inputs=getattr(self.project,'validate_inputs',None)
+        if parent["inputs"] != self.project.record["inputs"]:
+            raise ValueError("current project input ownership changed")
+        if parent["schema"] != SCHEMA:
+            raise ValueError(
+                "legacy flat project requires explicit indexed migration before editing"
+            )
+        validate_inputs = getattr(self.project, "validate_inputs", None)
         if validate_inputs is None:
-            raise ValueError('canonical project writer needs freshly authenticated original media')
+            raise ValueError(
+                "canonical project writer needs freshly authenticated original media"
+            )
         validate_inputs()
-        owners=OwnerIndex(self.root,parent['owners']).with_value(self.owner,manifest['revision'])
-        value=dc.seal({**parent,'owners':owners.descriptor})
-        _publish(self.project.store,value,fault=fault)
-        self.published_project_revision=value['revision']
-
+        owners = OwnerIndex(self.root, parent["owners"]).with_value(
+            self.owner, manifest["revision"]
+        )
+        value = dc.seal({**parent, "owners": owners.descriptor})
+        _publish(self.project.store, value, fault=fault)
+        self.published_project_revision = value["revision"]
 
 
 class AdmissionOwnerStore(RevisionStore):
     """One-time migration staging; no HEAD is visible until all owners exist."""
+
     def _head_unlocked(self):
         return None
 
     def _publish_component_head(self, manifest, *, fault=None):
         # _publish has already persisted its immutable manifest and objects.
         if fault:
-            fault('owner_staged')
+            fault("owner_staged")
 
 
-def migrate_flat(project,*,expected_revision):
-    """Explicit one-time portable-root migration, with no history or analysis."""
-    if project.record['schema']!=LEGACY_SCHEMA:
-        raise ValueError('project already has indexed current definitions')
-    if expected_revision!=project.revision:
-        raise ValueError('stale project migration base')
-    candidate=ProjectDefinitions.indexed(project.store,project.manifest['inputs'],project.manifest['owners'])
+def migrate_project(project, *, expected_revision):
+    """Explicit one-time portable index migration, with no history or analysis."""
+    if project.record["schema"] not in (LEGACY_SCHEMA, PREVIOUS_SCHEMA):
+        raise ValueError("project already has indexed current definitions")
+    if expected_revision != project.revision:
+        raise ValueError("stale project migration base")
+    inputs = (
+        project.manifest["inputs"]
+        if project.record["schema"] == LEGACY_SCHEMA
+        else project.plan.input_definitions()
+    )
+    candidate = ProjectDefinitions.indexed(
+        project.store, inputs, dict(project.manifest["owners"])
+    )
     with project.store._lock(exclusive=True):
-        if project.store._head_unlocked()!=expected_revision:raise ValueError('stale project migration base')
-        validate=getattr(project,'validate_inputs',None)
-        if validate is None:raise ValueError('project migration needs authenticated originals')
-        validate();_publish(project.store,candidate)
-    return {'revision':candidate['revision'],'prior_revision':project.revision,
-            'migration':'flat_project_to_indexed_project','one_time_history_read':False,'semantic_analysis_runs':0}
+        if project.store._head_unlocked() != expected_revision:
+            raise ValueError("stale project migration base")
+        validate = getattr(project, "validate_inputs", None)
+        if validate is None:
+            raise ValueError("project migration needs authenticated originals")
+        validate()
+        _publish(project.store, candidate)
+    return {
+        "revision": candidate["revision"],
+        "prior_revision": project.revision,
+        "migration": "project_to_key_path_index",
+        "one_time_history_read": False,
+        "semantic_analysis_runs": 0,
+    }

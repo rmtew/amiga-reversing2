@@ -8,11 +8,8 @@ full recovery's hashes/input revision; events only accelerate invalidation.
 Stat checks supplement events; timestamps alone never admit reuse. Without
 watch support the canonical portable full-authentication path remains active. Dirty proofs refuse publication rather than rehash under its lock.
 """
+
 import atexit
-import ctypes
-import os
-import stat
-import struct
 import threading
 import weakref
 from collections import OrderedDict
@@ -22,28 +19,21 @@ from types import MappingProxyType
 from amiga_reversing.disasm.behaviour_validation import LoadedSource
 
 LOADED_SOURCE = LoadedSource(__file__)
-# Linux UAPI <sys/inotify.h>. No polling/timestamp-only fallback.
-_MODIFY, _ATTRIB, _CLOSE_WRITE = 0x2, 0x4, 0x8
-_MOVED_FROM, _MOVED_TO, _CREATE, _DELETE = 0x40, 0x80, 0x100, 0x200
-_DELETE_SELF, _MOVE_SELF = 0x400, 0x800
-_UNMOUNT, _OVERFLOW, _IGNORED = 0x2000, 0x4000, 0x8000
-_MASK = _MODIFY | _ATTRIB | _CLOSE_WRITE | _MOVED_FROM | _MOVED_TO | _CREATE | _DELETE | _DELETE_SELF | _MOVE_SELF
-_EVENT = struct.Struct('iIII')
-
-
-def _identity(path):
-    value = os.stat(path, follow_symlinks=False)
-    if not stat.S_ISREG(value.st_mode):
-        raise ValueError('private media must be a regular, non-symlink file')
-    return (value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns, value.st_ctime_ns, value.st_mode, value.st_nlink)
-
-
-class WatchUnavailable(ValueError):
-    pass
+from amiga_reversing.disasm.authenticated_files import (
+    _MODIFY as _MODIFY,
+)
+from amiga_reversing.disasm.authenticated_files import (
+    _OVERFLOW as _OVERFLOW,
+)
+from amiga_reversing.disasm.authenticated_files import (
+    FileChangeGuard,
+    WatchUnavailable,
+)
 
 
 class PortableProof:
     """Portable correctness path: authenticate originals on every reuse."""
+
     def __init__(self, plan, paths):
         self.plan, self.paths = plan, dict(paths)
         self.input_revision = plan.revision
@@ -54,50 +44,26 @@ class PortableProof:
         LOADED_SOURCE.require_current()
         values, _, _ = self.plan.recover(self.paths)
         if self.plan.revision != self.input_revision or values != self.values:
-            raise ValueError('private disk-set media identity changed')
+            raise ValueError("private disk-set media identity changed")
         return self.values
 
     def close(self):
         pass
 
 
-class MediaProof:
-    """One full recovery plus continuous invalidation, owned by one process."""
+class MediaProof(FileChangeGuard):
+    """Full canonical recovery plus continuous invalidation of owned bytes."""
+
     def __init__(self, plan, paths):
         LOADED_SOURCE.require_current()
-        if set(paths) != {m['id'] for m in plan.manifest['media']}:
-            raise ValueError('supply exactly the declared private media bindings')
-        self.paths = {k: Path(v).absolute() for k, v in paths.items()}
-        self.lock = threading.RLock()
-        self.invalid = False
-        self.fd = -1
-        self.file_watches = set()
-        self.directory_watches = {}
-        if any(path.resolve() != path for path in self.paths.values()):
-            raise WatchUnavailable('symlink/indirect bindings require canonical authentication')
+        if set(paths) != {m["id"] for m in plan.manifest["media"]}:
+            raise ValueError("supply exactly the declared private media bindings")
         self.input_revision = plan.revision
-        self.media_identities = tuple((m['id'],m['size'],m['sha256']) for m in plan.manifest['media'])
-        self.identities = {k: _identity(v) for k, v in self.paths.items()}
-        libc = ctypes.CDLL(None, use_errno=True)
+        self.media_identities = tuple(
+            (m["id"], m["size"], m["sha256"]) for m in plan.manifest["media"]
+        )
+        super().__init__(paths)
         try:
-            init = libc.inotify_init1
-            add = libc.inotify_add_watch
-        except AttributeError as exc:
-            raise WatchUnavailable('kernel input change-watch unavailable') from exc
-        init.argtypes, init.restype = [ctypes.c_int], ctypes.c_int
-        add.argtypes, add.restype = [ctypes.c_int, ctypes.c_char_p, ctypes.c_uint32], ctypes.c_int
-        self.fd = init(os.O_NONBLOCK | os.O_CLOEXEC)
-        if self.fd < 0:
-            raise WatchUnavailable('kernel input change-watch unavailable')
-        try:
-            for path in self.paths.values():
-                directory = add(self.fd, os.fsencode(path.parent), _MASK)
-                file = add(self.fd, os.fsencode(path), _MASK)
-                if min(directory, file) < 0:
-                    raise WatchUnavailable('kernel input change-watch unavailable')
-                self.file_watches.add(file)
-                self.directory_watches.setdefault(directory, set()).add(os.fsencode(path.name))
-            # Watch all original paths before recovery; races invalidate below.
             values, _, _ = plan.recover({k: str(v) for k, v in self.paths.items()})
             self.values = MappingProxyType(values)
             self.check()
@@ -105,60 +71,15 @@ class MediaProof:
             self.close()
             raise
 
-    def _events(self, data):
-        offset = 0
-        while offset < len(data):
-            if len(data)-offset < _EVENT.size:
-                self.invalid = True
-                break
-            watch, mask, _cookie, size = _EVENT.unpack_from(data, offset)
-            offset += _EVENT.size
-            if size > len(data)-offset:
-                self.invalid = True
-                break
-            name = data[offset:offset+size].split(b'\0', 1)[0]
-            offset += size
-            if (watch not in self.file_watches and watch not in self.directory_watches
-                    or mask & (_OVERFLOW | _UNMOUNT | _IGNORED | _DELETE_SELF | _MOVE_SELF)
-                    or watch in self.file_watches
-                    or name in self.directory_watches.get(watch, ())):
-                self.invalid = True
-
     def check(self):
         LOADED_SOURCE.require_current()
-        with self.lock:
-            if self.fd < 0:
-                raise ValueError('input authentication proof closed (watch lost); refresh before retry')
-            while not self.invalid:
-                try:
-                    data = os.read(self.fd, 65536)
-                except BlockingIOError:
-                    break
-                except OSError:
-                    self.invalid = True
-                    break
-                if not data:
-                    self.invalid = True
-                    break
-                self._events(data)
-            try:
-                if any(_identity(path) != self.identities[k] for k, path in self.paths.items()):
-                    self.invalid = True
-            except OSError:
-                self.invalid = True
-            if self.invalid:
-                raise ValueError('private disk-set media identity changed or watch lost; fresh authentication required')
-            return self.values
-
-    def __del__(self):
-        if getattr(self, 'fd', -1) >= 0:
-            self.close()
-
-    def close(self):
-        with self.lock:
-            if self.fd >= 0:
-                os.close(self.fd)
-                self.fd = -1
+        try:
+            super().check()
+        except (ValueError, OSError) as error:
+            raise ValueError(
+                "private disk-set media identity changed or watch lost; fresh authentication required"
+            ) from error
+        return self.values
 
 
 _guard = threading.RLock()
@@ -188,7 +109,12 @@ def _remember(key, proof):
 def recover(plan, paths):
     """Serialize one input set only; unrelated recoveries never share I/O locks."""
     LOADED_SOURCE.require_current()
-    key = (str(plan.root.resolve()), plan.revision, tuple(sorted((k, str(Path(v).absolute())) for k, v in paths.items())))
+    key = (
+        str(plan.root.resolve()),
+        plan.revision,
+        getattr(plan, "authentication_identity", plan.revision),
+        tuple(sorted((k, str(Path(v).absolute())) for k, v in paths.items())),
+    )
     with _guard:
         slot = _slots.get(key)
         if slot is None:

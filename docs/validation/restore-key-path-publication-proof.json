@@ -1,0 +1,326 @@
+{
+  "full_qualification": "Run once on coherent commit after these focused checks; earlier receipts certify no newer revision.",
+  "index": {
+    "baseline": {
+      "correctness": "fail",
+      "evidence": {
+        "completed_save_max_seconds": 0.3021121040073922,
+        "diff_max_seconds": 0.22116921900305897,
+        "failures": [
+          "disk scoped diff object_hash_bytes grows with unrelated state"
+        ],
+        "foreground_max_seconds": 0.1855868959974032,
+        "frozen_rebuild_count": 1,
+        "timing_limit": "A missing completion is not a zero-valued success; correctness remains red."
+      },
+      "framework": "7e1c494c22f0db93720000e2c14c6302aecac5f0",
+      "latency": "not_qualified",
+      "receipt_sha256": "93e245df7ff79d1d49d6658d9f4308e11a87e5bfc836dd4261b86384843c61b5",
+      "seconds": 24.438946783004212
+    },
+    "disk_scale": {
+      "correctness": "pass",
+      "evidence": {
+        "browse_max_seconds": 0.20705780199205037,
+        "cold_reopen_max_seconds": 0.5129377370030852,
+        "durable_max_seconds": 0.4405171469989,
+        "export_max_seconds": 0.8343692969938274,
+        "failed_work_requirements": [],
+        "foreground_max_seconds": 0.2093428749940358
+      },
+      "framework": "7e1c494c22f0db93720000e2c14c6302aecac5f0",
+      "latency": "pass",
+      "receipt_sha256": "7b6089c0fe1b9370356b81c700f1ce9c9a8fe30edac83fad67f352cdfe1854d7",
+      "seconds": 35.12014583499695
+    },
+    "focused": {
+      "correctness": "pass",
+      "evidence": {
+        "completed_save_max_seconds": 0.4364904019894311,
+        "diff_max_seconds": 0.21128802200837526,
+        "failures": [],
+        "foreground_max_seconds": 0.16081909100466873,
+        "frozen_rebuild_count": 1,
+        "timing_limit": "A missing completion is not a zero-valued success; correctness remains red."
+      },
+      "framework": "7e1c494c22f0db93720000e2c14c6302aecac5f0",
+      "latency": "pass",
+      "receipt_sha256": "7b6089c0fe1b9370356b81c700f1ce9c9a8fe30edac83fad67f352cdfe1854d7",
+      "seconds": 25.543171860001166
+    },
+    "model": "Portable prefix-free UTF-8 binary key paths, constant-arity content-ID branches, immutable JSON leaves; per-operation tuple indexes, no alternate analyzer or persisted cache.",
+    "normal_warm_cold": [
+      {
+        "diff_work": {
+          "cold_diff": {
+            "object_hash_bytes": 40556,
+            "object_json_bytes_parsed": 20278
+          },
+          "warm_diff": {
+            "object_hash_bytes": 40556,
+            "object_json_bytes_parsed": 17239
+          }
+        },
+        "held_reader_samples": 100,
+        "unrelated_owners": 0,
+        "violations": []
+      },
+      {
+        "diff_work": {
+          "cold_diff": {
+            "object_hash_bytes": 40556,
+            "object_json_bytes_parsed": 20278
+          },
+          "warm_diff": {
+            "object_hash_bytes": 40556,
+            "object_json_bytes_parsed": 17239
+          }
+        },
+        "held_reader_samples": 0,
+        "unrelated_owners": 8,
+        "violations": []
+      },
+      {
+        "diff_work": {
+          "cold_diff": {
+            "object_hash_bytes": 40556,
+            "object_json_bytes_parsed": 20278
+          },
+          "warm_diff": {
+            "object_hash_bytes": 40556,
+            "object_json_bytes_parsed": 17239
+          }
+        },
+        "held_reader_samples": 0,
+        "unrelated_owners": 32,
+        "violations": []
+      }
+    ],
+    "tradeoff": "Higher base hash/file count and admission cost; fixed selected-key work, not a statistical overall speed claim."
+  },
+  "iteration": {
+    "full_qualification_runs_so_far": 0,
+    "native_compilations": 0,
+    "process_scope": "Focused normal cases, independent unit checks and guard probes only. No private FoFT admission/replay or target output.",
+    "repairs": [
+      "First corrupt-index fixture replaced bytes that no longer occurred in a branch; fixed to mutate actual bytes, preserving refusal assertion.",
+      "Migration witness initially assumed a nonexistent linked-view name; changed to select the actual canonical linked view from state."
+    ]
+  },
+  "open": [
+    "Existing retained capability and native copied-range gates",
+    "Actual native policy capacity versus source-program pool charge; requested multi-typed-owner witness queued, not run",
+    "Complete foreground/export latency qualification",
+    "Coordinated tool-source publisher needed if atomic source-path currency is ever required"
+  ],
+  "parent_framework": "7e1c494c22f0db93720000e2c14c6302aecac5f0",
+  "publication_guard": {
+    "baseline_normal_cases_passed": 2,
+    "baseline_seconds": 4.56,
+    "final_check_to_HEAD": "External writers are not serialized by the project lock. The accepted execution image is revision pinned; currency of its mutable source path at HEAD replacement is not promised. Before-check mutation refuses; after-check mutation may commit with original image ID, then fresh read refuses.",
+    "proof": "Watch installed before complete authentication on every operation, owned sealed image and bounded root/path check. Unsupported/unavailable/dirty/lost guard uses complete final authentication. Never watcher, timestamp or pre-lock digest alone.",
+    "qualified_normal_controls": [
+      {
+        "accepted": true,
+        "loss": null,
+        "mutation": "none",
+        "portable": false,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.016002464006305672,
+          "exclusive_lock_wait_seconds": 4.441700002644211e-05,
+          "native_tool_auth_read_bytes": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_guarded_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": true,
+        "loss": null,
+        "mutation": "none",
+        "portable": true,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.021306320995790884,
+          "exclusive_lock_wait_seconds": 4.029000410810113e-05,
+          "native_tool_auth_read_bytes": 27406880,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_portable_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": false,
+        "loss": null,
+        "mutation": "write",
+        "portable": false,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.07065201499790419,
+          "exclusive_lock_wait_seconds": 4.04780003009364e-05,
+          "native_tool_auth_read_bytes": 27406880,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_fallback_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": false,
+        "loss": null,
+        "mutation": "write",
+        "portable": true,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.0796206459926907,
+          "exclusive_lock_wait_seconds": 0.00011114000517409295,
+          "native_tool_auth_read_bytes": 27406880,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_portable_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": true,
+        "loss": null,
+        "mutation": "replace_same",
+        "portable": false,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.05595257399545517,
+          "exclusive_lock_wait_seconds": 4.1633000364527106e-05,
+          "native_tool_auth_read_bytes": 27406880,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_fallback_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": true,
+        "loss": null,
+        "mutation": "replace_same",
+        "portable": true,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.0452446859999327,
+          "exclusive_lock_wait_seconds": 5.868400330655277e-05,
+          "native_tool_auth_read_bytes": 27406880,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_portable_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": true,
+        "loss": null,
+        "mutation": "write",
+        "portable": false,
+        "stage": "at_replace",
+        "work": {
+          "exclusive_lock_held_seconds": 0.3525272819970269,
+          "exclusive_lock_wait_seconds": 4.814600106328726e-05,
+          "native_tool_auth_read_bytes": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_guarded_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": true,
+        "loss": null,
+        "mutation": "write",
+        "portable": true,
+        "stage": "at_replace",
+        "work": {
+          "exclusive_lock_held_seconds": 0.041544396997778676,
+          "exclusive_lock_wait_seconds": 4.7142995754256845e-05,
+          "native_tool_auth_read_bytes": 27406880,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_portable_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": true,
+        "loss": "overflow",
+        "mutation": "none",
+        "portable": false,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.02806726899871137,
+          "exclusive_lock_wait_seconds": 3.867199120577425e-05,
+          "native_tool_auth_read_bytes": 27406880,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_fallback_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": false,
+        "loss": "overflow",
+        "mutation": "write",
+        "portable": false,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.08856619999278337,
+          "exclusive_lock_wait_seconds": 4.071199509780854e-05,
+          "native_tool_auth_read_bytes": 27406880,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_fallback_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": true,
+        "loss": "close",
+        "mutation": "none",
+        "portable": false,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.050351766010862775,
+          "exclusive_lock_wait_seconds": 5.8178993640467525e-05,
+          "native_tool_auth_read_bytes": 27406880,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_fallback_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": false,
+        "loss": null,
+        "mutation": "rebind",
+        "portable": false,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.03691058300319128,
+          "exclusive_lock_wait_seconds": 6.840498826932162e-05,
+          "native_tool_auth_read_bytes": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_guarded_checks_under_lock": 1
+        }
+      }
+    ]
+  },
+  "schema": "restore-key-path-publication-proof-v1",
+  "status": "focused proof; full qualification pending",
+  "tests": {
+    "guard_input_contract_controls_passed": 30,
+    "guard_input_contract_controls_seconds": 39.14,
+    "resource_cases_passed": 3,
+    "resource_seconds": 57.04,
+    "reviewed_units_passed": 60,
+    "reviewed_units_seconds": 30.2,
+    "v2_migration_and_false_revision_controls_passed": 2,
+    "v2_migration_and_false_revision_seconds": 4.27
+  }
+}

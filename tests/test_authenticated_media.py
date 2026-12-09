@@ -156,3 +156,24 @@ def test_supported_canonical_symlink_binding_uses_portable_authentication(tmp_pa
     assert isinstance(proof,auth.PortableProof)
     assert proof.check()['main']==bytes.fromhex('70074e75')
     auth.close()
+
+
+def test_unqualified_filesystem_uses_full_authentication(tmp_path, monkeypatch):
+    from amiga_reversing.disasm import authenticated_files
+    auth.close()
+    project, target, paths, _ = fixture(tmp_path)
+    plan = DiskSet.load(target, project_root=project)
+    monkeypatch.setattr(authenticated_files, '_supports_local_events', lambda path: False)
+    original = plan.recover
+    calls = []
+    monkeypatch.setattr(plan, 'recover', lambda bindings: (calls.append(1) or original(bindings)))
+    proof = auth.recover(plan, paths)
+    assert isinstance(proof, auth.PortableProof) and len(calls) == 1
+    proof.check()
+    assert len(calls) == 2
+    image = Path(paths['custom'])
+    data = image.read_bytes()
+    image.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+    with pytest.raises(ValueError, match='media identity'):
+        proof.check()
+    auth.close()

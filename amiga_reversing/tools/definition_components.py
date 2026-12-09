@@ -143,7 +143,8 @@ def _put(root, value, *, category="definition"):
         # Admit the exact normalized written representation once. Later reads
         # authenticate its backing bytes but never parse our own output again.
         resources.read(path,sha256=digest,size=len(raw),force=True,category=category)
-        resources.parsed(raw,identity=digest)
+        if category != 'index':
+            resources.parsed(raw,identity=digest)
 
     access = _OBJECT_SCOPE.get()
     if access is not None:

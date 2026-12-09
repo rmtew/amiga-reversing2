@@ -16,6 +16,7 @@ class ResourceControl:
     def __init__(self):
         self.stack = None
         self.artifact = None
+        self.publication = None
 
     def sample(self):
         from amiga_reversing.disasm import c_backend, restoration_current_semantics
@@ -23,6 +24,9 @@ class ResourceControl:
         return {
             "pid": os.getpid(),
             "threads": len(__import__("threading").enumerate()),
+            "open_fds": len(os.listdir("/proc/self/fd"))
+            if Path("/proc/self/fd").is_dir()
+            else None,
             "memory": resources.memory_status(),
             "resources": resources.POOL.counters(),
             "owned_native_images": len(c_backend._OWNED_NATIVE_IMAGES),
@@ -36,6 +40,28 @@ class ResourceControl:
 
     def call(self, body):
         method = body["method"]
+        if method == "publication_arm":
+            from tests.restore_workflow.publication_control import PublicationControl
+
+            if self.publication is not None:
+                raise ValueError("publication gate already armed")
+            self.publication = PublicationControl(
+                body["directory"], body["stage"], body.get("portable", False)
+            )
+            return {"armed": True}
+        if method == "publication_wait":
+            return self.publication.wait()
+        if method == "publication_rebind":
+            return self.publication.rebind(body["root"])
+        if method == "publication_invalidate":
+            return self.publication.invalidate(body["mode"])
+        if method == "publication_release":
+            self.publication.release.set()
+            return {"released": True}
+        if method == "publication_disarm":
+            self.publication.close()
+            self.publication = None
+            return {"disarmed": True}
         if method == "collect":
             # Diagnostic only: never used to make ordinary-work budgets pass.
             import gc
@@ -98,6 +124,9 @@ class ResourceControl:
         return hashlib.sha256(text.encode()).hexdigest()
 
     def close(self):
+        if self.publication is not None:
+            self.publication.close()
+            self.publication = None
         if self.stack is not None:
             self.stack.close()
         self.stack = self.artifact = None
