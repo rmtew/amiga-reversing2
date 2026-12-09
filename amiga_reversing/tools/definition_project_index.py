@@ -11,6 +11,7 @@ from collections.abc import Mapping
 from amiga_reversing.tools import definition_checkpoint as dc
 from amiga_reversing.tools import definition_resources as resources
 from amiga_reversing.tools.definition_components import _put as _store
+from amiga_reversing.tools.definition_components import durable_objects
 
 FORMAT = "definition-key-path-v1"
 _EMPTY = {"empty": True}
@@ -209,6 +210,10 @@ class OwnerIndex(Mapping):
         return cls(root, {**complete[id(tree)], "format": FORMAT})
 
     def with_value(self, key, value):
+        with durable_objects(self.root):
+            return self._updated(key, value)
+
+    def _updated(self, key, value):
         if self.legacy is not None:
             raise ValueError("legacy definition index requires explicit migration")
         bits = _bits(key)

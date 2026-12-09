@@ -427,6 +427,23 @@ def test_new_index_save_durability_work_through_normal_entry(tmp_path, member):
             assert c.ready()["revision"] == base
         first = saved_stats["definition_scope"]["new_index_save:interpret"]
         inverse = inverse_stats["definition_scope"]["index_inverse:rollback"]
+        print(
+            json.dumps(
+                {
+                    "member": member,
+                    "utf8_key_bytes": len(member.encode()),
+                    "save_seconds": save_seconds,
+                    "save_work": {
+                        k: v for k, v in first.items() if k != "object_hashes"
+                    },
+                    "inverse_work": {
+                        k: v for k, v in inverse.items() if k != "object_hashes"
+                    },
+                    "fresh_reopen_and_exact_inverse": True,
+                },
+                sort_keys=True,
+            )
+        )
         assert (
             saved_stats["definition_scope"]["__coverage__"]["index_persistence"] is True
         )
@@ -449,22 +466,5 @@ def test_new_index_save_durability_work_through_normal_entry(tmp_path, member):
         # Existing names may be orphans from interrupted staging; one directory
         # sync reestablishes the constructor's durability postcondition too.
         assert inverse["index_directory_syncs"] == 1
-        print(
-            json.dumps(
-                {
-                    "member": member,
-                    "utf8_key_bytes": len(member.encode()),
-                    "save_seconds": save_seconds,
-                    "save_work": {
-                        k: v for k, v in first.items() if k != "object_hashes"
-                    },
-                    "inverse_work": {
-                        k: v for k, v in inverse.items() if k != "object_hashes"
-                    },
-                    "fresh_reopen_and_exact_inverse": True,
-                },
-                sort_keys=True,
-            )
-        )
     finally:
         shutil.rmtree(root, ignore_errors=True)

@@ -230,3 +230,23 @@ def test_grouped_object_durability_flushes_existing_retry_names(tmp_path, monkey
         assert cc._put(tmp_path, {'orphan':3}) == orphan
         assert cc._put(tmp_path, {'a':1}) == a
     assert events == [str(tmp_path/'objects')]
+
+
+def test_failed_directory_flush_existing_object_retry_is_durable(tmp_path, monkeypatch):
+    from amiga_reversing.tools import definition_components as cc
+
+    flush=cc._fsync_directory
+    def failed(path):
+        raise OSError('directory sync interrupted')
+    monkeypatch.setattr(cc, '_fsync_directory', failed)
+    with pytest.raises(OSError, match='interrupted'):
+        with cc.durable_objects(tmp_path):
+            orphan=cc._put(tmp_path, {'retry':4})
+    assert (tmp_path/'objects'/(orphan['sha256']+'.json')).exists()
+    events=[]
+    def observed(path):
+        events.append(path)
+        return flush(path)
+    monkeypatch.setattr(cc, '_fsync_directory', observed)
+    assert cc._put(tmp_path, {'retry':4}) == orphan
+    assert events == [tmp_path/'objects']

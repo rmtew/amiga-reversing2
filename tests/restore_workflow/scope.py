@@ -57,6 +57,13 @@ def measured():
     # rather than assuming every put creates content. The normal writer runs.
     from amiga_reversing.tools import definition_project_index as indexes
     index_put=indexes._put
+    index_durability=indexes.durable_objects
+    @contextlib.contextmanager
+    def measured_index_durability(*args,**kwargs):
+        before=getattr(_LOCAL,'index_durability',False);_LOCAL.index_durability=True
+        try:
+            with index_durability(*args,**kwargs):yield
+        finally:_LOCAL.index_durability=before
     replace=os.replace
     fsync=os.fsync
     result['__coverage__']['index_persistence']=True
@@ -75,7 +82,7 @@ def measured():
             add('index_written_bytes',path.stat().st_size)
         return value
     def measured_fsync(fd):
-        observed=getattr(_LOCAL,'index_put',False)
+        observed=getattr(_LOCAL,'index_put',False) or getattr(_LOCAL,'index_durability',False)
         directory=stat.S_ISDIR(os.fstat(fd).st_mode) if observed else False
         began=time.perf_counter()
         value=fsync(fd)
@@ -225,7 +232,7 @@ def measured():
         with request_phase('semantic_job'):return save(*args,**kwargs)
     # digest aliases are direct calls in DiskSet and the registered codec.
     with contextlib.ExitStack() as patches:
-        for observer in (patch.object(indexes,'_put',measured_index_put),patch.object(os,'replace',measured_replace),patch.object(os,'fsync',measured_fsync),patch.object(disk_set.DiskSet,'_authenticated_media',measured_media_reader),patch.object(resources.ToolBinding,'check',measured_binding),patch.object(c_backend,'_load_dll',measured_load),patch.object(source_records,'_create_source_artifact',measured_dto),patch.object(resources,'content_hash',measured_content),patch.object(resources,'parse_object',measured_parse),patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_validate_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
+        for observer in (patch.object(indexes,'durable_objects',measured_index_durability),patch.object(indexes,'_put',measured_index_put),patch.object(os,'replace',measured_replace),patch.object(os,'fsync',measured_fsync),patch.object(disk_set.DiskSet,'_authenticated_media',measured_media_reader),patch.object(resources.ToolBinding,'check',measured_binding),patch.object(c_backend,'_load_dll',measured_load),patch.object(source_records,'_create_source_artifact',measured_dto),patch.object(resources,'content_hash',measured_content),patch.object(resources,'parse_object',measured_parse),patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_validate_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
             dc,'sha',measured_sha),patch.object(ProjectDefinitions,'open_owner',measured_owner),patch.object(
             disk_set.DiskSet,'recover',measured_recover),patch.object(Path,'read_bytes',measured_bytes),patch.object(
             disk_codecs,'digest',measured_digest),patch.object(disk_set,'digest',measured_digest),patch.object(

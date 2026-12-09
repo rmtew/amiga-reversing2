@@ -116,6 +116,40 @@ def _fsync_directory(path):
         os.close(fd)
 
 
+_DIRECTORY_SCOPE = contextvars.ContextVar('definition_directory_scope', default=None)
+
+
+@contextlib.contextmanager
+def durable_objects(root):
+    """Durable immutable names before returning a grouped constructor.
+
+    File contents still sync before rename. The directory sync is grouped, not
+    omitted. A failed scope may leave unreferenced names; every later put also
+    registers existing names, so retry never assumes an orphan was durable.
+    """
+    root = Path(root).absolute()
+    previous = _DIRECTORY_SCOPE.get()
+    if previous is not None and previous[0] == root:
+        yield
+        return
+    scope = (root, set())
+    token = _DIRECTORY_SCOPE.set(scope)
+    try:
+        yield
+        for directory in sorted(scope[1]):
+            _fsync_directory(directory)
+    finally:
+        _DIRECTORY_SCOPE.reset(token)
+
+
+def _durable_directory(directory):
+    scope = _DIRECTORY_SCOPE.get()
+    if scope is not None and Path(directory).absolute().parent == scope[0]:
+        scope[1].add(Path(directory))
+    else:
+        _fsync_directory(directory)
+
+
 def _put(root, value, *, category="definition"):
     raw = dc.canonical(value)
     digest = dc.sha(raw)
@@ -134,9 +168,9 @@ def _put(root, value, *, category="definition"):
                 os.fsync(stream.fileno())
             os.chmod(temporary, 0o400)
             os.replace(temporary, path)
-            _fsync_directory(directory)
         finally:
             Path(temporary).unlink(missing_ok=True)
+    _durable_directory(directory)
     descriptor = {"sha256": digest, "size": len(raw)}
     from amiga_reversing.tools import definition_resources as resources
     if resources.current() is not None:
