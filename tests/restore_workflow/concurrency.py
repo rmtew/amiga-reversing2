@@ -162,6 +162,7 @@ def overlap(session, *, verification=False):
         base_state = session.ready()
         revision = base_state['revision']
         base_subject = base_state['subject_revision']
+        pinned_source=source(session) if verification else None
         started = time.perf_counter()
         background = pool.submit(session.call, 'verify', expected_revision=revision) if verification else pool.submit(semantic_work)
         try:
@@ -183,6 +184,15 @@ def overlap(session, *, verification=False):
                 {'operation':r['operation'],'seconds':r['seconds'],'route_timing':r.get('route_timing')}
                 for r in foreground.requests if r['operation'] in {'inspect','interpret'} and r['exit_code']==0]
             source(foreground)
+            if verification:
+                from tests.restore_workflow.fixture import watch_ordinary_work
+                with watch_ordinary_work() as export_work:
+                    frozen=session.call('export',revision=revision)
+                check(not any(export_work.values()),'frozen export replayed or rediscovered the member')
+                evidence['export_work']=export_work
+                check(frozen['revision']==revision and frozen['source_text']==pinned_source,
+                      'frozen export followed a newer foreground save')
+                evidence['old_frozen_export_exact']=True
         finally:
             clocks['released'] = time.perf_counter()
             release.set()

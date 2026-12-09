@@ -73,11 +73,11 @@ def test_candidate_checklist_never_promotes_legacy_mapping_pending_or_failed_dis
 def test_strengthened_contract_keeps_the_frozen_predecessor_bytes():
     for path in (CONTRACT, COVERAGE):
         document = json.loads(path.read_text())
-        assert document['schema'].endswith('-v7')
+        assert document['schema'].endswith('-v8')
         predecessor = document['predecessor']
         raw = (path.parent/predecessor['path']).read_bytes()
         assert hashlib.sha256(raw).hexdigest() == predecessor['sha256']
-        assert json.loads(raw)['schema'].endswith('-v6')
+        assert json.loads(raw)['schema'].endswith('-v7')
 
 
 def test_completion_metrics_bind_the_exact_job_and_include_time_since_dispatch(monkeypatch):
@@ -124,18 +124,20 @@ def test_public_fixture_roundtrips_through_normal_cli_verify():
 
 def test_incidental_request_cannot_qualify_missing_frozen_export_timing():
     contract = json.loads(CONTRACT.read_text())
+    contract['case_metrics']['frozen_verification_overlap']=[m for m in contract['case_metrics']['frozen_verification_overlap'] if m.get('operation')=='export']
     requests = [{'exit_code': 0, 'phase': 'case', 'operation': 'export', 'command_id': None,
                  'seconds': .01, 'parameter_keys': []}]
-    metrics, verdict = case_metrics('frozen_export', requests, {}, correctness='pass', contract=contract)
+    metrics, verdict = case_metrics('frozen_verification_overlap', requests, {}, correctness='pass', contract=contract)
     assert metrics[0]['status'] == 'missing' and metrics[0]['samples_seconds'] == []
     assert verdict == 'incomplete'
 
 
 def test_error_or_incorrect_result_does_not_qualify_latency():
     contract = json.loads(CONTRACT.read_text())
+    contract['case_metrics']['frozen_verification_overlap']=[m for m in contract['case_metrics']['frozen_verification_overlap'] if m.get('operation')=='export']
     requests = [{'exit_code': 1, 'phase': 'case', 'operation': 'export', 'command_id': None,
                  'seconds': .01, 'parameter_keys': ['revision']}]
-    metrics, verdict = case_metrics('frozen_export', requests, {}, correctness='fail', contract=contract)
+    metrics, verdict = case_metrics('frozen_verification_overlap', requests, {}, correctness='fail', contract=contract)
     assert metrics[0]['status'] == 'missing'
     assert verdict == 'not_qualified'
 
@@ -200,8 +202,114 @@ def test_unrelated_success_cannot_hide_discard_or_whole_job_retry(change, invoca
 
 def test_scale_gate_requires_measured_work_not_only_fast_fixture_dispatch():
     contract=json.loads(CONTRACT.read_text())
-    assert contract['requirement_groups']['ordinary_work_performance']==['ordinary_work_scale']
+    assert contract['requirement_groups']['ordinary_work_performance']==['ordinary_work_scale','disk_work_scale']
     metrics,verdict=case_metrics('ordinary_work_scale',[],{},correctness='pass',contract=contract)
     assert verdict=='incomplete' and all(m['status']=='missing' for m in metrics)
     assert requirement_groups([{'id':'ordinary_work_scale','correctness':'fail'}],contract)['ordinary_work_performance']['status']=='fail'
-    assert len(contract['case_metrics']['ordinary_work_scale'])==3
+    assert len(contract['case_metrics']['ordinary_work_scale'])==5
+
+
+def test_all_green_representatives_cannot_hide_missing_distinct_retained_capability():
+    from tests.restore_workflow.coverage import verdict
+    from tests.restore_workflow.run import acceptance_status
+    request = {'exit_code': 0, 'phase': 'case', 'operation': 'interpret',
+               'dispatched_commands': ['canonical'], 'durable_seconds': .02}
+    result = {'implementation': 'current', 'cases': [{'id': 'record', 'correctness': 'pass',
+              'evidence': {'actual_operand_and_reopen': True}, 'requests': [request]}],
+              **dict.fromkeys(('correctness_status', 'latency_status', 'inventory_status', 'entry_point_status'), 'pass'),
+              'compatibility': {'status': 'pass'}, 'inputs_stable': True, 'native_backend_identity_stable': True}
+    group = {'id': 'record', 'case': 'record', 'assertions': ['actual_operand_and_reopen'], 'commands': ['canonical']}
+    result['retained_coverage_status'] = verdict(result, {'groups': [group]})['status']
+    assert acceptance_status(result) == 'pass'  # matching positive
+    distinct = {'id': 'distinct', 'case': 'missing_distinct_behavior',
+                'assertions': ['actual_effect_and_reopen'], 'commands': ['distinct']}
+    result['retained_coverage_status'] = verdict(result, {'groups': [group, distinct]})['status']
+    assert result['retained_coverage_status'] == 'fail'
+    assert acceptance_status(result) == 'fail'  # all representative cases remain green
+    # Merely dispatching the second command is not its behavior witness.
+    request['dispatched_commands'].append('distinct')
+    assert verdict(result, {'groups': [group, distinct]})['status'] == 'fail'
+    alias = {**group, 'id': 'safe_alias', 'commands': ['safe_alias']}
+    assert verdict(result, {'groups': [group, alias]})['status'] == 'fail'
+    request['dispatched_commands'].append('safe_alias')
+    excluded = {'id': 'ui_only', 'disposition': 'excluded', 'reason': 'Transient viewport navigation; no saved source state.'}
+    result['retained_coverage_status'] = verdict(result, {'groups': [group, alias, excluded]})['status']
+    assert acceptance_status(result) == 'pass'  # behavior shared, actual alias route observed
+    for value in (None, False, [], 'true'):
+        result['cases'][0]['evidence']['actual_operand_and_reopen'] = value
+        assert verdict(result, {'groups': [group]})['status'] == 'fail'
+    with pytest.raises(ValueError, match='own observed route'):
+        verdict(result, {'groups': [{**group,'operation_aliases':{'canonical':'export'}}]})
+    with pytest.raises(ValueError, match='specific reason'):
+        verdict(result, {'groups': [{**excluded, 'reason': ''}]})
+
+
+def test_retained_spec_accounts_for_every_inventory_row_without_legacy_credit():
+    from tests.restore_workflow.run import RETAINED
+    spec = json.loads(RETAINED.read_text())
+    coverage = json.loads(COVERAGE.read_text())
+    expected = {family+':'+name for family in ('commands', 'scoped_commands', 'operations') for name in coverage[family]}
+    assert {g['id'] for g in spec['groups']} == expected
+    for group in spec['groups']:
+        if group.get('disposition') == 'excluded':
+            assert group['reason'].strip()
+        else:
+            assert group['case'] in CASES and group['assertions'] and group['commands']
+    contract=json.loads(CONTRACT.read_text())
+    assert set(contract['case_metrics'])==set(CASES)
+    assert all(contract['case_metrics'][case] for case in CASES)
+
+
+def test_new_recipe_literal_payloads_use_the_existing_codec_before_long_runs():
+    import ast
+
+    from amiga_reversing.disasm.manual_action_catalog import (
+        target_catalog_manual_payload,
+    )
+    path=CONTRACT.parents[1]/'../tests/restore_workflow/families.py'
+    checked=0
+    for node in ast.walk(ast.parse(path.read_text())):
+        if not (isinstance(node,ast.Call) and isinstance(node.func,ast.Name)
+                and node.func.id in {'act','mutate'} and len(node.args)>=3):continue
+        try:command=ast.literal_eval(node.args[1]);parameters=ast.literal_eval(node.args[2])
+        except (ValueError,TypeError):continue
+        if command.startswith('target.'):
+            target_catalog_manual_payload(command,parameters);checked+=1
+    assert checked>=10
+
+
+def test_compact_receipt_keeps_gate_and_measured_work_without_mutating_full_result():
+    import copy
+
+    from tests.restore_workflow.run import public_summary
+    raw={'qualification_inputs':{'head':'base','tracked_diff_sha256':'diff','files':{'test.py':'sha'}},
+         'cases':[{'id':'scale','evidence':{'samples':[{'reconciliation':{'native_profile':{'large':1},'ordinary_work':{'actual':42}},
+                    'actual_scope':{'save':{'recoveries':2}}}]},'requests':[{'native_stages':{'large':1},'durable_seconds':1}]}],
+         'inventory':{'target_catalog':[],'unmapped_target_commands':['required']},
+         'replacement_checklist':{'entries':[]},'retained_coverage_status':'fail','status':'fail'}
+    before=copy.deepcopy(raw);out=public_summary(raw)
+    assert raw==before and out['status']==out['retained_coverage_status']=='fail'
+    sample=out['cases'][0]['evidence']['samples'][0]
+    assert sample['reconciliation']=={'ordinary_work':{'actual':42}}
+    assert sample['actual_scope']['save']['recoveries']==2
+    assert out['cases'][0]['requests'][0]['durable_seconds']==1
+
+
+def test_all_literal_public_assembly_recipes_compile_before_unsupported_routes():
+    import ast
+
+    from amiga_reversing.disasm.c_backend import (
+        assemble_platform_source_text_with_c_backend,
+    )
+    from tests.restore_workflow.fixture import ROOT
+    module=ast.parse((ROOT/'tests/restore_workflow/families.py').read_text())
+    sizes={}
+    for function in module.body:
+        if not isinstance(function,ast.FunctionDef):continue
+        for node in ast.walk(function):
+            if (isinstance(node,ast.Call) and isinstance(node.func,ast.Attribute) and node.func.attr=='write_text'
+                    and node.args and isinstance(node.args[0],ast.Constant) and isinstance(node.args[0].value,str)
+                    and ' SECTION' in node.args[0].value):
+                raw,_=assemble_platform_source_text_with_c_backend('amiga-raw',node.args[0].value,project_root=ROOT)
+                sizes[function.name]=len(raw)
+    assert sizes=={'pointer_fixture':20,'hardware_inputs':4,'asset_fixture':514,'view_control_authority':12}

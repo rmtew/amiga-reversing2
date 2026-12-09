@@ -1,0 +1,135 @@
+"""Test-only counters around real work, with explicit request/job/lock phases."""
+import contextlib
+import threading
+import time
+from pathlib import Path
+from unittest.mock import patch
+
+_LABEL='unmarked'
+_LOCAL=threading.local()
+_RECORDER=None
+
+
+def set_phase(label):
+    global _LABEL
+    if not isinstance(label,str) or not label or len(label)>64:raise ValueError('bad test phase')
+    _LABEL=label
+
+
+@contextlib.contextmanager
+def request_phase(operation):
+    before=getattr(_LOCAL,'phase',None)
+    _LOCAL.phase=_LABEL+':'+str(operation)
+    if _RECORDER is not None:_RECORDER('phase_entries',1)
+    try:yield
+    finally:_LOCAL.phase=before
+
+
+@contextlib.contextmanager
+def measured():
+    from amiga_reversing.disasm import disk_codecs, disk_set
+    from amiga_reversing.disasm import restoration_current_semantics as sem
+    from amiga_reversing.tools import definition_checkpoint as dc
+    from amiga_reversing.tools import definition_components as cc
+    from amiga_reversing.tools.definition_projects import ProjectDefinitions
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+    global _RECORDER
+    result={'__coverage__':{'schema':'restore-test-scope-v1',
+        'scope':'Python I/O, codec, component and writer hooks; native visits require a separate measured producer.'}}
+    guard=threading.Lock()
+    def add(key,value):
+        phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
+        with guard:
+            row=result.setdefault(phase,{})
+            row[key]=row.get(key,0)+value
+            if getattr(_LOCAL,'exclusive',False):
+                row[key+'_under_lock']=row.get(key+'_under_lock',0)+value
+    document=cc.CurrentDefinitions.document;read=cc._read;sha=dc.sha
+    owner=ProjectDefinitions.open_owner;recover=disk_set.DiskSet.recover
+    extract=disk_codecs.ByteRanges.extract;digest=disk_codecs.digest
+    lock=RevisionStore._lock;save=sem._save;read_bytes=Path.read_bytes
+    validate=ProjectDefinitions._validate;revision_path=RevisionStore.path;canonical=dc.canonical
+    def measured_validate(*args,**kwargs):
+        previous=getattr(_LOCAL,'project_validation',False);_LOCAL.project_validation=True
+        add('project_validations',1)
+        try:return validate(*args,**kwargs)
+        finally:_LOCAL.project_validation=previous
+    def measured_path(*args,**kwargs):
+        if getattr(_LOCAL,'project_validation',False):add('project_owner_revision_checks',1)
+        return revision_path(*args,**kwargs)
+    def measured_canonical(value):
+        data=canonical(value)
+        if getattr(_LOCAL,'project_validation',False):add('project_validation_serialized_bytes',len(data))
+        return data
+    def measured_document(current):
+        value=document(current);add('document_calls',1)
+        add('document_definition_rows',len(value['source_selections'])+sum(len(v) for v in value['definitions'].values()))
+        return value
+    def measured_read(*args,**kwargs):
+        before=getattr(_LOCAL,'object',False);old_id=getattr(_LOCAL,'object_id',None)
+        _LOCAL.object=True;_LOCAL.object_id=args[1]['sha256']
+        try:
+            value=read(*args,**kwargs)
+            if kwargs.get('parse',True):add('object_json_bytes_parsed',args[1]['size'])
+            return value
+        finally:_LOCAL.object=before;_LOCAL.object_id=old_id
+    def measured_sha(data):
+        if getattr(_LOCAL,'object',False):
+            add('object_hash_bytes',len(data))
+            phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
+            with guard:
+                row=result.setdefault(phase,{})
+                identity=_LOCAL.object_id
+                hashes=row.setdefault('object_hashes',{});hashes[identity]=hashes.get(identity,0)+len(data)
+                if getattr(_LOCAL,'exclusive',False):
+                    hashes=row.setdefault('object_hashes_under_lock',{})
+                    hashes[identity]=hashes.get(identity,0)+len(data)
+        return sha(data)
+    def measured_owner(*args,**kwargs):
+        add('canonical_owner_opens',1)
+        phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
+        with guard:result.setdefault(phase,{}).setdefault('owner_names',[]).append(args[1])
+        return owner(*args,**kwargs)
+    def measured_recover(plan,paths):
+        add('recoveries',1)
+        before=getattr(_LOCAL,'images',None)
+        _LOCAL.images={str(Path(p).resolve()):m['size'] for m in plan.manifest['media']
+                       for k,p in paths.items() if k==m['id']}
+        try:return recover(plan,paths)
+        finally:_LOCAL.images=before
+    def measured_bytes(path):
+        value=read_bytes(path)
+        if str(path.resolve()) in (getattr(_LOCAL,'images',None) or {}):add('image_read_bytes',len(value))
+        return value
+    def measured_digest(data):
+        sizes=(getattr(_LOCAL,'images',None) or {}).values()
+        if sizes:add('image_hash_bytes' if len(data) in sizes else 'extracted_member_hash_bytes',len(data))
+        return digest(data)
+    def measured_extract(cls,image,recipe,*,project_root):
+        add('codec_extractions',1)
+        value=extract(image,recipe,project_root=project_root)
+        add('extraction_bytes',sum(len(v) for v in value[1].values()))
+        return value
+    @contextlib.contextmanager
+    def measured_lock(store,*,exclusive):
+        began=time.perf_counter()
+        with lock(store,exclusive=exclusive):
+            acquired=time.perf_counter();old=getattr(_LOCAL,'exclusive',False)
+            add('exclusive_lock_wait_seconds' if exclusive else 'shared_lock_wait_seconds',acquired-began)
+            _LOCAL.exclusive=old or exclusive
+            try:yield
+            finally:
+                held=time.perf_counter()-acquired;_LOCAL.exclusive=old
+                add('exclusive_lock_held_seconds' if exclusive else 'shared_lock_held_seconds',held)
+    def measured_save(*args,**kwargs):
+        with request_phase('semantic_job'):return save(*args,**kwargs)
+    # digest aliases are direct calls in DiskSet and the registered codec.
+    with patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
+            dc,'sha',measured_sha),patch.object(ProjectDefinitions,'open_owner',measured_owner),patch.object(
+            disk_set.DiskSet,'recover',measured_recover),patch.object(Path,'read_bytes',measured_bytes),patch.object(
+            disk_codecs,'digest',measured_digest),patch.object(disk_set,'digest',measured_digest),patch.object(
+            disk_codecs.ByteRanges,'extract',classmethod(measured_extract)),patch.object(RevisionStore,'_lock',measured_lock),patch.object(
+            sem,'_save',measured_save):
+        _RECORDER=add
+        try:yield result
+        finally:_RECORDER=None

@@ -141,6 +141,48 @@ re-encode is not a replacement rebuild. The qualified codec is `byte_ranges` on
 public synthetic Amiga inputs. IPF admission, all retained disk commands and
 real-game qualification remain separate gates; unimplemented operations refuse.
 
+The test-only [v8 acceptance contract](contracts/restore-workflow-v8.json)
+consolidates repeated browse/reopen/export proofs into the reference, durable
+undo, changed-record rebuild and frozen-verification scenarios. It preserves
+v1–v7 contracts and frozen receipts; useful compatibility tests remain safety
+nets, not replacement credit. The [retained-capability contract](contracts/restore-retained-capabilities-v8.json)
+requires a real behavior witness and actual command/alias routing. Its verdict
+controls the runner exit: green representative scenarios cannot hide an
+unexercised retained capability. Reasoned UI/advisory/derived-layout exclusions
+are explicit, not silent passes or removal of those features.
+
+Run the normal-entry suite against the pinned `cff85898` implementation:
+
+```sh
+PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --compatibility --receipt /tmp/restore-v8.json
+```
+
+A nonzero exit is the expected **red baseline**, not a runner error. Each case
+logs start/completion; failed or missing operation timings stay unqualified.
+The receipt separates source correctness, latency, retained routing, and
+compatibility. Distinct equate/RSSET, runtime-view/range, hardware-input, asset,
+output-policy, scoped-data and member-input cases cannot earn credit from
+legacy tests. The authored-definition query used by these tests is an explicit
+required current-state read, distinct from optional full diagnostics; missing
+it is red. Shared target/raw/disk reducers reuse behavior tests, while actual
+linked/overlay/data-owner and member-only input differences keep full tests.
+All retained rows remain fail-closed until their effect and route are witnessed.
+This suite is not a F.O.F.T. pilot or permission to retire the old workflow.
+Those later gates are specified separately in v8 and remain unrun.
+
+Cold scale tests hold the six-byte reader and field removal fixed while varying
+unrelated roots, disjoint definition chunks, canonical owners and media bytes.
+The same fresh-process server measures actual recovery, image reads/hashes,
+codec extraction, component-object hashing/parsing, actual owner-revision checks during project
+validation and lock-held time by request
+and background-save phase. A calibrated positive control and deliberate bad
+counter inputs prevent absent measurements from passing. Native solver visits,
+dependency visits and copied-definition bytes must be measured, not inferred
+from source length or owner count; the pinned implementation does not provide
+all three and remains red. Clean comparison, sibling preservation and exact
+inverse are checked independently. Whole-owner export and legitimate broad
+control work are reported separately from bounded saves.
+
 Contract v7 also makes ordinary semantic work at scale a hard pre-pilot gate.
 A fixed nominal field removal and dependent-operand retraction are measured with increasing unrelated accepted code
 and data. Foreground response, durable completion, export and one-time admission

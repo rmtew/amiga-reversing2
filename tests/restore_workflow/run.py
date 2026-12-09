@@ -26,8 +26,9 @@ from amiga_reversing.disasm.manual_action_catalog import target_action_catalog
 from tests.restore_workflow.cases import CASES, OperationRefusal
 from tests.restore_workflow.fixture import ROOT, SOURCE, project_fixture, real_server
 
-CONTRACT = ROOT / 'docs/contracts/restore-workflow-v7.json'
-COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v7.json'
+CONTRACT = ROOT / 'docs/contracts/restore-workflow-v8.json'
+COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v8.json'
+RETAINED = ROOT / 'docs/contracts/restore-retained-capabilities-v8.json'
 
 
 def validate_mapping(mapping, functions=None):
@@ -303,18 +304,6 @@ def replacement_checklist(result, coverage):
                             'reason': mapping.get('reason') if status in {'out_of_scope', 'retired'} else
                                 'Completed normal replacement dispatch in a passing fixture scenario.' if observed else
                                 'No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.'})
-            if family in {'commands','scoped_commands'}:
-                scoped=[p for p in observed if p['case']=='disk_set_replacement']
-                entries.append({'surface':'disk_set_'+family,'id':identity,
-                    'status':'proven_on_replacement' if scoped else 'not_yet_proven','proofs':scoped,
-                    'mapping_kind':mapping['kind'],
-                    'reason':'Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.'})
-            if family == 'operations' and identity in MEMBER_OPERATIONS:
-                scoped = [p for p in observed if p['case'] == 'disk_set_replacement']
-                entries.append({'surface': 'disk_set_operations', 'id': identity,
-                    'status': 'proven_on_replacement' if scoped else 'not_yet_proven', 'proofs': scoped,
-                    'mapping_kind': mapping['kind'],
-                    'reason': 'Raw fixture proof does not qualify the disk-set owner route.'})
     return {'schema': 'restore-candidate-command-checklist-v1',
             'candidate': {k: result[k] for k in ('revision', 'implementation_dirty', 'contract_sha256',
                                                 'native_backend_sha256', 'worktree_diff_sha256')},
@@ -323,6 +312,8 @@ def replacement_checklist(result, coverage):
             'entries': entries,
             'counts': {status: sum(e['status'] == status for e in entries) for status in
                 ('proven_on_replacement', 'not_yet_proven', 'retired', 'out_of_scope')},
+            'shared_owner_routing': {'case':'disk_set_replacement','data_owner_case':'disk_data_owner',
+                'rule':'Common reducer behavior is shared, not duplicated per raw/disk command. Linked, overlay, data-only and member-input differences retain real normal-route tests.'},
             'experimental_clients': [{'id': name, 'status': 'not_yet_proven',
                 'reason': 'Existing alternate draft client is not replacement proof; migration/retirement remains a release gate.'}
                 for name in result.get('inventory', {}).get('experimental_clients', [])],
@@ -371,8 +362,9 @@ def qualification_inputs():
     paths.add('tests/test_current_definition_data_scope.py')
     paths.add('tests/test_definition_control_reachability.py')
     paths.add('tests/test_restore_workflow_contract.py')
+    paths.add('tests/test_restore_scope_measurements.py')
     paths.update({'tests/test_current_disk_definitions.py','tests/test_disk_set.py','tests/test_disk_input_definitions.py'})
-    paths.update({CONTRACT.relative_to(ROOT).as_posix(), COVERAGE.relative_to(ROOT).as_posix()})
+    paths.update({CONTRACT.relative_to(ROOT).as_posix(), COVERAGE.relative_to(ROOT).as_posix(), RETAINED.relative_to(ROOT).as_posix()})
     paths.update({'docs/contracts/restore-workflow-v1.json', 'docs/contracts/restore-workflow-coverage-v1.json',
                   'tests/restore_workflow/original.s', 'tests/restore_workflow/reference.s',
                   'tests/restore_workflow/reference-type.s', 'tests/restore_workflow/two-owners.s', 'tests/restore_workflow/ordinary-data.s', 'tests/restore_workflow/unknown-call.s', 'tests/restore_workflow/absolute-slot.s', 'tests/restore_workflow/shared-roots.s', 'tests/restore_workflow/unknown-new-root.s',
@@ -399,14 +391,16 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
     observed_inventory = inventory()
     inventory_seconds = time.perf_counter()-started_inventory
     contract = json.loads(CONTRACT.read_text())
-    result = {'schema': 'restore-workflow-result-v6',
+    result = {'schema': 'restore-workflow-result-v8',
               'contract_sha256': hashlib.sha256(CONTRACT.read_bytes()).hexdigest(),
               'default_fixture_source_sha256': hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
               'revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
               'implementation_dirty': bool(subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=normal'], cwd=ROOT, text=True).strip()),
               'inventory': observed_inventory, 'cases': [], 'measurements': {'static_inventory_seconds': inventory_seconds},
               'qualification_inputs': inputs,
-              'release_qualified': False, 'implementation': implementation}
+              'release_qualified': False, 'implementation': implementation,
+              'implementation_base': contract['implementation_base'],
+              'production_diff_empty': not bool(subprocess.check_output(['git','diff',contract['implementation_base'],'--','amiga_reversing','src'],cwd=ROOT).strip())}
     from amiga_reversing.disasm import c_backend
     result['native_backend_sha256'] = c_backend.native_backend_identity(ROOT)['sha256']
     result['harness_sha256'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
@@ -437,9 +431,10 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
                 report['fixture_source'] = fixture_source.relative_to(ROOT).as_posix()
                 report['fixture_source_sha256'] = hashlib.sha256(fixture_source.read_bytes()).hexdigest()
                 report['fixture_payload_sha256'] = hashlib.sha256(fixture['raw']).hexdigest()
-                if case['id'] in {'disk_set_replacement','ordinary_work_scale'}:
+                if case['id'] in {'disk_set_replacement','ordinary_work_scale','disk_work_scale','disk_data_owner','retained_member_input'}:
                     report['outer_fixture_scope']='Harness bootstrap only; actual acceptance inputs are pinned in case evidence.'
                 started = time.perf_counter()
+                print('case '+case['id']+' started', file=sys.stderr, flush=True)
                 try:
                     if implementation == 'current':
                         admission = session.call('state', migrate_current_definitions=True)
@@ -462,6 +457,7 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
                 report['metrics'], report['latency'] = case_metrics(case['id'], session.requests, report.get('evidence'),
                     correctness=report['correctness'], contract=contract)
                 report['requests'] = session.requests
+                print('case '+case['id']+' '+report['correctness'], file=sys.stderr, flush=True)
     result['correctness_status'] = 'pass' if all(c['correctness'] == 'pass' for c in result['cases']) else 'fail'
     result['requirement_groups'] = requirement_groups(result['cases'], contract)
     result['latency_status'] = 'pass' if all(c['latency'] == 'pass' for c in result['cases']) else 'fail'
@@ -475,12 +471,54 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
         if result['inventory']['operations'][operation].get('kind') != 'outside_surface']
     result['entry_point_status'] = 'fail' if result['unsupported_entry_interactions'] else 'pass'
     result['replacement_checklist'] = replacement_checklist(result, json.loads(COVERAGE.read_text()))
+    from tests.restore_workflow.coverage import verdict as retained_verdict
+    result['retained_coverage'] = retained_verdict(result, json.loads(RETAINED.read_text()))
+    result['retained_coverage_status'] = result['retained_coverage']['status']
     result['compatibility'] = compatibility_tests() if run_compatibility else {'status': 'not_run', 'reason': 'use --compatibility for full qualification'}
     result['inputs_stable'] = inputs == qualification_inputs()
     result['native_backend_identity_stable'] = result['native_backend_sha256'] == c_backend.native_backend_identity(ROOT)['sha256']
     result['measurements']['total_run_seconds'] = time.perf_counter()-started_run
-    result['status'] = 'pass' if all(result[k] == 'pass' for k in ('correctness_status', 'latency_status', 'inventory_status', 'entry_point_status')) and result['compatibility']['status'] == 'pass' and result['inputs_stable'] and result['native_backend_identity_stable'] else 'fail'
+    result['status'] = acceptance_status(result)
     return result
+
+
+def acceptance_status(result):
+    """The process exit must include retained coverage, not just scenarios."""
+    gates = ('correctness_status', 'latency_status', 'inventory_status',
+             'entry_point_status', 'retained_coverage_status')
+    return 'pass' if (all(result.get(k) == 'pass' for k in gates)
+        and result.get('compatibility', {}).get('status') == 'pass'
+        and result.get('inputs_stable') is True
+        and result.get('native_backend_identity_stable') is True) else 'fail'
+
+
+def public_summary(result):
+    """Reproducible compact receipt; full local result remains diagnosable."""
+    import copy
+    import re
+    out = copy.deepcopy(result)
+    encoded = json.dumps(result, sort_keys=True, separators=(',', ':')).encode()
+    out['full_result_sha256'] = hashlib.sha256(encoded).hexdigest()
+    inputs = out['qualification_inputs']
+    out['qualification_inputs'] = {'head': inputs['head'],
+        'tracked_diff_sha256': inputs['tracked_diff_sha256'],
+        'files_count': len(inputs['files']),
+        'files_sha256': hashlib.sha256(json.dumps(inputs['files'], sort_keys=True,
+            separators=(',', ':')).encode()).hexdigest()}
+    for case in out['cases']:
+        for request in case.get('requests', []):
+            request.pop('native_stages', None)
+        for sample in case.get('evidence', {}).get('samples', []):
+            sample.get('reconciliation', {}).pop('native_profile', None)
+    # Static mappings are checked in at the pinned contract; avoid duplicating
+    # each compatibility node and catalog schema in the result.
+    out['inventory'] = {k:v for k,v in out['inventory'].items() if k not in
+        {'target_catalog','row_range_catalog','operations'}}
+    for entry in out['replacement_checklist']['entries']:
+        entry['proofs'] = [{'case': p['case']} for p in entry['proofs']]
+    serialized = json.dumps(out, sort_keys=True)
+    serialized = re.sub(r'/tmp/[^\s\"\']+', '${TMP}', serialized)
+    return json.loads(serialized)
 
 
 def main():

@@ -122,7 +122,9 @@ def real_server():
     def observed(method, path, query, body=None):
         started = time.perf_counter()
         try:
-            return original_route(method,path,query,body)
+            from tests.restore_workflow.scope import request_phase
+            with request_phase(body.get('operation') if isinstance(body,dict) else method):
+                return original_route(method,path,query,body)
         finally:
             parts = path.split('/')
             target = parts[3] if len(parts)>3 and parts[1:3]==['api','projects'] else None
@@ -138,28 +140,39 @@ def real_server():
         httpd.shutdown();httpd.server_close();worker.join()
 
 
-def _serve_fresh(connection):
+def _serve_fresh(connection, profile_scope=False):
     # Spawn, not fork: no resident native artifacts or parent's disposable indexes.
-    with watch_ordinary_work() as calls, real_server() as origin:
+    from tests.restore_workflow.scope import measured, set_phase
+    with watch_ordinary_work() as calls, (measured() if profile_scope else contextlib.nullcontext({})) as scope, real_server() as origin:
         connection.send(origin)
-        connection.recv()
-        connection.send(calls)
+        while True:
+            command=connection.recv()
+            if command=='stop':break
+            if not isinstance(command,tuple) or len(command)!=2 or command[0]!='phase':raise ValueError('bad fixture control')
+            set_phase(command[1]);connection.send('phase_set')
+        connection.send({**calls,'definition_scope':scope} if profile_scope else calls)
     connection.close()
 
 
 @contextlib.contextmanager
-def fresh_server():
+def fresh_server(*, profile_scope=False, scope_control=None):
     """A genuine new interpreter; statistics count real work, not fake results."""
     context = multiprocessing.get_context('spawn')
     parent, child = context.Pipe()
-    process = context.Process(target=_serve_fresh, args=(child,))
+    process = context.Process(target=_serve_fresh, args=(child,profile_scope))
     process.start()
     child.close()
     statistics = {}
     try:
         if not parent.poll(30):
             raise AssertionError('fresh server startup watchdog expired')
-        yield parent.recv(), statistics
+        origin=parent.recv()
+        if scope_control is not None:
+            def mark(label):
+                parent.send(('phase',label))
+                if not parent.poll(30) or parent.recv()!='phase_set':raise AssertionError('scope phase handoff failed')
+            scope_control['mark']=mark
+        yield origin, statistics
     finally:
         if process.is_alive():
             parent.send('stop')

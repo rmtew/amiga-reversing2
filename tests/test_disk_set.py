@@ -25,7 +25,7 @@ from tests.test_import_adf import _ffs_adf_with_single_file
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, target_name="amiga_disk_fixture", context_overrides=None):
+def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, target_name="amiga_disk_fixture", context_overrides=None, extra_owners=0, return_offset=2, main_metadata=None, image_size=None):
     project = Path(project_root) if project_root is not None else tmp_path / "project"
     target = project / "targets" / target_name
     target.mkdir(parents=True)
@@ -45,15 +45,21 @@ def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, targ
         payloads["main"] = main_data
     if main_text is not None:
         texts["main"] = main_text
+    if return_offset!=2:
+        payloads['return_view']=payloads['main'][return_offset:return_offset+2]
+    for n in range(extra_owners):
+        name=f'extra_{n}'
+        payloads[name]=payloads['overlay']
+        texts[name]=texts['overlay']
     (target / "analysis").mkdir()
     members = []
     for name, data in payloads.items():
         analysis = None
         if name not in {"return_view", "palette"}:
             metadata = json.dumps(
-                target_metadata_json_payload(
+                (main_metadata if name=='main' and main_metadata is not None else target_metadata_json_payload(
                     TargetMetadata(target_type="raw_binary", entry_register_seeds=())
-                )
+                ))
             ).encode()
             (target / f"analysis/{name}.json").write_bytes(metadata)
             analysis = {
@@ -64,7 +70,7 @@ def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, targ
                 "state_files": [],
             }
         start = (
-            0x1002 if name == "return_view" else 0x2000 if name == "palette" else 0x1000
+            0x1000+return_offset if name == "return_view" else 0x2000 if name == "palette" else 0x1000
         )
         members.append(
             {
@@ -90,12 +96,18 @@ def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, targ
     ndos[:4] = b"NDOS"
     ndos[256:260] = payloads["overlay"]
     ndos[512:516] = payloads["palette"]
+    for n in range(extra_owners):
+        ndos[1024+4*n:1028+4*n]=payloads[f'extra_{n}']
     ndos[-7:] = b"UNKNOWN"
+    if image_size is not None:
+        assert image_size>=len(ndos)
+        ndos.extend(bytes(image_size-len(ndos)))
+        ndos[-7:]=b'UNKNOWN'
     images = {"dos": dos, "custom": bytes(ndos)}
     media, paths = [], {}
     for name, bindings in [
         ("dos", [("main", 910 * 512)]),
-        ("custom", [("overlay", 256), ("palette", 512)]),
+        ("custom", [("overlay", 256), ("palette", 512)]+[(f"extra_{n}",1024+4*n) for n in range(extra_owners)]),
     ]:
         image = images[name]
         path = tmp_path / (name + ".adf")
@@ -143,7 +155,7 @@ def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, targ
                 "kind": "embedded",
                 "member": "return_view",
                 "owner": "main",
-                "offset": 2,
+                "offset": return_offset,
                 "size": 2,
                 "evidence": "Exact file tail and independently verified source assembly",
             }

@@ -4,6 +4,7 @@ No private workbench commands are accepted as a substitute. A refusal is a red
 case with its exact returned reason, never an omitted interaction.
 """
 import hashlib
+import json
 import time
 from unittest.mock import patch
 
@@ -107,6 +108,7 @@ def undo(session, action):
 
 
 def references(session):
+    browse(session)
     observed = {}
     for offset, reader in ((28, 0), (36, 4), (40, 8), (22, 14)):
         result = session.call('query', kind='references', section_index=0,
@@ -220,9 +222,6 @@ def rename(session):
     check('record_values:' in changed, 'renamed owner missing')
     check('record_values(pc)' in changed, 'dependent operand did not update')
     clean_reopen_agreement(session)
-    rebuilt = session.call('verify', expected_revision=session.ready()['revision'])
-    check(rebuilt.get('original_sha256') == rebuilt.get('output_sha256') == hashlib.sha256(session.fixture['raw']).hexdigest(),
-          'renamed source did not independently rebuild to the fixture original')
     renamed_again = mutate(session, 'label.rename', {'name': 'record_values_again'}, offset=28, row_kind='label')
     check('record_values_again(pc)' in source(session), 'runtime alias lost its identity on second rename')
     clean_reopen_agreement(session)
@@ -305,6 +304,17 @@ def types(session):
         check('Pair_field_edited(a0)' in source(nested) and 'Pair_edited(a0)' not in source(nested),
               'retained field-edit command did not update its dependent operand')
         clean_reopen_agreement(nested)
+        withdrawn=mutate(nested,'target.custom_struct_field.remove',{'struct_name':'Pair','offset':2})
+        text=source(nested)
+        check('Pair_field_edited(a0)' not in text and '2(a0)' in text,
+              'removing the used field did not retract the actual downstream operand')
+        clean_reopen_agreement(nested)
+        undo(nested,withdrawn['action'])
+        renamed=mutate(nested,'target.custom_struct.rename',{'previous_name':'Pair','name':'RenamedPair'})
+        check('RenamedPair_field_edited(a0)' in source(nested) and 'Pair_field_edited(a0)' not in source(nested).replace('RenamedPair_field_edited(a0)',''),
+              'type rename did not move the actual nominal consumer')
+        clean_reopen_agreement(nested)
+        undo(nested,renamed['action'])
         undo(nested, field['action'])
         check('Pair_edited(a0)' in source(nested), 'field-edit inverse lost the earlier edit')
         undo(nested, edited['action'])
@@ -365,7 +375,8 @@ def record_binding(session):
     check('(a0),d0' in text, 'caller first-word read changed')
     bound = clean_reopen_agreement(session)
     frozen = session.ready()['revision']
-    proof = session.call('verify', expected_revision=frozen)
+    timed = independent_rebuild(session, review=False)
+    proof = timed.pop('_proof')
     check(proof.get('framework_exact') is True and proof.get('exact') is True,
           'changed record source failed normal native/vasm verification')
     check(proof.get('subject_revision') == frozen, 'record proof certifies a different source revision')
@@ -383,7 +394,7 @@ def record_binding(session):
     for operation in reversed(operations):
         undo(session, operation['action'])
     check(source(session) == before, 'binding removal did not withdraw exact dependents')
-    return {'count': 2, 'stride': 4, 'consumer_offsets': [12, 22], 'exact_inverse': True,
+    return {**timed, 'count': 2, 'stride': 4, 'consumer_offsets': [12, 22], 'exact_inverse': True,
             'ordinary_work': operations[-1]['ordinary_work'],
             'bound': bound, 'changed': changed, 'removed': absent,
             'changed_subject_rebuild': {'native_exact': True, 'vasm_exact': True, 'revision': frozen,
@@ -556,7 +567,7 @@ def frozen_export(session):
     return {'revision': revision, 'export_work': work}
 
 
-def independent_rebuild(session):
+def independent_rebuild(session, *, review=True):
     from amiga_reversing.disasm import restoration_verification
     timings = {}
 
@@ -578,6 +589,8 @@ def independent_rebuild(session):
     check(verified.get('original_sha256') == verified.get('output_sha256') == digest, 'normal rebuild did not match fixture original')
     check(verified.get('oracle', {}).get('output_sha256') == digest, 'independent oracle output identity mismatch')
     check(verified.get('subject_revision') == state['subject_revision'], 'normal proof names a different subject')
+    if not review:
+        return {**timings, '_proof': verified}
     action = mutate(session, 'comment.edit', {'text': 'New definitions need their own proof receipt.'}, offset=12)
     review = stale_and_matching_review(session, verified['receipt_id'], action['action']['action_id'])
     return {**timings, 'native_byte_exact': True, 'vasm_byte_exact': True, 'size': len(session.fixture['raw']),
@@ -625,11 +638,14 @@ def saved_open(session):
 
 def durable_undo(session):
     before = source(session)
+    # Current definitions must remain sufficient after one-time admission.
+    for name in ('target_metadata.json','manual_actions.jsonl','decision_journal.jsonl'):
+        (session.fixture['root']/name).unlink(missing_ok=True)
     first = mutate(session, 'comment.edit', {'text': 'First independent comment.'}, offset=12)
     second = mutate(session, 'comment.edit', {'text': 'Unrelated callee comment.'}, offset=22)
     undo(session, first['action'])
     started = time.perf_counter()
-    with fresh_server() as (origin, _):
+    with fresh_server() as (origin, work):
         reopened = type(session)(origin, session.fixture)
         reopened.ready()
         opened = time.perf_counter()
@@ -639,7 +655,33 @@ def durable_undo(session):
         undo(reopened, second['action'])
         check(source(reopened) == before, 'durable inverse differs after restart')
         session.requests.extend(reopened.requests)
-    return {'unrelated_save_preserved': True, 'fresh_process_exact_inverse': True, 'cold_reopen_seconds': opened-started}
+    check(not any(work.values()), 'saved reopen/edit replayed history or discovered whole member')
+    # Same-size wrong originals and touched immutable-component corruption must
+    # fail through the normal route, without moving the accepted HEAD.
+    head = session.ready()['revision']
+    original = session.fixture['original'].read_bytes()
+    try:
+        session.fixture['original'].write_bytes(bytes([original[0]^1])+original[1:])
+        try: session.call('inspect',source_offset=12)
+        except OperationRefusal as exc: check('original input' in str(exc),'wrong original refused for unrelated reason')
+        else: raise AssertionError('wrong same-size original accepted')
+    finally: session.fixture['original'].write_bytes(original)
+    root=session.fixture['root']/'.restore-current'
+    manifest=json.loads((root/(head+'.json')).read_bytes())
+    group=manifest['groups']['source_selections']
+    descriptor=next(iter(group['chunks'].values()))
+    path=root/'objects'/(descriptor['sha256']+'.json')
+    saved=path.read_bytes();mode=path.stat().st_mode & 0o777
+    try:
+        path.chmod(0o600);path.write_bytes(bytes([saved[0]^1])+saved[1:])
+        try: session.call('inspect',source_offset=0)
+        except OperationRefusal as exc: check('component' in str(exc),'corrupt object refused for unrelated reason')
+        else: raise AssertionError('corrupt touched current definitions accepted')
+    finally: path.write_bytes(saved);path.chmod(mode)
+    check(session.ready()['revision']==head and source(session)==before,'refusal lost current definitions')
+    return {'unrelated_save_preserved': True, 'fresh_process_exact_inverse': True,
+            'history_unavailable':True,'no_replay_or_discovery':True,'wrong_input_and_corruption_refused':True,
+            'cold_reopen_seconds': opened-started}
 
 
 def callers_shared_storage(session):
@@ -837,11 +879,11 @@ def disk_set_replacement(session):
             nested.call('rollback',member_id='overlay',expected_revision=inverse['revision'],
                 action_id=later['action']['action_id'],media_paths=paths)
             check(nested.call('state',media_paths=paths)['revision']==base,'semantic and independent owner inverses not exact')
-            from tests.test_current_disk_definitions import interruption_control
-            interruption_control(destination,paths,ROOT)
+            from tests.restore_workflow.extended import normal_atomic_publication
+            atomic=normal_atomic_publication(nested)
             return {'linked_owner':'main','overlay_unchanged':True,'fresh_no_replay':True,
                     'source_assembled_media_exact':True,'stale_and_wrong_owner_refused':True,
-                    'atomic_interruption_control':True,'semantic_save_inverse':True,'historical_job_revision_preserved':True,
+                    'atomic_interruption_control':atomic['normal_cli'],'normal_interruption_stages':atomic['stages'],'semantic_save_inverse':True,'historical_job_revision_preserved':True,
                     'qualification_fixture':{'kind':'synthetic_disk_set',
                         'definition_source':'tests/test_disk_set.py',
                         'media':{k:{'size':Path(v).stat().st_size,'sha256':hashlib.sha256(Path(v).read_bytes()).hexdigest()}
@@ -852,75 +894,83 @@ def disk_set_replacement(session):
             shutil.rmtree(destination)
 
 
-def ordinary_work_scale(session):
-    """Fixed nominal field edit, increasing unrelated accepted CFG/data.
-
-    This is a release gate, not a Main-scale timing claim from a tiny fixture.
-    Full analysis is permitted for one-time admission; ordinary saves must not
-    materialize/reconcile the growing unrelated accepted graph.
-    """
-    import tempfile
-    from pathlib import Path
-
-    from tests.restore_workflow.fixture import nominal_pair_metadata
-    samples=[]
-    with tempfile.TemporaryDirectory() as temporary:
-        for count in (0,64,192):
-            path=Path(temporary)/'scaled.s'
-            path.write_text(' SECTION code,code\n ORG $1000\n move.w 2(a0),d0\n rts\n'+
-                ''.join(' moveq #0,d1\n rts\n' for _ in range(count))+
-                (' dc.b '+','.join('$00' for _ in range(16))+'\n')*(1+count//4))
-            metadata=nominal_pair_metadata()
-            metadata['seeded_code_entrypoints']=[{'hunk':0,'addr':6+i*4,'name':f'unrelated_{i}',
-                'seed_origin':'manual_analysis','review_status':'seeded','citation':'Independent public scale root.'}
-                for i in range(count)]
-            with project_fixture(source_path=path,metadata_fields=metadata) as fixture:
-                nested=type(session)(session.origin,fixture);nested.requests=session.requests
-                nested.phase='scale_admission'
-                admission_started=time.perf_counter()
-                nested.call('state',migrate_current_definitions=True)
-                admission_seconds=time.perf_counter()-admission_started
-                nested.phase='case'
-                baseline=source(nested)
-                observed=nested.call('inspect',source_offset=0)
-                check('second' in str(observed),'scale baseline field missing')
-                request_started=time.perf_counter()
-                edit=nested.call('interpret',expected_revision=observed['revision'],
-                    command_id='target.custom_struct_field.remove',context={'kind':'target'},
-                    parameters={'struct_name':'Pair','offset':2},
-                    evidence={'reason':'Fixed local scale dependency.','evidence_refs':[observed['locator']['row_key']]})
-                foreground_seconds=time.perf_counter()-request_started
-                saved=nested.complete(edit)
-                durable_seconds=time.perf_counter()-request_started
-                work=saved['job']['reconciliation'].get('ordinary_work')
-                check(isinstance(work,dict),'ordinary semantic work has no measured scope counters')
-                changed=nested.call('inspect',source_offset=0)
-                check('second' not in changed['instructions']['items'][0]['text'] and '2(a0)' in changed['instructions']['items'][0]['text'],
-                      'scale field removal did not retract its actual dependent operand')
-                export_started=time.perf_counter();source(nested);export_seconds=time.perf_counter()-export_started
-                undo(nested,saved['action'])
-                check(source(nested)==baseline,'scale inverse lost unrelated accepted source')
-                samples.append({'unrelated_routines':count,'source_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
-                    'payload_sha256':hashlib.sha256(fixture['raw']).hexdigest(),'admission_seconds':admission_seconds,
-                    'foreground_seconds':foreground_seconds,'durable_seconds':durable_seconds,
-                    'export_seconds':export_seconds,'work':work})
-    evidence={'scales':samples,'foreground_max_seconds':max(s['foreground_seconds'] for s in samples),
-        'durable_max_seconds':max(s['durable_seconds'] for s in samples),
-        'export_max_seconds':max(s['export_seconds'] for s in samples),
-        'scope_limit':'Synthetic fixed-dependency ordinary edit, not broad control admission or real-project qualification.'}
-    if (any(s['work']['whole_owner_document_materialized'] for s in samples) or
-            any(s['work']['accepted_cfg_input_instructions']>2 for s in samples)):
-        raise ContractFailure('ordinary bounded semantic save still materializes/reconciles unrelated accepted CFG',evidence)
-    return evidence
+def cold_work_scale(session):
+    from tests.restore_workflow.scaling import raw_scale
+    return raw_scale(session)
 
 
-CASES = {'ordinary_work_scale':ordinary_work_scale, 'browse_render': browse, 'references': references, 'rename': rename,
+def disk_work_scale(session):
+    from tests.restore_workflow.scaling import disk_scale
+    return disk_scale(session)
+
+
+def disk_data_owner(session):
+    from tests.restore_workflow.extended import data_owner
+    return data_owner(session)
+
+
+def retained_equates(session):
+    from tests.restore_workflow.families import equates
+    return equates(session)
+
+def retained_rsset(session):
+    from tests.restore_workflow.families import rsset
+    return rsset(session)
+
+def retained_layout_metadata(session):
+    from tests.restore_workflow.families import layout_metadata
+    return layout_metadata(session)
+
+def retained_element_reference(session):
+    from tests.restore_workflow.families import element_reference
+    return element_reference(session)
+
+def retained_execution_views(session):
+    from tests.restore_workflow.families import views
+    return views(session)
+
+def retained_observation_views(session):
+    from tests.restore_workflow.families import views
+    return views(session,observation=True)
+
+def retained_runtime_ranges(session):
+    from tests.restore_workflow.families import observed_ranges
+    return observed_ranges(session)
+
+def retained_memory_regions(session):
+    from tests.restore_workflow.families import memory_regions
+    return memory_regions(session)
+
+def retained_hardware_inputs(session):
+    from tests.restore_workflow.families import hardware_inputs
+    return hardware_inputs(session)
+
+def retained_source_assets(session):
+    from tests.restore_workflow.families import source_assets
+    return source_assets(session)
+
+def retained_output_policy(session):
+    from tests.restore_workflow.families import output_policy
+    return output_policy(session)
+
+def retained_scoped_routes(session):
+    from tests.restore_workflow.routing import scoped_elements
+    return scoped_elements(session)
+
+def retained_member_input(session):
+    from tests.restore_workflow.extended import member_input
+    return member_input(session)
+
+
+CASES = {**{name:globals()[name] for name in ('retained_equates','retained_rsset','retained_layout_metadata',
+    'retained_element_reference','retained_execution_views','retained_observation_views','retained_runtime_ranges',
+    'retained_memory_regions','retained_hardware_inputs','retained_source_assets','retained_output_policy',
+    'retained_scoped_routes','retained_member_input')},'ordinary_work_scale':cold_work_scale, 'references': references, 'rename': rename,
          'comments': comments, 'types_create_change_remove': types,
          'layouts_create_change_remove': layouts, 'record_binding': record_binding,
          'code_data_decisions': code_data, 'code_label_lifecycle':code_labels, 'shared_code_reachability':shared_code_reachability, 'data_definition_lifecycle': data_definition_lifecycle,
-         'indirect_dependency_refusal': indirect_dependency_refusal, 'frozen_export': frozen_export,
-         'independent_rebuild': independent_rebuild,
-         'saved_open_reopen': saved_open, 'durable_undo_reopen': durable_undo,
+         'indirect_dependency_refusal': indirect_dependency_refusal, 'disk_work_scale':disk_work_scale,'disk_data_owner':disk_data_owner,
+         'durable_undo_reopen': durable_undo,
          'callers_shared_storage': callers_shared_storage,
          'concurrent_unrelated': concurrent_unrelated,
          'concurrent_conflict': concurrent_conflict,
