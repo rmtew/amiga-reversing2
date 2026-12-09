@@ -842,7 +842,8 @@
         "retained_local_scope_plans"
       ],
       "nodes": [
-        "tests/test_source_local_scope_plan.py::test_normal_plan_apply_replay_future_owner_rename_and_undo"
+        "tests/test_source_local_scope_plan.py::test_normal_plan_apply_replay_future_owner_rename_and_undo",
+        "tests/test_current_local_scope_plans.py::test_planner_propagates_accepted_source_read_failure"
       ],
       "scope": "Explicit namespace/current definition snapshots, one canonical owner and selected view. Planning returns normal label-rename entries without saving them."
     },
@@ -1390,7 +1391,10 @@
       "cases": [
         "retained_code_selections"
       ],
-      "scope": "Native code-entry assertion from exact instruction/label selection, not classification of every byte in a selected range."
+      "scope": "Native code-entry assertion from exact instruction/label selection, not classification of every byte in a selected range.",
+      "nodes": [
+        "tests/test_current_selection_seeds.py::test_code_entry_catalog_matches_current_source_boundaries"
+      ]
     },
     "row.seed.data.audio_table": {
       "kind": "required_case",
@@ -1622,7 +1626,12 @@
         "qualification": "retained_unqualified",
         "legacy_safety_tests": [
           "tests/test_source_local_scope_plan.py::test_normal_plan_apply_replay_future_owner_rename_and_undo"
-        ]
+        ],
+        "current_scope_candidate": {
+          "case": "retained_local_scope_plans",
+          "scope": "Read-only plan from an explicitly selected portable current-definition namespace revision, canonical owner and accepted source points. No apply or journal authority.",
+          "namespace_boundary": "Missing or differently bound snapshots refuse; current snapshots can be chosen directly. No automatic history search or imported namespace replica is added."
+        }
       },
       "probe": {
         "role": "independent_runtime_evidence",

@@ -1,5 +1,7 @@
 """A namespace is an explicit portable source snapshot, never an edit journal."""
 import json,hashlib,shutil,tempfile
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 from tests.restore_workflow.fixture import ROOT,project_fixture,fresh_server
@@ -58,13 +60,12 @@ def local_scope_plans(parent):
             with patch('amiga_reversing.disasm.disk_set_state.plan_member_local_scopes',side_effect=AssertionError('legacy plan dispatch')):
                 plan=no_writes(c,args)
             inspect_plan(plan);check(no_writes(c,args)==plan,'same immutable inputs changed plan')
+            gated_plan_movement(c,args)
             with fresh_server() as (origin,counts):
                 fresh=type(c)(origin,f);fresh.requests=c.requests;check(fresh.call('plan_local_scopes',**args)==plan,'fresh plan differs')
             check(not any(counts.values()),'planning replayed or rediscovered analysis')
-            for bad in ({'canonical_owner':'another-owner'},{'namespace_revision':'0'*64},{'source_offset':3},{'name':'.bad'},{'namespace_revision':None},{'source_offset':12}):
-                # Another real owner is not part of this explicitly selected namespace.
-                if bad.get('source_offset')==12:bad={**bad,'namespace_owner_offset':0}
-                refuse(c,{**args,**bad},'wrong owner, namespace or source boundary')
+            for bad in ({'canonical_owner':'another-owner'},{'namespace_revision':'0'*64},{'source_offset':3},{'name':'.bad'},{'namespace_revision':None},{'name':'Other'},{'namespace_owner_offset':12}):
+                refuse(c,{**args,**bad},'wrong binding, invalid boundary, name collision or hidden override')
             unrelated=mutate(c,'comment.edit',{'text':'Independent scope-plan note.'},offset=12)
             refuse(c,args,'stale expected revision')
             refreshed=no_writes(c,request(c,namespace));inspect_plan(refreshed)
@@ -73,7 +74,7 @@ def local_scope_plans(parent):
             undo(c,unrelated['action']);check(c.ready()['revision']==namespace and source(c)==original,'plan workflow inverse differs')
             proof=c.call('verify',expected_revision=namespace);check(proof['exact'] and proof['framework_exact'],'read-only source failed independent rebuild')
     disk_route(parent)
-    return dict(portable_namespace=True,stable_plan=True,zero_mutation=True,accepted_boundaries=True,isolated=True,stale_wrong_owner_refused=True,fresh_reopen=True,no_legacy_authority=True,
+    return dict(portable_namespace=True,stable_plan=True,zero_mutation=True,accepted_boundaries=True,isolated=True,stale_wrong_owner_refused=True,fresh_reopen=True,no_legacy_authority=True,gated_stale_refused=True,
         scope='Source spelling/ownership proposal only. No apply, code admission, routine-boundary inference or runtime evidence.')
 
 
@@ -102,3 +103,24 @@ def disk_route(parent):
                 fresh=type(c)(origin,c.fixture);fresh.requests=c.requests;check(fresh.call('plan_local_scopes',**args)==plan,'fresh disk namespace binding changed')
             check(not any(counts.values()),'disk planning repeated analysis')
         finally:shutil.rmtree(root,ignore_errors=True)
+
+
+def gated_plan_movement(c,args):
+    from amiga_reversing.disasm import restoration_current_scopes as scopes
+    entered=threading.Event();release=threading.Event();original=scopes.plan
+    def gated(*pos,**kw):
+        result=original(*pos,**kw);entered.set()
+        if not release.wait(60):raise AssertionError('plan gate watchdog')
+        return result
+    with ThreadPoolExecutor(max_workers=2) as pool,patch.object(scopes,'plan',gated):
+        waiting=pool.submit(c.call,'plan_local_scopes',**args)
+        try:
+            check(entered.wait(30),'normal plan did not reach deterministic gate')
+            save=pool.submit(mutate,c,'comment.edit',{'text':'Saved while proposal was gated.'},offset=12).result(timeout=30)
+            after_save=tree(c.fixture['root'])
+        finally:release.set()
+        try:waiting.result(timeout=30)
+        except OperationRefusal as exc:check('stale_revision' in str(exc),'plan had no explicit moved-subject refusal')
+        else:raise AssertionError('plan returned as current after foreground save')
+    check(tree(c.fixture['root'])==after_save and 'Saved while proposal was gated.' in source(c),'planner wrote state or lost the foreground edit')
+    undo(c,save['action'])

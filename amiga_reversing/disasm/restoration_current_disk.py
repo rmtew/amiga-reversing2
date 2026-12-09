@@ -369,6 +369,19 @@ def execute(directory,target_id,body,*,project_root):
         result=normal._inspect(current,scoped,selected)
         result['comment']=normal._comment(current,selected['source_offset'])
         result['target_context']=target_context
+    elif operation=='plan_local_scopes':
+        from . import restoration_current_scopes as scopes
+        revision=scopes.validate_request(selected,owner,routing={'member_id','media_paths','input_mode','member_paths'})
+        namespace_project=ProjectDefinitions.open(_root(directory),directory,project_root,revision=revision)
+        if namespace_project.manifest['inputs']!=project.manifest['inputs']:
+            raise ValueError('wrong_namespace_binding: project input or ownership differs')
+        namespace,_,namespace_owner,_=_selected(namespace_project,values,body)
+        if namespace_owner!=owner:raise ValueError('wrong_owner: namespace canonical owner differs')
+        result=scopes.plan(current,namespace,scoped,selected,owner=owner,subject=project.revision,
+            bounds=(bias,bias+project.plan.members[member]['size']))
+        with project.store._lock(exclusive=False):
+            if project.current_head()['revision']!=project.revision:raise ValueError('stale_revision: project moved during planning')
+            project.validate_inputs()
     elif operation=='interpret':result=normal._interpret(current,scoped,selected)
     elif operation=='interpret_batch':result=normal._semantic_batch(current,scoped,selected)
     elif operation=='rollback':result=normal._rollback(current,selected)

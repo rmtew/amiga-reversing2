@@ -104,3 +104,13 @@ def test_pointer_selection_requires_complete_stored_cells(tmp_path):
                 with pytest.raises(OperationRefusal,match='complete units'):
                     c.complete(c.call('interpret',**args))
                 assert c.ready()['revision']==base and source(c)==before
+
+
+def test_code_entry_catalog_matches_current_source_boundaries(tmp_path):
+    path=tmp_path/'entry.s';path.write_text(' SECTION code,code\n ORG $1000\n rts\n dc.w $1234\n')
+    with project_fixture(source_path=path) as f,real_server() as origin:
+        c=Session(origin,f);c.call('state',migrate_current_definitions=True)
+        for kind,offset,enabled in (('instruction',0,True),('label',0,True),('data',2,False)):
+            row=c.call('inspect',source_offset=offset,row_kind=kind)
+            command=next(r for r in row['commands']['commands'] if r['command_id']=='row.seed.code')
+            assert command['enabled'] is enabled

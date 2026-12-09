@@ -564,7 +564,8 @@ def _commands(actions, context):
         supported = action['action_id'] in {'comment.edit', 'target.source_export', 'label.rename'} | COMMANDS | SCOPED_OWNERS.keys() | SCOPED_SEEDS | NOTE_COMMANDS
         if action['action_id'] in SCOPED_SEEDS:
             locators=([context.get('locator',{})] if context.get('kind')=='row' else context.get('locators',[]))
-            supported=supported and any(r.get('kind')=='data' for r in locators)
+            kinds={'instruction','label'} if action['action_id'] in {'row.seed.code','range.seed.code'} else {'data'}
+            supported=supported and any(r.get('kind') in kinds for r in locators)
         result.append({**action, 'command_id': action['action_id'],
                        'enabled': bool(action.get('enabled', True)) and supported,
                        'appends_to_manual_action_log': False, 'durable_store': 'current_definitions',
@@ -1042,6 +1043,9 @@ def execute(directory, target_id, body, *, project_root):
                 'admission': receipt, 'semantic_analysis_runs': 0}
     if operation == 'inspect':
         return _inspect(current, target_id, body)
+    if operation=='plan_local_scopes':
+        from .restoration_current_scopes import raw
+        return raw(current,target_id,body)
     if operation == 'interpret':
         return _interpret(current, target_id, body)
     if operation == 'interpret_batch':

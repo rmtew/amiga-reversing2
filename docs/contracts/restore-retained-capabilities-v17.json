@@ -852,7 +852,8 @@
         "isolated",
         "stale_wrong_owner_refused",
         "fresh_reopen",
-        "no_legacy_authority"
+        "no_legacy_authority",
+        "gated_stale_refused"
       ],
       "commands": [
         "plan_local_scopes"
