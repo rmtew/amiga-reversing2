@@ -135,6 +135,45 @@ def test_changed_input_plan_cannot_reuse_old_owner_semantics(tmp_path):
         changed.open_owner('main',source.path)
 
 
+def test_normal_disk_references_page_selected_owner_and_refuse_stale_cursor(tmp_path):
+    import shutil
+    import tempfile
+    from amiga_reversing.disasm.c_backend import assemble_platform_source_text_with_c_backend
+    from tests.restore_workflow.fixture import ROOT, real_server
+    from tests.restore_workflow.run import Session
+    from tests.restore_workflow.cases import OperationRefusal
+    target=Path(tempfile.mkdtemp(prefix='restore_disk_refs_',dir=ROOT/'targets'));target.rmdir()
+    text=' SECTION code,code\n ORG $1000\n lea value(pc),a0\n move.w value(pc),d0\n rts\nvalue:\n dc.w 1\n'
+    raw,_=assemble_platform_source_text_with_c_backend('amiga-raw',text,project_root=ROOT)
+    try:
+        _,_,paths,_=fixture(tmp_path,project_root=ROOT,target_name=target.name,main_data=raw,main_text=text,return_offset=8)
+        with real_server() as origin:
+            session=Session(origin,{'root':target,'target':target.name})
+            base=session.call('state',migrate_current_definitions=True,media_paths=paths)
+            query={'member_id':'main','media_paths':paths,'kind':'references','source_offset':10,'direction':'incoming','limit':1}
+            first=session.call('query',**query)
+            second=session.call('query',**query,cursor=first['next_cursor'])
+            assert first['canonical_owner']==second['canonical_owner']=='main'
+            assert first['revision']==second['revision']==base['revision']
+            assert first['total']>=2 and len(first['items'])==len(second['items'])==1
+            assert first['items'][0]['source_offset']!=second['items'][0]['source_offset']
+            assert all(row['target_offset']==10 for row in first['items']+second['items'])
+            other=session.call('query',member_id='overlay',kind='references',source_offset=0,direction='incoming')
+            assert other['canonical_owner']=='overlay' and not other['items']
+            with pytest.raises(OperationRefusal,match='unsupported current-definition reference filter'):
+                session.call('query',**query,unexpected_filter=True)
+            with pytest.raises(OperationRefusal,match='outside selected disk view'):
+                session.call('query',member_id='return_view',kind='references',source_offset=2)
+            row=session.call('inspect',member_id='main',source_offset=0)
+            saved=session.call('interpret',member_id='main',expected_revision=base['revision'],
+                command_id='comment.edit',context=row['commands']['context'],parameters={'text':'Invalidate the old page.'},
+                evidence={'reason':'Real selected-owner cursor control.','evidence_refs':[row['locator']['row_key']]})
+            assert saved['revision']!=base['revision']
+            with pytest.raises(OperationRefusal,match='stale_cursor'):
+                session.call('query',**query,cursor=first['next_cursor'])
+    finally:shutil.rmtree(target,ignore_errors=True)
+
+
 @pytest.mark.parametrize('context', [
     {'address_model':'local_offset'}, {'code_start_offset':2,'entrypoint':0x1002}])
 def test_unsupported_canonical_context_refuses_before_discovery(tmp_path,context):
