@@ -214,14 +214,21 @@ def export(directory,target_id,parameters,*,project_root):
             'semantic_analysis_runs':0,'scope':'whole_disk_set_source_package','non_verification':True}
 
 
-def _verify(project,values,paths,target_id):
+def _verify(project,values,paths,target_id,*,output=None):
+    """One frozen renderer/independent gate; build retains its private outputs."""
     from amiga_reversing.disasm import restoration_verification as verification
     package=_render(project,values)
-    with tempfile.TemporaryDirectory(prefix='restore-current-disk-proof-') as folder:
-        output=Path(folder)/'rebuilt'
-        proof=project.plan.build_snapshot(output,paths,package,
+    def rebuild(destination):
+        return project.plan.build_snapshot(destination,paths,package,
             frozen_revision=project.revision,validate_subject=project.fresh,
             vasm=project.project_root/'tools/vasmm68k_mot.exe')
+    if output is None:
+        with tempfile.TemporaryDirectory(prefix='restore-current-disk-proof-') as folder:
+            proof=rebuild(Path(folder)/'rebuilt')
+    else:
+        # The canonical builder enforces a fresh private destination, assembles
+        # both ways and independently re-decodes every physical placement.
+        proof=rebuild(output)
     return verification._persist(target_id,{'target_id':target_id,
         'subject_revision':project.revision,'current_owner_revisions':project.manifest['owners'],
         'source_package_sha256':package['sha256'],**proof,'kind':'current_definition_disk_build','exact':True},project_root=project.project_root)
@@ -317,6 +324,17 @@ def execute(directory,target_id,body,*,project_root):
     if operation=='state' and 'member_id' not in body:
         if 'job_id' in body:raise ValueError('disk semantic job state requires canonical member_id')
         return {**_envelope(project),'ready':True,'admission':admission,'semantic_analysis_runs':0}
+    if operation=='build':
+        if set(body)-{'operation','expected_revision','media_paths','input_mode','output'}:
+            raise ValueError('whole-media build does not accept member selection or extra options')
+        if not isinstance(body.get('expected_revision'),str) or body['expected_revision']!=project.revision:
+            raise ValueError('build requires exact expected_revision of the frozen project')
+        if body.get('input_mode','media')!='media':
+            raise ValueError('whole-media build requires authenticated original media')
+        if not isinstance(body.get('output'),str) or not body['output']:
+            raise ValueError('build requires a fresh private output directory')
+        result=_verify(project,values,paths,target_id,output=body['output'])
+        return {**result,**_envelope(project),'frozen_revision':project.revision}
     if operation=='verify' and body.get('input_mode')=='member':
         raise ValueError('full-media verification requires authenticated original media, not member inputs')
     if operation=='verify_member':

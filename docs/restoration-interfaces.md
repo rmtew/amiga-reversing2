@@ -287,6 +287,27 @@ re-encode is not a replacement rebuild. The qualified codec is `byte_ranges` on
 public synthetic Amiga inputs. IPF admission, all retained disk commands and
 real-game qualification remain separate gates; unimplemented operations refuse.
 
+On the opt-in current-definition disk route, normal `build` requires
+`expected_revision` and a fresh private `output` directory (plus authenticated
+`media_paths` when not already configured). It consumes the exact saved project
+and canonical owner revisions, renders through the same exporter, then uses the
+same independent native/vasm assembly, placement and re-decode gate as `verify`.
+Unlike `verify`'s temporary output, `build` retains the rebuilt member binaries,
+media images and revision-bound `receipt.json`. No member selector is accepted:
+`verify_member` remains the explicitly narrower proof. A later save may proceed
+while a frozen build runs; the result still names the older frozen revision and
+cannot certify that later save. Failed builds may leave diagnostic files in their
+fresh output directory; they do not return an exact receipt. Neither operation
+is required by ordinary editing.
+
+`regenerate` is **not qualified or retired** on the replacement route. Legacy
+`DiskSet.build` reads the source files/package previously written by
+`DiskSet.regenerate` / `_regenerate_values` or `regenerate_member`; file-backed
+source consumers therefore still depend on that legacy publication step.
+Current `export` and `build` render directly from current definitions. An alias
+from `regenerate` to export would not establish the missing file-publication
+compatibility and earns no retained-capability credit.
+
 The test-only [v8 acceptance contract](contracts/restore-workflow-v8.json)
 consolidates repeated browse/reopen/export proofs into the reference, durable
 undo, changed-record rebuild and frozen-verification scenarios. It preserves

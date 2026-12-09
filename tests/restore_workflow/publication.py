@@ -4,6 +4,7 @@ import json
 import shutil
 import tempfile
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
@@ -75,6 +76,8 @@ def frozen_build(parent):
                 rebuilt_images(temporary/'first',paths,proof)
             check(counters == dict(whole_member_builds=0,checkpoint_discovery=0,history_replay_passes=0,decision_history_reads=0),
                   'publication replayed history or whole-member discovery')
+            refused(c,dict(output=str(temporary/'unbound')), 'unbound build succeeded')
+            refused(c,dict(expected_revision=base), 'build succeeded without explicit output')
             refused(c,dict(expected_revision='0'*64,output=str(temporary/'stale')), 'stale build succeeded')
             for member in ('main','return_view','overlay','missing'):
                 refused(c,dict(expected_revision=base,member_id=member,output=str(temporary/('member-'+member))),
@@ -93,15 +96,19 @@ def frozen_build(parent):
                 entered.set()
                 if not release.wait(60):raise AssertionError('frozen build watchdog')
                 return original(plan,*args,**kwargs)
+            overlap_started=time.perf_counter()
             with patch.object(DiskSet,'build_snapshot',gated),ThreadPoolExecutor(max_workers=2) as pool:
                 pending=pool.submit(c.call,'build',expected_revision=base,output=str(temporary/'overlap'))
                 try:
                     check(entered.wait(30),'build did not reach frozen snapshot gate')
+                    foreground_started=time.perf_counter()
                     edit=pool.submit(disk_note,c,'main',0,'Independent foreground publication note.').result(timeout=30)
                     head=c.ready()['revision']
                     check(head!=base and not release.is_set(),'foreground save did not overlap frozen build')
+                    foreground_seconds=time.perf_counter()-foreground_started
                 finally:release.set()
                 historic=pending.result(timeout=60)
+            overlap_seconds=time.perf_counter()-overlap_started
             rebuilt_images(temporary/'overlap',paths,historic)
             check(historic['subject_revision']==base and historic['source_package_sha256']==package['sha256'],
                   'concurrent save silently changed frozen publication input')
@@ -121,11 +128,13 @@ def frozen_build(parent):
                 check(reopened.call('export',revision=base)['package']==package,'historical source package changed')
             # Regenerate has no replacement dispatch: this is a reported boundary,
             # not a passing retained capability or an alias to export.
-            try:c.call('regenerate',expected_revision=head)
+            try:c.call('regenerate',expected_revision=head,member_id='main')
             except OperationRefusal as exc:check('not yet implemented' in str(exc),'regenerate failed before its explicit boundary')
             else:raise AssertionError('regenerate acquired unqualified side effects')
             return dict(actual_persisted_media=True,canonical_and_linked_inputs=True,no_replay_after_reopen=True,
                         wrong_scope_and_stale_refused=True,opaque_tail_exact=True,frozen_overlap=True,
                         stale_proof_refused_matching_accepted=True,fresh_readback=True,
+                        foreground_save_and_state_seconds=foreground_seconds,frozen_build_overlap_seconds=overlap_seconds,
+                        ordinary_work_after_cold_reopen=counters,
                         regenerate='Unqualified: legacy source-file consumers still require it; current export renders directly.')
         finally:shutil.rmtree(root,ignore_errors=True)
