@@ -181,7 +181,8 @@ def views(parent,*,observation=False):
         if not observation:
             changed=act(session,'target.execution_view.edit',{**args,'base_addr':0x4000});actions.append(changed['action'])
             check('ContractPair_second(a0)' not in source(session),'changing view left stale pointer interpretation')
-        removed=act(session,'target.'+stem+'.remove',{'execution_view_id':'contract_view'});actions.append(removed['action'])
+        current_view=definition(session,family,{'execution_view_id':'contract_view'})
+        removed=act(session,'target.'+stem+'.remove',{k:current_view[k] for k in ('execution_view_id','source_start','source_end','base_addr')});actions.append(removed['action'])
         check(not any(v.get('execution_view_id')=='contract_view' for v in session.call('query',kind='definitions',path='policy/'+family)['items']),
               'view removal did not withdraw current definition')
         for action in reversed(actions):undo(session,action)

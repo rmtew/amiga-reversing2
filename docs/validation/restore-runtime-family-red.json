@@ -1,0 +1,20 @@
+{
+  "schema": "restore-runtime-family-red-v1",
+  "starting_revision": "56b16cf601f56f0bdda25ce180173a7810b591cd",
+  "contract": "docs/contracts/restore-workflow-v9.json",
+  "command": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --case retained_execution_views --case retained_observation_views --case retained_runtime_ranges --receipt /tmp/runtime-family-red.json",
+  "initial_failures": {
+    "retained_execution_views": "target.execution_view.add not implemented",
+    "retained_observation_views": "target.runtime_observation_view.add not implemented",
+    "retained_runtime_ranges": "target.runtime_data_range.add not implemented"
+  },
+  "intermediate_controls": [
+    "Native control reconciliation refused more than one runtime mapping.",
+    "Observation/range definitions alone did not produce the actual displaced field operand. No green credit for persistence alone.",
+    "After view consumers were resolved, the frozen fixture failed its own preflight on ID-only removal before calling normal Restore. The catalog requires exact source/runtime coordinates. The fixture now reads them from the saved declaration; assertions and budgets remain unchanged."
+  ],
+  "baseline_native_sha256": "93d3b1e05a74467364769c0db05cc3eadd63eec0256ad4f0bb8c7d6f6ae5bfb6",
+  "fixture_control": "tests/test_current_runtime_definitions.py::test_remove_view_preflight_requires_exact_snapshot_coordinates",
+  "assertions_or_budgets_weakened": false,
+  "scope": "Synthetic source and declarative mappings only; no runtime execution or original-media qualification."
+}
