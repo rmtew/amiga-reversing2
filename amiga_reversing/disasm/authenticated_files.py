@@ -1,8 +1,9 @@
-"""Process-owned file invalidation shared by input and tool bindings.
+"""Process-owned early input invalidation; never a content-authentication proof.
 
 This guard never authenticates content. Install before a full byte digest or
 canonical recovery, check afterwards, retain through use/publication. Events
-and stat identity only accelerate invalidation of that authenticated binding.
+and stat identity only accelerate invalidation. Existing writable mmap stores
+can escape both; a successful check NEVER substitutes for current-byte hashing.
 Unavailable watches require full portable authentication, never timestamps.
 """
 

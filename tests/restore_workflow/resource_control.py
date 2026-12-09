@@ -46,15 +46,13 @@ class ResourceControl:
             if self.publication is not None:
                 raise ValueError("publication gate already armed")
             self.publication = PublicationControl(
-                body["directory"], body["stage"], body.get("portable", False)
+                body["directory"], body["stage"]
             )
             return {"armed": True}
         if method == "publication_wait":
             return self.publication.wait()
         if method == "publication_rebind":
             return self.publication.rebind(body["root"])
-        if method == "publication_invalidate":
-            return self.publication.invalidate(body["mode"])
         if method == "publication_release":
             self.publication.release.set()
             return {"released": True}

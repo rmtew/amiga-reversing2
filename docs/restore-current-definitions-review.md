@@ -778,3 +778,22 @@ results stand independently; the zero-image-read claim is withdrawn.
 | Finding | Disposition / required proof |
 |---|---|
 | `FileChangeGuard.check` cannot authenticate mmap writes | Retain full final tool hashing. Make mutable-media reuse authenticate complete media bytes; event checks remain early invalidation only. Preserve this negative control and all replacement/stale/atomicity checks. No bounded-final-read claim without stronger immutable input authority or an enforceable writer protocol. |
+
+The safe candidate removes the proposed tool-watch fast path and its duplicate
+portable/guard test arms; final publication always hashes the source image. The
+seven distinct normal-route controls cover unchanged content, same-size writes,
+writable mmap, identical replacement, root rebinding and both write kinds at the
+actual HEAD-replace gap. Current raw input reuse calls the same
+`DiskSet._authenticated_media` reader as canonical extraction; it hashes each
+original image but skips repeated codecs. The observer covers that reader's
+actual image bytes/hash work, including lock-held work, so the performance cost
+is visible rather than shifted out of accounting. Dirty event proofs still refuse
+held writers, and unsupported watch paths keep canonical portable recovery.
+
+Focused qualification: 47 tests pass in 53.02 s, including original mmap mutation
+during normal raw/disk saves, fresh reopen/undo, migration, exact input binding,
+wrong media/root, overflow/lost watches and actual HEAD-replacement races. No
+native compile, private-media admission or disk replay was needed. A bounded final
+proof now requires an enforceably immutable input/tool authority or coordinated
+writer protocol; the existing mutable-path contract cannot be preserved by event
+watching. The remaining image I/O is an explicit blocker, not a qualified speed win.

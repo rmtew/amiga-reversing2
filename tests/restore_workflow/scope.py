@@ -49,11 +49,8 @@ def measured():
     binding_check=resources.ToolBinding.check
     def measured_binding(tool):
         add('tool_binding_checks',1)
-        initially_guarded=tool.guard is not None
         try:return binding_check(tool)
-        finally:
-            add('tool_guarded_checks' if tool.guard is not None else
-                'tool_fallback_checks' if initially_guarded else 'tool_portable_checks',1)
+        finally:add('tool_full_auth_checks',1)
     hash_content=resources.content_hash
     def measured_content(raw,path=None,*,category="definition"):
         if path is not None and Path(path).parent.name=='objects':
@@ -158,6 +155,14 @@ def measured():
                        for k,p in paths.items() if k==m['id']}
         try:return recover(plan,paths)
         finally:_LOCAL.images=before
+    media_reader=disk_set.DiskSet._authenticated_media
+    def measured_media_reader(plan,paths):
+        add('original_authentications',1)
+        before=getattr(_LOCAL,'images',None)
+        _LOCAL.images={str(Path(p).resolve()):m['size'] for m in plan.manifest['media']
+                       for k,p in paths.items() if k==m['id']}
+        try:yield from media_reader(plan,paths)
+        finally:_LOCAL.images=before
     def measured_bytes(path):
         value=read_bytes(path)
         if getattr(_LOCAL,'native_auth',False):add('native_tool_auth_read_bytes',len(value))
@@ -188,7 +193,7 @@ def measured():
         with request_phase('semantic_job'):return save(*args,**kwargs)
     # digest aliases are direct calls in DiskSet and the registered codec.
     with contextlib.ExitStack() as patches:
-        for observer in (patch.object(resources.ToolBinding,'check',measured_binding),patch.object(c_backend,'_load_dll',measured_load),patch.object(source_records,'_create_source_artifact',measured_dto),patch.object(resources,'content_hash',measured_content),patch.object(resources,'parse_object',measured_parse),patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_validate_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
+        for observer in (patch.object(disk_set.DiskSet,'_authenticated_media',measured_media_reader),patch.object(resources.ToolBinding,'check',measured_binding),patch.object(c_backend,'_load_dll',measured_load),patch.object(source_records,'_create_source_artifact',measured_dto),patch.object(resources,'content_hash',measured_content),patch.object(resources,'parse_object',measured_parse),patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_validate_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
             dc,'sha',measured_sha),patch.object(ProjectDefinitions,'open_owner',measured_owner),patch.object(
             disk_set.DiskSet,'recover',measured_recover),patch.object(Path,'read_bytes',measured_bytes),patch.object(
             disk_codecs,'digest',measured_digest),patch.object(disk_set,'digest',measured_digest),patch.object(

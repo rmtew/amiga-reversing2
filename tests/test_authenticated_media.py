@@ -106,9 +106,11 @@ def test_unavailable_watch_uses_portable_full_proof_not_unsafe_reuse(tmp_path,mo
 
 
 @pytest.mark.parametrize('portable',[False,True])
-def test_normal_cli_change_during_edit_refuses_without_moving_head(tmp_path,monkeypatch,portable):
+@pytest.mark.parametrize('mutation',['write','mmap'])
+def test_normal_cli_change_during_edit_refuses_without_moving_head(tmp_path,monkeypatch,portable,mutation):
     import shutil
     import tempfile
+    import mmap
 
     from amiga_reversing.tools.definition_components import CurrentDefinitions
     from tests.restore_workflow.cases import OperationRefusal
@@ -121,6 +123,9 @@ def test_normal_cli_change_during_edit_refuses_without_moving_head(tmp_path,monk
     directory=Path(tempfile.mkdtemp(prefix='restore_media_guard_',dir=ROOT/'targets'));directory.rmdir()
     try:
         _,_,paths,_=fixture(tmp_path,project_root=ROOT,target_name=directory.name)
+        mapped_file=Path(paths['custom']).open('r+b')
+        mapped=mmap.mmap(mapped_file.fileno(),0)
+        mapped[-1]=mapped[-1]
         with real_server() as origin:
             session=Session(origin,{'root':directory,'target':directory.name})
             base=session.call('state',migrate_current_definitions=True,media_paths=paths)
@@ -134,7 +139,8 @@ def test_normal_cli_change_during_edit_refuses_without_moving_head(tmp_path,monk
             original=CurrentDefinitions.replace_comment
             path=Path(paths['custom']);raw=path.read_bytes()
             def race(current,**kwargs):
-                path.write_bytes(raw[:-1]+bytes([raw[-1]^1]))
+                if mutation=='mmap':mapped[-1]^=1
+                else:path.write_bytes(raw[:-1]+bytes([raw[-1]^1]))
                 return original(current,**kwargs)
             monkeypatch.setattr(CurrentDefinitions,'replace_comment',race)
             with pytest.raises(OperationRefusal,match='media identity'):
@@ -143,6 +149,8 @@ def test_normal_cli_change_during_edit_refuses_without_moving_head(tmp_path,monk
             path.write_bytes(raw)
             assert 'Accepted unchanged original.' in str(session.call('inspect',member_id='main',source_offset=0))
     finally:
+        if 'mapped' in locals():mapped.close()
+        if 'mapped_file' in locals():mapped_file.close()
         auth.close();shutil.rmtree(directory)
 
 

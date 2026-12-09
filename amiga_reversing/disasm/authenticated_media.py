@@ -1,12 +1,10 @@
-"""Process-owned authenticated input bytes, guarded by Linux change events.
+"""Process-owned extracted bytes with canonical original authentication.
 
-Not a persisted authority or analysis cache: a fresh process authenticates the
-complete originals through DiskSet.recover. A watcher is installed *before*
-that read; any write, replacement, metadata change, lost watch or queue overflow
-invalidates the proof. The consumed bytes remain immutable and bound to the
-full recovery's hashes/input revision; events only accelerate invalidation.
-Stat checks supplement events; timestamps alone never admit reuse. Without
-watch support the canonical portable full-authentication path remains active. Dirty proofs refuse publication rather than rehash under its lock.
+Fresh recovery authenticates and extracts the originals. Reuse hashes complete
+original images through the same DiskSet reader, without repeating extraction.
+Events supplement that byte proof and preserve dirty held-writer refusal; they
+cannot authenticate existing writable mappings. Unsupported watches retain the
+canonical portable recovery path. Full-media publication verification is separate.
 """
 
 import atexit
@@ -16,9 +14,6 @@ from collections import OrderedDict
 from pathlib import Path
 from types import MappingProxyType
 
-from amiga_reversing.disasm.behaviour_validation import LoadedSource
-
-LOADED_SOURCE = LoadedSource(__file__)
 from amiga_reversing.disasm.authenticated_files import (
     _MODIFY as _MODIFY,
 )
@@ -29,6 +24,10 @@ from amiga_reversing.disasm.authenticated_files import (
     FileChangeGuard,
     WatchUnavailable,
 )
+from amiga_reversing.disasm.behaviour_validation import LoadedSource
+from amiga_reversing.disasm.disk_set import DiskSet
+
+LOADED_SOURCE = LoadedSource(__file__)
 
 
 class PortableProof:
@@ -52,16 +51,14 @@ class PortableProof:
 
 
 class MediaProof(FileChangeGuard):
-    """Full canonical recovery plus continuous invalidation of owned bytes."""
+    """Canonical extraction, original-byte authentication and early invalidation."""
 
     def __init__(self, plan, paths):
         LOADED_SOURCE.require_current()
         if set(paths) != {m["id"] for m in plan.manifest["media"]}:
             raise ValueError("supply exactly the declared private media bindings")
+        self.plan = plan
         self.input_revision = plan.revision
-        self.media_identities = tuple(
-            (m["id"], m["size"], m["sha256"]) for m in plan.manifest["media"]
-        )
         super().__init__(paths)
         try:
             values, _, _ = plan.recover({k: str(v) for k, v in self.paths.items()})
@@ -75,7 +72,15 @@ class MediaProof(FileChangeGuard):
         LOADED_SOURCE.require_current()
         try:
             super().check()
+            if self.plan.revision != self.input_revision:
+                raise ValueError("media input revision changed")
+            # Consume/authenticate each image; don't re-extract unchanged members
+            # or keep another persistent image copy. Both paths use this reader.
+            for _media, _image in DiskSet._authenticated_media(self.plan, self.paths):
+                pass
+            super().check()
         except (ValueError, OSError) as error:
+            self.invalid = True
             raise ValueError(
                 "private disk-set media identity changed or watch lost; fresh authentication required"
             ) from error

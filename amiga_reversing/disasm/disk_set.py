@@ -649,14 +649,18 @@ class DiskSet:
             member_id = links[member_id]["owner"]
         return member_id, bias
 
-    def recover(self, media_paths):
+    def _authenticated_media(self, media_paths):
+        """Read/hash exact originals; cached extraction never proves path currency.
+
+        Kept separate so reuse can authenticate input without repeating codecs.
+        Events and timestamps cannot detect every existing writable mmap store.
+        """
         if self.current_input_definitions is not None:
             self._require_input_definitions()
         if not isinstance(media_paths, dict) or set(media_paths) != {
             m["id"] for m in self.manifest["media"]
         }:
             raise ValueError("supply exactly the declared private media bindings")
-        values, images, receipts = {}, {}, {}
         for m in self.manifest["media"]:
             input_path = Path(media_paths[m["id"]]).resolve()
             if input_path.is_relative_to(self.root.resolve()):
@@ -666,6 +670,11 @@ class DiskSet:
             image = input_path.read_bytes()
             if len(image) != m["size"] or digest(image) != m["sha256"]:
                 raise ValueError("private disk-set media identity differs")
+            yield m, image
+
+    def recover(self, media_paths):
+        values, images, receipts = {}, {}, {}
+        for m, image in self._authenticated_media(media_paths):
             recipe = self._recipe(m)
             receipt, outputs = CODECS[m["codec"]].extract(
                 image, recipe, project_root=self.project_root

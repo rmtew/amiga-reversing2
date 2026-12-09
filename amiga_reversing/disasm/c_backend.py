@@ -98,7 +98,7 @@ def _require_loaded_native_identity(dll):
         root=Path(os.environ.get('AMIGA_C_BACKEND_DLL_ROOT',project_root)).resolve()
         if (root/'src/build'/name).resolve()!=Path(path):
             raise NativeBackendStale('Native backend binding changed')
-        return frame.tool(dll,_validate_loaded_native_identity,binding=_validate_native_binding,failure=NativeBackendStale)
+        return frame.tool(dll,_validate_loaded_native_identity)
     return _validate_loaded_native_identity(dll)
 
 

@@ -309,12 +309,23 @@
           "tool_guarded_checks_under_lock": 1
         }
       }
-    ]
+    ],
+    "status": "historical proposal measurements only; refuted by writable mmap control; not current certification"
   },
   "publication_guard_safety_followup": {
     "candidate": "53bfc482",
     "control": "pre-existing dirty writable mmap changes original bytes without event/mtime/ctime change",
     "full_qualification": "interrupted after safety counterexample; not a qualification result",
+    "implementation": {
+      "counter_coverage": "raw image reads and hashes measured on reusable-reader path, including under lock",
+      "media": "same canonical authenticated-media reader on every reuse; skip codec extraction only",
+      "normal_route_controls": {
+        "includes": "media/tool writable mmap, root binding, actual HEAD replacement race, migration, identity, fixed-index controls",
+        "passed": 47,
+        "seconds": 53.02
+      },
+      "tool": "full source digest at operation entry and final publication; unsupported shortcut deleted"
+    },
     "normal_route_red": {
       "failed": 2,
       "seconds": 2.61,
@@ -324,7 +335,7 @@
     "status": "refuted"
   },
   "schema": "restore-key-path-publication-proof-v1",
-  "status": "focused proof; full qualification pending",
+  "status": "index-focused proof; guarded-tool shortcut refuted and removed; safe candidate qualification pending",
   "tests": {
     "guard_input_contract_controls_passed": 30,
     "guard_input_contract_controls_seconds": 39.14,

@@ -24,25 +24,19 @@ from tests.restore_workflow.fixture import (
 from tests.restore_workflow.run import Session
 
 CASES = [
-    ("before_check", False, "none", None),
-    ("before_check", True, "none", None),
-    ("before_check", False, "write", None),
-    ("before_check", False, "mmap", None),
-    ("before_check", True, "write", None),
-    ("before_check", False, "replace_same", None),
-    ("before_check", True, "replace_same", None),
-    ("at_replace", False, "write", None),
-    ("at_replace", True, "write", None),
-    ("before_check", False, "none", "overflow"),
-    ("before_check", False, "write", "overflow"),
-    ("before_check", False, "none", "close"),
-    ("before_check", False, "rebind", None),
+    ("before_check", "none"),
+    ("before_check", "write"),
+    ("before_check", "mmap"),
+    ("before_check", "replace_same"),
+    ("before_check", "rebind"),
+    ("at_replace", "write"),
+    ("at_replace", "mmap"),
 ]
 
 
-@pytest.mark.parametrize(("stage", "portable", "mutation", "loss"), CASES)
+@pytest.mark.parametrize(("stage", "mutation"), CASES)
 def test_tool_binding_at_final_check_and_head_replace(
-    tmp_path, monkeypatch, stage, portable, mutation, loss
+    tmp_path, monkeypatch, stage, mutation
 ):
     text = "Saved using the admitted sealed decoder."
     accepted = stage == "at_replace" or mutation not in ("write", "mmap", "rebind")
@@ -75,7 +69,6 @@ def test_tool_binding_at_final_check_and_head_replace(
                 "publication_arm",
                 directory=str(fixture["root"]),
                 stage=stage,
-                portable=portable,
             )
             control["mark"]("guard_cold")
             row = session.call("inspect", source_offset=0)
@@ -120,11 +113,6 @@ def test_tool_binding_at_final_check_and_head_replace(
                         ):
                             (other / name).symlink_to("libamiga_backend.so")
                         resource("publication_rebind", root=str(other.parent.parent))
-                    if loss:
-                        assert (
-                            resource("publication_invalidate", mode=loss)["invalidated"]
-                            > 0
-                        )
                     resource("publication_release")
                     if not accepted:
                         with pytest.raises(OperationRefusal):
@@ -172,35 +160,18 @@ def test_tool_binding_at_final_check_and_head_replace(
         assert (
             save["phase_entries"] == 1 and save["tool_binding_checks_under_lock"] >= 1
         )
-        fallback = (
-            portable
-            or mutation == "replace_same"
-            or loss
-            or mutation == "write"
-            and stage == "before_check"
-        )
         if mutation == "rebind":
             assert save.get("native_tool_auth_read_bytes_under_lock", 0) == 0
-            assert save["tool_binding_checks_under_lock"] >= 1
-        elif fallback:
-            assert save["native_tool_auth_read_bytes_under_lock"] == len(original)
-            assert (
-                save.get("tool_portable_checks_under_lock", 0)
-                + save.get("tool_fallback_checks_under_lock", 0)
-                >= 1
-            )
         else:
-            # Positive guarded check and matching full-auth fallback prove that
-            # absence of a read event is not just an absent observer.
-            assert save["tool_guarded_checks_under_lock"] >= 1
-            assert save.get("native_tool_auth_read_bytes_under_lock", 0) == 0
+            # Even a clean supported watch is not a substitute for these bytes:
+            # an existing writable mapping is the discriminating negative.
+            assert save["native_tool_auth_read_bytes_under_lock"] == len(original)
+        assert save["tool_full_auth_checks_under_lock"] >= 1
         print(
             json.dumps(
                 {
                     "stage": stage,
-                    "portable": portable,
                     "mutation": mutation,
-                    "loss": loss,
                     "accepted": accepted,
                     "save_work": {
                         k: v for k, v in save.items() if k != "object_hashes"
