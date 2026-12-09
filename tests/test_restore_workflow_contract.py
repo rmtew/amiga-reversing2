@@ -71,7 +71,7 @@ def test_candidate_checklist_never_promotes_legacy_mapping_pending_or_failed_dis
 
 
 def test_strengthened_contract_keeps_the_frozen_predecessor_bytes():
-    for path,version,prior in ((CONTRACT,19,18),(COVERAGE,17,16)):
+    for path,version,prior in ((CONTRACT,20,19),(COVERAGE,18,17)):
         document = json.loads(path.read_text())
         assert document['schema'].endswith('-v'+str(version))
         predecessor = document['predecessor']
@@ -384,8 +384,8 @@ def test_remaining_operation_review_never_supplies_replacement_credit():
         assert record['ordinary_workflow_assessment'] and record['source_evidence'] and record['next_boundary']
         prior=json.loads((COVERAGE.parent/'restore-workflow-coverage-v15.json').read_text())
         assert record['legacy_safety_tests']==prior['operations'][op]['nodes']
-        if op in {'review_batch','plan_local_scopes'}:
+        if op in {'review_batch','plan_local_scopes','build'}:
             assert coverage['operations'][op]['kind']=='required_case'
-            assert coverage['operations'][op]['cases']==[{'review_batch':'retained_atomic_reviews','plan_local_scopes':'retained_local_scope_plans'}[op]]
+            assert coverage['operations'][op]['cases']==[{'review_batch':'retained_atomic_reviews','plan_local_scopes':'retained_local_scope_plans','build':'retained_frozen_build'}[op]]
         else:
             assert coverage['operations'][op]['kind']=='existing_test'

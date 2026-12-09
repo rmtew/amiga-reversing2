@@ -1,0 +1,16 @@
+{
+  "schema": "restore-frozen-build-red-v1",
+  "implementation_base": "6fb3f89276ae5090fe60d24c566a6d4a0bf3ca6c",
+  "command": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --case retained_frozen_build --receipt PRIVATE_RESULT.json",
+  "receipt_sha256": "59d7df7287a978be153ad87a845a6863fee80787eb576807620ed3d1d422eaff",
+  "correctness": "fail",
+  "reason": "OperationRefusal: build: exact disk member_id required",
+  "total_seconds": 4.351612433005357,
+  "contract_tests": "29 passed",
+  "limits": [
+    "Synthetic test-first baseline only.",
+    "Prior 45 scenario results retained, not rerun here.",
+    "Regenerate remains unqualified; no replacement dispatch credit.",
+    "All prior latency and native copied-range blockers remain."
+  ]
+}

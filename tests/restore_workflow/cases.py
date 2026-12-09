@@ -1010,3 +1010,6 @@ CASES['retained_atomic_reviews'] = atomic_reviews
 
 from tests.restore_workflow.local_scope_plans import local_scope_plans
 CASES['retained_local_scope_plans'] = local_scope_plans
+
+from tests.restore_workflow.publication import frozen_build
+CASES['retained_frozen_build'] = frozen_build
