@@ -26,7 +26,7 @@ from amiga_reversing.disasm.manual_action_catalog import target_action_catalog
 from tests.restore_workflow.cases import CASES, OperationRefusal
 from tests.restore_workflow.fixture import ROOT, SOURCE, project_fixture, real_server
 
-CONTRACT = ROOT / 'docs/contracts/restore-workflow-v13.json'
+CONTRACT = ROOT / 'docs/contracts/restore-workflow-v14.json'
 COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v12.json'
 RETAINED = ROOT / 'docs/contracts/restore-retained-capabilities-v12.json'
 
@@ -393,7 +393,7 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
     observed_inventory = inventory()
     inventory_seconds = time.perf_counter()-started_inventory
     contract = json.loads(CONTRACT.read_text())
-    result = {'schema': 'restore-workflow-result-v13',
+    result = {'schema': 'restore-workflow-result-v14',
               'contract_sha256': hashlib.sha256(CONTRACT.read_bytes()).hexdigest(),
               'default_fixture_source_sha256': hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
               'revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),

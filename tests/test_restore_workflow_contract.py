@@ -71,7 +71,7 @@ def test_candidate_checklist_never_promotes_legacy_mapping_pending_or_failed_dis
 
 
 def test_strengthened_contract_keeps_the_frozen_predecessor_bytes():
-    for path,version,prior in ((CONTRACT,13,12),(COVERAGE,12,11)):
+    for path,version,prior in ((CONTRACT,14,13),(COVERAGE,12,11)):
         document = json.loads(path.read_text())
         assert document['schema'].endswith('-v'+str(version))
         predecessor = document['predecessor']
@@ -357,3 +357,19 @@ def test_only_actual_export_transport_can_supply_read_only_command_route():
     spec['groups'][0]['commands']=['target.data.seed']
     spec['groups'][0]['command_transports']={'target.data.seed':'GET source-export'}
     with pytest.raises(ValueError,match='unqualified frontend'):verdict(result,spec)
+
+
+def test_review_note_timing_counts_only_normal_note_saves_at_annotation_budget():
+    contract=json.loads(CONTRACT.read_text())
+    metric=contract['case_metrics']['portable_review_notes'][0]
+    assert metric['budget']==.25 and set(metric['command_ids'])=={
+        'review_note.add','review_note.edit','review_note.clear','range.review_note.add'}
+    unrelated=[{'operation':'interpret','command_id':'target.code.seed','phase':'case','exit_code':0,'durable_seconds':.001}]*4
+    _,state=case_metrics('portable_review_notes',unrelated,{},correctness='pass',contract=contract)
+    assert state=='incomplete'
+    notes=[{**unrelated[0],'command_id':name,'durable_seconds':.1} for name in metric['command_ids']]
+    _,state=case_metrics('portable_review_notes',notes,{},correctness='pass',contract=contract)
+    assert state=='pass'
+    notes[-1]['durable_seconds']=.3
+    _,state=case_metrics('portable_review_notes',notes,{},correctness='pass',contract=contract)
+    assert state=='fail'
