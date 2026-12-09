@@ -998,3 +998,6 @@ CASES["portable_review_notes"] = portable_review_notes
 
 from tests.restore_workflow.string_selections import string_selections
 CASES["retained_string_selections"] = string_selections
+
+from tests.restore_workflow.asset_pointer_selections import asset_pointer_selections
+CASES['retained_asset_pointer_selections'] = asset_pointer_selections

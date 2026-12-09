@@ -1,0 +1,946 @@
+{
+  "schema": "restore-workflow-v16",
+  "authority": "Authenticated owner inputs plus portable current definitions; Git is edit history. A one-time legacy migration may read journals. Ordinary reopen/save/export may not replay them.",
+  "entry_point": "python -m amiga_reversing.tools.restoration --server LOCAL --target TARGET OPERATION --request -",
+  "replacement_rule": "One normal operation/catalog surface. Baseline comparison is a pinned old implementation, not a second operational workbench. Unsupported required cases fail explicitly.",
+  "fixture": "tests/restore_workflow/original.s",
+  "budgets_seconds": {
+    "cold_saved_project_open": 3.0,
+    "foreground_browse_references_rename_comment": 0.25,
+    "bounded_semantic_save": 5.0,
+    "background_dispatch": 0.25,
+    "source_export": 5.0
+  },
+  "measurement": "Correctness and latency have separate verdicts. Record admission, ordinary cold reopen, foreground request, background completion, export and independent verification separately. Wall budgets are report results, not synchronization mechanisms.",
+  "concurrency": "A deterministic native-stage barrier must allow foreground read and unrelated durable edit to complete before release. After release unrelated edits survive; overlapping dependencies conflict explicitly. An old conclusion or receipt cannot certify newer state. Record blocking, useful overlap and discarded/retried work separately.",
+  "required_cases": [
+    {
+      "id": "references",
+      "operation": "query",
+      "expect": "Incoming/outgoing references, physical and unlocated typed-symbol lookup, distinct same-revision limit-1 pages, equivalent exact-offset lookup and stale cursor refusal after save; nominal fields keep unknown physical targets."
+    },
+    {
+      "id": "rename",
+      "operation": "interpret",
+      "expect": "Rename entry/records; dependent operands update, byte coordinates unchanged."
+    },
+    {
+      "id": "comments",
+      "operation": "interpret",
+      "expect": "First/add/replace/last-remove; fresh read and exact inverse."
+    },
+    {
+      "id": "types_create_change_remove",
+      "operation": "interpret_batch",
+      "expect": "Create record, add/change/remove fields and type; withdraw dependent operands. Dispatch target.custom_struct.edit and target.custom_struct_field.edit on existing definitions, observe dependent operands after fresh reopen, compare clean analysis, and restore exact inverse."
+    },
+    {
+      "id": "layouts_create_change_remove",
+      "operation": "interpret_batch",
+      "expect": "Create, resize, rename and remove owner; bounded extents and field overlaps validated."
+    },
+    {
+      "id": "record_binding",
+      "operation": "interpret",
+      "expect": "Two rows, count 2, stride 4; field consumers remain exact; remove reverses."
+    },
+    {
+      "id": "code_data_decisions",
+      "operation": "interpret",
+      "expect": "Referenced candidate becomes code and back; incoming references and instruction ownership reconcile. Explicit seed change and removal retract admitted instructions; clean/reopen agreement and exact inverse."
+    },
+    {
+      "id": "callers_shared_storage",
+      "operation": "interpret_batch",
+      "expect": "Register-input and function-summary add/change/remove update/retract actual helper/caller contracts; storage slot add/change/remove changes references. Read recorded converged inputs, distinguishing nominal type and physical target; unavailable optional diagnostics never pass. Fresh reopen, clean agreement and exact inverse."
+    },
+    {
+      "id": "durable_undo_reopen",
+      "operation": "rollback",
+      "expect": "Undo semantic and lexical changes with unrelated saves preserved; exact original state after full inverse."
+    },
+    {
+      "id": "concurrent_unrelated",
+      "operation": "interpret",
+      "expect": "Browse and unrelated comments save during wider propagation; background result coexists without replaying current history."
+    },
+    {
+      "id": "concurrent_conflict",
+      "operation": "interpret",
+      "expect": "Two actual semantic jobs on one owner reach native work; changed owner dependencies refuse the stale result, preserve foreground removal after fresh reopen, and permit explicit refresh/retry. Busy rejection is insufficient."
+    },
+    {
+      "id": "frozen_verification_overlap",
+      "operation": "verify",
+      "expect": "Current work continues while frozen source verified; receipt names exact subject."
+    },
+    {
+      "id": "disk_set_replacement",
+      "operation": "state",
+      "expect": "One atomic project revision pins canonical code/data owners; linked-view saves affect only canonical owner, independent same-address overlay preserved; fresh reopen, semantic save/inverse, stale/wrong-owner proof refusal with matching positive, independent frozen source/native/vasm/media rebuild including opaque tail, interruption before atomic head publication exposes no partial project."
+    },
+    {
+      "id": "concurrent_semantic_independent",
+      "operation": "interpret_batch",
+      "expect": "Two jobs on disjoint physical record owners coexist without losing either source result, discard or whole-CFG rerun; clean/reopen agreement. Busy rejection is not a pass. Independently bind two existing owners with actual operand consumers; undo either accepted binding after the other is saved, preserving its operand; fresh reopen and clean analysis agree; stale inverse refuses a later overlapping binding."
+    },
+    {
+      "id": "data_definition_lifecycle",
+      "operation": "interpret",
+      "expect": "Name, add/change/remove primitive and text source definitions; consumers update/retract, clean agreement, fresh reopen, exact undo and changed-source rebuild."
+    },
+    {
+      "id": "indirect_dependency_refusal",
+      "operation": "interpret",
+      "expect": "An unresolved indirect call refuses semantic propagation explicitly, preserving current definitions and annotations; missing diagnostics do not prove an unknown."
+    },
+    {
+      "id": "code_label_lifecycle",
+      "operation": "interpret",
+      "expect": "Existing helper declaration add/change/remove updates and retracts the actual caller operand without admitting code; clean/reopen agreement and exact inverse."
+    },
+    {
+      "id": "shared_code_reachability",
+      "operation": "interpret",
+      "expect": "Add two roots sharing a callee. Removing one retracts only unique code and its references, preserves shared code and unrelated data/type/comment definitions, matches clean source after fresh reopen, and exact inverse restores each state."
+    },
+    {
+      "id": "ordinary_work_scale",
+      "operation": "interpret",
+      "expect": "A fixed bounded dependency edit on scaled public accepted CFG/data does not materialize/reconcile increasing unrelated definitions. Record foreground, durable completion and export separately, admission separately, with stage rows/bytes/work and owners reopened. Whole accepted-CFG reconciliation is RED even on a fast fixture. Broad control changes may work wider off the foreground path."
+    },
+    {
+      "id": "disk_work_scale",
+      "operation": "interpret",
+      "expect": "Cold original/definition reopen, fixed field removal, varying unrelated owners and media size; true source effect, clean agreement, sibling preservation, inverse, phase-specific actual recovery/read/hash/extraction/lock work and export timing. No second workbench."
+    },
+    {
+      "id": "disk_data_owner",
+      "operation": "interpret_batch",
+      "expect": "Data-only owner browse and atomic type/layout binding, native data ownership and source, fresh reopen, exact inverse, no invented code root, wrong-owner/stale refusal."
+    },
+    {
+      "id": "retained_equates",
+      "operation": "interpret",
+      "expect": "Equate values, representation and identity through assembler consumption, reopen and inverse."
+    },
+    {
+      "id": "retained_rsset",
+      "operation": "interpret",
+      "expect": "RSSET width, symbol and actual exported value through reopen and inverse."
+    },
+    {
+      "id": "retained_layout_metadata",
+      "operation": "interpret",
+      "expect": "Owner description and element identity persist; source agrees with clean projection."
+    },
+    {
+      "id": "retained_element_reference",
+      "operation": "interpret",
+      "expect": "Exact original pointer value produces reference; wrong literal refuses; inverse withdraws."
+    },
+    {
+      "id": "retained_execution_views",
+      "operation": "interpret",
+      "expect": "Static execution mapping reaches data readers and actual call target; changed mapping retracts."
+    },
+    {
+      "id": "retained_observation_views",
+      "operation": "interpret",
+      "expect": "Observation pointer evidence reaches data reader but never independently admits control."
+    },
+    {
+      "id": "retained_runtime_ranges",
+      "operation": "interpret",
+      "expect": "Runtime typed interval reaches displaced reader and removal retracts; no played evidence claim."
+    },
+    {
+      "id": "retained_memory_regions",
+      "operation": "interpret",
+      "expect": "Real native references belong to saved region; extent update persists; inverse withdraws."
+    },
+    {
+      "id": "retained_hardware_inputs",
+      "operation": "interpret",
+      "expect": "Actual converged finite indexed domain survives reopen; no invented pointee."
+    },
+    {
+      "id": "retained_source_assets",
+      "operation": "interpret",
+      "expect": "Real asset-head rename changes owned INCBIN path only; exact frozen package is verified."
+    },
+    {
+      "id": "retained_output_policy",
+      "operation": "interpret",
+      "expect": "Saved output policy changes default package emission; fresh readback and inverse."
+    },
+    {
+      "id": "retained_scoped_routes",
+      "operation": "interpret",
+      "expect": "Served row/range contexts invoke shared record reducer, retract consumer, reject stale scope and undo."
+    },
+    {
+      "id": "retained_member_input",
+      "operation": "interpret",
+      "expect": "Canonical complete owner file supports linked browse and member rebuild without original disk; partial/wrong owner and full-media claim refuse."
+    },
+    {
+      "id": "live_working_session",
+      "operation": "interpret_batch",
+      "expect": "One normal live session follows actual call references, atomically saves scalar field plus comment, permits browse and independent nominal save during genuine gated propagation, preserves both on fresh reopen and rejects true overlap. Repeat fixed dependencies with unrelated code/types/owners. Native work/copy/media/lock scope and completed-save/foreground/diff timings stay separate. Revision-pinned scoped source_diff must match full-render routine/operand/reference sets exactly, without a full render/rebuild on the diff path. Missing-change negative control, one independent frozen disk rebuild, existing safety cases retained."
+    },
+    {
+      "id": "retained_seed_primitives",
+      "operation": "interpret",
+      "expect": "One native primitive behavior with real row/range role routes, exact extents/widths/name, clean/fresh source and inverse."
+    },
+    {
+      "id": "retained_export_transport",
+      "operation": "export",
+      "expect": "Real UI GET source-export agrees with normal CLI export tree, frozen revision and fresh reopen, without accepted state mutation."
+    },
+    {
+      "id": "retained_record_ranges",
+      "operation": "interpret",
+      "expect": "Exact selected owner extent; array/list type identity and partition; native field presentation and operand effects; adjacent owner unchanged; stale/out-of-range/conflicting type rejection; fresh clean agreement and exact inverse."
+    },
+    {
+      "id": "disk_record_ranges",
+      "operation": "interpret",
+      "expect": "Actual disk range catalog routes all five record-owner actions through authenticated canonical member/extent. Linked data view persists in Main only; same-address overlay and adjacent owner unchanged, wrong/stale/out-of-view contexts refuse; native source, fresh reopen, exact inverse and full frozen media proof."
+    },
+    {
+      "id": "portable_review_notes",
+      "operation": "interpret",
+      "expect": "Four normal note routes persist canonical owner/input and authored revision plus stable row/range anchors. Query/inspect expose authored notes and existing needs-review items, never verified facts or source comments. Reopen, unrelated-client edits, selective inverse, conflicting inverse, stale and wrong-anchor/owner refusals; disk linked/overlay scope; exact source/export unchanged."
+    },
+    {
+      "id": "retained_string_selections",
+      "operation": "interpret",
+      "expect": "Eight row/range string routes share native string declarations with distinct plain/named/length-prefix/control-stream semantics; exact bounded clipping, no hidden defaults/owner escape, neighbouring owned data preserved, real source, fresh clean agreement and exact inverse; one disk data-owner route witness."
+    },
+    {
+      "id": "retained_asset_pointer_selections",
+      "operation": "interpret",
+      "expect": "Shared row/range asset and pointer selection: exact stored bytes, no fabricated pointer semantics, complete unit bounds, isolated owners, native source/tree, clean reopen, exact inverse and independent rebuild."
+    }
+  ],
+  "inventory_rule": "Inventory CLI operations, shared service operations, target/row/range catalog commands and experimental draft operations before execution. Each must be mapped to a required case or a named existing external-service test. Missing mappings and unsupported interactions are failures, never omitted/skipped. Candidate checklist credits only actually completed replacement dispatch in passing scenarios; existing tests are compatibility evidence only. Keep not-yet-proven and explicitly retired/out-of-scope entries distinct.",
+  "release_gate": "Green fixture is necessary, not sufficient. Then new coherent private F.O.F.T. semantic work, reviewed complete source/asset diff and independent owner-media rebuild; one-time saved-project migration; remove replay normal paths and duplicate authoring commands on review branch; rerun compatibility. No production switch or target publication before review.",
+  "case_metrics": {
+    "references": [
+      {
+        "name": "reference_queries",
+        "operation": "query",
+        "minimum_samples": 9,
+        "budget": 0.25
+      },
+      {
+        "name": "bounded_browse",
+        "operation": "inspect",
+        "minimum_samples": 2,
+        "budget": 0.25
+      },
+      {
+        "name": "source_export",
+        "operation": "export",
+        "minimum_samples": 1,
+        "budget": 5
+      }
+    ],
+    "rename": [
+      {
+        "name": "rename_save",
+        "operation": "interpret",
+        "command_ids": [
+          "label.rename"
+        ],
+        "minimum_samples": 1,
+        "budget": 0.25,
+        "sample_field": "durable_seconds"
+      },
+      {
+        "name": "rename_dispatch",
+        "operation": "interpret",
+        "command_ids": [
+          "label.rename"
+        ],
+        "minimum_samples": 3,
+        "budget": 0.25
+      }
+    ],
+    "comments": [
+      {
+        "name": "comment_saves",
+        "operation": "interpret",
+        "command_ids": [
+          "comment.edit"
+        ],
+        "minimum_samples": 2,
+        "budget": 0.25
+      },
+      {
+        "name": "comment_inverses",
+        "operation": "rollback",
+        "minimum_samples": 2,
+        "budget": 0.25
+      }
+    ],
+    "types_create_change_remove": [
+      {
+        "name": "type_saves",
+        "operation": "interpret",
+        "command_ids": [
+          "target.custom_struct.add",
+          "target.custom_struct.remove"
+        ],
+        "minimum_samples": 2,
+        "budget": 5,
+        "sample_field": "durable_seconds"
+      },
+      {
+        "name": "atomic_type_and_comment",
+        "operation": "interpret_batch",
+        "minimum_samples": 1,
+        "budget": 5,
+        "sample_field": "durable_seconds"
+      },
+      {
+        "name": "retained_type_edit_save",
+        "operation": "interpret",
+        "command_ids": [
+          "target.custom_struct.edit"
+        ],
+        "sample_field": "durable_seconds",
+        "minimum_samples": 1,
+        "budget": 5
+      },
+      {
+        "name": "retained_field_edit_save",
+        "operation": "interpret",
+        "command_ids": [
+          "target.custom_struct_field.edit"
+        ],
+        "sample_field": "durable_seconds",
+        "minimum_samples": 1,
+        "budget": 5
+      }
+    ],
+    "layouts_create_change_remove": [
+      {
+        "name": "layout_saves",
+        "operation": "interpret",
+        "command_ids": [
+          "target.data_block.layout.create",
+          "target.data_block.layout.rename",
+          "target.data_block.layout.resize",
+          "target.data_block.layout.remove"
+        ],
+        "minimum_samples": 4,
+        "budget": 5,
+        "sample_field": "durable_seconds"
+      }
+    ],
+    "record_binding": [
+      {
+        "name": "record_binding_save",
+        "operation": "interpret",
+        "command_ids": [
+          "target.data_block.element.set"
+        ],
+        "minimum_samples": 1,
+        "budget": 5,
+        "sample_field": "durable_seconds"
+      },
+      {
+        "name": "native_rebuild",
+        "evidence": "native_rebuild_seconds"
+      },
+      {
+        "name": "independent_rebuild",
+        "evidence": "independent_rebuild_seconds"
+      }
+    ],
+    "code_data_decisions": [
+      {
+        "name": "code_decision_saves",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 3,
+        "budget": 5
+      }
+    ],
+    "callers_shared_storage": [
+      {
+        "name": "caller_storage_saves",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 9,
+        "budget": 5
+      }
+    ],
+    "durable_undo_reopen": [
+      {
+        "name": "cold_reopen",
+        "evidence": "cold_reopen_seconds",
+        "budget": 3
+      },
+      {
+        "name": "independent_inverses",
+        "operation": "rollback",
+        "minimum_samples": 2,
+        "budget": 0.25
+      }
+    ],
+    "concurrent_unrelated": [
+      {
+        "name": "foreground_during_analysis",
+        "evidence": "foreground_seconds",
+        "budget": 0.25
+      },
+      {
+        "name": "background_dispatch",
+        "evidence": "background_dispatch_seconds",
+        "budget": 0.25
+      },
+      {
+        "name": "background_completion",
+        "evidence": "background_completion_seconds"
+      }
+    ],
+    "concurrent_conflict": [
+      {
+        "name": "useful_semantic_overlap",
+        "evidence": "useful_overlap_seconds"
+      }
+    ],
+    "frozen_verification_overlap": [
+      {
+        "name": "foreground_during_verification",
+        "evidence": "foreground_seconds",
+        "budget": 0.25
+      },
+      {
+        "name": "verification_completion",
+        "evidence": "background_completion_seconds"
+      },
+      {
+        "name": "frozen_export",
+        "operation": "export",
+        "parameter": "revision",
+        "minimum_samples": 1,
+        "budget": 5
+      }
+    ],
+    "disk_set_replacement": [
+      {
+        "name": "disk_current_browse",
+        "operation": "query",
+        "minimum_samples": 3,
+        "budget": 0.25
+      }
+    ],
+    "concurrent_semantic_independent": [
+      {
+        "name": "useful_semantic_overlap",
+        "evidence": "useful_overlap_seconds"
+      }
+    ],
+    "data_definition_lifecycle": [
+      {
+        "name": "data_saves",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 6,
+        "budget": 5
+      }
+    ],
+    "indirect_dependency_refusal": [
+      {
+        "name": "indirect_refusal",
+        "evidence": "refusal_seconds",
+        "budget": 5
+      },
+      {
+        "name": "new_indirect_root_refusal",
+        "evidence": "admission_refusal_seconds",
+        "budget": 5
+      }
+    ],
+    "code_label_lifecycle": [
+      {
+        "name": "code_label_saves",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 3,
+        "budget": 5
+      }
+    ],
+    "shared_code_reachability": [
+      {
+        "name": "code_root_saves",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 4,
+        "budget": 5
+      }
+    ],
+    "ordinary_work_scale": [
+      {
+        "name": "scaled_foreground_max",
+        "evidence": "foreground_max_seconds",
+        "budget": 0.25
+      },
+      {
+        "name": "scaled_durable_max",
+        "evidence": "durable_max_seconds",
+        "budget": 5.0
+      },
+      {
+        "name": "scaled_export_max",
+        "evidence": "export_max_seconds",
+        "budget": 5.0
+      },
+      {
+        "name": "scaled_cold_reopen_max",
+        "evidence": "cold_reopen_max_seconds",
+        "budget": 3.0
+      },
+      {
+        "name": "scaled_browse_max",
+        "evidence": "browse_max_seconds",
+        "budget": 0.25
+      }
+    ],
+    "disk_work_scale": [
+      {
+        "name": "scaled_foreground_max",
+        "evidence": "foreground_max_seconds",
+        "budget": 0.25
+      },
+      {
+        "name": "scaled_durable_max",
+        "evidence": "durable_max_seconds",
+        "budget": 5.0
+      },
+      {
+        "name": "scaled_export_max",
+        "evidence": "export_max_seconds",
+        "budget": 5.0
+      },
+      {
+        "name": "scaled_cold_reopen_max",
+        "evidence": "cold_reopen_max_seconds",
+        "budget": 3.0
+      },
+      {
+        "name": "scaled_browse_max",
+        "evidence": "browse_max_seconds",
+        "budget": 0.25
+      }
+    ],
+    "disk_data_owner": [
+      {
+        "name": "data_owner_semantic_save",
+        "operation": "interpret_batch",
+        "sample_field": "durable_seconds",
+        "budget": 5.0
+      }
+    ],
+    "retained_equates": [
+      {
+        "name": "durable_definition_save",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 1,
+        "budget": 5,
+        "command_ids": [
+          "target.equate.add",
+          "target.equate.edit",
+          "target.equate.represent",
+          "target.equate.rename",
+          "target.equate.remove"
+        ]
+      }
+    ],
+    "retained_rsset": [
+      {
+        "name": "durable_definition_save",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 1,
+        "budget": 5,
+        "command_ids": [
+          "target.rsset_region.add",
+          "target.rsset_region.edit",
+          "target.rsset_region.rename",
+          "target.rsset_region.remove"
+        ]
+      }
+    ],
+    "retained_layout_metadata": [
+      {
+        "name": "durable_definition_save",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 1,
+        "budget": 5,
+        "command_ids": [
+          "target.data_block.layout.describe",
+          "target.data_block.elements.rename"
+        ]
+      }
+    ],
+    "retained_element_reference": [
+      {
+        "name": "durable_definition_save",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 1,
+        "budget": 5,
+        "command_ids": [
+          "target.data_block.element.interpret_ref"
+        ]
+      }
+    ],
+    "retained_execution_views": [
+      {
+        "name": "durable_definition_save",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 1,
+        "budget": 5,
+        "command_ids": [
+          "target.execution_view.add",
+          "target.execution_view.edit",
+          "target.execution_view.remove"
+        ]
+      }
+    ],
+    "retained_observation_views": [
+      {
+        "name": "durable_definition_save",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 1,
+        "budget": 5,
+        "command_ids": [
+          "target.runtime_observation_view.add",
+          "target.runtime_observation_view.remove"
+        ]
+      }
+    ],
+    "retained_runtime_ranges": [
+      {
+        "name": "durable_definition_save",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 1,
+        "budget": 5,
+        "command_ids": [
+          "target.runtime_data_range.add",
+          "target.runtime_data_range.remove"
+        ]
+      }
+    ],
+    "retained_memory_regions": [
+      {
+        "name": "durable_definition_save",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 1,
+        "budget": 5,
+        "command_ids": [
+          "target.memory_region.add",
+          "target.memory_region.update"
+        ]
+      }
+    ],
+    "retained_hardware_inputs": [
+      {
+        "name": "durable_definition_save",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 1,
+        "budget": 5,
+        "command_ids": [
+          "target.code.hardware_indexed_input.add"
+        ]
+      }
+    ],
+    "retained_source_assets": [
+      {
+        "name": "durable_definition_save",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 1,
+        "budget": 5,
+        "command_ids": [
+          "label.rename"
+        ]
+      }
+    ],
+    "retained_output_policy": [
+      {
+        "name": "durable_definition_save",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 1,
+        "budget": 5,
+        "command_ids": [
+          "target.source_output.configure"
+        ]
+      }
+    ],
+    "retained_scoped_routes": [
+      {
+        "name": "durable_definition_save",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 1,
+        "budget": 5,
+        "command_ids": [
+          "range.data_block.element.set",
+          "target.data_block.element.set"
+        ]
+      }
+    ],
+    "retained_member_input": [
+      {
+        "name": "member_only_browse",
+        "operation": "inspect",
+        "minimum_samples": 1,
+        "budget": 0.25
+      }
+    ],
+    "live_working_session": [
+      {
+        "name": "foreground_browse",
+        "evidence": "foreground_max_seconds",
+        "budget": 0.25
+      },
+      {
+        "name": "completed_save_excluding_controlled_gate",
+        "evidence": "completed_save_max_seconds",
+        "budget": 5
+      },
+      {
+        "name": "scoped_diff",
+        "evidence": "diff_max_seconds",
+        "budget": 0.25
+      }
+    ],
+    "retained_seed_primitives": [
+      {
+        "name": "scoped_primitive_saves",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 14,
+        "budget": 5
+      }
+    ],
+    "retained_export_transport": [
+      {
+        "name": "ui_source_export",
+        "operation": "source_export_transport",
+        "sample_field": "seconds",
+        "minimum_samples": 2,
+        "budget": 5
+      }
+    ],
+    "retained_record_ranges": [
+      {
+        "name": "record_range_saves",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 5,
+        "budget": 5
+      }
+    ],
+    "disk_record_ranges": [
+      {
+        "name": "disk_record_range_saves",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 5,
+        "budget": 5
+      }
+    ],
+    "portable_review_notes": [
+      {
+        "name": "foreground_note_saves",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "minimum_samples": 4,
+        "command_ids": [
+          "review_note.add",
+          "review_note.edit",
+          "review_note.clear",
+          "range.review_note.add"
+        ],
+        "budget": 0.25
+      }
+    ],
+    "retained_string_selections": [
+      {
+        "name": "string_selection_saves",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "command_ids": [
+          "row.seed.data.string",
+          "row.seed.data.named_string",
+          "row.seed.data.length_prefixed_string",
+          "row.seed.data.string_control_stream",
+          "range.seed.data.string",
+          "range.seed.data.named_string",
+          "range.seed.data.length_prefixed_string",
+          "range.seed.data.string_control_stream"
+        ],
+        "minimum_samples": 8,
+        "budget": 5
+      }
+    ],
+    "retained_asset_pointer_selections": [
+      {
+        "name": "asset_pointer_selection_saves",
+        "operation": "interpret",
+        "sample_field": "durable_seconds",
+        "command_ids": [
+          "row.seed.data.bitmap",
+          "row.seed.data.sound_sample",
+          "row.seed.data.opaque_data",
+          "row.seed.data.sprite",
+          "row.seed.data.copper_list",
+          "row.seed.data.palette",
+          "row.seed.data.pointer_table",
+          "row.seed.data.audio_table",
+          "range.seed.data.bitmap",
+          "range.seed.data.sound_sample",
+          "range.seed.data.opaque_data",
+          "range.seed.data.sprite",
+          "range.seed.data.copper_list",
+          "range.seed.data.palette",
+          "range.seed.data.pointer_table",
+          "range.seed.data.audio_table"
+        ],
+        "minimum_samples": 16,
+        "budget": 5
+      }
+    ]
+  },
+  "coverage_map": "docs/contracts/restore-workflow-coverage-v8.json",
+  "concurrency_result_contract": "Completion must expose the exact job base/result revisions, explicit conflict or recompute outcome where dependencies overlap, and actual discarded/retried work counts. Foreground equality alone is not a conflict witness. Unrelated semantic output plus comment must survive a fresh reopen. Frozen verification requires stale normal-review rejection and a matching-receipt acceptance control.",
+  "post_admission_work": "Warm annotation, the bounded record-binding save, and frozen export must record zero history projection, decision history read, whole-member construction and checkpoint-discovery entries. Reopen uses the same counters. Counters are nested entry counts, never summed as wall time or independent jobs.",
+  "unrelated_job_acceptance": "The completion identifies the original gated job, accepted with zero whole-job discards/retries and exactly one observed analysis invocation. Reconciled component count is reported separately. Real overlap is the control where retry is legitimate.",
+  "predecessor": {
+    "path": "restore-workflow-v15.json",
+    "sha256": "56eb4ea3136f2a9b3abf5577dae1ba4ebef08375f9b664273378bb458b4b042a"
+  },
+  "requirement_groups": {
+    "dependency_concurrency": [
+      "concurrent_semantic_independent",
+      "concurrent_conflict"
+    ],
+    "ordinary_work_performance": [
+      "ordinary_work_scale",
+      "disk_work_scale"
+    ]
+  },
+  "historical_safety_control": {
+    "receipt": "../validation/restore-normal-durable-semantics.json",
+    "case": "concurrent_conflict",
+    "classification": "busy refusal only; does not qualify dependency concurrency in v2"
+  },
+  "case_fixtures": {
+    "concurrent_semantic_independent": "tests/restore_workflow/two-owners.s",
+    "concurrent_conflict": "tests/restore_workflow/two-owners.s",
+    "callers_shared_storage": "tests/restore_workflow/absolute-slot.s",
+    "shared_code_reachability": "tests/restore_workflow/shared-roots.s"
+  },
+  "qualification_scope": "v8 is frozen. v9 adds one combined live-analysis/local-feedback scenario, test-only against 08c134fe; no missing implementation or real-media pilot is credited.",
+  "consolidated_cases": {
+    "browse_render": {
+      "replacement": "references",
+      "reason": "Same normal inspect/reference source; run existing browse assertions at start of references."
+    },
+    "saved_open_reopen": {
+      "replacement": "durable_undo_reopen",
+      "reason": "Durable undo already does a genuine fresh-process source reopen with exact inverse and unrelated save."
+    },
+    "frozen_export": {
+      "replacement": "frozen_verification_overlap",
+      "reason": "Export the old pinned revision while the verifier is deterministically gated and a newer save exists."
+    },
+    "independent_rebuild": {
+      "replacement": "record_binding",
+      "reason": "One independently rebuilt changed typed source is already asserted; keep separate disk full-media proof and verification-concurrency proof."
+    }
+  },
+  "pilot_gate": {
+    "status": "not_run",
+    "requires": [
+      "all required normal-route correctness and explicit retained-capability witnesses",
+      "cold code/chunk/owner/media bounded-work gates",
+      "latency budgets separately satisfied",
+      "migration, corruption/owner/stale/atomic controls",
+      "independent frozen source/assets/media proof"
+    ],
+    "then": "Disposable new coherent F.O.F.T. subsystem: investigate, semantic saves, reviewed exact source/asset tree, owner-supplied media original byte/placement proof; no target publication."
+  },
+  "retirement_gate": {
+    "requires": [
+      "saved-project one-time migrations preserve definitions and exact exports without old journals",
+      "all retained normal capabilities proven through shared reducer/solver and entry route",
+      "fresh restart plus full compatibility and actual pilot pass",
+      "review migration and fallback limits"
+    ],
+    "then": "Remove replay-dependent normal reopen/edit/export and duplicate workbench commands only on this draft after gates; never change live defaults or merge here."
+  },
+  "retained_capability_spec": "docs/contracts/restore-retained-capabilities-v9.json",
+  "retained_coverage_rule": "Required behavior evidence AND actual entry routing must pass. Legacy tests and catalog mappings alone do not qualify. This verdict controls process exit independently of representative scenario and timing verdicts. Explicit exclusions require a reason; safe aliases share behavior but each route is exercised.",
+  "implementation_base": "cff858981f0e97bafae2c911bfbd1dfbb0fb8ee1",
+  "work_measurement_contract": {
+    "actual_native_counters": [
+      "decoded_instruction_visits",
+      "dependency_nodes_visited",
+      "copied_definition_bytes"
+    ],
+    "unavailable": "Null/missing is unqualified, never zero. Native graph/copy instrumentation is still missing at cff85898. Python scope hooks measure real component/media/hash/extraction/lock work separately.",
+    "fixed_scope": "Same six-byte reader and nominal field; grow independent roots, disjoint source chunks, canonical owners, and media separately. Actual native/copy work must stay fixed; export may visit the complete frozen subject.",
+    "baseline": "cff85898 whole accepted-CFG reconciliation and document materialization remain explicit red controls."
+  },
+  "live_feedback_contract": {
+    "implementation_base": "08c134fe",
+    "diff_query": {
+      "operation": "query",
+      "kind": "source_diff",
+      "base_revision": "exact prior immutable revision",
+      "revision": "exact resulting immutable revision",
+      "member_id": "main for disk; absent for raw"
+    },
+    "diff_result": {
+      "base_revision": "exact requested base",
+      "revision": "exact requested head",
+      "affected_routines": "sorted fixture routine source offsets; no unrelated entry",
+      "operands": "sorted section_index/source_offset/operand_index/before/after symbolic cells",
+      "references": "added/removed sorted symbolic cells with physical_target null for nominal unknown pointees"
+    },
+    "full_oracle": "Full independent native source and source globals outside timed path, compared to frozen saved output. A missing operand change must fail the same exact-set comparator.",
+    "forbidden_diff_work": [
+      "full current snapshot materialization",
+      "whole-member analysis",
+      "full source render",
+      "rebuild"
+    ],
+    "normal_work": "Only current definitions/byte identity and relevant dependencies; not whole accepted CFG or unrelated owner/type materialization. Missing native/copy work is unqualified.",
+    "synchronization": "Real native barrier; watchdog is cleanup only, never a passing timing threshold. Record gate-held and ungated durable completion separately."
+  },
+  "review_note_contract": {
+    "authority": "Current note definitions only; no action history or new audit log. Git owns history.",
+    "binding": "Authenticated original input and canonical owner; section-0 source anchor/range from exact current locators. Creation and latest edit record their immutable basis revision.",
+    "revision_changes": "Unrelated edits preserve notes. Queries identify changed basis revision and changed source shape without declaring an old observation current or verified. Writes require fresh revision/context.",
+    "inverse": "Restore only the selected note when its current value equals the saved value. Preserve other notes/comments/semantic edits; refuse conflicting note changes.",
+    "tracking": "Reuse note_only / needs_review and the existing non-blocking open review item. Notes never enter emitter policy or establish analysis facts.",
+    "users": "The server has no actor authentication model. Separate clients exercise edit coexistence; this slice does not claim authenticated user attribution."
+  }
+}
