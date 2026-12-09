@@ -257,6 +257,8 @@ typedef int (*M68kRenderPlanLineVisitor)(const M68kRenderPlanRow *row, uint32_t 
 int m68k_render_plan_set_base_layout_definition(M68kRenderPlan *plan, const char *json);
 void m68k_render_plan_init(M68kRenderPlan *plan);
 void m68k_render_plan_destroy(M68kRenderPlan *plan);
+/* Owned requested heap, excluding the caller-owned plan struct. SIZE_MAX on overflow. */
+size_t m68k_render_plan_owned_requested_bytes(const M68kRenderPlan *plan);
 void m68k_render_plan_move(M68kRenderPlan *dest, M68kRenderPlan *src);
 /* Publish a plan with exact-size arrays and independently-owned row text. */
 int m68k_render_plan_finalize(M68kRenderPlan *plan);

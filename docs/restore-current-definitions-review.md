@@ -1012,3 +1012,15 @@ artifact allocation, object/plan/index arenas and the expression index, excludin
 borrowed memory and allocator/RSS overhead. Unsupported artifact shapes must say
 unavailable. Check charge >= measured native ownership and safe idle eviction;
 active readers may exceed the idle budget and must remain valid.
+
+The native baseline meter confirms the under-charge (3 red cases, 7.04 s):
+1/5/8 typed owners retain 15,930,624 / 54,862,376 / 86,132,768 requested native
+bytes across all source programs, but program charges are only 46,828 / 112,712 /
+176,480 bytes. The input policy has count 1, capacity 256 and owns 7,656,448 bytes
+per typed table; artifact/names alone request about 2.70 MB even without types.
+These are measured owner allocations, not RSS. The baseline still preserves held
+output and frees idle programs; the pool's charge is what fails. Prior native
+image `af964009...` is retained privately for matching old saved checkpoints.
+Meter compilation hit an incorrect JSON-builder API name; other built objects
+were retained and the corrected platform rebuild took 14.93 s. No original media
+or source/asset payload is part of the receipt or capacity API.

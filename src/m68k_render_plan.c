@@ -377,6 +377,19 @@ int m68k_render_plan_index_expressions(M68kRenderPlan *plan) {
   return 0;
 }
 
+size_t m68k_render_plan_owned_requested_bytes(const M68kRenderPlan *plan) {
+  if (!plan) return 0U;
+  size_t a = arena_owned_requested_bytes(plan->arena);
+  size_t b = plan->builder_arena != plan->arena ? arena_owned_requested_bytes(plan->builder_arena) : 0U;
+  if (a == SIZE_MAX || b > SIZE_MAX - a) return SIZE_MAX;
+  a += b;
+  if (plan->expression_index) {
+    if (plan->expression_count > (SIZE_MAX - a) / sizeof(*plan->expression_index)) return SIZE_MAX;
+    a += plan->expression_count * sizeof(*plan->expression_index);
+  }
+  return a;
+}
+
 int m68k_render_plan_append_expression(M68kRenderPlan *plan,
     const M68kRenderPlannedExpression *expression) {
   size_t index;

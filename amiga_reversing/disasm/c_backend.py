@@ -1904,6 +1904,9 @@ def _cached_platform_file_dll(project_root: Path) -> CDLL:
         c_void_p, c_uint32, POINTER(c_void_p),
     ]
     dll.platform_file_facts_v2_listing_artifact_source_package_json_alloc.restype = c_int
+    if hasattr(dll, "platform_file_source_program_owned_capacity_json_alloc"):
+        dll.platform_file_source_program_owned_capacity_json_alloc.argtypes = [c_void_p, POINTER(c_void_p)]
+        dll.platform_file_source_program_owned_capacity_json_alloc.restype = c_int
     dll.platform_file_facts_v2_listing_artifact_source_text_profile_alloc.argtypes = [
         c_void_p,
         POINTER(c_void_p),
@@ -2486,6 +2489,13 @@ class CListingArtifact:
         package["canonical_source_text"] = text
         package["minimum_asset_size"] = self.source_output_policy.minimum_asset_size
         return str(package["source_text"]), profile, package
+
+    def owned_capacity_payload(self):
+        """Requested retained native storage; excludes allocator overhead/RSS."""
+        method = getattr(self._dll, "platform_file_source_program_owned_capacity_json_alloc", None)
+        if method is None:
+            return {"available": False, "reason": "backend has no owned-capacity meter"}
+        return json.loads(self._text_from_artifact_call(method))
 
     def inline_source_text_with_profile(self) -> tuple[str, dict[str, object]]:
         result = CProfiledOperation(self._dll).call_text_with_profile(

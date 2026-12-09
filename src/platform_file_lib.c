@@ -13513,6 +13513,68 @@ static int append_analysis_executable_ranges_json(JsonBuilder *builder, const ch
   return 0;
 }
 
+
+static size_t source_policy_owned_heap_bytes(const M68kAnalysisPolicy *p) {
+  size_t total = 0U;
+#define OWNED(flag, pointer, capacity) do { \
+  if (p->flag && p->pointer) { \
+    if (!p->capacity || p->capacity > (SIZE_MAX-total)/sizeof(*p->pointer)) return SIZE_MAX; \
+    total += p->capacity * sizeof(*p->pointer); \
+  } \
+} while (0)
+  OWNED(custom_struct_owner, custom_structs, custom_struct_capacity);
+  OWNED(register_seeds_owner, register_seeds, register_seed_capacity);
+  OWNED(structured_data_items_owner, structured_data_items, structured_data_item_capacity);
+  OWNED(entry_comments_owner, entry_comments, entry_comment_capacity);
+  OWNED(named_labels_owner, named_labels, named_label_capacity);
+  OWNED(manual_representations_owner, manual_representations, manual_representation_capacity);
+  OWNED(rsset_layout_regions_owner, rsset_layout_regions, rsset_layout_region_capacity);
+  OWNED(manual_runtime_address_refs_owner, manual_runtime_address_refs, manual_runtime_address_ref_capacity);
+#undef OWNED
+  return total;
+}
+
+int platform_file_source_program_owned_capacity_json_alloc(PlatformFileListingArtifact *a, char **out_json) {
+  static const M68kSourceAnalysisIR empty_analysis = {0};
+  JsonBuilder b = {0};
+  if (!a || !out_json) return -1;
+  *out_json = NULL;
+  if (json_builder_create(&b)) return -1;
+  /* This meter deliberately covers the source-only constructor, not arbitrary
+   * analysis artifacts with additional policy/evidence/runtime ownership. */
+  if (!a->source_definitions_only || a->render_evidence_live || a->runtime_map.segments ||
+      memcmp(&a->source_analysis, &empty_analysis, sizeof(empty_analysis))) {
+    if (json_builder_append(&b, "{\"available\":false,\"reason\":\"not a closed source-only ownership shape\"}")) goto fail;
+  } else {
+    size_t policy = source_policy_owned_heap_bytes(&a->policy);
+    size_t object = arena_owned_requested_bytes(a->object.arena);
+    size_t plan = m68k_render_plan_owned_requested_bytes(&a->source_plan);
+    size_t index = arena_owned_requested_bytes(a->listing_index_arena);
+    size_t base = sizeof(*a) + strlen(a->path) + 1U + strlen(a->backend_name) + 1U;
+    size_t total = base, parts[] = {policy, object, plan, index};
+    for (size_t n=0;n<sizeof(parts)/sizeof(parts[0]);n++) {
+      if (parts[n] == SIZE_MAX || parts[n] > SIZE_MAX-total) goto fail;
+      total += parts[n];
+    }
+    size_t custom = a->policy.custom_struct_owner && a->policy.custom_structs ?
+      (size_t)a->policy.custom_struct_capacity * sizeof(*a->policy.custom_structs) : 0U;
+    if (json_builder_appendf(&b,
+      "{\"available\":true,\"owned_requested_bytes\":%llu,\"artifact_and_names_bytes\":%llu,"
+      "\"policy_owned_heap_bytes\":%llu,\"custom_struct_owned_capacity_bytes\":%llu,"
+      "\"custom_struct_count\":%u,\"custom_struct_capacity\":%u,"
+      "\"object_arena_owned_bytes\":%llu,\"render_plan_owned_bytes\":%llu,\"listing_index_owned_bytes\":%llu}",
+      (unsigned long long)total, (unsigned long long)base, (unsigned long long)policy,
+      (unsigned long long)custom, a->policy.custom_struct_count, a->policy.custom_struct_capacity,
+      (unsigned long long)object, (unsigned long long)plan, (unsigned long long)index)) goto fail;
+  }
+  *out_json = json_builder_build(&b);
+  json_builder_destroy(&b);
+  return *out_json ? 0 : -1;
+fail:
+  json_builder_destroy(&b);
+  return -1;
+}
+
 static int listing_artifact_append_allocation_json(JsonBuilder *builder, const PlatformFileListingArtifact *artifact,
     size_t live_row_count, size_t transient_json_bytes) {
   ArenaStats source_analysis_stats;

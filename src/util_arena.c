@@ -263,6 +263,14 @@ ArenaStats arena_stats(const Arena *arena) {
   return stats;
 }
 
+size_t arena_owned_requested_bytes(const Arena *arena) {
+  if (!arena) return 0U;
+  if (arena->current_block_count > ((size_t)-1 - sizeof(*arena)) / sizeof(ArenaBlock)) return (size_t)-1;
+  size_t overhead = sizeof(*arena) + arena->current_block_count * sizeof(ArenaBlock);
+  if (arena->current_capacity > (size_t)-1 - overhead) return (size_t)-1;
+  return overhead + arena->current_capacity;
+}
+
 int arena_pool_init(ArenaPool *pool, Arena *arena, size_t object_size, size_t objects_per_chunk) {
   size_t aligned_size;
   if (pool == NULL) return 0;

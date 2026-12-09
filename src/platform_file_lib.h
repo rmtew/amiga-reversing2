@@ -250,6 +250,9 @@ PLATFORM_FILE_API int platform_file_definition_checkpoint_source_globals_json_al
     PlatformFileListingArtifact *, char **);
 PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_source_plan_json_alloc(
   PlatformFileListingArtifact *artifact, char **out_text);
+/* Read-only source-program ownership; never renders or constructs analysis. */
+PLATFORM_FILE_API int platform_file_source_program_owned_capacity_json_alloc(
+    PlatformFileListingArtifact *artifact, char **out_json);
 PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_source_text_profile_alloc(
     PlatformFileListingArtifact *artifact, char **out_text, char **out_profile_json);
 PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_summary_json_alloc(PlatformFileListingArtifact *artifact,

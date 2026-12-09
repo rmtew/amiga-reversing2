@@ -61,6 +61,8 @@ ArenaMark arena_mark(Arena *arena);
 void arena_rewind(Arena *arena, ArenaMark mark);
 void arena_reset(Arena *arena);
 ArenaStats arena_stats(const Arena *arena);
+/* Requested live malloc storage, including arena/block headers; not used bytes or RSS. */
+size_t arena_owned_requested_bytes(const Arena *arena);
 
 int arena_builder_init(ArenaBuilder *builder, Arena *arena, size_t item_size, size_t chunk_capacity);
 size_t arena_builder_length(const ArenaBuilder *builder);
