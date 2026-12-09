@@ -5,7 +5,7 @@ assertions, never journal events; Git/revisions retain history. Discovery and
 source reconciliation belong to the existing native solver, not this reducer.
 """
 import json
-from dataclasses import replace
+from dataclasses import fields, replace
 from pathlib import Path
 
 from amiga_reversing.disasm import effective_metadata as em
@@ -23,7 +23,12 @@ from amiga_reversing.disasm.target_metadata import (
     target_metadata_json_payload,
 )
 
-COMMANDS = frozenset({'target.code.seed','target.data.seed','target.string.seed','target.data.name',
+DECLARATIONS = frozenset({'target.equate.add','target.equate.edit','target.equate.represent',
+    'target.equate.rename','target.equate.remove','target.rsset_region.add','target.rsset_region.edit',
+    'target.rsset_region.rename','target.rsset_region.remove'})
+
+
+COMMANDS = DECLARATIONS | frozenset({'target.code.seed','target.data.seed','target.string.seed','target.data.name',
     'target.seed.remove','target.code_label.add','target.code_label.remove',
     'target.code.register_seed.add','target.code.register_seed.remove',
     'target.absolute_storage_slot.add','target.absolute_storage_slot.remove',
@@ -64,6 +69,8 @@ def reduce(directory, policy, command, parameters, *, source, identity, spans, s
         raise ValueError('wider assertion reconciliation required: physical owners')
     kind, payload = target_catalog_manual_payload(command, parameters)
     validate_manual_action_payload(payload)
+    if command in DECLARATIONS:
+        payload = _declaration_payload(metadata,command,payload,identity)
     binding = build_target_identity(source)
     projection = _reduce_action_records(Path(directory), pinned_target_identity=binding,
         current_target_identity=binding, binary_source=source, stronger_metadata=metadata,
@@ -71,6 +78,14 @@ def reduce(directory, policy, command, parameters, *, source, identity, spans, s
             identity,1,'current-definition',ManualActionKind(kind),payload)],review_items=[])
     if projection.review_items:
         raise ValueError('current assertion requires conflict resolution')
+    if command in DECLARATIONS:
+        candidate=em._apply_manual_seed_projection(Path(directory),metadata,projection=projection,binary_source=source)
+        allowed=({'target_equates','manual_representations'} if command.startswith('target.equate.')
+                 else {'rsset_layout_regions'})
+        changed=[field.name for field in fields(TargetMetadata) if getattr(candidate,field.name)!=getattr(metadata,field.name)]
+        if set(changed)-allowed:
+            raise ValueError('wider declaration reconciliation required: additional definition family changed')
+        return _definition_fields(policy,metadata,candidate,changed),payload
     family, value, key, delete, public = None, None, None, False, payload
     if command in {'target.code.seed','target.data.seed','target.string.seed','target.data.name'}:
         seed = projection.seeds[0]
@@ -166,9 +181,76 @@ def reduce(directory, policy, command, parameters, *, source, identity, spans, s
     else:
         rows.append(value)
     candidate = replace(metadata,**{family:tuple(rows)})
-    wire = target_metadata_json_payload(candidate, selected_fields=[family])
-    original = target_metadata_json_payload(metadata, selected_fields=[family])
-    raw = policy.get(family,[])
-    if len(raw)!=len(original[family]) or any(set(r)-set(original[family][i]) for i,r in enumerate(raw)):
-        raise ValueError('current assertion codec cannot preserve unknown source-defining columns')
-    return json.loads(json.dumps(wire)), public
+    return _definition_fields(policy,metadata,candidate,[family]), public
+
+
+def _definition_fields(policy,metadata,candidate,families):
+    wire=target_metadata_json_payload(candidate,selected_fields=families)
+    original=target_metadata_json_payload(metadata,selected_fields=families)
+    for family in families:
+        raw=policy.get(family,[])
+        if len(raw)!=len(original[family]) or any(set(r)-set(original[family][i]) for i,r in enumerate(raw)):
+            raise ValueError('current assertion codec cannot preserve unknown source-defining columns')
+    return json.loads(json.dumps(wire))
+
+
+def _declaration_payload(metadata,command,payload,identity):
+    """Exact existing declaration identity, then the shared projector does it.
+
+    No source text substitution or constant-to-instruction guesswork. Composite
+    expression ownership remains outside this admitted declaration boundary.
+    """
+    import copy
+    payload=copy.deepcopy(payload)
+    equate=command.startswith('target.equate.')
+    name='target_equate' if equate else 'rsset_layout_region'
+    value=payload[name]
+    if equate:
+        key=value.get('previous_name',value['name'])
+        matches=[row for row in metadata.target_equates if row.name==key]
+    else:
+        key=em._manual_rsset_layout_region_key(value)
+        matches=[row for row in metadata.rsset_layout_regions
+                 if (row.layout_name or 'app',row.base_symbol or '__amiga_app_base__',row.offset)==key]
+    if len(matches)>1:raise ValueError('ambiguous current declaration identity')
+    if command.endswith('.add'):
+        if matches:raise ValueError('current declaration already exists; choose an explicit edit')
+    elif not matches:raise ValueError('current declaration does not exist')
+    prior=matches[0] if matches else None
+    attributes=(('comment','value_representation','value_expression','group','address_domain','extent_bytes') if equate
+                else ('layout_name','base_symbol','sizeof_symbol','storage_kind','struct_name','pointer_struct',
+                      'semantic_type','parser_role','parser_routine','parse_order'))
+    if prior and command.endswith(('.edit','.represent','.rename')):
+        for field in attributes:
+            previous=getattr(prior,field)
+            if field not in value and previous is not None:
+                value[field]=getattr(previous,'value',previous)
+    if equate and command.endswith('.rename') and any(row.name==value['name'] and row.name!=key for row in metadata.target_equates):
+        raise ValueError('declaration rename would replace another owner')
+    if equate:
+        if value.get('value_expression') is not None or any(
+                row.symbol and not row.symbol.isidentifier() for row in metadata.manual_representations):
+            raise ValueError('wider declaration reconciliation required: composite source expressions')
+        if not command.endswith('.add') and any(row.value_expression for row in metadata.target_equates):
+            raise ValueError('wider declaration reconciliation required: authored expression dependencies')
+        if prior and command.endswith(('.edit','.represent')) and value['value']!=prior.value and any(
+                row.symbol==prior.name for row in metadata.manual_representations):
+            raise ValueError('declaration value has an explicit source consumer; retract that reference first')
+    else:
+        if prior and (prior.struct_name or prior.pointer_struct or prior.storage_kind):
+            raise ValueError('wider declaration reconciliation required: typed storage')
+        if not command.endswith('.remove'):
+            candidate=em._manual_rsset_layout_region_to_metadata(value)
+            if candidate is None:raise ValueError('invalid current declaration')
+            if candidate.struct_name or candidate.pointer_struct or candidate.storage_kind:
+                raise ValueError('wider declaration reconciliation required: typed storage')
+            if candidate.size is None:raise ValueError('bounded RSSET declaration requires an explicit size')
+            for row in metadata.rsset_layout_regions:
+                namespace=(row.layout_name or 'app',row.base_symbol or '__amiga_app_base__')
+                if namespace!=key[:2] or row.offset==key[2]:continue
+                if row.size is None:raise ValueError('wider declaration reconciliation required: unknown neighboring extent')
+                if row.offset<candidate.offset+candidate.size and candidate.offset<row.offset+row.size:
+                    raise ValueError('RSSET declaration overlaps another owner')
+    if command.endswith(('.add','.edit','.represent')) or not equate and command.endswith('.rename'):
+        value.update({('target_equate_id' if equate else 'rsset_layout_region_id'):identity.removeprefix('current_definition:'),'_current_definition_intent':True})
+    return payload

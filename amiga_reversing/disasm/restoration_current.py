@@ -531,6 +531,25 @@ def _source_references(current):
                    **{key: row.get(key, 0) for key in ('pointer_width', 'pointer_address_domain', 'pointer_value_part')}}
 
 
+def _definitions(current, body):
+    from amiga_reversing.disasm.target_metadata import TargetMetadata
+    if set(body)-{'operation','kind','path','expected_revision'}:
+        raise ValueError('unsupported current-definition filter')
+    path=body.get('path')
+    if not isinstance(path,str) or not path.startswith('policy/') or path.count('/')!=1:
+        raise ValueError('definitions require an exact current policy family')
+    family=path.removeprefix('policy/')
+    field=TargetMetadata.__dataclass_fields__.get(family)
+    if field is None:
+        raise ValueError('unknown current policy family')
+    if path in current.manifest['groups']:
+        values=current.value(path)
+        if not isinstance(values,list):raise ValueError('definition query requires a collection family')
+    elif field.default==():values=[]  # Exact absence in this immutable revision.
+    else:raise ValueError('definition query requires a collection family')
+    return {**_revision(current),'available':True,'path':path,'items':values}
+
+
 def _observed_inputs(current, body):
     """Read recorded converged inputs, never infer an unknown from omission."""
     from amiga_reversing.tools import definition_checkpoint as dc
@@ -697,6 +716,8 @@ def execute(directory, target_id, body, *, project_root):
         before=open_current(directory,project_root=project_root,revision=body['base_revision'])
         after=open_current(directory,project_root=project_root,revision=body['revision'])
         return compare(before,after)
+    if operation == 'query' and body.get('kind') == 'definitions':
+        return _definitions(current,body)
     if operation == 'query' and body.get('kind') == 'references':
         return _references(current, body)
     if operation == 'query' and body.get('kind') == 'instruction_inputs':

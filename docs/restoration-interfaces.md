@@ -113,6 +113,26 @@ survive where excluded from that read set; stale semantic or root changes still
 refuse. This preserves even older equivalent component representations without
 reserializing them into a different revision.
 
+`query` with `kind: "definitions"` and an exact collection path such as
+`policy/target_equates` reads the authored current definitions at the reported
+revision. A known absent optional collection is explicitly empty; unknown
+paths, non-collections and unsupported filters refuse. Disk queries resolve the
+selected canonical owner, including linked views, independently of overlays.
+This is an authenticated component read, not optional native diagnostics or a
+source render.
+
+Equate add/edit/representation/rename/remove and bounded plain RSSET region
+add/edit/rename/remove use the existing definition reducer, ordinary projector,
+native reconciliation and atomic writer. Omitted attributes survive edits;
+missing, ambiguous or colliding declaration identities refuse. Equate rename
+moves exact explicit symbolic operand references; removal retracts them to the
+original numeric source. It never invents a reference from equal constants.
+Value changes with explicit consumers, composite expressions, typed RSSET
+storage and unknown/overlapping extents retain explicit wider-reconciliation
+limits. These are wider accepted-CFG saves, not a new bounded declaration solver.
+The appended value oracle assembles into the existing raw section and retains
+its complete original-bytes-plus-value comparison.
+
 An explicit `query` request with `kind: "instruction_inputs"` reads recorded
 converged memory-operand inputs when they cover the exact current definitions.
 Nominal types and established physical targets are separate fields. Omitted or
