@@ -14,6 +14,7 @@ import os
 import stat
 import struct
 import threading
+import weakref
 from collections import OrderedDict
 from pathlib import Path
 from types import MappingProxyType
@@ -127,7 +128,7 @@ class MediaProof:
         LOADED_SOURCE.require_current()
         with self.lock:
             if self.fd < 0:
-                self.invalid = True
+                raise ValueError('input authentication proof closed (watch lost); refresh before retry')
             while not self.invalid:
                 try:
                     data = os.read(self.fd, 65536)
@@ -149,6 +150,10 @@ class MediaProof:
                 raise ValueError('private disk-set media identity changed or watch lost; fresh authentication required')
             return self.values
 
+    def __del__(self):
+        if getattr(self, 'fd', -1) >= 0:
+            self.close()
+
     def close(self):
         with self.lock:
             if self.fd >= 0:
@@ -158,35 +163,67 @@ class MediaProof:
 
 _guard = threading.RLock()
 _proofs = OrderedDict()
+_active = weakref.WeakValueDictionary()
+_slots = weakref.WeakValueDictionary()
+
+
+class _RecoverySlot:
+    def __init__(self):
+        self.lock = threading.RLock()
+
+
+def _remember(key, proof):
+    # Bookkeeping only. Dropping the last reference (and fd cleanup) happens
+    # outside the registry lock. Retained save callbacks own their proof too.
+    evicted = []
+    with _guard:
+        _active[key] = proof
+        _proofs[key] = proof
+        _proofs.move_to_end(key)
+        while len(_proofs) > 8:
+            evicted.append(_proofs.popitem(last=False)[1])
+    return evicted
 
 
 def recover(plan, paths):
-    """Reuse only this process's unchanged full input proof, never timestamps."""
+    """Serialize one input set only; unrelated recoveries never share I/O locks."""
     LOADED_SOURCE.require_current()
     key = (str(plan.root.resolve()), plan.revision, tuple(sorted((k, str(Path(v).absolute())) for k, v in paths.items())))
     with _guard:
-        proof = _proofs.get(key)
+        slot = _slots.get(key)
+        if slot is None:
+            slot = _RecoverySlot()
+            _slots[key] = slot
+    with slot.lock:
+        with _guard:
+            proof = _active.get(key)
         if proof is not None:
             try:
                 proof.check()
-                _proofs.move_to_end(key)
-                return proof
             except ValueError:
-                proof.close()
-                del _proofs[key]
+                # A dirty proof remains dirty for a held writer. Removing its
+                # registry entry must not close a separately retained object.
+                with _guard:
+                    if _active.get(key) is proof:
+                        _active.pop(key, None)
+                    if _proofs.get(key) is proof:
+                        _proofs.pop(key, None)
+            else:
+                _remember(key, proof)
+                return proof
         try:
             proof = MediaProof(plan, paths)
         except WatchUnavailable:
             proof = PortableProof(plan, paths)
-        _proofs[key] = proof
-        while len(_proofs) > 8:
-            _proofs.popitem(last=False)[1].close()
+        _remember(key, proof)
         return proof
 
 
 @atexit.register
 def close():
     with _guard:
-        for proof in _proofs.values():
-            proof.close()
+        retained = list(_active.values())
+        _active.clear()
         _proofs.clear()
+    for proof in retained:
+        proof.close()
