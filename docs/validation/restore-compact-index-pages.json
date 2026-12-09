@@ -1,12 +1,23 @@
 {
   "codec_isolation_review": {
     "candidate": "d5c5a38d6b2302f02f6b83bf64701664150948cc",
+    "final_format_controls": {
+      "includes": "explicit null/future format refusal; valid empty, NUL, Unicode and maximum-length keys",
+      "passed": 17,
+      "seconds": 1.56
+    },
+    "fix": "parsed node keys are (format, content ID), while every backing read still authenticates content/size",
     "fix_required": "format-owned per-operation parsed-node identities; original bytes still authenticated on every read",
+    "fixed_controls": {
+      "includes": "current/legacy cache isolation, migration, atomicity and tool mmap publication",
+      "passed": 37,
+      "seconds": 37.79
+    },
     "full_run": "interrupted after about two minutes; not a qualification result",
     "reason": "same content ID cached under old binary codec could bypass strict page parser; cold refusal versus warm acceptance for empty key",
-    "red_seconds": 0.0,
+    "red_seconds": 0.53,
     "red_tests": 1,
-    "status": "wrong-format cache-history counterexample"
+    "status": "fixed by codec-qualified transient node identities"
   },
   "comparison": {
     "baseline": [

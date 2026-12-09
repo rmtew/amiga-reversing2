@@ -938,3 +938,15 @@ private-media admission occurred. Full tool/media authentication, its lock cost,
 the known native copied-range failure, five retained operations, and the requested
 1-vs-5/8 typed-owner capacity/charge witness remain open. Full candidate qualification
 follows the freeze; old receipts never certify this changed storage implementation.
+
+Fresh review found one additional format boundary before final qualification:
+the operation node cache was keyed only by content ID. A wrong page descriptor
+refused cold but could reuse a legacy binary parse after an old-format read
+(the empty key is the discriminating case). The red normal-codec control fails
+in 0.53 s; the first candidate full check was stopped after about two minutes,
+not certified. Cache entries now bind `(format, content ID)` and still authenticate
+backing bytes/size before reuse. Both codec directions, valid shared leaf bytes,
+and explicit null/future formats are controlled. The migration/atomicity/tool
+control set passes 37/37 in 37.79 s; final format controls pass 17/17 in 1.56 s.
+This is a transient index correction, not another persisted cache or a relaxed
+authentication rule. The final full check must pin the corrected candidate.

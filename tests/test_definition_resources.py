@@ -201,8 +201,9 @@ def test_prefix_unicode_and_wrong_leaf_root_bindings(tmp_path):
     wrong = _put(tmp_path, {"key": "another", "value": 1}, category="index")
     with pytest.raises(ValueError, match="ownership"):
         OwnerIndex(tmp_path, {**wrong, "format": FORMAT})["a"]
-    with pytest.raises(ValueError, match="format"):
-        OwnerIndex(tmp_path, {**index.descriptor, "format": "future"})
+    for invalid in (None, "future"):
+        with pytest.raises(ValueError, match="format"):
+            OwnerIndex(tmp_path, {**index.descriptor, "format": invalid})
 
 
 def test_grouped_object_durability_flushes_existing_retry_names(tmp_path, monkeypatch):

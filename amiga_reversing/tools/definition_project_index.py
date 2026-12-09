@@ -68,8 +68,11 @@ def _node(root, identity, *, size=None):
     cache = getattr(frame, "index_nodes", None) if frame else None
     if cache is None and frame is not None:
         cache = frame.index_nodes = {}
-    if cache is not None and identity in cache:
-        return cache[identity]
+    # A content ID authenticates bytes, not the codec allowed to consume them.
+    # Migration readers share the frame but never each other's parsed nodes.
+    cache_key = (FORMAT, identity)
+    if cache is not None and cache_key in cache:
+        return cache[cache_key]
     value = resources.parse_object(raw)
     if isinstance(value, dict) and set(value) == {"empty"} and value["empty"] is True:
         result = ("empty",)
@@ -89,7 +92,7 @@ def _node(root, identity, *, size=None):
     else:
         raise ValueError("invalid definition key-page node")
     if cache is not None:
-        cache[identity] = result
+        cache[cache_key] = result
     return result
 
 
@@ -109,7 +112,7 @@ class OwnerIndex(Mapping):
             from amiga_reversing.tools.definition_binary_index import BinaryOwnerIndex
 
             self.legacy = BinaryOwnerIndex(root, descriptor)
-        elif format is None:
+        elif format is None and "format" not in descriptor:
             from amiga_reversing.tools.definition_legacy_index import LegacyOwnerIndex
 
             self.legacy = LegacyOwnerIndex(root, descriptor)
