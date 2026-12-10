@@ -102,12 +102,8 @@ def _require(current, expected):
 
 
 def _comment(current, offset):
-    key = 'policy/entry_comments'
-    rows = current.value(key) if key in current.manifest['groups'] else []
-    matches = [r for r in rows if r.get('hunk', 0) in (None, 0) and r.get('addr') == offset]
-    if len(matches) > 1:
-        raise ValueError('ambiguous current comment owner')
-    return matches[0]['comment'] if matches else None
+    from amiga_reversing.tools.definition_comment_edit import comment_at
+    return comment_at(current,offset)
 
 
 def _save_comment(current, offset, text):

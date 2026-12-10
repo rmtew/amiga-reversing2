@@ -49,7 +49,7 @@ def measured():
     global _RECORDER
     result={'__coverage__':{'schema':'restore-test-scope-v1',
         'scope':'Python I/O, codec, component and writer hooks; native visits require a separate measured producer.',
-        'request_claims':True,
+        'request_claims':True,'owner_manifest_serialized_bytes':True,'comment_code_auth_bytes':True,
         'native_tool_auth_read_bytes':True,'current_snapshot_constructions':True,'component_view_constructions':True,'owner_render_calls':True,'source_dto_constructions':True,'definition_object_hash_bytes':True,'index_metadata_hash_bytes':True,'tool_binding_checks':True}}
     guard=threading.Lock()
     def add(key,value):
@@ -104,6 +104,7 @@ def measured():
         return value
     hash_content=resources.content_hash
     def measured_content(raw,path=None,*,category="definition"):
+        if category=='comment-code':add('comment_code_auth_bytes',len(raw))
         if path is not None and Path(path).parent.name=='objects':
             add('object_hash_bytes',len(raw))
             add('definition_object_hash_bytes' if category=='definition' else 'index_metadata_hash_bytes',len(raw))
@@ -172,6 +173,8 @@ def measured():
     def measured_canonical(value):
         data=canonical(value)
         if getattr(_LOCAL,'project_validation',False):add('project_validation_serialized_bytes',len(data))
+        if isinstance(value,dict) and value.get('schema')==cc.SCHEMA:
+            add('owner_manifest_serialized_bytes',len(data))
         return data
     def measured_construct(*args,**kwargs):
         add('current_snapshot_constructions',1)

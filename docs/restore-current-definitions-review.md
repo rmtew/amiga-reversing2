@@ -25,7 +25,7 @@ the new native interface below used one fresh, separately timed admission.
 | Task | Current route | Evidence boundary |
 | --- | --- | --- |
 | Open and browse | `RevisionStore.open_current(..., revision=...)`, then `.view().query(...)` | Immutable revision; does not claim latest HEAD or runtime observation. Only selected source rows are rendered. |
-| Add, replace, remove annotations | Existing `CurrentDefinitions` writers / JSON-lines client | Source-boundary and native comment-codec checks; exact-parent durable commit. |
+| Add, replace, remove annotations | `CurrentDefinitions` adapters / normal Restore and JSON-lines client | Shared scoped atomic publisher; exact owner, source-boundary and native codec checks; unrelated cells compose, overlapping cells refuse. |
 | Routine input interpretation | `set_routine_source_inputs` / `reset_routine_source_inputs` | Explicit nominal-role subsets, or `from_call={start, site}` derived at an accepted direct PC-relative call; closed fixed-field callee source only, not global types or return effects. |
 | Constant-base record interpretation | `bind_record_view` / `remove_record_view` | Qualified fixed producer/count/stride, retained row views and local scalar consumers. |
 | Compose source interpretations | Shared operand-expression ownership | Independent keyed cells compose/reset in either order; overlapping claims and changed dependencies refuse. Source-page sharing is allowed. |
@@ -1967,10 +1967,10 @@ semantic reconciliation. Fixed-touch `disk_work_scale` also remains red.
 | Phase / exact owner | Evidence and disposition |
 | --- | --- |
 | Raw `_source` / `definition_components._authenticate`; disk `ProjectDefinitions.open_owner`, `authenticated_media.recover`; tool `c_backend._require_loaded_native_identity` / `ToolBinding.check` | **Keep exact-byte mutable authentication.** Admitted decoded bytes/tool image and disposable indexes do not certify current mutable aliases. Media recovery guards retain proofs through publication; watches are invalidation hints only. Same-size original mutations and the existing pre-dirtied writable-mmap tool control still refuse before their final checks. |
-| `ScopedComponentUpdate.commit` / `PreparedUpdate.commit`; raw comment writers; `ProjectOwnerStore._publish_component_head` | **Keep one exclusive publication/conflict protocol.** Semantic staging uses its existing read/negative-dependency set. Comment-only writes still use exact-parent refusal. Project owner updates retain canonical-owner/input binding, leaving linked views and same-address overlays separate. No staging or async response counts as durable completion. |
+| `ScopedComponentUpdate.commit` / `ProjectOwnerStore._publish_component_head` | **One shared publication protocol:** raw/disk lexical writes and wider preparation now reach the same scoped atomic publisher. The separate `PreparedUpdate` writer is removed. Wider callers keep conservative full dependency/negative-group checks; comments reconcile only their owned cells. Project owner/input and overlay boundaries remain. Staging is not durable completion. |
 | `definition_components._publish` | **Keep durability ordering:** referenced objects, immutable manifest, pending head, final checks, atomic HEAD replacement and directory sync. Interruption leaves the prior complete revision available; orphan staging is not a published revision. Shared locks used for final review/proof currency checks are not removed. |
 | `RevisionStore.resolve_head` | **Replace the redundant reader shared lock with an atomic published-HEAD read.** All normal writers already publish complete immutable dependencies before replacing HEAD. A foreground reader can pin the old complete revision while a writer authenticates; reopening later sees the new one. The revision still undergoes schema/object/input/tool validation. Writers still compare HEAD/dependencies under their exclusive lock. No second read route, cached latest head, new authority, timestamp trust or watch shortcut is introduced. The old shared-lock branch is removed. |
-| `CurrentDefinitions.replace_comment` / `_edit_comment_membership` | **Open retirement/reconciliation candidate, not deleted:** ordinary raw comment editing, inverse and older admitted-client tests still call these exact-parent writers. They authenticate source components broadly under lock. Consolidation needs first/last/replace/remove, selective inverse, conflicting/unrelated edit and consumed-object corruption proof through the shared writer before removing them. A fast semantic mixed-batch path does not prove those callers migrated. |
+| `CurrentDefinitions.add/replace/remove_comment` / `_edit_comment_membership` | **Adapters retained, separate writer removed in the shared-comment slice below.** Real normal Restore, inverse, and JSON-lines callers delegate to the common scoped publisher. `_edit_comment_membership` no longer exists. Consumed/new objects authenticate; untouched corruption remains inherited and full export/validation refuses it. No blanket component authentication or fabricated full-proof credit. |
 
 The narrow reader change fixes real lock convoying, not the mutable work gate.
 The same touched field edit with 0/8/32 unrelated owners and growing unrelated
@@ -2272,3 +2272,77 @@ Mutable publication/authentication and latency, copied-range/retained-operation,
 full-stack, real-media migration and cutover gates remain open. The Copperline
 scratch-cleanup follow-up is recorded only; no capture, deletion or runtime
 probe was used. Defaults, main, target exports and source authority stay intact.
+
+
+### Shared raw/disk annotation publication and retirement
+
+Test-first `651d8bf8` pins 11 failures at `7820103b`; `5068e0bf` pins wider
+preparation's second writer. `1fd7297b` corrects two normal-route fixture
+assumptions (explicit binary package; deletion via rollback) and makes untouched
+versus consumed corruption explicit. `c22bdfe3` adds authored-order and obsolete
+flat-writer controls. The mixed-save control pins six failures before the row
+reducer change: bounded/wider raw/disk producers sorted comments and dropped
+existing row provenance. These red results are not counted as green by dispatch.
+
+| Actual caller / former path | Disposition and ownership boundary |
+| --- | --- |
+| CLI/HTTP/MCP `comment.edit` → `restoration_current._save_comment`; normal rollback | `CurrentDefinitions.add/replace/remove_comment` are thin adapters to `definition_comment_edit.edit` → `ScopedComponentUpdate.commit` → existing `_publish`. No new endpoint, writer or replay. Exact comment text/source cell and input/owner bindings are checked; disjoint edits compose and actual overlap refuses. |
+| Canonical disk owner and linked-view normal routes | Same reducer/publisher; `ProjectOwnerStore._publish_component_head` atomically moves the existing project root. The linked view is not a second state, and same-address overlay remains untouched. |
+| `definition_edit_session` annotation adapter | Same retained component methods, hence the shared publisher. Its former flat transform is not a parallel normal authoring path. |
+| `definition_type_scopes._save` and wider `restoration_current_semantics._save` | Existing solver and source planner remain. Both use one pure comment-row reducer, retaining authored order/provenance. Wider preparation now returns `ScopedComponentUpdate` with the existing conservative full/negative group read set. It is not called bounded merely because publication is shared. |
+| `PreparedUpdate`, `_edit_comment_membership`, old `replace_comment` implementation | **Removed after caller tests.** No separate exact-parent publisher remains for these current-definition paths. Existing fault stages are forwarded through the shared publisher. |
+| `RevisionStore.write` | **Removed:** repository caller scan finds test setup only. Legacy saved inputs are constructed as read fixtures; stale-write proof runs on current components. `open_view`/checkpoint readers and `import_current` remain for real legacy inputs. Migration test deletes the old flat file, reopens current components, saves and restores exactly. |
+| `definition_storage_edit` pure prototype transforms | No production caller. Moved to test-only `restore_workflow.legacy_definition_oracle`, preserving independent source/reference controls without shipping a second authoring stack. |
+
+Replacement reads one admitted source boundary and the relevant comment page;
+membership add/remove still regroups the comment table because this schema's
+global ordinals are authoritative. That cost grows with comment membership and
+is not claimed constant. Three-way merge keeps the live authored order rather
+than sorting addresses. Generic owner-manifest serialization/successor metadata
+still exists and is measured explicitly; scoped object savings do not erase it.
+Mutable original and native image authentication stay intact. Extracted comment
+code retains its loaded-source guard, including final frame validation.
+
+**Migration reader exit condition:** retain flat immutable/checkpoint readers
+and explicit migration/export inputs until existing saved projects and their
+real read callers have moved to current components with identity/source parity.
+Do not delete required readers based only on the new synthetic tests. No new
+flat writes, journal authority or silent engine migration is allowed. Other
+legacy audit/regenerate readers keep their own caller-qualified exit conditions.
+
+### User authority decision — current verified scope
+
+This is a decision record, **not a selection or default change**. Raw current
+projects remain mutable; the qualified opt-in transition is for the reviewed
+current Amiga disk-input path. `sealed_media_v1` pins media only;
+`sealed_media_tool_v1` also binds the actual executed sealed native image.
+Inspect both authority descriptors: a successful historical job lookup, frozen
+reader or raw state request is not an authority transition.
+
+| User consequence | Mutable paths (default) | Explicit pinned media / media+tool |
+| --- | --- | --- |
+| Files at the original aliases change | Current reads/saves authenticate required original/tool bytes and refuse a mismatch. A historical held view/job is not current evidence. | An active qualified lease continues on the chosen immutable bytes even if aliases change; path edits do not become new game/tool inputs. Media-only pinning still authenticates the mutable tool. |
+| Process restart / resource release | Reopen must authenticate matching originals and the compatible native tool; missing/wrong bytes refuse. | Sealed handles and decoded values are disposable, not checkpoint contents. Cold reopen re-authenticates matching originals/tool and reconstructs seals/indexes. Changed aliases that worked during a held lease cannot supply missing old bytes after restart. No hidden payload cache resurrects them. |
+| Transfer to another host/directory | Copy the current root and reachable definition/owner objects, preserve identities, provide legal exact originals and compatible schema/tooling, and rebind runtime input paths. | Same requirements; pins store identity descriptors, not binaries/ROMs/media. Kernel sealing, executable/ABI compatibility and exact tool identity must be available. Cross-host transfer is **not qualified by same-host restart**; unsupported sealing fails closed or needs an explicit reviewed mutable transition. |
+| Native upgrade, even an allocation-only rebuild | Different native SHA refuses old owner bindings. Reviewed re-admission/migration must bind canonical code **and data-only** owners and their source/type/routine/effect provenance to the new engine. Linked views reuse their owner; no hash relabelling. | Continuing an already owned old sealed image does not upgrade a project. A new tool image needs the same reviewed owner re-admission; combined authority checks all owner decoder identities. There is no qualified automatic engine-upgrade migration. |
+| Verification/evidence after a change | Receipts remain bound to their exact prior revision/input/tool. They cannot certify newer definitions. Independent native/vasm/media proof is required for the changed publication subject. | Identical rule. Pinning is not a verification shortcut. Original observations remain scoped to their original identities; any new-source binding/review must use supported migration, not inferred equivalence. |
+| Work still paid on ordinary saves | Full mutable bytes plus consumed/written objects, dependency/conflict checks, codec/solver work, immutable staging and durable atomic publication. Bulk checks remain visible under lock. | After qualified cold admission, sealed binding checks replace repeated mutable media/tool reads only for the selected authority. Source code/schema checks, consumed/written object hashes, stale/negative dependencies, necessary native solving, owner metadata, locking and fsync still run. Broad semantic changes can still require broad analysis. |
+| Render/export and release | Ordinary save does not render or rebuild. Frozen export uses the existing emitter; independent full exact proof is a separate publication gate. | Same renderer/proof and real capacity limits. Warm parsed/native plans are disposable reuse, not portable truth; cold render may reconstruct a plan. No near-zero whole-export or arbitrary-project budget is implied. |
+
+The mutable guard still cannot promise atomic external pathname currency across
+the final check-to-HEAD interval: unmanaged writers can change an alias just
+after that check; publication may finish and the next current read refuses.
+Pre-existing writable mmap defeats stat/watch-only or cached pre-lock digests.
+Pinned authority changes that user promise to a chosen immutable byte revision;
+it is not an equivalent faster mutable-path implementation. A coordinated
+publisher would need enforceable exclusion of external writers, not advisory
+locks. No such publisher or authority change is implemented here.
+
+Source anchors: `restoration_current_disk._open/_set_input_authority`,
+`definition_projects.ProjectDefinitions` and `ProjectOwnerStore`,
+`sealed_media.SealedImage`, `sealed_native.SealedNative`,
+`definition_resources.ToolBinding/OperationFrame`, and the existing receipts
+`restore-native-image-authority.json`, `restore-foreground-media-authority.json`
+and `restore-mutable-publication.json`. Current raw pinning, cross-host/engine
+migration, other input-codec scope and real-media pilot remain unqualified.
+Pandora stays specialist-only; the probe scratch lifecycle follow-up remains open.

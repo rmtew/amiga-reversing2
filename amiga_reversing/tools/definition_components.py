@@ -979,135 +979,19 @@ class CurrentDefinitions:
         return result
 
     def replace_comment(self, *, offset, text, expected_revision, fault=None):
-        """Durable lexical commit: one small object + complete atomic manifest."""
-        if expected_revision != self.revision:
-            raise ValueError("stale component writer base")
-        dc.cb.validate_entry_comments_with_c_backend((text,), project_root=dc.ROOT)
-        if not text:
-            raise ValueError("comment deletion requires wider admission")
-        with self.store._lock(exclusive=True):
-            if self.store._head_unlocked() != expected_revision:
-                raise ValueError("stale component writer base")
-            current = json.loads(self.store.path(self.revision).read_bytes())
-            if current != self.manifest:
-                raise ValueError("immutable manifest was changed")
-            _authenticate(self.manifest["header"], self.original)
-            authenticated_bytes = self.authenticate_objects(definitions_only=True)
-            group = self.manifest["groups"]["policy/entry_comments"]
-            key = f"{0:08x}:{offset // PAGE:08x}"
-            if group["kind"] != "paged-list" or key not in group["chunks"]:
-                raise ValueError("existing comment not found")
-            rows = copy.deepcopy(_read(self.store.root, group["chunks"][key]))
-            matches = [
-                r
-                for _, r in rows
-                if r.get("addr") == offset and r.get("hunk", 0) in (None, 0)
-            ]
-            if len(matches) != 1 or not matches[0].get("comment"):
-                raise ValueError("existing comment is absent or ambiguous")
-            matches[0]["comment"] = text
-            descriptor = _put(self.store.root, rows)
-            manifest = {**self.manifest, "groups": dict(self.manifest["groups"])}
-            changed_group = {**group, "chunks": dict(group["chunks"])}
-            changed_group["chunks"][key] = {**group["chunks"][key], **descriptor}
-            manifest["groups"]["policy/entry_comments"] = changed_group
-            if fault:
-                fault("objects_durable")
-            manifest = _publish(self.store, manifest, fault=fault)
-        result = self._successor(manifest)
-        result.commit_profile = {
-            "authenticated_component_bytes": authenticated_bytes,
-            "changed_object_bytes": descriptor["size"],
-            "manifest_bytes": len(dc.canonical(manifest)),
-            "whole_document_materialized": False,
-            "semantic_analysis_runs": 0,
-        }
-        return result
-
-    def _edit_comment_membership(
-        self, *, offset, text, expected_revision, remove, fault=None
-    ):
-        """First/last annotations change only the existing comment lane.
-
-        Regroup this small table so positional order remains canonical after
-        deletion. No source definitions or semantic dependencies are copied.
-        """
-        if expected_revision != self.revision:
-            raise ValueError("stale component writer base")
-        if type(offset) is not int or not 0 <= offset < len(self.raw):
-            raise ValueError("comment outside authenticated member")
-        if not remove:
-            dc.cb.validate_entry_comments_with_c_backend((text,), project_root=dc.ROOT)
-            if not text:
-                raise ValueError("new comment must be nonempty")
-        with self.store._lock(exclusive=True):
-            if self.store._head_unlocked() != expected_revision:
-                raise ValueError("stale component writer base")
-            if json.loads(self.store.path(self.revision).read_bytes()) != self.manifest:
-                raise ValueError("immutable manifest was changed")
-            _authenticate(self.manifest["header"], self.original)
-            authenticated_bytes = self.authenticate_objects(definitions_only=True)
-            if "policy/entry_comments" not in self.manifest["groups"]:
-                raise ValueError("comment lane absent; schema admission required")
-            units = self.manifest["groups"]["source_selections"]
-            key = f"{0:08x}:{offset // units.get("page_size", PAGE):08x}"
-            if units["kind"] != "paged-list" or key not in units["chunks"]:
-                raise ValueError("comment requires an admitted source boundary")
-            matches = [
-                u
-                for _, u in _read(self.store.root, units["chunks"][key])
-                if u["section_index"] == 0 and u["source_offset"] == offset
-            ]
-            if len(matches) != 1:
-                raise ValueError("comment requires an admitted source boundary")
-            rows = self.value("policy/entry_comments")
-            matched = [
-                i
-                for i, row in enumerate(rows)
-                if row.get("addr") == offset and row.get("hunk", 0) in (0, None)
-            ]
-            if (remove and len(matched) != 1) or (not remove and matched):
-                raise ValueError(
-                    "comment absent or ambiguous"
-                    if remove
-                    else "comment already exists"
-                )
-            if remove:
-                rows.pop(matched[0])
-            else:
-                rows.append({"addr": offset, "hunk": 0, "comment": text})
-            manifest = {**self.manifest, "groups": dict(self.manifest["groups"])}
-            group = _group(self.store.root, ["policy", "entry_comments"], rows)
-            manifest["groups"]["policy/entry_comments"] = group
-            if fault:
-                fault("objects_durable")
-            manifest = _publish(self.store, manifest, fault=fault)
-        result = self._successor(manifest)
-        result.commit_profile = {
-            "authenticated_component_bytes": authenticated_bytes,
-            "whole_document_materialized": False,
-            "semantic_analysis_runs": 0,
-            "comment_table_only": True,
-        }
-        return result
+        from .definition_comment_edit import edit
+        return edit(self,offset=offset,text=text,expected_revision=expected_revision,
+                    operation='replace',fault=fault)
 
     def add_comment(self, *, offset, text, expected_revision, fault=None):
-        return self._edit_comment_membership(
-            offset=offset,
-            text=text,
-            expected_revision=expected_revision,
-            remove=False,
-            fault=fault,
-        )
+        from .definition_comment_edit import edit
+        return edit(self,offset=offset,text=text,expected_revision=expected_revision,
+                    operation='add',fault=fault)
 
     def remove_comment(self, *, offset, expected_revision, fault=None):
-        return self._edit_comment_membership(
-            offset=offset,
-            text=None,
-            expected_revision=expected_revision,
-            remove=True,
-            fault=fault,
-        )
+        from .definition_comment_edit import edit
+        return edit(self,offset=offset,text=None,expected_revision=expected_revision,
+                    operation='remove',fault=fault)
 
     def view(self):
         return ComponentView(self)
@@ -1161,7 +1045,11 @@ class CurrentDefinitions:
             # Only the bounded routine writer can preserve the prior closure.
             changes['source_scope_epoch']=_group(self.store.root,['source_scope_epoch'],{
                 'schema':'accepted-routine-scope-epoch-v1','admitted_entry_inputs':dc.sha(dc.canonical(document['policy'].get('entry_register_seeds',[])))})
-        return PreparedUpdate(self, changes, frozenset(ignore_groups), frozenset(remove_groups))
+        # Conservative wider preparation shares publication, not a second
+        # exact-parent writer. Full authentication remains explicit here.
+        return ScopedComponentUpdate(self, changes,
+            {name:group for name,group in self.manifest['groups'].items() if name not in ignore_groups},
+            inventory_ignored=frozenset(ignore_groups),removed=frozenset(remove_groups))
 
 
 def root_metadata(manifest):
@@ -1174,11 +1062,12 @@ class ScopedComponentUpdate:
     A request may supply its consumed/written object set. Other callers retain
     complete authentication; full export/verification never uses this scope.
     """
-    def __init__(self, base, changes, expected, *, objects=None, inventory_ignored=None, reconcile=None, removed=()):
+    def __init__(self, base, changes, expected, *, objects=None, inventory_ignored=None, reconcile=None, removed=(), fault=None):
         self.base, self.changes, self.expected = base, changes, expected
         self.objects = objects
         self.inventory_ignored = inventory_ignored
         self.reconcile = reconcile
+        self.fault = fault
         self.removed = frozenset(removed)
         if self.removed & self.changes.keys():
             raise ValueError("conflicting group replacement and retraction")
@@ -1241,17 +1130,24 @@ class ScopedComponentUpdate:
                 if self.objects is not None:self.objects.require_changes(live.manifest['groups'],changes)
             authenticated = (live.authenticate_objects() if self.objects is None
                              else self.objects.authenticate(live.store.root))
+            consumed_count = None if self.objects is None else len(self.objects.consumed)
+            written_count = None if self.objects is None else len(self.objects.written)
             groups = dict(live.manifest["groups"])
             groups.update(changes)
             for name in self.removed:groups.pop(name,None)
-            manifest = _publish(base.store, {**live.manifest, "groups": groups})
+            manifest = {**live.manifest, "groups": groups}
+            if 'record_projection_inputs' in self.removed:manifest.pop('record_projection_affinity',None)
+            manifest = _publish(base.store, manifest, fault=self.fault)
         result = live._successor(manifest)
         result.commit_profile = {"base_revision": base.revision, "result_revision": result.revision,
             "effective_parent_revision": live.revision, "changed_components": len(self.changes)+len(self.removed),
-            "reconciled_components": int(live.revision != base.revision),
+            "reconciled_components": (sum(live.manifest['groups'].get(name)!=base.manifest['groups'].get(name)
+                for name in self.inventory_ignored) if self.reconcile is None and self.inventory_ignored is not None
+                else int(live.revision != base.revision)),
             "authenticated_component_bytes": authenticated,
-            "authenticated_consumed_objects": None if self.objects is None else len(self.objects.consumed),
-            "authenticated_written_objects": None if self.objects is None else len(self.objects.written),
+            "authenticated_consumed_objects": consumed_count,
+            "authenticated_written_objects": written_count,
+            "publication_written_objects": None if self.objects is None else len(self.objects.written)-written_count,
             "whole_document_written_under_lock": False}
         return result
 
@@ -1261,45 +1157,6 @@ class DefinitionDependencyConflict(ValueError):
         self.changed_components = sorted(changed_components)
         super().__init__('dependency_conflict: current semantic definitions changed ('+
                          ', '.join(self.changed_components)+'); refresh and retry')
-
-
-class PreparedUpdate:
-    """One exact-parent write with explicit read dependencies and reconciliation."""
-    def __init__(self, base, changes, ignored, removed):
-        self.base, self.changes = base, changes
-        self.ignored, self.removed = ignored, removed
-
-    def commit(self):
-        base = self.base
-        with base.store._lock(exclusive=True):
-            head = base.store._head_unlocked()
-            if head is None:
-                raise ValueError('stale semantic owner disappeared')
-            live = CurrentDefinitions.open(base.store, base.original, revision=head)
-            if live.manifest['header'] != base.manifest['header']:
-                raise ValueError('dependency_conflict: owner/input/backend binding changed')
-            keys = live.manifest['groups'].keys() | base.manifest['groups'].keys()
-            changed = [key for key in keys if key not in self.ignored
-                       and live.manifest['groups'].get(key) != base.manifest['groups'].get(key)]
-            if changed:
-                raise DefinitionDependencyConflict(changed)
-            live.authenticate_objects()
-            groups = dict(live.manifest['groups'])
-            groups.update(self.changes)
-            for key in self.removed:
-                groups.pop(key, None)
-            manifest = {**live.manifest, 'groups': groups}
-            if 'record_projection_inputs' in self.removed:
-                manifest.pop('record_projection_affinity', None)
-            reconciled = sum(live.manifest['groups'].get(key) != base.manifest['groups'].get(key)
-                             for key in self.ignored)
-            manifest = _publish(base.store, manifest)
-        result = live._successor(manifest)
-        result.commit_profile = {'changed_components': len(self.changes),
-                                 'reconciled_components': reconciled,
-                                 'base_revision': base.revision, 'result_revision': result.revision,
-                                 'whole_document_written_under_lock': False}
-        return result
 
 
 class ComponentView(ImmutableDefinitionView):

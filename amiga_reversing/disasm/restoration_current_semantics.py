@@ -344,9 +344,8 @@ def _save(current, directory, source, intents, comments, pending):
         candidate['policy']['entry_comments'] = baseline['policy'].get('entry_comments', [])
         for offset, text in comments:
             rows = candidate['policy']['entry_comments']
-            rows[:] = [row for row in rows if row.get('hunk', 0) not in (None, 0) or row.get('addr') != offset]
-            rows.append({'hunk': 0, 'addr': offset, 'comment': text})
-            rows.sort(key=lambda row: (row.get('hunk') or 0, row['addr']))
+            from amiga_reversing.tools.definition_comment_edit import set_comment
+            set_comment(rows,offset,text)
         candidate = _reseal(candidate)
         removed = {'record_projection_inputs'} & current.manifest['groups'].keys()
         if owners.GROUP not in candidate and owners.GROUP in current.manifest['groups']:
@@ -358,8 +357,8 @@ def _save(current, directory, source, intents, comments, pending):
             if comments:
                 raise
             # The original native result is retained. Reconcile only a proved
-            # independent owner/source delta, then use the ordinary exact-head
-            # writer again. A second movement refuses; no hidden solver retry.
+            # independent owner/source delta, then use the shared atomic
+            # publisher again. A second movement refuses; no hidden solver retry.
             from amiga_reversing.disasm.restoration_owner_composition import compose
             live = current.store.open_current(current.original, revision=current.store.resolve_head())
             merged, composition = compose(baseline, candidate, live.document(), directory, source)

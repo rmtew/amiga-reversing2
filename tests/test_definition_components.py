@@ -1,6 +1,7 @@
 """Review-only flat current-state components: no replay and atomic HEAD."""
 
 import os
+import contextlib
 
 import pytest
 
@@ -559,3 +560,21 @@ def test_flat_migration_keeps_reader_but_no_second_current_writer(current, tmp_p
     fresh=RevisionStore(legacy.root).open_current(original,revision=changed.revision)
     assert fresh.value('policy/entry_comments')[0]['comment']=='Migrated current writer.'
     assert fresh.replace_comment(offset=0,text='old text',expected_revision=fresh.revision).revision==migrated.revision
+
+
+
+@pytest.mark.parametrize('framed',[False,True])
+def test_extracted_comment_code_changed_during_preparation_refuses(current,tmp_path,monkeypatch,framed):
+    from amiga_reversing.tools import definition_comment_edit as comments
+    original,_,state=current
+    source=tmp_path/'comment-code.py';source.write_bytes(comments._SOURCE_PATH.read_bytes())
+    monkeypatch.setattr(comments,'_SOURCE_PATH',source)
+    def changed(stage):
+        if stage=='objects_durable':
+            raw=source.read_bytes();source.write_bytes(raw[:-1]+bytes([raw[-1]^1]))
+    from amiga_reversing.tools import definition_resources as resources
+    with pytest.raises(ValueError,match='comment implementation changed|consumed input changed'):
+        with resources.operation() if framed else contextlib.nullcontext():
+            state.replace_comment(offset=0,text='Must not publish.',expected_revision=state.revision,fault=changed)
+    assert state.store.resolve_head()==state.revision
+    assert state.store.open_current(original,revision=state.revision).value('policy/entry_comments')[0]['comment']=='old text'

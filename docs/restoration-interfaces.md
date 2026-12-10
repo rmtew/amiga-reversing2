@@ -2972,3 +2972,24 @@ alignment, member containment, imported-classification and already-decoded guard
 are shared with the separate actions. The journal retains both operations with
 the same parent evidence/revision; replay and undo/redo use their normal codecs.
 Plain `label.declare_source_global` remains name-only and does not classify code.
+
+
+## Shared annotation saves and authority choice (review branch)
+
+Normal `comment.edit`, its rollback, raw/disk component adapters and semantic
+mixed batches use the existing scoped atomic component publisher. Annotation
+replacement owns its text/source cell; independent prepared writes compose and
+actual overlaps refuse. Existing authored order and row provenance survive.
+Membership changes still maintain the whole comment table's portable ordinals.
+Native text validation and original/tool byte checks remain; a save is neither
+render nor independent verification. Untouched object corruption is inherited,
+not repaired: full source/snapshot verification still refuses it.
+
+The separate exact-parent component/flat writers are removed; flat immutable
+readers and explicit current-definition import remain migration compatibility.
+The test-only legacy transform oracle is not a normal editing interface.
+
+For pinned versus mutable behavior, restart, native upgrade and host transfer,
+see the single [decision record](restore-current-definitions-review.md#user-authority-decision--current-verified-scope).
+No authority is switched by this change. Existing opt-in disk media pinning is
+distinct from media-plus-tool pinning; raw current projects remain mutable.

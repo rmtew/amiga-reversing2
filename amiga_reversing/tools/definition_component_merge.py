@@ -48,16 +48,29 @@ def merge_group(base,live,name,proposed):
     if name=='policy/entry_comments':
         def values(owner,group):return owner._borrow_value(name) if group else []
         key=lambda r:(r.get('hunk') or 0,r['addr'])
-        a,c=({key(r):r for r in values(owner,group)} for owner,group in ((base,old),(live,current)))
-        # Proposed data is not necessarily installed in base's manifest.
-        bvalues=cc._read(base.store.root,proposed['object']) if proposed['kind']=='value' else [r for d in proposed['chunks'].values() for _,r in cc._read(base.store.root,d)]
+        avalues,cvalues=(values(owner,group) for owner,group in ((base,old),(live,current)))
+        a,c=({key(r):r for r in rows} for rows in (avalues,cvalues))
+        # Proposed data is not installed in base's manifest. Recover authored
+        # ordinal order, not address/page iteration order, before composing it.
+        if proposed['kind']=='value':
+            bvalues=cc._read(base.store.root,proposed['object'])
+        else:
+            pairs=sorted((pair for d in proposed['chunks'].values() for pair in cc._read(base.store.root,d)),
+                         key=lambda pair:pair[0])
+            if [ordinal for ordinal,_ in pairs]!=list(range(proposed['count'])):
+                _conflict(name+':invalid comment ordinals')
+            bvalues=[row for _,row in pairs]
         b={key(r):r for r in bvalues}
+        if any(len(rows)!=len(index) for rows,index in ((avalues,a),(bvalues,b),(cvalues,c))):
+            _conflict(name+':ambiguous comment owner')
         for k in a.keys()|b.keys():
             if a.get(k)==b.get(k):continue
             if c.get(k)!=a.get(k):_conflict(name+':'+str(k))
             if k in b:c[k]=b[k]
             else:c.pop(k,None)
-        return cc._group(base.store.root,['policy','entry_comments'],[c[k] for k in sorted(c)])
+        order=_order([key(r) for r in avalues],[key(r) for r in bvalues],
+                     [key(r) for r in cvalues],c)
+        return cc._group(base.store.root,['policy','entry_comments'],[c[k] for k in order])
     if name=='source_dependencies':
         a,b,c=(owner._chunk(name,group['object']) for owner,group in ((base,old),(base,proposed),(live,current)))
         result=dict(c)

@@ -117,41 +117,8 @@ class RevisionStore:
             raise ValueError("invalid definition revision ID")
         return self.root / (revision + ".json")
 
-    def write(self, document, original, *, expected_parent):
-        """Atomic current definitions, not a verification/promotion receipt.
-
-        Authentication is repeated under the writer lock; an expensive caller
-        may not move HEAD from a parent that has changed in the meantime.
-        """
-        with self._lock(exclusive=True):
-            if self._head_unlocked() != expected_parent:
-                raise ValueError("stale definition writer base")
-            dc.validate(document, original)
-            raw = dc.canonical(document)
-            path = self.path(document["revision"])
-            try:
-                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o400)
-            except FileExistsError:
-                if path.read_bytes() != raw:
-                    raise ValueError(
-                        "immutable definition revision was changed"
-                    ) from None
-            else:
-                try:
-                    with os.fdopen(fd, "wb") as stream:
-                        stream.write(raw)
-                        stream.flush()
-                        os.fsync(stream.fileno())
-                except BaseException:
-                    path.unlink(missing_ok=True)
-                    raise
-            temporary = self.root / "HEAD.pending"
-            temporary.write_text(document["revision"] + "\n")
-            with temporary.open("rb") as stream:
-                os.fsync(stream.fileno())
-            os.replace(temporary, self.root / "HEAD")
-            return document["revision"]
-
+    # Flat revisions remain migration/read inputs. Ordinary writes use the
+    # component publisher; there is no second flat exact-parent writer.
     def import_current(self, document, original, *, expected_parent, capture_type_inputs=False):
         from amiga_reversing.tools.definition_components import import_current
 

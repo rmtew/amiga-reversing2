@@ -102,6 +102,8 @@ def test_normal_comment_authenticates_touched_objects_not_all_source(tmp_path,di
         assert profile['authenticated_written_objects']<=2
         assert row.get('canonical_owner_opens',0)<=1
         assert row['native_tool_auth_read_bytes']>0,'save skipped mutable native authentication'
+        assert row['owner_manifest_serialized_bytes_under_lock']>0,'owner-root work not measured'
+        assert row['comment_code_auth_bytes_under_lock']>0,'extracted implementation lost its final freshness check'
         if disk:assert row.get('image_read_bytes',0)>0
         assert not profile.get('whole_document_materialized',False)
 

@@ -79,7 +79,11 @@ def test_true_dependency_conflict_never_loses_foreground(tmp_path, monkeypatch, 
         accepted = []
         def race(update):
             if change == 'same_note':
-                accepted.append(base.add_comment(offset=6,text='Foreground wins.',expected_revision=base.revision))
+                # Annotation now uses the same publisher. Gate only the
+                # original semantic save, not its deliberate foreground rival.
+                with monkeypatch.context() as inner:
+                    inner.setattr(cc.ScopedComponentUpdate,'commit',commit)
+                    accepted.append(base.add_comment(offset=6,text='Foreground wins.',expected_revision=base.revision))
             elif change == 'same_type_role':
                 with monkeypatch.context() as inner:
                     inner.setattr(cc.ScopedComponentUpdate,'commit',commit)

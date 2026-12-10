@@ -427,9 +427,8 @@ def _save(current,directory,source,intents,*,pending,objects,comments):
             cells=[d for d in selected['chunks'].values() if d['start']<=offset<d['end']]
             if len(cells)!=1 or not any(r['source_offset']==offset for _,r in current._chunk('source_selections',cells[0])):
                 raise ValueError('comment source boundary changed')
-            rows=[r for r in rows if (r.get('hunk') or 0)!=0 or r['addr']!=offset]
-            rows.append({'hunk':0,'addr':offset,'comment':text})
-        rows.sort(key=lambda r:(r.get('hunk') or 0,r['addr']))
+            from .definition_comment_edit import set_comment
+            set_comment(rows,offset,text)
         changes['policy/entry_comments']=cc._group(current.store.root,['policy','entry_comments'],rows)
     profile={'scope':'closed_scalar_type_owners' if fields else 'closed_routine_inputs','metadata_descriptor_bytes':len(dc.canonical(selected)),
         'ordinary_work':{'whole_owner_document_materialized':False,'copied_definition_bytes':work.copied,'decoded_instruction_visits':decodes,
