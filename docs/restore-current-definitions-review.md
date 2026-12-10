@@ -1745,3 +1745,53 @@ correct control asserts no inherited acceptance. Registering the shared case als
 exposed a test import cycle (0.93 s collection failure), repaired without changing
 runtime assertions. No native compile, private-media admission or profiling-only
 run occurred. [Focused red/green receipt](validation/restore-current-native-evidence.json).
+
+##### Pinned native-profile qualification and fresh review
+
+Code `131bf1df881a1fc0ae936ddde4f21fbc976d98dc` completed **one full run,
+720.80 s**, with clean/pinned source and stable native identity: **47/48**
+scenarios and **159/159 compatibility tests, 41.28 s**. Only mutable
+`disk_work_scale` fails its work requirement. **All four broader retained effect
+groups remain red.** The dispatch checklist sees two new operation routes (116
+route rows); that is not 116 complete profile qualifications. The primary
+retained-effect verdict still blocks acceptance, correctly.
+
+Current timing misses are rename **288 ms**, live foreground browse **256 ms**,
+and local-scope planning **346/266 ms**, all against 250 ms. Prior misses remain.
+The native-profile case passes in **10.20 s** and has real successful native
+predicate/probe samples. CPU observations, current exact-source/media proof,
+semantic acceptance and machine observation remain separate identities. No native
+compile or private-media/ROM admission occurred; the previous unchanged 908-test
+native result remains bound to the unchanged `3eb3095f…` engine.
+
+Fresh review then found and reproduced one correctness issue on actual normal
+requests: `MappedExecution` chose its default disk DLL while the receipt named
+the admitted decoder DLL. A different valid ELF with the same code/ABI returned
+the expected word, but two actual loaded-image hashes exposed the mismatch.
+Test-first **`acd9198b` / one red, 4.10 s** catches the identity failure rather
+than accepting equal results. Current evidence now **borrows the existing admitted
+library** through the shared mapped executor and independently checks its actual
+sealed bytes with existing `SealedNative`. The unrelated simulator image is not
+loaded; a changed admitted decoder still refuses after restart. Default mapped
+disk execution remains for its real loader callers. No alternate interpreter or
+per-route cache is introduced. Mutable project/source authority and full fallback
+checks are unchanged; the local image proof does not silently select pin mode.
+
+The reviewed refinement passes **53 focused controls / 16.98 s**, including the
+actual normal route, relocated matching image, unused different image, wrong
+admitted image, fresh reopen, predicate/observation negatives and exact undo.
+The full result above pins the **pre-review** implementation; the refinement has
+its separate focused proof, not a claimed newer full run. The renderer, original
+bytes, native binary and exported source/asset tree did not change, so no repeated
+export/disk gate was commissioned. [Combined scoped receipt](validation/restore-current-native-evidence.json).
+
+| Fresh audit / retirement finding | Disposition and closing proof |
+|---|---|
+| Current CPU adapter implicitly opened a separately selectable simulator library | **Fixed / removed from the current adapter:** reuse the admitted image and shared executor ownership, verify actual immutable bytes. Real two-image normal-route red and matching/restarted wrong-image controls above. Generic loader default remains because its callers still need it. |
+| `restoration_current_evidence.migrate` stores reviewed contracts inline in the immutable header; `_import_current` / `_seal` then include them in root serialization | **Replace before broad admission/semantic authoring.** Code-inspected scale risk, not yet timed: capacity can grow across 192 summaries × up to eight predicates, while this fixture has one review. Move the cold current definitions to the existing component store, not a journal/cache/database. Prove fixed-touch serialization/hash/lock work while unrelated reviewed contracts grow, held-reader preservation, exact reopen/undo and dependency invalidation. Keep old-header read migration until that proof, then retire its writer. |
+
+No legacy capability has been excluded to obtain green. Current semantic contract
+review, broader legacy/profile migration, history/regenerate compatibility,
+mutable work, timings, this cold-data scale finding and the wider efficiency
+review remain open. No private pilot, default/main change, cutover or target
+publication is qualified.

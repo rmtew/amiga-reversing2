@@ -4,6 +4,7 @@ Portable contracts/review bindings are definitions; execution results are receip
 No journal, analysis constructor, emitter, or generated source is an execution input.
 """
 import json
+import os
 
 from .behaviour_validation import CONTRACT_PREFIX, BehaviourError, LoadedSource, digest
 
@@ -105,7 +106,18 @@ def execute(current,predicate,*,raw=None):
     for values in (registers,expected):
         if not isinstance(values,dict) or set(values)-keys or any(type(v) is not int or not 0<=v<2**32 for v in values.values()):
             raise ValueError('CPU registers require explicit 32-bit D0..D7/A0..A6 values')
-    machine=MappedExecution(size,executable_ranges=[(base+a,base+b) for a,b in code])
+    # Use the admitted decoder image, not the disk loader's independently
+    # selectable DLL. Check its actual sealed bytes without changing the
+    # project's mutable-source authority or skipping its ordinary checks.
+    from . import c_backend
+    from .sealed_native import admit
+    dll=c_backend._platform_file_dll(c_backend.PROJECT_ROOT)
+    identity=c_backend._require_loaded_native_identity(dll)
+    fd=getattr(dll,'_amiga_image_fd',None)
+    if identity['sha256']!=current.manifest['header']['backend_sha256'] or fd is None:
+        raise ValueError('native CPU requires the admitted native execution image')
+    pin=admit(dll,{'kind':'sealed_native_v1','sha256':identity['sha256'],'size':os.fstat(fd).st_size})
+    machine=MappedExecution(size,native_dll=dll,executable_ranges=[(base+a,base+b) for a,b in code])
     machine.seed(base,raw)
     for i in range(8):machine.cpu.d[i]=machine.cpu.a[i]=0
     for name,value in registers.items():getattr(machine.cpu,name[0])[int(name[1])]=value
@@ -113,7 +125,8 @@ def execute(current,predicate,*,raw=None):
     machine.seed(size-4,(base+stop).to_bytes(4,'big'));machine.allow_write(size-256,256)
     model={'initial_sr':int(machine.cpu.sr),'initial_registers':{k+str(i):int(getattr(machine.cpu,k)[i])
         for k in ('d','a') for i in range(8)},'source_base':base,'source_size':len(raw),
-        'writable_stack_range':[size-256,size],'return_pc':base+stop,'instruction_budget':budget}
+        'writable_stack_range':[size-256,size],'return_pc':base+stop,'instruction_budget':budget,
+        'executed_backend_sha256':pin.descriptor['sha256']}
     try:observed=machine.run(base+start,base+stop,budget)
     except MappedExecutionFailure as error:
         status=('unsupported' if error.failures and error.failures[0][-1]=='forbidden write' else
@@ -121,6 +134,7 @@ def execute(current,predicate,*,raw=None):
                 'timeout_not_observed_within_bounds' if error.stop_reason==3 else 'unsupported')
         raise BehaviourError(status,'Bounded native CPU did not reach the declared stop',
             stop_pc=error.stop_pc,steps=error.steps,first_failure=error.failures[:1]) from error
+    pin.check()
     values={k+str(i):int(getattr(machine.cpu,k)[i]) for k in ('d','a') for i in range(8)}
     LOADED_SOURCE.require_current()
     return {'profile':PROFILE,'entry_source':start,'stop_source':stop,'registers':values,'execution':observed,

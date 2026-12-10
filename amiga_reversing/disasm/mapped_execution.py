@@ -109,7 +109,7 @@ class MappedExecutionFailure(ValueError):
 
 
 class MappedExecution:
-    def __init__(self, size: int, *, project_root: Path = PROJECT_ROOT, register_seed: int = 0, executable_ranges=None):
+    def __init__(self, size: int, *, project_root: Path = PROJECT_ROOT, register_seed: int = 0, executable_ranges=None, native_dll=None):
         LOADED_SOURCE.require_current()
         if type(size) is not int or not 0 < size <= 16*1024*1024:
             raise ValueError('invalid execution memory size')
@@ -128,7 +128,7 @@ class MappedExecution:
             self.cpu.d[i] = self.cpu.a[i] = (register_seed + i*0x1020304) & 0xffffffff
         self.cpu.sr = 0x2700
         self.failed = False
-        self.dll = _platform_disk_dll(project_root)
+        self.dll = native_dll if native_dll is not None else _platform_disk_dll(project_root)
         self.dll.m68k_simulate_run_concrete_observed.argtypes = [C.c_uint8, C.c_void_p, C.c_size_t,
             C.POINTER(Cpu), C.c_size_t, C.c_uint32, C.c_uint32, C.c_void_p,
             C.POINTER(Observer), C.POINTER(Trace)]
