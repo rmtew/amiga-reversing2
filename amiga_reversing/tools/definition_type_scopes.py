@@ -453,7 +453,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments):
     if not intents:raise WiderAnalysisRequired('lexical-only batch needs its ordinary writer')
     fields=all(c in TYPE_COMMANDS and c not in {'target.custom_struct.add','target.custom_struct.remove','target.custom_struct.rename'} for c,_ in intents)
     nominal=all(c in {'target.code.register_seed.add','target.code.register_seed.remove'} for c,_ in intents)
-    if nominal:
+    if nominal or all(c in {"target.function_summary.add","target.function_summary.remove"} for c,_ in intents):
         from . import definition_region_storage
         try:return definition_region_storage.save(current,directory,source,intents,pending=pending,objects=objects,comments=comments)
         except WiderAnalysisRequired as error:pending['region_preflight_refusal']=str(error)

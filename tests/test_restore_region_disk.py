@@ -32,10 +32,14 @@ from tests.test_restore_caller_session import MemberSession, shared_storage_subs
 
 
 @contextlib.contextmanager
-def disk_region(tmp_path, code=0, storage=0, owners=0, *, effect=None):
+def disk_region(tmp_path, code=0, storage=0, owners=0, *, effect=None, call_first=False):
     text, metadata, start, _ = shared_storage_subsystem(
-        code, storage, cyclic=True, outside=True
+        code, storage, cyclic=True, outside=True, call_first=call_first
     )
+    if effect == "alias_writer":
+        text = text.replace("move.l a0,$102A.w", "move.l a0,0(a4)")
+    elif effect == "other_caller":
+        text = text.replace("move.w storage_0(pc),d0", "bsr.w memory_gate", 1)
     if effect == "foreign_cell":
         text = text.replace("$102A.w", "$2000.w")
     raw, _ = dc.cb.assemble_platform_source_text_with_c_backend(
@@ -116,7 +120,7 @@ def seed_id(start, register="A0"):
     return p["register_seed"]["register_seed_id"]
 
 
-def clean_disk(client):
+def clean_disk(client, *, unavailable_ranges=()):
     project, current = selected(client.fixture)
     saved = current.document()
     clean, artifact, _ = dc.migrate(
@@ -137,7 +141,10 @@ def clean_disk(client):
         "definitions",
     ):
         assert saved[name] == clean[name]
-    model = lambda d: sorted(dc.canonical(r) for r in d["source_dependencies"]["rows"])
+    if unavailable_ranges:
+        assert saved["source_dependencies"]["unavailable_ranges"] == list(unavailable_ranges)
+    model = lambda d: sorted(dc.canonical(r) for r in d["source_dependencies"]["rows"]
+        if not any(lo <= r["consumer"] < hi for lo, hi in unavailable_ranges))
     assert model(saved) == model(clean)
     exported = validate_source_package(
         client.call("export", revision=project.revision)["package"]

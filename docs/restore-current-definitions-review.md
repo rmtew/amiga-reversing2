@@ -3627,3 +3627,53 @@ codec controls had the test-only `Work` versus `_Work` typo and pass separately
 after correction (**3 / 1.77 s**). Earlier observer repairs and the genuine cold-
 order red baseline are itemized in the receipt. No full-suite round, native
 rebuild, private input/runtime run, default/main/target/Pandora change or cutover.
+
+#### Closed declared register-effect imports: normal raw/disk qualification
+
+[Focused receipt and reproduction](validation/restore-region-call-contracts.json).
+The exact scoped-diff work gate above remains **red**; its routing-format cut is
+recorded and deferred. No index/storage rewrite was attempted in this pass.
+
+The normal `target.function_summary.add/remove` reducer now first attempts the
+**existing** region solver and component publisher for a narrowly certified
+replacement. Admission proves complete accepted-instruction coverage by native
+closed boundaries, reconciles their direct call sites with converged call-effect
+lookups (including the absence of unresolved calls), and binds the callee's
+portable import certificate to its canonical owner and complete caller region.
+A writer with incoming external references is not a closed return-state boundary.
+Only one caller region, an input-independent callee, unchanged empty input/result
+signature, explicit empty memory/escape effects, and register kills/preservation
+of already admitted type-only entry roles qualify. Missing older certificates
+retain the existing broad path; no journal or new native engine is required.
+
+The same native transfer/join projects the entire writer output bundle and its
+per-region storage contribution. A changed join re-evaluates the admitted outside
+readers. Source operands, expressions, model rows, summary policy and the portable
+region certificate publish atomically through the shared writer. Unrelated
+summary declarations and register-seed components are preserved. No new command,
+second analyzer, cache or publication authority is introduced.
+
+| Finding / exact path | Disposition and proof boundary |
+|---|---|
+| `definition_type_scopes._save`: every summary edit bypassed the admitted region path | **Fixed subset:** normal raw/disk saves withdraw then rejoin actual caller and outside-reader field operands; full clean analysis/source comparison, fresh reopen and exact inverse. |
+| `definition_region_storage.capture/_call_imports`: no complete caller/import certificate | **Added admission proof**, not inferred from one xref. Additional caller and alias-writer controls do not receive permission. Unknown calls, incomplete ownership and input-dependent callee source stay broad. Admission indexes closed extents; it does not add a per-instruction/per-root quadratic scan. |
+| `definition_region_storage.save`: summary changes invalidated fixed effect context rather than replacing owned imports | **Fixed subset:** old/new policies use the existing region ABI; contribution replacement and reader propagation retain unknown writes. The changed contract and its new fixed identity publish with its outputs. Genuine overlap refuses; disjoint annotation and closed nominal saves compose without discard/retry. |
+| Independent nominal test originally chose helper `$18`, which has a real caller | **Legitimate broad boundary**, not a stale guard to remove: its broad save moves `source_scope_epoch`. The positive control uses a separately admitted caller-free scalar routine. Source remains exact; that existing scalar path explicitly marks its own optional diagnostic range unavailable. All other model rows, including the changed writer/readers, match clean analysis. |
+| Declaration deletion, changed pointer input/result, unknown memory/escape, aliasing writes or multiple callers | **Keep broad async analysis.** Absence is not empty effects; no guessed pointee or no-op unknown call. General changed memory/escape summaries, caller-return propagation and arbitrary SCCs remain unqualified. |
+| `tests/restore_workflow.run` machine setup | **Preflight before fixture admission:** missing/unreadable ROM/tool is explicit unexecuted red; record configured identities, never silently use bundled AROS as Kickstart 1.3. The already verified local ROM/executable remain available; no new acquisition or runtime replay. |
+
+Fixed-touch samples retain the same writer/callee/reader coordinates while
+independently appending unrelated code or storage. Native nodes, explicit native
+allocation calls/bytes, unrelated selected rows and dense lookup extent are
+asserted, rather than inferring bounded total work from a quick fixture. Whole
+owner materialization and replay/discovery are forbidden on the supported save.
+Mutable tool/media authentication and small variable-length metadata work remain
+observable; neither this subset nor its timings closes the existing total-work or
+250 ms gates. Native allocation requests are not RSS or allocated-capacity proof.
+
+The receipt keeps the genuine red baseline, setup/normalization and comparator
+repairs, measured useful overlap, the final focused run, existing-path regression
+checks and one independent synthetic frozen-media proof separate. No full suite,
+native rebuild, private game admission, authority/default switch, main/target
+publication, merge or Pandora change. Broad reconciliation and migration readers
+remain necessary; no retirement is claimed from this narrow admission proof.

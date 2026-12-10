@@ -8,9 +8,40 @@ from unittest.mock import patch
 from pathlib import Path
 
 from tests.restore_workflow.fixture import ROOT,project_fixture,fresh_server
-from tests.restore_workflow.cases import check,OperationRefusal
 
 ASM=' SECTION code,code\n ORG $20000\nentry:\n moveq #7,d0\n nop\n nop\n nop\n nop\n nop\n nop\n addq.w #1,d0\npark:\n bra.s park\n dcb.b 494,0\n'
+
+
+def prerequisites():
+    """Fail early without admitting fixtures or launching a machine.
+
+    Identity is recorded, never substituted: an AROS image is not a Kickstart
+    1.3 result. The owner supplies the legal ROM; this does not acquire media.
+    """
+    from amiga_reversing.tools.copperline_session import resolve_binary
+
+    result = {"status": "unavailable", "inputs": {}, "errors": []}
+    paths = {}
+    rom = os.environ.get("COPPERLINE_ROM")
+    if rom:
+        paths["boot_rom"] = Path(rom)
+    else:
+        result["errors"].append("COPPERLINE_ROM is not configured")
+    try:
+        paths["executable"] = resolve_binary(None)
+    except Exception as error:
+        result["errors"].append("reviewed Copperline executable unavailable: " + type(error).__name__)
+    for name, path in paths.items():
+        try:
+            data = path.read_bytes()
+            if not data:
+                raise ValueError("empty input")
+            result["inputs"][name] = {"size":len(data), "sha256":hashlib.sha256(data).hexdigest()}
+        except (OSError, ValueError) as error:
+            result["errors"].append(name + " unreadable: " + type(error).__name__)
+    if not result["errors"]:
+        result["status"] = "available"
+    return result
 
 
 def scenario(target,identifier,*,owner=None,revision=None):
@@ -28,6 +59,7 @@ def contract(target,identifier,data):
 
 
 def _run_probe(c,head,proof,data,*,owner=None,overlap=False):
+    from tests.restore_workflow.cases import check,OperationRefusal
     from amiga_reversing.disasm import restoration_verification as verification
     identifier='current-machine-'+c.fixture['target']
     scenario_path=ROOT/'runtime/scenarios'/(identifier+'.json')

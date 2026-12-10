@@ -419,6 +419,8 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
     result['native_backend_sha256'] = c_backend.native_backend_identity(ROOT)['sha256']
     result['harness_sha256'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                                 for p in Path(__file__).parent.glob('*.py')}
+    from tests.restore_workflow.machine_probe import prerequisites
+    result['machine_prerequisites'] = prerequisites()
     result['worktree_diff_sha256'] = hashlib.sha256(subprocess.check_output(['git', 'diff', 'HEAD', '--binary'], cwd=ROOT)).hexdigest()
     with real_server() as origin:
         for case in contract['required_cases']:
@@ -426,6 +428,10 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
             result['cases'].append(report)
             if case_ids and case['id'] not in case_ids:
                 report['reason'] = 'not_exercised_in_focused_run: required case remains red'
+                continue
+            if case['id'] in {'machine_probe_raw','machine_probe_disk'} and result['machine_prerequisites']['status'] != 'available':
+                report['execution'] = 'unexecuted_required_inputs_unavailable'
+                report['reason'] = 'machine prerequisite preflight failed: ' + '; '.join(result['machine_prerequisites']['errors'])
                 continue
             if case['id'] not in CASES:
                 report['reason'] = 'unimplemented_contract_assertions: not accepted as a pass'

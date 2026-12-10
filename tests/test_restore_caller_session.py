@@ -518,9 +518,9 @@ def test_canonical_storage_and_unknown_alias_dependencies(tmp_path,record_proper
         record_property('storage_dependencies',{'known':known,'unknown':unknown})
 
 
-def shared_storage_subsystem(unrelated,unrelated_storage,*,cyclic=False,outside=False):
-    text,metadata=caller_subsystem(unrelated,unrelated_storage)
-    start=58+10*unrelated+2*unrelated_storage
+def shared_storage_subsystem(unrelated,unrelated_storage,*,cyclic=False,outside=False,call_first=False):
+    text,metadata=caller_subsystem(0 if call_first else unrelated,0 if call_first else unrelated_storage)
+    start=58 if call_first else 58+10*unrelated+2*unrelated_storage
     text+='shared_writer:\n tst.w d7\n beq.w alternate_store\n move.l a0,$102A.w\n bra.w joined_store\nalternate_store:\n move.l a1,$102A.w\njoined_store:\n bsr.w memory_gate\n movea.l $102A.w,a2\n move.w 2(a2),d2\n rts\nmemory_gate:\n rts\n'
     if cyclic:
         text=text.replace(' move.w 2(a2),d2\n rts\nmemory_gate:', ' move.w 2(a2),d2\n tst.w d6\n bne.w shared_writer\n rts\nmemory_gate:')
@@ -542,6 +542,31 @@ def shared_storage_subsystem(unrelated,unrelated_storage,*,cyclic=False,outside=
         summary['effects']['escapes']={'state':'unknown'} if unknown else {'state':'explicit','escapes':[]}
         return summary
     metadata['function_summaries'].append(contract())
+    if call_first:
+        # Move, rather than add, the call: reader/callee coordinates stay fixed.
+        text=text.replace('shared_writer:\n','shared_writer:\n bsr.w memory_gate\n')
+        text=text.replace('joined_store:\n bsr.w memory_gate\n','joined_store:\n')
+        from amiga_reversing.disasm.manual_action_catalog import target_catalog_manual_payload
+        _,payload=target_catalog_manual_payload('target.function_summary.add',metadata['function_summaries'][-1])
+        metadata['function_summaries'][-1]['function_summary_id']=payload['function_summary']['function_summary_id']
+        # Grow independent code/storage after the same touched coordinates.
+        offset = start + 34 + (6 if cyclic else 0) + (10 if outside else 0)
+        text+='independent_call_reader: move.w 2(a4),d5\n rts\n'
+        metadata['seeded_code_entrypoints'].append({'hunk':0,'addr':offset,'name':'independent_call_reader',
+            'seed_origin':'manual_analysis','review_status':'seeded','citation':'Independent nominal source owner, no callers or shared storage.'})
+        metadata['entry_register_seeds'].append({**metadata['entry_register_seeds'][0],'entry_offset':offset,'register':'A4'})
+        offset += 6
+        for n in range(unrelated):
+            text+=f'trailing_branch_{n}:\n move.w storage_0(pc),d0\n beq.s trailing_exit_{n}\n moveq #0,d0\ntrailing_exit_{n}:\n rts\n'
+            metadata['seeded_code_entrypoints'].append({'hunk':0,'addr':offset,'name':f'trailing_branch_{n}',
+                'seed_origin':'manual_analysis','review_status':'seeded','citation':'Independent fixed-touch scale root.'})
+            offset += 10
+        for n in range(unrelated_storage):
+            text+=f'trailing_storage_{n}: dc.w {n}\n'
+            metadata['seeded_entities'].append({'hunk':0,'addr':offset,'end':offset+2,'name':f'trailing_storage_{n}',
+                'subtype':'data','data_unit':'word','seed_origin':'manual_analysis','review_status':'seeded',
+                'citation':'Independent fixed-touch scale data.'})
+            offset += 2
     return text,metadata,start,contract
 
 

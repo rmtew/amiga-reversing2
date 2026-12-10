@@ -59,3 +59,25 @@ def test_changed_contract_refuses_before_probe_receipt_publication(tmp_path,monk
             assert set(rv._directory(fixture['target']).glob('*.json'))==before
             assert c.ready()['revision']==head
         finally:cp.unlink(missing_ok=True);sp.unlink(missing_ok=True)
+
+
+def test_harness_machine_preflight_reports_missing_and_exact_inputs(tmp_path,monkeypatch):
+    from tests.restore_workflow.machine_probe import prerequisites
+    from amiga_reversing.tools import copperline_session
+    import hashlib
+
+    monkeypatch.delenv('COPPERLINE_ROM',raising=False)
+    def unavailable(_):raise FileNotFoundError('not provisioned')
+    monkeypatch.setattr(copperline_session,'resolve_binary',unavailable)
+    missing=prerequisites()
+    assert missing['status']=='unavailable' and len(missing['errors'])==2
+    rom=tmp_path/'owner-rom';rom.write_bytes(b'public preflight fixture ROM identity, not a boot ROM')
+    executable=tmp_path/'reviewed-tool';executable.write_bytes(b'public tool identity fixture, not executable')
+    monkeypatch.setenv('COPPERLINE_ROM',str(rom))
+    monkeypatch.setattr(copperline_session,'resolve_binary',lambda _:executable)
+    ready=prerequisites()
+    assert ready['status']=='available' and not ready['errors']
+    assert ready['inputs']=={name:{'size':len(path.read_bytes()),'sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
+        for name,path in [('boot_rom',rom),('executable',executable)]}
+    rom.unlink()
+    assert prerequisites()['status']=='unavailable'

@@ -8,6 +8,7 @@ store, listing generator, replay or independent value resolver lives here.
 import copy
 import ctypes as C
 import json
+from bisect import bisect_right
 
 from . import definition_checkpoint as dc
 from . import definition_components as cc
@@ -537,7 +538,115 @@ def capture(document, raw, boundaries):
             for key in producer_keys:
                 result[key] = {**result[key], "region_storage_refusal": str(error)}
             continue
+    return _call_imports(document, result)
+
+
+def _call_imports(document, boundaries):
+    """Admission-only complete call ownership, from native closed CFG records.
+
+    This is a region replacement certificate, not per-value support. Unknown
+    calls or uncovered accepted instructions cannot authorize a local edit.
+    Entry callers of the writer need return-state propagation not owned here.
+    """
+    if not any(r.get("region_storage") for r in boundaries.values()):
+        return boundaries
+    closed = {k: r for k, r in boundaries.items() if r.get("closed")}
+    ordered = sorted(closed.values(), key=lambda r: r["start"])
+    if any(a["end"] > b["start"] for a, b in zip(ordered, ordered[1:])):
+        return boundaries
+    starts = [r["start"] for r in ordered]
+    for unit in document["source_selections"]:
+        if unit["kind"] != "instruction":
+            continue
+        index = bisect_right(starts, unit["source_offset"]) - 1
+        if index < 0 or unit["source_offset"] + unit["source_size"] > ordered[index]["end"]:
+            return boundaries
+    calls = {}
+    for key, root in closed.items():
+        for call in root.get("calls", []):
+            if call.get("target_section") != 0 or call.get("resolved_type") != 1:
+                return boundaries
+            calls.setdefault(call["target"], []).append((key, call["consumer"]))
+    lookups = [
+        json.loads(r["semantic_inputs_json"])
+        for r in document["source_dependencies"]["rows"] if r["kind"] == 13
+    ]
+    if {(r["consumer"], r["target"]) for r in lookups} != {
+        (pc, target) for target, sites in calls.items() for _, pc in sites
+    } or any(
+        not r.get("target_known") or r.get("invalid") or r.get("generated_platform")
+        for r in lookups
+    ):
+        return boundaries
+    result = dict(boundaries)
+    for target, sites in calls.items():
+        owners = {key for key, _ in sites}
+        if len(owners) != 1:
+            continue
+        writer = closed[next(iter(owners))]
+        if not writer.get("region_storage"):
+            continue
+        # Even a known caller can consume the changed writer's return state.
+        # Such a call requires a larger certified region, never a no-op effect.
+        if any(
+            r.get("target_section_index") == 0
+            and writer["start"] <= r.get("target_offset", -1) < writer["end"]
+            and not writer["start"] <= r.get("offset", -1) < writer["end"]
+            for r in document["definitions"]["facts"]
+        ):
+            continue
+        callee_key = f"{target:08x}"
+        if callee_key not in closed:
+            continue
+        result[callee_key] = {
+            **result[callee_key],
+            "region_call_import": {
+                "binding": binding(document), "writer": writer["start"],
+                "sites": sorted(pc for _, pc in sites), "target": target,
+            },
+        }
     return result
+
+
+def _register_only_contract(before, after, roles):
+    """Only explicit register kills/preservation of admitted type-only inputs.
+
+    Removal, results, memory effects and escape changes need wider propagation.
+    Absence of a declaration is deliberately not an empty call effect.
+    """
+    if not before or not after:
+        raise scopes.WiderAnalysisRequired("call contract absence needs wider inference")
+    identity = (
+        "function_summary_id", "hunk", "callable_kind", "inputs", "results",
+        "context_name", "entry_offset", "table_offset", "entry_count",
+    )
+    def value(contract, key):
+        return (contract.get(key) or None) if key == "context_name" else contract.get(key)
+
+    if any(value(before, k) != value(after, k) for k in identity):
+        raise scopes.WiderAnalysisRequired("call input/result or identity changed")
+    if before.get("inputs") or before.get("results"):
+        raise scopes.WiderAnalysisRequired("call input/result propagation not admitted")
+    allowed = {r["register"] for r in roles}
+    for contract in (before, after):
+        effects = contract["effects"]
+        if (
+            effects.get("memory") != {"state": "explicit", "effects": []}
+            or effects.get("escapes") != {"state": "explicit", "escapes": []}
+        ):
+            raise scopes.WiderAnalysisRequired("unknown memory/escape call effect")
+        regs = effects.get("registers", {})
+        if regs.get("state") != "explicit" or any(
+            r["effect"] not in {"preserved", "clobbered"}
+            for r in regs.get("locations", [])
+        ):
+            raise scopes.WiderAnalysisRequired("unclosed register call effect")
+    a = {dc.canonical(r["location"]): r for r in before["effects"]["registers"]["locations"]}
+    b = {dc.canonical(r["location"]): r for r in after["effects"]["registers"]["locations"]}
+    if a.keys() != b.keys() or any(
+        a[k] != b[k] and a[k]["location"].get("register") not in allowed for k in a
+    ):
+        raise scopes.WiderAnalysisRequired("call effect is not a nominal input kill")
 
 
 def bind_admission(store, manifest):
@@ -717,10 +826,14 @@ def save(current, directory, source, intents, *, pending, objects, comments):
 
     from amiga_reversing.disasm import restoration_definition_intents as definitions
 
-    if not intents or not all(
+    call_edit = bool(intents) and all(
+        c in {"target.function_summary.add", "target.function_summary.remove"}
+        for c, _ in intents
+    )
+    if not intents or not (call_edit or all(
         c in {"target.code.register_seed.add", "target.code.register_seed.remove"}
         for c, _ in intents
-    ):
+    )):
         raise scopes.WiderAnalysisRequired(
             "region family does not own these definitions"
         )
@@ -730,7 +843,37 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     work = scopes._Work()
     seed_group = groups["policy/entry_register_seeds"]
     starts = set()
-    for command, p in intents:
+    call_target = None
+    call_record_descriptor = None
+    if call_edit:
+        summaries = work.copy(current._borrow_value("policy/function_summaries"))
+        for command, p in intents:
+            found = (
+                [r["entry_offset"] for r in summaries
+                 if r["function_summary_id"] == p.get("function_summary_id")]
+                if command.endswith(".remove") else [p.get("entry_offset")]
+            )
+            starts.update(found)
+        if len(starts) != 1 or None in starts:
+            raise scopes.WiderAnalysisRequired("multiple or unknown call targets")
+        call_target = starts.pop()
+        matching = [r for r in summaries if r.get("entry_offset") == call_target]
+        if (
+            len(matching) != 1 or matching[0].get("callable_kind") != "direct"
+            or matching[0].get("context_name")
+        ):
+            raise scopes.WiderAnalysisRequired("ambiguous or context-specific call declaration")
+        call_key = scopes.ROUTINES + f"{call_target:08x}"
+        if call_key not in groups:
+            raise scopes.WiderAnalysisRequired("call target not admitted")
+        call_record_descriptor = groups[call_key]
+        certificate = current._borrow_value(call_key).get("region_call_import")
+        if not certificate or certificate["binding"] != binding(current.manifest["header"]):
+            raise scopes.WiderAnalysisRequired("complete caller/import ownership not admitted")
+        if certificate["target"] != call_target:
+            raise scopes.WiderAnalysisRequired("call import target differs")
+        starts.add(certificate["writer"])
+    for command, p in (() if call_edit else intents):
         if command.endswith(".add"):
             starts.add(p.get("addr"))
         else:
@@ -785,7 +928,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     policy = work.copy(old_policy)
     authored = []
     for command, p in intents:
-        if command.endswith(".add") and p.get("struct_name") not in recipe["namespace"]:
+        if not call_edit and command.endswith(".add") and p.get("struct_name") not in recipe["namespace"]:
             raise scopes.WiderAnalysisRequired("unadmitted nominal type")
         delta, detail = definitions.reduce(
             directory,
@@ -795,7 +938,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             source=source,
             identity="current_definition:" + current.revision,
             spans=[
-                {"section_index": 0, "offset": start, "size": units[0]["source_size"]}
+                {"section_index": 0, "offset": call_target if call_edit else start, "size": units[0]["source_size"]}
             ],
             size=len(current.raw),
         )
@@ -803,6 +946,10 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         authored.append(detail)
     old_roles = scopes.nominal_inputs(before_seeds, start)
     new_roles = scopes.nominal_inputs(policy["entry_register_seeds"], start)
+    if call_edit:
+        old_contract = next((r for r in old_policy["function_summaries"] if r["entry_offset"] == call_target), None)
+        new_contract = next((r for r in policy["function_summaries"] if r["entry_offset"] == call_target), None)
+        _register_only_contract(old_contract, new_contract, old_roles)
     dll, _ = _pin_decoder(subject_binding["backend_sha256"])
     allocation_before = scopes.native_allocation_snapshot(dll)
     native = scopes.region_bundle(
@@ -942,21 +1089,31 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                         **cc._put(current.store.root, work.copy(values)),
                     }
     changes = {}
-    seed_new = cc._group(
-        current.store.root,
-        ["policy", "entry_register_seeds"],
-        policy["entry_register_seeds"],
-    )
-    remove = [k for k, d in seed_group["chunks"].items() if start <= d["start"] < end]
-    changes["policy/entry_register_seeds"] = {
-        **seed_group,
-        "chunks": seed_group["chunks"].changed(
-            seed_new["chunks"], set(remove) - seed_new["chunks"].keys()
-        ),
-        "order": [k for k in seed_group["order"] if k not in remove]
-        + seed_new["order"],
-        "count": seed_group["count"] - len(remove) + seed_new["count"],
-    }
+    if call_edit:
+        # Preserve the existing declaration order, including unrelated contracts.
+        replaced = [
+            new_contract if r.get("entry_offset") == call_target else r
+            for r in summaries
+        ]
+        changes["policy/function_summaries"] = cc._group(
+            current.store.root, ["policy", "function_summaries"], replaced
+        )
+    else:
+        seed_new = cc._group(
+            current.store.root,
+            ["policy", "entry_register_seeds"],
+            policy["entry_register_seeds"],
+        )
+        remove = [k for k, d in seed_group["chunks"].items() if start <= d["start"] < end]
+        changes["policy/entry_register_seeds"] = {
+            **seed_group,
+            "chunks": seed_group["chunks"].changed(
+                seed_new["chunks"], set(remove) - seed_new["chunks"].keys()
+            ),
+            "order": [k for k in seed_group["order"] if k not in remove]
+            + seed_new["order"],
+            "count": seed_group["count"] - len(remove) + seed_new["count"],
+        }
     changes["source_selections"] = {
         **groups["source_selections"],
         "chunks": groups["source_selections"]["chunks"].changed(source_updates),
@@ -974,6 +1131,11 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     # The ordinary control certificate follows the current input roles too.
     mini = work.copy(recipe["control_document"])
     mini["policy"]["entry_register_seeds"] = policy["entry_register_seeds"]
+    mini["policy"]["function_summaries"] = policy["function_summaries"]
+    new_record["region_storage"]["control_document"] = mini
+    new_record["region_storage"]["region"]["policy"]["function_summaries"] = policy["function_summaries"]
+    if call_edit:
+        new_record["region_storage"]["fixed"]["policy/function_summaries"] = token(changes["policy/function_summaries"])
     new_record["control_subject"] = scopes.control_subject(
         mini,
         [
@@ -1008,13 +1170,14 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         )
 
     def guard(_base, live):
+        if call_edit and live.manifest["groups"].get(call_key) != call_record_descriptor:
+            raise cc.DefinitionDependencyConflict(["call import ownership"])
         if live.manifest["header"] != current.manifest["header"]:
             raise cc.DefinitionDependencyConflict(["canonical region owner"])
-        if any(
-            token(live.manifest["groups"].get(n)) != v
-            for n, v in recipe["fixed"].items()
-        ):
-            raise cc.DefinitionDependencyConflict(["region control/effects"])
+        moved = [n for n, v in recipe["fixed"].items()
+                 if token(live.manifest["groups"].get(n)) != v]
+        if moved:
+            raise cc.DefinitionDependencyConflict(["region control/effects: " + ", ".join(moved)])
         if any(
             n in live.manifest["groups"]
             for n in (
