@@ -391,3 +391,40 @@ def test_remaining_operation_review_never_supplies_replacement_credit():
             assert coverage['operations'][op]['cases']==[{'review_batch':'retained_atomic_reviews','plan_local_scopes':'retained_local_scope_plans','build':'retained_frozen_build','allocation_plan':'retained_allocation_plan'}[op]]
         else:
             assert coverage['operations'][op]['kind']=='existing_test'
+
+
+def test_migration_preview_keeps_caller_decisions_and_default_authorization_separate():
+    from tests.restore_workflow.coverage import migration_preview
+    # A synthetic all-green result is deliberately not user authorization or
+    # evidence of a real project migration/pilot. This tests the new diagnostic,
+    # not a claim that the old code automatically switched any default.
+    result={'status':'pass','implementation':'current','cases':[]}
+    contract={'retained_caller_dispositions':[
+        {'id':'machine-probe','group':'probe','disposition':'user_review',
+         'callers':['amiga_reversing/disasm/restoration_verification.py:run_probe'],
+         'decision':'Retain normal machine probes or explicitly retire their wrapper?',
+         'exit_condition':'Reviewed decision plus the required actual profile proof.'}]}
+    preview=migration_preview(result,contract)
+    assert preview['synthetic_acceptance']=='pass'
+    assert preview['ready_for_cutover'] is False and preview['default_switch_authorized'] is False
+    assert preview['pending_decisions']==['machine-probe']
+    assert 'real_media_pilot_and_retirement_not_qualified' in preview['blockers']
+    assert result=={'status':'pass','implementation':'current','cases':[]}
+
+
+def test_caller_proof_cannot_borrow_an_unrelated_green_case():
+    from tests.restore_workflow.coverage import migration_preview
+    row={'id':'audit','group':'history','disposition':'supported',
+         'callers':['amiga_reversing/disasm/restoration_current.py:execute'],
+         'case':'audit_case','assertions':['readonly'], 'operation':'history',
+         'exit_condition':'Supported only for a frozen audit.'}
+    contract={'retained_caller_dispositions':[row]}
+    result={'status':'pass','implementation':'current','cases':[
+        {'id':'other','correctness':'pass','evidence':{'readonly':True},
+         'requests':[{'operation':'history','exit_code':0,'phase':'case'}]}]}
+    preview=migration_preview(result,contract)
+    assert preview['unproved_callers']==['audit']
+    result['cases'][0]['id']='audit_case'
+    assert migration_preview(result,contract)['unproved_callers']==[]
+    result['cases'][0]['requests'][0]['phase']='migration_legacy'
+    assert migration_preview(result,contract)['unproved_callers']==['audit']
