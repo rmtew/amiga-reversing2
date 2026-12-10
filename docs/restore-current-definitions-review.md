@@ -1431,3 +1431,41 @@ can overlap; profile sets differ after fixing the observer. These are **not**
 additive wall partitions or an equivalent-work stopwatch win. The mutable route
 still does the same authentication; earlier scoped-diff/scope-planning misses
 stand. One unprofiled full qualification on the frozen candidate follows.
+
+##### Frozen native-authority qualification
+
+Candidate `444d4bbe22aa5559385aa1b3a41903cff66aa1d4` completed exactly **one full
+unprofiled run: 688.42 s**, clean worktree, stable input/tool/native identities.
+**45/46** scenarios and **159/159** compatibility tests (37.15 s) pass. The only
+scenario work failure is still the mutable default's complete image hashing
+under the writer lock. The separate native+media fixed-touch proof remains a
+separate explicit-authority result; no default gate was changed to credit it.
+
+Current latency misses: first rename durable save **364 ms** (then 230/222 ms),
+local-scope plan **303 ms**. Scoped diff is within budget in this sample; retain
+the earlier **346 ms** miss and all focused outliers. No rerun to select a fast
+sample. Independent live cases accept the original job with zero discard/retry;
+the true-overlap control conflicts without losing accepted foreground state.
+Frozen native/vasm/media, linked/overlay ownership, exact inverse and receipt
+binding pass. Retained coverage remains 113 proved / five unproved / 30 explicitly
+outside scope; the native copied-range failure is unchanged. No native compiler
+run, private media admission, FoFT pilot, main/default/target change or cutover.
+
+[Native authority receipt](validation/restore-native-image-authority.json) retains
+candidate and complete-result identities, every default scale sample's measured
+under-lock work, the separate combined authority samples, profile scope/skips,
+and focused setup/observer repair timings. Focused safety: 46.26 s; existing
+current-disk/scale/observer set: 38.67 s; final strengthened scale: 24.21 s;
+explicit fallback: 2.20 s. Failed fixture/observer boundaries are retained,
+including 4.72 s unscoped-oracle refusal, 5.47 s detached-build refusal and a
+37.91 s observer assertion that wrongly included the contract handshake. The
+full proof was run only after these focused boundaries were corrected.
+
+| Additional audit limit | Required next proof / disposition |
+|---|---|
+| Cold competing image loads: `c_backend._load_dll` admits a candidate into the operation frame before `_OWNED_NATIVE_IMAGES.setdefault`, then closes a losing duplicate | **Verify availability/ownership before claiming concurrent cold-load qualification.** Gate two genuine first loads and prove both retain the canonical returned image without a closed-fd refusal; inspect frame-held bindings during losing-candidate disposal. This is a source-grounded conditional finding, not a measured wrong-image acceptance. Sequential cold reopen and warm overlap do not close it. |
+
+The authority byte/identity controls above are qualified within their tested
+scope. Simultaneous cold first-use, distinct multi-image tool sets and the wider
+full-stack audit remain unqualified. Current mutable fallback and conservative
+refusals remain available; do not infer production readiness from this slice.
