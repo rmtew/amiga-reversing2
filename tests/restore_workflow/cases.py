@@ -670,10 +670,22 @@ def durable_undo(session):
     finally: session.fixture['original'].write_bytes(original)
     root=session.fixture['root']/'.restore-current'
     manifest=json.loads((root/(head+'.json')).read_bytes())
+    from amiga_reversing.tools.definition_group_index import opened as open_manifest
+    manifest=open_manifest(root,manifest)
     group=manifest['groups']['source_selections']
-    descriptor=next(iter(group['chunks'].values()))
+    # Corrupt the content actually consumed by the exact offset-0 view, not
+    # an arbitrary metadata page or an unrelated immutable object.
+    from amiga_reversing.tools.definition_components import PAGE
+    page_size=group.get('page_size',PAGE)
+    descriptor=group['chunks'][f'{0:08x}:{0//page_size:08x}']
     path=root/'objects'/(descriptor['sha256']+'.json')
     saved=path.read_bytes();mode=path.stat().st_mode & 0o777
+    content=json.loads(saved)
+    check(any(row.get('source_offset')==0 for _,row in content),
+          'corruption control did not select the touched source row')
+    check(session.ready()['revision']==head,'wrong-original refusal moved HEAD')
+    check('instructions' in session.call('inspect',source_offset=0),
+          'healthy touched-content positive control failed')
     try:
         path.chmod(0o600);path.write_bytes(bytes([saved[0]^1])+saved[1:])
         try: session.call('inspect',source_offset=0)
@@ -683,6 +695,8 @@ def durable_undo(session):
     check(session.ready()['revision']==head and source(session)==before,'refusal lost current definitions')
     return {'unrelated_save_preserved': True, 'fresh_process_exact_inverse': True,
             'history_unavailable':True,'no_replay_or_discovery':True,'wrong_input_and_corruption_refused':True,
+            'actual_touched_content_corruption_refused':True,'healthy_content_accepted':True,
+            'same_size_wrong_original_refused':True,
             'cold_reopen_seconds': opened-started}
 
 

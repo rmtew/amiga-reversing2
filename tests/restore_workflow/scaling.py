@@ -59,6 +59,8 @@ def _measure(parent,fixture,*,disk=False,authority=None):
         from amiga_reversing.tools.definition_projects import ProjectDefinitions
         owner=ProjectDefinitions.open(root,fixture['root'],ROOT,revision=revision).manifest['owners']['main']
         manifest=json.loads((root/(owner+'.json')).read_bytes())
+    from amiga_reversing.tools.definition_group_index import opened
+    manifest=opened(root,manifest)
     # Public fixture certificate: far pages contain independent moveq/rts
     # roots and zero data; the fixed nominal pointer has no physical origin.
     unrelated={chunk['sha256'] for group in manifest['groups'].values() if group['kind']=='paged-list'
