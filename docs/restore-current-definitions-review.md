@@ -2675,3 +2675,34 @@ records pins, inputs, scope, commands and fixture/iteration overhead. The runtim
 skill now distinguishes current probe scratch from caller-owned CLI retention.
 All other required correctness/performance/migration gates and Pandora specialist
 dispositions remain unchanged.
+
+#### Core workflow evidence reconciliation and caller composition
+
+Current evidence index: [receipt](validation/restore-caller-session.json), pinned
+to v26 and engine `fa8514b6`. Frozen contracts/receipts stay unchanged. A focused
+runner marks unexecuted scenarios red; those are not evidence of missing code.
+Historical blanket “copied-range defect” wording above is superseded **only** for
+the narrow internal-entry transport defect: its unchanged assertion and negative
+controls passed at the fix, and the current engine's retained run has 909 native
+passes. Broader alias/lifetime questions remain open.
+
+| Boundary | Current disposition / next proof |
+| --- | --- |
+| Seeds, direct call summaries, absolute storage slots | Current-engine normal-route baseline passes actual add/change/remove effects, clean/reopen/inverse and the declared-role-versus-physical-pointee controls. Not bounded-solver proof. |
+| Wider caller-effect edit plus atomic comment | **Fixed:** existing shared publisher composes exact lexical cells; semantic/source groups and absent lookups remain strict. Six raw/disk live-session cases prove actual caller operand propagation, concurrent browse/disjoint comment without retry, same-comment and genuine competing call-effect conflicts, reopen and selective inverse. No second writer/resolver or forced full render. |
+| Interior source label | **Fixed safety defect:** stale unsupported-message assertion hid an accepted save whose later emitter refused. Shared intent reducer now refuses instruction-splitting labels before persistence; a real instruction-boundary label still passes clean source, exact bytes, reopen/inverse and the existing normal label lifecycle. Native control re-admission also refused this case; no invented withdrawal proof. |
+| Old field-concurrency observer | **Corrected stale instrumentation:** gate both existing native routine and wider reconciliation producers. Unchanged baseline reproduced the missed gate; original durable semantic/annotation assertions remain. |
+| Scoped caller diff | Exact changed operand/reference and comment, no whole render/document. **Open:** source 18 has no unique admitted routine boundary, so remains explicitly unassigned. Do not turn its label into a routine proof. |
+| Authored review / machine probes | Partial retained scope: raw conditional review; real canonical raw/disk direct-payload Copperline with exact receipts. Disk semantic review, broader profiles, original-media boot/overlays and injection remain unqualified. Keep general requirements; Pandora CPU/DMA remain specialist-only. |
+| History/regenerate | Existing frozen audit and file-backed publication caller proofs retained. Legacy readers stay migration-only with their recorded exit conditions; no journal replay in ordinary work. |
+| Ordinary work / cutover | Mutable locked authentication, whole-owner wider reconciliation, latency outliers, full-stack review and real-media migration/pilot gates remain. No count implies full coverage. |
+
+The six-module focused regression returned **76 pass / 2 fail in 111.95 s**.
+Both failures reproduce on untouched `998fbfd3` (**34.24 s**); they received the
+distinct dispositions above, not blanket expected-error changes. The corrected
+two cases plus three semantic-compose guard negatives pass **5 / 11.81 s**.
+The retained normal label lifecycle separately passes (51 other scenarios not
+executed). No full-suite loop or native rebuild. The receipt records fixture/
+observer repairs separately from qualification and actual request work/timing.
+Wider caller propagation still reconciles all nine accepted fixture instructions;
+missing native visit/copy counters remain unavailable. No real-scale speed claim.

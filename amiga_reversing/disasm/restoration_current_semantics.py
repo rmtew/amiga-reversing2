@@ -350,7 +350,8 @@ def _save(current, directory, source, intents, comments, pending):
         removed = {'record_projection_inputs'} & current.manifest['groups'].keys()
         if owners.GROUP not in candidate and owners.GROUP in current.manifest['groups']:
             removed.add(owners.GROUP)
-        prepared = current.prepare_update(candidate, ignore_groups={'review_notes'} if comments else LEXICAL, remove_groups=removed)
+        prepared = current.prepare_update(candidate, ignore_groups={'review_notes'} if comments else LEXICAL,
+            compose_groups={'policy/entry_comments'} if comments else (), remove_groups=removed)
         try:
             changed = prepared.commit()
         except DefinitionDependencyConflict:

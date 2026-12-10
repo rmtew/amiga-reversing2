@@ -26,7 +26,498 @@
     {
       "seconds": 7.38,
       "reason": "Foreground used background row evidence; corrected exact source-row evidence before freezing red."
+    },
+    {
+      "seconds": 13.97,
+      "reason": "Initial raw mixed-session fix green before expanding disk/semantic controls."
+    },
+    {
+      "seconds": 11.31,
+      "reason": "Disk extension lacked explicit canonical owner, and test guessed routine attribution. No production change credited."
+    },
+    {
+      "seconds": 11.2,
+      "reason": "Disk extension used generic target context; corrected canonical context. Routine unassigned reason made explicit."
+    },
+    {
+      "seconds": 17.05,
+      "reason": "Disk extension passed unsupported owner parameter to export; corrected client test adapter."
+    },
+    {
+      "seconds": 37.9,
+      "reason": "Six raw/disk session cases pass before adding full clean-oracle omission and independent disk assertions."
     }
   ],
-  "qualification": "Focused red baseline only; other frozen v26 gates unchanged."
+  "qualification": "Focused red baseline only; other frozen v26 gates unchanged.",
+  "existing_v26_caller_baseline": {
+    "id": "callers_shared_storage",
+    "correctness": "pass",
+    "latency": "pass",
+    "evidence": {
+      "add_change_remove": true,
+      "exact_inverse": true,
+      "nominal_role_is_not_physical_target": true,
+      "recorded_input_model": true,
+      "resolved_direct_call": true
+    },
+    "metrics": [
+      {
+        "budget": 5,
+        "minimum_samples": 9,
+        "name": "caller_storage_saves",
+        "operation": "interpret",
+        "qualified_by_correctness": true,
+        "sample_field": "durable_seconds",
+        "samples_seconds": [
+          0.41588390100514516,
+          0.4544850329984911,
+          0.5022117810149211,
+          0.5130843829829246,
+          0.3354863880085759,
+          0.4435402720118873,
+          0.4456603980215732,
+          0.3399514829798136,
+          0.5398710840090644,
+          0.48762983598862775,
+          0.34078323998255655,
+          0.4744734310079366,
+          0.3629222489835229
+        ],
+        "status": "within_budget"
+      }
+    ],
+    "fixture_payload_sha256": "1a3268ba0158e6170b11128d408b5943624ef41eaf6efa83af59ce07be7d5ba3"
+  },
+  "v26_reconciliation": {
+    "pinned_contract": "docs/contracts/restore-workflow-v26.json",
+    "grade_rule": "Frozen contract and old receipts are not rewritten. Focused unexecuted scenarios mean not measured here, not demonstrated missing behavior. No total/count is a full coverage claim.",
+    "evidence": [
+      {
+        "boundary": "Register seeds, direct summaries and absolute storage slots",
+        "classification": "already supported; current-engine focused proof",
+        "normal_witness": "tests.restore_workflow.cases.callers_shared_storage",
+        "result": "Current 998fbfd3 raw normal route passes add/change/remove, converged inputs, noninvented pointee, explicit return identity, clean reopen and inverse. This does not bound wider accepted-CFG reconciliation."
+      },
+      {
+        "boundary": "Wider caller-effect batch plus authored note versus disjoint foreground annotation",
+        "classification": "genuinely missing production composition at baseline",
+        "normal_witness": "tests/test_restore_caller_session.py",
+        "result": "Baseline red pinned in 107d4e38; candidate passes raw/disk plus competing real call-effect controls. Semantic groups remain exact; only explicit lexical cells compose."
+      },
+      {
+        "boundary": "Affected routine attribution in a wider caller scoped diff",
+        "classification": "genuinely missing admitted boundary, not a stale assertion",
+        "result": "Changed operand/reference at source 18 is exact and unassigned with explicit reason; no unique admitted closed routine. Do not invent the caller extent from an entry label or grant full routine-attribution credit."
+      },
+      {
+        "boundary": "Copied-range transport before an internal entry",
+        "classification": "closed narrow defect; later blanket-open prose is stale",
+        "evidence": [
+          "docs/validation/restore-copied-view-correctness.json",
+          "docs/validation/restore-export-capacity.json",
+          "src/test_m68k_ir.c:test_facts_v2_copied_range_base_keeps_data_before_internal_entry"
+        ],
+        "result": "Original assertion unchanged, 908 native tests at fix and 909 at current fa8514b6 engine. Different, extending, nested/unknown mapping controls stay conservative. No new native run or wider alias/lifetime qualification."
+      },
+      {
+        "boundary": "Authored semantic review",
+        "classification": "partially qualified retained requirement, broader behavior missing",
+        "normal_witness": "tests/test_current_predicate_review.py",
+        "result": "Raw conditional native_cpu_v1 review with explicit non-self acceptance is proved. Disk semantic review and broader owner/profile equivalence remain unqualified."
+      },
+      {
+        "boundary": "General Copperline machine probe",
+        "classification": "qualified exact scope; v26 required_unqualified label is broader than its already-proved sub-scope",
+        "normal_witness": "tests/test_current_machine_probe_live.py",
+        "evidence": [
+          "docs/validation/restore-runtime-resource-ownership.json"
+        ],
+        "result": "Current canonical raw/disk direct payload, exact member receipts, scope negatives and real cleanup are proved. Original-media boot, loaded overlays and injected routines are not. No mock or private-game credit."
+      },
+      {
+        "boundary": "History and regenerate",
+        "classification": "supported limited current consumers; required migration readers retained",
+        "result": "Frozen audit archive and directory publication from the one emitter are proved by actual callers; journal history and legacy file regeneration remain migration-only with documented exit conditions. Revision export is not a substitute for file-backed consumer proof."
+      },
+      {
+        "boundary": "Pandora CPU and graphics DMA",
+        "classification": "reviewed specialist-only",
+        "result": "Preserve existing specialist entry points and callers; neither Restore integration nor retirement. No general probe credit."
+      },
+      {
+        "boundary": "Ordinary mutable authentication and whole-owner wider semantics",
+        "classification": "real work/performance red gates, not missing counters disguised as zero",
+        "result": "Full mutable source/tool checks remain; native whole accepted-CFG reconciliation and current.document materialization remain explicit. Missing native visit/copy counters remain null, not bounded-work proof. Prior CLI latency outliers, full-stack and real-media migration gates are not cleared."
+      },
+      {
+        "boundary": "Interior source label over an accepted instruction",
+        "classification": "real admission defect now refused before publication; not silently called stale",
+        "normal_witness": "tests/test_restoration_current_semantics.py:test_unqualified_pointer_and_interior_label_refuse_before_publication",
+        "result": "Old unsupported-message assertion failed at baseline; actual later export refusal identified unsafe saved definitions. Exact span check in shared reducer plus legal-boundary positive, clean source/byte/reopen/inverse controls. Wider control materialization is not implemented by this guard."
+      }
+    ]
+  },
+  "green_live_session": {
+    "samples": [
+      {
+        "mode": "raw",
+        "overlap": false,
+        "foreground_browse_seconds": 0.12615415500476956,
+        "useful_overlap_seconds": 0.2743021049827803,
+        "post_release_durable_seconds": 0.3360494490189012,
+        "total_save_seconds": 0.8261950630112551,
+        "ordinary_work": {
+          "whole_member_builds": 0,
+          "checkpoint_discovery": 0,
+          "history_replay_passes": 0,
+          "decision_history_reads": 0
+        },
+        "case": "test_wider_caller_effect_batch_and_foreground_comment[False-raw]",
+        "test_seconds": 8.295,
+        "status": "pass",
+        "outcome": "accepted",
+        "discarded_work": 0,
+        "retried_work": 0,
+        "scope": "whole_accepted_cfg_reconciliation",
+        "accepted_instructions": 9,
+        "listing_rows_built": 0,
+        "wider_work": {
+          "accepted_cfg_input_bytes": 30,
+          "accepted_cfg_input_instructions": 9,
+          "baseline_materialization_seconds": 0.051782887981971726,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 56,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.000744,
+            "platform_analysis_typed_graph_seconds": 0.000107,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 46,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 12,
+          "whole_owner_document_materialized": true
+        },
+        "diff_actual_work": {
+          "phase_entries": 2,
+          "object_hash_bytes": 213744,
+          "object_json_bytes_parsed": 95022,
+          "index_metadata_hash_bytes": 208326,
+          "document_calls": 0,
+          "owner_render_calls": 0,
+          "source_dto_constructions": 0,
+          "native_tool_auth_read_bytes": 28683328
+        },
+        "diff_instrumentation_active": {
+          "request_claims": true,
+          "owner_render_calls": true,
+          "source_dto_constructions": true,
+          "definition_object_hash_bytes": true,
+          "index_metadata_hash_bytes": true
+        }
+      },
+      {
+        "mode": "disk",
+        "overlap": false,
+        "foreground_browse_seconds": 0.24851978497463278,
+        "useful_overlap_seconds": 0.46009809797396883,
+        "post_release_durable_seconds": 0.48084795201430097,
+        "total_save_seconds": 1.143049617006909,
+        "ordinary_work": {
+          "whole_member_builds": 0,
+          "checkpoint_discovery": 0,
+          "history_replay_passes": 0,
+          "decision_history_reads": 0
+        },
+        "case": "test_wider_caller_effect_batch_and_foreground_comment[False-disk]",
+        "test_seconds": 9.251,
+        "status": "pass",
+        "outcome": "accepted",
+        "discarded_work": 0,
+        "retried_work": 0,
+        "scope": "whole_accepted_cfg_reconciliation",
+        "accepted_instructions": 9,
+        "listing_rows_built": 0,
+        "wider_work": {
+          "accepted_cfg_input_bytes": 30,
+          "accepted_cfg_input_instructions": 9,
+          "baseline_materialization_seconds": 0.05793570299283601,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 56,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.001053,
+            "platform_analysis_typed_graph_seconds": 0.000109,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 46,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 12,
+          "whole_owner_document_materialized": true
+        },
+        "diff_actual_work": {
+          "phase_entries": 2,
+          "object_hash_bytes": 238852,
+          "object_json_bytes_parsed": 105706,
+          "index_metadata_hash_bytes": 233434,
+          "document_calls": 0,
+          "owner_render_calls": 0,
+          "source_dto_constructions": 0,
+          "native_tool_auth_read_bytes": 28683328
+        },
+        "diff_instrumentation_active": {
+          "request_claims": true,
+          "owner_render_calls": true,
+          "source_dto_constructions": true,
+          "definition_object_hash_bytes": true,
+          "index_metadata_hash_bytes": true
+        }
+      },
+      {
+        "mode": "raw",
+        "overlap": true,
+        "foreground_browse_seconds": 0.14078341197455302,
+        "useful_overlap_seconds": 0.2900196409900673,
+        "post_release_durable_seconds": 0.09427726798458025,
+        "total_save_seconds": 0.5738654589804355,
+        "ordinary_work": {
+          "whole_member_builds": 0,
+          "checkpoint_discovery": 0,
+          "history_replay_passes": 0,
+          "decision_history_reads": 0
+        },
+        "case": "test_wider_caller_effect_batch_and_foreground_comment[True-raw]",
+        "test_seconds": 4.086,
+        "status": "pass",
+        "outcome": "conflict",
+        "discarded_work": 1,
+        "retried_work": 0,
+        "scope": "whole_accepted_cfg_reconciliation",
+        "accepted_instructions": 9,
+        "listing_rows_built": 0,
+        "wider_work": {
+          "accepted_cfg_input_bytes": 30,
+          "accepted_cfg_input_instructions": 9,
+          "baseline_materialization_seconds": 0.0565741760074161,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 56,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.000762,
+            "platform_analysis_typed_graph_seconds": 0.000108,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 46,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 12,
+          "whole_owner_document_materialized": true
+        }
+      },
+      {
+        "mode": "disk",
+        "overlap": true,
+        "foreground_browse_seconds": 0.1773291059944313,
+        "useful_overlap_seconds": 0.3846902659861371,
+        "post_release_durable_seconds": 0.20207471700268798,
+        "total_save_seconds": 0.7780620129778981,
+        "ordinary_work": {
+          "whole_member_builds": 0,
+          "checkpoint_discovery": 0,
+          "history_replay_passes": 0,
+          "decision_history_reads": 0
+        },
+        "case": "test_wider_caller_effect_batch_and_foreground_comment[True-disk]",
+        "test_seconds": 5.079,
+        "status": "pass",
+        "outcome": "conflict",
+        "discarded_work": 1,
+        "retried_work": 0,
+        "scope": "whole_accepted_cfg_reconciliation",
+        "accepted_instructions": 9,
+        "listing_rows_built": 0,
+        "wider_work": {
+          "accepted_cfg_input_bytes": 30,
+          "accepted_cfg_input_instructions": 9,
+          "baseline_materialization_seconds": 0.0687972370069474,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 56,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.000852,
+            "platform_analysis_typed_graph_seconds": 0.000103,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 46,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 12,
+          "whole_owner_document_materialized": true
+        }
+      },
+      {
+        "mode": "raw",
+        "overlap": "call_effect",
+        "foreground_browse_seconds": 0.1321018270100467,
+        "useful_overlap_seconds": 1.0488812029943801,
+        "post_release_durable_seconds": 0.09888137399684638,
+        "total_save_seconds": 1.384092027990846,
+        "ordinary_work": {
+          "whole_member_builds": 0,
+          "checkpoint_discovery": 0,
+          "history_replay_passes": 0,
+          "decision_history_reads": 0
+        },
+        "case": "test_wider_caller_effect_batch_and_foreground_comment[call_effect-raw]",
+        "test_seconds": 5.382,
+        "status": "pass",
+        "outcome": "conflict",
+        "discarded_work": 1,
+        "retried_work": 0,
+        "scope": "whole_accepted_cfg_reconciliation",
+        "accepted_instructions": 9,
+        "listing_rows_built": 0,
+        "wider_work": {
+          "accepted_cfg_input_bytes": 30,
+          "accepted_cfg_input_instructions": 9,
+          "baseline_materialization_seconds": 0.07346164100454189,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 56,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.001015,
+            "platform_analysis_typed_graph_seconds": 8.7e-05,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 46,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 12,
+          "whole_owner_document_materialized": true
+        }
+      },
+      {
+        "mode": "disk",
+        "overlap": "call_effect",
+        "foreground_browse_seconds": 0.14227177400607616,
+        "useful_overlap_seconds": 1.0757708449964412,
+        "post_release_durable_seconds": 0.2418697030225303,
+        "total_save_seconds": 1.5757539379992522,
+        "ordinary_work": {
+          "whole_member_builds": 0,
+          "checkpoint_discovery": 0,
+          "history_replay_passes": 0,
+          "decision_history_reads": 0
+        },
+        "case": "test_wider_caller_effect_batch_and_foreground_comment[call_effect-disk]",
+        "test_seconds": 6.955,
+        "status": "pass",
+        "outcome": "conflict",
+        "discarded_work": 1,
+        "retried_work": 0,
+        "scope": "whole_accepted_cfg_reconciliation",
+        "accepted_instructions": 9,
+        "listing_rows_built": 0,
+        "wider_work": {
+          "accepted_cfg_input_bytes": 30,
+          "accepted_cfg_input_instructions": 9,
+          "baseline_materialization_seconds": 0.12165829600417055,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 56,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.001258,
+            "platform_analysis_typed_graph_seconds": 8.9e-05,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 46,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 12,
+          "whole_owner_document_materialized": true
+        }
+      }
+    ],
+    "seconds": 39.048,
+    "command": "PYTHONPATH=. python -m pytest -q tests/test_restore_caller_session.py",
+    "assertions": [
+      "Actual explicit call identity changes caller operand at source 18 from numeric to Pair_second; memory/escape domains remain unknown.",
+      "Foreground browse and disjoint durable annotation complete before actual native gate release; background accepted with zero discarded/retried work.",
+      "Same-comment and genuinely different function-summary effects explicitly conflict; foreground helper operand and comment survive fresh process.",
+      "Scoped diff exact cells/references and no document/render/replay/discovery; independent clean accepted/source comparison and omitted-operand negative.",
+      "Fresh raw/disk readback and exact selective inverse preserve foreground comment, then exact original revision/source restoration.",
+      "Disk positive independently rebuilds both canonical code owners with native/vasm and all original media including opaque tail, once off timed save/diff."
+    ],
+    "limits": [
+      "Whole accepted-CFG reconciliation of nine accepted instructions, not bounded routine analysis.",
+      "Diff leaves source 18 unassigned: no unique admitted routine boundary. Not full routine-attribution qualification.",
+      "No new scaled work/latency qualification or private media pilot. Full mutable authentication remains unchanged."
+    ]
+  },
+  "regression_qualification": {
+    "command": "PYTHONPATH=. python -m pytest -q tests/test_restore_caller_session.py tests/test_definition_mixed_batches.py tests/test_definition_components.py tests/test_restoration_current_semantics.py tests/test_restoration_owner_composition.py tests/test_restore_live_session_contract.py",
+    "result": {
+      "passed": 76,
+      "failed": 2,
+      "seconds": 111.95
+    },
+    "two_failures_reproduced_on_unmodified_998fbfd3": {
+      "passed": 0,
+      "failed": 2,
+      "seconds": 34.24
+    },
+    "dispositions": [
+      {
+        "case": "test_normal_propagation_preserves_comment_without_restarting_the_native_job",
+        "classification": "stale observer",
+        "fix": "Gate existing bounded routine native path as well as wider accepted-CFG path; same normal request/effect/reopen/inverse assertions. No production dispatch change."
+      },
+      {
+        "case": "test_unqualified_pointer_type_and_interior_code_label_leave_head_unchanged",
+        "classification": "stale expected error hiding real unsafe production admission",
+        "new_red": "Interior label saves but source emitter refuses export (1 failed, 4 passed, 8.76s focused check). Whole-control route refuses at current references and labels (2.82s), so not adopted.",
+        "fix": "Shared label-intent reducer refuses splitting an accepted instruction before persistence. Legal instruction-boundary label still saves, matches clean source/reopen, independently assembles exact and undoes. Wider interior control re-admission remains explicit fallback."
+      }
+    ],
+    "focused_corrected_and_guard_result": {
+      "passed": 5,
+      "failed": 0,
+      "seconds": 11.81
+    },
+    "not_claimed": "No full-suite qualification. Prior 76 passing focused cases were not repeated merely to replace the two failed results."
+  },
+  "legal_label_normal_route_control": {
+    "id": "code_label_lifecycle",
+    "correctness": "pass",
+    "latency": "pass",
+    "evidence": {
+      "admits_code": false,
+      "caller_operand_add_change_remove": true,
+      "exact_inverse": true
+    },
+    "whole_runner_status": "fail: 51 cases deliberately unexecuted, not new correctness failures"
+  },
+  "process_accounting": {
+    "native_compile_setup": "None; engine unchanged. Public fixture admission is per disposable test, not a required ordinary edit prerequisite.",
+    "media_admission": "Only reproducible synthetic raw/disk fixtures; no private originals, ROM, emulator or Copperline replay in this pass.",
+    "exports": "Untimed complete source/clean controls and one explicit synthetic disk native/vasm/media verification; ordinary save/diff counters exclude these.",
+    "full_qualification": "Not run. One coherent six-module focused regression, then only the discriminating stale-assertion and guard cases."
+  },
+  "proof_sources_sha256": {
+    "amiga_reversing/disasm/restoration_current_semantics.py": "ecb520cfc169e0a6e264e24183f148f2e73eef16b180660f7d6b740bd8b4068b",
+    "amiga_reversing/disasm/restoration_definition_intents.py": "9ce0d86050b4e091ce9f14624510650a72aaa1bf722408c624dda667585a31bf",
+    "amiga_reversing/tools/definition_components.py": "2affd33f761e808722da9de16a177343063a780eab4a28f4a824645ab7e050d7",
+    "tests/test_restore_caller_session.py": "ce3b17b332f55ab8e94eff09ea8f7caae7a21a30022172dab8c622adbd2d7679",
+    "tests/test_restoration_current_semantics.py": "b5d394e065bf81bcd435d18af280d30b832b71b7f5f7f3a534afd557e4117760",
+    "tests/test_definition_components.py": "a73a30951719a2e294ce4031c110d8969bad036fc08c85580a9ec1c09c86f8f8",
+    "docs/contracts/restore-workflow-v26.json": "89abc1e37b8ef10eaf2d1442aab7541bda1a5e8ef06c13916e86b7f66a1f85ec"
+  }
 }

@@ -14,7 +14,7 @@ from amiga_reversing.disasm import (
 )
 from amiga_reversing.tools import definition_checkpoint as dc
 from amiga_reversing.tools import source_definition_records as sr
-from tests.restore_workflow.cases import mutate, source, undo
+from tests.restore_workflow.cases import clean_reopen_agreement, mutate, source, undo
 from tests.restore_workflow.fixture import (
     ROOT,
     SOURCE,
@@ -47,7 +47,7 @@ def test_type_lane_refuses_dependent_ownership_that_has_not_been_qualified(depen
         restoration_current_semantics._check_type_scope(before, after)
 
 
-def test_unqualified_pointer_type_and_interior_code_label_leave_head_unchanged():
+def test_unqualified_pointer_and_interior_label_refuse_before_publication():
     with project_fixture() as fixture, real_server() as origin:
         client = Session(origin, fixture)
         initial = client.call('state', migrate_current_definitions=True)
@@ -57,10 +57,18 @@ def test_unqualified_pointer_type_and_interior_code_label_leave_head_unchanged()
                 'fields': [{'name': 'target', 'type': 'LONG', 'offset': 0, 'size': 4,
                             'value_kind': 'target_pointer'}]})
         assert client.ready()['revision'] == initial['revision']
-        # An unchanged-byte required interior label can withdraw an accepted
-        # instruction in full analysis. It must never use this fixed-CFG lane.
-        with pytest.raises(AssertionError, match='not yet implemented'):
-            mutate(client, 'target.code_label.add', {'hunk': 0, 'addr': 1, 'name': 'interior'})
+        # A supported dispatch is not proof of admissibility. An interior
+        # label needs control re-admission; do not persist an unrenderable IR.
+        with pytest.raises(AssertionError,match='label splits an accepted instruction'):
+            mutate(client,'target.code_label.add',{'hunk':0,'addr':1,'name':'interior'})
+        assert client.ready()['revision']==initial['revision'] and source(client)==before
+        # An actual instruction boundary remains supported, not blanket refused.
+        added=mutate(client,'target.code_label.add',{'hunk':0,'addr':12,'name':'word_reader'})
+        assert 'word_reader' in source(client)
+        clean_reopen_agreement(client)
+        rebuilt,_=c_backend.assemble_platform_source_text_with_c_backend('amiga-raw',source(client),project_root=ROOT)
+        assert rebuilt==fixture['raw']
+        undo(client,added['action'])
         assert client.ready()['revision'] == initial['revision']
         assert source(client) == before
 
@@ -175,13 +183,18 @@ def test_normal_propagation_preserves_comment_without_restarting_the_native_job(
         before = source(session)
         entered, release = Event(), Event()
         real_reconcile = dc.reconcile_artifact
+        from amiga_reversing.tools import definition_routine_inputs as routines
+        real_local = routines._native
         calls = []
 
-        def gated(*args, **kwargs):
+        def gated(*args, _real=real_reconcile, **kwargs):
             calls.append(1)
             entered.set()
             assert release.wait(30)
-            return real_reconcile(*args, **kwargs)
+            return _real(*args, **kwargs)
+
+        def gated_local(*args, **kwargs):
+            return gated(*args,_real=real_local,**kwargs)
 
         def rename(client, name):
             row = client.call('inspect', source_offset=0)
@@ -191,7 +204,8 @@ def test_normal_propagation_preserves_comment_without_restarting_the_native_job(
                 evidence={'reason': 'Change both nominal field readers.',
                           'evidence_refs': [row['locator']['row_key']]})
 
-        with ThreadPoolExecutor(max_workers=2) as pool, patch.object(dc, 'reconcile_artifact', gated), watch_ordinary_work() as work:
+        with ThreadPoolExecutor(max_workers=2) as pool, patch.object(dc, 'reconcile_artifact', gated), \
+                patch.object(routines,'_native',gated_local), watch_ordinary_work() as work:
             future = pool.submit(rename, session, 'background')
             try:
                 assert entered.wait(30)

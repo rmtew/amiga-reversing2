@@ -145,6 +145,12 @@ def reduce(directory, policy, command, parameters, *, source, identity, spans, s
             if str(label.get('scope')) not in {'global','ManualLabelScope.GLOBAL'}:
                 raise ValueError('wider label ownership required: local declaration')
             value = em._manual_label_to_code_label(label, metadata, projection.labels)
+            # A required interior label can withdraw an accepted instruction.
+            # This source-label reducer does not own control re-admission;
+            # refuse before saving an unrenderable accepted definition set.
+            if any(r['section_index']==(value.hunk or 0) and
+                   r['offset'] < value.addr < r['offset']+r['size'] for r in spans):
+                raise ValueError('wider control analysis required: label splits an accepted instruction')
         else:
             matches = [r for r in metadata.seeded_code_labels if r.source_locator=='ManualLabel:'+payload['label_id']]
             if len(matches)!=1: raise ValueError('label removal requires one existing assertion identity')

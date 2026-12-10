@@ -33,6 +33,14 @@ def current(tmp_path):
     )
 
 
+@pytest.mark.parametrize('groups,ignored', [({'policy/custom_structs'},()),
+    ({'source_selections'},()),({'policy/entry_comments'},{'policy/entry_comments'})])
+def test_wider_preparation_cannot_compose_semantic_or_ignored_groups(current,groups,ignored):
+    _,document,state=current
+    with pytest.raises(ValueError,match='only authored comment cells'):
+        state.prepare_update(document,compose_groups=groups,ignore_groups=ignored)
+
+
 def test_lossless_current_state_and_lexical_inverse(current, monkeypatch):
     original, document, state = current
     assert state.document() == document

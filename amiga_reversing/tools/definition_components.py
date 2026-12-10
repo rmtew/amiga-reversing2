@@ -1020,16 +1020,22 @@ class CurrentDefinitions:
     def view(self):
         return ComponentView(self)
 
-    def prepare_update(self, document, *, ignore_groups=(), remove_groups=()):
+    def prepare_update(self, document, *, ignore_groups=(), remove_groups=(), compose_groups=()):
         """Prepare changed immutable objects off the writer lock.
 
         The full read set is conservative. Only explicitly lexical/disposable
         groups may move concurrently; publication rechecks everything else.
         This consumes accepted decisions, never an analyser cache or a journal.
+        Authored comments may also be changed by this transaction: retain the
+        proposed delta and compose exact comment cells at publication. This
+        does not admit concurrent movement of any semantic/source dependency.
         """
         if (set(ignore_groups) - {'policy/entry_comments', 'record_projection_inputs', 'review_notes'} or
                 set(remove_groups) - {'record_projection_inputs', 'source_policy_inputs'}):
             raise ValueError('semantic dependencies cannot be ignored or removed')
+        compose_groups=frozenset(compose_groups)
+        if compose_groups-{'policy/entry_comments'} or compose_groups & (set(ignore_groups)|set(remove_groups)):
+            raise ValueError('only authored comment cells may compose during wider preparation')
         dc.validate(document, self.original)
         from amiga_reversing.disasm import restoration_owner_definitions as owners
         owners.validate(document)
@@ -1072,8 +1078,9 @@ class CurrentDefinitions:
         # Conservative wider preparation shares publication, not a second
         # exact-parent writer. Full authentication remains explicit here.
         return ScopedComponentUpdate(self, changes,
-            {name:group for name,group in self.manifest['groups'].items() if name not in ignore_groups},
-            inventory_ignored=frozenset(ignore_groups),removed=frozenset(remove_groups))
+            {name:group for name,group in self.manifest['groups'].items() if name not in set(ignore_groups)|compose_groups},
+            inventory_ignored=frozenset(ignore_groups)|compose_groups,removed=frozenset(remove_groups),
+            compose=bool(compose_groups))
 
 
 def root_metadata(manifest):
@@ -1086,11 +1093,12 @@ class ScopedComponentUpdate:
     A request may supply its consumed/written object set. Other callers retain
     complete authentication; full export/verification never uses this scope.
     """
-    def __init__(self, base, changes, expected, *, objects=None, inventory_ignored=None, reconcile=None, removed=(), fault=None):
+    def __init__(self, base, changes, expected, *, objects=None, inventory_ignored=None, reconcile=None, removed=(), fault=None, compose=False):
         self.base, self.changes, self.expected = base, changes, expected
         self.objects = objects
         self.inventory_ignored = inventory_ignored
         self.reconcile = reconcile
+        self.compose = compose or reconcile is not None
         self.fault = fault
         self.removed = frozenset(removed)
         if self.removed & self.changes.keys():
@@ -1143,11 +1151,11 @@ class ScopedComponentUpdate:
         changes = self.changes
         if self.reconcile is not None:
             self.reconcile(base, live)
-            if merge:
-                from amiga_reversing.tools.definition_component_merge import merge as compose
-                changes = compose(base, live, changes)
-                if self.objects is not None:
-                    self.objects.require_changes(live.manifest['groups'], changes)
+        if self.compose and merge:
+            from amiga_reversing.tools.definition_component_merge import merge as compose
+            changes = compose(base, live, changes)
+            if self.objects is not None:
+                self.objects.require_changes(live.manifest['groups'], changes)
         return changes
 
     def commit(self):
