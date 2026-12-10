@@ -2170,7 +2170,7 @@ not repeated. Final qualification uses only necessary focused controls. This
 checkpoint does not close the remaining acceptance or cutover gates.
 
 
-### Frozen export capacity cliff (review candidate)
+### Frozen export capacity cliff (qualified review slice)
 
 Red `51ae7f3f` extends the existing normal export witness with owner-specific
 build and byte/entry-pressure eviction counts. Eight owners pass; at 32,
@@ -2184,8 +2184,8 @@ source analysis. No cache size, count limit, work gate or traversal order change
 
 | Finding / exact path | Disposition and proof |
 | --- | --- |
-| `PlatformFileListingArtifact` in `src/platform_file_lib.c` embeds full unused source analysis in source-only programs | **Candidate fix:** optional owned analysis, allocated only by full-analysis constructors. Read consumers use a const empty view where they previously saw zero sections. Destruction and partial construction free the distinct owner exactly once. The policy remains: ordinary allocation planning actually consumes it. |
-| `M68kAnalysisPolicy.function_summaries` fixed 192 records | **Candidate fix:** existing inline/overflow policy-storage pattern, four inline summaries and geometric bounded growth. Metadata append, deep copy, invalid capacity/overflow refusal and destruction share the ownership contract. Public summary limit stays 192. Native capacity meter includes owned overflow. No instruction or semantic solver changes. |
+| `PlatformFileListingArtifact` in `src/platform_file_lib.c` embeds full unused source analysis in source-only programs | **Fixed at `1dffc757`:** optional owned analysis, allocated only by full-analysis constructors. Read consumers use a const empty view where they previously saw zero sections. Destruction and partial construction free the distinct owner exactly once. The policy remains: ordinary allocation planning actually consumes it. |
+| `M68kAnalysisPolicy.function_summaries` fixed 192 records | **Fixed at `1dffc757`:** existing inline/overflow policy-storage pattern, four inline summaries and geometric bounded growth. Metadata append, deep copy, invalid capacity/overflow refusal and destruction share the ownership contract. Public summary limit stays 192. Native capacity meter includes owned overflow. No instruction or semantic solver changes. |
 | Source-only capacity/held-reader tests rely on oversized empty policies to cross 32 MiB | **Preserve the guard:** keep 12 extra owners and fixed 32 MiB/256-entry limits, add 64 real unused type definitions per code owner to create measured native ownership pressure. Existing exact old/new output, unique ownership, byte-not-entry eviction and post-release assertions remain. |
 | `restoration_verification.py:427–446,479–518` creates unique frozen `machine-probe-*` scratch and rebuilt ADF without cleanup | **Open runtime follow-up, source-confirmed only:** trace actual consumers; test repeated, overlapping and failed probe cleanup preserving durable receipts and excluding user/legacy paths. No runtime run, deletion or cleanup implementation in this export pass. |
 
@@ -2215,3 +2215,60 @@ Broader profiles, original-media boot/overlays, real migration and the private
 pilot remain unqualified. Migration preview records the decision without
 replacement credit or cutover authorization. Required cases, budgets and
 concurrency/verification gates are unchanged; no full replay for this record.
+
+
+#### Pinned outcome and limits
+
+At source implementation `1dffc757`, normal 0/8/32-owner exports build
+**3/11/35** programs on first use, **0/0/0** on repeat and **1/1/1** after changing
+Main alone. Each canonical owner has exactly one initial build; same-address
+overlay and linked-view isolation remain. Complete path sets and every unchanged
+file remain exact; inverse and fresh-process reopen restore the full original
+package. Retained bytes after the 32-owner change are **24,778,593**, including
+**23,927,532** measured uniquely owned native bytes across 35 programs, under the
+unchanged 33,554,432-byte pool limit. Artifact/name base falls from 2,703,728 to
+624,760 bytes; policy size falls from 1,350,840 to 622,920. Full byte/tool
+validation is preserved. This fixes the measured empty-capacity cliff, not the
+need to evict when real retained definitions exceed capacity.
+
+One pinned ownership run passes **94 checks / 71.64 s**, with one pressure
+fixture failing *before admission*: its tuple-backed metadata was extended as
+a list. Test-only `1e21dc35` converts that private fixture copy to a list; the
+unchanged pressure assertions then pass alone in **7.82 s**. No repeated
+20-steady-export case or full qualification follows the fixture repair.
+Pressure demand is **38,974,868** bytes, with 15 unique idle programs and no
+entry-pressure event; real byte eviction retains **30,992,246** bytes, preserves
+exact active old output and closes/reclaims its handle after release.
+
+The single sustained run spans 24 distinct saved/exported revisions, with 20
+steady export samples: live libc allocation **14,069,296–14,308,256 bytes**, 13
+file descriptors throughout and process high-water about **95.5 MB**. Exact held
+old output survives emission, revision changes and eviction. Pool reclamation
+is asserted before diagnostic GC; RSS/live allocation are not allocator counts.
+All **909 native tests** pass, including new summary growth/copy/invalid-capacity/
+overflow/destruction coverage. Source-only summary metadata at 4/5/192 and its
+193rd-record refusal retain exact source/package parity and actual allocation
+planning remains supported without retained full analysis.
+
+The existing normal `retained_frozen_build` case passes in **6.59 s** from clean
+`1e21dc35`: actual persisted media, canonical/linked inputs, opaque tail,
+independent native/vasm bytes, stale/wrong-scope proof refusal and matching proof
+acceptance. A foreground save/state takes 345.5 ms during the gated old-revision
+build (573.7 ms overlap). That combined timing is retained, not relabelled as a
+250 ms single-operation success. The focused runner correctly stays **red**:
+51 other scenarios were not executed. Final contract and false-exact receipt
+controls pass **40 / 3.93 s**, with all v25 gates frozen under v26.
+
+Compact measurements, exact commands, engine identities and iteration overhead
+are in [`restore-export-capacity.json`](validation/restore-export-capacity.json).
+The first broad scratch-layout compile was abandoned (about 2 s); adopted full
+and incremental native builds cost about 43/14 s, with one 8 s native test run.
+Two allocation-fixture refusals and a missing mandatory summary-effects fixture
+were repaired cheaply, without changing production guards. No repeated Main
+admission, original-media run or private pilot was performed. New engine identity
+requires genuine re-admission; old private subjects were not relabelled.
+
+Mutable publication/authentication and latency, copied-range/retained-operation,
+full-stack, real-media migration and cutover gates remain open. The Copperline
+scratch-cleanup follow-up is recorded only; no capture, deletion or runtime
+probe was used. Defaults, main, target exports and source authority stay intact.
