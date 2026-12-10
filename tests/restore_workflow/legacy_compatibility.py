@@ -37,6 +37,7 @@ def legacy_audit(parent):
             with pytest.raises(OperationRefusal, match='legacy_audit'):
                 fresh.call('history', expected_revision=head)
             assert page['audit_only'] is True and page['total'] == 3
+            assert 'not current accepted facts' in page['scope']
             assert page['items'][0]['reviewable'] is False
             assert page['items'][0]['verification_current'] is False
             assert 'action_id' not in page['items'][0]

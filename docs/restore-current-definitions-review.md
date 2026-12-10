@@ -1833,3 +1833,21 @@ same-size changed original: a blocked old source projection must not prevent
 otherwise supported fresh source admission. That admission now carries **no**
 old audit, and both old contract execution and audit read refuse. This preserves
 the existing non-inheritance control rather than rebinding old evidence.
+
+Pinned scoped acceptance: clean candidate `7c7efd39`, stable inputs and unchanged
+native SHA, both selected cases pass in **25.20 s**. The harness correctly exits
+red with **47 required cases not rerun** and no full qualification claim. Parallel
+candidate controls: **71/71, 47.83 s**. Pre-freeze component/emitter/publisher and
+interface controls: **160/160, 39.58 s**, explicitly before the final small audit
+provenance and probe refinements. Fresh caption review found and fixed the audit
+page's inherited “current accepted analysis” scope; its normal-route/UI checks
+pass **2/2, 6.70 s**. This changes no emitted source or asset bytes; the pinned
+file-backed build above is retained without another media gate.
+
+[Compact red/green, scope, timing and process receipt](validation/restore-current-legacy-callers.json).
+No native compile or private media/ROM admission was performed. Fixture/observer
+repairs cost roughly 25 seconds across six focused invocations; timings include
+their useful controls. No full qualification or game export was repeated.
+The two timed sets overlapped; these are not matched performance comparisons.
+The UI renderer function and actual MCP stdio transport were tested; a full
+browser session and power-loss filesystem recovery were not qualified here.

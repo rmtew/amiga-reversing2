@@ -77,7 +77,8 @@ def history(current, body, *, subject_revision=None, routing=()):
     filters = {'operation':'history','mode':'legacy_audit', **binding,
                **{k:body[k] for k in routing if k in body and k == 'member_id'}}
     offset, limit = _pagination(body, revision, filters)
-    return {**_envelope(_page(archive['items'],offset,limit),
+    return {**_envelope(_page(archive['items'],offset,limit,
+                scope='Frozen legacy audit at migration; not current accepted facts'),
                 {'revision':revision,'subject_revision':revision},filters),
             'audit_only':True,'audit_binding':binding,
             'unknowns':['Frozen pre-admission audit only; active/decision fields describe migration time. '
