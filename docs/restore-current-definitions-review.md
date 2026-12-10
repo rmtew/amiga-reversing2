@@ -1885,3 +1885,25 @@ private pilot, full retirement and default authorization remain unqualified.
 The mutable authentication guard, latency outliers, native copied-range issue
 and cold review-header finding remain visible. No unused legacy adapter was
 ported, no production path removed, and the archive remains outside hot work.
+
+Pinned full run at **b5a56387**: clean candidate, stable inputs/native identity,
+**47/49 scenarios**, **159/159 compatibility** (38.85 s), **750.12 s** total.
+`history` and `regenerate` retained effects pass. Broader `behaviour` and `probe`
+stay red. The mutable work failure remains full image authentication under the
+writer lock: observed media bytes grow from 1,802,240 to 4,505,600; each measured
+semantic save also validates 15,062,208 native-tool bytes under lock. No guard or
+budget was weakened. Current misses: durable rename **321/317/351 ms** and one
+local-scope plan **353 ms**, against 250 ms. Earlier outliers remain retained.
+
+| Fresh finding / retirement item | Disposition and proof |
+|---|---|
+| `tests/restore_workflow/publication.frozen_build` ended by requiring regenerate to be unimplemented | **Stale assertion replaced.** Every actual frozen build, file/media comparison, overlap and stale/matching review check passed before that last assertion. The new negative requires the reviewed explicit-output refusal and unchanged owner files/HEAD. This exact existing normal-route witness passes in a separate **8.30 s** run (case 6.89 s). Its working-tree hash/test hash are recorded; production code is unchanged. The pinned full result stays 47/49 and is not relabelled. No second full run was commissioned. |
+| Actual Pandora variant inventory | CPU callers admit distinct local and captured warm-start contracts. DMA callers check second-word, second-buffer and H30/S13 original self-replay; they explicitly do **not** claim candidate equivalence. This sharpens the pending decisions without manufacturing profile proof or porting a private fixture. |
+
+[Compact caller/full-run/fixture-correction receipt](validation/restore-caller-dispositions.json).
+The full run's outer fixture admission totals 17.83 s, of which recorded explicit
+one-time admission is 11.71 s. No native backend compile or private media/ROM
+admission occurred. The asset/pointer case made 671 real requests in 109.67 s;
+short-lived live requests showed progress, so it was not restarted. Only the
+obsolete assertion repair required a focused repeat. This is qualification and
+caller evidence, not a performance comparison or a cutover approval.

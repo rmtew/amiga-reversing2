@@ -126,15 +126,18 @@ def frozen_build(parent):
                 reopened=type(parent)(origin,c.fixture);reopened.requests=c.requests
                 check(reopened.ready()['revision']==head,'build/review lost foreground save on fresh reopen')
                 check(reopened.call('export',revision=base)['package']==package,'historical source package changed')
-            # Regenerate has no replacement dispatch: this is a reported boundary,
-            # not a passing retained capability or an alias to export.
+            # Frozen regeneration is a separate explicit publication. A legacy
+            # no-output call must not silently refresh or mutate the owner.
+            owner_entries={p.name for p in root.iterdir()}
             try:c.call('regenerate',expected_revision=head,member_id='main')
-            except OperationRefusal as exc:check('not yet implemented' in str(exc),'regenerate failed before its explicit boundary')
-            else:raise AssertionError('regenerate acquired unqualified side effects')
+            except OperationRefusal as exc:check('explicit fresh private output directory' in str(exc),'regenerate failed before its explicit publication boundary')
+            else:raise AssertionError('regenerate silently refreshed the legacy owner')
+            check({p.name for p in root.iterdir()}==owner_entries and c.ready()['revision']==head,
+                  'refused regeneration changed owner files or accepted revision')
             return dict(actual_persisted_media=True,canonical_and_linked_inputs=True,no_replay_after_reopen=True,
                         wrong_scope_and_stale_refused=True,opaque_tail_exact=True,frozen_overlap=True,
                         stale_proof_refused_matching_accepted=True,fresh_readback=True,
                         foreground_save_and_state_seconds=foreground_seconds,frozen_build_overlap_seconds=overlap_seconds,
                         ordinary_work_after_cold_reopen=counters,
-                        regenerate='Unqualified: legacy source-file consumers still require it; current export renders directly.')
+                        regenerate_requires_explicit_publication=True)
         finally:shutil.rmtree(root,ignore_errors=True)
