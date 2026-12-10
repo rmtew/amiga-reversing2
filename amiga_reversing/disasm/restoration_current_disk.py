@@ -329,27 +329,42 @@ def _verify(project,values,paths,target_id,*,output=None,source_directory=None):
 
 
 def _verify_member(project,values,body,target_id,normal):
-    if set(body)-{'operation','expected_revision','input_mode','member_paths','member_id'}:
+    if set(body)-{'operation','expected_revision','input_mode','member_paths','media_paths','member_id'}:
         raise ValueError('unsupported current member verification options')
     from amiga_reversing.disasm import restoration_verification as verification
-    from amiga_reversing.disasm.source_package import validate_source_package
-    from amiga_reversing.disasm.source_rendering import SourceRenderingResult
     current,member,owner,_=_selected(project,values,body)
     package=_render_owner(project,values,owner)
-    files=validate_source_package(package)
-    rendering=SourceRenderingResult(status='ok',source_text=files[package['manifest']['source']].decode(),
-        listing_profile={},workflow_profile={},metadata_hash=package['manifest']['metadata_hash'],
-        target_identity_sha256=current.manifest['header']['input']['sha256'],source_package=package)
-    proof=normal._verify(current,target_id+'__member__'+owner,project_root=project.project_root,
-        directory=project.directory,options={'operation':'verify'},rendering=rendering)
-    if not proof.get('exact'):raise ValueError('current member source verification is not exact')
+    # Frozen original definitions supply coordinates and all linked aliases. The
+    # full owner is assembled (including opaque bytes and relocations); narrower
+    # source spans are not certified by the assembler's flat-byte interface.
+    plan=project.plan.full() if hasattr(project.plan,'full') else project.plan
+    with tempfile.TemporaryDirectory(prefix='restore-current-component-proof-') as folder:
+        built,builds=plan._assemble_members(Path(folder),values,{owner},
+            vasm=project.project_root/'tools/vasmm68k_mot.exe',owner_package=package)
     project.validate_inputs();project.fresh()
+    from amiga_reversing.tools.definition_resources import before_publish
+    before_publish()
+    # Preserve the existing frozen-payload consumer contract. This receipt is
+    # assembled-byte evidence, not a replay or another source renderer.
+    member_target=target_id+'__member__'+owner
+    rebuilt_path=verification._directory(member_target,project_root=project.project_root)/(builds[owner]['sha256']+'.bin')
+    rebuilt_path.write_bytes(built[owner])
+    member_proof=verification._persist(member_target,{
+        'kind':'verification','target_id':member_target,
+        'subject_revision':current.revision,'status':'exact','exact':True,'framework_exact':True,
+        'current_definition_identity':normal._verification_identity(current),
+        'output_sha256':builds[owner]['sha256'],'rebuilt_path':str(rebuilt_path),
+        'source_package_sha256':package['sha256'],
+        'verification_scope':'whole_component','runtime':'not tested'})
     result={'target_id':target_id,'subject_revision':project.revision,'canonical_owner':owner,
         'owner_revision':current.revision,'kind':'current_definition_disk_member_build',
-        'source_package_sha256':package['sha256'],'verification_scope':'member','input_mode':'member',
+        'source_package_sha256':package['sha256'],'verification_scope':'member','input_mode':body.get('input_mode','media'),
+        'assembled_source_bounds':[0,plan.members[owner]['size']],
+        'owner_context':plan.members[owner]['context'],'input_revision':plan.revision,
+        'input_authority':project.record.get('input_authority',{'kind':'mutable'}),
+        'tool_authority':project.record.get('tool_authority',{'kind':'mutable'}),
         'media_verification':'not_performed','media_exact':None,'all_placement_coverage':None,'runtime':'not tested',
-        'exact':True,'members':{owner:{'native_exact':proof['framework_exact'],'vasm_exact':proof['exact'],
-            'sha256':proof['output_sha256'],'bytes':len(values[owner])}},'member_verification_id':proof['receipt_id']}
+        'exact':True,'members':builds,'member_verification_id':member_proof['receipt_id']}
     saved=verification._persist(target_id,result,project_root=project.project_root)
     return {**saved,**_envelope(project),'member_id':member,'frozen_revision':project.revision}
 
@@ -461,7 +476,7 @@ def execute(directory,target_id,body,*,project_root):
     if operation=='verify' and body.get('input_mode')=='member':
         raise ValueError('full-media verification requires authenticated original media, not member inputs')
     if operation=='verify_member':
-        if body.get('input_mode')!='member':raise ValueError('verify_member requires input_mode member')
+        if body.get('input_mode','media') not in {'media','member'}:raise ValueError('invalid component proof input mode')
         return _verify_member(project,values,body,target_id,normal)
     if operation=='verify':
         result=_verify(project,values,paths,target_id)

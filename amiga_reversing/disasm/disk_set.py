@@ -1054,7 +1054,7 @@ class DiskSet:
             raise ValueError('private output must be a fresh directory')
         return output
 
-    def _assemble_members(self, output, values, selected, *, vasm):
+    def _assemble_members(self, output, values, selected, *, vasm, owner_package=None):
         from amiga_reversing.disasm.c_backend import (
             assemble_platform_source_path_with_c_backend,
         )
@@ -1062,11 +1062,16 @@ class DiskSet:
         built, builds = {}, {}
         with tempfile.TemporaryDirectory(prefix="disk-set-source-only-") as tmp:
             stage = Path(tmp)
-            materialize_source_package(self.package, stage)
+            # A current owner may be proved without rendering unrelated owners.
+            # This is the same assembler/oracle/byte comparison as a full build;
+            # the caller must not promote it to a placement or media proof.
+            if owner_package is not None and len(selected) != 1:
+                raise ValueError('one exact assembly owner required for a component package')
+            materialize_source_package(owner_package if owner_package is not None else self.package, stage)
             for name, member in self.members.items():
                 if name not in selected or member["source"] is None:
                     continue
-                source = stage / member["source"]
+                source = stage / (owner_package['manifest']['source'] if owner_package is not None else member["source"])
                 native, _ = assemble_platform_source_path_with_c_backend(
                     self.manifest["platform"] + "-raw",
                     source,

@@ -79,5 +79,23 @@ def test_harness_machine_preflight_reports_missing_and_exact_inputs(tmp_path,mon
     assert ready['status']=='available' and not ready['errors']
     assert ready['inputs']=={name:{'size':len(path.read_bytes()),'sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
         for name,path in [('boot_rom',rom),('executable',executable)]}
+    assert prerequisites(expected=ready['inputs'])['status']=='available'
+    rom.write_bytes(bytes([rom.read_bytes()[0]^1])+rom.read_bytes()[1:])
+    assert prerequisites(expected=ready['inputs'])['status']=='unavailable'
     rom.unlink()
     assert prerequisites()['status']=='unavailable'
+
+
+def test_integrated_preflight_stops_before_inventory_or_native_admission(monkeypatch):
+    from tests.restore_workflow import machine_probe, run
+    missing = {'status':'unavailable','inputs':{},'errors':['reviewed input absent']}
+    monkeypatch.setattr(machine_probe, 'prerequisites', lambda **_: missing)
+    def forbidden():
+        raise AssertionError('expensive qualification began before required input preflight')
+    monkeypatch.setattr(run, 'qualification_inputs', forbidden)
+    monkeypatch.setattr(run, 'inventory', forbidden)
+    result = run.run(implementation='current', run_compatibility=True)
+    assert result['status'] == 'fail' and result['execution'] == 'required_input_preflight_refused'
+    assert result['machine_prerequisites'] == missing
+    assert all(c['execution'] == 'unexecuted_required_input_preflight' for c in result['cases'])
+    assert not any(c['correctness'] == 'pass' for c in result['cases'])

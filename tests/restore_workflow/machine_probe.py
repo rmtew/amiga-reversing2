@@ -12,7 +12,7 @@ from tests.restore_workflow.fixture import ROOT,project_fixture,fresh_server
 ASM=' SECTION code,code\n ORG $20000\nentry:\n moveq #7,d0\n nop\n nop\n nop\n nop\n nop\n nop\n addq.w #1,d0\npark:\n bra.s park\n dcb.b 494,0\n'
 
 
-def prerequisites():
+def prerequisites(*, expected=None):
     """Fail early without admitting fixtures or launching a machine.
 
     Identity is recorded, never substituted: an AROS image is not a Kickstart
@@ -39,6 +39,12 @@ def prerequisites():
             result["inputs"][name] = {"size":len(data), "sha256":hashlib.sha256(data).hexdigest()}
         except (OSError, ValueError) as error:
             result["errors"].append(name + " unreadable: " + type(error).__name__)
+    if expected is not None:
+        if set(expected) != {'boot_rom','executable'}:
+            result['errors'].append('reviewed machine input identity set is incomplete')
+        for name, identity in expected.items():
+            if result['inputs'].get(name) != identity:
+                result['errors'].append(name + ' differs from the reviewed machine input identity')
     if not result["errors"]:
         result["status"] = "available"
     return result

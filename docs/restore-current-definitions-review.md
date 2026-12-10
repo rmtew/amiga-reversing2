@@ -3787,3 +3787,45 @@ This closes this narrow optimization pass; return to workflow qualification.
 The approved next priority is explicit pinned original/tool authority in the
 draft, retaining mutable mode as comparison/fallback and all migration gates.
 No production/default, main/target, private-media, merge or Pandora changes.
+
+### Explicit pinned workflow and component-byte confirmation
+
+Qualification continues from `60e2cdb7`, with native image `9f875721…`
+unchanged. Filtered measurements and exact test/source identities are in
+[`validation/restore-pinned-component-qualification.json`](validation/restore-pinned-component-qualification.json).
+This is focused public-fixture evidence, not a replacement for the frozen
+46/52 integrated result or permission for a private-media pilot.
+
+| Boundary / code | Evidence and disposition | Remaining closure |
+|---|---|---|
+| `restoration_current_disk._set_input_authority`, `_open`; `sealed_native`; `authenticated_media` | **Keep explicit opt-in.** Existing sealed media/tool admission, mmap alias mutation, executed-tool binding/switch, restart, interrupted admission, authority conflicts and held leases pass on this engine. Fixed-touch 0/8/32-owner and unrelated-media rows preserve the same semantic work. | Mutable fallback retains full authentication and its red work gate. No default switch. Seal support is a capability requirement, not a portable-host promise. |
+| Restart / relocated input paths | **Qualified for the same approved bytes.** A fresh process with missing paths refuses; same-size wrong bytes refuse even an explicit authority transition. Supplying relocated exact originals explicitly re-authenticates and restores the same revision. No journal or retained process is needed. | A new engine or changed original is not the same identity: current owner/backend bindings must not be relabelled. Reviewed semantic re-admission of existing definitions under a genuinely new engine/input remains unqualified. |
+| `DiskSet._assemble_members`, `restoration_current_disk._verify_member` | **Reuse the one assembly primitive.** Normal `verify_member` now accepts authenticated media or canonical member files. It renders only the selected canonical owner, assembles native + vasm, compares every byte of that component and checks linked slices. The former current-member reproduction wrapper is removed; frozen probe receipts keep the existing verified-payload contract. | The flat assembler result does not certify a smaller origin/range/relocation closure. Use the whole component, never a source hash as assembled-byte proof. Full input-manifest reconstruction still occurs for this explicit proof; bounded-edit figures do not measure that as a save. |
+| Component proof versus composition | **Separate claims.** Receipts bind project/owner/input revisions, context, tool/media authority and full assembled bounds. A linked view cannot shrink the proof to its two bytes. Omitted tail and origin-sensitive relocation controls fail. A member receipt cannot pass full-media review. One full native/vasm + codec/placement oracle on the changed semantic fixture agrees, including the opaque disk tail. | Automatic affected-owner completeness and chaining unchanged component certificates across revisions are **not yet qualified**. Explicit `verify_member` certifies that owner only. Unknown composition/extent, release and migration still use the independent full gate. |
+| `tests.restore_workflow.run`, `machine_probe.prerequisites` | **Fix early failure.** Full qualification now refuses before inventory/native/fixture work if the actual reviewed executable/ROM identities are absent or differ, retaining red/unexecuted partial diagnostics. The checked identity file contains hashes/sizes, no ROM or paths. Focused non-machine cases remain usable. | Launch with explicit `COPPERLINE_BINARY` and `COPPERLINE_ROM`; executable presence alone did not resolve the local registry. AROS is not credited as Kickstart 1.3. No full run was launched after this repair. |
+
+The mixed field-removal/comment session durably retracts the real `second`
+operand, preserves the note and unrelated owner identities, proves the complete
+six-byte component, and restores the exact pinned revision on inverse. Measured
+foreground/durable/proof times were 155/507/226 ms; its independent full oracle
+was 405 ms. These are tiny public-fixture timings, not Main-scale claims.
+Across the existing scale fixture, cold reopen was 181–319 ms, browse 91–125 ms,
+foreground semantic dispatch 103–147 ms, durable completion 414–508 ms and
+whole-project export 334–2,507 ms. The durable result is not a 250 ms save claim.
+Every row decoded two instructions, visited four dependency nodes, materialized
+six definitions, copied 3,367 definition bytes and reopened one semantic owner.
+The exclusive save held 52–78 ms; its 196,051 object-hash bytes and 3,405 manifest
+serialization bytes were fixed, not zero. Media/tool bulk reads under that lock
+were zero; cold tool admission/authentication was measured separately.
+
+Iteration accounting stays separate: no native compilation, runtime replay or
+integrated rerun. The fixed-touch test took 46.48 s and authority safety controls
+25.16 s. Small focused iterations repaired a fixture return shape, its temporary
+native-library root and the batch action envelope before their intended negative
+assertions ran; none is credited as a product fix. One stale member test now
+queries the explicit owner inventory rather than assuming it in a save result.
+The short transport reconnect retained completed/running gates without replay.
+Earlier focused authority fixtures also performed their established full proofs;
+these were not routine saves or an extra integrated qualification. No complete
+coverage, arbitrary call/SCC closure, exact-diff work, engine migration or
+mutable-work gate is closed by these results. Keep those audit rows open.

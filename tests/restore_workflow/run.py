@@ -371,6 +371,7 @@ def qualification_inputs():
     paths.add('tests/test_absolute_storage_names.py')
     paths.add('tests/test_recorded_definition_inputs.py')
     paths.add('tests/test_current_definition_data_scope.py')
+    paths.update({'tests/test_current_media_component_proof.py','docs/contracts/restore-machine-inputs-reviewed.json'})
     paths.add('tests/test_definition_control_reachability.py')
     paths.add('tests/test_restore_workflow_contract.py')
     paths.add('tests/test_restore_live_session_contract.py')
@@ -399,8 +400,26 @@ def qualification_inputs():
 
 
 def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
-    inputs = qualification_inputs()
     started_run = time.perf_counter()
+    from tests.restore_workflow.machine_probe import prerequisites
+    machine = prerequisites(expected=json.loads((ROOT/'docs/contracts/restore-machine-inputs-reviewed.json').read_text()))
+    if not case_ids and machine['status'] != 'available':
+        # A full qualification requires its actual reviewed machine inputs.
+        # Leave every case unexecuted/red and retain usable partial diagnostics;
+        # do not pay for inventory, native admission or fixtures first.
+        contract = json.loads(CONTRACT.read_text())
+        return {'schema':'restore-workflow-preflight-failure-v1','status':'fail',
+            'execution':'required_input_preflight_refused','implementation':implementation,
+            'contract_sha256':hashlib.sha256(CONTRACT.read_bytes()).hexdigest(),
+            'machine_prerequisites':machine,'release_qualified':False,
+            'cases':[{'id':c['id'],'correctness':'fail','latency':'unmeasured',
+                'execution':'unexecuted_required_input_preflight'} for c in contract['required_cases']],
+            'measurements':{'total_run_seconds':time.perf_counter()-started_run},
+            'qualification_inputs':{'head':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+                'tracked_diff_sha256':None,'files':{}},
+            'inventory':{'status':'not_run'},'replacement_checklist':{'entries':[]},
+            'compatibility':{'status':'not_run','reason':'required machine input preflight failed'}}
+    inputs = qualification_inputs()
     started_inventory = time.perf_counter()
     observed_inventory = inventory()
     inventory_seconds = time.perf_counter()-started_inventory
@@ -419,8 +438,7 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
     result['native_backend_sha256'] = c_backend.native_backend_identity(ROOT)['sha256']
     result['harness_sha256'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                                 for p in Path(__file__).parent.glob('*.py')}
-    from tests.restore_workflow.machine_probe import prerequisites
-    result['machine_prerequisites'] = prerequisites()
+    result['machine_prerequisites'] = machine
     result['worktree_diff_sha256'] = hashlib.sha256(subprocess.check_output(['git', 'diff', 'HEAD', '--binary'], cwd=ROOT)).hexdigest()
     with real_server() as origin:
         for case in contract['required_cases']:
