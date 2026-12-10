@@ -428,3 +428,23 @@ def test_caller_proof_cannot_borrow_an_unrelated_green_case():
     assert migration_preview(result,contract)['unproved_callers']==[]
     result['cases'][0]['requests'][0]['phase']='migration_legacy'
     assert migration_preview(result,contract)['unproved_callers']==['audit']
+
+
+def test_history_and_regeneration_need_both_actual_legacy_and_current_consumers():
+    from tests.restore_workflow.run import RETAINED
+    from tests.restore_workflow.coverage import verdict
+    spec=json.loads(RETAINED.read_text())
+    for operation,legacy,current in (
+        ('history','legacy_raw_history_caller','readonly_legacy_audit'),
+        ('regenerate','legacy_file_regenerate_caller','actual_source_asset_consumption')):
+        group=next(g for g in spec['groups'] if g['id']=='operations:'+operation)
+        assert group['case']=='legacy_publication_consumers'
+        assert legacy in group['assertions'] and current in group['assertions']
+        evidence={name:True for name in group['assertions']}
+        result={'implementation':'current','cases':[{'id':group['case'],'correctness':'pass',
+            'evidence':evidence,'requests':[{'operation':operation,'exit_code':0,'phase':'case'}]}]}
+        assert verdict(result,{'groups':[group]})['status']=='pass'
+        for missing in (legacy,current):
+            evidence[missing]=False
+            assert verdict(result,{'groups':[group]})['status']=='fail'
+            evidence[missing]=True
