@@ -17,6 +17,7 @@ class ResourceControl:
         self.stack = None
         self.artifact = None
         self.publication = None
+        self.native_cold = None
         self.pressure = None
         self.pressure_trim = None
 
@@ -108,6 +109,20 @@ class ResourceControl:
 
     def call(self, body):
         method = body["method"]
+        if method == 'native_cold_arm':
+            from tests.restore_workflow.native_images import ColdLoads
+            if self.native_cold is not None:raise ValueError('native cold witness already armed')
+            self.native_cold=ColdLoads()
+            return {'armed':True}
+        if method == 'native_cold_wait':return self.native_cold.wait()
+        if method == 'native_cold_release':
+            self.native_cold.release.set();return {'released':True}
+        if method == 'native_cold_finish':
+            result=self.native_cold.finish();self.native_cold=None
+            return result
+        if method == 'native_images':
+            from tests.restore_workflow.native_images import snapshot
+            return snapshot()
         if method == "pressure_arm":
             return self.arm_pressure()
         if method == "pressure_stop":
@@ -194,6 +209,8 @@ class ResourceControl:
         return hashlib.sha256(text.encode()).hexdigest()
 
     def close(self):
+        if self.native_cold is not None:
+            self.native_cold.finish();self.native_cold=None
         self.stop_pressure()
         if self.publication is not None:
             self.publication.close()
