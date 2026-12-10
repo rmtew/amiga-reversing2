@@ -3878,3 +3878,29 @@ separate. No private-media pilot or cutover is qualified. No native compilation
 or integrated rerun was needed; focused fixture repairs (read-only object staging,
 cross-filesystem rename, data-owner browse) are recorded separately from product
 checks in the compact receipt.
+
+
+### Cross-owner semantic qualification (from `4ea3f95c`)
+
+| Finding / disposition | Normal-route evidence / exit |
+|---|---|
+| **Semantic completeness: unsupported, still RED.** Each canonical owner has its own section-0 source definitions, routine summaries and dependency rows. `restoration_current_disk._selected` opens only that owner; `ProjectOwnerStore._publish_component_head` replaces only that owner index entry. `FunctionSummaryMetadata` identifies `hunk`/`entry_offset`/optional execution context, not another canonical owner. A `load` relation is a byte-placement observation contract, not a callable import. Broad owner reconciliation does not supply missing foreign semantics. | `test_external_canonical_call_cannot_claim_semantic_completeness`: actual Main `JSR $3000.l` reaches the non-overlapping overlay's load address. Main's following `2(a0)` remains numeric both before and after one real overlay A0-preservation contract edit, on fresh reopen. This is a conservative unknown, **not a supported cross-owner dependency or successful propagation**. Exact byte proofs may reuse Main, but cannot certify cross-owner analysis. |
+| **Foreign summary request silently rebound locally: FIXED.** `_target_function_summary_payload` discarded unknown owner/revision parameters. A request asking for a foreign summary could instead commit an entry-0 summary in the selected local owner. The shared converter now rejects unsupported parameters, retaining the existing metadata-ID compatibility field for re-analysis. No import or second reducer was added. | Frozen red `57b50022`, `test_external_summary_target_cannot_be_silently_rebound`; previously no refusal, now the normal atomic comment-plus-summary batch refuses with no HEAD/comment change, including fresh reopen. This closes a refusal defect, not the semantic-completeness gate. |
+| **Exact assembly versus analysis: explicit scope.** Full-media, component and composed-component receipts now state `analysis_scope=canonical_owner_local` and `cross_owner_semantic_completeness=not_verified`; composition checks that scope rather than upgrading it. | Supported callee-local save/readback/exact inverse, stale/omitted callee certificates, one frozen independent full-media oracle, and actual event-gated foreground caller-note composition / overlapping callee conflict. The bounded local 0/8/32 matrix is retained separately. |
+
+**Smallest next semantic cut:** introduce an explicitly authenticated foreign
+callable import in the existing definition/dependency model: caller source site,
+canonical callee owner/entry and exact summary identity, including absent/unknown
+inputs and the relevant placement/context. The solver's external-call lookup must
+consume that owner-qualified contract; its negative lookup must be invalidated
+when the import or callee summary changes. The shared project publisher must
+then replace the affected caller outputs and callee definition together, or
+refuse before either is current. Existing owner-local broad fallback cannot
+establish that contract. Matching runtime addresses, copied types, `load` links,
+or a fabricated local entry offset are insufficient. Until that boundary is
+implemented and qualified, unsupported imports refuse and callers stay unknown.
+No general cross-owner solver or new authoring API was introduced in this slice.
+
+Compact red/green pins and process accounting:
+`validation/restore-cross-owner-semantic-qualification.json`. No engine rebuild,
+integrated rerun, private input, authority/default, target or Pandora change.

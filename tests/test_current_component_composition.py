@@ -554,3 +554,63 @@ def test_external_canonical_call_cannot_claim_semantic_completeness(tmp_path,rec
         assert full['cross_owner_semantic_completeness']=='not_verified'
         c.call('rollback',member_id='overlay',expected_revision=changed['revision'],action_id=changed['action']['action_id'])
         assert c.call('state')['revision']==head
+
+
+@pytest.mark.parametrize('rival',['caller_note','callee_summary'])
+def test_external_callee_edit_overlap_and_real_conflict(tmp_path,rival,record_property):
+    from threading import Event
+    from amiga_reversing.tools import definition_checkpoint as dc
+    with external_call_project(tmp_path) as f,real_server() as origin:
+        c=Session(origin,f)
+        initial=c.call('state',migrate_current_definitions=True,media_paths=f['media_paths'])
+        row=c.call('inspect',member_id='overlay',source_offset=0)
+        evidence={'reason':'Callee-local effect with a real external caller; no global import inferred.',
+                  'evidence_refs':[row['locator']['row_key']]}
+        entered,release=Event(),Event();calls=[];native=dc.reconcile_artifact
+        def gated(*args,**kwargs):
+            calls.append(1)
+            if len(calls)==1:
+                entered.set();assert release.wait(20),'foreground did not progress during callee analysis'
+            return native(*args,**kwargs)
+        with patch.object(dc,'reconcile_artifact',gated):
+            pending=c.call('interpret',member_id='overlay',expected_revision=initial['revision'],
+                command_id='target.function_summary.add',context=row['target_context'],
+                parameters=preserving_a0_contract(),evidence=evidence)
+            assert pending.get('pending') and entered.wait(20)
+            started=time.perf_counter()
+            try:
+                call=c.call('inspect',member_id='main',source_offset=6)
+                assert '2(a0)' in call['instructions']['items'][0]['text'].lower()
+                if rival=='caller_note':
+                    changed=c.call('interpret',member_id='main',expected_revision=call['revision'],
+                        command_id='comment.edit',context=call['commands']['context'],
+                        parameters={'text':'External call remains unresolved during callee-local propagation.'},
+                        evidence={'reason':'Independent caller note while callee-local analysis waits.',
+                                  'evidence_refs':[call['locator']['row_key']]})
+                    assert not changed.get('pending')
+                else:
+                    competing={**preserving_a0_contract(),'note':'Competing callee contract.'}
+                    for effect in competing['effects']['registers']['locations']:
+                        if effect['location']['register']=='A0':effect['effect']='clobbered'
+                    changed=c.complete(c.call('interpret',member_id='overlay',expected_revision=call['revision'],
+                        command_id='target.function_summary.add',context=row['target_context'],
+                        parameters=competing,evidence=evidence),member_id='overlay')
+                assert not release.is_set()
+            finally:
+                record_property('foreground_completed_before_release_seconds',time.perf_counter()-started)
+                release.set()
+            if rival=='caller_note':
+                saved=c.complete(pending,member_id='overlay')
+                assert saved['job']['discarded_work']==saved['job']['retried_work']==0
+                expected=preserving_a0_contract()['effects']
+            else:
+                with pytest.raises(OperationRefusal) as refusal:c.complete(pending,member_id='overlay')
+                assert refusal.value.payload['outcome']=='conflict'
+                expected=competing['effects']
+        with fresh_server() as (other,work):
+            fresh=Session(other,f)
+            assert fresh.call('query',member_id='overlay',kind='definitions',path='policy/function_summaries')['items'][0]['effects']==expected
+            if rival=='caller_note':
+                assert fresh.call('inspect',member_id='main',source_offset=6)['comment']=='External call remains unresolved during callee-local propagation.'
+            assert '2(a0)' in fresh.call('inspect',member_id='main',source_offset=6)['instructions']['items'][0]['text'].lower()
+        assert not any(work.values())

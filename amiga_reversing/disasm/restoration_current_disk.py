@@ -325,7 +325,8 @@ def _verify(project,values,paths,target_id,*,output=None,source_directory=None):
         proof=rebuild(output)
     return verification._persist(target_id,{'target_id':target_id,
         'subject_revision':project.revision,'current_owner_revisions':dict(project.manifest['owners']),
-        'source_package_sha256':package['sha256'],**({'source_publication':publication} if publication is not None else {}),'input_authority':project.record.get('input_authority',{'kind':'mutable'}),'tool_authority':project.record.get('tool_authority',{'kind':'mutable'}),**proof,'kind':'current_definition_disk_build','exact':True},project_root=project.project_root)
+        'source_package_sha256':package['sha256'],**({'source_publication':publication} if publication is not None else {}),'input_authority':project.record.get('input_authority',{'kind':'mutable'}),'tool_authority':project.record.get('tool_authority',{'kind':'mutable'}),**proof,'kind':'current_definition_disk_build','exact':True,
+        'analysis_scope':'canonical_owner_local','cross_owner_semantic_completeness':'not_verified'},project_root=project.project_root)
 
 
 def _source_producer():
@@ -387,6 +388,7 @@ def _verify_member(project,values,body,target_id,normal,*,assembly=None):
         'verification_scope':'whole_component','runtime':'not tested'})
     result={'target_id':target_id,'subject_revision':project.revision,'canonical_owner':owner,
         'owner_revision':current.revision,'kind':'current_definition_disk_member_build',
+        'analysis_scope':'canonical_owner_local','cross_owner_semantic_completeness':'not_verified',
         'source_package_sha256':package['sha256'],'verification_scope':'member','input_mode':body.get('input_mode','media'),
         'assembled_source_bounds':[0,assembly.members[owner]['size']],
         'owner_context':assembly.members[owner]['context'],'input_revision':assembly.input_revision,
@@ -407,6 +409,8 @@ def _component_evidence(project,assembly,target_id,owner,revision,receipt_id):
     assembly.select(owner)
     member=assembly.members[owner]
     if (evidence.get('kind')!='current_definition_disk_member_build' or evidence.get('exact') is not True
+            or evidence.get('analysis_scope')!='canonical_owner_local'
+            or evidence.get('cross_owner_semantic_completeness')!='not_verified'
             or evidence.get('canonical_owner')!=owner or evidence.get('owner_revision')!=revision
             or evidence.get('input_revision')!=assembly.input_revision
             or evidence.get('owner_context')!=member['context']
@@ -508,6 +512,8 @@ def _verify_components(project,values,body,target_id,normal):
             base=verification.load_receipt(target_id,base_id,project_root=project.project_root)
             if (base.get('kind')!='current_definition_component_set' or base.get('schema')!='restore-component-set-v2'
                     or base.get('exact') is not True or base.get('complete_components') is not True
+                    or base.get('analysis_scope')!='canonical_owner_local'
+                    or base.get('cross_owner_semantic_completeness')!='not_verified'
                     or base.get('input_identity')!=project.record['inputs']
                     or base.get('assembly_tools')!=assembly.tools
                     or base.get('input_authority')!=project.record.get('input_authority',{'kind':'mutable'})
@@ -562,6 +568,7 @@ def _verify_components(project,values,body,target_id,normal):
             'input_authority':project.record.get('input_authority',{'kind':'mutable'}),
             'tool_authority':project.record.get('tool_authority',{'kind':'mutable'}),
             'verification_scope':'canonical_components','exact':True,'complete_components':True,
+            'analysis_scope':'canonical_owner_local','cross_owner_semantic_completeness':'not_verified',
             'media_verification':'not_performed','media_exact':None,'all_placement_coverage':None,'runtime':'not tested',
             'verified_owner_index':project.record['owners'],'covered_owner_count':covered,'covered_file_count':file_count,
             'component_receipts':receipts.descriptor,'changed_component_receipts':changed,

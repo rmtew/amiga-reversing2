@@ -6754,6 +6754,12 @@ def _target_code_register_seed_payload(params: Mapping[str, object]) -> dict[str
 
 
 def _target_function_summary_payload(params: Mapping[str, object]) -> dict[str, object]:
+    # The same converter admits normal edits and current-definition re-analysis.
+    # Retained metadata can carry its derived ID; foreign owner/revision fields
+    # are not an import contract and must never disappear into a local summary.
+    allowed = set(_target_function_summary_action()["parameter_schema"]["properties"]) | {"function_summary_id"}
+    if set(params) - allowed:
+        raise ValueError("unsupported function summary parameters; cross-owner imports require an explicit supported contract")
     hunk = _optional_int(params.get("hunk"))
     callable_kind = params.get("callable_kind")
     entry_offset = _optional_int(params.get("entry_offset"))
