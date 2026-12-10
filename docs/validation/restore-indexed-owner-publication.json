@@ -193,7 +193,7 @@
     "tests/restore_workflow/persistent_session.py": "644671cda3dc2f4813cb16d130037d7aa96d920173d1ded2cd59c07e1b008631",
     "tests/restore_workflow/scope.py": "7fff0c81ab878eb3205af59be3f5ba67cbb2c7ba4911a2d33f2e7eb671b7f1ac",
     "tests/restore_workflow/working_session.py": "fdcde367cbe8df15f8c85c31f10632d876cb09bf67cd375d5ee1e7ff3d44135b",
-    "tests/test_definition_group_index.py": "2f3146bd3746feba58a9741958e5009ef46839363c727ed65b3f20ee28ed9c94",
+    "tests/test_definition_group_index.py": "b35f19b0c5d25e7d7444e023c1cee0a3114034c703ae4dfb3d0b798cb94958b9",
     "tests/test_restore_shared_comment_writer.py": "ff9949d098e5a0b1b4984b09b81e6c09808388a959d4ed6b93a4604dd770fb4b"
   },
   "frozen_build": {
@@ -299,6 +299,7 @@
     "failure": "Test fixture attempted to rewrite an already identical read-only old manifest while expanding migration to all canonical owners. Stopped before migration assertion; not an implementation pass.",
     "full_acceptance": "Not run; remains red. This is selected subsystem qualification, not real-project migration.",
     "passed": 137,
+    "post_qualification_test_only_cleanup": "Removed two unused imports; executable test bodies and production candidate unchanged.",
     "production_pin": "1ba6829d",
     "seconds": 197.23,
     "warnings": 8

@@ -1,8 +1,6 @@
 """Indexed owner metadata: normal publication and explicit old-input limits."""
 
 import copy
-import json
-from pathlib import Path
 
 import pytest
 
