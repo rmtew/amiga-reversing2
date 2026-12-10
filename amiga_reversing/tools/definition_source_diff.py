@@ -11,21 +11,34 @@ import json
 from amiga_reversing.tools import definition_checkpoint as dc
 
 
+def _changed_keys(before, after):
+    if hasattr(before, 'changed_keys'):
+        return before.changed_keys(after)
+    if hasattr(after, 'changed_keys'):
+        return after.changed_keys(before)
+    return sorted(key for key in before.keys() | after.keys()
+                  if before.get(key) != after.get(key) or
+                  (key in before) != (key in after))
+
+
 def _changed_rows(before, after, name):
     groups = [owner.manifest['groups'].get(name) for owner in (before, after)]
     if groups[0] == groups[1]:
         return [], []
+    chunk_keys = _changed_keys(*(group.get('chunks', {}) if group else {} for group in groups))
     result = []
     for side, owner in enumerate((before, after)):
-        group, other = groups[side], groups[1-side]
+        group = groups[side]
         if group is None:
             result.append([])
         elif group['kind'] == 'value':
             result.append(owner._chunk(name, group['object']))
         else:
             rows = []
-            for key, descriptor in group['chunks'].items():
-                if other and other.get('chunks', {}).get(key) == descriptor:
+            chunks = group['chunks']
+            for key in chunk_keys:
+                descriptor = chunks.get(key)
+                if descriptor is None:
                     continue
                 values = owner._chunk(name, descriptor)
                 rows.extend([row for _, row in values] if group['kind'] == 'paged-list' else values)
@@ -152,6 +165,5 @@ def compare(before, after, *, base_revision=None, revision=None):
                 'before':_routine_detail(before,start),'after':_routine_detail(after,start)} for start in sorted(routines)],
             'comments': comments, 'source_decisions': changed_units, 'unassigned': unassigned,
             'source_expression_decisions':expression_decisions,'global_definitions':globals_changed,
-            'changed_components': sorted(name for name in before.manifest['groups'].keys() | after.manifest['groups'].keys()
-                                         if before.manifest['groups'].get(name) != after.manifest['groups'].get(name)),
+            'changed_components': _changed_keys(before.manifest['groups'], after.manifest['groups']),
             'semantic_analysis_runs': 0, 'full_render_runs': 0}

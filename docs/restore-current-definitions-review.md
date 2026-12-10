@@ -2763,3 +2763,80 @@ pass on engine `afbe0e92`. This engine change requires real re-admission; no
 private saved state was relabelled. The last unsupported-state clean oracle
 passes **3/3, 19.43 s**. Optional negative diagnostic completeness stays
 unclaimed; positive changed-cone observations are mandatory and exact.
+
+#### Call/storage edit frontier and paired immutable row deltas
+
+The next audit separates *control extent* from the missing semantic frontier.
+The normal caller test now varies unrelated code and declared storage separately,
+with one fixed caller/callee/cell edit. Extra branch routines read one shared
+unrelated WORD; storage-only rows add no code roots/readers. Its clean oracle
+still checks complete accepted source, exact inverse and nonempty observed
+address dependencies. A second normal session replaces identity with clobber,
+removes the contract, then removes the named storage declaration, comparing each
+saved state after reopen with clean analysis. Removing an authored summary need
+not erase a result independently inferred from the actual direct callee; the
+oracle, not a guessed absence assertion, decides this.
+
+| Existing boundary (code path) | Finding / disposition |
+| --- | --- |
+| `restoration_current_semantics._save` → `definition_type_scopes._save` | Only closed scalar type/nominal edits use the scoped writer. Call/storage commands explicitly fall back, then `current.document()` materializes the owner and `definition_checkpoint.reconcile_artifact` constructs the accepted CFG. **Still open; no local-save speed claim.** |
+| `m68k_analysis_render_lookup_solve_source_region` | Call dependencies record target and configured contract identity; control admission validates input/effect contracts. This is not a transitive call-effect or cell/alias dependency graph. Unknown memory/escape components remain unknown. Preserve control-only ownership. |
+| `typed_flow_process_node` / `M68kRoutineDependency` | `MEMORY_ACCESS` records operand site/width, explicitly **not a complete cell/alias read set**. Observed address inputs and type hits/misses do not establish the set of shared-memory writers, absent cell lookups or unknown escapes. Do not use the seven-node extent proof to authorize retraction across these domains. |
+| `typed_region_recompute` | First scans all retained graph nodes for source reads/misses and seeds, expands connected predecessor/successor/call/loop dependencies, then refuses unclosed calls, writes and shared storage/summary/source domains. Retained packets require the wider prepared CFG; they do not provide a portable cold scoped-save boundary. Keep this diagnostic/fallback instead of bypassing its guards. |
+| `m68k_render_routine_source_definitions` | The source projection refuses calls and unowned memory, and requires complete field ownership. Simply enabling calls would miss withdrawal/ownership of dependent expressions, declarations, source selections and exported results. |
+| `definition_call_boundaries.Boundaries` | Review oracle transport binds whole semantic policy/facts/source subject; it is not the ordinary revision store nor a scoped publication read set. `require_closed` refuses unknown effects. Do not introduce it as a second writer or make whole admission a per-edit prerequisite. |
+
+The smallest safe *semantic* cut is an extension of the existing converged
+transfer/recorder and source planner: per-routine input and exported-result
+identities, exact call-summary reads including absence, physical shared-cell
+reads/writes and alias/unknown-domain dependencies, plus ownership of all emitted
+source decisions. Index those positive and negative dependencies in the current
+revision store. On replacement/removal, withdraw the old owned decisions,
+re-solve affected routines from complete inputs, and propagate only changed
+exports; preserve unknown domains or take the wider async path when closure
+cannot be demonstrated. This is a core dependency-contract change, not safe
+reuse of the present control record. No new semantic lane was added here.
+
+Separately, `OwnerIndex.changed_keys` now compares authenticated immutable tries
+and skips equal subtrees. Virtual branches align compressed runs across split/
+merge; additions and removals enumerate only actual differing subtrees. The
+same operation serves owner-group and chunk metadata in `source_diff`; it does
+not cache outputs or change saved authority/encoding. Historical index formats
+remain explicit full-iteration migration readers. Tests reject mapping-wide
+iteration for a changed source row and preserve changed-path corruption refusal.
+Unchanged subtrees are not consumed, so this is not full snapshot verification.
+Routine attribution still enumerates boundary descriptors and changed group
+metadata can still contain whole `order` vectors: **total diff work remains an
+open gate**, separately from the eliminated chunk/key scans. No interval index,
+new authority, native engine or emitter was introduced.
+
+[Frontier/index receipt](validation/restore-caller-frontier-index.json) pins the
+source hashes, unchanged native engine, commands and repair costs. Independent
+axes on the revised fixture give:
+
+| Extra code routines / storage WORDs | Materialized rows | Accepted CFG instructions | Replanned selections |
+| --- | ---: | ---: | ---: |
+| 0 / 0 | 82 | 13 | 17 |
+| 32 / 0 | 818 | 141 | 145 |
+| 0 / 32 | 146 | 13 | 49 |
+
+These remain actual whole-owner saves, not scoped successes. Final diff metadata
+authentication is **217,786 / 297,888 / 217,792 bytes**, with **28,712,688 mutable
+native-tool authentication bytes** per normal query. The paired-index witness
+opens **20 nodes at both 0 and 128 unrelated keys**, with no unrelated leaf opened;
+it rejects a map-wide scan in the source-row route. That is a structural subset
+win, not a total request timing claim: final diff samples are **284 / 188 / 183
+ms**, keeping the first 250 ms miss visible. The earlier coherent run's samples
+are retained separately, not used as a matched speed benchmark.
+
+Qualification: **48/48, 158.46 s**, existing caller/index/mixed/live-session
+families, then **7/7, 26.38 s** for the final duplicate-delta removal and measured
+index/source-row controls. No full v26 loop or native compile; the unchanged
+engine's existing proof remains separate. Test-first index red: **3 failures,
+1.60 s** (operation absent); focused green **3/2.04 s**, then integration
+**4/2.58 s**. Fixture/observer repair cost **33.49 + 8.46 s** is explicitly not
+implementation progress: reducer-generated assertion identity and invalid
+assumption about inferred callee preservation. The wider async save, complete
+cell/alias/exported-result boundary, routine interval attribution, mutable
+publication authentication and overall latency gates remain open. No private
+admission, target publication, authority/default switch, merge or cutover.

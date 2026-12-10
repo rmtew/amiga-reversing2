@@ -42,7 +42,7 @@ def identity_summary():
             'memory':{'state':'unknown'},'escapes':{'state':'unknown'}}}
 
 
-def caller_subsystem(unrelated):
+def caller_subsystem(unrelated, unrelated_storage=0):
     """Same caller/slot coordinates, entry-owned A2 and independent branch readers."""
     text=SOURCE.with_name('absolute-slot.s').read_text().replace('$102A.w,a2','$102A.w,a3')
     metadata=json.loads(dc.canonical(nominal_pair_metadata(entry=0)))
@@ -60,22 +60,29 @@ def caller_subsystem(unrelated):
         'seed_origin':'manual_analysis','review_status':'seeded','citation':'Exact absolute load cell; contents are not a pointer identity.'}]
     roots=[]
     for n in range(unrelated+1):
-        text+=f'branch_{n}:\n move.w storage_{n}(pc),d0\n beq.s exit_{n}\n moveq #0,d0\nexit_{n}:\n rts\n'
+        text+=f'branch_{n}:\n move.w storage_0(pc),d0\n beq.s exit_{n}\n moveq #0,d0\nexit_{n}:\n rts\n'
         roots.append({'hunk':0,'addr':46+10*n,'name':f'branch_{n}',
                       'seed_origin':'manual_analysis','review_status':'seeded','citation':'Public independent branch reader.'})
     metadata['seeded_code_entrypoints']=roots
     metadata['seeded_entities']=[{'hunk':0,'addr':46+10*(unrelated+1)+2*n,
         'end':48+10*(unrelated+1)+2*n,'name':f'storage_{n}','subtype':'data','data_unit':'word',
-        'seed_origin':'manual_analysis','review_status':'seeded','citation':'Independent ordinary WORD reader.'} for n in range(unrelated+1)]
-    for n in range(unrelated+1):text+=f'storage_{n}: dc.w {n}\n'
+        'seed_origin':'manual_analysis','review_status':'seeded','citation':'Independent ordinary WORD reader.'} for n in range(1)]
+    for n in range(1):text+=f'storage_{n}: dc.w {n}\n'
+    # Storage-only growth does not introduce more accepted instructions or readers.
+    storage_start=48+10*(unrelated+1)
+    for n in range(unrelated_storage):
+        text+=f'extra_storage_{n}: dc.w {n}\n'
+        metadata['seeded_entities'].append({'hunk':0,'addr':storage_start+2*n,
+            'end':storage_start+2*n+2,'name':f'extra_storage_{n}','subtype':'data','data_unit':'word',
+            'seed_origin':'manual_analysis','review_status':'seeded','citation':'Independent declared WORD; no inferred reader.'})
     from amiga_reversing.disasm.target_metadata import TargetMetadata
     TargetMetadata.from_dict(metadata)  # Cheap fixture contract before native admission.
     return text,metadata
 
 
-@pytest.mark.parametrize('unrelated',[0,32])
-def test_admitted_caller_storage_fixed_touch(unrelated,tmp_path,record_property):
-    text,metadata=caller_subsystem(unrelated);path=tmp_path/'caller.s';path.write_text(text)
+@pytest.mark.parametrize('unrelated,unrelated_storage',[(0,0),(32,0),(0,32)])
+def test_admitted_caller_storage_fixed_touch(unrelated,unrelated_storage,tmp_path,record_property):
+    text,metadata=caller_subsystem(unrelated,unrelated_storage);path=tmp_path/'caller.s';path.write_text(text)
     with project_fixture(source_path=path,metadata_fields=metadata) as fixture,real_server() as origin:
         client=MemberSession(origin,fixture)
         client.call('state',migrate_current_definitions=True)
@@ -123,7 +130,7 @@ def test_admitted_caller_storage_fixed_touch(unrelated,tmp_path,record_property)
             set_phase('subsystem_diff');start=time.perf_counter()
             diff=client.call('query',kind='source_diff',base_revision=foreground['revision'],revision=changed['revision'])
             diff_seconds=time.perf_counter()-start
-        record_property('subsystem',{'unrelated':unrelated,'save_seconds':save_seconds,
+        record_property('subsystem',{'unrelated':unrelated,'unrelated_storage':unrelated_storage,'save_seconds':save_seconds,
             'foreground_overlap_seconds':released-foreground_start,'diff_seconds':diff_seconds,
             'propagation_work':propagation,'diff_work':diff_work,'reconciliation':changed['job']['reconciliation'],
             'affected_routines':diff['affected_routines'],'unassigned':diff['unassigned']})
@@ -159,7 +166,7 @@ def test_admitted_caller_storage_fixed_touch(unrelated,tmp_path,record_property)
         assert extent['packed_instruction_definitions']==7 and extent['python_source_copy_bytes']==len(fixture['raw'])
         assert extent['reused']==unrelated+1
         assert source(client).replace('\r\n','\n').endswith(expected.replace('\r\n','\n'))
-        if unrelated==0:
+        if unrelated==unrelated_storage==0:
             verify_started=time.perf_counter();proof=client.call('verify',expected_revision=changed['revision'])
             assert proof['exact'] is True and proof['subject_revision']==changed['revision']
             record_property('independent_frozen_verify_seconds',time.perf_counter()-verify_started)
@@ -169,6 +176,49 @@ def test_admitted_caller_storage_fixed_touch(unrelated,tmp_path,record_property)
             assert 'Independent conditional reader.' in str(reopened.call('inspect',source_offset=50))
             undo(reopened,changed['actions'][0]);assert reopened.ready()['revision']==foreground['revision']
             undo(reopened,foreground['action']);assert reopened.ready()['revision']==base and source(reopened)==before
+
+
+def test_caller_summary_replacement_retraction_and_storage_are_clean(tmp_path,record_property):
+    """Changed and absent contracts are different dependencies, never empty effects."""
+    text,metadata=caller_subsystem(0,8);path=tmp_path/'caller.s';path.write_text(text)
+    with project_fixture(source_path=path,metadata_fields=metadata) as fixture,real_server() as origin:
+        client=MemberSession(origin,fixture);base=client.call('state',migrate_current_definitions=True)['revision']
+        original=source(client);actions=[];samples=[]
+        for mode in ('identity','clobber','absent'):
+            row=client.call('inspect',source_offset=18)
+            summaries=normal_current(fixture).value('policy/function_summaries')
+            assert len(summaries)==1
+            entries=[{'command_id':'target.function_summary.remove','parameters':{'function_summary_id':summaries[0]['function_summary_id']}}]
+            if mode!='absent':
+                summary=identity_summary();summary.update(function_summary_id='callee_effect',note='Explicit lifecycle contract.')
+                if mode=='clobber':
+                    summary['results']=[]
+                    for effect in summary['effects']['registers']['locations']:
+                        if effect['location']['register']=='A2':effect['effect']='clobbered'
+                entries.append({'command_id':'target.function_summary.add','parameters':summary})
+            proof={'reason':'Explicit contract replacement or withdrawal; no shared-slot pointee inference.',
+                   'evidence_refs':[row['locator']['row_key']]}
+            for entry in entries:entry.update(context=row.get('target_context',{'kind':'target'}),evidence=proof)
+            start=time.perf_counter()
+            result=client.complete(client.call('interpret_batch',expected_revision=client.ready()['revision'],entries=entries))
+            samples.append({'mode':mode,'save_seconds':time.perf_counter()-start,'reconciliation':result['job']['reconciliation']})
+            actions.append(result['actions'][0])
+            if mode!='absent':
+                assert ('Pair_second(a2)' in str(client.call('inspect',source_offset=18)))==(mode=='identity')
+            else:
+                # The full engine may infer a direct callee's preservation.
+                # Absence of an authored contract is not an empty call effect.
+                assert normal_current(fixture).value('source_routine_boundaries/00000000')['closed'] is False
+            assert 'active_record.w,a3' in source(client).lower()
+            clean_reopen_agreement(client)
+        # A storage declaration name is not a value flowing through the cell.
+        result=mutate(client,'target.absolute_storage_slot.remove',{'address':0x102A})
+        actions.append(result['action'])
+        assert 'active_record.w,a3' not in source(client).lower()
+        clean_reopen_agreement(client)
+        for action in reversed(actions):undo(client,action)
+        assert client.ready()['revision']==base and source(client)==original
+        record_property('summary_lifecycle',samples)
 
 
 @pytest.mark.parametrize('change',['unknown_call','interior_entry','interior_contract'])

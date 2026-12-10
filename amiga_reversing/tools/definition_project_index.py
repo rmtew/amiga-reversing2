@@ -249,6 +249,67 @@ class OwnerIndex(Mapping):
         if empty:
             _node(self.root, EMPTY)
 
+    def changed_keys(self, other):
+        """Compare immutable tries, opening only differing subtrees.
+
+        Runs are traversed as virtual branches so insertion/removal that splits
+        or joins a run does not force enumeration of its unchanged siblings.
+        Historical encodings remain explicit full-iteration migration inputs.
+        This is a delta, not a full snapshot corruption audit.
+        """
+        if not isinstance(other, OwnerIndex):
+            raise TypeError("index delta requires an immutable index")
+        if self.legacy is not None or other.legacy is not None:
+            return sorted(key for key in self.keys() | other.keys()
+                          if self.get(key) != other.get(key) or
+                          (key in self) != (key in other))
+        # State: content identity, pending virtual run, prior node, root size.
+        def initial(index):
+            return (index.descriptor['sha256'], b'', None, index.descriptor['size'])
+
+        def expand(index, state, prefix):
+            if state is None:
+                return None, {}
+            identity, pending, previous, size = state
+            if pending:
+                return None, {pending[0]: (identity, pending[1:], 'run', None)}
+            row = _node(index.root, identity, size=size)
+            if row[0] == 'empty':
+                return None, {}
+            if row[0] == 'leaf':
+                if _route(row[1]) != prefix:
+                    raise ValueError("key-page leaf has wrong ownership")
+                return (row[1], row[2]), {}
+            if row[0] == 'run':
+                if (previous == 'run' or len(prefix) < DIRECTORY_DEPTH or
+                        len(prefix) + len(row[1]) > MAX_DEPTH):
+                    raise ValueError("noncanonical definition index run")
+                return None, {row[1][0]: (row[2], row[1][1:], 'run', None)}
+            _validate_page_depth(row, len(prefix))
+            if len(prefix) >= MAX_DEPTH:
+                raise ValueError("definition index key exceeds inventory bound")
+            return None, {digit: (child, b'', 'page', None)
+                for digit in range(16)
+                if (child := row[1][digit*64:(digit+1)*64]) != EMPTY}
+
+        changed = []
+        stack = [(initial(self), initial(other), b'')]
+        while stack:
+            left, right, prefix = stack.pop()
+            if left is not None and right is not None and left[:2] == right[:2]:
+                continue
+            a, aa = expand(self, left, prefix)
+            b, bb = expand(other, right, prefix)
+            if a is not None or b is not None:
+                if aa or bb:
+                    raise ValueError("definition index leaf overlaps a branch")
+                if a != b:
+                    changed.extend({r[0] for r in (a,b) if r is not None})
+            else:
+                for digit in sorted(aa.keys() | bb.keys(), reverse=True):
+                    stack.append((aa.get(digit), bb.get(digit), prefix+bytes((digit,))))
+        return sorted(changed)
+
     def floor(self, key):
         """Greatest admitted key <= key, authenticating only search paths.
 

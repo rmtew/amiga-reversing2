@@ -305,3 +305,56 @@ def test_direct_component_writer_rechecks_consumed_index_without_request_frame(
     finally:
         path.write_bytes(raw)
         path.chmod(0o400)
+
+@pytest.mark.parametrize('count',[0,128])
+def test_immutable_delta_skips_shared_subtrees(tmp_path,count,monkeypatch,record_property):
+    from amiga_reversing.tools import definition_project_index as index_module
+    values={f'unrelated/shared/prefix/{n:08x}':{'n':n} for n in range(count)}
+    values.update({'changed/a':1,'changed/long/prefix/b':2,'gone':3})
+    before=OwnerIndex.create(tmp_path,values)
+    after=before.with_value('changed/a',4).without_value('gone').with_value('new/雪',5)
+    opened=[];read=index_module._node
+    def observed(root,identity,**kw):
+        result=read(root,identity,**kw);opened.append(result);return result
+    with monkeypatch.context() as patch:
+        patch.setattr(index_module,'_node',observed)
+        changed=before.changed_keys(after)
+    assert changed==['changed/a','gone','new/雪']
+    record_property("immutable_delta", {"unrelated_keys":count,"nodes_opened":len(opened)})
+    assert len(opened)<80
+    assert not any(r[0]=='leaf' and r[1].startswith('unrelated/') for r in opened)
+    assert after.changed_keys(before)==changed
+    assert before.changed_keys(before)==[]
+    assert before.changed_keys(OwnerIndex.create(tmp_path,values))==[]
+
+
+def test_immutable_delta_run_split_merge_and_changed_corruption(tmp_path):
+    before=OwnerIndex.create(tmp_path,{'prefix/a':1,'prefix/ab':2,'🌍':3})
+    after=before.with_value('prefix/ac',4).without_value('prefix/a')
+    assert before.changed_keys(after)==['prefix/a','prefix/ac']
+    assert after.changed_keys(before)==['prefix/a','prefix/ac']
+    assert after.changed_keys(after.with_value('prefix/a',1).without_value('prefix/ac'))==['prefix/a','prefix/ac']
+    # A changed path is consumed and must authenticate; equal untouched roots
+    # are not a full snapshot corruption audit.
+    path=tmp_path/'objects'/(after.descriptor['sha256']+'.json')
+    path.chmod(0o600);path.write_bytes(b'{}')
+    with pytest.raises(ValueError,match='identity|changed|size'):
+        before.changed_keys(after)
+
+
+def test_source_row_delta_uses_immutable_index_not_mapping_scan(tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    from amiga_reversing.tools.definition_group_index import MetadataMap
+    from amiga_reversing.tools.definition_source_diff import _changed_rows, _changed_keys
+    chunks=MetadataMap.create(tmp_path,{f'{n:08x}':cc._put(tmp_path,[{'source_offset':n,'value':0}]) for n in range(128)})
+    updated=chunks.changed({'00000003':cc._put(tmp_path,[{'source_offset':3,'value':1}])})
+    def owner(index):
+        groups=MetadataMap.create(tmp_path,{'source_selections':{'kind':'list','path':['source_selections'],'chunks':index}} ,groups=True)
+        return SimpleNamespace(manifest={'groups':groups},_chunk=lambda name,descriptor:cc._read(tmp_path,descriptor))
+    a,b=owner(chunks),owner(updated)
+    def forbidden(*args,**kw):raise AssertionError('delta enumerated an immutable map')
+    with monkeypatch.context() as patch:
+        patch.setattr(MetadataMap,'__iter__',forbidden)
+        old,new=_changed_rows(a,b,'source_selections')
+        assert old==[{'source_offset':3,'value':0}] and new==[{'source_offset':3,'value':1}]
+        assert _changed_keys(a.manifest['groups'],b.manifest['groups'])==['source_selections']

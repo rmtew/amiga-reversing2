@@ -57,6 +57,13 @@ class MetadataMap(Mapping):
     def __iter__(self):
         return iter(self.index)
 
+    def changed_keys(self, other):
+        if isinstance(other, MetadataMap) and self.groups == other.groups:
+            return self.index.changed_keys(other.index)
+        return sorted(key for key in self.keys() | other.keys()
+                      if self.get(key) != other.get(key) or
+                      (key in self) != (key in other))
+
     def floor(self, key):
         if self.groups:
             raise ValueError("address lookup requires chunk metadata")
