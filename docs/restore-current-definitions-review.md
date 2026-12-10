@@ -2137,3 +2137,34 @@ media rebuild or native compile is required for this Python-only boundary. The
 mutable locked-byte, CLI latency, raw-reference ambiguity, copied-range and raw
 comment/shared-writer retirement gates remain open. Pandora wrappers, input
 authority, defaults and targets are unchanged.
+
+
+Clean implementation `10979284` passes **91 focused checks in 74.52 s**:
+9 scope/interruption, 10 actual MCP session cases, 38 contract/observer and 34
+interface/transport/adapter controls. Raw and disk polls take 0.94–3.24 ms here;
+0/8/32 unrelated owners and +64 independent routines/+16 types consume **zero**
+current snapshot, owner-open, object hash/parse, media or native-tool bytes.
+The same observer's current-read positive controls still authenticate. At the
+old pin a raw poll reads 30,124,416 native bytes; disk adds 1,802,240 image bytes.
+No source or tool validity is inferred from a job record.
+
+Matched actual MCP durable samples are 63/92 ms raw, 113/119 ms disk, versus
+CLI 220/222 and 320/207 ms. SDK starts 938/881 ms and first state about 63 ms
+remain separate; protocol/HTTP serialization is included in request wall time.
+These are public-fixture observations, not real-Main bounded-work qualification.
+Across each pair of edits/inverses, tool bytes under lock remain 60,248,832;
+disk media bytes under lock remain 7,208,960 in both transports. The 320 ms CLI
+sample remains a miss. There is no authority or publication guard change.
+
+The corrected observer's focused 8/32-owner run is **1 pass / 1 fail, 15.83 s**.
+Eight owners retain 0 repeat/1 changed DTO reconstruction. Thirty-two reconstruct
+35 on both, the same pre-existing failure reproduced at `d6fc112d`; keep the
+resource gate red. Two old current-semantics assertions also reproduce at that
+pin (obsolete interior-root refusal and a broad-only gate missing the existing
+local solver). Neither is silently repaired or credited in this slice.
+
+Iteration accounting is retained in the receipt: no native compile, private
+media admission, full qualification or extra disk gate. One exploratory combined
+owner/reuse run cost 125.86 s including the 20-export retention fixture; it was
+not repeated. Final qualification uses only necessary focused controls. This
+checkpoint does not close the remaining acceptance or cutover gates.
