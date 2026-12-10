@@ -13717,9 +13717,21 @@ static int definition_record_storage_access(M68kRenderLookup *lookup,size_t sect
       consumer,section,operand,access==M68K_SIM_ACCESS_MEMORY_READ?"read":"write",width,domain,
       footprint.displacement,available?"true":"false",available?value.provenance.offset:0)) goto done;
   for(uint8_t i=0;i<footprint.count;i++) if(json_builder_appendf(&b,"%s[%u,%u]",i?",":"",footprint.lo[i],footprint.hi[i])) goto done;
-  if(json_builder_appendf(&b,"],\"invalidates\":\"%s\",\"complete_for_retraction\":false}",
+  if(json_builder_appendf(&b,"],\"invalidates\":\"%s\",\"complete_for_retraction\":false,\"provenance\":",
       access!=M68K_SIM_ACCESS_MEMORY_WRITE ? "not_a_write" :
       footprint.kind==TYPED_WRITE_UNKNOWN ? "all_potentially_aliased_cells" : "ordinary_footprint_consumer")) goto done;
+  /* Advisory origins are not support sets: joins can retain a type while
+   * erasing equal-rank origins, or choose a ranked origin over another one.
+   * Preserve that loss instead of inventing a unique causal owner. No transfer
+   * history is copied or persisted, and this never enables a narrow writer. */
+  if(!available) {
+    if(json_builder_append(&b,"null}")) goto done;
+  } else if(json_builder_appendf(&b,
+      "{\"origin_kind\":%u,\"origin_section\":%zu,\"origin_offset\":%u,\"merge_conflicted\":%s,"
+      "\"transfer_truncated\":%s,\"transfer_count\":%u,\"single_producer\":null,\"support_complete\":false}}",
+      value.provenance.kind,value.provenance.section_index,value.provenance.offset,
+      value.provenance.merge_conflicted?"true":"false",value.provenance.transfer_truncated?"true":"false",
+      value.provenance.transfer_count)) goto done;
   json=json_builder_build(&b);if(!json) goto done;
   M68kRoutineDependency d={.kind=M68K_ROUTINE_STORAGE_ACCESS,.section=(uint32_t)section,.consumer=consumer,
     .semantic_inputs_json=json};

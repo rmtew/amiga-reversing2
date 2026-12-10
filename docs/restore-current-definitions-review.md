@@ -2918,3 +2918,80 @@ not presented as a semantic fix. No extra native compilation or whole analysis
 round was needed for the withdrawal correction. Existing comments and source
 results remain separate from optional diagnostics; absence means unavailable,
 not a negative memory fact.
+
+#### Shared-output retraction: concrete lost-support counterexample
+
+[Receipt](validation/restore-shared-output-support.json) pins a real native
+fixed-point/source trace on the public caller/storage fixture, separately scaled
+by unrelated code and storage. At the base point the branch stores are **64/72**,
+the explicit memory gate calls at **76** (callee **90**), the cell loads at **80**,
+and its derived `Pair_second` access/operand/selection is **84**. Both branches
+write the same canonical bus cell **[$102A,$102E)**. The native derived access has
+`type_provenance_kind=unknown` and
+`record_projection_input.provenance_conflicted=1`, while its type remains `Pair`
+and its emitted expression remains legitimately symbolic. The receipt links
+this native fact, persisted kind-11 type result, kind-12 cell observation, source
+selection/expression objects and exact immutable revision. Native analysis JSON
+is an oracle/derived report, not additional portable truth.
+
+The concrete loss occurs in `typed_provenance_merge`: equal-rank differing
+origins/transfer chains are cleared and marked conflicted; differing ranks can
+select one hint without retaining the other support. The existing eight-transfer
+limit also truncates hints. These fields were engineered for advisory value
+origins, **not sufficient justification sets**. The ordinary fixed point can
+therefore retain a correct joined type after losing the support needed to
+retract it. Source coordinates or one chosen producer cannot recover that set.
+
+The existing optional cell observation now preserves the actual merge/truncation
+flags, origin coordinate and transfer count, explicitly with
+`single_producer=null` and `support_complete=false`. No transfer history, native
+arena, forensic log, guessed owner, cache or second solver is persisted. Misses
+record null provenance. This is a refusal witness, **not a completed retraction
+contract or a newly enabled fast path**. Only one C translation unit was rebuilt.
+
+The normal-entry counterfactuals are discriminating: removing **either**
+predecessor's type input leaves the other but withdraws the shared must-result;
+re-adding via exact undo restores it. Replacing one input with incompatible
+`Other`, or replacing the gate's explicit no-escape contract with unknown escape,
+withdraws both the derived fact and emitted operand. Clean analysis and the saved
+source/model rows agree after every state, with fresh reopen and exact inverse.
+A guessed single owner or “one producer remains” reference count is unsound here:
+the branch join needs *all* predecessor obligations, unlike independently
+sufficient justifications. The current semantic boundary refuses; edits retain
+whole-owner asynchronous reconciliation.
+
+**Next core decision:** extend the same solver's value/support product at
+transfer/join/call/loop boundaries, retaining predecessor AND obligations and
+independent alternatives where justified, positive/absent queries and canonical
+cell/alias/escape kill epochs. Bind emitted decisions to those stable,
+revision-owned support identities and independently shared output ownership.
+Do not reinterpret the existing ranked hint or output-site index as that model.
+No complete support graph can be reconstructed soundly from the erased packet
+in this counterexample; renderer labeling or a global cache cannot close it.
+
+Measured initial storage observations: **9 rows / 2,680 JSON bytes** at the base,
+**41 / 10,743** with 32 unrelated code routines, **9 / 2,684** with 32 unrelated
+storage WORDs. The provenance-field increment is **1,077 / 501 bytes** at the two
+scaled points; base increment was not separately captured. This measures
+optional current snapshot payload, not allocation counts or bounded-save work.
+Lexical saves do not invoke this native observer; existing scoped composition
+continues withdrawing unrecomputed observations. No mandatory forensic history
+was added to saves.
+
+The formerly red exact-parent compatibility expectation is now replaced by the
+actual shared-writer contract: disjoint old-base comments both survive a reopened
+store; a true same-address conflicting write refuses without changing HEAD or
+losing either comment; selective removals restore the exact original revision.
+All pointer-origin, alias, subject and stale-definition checks remain. This is a
+test correction proved by the real writer, not weakened conflict detection or
+new production behavior.
+
+Test-first intended red **1/4.30 s** (lost provenance omitted); base sequence
+**1/27.88 s**, then both scaled sequences plus all 14 call-boundary compatibility
+controls and scoped observation withdrawal **17/85.72 s** on engine `d10fb6ab`.
+One measured compile/link **16.61 s**; no header/prose rebuild or broad/native
+qualification loop. Observer/authoring repairs **2.83/2.81/4.87 s** (coordinate-less
+expression rows, ordered metadata buckets, actual register assertion IDs) are
+separate from progress. Full-work, latency, complete retraction, native/v26,
+real-media and cutover gates remain unqualified/red. No private admission,
+authority/default, main, target, Pandora or merge changes.

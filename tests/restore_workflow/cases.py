@@ -40,7 +40,7 @@ def source(session):
     return result['source_text']
 
 
-def clean_reopen_agreement(session, *, dependency_kinds=(11,)):
+def clean_reopen_agreement(session, *, dependency_kinds=(11,), observe=None):
     """Independent full-analysis oracle, off the timed authoring path."""
     import contextlib
     import json
@@ -62,6 +62,8 @@ def clean_reopen_agreement(session, *, dependency_kinds=(11,)):
         capture_source_definitions=True)
     with contextlib.closing(artifact):
         text, _ = artifact.inline_source_text_with_profile()
+        if observe is not None:
+            observe(document, clean, artifact)
     check(expected.replace('\r\n', '\n').endswith(text), 'saved source differs from independent clean analysis')
     if current:
         for name in ('source_globals', 'source_selections', 'source_presentation'):

@@ -516,3 +516,93 @@ def test_canonical_storage_and_unknown_alias_dependencies(tmp_path,record_proper
         assert unknown['invalidates']=='all_potentially_aliased_cells'
         clean_reopen_agreement(client,dependency_kinds=(11,12,13))
         record_property('storage_dependencies',{'known':known,'unknown':unknown})
+
+
+@pytest.mark.parametrize('unrelated,unrelated_storage',[(0,0),(32,0),(0,32)])
+def test_shared_storage_output_has_no_guessed_single_producer(unrelated,unrelated_storage,tmp_path,record_property):
+    text,metadata=caller_subsystem(unrelated,unrelated_storage)
+    start=58+10*unrelated+2*unrelated_storage
+    text+='shared_writer:\n tst.w d7\n beq.w alternate_store\n move.l a0,$102A.w\n bra.w joined_store\nalternate_store:\n move.l a1,$102A.w\njoined_store:\n bsr.w memory_gate\n movea.l $102A.w,a2\n move.w 2(a2),d2\n rts\nmemory_gate:\n rts\n'
+    metadata['seeded_code_entrypoints'].append({'hunk':0,'addr':start,'name':'shared_writer',
+        'seed_origin':'manual_analysis','review_status':'seeded','citation':'Public two-predecessor storage witness.'})
+    for register in ('A0','A1'):
+        seed=copy.deepcopy(metadata['entry_register_seeds'][0]);seed.update(entry_offset=start,register=register)
+        metadata['entry_register_seeds'].append(seed)
+    other=copy.deepcopy(metadata['custom_structs'][0]);other['name']='Other';other['fields'][0]['name']='other'
+    metadata['custom_structs'].append(other)
+    def contract(unknown=False):
+        summary=identity_summary();summary.update(entry_offset=start+32,function_summary_id='memory_gate',inputs=[],results=[],note='Explicit public memory/escape boundary.')
+        for effect in summary['effects']['registers']['locations']:effect['effect']='preserved'
+        summary['effects']['memory']={'state':'explicit','effects':[]}
+        summary['effects']['escapes']={'state':'unknown'} if unknown else {'state':'explicit','escapes':[]}
+        return summary
+    metadata['function_summaries'].append(contract())
+    path=tmp_path/'shared.s';path.write_text(text)
+    with project_fixture(source_path=path,metadata_fields=metadata) as fixture,real_server() as origin:
+        client=MemberSession(origin,fixture);base=client.call('state',migrate_current_definitions=True)['revision']
+        original=source(client);traces=[]
+        def check(stage,named):
+            trace={'stage':stage,'revision':client.ready()['revision'],'expected_symbolic':named}
+            def oracle_trace(saved,clean,artifact):
+                rows=artifact.analysis_payload()[0]['sections'][0]['recovered_platform_typed_accesses']
+                facts=[r for r in rows if r['offset']==start+26 and r['field_expr']=='Pair_second']
+                assert bool(facts)==named
+                trace['derived_facts']=facts
+                trace['source_selection']=next(r for r in saved['source_selections'] if r['source_offset']==start+26)
+                trace['expressions']=[r for r in saved['source_globals']['expressions'] if r.get('source_offset')==start+26]
+                trace['load']=next(r for r in semantic_dependencies(normal_current(fixture),12) if r['consumer']==start+22)
+                trace['input']=next(r for r in saved['source_dependencies']['rows'] if r['kind']==11 and r['consumer']==start+26)
+                current=normal_current(fixture)
+                trace['persisted_components']={}
+                for group_name,offset in [('source_selections',start+26),('source_globals/expressions',start+26),('source_dependency_rows',start+22)]:
+                    group=current.manifest['groups'][group_name]
+                    trace['persisted_components'][group_name]=[{'sha256':d['sha256'],'size':d['size']} for d in group['chunks'].values() if (d.get('bucket')==cc._ordered_bucket(['source_globals','expressions'],{'source_offset':offset}) if group_name=='source_globals/expressions' else d['start']<=offset<d['end'])]
+                observations=[r for r in saved['source_dependencies']['rows'] if r['kind']==12]
+                trace['storage_observation_count']=len(observations)
+                trace['storage_observation_json_bytes']=sum(len(r['semantic_inputs_json'].encode()) for r in observations)
+                trace['provenance_json_bytes']=sum(len(r['semantic_inputs_json'].encode())-len((r['semantic_inputs_json'].rsplit(',\"provenance\":',1)[0]+'}').encode()) for r in observations)
+                trace['storage_producers']=[json.loads(r['semantic_inputs_json']) for r in observations if r['consumer'] in (start+6,start+14)]
+                assert len(trace['storage_producers'])==2
+                assert all(r['domain']=='physical_bus' and r['spans']==[[0x102A,0x102E]] for r in trace['storage_producers'])
+                trace['whole_owner_fallback']=True
+                assert ('Pair_second(a2)' in str(client.call('inspect',source_offset=start+26)))==named
+            clean_reopen_agreement(client,dependency_kinds=(11,12,13),observe=oracle_trace)
+            traces.append(trace);record_property('shared_trace',trace)
+            assert trace['load']['complete_for_retraction'] is False
+            return trace
+        initial=check('two_producers',True)
+        assert initial['load']['provenance']['merge_conflicted'] is True
+        assert initial['load']['provenance']['single_producer'] is None
+        assert initial['load']['provenance']['support_complete'] is False
+        assert initial['derived_facts'][0]['record_projection_input']['provenance_conflicted']==1
+        assert initial['derived_facts'][0]['type_provenance_kind']=='unknown'
+        from amiga_reversing.tools import definition_type_scopes as scopes
+        with pytest.raises(scopes.WiderAnalysisRequired):
+            scopes.boundary(normal_current(fixture),start)
+        from amiga_reversing.disasm.manual_action_catalog import target_catalog_manual_payload
+        def seed_identity(register):
+            _,payload=target_catalog_manual_payload('target.code.register_seed.add',
+                {'hunk':0,'addr':start,'register':register,'struct_name':'Pair'})
+            return {'register_seed_id':payload['register_seed']['register_seed_id']}
+        # Removing either predecessor's type input must withdraw the shared
+        # must-value. A reference count or guessed single owner is unsound.
+        for register in ('A0','A1'):
+            removed=mutate(client,'target.code.register_seed.remove',seed_identity(register))
+            assert removed['job']['reconciliation']['ordinary_work']['whole_owner_document_materialized'] is True
+            check('removed_'+register,False)
+            undo(client,removed['action']);check('restored_'+register,True)
+        # A distinct type on one path cannot borrow the other producer's field.
+        removed=mutate(client,'target.code.register_seed.remove',seed_identity('A1'))
+        changed=mutate(client,'target.code.register_seed.add',{'hunk':0,'addr':start,'register':'A1','struct_name':'Other'})
+        check('replaced_A1',False)
+        undo(client,changed['action']);undo(client,removed['action'])
+        summaries=normal_current(fixture).value('policy/function_summaries')
+        identity=next(r['function_summary_id'] for r in summaries if r['entry_offset']==start+32)
+        row=client.call('inspect',source_offset=start+18)
+        entries=[{'command_id':'target.function_summary.remove','parameters':{'function_summary_id':identity}},
+                 {'command_id':'target.function_summary.add','parameters':contract(True)}]
+        for entry in entries:entry.update(context=row.get('target_context',{'kind':'target'}),evidence={'reason':'Unknown escape must invalidate the cell.','evidence_refs':[row['locator']['row_key']]})
+        escaped=client.complete(client.call('interpret_batch',expected_revision=client.ready()['revision'],entries=entries))
+        check('unknown_escape',False)
+        undo(client,escaped['actions'][0]);check('restored_exact',True)
+        assert client.ready()['revision']==base and source(client)==original

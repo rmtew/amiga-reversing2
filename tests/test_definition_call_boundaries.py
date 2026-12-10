@@ -308,11 +308,17 @@ def test_typed_identity_results_keep_origin_and_aliases(tmp_path):
     annotated = base.add_comment(
         offset=0, text="Unrelated annotation.", expected_revision=base.revision
     )
-    with pytest.raises(ValueError, match="stale component writer base"):
-        base.add_comment(
-            offset=6, text="Stale writer.", expected_revision=base.revision
-        )
-    after = annotated.document()
+    composed = base.add_comment(
+        offset=6, text="Disjoint annotation.", expected_revision=base.revision
+    )
+    fresh = RevisionStore(tmp_path / "state").open_current(original, revision=composed.revision)
+    comments = {row['addr']:row['comment'] for row in fresh.value('policy/entry_comments')}
+    assert comments == {0:"Unrelated annotation.",6:"Disjoint annotation."}
+    with pytest.raises(ValueError, match="stale comment dependency_conflict"):
+        base.add_comment(offset=0,text="Must not overwrite.",expected_revision=base.revision)
+    assert fresh.store.resolve_head() == composed.revision
+    assert fresh.document() == composed.document()
+    after = fresh.document()
     assert cb.subject(after) == cb.subject(doc)
     reused = cb.Boundaries(
         path,
@@ -321,12 +327,9 @@ def test_typed_identity_results_keep_origin_and_aliases(tmp_path):
         expected_subject=cb.subject(after),
     )
     assert reused.probe_effects(0) == b.probe_effects(0)
-    assert (
-        annotated.remove_comment(
-            offset=0, expected_revision=annotated.revision
-        ).revision
-        == base.revision
-    )
+    uncomposed = fresh.remove_comment(offset=6,expected_revision=fresh.revision)
+    assert uncomposed.revision == annotated.revision
+    assert uncomposed.remove_comment(offset=0,expected_revision=uncomposed.revision).revision == base.revision
     label_change = copy.deepcopy(after)
     label_change["source_globals"]["labels"].append(
         {"name": "new_interior", "source_section_index": 0, "source_offset": 1}
