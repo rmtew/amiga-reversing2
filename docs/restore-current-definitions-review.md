@@ -3400,3 +3400,66 @@ receive no local certificate; their broad results match clean analysis. Changed
 call contracts, arbitrary SCCs, large native node capacity, remaining workflow/
 retirement/performance gates and private real-media qualification stay separate.
 Pandora, source authority, defaults, main and target publications are unchanged.
+
+#### Frozen integrated candidate: 9eda740b, contract v26
+
+[Pinned receipt and reproduction](validation/restore-integrated-v26-qualification.json).
+One normal-entry run plus the **unchanged** compatibility check took **1,031.42 s**
+in the harness (approximately **1,032.28 s** process wall time). The candidate was
+clean `9eda740bdeed8c2a1d4282c69e2e575014d71aa7`; contract SHA-256 is
+`89abc1e37b8ef10eaf2d1442aab7541bda1a5e8ef06c13916e86b7f66a1f85ec`.
+The existing `ceea011c…07b32cb` engine was **not rebuilt**. Input and engine
+identities remained stable. **46/52 scenarios and 159/159 compatibility tests
+passed**; compatibility took **48.75 s**. Acceptance is **red**, not release or
+real-media qualification. No implementation, assertion, threshold or authority
+change was made for this run.
+
+| Red scenario | Classification and discriminating evidence |
+|---|---|
+| `durable_undo_reopen` | **Fixture issue:** the corruption selector at `cases.py:673` reads an indexed manifest as an inline group dictionary (`KeyError: source_selections`). Earlier inverse/fresh-reopen and wrong-original checks ran; the final corruption assertion and case verdict remain unqualified. |
+| `ordinary_work_scale`, `disk_work_scale` | **Fixture issue:** `scaling.py:64` likewise reads index metadata as group rows (`KeyError: kind`), before the first measured save. Their scale, authentication, completion and timing gates are **unexecuted**, not passed. |
+| `live_working_session` | **Reproduced product work defect:** all six sample-level semantic, concurrency, affected-source and inverse checks complete, but raw diff hashing/JSON parsing grows with unrelated code/types. Hash bytes **248,038 → 410,184** for 64 unrelated code roots; parsed bytes **104,011 → 172,371**. Disk 0/8-owner work is unchanged here; that does not qualify arbitrary disk scale. |
+| `machine_probe_raw`, `machine_probe_disk` | **Unexecuted machine proof:** no legal local `COPPERLINE_ROM` is configured. The disk case runs scope negatives, then encounters this prerequisite instead of its intended later refusal. No positive machine receipt, observation or latency is qualified. |
+
+Five measured metrics also miss **250 ms**: rename **566.5 ms**, live foreground
+browse **256.1 ms**, live scoped diff **445.4 ms**, note save **325.0 ms**, and
+local-scope planning **452.5 ms**. These remain product latency failures, separate
+from absent scale/machine samples. The retained verdict is **71 pass / 30 explicit
+exclusions / 4 red**: state/rollback inherit the interrupted corruption scenario;
+behaviour/probe still point to absent family flags/routes in
+`retained_scoped_routes`. Passing native evidence and authored review cases do
+not satisfy that stale mapping or establish all machine/profile scope. The gate
+is retained unchanged. No expected unsupported boundary receives green credit.
+
+Focused follow-up, still pinned to the same candidate/engine, traced the three
+early failures without changing production or tests. A **7.67 s** stdin observer
+attempt could not spawn fresh-reopen inspection for the durable case; a proper
+file-backed observer then reproduced `cases.py:673` in **6.76 s**. Both scale
+traces reproduce `scaling.py:64`. This observer repair is iteration overhead,
+not another integrated qualification or a product failure. There were **zero
+native compiles**, **one full run**, no extra frozen-media gate and no private
+media admission. Do not repeat the full suite merely to repair these adapters.
+
+Audit dispositions / next coherent work:
+
+* **Fix test adapters, not assertions:** select groups/chunks through the existing
+  authenticated immutable metadata reader, preserve the original corruption and
+  fixed-touch gates, and rerun only discriminating cases on a separately pinned
+  follow-up. The mutable whole-image-under-lock finding remains open from prior
+  evidence; this run did not reach its new measurements.
+* **Keep scoped diff work red:** unrelated raw definition growth still causes
+  measured object work. No new permission follows from fixed native node counts.
+* **Next semantic boundary:** changed call-effect/import contracts. Current
+  `definition_region_storage.capture` rejects input-dependent callee source;
+  `save` rejects moved fixed control/effect context. Extend complete region
+  imports, owned output replacement/retraction and reader propagation only with
+  clean-oracle and unknown/alias/escape controls. Reader/write SCCs and actual
+  cross-owner storage propagation remain broad, not silently empty effects.
+* **Keep migration explicit:** backend/original/source identity is binding;
+  readable/invertible v1 certificates do not gain v2 local-save permission.
+  Reviewed recertification and real saved-project/media migration remain unrun.
+  No migration reader or fallback is retired on synthetic counts alone.
+
+This checkpoint changes only the compact public receipt and this register.
+Production defaults, main, published targets and Pandora specialist tools are
+unchanged; private pilot and cutover remain prohibited while acceptance is red.
