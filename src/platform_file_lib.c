@@ -14461,34 +14461,35 @@ int platform_file_routine_boundary(const void *raw,uint32_t size,
   M68kRoutineSolveReport report={0};JsonBuilder result={0};int rc=-1;
   RoutineBoundaryInput value={registers,register_count,start,{0}};
   M68kRoutineInputs inputs={.user=&value,.provide=routine_boundary_input,.record=routine_boundary_dependency};
-  uint8_t *mask=calloc((size_t)size+1,1),*accepted[]={mask};
+  uint8_t token=1,*accepted[]={&token};
   m68k_analysis_policy_init_default(&policy);m68k_object_create(&object);
   m68k_decode_ir_init(&decode);m68k_fact_ir_init(&facts);
   object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
   source.kind=M68K_SECTION_CODE;source.data=(uint8_t *)raw;source.size=source.data_size=size;
-  if(!mask || configure_analysis_policy_for_alloc(&policy,"amiga-raw",metadata,NULL,&diagnostics) ||
+  if(configure_analysis_policy_for_alloc(&policy,"amiga-raw",metadata,NULL,&diagnostics) ||
       !m68k_object_add_section(&object,&source).ok ||
       !policy_add_raw_runtime_load_range_local(&policy,&object,1,load,&diagnostics) ||
       m68k_decode_ir_build_object_sections(&decode,&object,m68k_diag_sink(NULL)) ||
       json_builder_create(&result) || json_builder_create(&value.dependencies)) goto done;
+  decode.sections[0].selected_decode=1;
   uint32_t cursor=start;
   for(size_t n=0;n<count;++n) {
     const M68kAcceptedInstructionDefinition *d=&definitions[n];M68kRenderPlannedInstruction planned;
-    if(d->source_section_index || d->source_offset!=cursor || !d->source_size || d->source_size>end-cursor ||
+    if(d->source_section_index || d->source_offset<cursor || d->source_offset>=end || !d->source_size || d->source_size>end-d->source_offset ||
         !m68k_render_instruction_definition_materialize(&decode.sections[0],d,&planned) ||
-        m68k_decode_ir_ensure_candidate_at(&decode,0,cursor,d->target_cpu,NULL,m68k_diag_sink(NULL))) goto done;
-    mask[cursor]=1;cursor+=d->source_size;
+        m68k_decode_ir_ensure_candidate_at(&decode,0,d->source_offset,d->target_cpu,NULL,m68k_diag_sink(NULL))) goto done;
+    cursor=d->source_offset+d->source_size;
   }
-  if(cursor!=end || m68k_render_lookup_build(&lookup,&object,&decode,&facts,&policy,accepted,NULL,0) ||
+  if(cursor!=end || m68k_decode_ir_freeze_selection(&decode.sections[0],&token) || m68k_render_lookup_build(&lookup,&object,&decode,&facts,&policy,accepted,NULL,0) ||
       m68k_analysis_render_lookup_solve_routine(&lookup,&decode,accepted,start,end,&inputs,&report) ||
       report.recorded_nodes!=count) goto done;
   if(json_builder_appendf(&result,"{\"start\":%u,\"end\":%u,\"nodes\":%zu,\"visits\":%zu,\"decoded_candidates\":%u,\"dependencies\":[",
       start,end,report.nodes,report.visits,decode.decoded_candidate_count) ||
-      json_builder_append_builder(&result,&value.dependencies) || json_builder_append(&result,"]}")) goto done;
+      json_builder_append_builder(&result,&value.dependencies) || json_builder_appendf(&result,"],\"selected_allocations\":{\"node_bytes\":%zu,\"offset_index_bytes\":%zu,\"presence_heap_bytes\":%zu,\"graph_arena_owned_bytes\":%zu,\"decode_arena_owned_bytes\":%zu},\"unscoped_lookup_arena_owned_bytes\":%zu}", report.node_bytes,report.offset_index_bytes,report.presence_heap_bytes,report.graph_arena_owned_bytes,arena_owned_requested_bytes(decode.arena),arena_owned_requested_bytes(lookup.arena))) goto done;
   *out=json_builder_build(&result);if(*out) rc=0;
 done:
   if(rc && report.reason) platform_file_add_error(&diagnostics,report.reason);
-  json_builder_destroy(&result);json_builder_destroy(&value.dependencies);free(mask);
+  json_builder_destroy(&result);json_builder_destroy(&value.dependencies);
   m68k_render_lookup_destroy(&lookup);m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);
   m68k_object_destroy(&object);m68k_analysis_policy_destroy(&policy);
   return rc ? listing_artifact_set_error(error,&diagnostics,"routine extent requires wider admission") : 0;

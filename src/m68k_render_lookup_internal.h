@@ -897,6 +897,7 @@ typedef struct M68kRoutineInputs {
 } M68kRoutineInputs;
 typedef struct M68kRoutineSolveReport {
   size_t nodes, visits, recorded_nodes, entry_reads;
+  size_t node_bytes, offset_index_bytes, presence_heap_bytes, graph_arena_owned_bytes;
   double cpu_seconds;
   const char *reason;
 } M68kRoutineSolveReport;

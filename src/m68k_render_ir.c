@@ -6175,7 +6175,7 @@ static int resolve_source_bound_runtime_data_reference(const M68kRenderLookup *l
   const M68kDecodeSectionIR *target = &decode->sections[source_section];
   for (size_t i = 0U; i < target->candidate_count; ++i) {
     const M68kDecodeCandidate *candidate = &target->candidates[i];
-    if (accepted_start[source_section] && accepted_start[source_section][candidate->offset] &&
+    if (accepted_start[source_section] && accepted_start_at(target,accepted_start[source_section],candidate->offset) &&
         source_offset > candidate->offset && source_offset - candidate->offset < candidate->byte_count) return 0;
   }
   (void)format_rendered_asm_label_with_generation(lookup, name, sizeof(name), source_section, source_offset);
@@ -7244,13 +7244,14 @@ static int routine_source_definitions(const uint8_t *raw,uint32_t size,
   RoutineSourceInputs values={baseline,baseline_count,start,"accepted-default-inputs",{0}};
   M68kRoutineInputs inputs={&values,routine_source_inputs,routine_source_dependency,0,0,0};
   M68kRoutineSolveReport first,second;
-  uint8_t *mask=calloc((size_t)size+1,1),*accepted[1]={mask};if(!mask) return -1;
+  uint8_t token=1,*accepted[1]={&token};
   m68k_object_create(&object);object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
   source.kind=M68K_SECTION_CODE;source.data=(uint8_t *)raw;source.size=source.data_size=size;
   m68k_decode_ir_init(&decode);m68k_fact_ir_init(&facts);
   if(!m68k_object_add_section(&object,&source).ok ||
       m68k_decode_ir_build_object_sections(&decode,&object,m68k_diag_sink(NULL)) ||
       json_builder_create(&result) || json_builder_create(&values.dependencies)) goto done;
+  decode.sections[0].selected_decode=1;
   uint32_t cursor=start;
   for(size_t n=0;n<count;++n) {
     const M68kAcceptedInstructionDefinition *d=&definitions[n];M68kRenderPlannedInstruction p;active_offset=d->source_offset;
@@ -7288,11 +7289,11 @@ static int routine_source_definitions(const uint8_t *raw,uint32_t size,
               access==M68K_SIM_ACCESS_MEMORY_READ))) goto done;
       }
     }
-    mask[cursor]=1;cursor+=d->source_size;
+    cursor+=d->source_size;
     if(layout_change && m->flow_kind==M68K_SIM_FLOW_RETURN) {count=n+1;end=cursor;break;}
   }
   stage="baseline routine solve";
-  if(cursor!=end || m68k_render_lookup_build(&lookup,&object,&decode,&facts,policy,accepted,NULL,0) ||
+  if(cursor!=end || m68k_decode_ir_freeze_selection(&decode.sections[0],&token) || m68k_render_lookup_build(&lookup,&object,&decode,&facts,policy,accepted,NULL,0) ||
       m68k_analysis_render_lookup_solve_routine(&lookup,&decode,accepted,start,end,&inputs,&first) ||
       first.recorded_nodes!=count) goto done;
   old_accesses=malloc((lookup.typed_access_count ? lookup.typed_access_count : 1)*sizeof(*old_accesses));if(!old_accesses) goto done;
@@ -7362,7 +7363,7 @@ done:
       *out=json_builder_build(&error);
     json_builder_destroy(&error);
   }
-  free(old_accesses);free(mask);json_builder_destroy(&result);json_builder_destroy(&values.dependencies);
+  free(old_accesses);json_builder_destroy(&result);json_builder_destroy(&values.dependencies);
   m68k_render_lookup_destroy(&lookup);m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);return rc;
 }
 
@@ -7388,13 +7389,14 @@ static int render_call_source_context(const uint8_t *raw,uint32_t size,
   if(entry) {values.identity=entry->identity;values.cells=entry->cells;values.cell_count=entry->cell_count;}
   M68kRoutineInputs inputs={.user=&values,.provide=routine_source_inputs,.record=routine_source_dependency,
     .exit_targets=&site,.exit_target_count=1};
-  uint8_t *mask=calloc((size_t)size+1,1),*accepted[]={mask};if(!mask) return -1;
+  uint8_t token=1,*accepted[]={&token};
   m68k_object_create(&object);object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
   source.kind=M68K_SECTION_CODE;source.data=(uint8_t *)raw;source.size=source.data_size=size;
   m68k_decode_ir_init(&decode);m68k_fact_ir_init(&facts);
   if(!m68k_object_add_section(&object,&source).ok ||
       m68k_decode_ir_build_object_sections(&decode,&object,m68k_diag_sink(NULL)) ||
       json_builder_create(&result) || json_builder_create(&values.dependencies)) goto done;
+  decode.sections[0].selected_decode=1;
   uint32_t cursor=start;const M68kDecodeCandidate *call=NULL;
   for(size_t n=0;n<count;++n) {
     const M68kAcceptedInstructionDefinition *d=&definitions[n];M68kRenderPlannedInstruction p;
@@ -7437,8 +7439,9 @@ static int render_call_source_context(const uint8_t *raw,uint32_t size,
       }
       call=c;
     }
-    mask[cursor]=1;cursor+=d->source_size;
+    cursor+=d->source_size;
   }
+  if(m68k_decode_ir_freeze_selection(&decode.sections[0],&token)) goto done;
   if(entry) {
     M68kFact mapping={0};mapping.kind=M68K_FACT_RUNTIME_ADDRESS_RANGE;mapping.confidence=M68K_FACT_CONFIDENCE_REQUIRED;
     mapping.size=size;mapping.has_runtime_address=1;mapping.runtime_kind=M68K_FACT_RUNTIME_RANGE_KIND_POLICY;
@@ -7479,7 +7482,7 @@ done:
     if(!json_builder_create(&error) && !json_builder_append(&error,reason)) *out=json_builder_build(&error);
     json_builder_destroy(&error);
   }
-  free(mask);json_builder_destroy(&result);json_builder_destroy(&values.dependencies);
+  json_builder_destroy(&result);json_builder_destroy(&values.dependencies);
   m68k_render_lookup_destroy(&lookup);m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);
   return rc;
 }
@@ -8276,7 +8279,7 @@ static void render_lookup_mark_code_interior_operand_anchor_labels(M68kRenderLoo
       M68kInstructionIR instruction;
       const M68kSimFormMetadata *metadata;
       size_t operand_index;
-      if (candidate->offset >= section->size || section_accepted_start[candidate->offset] == 0U) continue;
+      if (candidate->offset >= section->size || accepted_start_at(section,section_accepted_start,candidate->offset) == 0U) continue;
       if (m68k_decode_candidate_to_instruction(candidate, &instruction) != 0) continue;
       metadata = m68k_sim_metadata_for_instruction(&instruction);
       if (metadata == NULL) continue;
@@ -11760,7 +11763,7 @@ static const M68kDecodeCandidate *accepted_candidate_covering_offset_local(const
   while (lo > 0U) {
     --lo;
     candidate = &section->candidates[lo];
-    if (candidate->offset >= section->size || !accepted_start[candidate->offset]) continue;
+    if (candidate->offset >= section->size || !accepted_start_at(section,accepted_start,candidate->offset)) continue;
     if (candidate->offset > offset) continue;
     if (candidate->byte_count == 0U || candidate->offset > UINT32_MAX - candidate->byte_count) continue;
     candidate_end = candidate->offset + candidate->byte_count;
@@ -11779,7 +11782,7 @@ static const M68kDecodeCandidate *find_previous_accepted_candidate_local(const M
   if (section == NULL || accepted_start == NULL || candidate == NULL) return NULL;
   for (index = 0U; index < section->candidate_count; ++index) {
     const M68kDecodeCandidate *previous = &section->candidates[index];
-    if (previous->offset >= section->size || accepted_start[previous->offset] == 0U) continue;
+    if (previous->offset >= section->size || accepted_start_at(section,accepted_start,previous->offset) == 0U) continue;
     if (previous->byte_count <= UINT32_MAX - previous->offset &&
         previous->offset + previous->byte_count == candidate->offset) {
       return previous;

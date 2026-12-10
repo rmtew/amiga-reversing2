@@ -3153,3 +3153,42 @@ current lossy table, not desired future behavior. Replace that characterization
 when a qualified pre-merge contribution/join supersedes it; keep the normal
 unknown-writer add/remove and bounded-save controls. Do not preserve the loss
 just to keep this checkpoint's characterization green.
+
+#### Selected native coordinates now use bounded graph/index storage
+
+[Focused receipt](validation/restore-selected-region-storage.json) implements
+part of the preceding prerequisite, with the **same decoder and solver**.
+`m68k_decode_ir_freeze_selection` fixes the admitted candidate coordinates;
+missing coordinates refuse further discovery. Selected decoding does not build
+a member-sized absence bitmap. Scoped routine and call-source constructors now
+borrow that presence set instead of allocating and clearing full-section masks.
+The source-node index uses contiguous sorted coordinate/node pairs for selected
+analysis, preserving original offsets and node order; ordinary broad analysis
+keeps its dense map. Graph consumers share one accessor. Holes require explicit
+accepted control edges; missing branch destinations and boundary escapes refuse.
+
+For the same 11-node loop, independent extra code/storage and an additional
+65,536-byte unselected tail retain **852,720 node request bytes**, **208 index
+request bytes**, **0 heap presence bytes**, **861,080 graph-arena owned bytes**
+and **12,680 decoder-arena owned bytes**. Arena counts include allocated capacity
+and headers; node/index requests are subsets, not additive totals. The separate
+render-lookup arena grows **33,160 / 83,144 / 49,576 bytes** across base/code/
+storage. Transient scratch, policy and Python storage are not claimed as measured
+total peak memory. Exact dependency records also survive the tail control.
+The frozen decoder negative proves a missing candidate neither allocates an
+absence map nor decodes new bytes. Three new controls pass; five existing scoped
+routine/call save, clean-source/inverse and unknown-call controls also pass.
+
+**Still open:** the normal region-save gate reaches its intended whole-document
+failure after clean-oracle, external-reader, concurrent comment and inverse
+checks (**14.76 s**). There is no new save permission or scoped publication claim.
+The type-only import domain, pre-merge unknown-write contribution and complete
+region output bundle remain separate necessary solver products. The existing
+unknown-before-known versus known-before-unknown reducer witness still proves
+its asymmetry; absence cannot stand for unknown. Dense render-lookup storage
+also remains an explicit allocation boundary. Broad async fallback is unchanged.
+
+Iteration accounting is in the receipt: one failed compile exposed the dense
+call-graph consumer signature, two successful incremental builds, two hole
+fixture authoring repairs, focused tests only. No full-suite round, private
+media admission, export, disk gate, authority/default, target or Pandora change.

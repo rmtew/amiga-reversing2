@@ -97,7 +97,8 @@ static int direct_call_graph_collect(M68kDirectCallGraph *graph, M68kRenderLooku
         }
         continue;
       }
-      count = typed_flow_successors_for_candidate(lookup, section, accepted_start[section_index], index->by_offset,
+      M68kSourceNodeIndex nodes={.dense=index->by_offset,.count=(size_t)section->size+1};
+      count = typed_flow_successors_for_candidate(lookup, section, accepted_start[section_index], &nodes,
         section->size + 1U, candidate, successors, 5U);
       for (successor = 0; successor < count; ++successor) {
         i = successors[successor];

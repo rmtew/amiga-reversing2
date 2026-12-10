@@ -63,6 +63,11 @@ typedef struct M68kDecodeSectionIR {
   size_t candidate_capacity;
   uint8_t *candidate_absent_cpu;
   uint32_t candidate_absent_size;
+  /* Selected analysis borrows immutable candidate coordinates as presence.
+   * Tokens are caller-owned for the duration of a synchronous analysis. */
+  uint8_t selected_decode;
+  const uint8_t *selected_presence_token, *region_presence_token;
+  uint32_t region_presence_start, region_presence_end;
 } M68kDecodeSectionIR;
 
 typedef struct M68kDecodeIR {
@@ -73,6 +78,7 @@ typedef struct M68kDecodeIR {
   uint32_t decoded_candidate_count;
 } M68kDecodeIR;
 
+int m68k_decode_ir_freeze_selection(M68kDecodeSectionIR *section, const uint8_t *token);
 void m68k_decode_ir_init(M68kDecodeIR *ir);
 void m68k_decode_ir_destroy(M68kDecodeIR *ir);
 int m68k_decode_ir_build_object_sections(M68kDecodeIR *ir, const M68kObject *object,

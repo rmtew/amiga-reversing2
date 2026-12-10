@@ -27,7 +27,13 @@ uint32_t render_section_extent(const M68kDecodeSectionIR *section) {
 }
 
 int accepted_start_at(const M68kDecodeSectionIR *section, const uint8_t *accepted_start, uint32_t offset) {
-  return section != NULL && accepted_start != NULL && offset < section->size && accepted_start[offset] != 0U;
+  if(!section || !accepted_start || offset>=section->size) return 0;
+  if(accepted_start==section->selected_presence_token || accepted_start==section->region_presence_token) {
+    if(accepted_start==section->region_presence_token &&
+        (offset<section->region_presence_start || offset>=section->region_presence_end)) return 0;
+    return m68k_decode_ir_find_candidate_at_offset(section,offset)!=NULL;
+  }
+  return accepted_start[offset]!=0U;
 }
 
 uint32_t lookup_code_block_start_before_or_at(const M68kRenderLookup *lookup, size_t section_index,
@@ -7934,7 +7940,7 @@ static int local_callee_write_preserves_dispatch_image(const M68kRenderLookup *l
   while (lo) {
     const M68kDecodeCandidate *other = &section->candidates[--lo];
     if ((uint64_t)other->offset + UINT8_MAX <= offset) break;
-    if (other->offset < section->size && accepted_start[section_index][other->offset] &&
+    if (other->offset < section->size && accepted_start_at(section,accepted_start[section_index],other->offset) &&
         (uint64_t)other->offset + other->byte_count > offset) return 0;
   }
   for (size_t i = 0U; i < lookup->closed_dispatch_count; ++i) {
@@ -7987,7 +7993,7 @@ static int typed_flow_local_callee_effect_summary(const M68kRenderLookup *lookup
   if (out_summary == NULL || lookup == NULL || decode == NULL || accepted_start == NULL ||
       section_index >= decode->section_count || accepted_start[section_index] == NULL) goto cleanup;
   section = &decode->sections[section_index];
-  if (target_offset >= section->size || accepted_start[section_index][target_offset] == 0U) goto cleanup;
+  if (target_offset >= section->size || accepted_start_at(section,accepted_start[section_index],target_offset) == 0U) goto cleanup;
   memset(&returned_hardware, 0, sizeof(returned_hardware));
   initial.offset = target_offset;
   initial.preserved_mask = requested_mask;
@@ -8014,7 +8020,7 @@ static int typed_flow_local_callee_effect_summary(const M68kRenderLookup *lookup
       if(out_stop_offset) *out_stop_offset=state.offset;
       candidate = m68k_decode_ir_find_candidate_at_offset(section, state.offset);
       if (state.offset >= section->size || candidate == NULL || candidate->byte_count == 0U ||
-          accepted_start[section_index][state.offset] == 0U ||
+          accepted_start_at(section,accepted_start[section_index],state.offset) == 0U ||
           m68k_decode_candidate_to_instruction(candidate, &instruction) != 0) goto cleanup;
       metadata = m68k_sim_metadata_for_instruction(&instruction);
       if (metadata == NULL) goto cleanup;
@@ -8791,7 +8797,7 @@ static int render_lookup_collect_inferred_direct_function_summaries(M68kRenderLo
       uint32_t target_offset;
       M68kFunctionSummaryUseIR use;
       if (candidate->offset >= section->size || accepted_start[section_index] == NULL ||
-          accepted_start[section_index][candidate->offset] == 0U ||
+          accepted_start_at(section,accepted_start[section_index],candidate->offset) == 0U ||
           !typed_flow_local_call_target(lookup, candidate, &target_section_index, &target_offset)) continue;
       if (lookup_configured_direct_function_summary(lookup, target_section_index, target_offset) == NULL) {
         if (render_lookup_append_inferred_direct_function_summary(lookup,
@@ -8848,9 +8854,25 @@ static int render_lookup_collect_resolved_call_target_summaries(M68kRenderLookup
   return 0;
 }
 
+typedef struct M68kSourceNodeEntry { uint32_t offset; size_t node; } M68kSourceNodeEntry;
+typedef struct M68kSourceNodeIndex {
+  size_t *dense;
+  M68kSourceNodeEntry *selected;
+  size_t count, owned_request_bytes;
+} M68kSourceNodeIndex;
+static size_t source_node_at(const M68kSourceNodeIndex *index,uint32_t offset) {
+  if(!index) return SIZE_MAX;
+  if(index->dense) return offset<index->count ? index->dense[offset] : SIZE_MAX;
+  size_t lo=0,hi=index->count;
+  while(lo<hi) {size_t mid=lo+(hi-lo)/2;
+    if(index->selected[mid].offset<offset) lo=mid+1;else hi=mid;
+  }
+  return lo<index->count && index->selected[lo].offset==offset ? index->selected[lo].node : SIZE_MAX;
+}
+
 static int typed_flow_successors_for_candidate(const M68kRenderLookup *lookup,
     const M68kDecodeSectionIR *section, const uint8_t *accepted_start,
-    const size_t *node_by_offset, uint32_t node_by_offset_count, const M68kDecodeCandidate *candidate,
+    const M68kSourceNodeIndex *node_by_offset, uint32_t node_by_offset_count, const M68kDecodeCandidate *candidate,
     size_t *out_successors, size_t successor_capacity);
 
 #include "m68k_direct_call_graph.inc"
@@ -11171,7 +11193,7 @@ static int typed_flow_merge_input(M68kRenderTypedFlowNode *node, const M68kRende
 
 static int typed_flow_successors_for_candidate(const M68kRenderLookup *lookup,
     const M68kDecodeSectionIR *section, const uint8_t *accepted_start,
-    const size_t *node_by_offset, uint32_t node_by_offset_count, const M68kDecodeCandidate *candidate,
+    const M68kSourceNodeIndex *node_by_offset, uint32_t node_by_offset_count, const M68kDecodeCandidate *candidate,
     size_t *out_successors, size_t successor_capacity) {
   size_t count = 0U;
   size_t target_index;
@@ -11186,8 +11208,8 @@ static int typed_flow_successors_for_candidate(const M68kRenderLookup *lookup,
     uint32_t target_offset;
     if (typed_flow_local_absolute_jump_target(lookup, candidate, &target_section, &target_offset)) {
       if (target_section == section->section_index && target_offset < node_by_offset_count &&
-          node_by_offset[target_offset] != SIZE_MAX && successor_capacity != 0U) {
-        out_successors[0] = node_by_offset[target_offset]; return 1;
+          source_node_at(node_by_offset,target_offset) != SIZE_MAX && successor_capacity != 0U) {
+        out_successors[0] = source_node_at(node_by_offset,target_offset); return 1;
       }
       return 0;
     }
@@ -11196,16 +11218,16 @@ static int typed_flow_successors_for_candidate(const M68kRenderLookup *lookup,
     const M68kDecodeTarget *target = &candidate->targets[target_index];
     if ((target->kind != M68K_DECODE_TARGET_BRANCH && target->kind != M68K_DECODE_TARGET_JUMP) ||
         !target->has_section || target->section_index != section->section_index ||
-        target->offset >= node_by_offset_count || node_by_offset[target->offset] == SIZE_MAX) {
+        target->offset >= node_by_offset_count || source_node_at(node_by_offset,target->offset) == SIZE_MAX) {
       continue;
     }
-    if (count < successor_capacity) out_successors[count++] = node_by_offset[target->offset];
+    if (count < successor_capacity) out_successors[count++] = source_node_at(node_by_offset,target->offset);
   }
   has_fallthrough = render_cfg_candidate_has_fallthrough(candidate);
   next_offset = candidate->offset + candidate->byte_count;
   if (has_fallthrough && next_offset < node_by_offset_count && accepted_start_at(section, accepted_start, next_offset) &&
-      node_by_offset[next_offset] != SIZE_MAX && count < successor_capacity) {
-    out_successors[count++] = node_by_offset[next_offset];
+      source_node_at(node_by_offset,next_offset) != SIZE_MAX && count < successor_capacity) {
+    out_successors[count++] = source_node_at(node_by_offset,next_offset);
   }
   return (int)count;
 }
@@ -11994,10 +12016,10 @@ static int typed_flow_process_node(M68kRenderLookup *lookup, const M68kDecodeIR 
 }
 
 static int typed_flow_build_nodes(const M68kDecodeSectionIR *section, const uint8_t *accepted_start,
-    M68kRenderTypedFlowNode **out_nodes, size_t *out_node_count, size_t **out_node_by_offset,
+    M68kRenderTypedFlowNode **out_nodes, size_t *out_node_count, M68kSourceNodeIndex **out_node_by_offset,
     uint32_t *out_node_by_offset_count, Arena *arena) {
   M68kRenderTypedFlowNode *nodes = NULL;
-  size_t *node_by_offset = NULL;
+  M68kSourceNodeIndex *node_by_offset = NULL;
   size_t candidate_index;
   uint32_t render_extent;
   size_t node_count = 0U;
@@ -12019,17 +12041,32 @@ static int typed_flow_build_nodes(const M68kDecodeSectionIR *section, const uint
   }
   nodes = (M68kRenderTypedFlowNode *)arena_calloc(arena,
     node_count != 0U ? node_count : 1U, sizeof(*nodes));
-  node_by_offset = (size_t *)arena_alloc(arena, ((size_t)render_extent + 1U) * sizeof(*node_by_offset));
+  node_by_offset = arena_calloc(arena,1,sizeof(*node_by_offset));
   if (nodes == NULL || node_by_offset == NULL) goto oom;
-  for (candidate_index = 0U; candidate_index <= (size_t)render_extent; ++candidate_index)
-    node_by_offset[candidate_index] = SIZE_MAX;
+  node_by_offset->owned_request_bytes=sizeof(*node_by_offset);
+  if(section->selected_presence_token) {
+    node_by_offset->count=node_count;
+    node_by_offset->selected=arena_calloc(arena,node_count ? node_count : 1,sizeof(*node_by_offset->selected));
+    node_by_offset->owned_request_bytes+=(node_count ? node_count : 1)*sizeof(*node_by_offset->selected);
+    if(!node_by_offset->selected) goto oom;
+  } else {
+    node_by_offset->count=(size_t)render_extent+1;
+    node_by_offset->dense=arena_alloc(arena,node_by_offset->count*sizeof(size_t));
+    node_by_offset->owned_request_bytes+=node_by_offset->count*sizeof(size_t);
+    if(!node_by_offset->dense) goto oom;
+    for(candidate_index=0;candidate_index<node_by_offset->count;++candidate_index) node_by_offset->dense[candidate_index]=SIZE_MAX;
+  }
   node_count = 0U;
   for (candidate_index = 0U; candidate_index < section->candidate_count; ++candidate_index) {
     const M68kDecodeCandidate *candidate = &section->candidates[candidate_index];
     if (!candidate_is_accepted_start(section, accepted_start, candidate) || candidate->offset >= render_extent)
       continue;
     nodes[node_count].candidate = candidate;
-    node_by_offset[candidate->offset] = node_count;
+    if(node_by_offset->dense) node_by_offset->dense[candidate->offset]=node_count;
+    else {
+      if(node_count && node_by_offset->selected[node_count-1].offset>=candidate->offset) goto oom;
+      node_by_offset->selected[node_count]=(M68kSourceNodeEntry){candidate->offset,node_count};
+    }
     ++node_count;
   }
   *out_nodes = nodes;
@@ -12048,7 +12085,7 @@ typedef struct M68kLoopCellDependency { size_t entry, exit; } M68kLoopCellDepend
 typedef struct M68kRenderTypedFlowGraph {
   M68kRenderTypedFlowNode *nodes;
   size_t node_count;
-  size_t *node_by_offset;
+  M68kSourceNodeIndex *node_by_offset;
   uint32_t node_by_offset_count;
   size_t *predecessor_offsets;
   size_t *predecessors;
@@ -12123,7 +12160,7 @@ typedef struct M68kTypedIndirectSuccessor {
  * in every large typed-flow node. */
 static int typed_flow_build_successors_for_nodes(const M68kRenderLookup *lookup,
     const M68kDecodeSectionIR *section, const uint8_t *accepted_start,
-    M68kRenderTypedFlowNode *nodes, size_t node_count, const size_t *node_by_offset,
+    M68kRenderTypedFlowNode *nodes, size_t node_count, const M68kSourceNodeIndex *node_by_offset,
     uint32_t node_by_offset_count, Arena *arena) {
   Arena *scratch = NULL;
   size_t *heads, *seen, *edge_pool = NULL;
@@ -12149,7 +12186,7 @@ static int typed_flow_build_successors_for_nodes(const M68kRenderLookup *lookup,
     if (ref == NULL || ref->reason != M68K_FACT_CODE_START_REASON_CONTROL_TARGET ||
         ref->section_index != section->section_index || ref->source_section_index != section->section_index ||
         ref->source_offset >= node_by_offset_count || ref->offset >= node_by_offset_count) continue;
-    source = node_by_offset[ref->source_offset]; target = node_by_offset[ref->offset];
+    source = source_node_at(node_by_offset,ref->source_offset); target = source_node_at(node_by_offset,ref->offset);
     if (source == SIZE_MAX || target == SIZE_MAX || source >= node_count || target >= node_count ||
         !accepted_start_at(section, accepted_start, ref->offset) ||
         !analysis_candidate_is_indirect_control(nodes[source].candidate, M68K_SIM_FLOW_JUMP)) continue;
@@ -12221,7 +12258,7 @@ static int typed_flow_offset_is_policy_entry_point(const M68kAnalysisPolicy *pol
 
 static int typed_flow_mark_roots(const M68kAnalysisPolicy *policy, const M68kDecodeSectionIR *section,
     const uint8_t *accepted_start,
-    M68kRenderTypedFlowNode *nodes, size_t node_count, const size_t *node_by_offset,
+    M68kRenderTypedFlowNode *nodes, size_t node_count, const M68kSourceNodeIndex *node_by_offset,
     uint32_t node_by_offset_count, Arena *arena) {
   uint16_t *incoming_counts = NULL;
   ArenaMark mark;
@@ -12361,7 +12398,7 @@ static void typed_flow_reset_roots(const M68kRenderLookup *lookup, size_t sectio
 
 static int typed_flow_initialize_roots(const M68kRenderLookup *lookup, const M68kAnalysisPolicy *policy, const M68kDecodeSectionIR *section,
     const uint8_t *accepted_start,
-    M68kRenderTypedFlowNode *nodes, size_t node_count, const size_t *node_by_offset,
+    M68kRenderTypedFlowNode *nodes, size_t node_count, const M68kSourceNodeIndex *node_by_offset,
     uint32_t node_by_offset_count, Arena *arena) {
   if (typed_flow_mark_roots(policy, section, accepted_start, nodes, node_count, node_by_offset,
       node_by_offset_count, arena) != 0) {
@@ -12375,7 +12412,7 @@ static int typed_flow_initialize_roots(const M68kRenderLookup *lookup, const M68
         (entry->reason != M68K_FACT_CODE_START_REASON_SECTION_ENTRY &&
          entry->reason != M68K_FACT_CODE_START_REASON_POLICY_ENTRY_OFFSET &&
          entry->code_start_evidence_kind != M68K_CODE_ORIGIN_EVIDENCE_RAW_IMAGE_ENTRY)) continue;
-    size_t n = node_by_offset[entry->offset];
+    size_t n = source_node_at(node_by_offset,entry->offset);
     if (n < node_count) nodes[n].source_snapshot_root |=
       entry->code_start_evidence_kind == M68K_CODE_ORIGIN_EVIDENCE_RAW_IMAGE_ENTRY ? TYPED_SOURCE_RAW_IMAGE_ENTRY : TYPED_SOURCE_SNAPSHOT_ENTRY;
   }
@@ -13284,7 +13321,7 @@ static int render_lookup_has_typed_flow_sources(const M68kRenderLookup *lookup, 
         const M68kDecodeCandidate *candidate = &section->candidates[candidate_index];
         M68kInstructionIR instruction;
         if (accepted_start[index] == NULL || candidate->offset >= section->size ||
-            accepted_start[index][candidate->offset] == 0U ||
+            accepted_start_at(section,accepted_start[index],candidate->offset) == 0U ||
             m68k_decode_candidate_to_instruction(candidate, &instruction) != 0) continue;
         if (instruction.mnemonic_id == M68K_ASM_MNEMONIC_LEA && instruction.operand_count == 2U &&
             operand_address_register_index_local(&instruction.operands[1], NULL)) return 1;
@@ -13370,7 +13407,14 @@ int m68k_analysis_render_lookup_solve_source_region(M68kRenderLookup *lookup,con
     }
     if(!found) return -1;
   }
-  uint8_t *mask=calloc((size_t)section->size+1,1);if(!mask) return -1;
+  uint8_t presence_token=1;
+  uint8_t *mask=section->selected_presence_token ? &presence_token : calloc((size_t)section->size+1,1);
+  if(!mask) return -1;
+  M68kDecodeSectionIR *selected_section=(M68kDecodeSectionIR *)section;
+  if(section->selected_presence_token) {
+    selected_section->region_presence_token=mask;
+    selected_section->region_presence_start=start;selected_section->region_presence_end=end;
+  }
   uint8_t *local[1]={mask};M68kRenderTypedFlowWorkflow flow={0};int rc=1;clock_t began=clock();
   inputs->failed=0;lookup->routine_inputs=inputs;
   uint32_t cursor=start;
@@ -13378,11 +13422,11 @@ int m68k_analysis_render_lookup_solve_source_region(M68kRenderLookup *lookup,con
     const M68kDecodeCandidate *c=&section->candidates[i];
     if(!candidate_is_accepted_start(section,accepted[0],c)) continue;
     if(c->offset>=start && c->offset<end) {
-      if(c->offset!=cursor || c->byte_count>end-cursor) goto done;
+      if(c->offset<cursor || c->byte_count>end-c->offset) goto done;
       if(c->offset!=start && typed_flow_exposed_entry(lookup,0,c->offset)) {
         report->reason="exposed interior entry requires its own input boundary";goto done;
       }
-      cursor+=c->byte_count;mask[c->offset]=1;
+      cursor=c->offset+c->byte_count;if(!section->selected_presence_token) mask[c->offset]=1;
       M68kInstructionIR ins;const M68kSimFormMetadata *m=analysis_cfg_candidate_metadata(c,&ins);
       if(!m) goto done;
       if(m->flow_kind==M68K_SIM_FLOW_TRAP ||
@@ -13400,10 +13444,15 @@ int m68k_analysis_render_lookup_solve_source_region(M68kRenderLookup *lookup,con
           report->reason="call requires admitted input/effect boundary";goto done;
         }
       }
+      if(render_cfg_candidate_has_fallthrough(c) && c->offset+c->byte_count<end &&
+          !accepted_start_at(section,accepted[0],c->offset+c->byte_count)) {
+        report->reason="unaccepted fallthrough inside routine";goto done;
+      }
       for(size_t t=0;t<c->target_count;++t) {
         const M68kDecodeTarget *v=&c->targets[t];
         if((v->kind==M68K_DECODE_TARGET_BRANCH || v->kind==M68K_DECODE_TARGET_JUMP) &&
-            (!v->has_section || v->section_index || v->offset<start || v->offset>=end)) {
+            (!v->has_section || v->section_index || v->offset<start || v->offset>=end ||
+              !accepted_start_at(section,accepted[0],v->offset))) {
           int admitted=0;
           if(v->has_section && !v->section_index) for(size_t k=0;k<inputs->exit_target_count;++k)
             if(inputs->exit_targets[k]==v->offset) admitted=1;
@@ -13428,7 +13477,7 @@ int m68k_analysis_render_lookup_solve_source_region(M68kRenderLookup *lookup,con
     const M68kAnalysisNamedLabel *label=&lookup->policy->named_labels[n];
     if(label->domain==M68K_ANALYSIS_LABEL_DOMAIN_SOURCE &&
         (!label->has_section_index || !label->section_index) &&
-        label->offset>=start && label->offset<end && !mask[label->offset]) {
+        label->offset>=start && label->offset<end && !accepted_start_at(section,mask,label->offset)) {
       report->reason="required interior label invalidates accepted routine";goto done;
     }
   }
@@ -13513,7 +13562,15 @@ int m68k_analysis_render_lookup_solve_source_region(M68kRenderLookup *lookup,con
   report->reason=rc ? "routine input/dependency or convergence refused" :
     "routine recomputed; complete writer dependency admission not claimed";
 done:
-  lookup->routine_inputs=NULL;typed_flow_workflow_destroy(&flow);free(mask);
+  lookup->routine_inputs=NULL;
+  if(flow.graphs && flow.graphs[0].node_by_offset) {
+    report->node_bytes=flow.graphs[0].node_count*sizeof(*flow.graphs[0].nodes);
+    report->offset_index_bytes=flow.graphs[0].node_by_offset->owned_request_bytes;
+  }
+  report->presence_heap_bytes=section->selected_presence_token ? 0 : (size_t)section->size+1;
+  report->graph_arena_owned_bytes=arena_owned_requested_bytes(flow.arena);
+  if(section->selected_presence_token) selected_section->region_presence_token=NULL;else free(mask);
+  typed_flow_workflow_destroy(&flow);
   report->cpu_seconds=elapsed_seconds_local(began,clock());return rc;
 }
 
@@ -13626,8 +13683,8 @@ static void typed_flow_filter_nonapp_fallbacks(M68kRenderLookup *lookup, const M
         ref->section_index < workflow->section_count && ref->ref.base_reg < 8U) {
       const M68kRenderTypedFlowGraph *graph = &workflow->graphs[ref->section_index];
       if (ref->ref.offset < graph->node_by_offset_count &&
-          graph->node_by_offset[ref->ref.offset] != SIZE_MAX) {
-        const M68kRenderTypedFlowNode *node = &graph->nodes[graph->node_by_offset[ref->ref.offset]];
+          source_node_at(graph->node_by_offset,ref->ref.offset) != SIZE_MAX) {
+        const M68kRenderTypedFlowNode *node = &graph->nodes[source_node_at(graph->node_by_offset,ref->ref.offset)];
         if (node->has_in) {
           M68kRenderTypedState typed;
           M68kRenderPlatformState platform;
@@ -13757,8 +13814,8 @@ static int typed_flow_record_definition_dependencies(M68kRenderLookup *lookup,
         .section=(uint32_t)s,.consumer=c->offset,.width=c->byte_count,.resolved_type=1};
       const M68kRenderTypedFlowNode *node=NULL;
       M68kRenderTypedState input; M68kRenderPlatformState platform;
-      if(g && c->offset<g->node_by_offset_count && g->node_by_offset[c->offset]<g->node_count)
-        node=&g->nodes[g->node_by_offset[c->offset]];
+      if(g && c->offset<g->node_by_offset_count && source_node_at(g->node_by_offset,c->offset)<g->node_count)
+        node=&g->nodes[source_node_at(g->node_by_offset,c->offset)];
       if(!m || !node || !node->has_in) proof.name="missing converged instruction input";
       else {
         typed_flow_instruction_input(lookup,section,node,&input,&platform);
@@ -17512,7 +17569,7 @@ static int render_lookup_pointer_table_target_can_take_auto_label(const M68kRend
     uint32_t offset) {
   if (lookup == NULL || section == NULL || offset >= section->size) return 0;
   if (accepted_range_has_code_byte(accepted_bytes, section->size, offset, 1U) &&
-      (accepted_start == NULL || accepted_start[offset] == 0U)) {
+      (accepted_start == NULL || !accepted_start_at(section,accepted_start,offset))) {
     return 0;
   }
   if (lookup_offset_is_inside_relocation_payload(lookup, section->section_index, offset)) return 0;
@@ -20720,7 +20777,7 @@ static int typed_region_recompute(M68kRenderLookup *lookup,
       const M68kDecodeTarget *t=&c->targets[j];
       if((t->kind==M68K_DECODE_TARGET_BRANCH || t->kind==M68K_DECODE_TARGET_JUMP) &&
           (!t->has_section || t->section_index!=section || t->offset>=g->node_by_offset_count ||
-           g->node_by_offset[t->offset]==SIZE_MAX)) unclosed=1;
+           source_node_at(g->node_by_offset,t->offset)==SIZE_MAX)) unclosed=1;
     }
     if(render_cfg_candidate_has_fallthrough(c) &&
         !accepted_start_at(&decode->sections[section],accepted[section],c->offset+c->byte_count)) unclosed=1;
@@ -20763,7 +20820,7 @@ static int typed_region_recompute(M68kRenderLookup *lookup,
   for(size_t i=0;i<lookup->typed_access_count;++i) {
     M68kRenderTypedAccess *a=&lookup->typed_accesses[i];
     size_t n=a->section_index==section && a->offset<g->node_by_offset_count ?
-      g->node_by_offset[a->offset] : SIZE_MAX;
+      source_node_at(g->node_by_offset,a->offset) : SIZE_MAX;
     if(n<g->node_count && active[n]) {++report->withdrawn_resolved;continue;}
     lookup->typed_accesses[kept++]=*a;
   }
@@ -20771,7 +20828,7 @@ static int typed_region_recompute(M68kRenderLookup *lookup,
   for(size_t i=0;i<lookup->unresolved_typed_access_count;++i) {
     M68kRenderUnresolvedTypedAccess *a=&lookup->unresolved_typed_accesses[i];
     size_t n=a->section_index==section && a->offset<g->node_by_offset_count ?
-      g->node_by_offset[a->offset] : SIZE_MAX;
+      source_node_at(g->node_by_offset,a->offset) : SIZE_MAX;
     if(n<g->node_count && active[n]) {++report->withdrawn_unresolved;continue;}
     lookup->unresolved_typed_accesses[kept++]=*a;
   }
@@ -20779,7 +20836,7 @@ static int typed_region_recompute(M68kRenderLookup *lookup,
   for(size_t i=0;i<lookup->affine_address_use_count;++i) {
     M68kRenderAffineAddressUse *a=&lookup->affine_address_uses[i];
     size_t n=a->section_index==section && a->offset<g->node_by_offset_count ?
-      g->node_by_offset[a->offset] : SIZE_MAX;
+      source_node_at(g->node_by_offset,a->offset) : SIZE_MAX;
     if(n<g->node_count && active[n]) {++report->withdrawn_affine;continue;}
     lookup->affine_address_uses[kept++]=*a;
   }

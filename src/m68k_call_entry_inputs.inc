@@ -90,8 +90,8 @@ static int typed_flow_retain_new_call_exposures(const M68kRenderLookup *lookup,
       if (!render_lookup_pointer_value_to_object_source_location(lookup, raw, &section, &offset) ||
           section >= workflow->section_count) continue;
       M68kRenderTypedFlowGraph *g = &workflow->graphs[section];
-      if (offset >= g->node_by_offset_count || g->node_by_offset[offset] == SIZE_MAX) continue;
-      size_t node = g->node_by_offset[offset];
+      if (offset >= g->node_by_offset_count || source_node_at(g->node_by_offset,offset) == SIZE_MAX) continue;
+      size_t node = source_node_at(g->node_by_offset,offset);
       if (!g->call_independent_entries[node]) {
         g->call_independent_entries[node] = 1U;
         g->nodes[node].is_root = 1U;
@@ -134,19 +134,19 @@ static int typed_flow_enable_call_inputs(M68kRenderLookup *lookup, const M68kDec
         if (target->kind != M68K_DECODE_TARGET_DATA || !target->has_section ||
             target->section_index >= workflow->section_count) continue;
         M68kRenderTypedFlowGraph *g = &workflow->graphs[target->section_index];
-        if (target->offset < g->node_by_offset_count && g->node_by_offset[target->offset] != SIZE_MAX)
-          independent[target->section_index][g->node_by_offset[target->offset]] = 1U;
+        if (target->offset < g->node_by_offset_count && source_node_at(g->node_by_offset,target->offset) != SIZE_MAX)
+          independent[target->section_index][source_node_at(g->node_by_offset,target->offset)] = 1U;
       }
       if (m68k_decode_candidate_to_instruction(c, &instruction) != 0 ||
           !instruction_has_call_flow_local(&instruction) ||
           !typed_flow_local_call_target(lookup, c, &target_section, &offset) ||
           target_section >= workflow->section_count) continue;
       M68kRenderTypedFlowGraph *g = &workflow->graphs[target_section];
-      if (offset >= g->node_by_offset_count || g->node_by_offset[offset] == SIZE_MAX) continue;
-      size_t target = g->node_by_offset[offset];
+      if (offset >= g->node_by_offset_count || source_node_at(g->node_by_offset,offset) == SIZE_MAX) continue;
+      size_t target = source_node_at(g->node_by_offset,offset);
       if (from_section != target_section) { independent[target_section][target] = 1U; continue; }
-      if (c->offset >= g->node_by_offset_count || g->node_by_offset[c->offset] == SIZE_MAX) continue;
-      size_t caller = g->node_by_offset[c->offset];
+      if (c->offset >= g->node_by_offset_count || source_node_at(g->node_by_offset,c->offset) == SIZE_MAX) continue;
+      size_t caller = source_node_at(g->node_by_offset,c->offset);
       g->nodes[caller].call_target = target;
       ++g->call_predecessor_offsets[target + 1U];
     }
@@ -155,13 +155,13 @@ static int typed_flow_enable_call_inputs(M68kRenderLookup *lookup, const M68kDec
     const M68kFact *ref = lookup->runtime_address_refs[r].fact;
     if (!ref || ref->target_section_index >= workflow->section_count) continue;
     M68kRenderTypedFlowGraph *g = &workflow->graphs[ref->target_section_index];
-    if (ref->target_offset >= g->node_by_offset_count || g->node_by_offset[ref->target_offset] == SIZE_MAX) continue;
+    if (ref->target_offset >= g->node_by_offset_count || source_node_at(g->node_by_offset,ref->target_offset) == SIZE_MAX) continue;
     int control = 0;
     if (ref->section_index < workflow->section_count) {
       const M68kRenderTypedFlowGraph *source = &workflow->graphs[ref->section_index];
-      if (ref->offset < source->node_by_offset_count && source->node_by_offset[ref->offset] != SIZE_MAX) {
+      if (ref->offset < source->node_by_offset_count && source_node_at(source->node_by_offset,ref->offset) != SIZE_MAX) {
         M68kInstructionIR instruction;
-        if (m68k_decode_candidate_to_instruction(source->nodes[source->node_by_offset[ref->offset]].candidate,
+        if (m68k_decode_candidate_to_instruction(source->nodes[source_node_at(source->node_by_offset,ref->offset)].candidate,
               &instruction) == 0) {
           const M68kSimFormMetadata *metadata = m68k_sim_metadata_for_instruction(&instruction);
           control = metadata && (metadata->flow_kind == M68K_SIM_FLOW_CALL ||
@@ -169,7 +169,7 @@ static int typed_flow_enable_call_inputs(M68kRenderLookup *lookup, const M68kDec
         }
       }
     }
-    if (!control) independent[ref->target_section_index][g->node_by_offset[ref->target_offset]] = 1U;
+    if (!control) independent[ref->target_section_index][source_node_at(g->node_by_offset,ref->target_offset)] = 1U;
   }
   /* Declared/inferred callback summaries own their LONG table domain even
    * when no ordinary pointer-table rendering descriptor exists. */
@@ -189,8 +189,8 @@ static int typed_flow_enable_call_inputs(M68kRenderLookup *lookup, const M68kDec
       if (!render_lookup_pointer_value_to_object_source_location(lookup, raw, &section, &offset) ||
           section >= workflow->section_count) continue;
       const M68kRenderTypedFlowGraph *g = &workflow->graphs[section];
-      if (offset < g->node_by_offset_count && g->node_by_offset[offset] != SIZE_MAX)
-        independent[section][g->node_by_offset[offset]] = 1U;
+      if (offset < g->node_by_offset_count && source_node_at(g->node_by_offset,offset) != SIZE_MAX)
+        independent[section][source_node_at(g->node_by_offset,offset)] = 1U;
     }
   }
   (void)typed_flow_retain_new_call_exposures(lookup, workflow);

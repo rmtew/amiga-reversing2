@@ -1,0 +1,127 @@
+{
+  "schema": "restore-selected-region-storage-v1",
+  "parent": "50cffb96c1eacb81f2a5399dc4fa958e510039f0",
+  "engine_sha256": "ab53ac1c43634c11fa97739bcbf6c26c1b94080009e3abd3b0302a523891288c",
+  "status": "native selected storage qualified; normal bounded region save remains red",
+  "normal_fast_save_enabled": false,
+  "authority_changed": false,
+  "cases": [
+    {
+      "unrelated_code": 0,
+      "unrelated_storage": 0,
+      "original_start": 58,
+      "original_end": 96,
+      "nodes": 11,
+      "visits": 12,
+      "decoded_candidates": 11,
+      "selected_allocations": {
+        "node_bytes": 852720,
+        "offset_index_bytes": 208,
+        "presence_heap_bytes": 0,
+        "graph_arena_owned_bytes": 861080,
+        "decode_arena_owned_bytes": 12680
+      },
+      "unscoped_lookup_arena_owned_bytes": 33160
+    },
+    {
+      "unrelated_code": 32,
+      "unrelated_storage": 0,
+      "original_start": 378,
+      "original_end": 416,
+      "nodes": 11,
+      "visits": 12,
+      "decoded_candidates": 11,
+      "selected_allocations": {
+        "node_bytes": 852720,
+        "offset_index_bytes": 208,
+        "presence_heap_bytes": 0,
+        "graph_arena_owned_bytes": 861080,
+        "decode_arena_owned_bytes": 12680
+      },
+      "unscoped_lookup_arena_owned_bytes": 83144
+    },
+    {
+      "unrelated_code": 0,
+      "unrelated_storage": 32,
+      "original_start": 122,
+      "original_end": 160,
+      "nodes": 11,
+      "visits": 12,
+      "decoded_candidates": 11,
+      "selected_allocations": {
+        "node_bytes": 852720,
+        "offset_index_bytes": 208,
+        "presence_heap_bytes": 0,
+        "graph_arena_owned_bytes": 861080,
+        "decode_arena_owned_bytes": 12680
+      },
+      "unscoped_lookup_arena_owned_bytes": 49576
+    }
+  ],
+  "measurement_scope": {
+    "node_bytes": "allocator request for node array; included in graph arena capacity, do not add twice",
+    "offset_index_bytes": "index header plus selected contiguous offset/node entries; included in graph arena capacity",
+    "graph_arena_owned_bytes": "live allocated arena capacity plus arena/block headers before destruction, not used bytes or RSS",
+    "decode_arena_owned_bytes": "live allocated decoder arena capacity plus arena/block headers",
+    "presence_heap_bytes": "zero: frozen candidate coordinates are borrowed; two synchronous stack tokens",
+    "excluded": "policy/object/JSON/Python buffers, independent transient successor scratch arena and render lookup. This is not total process peak memory.",
+    "tail_control": "Each case also appends 65536 unselected bytes; selected allocations and exact dependency records stay equal. No checkpoint reuse is inferred."
+  },
+  "qualification": [
+    {
+      "scope": "all three new native allocation/hole/freeze controls",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "time": "10.398"
+    },
+    {
+      "scope": "final dependency-parity assertion and existing unknown-order reducer control",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "time": "9.133"
+    },
+    {
+      "scope": "normal route clean/oracle/concurrent-comment/inverse controls complete before expected whole-document assertion",
+      "tests": "1",
+      "failures": "1",
+      "errors": "0",
+      "time": "14.759"
+    },
+    {
+      "scope": "five existing routine/call save, clean-source agreement, inverse and unknown-call compatibility controls",
+      "tests": 5,
+      "failures": 0,
+      "test_seconds_sum": 4.194
+    }
+  ],
+  "iteration_overhead": {
+    "native_builds": "one compile failed on the dense direct-call consumer signature; corrected, then two successful incremental library builds. Build wall time was not instrumented. No rebuild after final C source.",
+    "fixture_repairs": "hole fixture first used incomplete seed metadata, then a deliberately contiguous normal helper; corrected the fixture to retain validated metadata and select authenticated native instruction rows. No implementation success credited to these refusals.",
+    "focused_runs_seconds": [
+      2.35,
+      8.94,
+      9.61,
+      6.068,
+      1.98,
+      10.398,
+      14.759,
+      9.133
+    ],
+    "full_suite_runs": 0,
+    "media_admissions": 0,
+    "exports_or_disk_gates": 0,
+    "small_C_consumers": "freeze and existing reducer controls compile against the built native engine, not another engine build"
+  },
+  "remaining": [
+    "Normal semantic save still materializes the whole owner; the strict authoritative gate is unchanged and red.",
+    "Render lookup dense tables still scale independently (separately measured).",
+    "Type-only imports without concrete pointees, pre-merge unknown-write contributions and atomic region outputs are not implemented by this change. Unknown/absent reducer asymmetry remains reproduced; broad async fallback is unchanged."
+  ],
+  "reproduce": [
+    "PYTHONPATH=. python -m pytest -q tests/test_restore_caller_session.py -k \"selected_native or selected_decoder\"",
+    "PYTHONPATH=. python -m pytest -q tests/test_restore_caller_session.py::test_region_merged_slot_table_cannot_encode_unknown_contribution",
+    "PYTHONPATH=. python -m pytest -q \"tests/test_restore_caller_session.py::test_region_only_replacement_misses_exported_storage[0-0]\""
+  ]
+}

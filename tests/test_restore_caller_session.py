@@ -759,3 +759,86 @@ def test_untyped_writer_region_changes_external_type_without_exported_value(tmp_
         undo(client,removed['action']);undo(client,admitted['action'])
         assert client.ready()['revision']==base and source(client)==original
         record_property('unknown_contribution_states',stages)
+
+
+def test_selected_native_region_allocations_ignore_unrelated_source(tmp_path,record_property):
+    from amiga_reversing.tools import definition_routine_inputs as routines
+    from amiga_reversing.tools.definition_revisions import _pin_decoder
+    sizes=[]
+    for code,storage in ((0,0),(32,0),(0,32)):
+        text,metadata,start,_=shared_storage_subsystem(code,storage,cyclic=True,outside=True)
+        path=tmp_path/f'region-{code}-{storage}.s';path.write_text(text)
+        with project_fixture(source_path=path,metadata_fields=metadata) as fixture,real_server() as origin:
+            client=MemberSession(origin,fixture);client.call('state',migrate_current_definitions=True)
+            current=normal_current(fixture);document=current.document()
+            dll,_=_pin_decoder(document['backend_sha256'])
+            units=routines._units(current,start,start+38)
+            result=routines._native_boundary(current.raw,units,document['policy'],
+                [{'register':'A0','struct_name':'Pair'},{'register':'A1','struct_name':'Pair'}],dll,0x1000)
+            allocation=result['selected_allocations']
+            for key in ('node_bytes','offset_index_bytes','presence_heap_bytes','graph_arena_owned_bytes','decode_arena_owned_bytes'):
+                assert type(allocation[key]) is int
+            sizes.append(tuple(allocation[k] for k in ('node_bytes','offset_index_bytes','presence_heap_bytes','graph_arena_owned_bytes','decode_arena_owned_bytes')))
+            assert allocation['presence_heap_bytes']==0
+            assert result['start']==start and result['end']==start+38 and result['nodes']==11
+            record_property('selected_allocations',{'unrelated_code':code,'unrelated_storage':storage,'result':result})
+            # Additional unrelated bytes are not selected or decoded. This is
+            # a native working-view control, not portable checkpoint reuse.
+            padded=routines._native_boundary(current.raw+bytes(65536),units,document['policy'],
+                [{'register':'A0','struct_name':'Pair'},{'register':'A1','struct_name':'Pair'}],dll,0x1000)
+            assert padded['selected_allocations']==allocation
+            assert padded['dependencies']==result['dependencies']
+    assert sizes[0]==sizes[1]==sizes[2]
+
+
+def test_selected_native_holes_and_escape_refuse_discovery(tmp_path):
+    from amiga_reversing.tools import definition_routine_inputs as routines
+    from amiga_reversing.tools.definition_revisions import _pin_decoder
+    path=tmp_path/'holes.s'
+    path.write_text("section code,code\nstart: bra.w finish\n dc.w $4afc,$4afc\nfinish: move.w 2(a0),d0\n rts\n")
+    metadata=nominal_pair_metadata()
+    with project_fixture(source_path=path,metadata_fields=metadata) as fixture,real_server() as origin:
+        client=MemberSession(origin,fixture);client.call('state',migrate_current_definitions=True)
+        current=normal_current(fixture);doc=current.document();dll,_=_pin_decoder(doc['backend_sha256'])
+        # Native selected-region geometry supports holes. The existing normal
+        # routine editor still deliberately requires contiguous ownership.
+        units=sorted((u for u in doc['source_selections'] if u['kind']=='instruction' and u['source_offset']<14),key=lambda u:u['source_offset'])
+        assert [u['source_offset'] for u in units]==[0,8,12]
+        roots=[{'register':'A0','struct_name':'Pair'}]
+        solved=routines._native_boundary(current.raw,units,doc['policy'],roots,dll,0x1000)
+        assert solved['nodes']==3 and solved['decoded_candidates']==3
+        assert any(d['consumer']==8 for d in solved['dependencies'])
+        # Missing selected branch destination must not be discovered from the
+        # original bytes, including when it lies inside the selected envelope.
+        for incomplete in (units[:1], [units[0],units[-1]]):
+            with pytest.raises(ValueError,match='wider|outgoing|boundary'):
+                routines._native_boundary(current.raw,incomplete,doc['policy'],roots,dll,0x1000)
+
+
+def test_selected_decoder_freeze_does_not_discover_or_allocate_absence(tmp_path):
+    import subprocess
+    code=tmp_path/'selected_decode.c'
+    code.write_text(r'''
+#include "m68k_decode_ir.h"
+int main(void) {
+  const uint8_t raw[]={0x4e,0x75,0x4e,0x71,0x4e,0x71,0xff,0xff};
+  M68kObject object;M68kDecodeIR ir;uint8_t token=1;
+  M68kSection section={.kind=M68K_SECTION_CODE,.data=(uint8_t *)raw,.size=sizeof(raw),.data_size=sizeof(raw)};
+  m68k_object_create(&object);m68k_decode_ir_init(&ir);
+  if(!m68k_object_add_section(&object,&section).ok || m68k_decode_ir_build_object_sections(&ir,&object,m68k_diag_sink(0))) return 1;
+  ir.sections[0].selected_decode=1;
+  const M68kDecodeCandidate *candidate=0;
+  if(m68k_decode_ir_ensure_candidate_at(&ir,0,0,0,&candidate,m68k_diag_sink(0)) || !candidate) return 2;
+  size_t bytes=arena_owned_requested_bytes(ir.arena);
+  if(m68k_decode_ir_ensure_candidate_at(&ir,0,7,0,&candidate,m68k_diag_sink(0)) || candidate || ir.sections[0].candidate_absent_cpu) return 3;
+  if(m68k_decode_ir_freeze_selection(&ir.sections[0],&token)) return 4;
+  if(!m68k_decode_ir_ensure_candidate_at(&ir,0,2,0,&candidate,m68k_diag_sink(0)) || candidate) return 5;
+  if(m68k_decode_ir_ensure_candidate_at(&ir,0,0,0,&candidate,m68k_diag_sink(0)) || !candidate || candidate->offset) return 6;
+  if(ir.sections[0].candidate_count!=1 || arena_owned_requested_bytes(ir.arena)!=bytes) return 7;
+  m68k_decode_ir_destroy(&ir);m68k_object_destroy(&object);return 0;
+}
+''')
+    executable=tmp_path/'selected_decode'
+    subprocess.run(['cc','-std=c11','-I'+str(ROOT/'src'),str(code),'-L'+str(ROOT/'src/build'),
+        '-lamiga_backend','-Wl,-rpath,'+str(ROOT/'src/build'),'-o',str(executable)],check=True,capture_output=True,text=True)
+    subprocess.run([str(executable)],check=True,capture_output=True,text=True)
