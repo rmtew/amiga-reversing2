@@ -1,0 +1,54 @@
+{
+  "schema": "restore-export-capacity-red-v1",
+  "baseline": "fe46aac46a9175373ca466c355a8c464fdab9886",
+  "normal_test": "tests/test_restore_session_reuse.py::test_revision_owned_resources_through_normal_entry",
+  "scope": "Existing 8-owner pass and 32-owner fail reproduced; no budget or capacity changes. Detailed 32-owner capacity observation.",
+  "rows": [
+    {
+      "owners": 32,
+      "violations": [
+        "repeat_export unrelated source programs reconstructed",
+        "changed_export unrelated source programs reconstructed"
+      ],
+      "phases": {
+        "changed_export": {
+          "source_dto_constructions": 35,
+          "source_dto_evictions": 34,
+          "source_dto_byte_pressure_evictions": 34,
+          "source_dto_entry_pressure_evictions": 0,
+          "source_evicted_artifact_and_names_bytes": 91926752,
+          "source_evicted_policy_owned_heap_bytes": 29908,
+          "source_evicted_object_arena_owned_bytes": 560592,
+          "source_evicted_render_plan_owned_bytes": 1269256
+        },
+        "first_export": {
+          "source_dto_constructions": 35,
+          "source_dto_evictions": 23,
+          "source_dto_byte_pressure_evictions": 23,
+          "source_dto_entry_pressure_evictions": 0,
+          "source_evicted_artifact_and_names_bytes": 62185744,
+          "source_evicted_policy_owned_heap_bytes": 0,
+          "source_evicted_object_arena_owned_bytes": 379224,
+          "source_evicted_render_plan_owned_bytes": 866824
+        },
+        "repeat_export": {
+          "source_dto_constructions": 35,
+          "source_dto_evictions": 35,
+          "source_dto_byte_pressure_evictions": 35,
+          "source_dto_entry_pressure_evictions": 0,
+          "source_evicted_artifact_and_names_bytes": 94630480,
+          "source_evicted_policy_owned_heap_bytes": 29908,
+          "source_evicted_object_arena_owned_bytes": 577080,
+          "source_evicted_render_plan_owned_bytes": 1306944
+        }
+      }
+    }
+  ],
+  "sizes": {
+    "M68kAnalysisPolicy": 1350840,
+    "function_summaries": 743424,
+    "artifact_and_names_per_evicted_program": 2703728
+  },
+  "diagnosis": "Byte pressure from fixed native artifact capacity, including unused full source-analysis policy and fixed 24-entry callable-summary array; no entry-pressure eviction. Same-order export streams thrash.",
+  "log_sha256": "db7a77b0c650e3135bca3818317766604243b1a77dddcaa0e221857a2d2431ad"
+}

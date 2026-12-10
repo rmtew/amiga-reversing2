@@ -130,7 +130,23 @@ def measured():
     create_dto=source_records._create_source_artifact
     def measured_dto(*args,**kwargs):
         add('source_dto_constructions',1)
+        add('source_dto_owner_'+str(getattr(args[0].store,'owner','raw')),1)
         return create_dto(*args,**kwargs)
+    trim=resources.ResourcePool._trim_locked
+    def measured_trim(pool):
+        byte_pressure=pool.bytes>pool.limit
+        entry_pressure=len(pool.live)>pool.max_entries
+        expired=trim(pool)
+        add('resource_evictions',len(expired))
+        for item in expired:
+            if item[5] is not None and item[5][0]=='source-dto':
+                add('source_dto_evictions',1)
+                capacity=item[0][0]._definition_profile.get('native_owned_capacity',{})
+                for part in ('artifact_and_names_bytes','policy_owned_heap_bytes','render_plan_owned_bytes','object_arena_owned_bytes','owned_requested_bytes'):
+                    add('source_evicted_'+part,capacity.get(part,0))
+                add('source_dto_byte_pressure_evictions',int(byte_pressure))
+                add('source_dto_entry_pressure_evictions',int(entry_pressure))
+        return expired
     owner=ProjectDefinitions.open_owner;recover=disk_set.DiskSet.recover
     extract=disk_codecs.ByteRanges.extract;digest=disk_codecs.digest
     lock=RevisionStore._lock;save=sem._save;read_bytes=Path.read_bytes
@@ -276,7 +292,7 @@ def measured():
 
     # digest aliases are direct calls in DiskSet and the registered codec.
     with contextlib.ExitStack() as patches:
-        for observer in (patch.object(SealedNative,'__init__',measured_sealed_init),patch.object(SealedNative,'check',measured_native_seal_check),patch.object(os,'pread',measured_pread),patch.object(SealedImage,'check',measured_seal_check),patch.object(SealedImage,'read_bytes',measured_seal_read),patch.object(indexes,'durable_objects',measured_index_durability),patch.object(indexes,'_put',measured_index_put),patch.object(os,'replace',measured_replace),patch.object(os,'fsync',measured_fsync),patch.object(disk_set.DiskSet,'_authenticated_media',measured_media_reader),patch.object(resources.ToolBinding,'check',measured_binding),patch.object(c_backend,'_load_dll',measured_load),patch.object(source_records,'_create_source_artifact',measured_dto),patch.object(resources,'content_hash',measured_content),patch.object(resources,'parse_object',measured_parse),patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_validate_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
+        for observer in (patch.object(resources.ResourcePool,'_trim_locked',measured_trim),patch.object(SealedNative,'__init__',measured_sealed_init),patch.object(SealedNative,'check',measured_native_seal_check),patch.object(os,'pread',measured_pread),patch.object(SealedImage,'check',measured_seal_check),patch.object(SealedImage,'read_bytes',measured_seal_read),patch.object(indexes,'durable_objects',measured_index_durability),patch.object(indexes,'_put',measured_index_put),patch.object(os,'replace',measured_replace),patch.object(os,'fsync',measured_fsync),patch.object(disk_set.DiskSet,'_authenticated_media',measured_media_reader),patch.object(resources.ToolBinding,'check',measured_binding),patch.object(c_backend,'_load_dll',measured_load),patch.object(source_records,'_create_source_artifact',measured_dto),patch.object(resources,'content_hash',measured_content),patch.object(resources,'parse_object',measured_parse),patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_validate_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
             dc,'sha',measured_sha),patch.object(ProjectDefinitions,'open_owner',measured_owner),patch.object(
             disk_set.DiskSet,'recover',measured_recover),patch.object(Path,'read_bytes',measured_bytes),patch.object(
             disk_codecs,'digest',measured_digest),patch.object(disk_set,'digest',measured_digest),patch.object(
