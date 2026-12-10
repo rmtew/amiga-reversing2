@@ -2089,3 +2089,16 @@ currency. An enforceable coordinated publisher is the other option, but advisory
 locks cannot control existing unmanaged writable mappings. No authority choice,
 default switch, Pandora wrapper placement, target publication, pilot or cutover
 is made by this client work.
+
+Clean implementation pin `6933fbfd` passes the same ten cases with the final
+20 ms polling/counter witness (48.70 s). Matched persistent foreground samples
+are 36–60 ms, durable 114–197 ms; matched CLI durable 280–352 ms. The two matched
+SDK starts cost 757/774 ms and are outside ordinary timings. App-contract calls
+are 1 per persistent session versus 10 CLI calls. The earlier 491/445 ms CLI
+first-save outliers remain in `restore-persistent-session.json`, not filtered.
+Across two edits plus their inverses, native tool authentication under lock is
+60,248,832 bytes in **both** transports; disk image bytes under lock are
+7,208,960 in both. Persistent totals include its first state and extra progress
+polls, so total authentication work can be higher even though completion is
+sooner. This is a measured transport/workflow gain only; no native-work or full
+replacement qualification is claimed.
