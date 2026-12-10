@@ -161,3 +161,25 @@ def test_mixed_save_keeps_comment_order_provenance_and_exact_inverse(tmp_path,di
             assert 'Mixed durable owner.' in str(r.call('inspect',source_offset=offset,**route))
             reset=r.call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'],**route)
             assert reset['revision']==base and _document(f,disk)['policy']['entry_comments']==prior
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_invalid_mixed_comment_refuses_before_real_wider_preparation(tmp_path,disk):
+    from amiga_reversing.tools import definition_checkpoint as dc
+    with fixture_case(tmp_path,disk) as (f,route),real_server() as origin:
+        c=Session(origin,f);base=c.call('state',migrate_current_definitions=True,**route)['revision']
+        row=c.call('inspect',source_offset=6,**route);calls=[];real=dc.reconcile_artifact
+        def observed(*args,**kwargs):calls.append(True);return real(*args,**kwargs)
+        entries=[{'command_id':'target.custom_struct.add','context':row['target_context'],
+            'parameters':{'name':'WideRecord','size':2,'fields':[{'name':'value','type':'WORD','offset':0,'size':2}]},
+            'evidence':{'reason':'Actual wider-family preflight control.','evidence_refs':[row['locator']['row_key']]}},
+            {'command_id':'comment.edit','context':row['commands']['context'],'parameters':{'text':'x'*192},
+             'evidence':{'reason':'Must refuse the native codec limit.','evidence_refs':[row['locator']['row_key']]}}]
+        refused=False
+        with patch.object(dc,'reconcile_artifact',observed):
+            try:c.complete(c.call('interpret_batch',expected_revision=base,entries=entries,**route))
+            except OperationRefusal as error:
+                assert 'comment' in str(error) and ('capacity' in str(error) or 'losslessly' in str(error))
+                refused=True
+        current=c.call('state',**route)['revision']
+        assert refused and current==base and not calls, {'refused':refused,'head_unchanged':current==base,'wider_native_calls':len(calls)}

@@ -53,5 +53,13 @@
     "test": "test_mixed_save_keeps_comment_order_provenance_and_exact_inverse",
     "scope": "Normal raw/disk scoped and forced genuine wider branches before shared lexical reducer; producer sorts ordinal rows and drops existing row provenance. In-progress shared publisher, no clean final implementation pin.",
     "log_sha256": "017b9b616ec249a8cdab091695f32ae3b9b586d2dde79216529e05189a96da63"
+  },
+  "real_wider_codec_red": {
+    "commit": "a74f3854",
+    "failed": 2,
+    "seconds": 3.94,
+    "test": "test_invalid_mixed_comment_refuses_before_real_wider_preparation",
+    "result": "Actual target.custom_struct.add plus a 192-byte comment calls wider native preparation once and moves HEAD instead of refusing. Both raw and disk fail.",
+    "log_sha256": "5817b4534840360ed9149864be6c77f0e071f7c98e159dc802b03501d9bf77e0"
   }
 }
