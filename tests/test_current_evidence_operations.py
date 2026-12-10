@@ -21,6 +21,8 @@ def test_review_migration_does_not_accept_changed_same_size_original(tmp_path):
         changed=bytearray(fixture['original'].read_bytes());changed[32]^=1
         fixture['original'].write_bytes(changed)
         admitted=c.call('state',migrate_current_definitions=True)
+        with pytest.raises(OperationRefusal,match='unavailable'):
+            c.call('history',mode='legacy_audit',expected_revision=admitted['revision'])
         # Existing source-bound manual replay withdraws the old summary first.
         # Fresh admission is allowed, but cannot inherit its reviewed predicate.
         with pytest.raises(OperationRefusal,match='contract'):

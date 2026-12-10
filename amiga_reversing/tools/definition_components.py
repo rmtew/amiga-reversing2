@@ -447,6 +447,7 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
                 "source_expression_ownership",
                 "source_policy_inputs",
                 "review_notes",
+                "legacy_audit",
                 "source_dependencies",
                 "source_type_inputs",
                 "source_routine_boundaries",
@@ -462,6 +463,8 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
             groups[name] = _group(store.root, [name], document[name])
         if 'review_notes' in document:
             groups['review_notes']=_group(store.root,['review_notes'],document['review_notes'])
+        if 'legacy_audit' in document:
+            groups['legacy_audit']=_group(store.root,['legacy_audit'],document['legacy_audit'])
         if capture_type_inputs or 'source_scope_epoch' in document:
             epoch=document.get('source_scope_epoch',{'schema':'accepted-routine-scope-epoch-v1',
                 'admitted_entry_inputs':dc.sha(dc.canonical(document['policy'].get('entry_register_seeds',[])))})
@@ -662,9 +665,13 @@ class CurrentDefinitions:
         if found != count:
             raise ValueError("component row ordinals are incomplete or duplicated")
 
-    def authenticate_objects(self):
+    def authenticate_objects(self, *, definitions_only=False):
         total = 0
         for group in self.manifest["groups"].values():
+            if definitions_only and group['path'] == ['legacy_audit']:
+                # Optional audit is not an input to the emitter. Explicit
+                # full snapshot verification still authenticates this object.
+                continue
             refs = (
                 [group["object"]]
                 if group["kind"] == "value"
@@ -749,6 +756,10 @@ class CurrentDefinitions:
         raw = self._fresh_export_subject(original)
         document = dict(self.manifest["header"])
         for group in self.manifest["groups"].values():
+            if group['path'] == ['legacy_audit']:
+                # Optional migration compatibility, not source or a release
+                # dependency. Its own reader authenticates it when requested.
+                continue
             if group["path"][0] in {"source_type_inputs",'source_routine_boundaries','source_dependencies','source_scope_epoch'} or group["path"] in (["record_projection_inputs"], ["source_policy_inputs"], ["review_notes"]):
                 # Analysis/edit observations are not emitter inputs. Still
                 # authenticate their bytes; do not parse them for export.
@@ -978,7 +989,7 @@ class CurrentDefinitions:
             if current != self.manifest:
                 raise ValueError("immutable manifest was changed")
             _authenticate(self.manifest["header"], self.original)
-            authenticated_bytes = self.authenticate_objects()
+            authenticated_bytes = self.authenticate_objects(definitions_only=True)
             group = self.manifest["groups"]["policy/entry_comments"]
             key = f"{0:08x}:{offset // PAGE:08x}"
             if group["kind"] != "paged-list" or key not in group["chunks"]:
@@ -1032,7 +1043,7 @@ class CurrentDefinitions:
             if json.loads(self.store.path(self.revision).read_bytes()) != self.manifest:
                 raise ValueError("immutable manifest was changed")
             _authenticate(self.manifest["header"], self.original)
-            authenticated_bytes = self.authenticate_objects()
+            authenticated_bytes = self.authenticate_objects(definitions_only=True)
             if "policy/entry_comments" not in self.manifest["groups"]:
                 raise ValueError("comment lane absent; schema admission required")
             units = self.manifest["groups"]["source_selections"]

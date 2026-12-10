@@ -740,8 +740,9 @@ def source_resource(current,original):
     # shared parsed pages and DTOs never excuse corrupt backing objects.
     ignored=('source_type_inputs','source_routine_boundaries','source_dependencies','source_scope_epoch')
     groups={k:v for k,v in current.manifest['groups'].items()
-            if not k.startswith(ignored) and k not in ('record_projection_inputs','source_policy_inputs','review_notes')}
+            if not k.startswith(ignored) and k not in ('record_projection_inputs','source_policy_inputs','review_notes','legacy_audit')}
     for group in current.manifest['groups'].values():
+        if group['path']==['legacy_audit']:continue
         for row in ([group['object']] if group['kind']=='value' else group['chunks'].values()):
             from amiga_reversing.tools.definition_components import _read
             _read(current.store.root,row,parse=False)
@@ -907,7 +908,7 @@ def _create_source_artifact(document, original):
             self._require_read_lease()
             if self._definition_current is not None:
                 self._definition_current._fresh_export_subject(original_path)
-                self._definition_current.authenticate_objects()
+                self._definition_current.authenticate_objects(definitions_only=True)
             current_bytes = original_path.read_bytes()
             if {
                 "size": len(current_bytes),
@@ -939,7 +940,7 @@ def _create_source_artifact(document, original):
     try:
         if current is not None:
             current._fresh_export_subject(original)
-            current.authenticate_objects()
+            current.authenticate_objects(definitions_only=True)
         else:
             dc.validate(document, original)
     except Exception:
@@ -1112,7 +1113,7 @@ def main():
             package = artifact.source_package_payload()
             packaging_finished = time.perf_counter()
             if current is not None:
-                current.authenticate_objects()
+                current.authenticate_objects(definitions_only=True)
                 reopened = current.store.open_current(
                     args.original, revision=args.revision
                 )

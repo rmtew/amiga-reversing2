@@ -164,6 +164,7 @@ def probe(current,target_id,subject,question,definition,scenario_path,verificati
         return receipts._persist(target_id,{'kind':'probe','target_id':target_id,'subject_revision':subject,
             'status':'not_observed' if error.result['status']=='timeout_not_observed_within_bounds' else 'failed',
             'outcome':error.result,'scenario_sha256':scenario_sha256,
+            'scenario':scenario_path.name,'scenario_authority':'captured_exact_definition_bytes',
             'verification_receipt_id':saved['receipt_id'],'conditions':{'profile':PROFILE}})
     return receipts._persist(target_id,{'kind':'probe','target_id':target_id,'subject_revision':subject,
         'question':question,'status':'observed','scenario':scenario_path.name,

@@ -104,7 +104,10 @@ def admit(directory, body, *, project_root, fault=None):
             from .restoration_current_notes import migrate
             if member['analysis'] is not None and member['analysis'].get('state'):
                 with state_context(legacy,name):
-                    document=migrate(document,load_manual_projection(directory,binary_source=source))
+                    projection=load_manual_projection(directory,binary_source=source)
+                    document=migrate(document,projection)
+                    from .restoration_legacy_audit import migrate as migrate_audit
+                    document=migrate_audit(document,directory,projection)
             document=dc.seal({**document,'disk_owner_binding':{'input_revision':plan['revision'],'owner':name}})
             if member['kind']=='data' and document['definitions']['spans']:
                 raise ValueError('data-only owner acquired executable instructions')
@@ -300,10 +303,14 @@ def export(directory,target_id,parameters,*,project_root):
             'semantic_analysis_runs':0,'scope':'whole_disk_set_source_package','non_verification':True}
 
 
-def _verify(project,values,paths,target_id,*,output=None):
+def _verify(project,values,paths,target_id,*,output=None,source_directory=None):
     """One frozen renderer/independent gate; build retains its private outputs."""
     from amiga_reversing.disasm import restoration_verification as verification
     package=_render(project,values)
+    publication=None
+    if source_directory is not None:
+        from .restoration_source_publication import load
+        package,publication=load(source_directory,project,package)
     def rebuild(destination):
         return project.plan.build_snapshot(destination,paths,package,
             frozen_revision=project.revision,validate_subject=project.fresh,
@@ -317,7 +324,7 @@ def _verify(project,values,paths,target_id,*,output=None):
         proof=rebuild(output)
     return verification._persist(target_id,{'target_id':target_id,
         'subject_revision':project.revision,'current_owner_revisions':dict(project.manifest['owners']),
-        'source_package_sha256':package['sha256'],'input_authority':project.record.get('input_authority',{'kind':'mutable'}),'tool_authority':project.record.get('tool_authority',{'kind':'mutable'}),**proof,'kind':'current_definition_disk_build','exact':True},project_root=project.project_root)
+        'source_package_sha256':package['sha256'],**({'source_publication':publication} if publication is not None else {}),'input_authority':project.record.get('input_authority',{'kind':'mutable'}),'tool_authority':project.record.get('tool_authority',{'kind':'mutable'}),**proof,'kind':'current_definition_disk_build','exact':True},project_root=project.project_root)
 
 
 def _verify_member(project,values,body,target_id,normal):
@@ -426,7 +433,7 @@ def execute(directory,target_id,body,*,project_root):
         if 'job_id' in body:raise ValueError('disk semantic job state requires canonical member_id')
         return {**_envelope(project,inventory=True),'ready':True,'admission':admission,'semantic_analysis_runs':0}
     if operation=='build':
-        if set(body)-{'operation','expected_revision','media_paths','input_mode','output'}:
+        if set(body)-{'operation','expected_revision','media_paths','input_mode','output','source_directory'}:
             raise ValueError('whole-media build does not accept member selection or extra options')
         if not isinstance(body.get('expected_revision'),str) or body['expected_revision']!=project.revision:
             raise ValueError('build requires exact expected_revision of the frozen project')
@@ -434,7 +441,21 @@ def execute(directory,target_id,body,*,project_root):
             raise ValueError('whole-media build requires authenticated original media')
         if not isinstance(body.get('output'),str) or not body['output']:
             raise ValueError('build requires a fresh private output directory')
-        result=_verify(project,values,paths,target_id,output=body['output'])
+        if 'source_directory' in body and (not isinstance(body['source_directory'],str) or not body['source_directory']):
+            raise ValueError('source_directory must name a frozen source publication')
+        result=_verify(project,values,paths,target_id,output=body['output'],source_directory=body.get('source_directory'))
+        return {**result,**_envelope(project),'frozen_revision':project.revision}
+    if operation=='regenerate':
+        if set(body)-{'operation','expected_revision','media_paths','input_mode','member_id','output'}:
+            raise ValueError('unsupported frozen source regeneration options')
+        if body.get('expected_revision')!=project.revision or body.get('input_mode','media')!='media':
+            raise ValueError('regenerate requires frozen project revision and authenticated original media')
+        if not isinstance(body.get('output'),str) or not body['output']:
+            raise ValueError('regenerate requires an explicit fresh private output directory; no in-place legacy refresh')
+        _selected(project,values,body)
+        project.plan._private_build_output(body['output'],create=False)
+        from .restoration_source_publication import publish
+        result=publish(project,_render(project,values),body['output'])
         return {**result,**_envelope(project),'frozen_revision':project.revision}
     if operation=='verify' and body.get('input_mode')=='member':
         raise ValueError('full-media verification requires authenticated original media, not member inputs')
@@ -491,6 +512,12 @@ def execute(directory,target_id,body,*,project_root):
         result=normal._inspect(current,scoped,selected)
         result['comment']=normal._comment(current,selected['source_offset'])
         result['target_context']=target_context
+    elif operation=='history':
+        from .restoration_legacy_audit import history
+        # Pagination is bound to the project revision and exact selected view,
+        # while the captured records belong only to its canonical owner.
+        result=history(current,body,subject_revision=project.revision,
+            routing={'member_id','media_paths','input_mode','member_paths'})
     elif operation=='plan_local_scopes':
         from . import restoration_current_scopes as scopes
         revision=scopes.validate_request(selected,owner,routing={'member_id','media_paths','input_mode','member_paths'})

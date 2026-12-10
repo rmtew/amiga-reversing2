@@ -1019,3 +1019,6 @@ CASES["retained_allocation_plan"] = allocation_plans
 
 from tests.restore_workflow.evidence_operations import behaviour_and_probe
 CASES['native_evidence_operations'] = behaviour_and_probe
+
+from tests.restore_workflow.legacy_compatibility import legacy_publication_consumers
+CASES['legacy_publication_consumers'] = legacy_publication_consumers

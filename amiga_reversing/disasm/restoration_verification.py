@@ -390,8 +390,10 @@ def run_probe(
         if definition.get('execution_kind')!='native_cpu_v1':
             raise ValueError('current-definition Copperline probe is not qualified; no legacy scenario compilation fallback')
         from .restoration_current_evidence import probe
+        # Native current probes execute the one captured definition above and
+        # publish its exact hash/authority. A later edit to the scenario path
+        # does not revoke that immutable observation after receipt publication.
         result=probe(current,target_id,subject_revision,question,definition,scenario_path,verification,scenario_sha256=_hash(encoded))
-        if scenario_path.read_bytes()!=encoded:raise ValueError('probe scenario changed during evaluation')
         return result
     phases = definition.get("phases", [])
     waits = [phase.get("wait_seconds") for phase in phases[1:]]

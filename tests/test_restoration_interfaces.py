@@ -186,6 +186,20 @@ def test_mcp_stdio_initialize_list_and_operation_parity(operation_server,kind):
             assert requests[-1]["operation"] == "regenerate"
             assert requests[-1]["member_id"] == "main"
             assert not by_name["restoration_regenerate"].annotations.read_only_hint
+            audit = await session.call_tool("restoration_history", {
+                "project":"demo","expected_revision":"current","mode":"legacy_audit",
+                "limit":1,"member_id":"main","media_paths":{"disc":"private-input"}})
+            assert not audit.is_error
+            assert requests[-1]['mode']=='legacy_audit' and requests[-1]['limit']==1
+            assert requests[-1]['member_id']=='main'
+            published = await session.call_tool('restoration_regenerate', {
+                'project':'demo','member_id':'main','expected_revision':'current',
+                'media_paths':{'disc':'private-input'},'output':'/tmp/frozen-sources'})
+            assert not published.is_error and requests[-1]['output']=='/tmp/frozen-sources'
+            built = await session.call_tool('restoration_build', {
+                'project':'demo','expected_revision':'current','media_paths':{'disc':'private-input'},
+                'output':'/tmp/rebuilt','source_directory':'/tmp/frozen-sources'})
+            assert not built.is_error and requests[-1]['source_directory']=='/tmp/frozen-sources'
             assert "end_offset" in by_name["restoration_inspect"].input_schema["properties"]
             selected = await session.call_tool("restoration_inspect", {
                 "project": "demo", "expected_revision": "current", "source_offset": 4,

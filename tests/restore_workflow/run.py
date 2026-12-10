@@ -26,7 +26,7 @@ from amiga_reversing.disasm.manual_action_catalog import target_action_catalog
 from tests.restore_workflow.cases import CASES, OperationRefusal
 from tests.restore_workflow.fixture import ROOT, SOURCE, project_fixture, real_server
 
-CONTRACT = ROOT / 'docs/contracts/restore-workflow-v22.json'
+CONTRACT = ROOT / 'docs/contracts/restore-workflow-v23.json'
 COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v19.json'
 RETAINED = ROOT / 'docs/contracts/restore-retained-capabilities-v19.json'
 
@@ -367,6 +367,7 @@ def qualification_inputs():
     paths.add('tests/test_restore_workflow_contract.py')
     paths.add('tests/test_restore_live_session_contract.py')
     paths.add('tests/test_restore_scope_measurements.py')
+    paths.update({'tests/test_current_legacy_history.py','tests/test_current_regenerate.py','tests/test_disk_set_state.py'})
     paths.add('tests/test_authenticated_media.py')
     paths.update({'tests/test_current_disk_definitions.py','tests/test_disk_set.py','tests/test_disk_input_definitions.py'})
     paths.update({CONTRACT.relative_to(ROOT).as_posix(), COVERAGE.relative_to(ROOT).as_posix(), RETAINED.relative_to(ROOT).as_posix()})

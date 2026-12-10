@@ -196,10 +196,15 @@ def create_server(client: RestorationClient):
 
     @server.tool(annotations=write, structured_output=True)
     def restoration_regenerate(project: str, member_id: str, expected_revision: str,
-                               media_paths: dict[str, str]) -> dict[str, object]:
-        """Refresh disk-set sources after renderer changes; preserve annotations/history."""
+                               media_paths: dict[str, str], output: str | None = None) -> dict[str, object]:
+        """Legacy refresh, or current frozen disk sources to explicit fresh output.
+
+        Current definitions never refresh the legacy owner directory in place.
+        Publication is not verification and does not change accepted facts.
+        """
         return call(project, "regenerate", member_id=member_id,
-                    expected_revision=expected_revision, media_paths=media_paths)
+                    expected_revision=expected_revision, media_paths=media_paths,
+                    **({'output':output} if output is not None else {}))
 
     @server.tool(annotations=write, structured_output=True)
     def restoration_verify(project: str, expected_revision: str, output: str | None = None,
@@ -225,14 +230,15 @@ def create_server(client: RestorationClient):
 
     @server.tool(annotations=write, structured_output=True)
     def restoration_build(project: str, expected_revision: str, output: str,
-                          media_paths: dict[str, str]) -> dict[str, object]:
+                          media_paths: dict[str, str], source_directory: str | None = None) -> dict[str, object]:
         """Build every disk-set assembly owner and re-decode exact private media.
 
         Requires a fresh private output directory. Does not launch an emulator
         or qualify runtime behavior. Members remain scoped to their one owner.
         """
         return call(project, "build", expected_revision=expected_revision,
-                    output=output, media_paths=media_paths)
+                    output=output, media_paths=media_paths,
+                    **({'source_directory':source_directory} if source_directory is not None else {}))
 
     @server.tool(annotations=write, structured_output=True)
     def restoration_memory_build(project: str, expected_revision: str, region_id: str,
@@ -331,14 +337,20 @@ def create_server(client: RestorationClient):
     def restoration_history(
         project: str, expected_revision: str, limit: int = 25, cursor: str | None = None,
         member_id: str | None = None, media_paths: dict[str, str] | None = None,
+        mode: str | None = None,
     ) -> dict[str, object]:
-        """Read bounded action and evidence history, including superseded interpretations."""
+        """Read legacy history; current mode requires explicit legacy_audit.
+
+        The current view is frozen at migration and is not current review or
+        rollback authority. Git owns subsequent edit history.
+        """
         return call(
             project,
             "history",
             expected_revision=expected_revision,
             limit=limit,
             cursor=cursor,
+            **({"mode": mode} if mode is not None else {}),
             **({"member_id": member_id, "media_paths": media_paths} if member_id is not None else {}),
         )
 

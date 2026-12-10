@@ -1028,7 +1028,7 @@ class DiskSet:
             }
         return results
 
-    def _private_build_output(self, output):
+    def _private_build_output(self, output, *, create=True):
         output = Path(output).absolute()
         allowed = [
             Path("/tmp"),
@@ -1048,7 +1048,10 @@ class DiskSet:
             for p in allowed
         ):
             raise ValueError("disk-set output must be fresh private storage")
-        output.mkdir(mode=0o700, parents=True, exist_ok=False)
+        if create:
+            output.mkdir(mode=0o700, parents=True, exist_ok=False)
+        elif output.exists():
+            raise ValueError('private output must be a fresh directory')
         return output
 
     def _assemble_members(self, output, values, selected, *, vasm):

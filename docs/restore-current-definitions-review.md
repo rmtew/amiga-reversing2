@@ -1795,3 +1795,41 @@ review, broader legacy/profile migration, history/regenerate compatibility,
 mutable work, timings, this cold-data scale finding and the wider efficiency
 review remain open. No private pilot, default/main change, cutover or target
 publication is qualified.
+
+### Frozen caller compatibility after 81e9337c (contract v23)
+
+The existing normal-entry harness now also runs
+`legacy_publication_consumers`; focused pytest wrappers call the same witness,
+not a second client or engine. The raw-history red is frozen at `f4ac83f2` and
+file-backed regenerate red at `35b97748`. These scoped contracts deliberately
+leave the four broader retained groups red. The previous full result remains
+pinned to `131bf1df`; it does not certify this candidate.
+
+| Actual consumer / audit finding | Disposition, evidence and remaining retirement gate |
+|---|---|
+| `restoration.js` history/paging and `restoration_mcp.restoration_history` need old action/decision records | **Scoped compatibility implemented:** explicit `mode=legacy_audit`, captured once at admission in an immutable cold component. Records expose `audit_action_id`, migration-time state and `reviewable=false`, never current action authority. No ordinary journal reads. Fresh raw/disk reopen, accepted historical decision, revision/view-bound pagination, linked canonical owner versus same-address overlay, current review/rollback refusal and exact annotation inverse are exercised. Existing admissions without the component refuse; there is no hidden recapture. Git owns subsequent edits. The UI requests explicit audit mode and never offers its records for review. Broader history retirement still needs review of legacy users expecting ongoing MAL history. |
+| Optional audit accidentally participates in source authentication and hot identity | **Fixed for this component:** its descriptor is constant-size, outside the hot header, emitter DTO identity and input. A 1/256-row fixed-touch witness forbids any archive read during normal source export, comment save and inverse. Corrupt audit refuses its own read and explicit full-snapshot authentication; unrelated source remains usable. Do not generalize this exception to accepted definitions. Existing inline `migrated_behaviour_contract_reviews` risk above remains **open**, not expanded or declared fixed. |
+| MCP regenerate and `DiskSet._assemble_members` require actual file-backed sources | **Scoped compatibility implemented:** current `regenerate` requires explicit fresh private `output`; uses the existing renderer/package publisher, stages and reads back a complete source/asset tree, then publishes the directory. It never rewrites the live legacy bundle or facts. Normal `build(source_directory=...)` authenticates the directory and its exact frozen project/owners/package before the existing native/vasm and media re-decode gate consumes those files. The public fixture includes an authored opaque INCBIN, linked view, overlay, data-only owner and opaque media tail. Tests compare exact path sets/bytes, interrupted staging, stale/invalid output, tampered file refusal and a deterministic foreground save during publication. An old directory cannot certify the new revision. This is not an in-place refresh contract or a power-loss durability claim. Legacy refresh callers remain until reviewed migration; old journals are not reopened by this path. |
+| Behaviour profiles in `restoration_verification.run_behaviour` | **Partly supported, broader group red.** `native_cpu_v1` remains the qualified raw CPU profile. Actual Pandora CPU caller is `pandora_volume_local_compare.compare`, including original/derived memory/store comparisons and `verify_native_binding`; its absent-artifact branch still invokes legacy analysis. Scratch/renderer DMA callers use `pandora_scratch_behaviour.evaluate/read_capture`, validating real capture, job/window association and original-source binding. They cannot be replaced with native register predicates or invented donor captures. Next boundary is accepted-current source/proof binding for these actual adapters, then genuine profile-specific evidence. Current mode explicitly refuses legacy fallback. |
+| Probe profiles in `restoration_verification.run_probe` | **Partly supported, broader group red.** `native_cpu_v1` observes exactly verified raw bytes. Machine scenarios still use `copperline_session.compile_scenario`, `_resolve_breakpoint_stable_key_from_artifact` and call sites that construct legacy listing artifacts. Needed: a revision-pinned accepted-source/context resolver and direct-payload binding, then the actual isolated machine profile. No private runtime replay or machine equivalence was substituted. |
+
+Full mutable input/tool authentication, its under-lock cost, timing outliers,
+the native copied-range defect and remaining retirement/efficiency findings
+remain open. No private pilot, cutover, default/main or target change is enabled.
+
+Focused probe ordering review: `77af68ca` freezes the real normal-route red
+where the scenario changes after a successful receipt was already persisted.
+The current native probe now consistently returns that success against the
+immutable captured definition bytes and their reported SHA, rather than refusing
+after publication. Both success and non-observation receipts explicitly name
+`scenario_authority=captured_exact_definition_bytes`. This does not assert
+currency of the mutable scenario pathname. The deterministic test compares the
+returned and stored result/hash with the captured bytes and the now-different
+file; legacy machine compilation behavior is unchanged. This was a static
+ordering finding reproduced with the public fixture, not a reported incident.
+
+Focused review also caught an optional-audit migration regression on a fresh,
+same-size changed original: a blocked old source projection must not prevent
+otherwise supported fresh source admission. That admission now carries **no**
+old audit, and both old contract execution and audit read refuse. This preserves
+the existing non-inheritance control rather than rebinding old evidence.

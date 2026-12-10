@@ -64,7 +64,10 @@ def admit(directory, *, project_root):
         artifact.close()
         from .manual_actions import load_manual_projection
         from .restoration_current_notes import migrate
-        document=migrate(document,load_manual_projection(directory,binary_source=source))
+        projection=load_manual_projection(directory,binary_source=source)
+        document=migrate(document,projection)
+        from .restoration_legacy_audit import migrate as migrate_audit
+        document=migrate_audit(document,directory,projection)
         from .restoration_current_evidence import migrate as migrate_behaviour
         document=migrate_behaviour(document,directory.name,directory)
         current = store.import_current(document, source.path, expected_parent=None, capture_type_inputs=True)
@@ -1095,6 +1098,9 @@ def execute(directory, target_id, body, *, project_root):
                 'admission': receipt, 'semantic_analysis_runs': 0}
     if operation == 'inspect':
         return _inspect(current, target_id, body)
+    if operation == 'history':
+        from .restoration_legacy_audit import history
+        return {**history(current,body), **_revision(current)}
     if operation=='plan_local_scopes':
         from .restoration_current_scopes import raw
         return raw(current,target_id,body)
