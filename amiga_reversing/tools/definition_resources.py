@@ -199,25 +199,34 @@ _FRAME = contextvars.ContextVar("restore_resource_frame", default=None)
 
 
 class ToolBinding:
-    """Admitted sealed execution image, with complete source checks at boundaries.
+    """Mutable-source checks or an explicitly revision-pinned native image.
 
-    Event/stat continuity cannot authenticate existing writable mmap changes.
-    The final check remains a full digest; HEAD replacement is not atomic with
-    external source-file writers. A result identifies the sealed image's SHA.
+    The default retains full source authentication. The explicit alternative
+    independently admits the actual sealed image and checks its kernel binding.
     """
 
-    def __init__(self, dll, validate):
+    def __init__(self, dll, validate, authority=None):
         self.dll, self.validate = dll, validate
-        self.identity = validate(dll)
+        self.pin = None
+        if authority is not None:
+            self.bind(authority)
+            self.identity = self.pin.check()
+        else:
+            self.identity = validate(dll)
+
+    def bind(self, authority):
+        from amiga_reversing.disasm.sealed_native import admit
+        self.pin = admit(self.dll, authority)
 
     def check(self):
-        return self.validate(self.dll)
+        return self.pin.check() if self.pin is not None else self.validate(self.dll)
 
 
 class OperationFrame:
     def __init__(self):
         self.files = {}
         self.tools = {}
+        self.tool_authority = None
         self.checking = False
         self.generation = 0
         self.published_generation = None
@@ -245,10 +254,19 @@ class OperationFrame:
             raise ValueError("consumed input bytes do not match identity")
         return raw
 
+    def bind_tool_authority(self, authority):
+        from amiga_reversing.disasm.sealed_native import validate_descriptor
+        validate_descriptor(authority)
+        if self.tool_authority is not None and self.tool_authority != authority:
+            raise ValueError('operation native authority differs')
+        for binding in self.tools.values():
+            binding.bind(authority)
+        self.tool_authority = freeze(authority)
+
     def tool(self, dll, validate):
         key = dll._amiga_loaded_identity
         if key not in self.tools:
-            self.tools[key] = ToolBinding(dll, validate)
+            self.tools[key] = ToolBinding(dll, validate, self.tool_authority)
             self.generation += 1
         if not getattr(dll, "_amiga_immutable_image", False):
             return validate(dll)  # Mutable loaders never gain an identity shortcut.
@@ -352,9 +370,15 @@ def before_publish():
 @contextlib.contextmanager
 def detached_operation():
     """Explicit resource admission/full-proof work, not a semantic read set."""
+    parent = current()
+    authority = parent.tool_authority if parent is not None else None
     token = _FRAME.set(None)
     try:
         with operation() as frame:
+            # A frozen tool revision is authority, not a semantic read set.
+            # Detached full-media work keeps it while admitting its own files.
+            if authority is not None:
+                frame.bind_tool_authority(authority)
             yield frame
     finally:
         _FRAME.reset(token)

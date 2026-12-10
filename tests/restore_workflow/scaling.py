@@ -40,12 +40,16 @@ def clean_reference(session,fixture,*,disk=False):
             'limit':'Full clean oracle is untimed reference work, outside the ordinary edit path.'}
 
 
-def _measure(parent,fixture,*,disk=False):
+def _measure(parent,fixture,*,disk=False,authority=None):
     admitted=type(parent)(parent.origin,fixture)
     bindings={'member_id':'main'} if disk else {}
     admitted.phase='scale_admission'
     start=time.perf_counter()
     admitted.call('state',migrate_current_definitions=True,**({'media_paths':fixture['media_paths']} if disk else {}))
+    if authority is not None:
+        check(disk,'explicit combined authority requires a disk project')
+        state=admitted.call('state')
+        admitted.call('state',input_authority=authority,expected_revision=state['revision'])
     admission=time.perf_counter()-start
     import json
     root=fixture['root']/'.restore-current'
@@ -182,7 +186,7 @@ def raw_scale(session):
     return evidence
 
 
-def disk_scale(session):
+def disk_scale(session,*,authority=None):
     import shutil
 
     from amiga_reversing.disasm.c_backend import (
@@ -202,7 +206,7 @@ def disk_scale(session):
                     main_data=raw,main_text=text,return_offset=4,main_metadata=nominal_pair_metadata(),
                     extra_owners=owners,image_size=size)
                 fixture={'root':target,'target':target.name,'media_paths':paths}
-                sample=_measure(session,fixture,disk=True)
+                sample=_measure(session,fixture,disk=True,authority=authority)
                 sample.update(mode=mode,unrelated_owners=owners,media_bytes=sum(Path(p).stat().st_size for p in paths.values()))
                 samples.append(sample)
             finally:shutil.rmtree(directory)

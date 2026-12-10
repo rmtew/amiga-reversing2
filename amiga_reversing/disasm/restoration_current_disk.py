@@ -8,6 +8,7 @@ from amiga_reversing.tools.definition_resources import scoped as resource_scoped
 
 import contextlib
 import json
+import os
 import tempfile
 import time
 from pathlib import Path
@@ -19,6 +20,7 @@ from amiga_reversing.tools.definition_components import _publish
 from amiga_reversing.tools.definition_projects import (
     SCHEMA,
     PINNED_MEDIA_SCHEMA,
+    PINNED_TOOL_SCHEMA,
     INDEXED_SCHEMAS,
     LEGACY_SCHEMA,
     AdmissionOwnerStore,
@@ -123,6 +125,17 @@ def admit(directory, body, *, project_root, fault=None):
 
 def _open(directory, body, project_root, *, revision=None):
     project=ProjectDefinitions.open(_root(directory),directory,project_root,revision=revision)
+    if project.record.get('tool_authority') is not None:
+        from amiga_reversing.tools.definition_resources import current
+        frame=current()
+        if frame is not None:
+            frame.bind_tool_authority(project.record['tool_authority'])
+        else:
+            # Private untimed oracle callers retain full mutable authentication.
+            from . import c_backend
+            from .sealed_native import admit as admit_tool
+            c_backend.native_backend_identity(project_root)
+            admit_tool(c_backend._cached_platform_file_dll(project_root),project.record['tool_authority'])
     if body.get('input_mode','media')=='member':
         if project.record.get('input_authority') is not None:
             raise ValueError('sealed media authority requires media input mode')
@@ -156,22 +169,39 @@ def _set_input_authority(directory, body, project_root):
     expected=body.get('expected_revision')
     if expected!=project.revision:
         raise ValueError('stale input authority transition')
-    if project.record['schema'] not in (SCHEMA,PINNED_MEDIA_SCHEMA):
+    if project.record['schema'] not in (SCHEMA,PINNED_MEDIA_SCHEMA,PINNED_TOOL_SCHEMA):
         raise ValueError('migrate project definitions before pinning media')
     kind=body['input_authority']
-    if kind not in ('mutable','sealed_media_v1') or body.get('input_mode','media')!='media':
-        raise ValueError('choose explicit mutable or sealed_media_v1 authority')
+    if kind not in ('mutable','sealed_media_v1','sealed_media_tool_v1') or body.get('input_mode','media')!='media':
+        raise ValueError('choose explicit mutable, sealed_media_v1 or sealed_media_tool_v1 authority')
     paths,_=_paths(directory,body,project_root)
     # Both directions authenticate mutable aliases at the transition. Warm
     # sealed operations later promise revision identity, not alias currency.
     mutable=recover(project.plan,paths)
-    record={k:v for k,v in project.record.items() if k not in ('revision','input_authority')}
-    if kind=='sealed_media_v1':
-        authority={'kind':kind,'input_revision':project.plan.revision,
+    record={k:v for k,v in project.record.items() if k not in ('revision','input_authority','tool_authority')}
+    if kind in ('sealed_media_v1','sealed_media_tool_v1'):
+        authority={'kind':'sealed_media_v1','input_revision':project.plan.revision,
                    'input_binding_sha256':project.record['inputs']['sha256']}
         pin=recover(project.plan,paths,authority=authority)
         pin.check()
         record.update(schema=PINNED_MEDIA_SCHEMA,input_authority=authority)
+        if kind=='sealed_media_tool_v1':
+            from . import c_backend
+            from .sealed_native import admit as admit_tool
+            from amiga_reversing.tools import definition_resources as resources
+            dll=c_backend._cached_platform_file_dll(project_root)
+            identity=c_backend.native_backend_identity(project_root)
+            if not getattr(dll,'_amiga_immutable_image',False) or dll._amiga_image_fd is None:
+                raise ValueError('sealed native authority unavailable; keep mutable authority')
+            descriptor={'kind':'sealed_native_v1','sha256':identity['sha256'],
+                        'size':os.fstat(dll._amiga_image_fd).st_size}
+            admit_tool(dll,descriptor)
+            # Explicit whole-project admission, never repeated by an owner save.
+            for revision in project.manifest['owners'].values():
+                owner=json.loads(resources.read(project.store.path(revision),category='owner-root'))
+                if owner['header']['backend_sha256']!=descriptor['sha256']:
+                    raise ValueError('project owner decoder differs from native authority')
+            record.update(schema=PINNED_TOOL_SCHEMA,tool_authority=descriptor)
     else:
         record['schema']=SCHEMA
     candidate=dc.seal(record)
@@ -182,13 +212,14 @@ def _set_input_authority(directory, body, project_root):
         mutable.check()
         before_publish()
         _publish(project.store,candidate)
-    return candidate['revision'], pin if kind=='sealed_media_v1' else mutable
+    return candidate['revision'], pin if kind in ('sealed_media_v1','sealed_media_tool_v1') else mutable
 
 
 def _envelope(project,*,inventory=False):
     value={'revision':project.revision,'subject_revision':project.revision,
            'authority':'current_definitions_review_v1',
-           'input_authority':project.record.get('input_authority',{'kind':'mutable'})}
+           'input_authority':project.record.get('input_authority',{'kind':'mutable'}),
+           'tool_authority':project.record.get('tool_authority',{'kind':'mutable'})}
     if inventory:
         value['owners']=dict(project.manifest['owners'])
         value['linked_views']=(project.plan.linked_views() if hasattr(project.plan,'linked_views') else
@@ -286,7 +317,7 @@ def _verify(project,values,paths,target_id,*,output=None):
         proof=rebuild(output)
     return verification._persist(target_id,{'target_id':target_id,
         'subject_revision':project.revision,'current_owner_revisions':dict(project.manifest['owners']),
-        'source_package_sha256':package['sha256'],'input_authority':project.record.get('input_authority',{'kind':'mutable'}),**proof,'kind':'current_definition_disk_build','exact':True},project_root=project.project_root)
+        'source_package_sha256':package['sha256'],'input_authority':project.record.get('input_authority',{'kind':'mutable'}),'tool_authority':project.record.get('tool_authority',{'kind':'mutable'}),**proof,'kind':'current_definition_disk_build','exact':True},project_root=project.project_root)
 
 
 def _verify_member(project,values,body,target_id,normal):
@@ -423,6 +454,9 @@ def execute(directory,target_id,body,*,project_root):
         after=ProjectDefinitions.open(_root(directory),directory,project_root,revision=body['revision'])
         if before.manifest['inputs']!=project.manifest['inputs'] or after.manifest['inputs']!=project.manifest['inputs']:
             raise ValueError('source diff project input ownership changed')
+        if any(snapshot.record.get(key)!=project.record.get(key) for snapshot in (before,after)
+               for key in ('input_authority','tool_authority')):
+            raise ValueError('source diff authority changed; compare within one explicit authority')
         old,member,owner,bias=_selected(before,values,body)
         new,_,_,_=_selected(after,values,body)
         result=compare(old,new,base_revision=before.revision,revision=after.revision)

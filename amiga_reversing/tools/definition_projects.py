@@ -22,7 +22,8 @@ KEY_PATH_SCHEMA = "restore-current-project-review-v3"
 PAGE_SCHEMA = "restore-current-project-review-v4"
 SCHEMA = "restore-current-project-review-v5"
 PINNED_MEDIA_SCHEMA = "restore-current-project-review-v6"
-INDEXED_SCHEMAS = (SCHEMA, PINNED_MEDIA_SCHEMA, PAGE_SCHEMA, KEY_PATH_SCHEMA, PREVIOUS_SCHEMA)
+PINNED_TOOL_SCHEMA = "restore-current-project-review-v7"
+INDEXED_SCHEMAS = (SCHEMA, PINNED_MEDIA_SCHEMA, PINNED_TOOL_SCHEMA, PAGE_SCHEMA, KEY_PATH_SCHEMA, PREVIOUS_SCHEMA)
 _IMPLEMENTATION = dc.sha(Path(__file__).read_bytes())
 
 
@@ -34,7 +35,7 @@ class ProjectDefinitions:
         self.record = manifest
         if manifest["schema"] in INDEXED_SCHEMAS:
             inputs = _read(self.store.root, manifest["inputs"], category="input-index")
-            if manifest["schema"] in (SCHEMA, PINNED_MEDIA_SCHEMA, PAGE_SCHEMA):
+            if manifest["schema"] in (SCHEMA, PINNED_MEDIA_SCHEMA, PINNED_TOOL_SCHEMA, PAGE_SCHEMA):
                 from amiga_reversing.tools.definition_project_index import (
                     FORMAT,
                     PAGE_FORMAT,
@@ -107,10 +108,15 @@ class ProjectDefinitions:
     def _validate(self, manifest):
         if dc.sha(Path(__file__).read_bytes()) != _IMPLEMENTATION:
             raise ValueError("project store implementation changed; restart owner")
+        expected = {"schema", "inputs", "owners", "revision"}
+        if isinstance(manifest, dict):
+            if manifest.get("schema") in (PINNED_MEDIA_SCHEMA, PINNED_TOOL_SCHEMA):
+                expected.add("input_authority")
+            if manifest.get("schema") == PINNED_TOOL_SCHEMA:
+                expected.add("tool_authority")
         if (
             not isinstance(manifest, dict)
-            or set(manifest) != ({"schema", "inputs", "owners", "revision", "input_authority"}
-                if manifest.get("schema")==PINNED_MEDIA_SCHEMA else {"schema", "inputs", "owners", "revision"})
+            or set(manifest) != expected
             or manifest["schema"] not in (*INDEXED_SCHEMAS, LEGACY_SCHEMA)
             or manifest != dc.seal(manifest)
         ):
@@ -122,7 +128,10 @@ class ProjectDefinitions:
                     or not {"sha256", "size"} <= manifest[field].keys()
                 ):
                     raise ValueError("invalid indexed project binding")
-            if manifest["schema"] == PINNED_MEDIA_SCHEMA:
+            if manifest["schema"] == PINNED_TOOL_SCHEMA:
+                from amiga_reversing.disasm.sealed_native import validate_descriptor
+                validate_descriptor(manifest['tool_authority'])
+            if manifest["schema"] in (PINNED_MEDIA_SCHEMA,PINNED_TOOL_SCHEMA):
                 authority=manifest['input_authority']
                 if (not isinstance(authority,dict) or set(authority)!={'kind','input_revision','input_binding_sha256'}
                     or authority['kind']!='sealed_media_v1'
@@ -183,7 +192,7 @@ class ProjectDefinitions:
             resources.read(self.store.path(revision), category="project-root")
         )
         self._validate(value)
-        if value["inputs"] != self.record["inputs"] or value.get("input_authority") != self.record.get("input_authority"):
+        if value["inputs"] != self.record["inputs"] or value.get("input_authority") != self.record.get("input_authority") or value.get("tool_authority") != self.record.get("tool_authority"):
             raise ValueError("current project input ownership changed")
         return {
             **value,
@@ -233,9 +242,9 @@ class ProjectOwnerStore(RevisionStore):
             resources.read(self.project.store.path(revision), category="project-root")
         )
         self.project._validate(parent)
-        if parent["inputs"] != self.project.record["inputs"] or parent.get("input_authority") != self.project.record.get("input_authority"):
+        if parent["inputs"] != self.project.record["inputs"] or parent.get("input_authority") != self.project.record.get("input_authority") or parent.get("tool_authority") != self.project.record.get("tool_authority"):
             raise ValueError("current project input ownership changed")
-        if parent["schema"] not in (SCHEMA, PINNED_MEDIA_SCHEMA):
+        if parent["schema"] not in (SCHEMA, PINNED_MEDIA_SCHEMA, PINNED_TOOL_SCHEMA):
             raise ValueError(
                 "legacy flat project requires explicit indexed migration before editing"
             )

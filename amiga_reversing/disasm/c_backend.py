@@ -2132,6 +2132,10 @@ def _load_dll(project_root: Path, name: str) -> CDLL:
     resolved=str(dll_path.resolve())
     image=dll_path.read_bytes()
     identity=hashlib.sha256(image).hexdigest()
+    from amiga_reversing.tools.definition_resources import current
+    frame=current()
+    if frame is not None and frame.tool_authority is not None and identity != frame.tool_authority['sha256']:
+        raise NativeBackendStale('Native image differs from pinned revision before execution')
     if _LOADED_NATIVE_FILES.setdefault(resolved,identity)!=identity:
         raise NativeBackendStale('Native backend changed after load; restart the owning process')
     with _NATIVE_IMAGE_LOCK:

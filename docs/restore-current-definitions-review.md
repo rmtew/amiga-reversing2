@@ -777,7 +777,7 @@ results stand independently; the zero-image-read claim is withdrawn.
 
 | Finding | Disposition / required proof |
 |---|---|
-| `FileChangeGuard.check` cannot authenticate mmap writes | Retain full final tool hashing. Make mutable-media reuse authenticate complete media bytes; event checks remain early invalidation only. Preserve this negative control and all replacement/stale/atomicity checks. No bounded-final-read claim without stronger immutable input authority or an enforceable writer protocol. |
+| `FileChangeGuard.check` cannot authenticate mmap writes | **Keep** full final tool/media hashing for the mutable default; event checks remain early invalidation only. Explicit sealed-media/native revision authority is separately qualified below against actual kernel-sealed images, including independent hash, mutation, restart, refusal and exact-build controls. No watch-based shortcut or implicit mode change. |
 
 The safe candidate removes the proposed tool-watch fast path and its duplicate
 portable/guard test arms; final publication always hashes the source image. The
@@ -1354,3 +1354,80 @@ normal-save probe cost 14.01 s; final authority controls 10.95 s. The only full
 qualification cost 717.59 s including compatibility. No unchanged native or disk
 proof was replayed to obtain a faster sample. PR remains draft; no pilot,
 production/default/main/target change or cutover is qualified.
+
+#### Native execution-image authority (review only)
+
+Test-first `f6e851a5` records the normal-route refusal of a combined pin (one red,
+1.93 s). The same `state` transition now accepts explicit
+`input_authority: "sealed_media_tool_v1"` with `expected_revision`. Project v7
+retains v6's exact media descriptor and adds `tool_authority` containing only
+`sealed_native_v1`, the native image SHA and size. Original binaries, generated
+text, native arenas and caches are not checkpoint fields. Default v5 and v6
+media-only contracts do not change. v5→v6→v7→v6→v5 exact-root transitions and
+stale publication are tested; this is an explicit authority change, not an
+analysis migration or a new authoring path.
+
+`sealed_native.SealedNative` authenticates the **actual fd passed to CDLL** by
+reading/hashing its sealed bytes independently, rather than trusting the original
+path digest or a Boolean flag. Every later boundary checks fd identity, size,
+all four kernel seals and expected image SHA, preserving live root-binding
+refusal. First admission is outside the writer lock; the existing immutable DLL
+owns the image, with one small reusable capability and ≤1 MiB hash chunks, not
+another image copy or solver state. This qualifies the current single native backend image; a distinct component
+image refuses rather than inheriting its SHA. Python source, vasm/system tools
+and their existing authentication are not redefined.
+Unsupported sealing or a different image refuses. Mutable fallback still hashes
+source bytes. Explicit downgrade is available with matching originals/tool bytes,
+including a simulated loader without an immutable-image capability.
+
+The same `OperationFrame`/`ToolBinding` serves normal views, saves and frozen
+exports. Background semantic workers bind the frozen project's authority before
+solver work. Detached full-media frames carry that explicit authority while
+admitting their own complete read sets; they do not inherit an analysis conclusion.
+This fixed a real first integration refusal in independent rebuild. Both native
+and vasm assembly, re-decode, physical placements and opaque-tail byte comparison
+remain canonical. A source-diff request crossing authority revisions now refuses
+rather than presenting old mutable and new sealed subjects under one envelope.
+Tool-only authority movement during gated propagation refuses the stale save;
+accepted semantics survive fresh reopen.
+
+Normal-route controls cover same-size writable-mmap mutation at the actual
+check-to-HEAD gap, live tool-root switch refusal, wrong-image restart refusal,
+matching-image restart from another path, exact saved assembly, native/vasm/media
+rebuild, matching/stale review receipts, pin interruption, unavailable sealing,
+actual native-fd write refusal, and an actual-sealed-bytes negative control.
+The focused shared safety run is **44 pass / 46.26 s**; strengthened lifecycle
+and tool-only dependency controls pass (six controls alongside the later scale
+observer refusal). Explicit fallback passes separately in **2.20 s**.
+
+The existing **normal fixed-touch work gate**, with only an opt-in authority
+parameter, passes at 0/8/32 unrelated owners and 1.8/2.7/4.5 MB of original media.
+The final focused run is **1 pass / 24.21 s**. Cold reopen independently reads
+15,061,840 sealed native bytes, plus actual source-loader and media bytes; none
+is hidden in background startup. Completed semantic saves are **179–228 ms**,
+foreground dispatch ≤125 ms, browse ≤133 ms, cold reopen ≤344 ms and whole-disk
+export ≤896 ms in this sample. Under lock: one positive native seal check,
+**zero bulk native-source/admission/sealed-image/media reads**, and exactly
+**33,056 object hash bytes** at every scale. Held time is **16–22 ms**. Clean
+source/fact agreement, fresh inverse and unrelated-owner preservation pass.
+These counts qualify the explicit authority; they do not make the different
+mutable path contract or all latency budgets green.
+
+| Finding / retirement | Disposition |
+|---|---|
+| Independent build discarded explicit native authority in `detached_operation` | **Fixed:** carry only the immutable tool descriptor; independent files/proofs remain separate. Exact rebuild and stale receipt controls pass. |
+| Optional per-request cProfile instances conflicted on monitoring tool 2 | **Fixed in the existing test observer:** a nonblocking profiler lease records skipped samples; requests run unprofiled instead of refusing/waiting. The overlapped-request unit passes in 0.11 s. Remove the unconditional profiler enable; no normal runtime profiler is added. |
+| Whole native source hash under mutable publication lock | **Keep** while mutable-path authority is requested. Opt-in native authority removes that bulk read with an explicitly different subject contract; no default flip or watch-only replacement. |
+| Copied-range native defect, five unproved retained operations, full-stack efficiency audit | **Open:** unchanged native binary/solver; no unit-result laundering or pilot/cutover credit. |
+
+Matched focused profiling retained the earlier refusal, then completed both live
+session/local-scope scenarios after the observer fix, with **six skipped requests
+reported**. Before: six diff profiles total 340 ms instrumented call time, native
+authentication 205 ms cumulative versus 18.9 ms in `compare`; three completed
+local plans total 207 ms, native auth 90.6 ms versus 28.5 ms in `plan`. After:
+six diff profiles total 263 ms (166 ms native auth / 17.6 ms compare), twelve
+local plans total 1,130 ms (474 ms native auth / 78.2 ms plan). Cumulative costs
+can overlap; profile sets differ after fixing the observer. These are **not**
+additive wall partitions or an equivalent-work stopwatch win. The mutable route
+still does the same authentication; earlier scoped-diff/scope-planning misses
+stand. One unprofiled full qualification on the frozen candidate follows.

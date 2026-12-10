@@ -5,6 +5,9 @@ controlled unprofiled runs remain the end-to-end latency measurements.
 """
 import contextlib
 import os
+import threading
+
+_PROFILE_LOCK=threading.Lock()
 
 
 @contextlib.contextmanager
@@ -18,10 +21,23 @@ def capture(path, body):
     from pathlib import Path
     operation=body.get('operation','request') if isinstance(body,dict) else path.rsplit('/',1)[-1]
     directory=Path(destination);directory.mkdir(parents=True,exist_ok=True)
-    profile=cProfile.Profile();profile.enable()
-    try:yield
+    name=str(os.getpid())+'-'+operation+'-'+uuid.uuid4().hex
+    # CPython monitoring-backed profilers cannot claim the same tool ID in
+    # overlapping request threads. Observation must never block/refuse work.
+    if not _PROFILE_LOCK.acquire(blocking=False):
+        (directory/(name+'.skipped')).write_text('concurrent profile; request ran unprofiled\n')
+        yield
+        return
+    profile=None
+    try:
+        profile=cProfile.Profile();profile.enable()
+        try:yield
+        finally:
+            profile.disable();profile.dump_stats(str(directory/(name+'.pstats')))
     finally:
-        profile.disable();profile.dump_stats(str(directory/(str(os.getpid())+'-'+operation+'-'+uuid.uuid4().hex+'.pstats')))
+        # Release the monitoring tool before allowing another profiler.
+        del profile
+        _PROFILE_LOCK.release()
 
 
 def summarize(directory):

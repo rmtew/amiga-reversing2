@@ -141,7 +141,10 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
                       'semantic_analysis_runs': 1, 'commit_profile': changed.commit_profile}
             project_revision=getattr(changed.store,'published_project_revision',None)
             if project_revision is not None:
-                result.update(owner_revision=changed.revision,revision=project_revision,subject_revision=project_revision)
+                project=changed.store.project
+                result.update(owner_revision=changed.revision,revision=project_revision,subject_revision=project_revision,
+                    input_authority=project.record.get('input_authority',{'kind':'mutable'}),
+                    tool_authority=project.record.get('tool_authority',{'kind':'mutable'}))
             with _lock:
                 pending.update(_terminal='completed', result=result)
         except BaseException as exc:
@@ -169,6 +172,10 @@ def _save(current, directory, source, intents, comments, pending):
     from amiga_reversing.disasm.effective_metadata import reduce_definition_type_intent
     from amiga_reversing.disasm.target_metadata import TargetMetadata, target_metadata_json_payload
 
+    from amiga_reversing.tools.definition_resources import current as resource_frame
+    project = getattr(current.store, 'project', None)
+    if project is not None and project.record.get('tool_authority') is not None:
+        resource_frame().bind_tool_authority(project.record['tool_authority'])
     started = time.perf_counter()
     try:
         from amiga_reversing.tools import definition_type_scopes

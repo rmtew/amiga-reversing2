@@ -308,7 +308,13 @@ def test_sealed_media_cache_eviction_keeps_held_proof_and_reclaims(
     auth.close()
 
 
-def test_pinned_semantic_save_and_concurrent_authority_change(tmp_path):
+@pytest.mark.parametrize(
+    ("authority", "changed_authority"),
+    [("sealed_media_v1", "mutable"), ("sealed_media_tool_v1", "sealed_media_v1")],
+)
+def test_pinned_semantic_save_and_concurrent_authority_change(
+    tmp_path, authority, changed_authority
+):
     """A real native field save keeps its lease; a changed authority conflicts."""
     import threading
     from unittest.mock import patch
@@ -345,9 +351,7 @@ def test_pinned_semantic_save_and_concurrent_authority_change(tmp_path):
             base = c.call("state", migrate_current_definitions=True, media_paths=paths)[
                 "revision"
             ]
-            pinned = c.call(
-                "state", input_authority="sealed_media_v1", expected_revision=base
-            )
+            pinned = c.call("state", input_authority=authority, expected_revision=base)
             for name, transition in [("renamed", False), ("must_not_land", True)]:
                 row = c.call("inspect", member_id="main", source_offset=6)
                 entered, release = threading.Event(), threading.Event()
@@ -385,7 +389,7 @@ def test_pinned_semantic_save_and_concurrent_authority_change(tmp_path):
                         if transition:
                             changed = c.call(
                                 "state",
-                                input_authority="mutable",
+                                input_authority=changed_authority,
                                 expected_revision=row["revision"],
                             )
                     finally:
