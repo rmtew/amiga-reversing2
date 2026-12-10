@@ -651,3 +651,33 @@ def test_idle_source_program_does_not_retain_project_lease(source_fixture,tmp_pa
         with pytest.raises(ValueError,match='lease is not active'):artifact.source_package_payload()
     del current;gc.collect();assert tracked() is None
     resources.POOL.clear()
+
+
+@pytest.mark.parametrize('delta', [0, 4])
+def test_runtime_equate_pointer_retains_nominal_access_without_source_target(tmp_path, delta):
+    from tests.test_runtime_allocation_plan import definition
+    data, policy = definition()
+    data = data[:8] + (0x7f0 + delta).to_bytes(4, 'big') + data[12:]
+    policy['bootstrap_contracts'][0]['input_sha256'] = dc.sha(data)
+    policy['memory_layouts'][0].update(placements=[], bootstrap_variant='native')
+    policy.pop('selected_memory_layout_id', None)
+    original = tmp_path/'original.bin'
+    original.write_bytes(data)
+    document, reference, _ = dc.migrate(original, policy, member='runtime-pointer',
+        source_revision='public-fixture', load_address=0, entry_address=0,
+        capture_source_definitions=True)
+    try:
+        expected = reference.source_package_payload()
+        expected_plan = reference.runtime_allocation_plan('body', 'diagnostic')
+    finally:
+        reference.close()
+    expression, = document['source_globals']['expressions']
+    assert not expression.get('has_target'), 'runtime EQU must not invent a source pointee'
+    assert expression.get('target_symbol') == 'BODY_STORAGE'
+    assert expression.get('addend', 0) == delta
+    artifact = sr.open_source_artifact(document, original)
+    try:
+        assert artifact.source_package_payload() == expected
+        assert artifact.runtime_allocation_plan('body', 'diagnostic') == expected_plan
+    finally:
+        artifact.close()
