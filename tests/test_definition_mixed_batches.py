@@ -140,3 +140,16 @@ def test_diff_wrong_header_and_consumed_corruption_refuse(tmp_path):
         path.write_bytes(b'X'*desc['size'])
         fresh=open_current(fixture['root'],project_root=ROOT)
         with pytest.raises(ValueError):compare(base,fresh)
+
+
+def test_semantic_observation_withdrawal_preserves_unaffected_sites(tmp_path):
+    with owner(tmp_path) as (fixture,base):
+        observed=lambda current:[r for r in current.document()['source_dependencies']['rows'] if r['kind'] in (11,12,13)]
+        before=observed(base)
+        assert any(r['kind']==12 and r['consumer']==12 for r in before)
+        independent=[r for r in before if r['consumer']==6]
+        assert independent
+        changed=save(fixture,base,nominal=True,note=False)
+        after=observed(open_current(fixture['root'],project_root=ROOT))
+        assert not any(r['consumer']==12 for r in after)
+        assert [r for r in after if r['consumer']==6]==independent

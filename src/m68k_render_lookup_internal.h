@@ -862,7 +862,7 @@ typedef enum M68kRoutineDependencyKind {
   M68K_ROUTINE_CONTROL_EDGE, M68K_ROUTINE_CALL, M68K_ROUTINE_MEMORY_ACCESS,
   M68K_ROUTINE_POINTER_FIELD, M68K_ROUTINE_EXIT_REGISTER,
   M68K_ROUTINE_CLOSED_SOURCE_SUBJECT, M68K_ROUTINE_SOURCE_MEMORY_ROOT,
-  M68K_ROUTINE_OBSERVED_ADDRESS_INPUT
+  M68K_ROUTINE_OBSERVED_ADDRESS_INPUT, M68K_ROUTINE_STORAGE_ACCESS, M68K_ROUTINE_CALL_EFFECT
 } M68kRoutineDependencyKind;
 typedef struct M68kRoutineDependency {
   uint8_t kind; /* MEMORY_ACCESS is a site, not a complete cell/alias read set. */
@@ -882,6 +882,7 @@ typedef struct M68kRoutineDependency {
   uint8_t pointer_value_known;
   uint8_t hardware_input_available;
   const char *hardware_inputs_json; /* Converged platform domain; callback-borrowed. */
+  const char *semantic_inputs_json; /* Optional observed cell/effect, not a closure proof. */
 } M68kRoutineDependency;
 typedef int (*M68kRoutineInputProvider)(void *,uint32_t,uint32_t,M68kRoutineInputDefinition *);
 typedef int (*M68kRoutineDependencySink)(void *,const M68kRoutineDependency *);

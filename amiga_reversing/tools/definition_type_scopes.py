@@ -409,7 +409,7 @@ def _diagnostic_withdrawal(current,roots,work):
     for key,desc in group['chunks'].items():
         if not any(root['start']<=desc['start']<root['end'] for root in roots):continue
         rows=current._chunk('source_dependency_rows',desc)
-        kept=[row for row in rows if row['kind']!=11]
+        kept=[row for row in rows if row['kind'] not in dc.OPTIONAL_MODEL_OBSERVATIONS]
         if len(kept)==len(rows):continue
         result['count']+=len(kept)-len(rows)
         if kept:result['chunks'][key]={**desc,**cc._put(current.store.root,work.copy(kept)),'count':len(kept)}

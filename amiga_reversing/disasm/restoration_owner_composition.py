@@ -191,7 +191,7 @@ def compose(base, desired, live, directory, source):
     # coalesced differently by a clean solver (array_count, for example).
     # These optional model snapshots are not the dependency proof. Retract
     # them instead of presenting stitched snapshots as converged inputs.
-    witness['rows'] = [r for r in witness['rows'] if r['kind'] != 11]
+    witness['rows'] = [r for r in witness['rows'] if r['kind'] not in dc.OPTIONAL_MODEL_OBSERVATIONS]
     witness['observed_inputs_unavailable'] = 'Independent source composition did not recompute converged model inputs.'
     witness['rows'].sort(key=lambda r: (r['section'], r['consumer'], r['kind'], r['target_section'], r['target']))
     witness['policy_sha256'] = dc.sha(dc.canonical({k: v for k, v in result['policy'].items() if k != 'entry_comments'}))

@@ -11646,6 +11646,29 @@ static void typed_state_apply_produced_storage_contracts(M68kRenderTypedState *s
 static int typed_flow_guarded_call_prefix(M68kRenderLookup *,const M68kDecodeIR *,uint8_t **,
     size_t,uint32_t,M68kRenderTypedState *,M68kRenderPlatformState *,M68kAnalysisFunctionSummary *,int,int *);
 
+/* Observe the exact selected ordinary call contract; never resolve again or
+ * promote an unknown component to an empty effect. This is not a closure. */
+static int definition_record_call_effect(M68kRenderLookup *lookup,uint32_t section,uint32_t consumer,
+    int known,size_t target_section,uint32_t target,const M68kAnalysisFunctionSummary *summary,int generated) {
+  if(!lookup->definition_dependencies) return 0;
+  JsonBuilder b={0};char *json=NULL;int rc=-1;
+  if(json_builder_create(&b) || json_builder_appendf(&b,
+      "{\"consumer\":%u,\"section\":%u,\"target_known\":%s,\"target_section\":%zu,\"target\":%u,\"summary_id\":",
+      consumer,section,known?"true":"false",target_section,target) ||
+      (summary ? json_builder_append_json_string(&b,summary->function_summary_id) : json_builder_append(&b,"null")) ||
+      json_builder_appendf(&b,",\"generated_platform\":%s,\"register_state\":%u,\"memory_state\":%u,\"escape_state\":%u,"
+      "\"invalid\":%s,\"result_count\":%u,\"memory_effect_count\":%u,\"escape_count\":%u,\"complete_for_retraction\":false}",
+      generated?"true":"false",summary?summary->register_effect_state:0,
+      summary?summary->memory_effect_state:0,summary?summary->escape_effect_state:0,
+      !summary || summary->effects_invalid || summary->result_contract_invalid ? "true":"false",
+      summary?summary->result_count:0,summary?summary->memory_effect_count:0,summary?summary->escape_count:0)) goto done;
+  json=json_builder_build(&b);if(!json) goto done;
+  M68kRoutineDependency d={.kind=M68K_ROUTINE_CALL_EFFECT,.section=section,.consumer=consumer,
+    .semantic_inputs_json=json};
+  rc=lookup->definition_dependencies(lookup->definition_dependencies_user,&d);
+done:free(json);json_builder_destroy(&b);return rc;
+}
+
 static int typed_flow_process_node_impl(M68kRenderLookup *lookup, const M68kDecodeIR *decode, uint8_t **accepted_start,
     const M68kDecodeSectionIR *section, const M68kRenderTypedFlowNode *node, int allow_lookup_storage,
     int record_typed_accesses, M68kRenderTypedState *out_typed_state, M68kRenderPlatformState *out_platform_state,
@@ -11852,6 +11875,10 @@ static int typed_flow_process_node_impl(M68kRenderLookup *lookup, const M68kDeco
     result_summary = selected_local_effects;
     call_has_result_summary = 1U;
   }
+  if(record_typed_accesses && instruction_has_call_flow_local(&instruction) &&
+      definition_record_call_effect(lookup,(uint32_t)section->section_index,node->candidate->offset,
+        local_call_target_known,target_section_index,target_offset,selected_local_effects,
+        generated_platform_contract_selected)) return -1;
   typed_state_update_after_instruction(out_typed_state, lookup, out_platform_state, section->section_index,
     &instruction, node->candidate, selected_local_effects, node->candidate->offset,
     lookup->affine_entry_context == NULL);
@@ -13667,6 +13694,39 @@ static char *definition_hardware_input(const M68kRenderPlatformState *state,uint
 done: json_builder_destroy(&b);return result;
 }
 
+/* The write invalidation consumer and this observer share physical alias
+ * normalization. Unknown means a potential all-cell dependency, not no access.
+ * A read hit/miss uses the ordinary storage-value resolver on converged input. */
+static int definition_record_storage_access(M68kRenderLookup *lookup,size_t section,uint32_t consumer,
+    const M68kInstructionIR *ins,uint8_t operand,const M68kRenderTypedState *input,
+    const M68kRenderPlatformState *platform) {
+  uint8_t access=platform_operand_memory_access(ins,operand),width=m68k_sim_operand_width_bytes(ins,operand);
+  if(access!=M68K_SIM_ACCESS_MEMORY_READ && access!=M68K_SIM_ACCESS_MEMORY_WRITE) return 0;
+  M68kTypedWriteFootprint footprint;
+  typed_storage_write_footprint(input,lookup,platform,section,ins,operand,width,&footprint);
+  M68kRenderTypedStoredValue value;M68kRenderTypedStorageOrigin origin;
+  int available=access==M68K_SIM_ACCESS_MEMORY_READ && typed_value_for_memory_read_operand(lookup,input,
+    platform,section,&ins->operands[operand],access,width,&value,&origin);
+  const char *domain=footprint.kind==TYPED_WRITE_SPANS ? "physical_bus" :
+    footprint.kind==TYPED_WRITE_APP ? "application_cell" :
+    footprint.kind==TYPED_WRITE_HARDWARE ? "hardware" : "unknown_alias";
+  JsonBuilder b={0};char *json=NULL;int rc=-1;
+  if(json_builder_create(&b) || json_builder_appendf(&b,
+      "{\"consumer\":%u,\"section\":%zu,\"operand\":%u,\"access\":\"%s\",\"width\":%u,\"domain\":\"%s\","
+      "\"application_displacement\":%d,\"value_available\":%s,\"value_producer\":%u,\"spans\":[",
+      consumer,section,operand,access==M68K_SIM_ACCESS_MEMORY_READ?"read":"write",width,domain,
+      footprint.displacement,available?"true":"false",available?value.provenance.offset:0)) goto done;
+  for(uint8_t i=0;i<footprint.count;i++) if(json_builder_appendf(&b,"%s[%u,%u]",i?",":"",footprint.lo[i],footprint.hi[i])) goto done;
+  if(json_builder_appendf(&b,"],\"invalidates\":\"%s\",\"complete_for_retraction\":false}",
+      access!=M68K_SIM_ACCESS_MEMORY_WRITE ? "not_a_write" :
+      footprint.kind==TYPED_WRITE_UNKNOWN ? "all_potentially_aliased_cells" : "ordinary_footprint_consumer")) goto done;
+  json=json_builder_build(&b);if(!json) goto done;
+  M68kRoutineDependency d={.kind=M68K_ROUTINE_STORAGE_ACCESS,.section=(uint32_t)section,.consumer=consumer,
+    .semantic_inputs_json=json};
+  rc=lookup->definition_dependencies(lookup->definition_dependencies_user,&d);
+done:free(json);json_builder_destroy(&b);return rc;
+}
+
 /* A composition witness, not a new transfer/resolver. Only immutable literal
  * address inputs, read-only memory and closed direct control are admitted.
  * Unknowns remain explicit refusals. Observe each converged input once, even
@@ -13702,6 +13762,7 @@ static int typed_flow_record_definition_dependencies(M68kRenderLookup *lookup,
         }
         for(uint8_t k=0;k<ins.operand_count && k<4;++k) {
           uint8_t access=platform_operand_memory_access(&ins,k),reg; int16_t displacement;
+          if(definition_record_storage_access(lookup,s,c->offset,&ins,k,&input,&platform)) return -1;
           size_t ts=SIZE_MAX; uint32_t to=0; int root=0;
           if (operand_is_address_memory_local(&ins.operands[k],&reg,&displacement) && reg<7) {
             /* A declared pointee role and an established source target are

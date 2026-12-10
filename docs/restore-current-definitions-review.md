@@ -2840,3 +2840,81 @@ assumption about inferred callee preservation. The wider async save, complete
 cell/alias/exported-result boundary, routine interval attribution, mutable
 publication authentication and overall latency gates remain open. No private
 admission, target publication, authority/default switch, merge or cutover.
+
+#### Observed storage identities and selected call effects (no fast save)
+
+[Focused receipt](validation/restore-storage-effect-observations.json) extends
+the same normal caller/storage witness, not the save implementation. Two new
+optional dependency rows reuse the existing source-capture callback/index:
+`STORAGE_ACCESS` (12) and `CALL_EFFECT` (13), with explicitly structured
+`semantic_inputs_json`. All carry `complete_for_retraction=false`.
+
+* `typed_storage_key_for_lookup_memory_operand` and
+  `typed_value_for_memory_read_operand` resolve the ordinary cell/read identity,
+  hits/misses and useful stored interpretation. `typed_storage_write_footprint`
+  supplies the same normalized 24-bit physical spans used by
+  `typed_state_apply_write_footprint`; nominal structure roles do not assert
+  physical disjointness. The observer calls these existing functions on
+  converged inputs, without promoting a miss or a global type summary to a
+  concrete reaching pointer.
+* `typed_flow_process_node_impl` selects the configured, inferred or generated
+  contract; the new observer runs at the actual ordinary transfer boundary,
+  after selection. It records target/contract identity, native register/memory/
+  escape states, result/effect counts and invalidity. It does not re-resolve the
+  call. Native recording can visit it more than once; the clean comparator
+  preserves multiplicity. This is not an immutable call-input/output summary.
+* The public storage writer at source **58** writes physical bus cell
+  **[$102A,$102E)**. The load at **62** resolves that same cell and reports
+  producer **58**, with a named field at **66**. The unproved A4 write at **70**
+  records `unknown_alias`, no fabricated span, and an all-potentially-aliased-cell
+  dependency. Load **72** retains the same physical identity but misses after
+  the write; source **76** stays numeric. Clean source and the new observations
+  agree after fresh reopen. No cross-routine reaching lifetime is inferred.
+* The normal four-step contract transaction is identity replacement, clobber
+  replacement, removal, then clobber addition. Each changes the controlled
+  expression/selection at source **18** only; accepted opcode facts remain
+  unchanged. Removal selects the genuinely inferred callee contract rather
+  than interpreting absence as an empty effect. Three separate code/storage
+  scale points (0/8, 32/0, 0/32) compare each saved state against full clean
+  analysis, including the new rows, and undo exactly. Whole-owner materialized
+  rows remain **98/818/146**: this is not scoped semantic work.
+
+**Precise remaining decision/implementation boundary:** source selections and
+expressions identify their output *site*, but not every producer/input that
+justified them. The controlled intervention demonstrates a delta; it cannot
+serve as a general causal ownership ledger. Missing pieces are an epoch-bound
+physical cell/alias/escape dependency set (including absence and implicit/unknown
+memory), full selected-call input/export provenance, and a native source-plan
+ownership interface that can withdraw expressions, declarations and selections
+without dropping independently justified outputs. Use the existing recorder,
+solver and revision store to represent those products; keep wider asynchronous
+reconciliation until the contract closes. No inferred authority, second
+analyzer, persisted native arena or cache was added.
+
+Test-first red **2/7.04 s**; first focused green **5/45.84 s**, then the widened
+lifecycle/alias proof **4/76.96 s**. One required native build (log span ~24.5 s),
+no repeated compile or broad qualification loop. Existing call-boundary controls
+are **13 pass / 1 red, 2.72 s**: the unchanged
+`test_typed_identity_results_keep_origin_and_aliases` still expects an exact-parent
+refusal for a disjoint old-base annotation now composed by the shared writer.
+The writer was not modified here; the assertion remains red, not weakened or
+counted as qualified. Review its retirement/migration contract separately.
+Engine identity changed for observation ABI; all focused clean controls were
+fresh on that exact engine. Older private/native receipts were not relabelled.
+Input authority, mutable authentication, full-work/latency, remaining retained
+operations and cutover gates remain open; no private/target/default/main changes.
+
+Fresh integration review also closes a directly introduced lifetime hazard:
+`definition_type_scopes._diagnostic_withdrawal` and independent owner composition
+must treat kinds **11/12/13** as optional model snapshots together. A nominal
+routine-input edit now withdraws changed-site observations and preserves exact
+unrelated observations; composed source without converged input recomputation
+withdraws the snapshots. The former kind-11-only guard fails the corrected
+normal-writer witness (**1/2.14 s**); the complete mixed family then passes
+**8/12.70 s**. The first observer mistakenly demanded withdrawal on scalar field
+rename, where unchanged inputs are intentionally preserved (**2.06 + 10.97 s**,
+including seven passing controls). That observer repair is recorded separately,
+not presented as a semantic fix. No extra native compilation or whole analysis
+round was needed for the withdrawal correction. Existing comments and source
+results remain separate from optional diagnostics; absence means unavailable,
+not a negative memory fact.

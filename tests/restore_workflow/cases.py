@@ -40,7 +40,7 @@ def source(session):
     return result['source_text']
 
 
-def clean_reopen_agreement(session):
+def clean_reopen_agreement(session, *, dependency_kinds=(11,)):
     """Independent full-analysis oracle, off the timed authoring path."""
     import contextlib
     import json
@@ -66,7 +66,7 @@ def clean_reopen_agreement(session):
     if current:
         for name in ('source_globals', 'source_selections', 'source_presentation'):
             check(document[name] == clean[name], 'saved '+name+' differs from clean analysis')
-        observed = lambda d: sorted(json.dumps(r, sort_keys=True) for r in d.get('source_dependencies', {}).get('rows', []) if r['kind'] == 11)
+        observed = lambda d: sorted(json.dumps(r, sort_keys=True) for r in d.get('source_dependencies', {}).get('rows', []) if r['kind'] in dependency_kinds)
         if document.get('source_dependencies', {}).get('observed_inputs_unavailable'):
             check(not observed(document), 'unrecomputed converged inputs were retained')
         else:

@@ -134,6 +134,11 @@ class SourceSelection(C.Structure):
 SelectionSink = C.CFUNCTYPE(C.c_int, C.POINTER(SourceSelection), C.c_void_p)
 
 
+# Native observation kinds are snapshots, not the dependency closure proof.
+# Any source composition that cannot recompute them must withdraw them.
+OPTIONAL_MODEL_OBSERVATIONS = frozenset((11, 12, 13))
+
+
 class Dependency(C.Structure):
     _fields_ = [('kind', U8), ('section', U32), ('consumer', U32), ('target_section', U32),
                 ('target', U32), ('width', U16), ('resolved_type', U16), ('displacement', C.c_int32),
@@ -142,7 +147,8 @@ class Dependency(C.Structure):
                 ('field_value_kind', U8), ('field_size', U16), ('origin_kind', U8),
                 ('origin_base_register', U8), ('provenance_kind', U8), ('origin_displacement', C.c_int32),
                 ('producer_offset', U32), ('has_source_root', U8), ('pointer_value_known', U8),
-                ('hardware_input_available',U8), ('hardware_inputs_json',C.c_char_p)]
+                ('hardware_input_available',U8), ('hardware_inputs_json',C.c_char_p),
+                ('semantic_inputs_json',C.c_char_p)]
 
 
 DependencySink = C.CFUNCTYPE(C.c_int, C.c_void_p, C.POINTER(Dependency))

@@ -143,6 +143,9 @@ def test_admitted_caller_storage_fixed_touch(unrelated,unrelated_storage,tmp_pat
         observations=lambda d:{dc.canonical(r) for r in d['source_dependencies']['rows'] if r['kind']==11}
         prior_inputs,actual_inputs,clean_inputs=map(observations,(preimage,saved,clean))
         assert actual_inputs and actual_inputs==clean_inputs
+        for kind in (12,13):
+            rows=lambda d:{dc.canonical(r) for r in d['source_dependencies']['rows'] if r['kind']==kind}
+            assert rows(saved) and rows(saved)==rows(clean)
         dependency_delta=[json.loads(row) for row in prior_inputs^clean_inputs]
         assert dependency_delta and any(r['consumer']==18 for r in dependency_delta)
         assert all(0<=r['consumer']<24 for r in dependency_delta)
@@ -178,20 +181,26 @@ def test_admitted_caller_storage_fixed_touch(unrelated,unrelated_storage,tmp_pat
             undo(reopened,foreground['action']);assert reopened.ready()['revision']==base and source(reopened)==before
 
 
-def test_caller_summary_replacement_retraction_and_storage_are_clean(tmp_path,record_property):
+def semantic_dependencies(current,kind):
+    return [json.loads(r['semantic_inputs_json']) for r in current.document()['source_dependencies']['rows']
+            if r['kind']==kind]
+
+
+@pytest.mark.parametrize('unrelated,unrelated_storage',[(0,8),(32,0),(0,32)])
+def test_caller_summary_replacement_retraction_and_storage_are_clean(unrelated,unrelated_storage,tmp_path,record_property):
     """Changed and absent contracts are different dependencies, never empty effects."""
-    text,metadata=caller_subsystem(0,8);path=tmp_path/'caller.s';path.write_text(text)
+    text,metadata=caller_subsystem(unrelated,unrelated_storage);path=tmp_path/'caller.s';path.write_text(text)
     with project_fixture(source_path=path,metadata_fields=metadata) as fixture,real_server() as origin:
         client=MemberSession(origin,fixture);base=client.call('state',migrate_current_definitions=True)['revision']
-        original=source(client);actions=[];samples=[]
-        for mode in ('identity','clobber','absent'):
+        original=source(client);actions=[];samples=[];prior=normal_current(fixture).document()
+        for mode in ('identity','clobber','absent','clobber_added'):
             row=client.call('inspect',source_offset=18)
             summaries=normal_current(fixture).value('policy/function_summaries')
-            assert len(summaries)==1
-            entries=[{'command_id':'target.function_summary.remove','parameters':{'function_summary_id':summaries[0]['function_summary_id']}}]
+            assert len(summaries)<=1
+            entries=([{'command_id':'target.function_summary.remove','parameters':{'function_summary_id':summaries[0]['function_summary_id']}}] if summaries else [])
             if mode!='absent':
                 summary=identity_summary();summary.update(function_summary_id='callee_effect',note='Explicit lifecycle contract.')
-                if mode=='clobber':
+                if mode!='identity':
                     summary['results']=[]
                     for effect in summary['effects']['registers']['locations']:
                         if effect['location']['register']=='A2':effect['effect']='clobbered'
@@ -210,15 +219,36 @@ def test_caller_summary_replacement_retraction_and_storage_are_clean(tmp_path,re
                 # Absence of an authored contract is not an empty call effect.
                 assert normal_current(fixture).value('source_routine_boundaries/00000000')['closed'] is False
             assert 'active_record.w,a3' in source(client).lower()
-            clean_reopen_agreement(client)
+            clean_reopen_agreement(client,dependency_kinds=(11,12,13))
+            saved=normal_current(fixture).document()
+            # Exact output-site ownership is available. The call's transitive
+            # causal ownership is not: don't promote this controlled delta to
+            # a general retraction licence.
+            units=lambda d:{(r['section_index'],r['source_offset']):r for r in d['source_selections']}
+            x,y=units(prior),units(saved)
+            changed=[key for key in sorted(x.keys()|y.keys()) if x.get(key)!=y.get(key)]
+            assert changed==[(0,18)]
+            samples[-1]['source_selection_sites']=changed
+            expressions=lambda d:{dc.canonical(r) for r in d['source_globals']['expressions']}
+            x,y=expressions(prior),expressions(saved)
+            emitted={name:[json.loads(r) for r in sorted(rows)] for name,rows in [('removed',x-y),('added',y-x)]}
+            assert all(r['source_offset']==18 for rows in emitted.values() for r in rows)
+            samples[-1]['emitted_expressions']=emitted
+            assert prior['definitions']==saved['definitions']  # Accepted opcode facts are not typed display results.
+            samples[-1]['accepted_fact_change_count']=0
+            samples[-1]['causal_producer_ownership_available']=False
+            prior=saved
+            effects=semantic_dependencies(normal_current(fixture),13)
+            assert effects and any(e['consumer']==14 and e['target']==24 for e in effects)
+            samples[-1]['effects']=effects
         # A storage declaration name is not a value flowing through the cell.
         result=mutate(client,'target.absolute_storage_slot.remove',{'address':0x102A})
         actions.append(result['action'])
         assert 'active_record.w,a3' not in source(client).lower()
-        clean_reopen_agreement(client)
+        clean_reopen_agreement(client,dependency_kinds=(11,12,13))
         for action in reversed(actions):undo(client,action)
         assert client.ready()['revision']==base and source(client)==original
-        record_property('summary_lifecycle',samples)
+        record_property('summary_lifecycle',{'unrelated':unrelated,'unrelated_storage':unrelated_storage,'transactions':samples})
 
 
 @pytest.mark.parametrize('change',['unknown_call','interior_entry','interior_contract'])
@@ -458,3 +488,31 @@ def test_wider_caller_effect_batch_and_foreground_comment(mode, overlap, record_
         assert 'Foreground observation.' in source(client)
         undo(client,foreground['action'])
         assert client.ready()['revision']==base and source(client)==before
+
+
+def test_canonical_storage_and_unknown_alias_dependencies(tmp_path,record_property):
+    text,metadata=caller_subsystem(0)
+    text+='storage_writer:\n move.l a0,$102A.w\n movea.l $102A.w,a2\n move.w 2(a2),d2\n move.l d0,(a4)\n movea.l $102A.w,a2\n move.w 2(a2),d2\n rts\n'
+    metadata['seeded_code_entrypoints'].append({'hunk':0,'addr':58,'name':'storage_writer',
+        'seed_origin':'manual_analysis','review_status':'seeded','citation':'Exact independent storage/alias witness entry.'})
+    seed=copy.deepcopy(metadata['entry_register_seeds'][1]);seed.update(entry_offset=58,register='A0')
+    metadata['entry_register_seeds'].append(seed)
+    path=tmp_path/'storage.s';path.write_text(text)
+    with project_fixture(source_path=path,metadata_fields=metadata) as fixture,real_server() as origin:
+        client=MemberSession(origin,fixture);client.call('state',migrate_current_definitions=True)
+        # Real transfer preserves the known store and kills it across unknown A4.
+        assert 'Pair_second(a2)' in str(client.call('inspect',source_offset=66))
+        assert 'Pair_second(a2)' not in str(client.call('inspect',source_offset=76))
+        rows=semantic_dependencies(normal_current(fixture),12)
+        assert rows
+        known=[r for r in rows if r['consumer'] in (58,62,72)]
+        assert len(known)==3 and all(r['domain']=='physical_bus' and r['spans']==[[0x102A,0x102E]] for r in known)
+        hit=next(r for r in known if r['consumer']==62)
+        miss=next(r for r in known if r['consumer']==72)
+        assert hit['value_available'] and hit['value_producer']==58
+        assert not miss['value_available']
+        unknown=next(r for r in rows if r['consumer']==70)
+        assert unknown['domain']=='unknown_alias' and unknown['spans']==[]
+        assert unknown['invalidates']=='all_potentially_aliased_cells'
+        clean_reopen_agreement(client,dependency_kinds=(11,12,13))
+        record_property('storage_dependencies',{'known':known,'unknown':unknown})
