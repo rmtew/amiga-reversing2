@@ -145,6 +145,7 @@ def test_revision_owned_resources_through_normal_entry(tmp_path, unrelated_owner
             mark("changed_export")
             changed = c.call("export")
             changed_files = validate_source_package(changed["package"])
+            retained_after_changed = resource("sample")
             assert set(changed_files) == set(original_files), (
                 "changed export added/removed paths"
             )
@@ -343,8 +344,16 @@ def test_revision_owned_resources_through_normal_entry(tmp_path, unrelated_owner
             )
         }
         failures = reuse_violations(work["__coverage__"], phases, image_size=image_size)
+        first_work = phase(work, "first_export")["operations"]
+        built = {k.removeprefix('source_dto_owner_'):v
+                 for row in first_work.values() for k,v in row.items() if k.startswith('source_dto_owner_')}
+        assert built == {name:1 for name in ['main','overlay','palette']+
+                         ['extra_'+str(i) for i in range(unrelated_owners)]}
+        assert len(retained_after_changed['source_programs']) == unrelated_owners+3
+        assert retained_after_changed['resources']['retained_bytes'] <= 32*1024*1024
         evidence = {
             "unrelated_owners": unrelated_owners,
+            "retained_after_changed": retained_after_changed,
             "phases": phases,
             "server_memory_and_retention": sustained,
             "ordinary_replay": {
@@ -547,9 +556,14 @@ def test_idle_byte_pressure_preserves_older_revision_reader(tmp_path):
     root=Path(tempfile.mkdtemp(prefix='restore_byte_pressure_',dir=ROOT/'targets'))
     root.rmdir()
     note='New revision while an old source reader remains active.'
+    # Used policy capacity, not oversized empty analysis structs, must drive
+    # byte pressure after the ownership fix. Keep owner/entry cardinality fixed.
+    pressure_metadata=nominal_pair_metadata()
+    pressure_metadata['custom_structs'].extend({'name':'PressureType'+str(n),'size':2,
+        'fields':[{'name':'value','offset':0,'type':'WORD','size':2}]} for n in range(64))
     try:
         _,root,paths,_=fixture(tmp_path,project_root=ROOT,target_name=root.name,
-            extra_owners=12,code_metadata=nominal_pair_metadata())
+            extra_owners=12,code_metadata=pressure_metadata)
         with real_server() as origin:
             c=Session(origin,{'root':root,'target':root.name})
             base=c.call('state',migrate_current_definitions=True,media_paths=paths)['revision']

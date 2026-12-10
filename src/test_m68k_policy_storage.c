@@ -442,8 +442,47 @@ static int test_comments_grow_clone_and_representable_boundary(void) {
   return 0;
 }
 
+static int test_function_summaries_growth_copy_failure_and_retirement(void) {
+  M68kAnalysisPolicy source = {0}, copy = {0};
+  M68K_C_ASSERT_INT(0, m68k_analysis_policy_reserve_function_summaries(&source, 4U));
+  M68K_C_ASSERT(source.function_summaries == source.function_summaries_inline);
+  source.function_summary_count = 4U;
+  source.function_summaries[3].entry_offset = 12U;
+  M68K_C_ASSERT_INT(0, m68k_analysis_policy_copy(&copy, &source));
+  M68K_C_ASSERT(copy.function_summaries == copy.function_summaries_inline);
+  source.function_summaries[3].entry_offset = 42U;
+  M68K_C_ASSERT_U32(12U, copy.function_summaries[3].entry_offset);
+  m68k_analysis_policy_destroy(&copy);
+  for (size_t count=5U; count<=M68K_ANALYSIS_FUNCTION_SUMMARY_LIMIT; ++count) {
+    M68K_C_ASSERT_INT(0, m68k_analysis_policy_reserve_function_summaries(&source,count));
+    source.function_summaries[count-1U].entry_offset=(uint32_t)count*4U;
+    source.function_summary_count=(uint16_t)count;
+  }
+  M68K_C_ASSERT_U32(42U,source.function_summaries[3].entry_offset);
+  M68K_C_ASSERT_INT(0,m68k_analysis_policy_copy(&copy,&source));
+  M68K_C_ASSERT(copy.function_summaries!=source.function_summaries);
+  M68kAnalysisFunctionSummary *saved=source.function_summaries;
+  M68K_C_ASSERT_INT(M68K_ANALYSIS_POLICY_CAPACITY_EXCEEDED,
+    m68k_analysis_policy_reserve_function_summaries(&source,SIZE_MAX));
+  M68K_C_ASSERT(source.function_summaries==saved);
+  source.function_summary_capacity=0U;
+  copy.max_cpu=42U;
+  M68K_C_ASSERT_INT(-1,m68k_analysis_policy_copy(&copy,&source));
+  M68K_C_ASSERT_U32(42U,copy.max_cpu);
+  source.function_summary_capacity=M68K_ANALYSIS_FUNCTION_SUMMARY_LIMIT;
+  m68k_analysis_policy_destroy(&source);
+  M68K_C_ASSERT_U32(M68K_ANALYSIS_FUNCTION_SUMMARY_LIMIT*4U,
+    copy.function_summaries[M68K_ANALYSIS_FUNCTION_SUMMARY_LIMIT-1U].entry_offset);
+  m68k_analysis_policy_destroy(&copy);
+  m68k_analysis_policy_destroy(&copy);
+  M68K_C_ASSERT(copy.function_summaries==copy.function_summaries_inline);
+  M68K_C_ASSERT_U32(0U,copy.function_summary_count);
+  return 0;
+}
+
 int m68k_c_policy_storage_tests(void) {
   static const M68kCTestCase cases[] = {
+    {"function_summaries_growth_copy_failure_and_retirement", test_function_summaries_growth_copy_failure_and_retirement},
     {"runtime_refs_dynamic_growth_copy_and_overflow", test_runtime_refs_dynamic_growth_copy_and_overflow},
     {"runtime_refs_invalid_and_borrowed_storage", test_runtime_refs_invalid_and_borrowed_storage},
     {"comments_grow_clone_and_representable_boundary", test_comments_grow_clone_and_representable_boundary},

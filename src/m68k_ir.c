@@ -1609,6 +1609,8 @@ void m68k_analysis_policy_init_default(M68kAnalysisPolicy *policy) {
 
   memset(policy, 0, sizeof(*policy));
   policy->max_cpu = M68K_ASM_CPU_68060;
+  policy->function_summaries = policy->function_summaries_inline;
+  policy->function_summary_capacity = 4U;
   policy->manual_runtime_address_refs = policy->manual_runtime_address_refs_inline;
   policy->manual_runtime_address_ref_capacity = 4U;
   policy->register_seeds = policy->register_seeds_inline;
@@ -1628,6 +1630,11 @@ void m68k_analysis_policy_init_default(M68kAnalysisPolicy *policy) {
 void m68k_analysis_policy_destroy(M68kAnalysisPolicy *policy) {
   if (policy == NULL) return;
   policy->storage_capacity_status = M68K_ANALYSIS_STORAGE_CAPACITY_NONE;
+  if (policy->function_summaries_owner) free(policy->function_summaries);
+  policy->function_summaries = policy->function_summaries_inline;
+  policy->function_summary_capacity = 4U;
+  policy->function_summaries_owner = 0U;
+  policy->function_summary_count = 0U;
   if (policy->manual_runtime_address_refs_owner) free(policy->manual_runtime_address_refs);
   policy->manual_runtime_address_refs = policy->manual_runtime_address_refs_inline;
   policy->manual_runtime_address_ref_count = 0U;
@@ -1873,6 +1880,38 @@ int m68k_analysis_policy_rsset_layout_regions_valid(const M68kAnalysisPolicy *po
   return 1;
 }
 
+int m68k_analysis_policy_function_summaries_valid(const M68kAnalysisPolicy *policy) {
+  if (!policy || policy->function_summary_count > policy->function_summary_capacity ||
+      policy->function_summary_capacity > M68K_ANALYSIS_FUNCTION_SUMMARY_LIMIT) return 0;
+  if (!policy->function_summaries)
+    return !policy->function_summary_count && !policy->function_summary_capacity && !policy->function_summaries_owner;
+  if (policy->function_summaries == policy->function_summaries_inline)
+    return policy->function_summary_capacity <= 4U && !policy->function_summaries_owner;
+  return 1;
+}
+
+int m68k_analysis_policy_reserve_function_summaries(M68kAnalysisPolicy *policy, size_t count) {
+  if (!m68k_analysis_policy_function_summaries_valid(policy)) return -1;
+  if (count > M68K_ANALYSIS_FUNCTION_SUMMARY_LIMIT) return M68K_ANALYSIS_POLICY_CAPACITY_EXCEEDED;
+  if (!policy->function_summaries && count <= 4U) {
+    policy->function_summaries = policy->function_summaries_inline;
+    policy->function_summary_capacity = 4U;
+  }
+  if (count <= policy->function_summary_capacity) return 0;
+  size_t capacity = policy->function_summary_capacity < 4U ? 4U : policy->function_summary_capacity;
+  while (capacity < count) capacity = capacity*2U < M68K_ANALYSIS_FUNCTION_SUMMARY_LIMIT
+    ? capacity*2U : M68K_ANALYSIS_FUNCTION_SUMMARY_LIMIT;
+  M68kAnalysisFunctionSummary *grown = calloc(capacity, sizeof(*grown));
+  if (!grown) return -1;
+  if (policy->function_summary_count) memcpy(grown, policy->function_summaries,
+    (size_t)policy->function_summary_count * sizeof(*grown));
+  if (policy->function_summaries_owner) free(policy->function_summaries);
+  policy->function_summaries = grown;
+  policy->function_summary_capacity = (uint16_t)capacity;
+  policy->function_summaries_owner = 1U;
+  return 0;
+}
+
 int m68k_analysis_policy_reserve_structured_data_items(M68kAnalysisPolicy *policy, size_t required_count) {
   M68kAnalysisStructuredDataItem *grown;
   uint16_t capacity;
@@ -2116,6 +2155,7 @@ int m68k_analysis_policy_copy(M68kAnalysisPolicy *dest, const M68kAnalysisPolicy
   uint16_t index;
   M68kAnalysisManualRuntimeAddressRef *runtime_refs = NULL;
   M68kAnalysisRegisterSeed *register_seeds = NULL;
+  M68kAnalysisFunctionSummary *function_summaries = NULL;
   M68kAnalysisCustomStruct *custom_structs = NULL;
   M68kAnalysisStructuredDataItem *structured_data_items = NULL;
   M68kAnalysisNamedLabel *named_labels = NULL;
@@ -2123,7 +2163,8 @@ int m68k_analysis_policy_copy(M68kAnalysisPolicy *dest, const M68kAnalysisPolicy
   M68kAnalysisManualRepresentation *manual_representations = NULL;
   M68kAnalysisRssetLayoutRegion *rsset_layout_regions = NULL;
   if (dest == NULL || src == NULL) return -1;
-  if (!m68k_analysis_policy_manual_runtime_address_refs_valid(src) ||
+  if (!m68k_analysis_policy_function_summaries_valid(src) ||
+      !m68k_analysis_policy_manual_runtime_address_refs_valid(src) ||
       !m68k_analysis_policy_register_seeds_valid(src) ||
       !m68k_analysis_policy_structured_data_items_valid(src) ||
       !m68k_analysis_policy_named_labels_valid(src) ||
@@ -2132,11 +2173,17 @@ int m68k_analysis_policy_copy(M68kAnalysisPolicy *dest, const M68kAnalysisPolicy
       !m68k_analysis_policy_custom_structs_valid(src) ||
       src->manual_data_reference_count > M68K_ANALYSIS_MANUAL_DATA_REFERENCE_LIMIT) return -1;
   if (dest == src) return 0;
+  if (src->function_summary_count > 4U) {
+    function_summaries = calloc(src->function_summary_count, sizeof(*function_summaries));
+    if (!function_summaries) goto oom;
+    memcpy(function_summaries, src->function_summaries,
+      (size_t)src->function_summary_count * sizeof(*function_summaries));
+  }
   custom_struct_count = src->custom_struct_count;
   if (custom_struct_count != 0U) {
-    if (src->custom_structs == NULL || custom_struct_count > M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT) return -1;
+    if (src->custom_structs == NULL || custom_struct_count > M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT) goto oom;
     custom_structs = (M68kAnalysisCustomStruct *)calloc(custom_struct_count, sizeof(*custom_structs));
-    if (custom_structs == NULL) return -1;
+    if (custom_structs == NULL) goto oom;
     memcpy(custom_structs, src->custom_structs, (size_t)custom_struct_count * sizeof(*custom_structs));
   }
   if (src->register_seed_count > M68K_ANALYSIS_REGISTER_SEED_INLINE_CAPACITY) {
@@ -2191,6 +2238,17 @@ int m68k_analysis_policy_copy(M68kAnalysisPolicy *dest, const M68kAnalysisPolicy
       src->manual_runtime_address_ref_count * sizeof(*runtime_refs));
   }
   *dest = *src;
+  dest->function_summaries = dest->function_summaries_inline;
+  dest->function_summary_capacity = 4U;
+  dest->function_summaries_owner = 0U;
+  if (src->function_summary_count > 4U) {
+    dest->function_summaries = function_summaries;
+    dest->function_summary_capacity = src->function_summary_count;
+    dest->function_summaries_owner = 1U;
+  } else if (src->function_summary_count) {
+    memcpy(dest->function_summaries_inline, src->function_summaries,
+      (size_t)src->function_summary_count * sizeof(*function_summaries));
+  }
   dest->manual_runtime_address_refs = dest->manual_runtime_address_refs_inline;
   dest->manual_runtime_address_ref_capacity = 4U;
   dest->manual_runtime_address_refs_owner = 0U;
@@ -2277,6 +2335,7 @@ int m68k_analysis_policy_copy(M68kAnalysisPolicy *dest, const M68kAnalysisPolicy
   }
   return 0;
 oom:
+  free(function_summaries);
   free(runtime_refs);
   free(register_seeds);
   free(custom_structs);

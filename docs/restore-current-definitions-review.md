@@ -2168,3 +2168,29 @@ media admission, full qualification or extra disk gate. One exploratory combined
 owner/reuse run cost 125.86 s including the 20-export retention fixture; it was
 not repeated. Final qualification uses only necessary focused controls. This
 checkpoint does not close the remaining acceptance or cutover gates.
+
+
+### Frozen export capacity cliff (review candidate)
+
+Red `51ae7f3f` extends the existing normal export witness with owner-specific
+build and byte/entry-pressure eviction counts. Eight owners pass; at 32,
+first/repeat/one-owner-changed exports build 35/35/35 native programs. Repeat
+has 35 byte-pressure source evictions and **zero entry-pressure evictions**.
+Evicted program base ownership is 2,703,728 bytes each; object and plan together
+are roughly 54 KiB. This is same-order streaming churn, not an alias/owner reuse
+failure. Policy size is 1,350,840 bytes, of which 743,424 is the fixed 192-entry
+function-summary table. The artifact embeds a second unused policy via empty
+source analysis. No cache size, count limit, work gate or traversal order changes.
+
+| Finding / exact path | Disposition and proof |
+| --- | --- |
+| `PlatformFileListingArtifact` in `src/platform_file_lib.c` embeds full unused source analysis in source-only programs | **Candidate fix:** optional owned analysis, allocated only by full-analysis constructors. Read consumers use a const empty view where they previously saw zero sections. Destruction and partial construction free the distinct owner exactly once. The policy remains: ordinary allocation planning actually consumes it. |
+| `M68kAnalysisPolicy.function_summaries` fixed 192 records | **Candidate fix:** existing inline/overflow policy-storage pattern, four inline summaries and geometric bounded growth. Metadata append, deep copy, invalid capacity/overflow refusal and destruction share the ownership contract. Public summary limit stays 192. Native capacity meter includes owned overflow. No instruction or semantic solver changes. |
+| Source-only capacity/held-reader tests rely on oversized empty policies to cross 32 MiB | **Preserve the guard:** keep 12 extra owners and fixed 32 MiB/256-entry limits, add 64 real unused type definitions per code owner to create measured native ownership pressure. Existing exact old/new output, unique ownership, byte-not-entry eviction and post-release assertions remain. |
+| `restoration_verification.py:427–446,479–518` creates unique frozen `machine-probe-*` scratch and rebuilt ADF without cleanup | **Open runtime follow-up, source-confirmed only:** trace actual consumers; test repeated, overlapping and failed probe cleanup preserving durable receipts and excluding user/legacy paths. No runtime run, deletion or cleanup implementation in this export pass. |
+
+A broader first scratch-layout attempt was dropped after compiler/caller review:
+relocation helpers borrow full artifact views by value. That ownership change
+would cross unrelated analysis paths. The smaller candidate keeps those policy
+contracts and the single renderer. No source text/package output is cached;
+portable definitions and authenticated originals remain authority.

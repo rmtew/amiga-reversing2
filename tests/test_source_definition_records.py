@@ -626,6 +626,8 @@ def test_metadata_type_capacity_is_proportional_and_source_exact(tmp_path,count)
     try:
         cap=artifact.owned_capacity_payload()
         assert cap['available'] and cap['custom_struct_count']==cap['custom_struct_capacity']==count
+        assert cap['source_analysis_owned_bytes']==0
+        assert cap['function_summary_count']==0 and cap['function_summary_capacity']==4
         assert artifact.source_package_payload()==expected
     finally:artifact.close()
     if count==256:
@@ -708,3 +710,55 @@ def test_unresolved_runtime_pointer_value_survives_source_definition_reopen(tmp_
         assert artifact.runtime_allocation_plan('body', 'diagnostic') == expected_plan
     finally:
         artifact.close()
+
+
+def test_source_program_keeps_declared_allocation_contract_without_analysis(tmp_path):
+    from tests.test_runtime_allocation_plan import definition
+    data, policy = definition()
+    policy['memory_layouts'][0].update(placements=[],bootstrap_variant='native')
+    policy.pop('selected_memory_layout_id',None)
+    original=tmp_path/'allocation.bin';original.write_bytes(data)
+    document,reference,_=dc.migrate(original,policy,member='allocation',source_revision='public-fixture',
+        load_address=0,entry_address=0,capture_source_definitions=True)
+    try:
+        expected=reference.source_package_payload()
+    finally:reference.close()
+    artifact=sr.open_source_artifact(document,original)
+    try:
+        assert artifact.owned_capacity_payload()['source_analysis_owned_bytes']==0
+        initial=artifact.runtime_allocation_plan('body','diagnostic')
+        assert initial['status']=='bounded_allocation_candidate'
+        assert initial['fixups']==[dict(source_section_index=0,source_offset=8,width=4,
+            encoding='absolute_long_data',address_domain='runtime_only',region_offset=0,staged_value=0x7f0)]
+        assert artifact.runtime_allocation_plan('body','diagnostic',0xf568)['status']=='actual_placement_valid'
+        assert artifact.runtime_allocation_plan('body','diagnostic')==initial
+        assert artifact.source_package_payload()==expected
+    finally:artifact.close()
+
+
+@pytest.mark.parametrize('count',[4,5,192])
+def test_callable_summary_metadata_capacity_keeps_source_exact(tmp_path,count):
+    original=tmp_path/'summaries.bin';original.write_bytes(bytes.fromhex('4e75')*count)
+    unknown={'schema_version':1,'registers':{'state':'unknown'},
+        'memory':{'state':'unknown'},'escapes':{'state':'unknown'}}
+    policy={'function_summaries':[{'hunk':0,'entry_offset':2*i,'callable_kind':'direct',
+        'function_summary_id':'helper_'+str(i),'inputs':[],'results':[],'effects':unknown} for i in range(count)]}
+    document,reference,_=dc.migrate(original,policy,member='summaries',source_revision='public-fixture',
+        load_address=0,entry_address=0,capture_source_definitions=True)
+    try:expected=reference.source_package_payload()
+    finally:reference.close()
+    artifact=sr.open_source_artifact(document,original)
+    try:
+        capacity=artifact.owned_capacity_payload()
+        assert capacity['source_analysis_owned_bytes']==0
+        assert capacity['function_summary_count']==count
+        assert count<=capacity['function_summary_capacity']<=192
+        assert artifact.source_package_payload()==expected
+    finally:artifact.close()
+    # Appending beyond the same public bound refuses, rather than truncating.
+    if count==192:
+        policy['function_summaries'].append({'hunk':0,'entry_offset':0,'callable_kind':'direct',
+            'function_summary_id':'overflow','inputs':[],'results':[],'effects':unknown})
+        with pytest.raises((ValueError,RuntimeError)):
+            dc.migrate(original,policy,member='summaries',source_revision='overflow',
+                load_address=0,entry_address=0,capture_source_definitions=True)

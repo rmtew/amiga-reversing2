@@ -10,8 +10,8 @@ static int mr_mapped_span(const PlatformFileListingArtifact *a,const M68kMemoryR
 }
 static int mr_source_address(const PlatformFileListingArtifact *a,uint32_t section,uint32_t offset,uint32_t *address) {
   int found=0;
-  for(size_t si=0;si<a->source_analysis.section_count;si++) {
-    const M68kSectionAnalysisIR *s=&a->source_analysis.sections[si];
+  for(size_t si=0;si<listing_artifact_analysis(a)->section_count;si++) {
+    const M68kSectionAnalysisIR *s=&listing_artifact_analysis(a)->sections[si];
     if(s->section_index!=section) continue;
     for(size_t vi=0;vi<s->runtime_view_count;vi++) {
       const M68kRuntimeViewIR *v=&s->runtime_views[vi];

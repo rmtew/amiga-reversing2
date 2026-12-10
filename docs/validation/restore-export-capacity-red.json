@@ -49,6 +49,6 @@
     "function_summaries": 743424,
     "artifact_and_names_per_evicted_program": 2703728
   },
-  "diagnosis": "Byte pressure from fixed native artifact capacity, including unused full source-analysis policy and fixed 24-entry callable-summary array; no entry-pressure eviction. Same-order export streams thrash.",
+  "diagnosis": "Byte pressure from fixed native artifact capacity, including unused full source-analysis policy and fixed 192-entry callable-summary array; no entry-pressure eviction. Same-order export streams thrash.",
   "log_sha256": "db7a77b0c650e3135bca3818317766604243b1a77dddcaa0e221857a2d2431ad"
 }

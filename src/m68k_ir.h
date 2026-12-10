@@ -961,7 +961,12 @@ typedef struct M68kAnalysisPolicy {
   char source_context_parent_disk_id[M68K_ANALYSIS_SOURCE_CONTEXT_TEXT_SIZE];
   M68kAnalysisRegisterSeed register_seeds_inline[M68K_ANALYSIS_REGISTER_SEED_INLINE_CAPACITY];
   M68kAnalysisRegisterSeed *register_seeds;
-  M68kAnalysisFunctionSummary function_summaries[M68K_ANALYSIS_FUNCTION_SUMMARY_LIMIT];
+  /* Common policies have no or few callable contracts. Overflow is owned,
+   * like the other variable-sized policy tables, not 192 resident records. */
+  M68kAnalysisFunctionSummary function_summaries_inline[4];
+  M68kAnalysisFunctionSummary *function_summaries;
+  uint16_t function_summary_capacity;
+  uint8_t function_summaries_owner;
   M68kAnalysisEntryPoint entry_points[M68K_ANALYSIS_ENTRY_POINT_LIMIT];
   /* These collections may contain thousands of facts.  Keep policy values
      cheap to pass through recursive analysis and own overflow storage here. */
@@ -3180,6 +3185,8 @@ void m68k_render_policy_init_default(M68kRenderPolicy *policy);
 void m68k_render_policy_init_for_syntax(M68kRenderPolicy *policy, uint8_t syntax_mode);
 int m68k_ir_parse_syntax_mode_name(const char *text, uint8_t *out_syntax_mode);
 void m68k_analysis_policy_init_default(M68kAnalysisPolicy *policy);
+int m68k_analysis_policy_function_summaries_valid(const M68kAnalysisPolicy *policy);
+int m68k_analysis_policy_reserve_function_summaries(M68kAnalysisPolicy *policy, size_t required_count);
 /* 0: unmapped, 1: unique, 2: ambiguous. No section-offset fallback. */
 /* Unique configured/observed source identity for the requested evidence use.
  * Missing or conflicting mappings return zero; observations never gain control. */
