@@ -217,7 +217,338 @@
       "seconds": 41.82
     }
   },
-  "full_qualification": null,
+  "full_qualification": {
+    "cases": {
+      "failures": [
+        {
+          "failed_work_requirements": [
+            "whole_image_hash_under_writer_lock"
+          ],
+          "id": "disk_work_scale",
+          "reason": "ContractFailure: disk ordinary work scales with unrelated input"
+        }
+      ],
+      "passed": 45,
+      "total": 46
+    },
+    "compatibility": {
+      "passed": 159,
+      "seconds": 43.48519045198918,
+      "status": "pass",
+      "total": 159
+    },
+    "complete_local_receipt_sha256": "550c7de76ea474a78d69e0ea979aa7e110489990aeecde2bddbdb282537457b8",
+    "default_mutable_disk_work": [
+      {
+        "browse_seconds": 0.10845872799109202,
+        "cold_reopen_seconds": 0.16886503499699757,
+        "durable_seconds": 0.2270215600001393,
+        "export_seconds": 0.14840315299807116,
+        "foreground_seconds": 0.11253238400968257,
+        "fresh_inverse": true,
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "phases": {
+          "save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.03686734600341879,
+            "exclusive_lock_wait_seconds": 4.749100480694324e-05,
+            "image_read_bytes_under_lock": 1802240,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 31808,
+            "project_validation_serialized_bytes_under_lock": 556
+          },
+          "undo:rollback": {
+            "canonical_owner_opens": 1,
+            "exclusive_lock_held_seconds": 0.021136195995495655,
+            "exclusive_lock_wait_seconds": 3.9067992474883795e-05,
+            "image_read_bytes_under_lock": 1802240,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 19467,
+            "project_validation_serialized_bytes_under_lock": 556
+          }
+        },
+        "unrelated_owners": 0,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "browse_seconds": 0.12219674998777919,
+        "cold_reopen_seconds": 0.1861888590065064,
+        "durable_seconds": 0.2299046930129407,
+        "export_seconds": 0.2397358550078934,
+        "foreground_seconds": 0.11723368801176548,
+        "fresh_inverse": true,
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "phases": {
+          "save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.03686445300991181,
+            "exclusive_lock_wait_seconds": 4.7156994696706533e-05,
+            "image_read_bytes_under_lock": 1802240,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 31808,
+            "project_validation_serialized_bytes_under_lock": 556
+          },
+          "undo:rollback": {
+            "canonical_owner_opens": 1,
+            "exclusive_lock_held_seconds": 0.019876863996614702,
+            "exclusive_lock_wait_seconds": 3.6249999538995326e-05,
+            "image_read_bytes_under_lock": 1802240,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 19467,
+            "project_validation_serialized_bytes_under_lock": 556
+          }
+        },
+        "unrelated_owners": 8,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "browse_seconds": 0.12555126199731603,
+        "cold_reopen_seconds": 0.23808690599980764,
+        "durable_seconds": 0.2415103990060743,
+        "export_seconds": 0.6936774469941156,
+        "foreground_seconds": 0.11688441300066188,
+        "fresh_inverse": true,
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "phases": {
+          "save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.036316110999905504,
+            "exclusive_lock_wait_seconds": 5.0417991587892175e-05,
+            "image_read_bytes_under_lock": 1802240,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 31810,
+            "project_validation_serialized_bytes_under_lock": 556
+          },
+          "undo:rollback": {
+            "canonical_owner_opens": 1,
+            "exclusive_lock_held_seconds": 0.021221464994596317,
+            "exclusive_lock_wait_seconds": 3.698799991980195e-05,
+            "image_read_bytes_under_lock": 1802240,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 19468,
+            "project_validation_serialized_bytes_under_lock": 556
+          }
+        },
+        "unrelated_owners": 32,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "browse_seconds": 0.12146780900366139,
+        "cold_reopen_seconds": 0.17161681099969428,
+        "durable_seconds": 0.23994112500804476,
+        "export_seconds": 0.17148889300005976,
+        "foreground_seconds": 0.12656947600771673,
+        "fresh_inverse": true,
+        "media_bytes": 2703360,
+        "mode": "media",
+        "phases": {
+          "save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.03348138398723677,
+            "exclusive_lock_wait_seconds": 4.645201261155307e-05,
+            "image_read_bytes_under_lock": 2703360,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 31810,
+            "project_validation_serialized_bytes_under_lock": 556
+          },
+          "undo:rollback": {
+            "canonical_owner_opens": 1,
+            "exclusive_lock_held_seconds": 0.024751536999247037,
+            "exclusive_lock_wait_seconds": 4.510401049628854e-05,
+            "image_read_bytes_under_lock": 2703360,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 19468,
+            "project_validation_serialized_bytes_under_lock": 556
+          }
+        },
+        "unrelated_owners": 0,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "browse_seconds": 0.12845590899814852,
+        "cold_reopen_seconds": 0.18373777200758923,
+        "durable_seconds": 0.2506039399886504,
+        "export_seconds": 0.1687146469921572,
+        "foreground_seconds": 0.12704576099349651,
+        "fresh_inverse": true,
+        "media_bytes": 4505600,
+        "mode": "media",
+        "phases": {
+          "save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.03877329399983864,
+            "exclusive_lock_wait_seconds": 3.754800127353519e-05,
+            "image_read_bytes_under_lock": 4505600,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 31810,
+            "project_validation_serialized_bytes_under_lock": 556
+          },
+          "undo:rollback": {
+            "canonical_owner_opens": 1,
+            "exclusive_lock_held_seconds": 0.023252938000950962,
+            "exclusive_lock_wait_seconds": 4.034799349028617e-05,
+            "image_read_bytes_under_lock": 4505600,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 19468,
+            "project_validation_serialized_bytes_under_lock": 556
+          }
+        },
+        "unrelated_owners": 0,
+        "unrelated_owners_preserved": true
+      }
+    ],
+    "implementation_dirty": false,
+    "inputs_stable": true,
+    "latency_failures": [
+      {
+        "budget": 0.25,
+        "case": "live_working_session",
+        "evidence": "diff_max_seconds",
+        "name": "scoped_diff",
+        "qualified_by_correctness": true,
+        "samples_seconds": [
+          0.345643389999168
+        ],
+        "status": "over_budget"
+      },
+      {
+        "budget": 0.25,
+        "case": "retained_local_scope_plans",
+        "minimum_samples": 3,
+        "name": "local_scope_plan_foreground",
+        "operation": "plan_local_scopes",
+        "qualified_by_correctness": true,
+        "samples_seconds": [
+          0.10096452799916733,
+          0.11408754800504539,
+          0.27266895399952773,
+          0.1067846039950382,
+          0.13196921700728126,
+          0.13241770400782116,
+          0.323549955006456
+        ],
+        "status": "over_budget"
+      }
+    ],
+    "live_composition": [
+      {
+        "background_outcome": "accepted",
+        "diff_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "discarded_work": 0,
+        "foreground_completed_before_release": true,
+        "mode": "raw",
+        "native_jobs": 2,
+        "retried_work": 0,
+        "unrelated_code": 0,
+        "unrelated_owners": 0,
+        "unrelated_types": 0
+      },
+      {
+        "background_outcome": "accepted",
+        "diff_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "discarded_work": 0,
+        "foreground_completed_before_release": true,
+        "mode": "raw",
+        "native_jobs": 2,
+        "retried_work": 0,
+        "unrelated_code": 64,
+        "unrelated_owners": 0,
+        "unrelated_types": 0
+      },
+      {
+        "background_outcome": "accepted",
+        "diff_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "discarded_work": 0,
+        "foreground_completed_before_release": true,
+        "mode": "raw",
+        "native_jobs": 2,
+        "retried_work": 0,
+        "unrelated_code": 0,
+        "unrelated_owners": 0,
+        "unrelated_types": 16
+      },
+      {
+        "background_outcome": "accepted",
+        "diff_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "discarded_work": 0,
+        "foreground_completed_before_release": true,
+        "mode": "disk",
+        "native_jobs": 2,
+        "retried_work": 0,
+        "unrelated_code": 0,
+        "unrelated_owners": 0,
+        "unrelated_types": 0
+      },
+      {
+        "background_outcome": "accepted",
+        "diff_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "discarded_work": 0,
+        "foreground_completed_before_release": true,
+        "mode": "disk",
+        "native_jobs": 2,
+        "retried_work": 0,
+        "unrelated_code": 0,
+        "unrelated_owners": 8,
+        "unrelated_types": 0
+      },
+      {
+        "background_outcome": "conflict",
+        "diff_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "discarded_work": 1,
+        "foreground_completed_before_release": true,
+        "mode": "raw",
+        "native_jobs": 2,
+        "retried_work": 0,
+        "unrelated_code": 0,
+        "unrelated_owners": 0,
+        "unrelated_types": 0
+      }
+    ],
+    "native_backend_identity_stable": true,
+    "native_backend_sha256": "087dd9536d03447ada1283753935ca8921fbcca16c502e924dc7cf5372539572",
+    "native_unit_proof": "Backend unchanged: retain prior 906-pass / one known copied-range failure; no native build or repeated unit run.",
+    "release_qualified": false,
+    "reproduce": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --compatibility --receipt RESULT.json",
+    "retained_counts": {
+      "not_yet_proven": 5,
+      "out_of_scope": 30,
+      "proven_on_replacement": 113,
+      "retired": 0
+    },
+    "revision": "e07500a7290ae3d03383c607d619222d680c76cd",
+    "schema": "restore-workflow-result-v20",
+    "status": "fail",
+    "total_seconds": 717.5881707259978,
+    "worktree_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
   "native_backend_sha256": "087dd9536d03447ada1283753935ca8921fbcca16c502e924dc7cf5372539572",
   "normal_entry": "python -m amiga_reversing.tools.restoration",
   "normal_new_save": [
@@ -467,14 +798,19 @@
     }
   ],
   "open": [
-    "Full mutable tool authentication remains under lock.",
-    "Mutable media mode preserves full authentication.",
+    "Default mutable media and native-tool full authentication remain under lock.",
     "Native copied-range failure.",
     "allocation_plan, behaviour, history, probe, regenerate unproved.",
-    "Foreground outliers remain; no release/pilot qualification."
+    "Full run scoped diff 345.64ms and scope planning 272.67/323.55ms exceed 250ms. Earlier outliers remain retained.",
+    "Media authority is opt-in review only, not tool-source authority or portable sealing. No release/pilot qualification."
   ],
   "overhead": {
-    "full_qualifications_so_far": 0,
+    "final_authority_pre_freeze": {
+      "passed": 5,
+      "reason": "Final bound-callback and failure controls after test cleanup.",
+      "seconds": 10.95
+    },
+    "full_qualifications_so_far": 1,
     "native_compile_seconds": 0,
     "observer_repairs": [
       "First profiling script lacked spawn guard; local-scope commands lookup stopped partial probe.",

@@ -1324,3 +1324,33 @@ writer; the current mutable-source promise cannot simply be removed. Keep the
 copied-range native defect and five unproved operations open. No native source
 changed, no native compilation, private-media admission, pilot or target export.
 The following pinned full qualification must retain all existing red gates.
+
+##### Frozen foreground / authority qualification
+
+Candidate `e07500a7290ae3d03383c607d619222d680c76cd` completed **one full run,
+717.59 s**, with stable source/input/native identities and a clean worktree.
+**45/46** scenarios and **159/159** compatibility tests (43.49 s) pass.
+Only `disk_work_scale` fails its work requirement: whole-image authentication
+under the writer lock. The mutable scaled save still reads **15,061,840 tool
+bytes** plus **1,802,240 / 2,703,360 / 4,505,600 media bytes** under lock.
+Measured held time is 33–39 ms, with ~0.04–0.05 ms wait, not an unmeasured zero.
+This old gate stays red; the separate sealed-media proof does not replace it.
+
+Rename durable saves are **236/227/238 ms**, comments 114/117 ms, disk browse
+117–146 ms and verification-overlap foreground 127 ms in this run. Two latency
+metrics remain red: scoped diff **346 ms**, scope planning **273/324 ms**.
+Retain the focused and prior full-run misses; no guaranteed 250 ms claim.
+Independent live raw/disk cases accept original work with **zero discard/retry**;
+the overlap control conflicts with one discarded job and no lost accepted edit.
+Frozen native/vasm/media, exact undo, owner isolation and stale proof controls
+pass. Retained coverage stays 113 proved / five unproved / 30 explicitly outside
+scope, and the unchanged backend retains its copied-range native failure.
+
+[Compact authority/foreground receipt](validation/restore-foreground-media-authority.json)
+records actual lock/work and scenario samples, candidate/full-result identities,
+focused controls and observer/setup overhead. Native compilation and private-media
+admission cost were zero. Focused shared controls cost 41.82 s; the retained
+normal-save probe cost 14.01 s; final authority controls 10.95 s. The only full
+qualification cost 717.59 s including compatibility. No unchanged native or disk
+proof was replayed to obtain a faster sample. PR remains draft; no pilot,
+production/default/main/target change or cutover is qualified.
