@@ -2365,3 +2365,47 @@ is removed. No codec or capacity is invented in Python, and valid source output
 is unchanged. Positive wide tests use real type addition and observe the shared
 prepared publisher, not a forced solver substitute. Invalid text must keep HEAD
 and make zero wider native calls. Earlier byte/proof checks remain intact.
+
+#### Shared-save qualification and remaining work
+
+Pinned `a74f3854` passed 102 focused tests in 79.50 s (eight existing fork/thread
+warnings); the actual JSON-lines blank-comment lifecycle passed in 1.30 s.
+Fresh review found the wider mixed-text preflight defect above. Corrected
+`fc0f2549` passed 18 focused tests in 21.02 s, including real raw/disk wider
+addition and zero-wider-work invalid text refusal. The selected independent
+frozen-build scenario passed in 7.12 s at `a74f3854`, with exact native/vasm/media
+and file-backed regeneration controls. That focused runner leaves 51 other
+required cases unexecuted/red, and is not full qualification. The later preflight
+fix changes refusal ordering, not valid accepted source or the native engine;
+the older build receipt retains its original subject identity.
+
+Five matched fixed-touch samples authenticate **766 component bytes** each on the
+shared replacement path (two consumed objects, one newly written), versus
+32,204→478,115 raw bytes as unrelated code grows in the former writer. Disk
+samples with 0/8/32 unrelated owners formerly authenticated 31,902 bytes each.
+Shared raw samples took 114/137 ms; disk samples 147/141/163 ms. These are individual
+measurements, not general latency qualification. Under-lock object hashing is
+1,675 bytes, while the full **14,341,664-byte native image** and disk
+**1,802,240-byte media** authentication remain. The frozen-build overlap's combined
+foreground save/state sample was 395 ms; that is still a budget miss.
+
+**Open finding — selected-owner manifest work:** `ScopedComponentUpdate.commit`
+copies the group map and `_publish` serializes successor owner metadata.
+`tests.restore_workflow.scope.measured_canonical` now records actual canonical
+owner-manifest bytes: raw under-lock serialization grows **36,726→237,837** with
+64 unrelated code blocks; disk 0/8/32-owner samples remain 36,543. This metric was
+absent from the baseline, so it has no comparable prior byte total. Scoped object
+authentication is improved; the whole save is **not** bounded in selected-owner
+metadata. Closure requires a shared representation/publication change with the
+same corruption, stale, interruption, inverse and exact-source controls—not a
+comment-specific shortcut. Wider complete authentication and comment membership
+regrouping remain explicit separate costs.
+
+[Compact receipt](validation/restore-shared-comment.json) records exact pins,
+commands, log digests, samples and fixture/observer repairs. No native compile,
+private admission or full-suite run was needed. The independent selected rebuild
+and JSON-lines checks used isolated processes; no stopwatch speed comparison is
+inferred from their parallel execution. Full mutable authority, remaining timing,
+native/retained-operation and real migration gates remain open. The existing
+probe scratch lifecycle finding is carried forward unchanged; Pandora specialist
+wrappers remain preserved.
