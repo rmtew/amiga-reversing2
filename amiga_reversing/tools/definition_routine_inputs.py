@@ -48,6 +48,12 @@ class CellInput(C.Structure):
     ]
 
 
+class TypeImport(C.Structure):
+    _fields_ = [("source_section", C.c_uint32), ("source_offset", C.c_uint32),
+                ("state", C.c_uint8), ("struct_name", C.c_char_p),
+                ("array_count", C.c_uint16), ("array_index", C.c_uint16), ("byte_cursor", C.c_int32)]
+
+
 class EntryInput(C.Structure):
     _fields_ = [
         ("identity", C.c_char_p),
@@ -58,6 +64,8 @@ class EntryInput(C.Structure):
         ("platform_unknown", C.c_uint8),
         ("cells", C.POINTER(CellInput)),
         ("cell_count", C.c_size_t),
+        ("type_imports", C.POINTER(TypeImport)),
+        ("type_import_count", C.c_size_t),
     ]
 
 
@@ -129,7 +137,7 @@ def _native(raw, units, types, baseline, requested, dll, *, candidate_types=None
             dll.platform_file_free_text(error)
 
 
-def _native_boundary(raw, units, policy, roots, dll, load_address=0, *, report=None):
+def _native_boundary(raw, units, policy, roots, dll, load_address=0, *, report=None, capture_storage=False, type_imports=()):
     """Admission only: ordinary solver proves a closed accepted control extent.
 
     No source projection or permission to edit call/memory effects is implied.
@@ -143,18 +151,26 @@ def _native_boundary(raw, units, policy, roots, dll, load_address=0, *, report=N
         report['packed_instruction_definitions']+=len(units)
     if not hasattr(dll,'platform_file_routine_boundary'):
         raise ValueError('current engine lacks routine extent admission; retain wider fallback')
-    function=dll.platform_file_routine_boundary
+    name='platform_file_routine_storage_boundary' if capture_storage else 'platform_file_routine_boundary'
+    if not hasattr(dll,name):raise ValueError('current engine lacks region storage boundary; retain wider fallback')
+    if type_imports and not capture_storage:raise ValueError('type imports require explicit region storage boundary')
+    states={'absent':0,'known':1,'unknown':2,'conflicting':3}
+    imports=(TypeImport*len(type_imports))(*(TypeImport(**{**r,'state':states[r['state']],
+        'struct_name':r.get('struct_name','').encode()}) for r in type_imports))
+    function=getattr(dll,name)
     function.argtypes=[C.c_void_p,C.c_uint32,C.POINTER(sr.Instruction),C.c_size_t,C.c_char_p,
         C.c_uint32,C.c_uint32,C.POINTER(RegisterInput),C.c_size_t,C.c_uint32,
         C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)]
+    if capture_storage:function.argtypes=function.argtypes[:-2]+[C.POINTER(TypeImport),C.c_size_t]+function.argtypes[-2:]
     function.restype=C.c_int
     try:
         with tempfile.TemporaryDirectory(prefix='routine-extent-') as folder:
             metadata=Path(folder)/'policy.json';metadata.write_bytes(dc.canonical(policy))
             if report is not None:report['native_c_calls']+=1
-            if function(source,len(raw),definitions,len(units),str(metadata).encode(),units[0]['source_offset'],
-                    units[-1]['source_offset']+units[-1]['source_size'],registers,len(roots),load_address,
-                    C.byref(output),C.byref(error)):
+            args=[source,len(raw),definitions,len(units),str(metadata).encode(),units[0]['source_offset'],
+                  units[-1]['source_offset']+units[-1]['source_size'],registers,len(roots),load_address]
+            if capture_storage:args.extend([imports,len(imports)])
+            if function(*args,C.byref(output),C.byref(error)):
                 raise ValueError(C.string_at(error.value).decode() if error.value else 'routine extent refused')
         return json.loads(C.string_at(output.value))
     finally:

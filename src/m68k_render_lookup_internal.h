@@ -849,6 +849,37 @@ typedef struct M68kRoutineCellInput {
   uint32_t target_section, target_offset;
   const char *struct_name;
 } M68kRoutineCellInput;
+/* Region exports describe possible writer/type contributions, not RAM values.
+ * No row means absent; unknown writes survive even with no useful type. */
+typedef enum M68kRegionCellState {
+  M68K_REGION_CELL_ABSENT=0, M68K_REGION_CELL_KNOWN, M68K_REGION_CELL_UNKNOWN,
+  M68K_REGION_CELL_CONFLICTING
+} M68kRegionCellState;
+typedef struct M68kRegionStorageCell {
+  uint32_t source_section, source_offset;
+  uint16_t struct_id, array_count, array_index;
+  int32_t byte_cursor;
+  uint8_t known_write, unknown_write, conflicted;
+} M68kRegionStorageCell;
+typedef struct M68kRegionStorage {
+  Arena *arena;
+  M68kRegionStorageCell *cells;
+  size_t count, capacity, recorded_writes;
+  uint8_t unknown_effect;
+} M68kRegionStorage;
+/* An accepted nominal interpretation has no target or numeric bytes. It uses
+ * ordinary sparse-cell kills/joins after entry, never global writer revival. */
+typedef struct M68kRoutineTypeImport {
+  uint32_t source_section, source_offset;
+  uint8_t state;
+  const char *struct_name;
+  uint16_t array_count, array_index;
+  int32_t byte_cursor;
+} M68kRoutineTypeImport;
+void m68k_region_storage_destroy(M68kRegionStorage *);
+M68kRegionCellState m68k_region_storage_cell_state(const M68kRegionStorageCell *);
+int m68k_region_storage_join(M68kRegionStorage *,const M68kRegionStorage *const *,size_t);
+int m68k_region_storage_export(const M68kRegionStorage *,const M68kAnalysisPolicy *,char **);
 typedef struct M68kRoutineInputDefinition {
   const char *identity; /* Immutable definition identity, supplied by owner. */
   const M68kRoutineRegisterInput *registers;
@@ -856,13 +887,16 @@ typedef struct M68kRoutineInputDefinition {
   uint8_t memory_unknown, stack_unknown, platform_unknown;
   const M68kRoutineCellInput *cells;
   size_t cell_count; /* All other memory remains unknown. */
+  const M68kRoutineTypeImport *type_imports;
+  size_t type_import_count;
 } M68kRoutineInputDefinition;
 typedef enum M68kRoutineDependencyKind {
   M68K_ROUTINE_INPUT=1, M68K_ROUTINE_SOURCE_TYPE, M68K_ROUTINE_FIELD,
   M68K_ROUTINE_CONTROL_EDGE, M68K_ROUTINE_CALL, M68K_ROUTINE_MEMORY_ACCESS,
   M68K_ROUTINE_POINTER_FIELD, M68K_ROUTINE_EXIT_REGISTER,
   M68K_ROUTINE_CLOSED_SOURCE_SUBJECT, M68K_ROUTINE_SOURCE_MEMORY_ROOT,
-  M68K_ROUTINE_OBSERVED_ADDRESS_INPUT, M68K_ROUTINE_STORAGE_ACCESS, M68K_ROUTINE_CALL_EFFECT
+  M68K_ROUTINE_OBSERVED_ADDRESS_INPUT, M68K_ROUTINE_STORAGE_ACCESS, M68K_ROUTINE_CALL_EFFECT,
+  M68K_ROUTINE_TYPE_IMPORT
 } M68kRoutineDependencyKind;
 typedef struct M68kRoutineDependency {
   uint8_t kind; /* MEMORY_ACCESS is a site, not a complete cell/alias read set. */
@@ -894,6 +928,7 @@ typedef struct M68kRoutineInputs {
   uint8_t failed;
   const uint32_t *exit_targets; /* Explicit admitted source-code boundaries. */
   size_t exit_target_count;
+  M68kRegionStorage *storage_output; /* Disposable complete contribution, not publication permission. */
 } M68kRoutineInputs;
 typedef struct M68kRoutineSolveReport {
   size_t nodes, visits, recorded_nodes, entry_reads;
@@ -1069,6 +1104,7 @@ struct M68kRenderLookup {
   M68kRenderTypedAppSlot *typed_app_slots;
   size_t typed_app_slot_count;
   size_t typed_app_slot_capacity;
+  uint8_t record_region_storage;
   M68kRenderTypedStorageSlot *typed_storage_slots;
   size_t typed_storage_slot_count;
   size_t typed_storage_slot_capacity;
@@ -1145,6 +1181,7 @@ uint32_t lookup_code_block_start_before_or_at(const M68kRenderLookup *lookup, si
   uint32_t offset);
 int lookup_source_runtime_address(const M68kRenderLookup *lookup, size_t section_index,
   uint32_t source_offset, uint32_t *out_runtime_address);
+int lookup_runtime_unique_source_point(const M68kRenderLookup *,uint32_t,size_t *,uint32_t *);
 int lookup_source_unique_runtime_span(const M68kRenderLookup *lookup, size_t section_index,
   uint32_t source_offset, uint32_t width, uint32_t *out_runtime_address);
 int lookup_runtime_range_materialization(const M68kRenderLookup *lookup, const M68kFact *range,

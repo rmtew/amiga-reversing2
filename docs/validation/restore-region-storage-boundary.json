@@ -1,0 +1,508 @@
+{
+  "schema": "restore-region-storage-boundary-v1",
+  "baseline_revision": "61aa440e9cfbca03fed94c990115ed5bf9cb63ae",
+  "engine_sha256": "8c16236b4ea837c7992b1b9f57c1cab65c6e3b8477214aad6852f0658364a903",
+  "status": "native nominal storage boundary qualified on synthetic fixture; normal bounded save remains red",
+  "normal_scoped_saves_enabled": false,
+  "authority_or_defaults_changed": false,
+  "cases": [
+    {
+      "unrelated_code": 0,
+      "unrelated_storage": 0,
+      "loop": {
+        "complete": true,
+        "recorded_writes": 2,
+        "cell_count": 1,
+        "cell_record_bytes": 24,
+        "arena_owned_bytes": 4200,
+        "cells": [
+          {
+            "source_section": 0,
+            "source_offset": 42,
+            "state": "known",
+            "known_write": true,
+            "unknown_write": false,
+            "struct_id": 32768,
+            "array_count": 0,
+            "array_index": 0,
+            "byte_cursor": 0,
+            "struct_name": "Pair"
+          }
+        ]
+      },
+      "join_unknown": {
+        "complete": true,
+        "arena_owned_bytes": 4200,
+        "cell_record_bytes": 24,
+        "cells": [
+          {
+            "source_section": 0,
+            "source_offset": 42,
+            "struct_id": 32768,
+            "array_count": 0,
+            "array_index": 0,
+            "byte_cursor": 0,
+            "known_write": 1,
+            "unknown_write": 1,
+            "state": "unknown"
+          }
+        ]
+      },
+      "after_removal": {
+        "complete": true,
+        "arena_owned_bytes": 4200,
+        "cell_record_bytes": 24,
+        "cells": [
+          {
+            "source_section": 0,
+            "source_offset": 42,
+            "struct_id": 32768,
+            "array_count": 0,
+            "array_index": 0,
+            "byte_cursor": 0,
+            "known_write": 1,
+            "unknown_write": 0,
+            "state": "known"
+          }
+        ]
+      },
+      "selected_allocations": {
+        "node_bytes": 852720,
+        "offset_index_bytes": 208,
+        "presence_heap_bytes": 0,
+        "graph_arena_owned_bytes": 861080,
+        "decode_arena_owned_bytes": 12680
+      },
+      "outside_nodes": 3,
+      "loop_visits": 18,
+      "outside_visits": 3,
+      "conflicting": {
+        "complete": true,
+        "recorded_writes": 2,
+        "cell_count": 1,
+        "cell_record_bytes": 24,
+        "arena_owned_bytes": 4200,
+        "cells": [
+          {
+            "source_section": 0,
+            "source_offset": 42,
+            "state": "conflicting",
+            "known_write": true,
+            "unknown_write": false,
+            "struct_id": 0,
+            "array_count": 0,
+            "array_index": 0,
+            "byte_cursor": 0,
+            "struct_name": ""
+          }
+        ]
+      },
+      "missing_input_orders": [
+        {
+          "complete": true,
+          "recorded_writes": 2,
+          "cell_count": 1,
+          "cell_record_bytes": 24,
+          "arena_owned_bytes": 4200,
+          "cells": [
+            {
+              "source_section": 0,
+              "source_offset": 42,
+              "state": "unknown",
+              "known_write": true,
+              "unknown_write": true,
+              "struct_id": 32768,
+              "array_count": 0,
+              "array_index": 0,
+              "byte_cursor": 0,
+              "struct_name": ""
+            }
+          ]
+        },
+        {
+          "complete": true,
+          "recorded_writes": 2,
+          "cell_count": 1,
+          "cell_record_bytes": 24,
+          "arena_owned_bytes": 4200,
+          "cells": [
+            {
+              "source_section": 0,
+              "source_offset": 42,
+              "state": "unknown",
+              "known_write": true,
+              "unknown_write": true,
+              "struct_id": 32768,
+              "array_count": 0,
+              "array_index": 0,
+              "byte_cursor": 0,
+              "struct_name": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unrelated_code": 32,
+      "unrelated_storage": 0,
+      "loop": {
+        "complete": true,
+        "recorded_writes": 2,
+        "cell_count": 1,
+        "cell_record_bytes": 24,
+        "arena_owned_bytes": 4200,
+        "cells": [
+          {
+            "source_section": 0,
+            "source_offset": 42,
+            "state": "known",
+            "known_write": true,
+            "unknown_write": false,
+            "struct_id": 32768,
+            "array_count": 0,
+            "array_index": 0,
+            "byte_cursor": 0,
+            "struct_name": "Pair"
+          }
+        ]
+      },
+      "join_unknown": {
+        "complete": true,
+        "arena_owned_bytes": 4200,
+        "cell_record_bytes": 24,
+        "cells": [
+          {
+            "source_section": 0,
+            "source_offset": 42,
+            "struct_id": 32768,
+            "array_count": 0,
+            "array_index": 0,
+            "byte_cursor": 0,
+            "known_write": 1,
+            "unknown_write": 1,
+            "state": "unknown"
+          }
+        ]
+      },
+      "after_removal": {
+        "complete": true,
+        "arena_owned_bytes": 4200,
+        "cell_record_bytes": 24,
+        "cells": [
+          {
+            "source_section": 0,
+            "source_offset": 42,
+            "struct_id": 32768,
+            "array_count": 0,
+            "array_index": 0,
+            "byte_cursor": 0,
+            "known_write": 1,
+            "unknown_write": 0,
+            "state": "known"
+          }
+        ]
+      },
+      "selected_allocations": {
+        "node_bytes": 852720,
+        "offset_index_bytes": 208,
+        "presence_heap_bytes": 0,
+        "graph_arena_owned_bytes": 861080,
+        "decode_arena_owned_bytes": 12680
+      },
+      "outside_nodes": 3,
+      "loop_visits": 18,
+      "outside_visits": 3,
+      "conflicting": {
+        "complete": true,
+        "recorded_writes": 2,
+        "cell_count": 1,
+        "cell_record_bytes": 24,
+        "arena_owned_bytes": 4200,
+        "cells": [
+          {
+            "source_section": 0,
+            "source_offset": 42,
+            "state": "conflicting",
+            "known_write": true,
+            "unknown_write": false,
+            "struct_id": 0,
+            "array_count": 0,
+            "array_index": 0,
+            "byte_cursor": 0,
+            "struct_name": ""
+          }
+        ]
+      },
+      "missing_input_orders": [
+        {
+          "complete": true,
+          "recorded_writes": 2,
+          "cell_count": 1,
+          "cell_record_bytes": 24,
+          "arena_owned_bytes": 4200,
+          "cells": [
+            {
+              "source_section": 0,
+              "source_offset": 42,
+              "state": "unknown",
+              "known_write": true,
+              "unknown_write": true,
+              "struct_id": 32768,
+              "array_count": 0,
+              "array_index": 0,
+              "byte_cursor": 0,
+              "struct_name": ""
+            }
+          ]
+        },
+        {
+          "complete": true,
+          "recorded_writes": 2,
+          "cell_count": 1,
+          "cell_record_bytes": 24,
+          "arena_owned_bytes": 4200,
+          "cells": [
+            {
+              "source_section": 0,
+              "source_offset": 42,
+              "state": "unknown",
+              "known_write": true,
+              "unknown_write": true,
+              "struct_id": 32768,
+              "array_count": 0,
+              "array_index": 0,
+              "byte_cursor": 0,
+              "struct_name": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unrelated_code": 0,
+      "unrelated_storage": 32,
+      "loop": {
+        "complete": true,
+        "recorded_writes": 2,
+        "cell_count": 1,
+        "cell_record_bytes": 24,
+        "arena_owned_bytes": 4200,
+        "cells": [
+          {
+            "source_section": 0,
+            "source_offset": 42,
+            "state": "known",
+            "known_write": true,
+            "unknown_write": false,
+            "struct_id": 32768,
+            "array_count": 0,
+            "array_index": 0,
+            "byte_cursor": 0,
+            "struct_name": "Pair"
+          }
+        ]
+      },
+      "join_unknown": {
+        "complete": true,
+        "arena_owned_bytes": 4200,
+        "cell_record_bytes": 24,
+        "cells": [
+          {
+            "source_section": 0,
+            "source_offset": 42,
+            "struct_id": 32768,
+            "array_count": 0,
+            "array_index": 0,
+            "byte_cursor": 0,
+            "known_write": 1,
+            "unknown_write": 1,
+            "state": "unknown"
+          }
+        ]
+      },
+      "after_removal": {
+        "complete": true,
+        "arena_owned_bytes": 4200,
+        "cell_record_bytes": 24,
+        "cells": [
+          {
+            "source_section": 0,
+            "source_offset": 42,
+            "struct_id": 32768,
+            "array_count": 0,
+            "array_index": 0,
+            "byte_cursor": 0,
+            "known_write": 1,
+            "unknown_write": 0,
+            "state": "known"
+          }
+        ]
+      },
+      "selected_allocations": {
+        "node_bytes": 852720,
+        "offset_index_bytes": 208,
+        "presence_heap_bytes": 0,
+        "graph_arena_owned_bytes": 861080,
+        "decode_arena_owned_bytes": 12680
+      },
+      "outside_nodes": 3,
+      "loop_visits": 18,
+      "outside_visits": 3,
+      "conflicting": {
+        "complete": true,
+        "recorded_writes": 2,
+        "cell_count": 1,
+        "cell_record_bytes": 24,
+        "arena_owned_bytes": 4200,
+        "cells": [
+          {
+            "source_section": 0,
+            "source_offset": 42,
+            "state": "conflicting",
+            "known_write": true,
+            "unknown_write": false,
+            "struct_id": 0,
+            "array_count": 0,
+            "array_index": 0,
+            "byte_cursor": 0,
+            "struct_name": ""
+          }
+        ]
+      },
+      "missing_input_orders": [
+        {
+          "complete": true,
+          "recorded_writes": 2,
+          "cell_count": 1,
+          "cell_record_bytes": 24,
+          "arena_owned_bytes": 4200,
+          "cells": [
+            {
+              "source_section": 0,
+              "source_offset": 42,
+              "state": "unknown",
+              "known_write": true,
+              "unknown_write": true,
+              "struct_id": 32768,
+              "array_count": 0,
+              "array_index": 0,
+              "byte_cursor": 0,
+              "struct_name": ""
+            }
+          ]
+        },
+        {
+          "complete": true,
+          "recorded_writes": 2,
+          "cell_count": 1,
+          "cell_record_bytes": 24,
+          "arena_owned_bytes": 4200,
+          "cells": [
+            {
+              "source_section": 0,
+              "source_offset": 42,
+              "state": "unknown",
+              "known_write": true,
+              "unknown_write": true,
+              "struct_id": 32768,
+              "array_count": 0,
+              "array_index": 0,
+              "byte_cursor": 0,
+              "struct_name": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fixed_touch_equal": true,
+  "qualification": [
+    {
+      "scope": "three independent code/storage scale points; native transfers, both actual unknown store orders, imports, re-join/removal and clean full field-fact oracle",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "time": "15.456"
+    },
+    {
+      "scope": "existing normal routine/call save, clean-source agreement, inverse and concrete observed-cell controls",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "time": "10.127"
+    },
+    {
+      "scope": "authoritative normal route; existing correctness/concurrency/clean/inverse run before unchanged expected whole-document assertion",
+      "tests": "1",
+      "failures": "1",
+      "errors": "0",
+      "time": "14.395"
+    },
+    {
+      "scope": "existing sparse selection/hole/freeze controls and legacy merged-slot negative control on same final engine",
+      "tests": 4,
+      "failures": 0,
+      "test_seconds_sum": 10.507
+    }
+  ],
+  "measurement_scope": {
+    "storage": "24-byte contiguous source-cell records. 4200 owned arena bytes includes allocated capacity and headers, not used bytes. Two converged writer visits recorded once, never interim iteration values.",
+    "solver": "11 selected decoded candidates, 18 loop worklist visits; external reader 3 nodes/3 visits at all scale points. Original source coordinates retained. The 64KiB tail also preserves exact contribution, selected-allocation and dependency output.",
+    "locality_issue": "11 nodes still request 852720 bytes (77520 per node). Sparse indexing is not a compact state layout. No locality optimization is claimed.",
+    "exclusions": "These are selected graph/decoder and contribution-owned allocations, not total process peak. Dense render lookup, policy/mapping/JSON/Python storage and transient scratch are excluded; dense lookup remains an open boundary.",
+    "field_parity": "Native field-fact agreement with exact-engine clean full analysis; complete region source/declaration/asset output replacement and revision-bound publication are not qualified by it."
+  },
+  "controls": [
+    "known type import has no numeric LONG, concrete pointer value, pointee target or invented producer at the actual downstream use",
+    "absent/known/unknown/conflicting states are distinct; no row is absent, not unknown",
+    "both actual loop store orders after removing A0 or A1 input retain known and unknown presence and agree with full oracle",
+    "known and unknown region join orders agree; whole unknown-region removal restores known reader; another identical region contribution remains valid",
+    "conflicting types use existing typed_storage_merge_value; conflict/unknown join orders agree",
+    "local exact unknown write kills imported role; physically disjoint write preserves it",
+    "partial and overlapping LONG writes, unknown alias, hardware write and unknown call escape refuse to broad path",
+    "wrong source section, missing type, inconsistent state/payload, short and overlapping import spans refuse"
+  ],
+  "implementation": {
+    "transfer": "existing typed_write_destination, sparse-cell identity/invalidation, typed transfer and final record traversal",
+    "join": "existing typed_storage_merge_value for known nominal types, with independent explicit unknown-write presence in region cells",
+    "persistence": "none added; no native arena/cache serialized and no second writer/analyzer",
+    "retained_legacy": "Old merged storage table still cannot serve as region contributions. Its characterization remains a negative control until callers are replaced through qualified atomic publication."
+  },
+  "iteration_accounting": {
+    "native_library_builds": 7,
+    "build_seconds_measured": [
+      12.969127466,
+      16.648826796,
+      20.668192694,
+      18.642981576,
+      22.704556778,
+      18.579127728
+    ],
+    "first_build_seconds": null,
+    "reason": "First build added the ABI/products. Subsequent changed-code builds repaired missing runtime mapping facts, chunked JSON close handling and canonical cell identity; added actual-input/provenance controls; and closed overlap/hardware/optional-observation guards. No unchanged native build or full qualification round.",
+    "red_baseline": {
+      "test": "region_type_import_and_contribution_match_loop_and_clean_reader",
+      "seconds": 2.35,
+      "reason": "native boundary lacks capture_storage argument"
+    },
+    "discriminating_overlap_red": {
+      "seconds": 4.5,
+      "reason": "actual overlapping LONG writer did not refuse; fixed by range overlap widening"
+    },
+    "fixture_repair": "Final hardware fixture initially omitted required explicit .l syntax; 3 cases refused before admission. Corrected the fixture only; those failures give no implementation credit.",
+    "full_suite_runs": 0,
+    "private_media_admissions": 0,
+    "target_exports_or_disk_gates": 0
+  },
+  "reproduce": [
+    "PYTHONPATH=. python -m pytest -q tests/test_restore_caller_session.py -k region_type_import_and_contribution",
+    "PYTHONPATH=. python -m pytest -q \"tests/test_restore_caller_session.py::test_region_only_replacement_misses_exported_storage[0-0]\""
+  ],
+  "remaining": [
+    "Atomic owned region source/declaration/derived-output replacement and revision-bound summary dependencies/propagation are still needed before normal scoped saves.",
+    "Normal save still materializes whole owner; the unchanged authoritative test is expected red.",
+    "Dense lookup and large per-node fixed states remain separate measured/open efficiency issues.",
+    "First storage lane certifies exact uniquely mapped absolute LONG cells. General base/application/indexed writes, partial/overlapping cells, hardware and non-empty/unknown call effects keep broad fallback.",
+    "Native numeric type IDs are transient same-engine products, not portable persistence authority. Entry imports use names and authenticated source mappings; publication must bind complete products to exact owner/revision."
+  ]
+}

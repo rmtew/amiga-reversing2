@@ -3192,3 +3192,60 @@ Iteration accounting is in the receipt: one failed compile exposed the dense
 call-graph consumer signature, two successful incremental builds, two hole
 fixture authoring repairs, focused tests only. No full-suite round, private
 media admission, export, disk gate, authority/default, target or Pandora change.
+
+#### Native region storage boundary: nominal imports and writer contributions
+
+[Receipt](validation/restore-region-storage-boundary.json) implements the next
+native cut after `61aa440e`. `M68kRoutineTypeImport` is separate from concrete
+observed cells: it names a source cell and nominal interpretation, with explicit
+absent/known/unknown/conflicting state and **no target or numeric bytes**. The
+existing sparse-cell transfer, physical write kills and CFG joins consume it.
+The actual downstream register-input control proves no concrete value, pointee
+or invented single producer; a named import dependency owns the interpretation.
+Unknown entry memory and original-prefix barriers remain intact.
+
+`M68kRegionStorage` collects possible writer/type contributions from converged
+source-site transfers, once in the final record traversal. It does not log
+intermediate worklist values or count incidental origins as supports. Compact
+source-coordinate cells retain useful nominal type and unknown-write presence
+independently. Known types join through the existing `typed_storage_merge_value`;
+unknown cannot disappear because it arrived before a useful type. Replacing a
+whole region re-joins its retained neighbours, without resurrecting an old
+merged table. Source-wide persistence and atomic publication are **not** enabled.
+
+Three independently scaled public cases pass clean full-analysis **field-fact**
+comparisons for the loop and outside reader. Losing either A0 or A1 input tests
+both actual unknown/known store orders. Known/unknown contribution orders agree;
+removing the unknown region restores the outside field, while another identical
+known contribution survives. Conflicting types retract the field. Local kills
+and physically disjoint preservation work through the common transfer. Wrong
+or overlapping imports refuse. Partial/overlapping LONG writes, unknown aliases,
+hardware writes and unknown call effects retain the wider fallback. The first
+lane certifies only uniquely mapped absolute LONG cells; no global bank, IRQ,
+call-target or dynamic execution claim follows.
+
+Measured at each scale point: **11 nodes / 18 loop visits**, **3 outside nodes /
+3 visits**, two recorded writer sites and one **24-byte** contribution cell in
+**4,200 owned arena bytes**. An additional unselected 64 KiB tail preserves the
+exact contribution, dependency and selected-allocation outputs. The selected
+graph still owns 861,080 bytes; **11 nodes request 852,720 bytes**. Track that
+77,520-byte per-node layout as a separate locality finding, not a sparse-index
+success. Dense lookup, policy/JSON/Python storage and transient scratch remain
+outside these partial allocation measurements.
+
+Qualification: **3 / 15.46 s** scaled native cases; **10 / 10.13 s** existing
+routine/call/concrete-cell compatibility cases; four prior native selection and
+legacy-table negative controls pass on this engine. The normal bounded-save
+case still reaches its intended whole-document failure after correctness,
+concurrency, clean source and inverse (**14.40 s**). Complete owned region
+outputs, stable revision-bound imports/contributions, shared declaration
+ownership and atomic component publication remain the next gate. No scoped
+save permission, production/default/authority change or target publication.
+
+Iteration costs and the genuine overlap red control are retained in the receipt.
+Seven changed-code native library builds (six timed, about 110 s total; first
+untimed), focused runs and one hardware-fixture syntax repair; no full-suite
+loop, private admission, export or media gate. Extra actual-value diagnostics
+are capture-only, not mandatory ordinary-analysis logging. Keep the legacy
+merged-slot reducer only for its current callers and negative control; retire
+that role after the new boundary is integrated and publication qualified.

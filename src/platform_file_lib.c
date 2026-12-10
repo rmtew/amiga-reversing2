@@ -14435,32 +14435,44 @@ int platform_file_record_store_definition(const void *raw,uint32_t size,
 
 typedef struct RoutineBoundaryInput {
   const M68kRoutineRegisterInput *registers;size_t count;uint32_t start;
-  JsonBuilder dependencies;
+  JsonBuilder dependencies,type_imports;
+  const M68kRoutineTypeImport *imports;size_t import_count;
 } RoutineBoundaryInput;
 static int routine_boundary_input(void *user,uint32_t section,uint32_t offset,M68kRoutineInputDefinition *out) {
   RoutineBoundaryInput *v=user;
   if(section || offset!=v->start) return 0;
-  *out=(M68kRoutineInputDefinition){"accepted-extent-entry",v->registers,v->count,1,1,1,NULL,0};
+  *out=(M68kRoutineInputDefinition){.identity="accepted-extent-entry",.registers=v->registers,.register_count=v->count,
+    .memory_unknown=1,.stack_unknown=1,.platform_unknown=1,.type_imports=v->imports,.type_import_count=v->import_count};
   return 1;
 }
 static int routine_boundary_dependency(void *user,const M68kRoutineDependency *d) {
   RoutineBoundaryInput *v=user;JsonBuilder *b=&v->dependencies;
+  if(d->kind==M68K_ROUTINE_TYPE_IMPORT && d->semantic_inputs_json) {
+    if(v->type_imports.size && json_builder_append(&v->type_imports,",")) return -1;
+    if(json_builder_append(&v->type_imports,d->semantic_inputs_json)) return -1;
+  }
   if(b->size && json_builder_append(b,",")) return -1;
   return json_builder_appendf(b,"{\"kind\":%u,\"section\":%u,\"consumer\":%u,\"target_section\":%u,\"target\":%u,\"name\":",
     d->kind,d->section,d->consumer,d->target_section,d->target) ||
-    json_builder_append_json_string(b,d->name ? d->name : "") || json_builder_append(b,"}");
+    json_builder_append_json_string(b,d->name ? d->name : "") ||
+    json_builder_appendf(b,",\"resolved_type\":%u,\"pointer_value_known\":%s,\"has_source_root\":%s,\"semantic_input\":",
+      d->resolved_type,d->pointer_value_known ? "true" : "false",d->has_source_root ? "true" : "false") ||
+    json_builder_appendf(b,"{\"provenance_kind\":%u,\"producer_offset\":%u,\"value\":",d->provenance_kind,d->producer_offset) ||
+    json_builder_append(b,d->semantic_inputs_json ? d->semantic_inputs_json : "null") || json_builder_append(b,"}}");
 }
-int platform_file_routine_boundary(const void *raw,uint32_t size,
+static int routine_boundary_solve(const void *raw,uint32_t size,
     const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *metadata,uint32_t start,uint32_t end,
-    const M68kRoutineRegisterInput *registers,size_t register_count,uint32_t load,char **out,char **error) {
+    const M68kRoutineRegisterInput *registers,size_t register_count,uint32_t load,
+    const M68kRoutineTypeImport *imports,size_t import_count,int capture_storage,char **out,char **error) {
   if(!out || !error) return -1;*out=NULL;*error=NULL;
   if(!raw || !definitions || !count || count>512 || start>=end || end>size || end-start>4096 ||
-      register_count>7 || (register_count && !registers)) return -1;
+      register_count>7 || (register_count && !registers) || import_count>16 || (import_count && !imports)) return -1;
   M68kDiagList diagnostics={0};M68kAnalysisPolicy policy;
   M68kObject object;M68kSection source={0};M68kDecodeIR decode;M68kFactIR facts;M68kRenderLookup lookup={0};
   M68kRoutineSolveReport report={0};JsonBuilder result={0};int rc=-1;
-  RoutineBoundaryInput value={registers,register_count,start,{0}};
-  M68kRoutineInputs inputs={.user=&value,.provide=routine_boundary_input,.record=routine_boundary_dependency};
+  RoutineBoundaryInput value={.registers=registers,.count=register_count,.start=start,.imports=imports,.import_count=import_count};
+  M68kRegionStorage storage={0};char *storage_json=NULL;
+  M68kRoutineInputs inputs={.user=&value,.provide=routine_boundary_input,.record=routine_boundary_dependency,.storage_output=capture_storage ? &storage : NULL};
   uint8_t token=1,*accepted[]={&token};
   m68k_analysis_policy_init_default(&policy);m68k_object_create(&object);
   m68k_decode_ir_init(&decode);m68k_fact_ir_init(&facts);
@@ -14470,7 +14482,21 @@ int platform_file_routine_boundary(const void *raw,uint32_t size,
       !m68k_object_add_section(&object,&source).ok ||
       !policy_add_raw_runtime_load_range_local(&policy,&object,1,load,&diagnostics) ||
       m68k_decode_ir_build_object_sections(&decode,&object,m68k_diag_sink(NULL)) ||
-      json_builder_create(&result) || json_builder_create(&value.dependencies)) goto done;
+      json_builder_create(&result) || json_builder_create(&value.dependencies) || json_builder_create(&value.type_imports)) goto done;
+  /* Lower the authenticated explicit mappings, including competing views.
+   * No control discovery runs here; unique-span checks use these same facts. */
+  if(capture_storage) for(size_t n=0;n<policy.runtime_range_count;++n) {
+    const M68kAnalysisRuntimeRange *r=&policy.runtime_ranges[n];
+    uint32_t section=r->has_section_index ? r->section_index : 0;
+    if(section || r->offset>=size || (r->size && r->size>size-r->offset)) goto done;
+    if(r->use_mask!=M68K_ANALYSIS_RUNTIME_RANGE_USE_DEFAULT &&
+        !(r->use_mask&M68K_ANALYSIS_RUNTIME_RANGE_USE_CONTROL_FLOW)) continue;
+    M68kFact mapping={0};mapping.kind=M68K_FACT_RUNTIME_ADDRESS_RANGE;mapping.confidence=M68K_FACT_CONFIDENCE_REQUIRED;
+    mapping.section_index=section;mapping.offset=r->offset;mapping.size=r->size ? r->size : size-r->offset;
+    mapping.has_runtime_address=1;mapping.runtime_kind=M68K_FACT_RUNTIME_RANGE_KIND_POLICY;
+    mapping.runtime_address=r->runtime_address;
+    if(m68k_fact_ir_append(&facts,&mapping)) goto done;
+  }
   decode.sections[0].selected_decode=1;
   uint32_t cursor=start;
   for(size_t n=0;n<count;++n) {
@@ -14485,14 +14511,41 @@ int platform_file_routine_boundary(const void *raw,uint32_t size,
       report.recorded_nodes!=count) goto done;
   if(json_builder_appendf(&result,"{\"start\":%u,\"end\":%u,\"nodes\":%zu,\"visits\":%zu,\"decoded_candidates\":%u,\"dependencies\":[",
       start,end,report.nodes,report.visits,decode.decoded_candidate_count) ||
-      json_builder_append_builder(&result,&value.dependencies) || json_builder_appendf(&result,"],\"selected_allocations\":{\"node_bytes\":%zu,\"offset_index_bytes\":%zu,\"presence_heap_bytes\":%zu,\"graph_arena_owned_bytes\":%zu,\"decode_arena_owned_bytes\":%zu},\"unscoped_lookup_arena_owned_bytes\":%zu}", report.node_bytes,report.offset_index_bytes,report.presence_heap_bytes,report.graph_arena_owned_bytes,arena_owned_requested_bytes(decode.arena),arena_owned_requested_bytes(lookup.arena))) goto done;
+      json_builder_append_builder(&result,&value.dependencies) || json_builder_appendf(&result,"],\"selected_allocations\":{\"node_bytes\":%zu,\"offset_index_bytes\":%zu,\"presence_heap_bytes\":%zu,\"graph_arena_owned_bytes\":%zu,\"decode_arena_owned_bytes\":%zu},\"unscoped_lookup_arena_owned_bytes\":%zu", report.node_bytes,report.offset_index_bytes,report.presence_heap_bytes,report.graph_arena_owned_bytes,arena_owned_requested_bytes(decode.arena),arena_owned_requested_bytes(lookup.arena))) goto done;
+  if(capture_storage) {
+    if(m68k_region_storage_export(&storage,&policy,&storage_json) || !result.size) goto done;
+    if(json_builder_append(&result,",\"storage\":") || json_builder_append(&result,storage_json) ||
+        json_builder_append(&result,",\"type_imports\":[") || json_builder_append_builder(&result,&value.type_imports) ||
+        json_builder_append(&result,"],\"typed_accesses\":[")) goto done;
+    for(size_t n=0;n<lookup.typed_access_count;++n) {
+      const M68kRenderTypedAccess *r=&lookup.typed_accesses[n];
+      if((n && json_builder_append(&result,",")) || json_builder_appendf(&result,"{\"source_offset\":%u,\"field_expr\":",r->offset) ||
+          json_builder_append_json_string(&result,r->field_expr) || json_builder_append(&result,"}")) goto done;
+    }
+    if(json_builder_append(&result,"]")) goto done;
+  }
+  if(json_builder_append(&result,"}")) goto done;
   *out=json_builder_build(&result);if(*out) rc=0;
 done:
   if(rc && report.reason) platform_file_add_error(&diagnostics,report.reason);
-  json_builder_destroy(&result);json_builder_destroy(&value.dependencies);
+  free(storage_json);m68k_region_storage_destroy(&storage);
+  json_builder_destroy(&result);json_builder_destroy(&value.dependencies);json_builder_destroy(&value.type_imports);
   m68k_render_lookup_destroy(&lookup);m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);
   m68k_object_destroy(&object);m68k_analysis_policy_destroy(&policy);
   return rc ? listing_artifact_set_error(error,&diagnostics,"routine extent requires wider admission") : 0;
+}
+
+/* Both review-only entry points use the same decoder, solver and products. */
+int platform_file_routine_boundary(const void *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *metadata,uint32_t start,uint32_t end,
+    const M68kRoutineRegisterInput *registers,size_t register_count,uint32_t load,char **out,char **error) {
+  return routine_boundary_solve(raw,size,definitions,count,metadata,start,end,registers,register_count,load,NULL,0,0,out,error);
+}
+int platform_file_routine_storage_boundary(const void *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *metadata,uint32_t start,uint32_t end,
+    const M68kRoutineRegisterInput *registers,size_t register_count,uint32_t load,
+    const M68kRoutineTypeImport *imports,size_t import_count,char **out,char **error) {
+  return routine_boundary_solve(raw,size,definitions,count,metadata,start,end,registers,register_count,load,imports,import_count,1,out,error);
 }
 
 int platform_file_routine_source_definitions(const void *raw,uint32_t size,

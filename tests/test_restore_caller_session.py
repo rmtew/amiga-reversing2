@@ -842,3 +842,189 @@ int main(void) {
     subprocess.run(['cc','-std=c11','-I'+str(ROOT/'src'),str(code),'-L'+str(ROOT/'src/build'),
         '-lamiga_backend','-Wl,-rpath,'+str(ROOT/'src/build'),'-o',str(executable)],check=True,capture_output=True,text=True)
     subprocess.run([str(executable)],check=True,capture_output=True,text=True)
+
+
+def join_native_region_cells(dll, contributions):
+    """Test transport for the actual native contribution reducer, not a join model."""
+    import ctypes as C
+    class Cell(C.Structure):
+        _fields_=[('source_section',C.c_uint32),('source_offset',C.c_uint32),('struct_id',C.c_uint16),
+            ('array_count',C.c_uint16),('array_index',C.c_uint16),('byte_cursor',C.c_int32),
+            ('known_write',C.c_uint8),('unknown_write',C.c_uint8),('conflicted',C.c_uint8)]
+    class Storage(C.Structure):
+        _fields_=[('arena',C.c_void_p),('cells',C.POINTER(Cell)),('count',C.c_size_t),
+            ('capacity',C.c_size_t),('recorded_writes',C.c_size_t),('unknown_effect',C.c_uint8)]
+    arrays=[];sources=[]
+    for contribution in contributions:
+        rows=contribution['cells']
+        packed=(Cell*len(rows))(*(Cell(**{k:r[k] for k in ('source_section','source_offset','struct_id',
+            'array_count','array_index','byte_cursor','known_write','unknown_write')},conflicted=r['state']=='conflicting') for r in rows))
+        arrays.append(packed);sources.append(Storage(cells=packed,count=len(rows),capacity=len(rows),unknown_effect=not contribution['complete']))
+    refs=(C.POINTER(Storage)*len(sources))(*(C.pointer(v) for v in sources));out=Storage()
+    dll.m68k_region_storage_join.argtypes=[C.POINTER(Storage),C.POINTER(C.POINTER(Storage)),C.c_size_t]
+    dll.m68k_region_storage_cell_state.argtypes=[C.POINTER(Cell)];dll.m68k_region_storage_cell_state.restype=C.c_int
+    dll.m68k_region_storage_destroy.argtypes=[C.POINTER(Storage)]
+    dll.arena_owned_requested_bytes.argtypes=[C.c_void_p];dll.arena_owned_requested_bytes.restype=C.c_size_t
+    assert dll.m68k_region_storage_join(C.byref(out),refs,len(sources))==0
+    try:
+        return {'complete':not out.unknown_effect,'arena_owned_bytes':dll.arena_owned_requested_bytes(out.arena),
+            'cell_record_bytes':C.sizeof(Cell),'cells':[{**{k:getattr(out.cells[n],k) for k in ('source_section',
+                'source_offset','struct_id','array_count','array_index','byte_cursor','known_write','unknown_write')},
+                'state':('absent','known','unknown','conflicting')[dll.m68k_region_storage_cell_state(C.byref(out.cells[n]))]} for n in range(out.count)]}
+    finally:dll.m68k_region_storage_destroy(C.byref(out))
+
+
+@pytest.mark.parametrize('unrelated,unrelated_storage',[(0,0),(32,0),(0,32)])
+def test_region_type_import_and_contribution_match_loop_and_clean_reader(unrelated,unrelated_storage,tmp_path,record_property):
+    from amiga_reversing.tools import definition_routine_inputs as routines
+    from amiga_reversing.tools.definition_revisions import _pin_decoder
+    text,metadata,start,_=shared_storage_subsystem(unrelated,unrelated_storage,cyclic=True,outside=True)
+    unknown_start=start+50
+    text+='unknown_writer: move.l d5,$102A.w\n rts\nalias_writer: move.l d5,(a3)\n rts\npartial_writer: clr.w $102C.w\n rts\n'
+    text+='overlapping_writer: move.l a0,$102A.w\n move.l a0,$102C.w\n rts\n'
+    text+='import_kill_writer: move.l d5,$102A.w\n movea.l $102A.w,a2\n move.w 2(a2),d4\n rts\n'
+    text+=f'import_disjoint_writer: move.l d5,${0x1000+start+104:X}.w\n movea.l $102A.w,a2\n move.w 2(a2),d4\n rts\ndisjoint_cell: dc.l 0\nhardware_writer: move.w d5,$DFF09A.l\n rts\n'
+    path=tmp_path/'storage_boundary.s';path.write_text(text)
+    with project_fixture(source_path=path,metadata_fields=metadata) as fixture,real_server() as origin:
+        client=MemberSession(origin,fixture);client.call('state',migrate_current_definitions=True)
+        current=normal_current(fixture);doc=current.document();dll,_=_pin_decoder(doc['backend_sha256'])
+        loop=routines._units(current,start,start+38);reader=routines._units(current,start+40,start+50)
+        result=routines._native_boundary(current.raw,loop,doc['policy'],
+            [{'register':'A0','struct_name':'Pair'},{'register':'A1','struct_name':'Pair'}],dll,0x1000,capture_storage=True)
+        assert result['storage']['complete'] is True
+        cell=result['storage']['cells'][0]
+        assert len(result['storage']['cells'])==1
+        assert (cell['source_section'],cell['source_offset'],cell['state'],cell['struct_name'])==(0,42,'known','Pair')
+        assert cell['known_write'] and not cell['unknown_write']
+        assert result['storage']['recorded_writes']==2
+        assert result['nodes']==result['decoded_candidates']==11
+        padded=routines._native_boundary(current.raw+bytes(65536),loop,doc['policy'],
+            [{'register':'A0','struct_name':'Pair'},{'register':'A1','struct_name':'Pair'}],dll,0x1000,capture_storage=True)
+        assert padded['storage']==result['storage']
+        assert padded['selected_allocations']==result['selected_allocations']
+        assert padded['dependencies']==result['dependencies']
+        assert any(r['source_offset']==start+26 and r['field_expr']=='Pair_second' for r in result['typed_accesses'])
+        imported={k:cell[k] for k in ('source_section','source_offset','state','struct_name')}
+        outside=routines._native_boundary(current.raw,reader,doc['policy'],[],dll,0x1000,
+            capture_storage=True,type_imports=[imported])
+        assert outside['storage']['cells']==[]
+        assert any(r['source_offset']==start+44 and r['field_expr']=='Pair_second' for r in outside['typed_accesses'])
+        assert outside['type_imports'][0]['pointer_value_known'] is False
+        assert outside['type_imports'][0]['pointer_target_known'] is False
+        assert outside['type_imports'][0]['raw_long_value_known'] is False
+        actual_inputs=[r for r in outside['dependencies'] if r['kind']==11 and r['consumer']==start+44]
+        assert actual_inputs and actual_inputs[0]['resolved_type']==cell['struct_id']
+        assert actual_inputs[0]['pointer_value_known'] is False and actual_inputs[0]['has_source_root'] is False
+        assert actual_inputs[0]['semantic_input']['value']['raw_long_value_known'] is False
+        assert actual_inputs[0]['semantic_input']['provenance_kind']==0
+        assert actual_inputs[0]['semantic_input']['producer_offset']==0
+        def compare(saved,clean,artifact):
+            facts=artifact.analysis_payload()[0]['sections'][0]['recovered_platform_typed_accesses']
+            for solve,offset in ((result,start+26),(outside,start+44)):
+                assert [r['field_expr'] for r in solve['typed_accesses'] if r['source_offset']==offset]==[r['field_expr'] for r in facts if r['offset']==offset]
+        clean_reopen_agreement(client,observe=compare)
+        for state in ('absent','unknown','conflicting'):
+            no_type={**imported,'state':state,'struct_name':''}
+            dropped=routines._native_boundary(current.raw,reader,doc['policy'],[],dll,0x1000,
+                capture_storage=True,type_imports=[no_type])
+            assert not any(r['source_offset']==start+44 for r in dropped['typed_accesses'])
+            assert dropped['type_imports'][0]['state']==state
+
+        # Admission/oracles are untimed full references on exactly these bytes.
+        # The selected execution never discovers or solves those unrelated roots.
+        policy=copy.deepcopy(doc['policy'])
+        policy['seeded_code_entrypoints'].extend({'hunk':0,'addr':offset,'name':name,
+            'seed_origin':'manual_analysis','review_status':'seeded','citation':'Public native boundary control.'}
+            for offset,name in ((unknown_start,'unknown_writer'),(unknown_start+6,'alias_writer'),(unknown_start+10,'partial_writer'),(unknown_start+16,'overlapping_writer'),
+                (unknown_start+26,'import_kill_writer'),(unknown_start+40,'import_disjoint_writer'),
+                (unknown_start+58,'hardware_writer')))
+        admitted,artifact,_=dc.migrate(fixture['original'],policy,member=doc['member'],
+            source_revision='region-storage-clean-control',load_address=0x1000,entry_address=0x1000,capture_source_definitions=True)
+        with contextlib.closing(artifact):
+            facts=artifact.analysis_payload()[0]['sections'][0]['recovered_platform_typed_accesses']
+            assert not any(r['offset']==start+44 and r['field_expr']=='Pair_second' for r in facts)
+        def selected(begin,end):
+            return sorted((u for u in admitted['source_selections'] if begin<=u['source_offset']<end and u['kind']=='instruction'),key=lambda u:u['source_offset'])
+        unknown=routines._native_boundary(current.raw,selected(unknown_start,unknown_start+6),policy,[],dll,0x1000,capture_storage=True)
+        assert unknown['storage']['cells'][0]['state']=='unknown'
+        assert unknown['storage']['recorded_writes']==1
+        assert not unknown['storage']['cells'][0]['known_write']
+        joined=[]
+        for contributions in ((result['storage'],unknown['storage']),(unknown['storage'],result['storage'])):
+            reduced=join_native_region_cells(dll,contributions);joined.append(reduced)
+            assert reduced['cells'][0]['state']=='unknown' and reduced['cells'][0]['known_write']
+            reduced_import={**imported,'state':reduced['cells'][0]['state'],'struct_name':''}
+            withdrawn=routines._native_boundary(current.raw,reader,doc['policy'],[],dll,0x1000,
+                capture_storage=True,type_imports=[reduced_import])
+            assert not any(r['source_offset']==start+44 for r in withdrawn['typed_accesses'])
+        assert joined[0]==joined[1]
+        assert joined[0]['cell_record_bytes']==result['storage']['cell_record_bytes']
+        # Withdrawing the whole unknown producer region re-joins retained
+        # contributions; no old merged value or guessed reference count.
+        removed=join_native_region_cells(dll,[result['storage']])
+        assert removed['cells'][0]['state']=='known' and removed['cells'][0]['struct_id']==cell['struct_id']
+        absent=join_native_region_cells(dll,[]);assert absent['cells']==[]
+        restored=routines._native_boundary(current.raw,reader,doc['policy'],[],dll,0x1000,capture_storage=True,
+            type_imports=[{**imported,'state':removed['cells'][0]['state']}])
+        assert restored['typed_accesses']==outside['typed_accesses']
+        assert join_native_region_cells(dll,[result['storage'],result['storage']])['cells']==removed['cells']
+        other_policy=copy.deepcopy(doc['policy'])
+        for seed in other_policy['entry_register_seeds']:
+            if seed['entry_offset']==start and seed['register']=='A1':seed['struct_name']='Other'
+        conflicting=routines._native_boundary(current.raw,loop,other_policy,
+            [{'register':'A0','struct_name':'Pair'},{'register':'A1','struct_name':'Other'}],dll,0x1000,capture_storage=True)
+        assert conflicting['storage']['cells'][0]['state']=='conflicting'
+        assert not any(r['source_offset']==start+26 for r in conflicting['typed_accesses'])
+        assert join_native_region_cells(dll,[unknown['storage'],conflicting['storage']])==join_native_region_cells(dll,[conflicting['storage'],unknown['storage']])
+        clean_conflict,artifact,_=dc.migrate(fixture['original'],other_policy,member=doc['member'],
+            source_revision='region-conflict-clean-control',load_address=0x1000,entry_address=0x1000,capture_source_definitions=True)
+        with contextlib.closing(artifact):
+            facts=artifact.analysis_payload()[0]['sections'][0]['recovered_platform_typed_accesses']
+            assert not any(r['offset'] in (start+26,start+44) for r in facts)
+        # The actual transfer must preserve unknown presence even when a
+        # different CFG path supplies the same useful type. Swap which store
+        # loses its input: unknown-before-known and known-before-unknown.
+        missing_results=[]
+        for missing in ('A0','A1'):
+            missing_policy=copy.deepcopy(doc['policy'])
+            missing_policy['entry_register_seeds']=[r for r in missing_policy['entry_register_seeds']
+                if not(r['entry_offset']==start and r['register']==missing)]
+            missing_result=routines._native_boundary(current.raw,loop,missing_policy,
+                [{'register':r,'struct_name':'Pair'} for r in ('A0','A1') if r!=missing],dll,0x1000,capture_storage=True)
+            missing_cell=missing_result['storage']['cells'][0];missing_results.append(missing_result['storage'])
+            assert missing_cell['state']=='unknown' and missing_cell['known_write'] and missing_cell['unknown_write']
+            assert not any(r['source_offset']==start+26 for r in missing_result['typed_accesses'])
+            _,artifact,_=dc.migrate(fixture['original'],missing_policy,member=doc['member'],
+                source_revision='region-missing-input-clean-control',load_address=0x1000,entry_address=0x1000,capture_source_definitions=True)
+            with contextlib.closing(artifact):
+                facts=artifact.analysis_payload()[0]['sections'][0]['recovered_platform_typed_accesses']
+                assert not any(r['offset'] in (start+26,start+44) for r in facts)
+        assert missing_results[0]==missing_results[1]
+        for begin,end in ((unknown_start+6,unknown_start+10),(unknown_start+10,unknown_start+16),(unknown_start+16,unknown_start+26),(unknown_start+58,unknown_start+66)):
+            with pytest.raises(ValueError,match='wider.*effect'):
+                routines._native_boundary(current.raw,selected(begin,end),policy,[],dll,0x1000,capture_storage=True)
+        killed=routines._native_boundary(current.raw,selected(unknown_start+26,unknown_start+40),policy,[],dll,0x1000,
+            capture_storage=True,type_imports=[imported])
+        assert not any(r['source_offset']==unknown_start+34 for r in killed['typed_accesses'])
+        assert killed['storage']['cells'][0]['state']=='unknown'
+        disjoint=routines._native_boundary(current.raw,selected(unknown_start+40,unknown_start+54),policy,[],dll,0x1000,
+            capture_storage=True,type_imports=[imported])
+        assert any(r['source_offset']==unknown_start+48 and r['field_expr']=='Pair_second' for r in disjoint['typed_accesses'])
+        for invalid in ({**imported,'source_section':1},{**imported,'struct_name':'Missing'},
+                        {**imported,'state':'absent'}, {**imported,'source_offset':len(current.raw)-2}):
+            with pytest.raises(ValueError):
+                routines._native_boundary(current.raw,reader,doc['policy'],[],dll,0x1000,capture_storage=True,type_imports=[invalid])
+        with pytest.raises(ValueError):
+            routines._native_boundary(current.raw,reader,doc['policy'],[],dll,0x1000,capture_storage=True,
+                type_imports=[imported,{**imported,'source_offset':43}])
+        escaped=copy.deepcopy(doc['policy']);escaped['function_summaries']=[r for r in escaped['function_summaries'] if r['entry_offset']!=start+38]+[metadata['function_summaries'][-1]]
+        escaped['function_summaries'][-1]=copy.deepcopy(escaped['function_summaries'][-1])
+        escaped['function_summaries'][-1]['effects']['escapes']={'state':'unknown'}
+        with pytest.raises(ValueError,match='wider.*effect'):
+            routines._native_boundary(current.raw,loop,escaped,
+                [{'register':'A0','struct_name':'Pair'},{'register':'A1','struct_name':'Pair'}],dll,0x1000,capture_storage=True)
+        record_property('region_storage',{'unrelated_code':unrelated,'unrelated_storage':unrelated_storage,
+            'loop':result['storage'],'join_unknown':joined[0],'after_removal':removed,
+            'selected_allocations':result['selected_allocations'],'outside_nodes':outside['nodes'],
+            'loop_visits':result['visits'],'outside_visits':outside['visits'],'conflicting':conflicting['storage'],
+            'missing_input_orders':missing_results})

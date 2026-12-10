@@ -3313,7 +3313,7 @@ int m68k_render_ir_emit_accepted_literal(M68kRenderIRPreview *preview,
   return !preview->asm_source_allocation_failed;
 }
 
-static int lookup_runtime_unique_source_point(const M68kRenderLookup *lookup, uint32_t address,
+int lookup_runtime_unique_source_point(const M68kRenderLookup *lookup, uint32_t address,
     size_t *out_section_index, uint32_t *out_source_offset);
 static int resolve_source_bound_runtime_data_reference(const M68kRenderLookup *lookup,
     const M68kDecodeSectionIR *section, uint32_t offset, const M68kDecodeIR *decode,
@@ -9329,7 +9329,7 @@ int lookup_source_unique_runtime_span(const M68kRenderLookup *lookup, size_t sec
 
 /* An address anchor needs a unique materialized source point in both
  * directions. Equal bytes in different sections/views are not one identity. */
-static int lookup_runtime_unique_source_point(const M68kRenderLookup *lookup, uint32_t address,
+int lookup_runtime_unique_source_point(const M68kRenderLookup *lookup, uint32_t address,
     size_t *out_section_index, uint32_t *out_source_offset) {
   size_t chosen_section = 0U;
   uint32_t chosen_offset = 0U, roundtrip = 0U;
