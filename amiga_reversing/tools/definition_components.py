@@ -1174,7 +1174,10 @@ class ScopedComponentUpdate:
             # current revision or a reason to rerun the original solver.
             with object_access(base.store.root) as staged_objects:
                 groups = parent_groups.changed(changes, self.removed)
-                manifest = {**live.manifest, 'groups': groups}
+                # A stage can reuse the held base facade. Detach its small
+                # mutable root metadata; accepted revisions must not share a
+                # writable header. The immutable group tree stays shared.
+                manifest = {**copy.deepcopy(root_metadata(live.manifest)), 'groups': groups}
                 if 'record_projection_inputs' in self.removed:
                     manifest.pop('record_projection_affinity', None)
                 manifest = _persist_manifest(base.store, manifest)

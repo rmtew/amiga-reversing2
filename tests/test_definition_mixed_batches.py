@@ -124,6 +124,8 @@ def test_diff_is_pinned_and_consumes_changed_cells_without_render(tmp_path,monke
 def test_diff_wrong_header_and_consumed_corruption_refuse(tmp_path):
     with owner(tmp_path) as (fixture, base):
         changed = save(fixture,base)
+        assert changed.manifest['header'] is not base.manifest['header']
+        assert changed.manifest['header']['input'] is not base.manifest['header']['input']
         header = changed.manifest['header'];original=header['member']
         header['member']='wrong-owner'
         with pytest.raises(ValueError,match='identical authenticated'):

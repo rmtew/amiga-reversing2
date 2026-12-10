@@ -221,7 +221,10 @@ def test_replacement_publication_does_not_reencode_unrelated_owner_metadata(tmp_
     # Include metadata/index authentication: moving an inline descriptor to a
     # large referenced leaf must not hide the same work under another label.
     assert large['object_hash_bytes_under_lock']<=small['object_hash_bytes_under_lock']+8192
-    assert large['owner_metadata_serialized_bytes_under_lock']>0
-    assert large['index_serialized_bytes_under_lock']>0
-    publication=lambda row:sum(row[k+'_under_lock'] for k in ('owner_manifest_serialized_bytes','owner_metadata_serialized_bytes','index_serialized_bytes'))
-    assert publication(large)<=publication(small)+4096
+    assert large['owner_metadata_serialized_bytes']>0
+    assert large['index_serialized_bytes']>0
+    # Zero locked serialization is valid after durable off-lock staging.
+    # Require observed total work and keep both total and locked bounds.
+    publication=lambda row,suffix:sum(row.get(k+suffix,0) for k in ('owner_manifest_serialized_bytes','owner_metadata_serialized_bytes','index_serialized_bytes'))
+    assert publication(large,'_under_lock')<=publication(small,'_under_lock')+4096
+    assert publication(large,'')<=publication(small,'')+4096
