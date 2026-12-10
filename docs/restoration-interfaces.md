@@ -2993,3 +2993,19 @@ For pinned versus mutable behavior, restart, native upgrade and host transfer,
 see the single [decision record](restore-current-definitions-review.md#user-authority-decision--current-verified-scope).
 No authority is switched by this change. Existing opt-in disk media pinning is
 distinct from media-plus-tool pinning; raw current projects remain mutable.
+
+
+### Current owner metadata encoding (review branch)
+
+Current component v2 roots bind groups and chunk descriptors through the existing
+immutable compressed key index. Normal saves use the same atomic publisher;
+lookup authenticates selected metadata paths, and full export/verification walks
+the complete frozen snapshot. Current state never needs earlier revisions.
+Inline component v1 is read-only: explicit `state` with
+`migrate_current_definitions=true` and the exact expected revision converts
+current values without analysis/replay. On a disk project omit `member_id` for
+this whole-project transition; all canonical code/data roots stage before one
+project HEAD moves. Wrong/stale or interrupted migration cannot expose partial
+owners. The old reader remains until real saved-project migration qualifies;
+there is no v1 writer. Input/tool authority and defaults are unchanged. See the
+[existing qualification and limits](restore-current-definitions-review.md#indexed-publication-qualification-1ba6829d).

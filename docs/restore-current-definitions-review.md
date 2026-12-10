@@ -8,9 +8,9 @@ packages private. Git owns durable edit history.
 
 ## What is authoritative
 
-A component manifest enumerates the complete current definitions and references
-immutable JSON objects by hash and size. Reopen needs that manifest, its
-referenced objects, compatible tooling and freshly authenticated original bytes.
+A small component manifest binds complete current definitions through immutable
+group/chunk indexes and JSON objects by hash and size. Reopen needs that root,
+its reachable objects, compatible tooling and freshly authenticated original bytes.
 It does not need prior manifests, a journal, generated source, a resident native
 arena or a hidden analysis cache. Parsed JSON and native query indexes are
 reproducible, disposable reader state.
@@ -2389,7 +2389,7 @@ measurements, not general latency qualification. Under-lock object hashing is
 **1,802,240-byte media** authentication remain. The frozen-build overlap's combined
 foreground save/state sample was 395 ms; that is still a budget miss.
 
-**Open finding — selected-owner manifest work:** `ScopedComponentUpdate.commit`
+**Finding — selected-owner manifest work (scoped publication closed below; wider paths remain open):** `ScopedComponentUpdate.commit`
 copies the group map and `_publish` serializes successor owner metadata.
 `tests.restore_workflow.scope.measured_canonical` now records actual canonical
 owner-manifest bytes: raw under-lock serialization grows **36,726→237,837** with
@@ -2454,3 +2454,53 @@ The representation is a bounded-work correction, not yet a speed qualification:
 path-copying adds durable index writes. Existing mutable authentication and
 250 ms misses remain visible. No cache limit increase, cached output, second
 writer, prior-revision replay or unverified semantic inference is introduced.
+
+
+#### Indexed publication qualification (`1ba6829d`)
+
+The pinned subsystem run completed **137 passes / one fixture failure in 197.23 s**
+(eight existing fork/thread warnings). Expanding migration to every canonical
+code/data owner wrote an identical old read-only fixture twice; it stopped
+before the migration assertion. Test-only `5471dc95` checks existing historical
+bytes instead of rewriting them. The four affected migration/interruption/direct
+checks pass **16.05 s**; the explicit no-request-frame metadata mutation guard
+also passes **1.65 s** on that test pin. No production code changed after the
+pinned run. This is not a green full replacement suite or real-project migration.
+
+| Fixed touch; unrelated code blocks | Raw 0 / 64 | Disk 0 / 64 |
+| --- | --- | --- |
+| Prior inline owner-root canonical bytes under lock | 36,726 / 237,837 | 36,543 / 237,651 |
+| Indexed owner-root canonical bytes under lock | **2,100 / 2,103** | **2,385 / 2,388** |
+| New group-header canonical bytes under lock | 247 / 247 | 247 / 247 |
+| Actual index canonical bytes under lock | 11,130 / 11,130 | 14,415 / 14,415 |
+| All immutable object hash bytes under lock, including metadata/index | 55,441 / 60,611 | 72,679 / 77,850 |
+| New index objects / index file syncs | 17 / 17 at both sizes | 22 / 22 at both sizes |
+| Completed request wall time (ms) | 172 / 167 | 215 / 207 |
+| Exclusive lock held (ms) | 45 / 46 | 100 / 65 |
+
+Canonical counters count actual serialization work, including sealing, not unique
+file lengths. The new group/index serialization fields were not present in the
+baseline; they are not reported as old zeroes. All metadata hashing is counted:
+search depth adds about 5.17 KiB at 64 blocks, within the fixed key-path bound;
+there is no inventory walk hidden behind the root reduction. The small fixture
+is **slower than the prior samples**, despite bounded movement at scale. Index
+path-copy writes/fsyncs are an explicit remaining fixed cost. These samples do
+not waive prior 250 ms/outlier gates or establish arbitrary semantic boundedness.
+
+The selected frozen build passes **9.93 s** at the unchanged production pin:
+native/vasm, persisted media and opaque tail exact, linked-owner and stale/wrong
+receipt controls, and foreground progress during frozen verification. Its
+foreground save/state is **411 ms** with **750 ms** useful overlap—still a miss.
+The focused runner remains red with 51 required cases not run. Full mutable
+**14,341,664-byte tool** and **1,802,240-byte disk** checks remain under lock.
+
+[Machine-readable receipt](validation/restore-indexed-owner-publication.json)
+contains reproduction commands, exact source/test/engine pins, both sample sets,
+log digests and iteration accounting. There was one broad subsystem qualification
+and one independent selected rebuild, no native compile, private admission or
+full-suite loop. Earlier focused checks and observer/fixture repairs are recorded
+separately. Native copied-range/retained-operation, full-stack, real migration,
+pilot/cutover and latency gates remain open. Ordered headers and membership
+regrouping still cost their actual changed/consumed size; wider conservative
+analysis is not reclassified as bounded. The probe scratch lifecycle follow-up
+and Pandora specialist-only disposition are unchanged.
