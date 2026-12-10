@@ -26,7 +26,7 @@ from amiga_reversing.disasm.manual_action_catalog import target_action_catalog
 from tests.restore_workflow.cases import CASES, OperationRefusal
 from tests.restore_workflow.fixture import ROOT, SOURCE, project_fixture, real_server
 
-CONTRACT = ROOT / 'docs/contracts/restore-workflow-v21.json'
+CONTRACT = ROOT / 'docs/contracts/restore-workflow-v22.json'
 COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v19.json'
 RETAINED = ROOT / 'docs/contracts/restore-retained-capabilities-v19.json'
 
@@ -122,7 +122,10 @@ class Session:
         elapsed = time.perf_counter()-started
         from tests.restore_workflow.fixture import observed_route_time
         timing = observed_route_time(started, started+elapsed, operation, self.fixture['target'])
-        output = process.stdout if process.returncode == 0 else process.stderr
+        # Behaviour nonpass is a structured receipt on stdout with exit 2.
+        # Preserve it as a refusal; argparse failures still use stderr.
+        structured_nonpass=(operation=='behaviour' and process.returncode==2 and bool(process.stdout.strip()))
+        output = process.stdout if process.returncode == 0 or structured_nonpass else process.stderr
         # No target paths, random temporary names, native state or binary payloads.
         try:
             value = json.loads(output)

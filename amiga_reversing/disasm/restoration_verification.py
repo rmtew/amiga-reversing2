@@ -187,7 +187,7 @@ def load_receipt(target_id: str, receipt_id: str, *, project_root: Path | None =
     return {**saved, "receipt_id": receipt_id}
 
 
-def run_behaviour(target_id: str, subject_revision: str, request: dict, *, artifact=None) -> dict:
+def run_behaviour(target_id: str, subject_revision: str, request: dict, *, artifact=None, current=None) -> dict:
     """Evaluate a bounded case and persist evidence, never facts or acceptance.
 
     Shared by the normal restoration operation and its CLI/MCP/UI clients. A
@@ -201,11 +201,17 @@ def run_behaviour(target_id: str, subject_revision: str, request: dict, *, artif
     try:
         LOADED_SOURCE.require_current()
         checks.LOADED_SOURCE.require_current()
-        contract = canonical_contract(target_id, request.get('contract_id'))
+        if current is None:
+            contract = canonical_contract(target_id, request.get('contract_id'))
+        else:
+            from .restoration_current_evidence import contract as current_contract
+            contract=current_contract(current,request.get('contract_id'))
     except BehaviourError as exc:
         return _persist(target_id,dict(kind='behaviour_verification',target_id=target_id,
             subject_revision=subject_revision,status=exc.result['status'],outcome=exc.result))
     execution = contract['contract'].get('execution_kind')
+    if current is not None and execution!='native_cpu_v1':
+        raise ValueError('current-definition runner not qualified for this profile; no legacy artifact fallback')
     root = PROJECT_ROOT.resolve()
     evidence_root = (root/'.runtime-state').resolve()
     def local_path(name, *, manifest=False):
@@ -218,7 +224,19 @@ def run_behaviour(target_id: str, subject_revision: str, request: dict, *, artif
             raise BehaviourError('unsupported', 'Evidence path is outside the owned local directory',field=name)
         return path
     try:
-        if execution == 'pandora_volume_cpu':
+        if execution == 'native_cpu_v1' and current is not None:
+            from . import restoration_current_evidence as runner
+            result=runner.execute(current,contract['contract'])
+            outcome={'status':'pass' if result['predicate_matches'] else 'mismatch'}
+            from .mapped_execution import LOADED_SOURCE as cpu_source
+            identities=dict(original=current.manifest['header']['input']['sha256'],
+                candidate=current.manifest['header']['input']['sha256'],fixture=digest(contract['contract']),
+                contract=contract['contract_sha256'],backend=current.manifest['header']['backend_sha256'],
+                profile=digest(dict(execution_kind=execution,context=current.manifest['header']['context'],model=result['model'],
+                    runner=runner.LOADED_SOURCE.require_current(),
+                    native_adapter=cpu_source.require_current(),checker=checks.LOADED_SOURCE.require_current(),
+                    receipt_service=LOADED_SOURCE.require_current())))
+        elif execution == 'pandora_volume_cpu':
             from amiga_reversing.tools import pandora_volume_local_compare as runner
             runner.LOADED_SOURCE.require_current()
             warm=runner.admit_contract(contract['contract'])
@@ -302,7 +320,7 @@ def run_behaviour(target_id: str, subject_revision: str, request: dict, *, artif
         if admission['status']!='pass': status=admission['status']
     if status=='pass' and contract['review_status']!='accepted':
         status='missing_prerequisite'
-        admission=dict(status=status,reason='Canonical contract requires Decision Journal acceptance')
+        admission=dict(status=status,reason='Canonical contract requires reviewed authority; predicate evaluation cannot grant it')
     if status=='accepted_deviation':
         deviations=contract['contract'].get('accepted_deviations',[])
         authorised=(contract['review_status']=='accepted' and isinstance(deviations,list)
@@ -315,7 +333,7 @@ def run_behaviour(target_id: str, subject_revision: str, request: dict, *, artif
         subject_revision=subject_revision,status=status,evaluation_outcome=outcome,
         admission=admission,identities=identities,contract=contract,result=result,
         claim='Bounded contract evaluation only; byte exactness, purpose and relocation remain separate',
-        acceptance='Existing Decision Journal; this receipt cannot accept a target fact'))
+        acceptance=('Migrated exact current contract review; no new semantic acceptance' if current is not None else 'Existing Decision Journal; this receipt cannot accept a target fact')))
 
 
 def _verified_receipt(
@@ -345,6 +363,7 @@ def run_probe(
     verification: dict,
     *,
     duration_seconds: int = 120,
+    current=None,
 ) -> dict:
     """Observe an explicit question using a repository scenario and rebuilt bytes.
 
@@ -365,7 +384,15 @@ def run_probe(
         raise ValueError("Choose a JSON scenario under runtime/scenarios.")
     if scenario_path.stat().st_size > 65536:
         raise ValueError("Scenario exceeds the 64 KiB definition limit.")
-    definition = json.loads(scenario_path.read_text())
+    encoded=scenario_path.read_bytes()
+    definition = json.loads(encoded)
+    if current is not None:
+        if definition.get('execution_kind')!='native_cpu_v1':
+            raise ValueError('current-definition Copperline probe is not qualified; no legacy scenario compilation fallback')
+        from .restoration_current_evidence import probe
+        result=probe(current,target_id,subject_revision,question,definition,scenario_path,verification,scenario_sha256=_hash(encoded))
+        if scenario_path.read_bytes()!=encoded:raise ValueError('probe scenario changed during evaluation')
+        return result
     phases = definition.get("phases", [])
     waits = [phase.get("wait_seconds") for phase in phases[1:]]
     if any(type(wait) is not int or wait < 1 for wait in waits):

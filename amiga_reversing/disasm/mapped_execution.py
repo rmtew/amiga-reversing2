@@ -9,6 +9,9 @@ from __future__ import annotations
 import ctypes as C
 from pathlib import Path
 from .c_backend import PROJECT_ROOT, _platform_disk_dll
+from .behaviour_validation import LoadedSource
+
+LOADED_SOURCE=LoadedSource(__file__)
 
 
 class Diag(C.Structure):
@@ -96,13 +99,30 @@ def _assemble_disk_sectors(data, index_pairs, max_size, project_root, kind, *, u
         dll.platform_disk_free_bytes(result.data)
 
 
+class MappedExecutionFailure(ValueError):
+    def __init__(self, message, failures, trace):
+        super().__init__(message)
+        self.failures=tuple(failures)
+        self.stop_reason=trace.stop_reason
+        self.stop_pc=trace.stop_pc
+        self.steps=trace.step_count
+
+
 class MappedExecution:
-    def __init__(self, size: int, *, project_root: Path = PROJECT_ROOT, register_seed: int = 0):
+    def __init__(self, size: int, *, project_root: Path = PROJECT_ROOT, register_seed: int = 0, executable_ranges=None):
+        LOADED_SOURCE.require_current()
         if type(size) is not int or not 0 < size <= 16*1024*1024:
             raise ValueError('invalid execution memory size')
         self.memory = (C.c_uint8*size)()
         self.known = bytearray(size)
         self.writable = bytearray(size)
+        self.executable = None
+        if executable_ranges is not None:
+            self.executable = bytearray(size)
+            for start,end in executable_ranges:
+                if type(start) is not int or type(end) is not int or not 0<=start<end<=size:
+                    raise ValueError("invalid executable range")
+                self.executable[start:end] = b"\1"*(end-start)
         self.cpu = Cpu()
         for i in range(8):
             self.cpu.d[i] = self.cpu.a[i] = (register_seed + i*0x1020304) & 0xffffffff
@@ -140,6 +160,7 @@ class MappedExecution:
         return bytes(self.memory[start:end])
 
     def run(self, start_pc: int, stop_pc: int, max_steps: int, *, expected_stop='pc') -> dict:
+        LOADED_SOURCE.require_current()
         if self.failed: raise ValueError('failed execution state cannot be reused')
         self._span(start_pc,2)
         if (type(stop_pc) is not int or not 0 <= stop_pc < len(self.memory) or
@@ -151,6 +172,8 @@ class MappedExecution:
                     (kind != 2 and width not in (1,2,4)) or address+width > len(self.memory)):
                 failures.append((kind,address,width,'outside mapped RAM')); return 0
             end = address+width
+            if kind == 2 and self.executable is not None and not all(self.executable[address:end]):
+                failures.append((kind,address,width,"unaccepted instruction fetch")); return 0
             mask = self.writable if kind == 1 else self.known
             if not all(mask[address:end]):
                 failures.append((kind,address,width,'forbidden write' if kind == 1 else 'unknown read/fetch')); return 0
@@ -163,7 +186,8 @@ class MappedExecution:
             max_steps,stop_pc,stop_pc+1,None,C.byref(observer),C.byref(trace))
         if rc or failures or trace.stop_reason != (1 if expected_stop == 'pc' else 3):
             self.failed = True
-            raise ValueError(f'native CPU witness failed at ${trace.stop_pc:x}: {failures[:1]} {trace.diagnostics.error()} (stop {trace.stop_reason})')
+            raise MappedExecutionFailure(f'native CPU witness failed at ${trace.stop_pc:x}: {failures[:1]} {trace.diagnostics.error()} (stop {trace.stop_reason})',failures,trace)
+        LOADED_SOURCE.require_current()
         return dict(start_pc=trace.start_pc,stop_pc=trace.stop_pc,steps=trace.step_count,
                     stop='pc' if trace.stop_reason == 1 else 'instruction_limit',
                     writes=trace.memory_write_count)

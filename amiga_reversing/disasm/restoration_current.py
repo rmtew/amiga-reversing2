@@ -65,6 +65,8 @@ def admit(directory, *, project_root):
         from .manual_actions import load_manual_projection
         from .restoration_current_notes import migrate
         document=migrate(document,load_manual_projection(directory,binary_source=source))
+        from .restoration_current_evidence import migrate as migrate_behaviour
+        document=migrate_behaviour(document,directory.name,directory)
         current = store.import_current(document, source.path, expected_parent=None, capture_type_inputs=True)
         return {'admission_seconds': elapsed, 'revision': current.revision,
                 'one_time_history_read': True, 'review_only': True}
@@ -1020,6 +1022,35 @@ def _allocation_plan(current, body):
             'runtime_observation':False,'semantic_analysis_runs':0}
 
 
+def _behaviour(current,target_id,body):
+    from . import restoration_verification as verification
+    if set(body)-{'operation','expected_revision','contract_id','previous_receipt_id','manifest','capture'}:
+        raise ValueError('unsupported current behaviour options')
+    if body.get('manifest') is not None or body.get('capture') is not None:
+        raise ValueError('native CPU profile does not accept external captures or derived manifests')
+    _require(current,body.get('expected_revision'))
+    result=verification.run_behaviour(target_id,current.revision,body,current=current)
+    current._fresh_export_subject(current.original)
+    current.authenticate_objects()
+    with current.store._lock(exclusive=False):
+        if current.store._head_unlocked()!=current.revision:raise ValueError('stale_revision: source changed during evidence evaluation')
+    return {**_revision(current),**result,'source_definitions_changed':False}
+
+
+def _probe(current,target_id,body):
+    from . import restoration_verification as verification
+    if set(body)-{'operation','expected_revision','question','scenario','verification_id'}:
+        raise ValueError('unsupported current probe options')
+    _require(current,body.get('expected_revision'))
+    saved=verification.load_receipt(target_id,body.get('verification_id'))
+    result=verification.run_probe(target_id,current.revision,body.get('question'),body.get('scenario'),saved,current=current)
+    current._fresh_export_subject(current.original)
+    current.authenticate_objects()
+    with current.store._lock(exclusive=False):
+        if current.store._head_unlocked()!=current.revision:raise ValueError('stale_revision: source changed during native probe')
+    return {**_revision(current),**result,'source_definitions_changed':False}
+
+
 def _review(current,target_id,body,*,batch=False):
     """One proof, every selection validated, one receipt under the writer protocol."""
     from . import restoration_current_reviews as reviews
@@ -1069,6 +1100,8 @@ def execute(directory, target_id, body, *, project_root):
         return raw(current,target_id,body)
     if operation=='allocation_plan':
         return _allocation_plan(current,body)
+    if operation=='behaviour':
+        return _behaviour(current,target_id,body)
     if operation == 'interpret':
         return _interpret(current, target_id, body)
     if operation == 'interpret_batch':
