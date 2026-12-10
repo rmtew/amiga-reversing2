@@ -42,3 +42,17 @@ def test_optional_accepted_fetch_scope_does_not_equate_known_bytes_with_code(res
   assert failure.value.stop_pc==0x12 and cpu.failed
  else:
   assert cpu.run(0x10,0x14,4)['steps']==2 and cpu.cpu.d[0]==7
+
+
+@pytest.mark.parametrize('allowed',[False,True])
+def test_native_store_obeys_declared_write_extent(allowed):
+ from amiga_reversing.disasm.mapped_execution import MappedExecutionFailure
+ cpu=MappedExecution(256,executable_ranges=[(0x10,0x18)])
+ cpu.seed(0x10,bytes.fromhex('33fc123400000060'))
+ cpu.seed(0x60,b'\0\0')
+ if allowed:
+  cpu.allow_write(0x60,2)
+  assert cpu.run(0x10,0x18,4)['writes']==1 and cpu.read(0x60,2)==b'\x12\x34'
+ else:
+  with pytest.raises(MappedExecutionFailure) as failure:cpu.run(0x10,0x18,4)
+  assert failure.value.failures[0][-1]=='forbidden write' and cpu.failed

@@ -116,7 +116,8 @@ def execute(current,predicate,*,raw=None):
         'writable_stack_range':[size-256,size],'return_pc':base+stop,'instruction_budget':budget}
     try:observed=machine.run(base+start,base+stop,budget)
     except MappedExecutionFailure as error:
-        status=('missing_prerequisite' if error.failures else
+        status=('unsupported' if error.failures and error.failures[0][-1]=='forbidden write' else
+                'missing_prerequisite' if error.failures else
                 'timeout_not_observed_within_bounds' if error.stop_reason==3 else 'unsupported')
         raise BehaviourError(status,'Bounded native CPU did not reach the declared stop',
             stop_pc=error.stop_pc,steps=error.steps,first_failure=error.failures[:1]) from error

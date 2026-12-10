@@ -1671,3 +1671,77 @@ performed. Review-only source, documentation and tests are published to draft #1
 production defaults, main and target repositories are unchanged. Source-only
 exports still intentionally lack full optional analysis diagnostics, and no
 runtime-only EQU is treated as a source-byte edge or global pointee.
+
+##### Native evidence operations — supported profile and open compatibility
+
+Test-first `c7a9d067` reaches the genuine normal `behaviour` refusal after actual
+legacy authoring, independent native/vasm byte verification and contract review
+(**one red / 2.93 s**). `72ce0df7` freezes the probe assertions while the predicate implementation is
+still pending. The reproducible integrated probe red is **`57da891d`**, after
+the predicate foundation is committed: **one red / 2.96 s**, actual exact current
+verification followed by the missing normal probe entry. The earlier uncommitted
+integration probe took 3.99 s; it is not presented as a clean commit baseline.
+No mocked dispatch, saved snapshot equality or legacy runner result supplies the
+native execution positive control.
+
+The shared verification service now accepts an explicit **`native_cpu_v1` raw
+current-owner profile**. Existing `MappedExecution` and the generated native
+68000 simulator execute authenticated original bytes; probe executes the actual
+verified rebuilt payload. Accepted instruction definitions bound executable
+fetches. The isolated return stack and register defaults/overrides are modeled
+inputs, never captured machine state or globally inferred pointees. Unknown
+memory, unaccepted fetches, forbidden effects and bounded timeouts refuse or
+remain nonpass. No analyser, emitter, source package or history is an execution
+input. Receipts retain predicate/profile/backend/source identity and do not
+accept facts, prove machine/DMA/IRQ behavior or all-input equivalence.
+
+A **one-time legacy migration** can preserve an already reviewed function-summary
+predicate as a compact current header definition: exact summary/predicate digest,
+producer and accepted decision IDs. It requires matching independent original-byte
+proof. Neither journals nor their projections remain normal authority. A changed
+summary/predicate loses this review; unrelated comments preserve it, and exact
+undo restores it. Newly authored current predicates can be evaluated but **cannot
+self-grant semantic acceptance**. The existing current review route remains
+comment/exact-source-only; a semantic contract-review writer needs a separate
+reviewed acceptance contract. Same-size changed input does not inherit the old
+review: existing source-bound manual migration first withdraws the old summary.
+
+The normal CLI's nonpass behaviour receipt is printed on stdout with exit 2.
+The existing harness incorrectly read stderr for every nonzero exit, losing the
+very outcome under test. It now preserves that structured receipt while still
+failing the request; argparse/transport failures retain their actual stderr.
+The same normal request accepts MCP's optional null manifest/capture fields,
+while native CPU execution refuses external manifests/captures. No new command,
+interpreter, permanent log, cache or production default is introduced.
+
+| Capability / actual consumer | Disposition and smallest remaining contract |
+|---|---|
+| `behaviour`: `restoration_verification.run_behaviour`; `behaviour_validation.canonical_contract`; CLI/MCP | **Supported profile:** current raw native CPU predicate and exact migrated review. **Migration-only legacy:** Pandora CPU/DMA runners still need their derived manifest, native binding/capture and reviewed contract. Current mode explicitly refuses those profiles instead of constructing a legacy artifact. Broader retained operation remains unqualified. Next cut: supply a current accepted-source/native-plan binding to the existing runner and a reviewed current contract-acceptance writer. |
+| `probe`: `restoration_verification.run_probe`; `copperline_session.compile_scenario` / `resolve_breakpoint_stable_key` | **Supported profile:** native CPU observation of a frozen, exactly verified raw owner. **Not a Copperline substitute.** Legacy machine scenario resolution still calls `build_project_listing_artifact_profile` and direct-payload contract handling. Current mode refuses that fallback. Qualification needs a revision-pinned accepted-source resolver and exact current payload contract before a genuine isolated machine witness; ROM, media/session and hardware bounds remain separate. |
+| `history`: `web/restoration.js` history button and paged search; `restoration_mcp.restoration_history`; raw `_history` and disk `disk_set_state.history` | **Needs Richard's compatibility/retirement review.** Consumers expect action IDs, active/superseded interpretation and decision records, not revision hashes. A current revision list or Git log cannot pretend to provide those semantics. Smallest honest compatibility is explicitly labelled read-only **legacy audit** bound to its original checkpoint and owner, optional journals required, never current facts/undo authority. Keep pre-admission legacy behavior until its callers migrate; do not add a permanent current edit log. Current history remains an explicit refusal. |
+| `regenerate`: MCP `restoration_regenerate`; `disk_set_state.regenerate_member`; `DiskSet.regenerate/_regenerate_values`, `DiskSet.build/_assemble_members` | **Needs Richard's file-publication/retirement review.** Important distinction: `DiskSet.regenerate` reprojects and **compares** owned source/asset files; it does not itself refresh them. `regenerate_member` stages a source bundle, replays legacy state, recomposes and publishes it; legacy build then materializes that bundle for native/vasm consumers. Current frozen build consumes current emitted files directly. JSON revision export is not proof of refreshed on-disk consumers. Smallest replacement contract must explicitly choose a frozen source-directory publication/verification boundary with exact paths/assets and interruption/stale checks, or retire the old refresh operation only after its MCP/legacy bundle consumers migrate. No alias or exclusion is claimed. |
+
+**All four broader retained groups stay red.** Contract v22 adds the useful native
+profile session without changing those coverage verdicts, latency budgets,
+mutable work gate, pilot or retirement gates. Disk current evidence, current
+semantic review and legacy-specific profiles are not silently qualified from the
+raw synthetic fixture. Original disk/ROMs, raw captures and published targets are
+not used or changed. The native engine remains the already qualified `3eb3095f…`;
+there is no engine relabelling or F.O.F.T. readmission.
+
+Focused normal entry: **one native-profile family passes, 10.89 s / 79 requests**;
+three successful predicate requests and two successful probes have real timing
+samples (explicit optional evaluation, not a sub-250 ms browse claim). The final
+focused safety set is **52/52, 13.39 s**. It includes accepted-fetch versus merely
+known-byte controls and allowed/forbidden actual native stores. Model receipts
+record initial registers/SR, source mapping, stack range, return PC and instruction
+budget; profile identity includes this actual model and loaded adapter/service
+identities. A one-step negative cannot pass merely because D1 already matches.
+
+Fixture/observer repairs remain separate from runtime work: an initial migration
+negative expected full admission refusal, but existing source-bound manual replay
+correctly withdraws the old summary before admitting new original bytes; the
+correct control asserts no inherited acceptance. Registering the shared case also
+exposed a test import cycle (0.93 s collection failure), repaired without changing
+runtime assertions. No native compile, private-media admission or profiling-only
+run occurred. [Focused red/green receipt](validation/restore-current-native-evidence.json).

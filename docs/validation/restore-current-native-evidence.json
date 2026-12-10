@@ -1,0 +1,79 @@
+{
+  "baseline": "d14019e658cc5a90c399d8e42913d67c1a8c31df",
+  "focused": {
+    "controls_passed": 52,
+    "controls_seconds": 13.39,
+    "evidence": {
+      "annotation_composition": true,
+      "contract_review_invalidation": true,
+      "exact_undo": true,
+      "fresh_no_history": true,
+      "negative_predicates": true,
+      "original_word_and_return": true,
+      "probe_verified_bytes": true,
+      "readonly": true,
+      "reviewed_native_predicate": true,
+      "scope": "Native modeled CPU fixture; no machine, audible, IRQ, DMA or all-input equivalence."
+    },
+    "metrics": [
+      {
+        "minimum_samples": 3,
+        "name": "explicit_native_predicate",
+        "operation": "behaviour",
+        "qualified_by_correctness": true,
+        "samples_seconds": [
+          0.12217330200655852,
+          0.29297049100568984,
+          0.11107028399419505
+        ],
+        "status": "unbudgeted"
+      },
+      {
+        "minimum_samples": 2,
+        "name": "explicit_native_probe",
+        "operation": "probe",
+        "qualified_by_correctness": true,
+        "samples_seconds": [
+          0.11718028500035871,
+          0.10860691199195571
+        ],
+        "status": "unbudgeted"
+      }
+    ],
+    "normal_requests": 79,
+    "seconds": 10.89332628599368,
+    "status": "pass"
+  },
+  "full_qualification": "One coherent candidate run follows; all broader retained groups, mutable work and prior latency misses stay red.",
+  "iteration_notes": [
+    "A source-bound legacy projection withdraws the summary on same-size original change; corrected the negative control to assert no inherited acceptance rather than reject legitimate new admission.",
+    "Adding the shared harness case exposed an import cycle in the direct pytest entry; moved shared-case helper imports inside functions, then reran the same normal-route controls.",
+    "Structured behaviour nonpass receipts use stdout and exit 2; the existing observer now retains them without treating them as successes."
+  ],
+  "migration_only": "One-time accepted legacy summary/predicate review with matching original byte proof; normal operations never read journals. Current semantic acceptance is not implemented.",
+  "native_backend_sha256": "3eb3095f9e4b11b797e8c8c5ccc08ed8d4b8a4f72d591e82204e398740d6c709",
+  "native_compilation_seconds": 0,
+  "private_media_admission_seconds": 0,
+  "red": {
+    "behaviour": {
+      "checkpoint": "c7a9d067",
+      "reason": "current-definition normal operation not yet implemented: behaviour",
+      "seconds": 2.93
+    },
+    "probe": {
+      "checkpoint": "57da891dddec67786752f7f33d8b02e4a047e5d2",
+      "reason": "OperationRefusal: probe: current-definition normal operation not yet implemented: probe",
+      "seconds": 2.956348767009331
+    }
+  },
+  "remaining_retained": [
+    "behaviour: legacy Pandora/derived/DMA profiles and disk current owners unqualified",
+    "probe: current Copperline/scenario/direct-payload path unqualified",
+    "history: actual action/decision consumers need reviewed legacy-audit or retirement contract",
+    "regenerate: actual file/bundle comparison and refresh consumers need reviewed publication/retirement contract"
+  ],
+  "reproduce": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --case native_evidence_operations --receipt RESULT.json",
+  "schema": "restore-current-native-evidence-v1",
+  "scope": "Synthetic CPU model only; no game, ROM, machine, IRQ/DMA, audible, natural reachability, target publication or cutover proof.",
+  "supported": "Explicit native_cpu_v1 raw current owner only, using the existing generated C CPU and mapped-memory guards. Actual original read and modeled return; probe executes verified rebuilt bytes."
+}

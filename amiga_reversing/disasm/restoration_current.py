@@ -1102,6 +1102,8 @@ def execute(directory, target_id, body, *, project_root):
         return _allocation_plan(current,body)
     if operation=='behaviour':
         return _behaviour(current,target_id,body)
+    if operation=='probe':
+        return _probe(current,target_id,body)
     if operation == 'interpret':
         return _interpret(current, target_id, body)
     if operation == 'interpret_batch':
