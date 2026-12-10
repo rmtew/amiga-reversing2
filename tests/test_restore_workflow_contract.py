@@ -88,12 +88,12 @@ def test_completion_metrics_bind_the_exact_job_and_include_time_since_dispatch(m
     client = Session('unused', {})
     first, second = {'seconds': .1}, {'seconds': .2}
     client._pending_requests = {'first': (10., first), 'second': (11., second)}
-    monkeypatch.setattr(client, 'call', lambda operation, **kwargs: {'job': {
+    monkeypatch.setattr(client, 'call', lambda operation, **kwargs: {'state_scope':'job','current_evidence':False,'job': {
         'job_id': kwargs['job_id'], 'status': 'completed', 'result': {'revision': kwargs['job_id']}}})
     monkeypatch.setattr('tests.restore_workflow.run.time.perf_counter', lambda: 13.)
-    assert client.complete({'pending': True, 'job': {'job_id': 'first'}})['revision'] == 'first'
+    assert client.complete({'pending': True, 'job': {'job_id': 'first','binding':{'canonical_owner':None}}})['revision'] == 'first'
     assert first['durable_seconds'] == 3. and 'durable_seconds' not in second
-    assert client.complete({'pending': True, 'job': {'job_id': 'second'}})['revision'] == 'second'
+    assert client.complete({'pending': True, 'job': {'job_id': 'second','binding':{'canonical_owner':None}}})['revision'] == 'second'
     assert second['durable_seconds'] == 2.
 
 

@@ -19,11 +19,14 @@ def set_phase(label):
 
 
 @contextlib.contextmanager
-def request_phase(operation):
+def request_phase(operation, *, claim="current"):
     before=getattr(_LOCAL,'phase',None)
     _LOCAL.phase=_LABEL+':'+str(operation)
     if _RECORDER is not None:
         _RECORDER('phase_entries',1)
+        _RECORDER('protocol_only_requests',int(claim=='protocol'))
+        _RECORDER('historical_job_requests',int(claim=='job'))
+        _RECORDER('current_subject_requests',int(claim=='current'))
         _RECORDER('sealed_media_guard_checks',0)
         _RECORDER('sealed_media_read_bytes',0)
         _RECORDER('image_read_bytes',0)
@@ -46,6 +49,7 @@ def measured():
     global _RECORDER
     result={'__coverage__':{'schema':'restore-test-scope-v1',
         'scope':'Python I/O, codec, component and writer hooks; native visits require a separate measured producer.',
+        'request_claims':True,
         'native_tool_auth_read_bytes':True,'current_snapshot_constructions':True,'component_view_constructions':True,'owner_render_calls':True,'source_dto_constructions':True,'definition_object_hash_bytes':True,'index_metadata_hash_bytes':True,'tool_binding_checks':True}}
     guard=threading.Lock()
     def add(key,value):

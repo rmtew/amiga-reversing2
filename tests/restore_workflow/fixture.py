@@ -124,7 +124,8 @@ def real_server():
         try:
             from tests.restore_workflow.scope import request_phase
             from tests.restore_workflow.profiling import capture
-            with request_phase(body.get('operation') if isinstance(body,dict) else method), capture(path,body):
+            claim=('protocol' if path=='/api/app-contract' else 'job' if isinstance(body,dict) and body.get('state_scope')=='job' else 'current')
+            with request_phase(body.get('operation') if isinstance(body,dict) else method,claim=claim), capture(path,body):
                 return original_route(method,path,query,body)
         finally:
             parts = path.split('/')

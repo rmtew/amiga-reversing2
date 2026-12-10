@@ -2061,7 +2061,7 @@ No private game or runtime observation was used.
 | `restoration_mcp.restoration_state` drops job/owner selectors | **Fixed:** real two-job and same-address-overlay/unknown-job controls, durable result and fresh reopen, not catalog or mocked-dispatch credit. The superseded project-only forwarding statement is removed. |
 | Worker usage spawning `tools.restoration` for every completion poll | **Replace for sustained sessions:** use the existing long-lived stdio MCP/HTTP client. **Keep CLI** for one-off scripting, compatibility and its frozen benchmarks; do not substitute MCP samples into CLI gates or add a permanent fast-client branch. |
 | `RestorationClient.call` app-contract handshake | **Keep existing session reuse:** one observed handshake through the MCP session versus 10–11 across the matched CLI requests. No new connection/cache implementation. |
-| `state(job_id)` still opens/authenticates current source to return the current-view envelope | **Open measured cost:** persistent polling can issue more byte authentication than slower CLI polling. Do not cache away this mutable safety promise or call transport speed a native-work reduction. A different progress-only scope would require explicit claims/tests, not another route-specific fast patch. |
+| `state(job_id)` opens/authenticates the current-view envelope | **Kept for current evidence; pure completion replaced below:** exact `state_scope="job"` reads the dispatch/publication record only. Default/current state retains all source checks. |
 
 Matched source/field-edit/inverse samples use the same public caller/helper and
 accepted type inputs, with real wall time, foreground and durable observations
@@ -2102,3 +2102,38 @@ Across two edits plus their inverses, native tool authentication under lock is
 polls, so total authentication work can be higher even though completion is
 sooner. This is a measured transport/workflow gain only; no native-work or full
 replacement qualification is claimed.
+
+
+### Exact job completion and current-source evidence
+
+Test-first `8b5763e1` freezes seven raw/disk failures against `d6fc112d`
+(12.63 s): the old poll reconstructs current snapshots, authenticates tool/media,
+and mixes historical completion with a current-view envelope. Caller audit finds
+`Session.complete` and the persistent MCP completion helper only need their exact
+job; readiness, next-action contexts and result-versus-HEAD comparisons really
+need current evidence and retain the stronger route.
+
+The existing state operation now takes explicit `state_scope="job"`. Dispatch
+captures project/canonical owner, base owner/project revisions and existing input,
+tool and decoder identities once from authenticated current definitions. Active
+reads copy fixed status scalars only; the sole worker freezes its finished result
+once off the registry lock. The existing count/byte-limited disposable registry
+retains no current-definition object/native arena. Polls neither reopen inputs
+nor resolve current aliases/HEAD. Their envelope and result explicitly deny
+current-evidence authority. Unknown/expired/restarted tokens fail rather than
+replaying or falling back. Current state, authoring and export are unchanged.
+
+| Audit finding / path | Disposition and closure proof |
+| --- | --- |
+| `restoration_current_semantics.job` copies mutable pending profiles on each poll | **Replaced:** fixed active snapshot and immutable terminal record shared by current and historical readers. No duplicate completion writer or output cache. |
+| Pure completion enters `get_project`/current open, even for damaged HEAD | **Removed from explicit job scope:** early normal dispatcher handles exact process-owned token; no admission, alias lookup or current-source claim. Current/default path remains. |
+| Failed/interrupted job is mistaken for proof of no publication | **Fixed contract:** a controlled post-publication acknowledgement loss leaves real changed source while job fails. `publication=unreported` requires fresh current read. Pre-HEAD failure controls still preserve old HEAD. |
+| Reuse observer requires positive authentication from protocol/job-only reads | **Repaired with discriminating controls:** explicit request claims and instrumentation coverage; source-free reads must consume zero snapshot/owner/object/media/tool work. Missing/mixed samples fail; save authentication remains mandatory. |
+| 32-owner source pool reconstructs DTOs on repeat/changed export | **Open, pre-existing:** reproduced at `d6fc112d`, separate from historical read change. Source-work gate remains red; do not relabel bounded polling as complete resource qualification. |
+
+The red/green and matched normal-route work receipt is
+[`restore-job-scope.json`](validation/restore-job-scope.json). No whole qualification,
+media rebuild or native compile is required for this Python-only boundary. The
+mutable locked-byte, CLI latency, raw-reference ambiguity, copied-range and raw
+comment/shared-writer retirement gates remain open. Pandora wrappers, input
+authority, defaults and targets are unchanged.

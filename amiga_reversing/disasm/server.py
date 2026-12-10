@@ -3936,6 +3936,12 @@ def route_request(
         # projection or the legacy whole-operation target lease. Their writer
         # authenticates and moves an immutable component HEAD under its lock.
         current_directory = PROJECT_ROOT / 'targets' / name
+        if (method == 'POST' and len(parts) == 4 and parts[3] == 'restoration'
+                and isinstance(body,dict) and body.get('state_scope') == 'job'):
+            # A historical dispatch record owns no current source evidence.
+            # Never enter get_project/replay or mutable input admission for it.
+            from amiga_reversing.disasm.restoration import execute
+            return {'ok':True,'data':execute(name,body)}
         if restoration_current.installed(current_directory) or (
                 method == 'POST' and len(parts) == 4 and parts[3] == 'restoration'
                 and isinstance(body, dict) and body.get('operation') == 'state'

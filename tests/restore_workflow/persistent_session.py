@@ -51,11 +51,12 @@ async def request(session,requests,name,parameters,*,allow_error=False):
     return result.structured_content if not result.is_error else result
 
 
-async def complete(session,requests,project,started,route):
+async def complete(session,requests,project,started):
     if not started.get('pending'):return started,None
-    job_id=started['job']['job_id'];deadline=time.monotonic()+20
+    job_id=started['job']['job_id'];owner=started['job']['binding']['canonical_owner'];deadline=time.monotonic()+20
     while True:
-        state=await request(session,requests,'restoration_state',{'project':project,'job_id':job_id,**route})
+        state=await request(session,requests,'restoration_state',{'project':project,'state_scope':'job','job_id':job_id,**({'member_id':owner} if owner is not None else {})})
+        assert state.get('state_scope')=='job' and state.get('current_evidence') is False and 'revision' not in state
         job=state.get('job') or {}
         assert job.get('job_id')==job_id,'MCP returned latest/wrong owner job instead of requested job'
         if job['status']=='completed':return job['result'],job
@@ -110,16 +111,18 @@ async def live_case(origin,fixture,route,*,conflict=False):
                     'parameters':{'hunk':0,'addr':target,'register':'A0' if conflict else 'A1','struct_name':'Other'},
                     'question':'Independent input or genuine overlap control?','reason':'Proved public routine input.',
                     'source_evidence_status':'analysis_proven','source_evidence_refs':[row['locator']['row_key']],**route})
-                saved_other,other_job=await complete(session,requests,project,other,route)
+                saved_other,other_job=await complete(session,requests,project,other)
                 independent_time=time.perf_counter()-independent_start
                 assert saved_other and other_job['status']=='completed'
                 # A different job is now latest. Never silently substitute it.
-                selected=await request(session,requests,'restoration_state',{'project':project,'job_id':pending['job']['job_id'],**route})
+                selected=await request(session,requests,'restoration_state',{'project':project,'state_scope':'job','job_id':pending['job']['job_id'],**({'member_id':route['member_id']} if route else {})})
                 assert selected['job']['job_id']==pending['job']['job_id'] and selected['job']['status']=='running', 'requested gated job was replaced by latest independent job'
-                missing=await request(session,requests,'restoration_state',{'project':project,'job_id':'not-a-job',**route},allow_error=True)
+                missing=await request(session,requests,'restoration_state',{'project':project,'state_scope':'job','job_id':'not-a-job',**({'member_id':route['member_id']} if route else {})},allow_error=True)
                 assert missing.is_error,'unknown job silently became latest job'
+                mixed=await request(session,requests,'restoration_state',{'project':project,'state_scope':'job','job_id':pending['job']['job_id'],'expected_revision':base,**({'member_id':route['member_id']} if route else {})},allow_error=True)
+                assert mixed.is_error,'MCP silently dropped a requested current-revision check'
                 if route:
-                    wrong=await request(session,requests,'restoration_state',{'project':project,'member_id':'overlay','job_id':pending['job']['job_id']},allow_error=True)
+                    wrong=await request(session,requests,'restoration_state',{'project':project,'state_scope':'job','member_id':'overlay','job_id':pending['job']['job_id']},allow_error=True)
                     assert wrong.is_error,'same-address overlay borrowed canonical owner job'
             except BaseException as exc:error=exc
             finally:released.set()
@@ -130,13 +133,13 @@ async def live_case(origin,fixture,route,*,conflict=False):
             observed_terminal=False
             try:
                 if error is not None:raise error
-                saved,job=await complete(session,requests,project,pending,route)
+                saved,job=await complete(session,requests,project,pending)
                 observed_terminal=True
             finally:
                 if pending and not observed_terminal:
                     client=RestorationClient(origin);deadline=time.monotonic()+15
                     while True:
-                        cleanup=client.call(project,'state',job_id=pending['job']['job_id'],**route)['job']
+                        cleanup=client.call(project,'state',state_scope='job',job_id=pending['job']['job_id'],**({'member_id':route['member_id']} if route else {}))['job']
                         if cleanup['status']!='running':break
                         assert time.monotonic()<deadline
                         await asyncio.sleep(.01)
@@ -166,6 +169,8 @@ async def live_case(origin,fixture,route,*,conflict=False):
             'source_evidence_refs':[other_actual['locator']['row_key']],**route})
         pinned=await request(session,requests,'restoration_state',{'project':project,'job_id':pending['job']['job_id'],**route})
         assert pinned['revision']==late['revision']
+        moved=await request(session,requests,'restoration_state',{'project':project,'expected_revision':current['revision'],**route},allow_error=True)
+        assert moved.is_error,'current-scope state accepted a stale revision'
         if not conflict:assert pinned['job']['result']['revision']==saved['revision']!=pinned['revision']
         from tests.restore_workflow.fixture import fresh_server
         from amiga_reversing.disasm.source_package import validate_source_package
@@ -212,7 +217,7 @@ async def matched_case(origin,folder,disk):
                     for n in range(2):
                         row=cli.call('inspect',source_offset=6,**route)
                         start=time.perf_counter();pending=cli.call('interpret_batch',expected_revision=row['revision'],entries=field_batch(row,'measured'),**route)
-                        foreground=time.perf_counter()-start;saved=cli.complete(pending,**route);durable=time.perf_counter()-start
+                        foreground=time.perf_counter()-start;saved=cli.complete(pending,**({'member_id':route['member_id']} if route else {}));durable=time.perf_counter()-start
                         actual=cli.call('inspect',source_offset=6,**route)
                         assert 'Pair_measured' in actual['instructions']['items'][0]['text']
                         inverse=cli.call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'],**route)
@@ -226,7 +231,7 @@ async def matched_case(origin,folder,disk):
                         for n in range(2):
                             row=await request(session,requests,'restoration_inspect',{'project':project,'expected_revision':base,'source_offset':6,**route})
                             start=time.perf_counter();pending=await request(session,requests,'restoration_interpret_batch',{'project':project,'expected_revision':base,'entries':field_batch(row,'measured'),**route})
-                            foreground=time.perf_counter()-start;saved,job=await complete(session,requests,project,pending,route);durable=time.perf_counter()-start
+                            foreground=time.perf_counter()-start;saved,job=await complete(session,requests,project,pending);durable=time.perf_counter()-start
                             assert saved and job['discarded_work']==job['retried_work']==0
                             actual=await request(session,requests,'restoration_inspect',{'project':project,'expected_revision':saved['revision'],'source_offset':6,**route})
                             assert 'Pair_measured' in actual['instructions']['items'][0]['text']
@@ -279,9 +284,9 @@ async def restarted_case(origin,fixture,route,*,interrupt):
             # this exact pending job and immutable source dependencies.
             async with connected(origin) as (second,startup):
                 startups.append(startup)
-                running=await request(second,requests,'restoration_state',{'project':project,'job_id':pending['job']['job_id'],**route})
+                running=await request(second,requests,'restoration_state',{'project':project,'state_scope':'job','job_id':pending['job']['job_id'],**({'member_id':route['member_id']} if route else {})})
                 assert running['job']['job_id']==pending['job']['job_id'] and running['job']['status']=='running'
-                released.set();saved,job=await complete(second,requests,project,pending,route)
+                released.set();saved,job=await complete(second,requests,project,pending)
                 if interrupt:
                     assert saved is None and job['status']=='failed' and 'publication interruption' in job['error']
                     assert (fixture['root']/'.restore-current/HEAD').read_text().strip()==base
@@ -298,7 +303,7 @@ async def restarted_case(origin,fixture,route,*,interrupt):
             startups.append(startup)
             current=await request(third,requests,'restoration_state',{'project':project,**route})
             assert current['revision']==expected
-            unknown=await request(third,requests,'restoration_state',{'project':project,'job_id':pending['job']['job_id'],**route},allow_error=True)
+            unknown=await request(third,requests,'restoration_state',{'project':project,'state_scope':'job','job_id':pending['job']['job_id'],**({'member_id':route['member_id']} if route else {})},allow_error=True)
             assert unknown.is_error,'server restart silently replayed/replaced a lost job'
             actual=await request(third,requests,'restoration_inspect',{'project':project,'expected_revision':expected,'source_offset':6,**route})
             assert ('Pair_second' if interrupt else 'Pair_resumed') in actual['instructions']['items'][0]['text']

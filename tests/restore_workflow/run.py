@@ -169,15 +169,23 @@ class Session:
                 raise AssertionError('native admission watchdog expired')
             time.sleep(0.025)
 
-    def complete(self, response, **state_parameters):
+    def complete(self, response, *, member_id=None):
         """A dispatched proposal is not a saved edit. Follow its exact job."""
         if not response.get('pending'):
             return response
         job_id = response['job']['job_id']
+        binding=response['job'].get('binding')
+        if not isinstance(binding,dict):raise AssertionError('completion requires the dispatched owner binding')
+        owner=binding.get('canonical_owner')
+        if member_id is not None and member_id not in {owner,response.get('member_id')}:
+            raise AssertionError('completion owner differs from dispatched selection')
         started, dispatch = self._pending_requests[job_id]
         deadline = time.monotonic()+120
         while True:
-            state = self.call('state', job_id=job_id, **state_parameters)
+            state = self.call('state', job_id=job_id, state_scope='job',
+                              **({'member_id':owner} if owner is not None else {}))
+            if state.get('state_scope')!='job' or state.get('current_evidence') is not False:
+                raise AssertionError('completion was not an explicit historical job observation')
             job = state.get('job') or {}
             if job.get('job_id') != job_id:
                 raise AssertionError('pending semantic result was lost/replaced; refresh current state')
@@ -189,7 +197,7 @@ class Session:
                 dispatch['native_stages'] = {k:v for k,v in job.get('reconciliation', {}).items()
                     if k in {'authentication_seconds','hydration_seconds','construction_and_freshness_seconds',
                              'scope','listing_rows_built','subject_accepted_instructions','control_work','ordinary_work'}}
-                return {**job['result'], 'job': job}
+                return {**job['result'], 'job': job,'current_evidence':False,'observation_scope':'job'}
             if time.monotonic() > deadline:
                 raise AssertionError('semantic job did not finish before watchdog')
             time.sleep(.02)

@@ -127,3 +127,21 @@ def test_resource_contract_preserves_frozen_scenarios_and_latency_budgets():
         == 5
     )
     assert len(contract["unchanged_gates"]["unproved_operations"]) == 5
+
+
+def test_source_free_requests_do_not_replace_current_save_validation():
+    coverage={**COVERAGE,'request_claims':True}
+    data=phases()
+    data['annotation']['operations']['state']={
+        'phase_entries':2,'historical_job_requests':2,'native_tool_auth_read_bytes':0}
+    data['annotation']['operations']['GET']={
+        'phase_entries':1,'protocol_only_requests':1,'native_tool_auth_read_bytes':0}
+    assert not reuse_violations(coverage,data,image_size=100)
+    assert reuse_violations(COVERAGE,data,image_size=100),'missing claim instrumentation turned green'
+    for field in ('native_tool_auth_read_bytes','current_snapshot_constructions','image_read_bytes','object_hash_bytes'):
+        bad=copy.deepcopy(data);bad['annotation']['operations']['state'][field]=1
+        assert reuse_violations(coverage,bad,image_size=100),'historical scope hid current work'
+    bad=copy.deepcopy(data);bad['annotation']['operations']['interpret']['native_tool_auth_read_bytes']=0
+    assert reuse_violations(coverage,bad,image_size=100),'metadata query qualified a source save'
+    bad=copy.deepcopy(data);bad['annotation']['operations']['state']['phase_entries']=3
+    assert reuse_violations(coverage,bad,image_size=100),'mixed claims hid missing per-request proof'

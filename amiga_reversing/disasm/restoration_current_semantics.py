@@ -59,13 +59,55 @@ LEXICAL = frozenset({'policy/entry_comments','review_notes'})
 COMMANDS = TYPE_COMMANDS | owners.COMMANDS | definitions.COMMANDS
 
 
+def _job_key(current):
+    return getattr(current.store, 'job_identity', str(current.store.root.resolve()))
+
+
+def _snapshot_locked(key, job_id=None):
+    jobs = _jobs.get(key, {})
+    if job_id is not None and job_id not in jobs:
+        raise ValueError('unknown semantic job; result may have expired; refresh the accepted current revision before retrying')
+    value = jobs.get(job_id) if job_id is not None else next(reversed(jobs.values()), None)
+    if value is None:return None
+    if '_public' in value:return value['_public']
+    # Never traverse a solver's mutable profile while it is being updated.
+    # Running status has only fixed scalar fields and its immutable binding;
+    # the complete result/profile is frozen once, after the worker finishes.
+    fields=('job_id','status','base_revision','binding','scope','discarded_work',
+            'retried_work','reconciled_components','seconds','bounded_preflight_refusal')
+    return {**{name:value[name] for name in fields if name in value},
+            'result_revision':None,'record_complete':False,'current_evidence':False}
+
+
 def job(current, job_id=None):
+    """Attach historical coordination to an independently authenticated view."""
+    with _lock:return _snapshot_locked(_job_key(current),job_id)
+
+
+def historical_job(directory,target_id,body):
+    """Exact process-owned record, without promising current source/HEAD.
+
+    This is neither a durable audit log nor an independent build receipt.
+    No source, manifest, alias mapping or native image is consumed here.
+    """
+    from pathlib import Path
+    allowed={'operation','state_scope','job_id','member_id'}
+    if (set(body)-allowed or body.get('operation')!='state' or body.get('state_scope')!='job'
+            or not isinstance(body.get('job_id'),str) or not body['job_id']):
+        raise ValueError('historical job scope needs one exact job_id; current input/revision options require current scope')
+    owner=body.get('member_id')
+    if owner is not None and (not isinstance(owner,str) or not owner):
+        raise ValueError('historical job scope needs its exact canonical owner')
+    key=str((Path(directory)/'.restore-current').resolve())
+    if owner is not None:key+=':'+owner
     with _lock:
-        jobs = _jobs.get(getattr(current.store, 'job_identity', str(current.store.root.resolve())), {})
-        if job_id is not None and job_id not in jobs:
-            raise ValueError('unknown semantic job; result may have expired; refresh the accepted current revision before retrying')
-        value = jobs.get(job_id) if job_id is not None else next(reversed(jobs.values()), None)
-        return {k:v for k,v in value.items() if not k.startswith('_')} if value else None
+        value=_snapshot_locked(key,body['job_id'])
+        binding=value.get('binding',{})
+        if binding.get('project_id')!=target_id or binding.get('canonical_owner')!=owner:
+            raise ValueError('wrong project/canonical owner for dispatched job')
+    return {'authority':'dispatched_job_record_v1','state_scope':'job','current_evidence':False,
+            'project_id':target_id,'canonical_owner':owner,'job':value,
+            'scope':'Exact historical dispatch/publication record only; refresh current source before new evidence or edits.'}
 
 
 def _reseal(document):
@@ -108,13 +150,23 @@ def _check_type_scope(before, after, *, equivalent_identities=()):
 
 def start(current, directory, source, intents, *, comments=(), single=True, entry_count=1):
     """Dispatch in the existing owner process; only commit creates saved state."""
-    key = getattr(current.store, 'job_identity', str(current.store.root.resolve()))
+    from pathlib import Path
+    from amiga_reversing.tools.definition_resources import freeze
+    key = _job_key(current)
+    project=getattr(current.store,'project',None)
+    binding=freeze({'schema':'restore-dispatched-job-v1','project_id':Path(directory).name,
+        'canonical_owner':getattr(current.store,'owner',None),
+        'base_owner_revision':current.revision,
+        'base_project_revision':project.revision if project is not None else current.revision,
+        'input_authority':project.record.get('input_authority',{'kind':'mutable'}) if project is not None else {'kind':'mutable'},
+        'tool_authority':project.record.get('tool_authority',{'kind':'mutable'}) if project is not None else {'kind':'mutable'},
+        'owner_identity':{k:current.manifest['header'][k] for k in ('member','input','context','backend_sha256')}})
     with _lock:
         _prune_jobs_locked()
         if sum(v['status']=='running' for group in _jobs.values() for v in group.values())>=_MAX_ACTIVE_JOBS:
             raise ValueError('analysis capacity busy; current definitions and foreground reads remain available')
         pending = {'job_id': uuid.uuid4().hex, 'status': 'running',
-                   'base_revision': current.revision, 'result_revision': None,
+                   'base_revision': current.revision, 'result_revision': None,'binding':binding,
                    'discarded_work': 0, 'retried_work': 0, 'reconciled_components': 0,
                    'scope': 'whole_accepted_cfg_reconciliation'}
         _jobs.setdefault(key, {})[pending['job_id']] = pending
@@ -136,6 +188,7 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
                 action['data_block_layout'] = next((row for row in changed.value('policy/data_block_layouts')
                                                      if row['layout_id'] == owner_id), None)
             result = {'revision': changed.revision, 'subject_revision': changed.revision,
+                      'current_evidence':False,'evidence_scope':'published_revision',
                       'authority': 'current_definitions_review_v1',
                       **({'action': action} if single else {'actions': [action]}),
                       'semantic_analysis_runs': 1, 'commit_profile': changed.commit_profile}
@@ -158,12 +211,21 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
                                changed_components=getattr(exc, 'changed_components', []))
         finally:
             from amiga_reversing.tools.definition_resources import retained_size
-            charge=retained_size(pending)
+            # The sole worker now owns a finished result. Freeze off the registry
+            # lock; polling never copies it or rebuilds an accepted source view.
+            terminal=pending.pop('_terminal','failed')
+            public=freeze({**{k:v for k,v in pending.items() if not k.startswith('_')},
+                           'status':terminal,'record_complete':True,'current_evidence':False,
+                           'publication':({'status':'reported','revision':pending['result']['revision']}
+                               if terminal=='completed' else
+                               {'status':'unreported','note':'Failure does not prove unchanged HEAD; refresh current source.'})})
+            record={'status':terminal,'_public':public,'_finished':time.monotonic(),'_charge':0}
+            record['_charge']=retained_size(record)
             with _lock:
-                pending.update(status=pending.pop('_terminal','failed'),_charge=charge,_finished=time.monotonic())
+                _jobs[key][pending['job_id']]=record
                 _prune_jobs_locked()
     _workers.submit(worker)
-    return {k:v for k,v in pending.items() if not k.startswith('_')}
+    with _lock:return _snapshot_locked(key,pending['job_id'])
 
 
 @resource_scoped

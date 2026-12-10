@@ -857,7 +857,7 @@ def disk_set_replacement(session):
                 command_id='target.code_label.add',parameters={'hunk':0,'addr':2,'name':'linked_return'},
                 context=row['target_context'],evidence={'reason':'Canonical code-label control.','evidence_refs':[row['locator']['row_key']]})
             if edit.get('pending'):
-                edit=nested.complete(edit,media_paths=paths,member_id='main')
+                edit=nested.complete(edit,member_id='main')
             state=nested.call('state',media_paths=paths)
             label=nested.call('inspect',member_id='main',source_offset=2,row_kind='label',media_paths=paths)
             check('linked_return' in str(label),'semantic owner label did not save')

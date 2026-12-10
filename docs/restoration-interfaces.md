@@ -15,8 +15,10 @@ revision and do not change source definitions.
 Normal scalar custom-type and field add/rename/remove requests dispatch semantic
 propagation against an immutable accepted revision. `interpret_batch` can combine
 these type intents and exact-row comments in one atomic save. A response with
-`pending: true, saved: false` is not a saved edit: poll normal `state`, match the
-job ID (`state` accepts `job_id`), and use its completed `result` or explicit failure. `ready` describes the
+`pending: true, saved: false` is not a saved edit: poll `state` with `state_scope="job"` and the exact
+job ID/canonical owner from its dispatch binding. This historical record reports
+completion or failure, never current evidence. Default `state` still authenticates
+current input and HEAD. `ready` describes the
 currently accepted, browsable revision; a running job never makes proposed facts
 appear current. Jobs are disposable: after a server interruption inspect HEAD
 and refresh instead of assuming an unacknowledged job committed.
@@ -2005,27 +2007,36 @@ start a new CLI process just to poll a dispatched edit. One-off CLI use remains
 supported and its benchmarks are unchanged.
 
 `interpret` / `interpret_batch` may return `pending: true`, `saved: false` and a
-`job.job_id`. Keep that exact token. Use `restoration_state(project, job_id=...,
-member_id=...)` until that job is `completed` or `failed`; canonical disk jobs
-need their member selector, and `media_paths` may provide the authenticated
-original bindings. Check the returned `job.job_id`, never assume the latest job
-is yours. Read `job.result` only on completion. A failed/stale/conflicting edit
-is not saved and must not be retried automatically. Foreground browse and
-independent edits may continue while the existing server worker propagates.
+`job.job_id`. Keep that exact token and `job.binding.canonical_owner`. For pure
+completion use `restoration_state(project, state_scope="job", job_id=...,
+member_id=...)`, omitting `member_id` for a raw project. Do not pass `media_paths`,
+`expected_revision` or migration options: those belong to a current-source read.
+An alias/linked view is not the stored canonical owner; wrong owner, project and
+unknown/expired tokens refuse without admission or replay.
 
-The state envelope describes the current view, while a completed
-`job.result.revision` describes that saved result and may already be older than
-current HEAD. Refresh before authoring the next edit. Disconnecting the adapter
-does not cancel work owned by the still-running project server: reconnect and
-query the same token. Restarting the project server loses disposable job records;
-refresh the accepted saved revision rather than replaying an unknown job. No
-new completion endpoint, writer or alternate client is involved.
+Historical scope returns `authority="dispatched_job_record_v1"` and
+`current_evidence=false`, without a top-level current revision or readiness.
+It reads only the server's dispatched record, even if original/tool/HEAD has
+since changed or disappeared. A completed `job.result.revision` names the saved
+revision, which may already precede HEAD. A failed job has
+`publication.status="unreported"`: failure can happen after durable publication,
+so it does not prove unchanged HEAD. Refresh current source before new evidence,
+edits or any retry. Do not automatically retry an unacknowledged operation.
+
+Default `state` (also explicit `state_scope="current"`), inspect, edit and export
+retain their input/tool/revision checks. A current-state call can include
+`job_id` to compare the historical result with freshly authenticated HEAD, and
+`expected_revision` to refuse a stale view. Foreground browse and independent
+edits may continue during propagation. Disconnecting the adapter does not cancel
+the server-owned job: reconnect and query its exact token. Restarting the server
+loses disposable records, not definitions; refresh HEAD after an unknown token.
+Neither job record nor its result replaces independent verification/review.
 
 Client startup, first state, foreground response and observed durable completion
-are separate costs. Persistent transport does not skip mutable original/tool
-checks. Each progress query can still authenticate those bytes; polling too
-frequently increases work. Keep the existing CLI timing/work failures separate
-from these persistent-client samples.
+remain separate costs. Completion no longer reconstructs source snapshots or
+re-authenticates original/tool bytes. Current-source reads and saves still do;
+keep existing CLI/source-work failures separate from pure-completion samples.
+There is one state operation/client/writer, not a second authoring path.
 
 The adapter uses the official `mcp>=2.3,<3` Python SDK, structured tool results and
 stdio lifecycle: [SDK documentation](https://py.sdk.modelcontextprotocol.io/) and

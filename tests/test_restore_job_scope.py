@@ -16,7 +16,7 @@ def prepared(origin,fixture,route):
     c=Session(origin,fixture);c.call('state',migrate_current_definitions=True,**route)
     row=c.call('inspect',source_offset=6,**route)
     pending=c.call('interpret_batch',expected_revision=row['revision'],entries=field_batch(row,'recorded'),**route)
-    saved=c.complete(pending,**route)
+    saved=c.complete(pending,**({'member_id':route['member_id']} if route else {}))
     return c,pending,saved
 
 
@@ -43,6 +43,8 @@ def test_exact_job_record_without_current_source_and_with_current_refusals(tmp_p
         print(json.dumps({'disk':disk,'seconds':elapsed,'work':{k:{n:v for n,v in r.items() if n!='object_hashes'} for k,r in work.items()}},sort_keys=True))
         metadata_only(record)
         assert record['job']['status']=='completed' and record['job']['result']['revision']==saved['revision']
+        assert record['job']['result']['current_evidence'] is False
+        assert record['job']['binding']['input_authority']=={'kind':'mutable'}
         assert record['job']['binding']['canonical_owner']==('main' if disk else None)
         assert record['job']['binding']['base_owner_revision']==pending['job']['base_revision']
         # Client mutation cannot mutate the held published result.
@@ -61,10 +63,15 @@ def test_exact_job_record_without_current_source_and_with_current_refusals(tmp_p
         try:
             path.write_bytes(raw[:-1]+bytes([raw[-1]^1]))
             assert historical(client,fixture,route,token)==original
-            for op,args in (('state',{}),('inspect',{'source_offset':6}),
+            for op,args in (('state',{'job_id':token}),('state',{'job_id':token,'state_scope':'current'}),('inspect',{'source_offset':6}),
                             ('interpret_batch',{'expected_revision':saved['revision'],'entries':field_batch(c.requests[1]['result'],'bad')})):
                 with pytest.raises(RestorationClientError,match='original|media|input'):client.call(fixture['target'],op,**args,**route)
             with pytest.raises(RestorationClientError):client.call(fixture['target'],'export',revision=saved['revision'],**({'binary_assets':True} if disk else {}))
+        finally:path.write_bytes(raw)
+        try:
+            path.unlink()
+            assert historical(client,fixture,route,token)==original
+            with pytest.raises(RestorationClientError):client.call(fixture['target'],'state',**route)
         finally:path.write_bytes(raw)
         # No decoder/tool use is required to read the already-created record.
         with patch.object(c_backend,'native_backend_identity',side_effect=AssertionError('unexpected native dependency')):
@@ -104,3 +111,28 @@ def test_job_status_fixed_work_when_unrelated_source_owners_grow(tmp_path,disk,o
                       'object_hash_bytes','object_json_bytes_parsed'):
             assert row.get(field,0)==0,(field,row.get(field))
         metadata_only(record)
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_job_failure_is_not_proof_that_publication_did_not_happen(tmp_path,disk):
+    from amiga_reversing.tools import definition_components as cc
+    with fixture_case(tmp_path,disk) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True,**route)['revision']
+        row=c.call('inspect',source_offset=6,**route);real=cc._publish
+        def lost_ack(*args,**kwargs):
+            result=real(*args,**kwargs)
+            raise OSError('simulated interruption after durable publication')
+        with patch.object(cc,'_publish',lost_ack):
+            pending=c.call('interpret_batch',expected_revision=base,entries=field_batch(row,'after_ack'),**route)
+            client=RestorationClient(origin);deadline=time.monotonic()+15
+            while True:
+                record=historical(client,fixture,route,pending['job']['job_id'])
+                if record['job']['status']!='running':break
+                assert time.monotonic()<deadline
+                time.sleep(.02)
+        metadata_only(record)
+        assert record['job']['status']=='failed' and 'after durable publication' in record['job']['error']
+        current=c.call('inspect',source_offset=6,**route)
+        assert current['revision']!=base and 'Pair_after_ack' in current['instructions']['items'][0]['text']
+        assert record['job']['publication']['status']=='unreported', 'failed status silently promised an unchanged HEAD'
+        assert record['job'].get('result') is None

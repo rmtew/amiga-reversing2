@@ -41,15 +41,20 @@ def create_server(client: RestorationClient):
     def restoration_state(
         project: str, job_id: str | None = None, member_id: str | None = None,
         media_paths: dict[str, str] | None = None,
+        state_scope: Literal["current", "job"] = "current",
+        expected_revision: str | None = None,
     ) -> dict[str, object]:
-        """Read current state or the exact dispatched job on its canonical owner.
+        """Current source by default, or explicit historical job coordination.
 
-        A pending edit is not saved. Poll its job_id until completed/failed;
-        never substitute the latest job or automatically retry a stale edit.
-        Completed result revisions may precede the current view revision.
+        Use state_scope="job" with its exact job_id/canonical member for pure
+        completion (no media_paths or expected current revision). It authenticates
+        no current source and returns no current revision. Refresh current scope
+        before evidence or edits; never retry stale work automatically.
         """
         return call(project, "state", **{key:value for key,value in {
             "job_id":job_id, "member_id":member_id, "media_paths":media_paths,
+            "expected_revision":expected_revision,
+            **({'state_scope':state_scope} if state_scope!='current' else {}),
         }.items() if value is not None})
 
     @server.tool(annotations=read, structured_output=True)

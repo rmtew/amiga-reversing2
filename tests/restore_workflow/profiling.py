@@ -74,7 +74,21 @@ def reuse_violations(coverage,phases,*,image_size):
         phase=phases.get(name)
         if not phase or not phase.get('active'):failures.append(name+' instrumentation inactive');continue
         operations=phase.get('operations',{})
-        native=[row for row in operations.values() if row.get('phase_entries',0)>0 and 'native_tool_auth_read_bytes' in row]
+        native=[]
+        for row in operations.values():
+            if row.get('phase_entries',0)<=0 or 'native_tool_auth_read_bytes' not in row:continue
+            excluded=row.get('protocol_only_requests',0)+row.get('historical_job_requests',0)
+            if excluded:
+                if coverage.get('request_claims') is not True:
+                    failures.append(name+' request-scope instrumentation unavailable')
+                elif excluded==row['phase_entries']:
+                    subject=('native_tool_auth_read_bytes','image_read_bytes','current_snapshot_constructions',
+                             'canonical_owner_opens','object_hash_bytes','object_json_bytes_parsed')
+                    if any(row.get(k,0)>0 for k in subject):failures.append(name+' source-free request consumed current subject')
+                    continue
+                elif row.get('historical_job_requests',0):
+                    failures.append(name+' mixed historical/current scope needs separate work samples')
+            native.append(row)
         if not native:failures.append(name+' native validation sample unavailable')
         for row in native:
             if not 0<row['native_tool_auth_read_bytes']<=2*image_size:failures.append(name+' repeated operation-level tool validation')
