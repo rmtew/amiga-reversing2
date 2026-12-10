@@ -4,7 +4,8 @@ No analyser, rendered listing, journal or cached native program is authority.
 Only instruction anchors and one exact direct-payload mapping are supported;
 other runtime/overlay contracts remain explicit refusals.
 """
-from .behaviour_validation import LoadedSource, digest
+from .behaviour_validation import LoadedSource
+from amiga_reversing.tools import definition_checkpoint as dc
 
 LOADED_SOURCE=LoadedSource(__file__)
 
@@ -32,7 +33,7 @@ class FrozenProbeSource:
             'subject_revision':self.subject,'owner_revision':self.current.revision,
             'canonical_owner':self.owner,'owner_identity':{k:self.current.manifest['header'][k]
                 for k in ('member','input','context','backend_sha256')},
-            'source_selections_sha256':digest(self.current.manifest['groups']['source_selections']),
+            'source_selections_sha256':dc.sha(dc.canonical(self.current.manifest['groups']['source_selections'])),
             'runtime_view':self._runtime_observation_views[0]}
 
     def fresh(self):
