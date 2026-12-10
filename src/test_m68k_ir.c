@@ -8145,6 +8145,55 @@ static int test_facts_v2_copied_range_base_keeps_data_before_internal_entry(void
   return 0;
 }
 
+/* Nested views may repeat the same affine copy without changing its address
+ * interpretation. Different/unknown mappings and missing entry evidence remain
+ * conservative; none of these cases author a new code root. */
+static int test_facts_v2_nested_copy_views_preserve_mapping_and_entry_evidence(void) {
+  M68kObject object = {0};
+  M68kSection section = {0};
+  M68kFact ranges[2] = {{0}}, entry = {0};
+  M68kRenderRuntimeAddressRange slots[2] = {{0}};
+  M68kRenderCodeStartRef starts[1] = {{0}};
+  M68kRenderLookup lookup = {0};
+  uint8_t bytes[44] = {0};
+  unsigned variant;
+  section.kind = M68K_SECTION_CODE; section.size = sizeof(bytes);
+  section.data_size = sizeof(bytes); section.data = bytes;
+  object.sections = &section; object.section_count = 1U;
+  lookup.object = &object; lookup.runtime_address_ranges = slots;
+  lookup.runtime_address_range_count = 2U;
+  lookup.code_start_refs = starts;
+  for (variant = 0U; variant < 5U; ++variant) {
+    uint8_t materialized = 0U, reason = 0U;
+    memset(slots, 0, sizeof(slots));
+    memset(ranges, 0, sizeof(ranges)); memset(&entry, 0, sizeof(entry));
+    ranges[0].kind = ranges[1].kind = M68K_FACT_RUNTIME_ADDRESS_RANGE;
+    ranges[0].runtime_kind = ranges[1].runtime_kind = M68K_FACT_RUNTIME_RANGE_KIND_DISCOVERED_COPY;
+    ranges[0].confidence = ranges[1].confidence = M68K_FACT_CONFIDENCE_TOOL_INFERRED;
+    ranges[0].has_runtime_address = ranges[1].has_runtime_address = 1U;
+    ranges[0].offset = 0x20U; ranges[0].runtime_address = 0x40U; ranges[0].size = 12U;
+    ranges[1].offset = 0x24U; ranges[1].runtime_address = 0x44U; ranges[1].size = 8U;
+    entry.kind = M68K_FACT_CODE_START; entry.reason = M68K_FACT_CODE_START_REASON_CONTROL_TARGET;
+    entry.confidence = M68K_FACT_CONFIDENCE_TOOL_INFERRED;
+    entry.has_runtime_address = 1U; entry.offset = 0x28U; entry.runtime_address = 0x48U;
+    starts[0].fact = &entry; lookup.code_start_ref_count = 1U;
+    if (variant == 1U) ranges[1].runtime_address = 0x80U;
+    if (variant == 2U) {
+      ranges[0].size = 8U; entry.offset = 0x24U; entry.runtime_address = 0x44U;
+    }
+    if (variant == 3U) ranges[1].has_runtime_address = 0U;
+    if (variant == 4U) lookup.code_start_ref_count = 0U;
+    slots[0].fact = &ranges[0]; slots[1].fact = &ranges[1];
+    M68K_C_ASSERT_INT(0, lookup_runtime_range_materialization(&lookup, &ranges[0],
+      &materialized, &reason, NULL));
+    M68K_C_ASSERT_U32(variant == 0U ? 1U : 0U, materialized);
+    M68K_C_ASSERT_U32(variant == 0U ? M68K_RUNTIME_VIEW_MATERIALIZED_DISCOVERED_COPY_ENTRY :
+      variant == 4U ? M68K_RUNTIME_VIEW_SUPPRESSED_NO_MATERIALIZING_EVIDENCE :
+      M68K_RUNTIME_VIEW_SUPPRESSED_CONTAINS_NESTED_RUNTIME_RANGE, reason);
+  }
+  return 0;
+}
+
 static int test_facts_v2_runtime_movea_pointer_use_labels_materialized_target(void) {
   M68kObject object;
   M68kSection section;
@@ -42146,6 +42195,8 @@ int m68k_c_ir_tests(void) {
       test_facts_v2_runtime_ref_to_copied_range_start_keeps_storage_data_without_control_entry},
     {"facts_v2_copied_range_base_keeps_data_before_internal_entry",
       test_facts_v2_copied_range_base_keeps_data_before_internal_entry},
+    {"facts_v2_nested_copy_views_preserve_mapping_and_entry_evidence",
+      test_facts_v2_nested_copy_views_preserve_mapping_and_entry_evidence},
     {"facts_v2_runtime_movea_pointer_use_labels_materialized_target",
       test_facts_v2_runtime_movea_pointer_use_labels_materialized_target},
     {"facts_v2_runtime_ref_labels_backward_materialized_data_target",
