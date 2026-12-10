@@ -100,7 +100,7 @@ def read_back(target, result):
 
 @pytest.mark.parametrize("disk", [False, True])
 @pytest.mark.parametrize(
-    "mode", ["repeat", "simultaneous", "failed", "compile_failure"]
+    "mode", ["repeat", "simultaneous", "failed", "compile_failure", "persist_failure"]
 )
 def test_normal_probe_releases_only_its_invocation(tmp_path, disk, mode):
     if not os.environ.get("COPPERLINE_ROM"):
@@ -141,6 +141,16 @@ def test_normal_probe_releases_only_its_invocation(tmp_path, disk, mode):
         release = threading.Event()
         lock = threading.Lock()
         run = rv.run_session
+        persist = rv._persist
+        persisted_failure = []
+
+        def publish(target_id, receipt, **kwargs):
+            if mode == "persist_failure":
+                assert calls and not list(base.glob("machine-probe-*"))
+                persisted_failure.append(True)
+                raise OSError("injected receipt publication failure after cleanup")
+            return persist(target_id, receipt, **kwargs)
+
         enter = CopperlineProcess.__enter__
 
         def observed(session):
@@ -181,6 +191,7 @@ def test_normal_probe_releases_only_its_invocation(tmp_path, disk, mode):
         )
         try:
             with (
+                patch.object(rv, "_persist", publish),
                 patch.object(rv, "run_session", observed),
                 patch.object(CopperlineProcess, "__enter__", owned),
             ):
@@ -208,17 +219,36 @@ def test_normal_probe_releases_only_its_invocation(tmp_path, disk, mode):
                         c.call("probe", **args)
                     results = []
                     assert not calls and not processes
+                elif mode == "persist_failure":
+                    from tests.restore_workflow.cases import OperationRefusal
+
+                    with pytest.raises(
+                        OperationRefusal, match="injected receipt publication failure"
+                    ):
+                        c.call("probe", **args)
+                    results = []
+                    assert persisted_failure
                 else:
                     results = [
                         c.call("probe", **args)
                         for _ in range(2 if mode == "repeat" else 1)
                     ]
+            assert len(processes) == (
+                2
+                if mode in {"repeat", "simultaneous"}
+                else 0
+                if mode == "compile_failure"
+                else 1
+            )
             for p in processes:
                 assert p.process.poll() is not None and p._temporary is None
             for result in results:
+                assert result["invocation_artifacts"]["retained"] is False
+                assert result["invocation_artifacts"]["exported"] is False
                 assert result["status"] == (
                     "failed" if mode == "failed" else "observed"
                 )
+                assert result["runtime_identity"]["version"] == "1.3.0"
                 assert result["source_binding"]["subject_revision"] == head
                 assert result["source_binding"]["canonical_owner"] == (
                     "main" if disk else None

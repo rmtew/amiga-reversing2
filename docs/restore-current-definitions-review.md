@@ -2622,3 +2622,27 @@ Correct the frozen portable binding first, then replay the same real synthetic
 payload route for repeated, simultaneous and failed sessions, exact receipt
 reopen, process exit and caller-owned/legacy/symlink isolation. ROM remains
 owner-supplied; no private game-media run is involved.
+
+After the portable binding correction (`ed59345a`), all eight normal-route
+controls reach their intended scratch-retention failure in 49.58 s, including
+real repeated/concurrent sessions and a canonical capture-expectation failure.
+The observed runtime is the reviewed 1.3.0 pin with the existing legal local ROM
+and public synthetic payload only. No original game/media route is used.
+
+The native close failure is independently reproduced with real old/new native
+programs retained by active pool leases: clearing the module-global pointer
+constructor before releasing the final old lease raises the same TypeError
+(0.90 s). This is a deterministic teardown-condition reproduction, not a claimed
+repeat of the historical interpreter scheduling. Ownership now retains the
+configured destructor callable on the artifact, clears its existing pointer
+before calling that destructor, and does not allocate NULL through a module
+global during close. Repeat close is idempotent. Other wrappers' similar
+`c_void_p()` close patterns remain a separate unqualified audit lead.
+
+Current machine invocation uses `TemporaryDirectory` only for the fresh owned
+child. Compiler, ADF build, emulator, freshness and receipt preparation all run
+inside that lifetime; receipt publication follows **successful cleanup**. No
+legacy parent, verification payload, original/ROM or external state is swept.
+The normal route still has no raw-artifact export option; the receipt explicitly
+marks transient artifacts unretained, while inline observations stay durable.
+Caller-owned standalone CLI exports/checkpoints retain their existing lifetime.

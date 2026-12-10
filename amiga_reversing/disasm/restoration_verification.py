@@ -6,6 +6,7 @@ these operations. Receipts are disposable evidence, never target facts or decisi
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -428,64 +429,66 @@ def run_probe(
         (subject_revision + question + scenario).encode()
     )
     directory.mkdir(parents=True, exist_ok=True)
-    if frozen_source is not None:
-        directory=Path(tempfile.mkdtemp(prefix='machine-probe-',dir=directory))
-    compiled_path = directory / "scenario.json"
-    compiled = compile_scenario(target_id,scenario_path,compiled_path,
-        **({'accepted_source':frozen_source,'scenario_definition':definition} if frozen_source is not None
-           else {'symbol_directory':directory}))
-    from amiga_reversing.tools.copperline_releases import identify,file_sha256
-    if frozen_source is not None:
-        runtime_version,runtime_spec=identify(binary)
-        binary_sha=file_sha256(binary)
-        if binary_sha not in {runtime_spec.get('executable_sha256'),runtime_spec.get('asset_sha256')}:
-            raise ValueError('current machine probe requires a reviewed executable identity')
-    rom_sha=_hash(Path(rom).read_bytes())
-    payload = Path(saved["rebuilt_path"])
-    floppy = directory / "rebuilt.adf"
-    build_boot_adf(contract, payload, floppy)
-    error = None
-    try:
-        result = run_session(
-            HeadlessCopperlineSession(
-                rom_path=Path(rom),
-                binary_path=binary,
-                target_payload_path=payload,
-                floppy0=floppy,
-                state_directory=directory,
-                continue_seconds=handoff_seconds,
-                direct_payload_contract=contract.identifier,
-                scenario_path=compiled_path,
+    # Only this unique child is invocation-owned. Legacy buckets, verification
+    # payloads, original/ROM inputs and caller-selected CLI states are borrowed.
+    lifetime = (tempfile.TemporaryDirectory(prefix='machine-probe-', dir=directory)
+                if frozen_source is not None else contextlib.nullcontext(str(directory)))
+    with lifetime as owned_directory:
+        directory = Path(owned_directory)
+        compiled_path = directory / "scenario.json"
+        compiled = compile_scenario(target_id,scenario_path,compiled_path,
+            **({'accepted_source':frozen_source,'scenario_definition':definition} if frozen_source is not None
+               else {'symbol_directory':directory}))
+        from amiga_reversing.tools.copperline_releases import identify,file_sha256
+        if frozen_source is not None:
+            runtime_version,runtime_spec=identify(binary)
+            binary_sha=file_sha256(binary)
+            if binary_sha not in {runtime_spec.get('executable_sha256'),runtime_spec.get('asset_sha256')}:
+                raise ValueError('current machine probe requires a reviewed executable identity')
+        rom_sha=_hash(Path(rom).read_bytes())
+        payload = Path(saved["rebuilt_path"])
+        floppy = directory / "rebuilt.adf"
+        build_boot_adf(contract, payload, floppy)
+        error = None
+        try:
+            result = run_session(
+                HeadlessCopperlineSession(
+                    rom_path=Path(rom),
+                    binary_path=binary,
+                    target_payload_path=payload,
+                    floppy0=floppy,
+                    state_directory=directory,
+                    continue_seconds=handoff_seconds,
+                    direct_payload_contract=contract.identifier,
+                    scenario_path=compiled_path,
+                )
+            )
+        except CopperlineError as exc:
+            error = f"{type(exc).__name__}: {exc}"[:1000]
+            result = {
+                "status": "timeout" if isinstance(exc, CopperlineTimeout) else "failed"
+            }
+        observed = ((result.get("observation") or {}).get("scenario") or {}).get(
+            "phases", []
+        )
+        status = (
+            "observed"
+            if result.get("status") == "ok"
+            else (
+                "not_observed"
+                if result.get("status") == "timeout"
+                or any(p.get("status") == "timeout" for p in observed)
+                else "failed"
             )
         )
-    except CopperlineError as exc:
-        error = f"{type(exc).__name__}: {exc}"[:1000]
-        result = {
-            "status": "timeout" if isinstance(exc, CopperlineTimeout) else "failed"
-        }
-    observed = ((result.get("observation") or {}).get("scenario") or {}).get(
-        "phases", []
-    )
-    status = (
-        "observed"
-        if result.get("status") == "ok"
-        else (
-            "not_observed"
-            if result.get("status") == "timeout"
-            or any(p.get("status") == "timeout" for p in observed)
-            else "failed"
-        )
-    )
-    if frozen_source is not None:
-        LOADED_SOURCE.require_current()
-        frozen_source.fresh()
-        if _hash(contract_path.read_bytes())!=contract_sha:
-            raise ValueError('direct-payload contract changed during frozen probe')
-        if file_sha256(binary)!=binary_sha or _hash(Path(rom).read_bytes())!=rom_sha:
-            raise ValueError('runtime executable or ROM changed during frozen probe')
-    return _persist(
-        target_id,
-        {
+        if frozen_source is not None:
+            LOADED_SOURCE.require_current()
+            frozen_source.fresh()
+            if _hash(contract_path.read_bytes())!=contract_sha:
+                raise ValueError('direct-payload contract changed during frozen probe')
+            if file_sha256(binary)!=binary_sha or _hash(Path(rom).read_bytes())!=rom_sha:
+                raise ValueError('runtime executable or ROM changed during frozen probe')
+        receipt = {
             "kind": "probe",
             "target_id": target_id,
             "subject_revision": subject_revision,
@@ -514,5 +517,8 @@ def run_probe(
             "unknowns": [
                 "Not observed means only not observed under these conditions; it is not proof of unreachability."
             ],
-        },
-    )
+        }
+    if frozen_source is not None:
+        receipt['invocation_artifacts'] = {'retained':False,'exported':False,
+            'scope':'compiled scenario, generated ADF and invocation state; receipt captures remain'}
+    return _persist(target_id, receipt)

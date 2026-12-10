@@ -1,10 +1,9 @@
 """Real native ownership survives released module globals and held old leases."""
 
-import pytest
 from amiga_reversing.disasm import c_backend as cb
 from amiga_reversing.tools import definition_resources as resources
 from amiga_reversing.tools.source_definition_records import _create_source_artifact
-from tests.test_definition_components import current
+from tests.test_definition_components import current as current
 
 
 def test_native_old_and_new_lease_teardown_owns_destructor_inputs(current, monkeypatch):
@@ -17,7 +16,7 @@ def test_native_old_and_new_lease_teardown_owns_destructor_inputs(current, monke
     calls = []
 
     def counted(handle):
-        calls.append(handle.value)
+        calls.append(getattr(handle, "value", handle))
         return destroy(handle)
 
     monkeypatch.setattr(dll, "platform_file_facts_v2_listing_artifact_destroy", counted)
@@ -64,3 +63,47 @@ def test_native_old_and_new_lease_teardown_owns_destructor_inputs(current, monke
     assert len(calls) == 2 and len(set(calls)) == 2
     assert not old._handle.value and not new._handle.value
     assert pool.bytes == 0 and not pool.live
+
+
+def test_native_leases_release_at_real_interpreter_exit(tmp_path):
+    import subprocess
+    import sys
+    from tests.restore_workflow.fixture import ROOT
+
+    program = r"""
+import atexit,json,sys
+from pathlib import Path
+from amiga_reversing.disasm import c_backend as cb
+from amiga_reversing.tools import definition_resources as resources
+from amiga_reversing.tools.source_definition_records import _create_source_artifact
+from tests.test_definition_components import current
+original,_,base=current.__wrapped__(Path(sys.argv[1]))
+new=base.replace_comment(offset=0,text='Held new reader.',expected_revision=base.revision)
+pool=resources.ResourcePool();leases=[];artifacts=[]
+def build(subject):
+    a=_create_source_artifact(subject,original);artifacts.append(a)
+    return a,1,lambda value:value.close()
+for key,subject in [('old',base),('new',new)]:
+    lease=pool.lease(key,lambda subject=subject:build(subject));leases.append(lease);lease.__enter__()
+assert 'Held new reader.' not in artifacts[0].inline_source_text_with_profile()[0]
+assert 'Held new reader.' in artifacts[1].inline_source_text_with_profile()[0]
+pool.clear()
+assert all(a._handle.value for a in artifacts)
+def finish():
+    cb.c_void_p=None
+    for lease in reversed(leases):lease.__exit__(None,None,None)
+    assert not pool.live and pool.bytes==0
+    assert all(not a._handle.value for a in artifacts)
+    print(json.dumps({'old_new_exact':True,'native_owners_released':2}))
+atexit.register(finish)
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", program, str(tmp_path)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
+    assert not result.stderr, result.stderr
+    assert '"native_owners_released": 2' in result.stdout

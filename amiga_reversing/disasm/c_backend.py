@@ -2231,6 +2231,7 @@ class CListingArtifact:
     def __init__(self, dll: CDLL, handle: c_void_p, *, runtime_observation_views: tuple[dict[str, object], ...] = (), runtime_data_ranges: tuple[dict[str, object], ...] = (), source_output_policy: SourceOutputPolicyMetadata | None = None) -> None:
         self._dll = dll
         self._handle = handle
+        self._destroy = dll.platform_file_facts_v2_listing_artifact_destroy if handle.value else None
         self._runtime_observation_views = runtime_observation_views
         self._runtime_data_ranges = runtime_data_ranges
         self.source_output_policy = source_output_policy or SourceOutputPolicyMetadata()
@@ -2881,9 +2882,14 @@ class CListingArtifact:
         return payload, profile
 
     def close(self) -> None:
-        if self._handle.value:
-            self._dll.platform_file_facts_v2_listing_artifact_destroy(self._handle)
-            self._handle = c_void_p()
+        handle = getattr(self, '_handle', None)
+        if handle is not None and handle.value:
+            address = handle.value
+            # Withdraw ownership before destruction, including reentrant close.
+            # The instance owns the configured callable and ctypes pointer;
+            # shutdown must not allocate NULL through cleared module globals.
+            handle.value = None
+            self._destroy(address)
 
     def _text_from_artifact_call(self, function: Callable[..., int], *args: object) -> str:
         if not self._handle.value:
