@@ -1,0 +1,22 @@
+{
+  "schema": "restore-shared-comment-red-v1",
+  "baseline": "7820103b8bb8693992e755af6380473914c154b8",
+  "command": "PYTHONPATH=. python -m pytest -q -s tests/test_restore_shared_comment_writer.py",
+  "failed": 11,
+  "passed": 0,
+  "seconds": 22.48,
+  "test_sha256": "68b8dd5a568e4bc6795da9f2f684e48352c4d4cabd86adcf638a8e543767962c",
+  "log_sha256": "631cacaa3e17d53876ad198f740f54a29ca79cd89d1d7700caab066769ac54d8",
+  "failures": [
+    "Normal add/replace/remove bypass ScopedComponentUpdate.commit.",
+    "Independent and conflicting comments do not reach the common prepared-write boundary.",
+    "Comment replacements lack scoped consumed/written object authentication counts; old implementation authenticates unrelated owner definitions."
+  ],
+  "reused_controls": {
+    "mutation_interruption_reopen": "tests/test_restore_mutable_boundary.py::test_mutable_failed_publication_keeps_prior_head_and_reopens",
+    "published_read_progress_competing_write": "tests/test_restore_mutable_boundary.py::test_published_read_progresses_during_mutable_writer_authentication",
+    "same_size_mmap_and_write": "tests/test_authenticated_media.py::test_ordinary_writer_rejects_changed_original_with_retained_proof",
+    "direct_durable_faults": "tests/test_definition_components.py"
+  },
+  "no_production_diff": true
+}

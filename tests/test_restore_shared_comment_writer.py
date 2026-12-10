@@ -1,0 +1,104 @@
+"""Normal comment writes must use the shared atomic owner publisher."""
+import concurrent.futures
+import json
+import threading
+import time
+from unittest.mock import patch
+
+import pytest
+
+from tests.restore_workflow.cases import OperationRefusal
+from amiga_reversing.tools import definition_components as cc
+from tests.restore_workflow.fixture import real_server,fresh_server
+from tests.restore_workflow.persistent_session import fixture_case
+from tests.restore_workflow.run import Session
+from tests.restore_workflow.scope import measured,set_phase
+
+
+def request(c,route,offset,text):
+    row=c.call('inspect',source_offset=offset,**route)
+    return {'expected_revision':row['revision'],'command_id':'comment.edit',
+        'context':row['commands']['context'],'parameters':{'text':text},
+        'evidence':{'reason':'Exact public annotation owner.','evidence_refs':[row['locator']['row_key']]},**route}
+
+
+def edit(c,route,offset,text):return c.call('interpret',**request(c,route,offset,text))
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_normal_comment_lifecycle_selective_inverse_and_reopen_share_writer(tmp_path,disk):
+    with fixture_case(tmp_path,disk) as (f,route),real_server() as origin:
+        c=Session(origin,f);base=c.call('state',migrate_current_definitions=True,**route)['revision']
+        original=c.call('export')['package'];calls=[];real=cc.ScopedComponentUpdate.commit
+        def commit(prepared):calls.append(prepared);return real(prepared)
+        with patch.object(cc.ScopedComponentUpdate,'commit',commit):
+            first=edit(c,route,6,'First durable comment.')
+            changed=edit(c,route,6,'Replacement durable comment.')
+            removed=edit(c,route,6,None)
+        assert removed['revision']==base and c.call('export')['package']==original
+        assert len(calls)==3,'normal add/replace/remove bypass the shared atomic publisher'
+        a=edit(c,route,6,'Selective first.');b=edit(c,route,12,'Independent second.')
+        c.call('rollback',expected_revision=b['revision'],action_id=a['action']['action_id'],**route)
+        assert 'Selective first.' not in str(c.call('inspect',source_offset=6,**route))
+        assert 'Independent second.' in str(c.call('inspect',source_offset=12,**route))
+        if disk:
+            assert 'Independent second.' not in str(c.call('inspect',source_offset=0,member_id='overlay',media_paths=route['media_paths']))
+        with fresh_server() as (fresh,_):
+            reopened=Session(fresh,f)
+            assert 'Independent second.' in str(reopened.call('inspect',source_offset=12,**route))
+            head=reopened.call('state',**route)['revision']
+            final=reopened.call('rollback',expected_revision=head,action_id=b['action']['action_id'],**route)
+            assert final['revision']==base and reopened.call('export')['package']==original
+        with pytest.raises(OperationRefusal):c.call('interpret',**{**request(c,route,6,'stale'),'expected_revision':first['revision']})
+
+
+@pytest.mark.parametrize('disk',[False,True])
+@pytest.mark.parametrize('overlap',[False,True])
+def test_prepared_comment_composes_or_explicitly_conflicts_without_loss(tmp_path,disk,overlap):
+    with fixture_case(tmp_path,disk) as (f,route),real_server() as origin:
+        c=Session(origin,f);c.call('state',migrate_current_definitions=True,**route)
+        body=request(c,route,6,'Held first.')
+        entered,release=threading.Event(),threading.Event();real=cc.ScopedComponentUpdate.commit
+        def held(prepared):
+            if threading.current_thread().name not in names:
+                names.add(threading.current_thread().name)
+                if len(names)==1:
+                    entered.set();assert release.wait(10),'comment gate watchdog'
+            return real(prepared)
+        names=set()
+        with patch.object(cc.ScopedComponentUpdate,'commit',held),concurrent.futures.ThreadPoolExecutor() as pool:
+            pending=pool.submit(c.call,'interpret',**body)
+            try:
+                assert entered.wait(2),'comment never entered shared prepared commit'
+                other=edit(c,route,6 if overlap else 12,'Foreground survives.')
+                assert not release.is_set()
+            finally:release.set()
+            if overlap:
+                with pytest.raises(OperationRefusal,match='conflict|stale'):pending.result(timeout=15)
+            else:
+                saved=pending.result(timeout=15)
+                assert saved['commit_profile']['reconciled_components']==1
+        with fresh_server() as (fresh,_):
+            r=Session(fresh,f)
+            assert 'Foreground survives.' in str(r.call('inspect',source_offset=6 if overlap else 12,**route))
+            assert ('Held first.' in str(r.call('inspect',source_offset=6,**route))) is (not overlap)
+
+
+@pytest.mark.parametrize('disk,owners,code',[(False,0,0),(False,0,64),(True,0,0),(True,8,0),(True,32,0)])
+def test_normal_comment_authenticates_touched_objects_not_all_source(tmp_path,disk,owners,code):
+    with fixture_case(tmp_path,disk,extra_owners=owners,extra_code=code) as (f,route),real_server() as origin:
+        c=Session(origin,f);c.call('state',migrate_current_definitions=True,**route)
+        edit(c,route,6,'Existing annotation.')
+        body=request(c,route,6,'Scoped replacement.')
+        with measured() as work:
+            set_phase('replace');began=time.perf_counter();saved=c.call('interpret',**body);seconds=time.perf_counter()-began
+        row=work['replace:interpret'];profile=saved['commit_profile']
+        print(json.dumps({'disk':disk,'owners':owners,'code':code,'seconds':seconds,'profile':profile,
+            'work':{k:v for k,v in row.items() if k not in ('object_hashes',)}},sort_keys=True))
+        assert profile.get('authenticated_consumed_objects') is not None,'shared scoped-object authentication unavailable'
+        assert profile['authenticated_consumed_objects']<=4
+        assert profile['authenticated_written_objects']<=2
+        assert row.get('canonical_owner_opens',0)<=1
+        assert row['native_tool_auth_read_bytes']>0,'save skipped mutable native authentication'
+        if disk:assert row.get('image_read_bytes',0)>0
+        assert not profile.get('whole_document_materialized',False)
