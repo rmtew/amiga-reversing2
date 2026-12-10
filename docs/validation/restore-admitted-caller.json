@@ -1,0 +1,186 @@
+{
+  "schema": "restore-admitted-caller-v1",
+  "baseline": "03b67d51992daa3a5989223a37a5daa82e5b135c",
+  "engine_sha256": "fa8514b6ab3aa2fde81291ba4d7b2b53ce3d8b6c6c6bbf2e186d9b055ad22bdc",
+  "command": "PYTHONPATH=. python -m pytest -q tests/test_restore_caller_session.py::test_admitted_caller_storage_fixed_touch",
+  "red": {
+    "failed": 2,
+    "passed": 0,
+    "seconds": 10.57,
+    "samples": [
+      {
+        "unrelated": 0,
+        "save_seconds": 0.8440205980150495,
+        "foreground_overlap_seconds": 0.28936734699527733,
+        "diff_seconds": 0.15178581900545396,
+        "affected_routines": [],
+        "unassigned": [
+          {
+            "reason": "no unique admitted routine boundary",
+            "section_index": 0,
+            "source_offset": 18
+          }
+        ],
+        "native_scope": "whole_accepted_cfg_reconciliation",
+        "accepted_instructions": 13,
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 40,
+          "accepted_cfg_input_instructions": 13,
+          "baseline_materialization_seconds": 0.06278285197913647,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 82,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.003673,
+            "platform_analysis_typed_graph_seconds": 0.000134,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 58,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 17,
+          "whole_owner_document_materialized": true
+        },
+        "native_stage_seconds": {
+          "decode_seconds": 0.000856,
+          "platform_analysis_app_slot_seconds": 0.000178,
+          "platform_analysis_base_slot_seconds": 0.000444,
+          "platform_analysis_call_comment_seconds": 1e-06,
+          "platform_analysis_call_summary_seconds": 0.001452,
+          "platform_analysis_hardware_data_seconds": 1e-06,
+          "platform_analysis_pass_seconds": 0.006533,
+          "platform_analysis_typed_callback_seconds": 0.000466,
+          "platform_analysis_typed_flow_seconds": 0.003673,
+          "platform_analysis_typed_graph_seconds": 0.000134,
+          "platform_analysis_typed_ref_seconds": 0.004446,
+          "platform_analysis_typed_summary_seconds": 0.000171,
+          "render_ir_footer_seconds": 7e-06,
+          "render_ir_header_seconds": 0.002216,
+          "render_ir_lookup_seconds": 2.7e-05,
+          "render_ir_seconds": 0.003104,
+          "render_ir_walk_seconds": 0.000877,
+          "source_analysis_build_seconds": 0.000539,
+          "source_analysis_finalize_seconds": 0.000146,
+          "source_analysis_typed_target_seconds": 1e-06
+        },
+        "failure": "AssertionError: scoped diff affected_routines differs from the full-render oracle (missing or unrelated change)",
+        "propagation_work": {
+          "definition_object_hash_bytes": 246277,
+          "definition_object_hash_bytes_under_lock": 184225,
+          "document_calls": 1,
+          "document_definition_rows": 82,
+          "index_file_syncs": 52,
+          "index_fsync_seconds": 0,
+          "index_metadata_hash_bytes": 503128,
+          "index_metadata_hash_bytes_under_lock": 174392,
+          "index_objects_created": 52,
+          "index_put_attempts": 54,
+          "index_serialized_bytes": 34417,
+          "index_written_bytes": 34389,
+          "object_hash_bytes": 749405,
+          "object_hash_bytes_under_lock": 358617,
+          "object_hashes": 0,
+          "owner_manifest_serialized_bytes": 11096,
+          "owner_manifest_serialized_bytes_under_lock": 4200,
+          "owner_metadata_serialized_bytes": 793
+        },
+        "diff_work": {
+          "definition_object_hash_bytes": 462,
+          "index_metadata_hash_bytes": 145272,
+          "object_hash_bytes": 145734,
+          "object_hashes": 0,
+          "owner_manifest_serialized_bytes": 2022
+        }
+      },
+      {
+        "unrelated": 32,
+        "save_seconds": 1.4785513399983756,
+        "foreground_overlap_seconds": 0.2912712729885243,
+        "diff_seconds": 0.1577127360214945,
+        "affected_routines": [],
+        "unassigned": [
+          {
+            "reason": "no unique admitted routine boundary",
+            "section_index": 0,
+            "source_offset": 18
+          }
+        ],
+        "native_scope": "whole_accepted_cfg_reconciliation",
+        "accepted_instructions": 141,
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 360,
+          "accepted_cfg_input_instructions": 141,
+          "baseline_materialization_seconds": 0.3002582870249171,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 882,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.010058,
+            "platform_analysis_typed_graph_seconds": 0.00213,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 442,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 177,
+          "whole_owner_document_materialized": true
+        },
+        "native_stage_seconds": {
+          "decode_seconds": 3e-06,
+          "platform_analysis_app_slot_seconds": 0.000386,
+          "platform_analysis_base_slot_seconds": 0.000386,
+          "platform_analysis_call_summary_seconds": 0.000681,
+          "platform_analysis_generic_data_seconds": 1e-06,
+          "platform_analysis_pass_seconds": 0.016002,
+          "platform_analysis_runtime_data_seconds": 1e-06,
+          "platform_analysis_typed_callback_seconds": 0.00215,
+          "platform_analysis_typed_flow_seconds": 0.010058,
+          "platform_analysis_typed_graph_seconds": 0.00213,
+          "platform_analysis_typed_ref_seconds": 0.014532,
+          "platform_analysis_typed_summary_seconds": 0.000191,
+          "render_ir_footer_seconds": 0.000447,
+          "render_ir_header_seconds": 0.016999,
+          "render_ir_lookup_seconds": 6.2e-05,
+          "render_ir_seconds": 0.030256,
+          "render_ir_walk_seconds": 0.012802,
+          "source_analysis_build_seconds": 0.001068,
+          "source_analysis_finalize_seconds": 0.001104,
+          "source_analysis_typed_target_seconds": 1e-06
+        },
+        "failure": "AssertionError: scoped diff affected_routines differs from the full-render oracle (missing or unrelated change)",
+        "propagation_work": {
+          "definition_object_hash_bytes": 1366155,
+          "definition_object_hash_bytes_under_lock": 930810,
+          "document_calls": 1,
+          "document_definition_rows": 882,
+          "index_file_syncs": 52,
+          "index_fsync_seconds": 0,
+          "index_metadata_hash_bytes": 1159842,
+          "index_metadata_hash_bytes_under_lock": 496539,
+          "index_objects_created": 52,
+          "index_put_attempts": 54,
+          "index_serialized_bytes": 34417,
+          "index_written_bytes": 34389,
+          "object_hash_bytes": 2525997,
+          "object_hash_bytes_under_lock": 1427349,
+          "object_hashes": 0,
+          "owner_manifest_serialized_bytes": 11112,
+          "owner_manifest_serialized_bytes_under_lock": 4206,
+          "owner_metadata_serialized_bytes": 793,
+          "source_evicted_render_plan_owned_bytes": 1536664
+        },
+        "diff_work": {
+          "definition_object_hash_bytes": 462,
+          "index_metadata_hash_bytes": 150932,
+          "object_hash_bytes": 151394,
+          "object_hashes": 0,
+          "owner_manifest_serialized_bytes": 2025
+        }
+      }
+    ]
+  },
+  "fixture_precheck": "Tuple collections normalized once, then TargetMetadata.from_dict checks fixture before native admission. Initial authoring failures (0.43,1.91,0.67 seconds) reached no intended assertion and receive no red implementation credit.",
+  "scope": "Public raw fixture; explicit caller A2 input, callee input and return-effect contract, named slot without invented pointee, independent conditional reader. Current save remains whole accepted-CFG, diff emits no full source. No private inputs/defaults/authority changes."
+}

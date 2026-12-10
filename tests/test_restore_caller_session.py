@@ -5,6 +5,7 @@ Full clean analysis/render is an untimed oracle after the live save and diff.
 """
 import contextlib
 import copy
+import json
 import shutil
 import tempfile
 import time
@@ -39,6 +40,98 @@ def identity_summary():
              'effect':'preserved' if kind=='A' and i in (2,7) else 'clobbered'}
             for kind in ('D','A') for i in range(8)]},
             'memory':{'state':'unknown'},'escapes':{'state':'unknown'}}}
+
+
+def caller_subsystem(unrelated):
+    """Same caller/slot coordinates, entry-owned A2 and independent branch readers."""
+    text=SOURCE.with_name('absolute-slot.s').read_text().replace('$102A.w,a2','$102A.w,a3')
+    metadata=json.loads(dc.canonical(nominal_pair_metadata(entry=0)))
+    metadata['entry_register_seeds'][0]['register']='A2'
+    helper=copy.deepcopy(metadata['entry_register_seeds'][0]);helper.update(entry_offset=24,register='A0')
+    metadata['entry_register_seeds'].append(helper)
+    clobber=identity_summary();clobber.update(function_summary_id='callee_effect',results=[],note='Explicit clobber baseline.')
+    for effect in clobber['effects']['registers']['locations']:
+        if effect['location']['register']=='A2':effect['effect']='clobbered'
+    metadata['function_summaries']=[clobber]
+    metadata['absolute_storage_slots']=[{'address':0x102A,'size':4,'symbol':'active_record','storage_kind':'pointer',
+        'seed_origin':'manual_analysis','review_status':'seeded','citation':'Exact absolute load cell; contents are not a pointer identity.'}]
+    roots=[]
+    for n in range(unrelated+1):
+        text+=f'branch_{n}:\n move.w storage_{n}(pc),d0\n beq.s exit_{n}\n moveq #0,d0\nexit_{n}:\n rts\n'
+        roots.append({'hunk':0,'addr':46+10*n,'name':f'branch_{n}',
+                      'seed_origin':'manual_analysis','review_status':'seeded','citation':'Public independent branch reader.'})
+    metadata['seeded_code_entrypoints']=roots
+    metadata['seeded_entities']=[{'hunk':0,'addr':46+10*(unrelated+1)+2*n,
+        'end':48+10*(unrelated+1)+2*n,'name':f'storage_{n}','subtype':'data','data_unit':'word',
+        'seed_origin':'manual_analysis','review_status':'seeded','citation':'Independent ordinary WORD reader.'} for n in range(unrelated+1)]
+    for n in range(unrelated+1):text+=f'storage_{n}: dc.w {n}\n'
+    from amiga_reversing.disasm.target_metadata import TargetMetadata
+    TargetMetadata.from_dict(metadata)  # Cheap fixture contract before native admission.
+    return text,metadata
+
+
+@pytest.mark.parametrize('unrelated',[0,32])
+def test_admitted_caller_storage_fixed_touch(unrelated,tmp_path,record_property):
+    text,metadata=caller_subsystem(unrelated);path=tmp_path/'caller.s';path.write_text(text)
+    with project_fixture(source_path=path,metadata_fields=metadata) as fixture,real_server() as origin:
+        client=MemberSession(origin,fixture)
+        client.call('state',migrate_current_definitions=True)
+        preimage=_document(fixture,False);base=client.ready()['revision']
+        before=source(client)
+        assert 'active_record.w,a3' in before.lower() and 'Pair_second(a2)' not in before
+        assert 'Pair_second(a0)' in before
+        row=client.call('inspect',source_offset=18)
+        entered,release=Event(),Event();calls=[];real=dc.reconcile_artifact
+        def gate(*args,**kwargs):
+            calls.append(1);entered.set();assert release.wait(30)
+            return real(*args,**kwargs)
+        with measured() as propagation,watch_ordinary_work() as ordinary,patch.object(dc,'reconcile_artifact',gate):
+            set_phase('subsystem_save');started=time.perf_counter()
+            proof={'reason':'The explicit callee identity preserves the entry-owned nominal A2, without inventing slot contents.',
+                   'evidence_refs':[row['locator']['row_key']]}
+            pending=client.call('interpret_batch',expected_revision=base,entries=[
+                {'command_id':'target.function_summary.add','context':row.get('target_context',{'kind':'target'}),'parameters':identity_summary(),'evidence':proof},
+                {'command_id':'comment.edit','context':row['commands']['context'],
+                 'parameters':{'text':'Direct callee result preserves this entry-owned role.'},'evidence':proof}])
+            assert entered.wait(30)
+            try:
+                foreground_start=time.perf_counter()
+                branch=client.call('inspect',source_offset=50)
+                assert 'beq' in branch['instructions']['items'][0]['text']
+                foreground=client.call('interpret',expected_revision=branch['revision'],command_id='comment.edit',
+                    context=branch['commands']['context'],parameters={'text':'Independent conditional reader.'},
+                    evidence={'reason':'Ordinary branch consumer outside caller and callee.', 'evidence_refs':[branch['locator']['row_key']]})
+                assert not foreground.get('pending') and not release.is_set()
+            finally:released=time.perf_counter();release.set()
+            changed=client.complete(pending)
+            save_seconds=time.perf_counter()-started
+        assert len(calls)==1 and not any(ordinary.values())
+        assert changed['job']['discarded_work']==changed['job']['retried_work']==0
+        def forbidden(*args,**kwargs):raise AssertionError('diff called whole reconstruction')
+        with measured() as diff_work,patch.object(cc.CurrentDefinitions,'document',forbidden),patch.object(cc.CurrentDefinitions,'_source_snapshot',forbidden):
+            set_phase('subsystem_diff');start=time.perf_counter()
+            diff=client.call('query',kind='source_diff',base_revision=foreground['revision'],revision=changed['revision'])
+            diff_seconds=time.perf_counter()-start
+        record_property('subsystem',{'unrelated':unrelated,'save_seconds':save_seconds,
+            'foreground_overlap_seconds':released-foreground_start,'diff_seconds':diff_seconds,
+            'propagation_work':propagation,'diff_work':diff_work,'reconciliation':changed['job']['reconciliation'],
+            'affected_routines':diff['affected_routines'],'unassigned':diff['unassigned']})
+        saved=_document(fixture,False)
+        clean,artifact,_=dc.migrate(fixture['original'],saved['policy'],member=saved['member'],
+            source_revision='subsystem-clean-oracle',load_address=0x1000,entry_address=0x1000,capture_source_definitions=True)
+        with contextlib.closing(artifact):expected,_=artifact.inline_source_text_with_profile()
+        for key in ('source_globals','source_selections','source_presentation'):assert clean[key]==saved[key]
+        delta=oracle(preimage,clean);delta['affected_routines']=[0]
+        assert_diff(diff,delta,foreground['revision'],changed['revision'])
+        assert not diff['unassigned']
+        assert [r['source_offset'] for r in diff['operands']]==[18]
+        assert source(client).replace('\r\n','\n').endswith(expected.replace('\r\n','\n'))
+        with fresh_server() as (fresh,_):
+            reopened=MemberSession(fresh,fixture)
+            assert 'Pair_second(a2)' in str(reopened.call('inspect',source_offset=18))
+            assert 'Independent conditional reader.' in str(reopened.call('inspect',source_offset=50))
+            undo(reopened,changed['actions'][0]);assert reopened.ready()['revision']==foreground['revision']
+            undo(reopened,foreground['action']);assert reopened.ready()['revision']==base and source(reopened)==before
 
 
 @contextlib.contextmanager
