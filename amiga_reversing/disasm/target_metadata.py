@@ -11,7 +11,7 @@ from typing import TypeGuard, cast
 from .amiga_metadata import ResidentAutoinitMetadata
 from .binary_source import BinarySourceKind
 from .pointer_domains import validate_pointer_domain, validate_runtime_address_symbol
-from .memory_regions import validate_region
+from .memory_regions import validate_region, validate_layout, validate_bootstrap
 
 TARGET_METADATA_FILE_NAME = "target_metadata.json"
 TARGET_SEEDED_METADATA_FILE_NAME = "target_seeded_metadata.json"
@@ -2114,6 +2114,9 @@ class TargetMetadata:
     runtime_observation_views: tuple[dict[str, object], ...] = ()
     runtime_data_ranges: tuple[dict[str, object], ...] = ()
     memory_regions: tuple[dict[str, object], ...] = ()
+    memory_layouts: tuple[dict[str, object], ...] = ()
+    bootstrap_contracts: tuple[dict[str, object], ...] = ()
+    selected_memory_layout_id: str = ''
     suppressed_seeded_items: tuple[SuppressedSeededItemMetadata, ...] = ()
     source_output_policy: SourceOutputPolicyMetadata = SourceOutputPolicyMetadata()
 
@@ -2142,6 +2145,18 @@ class TargetMetadata:
         execution_views = payload.get("execution_views", [])
         suppressed_seeded_items = payload.get("suppressed_seeded_items", [])
         assert isinstance(target_type, str)
+        geometry = {}
+        for key, validate, identity in (
+            ('memory_layouts', validate_layout, 'layout_id'),
+            ('bootstrap_contracts', validate_bootstrap, 'contract_id'),
+        ):
+            rows = tuple(validate(dict(_json_object(row))) for row in _json_list(payload.get(key, [])))
+            if len(rows)>8 or len({row[identity] for row in rows})!=len(rows):
+                raise ValueError(key+' requires at most eight unique definitions')
+            geometry[key]=rows
+        selected = payload.get('selected_memory_layout_id','')
+        if not isinstance(selected,str) or selected and selected not in {row['layout_id'] for row in geometry['memory_layouts']}:
+            raise ValueError('selected memory layout must name an authored layout')
         seeds = _json_list(entry_register_seeds)
         parsed_abstract_regions = tuple(
             AbstractRegionMetadata.from_dict(_json_object(region))
@@ -2157,6 +2172,8 @@ class TargetMetadata:
                 )
         return cls(
             target_type=target_type,
+            **geometry,
+            selected_memory_layout_id=selected,
             source_output_policy=SourceOutputPolicyMetadata.from_dict(
                 _json_object(payload.get("source_output_policy", {}))),
             entry_register_seeds=tuple(
@@ -2433,7 +2450,8 @@ def target_metadata_json_payload(metadata: TargetMetadata, *, selected_fields=No
         # unrelated definitions merely to serialize one changed component.
         payload = {name: asdict(_MetadataFieldValue(getattr(metadata, name)))['value']
                    for name in sorted(set(selected_fields))}
-    for optional in ("runtime_observation_views", "runtime_data_ranges", "memory_regions"):
+    for optional in ("runtime_observation_views", "runtime_data_ranges", "memory_regions",
+                     "memory_layouts", "bootstrap_contracts", "selected_memory_layout_id"):
         if not payload.get(optional):
             payload.pop(optional, None)
     for view in payload.get("execution_views", ()):
@@ -3054,6 +3072,9 @@ def merge_target_metadata(manual: TargetMetadata, seeded: TargetMetadata) -> Tar
         runtime_observation_views=manual.runtime_observation_views or seeded.runtime_observation_views,
         runtime_data_ranges=manual.runtime_data_ranges or seeded.runtime_data_ranges,
         memory_regions=manual.memory_regions or seeded.memory_regions,
+        memory_layouts=manual.memory_layouts or seeded.memory_layouts,
+        bootstrap_contracts=manual.bootstrap_contracts or seeded.bootstrap_contracts,
+        selected_memory_layout_id=manual.selected_memory_layout_id or seeded.selected_memory_layout_id,
         suppressed_seeded_items=manual.suppressed_seeded_items,
     )
 

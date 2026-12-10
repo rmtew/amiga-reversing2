@@ -1003,6 +1003,23 @@ def _review_identity(current):
     return {'owner_identity':_verification_identity(current),'source_bounds':[0,len(current.raw)]}
 
 
+def _allocation_plan(current, body):
+    """Declared geometry over exact accepted source, never an allocator witness."""
+    from amiga_reversing.tools.source_definition_records import source_resource
+    if set(body)-{'operation','expected_revision','region_id','layout_id','actual_base'}:
+        raise ValueError('unsupported allocation plan options')
+    _require(current,body.get('expected_revision'))
+    with source_resource(current,current.original) as artifact:
+        artifact._fresh_export_inputs()
+        proposal=artifact.runtime_allocation_plan(body.get('region_id'),body.get('layout_id'),body.get('actual_base'))
+        artifact._fresh_export_inputs()
+    with current.store._lock(exclusive=False):
+        if current.store._head_unlocked()!=current.revision:
+            raise ValueError('stale_revision: source moved during allocation planning')
+    return {**_revision(current),'plan':proposal,'source_definitions_changed':False,
+            'runtime_observation':False,'semantic_analysis_runs':0}
+
+
 def _review(current,target_id,body,*,batch=False):
     """One proof, every selection validated, one receipt under the writer protocol."""
     from . import restoration_current_reviews as reviews
@@ -1050,6 +1067,8 @@ def execute(directory, target_id, body, *, project_root):
     if operation=='plan_local_scopes':
         from .restoration_current_scopes import raw
         return raw(current,target_id,body)
+    if operation=='allocation_plan':
+        return _allocation_plan(current,body)
     if operation == 'interpret':
         return _interpret(current, target_id, body)
     if operation == 'interpret_batch':

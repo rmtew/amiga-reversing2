@@ -1,14 +1,13 @@
 """Declared runtime geometry through normal current Restore, not guest allocation."""
-import hashlib
 import shutil
 import tempfile
 from pathlib import Path
 
 from amiga_reversing.disasm.binary_source import write_source_descriptor
-from tests.restore_workflow.cases import check,OperationRefusal
-from tests.restore_workflow.fixture import ROOT,project_fixture,fresh_server
-from tests.test_runtime_allocation_plan import definition
+from tests.restore_workflow.cases import OperationRefusal, check
+from tests.restore_workflow.fixture import ROOT, fresh_server, project_fixture
 from tests.test_bootstrap_layouts import build
+from tests.test_runtime_allocation_plan import definition
 
 
 def _exercise(parent,fixture,metadata,data,*,disk,temporary,unresolved=False):
@@ -25,8 +24,8 @@ def _exercise(parent,fixture,metadata,data,*,disk,temporary,unresolved=False):
     reference=build(temporary,metadata,data)
     try:
         clean=reference.runtime_allocation_plan('body','diagnostic')
-        check(result['plan']==clean,'current planner differs from untimed clean analysis')
-        check(result['revision']==head and result['source_definitions_changed'] is False,'plan lost immutable subject or mutated facts')
+        check(result['plan']==clean,'current planner differs from untimed clean analysis: '+repr((result['plan'],clean)))
+        check(result['revision']==head and result['source_definitions_changed'] is False and result['runtime_observation'] is False,'plan lost immutable subject or invented runtime evidence')
         if unresolved:
             check(result['plan']['status']=='refused' and result['plan']['reason']=='unresolved_runtime_pointer_site','unknown pointer obligation was fabricated or lost')
         else:
@@ -40,6 +39,10 @@ def _exercise(parent,fixture,metadata,data,*,disk,temporary,unresolved=False):
             refused=plan(actual_base=0x59e8)['plan']
             check(refused['status']=='refused' and refused['reason']=='unrelated_region_overlap','overlap was admitted')
     finally:reference.close()
+    for invalid in ({'actual_base':True},{'actual_base':0x1000000},{'hidden_override':True}):
+        try:plan(**invalid)
+        except OperationRefusal:pass
+        else:raise AssertionError('invalid or hidden plan options admitted')
     try:c.call('allocation_plan',expected_revision='f'*64,**bindings,region_id='body',layout_id='diagnostic')
     except OperationRefusal as error:check('stale' in str(error),'wrong stale failure')
     else:raise AssertionError('stale plan was accepted')
@@ -73,7 +76,11 @@ def allocation_plans(parent):
             # The native-only fixture accepts shorthand; the normal metadata
             # boundary requires complete authored provenance before admission.
             import json
-            from amiga_reversing.disasm.target_metadata import TargetMetadata,target_metadata_json_payload
+
+            from amiga_reversing.disasm.target_metadata import (
+                TargetMetadata,
+                target_metadata_json_payload,
+            )
             base=target_metadata_json_payload(TargetMetadata(target_type='raw_binary',entry_register_seeds=()))
             TargetMetadata.from_dict(json.loads(json.dumps({**base,**metadata})))
 

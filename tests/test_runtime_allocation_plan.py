@@ -141,10 +141,10 @@ def test_normal_metadata_roundtrip_keeps_authored_allocation_contracts():
     base = TargetMetadata(target_type='raw_binary',entry_register_seeds=())
     payload = json.loads(json.dumps({**target_metadata_json_payload(base),**fields}))
     parsed = TargetMetadata.from_dict(payload)
-    saved = target_metadata_json_payload(parsed)
+    saved = json.loads(json.dumps(target_metadata_json_payload(parsed)))
     for key,value in fields.items():
         assert saved.get(key) == value
-        assert target_metadata_json_payload(merge_target_metadata(base,parsed)).get(key) == value
+        assert json.loads(json.dumps(target_metadata_json_payload(merge_target_metadata(base,parsed)))).get(key) == value
     for key in ('memory_layouts','bootstrap_contracts'):
         wrong = dict(payload);wrong[key] = payload[key]*2
         with pytest.raises(ValueError,match='unique'):

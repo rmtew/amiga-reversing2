@@ -1595,3 +1595,39 @@ plans with clean analysis: **45/45 focused tests, 5.57 s**. The new capture chan
 the native identity; old admitted checkpoints still require their original engine
 or explicit reviewed re-admission, never silent relabelling. The original
 allocation route remains unqualified until its normal-entry witness passes.
+
+##### Normal retained allocation planning
+
+Contract v21 adds one shared normal-entry family (raw, canonical disk owner,
+unknown-pointer control); the other 46 scenarios and all old receipts remain.
+The genuine route baseline refuses `allocation_plan`. Before reaching it, fixture
+repair exposed two real transport gaps, now fixed: portable nominal-pointer
+capture above, and `TargetMetadata` silently discarding authored layouts/bootstrap
+contracts. The normal codec now retains those values using existing validators,
+bounded unique identities and the existing manual/seeded precedence. Empty
+fields remain absent, preserving ordinary metadata wire identity. A corrected
+wire-level roundtrip test (normalizing Python tuples to JSON arrays) reproduces
+the missing layout before the fix and passes after it.
+
+`allocation_plan` now consumes the existing native planner through the same
+revision-leased source emitter. It authenticates source, definitions and tools,
+requires the exact revision, refuses a moved subject and rejects partial linked
+views. It neither saves facts nor claims runtime allocation/initialization or
+all-path alias closure. This explicit optional analysis can render the accepted
+owner; it is not a bounded foreground edit or a full diagnostics query. No legacy
+artifact constructor or solver is reintroduced. Raw/disk proposals match clean
+native analysis, valid/overlapping claimed bases stay distinct, unresolved sites
+refuse, overlays retain independent policy, malformed/hidden options and stale
+revisions refuse, fresh process output is exact and source/HEAD are unchanged.
+**One family passes, 7.82 s / 41 normal requests**; all other cases remain
+unexercised/red in that focused receipt. **47 focused Python controls / 9.33 s**
+and **908 native tests / zero failures** pass with the changed native engine.
+See [the compact receipt](validation/restore-allocation-plan-normal-route.json).
+
+Remaining retained operations: `behaviour`, `history`, `probe`, `regenerate`.
+History still requires a reviewed legacy-audit versus current/Git contract;
+regenerate's file-backed consumers remain unqualified, not aliased to export.
+Mutable-source authentication and earlier rename/local-scope/scoped-diff misses
+remain open. Distinct-engine hot swapping remains refused/not qualified; held
+old/new source revisions and detached builds were proved to share one identical
+owned execution image, not two versions pretending to be the same tool.

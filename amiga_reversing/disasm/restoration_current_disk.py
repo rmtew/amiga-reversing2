@@ -504,6 +504,15 @@ def execute(directory,target_id,body,*,project_root):
         with project.store._lock(exclusive=False):
             if project.current_head()['revision']!=project.revision:raise ValueError('stale_revision: project moved during planning')
             project.validate_inputs()
+    elif operation=='allocation_plan':
+        if bias or project.plan.members[member]['size']!=len(current.raw):
+            raise ValueError('allocation planning requires the complete canonical owner view')
+        result=normal._allocation_plan(current,{k:v for k,v in selected.items()
+            if k not in {'member_id','media_paths','input_mode','member_paths'}})
+        with project.store._lock(exclusive=False):
+            if project.current_head()['revision']!=project.revision:
+                raise ValueError('stale_revision: project moved during allocation planning')
+            project.validate_inputs()
     elif operation=='interpret':result=normal._interpret(current,scoped,selected)
     elif operation=='interpret_batch':result=normal._semantic_batch(current,scoped,selected)
     elif operation=='rollback':result=normal._rollback(current,selected)
