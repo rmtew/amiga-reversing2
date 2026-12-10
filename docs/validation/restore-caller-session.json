@@ -1,0 +1,32 @@
+{
+  "schema": "restore-caller-session-v1",
+  "baseline": "998fbfd343303cd22e78cd491cef01a554e4d018",
+  "engine_sha256": "fa8514b6ab3aa2fde81291ba4d7b2b53ce3d8b6c6c6bbf2e186d9b055ad22bdc",
+  "command": "PYTHONPATH=. python -m pytest -q tests/test_restore_caller_session.py",
+  "red": [
+    {
+      "case": "test_wider_caller_effect_batch_and_foreground_comment[False]",
+      "seconds": 2.988,
+      "status": "fail",
+      "reason": "AssertionError: semantic propagation: dependency_conflict: current semantic definitions changed (policy/entry_comments); refresh and retry\nassert OperationRefusal('semantic propagation: dependency_conflict: current semantic definitions changed (policy/entry_comments); refresh and retry') is None"
+    },
+    {
+      "case": "test_wider_caller_effect_batch_and_foreground_comment[True]",
+      "seconds": 4.124,
+      "status": "pass",
+      "reason": "same-comment conflict explicit; foreground survives fresh reopen"
+    }
+  ],
+  "scope": "Normal CLI/server synthetic raw owner. No private media. Wider caller-effect save plus atomic note, gated actual accepted-CFG solve; foreground browse and comment. Not a bounded solver claim.",
+  "fixture_iteration_accounting": [
+    {
+      "seconds": 2.86,
+      "reason": "Initial fixture assumed unannotated callee clobbers A2; real solver inferred preservation. Added explicit clobber baseline."
+    },
+    {
+      "seconds": 7.38,
+      "reason": "Foreground used background row evidence; corrected exact source-row evidence before freezing red."
+    }
+  ],
+  "qualification": "Focused red baseline only; other frozen v26 gates unchanged."
+}
