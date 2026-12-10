@@ -1256,3 +1256,71 @@ Frozen normal-entry baseline: **2 red / 1 green, 3.39 s**. The pin request curre
 gets ignored (revision unchanged), and the plain local client eagerly loads the
 unused proxy transport. Actual CLI/HTTP Unicode, refusal and redirect controls
 already pass. No production code is changed in this test-first checkpoint.
+
+#### Explicit media authority and foreground transport
+
+The shared HTTP-only loopback client now uses the standard `HTTPConnection`
+parser directly, retiring its unused proxy/HTTPS/redirect opener. CLI and MCP
+still use the same client and domain routes. Real HTTP/CLI tests cover Unicode,
+contract headers, error status/body and redirect refusal. No asynchronous
+completion or poll is omitted from save timing. Typical retained CLI remainder
+was 90–110 ms versus 30–50 ms in the server; a measured cold import attributed
+24.2 ms to `urllib.request` within 36.8 ms client import. Editable-install/site
+startup and the additional CLI completion poll remain. The profiled local-scope
+probe stopped at a fixture `commands` lookup; its timings are diagnostic only.
+
+Unprofiled normal rename saves are 240/229/230 ms; the same focused run still
+has a 323 ms comment and 297/325 ms scope-planning misses. The existing normal
+new-save/fresh-reopen/inverse witness passes unchanged: long owner saves are
+136/166/151 ms at 0/8/32 shared-prefix peers, including 104/129/114 ms outside
+lock. Work stays equal at 8/32 peers; this is no new index design or a universal
+latency qualification. Keep the earlier 286 ms outlier and frozen full baseline.
+
+**Authority decision:** the review workflow offers an explicit **media-only**
+opt-in through normal `state` JSON: `input_authority: "sealed_media_v1"` plus
+`expected_revision`. Unpin with `input_authority: "mutable"`. This publishes a
+new v6 project root binding exact original input definitions; default v5 stays
+mutable. Existing indexed definitions, canonical owners, decoder, renderer and
+full-media builder are reused. No source/global tool authority is implied.
+
+On admission, authenticate the supplied originals, copy to kernel-sealed memfds,
+then independently hash the actual sealed images. The kernel refuses writes,
+writable mappings, truncation and seal removal. Final publication checks the
+held immutable capabilities, closing the check-to-HEAD byte mutation race for
+this subject. Subsequent source-alias replacement does not change its declared
+revision identity: it deliberately does **not** promise alias-path currency.
+Every response and build receipt names the authority. Explicit unpin authenticates
+mutable aliases again. Restart/eviction reconstructs from authenticated originals;
+changed originals refuse. Unavailable sealing refuses opt-in; portable mutable
+fallback is unchanged, not silently upgraded or weakened. Checkpoint objects
+contain only definitions, hashes and the authority descriptor, never image bytes.
+
+Snapshots allow at most 16 images and 32 MiB requested image/decoded/local metadata
+ownership per proof. The existing registry retains at most eight idle proofs and
+64 MiB charged sealed ownership; held callbacks own their lease across eviction.
+Active held capacity is separate from that idle cap. Idle source plans no longer
+retain a project/input lease: a pooled emitter needs an active read lease, nested
+readers restore the outer lease, and idle release allows snapshot reclamation.
+This is requested/owned capacity accounting, not RSS or allocator-count evidence.
+
+Normal-route controls cover mutation **during** a gated save, pin/unpin/migration,
+interrupted publication, wrong input identity, unavailable sealing, restart,
+stale and matching exact-build reviews, native field save/readback, and authority
+movement during propagation (explicit refusal; accepted field survives reopen).
+Independent native/vasm/media build retains opaque tail and all original bytes.
+Eviction preserves held proof then closes its descriptors after release. Existing
+mutable media and final native-tool guards remain: **62 pass / 41.82 s** focused;
+final authority/lifetime probe **6 pass / 11.01 s**. A semantic observer initially
+watched only the broad solver and missed the local solver (31.62 s failed wait);
+it now gates the actual shared local native stage, **1 pass / 3.78 s**. This was
+observer repair, not hidden analysis work or a production retry.
+
+**Open authority finding:** native tool-source authentication still reads
+15,061,840 bytes under the writer lock in the pinned-media save. Mutable originals
+also retain their full read. No watcher/pre-lock digest substitutes for either.
+The next authority cut needs an independently authenticated immutable tool image
+and explicit tool revision semantics, or a coordinated publisher covering every
+writer; the current mutable-source promise cannot simply be removed. Keep the
+copied-range native defect and five unproved operations open. No native source
+changed, no native compilation, private-media admission, pilot or target export.
+The following pinned full qualification must retain all existing red gates.

@@ -634,3 +634,20 @@ def test_metadata_type_capacity_is_proportional_and_source_exact(tmp_path,count)
         with pytest.raises((ValueError,RuntimeError)):
             dc.migrate(original,policy,member='fixture',source_revision='too-many-types',
                 load_address=0,entry_address=0,capture_source_definitions=True)
+
+
+def test_idle_source_program_does_not_retain_project_lease(source_fixture,tmp_path):
+    import weakref,gc
+    from amiga_reversing.tools import definition_resources as resources
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+    original,document,expected=source_fixture
+    current=RevisionStore(tmp_path/'owner').import_current(document,original,expected_parent=None)
+    tracked=weakref.ref(current)
+    resources.POOL.clear()
+    with resources.operation():
+        with sr.source_resource(current,original) as artifact:
+            assert artifact.source_package_payload()==expected
+        assert artifact._definition_current is None
+        with pytest.raises(ValueError,match='lease is not active'):artifact.source_package_payload()
+    del current;gc.collect();assert tracked() is None
+    resources.POOL.clear()

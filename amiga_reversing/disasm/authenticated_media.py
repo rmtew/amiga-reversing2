@@ -91,6 +91,7 @@ _guard = threading.RLock()
 _proofs = OrderedDict()
 _active = weakref.WeakValueDictionary()
 _slots = weakref.WeakValueDictionary()
+PINNED_RETAINED_BYTES = 64*1024*1024
 
 
 class _RecoverySlot:
@@ -106,15 +107,16 @@ def _remember(key, proof):
         _active[key] = proof
         _proofs[key] = proof
         _proofs.move_to_end(key)
-        while len(_proofs) > 8:
+        while len(_proofs) > 8 or sum(getattr(p,"retained_capacity",0) for p in _proofs.values()) > PINNED_RETAINED_BYTES:
             evicted.append(_proofs.popitem(last=False)[1])
     return evicted
 
 
-def recover(plan, paths):
+def recover(plan, paths, *, authority=None):
     """Serialize one input set only; unrelated recoveries never share I/O locks."""
     LOADED_SOURCE.require_current()
     key = (
+        tuple(sorted(authority.items())) if authority is not None else None,
         str(plan.root.resolve()),
         plan.revision,
         getattr(plan, "authentication_identity", plan.revision),
@@ -142,10 +144,14 @@ def recover(plan, paths):
             else:
                 _remember(key, proof)
                 return proof
-        try:
-            proof = MediaProof(plan, paths)
-        except WatchUnavailable:
-            proof = PortableProof(plan, paths)
+        if authority is not None:
+            from amiga_reversing.disasm.sealed_media import SealedMediaProof
+            proof = SealedMediaProof(plan, paths, authority)
+        else:
+            try:
+                proof = MediaProof(plan, paths)
+            except WatchUnavailable:
+                proof = PortableProof(plan, paths)
         _remember(key, proof)
         return proof
 

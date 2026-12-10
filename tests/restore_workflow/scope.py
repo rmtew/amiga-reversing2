@@ -22,7 +22,11 @@ def set_phase(label):
 def request_phase(operation):
     before=getattr(_LOCAL,'phase',None)
     _LOCAL.phase=_LABEL+':'+str(operation)
-    if _RECORDER is not None:_RECORDER('phase_entries',1)
+    if _RECORDER is not None:
+        _RECORDER('phase_entries',1)
+        _RECORDER('sealed_media_guard_checks',0)
+        _RECORDER('sealed_media_read_bytes',0)
+        _RECORDER('image_read_bytes',0)
     try:yield
     finally:_LOCAL.phase=before
 
@@ -191,7 +195,7 @@ def measured():
         add('recoveries',1)
         before=getattr(_LOCAL,'images',None)
         _LOCAL.images={str(Path(p).resolve()):m['size'] for m in plan.manifest['media']
-                       for k,p in paths.items() if k==m['id']}
+                       for k,p in paths.items() if k==m['id'] and isinstance(p,(str,os.PathLike))}
         try:return recover(plan,paths)
         finally:_LOCAL.images=before
     media_reader=disk_set.DiskSet._authenticated_media
@@ -199,7 +203,7 @@ def measured():
         add('original_authentications',1)
         before=getattr(_LOCAL,'images',None)
         _LOCAL.images={str(Path(p).resolve()):m['size'] for m in plan.manifest['media']
-                       for k,p in paths.items() if k==m['id']}
+                       for k,p in paths.items() if k==m['id'] and isinstance(p,(str,os.PathLike))}
         try:yield from media_reader(plan,paths)
         finally:_LOCAL.images=before
     def measured_bytes(path):
@@ -224,15 +228,28 @@ def measured():
             acquired=time.perf_counter();old=getattr(_LOCAL,'exclusive',False)
             add('exclusive_lock_wait_seconds' if exclusive else 'shared_lock_wait_seconds',acquired-began)
             _LOCAL.exclusive=old or exclusive
+            if exclusive:
+                add('sealed_media_read_bytes',0);add('image_read_bytes',0)
             try:yield
             finally:
                 held=time.perf_counter()-acquired;_LOCAL.exclusive=old
                 add('exclusive_lock_held_seconds' if exclusive else 'shared_lock_held_seconds',held)
     def measured_save(*args,**kwargs):
         with request_phase('semantic_job'):return save(*args,**kwargs)
+    from amiga_reversing.disasm.sealed_media import SealedImage
+    seal_check=SealedImage.check;seal_read=SealedImage.read_bytes
+    def measured_seal_check(image):
+        add('sealed_media_guard_checks',1)
+        return seal_check(image)
+    def measured_seal_read(image):
+        value=seal_read(image)
+        add('sealed_media_read_bytes',len(value))
+        return value
+    result['__coverage__']['sealed_media_guard_checks']=True
+    result['__coverage__']['sealed_media_read_bytes']=True
     # digest aliases are direct calls in DiskSet and the registered codec.
     with contextlib.ExitStack() as patches:
-        for observer in (patch.object(indexes,'durable_objects',measured_index_durability),patch.object(indexes,'_put',measured_index_put),patch.object(os,'replace',measured_replace),patch.object(os,'fsync',measured_fsync),patch.object(disk_set.DiskSet,'_authenticated_media',measured_media_reader),patch.object(resources.ToolBinding,'check',measured_binding),patch.object(c_backend,'_load_dll',measured_load),patch.object(source_records,'_create_source_artifact',measured_dto),patch.object(resources,'content_hash',measured_content),patch.object(resources,'parse_object',measured_parse),patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_validate_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
+        for observer in (patch.object(SealedImage,'check',measured_seal_check),patch.object(SealedImage,'read_bytes',measured_seal_read),patch.object(indexes,'durable_objects',measured_index_durability),patch.object(indexes,'_put',measured_index_put),patch.object(os,'replace',measured_replace),patch.object(os,'fsync',measured_fsync),patch.object(disk_set.DiskSet,'_authenticated_media',measured_media_reader),patch.object(resources.ToolBinding,'check',measured_binding),patch.object(c_backend,'_load_dll',measured_load),patch.object(source_records,'_create_source_artifact',measured_dto),patch.object(resources,'content_hash',measured_content),patch.object(resources,'parse_object',measured_parse),patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_validate_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
             dc,'sha',measured_sha),patch.object(ProjectDefinitions,'open_owner',measured_owner),patch.object(
             disk_set.DiskSet,'recover',measured_recover),patch.object(Path,'read_bytes',measured_bytes),patch.object(
             disk_codecs,'digest',measured_digest),patch.object(disk_set,'digest',measured_digest),patch.object(

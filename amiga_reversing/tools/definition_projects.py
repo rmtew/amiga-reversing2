@@ -21,7 +21,8 @@ PREVIOUS_SCHEMA = "restore-current-project-review-v2"
 KEY_PATH_SCHEMA = "restore-current-project-review-v3"
 PAGE_SCHEMA = "restore-current-project-review-v4"
 SCHEMA = "restore-current-project-review-v5"
-INDEXED_SCHEMAS = (SCHEMA, PAGE_SCHEMA, KEY_PATH_SCHEMA, PREVIOUS_SCHEMA)
+PINNED_MEDIA_SCHEMA = "restore-current-project-review-v6"
+INDEXED_SCHEMAS = (SCHEMA, PINNED_MEDIA_SCHEMA, PAGE_SCHEMA, KEY_PATH_SCHEMA, PREVIOUS_SCHEMA)
 _IMPLEMENTATION = dc.sha(Path(__file__).read_bytes())
 
 
@@ -33,13 +34,13 @@ class ProjectDefinitions:
         self.record = manifest
         if manifest["schema"] in INDEXED_SCHEMAS:
             inputs = _read(self.store.root, manifest["inputs"], category="input-index")
-            if manifest["schema"] in (SCHEMA, PAGE_SCHEMA):
+            if manifest["schema"] in (SCHEMA, PINNED_MEDIA_SCHEMA, PAGE_SCHEMA):
                 from amiga_reversing.tools.definition_project_index import (
                     FORMAT,
                     PAGE_FORMAT,
                 )
 
-                expected_format = FORMAT if manifest["schema"] == SCHEMA else PAGE_FORMAT
+                expected_format = PAGE_FORMAT if manifest["schema"] == PAGE_SCHEMA else FORMAT
 
                 if (
                     manifest["owners"].get("format") != expected_format
@@ -108,7 +109,8 @@ class ProjectDefinitions:
             raise ValueError("project store implementation changed; restart owner")
         if (
             not isinstance(manifest, dict)
-            or set(manifest) != {"schema", "inputs", "owners", "revision"}
+            or set(manifest) != ({"schema", "inputs", "owners", "revision", "input_authority"}
+                if manifest.get("schema")==PINNED_MEDIA_SCHEMA else {"schema", "inputs", "owners", "revision"})
             or manifest["schema"] not in (*INDEXED_SCHEMAS, LEGACY_SCHEMA)
             or manifest != dc.seal(manifest)
         ):
@@ -120,6 +122,15 @@ class ProjectDefinitions:
                     or not {"sha256", "size"} <= manifest[field].keys()
                 ):
                     raise ValueError("invalid indexed project binding")
+            if manifest["schema"] == PINNED_MEDIA_SCHEMA:
+                authority=manifest['input_authority']
+                if (not isinstance(authority,dict) or set(authority)!={'kind','input_revision','input_binding_sha256'}
+                    or authority['kind']!='sealed_media_v1'
+                    or authority['input_binding_sha256']!=manifest['inputs']['sha256']):
+                    raise ValueError('invalid sealed-media authority binding')
+                inputs=_read(self.store.root,manifest['inputs'],category='input-index')
+                if authority['input_revision']!=inputs['revision']:
+                    raise ValueError('sealed-media input revision differs')
         else:
             plan = DiskSet.from_input_definitions(
                 self.directory, manifest["inputs"], project_root=self.project_root
@@ -172,7 +183,7 @@ class ProjectDefinitions:
             resources.read(self.store.path(revision), category="project-root")
         )
         self._validate(value)
-        if value["inputs"] != self.record["inputs"]:
+        if value["inputs"] != self.record["inputs"] or value.get("input_authority") != self.record.get("input_authority"):
             raise ValueError("current project input ownership changed")
         return {
             **value,
@@ -222,9 +233,9 @@ class ProjectOwnerStore(RevisionStore):
             resources.read(self.project.store.path(revision), category="project-root")
         )
         self.project._validate(parent)
-        if parent["inputs"] != self.project.record["inputs"]:
+        if parent["inputs"] != self.project.record["inputs"] or parent.get("input_authority") != self.project.record.get("input_authority"):
             raise ValueError("current project input ownership changed")
-        if parent["schema"] != SCHEMA:
+        if parent["schema"] not in (SCHEMA, PINNED_MEDIA_SCHEMA):
             raise ValueError(
                 "legacy flat project requires explicit indexed migration before editing"
             )

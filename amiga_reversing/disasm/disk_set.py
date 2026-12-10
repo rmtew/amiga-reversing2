@@ -649,6 +649,17 @@ class DiskSet:
             member_id = links[member_id]["owner"]
         return member_id, bias
 
+    def _read_media_binding(self, binding):
+        # An explicit kernel-sealed capability is process ownership, never a
+        # JSON/path shortcut. All canonical size/hash/codec checks still run.
+        from amiga_reversing.disasm.sealed_media import SealedImage
+        if isinstance(binding, SealedImage):
+            return binding.read_bytes()
+        input_path = Path(binding).resolve()
+        if input_path.is_relative_to(self.root.resolve()):
+            raise ValueError("private original media must remain outside the owned source directory")
+        return input_path.read_bytes()
+
     def _authenticated_media(self, media_paths):
         """Read/hash exact originals; cached extraction never proves path currency.
 
@@ -662,12 +673,7 @@ class DiskSet:
         }:
             raise ValueError("supply exactly the declared private media bindings")
         for m in self.manifest["media"]:
-            input_path = Path(media_paths[m["id"]]).resolve()
-            if input_path.is_relative_to(self.root.resolve()):
-                raise ValueError(
-                    "private original media must remain outside the owned source directory"
-                )
-            image = input_path.read_bytes()
+            image = self._read_media_binding(media_paths[m["id"]])
             if len(image) != m["size"] or digest(image) != m["sha256"]:
                 raise ValueError("private disk-set media identity differs")
             yield m, image
@@ -1251,7 +1257,7 @@ class DiskSet:
                     )
             if image != images[m["id"]]:
                 raise ValueError("exact disk-set restoration changed media identity")
-            if Path(media_paths[m["id"]]).read_bytes() != images[m["id"]]:
+            if self._read_media_binding(media_paths[m["id"]]) != images[m["id"]]:
                 raise ValueError("original media changed during build")
             (output / (m["id"] + codec.suffix)).write_bytes(image)
             media_receipts[m["id"]] = {

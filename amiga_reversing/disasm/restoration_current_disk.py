@@ -18,6 +18,7 @@ from amiga_reversing.tools import definition_checkpoint as dc
 from amiga_reversing.tools.definition_components import _publish
 from amiga_reversing.tools.definition_projects import (
     SCHEMA,
+    PINNED_MEDIA_SCHEMA,
     INDEXED_SCHEMAS,
     LEGACY_SCHEMA,
     AdmissionOwnerStore,
@@ -123,6 +124,8 @@ def admit(directory, body, *, project_root, fault=None):
 def _open(directory, body, project_root, *, revision=None):
     project=ProjectDefinitions.open(_root(directory),directory,project_root,revision=revision)
     if body.get('input_mode','media')=='member':
+        if project.record.get('input_authority') is not None:
+            raise ValueError('sealed media authority requires media input mode')
         member=body.get('member_id')
         if member not in project.plan.members:raise ValueError('member input requires exact member_id')
         values=project.plan.analysis_values(member,body)
@@ -134,15 +137,58 @@ def _open(directory, body, project_root, *, revision=None):
         raise ValueError('select exactly one input_mode: media or member')
     paths,location=_paths(directory,body,project_root)
     from amiga_reversing.disasm.authenticated_media import recover
-    proof=recover(project.plan,paths)
+    authority=project.record.get('input_authority')
+    proof=recover(project.plan,paths,authority=authority)
     values=proof.values
+    if authority is not None:paths=proof.paths
     project.validate_inputs=proof.check
     return project,values,paths
 
 
+
+def _set_input_authority(directory, body, project_root):
+    """Explicit metadata-only transition; raw media never enters the checkpoint."""
+    from amiga_reversing.disasm.authenticated_media import recover
+    from amiga_reversing.tools.definition_resources import before_publish
+    project=ProjectDefinitions.open(_root(directory),directory,project_root)
+    if set(body)-{'operation','input_authority','expected_revision','media_paths','input_mode'}:
+        raise ValueError('unsupported input authority transition parameters')
+    expected=body.get('expected_revision')
+    if expected!=project.revision:
+        raise ValueError('stale input authority transition')
+    if project.record['schema'] not in (SCHEMA,PINNED_MEDIA_SCHEMA):
+        raise ValueError('migrate project definitions before pinning media')
+    kind=body['input_authority']
+    if kind not in ('mutable','sealed_media_v1') or body.get('input_mode','media')!='media':
+        raise ValueError('choose explicit mutable or sealed_media_v1 authority')
+    paths,_=_paths(directory,body,project_root)
+    # Both directions authenticate mutable aliases at the transition. Warm
+    # sealed operations later promise revision identity, not alias currency.
+    mutable=recover(project.plan,paths)
+    record={k:v for k,v in project.record.items() if k not in ('revision','input_authority')}
+    if kind=='sealed_media_v1':
+        authority={'kind':kind,'input_revision':project.plan.revision,
+                   'input_binding_sha256':project.record['inputs']['sha256']}
+        pin=recover(project.plan,paths,authority=authority)
+        pin.check()
+        record.update(schema=PINNED_MEDIA_SCHEMA,input_authority=authority)
+    else:
+        record['schema']=SCHEMA
+    candidate=dc.seal(record)
+    ProjectDefinitions(project.store.root,directory,project_root,candidate)
+    with project.store._lock(exclusive=True):
+        if project.store._head_unlocked()!=expected:
+            raise ValueError('stale input authority publication')
+        mutable.check()
+        before_publish()
+        _publish(project.store,candidate)
+    return candidate['revision'], pin if kind=='sealed_media_v1' else mutable
+
+
 def _envelope(project,*,inventory=False):
     value={'revision':project.revision,'subject_revision':project.revision,
-           'authority':'current_definitions_review_v1'}
+           'authority':'current_definitions_review_v1',
+           'input_authority':project.record.get('input_authority',{'kind':'mutable'})}
     if inventory:
         value['owners']=dict(project.manifest['owners'])
         value['linked_views']=(project.plan.linked_views() if hasattr(project.plan,'linked_views') else
@@ -240,7 +286,7 @@ def _verify(project,values,paths,target_id,*,output=None):
         proof=rebuild(output)
     return verification._persist(target_id,{'target_id':target_id,
         'subject_revision':project.revision,'current_owner_revisions':dict(project.manifest['owners']),
-        'source_package_sha256':package['sha256'],**proof,'kind':'current_definition_disk_build','exact':True},project_root=project.project_root)
+        'source_package_sha256':package['sha256'],'input_authority':project.record.get('input_authority',{'kind':'mutable'}),**proof,'kind':'current_definition_disk_build','exact':True},project_root=project.project_root)
 
 
 def _verify_member(project,values,body,target_id,normal):
@@ -326,6 +372,11 @@ def execute(directory,target_id,body,*,project_root):
     from amiga_reversing.disasm import restoration_current as normal
     from amiga_reversing.disasm import restoration_current_semantics as semantics
     admission=None
+    if 'input_authority' in body:
+        if body.get('operation')!='state' or body.get('migrate_current_definitions'):
+            raise ValueError('input authority is a separate explicit state transition')
+        authority_transition=_set_input_authority(directory,body,project_root)
+        body={k:v for k,v in body.items() if k not in ('input_authority','expected_revision')}
     if body.get('operation')=='state' and body.get('migrate_current_definitions') is True:
         if is_current(directory):
             from amiga_reversing.tools.definition_projects import migrate_project

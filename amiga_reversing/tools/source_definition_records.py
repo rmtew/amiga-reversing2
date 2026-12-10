@@ -769,23 +769,29 @@ def source_resource(current,original):
         except BaseException:
             artifact.close()
             raise
+        artifact._definition_pooled=True
+        artifact._definition_current=None
         return (artifact,threading.RLock()),charge,lambda pair:pair[0].close()
     with resources.POOL.lease(key,build,family=family) as (artifact,lock):
         with lock:
+            previous=artifact._definition_current
             artifact._definition_current=current
             artifact.definition_revision=current.revision
             try:
                 yield artifact
             finally:
                 try:
-                    charge=measured_charge(artifact)
-                except BaseException:
-                    import sys
-                    resources.POOL.reweight(key,sys.maxsize)
-                    raise
-                # Source/index helpers can lazily add retained storage. Include
-                # it before the lease becomes idle, without rendering again.
-                resources.POOL.reweight(key,charge)
+                    try:
+                        charge=measured_charge(artifact)
+                    except BaseException:
+                        import sys
+                        resources.POOL.reweight(key,sys.maxsize)
+                        raise
+                    resources.POOL.reweight(key,charge)
+                finally:
+                    # Idle native plans must not retain a project/input lease.
+                    # Nested readers restore their still-active outer subject.
+                    artifact._definition_current=previous
 
 
 def open_source_artifact(document,original):
@@ -889,7 +895,16 @@ def _create_source_artifact(document, original):
     original_path = Path(original)
 
     class SourceArtifact(dc.cb.CListingArtifact):
+        def _require_read_lease(self):
+            if getattr(self,'_definition_pooled',False) and self._definition_current is None:
+                raise ValueError('source resource read lease is not active')
+
+        def close(self):
+            super().close()
+            self._definition_current=None
+
         def _fresh_export_inputs(self):
+            self._require_read_lease()
             if self._definition_current is not None:
                 self._definition_current._fresh_export_subject(original_path)
                 self._definition_current.authenticate_objects()
@@ -903,6 +918,7 @@ def _create_source_artifact(document, original):
                 raise ValueError("source emitter backend changed after source open")
 
         def inline_source_text_with_profile(self):
+            self._require_read_lease()
             text, profile = super().inline_source_text_with_profile()
             self._definition_profile["native_stages"] = profile.get("source_definition_timing")
             self._definition_profile["native_allocation"] = profile.get("allocation")
