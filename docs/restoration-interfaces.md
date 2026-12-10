@@ -300,13 +300,29 @@ cannot certify that later save. Failed builds may leave diagnostic files in thei
 fresh output directory; they do not return an exact receipt. Neither operation
 is required by ordinary editing.
 
-`regenerate` is **not qualified or retired** on the replacement route. Legacy
-`DiskSet.build` reads the source files/package previously written by
-`DiskSet.regenerate` / `_regenerate_values` or `regenerate_member`; file-backed
-source consumers therefore still depend on that legacy publication step.
-Current `export` and `build` render directly from current definitions. An alias
-from `regenerate` to export would not establish the missing file-publication
-compatibility and earns no retained-capability credit.
+Current disk `regenerate` requires `expected_revision`, `member_id` and explicit
+fresh private `output`. It publishes the whole frozen source/INCBIN tree through
+the existing emitter, without changing facts or the legacy source directory.
+`build` may consume that actual directory with `source_directory`; its bound
+revision/owners/package and files must match before independent assembly/media
+verification. Publication alone is not verification. Interrupted staging never
+exposes a partially populated final directory. This is not a power-loss claim.
+Legacy `regenerate_member` still refreshes unadmitted bundles in place;
+`DiskSet.regenerate` / `_regenerate_values` compare those owned source files.
+Their migration-only callers remain until saved owners and real file consumers
+have moved, with exact tree/media proof. Neither path belongs on ordinary save.
+
+Current `history` requires `mode: "legacy_audit"`. It reads the optional frozen
+pre-admission archive; old IDs are not current review/undo authority, and Git owns
+subsequent durable history. Existing admissions without an archive refuse rather
+than recapture a journal. Unadmitted owners retain their real legacy history.
+`native_cpu_v1` behaviour/probe is supported for explicitly bounded raw owners;
+it does not qualify Pandora memory/DMA comparisons or Copperline machine/disk
+evidence. Newly authored predicates cannot self-accept semantic meaning.
+The [v24 caller dispositions](contracts/restore-workflow-v24.json) distinguish
+supported effects, required migration-only callers and specific review decisions.
+The harness's `migration_preview` is diagnostic only; it cannot authorize or
+perform a pilot, old-path retirement, migration of real projects or default switch.
 
 The test-only [v8 acceptance contract](contracts/restore-workflow-v8.json)
 consolidates repeated browse/reopen/export proofs into the reference, durable

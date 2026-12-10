@@ -22,12 +22,21 @@ from tests.test_disk_set import fixture
 def legacy_audit(parent):
     with project_fixture() as fixture:
         c = type(parent)(parent.origin, fixture); c.requests=parent.requests
+        case_phase=c.phase;c.phase='migration_legacy'
         c.ready()
         first = mutate(c, 'comment.edit', {'text': 'Legacy first annotation.'}, offset=12)
         second = mutate(c, 'comment.edit', {'text': 'Legacy replacement annotation.'}, offset=12)
         reverted=undo(c,second['action'])
         old_ids = {first['action']['action_id'], second['action']['action_id'],reverted['action']['action_id']}
+        phase=c.phase;c.phase='migration_legacy'
+        try:
+            legacy=c.call('history',expected_revision=c.ready()['revision'])
+            assert {r['action_id'] for r in legacy['items']}==old_ids
+            assert next(r for r in legacy['items'] if r['action_id']==second['action']['action_id'])['active'] is False
+            assert not (fixture['root']/'.restore-current/HEAD').exists()
+        finally:c.phase=phase
         head = c.call('state', migrate_current_definitions=True)['revision']
+        c.phase=case_phase
         baseline = source(c)
         for path in (manual_action_log_path(fixture['root']), decision_journal_path(fixture['root'])):
             if path.exists(): path.unlink()
@@ -49,6 +58,12 @@ def legacy_audit(parent):
             assert {row['audit_action_id'] for row in rows} == old_ids
             inactive=next(row for row in rows if row['audit_action_id']==second['action']['action_id'])
             assert inactive['active_at_migration'] is False
+            for old in legacy['items']:
+                archived=next(r for r in rows if r['audit_action_id']==old['action_id'])
+                assert archived['active_at_migration']==old['active']
+                assert archived['status_at_migration']==old['status']
+                assert archived['decision_at_migration']==old['decision']
+                assert archived['interpretation']==old['interpretation']
             assert next_page['audit_binding'] == page['audit_binding']
             note = mutate(fresh, 'comment.edit', {'text': 'Current independent annotation.'}, offset=12)
             new_head = fresh.ready()['revision']
@@ -82,6 +97,7 @@ def disk_legacy_audit(parent, tmp_path):
     try:
         with contextlib.nullcontext(parent.origin) as origin:
             c = type(parent)(origin, {'root':root,'target':root.name}); c.requests=parent.requests
+            case_phase=c.phase;c.phase='migration_legacy'
             c.call('state', media_paths=paths)
             def legacy_note(member,offset,text):
                 row=c.call('inspect',member_id=member,media_paths=paths,source_offset=offset)
@@ -90,7 +106,31 @@ def disk_legacy_audit(parent, tmp_path):
             b = legacy_note('return_view',0,'Legacy linked return.')
             o = legacy_note('overlay',0,'Independent legacy overlay.')
             old = DiskSet.load(root, project_root=ROOT)
+            phase=c.phase;c.phase='migration_legacy'
+            try:
+                revision=o['revision']
+                legacy_main=c.call('history',member_id='main',media_paths=paths,expected_revision=revision)
+                legacy_linked=c.call('history',member_id='return_view',media_paths=paths,expected_revision=revision)
+                legacy_overlay=c.call('history',member_id='overlay',media_paths=paths,expected_revision=revision)
+                assert legacy_main['items']==legacy_linked['items']
+                assert {r['action_id'] for r in legacy_main['items']}=={
+                    a['actions'][0]['action_id'],b['actions'][0]['action_id']}
+                assert [r['action_id'] for r in legacy_overlay['items']]==[o['actions'][0]['action_id']]
+                with state_context(old,'main'):journal_before=manual_action_log_path(root).read_bytes()
+                refreshed=c.call('regenerate',member_id='main',media_paths=paths,expected_revision=revision)
+                assert refreshed['verification']['member_sources_exact'] is True
+                assert refreshed['verification']['media_exact'] is True
+                assert refreshed['verification']['all_placement_coverage'] is True
+                regenerated=DiskSet.load(root,project_root=ROOT)
+                from amiga_reversing.disasm.source_package import validate_source_package
+                for relative,data in validate_source_package(regenerated.package).items():
+                    assert (root/relative).read_bytes()==data
+                with state_context(regenerated,'main'):
+                    assert manual_action_log_path(root).read_bytes()==journal_before
+                assert not (root/'.restore-current/HEAD').exists()
+            finally:c.phase=phase
             head = c.call('state', migrate_current_definitions=True, media_paths=paths)['revision']
+            c.phase=case_phase
             before = c.call('export', revision=head)['package']
             for owner in ('main','overlay'):
                 with state_context(old,owner):
@@ -213,10 +253,41 @@ def legacy_publication_consumers(parent):
         disk_legacy_audit(parent,Path(folder))
     with tempfile.TemporaryDirectory() as folder:
         frozen_regenerate(parent,Path(folder))
+    migration_default_isolation(parent)
     return dict(readonly_legacy_audit=True,canonical_and_overlay_isolation=True,
+        legacy_raw_history_caller=True,legacy_disk_history_caller=True,legacy_file_regenerate_caller=True,
+        migration_default_isolation=True,
         paging_and_stale_cursor=True,fresh_no_journal=True,not_current_review_or_undo=True,
         frozen_file_publication=True,actual_source_asset_consumption=True,
         independent_rebuild=True,interruption_no_partial_directory=True,
         concurrent_foreground_save=True,old_directory_cannot_certify_new_revision=True,
         scope='Frozen migration audit and explicit fresh-directory disk source publication only. '
-              'No current edit log, in-place legacy regeneration or broader retained-profile qualification.')
+              'No current edit log or replacement credit for in-place legacy regeneration or broader profiles.')
+
+
+def migration_default_isolation(parent):
+    """Exercise opt-in migration on disposable owners, not a default switch."""
+    with project_fixture() as first, project_fixture() as second:
+        a=type(parent)(parent.origin,first);a.requests=parent.requests
+        b=type(parent)(parent.origin,second);b.requests=parent.requests
+        phase=b.phase;b.phase='migration_legacy'
+        try:
+            before=b.ready()
+            assert before.get('authority')!='current_definitions_review_v1'
+            assert not (first['root']/'.restore-current/HEAD').exists()
+            assert not (second['root']/'.restore-current/HEAD').exists()
+            head=a.call('state',migrate_current_definitions=True)['revision']
+            assert a.ready()['authority']=='current_definitions_review_v1'
+            after=b.ready()
+            assert after['revision']==before['revision']
+            assert after.get('authority')!='current_definitions_review_v1'
+            assert not (second['root']/'.restore-current/HEAD').exists()
+        finally:b.phase=phase
+        with fresh_server() as (origin,work):
+            fresh=type(parent)(origin,first);fresh.requests=parent.requests
+            assert fresh.ready()['revision']==head
+            fresh.call('inspect',source_offset=12)
+            with pytest.raises(OperationRefusal,match='already admitted'):
+                fresh.call('state',migrate_current_definitions=True)
+            assert fresh.ready()['revision']==head
+        assert not any(work.values()),work

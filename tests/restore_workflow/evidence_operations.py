@@ -16,13 +16,16 @@ def cpu_contract():
 def legacy_reviewed_contract(c):
     from tests.restore_workflow.cases import mutate
     from amiga_reversing.disasm.behaviour_validation import CONTRACT_PREFIX
-    c.ready()
-    added=mutate(c,'target.function_summary.add',{'hunk':0,'callable_kind':'direct','entry_offset':22,
-        'inputs':[],'note':CONTRACT_PREFIX+json.dumps(cpu_contract(),sort_keys=True)})
-    before=c.ready()['revision'];proof=c.call('verify',expected_revision=before)
-    c.call('review',expected_revision=before,action_id=added['action']['action_id'],decision='accept',
-           reason='Public bounded CPU predicate; no machine/IRQ claim.',verification_id=proof['receipt_id'])
-    return proof
+    phase=c.phase;c.phase='migration_legacy'
+    try:
+        c.ready()
+        added=mutate(c,'target.function_summary.add',{'hunk':0,'callable_kind':'direct','entry_offset':22,
+            'inputs':[],'note':CONTRACT_PREFIX+json.dumps(cpu_contract(),sort_keys=True)})
+        before=c.ready()['revision'];proof=c.call('verify',expected_revision=before)
+        c.call('review',expected_revision=before,action_id=added['action']['action_id'],decision='accept',
+               reason='Public bounded CPU predicate; no machine/IRQ claim.',verification_id=proof['receipt_id'])
+        return proof
+    finally:c.phase=phase
 
 def behaviour_and_probe(parent):
     from tests.restore_workflow.cases import OperationRefusal, check, mutate, source, undo
@@ -83,11 +86,12 @@ def behaviour_and_probe(parent):
                         check(refused.payload['evaluation_outcome']['status']=='pass' and refused.payload['contract']['review_status']=='unassessed','new predicate borrowed old acceptance')
                 else:raise AssertionError('negative CPU/authority control passed')
                 undo(c,edit['action'])
-            unsupported=replace_contract({**cpu_contract(),'execution_kind':'pandora_volume_cpu'})
-            try:c.call('behaviour',expected_revision=c.ready()['revision'],contract_id='synthetic.helper.word.v1')
-            except OperationRefusal as refusal:check('no legacy artifact fallback' in str(refusal),'legacy profile fallback was not explicit')
-            else:raise AssertionError('unqualified legacy CPU profile executed on current state')
-            undo(c,unsupported['action'])
+            for profile in ('pandora_volume_cpu','pandora_shared_scratch_dma','pandora_renderer_dma'):
+                unsupported=replace_contract({**cpu_contract(),'execution_kind':profile})
+                try:c.call('behaviour',expected_revision=c.ready()['revision'],contract_id='synthetic.helper.word.v1')
+                except OperationRefusal as refusal:check('no legacy artifact fallback' in str(refusal),'legacy profile fallback was not explicit')
+                else:raise AssertionError('unqualified legacy profile executed on current state: '+profile)
+                undo(c,unsupported['action'])
             undo(c,changed['action'])
             scenario.write_text(json.dumps({'direct_payload_contract':'unqualified','phases':[]}))
             try:c.call('probe',expected_revision=head,verification_id=exact['receipt_id'],question='Machine profile?',scenario=scenario.name)

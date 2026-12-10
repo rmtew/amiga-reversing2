@@ -1851,3 +1851,37 @@ their useful controls. No full qualification or game export was repeated.
 The two timed sets overlapped; these are not matched performance comparisons.
 The UI renderer function and actual MCP stdio transport were tested; a full
 browser session and power-loss filesystem recovery were not qualified here.
+
+### Actual caller disposition and migration preview (contract v24)
+
+The reviewed current contracts now have **both** replacement effect witnesses
+and real pre-admission callers. Legacy requests use `phase=migration_legacy` and
+cannot count as replacement dispatch. v24/v20 preserve their predecessors and
+change only the two previously placeholder retained groups; there are no new
+exclusions. The remaining profiles are not assumed unused because tracked
+fixtures do not exercise private owners or captures.
+
+| Group | Supported normal contract / actual caller | Remaining disposition and exact exit |
+|---|---|---|
+| `history` | UI/MCP frozen audit; raw `_history` and disk `history_member` are actually called before admission, including inactive action state and linked/overlay isolation. Their identities/state/decisions are compared after migration and journal removal. | **Legacy caller is required migration-only.** Keep it for unadmitted saved owners. Richard already chose Git for durable new edit history; do not create another log or ask for that choice again. Retire replay history only after saved-owner migration/parity and caller migration to Git/current undo plus the optional archive. The synthetic current group qualifies; real-project retirement does not. |
+| `regenerate` | One frozen emitter produces explicit fresh source directories; existing file-backed native/vasm/media consumers verify the actual files and INCBIN. The real old `regenerate_member` caller is also exercised and must preserve its journal, owned files and exact media. | **Old in-place caller is required migration-only.** Keep it for old bundles. Exit requires saved-owner migration and moving actual in-place file consumers to explicit publication/build with exact tree/media proof. Never silently redirect an old call or put regeneration back on ordinary save. Synthetic current qualification is not a default/cutover decision. |
+| `behaviour` | Reviewed raw `native_cpu_v1`, original/model identity, actual execution, fresh reads and negatives. All three named legacy profiles now have a normal-current no-fallback control. | **User-review decisions:** (B1) retain Pandora original/derived CPU comparison inside normal Restore or approve specialist-only wrapper retirement; (B2) the analogous decision for scratch/renderer DMA capture profiles; (B3) recommended: retain newly authored semantic review, but define its bounded evidence/acceptance contract. Actual callers are `run_behaviour`, `pandora_volume_local_compare.compare/main`, `pandora_scratch_behaviour.evaluate/read_capture`, and current `_review`/contract admission. Native register predicates cannot replace memory comparison/DMA evidence, and new predicates cannot self-accept. Group stays red. |
+| `probe` | Raw verified-payload `native_cpu_v1` and immutable captured-scenario authority. | **User-review decision P1:** recommended: retain machine observation for the eventual original-image workflow and qualify an accepted-current source resolver plus canonical disk owner/payload receipts. Actual caller `run_probe` reaches `copperline_session.compile_scenario` and its artifact-based locator resolver on legacy owners. Alternative wrapper retirement needs explicit review and real caller migration to the specialist runner. Raw CPU proof does not qualify machine/disk scope. Group stays red. |
+
+Executable dispositions live in the existing v24 contract, with source-function
+bindings checked against the repository. `migration_preview` in the existing
+harness is a **read-only diagnostic**, not another service, authoring path,
+acceptance override or default selector. Negative controls show that unrelated
+green cases, migration-only dispatch, or an all-green synthetic status cannot
+supply missing current proof or user authorization. The original retained
+verdict and all work/timing gates still determine fixture acceptance.
+
+The normal-entry two-owner witness verifies explicit admission of one disposable
+saved owner leaves the other legacy owner and its revision untouched. Fresh
+current reopen/browse uses no journal replay or discovery; repeated admission
+refuses without moving HEAD. This evaluates the proposed per-owner migration
+route without switching a global default. Actual saved F.O.F.T. migration,
+private pilot, full retirement and default authorization remain unqualified.
+The mutable authentication guard, latency outliers, native copied-range issue
+and cold review-header finding remain visible. No unused legacy adapter was
+ported, no production path removed, and the archive remains outside hot work.

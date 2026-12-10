@@ -45,3 +45,51 @@ def verdict(result,spec):
                      'missing_routes':missing,'case':group['case']})
     return {'schema':'restore-retained-coverage-verdict-v1','status':'pass' if all(r['status']!='fail' for r in rows) else 'fail',
             'groups':rows,'scope':'Synthetic normal-workflow coverage only; not real-media pilot or old-path retirement.'}
+
+
+def migration_preview(result,contract):
+    """Read-only caller disposition, not authorization or another acceptance gate.
+
+    Keep migration-only legacy effects distinct from replacement qualification.
+    The main retained verdict remains authoritative for synthetic acceptance;
+    no classification here excludes a capability or changes a default.
+    """
+    definitions=contract.get('retained_caller_dispositions')
+    if not isinstance(definitions,list) or not definitions:
+        raise ValueError('caller disposition inventory is required')
+    rows=[];seen=set()
+    for definition in definitions:
+        identity=definition.get('id');kind=definition.get('disposition')
+        if (not isinstance(identity,str) or not identity or identity in seen or
+            kind not in {'supported','migration_only','user_review'} or
+            not definition.get('callers') or not definition.get('exit_condition')):
+            raise ValueError('invalid or duplicate caller disposition')
+        seen.add(identity)
+        if kind=='user_review':
+            if not definition.get('decision'):raise ValueError('user review needs a specific decision')
+            proof=False
+        else:
+            case=next((c for c in result.get('cases',[]) if c['id']==definition.get('case')),None)
+            assertions=definition.get('assertions',[])
+            phase='migration_legacy' if kind=='migration_only' else 'case'
+            proof=(result.get('implementation')=='current' and case is not None and
+                case.get('correctness')=='pass' and bool(assertions) and
+                all(case.get('evidence',{}).get(name) is True for name in assertions) and
+                any(r.get('operation')==definition.get('operation') and r.get('exit_code')==0 and
+                    r.get('phase')==phase for r in case.get('requests',[])))
+        rows.append({'id':identity,'group':definition['group'],'disposition':kind,
+                     'normal_route_proof':bool(proof),
+                     'replacement_credit':False if kind!='supported' else bool(proof)})
+    pending=[r['id'] for r in rows if r['disposition']=='user_review']
+    unproved=[r['id'] for r in rows if r['disposition']!='user_review' and not r['normal_route_proof']]
+    legacy=[r['id'] for r in rows if r['disposition']=='migration_only']
+    blockers=['real_media_pilot_and_retirement_not_qualified','review_only_no_default_switch']
+    if result.get('status')!='pass':blockers.append('synthetic_acceptance_not_green')
+    if pending:blockers.append('specific_caller_decisions_pending')
+    if unproved:blockers.append('normal_caller_proof_missing')
+    if legacy:blockers.append('migration_only_exit_conditions_require_project_and_caller_review')
+    return {'schema':'restore-migration-preview-v1','synthetic_acceptance':result.get('status','not_run'),
+        'caller_dispositions':rows,'pending_decisions':pending,'unproved_callers':unproved,
+        'migration_only_callers':legacy,'ready_for_cutover':False,'default_switch_authorized':False,
+        'blockers':blockers,
+        'scope':'Read-only synthetic/caller preview. No private pilot, real saved-project migration, retirement or default authorization is inferred.'}

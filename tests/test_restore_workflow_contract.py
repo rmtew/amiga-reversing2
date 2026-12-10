@@ -71,7 +71,8 @@ def test_candidate_checklist_never_promotes_legacy_mapping_pending_or_failed_dis
 
 
 def test_strengthened_contract_keeps_the_frozen_predecessor_bytes():
-    for path,version,prior in ((CONTRACT,23,22),
+    for path,version,prior in ((CONTRACT,24,23),
+            (CONTRACT.parent/'restore-workflow-v23.json',23,22),
             (CONTRACT.parent/'restore-workflow-v20.json',20,19),
             (COVERAGE.parent/'restore-workflow-coverage-v18.json',18,17)):
         document = json.loads(path.read_text())
@@ -386,9 +387,9 @@ def test_remaining_operation_review_never_supplies_replacement_credit():
         assert record['ordinary_workflow_assessment'] and record['source_evidence'] and record['next_boundary']
         prior=json.loads((COVERAGE.parent/'restore-workflow-coverage-v15.json').read_text())
         assert record['legacy_safety_tests']==prior['operations'][op]['nodes']
-        if op in {'review_batch','plan_local_scopes','build','allocation_plan'}:
+        if op in {'review_batch','plan_local_scopes','build','allocation_plan','history','regenerate'}:
             assert coverage['operations'][op]['kind']=='required_case'
-            assert coverage['operations'][op]['cases']==[{'review_batch':'retained_atomic_reviews','plan_local_scopes':'retained_local_scope_plans','build':'retained_frozen_build','allocation_plan':'retained_allocation_plan'}[op]]
+            assert coverage['operations'][op]['cases']==[{'review_batch':'retained_atomic_reviews','plan_local_scopes':'retained_local_scope_plans','build':'retained_frozen_build','allocation_plan':'retained_allocation_plan','history':'legacy_publication_consumers','regenerate':'legacy_publication_consumers'}[op]]
         else:
             assert coverage['operations'][op]['kind']=='existing_test'
 
@@ -448,3 +449,36 @@ def test_history_and_regeneration_need_both_actual_legacy_and_current_consumers(
             evidence[missing]=False
             assert verdict(result,{'groups':[group]})['status']=='fail'
             evidence[missing]=True
+
+
+def test_caller_dispositions_pin_existing_entry_functions_and_preserve_other_groups():
+    import ast
+    from tests.restore_workflow.run import RETAINED, ROOT
+    contract=json.loads(CONTRACT.read_text())
+    for row in contract['retained_caller_dispositions']:
+        assert row['group'] in {'behaviour','probe','history','regenerate'}
+        assert row['exit_condition']
+        for reference in row['callers']:
+            filename,qualified=reference.split(':')
+            tree=ast.parse((ROOT/filename).read_text())
+            found=set()
+            def walk(node,prefix=''):
+                for child in ast.iter_child_nodes(node):
+                    if isinstance(child,(ast.ClassDef,ast.FunctionDef,ast.AsyncFunctionDef)):
+                        name=prefix+child.name;found.add(name);walk(child,name+'.')
+                    else:walk(child,prefix)
+            walk(tree)
+            assert qualified in found,reference
+    new=json.loads(RETAINED.read_text())
+    parent=new['predecessor'];raw=(RETAINED.parent/parent['path']).read_bytes()
+    assert hashlib.sha256(raw).hexdigest()==parent['sha256']
+    old={g['id']:g for g in json.loads(raw)['groups']}
+    assert set(old)=={g['id'] for g in new['groups']}
+    for group in new['groups']:
+        if group['id'] not in {'operations:history','operations:regenerate'}:
+            assert group==old[group['id']]
+    current_coverage=json.loads(COVERAGE.read_text())
+    prior=json.loads((COVERAGE.parent/current_coverage['predecessor']['path']).read_text())
+    nodes=lambda d:{node for family in ('commands','scoped_commands','operations')
+        for mapping in d[family].values() for node in mapping.get('nodes',[])}
+    assert nodes(prior)<=nodes(current_coverage), 'compatibility safety tests were dropped'
