@@ -3086,3 +3086,70 @@ for base / extra code / extra storage; no bounded-work, latency or cache win is
 claimed. Internal region work is not separately instrumented. Keep all existing
 budgets and red gates, broad async fallback and independent publication proof;
 no authority/default, private, main, target, Pandora, merge or pilot changes.
+
+#### Bounded region qualification is now executable red; representation blockers
+
+[Receipt](validation/restore-region-bounded-red.json) strengthens the *same normal
+Restore* loop/external-reader test. It first completes the semantic save, clean
+source/model oracle, external-reader propagation, exact reopen/inverse and a
+real disjoint helper comment accepted before a deterministic propagation gate
+is released. The original job is not discarded or retried. Only after all of
+those controls does it require **zero whole-document materializations** and
+measured affected/unrelated region-node, definition-row and allocation-byte
+counters; unrelated work must be zero. Missing counters cannot become zeros.
+This is intentionally **red**, not a newly passing scope claim. All three scale
+points reach the intended assertion, with one observed document call and
+whole-owner work still present. The broader async route is unchanged.
+
+The implementation boundary is more concrete than a missing wrapper. No safe
+source-changing route was kept, because the current ABI/representation cannot
+carry the required products without changing their meaning:
+
+| Required product | Exact current obstacle | Necessary shared implementation |
+| --- | --- | --- |
+| Type-only imported storage interpretation | `M68kRoutineCellInput` requires a mapped target; `typed_flow_provided_entry` sets both pointer-value and pointer-target-known bits. It also sets all memory-write barriers for unknown entry memory. The external reader's inferred type has **no proved pointer target**. Supplying zero means a concrete mapped target, not absence; replacing it with a register seed is not equivalent. | An explicit source-type-summary import domain, separate from observed concrete entry cells/RAM must-values, including absent/unknown and the correct source/RAM kill and join epochs. Do not fabricate a target or clear unknown-memory barriers to make it work. |
+| One replaceable contribution per region | `render_lookup_conflict_typed_storage_slot` does nothing if no slot exists; `render_lookup_add_typed_storage_slot` later creates a known slot. A region's already-merged table loses unknown write presence, so empty is not a no-write contribution. | Collect the region's semantic contribution **before** the global merge, retaining write presence/unknown/conflict as well as useful values. Replace its old contribution and rejoin; don't join merged slot tables or reuse old results as new inputs. |
+| Bounded native working memory | `solve_source_region` still allocates a `section->size+1` mask. `typed_flow_build_nodes` allocates and initializes an offset map over the full `render_section_extent`; decode absence caching can allocate `section->size` too. A small selected node count is not bounded allocation. | A source-coordinate-preserving bounded/sparse region working view in the existing decoder/solver. Keep stable global identities and external-call/cell addresses while allocating only touched region/index storage. Re-basing bytes without adapting those identities is unsafe. |
+| Complete source/output publication | The existing scalar source API rejects calls/stores and returns a restricted projection; control extents don't own exported summaries. The current component publisher is useful but cannot manufacture those products. | Return a complete owned region output bundle plus import read set and summary contribution, then stage/publish those indexed components atomically and schedule changed-summary readers/SCCs. Keep authored/shared type declarations with their existing owner. |
+
+A focused native test calls the **actual exported reducer** in the unchanged
+engine (not a Python join model): unknown-only yields **zero slots**;
+unknown-then-known is **not conflicted**, while known-then-unknown **is
+conflicted**. Its one tiny test consumer is compiled and linked against the
+existing library; the engine is not rebuilt. This shows why the present table
+is not a composable region summary. The full engine's repeated fixed point can
+observe the later conflict; a one-shot join of per-region merged tables cannot
+recover the erased write.
+
+The normal-entry counterpart appends one initially unadmitted unknown-value
+writer. Admitting its real code root retracts the independent reader's symbolic
+field while leaving the loop's local must-result symbolic. Removing that root
+restores the reader, and inverse restores the exact original state/source.
+Every state matches clean analysis and fresh reopen. Thus “no useful exported
+value” cannot be treated as “no external effect,” even on this bounded public
+fixture. No original bytes/media are published.
+
+**Disposition:** keep the region/SCC design, but the smallest coherent next cut
+must introduce these boundary products together: bounded working view, type-only
+imports, pre-merge contribution states and complete source output replacement.
+Do not incrementally bless the old control proof, concrete-pointer cell ABI or
+merged tables. Unknown alias/escape remains a fail-closed wider result. The
+existing atomic publisher and one analyzer remain; no second authoring stack,
+cache, inferred authority, mandatory log or optional diagnostic path was added.
+
+Qualification: normal gate **1 red / 13.24 s**, then independently scaled code/
+storage **2 red / 40.61 s**; both fail at the intended bound after functional and
+concurrency controls. Actual affected/unrelated allocation counters are still
+**unavailable** and required by the new assertion, not inferred from row counts.
+The two reducer/normal unknown-writer controls pass **2 / 11.87 s**. Zero native
+engine builds or full-suite rounds; one small native test-consumer compilation.
+No production implementation, scope/latency success, authority/default, private,
+main/target/Pandora, merge or pilot change is claimed. This is the explicit
+code-level obstacle checkpoint permitted by the assignment, not a completed
+region route.
+
+Retirement note: the native reducer order-dependence assertion characterizes the
+current lossy table, not desired future behavior. Replace that characterization
+when a qualified pre-merge contribution/join supersedes it; keep the normal
+unknown-writer add/remove and bounded-save controls. Do not preserve the loss
+just to keep this checkpoint's characterization green.

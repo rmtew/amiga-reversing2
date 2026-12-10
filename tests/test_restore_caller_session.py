@@ -650,8 +650,23 @@ def test_region_only_replacement_misses_exported_storage(unrelated,unrelated_sto
         from amiga_reversing.disasm.manual_action_catalog import target_catalog_manual_payload
         _,payload=target_catalog_manual_payload('target.code.register_seed.add',{'hunk':0,'addr':start,'register':'A1','struct_name':'Pair'})
         removed=mutate(client,'target.code.register_seed.remove',{'register_seed_id':payload['register_seed']['register_seed_id']})
-        changed=mutate(client,'target.code.register_seed.add',{'hunk':0,'addr':start,'register':'A1','struct_name':'Other'})
-        assert changed['job']['reconciliation']['ordinary_work']['whole_owner_document_materialized'] is True
+        entered,release=Event(),Event();documents=[]
+        real_save=scopes.save;real_document=cc.CurrentDefinitions.document
+        def gate(*args,**kwargs):
+            entered.set();assert release.wait(30)
+            return real_save(*args,**kwargs)
+        def counted(current,*args,**kwargs):
+            documents.append(current.revision);return real_document(current,*args,**kwargs)
+        with patch.object(scopes,'save',gate),patch.object(cc.CurrentDefinitions,'document',counted):
+            pending=mutate(client,'target.code.register_seed.add',{'hunk':0,'addr':start,'register':'A1','struct_name':'Other'},wait_ready=False)
+            assert entered.wait(30)
+            try:
+                foreground=mutate(client,'comment.edit',{'text':'Disjoint helper remains independently owned.'},offset=24)
+                assert not release.is_set()
+            finally:release.set()
+            changed=client.complete(pending)
+        assert changed['job']['discarded_work']==changed['job']['retried_work']==0
+        assert 'Disjoint helper remains independently owned.' in source(client)
         check('changed_input_changes_export',False,False)
         after=normal_current(fixture).document()
         units=lambda d:{r['source_offset']:r for r in d['source_selections']}
@@ -672,5 +687,75 @@ def test_region_only_replacement_misses_exported_storage(unrelated,unrelated_sto
         escaped=client.complete(client.call('interpret_batch',expected_revision=client.ready()['revision'],entries=entries))
         check('unknown_escape_widens',False,True)
         undo(client,escaped['actions'][0])
+        assert 'Disjoint helper remains independently owned.' in source(client)
+        undo(client,foreground['action'])
         assert client.ready()['revision']==base and source(client)==original
-        record_property('region_save_work',changed['job']['reconciliation']['ordinary_work'])
+        work=changed['job']['reconciliation']['ordinary_work']
+        record_property('region_save_work',work)
+        record_property('bounded_region_gate',{'completed':True,'document_calls':len(documents),
+            'discarded_work':changed['job']['discarded_work'],'retried_work':changed['job']['retried_work'],
+            'whole_owner_document_materialized':work['whole_owner_document_materialized']})
+        # Correctness and useful concurrency run first; dispatch or missing
+        # counters cannot turn a full-owner save into bounded qualification.
+        assert not documents, 'completed semantic save materialized whole owner documents'
+        assert work['whole_owner_document_materialized'] is False
+        for key in ('affected_region_nodes','unrelated_region_nodes','affected_definition_rows',
+                    'unrelated_definition_rows','affected_allocation_bytes','unrelated_allocation_bytes'):
+            assert key in work and type(work[key]) is int, 'missing measured region work: '+key
+        assert work['unrelated_region_nodes']==work['unrelated_definition_rows']==work['unrelated_allocation_bytes']==0
+
+
+def test_region_merged_slot_table_cannot_encode_unknown_contribution(tmp_path,record_property):
+    """Same native reducer: missing region output is not a no-write summary."""
+    import subprocess
+    code=tmp_path/'contributions.c'
+    code.write_text(r'''
+#include "m68k_render_lookup_internal.h"
+#include <stdio.h>
+int main(void) {
+  M68kRenderLookup unknown_first={0}, known_first={0};
+  M68kRenderTypedStoredValue value={0}; int added=0;
+  value.known=1;value.struct_id=AMIGA_OS_STRUCT_ID_LIB;
+  if(render_lookup_conflict_typed_storage_slot(&unknown_first,M68K_RENDER_TYPED_STORAGE_ABSOLUTE,0,0,0x102A,0,64,&added)) return 1;
+  size_t unknown_only=unknown_first.typed_storage_slot_count;
+  if(render_lookup_add_typed_storage_slot(&unknown_first,M68K_RENDER_TYPED_STORAGE_ABSOLUTE,0,0,0x102A,&value,0,72,&added) ||
+     render_lookup_add_typed_storage_slot(&known_first,M68K_RENDER_TYPED_STORAGE_ABSOLUTE,0,0,0x102A,&value,0,72,&added) ||
+     render_lookup_conflict_typed_storage_slot(&known_first,M68K_RENDER_TYPED_STORAGE_ABSOLUTE,0,0,0x102A,0,64,&added)) return 2;
+  printf("{\"unknown_only_slots\":%zu,\"unknown_then_known_conflicted\":%u,\"known_then_unknown_conflicted\":%u}\n",
+    unknown_only,unknown_first.typed_storage_slots[0].conflicted,known_first.typed_storage_slots[0].conflicted);
+  m68k_render_lookup_destroy(&unknown_first);m68k_render_lookup_destroy(&known_first);return 0;
+}
+''')
+    executable=tmp_path/'contributions'
+    subprocess.run(['cc','-std=c11','-I'+str(ROOT/'src'),str(code),'-L'+str(ROOT/'src/build'),
+        '-lamiga_backend','-Wl,-rpath,'+str(ROOT/'src/build'),'-o',str(executable)],check=True,capture_output=True,text=True)
+    result=json.loads(subprocess.check_output([str(executable)],text=True))
+    assert result=={'unknown_only_slots':0,'unknown_then_known_conflicted':0,'known_then_unknown_conflicted':1}
+    record_property('native_contribution_obstacle',result)
+
+
+def test_untyped_writer_region_changes_external_type_without_exported_value(tmp_path,record_property):
+    text,metadata,start,contract=shared_storage_subsystem(0,0,cyclic=True,outside=True)
+    writer=start+50;consumer=start+44
+    text+='untyped_writer:\n move.l d5,$102A.w\n rts\n'
+    path=tmp_path/'untyped.s';path.write_text(text)
+    with project_fixture(source_path=path,metadata_fields=metadata) as fixture,real_server() as origin:
+        client=MemberSession(origin,fixture);base=client.call('state',migrate_current_definitions=True)['revision']
+        original=source(client);stages=[]
+        def check(stage,named):
+            def observed(saved,clean,artifact):
+                facts=artifact.analysis_payload()[0]['sections'][0]['recovered_platform_typed_accesses']
+                assert any(r['offset']==consumer and r['field_expr']=='Pair_second' for r in facts)==named
+                assert any(r['offset']==start+26 and r['field_expr']=='Pair_second' for r in facts)
+                stages.append({'stage':stage,'revision':client.ready()['revision'],'external_symbolic':named,
+                    'local_symbolic':True,'cell_writes':[json.loads(r['semantic_inputs_json']) for r in saved['source_dependencies']['rows'] if r['kind']==12 and r['consumer']==writer]})
+            clean_reopen_agreement(client,dependency_kinds=(11,12,13),observe=observed)
+        check('unreached_untyped_bytes',True)
+        admitted=mutate(client,'target.code.seed',{'hunk':0,'addr':writer,'name':'untyped_writer'})
+        check('admitted_unknown_writer',False)
+        assert stages[-1]['cell_writes'] and stages[-1]['cell_writes'][0]['spans']==[[0x102A,0x102E]]
+        removed=mutate(client,'target.seed.remove',{'seed_id':admitted['action']['seed']['seed_id']})
+        check('removed_unknown_writer',True)
+        undo(client,removed['action']);undo(client,admitted['action'])
+        assert client.ready()['revision']==base and source(client)==original
+        record_property('unknown_contribution_states',stages)
