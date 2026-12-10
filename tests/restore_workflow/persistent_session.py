@@ -18,8 +18,8 @@ from tests.restore_workflow.working_session import _fixture_source
 
 
 @contextlib.contextmanager
-def fixture_case(folder,disk):
-    text,metadata=_fixture_source(0,0)
+def fixture_case(folder,disk,*,extra_owners=0,extra_code=0,extra_types=0):
+    text,metadata=_fixture_source(extra_code,extra_types)
     path=folder/'source.s';path.write_text(text)
     if not disk:
         with project_fixture(source_path=path,metadata_fields=metadata) as fixture:yield fixture,{}
@@ -29,7 +29,7 @@ def fixture_case(folder,disk):
     data,_=assemble_platform_source_text_with_c_backend('amiga-raw',text,project_root=ROOT)
     root=Path(tempfile.mkdtemp(prefix='persistent_session_',dir=ROOT/'targets'));root.rmdir()
     _,root,paths,_=disk_fixture(folder,project_root=ROOT,target_name=root.name,main_data=data,
-        main_text=text,main_metadata=metadata,return_offset=4)
+        main_text=text,main_metadata=metadata,return_offset=4,extra_owners=extra_owners)
     try:yield {'root':root,'target':root.name},{'member_id':'main','media_paths':paths}
     finally:shutil.rmtree(root)
 
