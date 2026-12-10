@@ -1,7 +1,8 @@
 """Review-only immutable revision reads over current definition checkpoints.
 
 A reader is explicitly for a revision, never a mutable-path/latest-state view.
-Only the writer protocol resolves/moves HEAD. Publication/admission is separate.
+Readers resolve the atomically published HEAD; only the writer protocol moves it.
+Publication/admission is separate.
 This is disposable working coordination, not an audit log: each file is a full
 standalone current checkpoint; Git remains the durable edit history.
 """
@@ -100,8 +101,16 @@ class RevisionStore:
         return value
 
     def resolve_head(self):
-        with self._lock(exclusive=False):
-            return self._head_unlocked()
+        """Read one complete published identity, without joining the writer queue.
+
+        Every normal publisher makes objects and manifest durable before atomic
+        HEAD replacement. Readers may therefore pin either complete revision;
+        they never consume the pending head or staged objects. Authentication
+        and schema/identity validation still happen when that revision opens.
+        This is not a currency lease: mutations must compare dependencies under
+        the exclusive writer lock, and final proof checks keep their own locks.
+        """
+        return self._head_unlocked()
 
     def path(self, revision):
         if not isinstance(revision, str) or not _REVISION.fullmatch(revision):

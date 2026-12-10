@@ -122,6 +122,10 @@ def test_mutable_failed_publication_keeps_prior_head_and_reopens(tmp_path,disk,f
                 assert entered.wait(15)
                 if failure=='mutation':
                     path.write_bytes(raw[:-1]+bytes([raw[-1]^1]))
+                    # A published snapshot does not license stale mutable bytes:
+                    # the foreground read authenticates and refuses independently.
+                    with pytest.raises(OperationRefusal):
+                        c.call('inspect',source_offset=0,**route)
                 assert head.read_text().strip()==old
             finally:released.set()
             with pytest.raises(OperationRefusal):pending.result(timeout=20)
@@ -130,3 +134,43 @@ def test_mutable_failed_publication_keeps_prior_head_and_reopens(tmp_path,disk,f
         with fresh_server() as (new_origin,_):
             fresh=Session(new_origin,fixture)
             assert fresh.call('inspect',source_offset=0,**route)['revision']==old
+
+
+def test_mutable_foreground_cost_partition(tmp_path,monkeypatch):
+    """Attribute real requests; profiler costs never qualify latency budgets."""
+    from tests.restore_workflow.cases import mutate
+    from tests.restore_workflow import profiling
+    import pstats
+    rows=[]
+    with project_fixture() as fixture, real_server() as origin:
+        c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True)['revision']
+        for n in range(3):
+            mark=len(c.requests)
+            saved=mutate(c,'label.rename',{'name':'MeasuredEntry'+str(n)},offset=0,row_kind='label')
+            selected=c.requests[mark:];write=next(r for r in selected if r['operation']=='interpret')
+            rows.append({'kind':'rename','sample':n,'foreground_seconds':write['seconds'],
+                'durable_seconds':write['durable_seconds'],'semantic_job_seconds':write.get('semantic_job_seconds'),
+                'dispatch_route':write['route_timing'],
+                'completion_polls':[{'seconds':r['seconds'],'route':r['route_timing']} for r in selected if r['operation']=='state' and 'job_id' in r['parameter_keys']]})
+            plan=c.call('plan_local_scopes',expected_revision=saved['revision'],namespace_revision=base,
+                canonical_owner=fixture['target'],source_offset=0,name='PlannedEntry')
+            assert plan['writes_performed'] is False
+            rows.append({'kind':'plan','sample':n,'seconds':c.requests[-1]['seconds'],'route':c.requests[-1]['route_timing']})
+        # One separately labelled profile of the same normal foreground family;
+        # no stopwatch claim comparing instrumented and uninstrumented requests.
+        directory=tmp_path/'profiles';monkeypatch.setenv('RESTORE_WORKFLOW_PROFILE_DIR',str(directory))
+        saved=mutate(c,'label.rename',{'name':'ProfiledEntry'},offset=0,row_kind='label')
+        c.call('plan_local_scopes',expected_revision=saved['revision'],namespace_revision=base,
+            canonical_owner=fixture['target'],source_offset=0,name='PlannedEntry')
+        costs={}
+        for path in directory.glob('*.pstats'):
+            operation='-'.join(path.stem.split('-')[1:-1]);stats=pstats.Stats(str(path))
+            record=costs.setdefault(operation,{'profiled_cpu_seconds':0,'calls':{}});record['profiled_cpu_seconds']+=stats.total_tt
+            for (filename,line,name),(_,count,self_cpu,cumulative,_) in stats.stats.items():
+                if name not in {'_require_loaded_native_identity','_authenticate','resolve_head','check','content_hash','plan','parse_object','_inspect','_row'}:continue
+                key=Path(filename).name+':'+name
+                entry=record['calls'].setdefault(key,{'calls':0,'self_seconds':0,'cumulative_seconds':0})
+                entry['calls']+=count;entry['self_seconds']+=self_cpu;entry['cumulative_seconds']+=cumulative
+        assert costs.get('interpret') and costs.get('plan_local_scopes')
+    print(json.dumps({'cost_partition':rows,'separate_profile':costs,
+        'scope':'normal request wall time versus server route; profile call costs overlap and are not additive; no latency budget is waived'},sort_keys=True))

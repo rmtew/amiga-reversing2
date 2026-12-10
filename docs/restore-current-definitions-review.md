@@ -1954,3 +1954,74 @@ rows. Neither is claimed as bounded Main-scale latency. The older inline migrate
 review header scale risk remains open. Full mutable media/tool authentication,
 latency outliers and native copied-range qualification are unchanged. No new
 full candidate run was commissioned for these focused profile additions.
+
+### Mutable publication boundary: published readers and final authentication
+
+`a2b27c14` pins a test-first normal-route baseline at `7db87029`: two failing
+raw/disk foreground-read witnesses and four passing mutation/interruption
+controls. The actual final authentication is gated **inside the exclusive
+writer**, after staging but before HEAD replacement. A competing stale save must
+refuse and work after explicit refresh; this is not credited as independent
+semantic reconciliation. Fixed-touch `disk_work_scale` also remains red.
+
+| Phase / exact owner | Evidence and disposition |
+| --- | --- |
+| Raw `_source` / `definition_components._authenticate`; disk `ProjectDefinitions.open_owner`, `authenticated_media.recover`; tool `c_backend._require_loaded_native_identity` / `ToolBinding.check` | **Keep exact-byte mutable authentication.** Admitted decoded bytes/tool image and disposable indexes do not certify current mutable aliases. Media recovery guards retain proofs through publication; watches are invalidation hints only. Same-size original mutations and the existing pre-dirtied writable-mmap tool control still refuse before their final checks. |
+| `ScopedComponentUpdate.commit` / `PreparedUpdate.commit`; raw comment writers; `ProjectOwnerStore._publish_component_head` | **Keep one exclusive publication/conflict protocol.** Semantic staging uses its existing read/negative-dependency set. Comment-only writes still use exact-parent refusal. Project owner updates retain canonical-owner/input binding, leaving linked views and same-address overlays separate. No staging or async response counts as durable completion. |
+| `definition_components._publish` | **Keep durability ordering:** referenced objects, immutable manifest, pending head, final checks, atomic HEAD replacement and directory sync. Interruption leaves the prior complete revision available; orphan staging is not a published revision. Shared locks used for final review/proof currency checks are not removed. |
+| `RevisionStore.resolve_head` | **Replace the redundant reader shared lock with an atomic published-HEAD read.** All normal writers already publish complete immutable dependencies before replacing HEAD. A foreground reader can pin the old complete revision while a writer authenticates; reopening later sees the new one. The revision still undergoes schema/object/input/tool validation. Writers still compare HEAD/dependencies under their exclusive lock. No second read route, cached latest head, new authority, timestamp trust or watch shortcut is introduced. The old shared-lock branch is removed. |
+| `CurrentDefinitions.replace_comment` / `_edit_comment_membership` | **Open retirement/reconciliation candidate, not deleted:** ordinary raw comment editing, inverse and older admitted-client tests still call these exact-parent writers. They authenticate source components broadly under lock. Consolidation needs first/last/replace/remove, selective inverse, conflicting/unrelated edit and consumed-object corruption proof through the shared writer before removing them. A fast semantic mixed-batch path does not prove those callers migrated. |
+
+The narrow reader change fixes real lock convoying, not the mutable work gate.
+The same touched field edit with 0/8/32 unrelated owners and growing unrelated
+media still authenticates 1,802,240–4,505,600 media bytes plus 15,062,208 native-tool
+bytes under the writer lock. Counts before/after agree; the failing
+`whole_image_hash_under_writer_lock` assertion stays red. Focused runs overlapped
+other tests; their stopwatch differences are **not** an equivalent-work speedup
+claim. No bulk work moved to a hidden async prerequisite.
+
+**Authority limit, not a cache miss:** an already writable mmap can change any
+byte without useful timestamp/watch invalidation. Reusing a pre-lock digest
+cannot provide the existing final content check. Conversely, an external writer
+can mutate after that last check and before HEAD replacement: the existing
+`test_restore_publication_guard` at-replace write/mmap controls accept the
+admitted image and the next ordinary read refuses the changed alias. Mutable
+source-path currency is not atomic with project HEAD. The first draft of the new
+disk-mutation fixture gated after the media check and exposed precisely this
+interval; the corrected control gates the actual media check, not a stronger
+invented contract.
+
+The smallest alternatives remain explicit: retain full mutable authentication;
+or require all input writers to use an enforceable coordinated publisher; or use
+the already opt-in sealed-media/tool revision authority (restart re-authentication
+and explicit migration required). Unmanaged pre-existing writable mappings defeat
+advisory coordination. Neither latter option silently preserves mutable pathname
+currency, so neither is made a default here. A sublinear final mutable-content
+proof is not claimed.
+
+A separate matched normal-route sample attributes, rather than waives, the
+250 ms issue: durable renames 253/245/262 ms, server dispatch 32–39 ms, background
+jobs 57–75 ms (overlapping dispatch/poll), and CLI/handshake/transport remainder
+85–110 ms per dispatch/completion request. Local-scope requests were 107–135 ms
+here; prior 353 ms remains an outlier, not disproved. The separately instrumented
+profile spends ~17 ms in initial tool authentication and ~18 ms in frame checks
+for interpret; plan body ~5 ms versus ~25 ms in frame checks. Cumulative profile
+costs overlap and are not additive. Repeated CLI completion launches and mutable
+validation are visible; no per-command bypass or changed budget is introduced.
+
+The focused receipt records admission/fixture work and prior failures separately.
+Pandora specialist wrappers, the native correctness gap, full qualification,
+private pilot, default/cutover/main and target publication remain unchanged.
+
+Additional compatibility check: 66/68 focused component/route/media tests pass.
+The two failures reproduce unchanged on a detached exact `7db87029` worktree
+(4.17 s): `test_current_binding_change_and_unsupported_mutation_do_not_fall_back`
+still expected the now-supported code seed to be unimplemented; its stale
+assertion is replaced by the actual mandatory-source-evidence refusal, keeping
+no-fallback and subsequent source-binding mutation checks (1 pass / 1.56 s).
+`test_normal_reference_symbol_pages_and_stale_cursor[False]` still fails in the
+legacy raw fixture with **ambiguous canonical source identity** before the
+symbol-page assertion. **Open native/fixture qualification finding:** inspect
+that identity before assigning a native fix; do not award current-route credit
+or conflate it with the separate copied-range defect. No native engine change
+or extra full run is made here.

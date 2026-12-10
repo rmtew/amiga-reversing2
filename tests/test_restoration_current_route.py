@@ -143,7 +143,9 @@ def test_current_binding_change_and_unsupported_mutation_do_not_fall_back():
     with project_fixture() as fixture, real_server() as origin:
         session = Session(origin, fixture)
         state = admitted(session)
-        with pytest.raises(AssertionError, match='not yet implemented'):
+        # Code seeding is now retained and implemented. This request must
+        # still refuse its missing current source evidence, without falling back.
+        with pytest.raises(AssertionError, match='requires current source evidence'):
             session.call('interpret', expected_revision=state['revision'],
                          command_id='target.code.seed', context={'kind': 'target'},
                          parameters={'hunk': 0, 'addr': 36})
