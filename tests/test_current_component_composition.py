@@ -448,7 +448,7 @@ def test_failed_final_assembly_guard_never_publishes_complete_set(tmp_path):
 
 
 @contextlib.contextmanager
-def external_call_project(tmp_path):
+def external_call_project(tmp_path, *, same_address_control=False):
     """A real JSR between two independent, non-overlapping canonical owners.
 
     This is not an alias or two identical address spaces. The caller's A0 seed
@@ -464,7 +464,9 @@ def external_call_project(tmp_path):
         _,directory,paths,_=fixture(tmp_path,project_root=ROOT,target_name=directory.name,
             main_data=main,main_text=caller,overlay_data=overlay,overlay_text=callee,
             return_offset=10,main_metadata=nominal_pair_metadata(),code_metadata=nominal_pair_metadata(),
-            context_overrides={'overlay':{'load_address':0x3000,'entrypoint':0x3000}})
+            extra_owners=1 if same_address_control else 0,
+            context_overrides={name:{'load_address':0x3000,'entrypoint':0x3000}
+                               for name in ('overlay','extra_0')})
         yield {'root':directory,'target':directory.name,'media_paths':paths}
     finally:shutil.rmtree(directory,ignore_errors=True)
 
@@ -613,4 +615,248 @@ def test_external_callee_edit_overlap_and_real_conflict(tmp_path,rival,record_pr
             if rival=='caller_note':
                 assert fresh.call('inspect',member_id='main',source_offset=6)['comment']=='External call remains unresolved during callee-local propagation.'
             assert '2(a0)' in fresh.call('inspect',member_id='main',source_offset=6)['instructions']['items'][0]['text'].lower()
+        assert not any(work.values())
+
+
+def clean_canonical_semantics(c,owner='main'):
+    """Existing clean full solver, not a field/text expectation or local shim.
+
+    This currently covers the no-import baseline. Imported cases must supply
+    the same authenticated canonical-input provider to the full and accepted
+    solvers once that boundary exists; saved derived decisions are not an oracle.
+    """
+    from tests.test_restore_region_disk import selected
+    from amiga_reversing.tools import definition_checkpoint as dc
+    _,current=selected(c.fixture,owner)
+    saved=current.document()
+    clean,artifact,_=dc.migrate(current.original,saved['policy'],member=owner,
+        source_revision='independent-canonical-callable-oracle',
+        load_address=saved['context']['load_address'],entry_address=saved['context']['entry_address'],
+        capture_source_definitions=True)
+    with contextlib.closing(artifact):text,_=artifact.inline_source_text_with_profile()
+    for name in ('source_globals','source_selections','source_presentation','definitions'):
+        assert saved[name]==clean[name],f'clean full semantic oracle differs: {name}'
+    assert sorted(__import__('json').dumps(r,sort_keys=True) for r in saved['source_dependencies']['rows'])==sorted(
+        __import__('json').dumps(r,sort_keys=True) for r in clean['source_dependencies']['rows'])
+    return text
+
+
+@contextlib.contextmanager
+def require_coupled_project_publication(f,base):
+    """Test observer at the real atomic HEAD replacement, not a job result."""
+    import os,json
+    from amiga_reversing.tools.definition_project_index import OwnerIndex
+    real_replace=os.replace
+    observed={'foreground_main':base['owners']['main'],'coupled_roots':[]}
+    def atomic_replace(source,destination,*args,**kwargs):
+        if Path(destination)==f['root']/'.restore-current'/'HEAD':
+            revision=Path(source).read_text().strip()
+            manifest=json.loads((f['root']/'.restore-current'/(revision+'.json')).read_text())
+            owners=OwnerIndex(f['root']/'.restore-current',manifest['owners'])
+            if owners['overlay']!=base['owners']['overlay']:
+                assert owners['main']!=observed['foreground_main'],'callee published before dependent caller'
+                observed['coupled_roots'].append(revision)
+        return real_replace(source,destination,*args,**kwargs)
+    with patch.object(os,'replace',atomic_replace):yield observed
+
+
+@pytest.mark.parametrize('rival',['caller_note','caller_type'])
+def test_one_callee_edit_retracts_foreign_caller_and_previous_certificate(tmp_path,record_property,rival):
+    """Required RED gate: refusal is safe but does not satisfy propagation.
+
+    The explicit import extends the existing callable-definition family. It
+    identifies the real canonical callee, never an invented local entry/label.
+    All later assertions remain required if admission becomes supported.
+    """
+    from threading import Event
+    from amiga_reversing.tools import definition_checkpoint as dc
+    with external_call_project(tmp_path,same_address_control=True) as f,real_server() as origin:
+        c=Session(origin,f)
+        admitted=c.call('state',migrate_current_definitions=True,media_paths=f['media_paths'])
+        def summary(owner,contract,pending=False):
+            row=c.call('inspect',member_id=owner,source_offset=0)
+            saved=c.call('interpret',member_id=owner,expected_revision=row['revision'],
+                command_id='target.function_summary.add',context=row['target_context'],parameters=contract,
+                evidence={'reason':'Explicit canonical callable definition for the static external JSR.',
+                          'evidence_refs':[row['locator']['row_key']]})
+            return saved if pending else c.complete(saved,member_id=owner)
+        defined=summary('overlay',preserving_a0_contract())
+        # Deliberately identical callee bytes, summary and runtime address in
+        # another canonical owner. It cannot supply the selected owner's proof.
+        summary('extra_0',preserving_a0_contract())
+        assert '2(a0)' in c.call('inspect',member_id='main',source_offset=6)['instructions']['items'][0]['text'].lower()
+        assert 'Pair_second(a0)' not in clean_canonical_semantics(c)
+        request={'hunk':0,'callable_kind':'import','call_site':0,
+                 'callee':{'canonical_owner':'overlay','entry_offset':0,
+                           'function_summary_id':defined['action']['function_summary']['function_summary_id']}}
+        record_property('required_callable_import',request)
+        without_import=c.call('state')['revision']
+        began=time.perf_counter()
+        try:imported=summary('main',request)
+        except OperationRefusal as refused:
+            record_property('first_blocker',str(refused))
+            record_property('unexecuted_checks',['foreign caller add/retraction','clean imported-input oracle',
+                'atomic two-owner publication','independent foreground composition','stale caller certificate',
+                'same-address wrong-owner certificate','material caller dependency conflict','fresh imported reopen','coupled inverse','import inverse','frozen byte oracle'])
+            pytest.fail('required canonical callable import is unsupported; semantic completeness remains RED: '+str(refused))
+        record_property('callable_import_durable_seconds',time.perf_counter()-began)
+        assert 'Pair_second' in c.call('inspect',member_id='main',source_offset=6)['instructions']['items'][0]['text']
+        assert 'Pair_second(a0)' in clean_canonical_semantics(c)
+        base=c.call('state');proof=c.call('verify',scope='components',expected_revision=base['revision'])
+        clobber=preserving_a0_contract()
+        for effect in clobber['effects']['registers']['locations']:
+            if effect['location']['register']=='A0':effect['effect']='clobbered'
+        entered,release=Event(),Event();calls=[];native=dc.reconcile_artifact
+        def gated(*args,**kwargs):
+            calls.append(1)
+            if len(calls)==1:
+                entered.set();assert release.wait(20),'foreground blocked by canonical callee propagation'
+            return native(*args,**kwargs)
+        with patch.object(dc,'reconcile_artifact',gated),require_coupled_project_publication(f,base) as publication:
+            pending=summary('overlay',clobber,pending=True)
+            assert pending.get('pending') and entered.wait(20)
+            assert c.call('state')['owners']==base['owners'],'proposal exposed a partial project revision'
+            began=time.perf_counter()
+            try:
+                row=c.call('inspect',member_id='main',source_offset=6)
+                if rival=='caller_note':
+                    note=c.call('interpret',member_id='main',expected_revision=row['revision'],command_id='comment.edit',
+                        context=row['commands']['context'],parameters={'text':'Independent note during foreign callee propagation.'},
+                        evidence={'reason':'Lexical observation is independent of the changed callable effect.',
+                                  'evidence_refs':[row['locator']['row_key']]})
+                    assert not note.get('pending')
+                else:
+                    foreground=c.complete(c.call('interpret',member_id='main',expected_revision=row['revision'],
+                        command_id='target.custom_struct_field.rename',context=row['target_context'],
+                        parameters={'struct_name':'Pair','offset':2,'name':'foreground_second'},
+                        evidence={'reason':'Actual caller layout dependency changes while its callee update waits.',
+                                  'evidence_refs':[row['locator']['row_key']]}),member_id='main')
+                publication['foreground_main']=(note if rival=='caller_note' else foreground)['owner_revision']
+                assert not release.is_set()
+            finally:
+                record_property('foreground_completed_before_release_seconds',time.perf_counter()-began)
+                release.set()
+            if rival=='caller_type':
+                with pytest.raises(OperationRefusal) as conflict:c.complete(pending,member_id='overlay')
+                assert conflict.value.payload['outcome']=='conflict'
+                assert publication['coupled_roots']==[]
+                assert c.call('state')['revision']==foreground['revision']
+                assert c.call('state')['owners']['overlay']==base['owners']['overlay']
+                assert 'foreground_second' in c.call('inspect',member_id='main',source_offset=6)['instructions']['items'][0]['text']
+                assert 'foreground_second' in clean_canonical_semantics(c)
+                with fresh_server() as (other,work):
+                    fresh=Session(other,f)
+                    assert fresh.call('state')['revision']==foreground['revision']
+                    assert 'foreground_second' in fresh.call('inspect',member_id='main',source_offset=6)['instructions']['items'][0]['text']
+                assert not any(work.values())
+                return
+            changed=c.complete(pending,member_id='overlay')
+            assert len(publication['coupled_roots'])==1,'semantic update must publish one coupled project root'
+        after=c.call('state')
+        assert after['owners']['main']!=base['owners']['main']
+        assert after['owners']['overlay']!=base['owners']['overlay']
+        assert after['owners']['extra_0']==base['owners']['extra_0']
+        assert after['owners']['palette']==base['owners']['palette']
+        observed=c.call('inspect',member_id='main',source_offset=6)
+        assert 'Pair_second' not in observed['instructions']['items'][0]['text']
+        assert '2(a0)' in observed['instructions']['items'][0]['text'].lower()
+        assert observed['comment']=='Independent note during foreign callee propagation.'
+        assert changed['job']['discarded_work']==changed['job']['retried_work']==0
+        assert 'Pair_second(a0)' not in clean_canonical_semantics(c)
+        updated=c.call('verify',scope='components',base_verification_id=proof['receipt_id'],expected_revision=after['revision'])
+        assert updated['affected_canonical_owners']==['main','overlay']
+        exact=updated['changed_component_receipts']
+        for records in ({'overlay':exact['overlay']},
+                        {**exact,'main':certificate_ids(f,proof)['main']},
+                        {**exact,'overlay':certificate_ids(f,proof)['extra_0']}):
+            with pytest.raises(OperationRefusal,match='incomplete affected|stale component'):
+                c.call('verify',scope='components',base_verification_id=proof['receipt_id'],
+                    expected_revision=after['revision'],component_verification_ids=records)
+        with fresh_server() as (other,work):
+            reopened=Session(other,f)
+            assert reopened.call('state')['revision']==after['revision']
+            assert reopened.call('inspect',member_id='main',source_offset=6)['instructions']['items']==observed['instructions']['items']
+            assert reopened.call('inspect',member_id='main',source_offset=6)['comment']==observed['comment']
+        assert not any(work.values())
+        started=time.perf_counter();full=c.call('verify',expected_revision=after['revision'])
+        record_property('independent_full_oracle_seconds',time.perf_counter()-started)
+        assert full['exact'] and full['current_owner_revisions']==after['owners']
+        restored=c.call('rollback',member_id='overlay',expected_revision=after['revision'],action_id=changed['action']['action_id'])
+        assert 'Pair_second' in c.call('inspect',member_id='main',source_offset=6)['instructions']['items'][0]['text']
+        assert c.call('inspect',member_id='main',source_offset=6)['comment']==observed['comment']
+        assert 'Pair_second(a0)' in clean_canonical_semantics(c)
+        c.call('rollback',member_id='main',expected_revision=restored['revision'],action_id=note['action']['action_id'])
+        assert c.call('state')['revision']==base['revision']
+        c.call('rollback',member_id='main',expected_revision=base['revision'],action_id=imported['action']['action_id'])
+        assert c.call('state')['revision']==without_import
+        assert '2(a0)' in c.call('inspect',member_id='main',source_offset=6)['instructions']['items'][0]['text'].lower()
+        assert 'Pair_second(a0)' not in clean_canonical_semantics(c)
+
+
+def test_native_callable_interface_cannot_substitute_a_foreign_section(tmp_path,record_property):
+    """Existing native API rejects pretend foreign coordinates, not all input.
+
+    This passing control pins the missing interface; it does not qualify an
+    external callable edit or a cross-owner semantic reference.
+    """
+    import copy,json
+    from tests.test_restore_region_disk import selected
+    from amiga_reversing.tools import definition_checkpoint as dc
+    with external_call_project(tmp_path) as f,real_server() as origin:
+        c=Session(origin,f);c.call('state',migrate_current_definitions=True,media_paths=f['media_paths'])
+        _,current=selected(f);document=current.document()
+        for hunk,offset,message in [(0,0,None),(1,0,'hunk is out of range'),
+                                   (0,0x2000,'entry offset is out of range')]:
+            policy=copy.deepcopy(document['policy'])
+            policy['function_summaries']=[{**preserving_a0_contract(),'results':[],'context_name':'',
+                'hunk':hunk,'entry_offset':offset,'function_summary_id':'native-interface-control'}]
+            started=time.perf_counter()
+            def full():return dc.migrate(current.original,policy,member='main',
+                source_revision='native-callable-interface-control',load_address=0x1000,
+                entry_address=0x1000,capture_source_definitions=True)
+            if message:
+                with pytest.raises(ValueError,match=message):full()
+                result={'refusal':message}
+            else:
+                clean,artifact,_=full()
+                with contextlib.closing(artifact):text,_=artifact.inline_source_text_with_profile()
+                assert 'Pair_second(a0)' not in text
+                calls=[json.loads(r['semantic_inputs_json']) for r in clean['source_dependencies']['rows'] if r['kind']==13]
+                assert len(calls)==1 and calls[0]['consumer']==0
+                assert calls[0]['target_known'] is False and calls[0]['summary_id'] is None
+                assert calls[0]['register_state']==calls[0]['memory_state']==calls[0]['escape_state']==0
+                result={'metadata_accepted':True,'external_target_known':False,'caller_field':False}
+            record_property(f'native_interface_{hunk}_{offset}',{**result,'seconds':time.perf_counter()-started})
+
+
+def test_coupled_publication_observer_detects_real_partial_head_attempt(tmp_path):
+    """Observer control only: inject a required pair, not a supported import.
+
+    An unrelated real foreground save is allowed. The ordinary callee-only
+    writer then supplies the intentionally invalid candidate and must trip the
+    same observer used by the red semantic gate before HEAD becomes visible.
+    """
+    with external_call_project(tmp_path) as f,real_server() as origin:
+        c=Session(origin,f)
+        base=c.call('state',migrate_current_definitions=True,media_paths=f['media_paths'])
+        with require_coupled_project_publication(f,base) as publication:
+            row=c.call('inspect',member_id='main',source_offset=6)
+            note=c.call('interpret',member_id='main',expected_revision=row['revision'],command_id='comment.edit',
+                context=row['commands']['context'],parameters={'text':'Permitted independent publication.'},
+                evidence={'reason':'Publication observer must not reject unrelated roots.',
+                          'evidence_refs':[row['locator']['row_key']]})
+            publication['foreground_main']=note['owner_revision']
+            row=c.call('inspect',member_id='overlay',source_offset=0)
+            with pytest.raises(OperationRefusal,match='callee published before dependent caller'):
+                c.complete(c.call('interpret',member_id='overlay',expected_revision=row['revision'],
+                    command_id='target.function_summary.add',context=row['target_context'],
+                    parameters=preserving_a0_contract(),evidence={'reason':'Intentional negative publication candidate.',
+                        'evidence_refs':[row['locator']['row_key']]}),member_id='overlay')
+            assert publication['coupled_roots']==[]
+        assert c.call('state')['revision']==note['revision']
+        assert c.call('state')['owners']['overlay']==base['owners']['overlay']
+        with fresh_server() as (other,work):
+            fresh=Session(other,f)
+            assert fresh.call('state')['revision']==note['revision']
+            assert fresh.call('inspect',member_id='main',source_offset=6)['comment']=='Permitted independent publication.'
         assert not any(work.values())
