@@ -355,16 +355,18 @@ int m68k_render_global_definitions_json_alloc(const M68kRenderPlan *plan, char *
         number(json, "pointer_address_domain", e->pointer_address_domain) ||
         number(json, "pointer_width", e->pointer_width) ||
         number(json, "pointer_value_part", e->pointer_value_part) ||
+        number(json, "logical_address", e->logical_address) ||
         signed_number(json, "addend", e->addend) ||
         text_field(json, "expression", e->expression, strlen(e->expression)) ||
-        text_field(json, "reason", e->reason, strlen(e->reason))) goto failed;
+        text_field(json, "reason", e->reason, strlen(e->reason)) ||
+        /* A nominal EQU access has no source target. Its symbol is still
+         * required by the accepted emitter and reference consumer. */
+        text_field(json, "target_symbol", e->target_symbol, strlen(e->target_symbol)) ||
+        text_field(json, "base_symbol", e->base_symbol, strlen(e->base_symbol))) goto failed;
     if (e->has_target && (number(json, "target_section_index", e->target_section_index) ||
-        number(json, "target_offset", e->target_offset) ||
-        number(json, "logical_address", e->logical_address) ||
-        text_field(json, "target_symbol", e->target_symbol, strlen(e->target_symbol)))) goto failed;
+        number(json, "target_offset", e->target_offset))) goto failed;
     if (e->has_base_target && (number(json, "base_section_index", e->base_section_index) ||
-        number(json, "base_offset", e->base_offset) ||
-        text_field(json, "base_symbol", e->base_symbol, strlen(e->base_symbol)))) goto failed;
+        number(json, "base_offset", e->base_offset))) goto failed;
     if (json_builder_append(json, "}")) goto failed;
   }
   if (json_builder_append(json, "],\"declarations\":[")) goto failed;

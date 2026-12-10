@@ -681,3 +681,30 @@ def test_runtime_equate_pointer_retains_nominal_access_without_source_target(tmp
         assert artifact.runtime_allocation_plan('body', 'diagnostic') == expected_plan
     finally:
         artifact.close()
+
+
+@pytest.mark.parametrize('value', [0x800, 0x90000])
+def test_unresolved_runtime_pointer_value_survives_source_definition_reopen(tmp_path, value):
+    from tests.test_runtime_allocation_plan import definition
+    data, policy = definition(unresolved_value=value)
+    policy['memory_layouts'][0].update(placements=[], bootstrap_variant='native')
+    policy.pop('selected_memory_layout_id', None)
+    original = tmp_path/'original.bin'
+    original.write_bytes(data)
+    document, reference, _ = dc.migrate(original, policy, member='unresolved-pointer',
+        source_revision='public-fixture', load_address=0, entry_address=0,
+        capture_source_definitions=True)
+    try:
+        expected = reference.source_package_payload()
+        expected_plan = reference.runtime_allocation_plan('body', 'diagnostic')
+    finally:
+        reference.close()
+    unresolved = next(e for e in document['source_globals']['expressions'] if e['source_offset'] == 12)
+    assert unresolved['logical_address'] == value
+    assert not unresolved.get('has_target') and not unresolved.get('target_symbol')
+    artifact = sr.open_source_artifact(document, original)
+    try:
+        assert artifact.source_package_payload() == expected
+        assert artifact.runtime_allocation_plan('body', 'diagnostic') == expected_plan
+    finally:
+        artifact.close()

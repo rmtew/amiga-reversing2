@@ -7,7 +7,7 @@ from tests.test_bootstrap_layouts import build,metadata
 from tests.test_memory_layouts import region
 
 
-def fixture(tmp_path, unresolved_value=None, extra_runtime_extent=None, **owner_changes):
+def definition(unresolved_value=None, extra_runtime_extent=None, **owner_changes):
     data=bytes.fromhex('4e71b3ca4e754e75000007f0')
     if unresolved_value is not None:data+=unresolved_value.to_bytes(4,'big')
     data+=bytes(512-len(data))
@@ -30,6 +30,11 @@ def fixture(tmp_path, unresolved_value=None, extra_runtime_extent=None, **owner_
         address,size=extra_runtime_extent
         m['target_equates'].append(dict(name='OTHER_RUNTIME_STORAGE',value=address,
             extent_bytes=size,group='other',address_domain='runtime'))
+    return data,m
+
+
+def fixture(tmp_path, unresolved_value=None, extra_runtime_extent=None, **owner_changes):
+    data,m=definition(unresolved_value,extra_runtime_extent,**owner_changes)
     return build(tmp_path,m,data)
 
 

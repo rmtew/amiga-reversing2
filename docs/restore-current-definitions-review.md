@@ -1580,3 +1580,18 @@ checkpoint/header was rewritten to the new identity. The copied-view gate is
 closed **on the new engine**; old receipts keep their historical engine/failure.
 Independent final workflow qualification remains reserved for the combined
 candidate after the next retained-operation work.
+
+##### Retained allocation planner: portable nominal-pointer capture
+
+The normal-route fixture uncovered a source-definition capture loss before its
+missing route could be tested. `m68k_render_global_definitions_json_alloc` gated
+nominal symbols and logical values on `has_target`; a runtime-only EQU deliberately
+has no source-byte target. The accepted source emitter then refused its missing
+symbol; the planner also lost the pointer's numeric obligation. Capture now
+preserves those existing semantic fields independently, without inventing a
+source pointee or re-running inference. Exact and addend pointers plus unresolved
+in-owner/outside-owner controls compare complete source/asset packages and native
+plans with clean analysis: **45/45 focused tests, 5.57 s**. The new capture changes
+the native identity; old admitted checkpoints still require their original engine
+or explicit reviewed re-admission, never silent relabelling. The original
+allocation route remains unqualified until its normal-entry witness passes.
