@@ -514,3 +514,13 @@ def test_pure_group_identity_matches_written_layout_without_io(
     )
     assert cp._group_identity(path, rows) == written
     assert cp._group_identity(path, list(reversed(rows))) != written
+
+
+def test_wider_preparation_uses_shared_publisher_and_preserves_lexical_reconciliation(current):
+    _,document,state=current
+    prepared=state.prepare_update(document,ignore_groups={'policy/entry_comments'})
+    assert isinstance(prepared,cp.ScopedComponentUpdate),'wider preparation still owns a second writer'
+    annotated=state.replace_comment(offset=0,text='Preserved shared lexical owner.',expected_revision=state.revision)
+    accepted=prepared.commit()
+    assert accepted.revision==annotated.revision
+    assert accepted.commit_profile['reconciled_components']==1

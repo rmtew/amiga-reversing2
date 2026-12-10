@@ -15,8 +15,13 @@
   "reused_controls": {
     "mutation_interruption_reopen": "tests/test_restore_mutable_boundary.py::test_mutable_failed_publication_keeps_prior_head_and_reopens",
     "published_read_progress_competing_write": "tests/test_restore_mutable_boundary.py::test_published_read_progresses_during_mutable_writer_authentication",
-    "same_size_mmap_and_write": "tests/test_authenticated_media.py::test_ordinary_writer_rejects_changed_original_with_retained_proof",
+    "same_size_mmap_and_write": "tests/test_authenticated_media.py::test_normal_cli_change_during_edit_refuses_without_moving_head",
     "direct_durable_faults": "tests/test_definition_components.py"
   },
-  "no_production_diff": true
+  "no_production_diff": true,
+  "wider_adapter_red": {
+    "test": "tests/test_definition_components.py::test_wider_preparation_uses_shared_publisher_and_preserves_lexical_reconciliation",
+    "passed": 0,
+    "failed": 1
+  }
 }
