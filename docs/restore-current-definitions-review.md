@@ -1631,3 +1631,43 @@ Mutable-source authentication and earlier rename/local-scope/scoped-diff misses
 remain open. Distinct-engine hot swapping remains refused/not qualified; held
 old/new source revisions and detached builds were proved to share one identical
 owned execution image, not two versions pretending to be the same tool.
+
+##### Coherent authority / native / retained qualification
+
+Frozen code `40def96eb1f52c8972fa000273c7afe4ba5c7ab8` completed **one full
+normal-entry run in 728.85 s**, including **159/159 compatibility tests, 40.41 s**.
+Inputs, native engine and the clean implementation tree stayed pinned. **46/47**
+scenarios pass; `disk_work_scale` remains red solely for the unchanged mutable
+whole-image authentication under the writer lock. Retained coverage is now
+**114 entries proved / four unproved / 30 explicitly outside scope** (71 shared
+behavior groups pass). The four unproved operations remain `behaviour`, `history`,
+`probe`, `regenerate`; no exclusion or legacy-only pass was added to hide them.
+
+The changed engine is `3eb3095f9e4b11b797e8c8c5ccc08ed8d4b8a4f72d591e82204e398740d6c709`.
+**908/908 native tests pass**, closing the copied-range defect under this identity;
+its 44-byte native/vasm `-no-opt` comparison remains distinct from runtime proof.
+Native/vasm/full-media frozen builds, opaque tail, linked/overlay isolation,
+matching/stale receipts, source effects, reopen and exact undo pass normally.
+Independent semantic work is accepted with **zero whole-job discard/retry**;
+the genuine overlap control explicitly conflicts and discards one job. Useful
+controlled overlap is 0.97 s in the independent-semantic case and 0.45 s in the
+unrelated-comment case. The frozen-build case records 0.86 s overlap and a
+407.8 ms combined foreground-save-plus-state sequence; that combined sequence is
+not claimed as a sub-250 ms single request.
+
+The one current budget miss is local-scope planning **257.8 ms** against 250 ms.
+Rename durable saves are 217/213/242 ms and live scoped diff is 170 ms here; retain
+the earlier 364 ms first rename, 303 ms plan and 346 ms diff misses rather than
+claiming a guaranteed win from this different run. Mutable saves still read
+**15,062,208 native bytes** plus **1.8/2.7/4.5 MB media** under lock; the explicit
+sealed-authority positive arm does not relabel this different contract. Full
+mutable authentication stays until a reviewed authority transition, never a
+watch-only shortcut. The migration/acceptance plan above remains the cutover gate.
+
+Focused implementation/fixture work and the single full qualification are
+separated in [the compact pinned receipt](validation/restore-authority-native-retained-qualification.json).
+No unchanged full run, private-media admission, F.O.F.T. export or pilot was
+performed. Review-only source, documentation and tests are published to draft #1;
+production defaults, main and target repositories are unchanged. Source-only
+exports still intentionally lack full optional analysis diagnostics, and no
+runtime-only EQU is treated as a source-byte edge or global pointee.
