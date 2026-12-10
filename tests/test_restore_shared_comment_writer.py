@@ -1,5 +1,6 @@
 """Normal comment writes must use the shared atomic owner publisher."""
 import concurrent.futures
+import contextlib
 import json
 import threading
 import time
@@ -130,3 +131,31 @@ def test_composed_comment_inverse_preserves_existing_authored_order(tmp_path,dis
         assert reset['revision']==other['revision'],'composition reordered untouched authored comments'
         final=c.call('rollback',expected_revision=reset['revision'],action_id=other['action']['action_id'],**route)
         assert final['revision']==base and c.call('export',binary_assets=True)['package']==initial
+
+
+@pytest.mark.parametrize('disk,offset,wide',[(False,0,False),(False,6,False),(True,0,False),
+    (True,6,False),(False,0,True),(True,6,True)])
+def test_mixed_save_keeps_comment_order_provenance_and_exact_inverse(tmp_path,disk,offset,wide):
+    from amiga_reversing.tools import definition_type_scopes as scopes
+    from tests.restore_workflow.working_session import _document
+    from tests.restore_workflow.persistent_session import field_batch
+    comments=[{'hunk':0,'addr':12,'comment':'Existing late owner.'},
+              {'hunk':0,'addr':0,'comment':'Existing early owner.'}]
+    with fixture_case(tmp_path,disk,entry_comments=comments) as (f,route),real_server() as origin:
+        c=Session(origin,f);base=c.call('state',migrate_current_definitions=True,**route)['revision']
+        prior=_document(f,disk)['policy']['entry_comments']
+        helper=c.call('inspect',source_offset=6,**route)
+        note=request(c,route,offset,'Mixed durable owner.')
+        entries=field_batch(helper,'mixed')+[{'command_id':'comment.edit','context':note['context'],
+            'parameters':note['parameters'],'evidence':note['evidence']}]
+        def fallback(*args,**kwargs):raise scopes.WiderAnalysisRequired('Explicit wider-branch control')
+        with patch.object(scopes,'save',fallback) if wide else contextlib.nullcontext():
+            saved=c.complete(c.call('interpret_batch',expected_revision=base,entries=entries,**route))
+        expected=[{**r,**({'comment':'Mixed durable owner.'} if r['addr']==offset else {})} for r in prior]
+        if offset==6:expected.append({'hunk':0,'addr':offset,'comment':'Mixed durable owner.'})
+        assert _document(f,disk)['policy']['entry_comments']==expected
+        with fresh_server() as (fresh,_):
+            r=Session(fresh,f)
+            assert 'Mixed durable owner.' in str(r.call('inspect',source_offset=offset,**route))
+            reset=r.call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'],**route)
+            assert reset['revision']==base and _document(f,disk)['policy']['entry_comments']==prior

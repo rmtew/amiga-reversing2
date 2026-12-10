@@ -45,5 +45,13 @@
     "test": "test_flat_migration_keeps_reader_but_no_second_current_writer",
     "reason": "RevisionStore.write still ships a second exact-parent durable writer; caller audit finds test-only uses. Migration reader and import_current must remain usable.",
     "log_sha256": "adcf6a4268b8d0e24496094c3082c75352e681d9c134449bf7e299230ff0a43e"
+  },
+  "flat_reader_exit_condition": "Keep legacy flat open_view/checkpoint readers until existing saved flat projects and explicit export/inspect callers are migrated to current components. Retire the write-only implementation: production caller scan finds none; old transform helpers are test oracles, not normal operations.",
+  "mixed_comment_ownership_red": {
+    "failed": 6,
+    "seconds": 10.62,
+    "test": "test_mixed_save_keeps_comment_order_provenance_and_exact_inverse",
+    "scope": "Normal raw/disk scoped and forced genuine wider branches before shared lexical reducer; producer sorts ordinal rows and drops existing row provenance. In-progress shared publisher, no clean final implementation pin.",
+    "log_sha256": "017b9b616ec249a8cdab091695f32ae3b9b586d2dde79216529e05189a96da63"
   }
 }
