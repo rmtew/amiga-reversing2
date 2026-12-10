@@ -2409,3 +2409,22 @@ inferred from their parallel execution. Full mutable authority, remaining timing
 native/retained-operation and real migration gates remain open. The existing
 probe scratch lifecycle finding is carried forward unchanged; Pandora specialist
 wrappers remain preserved.
+
+#### Indexed owner metadata publication — red contract
+
+At `9dea0dd7`, the normal raw **and** disk fixed-touch replacement control
+`test_replacement_publication_does_not_reencode_unrelated_owner_metadata`
+fails (2 failures / 14.00 s). It first proves saved reopen, exact rollback and
+complete package equality at 0/64 unrelated code blocks, then compares actual
+under-lock canonical metadata work. Existing shared-comment concurrency,
+referenced corruption, interruption, mutable-input and flat read-migration
+controls remain required; metadata shape is not an excuse to bypass them.
+
+Proposed representation: reuse the canonical immutable key index for group
+metadata and group chunk descriptors. A small owner root binds those roots;
+lookup authenticates the selected paths and leaves. Local publication path-copies
+changed definitions only. Full source/export still traverses and authenticates
+the complete selected snapshot. This is current state, not a delta chain/cache.
+Legacy full manifests remain read-only migration inputs; no ordinary second
+writer or authority change. Exact inverse must reproduce the indexed revision.
+Measure metadata/index I/O, copies and lock hold separately from elapsed time.

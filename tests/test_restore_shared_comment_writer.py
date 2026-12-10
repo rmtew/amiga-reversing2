@@ -189,3 +189,32 @@ def test_invalid_mixed_comment_refuses_before_real_wider_preparation(tmp_path,di
                 refused=True
         current=c.call('state',**route)['revision']
         assert refused and current==base and not calls, {'refused':refused,'head_unchanged':current==base,'wider_native_calls':len(calls)}
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_replacement_publication_does_not_reencode_unrelated_owner_metadata(tmp_path,disk):
+    samples=[]
+    for code in (0,64):
+        folder=tmp_path/str(code);folder.mkdir()
+        with fixture_case(folder,disk,extra_code=code) as (f,route),real_server() as origin:
+            c=Session(origin,f);c.call('state',migrate_current_definitions=True,**route)
+            edit(c,route,6,'Prior immutable annotation.')
+            base=c.call('state',**route)['revision'];package=c.call('export',binary_assets=True)['package']
+            body=request(c,route,6,'Fixed touched replacement.')
+            with measured() as work:
+                set_phase('root_replace');began=time.perf_counter();saved=c.call('interpret',**body);elapsed=time.perf_counter()-began
+            row=work['root_replace:interpret']
+            samples.append({'code':code,'disk':disk,'seconds':elapsed,'work':{k:v for k,v in row.items() if k!='object_hashes'}})
+            with fresh_server() as (fresh,_):
+                r=Session(fresh,f)
+                assert 'Fixed touched replacement.' in str(r.call('inspect',source_offset=6,**route))
+                reset=r.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'],**route)
+                assert reset['revision']==base
+                assert r.call('export',binary_assets=True)['package']==package
+    print(json.dumps({'manifest_publication_samples':samples},sort_keys=True))
+    assert all(s['work'].get('phase_entries',0)>0 for s in samples),'instrumentation absent'
+    # Metadata publication must remain fixed-touch; native/media authentication
+    # is a separate unchanged authority gate, not subtracted from this work.
+    small,large=(s['work'] for s in samples)
+    assert large['owner_manifest_serialized_bytes_under_lock']<=small['owner_manifest_serialized_bytes_under_lock']+4096
+    assert large['definition_object_hash_bytes_under_lock']<=small['definition_object_hash_bytes_under_lock']+8192
