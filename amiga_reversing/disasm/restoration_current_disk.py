@@ -419,8 +419,8 @@ def execute(directory,target_id,body,*,project_root):
     if body.get('operation')=='state' and body.get('migrate_current_definitions') is True:
         if is_current(directory):
             from amiga_reversing.tools.definition_projects import migrate_project
-            existing,_,_=_open(directory,body,project_root)
-            admission=migrate_project(existing,expected_revision=body.get('expected_revision'))
+            existing,values,_=_open(directory,body,project_root)
+            admission=migrate_project(existing,expected_revision=body.get('expected_revision'),owner_values=values)
             # The request pins the migration's parent; subsequent dispatch
             # observes the atomically published new root, not a stale edit.
             body={k:v for k,v in body.items() if k!='expected_revision'}

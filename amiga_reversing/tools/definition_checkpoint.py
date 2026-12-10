@@ -163,9 +163,18 @@ class IO(C.Structure):
     ]
 
 
+def _portable_mapping(value):
+    # Immutable current-definition maps expose the same portable JSON values;
+    # enumeration remains explicit, never a hidden persistence cache.
+    from collections.abc import Mapping
+    if isinstance(value, Mapping):
+        return dict(value)
+    raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
+
+
 def canonical(value):
     return json.dumps(
-        value, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, default=_portable_mapping
     ).encode()
 
 

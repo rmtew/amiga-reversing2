@@ -194,12 +194,11 @@ def test_schema_backend_and_manifest_changes_refuse(current):
 
     original, _, state = current
     for field, value in (("schema", "future"), ("backend_sha256", "0" * 64)):
-        manifest = copy.deepcopy(state.manifest)
+        manifest = {**state.manifest, "header":copy.deepcopy(state.manifest["header"])}
         manifest["header"][field] = value
         with pytest.raises(ValueError, match="schema|backend"):
-            cp.CurrentDefinitions(state.store, dc.seal(manifest), original)
-    manifest = copy.deepcopy(state.manifest)
-    manifest["groups"].pop("source_presentation")
+            cp.CurrentDefinitions(state.store, cp._seal(manifest), original)
+    manifest = {**state.manifest, "groups":state.manifest["groups"].changed({}, {"source_presentation"})}
     with pytest.raises(ValueError, match="modified"):
         cp.CurrentDefinitions(state.store, manifest, original)
 

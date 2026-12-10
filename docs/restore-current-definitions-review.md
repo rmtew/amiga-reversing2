@@ -2428,3 +2428,29 @@ the complete selected snapshot. This is current state, not a delta chain/cache.
 Legacy full manifests remain read-only migration inputs; no ordinary second
 writer or authority change. Exact inverse must reproduce the indexed revision.
 Measure metadata/index I/O, copies and lock hold separately from elapsed time.
+
+The implemented candidate uses `definition_group_index.MetadataMap` over the
+existing compressed `OwnerIndex` for both group headers and chunk descriptors.
+The owner root's schema is v2; v1 full manifests are read-only. Ordinary current
+saves use the same `ScopedComponentUpdate`/`_publish` and project HEAD. The old
+inline writer is refused. Explicit `state migrate_current_definitions` converts
+v1 current values with the same authenticated bytes/engine, not journals or
+analysis; raw binds one root, disk stages all canonical code/data owners and
+moves one project HEAD. Failed/stale migration leaves staged objects unreachable.
+The v1 reader remains until real saved-project migration is qualified; synthetic
+read/reopen is not that gate. No default or source/tool authority changes.
+
+Indexing also made a formerly in-memory browse scan visible as index I/O. The
+first candidate's root was small but index hashing still grew. The gate now
+counts **all** immutable metadata/index hashes and actual canonical group/index
+serialization. `OwnerIndex.floor` supplies predecessor lookup for disjoint
+source spans and nearest scope labels; admission refuses cross-page overlapping
+source extents rather than hiding an ambiguous earlier owner. Full traversal is
+still explicit for export/wider analysis. `_successor` no longer scans both
+whole metadata inventories just to copy its small parsed-page dictionary;
+existing bounded request resources own shared parsed values.
+
+The representation is a bounded-work correction, not yet a speed qualification:
+path-copying adds durable index writes. Existing mutable authentication and
+250 ms misses remain visible. No cache limit increase, cached output, second
+writer, prior-revision replay or unverified semantic inference is introduced.

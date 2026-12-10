@@ -249,6 +249,42 @@ class OwnerIndex(Mapping):
         if empty:
             _node(self.root, EMPTY)
 
+    def floor(self, key):
+        """Greatest admitted key <= key, authenticating only search paths.
+
+        Prefix-free UTF-8 routes preserve byte order. Pending lesser branches
+        are fallback paths, not an inventory walk; the first leaf is maximal.
+        """
+        if self.legacy is not None:
+            raise ValueError("legacy definition index requires explicit migration")
+        goal = _route(key)
+        stack = [(self.descriptor["sha256"], b"", None)]
+        while stack:
+            identity, prefix, previous = stack.pop()
+            if prefix > goal[:len(prefix)]:
+                continue
+            row = _node(self.root, identity,
+                        size=self.descriptor["size"] if previous is None else None)
+            if row[0] == "empty":
+                continue
+            if row[0] == "leaf":
+                if _route(row[1]) != prefix:
+                    raise ValueError("key-page leaf has wrong ownership")
+                return row[1], row[2]
+            if row[0] == "run":
+                if previous == "run" or len(prefix) < DIRECTORY_DEPTH or len(prefix)+len(row[1]) > MAX_DEPTH:
+                    raise ValueError("noncanonical definition index run")
+                stack.append((row[2], prefix+row[1], "run"))
+            else:
+                _validate_page_depth(row, len(prefix))
+                if len(prefix) >= MAX_DEPTH:
+                    raise ValueError("definition index key exceeds inventory bound")
+                for digit in range(16):
+                    child = row[1][digit*64:(digit+1)*64]
+                    if child != EMPTY:
+                        stack.append((child, prefix+bytes((digit,)), "page"))
+        return None
+
     def __len__(self):
         return sum(1 for _ in self)
 

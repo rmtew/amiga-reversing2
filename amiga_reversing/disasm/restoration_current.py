@@ -52,7 +52,11 @@ def admit(directory, *, project_root):
     with target_lock(directory):
         store = RevisionStore(directory/STORE_DIRECTORY)
         if store.resolve_head() is not None:
-            raise ValueError('already admitted; ordinary reopen must not repeat admission')
+            current = open_current(directory, project_root=project_root)
+            migrated = current.migrate_metadata(expected_revision=current.revision)
+            return {'revision':migrated.revision,'prior_revision':current.revision,
+                    'migration':'indexed_owner_metadata','semantic_analysis_runs':0,
+                    'one_time_history_read':False,'review_only':True}
         source = _source(directory, project_root)
         text = effective_metadata_text(directory, binary_source=source)
         policy = json.loads(text) if text else {}
@@ -1089,7 +1093,11 @@ def execute(directory, target_id, body, *, project_root):
         return disk.execute(directory,target_id,body,project_root=project_root)
     operation = body.get('operation')
     if operation == 'state' and body.get('migrate_current_definitions') is True:
+        if installed(directory) and 'expected_revision' in body:
+            _require(open_current(directory, project_root=project_root), body['expected_revision'])
         receipt = admit(directory, project_root=project_root)
+        if receipt.get('migration') == 'indexed_owner_metadata':
+            body = {k:v for k,v in body.items() if k != 'expected_revision'}
     else:
         receipt = None
     current = open_current(directory, project_root=project_root)

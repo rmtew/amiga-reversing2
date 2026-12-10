@@ -274,8 +274,10 @@ class AdmissionOwnerStore(RevisionStore):
             fault("owner_staged")
 
 
-def migrate_project(project, *, expected_revision):
+def migrate_project(project, *, expected_revision, owner_values=None):
     """Explicit one-time portable index migration, with no history or analysis."""
+    if project.record["schema"] in (SCHEMA, PINNED_MEDIA_SCHEMA, PINNED_TOOL_SCHEMA):
+        return _migrate_owner_metadata(project, owner_values, expected_revision)
     if project.record["schema"] not in (
         LEGACY_SCHEMA,
         PREVIOUS_SCHEMA,
@@ -308,3 +310,36 @@ def migrate_project(project, *, expected_revision):
         "one_time_history_read": False,
         "semantic_analysis_runs": 0,
     }
+
+
+def _migrate_owner_metadata(project, values, expected_revision):
+    """One atomic project root over fully staged canonical metadata migrations."""
+    from .definition_components import LEGACY_SCHEMA as OLD_OWNER, SCHEMA as OWNER_SCHEMA
+    if values is None or expected_revision != project.revision:
+        raise ValueError('stale project migration base or missing authenticated owners')
+    owners = project.manifest['owners']
+    changes = {}
+    for name in owners:
+        source = project.plan._member_source(name, values)
+        current = project.open_owner(name, source.path)
+        if current.manifest['schema'] != OLD_OWNER:continue
+        current._fresh_export_subject(source.path)
+        current.authenticate_objects()
+        # AdmissionOwnerStore writes durable immutable objects/roots but never
+        # exposes an owner HEAD. One final project HEAD is the only publication.
+        stage = AdmissionOwnerStore(project.store.root)
+        candidate = _publish(stage, {**current.manifest,'schema':OWNER_SCHEMA})
+        changes[name] = candidate['revision']
+    if not changes:raise ValueError('project already has indexed current definitions')
+    for name, revision in sorted(changes.items()):owners=owners.with_value(name, revision)
+    candidate = dc.seal({**project.record,'owners':owners.descriptor})
+    with project.store._lock(exclusive=True):
+        if project.store._head_unlocked() != expected_revision:
+            raise ValueError('stale project migration base')
+        validate = getattr(project, 'validate_inputs', None)
+        if validate is None:raise ValueError('project migration needs authenticated originals')
+        validate()
+        _publish(project.store, candidate)
+    return {'revision':candidate['revision'],'prior_revision':project.revision,
+            'migration':'indexed_owner_metadata','one_time_history_read':False,
+            'semantic_analysis_runs':0,'migrated_owners':sorted(changes)}

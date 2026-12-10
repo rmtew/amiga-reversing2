@@ -1,7 +1,8 @@
 """Review-only, logically flat current definitions behind an atomic manifest.
 
-Objects are named semantic JSON, not native caches. Every manifest enumerates
-its complete current state; no prior manifest or operation replay is required.
+Objects are named semantic JSON, not native caches. A small manifest binds the
+complete current state through immutable indexes; no prior revision or replay
+is required. The previous inline encoding is a read-only migration input.
 Git owns history. Unreferenced objects/pending files are disposable.
 """
 
@@ -22,7 +23,8 @@ from amiga_reversing.tools.definition_revisions import (
     _pin_decoder,
 )
 
-SCHEMA = "restore-current-components-review-v1"
+LEGACY_SCHEMA = "restore-current-components-review-v1"
+SCHEMA = "restore-current-components-review-v2"
 PAGE = 0x4000
 _CODEC = dc.sha(Path(__file__).read_bytes())
 _OBJECT_SCOPE = contextvars.ContextVar('definition_object_scope', default=None)
@@ -84,7 +86,11 @@ def object_access(root):
 
 
 def _seal(value):
-    return dc.seal(value)
+    from .definition_group_index import record
+    sealed = dc.seal(record(value))
+    if value.get("schema") == SCHEMA and "groups" in value:
+        sealed["groups"] = value["groups"]
+    return sealed
 
 
 def _authenticate(header, original):
@@ -348,8 +354,13 @@ def _group_identity(path, value):
 
 def _publish(store, manifest, *, fault=None):
     """Referenced objects are durable before manifest, and manifest before HEAD."""
+    from .definition_group_index import prepared, record
+    if manifest.get("schema") == LEGACY_SCHEMA:
+        raise ValueError("legacy owner metadata requires explicit migration")
+    if manifest.get("schema") == SCHEMA:
+        manifest = prepared(store.root, manifest)
     manifest = _seal(manifest)
-    raw = dc.canonical(manifest)
+    raw = dc.canonical(record(manifest))
     path = store.path(manifest["revision"])
     if path.exists():
         if path.read_bytes() != raw:
@@ -568,7 +579,9 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
 
 class CurrentDefinitions:
     def __init__(self, store, manifest, original):
-        if manifest.get("schema") != SCHEMA or manifest != _seal(manifest):
+        from .definition_group_index import opened
+        manifest = opened(store.root, manifest)
+        if manifest.get("schema") not in (SCHEMA, LEGACY_SCHEMA) or manifest != _seal(manifest):
             raise ValueError("incompatible or modified component manifest")
         self.store, self.manifest, self.original = store, manifest, Path(original)
         self.revision = manifest["revision"]
@@ -581,6 +594,20 @@ class CurrentDefinitions:
         if manifest.get("revision") != revision:
             raise ValueError("manifest disagrees with requested revision")
         return cls(store, manifest, original)
+
+    def migrate_metadata(self, *, expected_revision, fault=None):
+        """Explicit one-time current-state encoding migration; no discovery."""
+        if self.manifest["schema"] != LEGACY_SCHEMA:
+            raise ValueError("already admitted; owner metadata already indexed")
+        if expected_revision != self.revision:
+            raise ValueError("stale metadata migration base")
+        with self.store._lock(exclusive=True):
+            if self.store._head_unlocked() != expected_revision:
+                raise ValueError("stale metadata migration base")
+            self._fresh_export_subject(self.original)
+            self.authenticate_objects()
+            manifest = _publish(self.store, {**self.manifest,"schema":SCHEMA}, fault=fault)
+        return self._successor(manifest)
 
     def _chunk(self, key, descriptor):
         access = _OBJECT_SCOPE.get()
@@ -685,32 +712,15 @@ class CurrentDefinitions:
         return total
 
     def _successor(self, manifest):
-        """Retain parsed immutable components, never analysis conclusions.
+        """Own a new facade without scanning either complete chunk inventory.
 
-        Writers already reauthenticate objects before publication. Keep only
-        buffers whose exact descriptor is referenced by both revisions; public
-        reads still return copies and every later mutation/export authenticates
-        files afresh. The child owns its lookup dictionary, not a mutable head.
+        Shared request resources already own authenticated parsed pages. A
+        successor need not copy a second per-view inventory to retain them.
         """
         child = CurrentDefinitions(self.store, manifest, self.original)
 
-        def descriptors(value):
-            return {
-                (row["sha256"], row["size"])
-                for group in value["groups"].values()
-                for row in (
-                    [group["object"]]
-                    if group["kind"] == "value"
-                    else group["chunks"].values()
-                )
-            }
-
-        allowed = {
-            digest for digest, _ in descriptors(self.manifest) & descriptors(manifest)
-        }
-        child._loaded = {
-            digest: value for digest, value in self._loaded.items() if digest in allowed
-        }
+        # Parsed pages are request-owned/disposable. Do not walk both complete
+        # metadata inventories merely to retain a handful of loaded rows.
         return child
 
     def document(self):
@@ -745,7 +755,8 @@ class CurrentDefinitions:
         # A pinned export may target an older revision, never silently HEAD.
         # Authenticate its immutable manifest and every component, not history.
         manifest = json.loads(self.store.path(self.revision).read_bytes())
-        if manifest != self.manifest or manifest != _seal(manifest):
+        from .definition_group_index import record
+        if manifest != record(self.manifest) or manifest != dc.seal(manifest):
             raise ValueError("component manifest changed during export")
         return _authenticate(manifest["header"], original)
 
@@ -966,10 +977,13 @@ class CurrentDefinitions:
             else:
                 chunks[note_id]={**_put(self.store.root,[replacement]),'count':1,
                     'start':replacement['addr'],'end':replacement.get('end',replacement['addr'])}
-            groups=dict(live.manifest['groups'])
-            if chunks:groups[notes.GROUP]={'path':[notes.GROUP],'kind':'ordered-list','scope_keys':'note_id',
-                'order':sorted(chunks),'chunks':chunks,'count':len(chunks)}
-            else:groups.pop(notes.GROUP,None)
+            from .definition_group_index import MetadataMap
+            if not isinstance(live.manifest['groups'], MetadataMap):
+                raise ValueError('legacy owner metadata requires explicit migration')
+            replacement_group=({'path':[notes.GROUP],'kind':'ordered-list','scope_keys':'note_id',
+                'order':sorted(chunks),'chunks':chunks,'count':len(chunks)} if chunks else None)
+            groups=live.manifest['groups'].changed({notes.GROUP:replacement_group} if chunks else {},
+                () if chunks else (notes.GROUP,))
             authenticated=objects.authenticate(self.store.root)
             manifest=_publish(self.store,{**live.manifest,'groups':groups})
         result=live._successor(manifest)
@@ -1100,6 +1114,8 @@ class ScopedComponentUpdate:
 
     def commit(self):
         base = self.base
+        if base.manifest["schema"] != SCHEMA:
+            raise ValueError("legacy owner metadata requires explicit migration")
         if self.objects is not None:
             self.objects.require_changes(base.manifest['groups'], self.changes)
         with base.store._lock(exclusive=True):
@@ -1132,9 +1148,11 @@ class ScopedComponentUpdate:
                              else self.objects.authenticate(live.store.root))
             consumed_count = None if self.objects is None else len(self.objects.consumed)
             written_count = None if self.objects is None else len(self.objects.written)
-            groups = dict(live.manifest["groups"])
-            groups.update(changes)
-            for name in self.removed:groups.pop(name,None)
+            from .definition_group_index import MetadataMap
+            parent_groups = live.manifest["groups"]
+            if not isinstance(parent_groups, MetadataMap):
+                raise ValueError("legacy owner metadata requires explicit migration")
+            groups = parent_groups.changed(changes, self.removed)
             manifest = {**live.manifest, "groups": groups}
             if 'record_projection_inputs' in self.removed:manifest.pop('record_projection_affinity',None)
             manifest = _publish(base.store, manifest, fault=self.fault)
@@ -1179,12 +1197,18 @@ class ComponentView(ImmutableDefinitionView):
         group = self.current.manifest["groups"]["source_selections"]
         if group["kind"] != "paged-list":
             raise ValueError("source selection group has no address partition")
-        units = [
-            row
-            for d in group["chunks"].values()
-            if d["start"] <= offset < d["end"]
-            for _, row in self.current._chunk("source_selections", d)
-        ]
+        from .definition_group_index import MetadataMap
+        chunks = group["chunks"]
+        if isinstance(chunks, MetadataMap):
+            # Raw source units are disjoint admitted spans. A unit may extend
+            # beyond its start page, so choose the predecessor, not just an
+            # exact page. Legacy inline inputs retain their old read contract.
+            descriptor = chunks.floor(f"{0:08x}:{offset//group.get('page_size',PAGE):08x}")
+            descriptors = [descriptor] if descriptor is not None else []
+        else:
+            descriptors = chunks.values()
+        units = [row for d in descriptors if d["start"] <= offset < d["end"]
+                 for _, row in self.current._chunk("source_selections", d)]
         self._source_units = {u["source_offset"]: u for u in units}
         self._spans = [
             {
@@ -1206,8 +1230,11 @@ class ComponentView(ImmutableDefinitionView):
             label_group = self.current.manifest["groups"]["source_globals/labels"]
             self._source_scopes = []
             if label_group["kind"] == "paged-list" and label_group.get("page_size") == 1:
-                candidates = [d for d in label_group["chunks"].values() if d["start"] <= offset]
-                nearest = max(candidates, key=lambda d: d["start"], default=None)
+                if isinstance(label_group["chunks"], MetadataMap):
+                    nearest = label_group["chunks"].floor(f"{0:08x}:{offset:08x}")
+                else:
+                    candidates = [d for d in label_group["chunks"].values() if d["start"] <= offset]
+                    nearest = max(candidates, key=lambda d: d["start"], default=None)
                 scope = nearest.get("scope") if nearest else None
                 if scope is not None:
                     key, ordinal = scope
