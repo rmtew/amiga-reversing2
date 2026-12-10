@@ -1,0 +1,190 @@
+{
+  "authorization": {
+    "default_switch": false,
+    "merge": false,
+    "pilot": false,
+    "target_changes": false
+  },
+  "fixed_touch_disk_gate": {
+    "case_seconds": 27.791719121989445,
+    "failures": [
+      "whole_image_hash_under_writer_lock"
+    ],
+    "samples": [
+      {
+        "browse_seconds": 0.1437336749950191,
+        "cold_reopen_seconds": 0.27490958900307305,
+        "durable_seconds": 0.2621440210059518,
+        "export_seconds": 0.17114662600215524,
+        "foreground_seconds": 0.12083472400263418,
+        "locked": {
+          "current_snapshot_constructions_under_lock": 1,
+          "exclusive_lock_held_seconds": 0.041661422001197934,
+          "exclusive_lock_wait_seconds": 5.889299791306257e-05,
+          "image_read_bytes_under_lock": 1802240,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31808,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "unrelated_owners": 0
+      },
+      {
+        "browse_seconds": 0.2299654800008284,
+        "cold_reopen_seconds": 0.2855304789991351,
+        "durable_seconds": 0.2728050739970058,
+        "export_seconds": 0.2815000980044715,
+        "foreground_seconds": 0.14817960299842525,
+        "locked": {
+          "current_snapshot_constructions_under_lock": 1,
+          "exclusive_lock_held_seconds": 0.04043228199589066,
+          "exclusive_lock_wait_seconds": 5.895100184716284e-05,
+          "image_read_bytes_under_lock": 1802240,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31808,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "unrelated_owners": 8
+      },
+      {
+        "browse_seconds": 0.1329988789948402,
+        "cold_reopen_seconds": 0.24769772599393036,
+        "durable_seconds": 0.2775046180031495,
+        "export_seconds": 0.937832981988322,
+        "foreground_seconds": 0.13817723300599027,
+        "locked": {
+          "current_snapshot_constructions_under_lock": 1,
+          "exclusive_lock_held_seconds": 0.03797248900809791,
+          "exclusive_lock_wait_seconds": 4.063699452672154e-05,
+          "image_read_bytes_under_lock": 1802240,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31810,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "unrelated_owners": 32
+      },
+      {
+        "browse_seconds": 0.12560575200768653,
+        "cold_reopen_seconds": 0.21543085300072562,
+        "durable_seconds": 0.2739388750051148,
+        "export_seconds": 0.17543250900052954,
+        "foreground_seconds": 0.14420711099228356,
+        "locked": {
+          "current_snapshot_constructions_under_lock": 1,
+          "exclusive_lock_held_seconds": 0.04201162699609995,
+          "exclusive_lock_wait_seconds": 5.077700188849121e-05,
+          "image_read_bytes_under_lock": 2703360,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31810,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "media_bytes": 2703360,
+        "mode": "media",
+        "unrelated_owners": 0
+      },
+      {
+        "browse_seconds": 0.14203309699951205,
+        "cold_reopen_seconds": 0.25148206800804473,
+        "durable_seconds": 0.26765487699594814,
+        "export_seconds": 0.1815162309940206,
+        "foreground_seconds": 0.1450228600006085,
+        "locked": {
+          "current_snapshot_constructions_under_lock": 1,
+          "exclusive_lock_held_seconds": 0.038147038998431526,
+          "exclusive_lock_wait_seconds": 5.275598959997296e-05,
+          "image_read_bytes_under_lock": 4505600,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31810,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "media_bytes": 4505600,
+        "mode": "media",
+        "unrelated_owners": 0
+      }
+    ],
+    "status": "fail"
+  },
+  "fixture_repair": "The first draft incorrectly gated disk mutation after its final media check. Corrected to the actual final media check; the check-to-HEAD gap remains explicit rather than claiming atomic path currency.",
+  "focused": {
+    "cases": [
+      {
+        "disk": false,
+        "foreground_finished_before_writer_release": false,
+        "inspect_shared_lock_wait_seconds": 1.9214891860028729,
+        "requests": [
+          {
+            "operation": "state",
+            "seconds": 0.29059469200728927
+          },
+          {
+            "operation": "inspect",
+            "seconds": 0.18937531900883187
+          },
+          {
+            "operation": "interpret",
+            "seconds": 2.2082321899943054
+          },
+          {
+            "operation": "inspect",
+            "seconds": 2.103112101991428
+          },
+          {
+            "operation": "interpret",
+            "seconds": 0.17543056300200988
+          }
+        ],
+        "stale_competitor_refused_and_refresh_succeeded": true
+      },
+      {
+        "disk": true,
+        "foreground_finished_before_writer_release": false,
+        "inspect_shared_lock_wait_seconds": 1.9564507309987675,
+        "requests": [
+          {
+            "operation": "state",
+            "seconds": 0.34165823899093084
+          },
+          {
+            "operation": "inspect",
+            "seconds": 0.1396491040068213
+          },
+          {
+            "operation": "interpret",
+            "seconds": 2.1975712190032937
+          },
+          {
+            "operation": "inspect",
+            "seconds": 2.0804370940022636
+          },
+          {
+            "operation": "interpret",
+            "seconds": 0.10468815300555434
+          }
+        ],
+        "stale_competitor_refused_and_refresh_succeeded": true
+      }
+    ],
+    "failed": 2,
+    "passed": 4,
+    "red_reasons": [
+      "Raw published browse waits for exclusive final authentication.",
+      "Disk canonical-owner published browse waits for exclusive final authentication."
+    ],
+    "seconds": 17.14
+  },
+  "implementation": "7db870299fddd0b3538385cad8765fe73fadd03c",
+  "safety_controls": [
+    "same-size changed original before its actual final check refuses",
+    "pre-HEAD interruption refuses and leaves prior complete revision",
+    "stale competitor refuses; explicit refreshed write works",
+    "fresh process reopen after save/refusal"
+  ],
+  "schema": "restore-mutable-publication-red-v1",
+  "test": "tests/test_restore_mutable_boundary.py",
+  "test_sha256": "9f168176404195c579e8c8396fd66b58757553e9f10f4d5d2c3293ce6407651e"
+}
