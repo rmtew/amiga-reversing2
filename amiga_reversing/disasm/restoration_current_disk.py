@@ -268,7 +268,8 @@ def _render_owner(project,values,name):
     # declaration fixups and exact original span admission.
     from amiga_reversing.disasm.source_export import _attach_native_source_package
     payload={'source_text':text,'filename':name+'.s','target':name,'assembler_profile':'vasm',
-             'metadata_hash':dc.sha(dc.canonical(current.manifest['groups'])),
+             'metadata_hash':dc.sha(dc.canonical({k:v for k,v in current.manifest['groups'].items()
+                if not k.startswith('predicate_reviews/')})),
              'target_identity_sha256':current.manifest['header']['input']['sha256'],'header':''}
     if native is not None:
         _attach_native_source_package(payload,native,minimum_asset_size=256,
@@ -508,6 +509,20 @@ def execute(directory,target_id,body,*,project_root):
     if operation=='state':
         job=semantics.job(current,body.get('job_id'))
         result={'ready':True,'job':job,'semantic_analysis_runs':0}
+    elif operation=='probe':
+        from .restoration_probe_source import FrozenProbeSource
+        from . import restoration_verification as verification
+        if set(body)-{'operation','expected_revision','member_id','media_paths','input_mode','question','scenario','verification_id'}:
+            raise ValueError('unsupported canonical disk machine probe options')
+        if member!=owner or bias or project.plan.members[member]['size']!=len(current.raw):
+            raise ValueError('machine probe requires the complete canonical code owner, not a linked slice')
+        if body.get('expected_revision')!=project.revision:
+            raise ValueError('stale or missing machine probe revision')
+        provider=FrozenProbeSource(current,target_id,project.revision,owner=owner,project=project)
+        saved=verification.load_receipt(target_id,body.get('verification_id'))
+        result=verification.run_probe(target_id,project.revision,body.get('question'),body.get('scenario'),saved,
+            current=current,frozen_source=provider)
+        result.update(frozen_revision=project.revision,is_current=project.store.resolve_head()==project.revision)
     elif operation=='inspect':
         result=normal._inspect(current,scoped,selected)
         result['comment']=normal._comment(current,selected['source_offset'])

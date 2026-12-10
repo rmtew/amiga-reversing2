@@ -1022,3 +1022,8 @@ CASES['native_evidence_operations'] = behaviour_and_probe
 
 from tests.restore_workflow.legacy_compatibility import legacy_publication_consumers
 CASES['legacy_publication_consumers'] = legacy_publication_consumers
+
+from tests.restore_workflow.predicate_review import authored_predicate_review
+from tests.restore_workflow.machine_probe import raw_machine_probe,disk_machine_probe_case
+CASES.update(authored_predicate_review=authored_predicate_review,
+    machine_probe_raw=raw_machine_probe,machine_probe_disk=disk_machine_probe_case)

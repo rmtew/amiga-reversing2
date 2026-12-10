@@ -1868,6 +1868,28 @@ not proof of unreachability. `history` preserves decisions and shows whether
 verification is current. `rollback` takes `action_id` and optional `redo: true`;
 it appends through existing history rather than deleting annotations.
 
+On the opt-in current-definition review branch, newly authored raw
+`native_cpu_v1` contracts require a separate explicit conditional review:
+`review_scope: "bounded_predicate"`, `action_id: "predicate:<contract_id>"`,
+`decision`, `reason`, exact `expected_revision`, `evaluation_id` (a persisted
+positive behaviour evaluation) and `verification_id` (exact source proof).
+Evaluation never grants acceptance. `defer`/`reject` withdraw the selected fact;
+changed predicates, model/code or engine identities invalidate it. Unrelated
+comments do not. This is one bounded context, not all-input function semantics.
+
+Current `probe` also accepts canonical direct-payload Copperline scenarios from
+frozen raw/code-owner definitions, using the same source identity compiler and
+owned runner. Disk callers select the complete canonical `member_id` and its
+exact `verify_member` project/owner receipt. Linked views, data-only owners,
+loaded overlays, function injection and original-media-prefix scenarios are not
+qualified by this route. Runtime requires a legal local ROM and reviewed
+executable. Receipts name the captured scenario, contract hash, payload proof,
+source/owner revision and actual machine result. An observation may finish after
+an unrelated save, but then reports `is_current: false` with its old
+`frozen_revision`; it cannot certify the newer revision. Direct-payload handoff
+is explicitly distinct from an original-media cold boot. Existing Pandora
+CPU/DMA wrappers and their placement review are unchanged.
+
 Scoped row edits reuse an active durable label ID when name, source section,
 point offset and global scope match exactly. Catalog-specific ID spellings do
 not create a second identity for that same point. Runtime aliases, local scopes,

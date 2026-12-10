@@ -1,0 +1,215 @@
+{
+  "authorization": {
+    "default_switch": false,
+    "merged": false,
+    "private_foft_pilot": false,
+    "target_publication": false
+  },
+  "base": "6edce4f908510dc988cab57170d75b044015e96e",
+  "contract": "restore-workflow-v25.json",
+  "focused_controls": {
+    "actual_machine_raw_disk_scopes_and_live_foreground": {
+      "passed": 2,
+      "seconds": 15.09
+    },
+    "authored_review_and_changed_contract_guard": {
+      "passed": 3,
+      "seconds": 9.49
+    },
+    "contract_predecessor_and_coverage_guards": {
+      "passed": 33,
+      "seconds": 3.64
+    },
+    "final_current_native_and_authored_review": {
+      "passed": 3,
+      "seconds": 21.3
+    },
+    "source_adapter_receipts_review_and_legacy_safety": {
+      "passed": 42,
+      "seconds": 16.54
+    }
+  },
+  "limits": [
+    "New semantic review qualified only for raw native_cpu_v1.",
+    "Machine scope is canonical raw/disk code-owner direct-payload handoff; no original-media cold boot, injected function or loaded overlay claim.",
+    "Selection-row traversal and accepted-code fingerprinting are not Main-scale bounded latency proofs.",
+    "Pandora CPU/DMA callers unchanged; retained group placement unresolved.",
+    "Full mutable authentication/work guard, prior 250ms outliers, native copied-range and other audit/retirement gates stay open."
+  ],
+  "normal_entry_focused": {
+    "cases": [
+      {
+        "correctness": "pass",
+        "evidence": {
+          "authored_review_and_withdrawal": true,
+          "changed_predicate_drops_acceptance": true,
+          "fresh_reopen": true,
+          "mismatched_model_or_nonpass_refused": true,
+          "ordinary_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "positive_evaluation_cannot_self_accept": true,
+          "unrelated_annotation_preserved": true
+        },
+        "id": "authored_predicate_review",
+        "latency": "pass",
+        "metrics": [
+          {
+            "minimum_samples": 3,
+            "name": "explicit_bounded_review",
+            "operation": "review",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              0.10598264999862295,
+              0.10753037600079551,
+              0.10383078300219495
+            ],
+            "status": "unbudgeted"
+          },
+          {
+            "minimum_samples": 3,
+            "name": "reviewed_predicate_read",
+            "operation": "behaviour",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              0.3404132819996448,
+              0.1456210629985435,
+              0.10745513399888296
+            ],
+            "status": "unbudgeted"
+          }
+        ],
+        "total_seconds": 7.258723311999347
+      },
+      {
+        "correctness": "pass",
+        "evidence": {
+          "canonical_owner": null,
+          "foreground_save_while_machine_alive": true,
+          "fresh_read_or_compile": true,
+          "launch_scope": "synthetic direct-payload handoff; not original-media cold boot",
+          "observed_d0": [
+            7,
+            8
+          ],
+          "older_frozen_result_does_not_certify_newer_revision": true,
+          "ordinary_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "payload_bytes": 512,
+          "payload_sha256": "fee8765f991cdfdd3cd272ba7efafc24184c02bd46543f58c61df0ef5f6dfa99",
+          "receipt_id": "31d3a4f71f2ab1c0adf1a68abe1b58dc0d941ecee38835f48e8d8e0c93df34d2",
+          "runtime_version": "1.3.0",
+          "scope_and_receipt_negatives": true,
+          "status": "observed"
+        },
+        "id": "machine_probe_raw",
+        "latency": "pass",
+        "metrics": [
+          {
+            "minimum_samples": 1,
+            "name": "actual_raw_machine_observation",
+            "operation": "probe",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              4.217084470001282
+            ],
+            "status": "unbudgeted"
+          }
+        ],
+        "total_seconds": 6.741908858995885
+      },
+      {
+        "correctness": "pass",
+        "evidence": {
+          "canonical_owner": "main",
+          "foreground_save_while_machine_alive": false,
+          "fresh_read_or_compile": true,
+          "launch_scope": "synthetic direct-payload handoff; not original-media cold boot",
+          "observed_d0": [
+            7,
+            8
+          ],
+          "older_frozen_result_does_not_certify_newer_revision": false,
+          "ordinary_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "payload_bytes": 512,
+          "payload_sha256": "fee8765f991cdfdd3cd272ba7efafc24184c02bd46543f58c61df0ef5f6dfa99",
+          "receipt_id": "0a129be199218ab27bf94a90ab830920ed41a3eca1e276a2293d9db56ed2fa43",
+          "runtime_version": "1.3.0",
+          "scope_and_receipt_negatives": true,
+          "status": "observed"
+        },
+        "id": "machine_probe_disk",
+        "latency": "pass",
+        "metrics": [
+          {
+            "minimum_samples": 1,
+            "name": "actual_disk_member_machine_observation",
+            "operation": "probe",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              4.087887845991645
+            ],
+            "status": "unbudgeted"
+          }
+        ],
+        "total_seconds": 6.973111425002571
+      }
+    ],
+    "full_result_sha256": "73842beb4c0d2d4a2da19bb62184ad634a37ab8a1b583ba12ccb1a86490d8cc8",
+    "inputs_stable": true,
+    "native_backend_identity_stable": true,
+    "native_backend_sha256": "3eb3095f9e4b11b797e8c8c5ccc08ed8d4b8a4f72d591e82204e398740d6c709",
+    "not_exercised_cases": 49,
+    "passed": 3,
+    "reason": "Focused additions only; missing requirements and prior qualification failures remain red. Not a full-suite claim.",
+    "status": "pass",
+    "tested_files_sha256": "aca67c03351f479f03557bf27c37ccbcb4dde1e93711628c17dea995170008be",
+    "tracked_diff_sha256": "ceb0c2ffa0b507371617e20af1411e6d3aeb4906753557657840acb6a73f95e1",
+    "whole_runner_status": "fail"
+  },
+  "process_accounting": {
+    "cost_boundary": "Machine observation ~4.1s is explicit background evidence, not ordinary save/export latency. No repeated native preparation or disk proof benchmark.",
+    "emulator_inputs": "Public synthetic 512-byte source plus owner-supplied private ROM; no game media.",
+    "full_qualification_runs": 0,
+    "native_backend_compiles": 0,
+    "observed_fixture_repairs": [
+      {
+        "reason": "Unsupported REPT in synthetic assembly; fixed to six literal NOPs before runtime",
+        "seconds": 1.04
+      },
+      {
+        "raw_control_passed": true,
+        "reason": "Enlarged fixture changed linked slice; corrected actual slice identity before disk admission",
+        "seconds": 7.95
+      },
+      {
+        "other_controls_passed": 17,
+        "reason": "verify_member requires explicit member input transport; fixture now supplies exact selected member",
+        "seconds": 9.33
+      },
+      {
+        "reason": "Helper extraction and required metric registration were repaired before final normal-entry qualification",
+        "seconds": null
+      }
+    ],
+    "original_media_runtime_runs": 0,
+    "private_game_media_admissions": 0
+  },
+  "schema": "restore-authored-predicate-machine-v1",
+  "test_first_commits": [
+    "78fb471d",
+    "fe2a86e1"
+  ]
+}

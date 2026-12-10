@@ -1907,3 +1907,50 @@ admission occurred. The asset/pointer case made 671 real requests in 109.67 s;
 short-lived live requests showed progress, so it was not restarted. Only the
 obsolete assertion repair required a focused repeat. This is qualification and
 caller evidence, not a performance comparison or a cutover approval.
+
+### Authored bounded review and current-source machine observation
+
+The B3/P1 work approved after `6edce4f9` now has normal-entry witnesses in
+contract v25 (`authored_predicate_review`, `machine_probe_raw`,
+`machine_probe_disk`). Test-first checkpoints are `78fb471d` and `fe2a86e1`.
+
+* **B3: supported, raw `native_cpu_v1` only.** `review` with
+  `review_scope=bounded_predicate`, `action_id=predicate:<contract_id>`, an explicit
+  reason, `evaluation_id` and `verification_id` selects one conditional current
+  fact. Passing execution alone remains unassessed. Review checks the persisted
+  positive result, exact predicate, accepted executable extents, original/backend,
+  runner/model and exact build bindings. `defer`/`reject` withdraw acceptance;
+  changing the predicate or executable context makes it inapplicable. Unrelated
+  comments survive. The fact lives in a cold per-contract component; it is not
+  an append log, does not expand the legacy inline archive and is not an emitter
+  input. Disk semantic-review scope is not qualified.
+* **P1: supported direct-payload subset, raw and canonical disk code owners.**
+  `restoration_probe_source.FrozenProbeSource` supplies accepted rows to the
+  existing scenario compiler, identity-window checks and Copperline runner,
+  without constructing an analyser or replaying history. Disk probes require an
+  exact project/owner-bound `verify_member` receipt and its authenticated child
+  payload proof. Linked slices, data-only owners, receipt substitution from a
+  same-address overlay, stale revisions, data anchors, changed payload bytes and
+  noncanonical mappings refuse before runtime. A changed direct-payload contract
+  refuses before a success receipt is published. Scenario authority is the exact
+  captured definition, rather than its subsequently mutable path.
+* The real synthetic case observes D0=7 and then D0=8 in Copperline 1.3.0, plus
+  the whole-payload handoff hash. A deterministic gate after actual process entry
+  permits a foreground comment save; fresh reopen retains that save, the old
+  observation remains explicitly frozen/noncurrent, and its proof cannot certify
+  the new revision. Separate private state directories prevent mutable guest
+  sharing. ROM/runtime inputs are owner-supplied and never committed.
+
+These are finite-context proofs, not original-media cold boot, all-input CPU
+semantics, audible output, IRQ/DMA timing, or a private F.O.F.T. pilot. The Pandora
+CPU/DMA callers and wrappers are unchanged pending the existing B1/B2 placement
+review. Original-media prefixes, injected-function and loaded-overlay scenarios
+remain outside this newly qualified current-source subset. Broader retained
+behaviour/probe groups remain unqualified; no retirement or cutover follows.
+
+Audit limits remain visible: accepted-executable extent fingerprinting and the
+machine compiler's identity-window adapter currently traverse accepted selection
+rows. Neither is claimed as bounded Main-scale latency. The older inline migrated
+review header scale risk remains open. Full mutable media/tool authentication,
+latency outliers and native copied-range qualification are unchanged. No new
+full candidate run was commissioned for these focused profile additions.

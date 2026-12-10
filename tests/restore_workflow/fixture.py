@@ -91,7 +91,7 @@ def watch_ordinary_work():
 
 
 @contextlib.contextmanager
-def project_fixture(*, source_path=SOURCE, metadata_fields=None):
+def project_fixture(*, source_path=SOURCE, metadata_fields=None, load_address=0x1000):
     (ROOT/'targets').mkdir(exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix='amiga_restore_contract_', dir=ROOT/'targets'))
     try:
@@ -100,7 +100,7 @@ def project_fixture(*, source_path=SOURCE, metadata_fields=None):
         original.write_bytes(raw)
         projects.initialize_project_metadata(directory, origin={'kind':'synthetic_restore_contract'})
         write_source_descriptor(directory, {'kind':'raw_binary','path':str(original),'address_model':'runtime_absolute',
-            'load_address':0x1000,'entrypoint':0x1000,'code_start_offset':0})
+            'load_address':load_address,'entrypoint':load_address,'code_start_offset':0})
         metadata = target_metadata_json_payload(TargetMetadata(target_type='raw_binary', entry_register_seeds=()))
         metadata['seeded_code_labels'] = [{'hunk':0,'addr':0,'name':'fixture_entry','seed_origin':'manual_analysis',
                                           'review_status':'seeded','citation':'Public synthetic entry.'}]

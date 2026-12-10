@@ -738,11 +738,11 @@ def source_resource(current,original):
     current._fresh_export_subject(original)
     # Register/authenticate every consumed source component on each export;
     # shared parsed pages and DTOs never excuse corrupt backing objects.
-    ignored=('source_type_inputs','source_routine_boundaries','source_dependencies','source_scope_epoch')
+    ignored=('source_type_inputs','source_routine_boundaries','source_dependencies','source_scope_epoch','predicate_reviews/')
     groups={k:v for k,v in current.manifest['groups'].items()
             if not k.startswith(ignored) and k not in ('record_projection_inputs','source_policy_inputs','review_notes','legacy_audit')}
     for group in current.manifest['groups'].values():
-        if group['path']==['legacy_audit']:continue
+        if group['path'][0] in {'legacy_audit','predicate_reviews'}:continue
         for row in ([group['object']] if group['kind']=='value' else group['chunks'].values()):
             from amiga_reversing.tools.definition_components import _read
             _read(current.store.root,row,parse=False)

@@ -212,10 +212,13 @@ def compile_scenario(
     *,
     symbol_directory: Path | None = None,
     derived_manifest: Path | None = None,
+    accepted_source=None,
+    scenario_definition=None,
 ) -> dict[str, object]:
     """Validate a target scenario and resolve only canonical source rows to PCs."""
 
-    scenario = json.loads(scenario_path.read_text(encoding="utf-8"))
+    scenario = (json.loads(scenario_path.read_text(encoding="utf-8")) if scenario_definition is None
+                else json.loads(json.dumps(scenario_definition)))
     if not isinstance(scenario, dict) or scenario.get("schema_version") != 1:
         raise ValueError("Scenario must be a schema_version 1 JSON object.")
     if scenario.get("target_id") != target_id:
@@ -409,7 +412,12 @@ def compile_scenario(
                 "control": control,
             }
         )
-    _, _, artifact = build_project_listing_artifact_profile(target_id)
+    if accepted_source is None:
+        _, _, artifact = build_project_listing_artifact_profile(target_id)
+    else:
+        if derived_manifest is not None or symbol_directory is not None:
+            raise ValueError('frozen accepted source does not admit derived artifacts or function symbols')
+        artifact=accepted_source
     member_subject = getattr(artifact, '_runtime_member_subject', None)
     member_revision = getattr(artifact, '_runtime_member_revision', None)
     excluded_ranges = ()
@@ -506,7 +514,7 @@ def compile_scenario(
             phase["breakpoint_address"] = address
             phase["source_offset"] = row["start_offset"]
             phase["runtime_view"] = row["runtime_observation_view"]
-            if member_subject is not None and row.get('kind') == 'instruction':
+            if (member_subject is not None or accepted_source is not None) and row.get('kind') == 'instruction':
                 from .runtime_identity import canonical_code_identity_view
                 phase['identity_view'] = canonical_code_identity_view(artifact, row, phase['runtime_view'])
             if 'access_writer_stable_key' in phase:
@@ -567,6 +575,8 @@ def compile_scenario(
     if member_subject is not None:
         compiled.update(analysis_member_id=member_subject['analysis_member_id'],
                         member_subject=member_subject, member_revision=member_revision)
+    if accepted_source is not None:
+        compiled['source_binding']=accepted_source.binding()
     if symbols is not None:
         compiled["symbols"] = symbols
     for phase in compiled_phases:

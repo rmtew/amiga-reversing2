@@ -289,8 +289,10 @@ def create_server(client: RestorationClient):
         probe_id: str | None = None,
         member_id: str | None = None,
         media_paths: dict[str, str] | None = None,
+        review_scope: str | None = None,
+        evaluation_id: str | None = None,
     ) -> dict[str, object]:
-        """Append a review decision with supporting verification/probe receipts; never erase earlier work."""
+        """Review selected work with exact supporting receipts; current bounded predicates retain an explicit conditional decision."""
         return call(
             project,
             "review",
@@ -299,7 +301,8 @@ def create_server(client: RestorationClient):
             decision=decision,
             reason=reason,
             verification_id=verification_id,
-            probe_id=probe_id,
+            **({"probe_id":probe_id} if probe_id is not None else {}),
+            **({"review_scope":review_scope,"evaluation_id":evaluation_id} if review_scope is not None else {}),
             **({"member_id": member_id, "media_paths": media_paths} if member_id is not None else {}),
         )
 

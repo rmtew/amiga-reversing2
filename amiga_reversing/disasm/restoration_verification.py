@@ -228,14 +228,10 @@ def run_behaviour(target_id: str, subject_revision: str, request: dict, *, artif
             from . import restoration_current_evidence as runner
             result=runner.execute(current,contract['contract'])
             outcome={'status':'pass' if result['predicate_matches'] else 'mismatch'}
-            from .mapped_execution import LOADED_SOURCE as cpu_source
             identities=dict(original=current.manifest['header']['input']['sha256'],
                 candidate=current.manifest['header']['input']['sha256'],fixture=digest(contract['contract']),
                 contract=contract['contract_sha256'],backend=current.manifest['header']['backend_sha256'],
-                profile=digest(dict(execution_kind=execution,context=current.manifest['header']['context'],model=result['model'],
-                    runner=runner.LOADED_SOURCE.require_current(),
-                    native_adapter=cpu_source.require_current(),checker=checks.LOADED_SOURCE.require_current(),
-                    receipt_service=LOADED_SOURCE.require_current())))
+                profile=runner.evaluation_profile(current,result['model']))
         elif execution == 'pandora_volume_cpu':
             from amiga_reversing.tools import pandora_volume_local_compare as runner
             runner.LOADED_SOURCE.require_current()
@@ -333,7 +329,7 @@ def run_behaviour(target_id: str, subject_revision: str, request: dict, *, artif
         subject_revision=subject_revision,status=status,evaluation_outcome=outcome,
         admission=admission,identities=identities,contract=contract,result=result,
         claim='Bounded contract evaluation only; byte exactness, purpose and relocation remain separate',
-        acceptance=('Migrated exact current contract review; no new semantic acceptance' if current is not None else 'Existing Decision Journal; this receipt cannot accept a target fact')))
+        acceptance=('Exact current conditional contract review; evaluation grants no semantic acceptance' if current is not None else 'Existing Decision Journal; this receipt cannot accept a target fact')))
 
 
 def _verified_receipt(
@@ -364,6 +360,7 @@ def run_probe(
     *,
     duration_seconds: int = 120,
     current=None,
+    frozen_source=None,
 ) -> dict:
     """Observe an explicit question using a repository scenario and rebuilt bytes.
 
@@ -386,15 +383,21 @@ def run_probe(
         raise ValueError("Scenario exceeds the 64 KiB definition limit.")
     encoded=scenario_path.read_bytes()
     definition = json.loads(encoded)
-    if current is not None:
-        if definition.get('execution_kind')!='native_cpu_v1':
-            raise ValueError('current-definition Copperline probe is not qualified; no legacy scenario compilation fallback')
+    if current is not None and definition.get('execution_kind')=='native_cpu_v1':
+        if frozen_source is not None:
+            raise ValueError('canonical disk machine probe requires an explicit direct-payload scenario')
         from .restoration_current_evidence import probe
         # Native current probes execute the one captured definition above and
         # publish its exact hash/authority. A later edit to the scenario path
         # does not revoke that immutable observation after receipt publication.
         result=probe(current,target_id,subject_revision,question,definition,scenario_path,verification,scenario_sha256=_hash(encoded))
         return result
+    if current is not None:
+        LOADED_SOURCE.require_current()
+        if frozen_source is None:
+            from .restoration_probe_source import FrozenProbeSource
+            frozen_source=FrozenProbeSource(current,target_id,subject_revision)
+        frozen_source.validate_scenario(definition)
     phases = definition.get("phases", [])
     waits = [phase.get("wait_seconds") for phase in phases[1:]]
     if any(type(wait) is not int or wait < 1 for wait in waits):
@@ -402,8 +405,19 @@ def run_probe(
     handoff_seconds = min(15, duration_seconds - sum(waits))
     if handoff_seconds < 1:
         raise ValueError("Scenario waits exceed the total observation budget.")
-    saved = _verified_receipt(target_id, subject_revision, verification)
+    saved = (frozen_source.verified_payload(verification) if frozen_source is not None
+             else _verified_receipt(target_id, subject_revision, verification))
+    if frozen_source is not None:
+        from amiga_reversing.tools.direct_payload_adapter import CONTRACT_DIRECTORY
+        identifier=definition['direct_payload_contract']
+        if Path(identifier).name!=identifier:raise ValueError('direct-payload contract must be a bare name')
+        contract_path=CONTRACT_DIRECTORY/(identifier+'.json')
+        contract_sha=_hash(contract_path.read_bytes())
     contract = load_contract(definition["direct_payload_contract"])
+    if frozen_source is not None:
+        frozen_source.validate_contract(contract)
+        if _hash(contract_path.read_bytes())!=contract_sha:
+            raise ValueError('direct-payload contract changed during admission')
     if contract.target_id != target_id:
         raise ValueError("Scenario contract belongs to another target.")
     rom = os.environ.get("COPPERLINE_ROM")
@@ -414,10 +428,19 @@ def run_probe(
         (subject_revision + question + scenario).encode()
     )
     directory.mkdir(parents=True, exist_ok=True)
+    if frozen_source is not None:
+        directory=Path(tempfile.mkdtemp(prefix='machine-probe-',dir=directory))
     compiled_path = directory / "scenario.json"
-    compiled = compile_scenario(
-        target_id, scenario_path, compiled_path, symbol_directory=directory
-    )
+    compiled = compile_scenario(target_id,scenario_path,compiled_path,
+        **({'accepted_source':frozen_source,'scenario_definition':definition} if frozen_source is not None
+           else {'symbol_directory':directory}))
+    from amiga_reversing.tools.copperline_releases import identify,file_sha256
+    if frozen_source is not None:
+        runtime_version,runtime_spec=identify(binary)
+        binary_sha=file_sha256(binary)
+        if binary_sha not in {runtime_spec.get('executable_sha256'),runtime_spec.get('asset_sha256')}:
+            raise ValueError('current machine probe requires a reviewed executable identity')
+    rom_sha=_hash(Path(rom).read_bytes())
     payload = Path(saved["rebuilt_path"])
     floppy = directory / "rebuilt.adf"
     build_boot_adf(contract, payload, floppy)
@@ -453,6 +476,13 @@ def run_probe(
             else "failed"
         )
     )
+    if frozen_source is not None:
+        LOADED_SOURCE.require_current()
+        frozen_source.fresh()
+        if _hash(contract_path.read_bytes())!=contract_sha:
+            raise ValueError('direct-payload contract changed during frozen probe')
+        if file_sha256(binary)!=binary_sha or _hash(Path(rom).read_bytes())!=rom_sha:
+            raise ValueError('runtime executable or ROM changed during frozen probe')
     return _persist(
         target_id,
         {
@@ -463,7 +493,12 @@ def run_probe(
             "error": error,
             "status": status,
             "scenario": scenario_path.name,
-            "scenario_sha256": _hash(scenario_path.read_bytes()),
+            "scenario_sha256": _hash(encoded) if frozen_source is not None else _hash(scenario_path.read_bytes()),
+            **({'scenario_authority':'captured_exact_definition_bytes','source_binding':frozen_source.binding(),
+                'runtime_identity':{'version':runtime_version,'binary_sha256':binary_sha},
+                'payload_verification_id':saved['receipt_id'],'direct_payload_contract_sha256':contract_sha,
+                'handoff':result.get('observation',{}).get('direct_payload_handoff'),
+                'launch_scope':'fresh direct-payload adapter; not original-media cold boot'} if frozen_source is not None else {}),
             "verification_receipt_id": verification["receipt_id"],
             "output_sha256": saved["output_sha256"],
             "conditions": {
@@ -471,7 +506,7 @@ def run_probe(
                 "observation_budget_seconds": duration_seconds,
                 "handoff_seconds": handoff_seconds,
                 "contract": contract.identifier,
-                "rom_sha256": _hash(Path(rom).read_bytes()),
+                "rom_sha256": rom_sha,
                 "input_events": definition.get("input_events", []),
             },
             "source_phases": compiled.get("phases", []),

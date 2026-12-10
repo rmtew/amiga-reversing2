@@ -28,3 +28,34 @@ def test_compile_current_accepted_rows_without_analysis(tmp_path):
         path.write_text(json.dumps(bad))
         with pytest.raises(ValueError,match='accepted|instruction|canonical'):
             compile_scenario(fixture['target'],path,tmp_path/'bad.json',accepted_source=provider)
+
+
+def test_changed_contract_refuses_before_probe_receipt_publication(tmp_path,monkeypatch):
+    from tests.restore_workflow.machine_probe import ASM,scenario,contract
+    from tests.restore_workflow.cases import OperationRefusal
+    from amiga_reversing.disasm import restoration_verification as rv
+    asm=tmp_path/'machine.s';asm.write_text(ASM)
+    with project_fixture(source_path=asm,load_address=0x20000) as fixture, real_server() as origin:
+        c=Session(origin,fixture);head=c.call('state',migrate_current_definitions=True)['revision']
+        proof=c.call('verify',expected_revision=head)
+        identifier='changed-contract-'+fixture['target']
+        cp=ROOT/'runtime/direct_payload_contracts'/(identifier+'.json')
+        sp=ROOT/'runtime/scenarios'/(identifier+'.json')
+        definition=contract(fixture['target'],identifier,fixture['original'].read_bytes())
+        cp.write_text(json.dumps(definition));sp.write_text(json.dumps(scenario(fixture['target'],identifier,revision=head)))
+        monkeypatch.setenv('COPPERLINE_ROM',str(tmp_path/'rom'));(tmp_path/'rom').write_bytes(b'unit-only')
+        monkeypatch.setattr(rv,'resolve_binary',lambda _:tmp_path/'tool')
+        from amiga_reversing.tools import copperline_releases as releases
+        monkeypatch.setattr(releases,'identify',lambda _:('test',{'executable_sha256':'unit-tool'}))
+        monkeypatch.setattr(releases,'file_sha256',lambda _:'unit-tool')
+        def changed(session):
+            cp.write_text(json.dumps({**definition,'entrypoint':0x20002}))
+            return {'status':'ok','observation':{'scenario':{'phases':[]}}}
+        monkeypatch.setattr(rv,'run_session',changed)
+        before=set(rv._directory(fixture['target']).glob('*.json'))
+        try:
+            with pytest.raises(OperationRefusal,match='contract changed'):
+                c.call('probe',expected_revision=head,verification_id=proof['receipt_id'],question='Mutation control?',scenario=sp.name)
+            assert set(rv._directory(fixture['target']).glob('*.json'))==before
+            assert c.ready()['revision']==head
+        finally:cp.unlink(missing_ok=True);sp.unlink(missing_ok=True)

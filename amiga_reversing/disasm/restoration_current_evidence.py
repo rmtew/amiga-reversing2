@@ -11,6 +11,32 @@ from .behaviour_validation import CONTRACT_PREFIX, BehaviourError, LoadedSource,
 LOADED_SOURCE=LoadedSource(__file__)
 PROFILE='native_cpu_v1'
 REVIEWS='migrated_behaviour_contract_reviews'
+REVIEW_PREFIX='predicate_reviews/'
+
+
+def review_key(contract_id):
+    return REVIEW_PREFIX+digest(contract_id)
+
+
+def accepted_code(current):
+    return sorted((r['source_offset'],r['source_offset']+r['source_size'])
+        for r in current._iter_rows('source_selections') if r['kind']=='instruction')
+
+
+def review_binding(current,selected):
+    from .mapped_execution import LOADED_SOURCE as execution_source
+    return {'owner':{k:current.manifest['header'][k] for k in ('member','input','context','backend_sha256')},
+        'contract_sha256':selected['contract_sha256'],'accepted_code_sha256':digest(accepted_code(current)),
+        'runner_sha256':LOADED_SOURCE.require_current(),'execution_sha256':execution_source.require_current()}
+
+
+
+def evaluation_profile(current,model):
+    from . import mapped_execution, behaviour_validation, restoration_verification
+    return digest(dict(execution_kind=PROFILE,context=current.manifest['header']['context'],model=model,
+        runner=LOADED_SOURCE.require_current(),native_adapter=mapped_execution.LOADED_SOURCE.require_current(),
+        checker=behaviour_validation.LOADED_SOURCE.require_current(),
+        receipt_service=restoration_verification.LOADED_SOURCE.require_current()))
 
 
 def predicates(summary):
@@ -76,7 +102,15 @@ def contract(current,contract_id):
                 'authority':'current_definition_migrated_review' if reviewed else 'authored_current_definition',
                 **(reviewed[0] if reviewed else {})})
     if len(matches)!=1:raise ValueError('one exact current function-summary contract required')
-    return matches[0]
+    selected=matches[0]
+    key=review_key(contract_id)
+    if key in current.manifest['groups']:
+        review=current.value(key)
+        accepted=(review.get('decision')=='accept' and review.get('binding')==review_binding(current,selected))
+        selected.update(review_status='accepted' if accepted else 'unassessed',
+            authority='current_bounded_predicate_review' if accepted else 'authored_current_definition',
+            bounded_review=review)
+    return selected
 
 
 def execute(current,predicate,*,raw=None):
@@ -91,9 +125,7 @@ def execute(current,predicate,*,raw=None):
         raise ValueError('CPU contract requires exact source coordinates and 1..4096 steps')
     from .restoration_current import _instruction
     _instruction(current,start);_instruction(current,stop)
-    code=[]
-    for row in current._iter_rows('source_selections'):
-        if row['kind']=='instruction':code.append((row['source_offset'],row['source_offset']+row['source_size']))
+    code=accepted_code(current)
     base=current.manifest['header']['context']['load_address']
     raw=current.raw if raw is None else raw
     if len(raw)!=len(current.raw) or digest_bytes(raw)!=current.manifest['header']['input']['sha256']:
@@ -126,7 +158,7 @@ def execute(current,predicate,*,raw=None):
     model={'initial_sr':int(machine.cpu.sr),'initial_registers':{k+str(i):int(getattr(machine.cpu,k)[i])
         for k in ('d','a') for i in range(8)},'source_base':base,'source_size':len(raw),
         'writable_stack_range':[size-256,size],'return_pc':base+stop,'instruction_budget':budget,
-        'executed_backend_sha256':pin.descriptor['sha256']}
+        'executed_backend_sha256':pin.descriptor['sha256'],'accepted_code_sha256':digest(code)}
     try:observed=machine.run(base+start,base+stop,budget)
     except MappedExecutionFailure as error:
         status=('unsupported' if error.failures and error.failures[0][-1]=='forbidden write' else

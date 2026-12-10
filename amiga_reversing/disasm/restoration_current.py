@@ -1050,12 +1050,19 @@ def _probe(current,target_id,body):
     current._fresh_export_subject(current.original)
     current.authenticate_objects()
     with current.store._lock(exclusive=False):
-        if current.store._head_unlocked()!=current.revision:raise ValueError('stale_revision: source changed during native probe')
-    return {**_revision(current),**result,'source_definitions_changed':False}
+        is_current=current.store._head_unlocked()==current.revision
+        if 'source_binding' not in result and not is_current:
+            raise ValueError('stale_revision: source changed during native probe')
+    return {**_revision(current),**result,'source_definitions_changed':False,
+            'frozen_revision':current.revision,'is_current':is_current}
 
 
 def _review(current,target_id,body,*,batch=False):
     """One proof, every selection validated, one receipt under the writer protocol."""
+    if body.get('review_scope')=='bounded_predicate':
+        if batch:raise ValueError('bounded predicate review selects one explicit context')
+        from .restoration_predicate_review import review
+        return review(current,target_id,body)
     from . import restoration_current_reviews as reviews
     from . import restoration_verification as verification
     verification.LOADED_SOURCE.require_current()

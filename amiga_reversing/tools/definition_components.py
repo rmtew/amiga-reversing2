@@ -448,6 +448,7 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
                 "source_policy_inputs",
                 "review_notes",
                 "legacy_audit",
+                "predicate_reviews",
                 "source_dependencies",
                 "source_type_inputs",
                 "source_routine_boundaries",
@@ -465,6 +466,8 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
             groups['review_notes']=_group(store.root,['review_notes'],document['review_notes'])
         if 'legacy_audit' in document:
             groups['legacy_audit']=_group(store.root,['legacy_audit'],document['legacy_audit'])
+        for key,row in document.get('predicate_reviews',{}).items():
+            groups['predicate_reviews/'+key]=_group(store.root,['predicate_reviews',key],row)
         if capture_type_inputs or 'source_scope_epoch' in document:
             epoch=document.get('source_scope_epoch',{'schema':'accepted-routine-scope-epoch-v1',
                 'admitted_entry_inputs':dc.sha(dc.canonical(document['policy'].get('entry_register_seeds',[])))})
@@ -668,7 +671,7 @@ class CurrentDefinitions:
     def authenticate_objects(self, *, definitions_only=False):
         total = 0
         for group in self.manifest["groups"].values():
-            if definitions_only and group['path'] == ['legacy_audit']:
+            if definitions_only and group['path'][0] in {'legacy_audit','predicate_reviews'}:
                 # Optional audit is not an input to the emitter. Explicit
                 # full snapshot verification still authenticates this object.
                 continue
@@ -756,7 +759,7 @@ class CurrentDefinitions:
         raw = self._fresh_export_subject(original)
         document = dict(self.manifest["header"])
         for group in self.manifest["groups"].values():
-            if group['path'] == ['legacy_audit']:
+            if group['path'][0] in {'legacy_audit','predicate_reviews'}:
                 # Optional migration compatibility, not source or a release
                 # dependency. Its own reader authenticates it when requested.
                 continue
