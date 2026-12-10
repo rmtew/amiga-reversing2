@@ -129,3 +129,25 @@ def test_measured_mask_reference_family_has_bounded_native_capacity(tmp_path,cou
             assert includes['direct_payload_allocation_fixups.i'].count('    cmpi.l ')==128
             assert 'move.l d0,$20204' in includes['direct_payload_allocation_fixups.i']
     finally:a.close()
+
+
+def test_normal_metadata_roundtrip_keeps_authored_allocation_contracts():
+    import json
+    from amiga_reversing.disasm.target_metadata import TargetMetadata,target_metadata_json_payload,merge_target_metadata
+    _, authored = definition()
+    # Only the geometry family here; native-only shorthand seeds are tested
+    # separately through the normal-entry complete-provenance fixture.
+    fields = {k:authored[k] for k in ('memory_regions','memory_layouts','bootstrap_contracts','selected_memory_layout_id')}
+    base = TargetMetadata(target_type='raw_binary',entry_register_seeds=())
+    payload = json.loads(json.dumps({**target_metadata_json_payload(base),**fields}))
+    parsed = TargetMetadata.from_dict(payload)
+    saved = target_metadata_json_payload(parsed)
+    for key,value in fields.items():
+        assert saved.get(key) == value
+        assert target_metadata_json_payload(merge_target_metadata(base,parsed)).get(key) == value
+    for key in ('memory_layouts','bootstrap_contracts'):
+        wrong = dict(payload);wrong[key] = payload[key]*2
+        with pytest.raises(ValueError,match='unique'):
+            TargetMetadata.from_dict(wrong)
+    with pytest.raises(ValueError,match='selected'):
+        TargetMetadata.from_dict({**payload,'selected_memory_layout_id':'absent'})
