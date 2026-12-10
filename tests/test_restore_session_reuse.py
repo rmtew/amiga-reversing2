@@ -559,6 +559,7 @@ def test_idle_byte_pressure_preserves_older_revision_reader(tmp_path):
     # Used policy capacity, not oversized empty analysis structs, must drive
     # byte pressure after the ownership fix. Keep owner/entry cardinality fixed.
     pressure_metadata=nominal_pair_metadata()
+    pressure_metadata['custom_structs']=list(pressure_metadata['custom_structs'])
     pressure_metadata['custom_structs'].extend({'name':'PressureType'+str(n),'size':2,
         'fields':[{'name':'value','offset':0,'type':'WORD','size':2}]} for n in range(64))
     try:
