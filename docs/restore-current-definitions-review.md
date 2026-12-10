@@ -1231,3 +1231,28 @@ for actual saved-project migration and pinned old revisions; remove it only at
 the reviewed retirement gate. No private-media pilot, target export, main or
 default change was made. All measured samples and iteration/setup costs are in
 [the normal-route receipt](validation/restore-compressed-path-normal-route.json).
+
+#### Foreground / sealed-media authority contract (test first)
+
+At `b3c748a5`, retained route timings separate about 90–110 ms of CLI/startup,
+handshake/transport/JSON from typical 30–50 ms domain work. Rename completion
+also pays a second CLI startup to poll its async result. Import profiling shows
+unused proxy/HTTPS transport machinery in the HTTP-only loopback client. Use
+normal-entry before/after samples; profiled requests are diagnostic, not budgets.
+
+The authority alternative is explicitly **media only** initially. An opt-in state
+transition must publish a new immutable project revision naming independently
+authenticated kernel-sealed original images. Ordinary operations use those images,
+not current source aliases; every response identifies that authority. Checkpoints
+contain only hashes/configuration, never image bytes. Restart authenticates the
+originals again; wrong/missing originals refuse rather than reanalyse. Unpinning
+requires full mutable-source authentication and preserves facts. Tool-source
+currency remains fully checked, including under lock; no sealed-media result
+claims a tool authority. Portable/unavailable sealing refuses pinning, leaving
+mutable fallback intact. Preserve stale, interruption, exact-build, owner/view,
+concurrent change and snapshot-lifetime controls.
+
+Frozen normal-entry baseline: **2 red / 1 green, 3.39 s**. The pin request currently
+gets ignored (revision unchanged), and the plain local client eagerly loads the
+unused proxy transport. Actual CLI/HTTP Unicode, refusal and redirect controls
+already pass. No production code is changed in this test-first checkpoint.
