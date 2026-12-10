@@ -112,7 +112,7 @@ def test_semantic_completion_cannot_create_an_ignored_absent_comment_lane(curren
     assert 'policy/entry_comments' not in accepted.manifest['groups']
 
 
-def test_wrong_input_and_tampered_unused_component_refuse(current):
+def test_wrong_input_refuses_and_untouched_corruption_requires_full_validation(current):
     original, _, state = current
     original.write_bytes(bytes.fromhex("203c000000024e75"))
     with pytest.raises(ValueError, match="original input"):
@@ -122,9 +122,23 @@ def test_wrong_input_and_tampered_unused_component_refuse(current):
     path = state.store.root / "objects" / (descriptor["sha256"] + ".json")
     path.chmod(0o600)
     path.write_text("{}")
-    with pytest.raises(ValueError, match="component bytes"):
-        state.replace_comment(offset=0, text="new", expected_revision=state.revision)
-    assert state.store.resolve_head() == state.revision
+    # The shared scoped writer inherits this untouched immutable reference;
+    # annotation success is not a complete source or rebuild proof.
+    changed=state.replace_comment(offset=0,text="new",expected_revision=state.revision)
+    assert state.store.resolve_head()==changed.revision
+    assert changed.manifest['groups']['source_presentation']==state.manifest['groups']['source_presentation']
+    assert path.read_text()=="{}", "annotation silently repaired or replaced unrelated corruption"
+    with pytest.raises(ValueError,match="component bytes"):changed.document()
+    with pytest.raises(ValueError,match="component bytes"):changed._source_snapshot(original)
+    # Consumed annotation bytes still refuse before a save, even on a new
+    # cold owner; unused corruption cannot qualify a full verified snapshot.
+    group=changed.manifest['groups']['policy/entry_comments']
+    used=next(iter(group['chunks'].values()))
+    comment_path=state.store.root/'objects'/(used['sha256']+'.json')
+    comment_path.chmod(0o600);comment_path.write_text("{}")
+    with pytest.raises(ValueError,match="component bytes"):
+        changed.replace_comment(offset=0,text="must refuse",expected_revision=changed.revision)
+    assert state.store.resolve_head()==changed.revision
 
 
 @pytest.mark.parametrize(

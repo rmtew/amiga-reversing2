@@ -23,5 +23,14 @@
     "test": "tests/test_definition_components.py::test_wider_preparation_uses_shared_publisher_and_preserves_lexical_reconciliation",
     "passed": 0,
     "failed": 1
+  },
+  "corrected_baseline": {
+    "runtime_source_commit": "7820103b",
+    "failed": 3,
+    "passed": 0,
+    "seconds": 5.96,
+    "repairs": "Raw export explicitly requests binary_assets; normal last-comment removal is rollback, not unsupported text=None. Both now reach shared-writer assertion.",
+    "scope_control": "Unused source-presentation corruption is preserved by a scoped write and refused by full snapshot/export, while consumed corruption still refuses. Old whole-owner comment writer fails this explicit scoped contract.",
+    "log": "SHA256 retained in final receipt."
   }
 }

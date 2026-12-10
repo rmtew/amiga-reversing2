@@ -29,14 +29,15 @@ def edit(c,route,offset,text):return c.call('interpret',**request(c,route,offset
 def test_normal_comment_lifecycle_selective_inverse_and_reopen_share_writer(tmp_path,disk):
     with fixture_case(tmp_path,disk) as (f,route),real_server() as origin:
         c=Session(origin,f);base=c.call('state',migrate_current_definitions=True,**route)['revision']
-        original=c.call('export')['package'];calls=[];real=cc.ScopedComponentUpdate.commit
+        original=c.call('export',binary_assets=True)['package'];calls=[];real=cc.ScopedComponentUpdate.commit
         def commit(prepared):calls.append(prepared);return real(prepared)
         with patch.object(cc.ScopedComponentUpdate,'commit',commit):
             first=edit(c,route,6,'First durable comment.')
             changed=edit(c,route,6,'Replacement durable comment.')
-            removed=edit(c,route,6,None)
-        assert removed['revision']==base and c.call('export')['package']==original
-        assert len(calls)==3,'normal add/replace/remove bypass the shared atomic publisher'
+            c.call('rollback',expected_revision=changed['revision'],action_id=changed['action']['action_id'],**route)
+            removed=c.call('rollback',expected_revision=first['revision'],action_id=first['action']['action_id'],**route)
+        assert removed['revision']==base and c.call('export',binary_assets=True)['package']==original
+        assert len(calls)==4,'normal add/replace/remove bypass the shared atomic publisher'
         a=edit(c,route,6,'Selective first.');b=edit(c,route,12,'Independent second.')
         c.call('rollback',expected_revision=b['revision'],action_id=a['action']['action_id'],**route)
         assert 'Selective first.' not in str(c.call('inspect',source_offset=6,**route))
@@ -48,7 +49,7 @@ def test_normal_comment_lifecycle_selective_inverse_and_reopen_share_writer(tmp_
             assert 'Independent second.' in str(reopened.call('inspect',source_offset=12,**route))
             head=reopened.call('state',**route)['revision']
             final=reopened.call('rollback',expected_revision=head,action_id=b['action']['action_id'],**route)
-            assert final['revision']==base and reopened.call('export')['package']==original
+            assert final['revision']==base and reopened.call('export',binary_assets=True)['package']==original
         with pytest.raises(OperationRefusal):c.call('interpret',**{**request(c,route,6,'stale'),'expected_revision':first['revision']})
 
 
