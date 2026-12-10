@@ -1,0 +1,891 @@
+{
+  "schema": "restore-region-boundary-choice-v1",
+  "baseline": "0f3a6f49f7054302996ec8c78dfc91e1db4f1b1c",
+  "engine_sha256": "d10fb6ab44ddaa4bf60bd62695f803d298cac99602f354dbec1e098909014a1c",
+  "chosen_design": "whole affected routine/region/SCC replacement with explicit imported/exported summaries",
+  "region_route_certified": false,
+  "scope_gate": "red: control/site ownership does not encode exported storage summary contributions",
+  "production_changes": false,
+  "native_builds": 0,
+  "authority_changed": false,
+  "base_test": {
+    "passed": 1,
+    "seconds": 12.46,
+    "command": "PYTHONPATH=. python -m pytest tests/test_restore_caller_session.py -k 'region_only_replacement and 0-0' -q"
+  },
+  "scale_and_ownership_tests": {
+    "passed": 7,
+    "seconds": 36.66,
+    "command": "PYTHONPATH=. python -m pytest 'tests/test_restore_caller_session.py::test_region_only_replacement_misses_exported_storage[32-0]' 'tests/test_restore_caller_session.py::test_region_only_replacement_misses_exported_storage[0-32]' tests/test_definition_expression_ownership.py -q"
+  },
+  "fixture_compatibility": "Compared default source, metadata, coordinates and both call contracts at all three dimensions to pinned 0f3a6f49 builder without analysis/compile. Identical.",
+  "cases": [
+    {
+      "name": "test_region_only_replacement_misses_exported_storage[0-0]",
+      "states": [
+        {
+          "stage": "baseline_loop_and_outside_reader",
+          "revision": "fa3eff47a348b9ae40d66e4ce50d3943dca36ea434d233e8a4ffed8a4da1346f",
+          "region": [
+            58,
+            96
+          ],
+          "outside_consumer": 102,
+          "cell_reads": [
+            {
+              "consumer": 80,
+              "section": 0,
+              "operand": 0,
+              "access": "read",
+              "width": 4,
+              "domain": "physical_bus",
+              "application_displacement": 0,
+              "value_available": true,
+              "value_producer": 0,
+              "spans": [
+                [
+                  4138,
+                  4142
+                ]
+              ],
+              "invalidates": "not_a_write",
+              "complete_for_retraction": false,
+              "provenance": {
+                "origin_kind": 0,
+                "origin_section": 0,
+                "origin_offset": 0,
+                "merge_conflicted": true,
+                "transfer_truncated": false,
+                "transfer_count": 0,
+                "single_producer": null,
+                "support_complete": false
+              }
+            },
+            {
+              "consumer": 98,
+              "section": 0,
+              "operand": 0,
+              "access": "read",
+              "width": 4,
+              "domain": "physical_bus",
+              "application_displacement": 0,
+              "value_available": true,
+              "value_producer": 64,
+              "spans": [
+                [
+                  4138,
+                  4142
+                ]
+              ],
+              "invalidates": "not_a_write",
+              "complete_for_retraction": false,
+              "provenance": {
+                "origin_kind": 5,
+                "origin_section": 0,
+                "origin_offset": 64,
+                "merge_conflicted": false,
+                "transfer_truncated": false,
+                "transfer_count": 0,
+                "single_producer": null,
+                "support_complete": false
+              }
+            }
+          ],
+          "call_effects": [
+            {
+              "consumer": 76,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 96,
+              "summary_id": "memory_gate",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 1,
+              "escape_state": 1,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "units": {
+            "24": "a64aa8c659a505c78bd2b9c23f12e5c7244a12bd236bd71869fce7fb7a3f8dd0",
+            "84": "53f4c84592f1472529a040f13a8809674431ba94d94f341a60dbc1ea4815aa22",
+            "102": "5cae950c9a8db72a5485998757f9db6e89b1dcf27d2fb7f84cef15ae12b6c38d"
+          }
+        },
+        {
+          "stage": "changed_input_changes_export",
+          "revision": "d8ba42e5af0cba069c2fb3fffaf663d76f3679c6c318cb8ef12736a75c99d477",
+          "region": [
+            58,
+            96
+          ],
+          "outside_consumer": 102,
+          "cell_reads": [
+            {
+              "consumer": 80,
+              "section": 0,
+              "operand": 0,
+              "access": "read",
+              "width": 4,
+              "domain": "physical_bus",
+              "application_displacement": 0,
+              "value_available": false,
+              "value_producer": 0,
+              "spans": [
+                [
+                  4138,
+                  4142
+                ]
+              ],
+              "invalidates": "not_a_write",
+              "complete_for_retraction": false,
+              "provenance": null
+            },
+            {
+              "consumer": 98,
+              "section": 0,
+              "operand": 0,
+              "access": "read",
+              "width": 4,
+              "domain": "physical_bus",
+              "application_displacement": 0,
+              "value_available": false,
+              "value_producer": 0,
+              "spans": [
+                [
+                  4138,
+                  4142
+                ]
+              ],
+              "invalidates": "not_a_write",
+              "complete_for_retraction": false,
+              "provenance": null
+            }
+          ],
+          "call_effects": [
+            {
+              "consumer": 76,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 96,
+              "summary_id": "memory_gate",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 1,
+              "escape_state": 1,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "units": {
+            "24": "a64aa8c659a505c78bd2b9c23f12e5c7244a12bd236bd71869fce7fb7a3f8dd0",
+            "84": "03682592d4ae88f23f241c3b7cb6902f771546701cc86bede0a6f54c810b75e1",
+            "102": "0cae61ae219d4f917c388776b9c231ee37959ca3ab6707508d27375719a6a1f6"
+          }
+        },
+        {
+          "stage": "unknown_escape_widens",
+          "revision": "b39c352db32f296fe07970268238b1a4decea70a051b8978c9234c315032258b",
+          "region": [
+            58,
+            96
+          ],
+          "outside_consumer": 102,
+          "cell_reads": [
+            {
+              "consumer": 80,
+              "section": 0,
+              "operand": 0,
+              "access": "read",
+              "width": 4,
+              "domain": "physical_bus",
+              "application_displacement": 0,
+              "value_available": false,
+              "value_producer": 0,
+              "spans": [
+                [
+                  4138,
+                  4142
+                ]
+              ],
+              "invalidates": "not_a_write",
+              "complete_for_retraction": false,
+              "provenance": null
+            },
+            {
+              "consumer": 98,
+              "section": 0,
+              "operand": 0,
+              "access": "read",
+              "width": 4,
+              "domain": "physical_bus",
+              "application_displacement": 0,
+              "value_available": true,
+              "value_producer": 64,
+              "spans": [
+                [
+                  4138,
+                  4142
+                ]
+              ],
+              "invalidates": "not_a_write",
+              "complete_for_retraction": false,
+              "provenance": {
+                "origin_kind": 5,
+                "origin_section": 0,
+                "origin_offset": 64,
+                "merge_conflicted": false,
+                "transfer_truncated": false,
+                "transfer_count": 0,
+                "single_producer": null,
+                "support_complete": false
+              }
+            }
+          ],
+          "call_effects": [
+            {
+              "consumer": 76,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 96,
+              "summary_id": "catalog-function-summary-entry-h0-00000060",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 1,
+              "escape_state": 0,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "units": {
+            "24": "a64aa8c659a505c78bd2b9c23f12e5c7244a12bd236bd71869fce7fb7a3f8dd0",
+            "84": "03682592d4ae88f23f241c3b7cb6902f771546701cc86bede0a6f54c810b75e1",
+            "102": "5cae950c9a8db72a5485998757f9db6e89b1dcf27d2fb7f84cef15ae12b6c38d"
+          }
+        }
+      ],
+      "actual_save_work": {
+        "accepted_cfg_input_bytes": 90,
+        "accepted_cfg_input_instructions": 28,
+        "baseline_materialization_seconds": 0.07594735402381048,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 171,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.005522,
+          "platform_analysis_typed_graph_seconds": 0.000231,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 108,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 32,
+        "whole_owner_document_materialized": true
+      }
+    },
+    {
+      "name": "test_region_only_replacement_misses_exported_storage[32-0]",
+      "states": [
+        {
+          "stage": "baseline_loop_and_outside_reader",
+          "revision": "33b19975298eec30573b5aab2956e20e0d485472c2a05e714156bb2de749d285",
+          "region": [
+            378,
+            416
+          ],
+          "outside_consumer": 422,
+          "cell_reads": [
+            {
+              "consumer": 400,
+              "section": 0,
+              "operand": 0,
+              "access": "read",
+              "width": 4,
+              "domain": "physical_bus",
+              "application_displacement": 0,
+              "value_available": true,
+              "value_producer": 0,
+              "spans": [
+                [
+                  4138,
+                  4142
+                ]
+              ],
+              "invalidates": "not_a_write",
+              "complete_for_retraction": false,
+              "provenance": {
+                "origin_kind": 0,
+                "origin_section": 0,
+                "origin_offset": 0,
+                "merge_conflicted": true,
+                "transfer_truncated": false,
+                "transfer_count": 0,
+                "single_producer": null,
+                "support_complete": false
+              }
+            },
+            {
+              "consumer": 418,
+              "section": 0,
+              "operand": 0,
+              "access": "read",
+              "width": 4,
+              "domain": "physical_bus",
+              "application_displacement": 0,
+              "value_available": true,
+              "value_producer": 384,
+              "spans": [
+                [
+                  4138,
+                  4142
+                ]
+              ],
+              "invalidates": "not_a_write",
+              "complete_for_retraction": false,
+              "provenance": {
+                "origin_kind": 5,
+                "origin_section": 0,
+                "origin_offset": 384,
+                "merge_conflicted": false,
+                "transfer_truncated": false,
+                "transfer_count": 0,
+                "single_producer": null,
+                "support_complete": false
+              }
+            }
+          ],
+          "call_effects": [
+            {
+              "consumer": 396,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 416,
+              "summary_id": "memory_gate",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 1,
+              "escape_state": 1,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "units": {
+            "24": "a64aa8c659a505c78bd2b9c23f12e5c7244a12bd236bd71869fce7fb7a3f8dd0",
+            "404": "1d1fa5ad8f6fa78b941466c8cd3432fd95ccb33d63a5c98b5358f0c6fc9f70d3",
+            "422": "4db22328fa5eeb9d423a9854e6a46efb240bfd5959ffa72f9b2584b9776876dd"
+          }
+        },
+        {
+          "stage": "changed_input_changes_export",
+          "revision": "457d0c2dc26c700d1ff9e00f29007073032a09530dc370fa6de44fb816ef83ad",
+          "region": [
+            378,
+            416
+          ],
+          "outside_consumer": 422,
+          "cell_reads": [
+            {
+              "consumer": 400,
+              "section": 0,
+              "operand": 0,
+              "access": "read",
+              "width": 4,
+              "domain": "physical_bus",
+              "application_displacement": 0,
+              "value_available": false,
+              "value_producer": 0,
+              "spans": [
+                [
+                  4138,
+                  4142
+                ]
+              ],
+              "invalidates": "not_a_write",
+              "complete_for_retraction": false,
+              "provenance": null
+            },
+            {
+              "consumer": 418,
+              "section": 0,
+              "operand": 0,
+              "access": "read",
+              "width": 4,
+              "domain": "physical_bus",
+              "application_displacement": 0,
+              "value_available": false,
+              "value_producer": 0,
+              "spans": [
+                [
+                  4138,
+                  4142
+                ]
+              ],
+              "invalidates": "not_a_write",
+              "complete_for_retraction": false,
+              "provenance": null
+            }
+          ],
+          "call_effects": [
+            {
+              "consumer": 396,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 416,
+              "summary_id": "memory_gate",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 1,
+              "escape_state": 1,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "units": {
+            "24": "a64aa8c659a505c78bd2b9c23f12e5c7244a12bd236bd71869fce7fb7a3f8dd0",
+            "404": "0cc0836e9dd2cc28c8544b8d0b2304d24ac5396676e303450f5fc3c9feb8b002",
+            "422": "1945b0ee641cf22eeaf3c79329cf9f7a591c5e459cfc195eb023c1ec7c2084a9"
+          }
+        },
+        {
+          "stage": "unknown_escape_widens",
+          "revision": "f763d7c9256ec0a6876bd865284680498fd3b40918b6ca624b054df5c2a7179c",
+          "region": [
+            378,
+            416
+          ],
+          "outside_consumer": 422,
+          "cell_reads": [
+            {
+              "consumer": 400,
+              "section": 0,
+              "operand": 0,
+              "access": "read",
+              "width": 4,
+              "domain": "physical_bus",
+              "application_displacement": 0,
+              "value_available": false,
+              "value_producer": 0,
+              "spans": [
+                [
+                  4138,
+                  4142
+                ]
+              ],
+              "invalidates": "not_a_write",
+              "complete_for_retraction": false,
+              "provenance": null
+            },
+            {
+              "consumer": 418,
+              "section": 0,
+              "operand": 0,
+              "access": "read",
+              "width": 4,
+              "domain": "physical_bus",
+              "application_displacement": 0,
+              "value_available": true,
+              "value_producer": 384,
+              "spans": [
+                [
+                  4138,
+                  4142
+                ]
+              ],
+              "invalidates": "not_a_write",
+              "complete_for_retraction": false,
+              "provenance": {
+                "origin_kind": 5,
+                "origin_section": 0,
+                "origin_offset": 384,
+                "merge_conflicted": false,
+                "transfer_truncated": false,
+                "transfer_count": 0,
+                "single_producer": null,
+                "support_complete": false
+              }
+            }
+          ],
+          "call_effects": [
+            {
+              "consumer": 396,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 416,
+              "summary_id": "catalog-function-summary-entry-h0-000001A0",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 1,
+              "escape_state": 0,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "units": {
+            "24": "a64aa8c659a505c78bd2b9c23f12e5c7244a12bd236bd71869fce7fb7a3f8dd0",
+            "404": "0cc0836e9dd2cc28c8544b8d0b2304d24ac5396676e303450f5fc3c9feb8b002",
+            "422": "4db22328fa5eeb9d423a9854e6a46efb240bfd5959ffa72f9b2584b9776876dd"
+          }
+        }
+      ],
+      "actual_save_work": {
+        "accepted_cfg_input_bytes": 410,
+        "accepted_cfg_input_instructions": 156,
+        "baseline_materialization_seconds": 0.25776417201268487,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 907,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.013383,
+          "platform_analysis_typed_graph_seconds": 0.001626,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 428,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 160,
+        "whole_owner_document_materialized": true
+      }
+    },
+    {
+      "name": "test_region_only_replacement_misses_exported_storage[0-32]",
+      "states": [
+        {
+          "stage": "baseline_loop_and_outside_reader",
+          "revision": "8d7e0dd854f1f0d34106eeb09db50e3f57f7e0fc96d1b9e689ccc0f424d27334",
+          "region": [
+            122,
+            160
+          ],
+          "outside_consumer": 166,
+          "cell_reads": [
+            {
+              "consumer": 144,
+              "section": 0,
+              "operand": 0,
+              "access": "read",
+              "width": 4,
+              "domain": "physical_bus",
+              "application_displacement": 0,
+              "value_available": true,
+              "value_producer": 0,
+              "spans": [
+                [
+                  4138,
+                  4142
+                ]
+              ],
+              "invalidates": "not_a_write",
+              "complete_for_retraction": false,
+              "provenance": {
+                "origin_kind": 0,
+                "origin_section": 0,
+                "origin_offset": 0,
+                "merge_conflicted": true,
+                "transfer_truncated": false,
+                "transfer_count": 0,
+                "single_producer": null,
+                "support_complete": false
+              }
+            },
+            {
+              "consumer": 162,
+              "section": 0,
+              "operand": 0,
+              "access": "read",
+              "width": 4,
+              "domain": "physical_bus",
+              "application_displacement": 0,
+              "value_available": true,
+              "value_producer": 128,
+              "spans": [
+                [
+                  4138,
+                  4142
+                ]
+              ],
+              "invalidates": "not_a_write",
+              "complete_for_retraction": false,
+              "provenance": {
+                "origin_kind": 5,
+                "origin_section": 0,
+                "origin_offset": 128,
+                "merge_conflicted": false,
+                "transfer_truncated": false,
+                "transfer_count": 0,
+                "single_producer": null,
+                "support_complete": false
+              }
+            }
+          ],
+          "call_effects": [
+            {
+              "consumer": 140,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 160,
+              "summary_id": "memory_gate",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 1,
+              "escape_state": 1,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "units": {
+            "24": "a64aa8c659a505c78bd2b9c23f12e5c7244a12bd236bd71869fce7fb7a3f8dd0",
+            "148": "b5e1813d2c3777b3a13ebfcb2cec9936407f2fdf25e056047cc6d57d80d7558d",
+            "166": "317f7116b6b7f9234aa1d7749c0e0370b31057cddbd658e50a98fbb1b31c4c2c"
+          }
+        },
+        {
+          "stage": "changed_input_changes_export",
+          "revision": "a496fbf7331e55c4ac835f76a350ff24aa6fdc0aac5fbbeb0dbf2d2bea936cd6",
+          "region": [
+            122,
+            160
+          ],
+          "outside_consumer": 166,
+          "cell_reads": [
+            {
+              "consumer": 144,
+              "section": 0,
+              "operand": 0,
+              "access": "read",
+              "width": 4,
+              "domain": "physical_bus",
+              "application_displacement": 0,
+              "value_available": false,
+              "value_producer": 0,
+              "spans": [
+                [
+                  4138,
+                  4142
+                ]
+              ],
+              "invalidates": "not_a_write",
+              "complete_for_retraction": false,
+              "provenance": null
+            },
+            {
+              "consumer": 162,
+              "section": 0,
+              "operand": 0,
+              "access": "read",
+              "width": 4,
+              "domain": "physical_bus",
+              "application_displacement": 0,
+              "value_available": false,
+              "value_producer": 0,
+              "spans": [
+                [
+                  4138,
+                  4142
+                ]
+              ],
+              "invalidates": "not_a_write",
+              "complete_for_retraction": false,
+              "provenance": null
+            }
+          ],
+          "call_effects": [
+            {
+              "consumer": 140,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 160,
+              "summary_id": "memory_gate",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 1,
+              "escape_state": 1,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "units": {
+            "24": "a64aa8c659a505c78bd2b9c23f12e5c7244a12bd236bd71869fce7fb7a3f8dd0",
+            "148": "4797759e74c8e37c1b62001eb044db1e95d1cd63873e329f1d03436a72cbe6e0",
+            "166": "b7233f0cab34f86a5152f67a39bf230fc00f2f50af598a94e8a46622d4ee17df"
+          }
+        },
+        {
+          "stage": "unknown_escape_widens",
+          "revision": "ae06bd19353aa7d3a81627659f4df9111fb438c079ce323490e5e9cae0ff4601",
+          "region": [
+            122,
+            160
+          ],
+          "outside_consumer": 166,
+          "cell_reads": [
+            {
+              "consumer": 144,
+              "section": 0,
+              "operand": 0,
+              "access": "read",
+              "width": 4,
+              "domain": "physical_bus",
+              "application_displacement": 0,
+              "value_available": false,
+              "value_producer": 0,
+              "spans": [
+                [
+                  4138,
+                  4142
+                ]
+              ],
+              "invalidates": "not_a_write",
+              "complete_for_retraction": false,
+              "provenance": null
+            },
+            {
+              "consumer": 162,
+              "section": 0,
+              "operand": 0,
+              "access": "read",
+              "width": 4,
+              "domain": "physical_bus",
+              "application_displacement": 0,
+              "value_available": true,
+              "value_producer": 128,
+              "spans": [
+                [
+                  4138,
+                  4142
+                ]
+              ],
+              "invalidates": "not_a_write",
+              "complete_for_retraction": false,
+              "provenance": {
+                "origin_kind": 5,
+                "origin_section": 0,
+                "origin_offset": 128,
+                "merge_conflicted": false,
+                "transfer_truncated": false,
+                "transfer_count": 0,
+                "single_producer": null,
+                "support_complete": false
+              }
+            }
+          ],
+          "call_effects": [
+            {
+              "consumer": 140,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 160,
+              "summary_id": "catalog-function-summary-entry-h0-000000A0",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 1,
+              "escape_state": 0,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "units": {
+            "24": "a64aa8c659a505c78bd2b9c23f12e5c7244a12bd236bd71869fce7fb7a3f8dd0",
+            "148": "4797759e74c8e37c1b62001eb044db1e95d1cd63873e329f1d03436a72cbe6e0",
+            "166": "317f7116b6b7f9234aa1d7749c0e0370b31057cddbd658e50a98fbb1b31c4c2c"
+          }
+        }
+      ],
+      "actual_save_work": {
+        "accepted_cfg_input_bytes": 90,
+        "accepted_cfg_input_instructions": 28,
+        "baseline_materialization_seconds": 0.11435704902396537,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 235,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.006617,
+          "platform_analysis_typed_graph_seconds": 0.000786,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 172,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 64,
+        "whole_owner_document_materialized": true
+      }
+    }
+  ],
+  "assertions": {
+    "internal_loop_converged": true,
+    "explicit_callee_contract_used": true,
+    "boundary_input_change_affects_external_reader": true,
+    "region_only_splice_leaves_stale_external_unit": true,
+    "separate_routine_operand_and_shared_type_declaration_survive": true,
+    "unknown_escape_widens": true,
+    "positive_and_absent_cell_observations_match_clean": true,
+    "clean_source_model_comparison_each_state": true,
+    "fresh_reopen_and_exact_inverse": true,
+    "current_semantic_boundary_refuses": true,
+    "actual_save_still_whole_owner": true
+  },
+  "missing_interface": {
+    "input": "Complete authenticated external-entry domains and relevant imported cell/call/type summaries, including negative lookups and unknown/wildcard alias/escape scope. Point seeds are not barriers.",
+    "solve": "Use existing region fixed point; include internal cycles, declared calls or complete callee summaries, and widen unknown/control/memory boundaries.",
+    "output": "One complete owned output bundle plus per-region semantic contributions BEFORE global cell/call-summary merging, return/export signatures and positive/negative dependencies. Current routine API lacks this.",
+    "replace": "Atomically replace region outputs and replace its contributions in existing canonical component store; rejoin remaining contributions, propagate changed summaries, recompute cross-region SCCs from fresh complete inputs.",
+    "shared_outputs": "Keep source-site claims separate from shared symbol/type definitions. Authored type declarations stay with their type owner; any derived shared summary needs independent region contributions, not one incidental producer or per-value refcount."
+  },
+  "design_comparison": {
+    "region_replacement": {
+      "advantage": "Existing solver resolves joins and loops again; per-value support loss does not prevent safe local output replacement. Smaller portable per-region input/export/dependency contract.",
+      "cost": "May recompute a complete large routine/SCC; closure still requires imported/exported domains and shared outputs."
+    },
+    "per_value_support": {
+      "advantage": "Potentially smaller intra-region rework later.",
+      "cost": "Requires new support semantics for AND joins, alternatives, loops, unknown kills and every transfer; storage/allocation/dependency traffic before an ordinary route is proved.",
+      "decision": "Defer unless measured region/SCC work misses unchanged working-session budgets."
+    }
+  },
+  "limits": [
+    "No scoped region route or latency gain claimed; actual whole-owner work remains 171/907/235 materialized rows.",
+    "Region/SCC import/export ABI, complete output ownership and summary propagation are not yet implemented.",
+    "No full suite/native run, new optional trace, private pilot, media gate, authority/default/main/target/Pandora change or cutover."
+  ],
+  "source_sha256": {
+    "tests/test_restore_caller_session.py": "f5af94b2596d7194f7e5d8c76f9151c445118f2cc4a3078ecd572f2009f6e02a"
+  }
+}

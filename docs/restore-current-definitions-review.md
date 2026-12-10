@@ -2960,7 +2960,7 @@ the branch join needs *all* predecessor obligations, unlike independently
 sufficient justifications. The current semantic boundary refuses; edits retain
 whole-owner asynchronous reconciliation.
 
-**Next core decision:** extend the same solver's value/support product at
+**Earlier proposal (superseded by the region-first decision below):** extend the same solver's value/support product at
 transfer/join/call/loop boundaries, retaining predecessor AND obligations and
 independent alternatives where justified, positive/absent queries and canonical
 cell/alias/escape kill epochs. Bind emitted decisions to those stable,
@@ -2995,3 +2995,94 @@ expression rows, ordered metadata buckets, actual register assertion IDs) are
 separate from progress. Full-work, latency, complete retraction, native/v26,
 real-media and cutover gates remain unqualified/red. No private admission,
 authority/default, main, target, Pandora or merge changes.
+
+#### Prefer region replacement; first missing boundary is exported semantics
+
+**Decision:** prefer re-evaluating the complete affected routine/region or
+cross-region SCC over adding general per-value support bookkeeping now. The
+existing native fixed point already resolves internal joins/loops from complete
+entry inputs. Replacing all owned outputs avoids using erased advisory origins
+for retraction. It is not enough to replace rows inside a control extent: effects
+and inferred source interpretations can leave it. No fast route is certified.
+
+| Design | What it buys | Required boundary / cost |
+| --- | --- | --- |
+| Whole region/SCC | Reuses the current transfer/fixed point; no need to retain every internal proof edge or distinguish internal value supports after the solve. | Complete entry/import identities, output bundle, exported semantic contributions and shared-output ownership. May redo a large routine/SCC; measure that before refining it. |
+| Per-value support | Could eventually reduce work inside a genuinely large affected SCC. | New support semantics across every transfer, AND join, alternative, loop and kill, plus support storage/index/allocation traffic. Does not remove the external-domain/ownership problem. Defer until measured region work justifies it. |
+
+[Executable boundary receipt](validation/restore-region-boundary-choice.json)
+extends the existing shared fixture with an actual backedge and independent
+outside reader. At the base point the candidate is **[58,96)**, with its call
+contract at **96** and outside reader at **98**, field use **102**. The separate
+proved helper at **24** still uses `Pair_second`. The native analysis converges;
+its complete source/model outcomes match the saved revision after each change
+and fresh reopen. No new analyzer, compiler pass, optional observation format or
+production path was added.
+
+Changing one region input to incompatible `Other` withdraws its field at **84**
+**and the independent reader's field at 102**. The outside load changes from a
+hit on the cross-program stored-type interpretation to a miss. An executable
+negative oracle replaces every candidate-region source unit, but deliberately
+retains outside units: it leaves the old operand at 102 and differs from clean
+analysis. Merely keeping the internal loop/call inside the candidate is unsafe.
+Conversely `Pair_second` at 24 and its authored type declaration survive; a
+routine must not claim the global symbol just because it used that spelling.
+Unknown escape removes the local must-value while the separate source-typing
+reader remains symbolic in this full-engine context. That is not a runtime
+lifetime claim or permission to treat unknown escapes as empty; the route widens.
+Both supported and absent cell outcomes are compared, not inferred from an
+omitted diagnostics field. Exact inverse restores the original revision/source.
+
+The existing code explains the seam:
+
+* `m68k_analysis_render_lookup_solve_source_region` recomputes internal CFG/loop
+  state and withdraws old local observations; its entry provider uses explicit
+  complete/unknown domains. `EXIT_REGISTER` exposes only a limited register
+  type/origin result at declared control exits. It does **not** return a complete
+  region storage/call/return-effect contribution bundle or all emitted outputs.
+* `render_lookup_record_typed_storage_store` and `typed_storage_merge_value`
+  accumulate shared stored-type interpretations in `typed_storage_slots`;
+  `typed_value_for_memory_read_operand` can consume those from another routine.
+  The current merged slot is not a replaceable per-region contribution set.
+  `lookup_inferred_direct_function_summary` is another external semantic input.
+  A changed summary must schedule its actual readers, including previous misses.
+* `routine_source_definitions` is a scalar source projection, not general region
+  planning: it rejects calls/shared stores and several forms and verifies old
+  field ownership. Removing these refusals would not create the missing exports.
+* `definition_expression_ownership.Ownership` identifies disjoint operand cells,
+  not every shared semantic fact. `ScopedComponentUpdate` is the existing atomic
+  publication mechanism. Neither should be replaced by a parallel database or
+  writer. Type-owned declarations remain with their authoritative type; derived
+  global facts need contributions, distinct from local operand-site ownership.
+
+**Smallest next implementation cut:** extend the existing routine/region native
+interface to accept authenticated boundary definitions and return **one complete
+region result**: owned source decisions, positive/negative import dependencies,
+return/export signatures, and per-region storage/inferred-call contributions
+captured *before* global merging. Recompute from fresh inputs, never the old
+region's derived outputs. Replace its contribution in the existing indexed
+current store; rejoin the remaining contributors and propagate only changed
+summary signatures. A cross-region dependency cycle must be re-solved as an SCC,
+excluding its old contributions until the new fixed point converges. A complete
+unknown domain is explicit input, not a guessed killed predecessor; an unclosed
+alias/escape/control boundary uses the current wider async path.
+
+The writer then needs only a revision-bound output bundle and exact import read
+set (including absent lookups), preserving concurrent unrelated changes through
+its existing atomic protocol. Use source-site claims for local expressions and
+selections; keep authored declarations under their current definition owner.
+Derived shared outputs require region-level contributions, **not a general
+per-value proof graph**. Use portable accepted boundary definitions, not native
+packets, journal replay, a second authoring stack or a hidden cold full solve.
+The existing interface does not yet encode these products, so this checkpoint
+pins the missing state rather than reporting a successful scoped save.
+
+Focused base **1/12.46 s**, two independent scale cases plus existing expression
+ownership controls **7/36.66 s**; zero native builds, no full-suite replay. The
+fixture's unchanged default source/metadata/coordinates/contracts were compared
+to `0f3a6f49` at all three scale points without native admission. Actual wider
+saves still materialize **171/907/235** rows and **28/156/28** accepted instructions
+for base / extra code / extra storage; no bounded-work, latency or cache win is
+claimed. Internal region work is not separately instrumented. Keep all existing
+budgets and red gates, broad async fallback and independent publication proof;
+no authority/default, private, main, target, Pandora, merge or pilot changes.

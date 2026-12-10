@@ -518,11 +518,16 @@ def test_canonical_storage_and_unknown_alias_dependencies(tmp_path,record_proper
         record_property('storage_dependencies',{'known':known,'unknown':unknown})
 
 
-@pytest.mark.parametrize('unrelated,unrelated_storage',[(0,0),(32,0),(0,32)])
-def test_shared_storage_output_has_no_guessed_single_producer(unrelated,unrelated_storage,tmp_path,record_property):
+def shared_storage_subsystem(unrelated,unrelated_storage,*,cyclic=False,outside=False):
     text,metadata=caller_subsystem(unrelated,unrelated_storage)
     start=58+10*unrelated+2*unrelated_storage
     text+='shared_writer:\n tst.w d7\n beq.w alternate_store\n move.l a0,$102A.w\n bra.w joined_store\nalternate_store:\n move.l a1,$102A.w\njoined_store:\n bsr.w memory_gate\n movea.l $102A.w,a2\n move.w 2(a2),d2\n rts\nmemory_gate:\n rts\n'
+    if cyclic:
+        text=text.replace(' move.w 2(a2),d2\n rts\nmemory_gate:', ' move.w 2(a2),d2\n tst.w d6\n bne.w shared_writer\n rts\nmemory_gate:')
+    if outside:
+        text+='outside_reader:\n movea.l $102A.w,a2\n move.w 2(a2),d4\n rts\n'
+        metadata['seeded_code_entrypoints'].append({'hunk':0,'addr':start+34+(6 if cyclic else 0),'name':'outside_reader',
+            'seed_origin':'manual_analysis','review_status':'seeded','citation':'Independent reader of the shared exported cell type.'})
     metadata['seeded_code_entrypoints'].append({'hunk':0,'addr':start,'name':'shared_writer',
         'seed_origin':'manual_analysis','review_status':'seeded','citation':'Public two-predecessor storage witness.'})
     for register in ('A0','A1'):
@@ -531,12 +536,18 @@ def test_shared_storage_output_has_no_guessed_single_producer(unrelated,unrelate
     other=copy.deepcopy(metadata['custom_structs'][0]);other['name']='Other';other['fields'][0]['name']='other'
     metadata['custom_structs'].append(other)
     def contract(unknown=False):
-        summary=identity_summary();summary.update(entry_offset=start+32,function_summary_id='memory_gate',inputs=[],results=[],note='Explicit public memory/escape boundary.')
+        summary=identity_summary();summary.update(entry_offset=start+32+(6 if cyclic else 0),function_summary_id='memory_gate',inputs=[],results=[],note='Explicit public memory/escape boundary.')
         for effect in summary['effects']['registers']['locations']:effect['effect']='preserved'
         summary['effects']['memory']={'state':'explicit','effects':[]}
         summary['effects']['escapes']={'state':'unknown'} if unknown else {'state':'explicit','escapes':[]}
         return summary
     metadata['function_summaries'].append(contract())
+    return text,metadata,start,contract
+
+
+@pytest.mark.parametrize('unrelated,unrelated_storage',[(0,0),(32,0),(0,32)])
+def test_shared_storage_output_has_no_guessed_single_producer(unrelated,unrelated_storage,tmp_path,record_property):
+    text,metadata,start,contract=shared_storage_subsystem(unrelated,unrelated_storage)
     path=tmp_path/'shared.s';path.write_text(text)
     with project_fixture(source_path=path,metadata_fields=metadata) as fixture,real_server() as origin:
         client=MemberSession(origin,fixture);base=client.call('state',migrate_current_definitions=True)['revision']
@@ -606,3 +617,60 @@ def test_shared_storage_output_has_no_guessed_single_producer(unrelated,unrelate
         check('unknown_escape',False)
         undo(client,escaped['actions'][0]);check('restored_exact',True)
         assert client.ready()['revision']==base and source(client)==original
+
+
+@pytest.mark.parametrize('unrelated,unrelated_storage',[(0,0),(32,0),(0,32)])
+def test_region_only_replacement_misses_exported_storage(unrelated,unrelated_storage,tmp_path,record_property):
+    """An internal SCC/control boundary is not a closed semantic output region."""
+    text,metadata,start,contract=shared_storage_subsystem(unrelated,unrelated_storage,cyclic=True,outside=True)
+    end=start+38;outside=start+40;consumer=start+44
+    path=tmp_path/'regions.s';path.write_text(text)
+    with project_fixture(source_path=path,metadata_fields=metadata) as fixture,real_server() as origin:
+        client=MemberSession(origin,fixture);base=client.call('state',migrate_current_definitions=True)['revision']
+        original=source(client);before=normal_current(fixture).document();traces=[]
+        def check(stage,inside_named,outside_named):
+            trace={'stage':stage,'revision':client.ready()['revision'],'region':[start,end],'outside_consumer':consumer}
+            def oracle_trace(saved,clean,artifact):
+                analysis=artifact.analysis_payload()[0];assert not analysis['incomplete_analysis']
+                facts=analysis['sections'][0]['recovered_platform_typed_accesses']
+                for offset,named in [(start+26,inside_named),(consumer,outside_named),(24,True)]:
+                    assert any(r['offset']==offset and r['field_expr']=='Pair_second' for r in facts)==named
+                assert any(r['name']=='Pair_second' for r in saved['source_globals']['declarations'])
+                assert any(r.get('source_offset')==24 and r.get('expression')=='Pair_second' for r in saved['source_globals']['expressions'])
+                trace['cell_reads']=[json.loads(r['semantic_inputs_json']) for r in saved['source_dependencies']['rows'] if r['kind']==12 and r['consumer'] in (start+22,outside)]
+                trace['call_effects']=[json.loads(r['semantic_inputs_json']) for r in saved['source_dependencies']['rows'] if r['kind']==13 and r['consumer']==start+18]
+                trace['units']={r['source_offset']:dc.sha(dc.canonical(r)) for r in saved['source_selections'] if r['source_offset'] in (start+26,consumer,24)}
+            clean_reopen_agreement(client,dependency_kinds=(11,12,13),observe=oracle_trace)
+            traces.append(trace);record_property('region_boundary',trace)
+        check('baseline_loop_and_outside_reader',True,True)
+        # The current expression-owner model has output-site claims, not a
+        # complete storage export or shared-declaration contribution contract.
+        from amiga_reversing.tools import definition_type_scopes as scopes
+        with pytest.raises(scopes.WiderAnalysisRequired):scopes.boundary(normal_current(fixture),start)
+        from amiga_reversing.disasm.manual_action_catalog import target_catalog_manual_payload
+        _,payload=target_catalog_manual_payload('target.code.register_seed.add',{'hunk':0,'addr':start,'register':'A1','struct_name':'Pair'})
+        removed=mutate(client,'target.code.register_seed.remove',{'register_seed_id':payload['register_seed']['register_seed_id']})
+        changed=mutate(client,'target.code.register_seed.add',{'hunk':0,'addr':start,'register':'A1','struct_name':'Other'})
+        assert changed['job']['reconciliation']['ordinary_work']['whole_owner_document_materialized'] is True
+        check('changed_input_changes_export',False,False)
+        after=normal_current(fixture).document()
+        units=lambda d:{r['source_offset']:r for r in d['source_selections']}
+        a,b=units(before),units(after)
+        assert a[consumer]!=b[consumer] and a[start+26]!=b[start+26]
+        # Executable negative oracle: a region-only splice leaves a stale
+        # external operand even when every local output has been replaced.
+        spliced={offset:(b[offset] if start<=offset<end else row) for offset,row in a.items()}
+        assert spliced[start+26]==b[start+26]
+        assert spliced[consumer]==a[consumer] and spliced[consumer]!=b[consumer]
+        assert a[24]==b[24]  # Same symbol remains justified by another routine.
+        undo(client,changed['action']);undo(client,removed['action'])
+        row=client.call('inspect',source_offset=start+18)
+        summary=next(r for r in normal_current(fixture).value('policy/function_summaries') if r['entry_offset']==end)
+        entries=[{'command_id':'target.function_summary.remove','parameters':{'function_summary_id':summary['function_summary_id']}},
+                 {'command_id':'target.function_summary.add','parameters':contract(True)}]
+        for entry in entries:entry.update(context=row.get('target_context',{'kind':'target'}),evidence={'reason':'Unknown escape is a wider boundary, not empty effects.','evidence_refs':[row['locator']['row_key']]})
+        escaped=client.complete(client.call('interpret_batch',expected_revision=client.ready()['revision'],entries=entries))
+        check('unknown_escape_widens',False,True)
+        undo(client,escaped['actions'][0])
+        assert client.ready()['revision']==base and source(client)==original
+        record_property('region_save_work',changed['job']['reconciliation']['ordinary_work'])
