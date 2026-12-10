@@ -1,0 +1,139 @@
+{
+  "baseline": "1bd955b3fd02345abc02398c288c5f398cc1d0d3",
+  "binding_correction": "ed59345a",
+  "fixture_sha256": {
+    "tests/restore_workflow/machine_probe.py": "64494e036e722b2ae59870039093ddcdc788d69fc0eb78004686e115283dcb58",
+    "tests/test_current_probe_lifetime.py": "bba6c3e0e0636b6d08600b503bf27216df7534233a0cb159b8658243e5387ee9",
+    "tests/test_native_listing_teardown.py": "d1dc4155746918efd6649d2d33da490fb1ce9b7022ec311c21cf6840e548854d"
+  },
+  "inputs": {
+    "bytes": 512,
+    "expected_observed_d0": [
+      7,
+      8
+    ],
+    "public_payload": "tests/restore_workflow/machine_probe.py::ASM",
+    "rom_executable_binaries_in_checkpoint_or_commit": false
+  },
+  "limits": [
+    "Normal completion and handled failures are qualified; abrupt SIGKILL/power loss recovery or startup sweeping is not implemented/tested.",
+    "Standalone explicit artifact exports/checkpoints retain their own existing contract; no new export flow was invented.",
+    "Other native wrapper close patterns (CListingStream and corpus reducers) are static follow-up leads, not qualified as fixed here.",
+    "No natural game/IRQ/audible/visible behavior proof or private F.O.F.T. pilot.",
+    "Full mutable authentication, latency, copied-range/legacy-reference, retained operations, full-stack and real migration/cutover gates remain open. Pandora CPU/DMA specialist tools remain intact."
+  ],
+  "log_sha256": {
+    "restore-native-teardown-red.log": "85f7e8a27c4814d6f340eb64318e00192e668f5d7b04bec64d126e96912459df",
+    "restore-probe-existing-live.log": "8cb468751b2804d0c5894099c113c417fe99add52c6404d1580b96b0cc8719c5",
+    "restore-probe-lifetime-admitted-red.log": "58205debd9014589e3eb5f792404ba01e92001599604600c1a7ca09f8a2aa23e",
+    "restore-probe-lifetime-exact-effects.log": "32c2ecc6d05480ce2dbe4a22d5d2a8c7e75a3c4738eee0e8a01a755ecbb2d583",
+    "restore-probe-lifetime-first-green.log": "f7082538b4168e3ee48d5f951a211d884ad45d3543a15e21e29484cc7b177565",
+    "restore-probe-lifetime-pinned.log": "317dafd1717abfc5caf8a41099a7a9c42ba4da00b06c439f3b3ecb20db2a6b66",
+    "restore-probe-lifetime-red.log": "cb3d1f1c65d0d8782cc267e87a7583fb2cf56825436d8ea08677ba60ad2cfb26"
+  },
+  "native_backend_sha256": "fa8514b6ab3aa2fde81291ba4d7b2b53ce3d8b6c6c6bbf2e186d9b055ad22bdc",
+  "ownership": {
+    "borrowed_untouched": [
+      "authenticated original inputs",
+      "ROM/executable",
+      "verified payload from independent verification",
+      "legacy question bucket",
+      "external state/symlink target",
+      "caller-selected standalone CLI state/checkpoint/export destinations"
+    ],
+    "durable": "Content-addressed receipt outside invocation scratch. Inline captures retained, raw transient artifacts explicitly unretained. No new normal-route export option.",
+    "native": "Artifact owns its configured destroy callable. Its existing pointer is nulled before destruction; repeat close cannot free again and no module-global NULL constructor is needed.",
+    "owned": "Only a new TemporaryDirectory child. Compiler, ADF, run and captured receipt preparation stay inside; receipt publish occurs after successful cleanup."
+  },
+  "process_accounting": {
+    "fixture_repairs": "Initial collection circular import fixed by normal Session-before-machine helper order (0.51 s). Native fixture initially used nonexistent inline_source_text; corrected to existing profiled entry (0.86 s), then genuine native red captured. Not production failures or runtime evidence.",
+    "focused_pinned_runs": 1,
+    "full_suite_runs": 0,
+    "native_compiles": 0,
+    "new_disk_export_gates": 0,
+    "notes": "Public fixtures independently verify their synthetic raw/member payload through existing native/vasm routes; no changed source output or aggregate original-disk qualification claimed.",
+    "private_game_admissions": 0,
+    "private_game_runs": 0,
+    "seconds": {
+      "admitted_red": 49.58,
+      "exact_effects": 31.85,
+      "existing_live": 14.93,
+      "initial_green": 47.92,
+      "initial_red": 52.22,
+      "native_red": 0.9,
+      "pinned": 65.14
+    }
+  },
+  "production_candidate": "e62fa82c1b90f095b56b1d7e6a9081ac0f6658fa",
+  "qualification": {
+    "existing_live": {
+      "checks": "Existing normal raw/disk live acceptance and original scope/receipt negatives; foreground annotation survives raw live process and fresh reopen.",
+      "passed": 2,
+      "production_unchanged": true,
+      "seconds": 14.93
+    },
+    "initial_green": {
+      "passed": 9,
+      "seconds": 47.92
+    },
+    "main_lifetime_witness": {
+      "case_matrix": "raw/disk x repeat(2), simultaneous(2), failed capture(1), compile failure(0), receipt publication failure(1)",
+      "cleanup": "No new invocation child remains. Exact durable receipt loads after deletion both locally and in a fresh interpreter. Legacy sentinel, source scenario/contract and external state (including symlink target) remain intact.",
+      "concurrency": "Two genuine started processes are held simultaneously; unique scenario/ADF/state directories remain live until release, then processes and temporary configs close.",
+      "failure": "Real canonical capture mismatch; genuine compiler rejection; injected receipt publication refusal only after cleanup.",
+      "real_sessions": 12,
+      "success": "D0=7 then8, reviewed runtime identity, complete verified 512-byte payload handoff, exact source/member/revision binding."
+    },
+    "native_teardown": "Actual native destruction exactly once for distinct old/new owners; stale active leases survive pool.clear until release; close no longer depends on module constructor. Separate genuine interpreter-exit hook releases held owners after deterministic global clearing with no stderr.",
+    "pinned": {
+      "candidate": "e62fa82c",
+      "passed": 59,
+      "seconds": 65.14
+    },
+    "stronger_effect_assertions": {
+      "checks": "Whole handoff identity/size; exact intended capture_expectation_mismatch with matched=false, not merely failed status.",
+      "deselected": 6,
+      "passed": 4,
+      "production_unchanged": true,
+      "seconds": 31.85
+    }
+  },
+  "red": {
+    "admitted": {
+      "candidate": "ed59345a",
+      "failed": 8,
+      "qualification": "After equivalent portable binding fix, every case reaches actual invocation scratch-retention assertion; real repeated/concurrent and failed-capture sessions complete.",
+      "seconds": 49.58
+    },
+    "initial": {
+      "failed": 8,
+      "qualification": "Six cases stop before runtime on nonportable MetadataMap JSON binding; only two compile-error paths reach scratch-retention assertion. Not live cleanup proof.",
+      "seconds": 52.22
+    },
+    "native_teardown": {
+      "failed": 1,
+      "qualification": "Actual native old/new programs, active leased readers and pool disposal. Clearing module c_void_p before old lease release reproduces TypeError after native destruction. Deterministic teardown condition, not an unqualified claim about historical shutdown scheduling.",
+      "seconds": 0.9
+    }
+  },
+  "reproduce": {
+    "environment": "COPPERLINE_ROM=<legal local ROM> COPPERLINE_BINARY=<reviewed 1.3.0 executable> PYTHONPATH=.",
+    "existing_live": "python -m pytest -q tests/test_current_machine_probe_live.py",
+    "focused": "python -m pytest -q tests/test_current_probe_lifetime.py tests/test_native_listing_teardown.py tests/test_current_machine_probe.py tests/test_restoration_verification.py tests/test_source_output_policy.py tests/test_comment_projection.py",
+    "strengthened_exact_effects": "python -m pytest -q tests/test_current_probe_lifetime.py -k \"failed or repeat\""
+  },
+  "retirement": [
+    "Unowned current mkdtemp invocation allocation replaced by scoped TemporaryDirectory; no sweep of any old directory.",
+    "Artifact close removes late c_void_p allocation and dynamic destructor lookup; existing process config cleanup retained because separately owned and still necessary."
+  ],
+  "runtime": {
+    "executable_sha256": "5020fe4c72fea47020964605622ff8cf4c423a54117ab850783968a0c03512b5",
+    "launch": "fresh direct-payload adapter; not original-media boot or game proof",
+    "profile": "A500OCS PAL 68000 512K chip +512K slow",
+    "rom_sha256": "1d68ba18412501d2a4b307a0a632b94a50b839c2c7c5ff2df6de2c38b99a921f",
+    "version": "1.3.0"
+  },
+  "schema": "restore-runtime-resource-ownership-v1",
+  "scope": "Normal current raw and canonical disk Copperline probe using a public synthetic 512-byte payload and existing legal owner-supplied ROM. No private game media, target publication, authority/default changes or Pandora changes.",
+  "test_first": "08a4d97e"
+}

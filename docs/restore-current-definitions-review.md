@@ -2646,3 +2646,32 @@ legacy parent, verification payload, original/ROM or external state is swept.
 The normal route still has no raw-artifact export option; the receipt explicitly
 marks transient artifacts unretained, while inline observations stay durable.
 Caller-owned standalone CLI exports/checkpoints retain their existing lifetime.
+
+#### Qualified runtime ownership (`e62fa82c`)
+
+Focused pin: **59 passed / 65.14 s**. Strengthened actual handoff and failure-cause
+checks: **4 passed / 31.85 s** (six other cases not rerun). Existing normal live
+raw/disk acceptance: **2 passed / 14.93 s**, including original scope negatives,
+foreground save during the raw emulator session and fresh readback. No broad
+suite, native rebuild, private game admission/run or changed source export.
+
+| Resource / boundary | Disposition and proof |
+| --- | --- |
+| Current invocation scenario, generated ADF and transient state | **Fixed:** owned child lifetime, cleanup before receipt publication. Raw/disk repeat and simultaneous real sessions have distinct paths/processes and no child remains. Real capture mismatch, compiler failure and publication failure also release it. |
+| Legacy parents, caller states, original/ROM and verification payload | **Keep borrowed:** not swept. Legacy sentinel and external state/symlink target survive; existing standalone explicit CLI exports/checkpoints remain caller-owned. Normal Restore has no raw-artifact export option. |
+| Receipt after cleanup | **Keep durable:** exact content-addressed readback in the same and a fresh interpreter. Captures/source/engine/runtime identities remain, transient artifact retention is explicitly false. |
+| `CListingArtifact.close` | **Fixed for reproduced cause:** owns destructor callable and clears existing pointer before destruction; no late global NULL constructor. Real distinct old/new native handles survive active pool retirement and release exactly once. Actual interpreter-exit hook with the deterministic cleared-global condition succeeds without stderr. This does not assert a repeat of historical uncontrolled scheduling. |
+| `CListingStream.close`, corpus reducer close patterns | **Open static leads:** same late-global constructor pattern; callers still exist. Do not remove or claim these qualified without their own native lifetime witness. |
+| Abrupt process kill / power-loss orphan recovery | **Unqualified:** scoped cleanup covers normal/handled exits, not a startup sweeper or crash recovery. No old directory is deleted to hide this boundary. |
+
+The main lifetime matrix executes 12 real synthetic sessions (two repeats and two
+simultaneous sessions, one canonical capture failure and one publication-fault
+session per raw/disk owner); compile-failure cases launch none. Normal positive
+outcomes verify the whole 512-byte payload handoff and D0 7→8. Failure is checked
+at the actual capture-expectation mismatch, rather than accepting any failure.
+The runtime is reviewed 1.3.0 with owner-supplied legal ROM, never private game
+media or a natural gameplay claim. [Receipt](validation/restore-runtime-resource-ownership.json)
+records pins, inputs, scope, commands and fixture/iteration overhead. The runtime
+skill now distinguishes current probe scratch from caller-owned CLI retention.
+All other required correctness/performance/migration gates and Pandora specialist
+dispositions remain unchanged.

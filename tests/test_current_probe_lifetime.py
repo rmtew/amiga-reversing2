@@ -249,6 +249,23 @@ def test_normal_probe_releases_only_its_invocation(tmp_path, disk, mode):
                     "failed" if mode == "failed" else "observed"
                 )
                 assert result["runtime_identity"]["version"] == "1.3.0"
+                assert result["handoff"]["status"] == "verified"
+                assert (
+                    result["handoff"]["payload_sha256"]
+                    == hashlib.sha256(data).hexdigest()
+                )
+                assert result["handoff"]["size"] == len(data)
+                if mode == "failed":
+                    assert (
+                        result["outcomes"][0]["termination"]
+                        == "capture_expectation_mismatch"
+                    )
+                    assert (
+                        result["outcomes"][0]["capture"]["memory_reads"][0][
+                            "expectation"
+                        ]["matched"]
+                        is False
+                    )
                 assert result["source_binding"]["subject_revision"] == head
                 assert result["source_binding"]["canonical_owner"] == (
                     "main" if disk else None
