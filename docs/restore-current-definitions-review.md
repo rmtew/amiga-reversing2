@@ -2549,3 +2549,51 @@ also checks a deliberately omitted child-file sync: no barrier or filesystem
 promise is inferred from mere exception recovery. Supported behavior retains
 the same successful file fsync, directory fsync and atomic rename assumptions;
 no watcher, timestamp, syncfs substitute or unqualified grouped-file flush.
+
+#### Staging qualification and remaining cost
+
+`693a1525` completed the scoped run with **110 passes / three failures in
+227.43 s**. One was a real ownership regression: using the held base facade for
+staging shared its mutable header with the returned revision. `55428300` detaches
+only the small root metadata; immutable group trees remain shared. Two old
+observer assertions demanded serialization under lock; they now require measured
+total work and cap both total and locked work. The affected checks pass
+**27 / 69.35 s**, including exact source/inverse, header mismatch, staging overlap,
+reuse, process crashes and simulated child-content loss. No broad run repeated.
+
+| Actual fixed-touch work (64 unrelated code blocks) | Raw before → after | Disk before → after |
+| --- | --- | --- |
+| New index files under lock | 17 → **0** | 22 → **5** |
+| All new object files under lock | 18 → **0** | 23 → **5** |
+| All file syncs under lock | 20 → **1** | 26 → **7** |
+| Directory syncs under lock | 3 → **1** | 5 → **3** |
+| Total new object files | 19 → 19 | 24 → 24 |
+| Total file / directory syncs | 21 / 4 → 21 / 4 | 27 / 6 → 27 / 6 |
+| Lock held, ms | 48.5 → **18.1** | 62.0 → **30.0** |
+| Complete request, ms | 150.5 → 143.1 | 199.9 → 183.6 |
+
+These are matched individual samples, not an overall speedup claim. Earlier
+samples were roughly unchanged. Total immutable I/O is **not** reduced; extra
+11,377-byte stage authentication remains for a direct-call-safe final check.
+The improvement is moving already durable owner work out of contention, proven
+by a foreground save completing before a deterministic staging gate releases.
+Independent saves show exactly one container restage, no semantic rerun; true
+conflicts refuse. Held old export stays exact. Existing-object inverse creates
+no new index files and needs no new index-file syncs.
+
+The independent selected frozen build passes **9.26 s** at `693a1525` with exact
+native/vasm/persisted media/opaque tail and receipt scope controls. The later
+ownership fix changes object sharing, not canonical roots or source/package
+bytes; final affected tests verify that and no identical media run was repeated.
+Foreground save/state during its frozen-build gate is **425 ms**, with **749 ms**
+overlap: still a budget miss. Full runner remains red (51 cases not exercised).
+Full mutable tool/media bytes stay under lock; no authority/default switch.
+
+[Receipt](validation/restore-offlock-immutable-staging.json) pins counts, logs,
+commands and iteration overhead. Existing native/retained-operation, broader
+semantic, migration and latency gates stay open. Additional lifetime finding:
+the failed `693a1525` run emitted two shutdown-only `CListingArtifact.close`
+TypeErrors at `c_backend.py:2886` / `source_definition_records.py:904`, absent in
+the final affected run. Keep native teardown lifetime **open** for a discriminating
+owner-release/interpreter-exit test; do not count successful steady-state release
+as that proof. Probe scratch cleanup remains pending; Pandora stays specialist-only.

@@ -8,7 +8,6 @@ from unittest.mock import patch
 
 import pytest
 
-from amiga_reversing.tools import definition_components as cc
 from amiga_reversing.tools.definition_group_index import MetadataMap
 from tests.restore_workflow.cases import OperationRefusal
 from tests.restore_workflow.fixture import real_server, fresh_server
