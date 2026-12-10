@@ -8953,6 +8953,15 @@ static int runtime_range_contains_nested_runtime_range(const M68kRenderLookup *l
         (uint64_t)other->offset >= range_end) {
       continue;
     }
+    /* A contained suffix with the same affine mapping is redundant evidence
+       for this view, not a competing runtime interpretation. Leave partial,
+       different and unknown mappings under the conservative nesting rule. */
+    if (other->has_runtime_address && other->size != 0U &&
+        (uint64_t)other->offset + other->size <= range_end) {
+      uint32_t mapped = 0U;
+      if (runtime_range_contains_source(range, other->section_index, other->offset, &mapped) &&
+          mapped == other->runtime_address) continue;
+    }
     return 1;
   }
   return 0;

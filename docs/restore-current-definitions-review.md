@@ -1542,3 +1542,41 @@ semantic work; do not retune these samples while substantive correctness and
 retained capabilities remain. Next work is the copied-range native correctness
 case and the retained operation surface. Reserve the next full qualification for
 one candidate combining those substantive closures.
+
+#### Copied-view native correctness closure
+
+The existing `facts_v2_copied_range_base_keeps_data_before_internal_entry` failure
+was reproduced with its unchanged 44-byte fixture. Analysis proved the maximal
+copy `[source $20,$2C)→[runtime $40,$4C)` and its suffix
+`[$24,$2C)→[$44,$4C)`. The renderer treated the redundant suffix as a competing
+nested view, suppressed both origins and emitted unresolved runtime equates.
+The prefix already remained data; this was a **runtime-view materialization**
+defect, not evidence for promoting that prefix to instructions.
+
+Test-first `b4064886` adds five direct boundary controls to the existing native
+suite. Red: **906 pass / two failures** (original case plus the new positive).
+`runtime_range_contains_nested_runtime_range` now uses its existing canonical
+source→runtime mapping helper to ignore only a nonempty, wholly contained suffix
+with the same known affine mapping. Different, unknown and extending mappings
+retain suppression; absent control-entry evidence still does not materialize.
+No new code root, resolver, opcode rule or range guess. Green: **908/908 native
+tests**, with the original assertion unchanged.
+
+The fixture now materializes one `$40` origin, suppresses its redundant suffix,
+keeps eight prefix bytes as data and retains the actual `$48` RTS entry. Both
+the native assembler and independent vasm (`-Fbin -no-opt`, canonical flags)
+rebuild all 44 original bytes exactly. A first diagnostic vasm invocation omitted
+`-no-opt` and optimized four bytes away; it is not an engine mismatch or a proof.
+The native/Hunk section payload was also inspected; no whole-container parity is
+claimed from a section-only input fixture.
+
+One incremental test-object build took roughly **16 s**, then one changed renderer
+compile/relink **9 s**, and each full native unit execution **8 s** (log timestamp
+resolution). No repeated unchanged native build. The new backend SHA is
+`69f96810503ef818e8ec5e30a4cde4a5dae75a8bfb584316c62e68543fbfd0cb`;
+the matching old `087dd953…` image was preserved privately before replacement,
+so existing verified saved definitions can still use their bound tool. No old
+checkpoint/header was rewritten to the new identity. The copied-view gate is
+closed **on the new engine**; old receipts keep their historical engine/failure.
+Independent final workflow qualification remains reserved for the combined
+candidate after the next retained-operation work.
