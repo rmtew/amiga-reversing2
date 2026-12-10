@@ -1,0 +1,22 @@
+{
+  "base_commit": "4ea3f95ccc6a47390d35bfd14f398f91208e9199",
+  "baseline": [
+    {
+      "case": "test_external_canonical_call_cannot_claim_semantic_completeness",
+      "failure": "KeyError: 'analysis_scope'",
+      "seconds": 1.94,
+      "status": "fail"
+    },
+    {
+      "case": "test_external_summary_target_cannot_be_silently_rebound",
+      "failure": "Failed: DID NOT RAISE <class 'tests.restore_workflow.cases.OperationRefusal'>",
+      "seconds": 2.434,
+      "status": "fail"
+    }
+  ],
+  "baseline_test_sha256": "52d46a80db637cd2f2c869c0b7aea7dc5328007b88193d7eb1305f26e1f1921a",
+  "engine_sha256": "9f875721344efc25b48cbbdbd74c301d5865e4d2a5292cebbba7e5588eeeb879",
+  "private_media": false,
+  "schema": "restore-cross-owner-semantic-qualification-v1",
+  "semantic_completeness_gate": "unsupported_not_qualified"
+}

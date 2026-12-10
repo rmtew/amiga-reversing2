@@ -445,3 +445,112 @@ def test_failed_final_assembly_guard_never_publishes_complete_set(tmp_path):
         assert any(r.get('kind')=='current_definition_disk_member_build' for r in saved)
         assert not any(r.get('kind')=='current_definition_component_set' for r in saved)
         assert c.call('state')['revision']==head
+
+
+@contextlib.contextmanager
+def external_call_project(tmp_path):
+    """A real JSR between two independent, non-overlapping canonical owners.
+
+    This is not an alias or two identical address spaces. The caller's A0 seed
+    is local; no existing definition imports the callee's effect contract.
+    """
+    from amiga_reversing.disasm.c_backend import assemble_platform_source_text_with_c_backend
+    caller=' SECTION code,code\n ORG $1000\n jsr $3000.l\n move.w 2(a0),d0\n rts\n'
+    callee=' SECTION code,code\n ORG $3000\n move.w 2(a0),d0\n rts\n'
+    main,_=assemble_platform_source_text_with_c_backend('amiga-raw',caller,project_root=ROOT)
+    overlay,_=assemble_platform_source_text_with_c_backend('amiga-raw',callee,project_root=ROOT)
+    directory=Path(tempfile.mkdtemp(prefix='component_external_call_',dir=ROOT/'targets'));directory.rmdir()
+    try:
+        _,directory,paths,_=fixture(tmp_path,project_root=ROOT,target_name=directory.name,
+            main_data=main,main_text=caller,overlay_data=overlay,overlay_text=callee,
+            return_offset=10,main_metadata=nominal_pair_metadata(),code_metadata=nominal_pair_metadata(),
+            context_overrides={'overlay':{'load_address':0x3000,'entrypoint':0x3000}})
+        yield {'root':directory,'target':directory.name,'media_paths':paths}
+    finally:shutil.rmtree(directory,ignore_errors=True)
+
+
+def preserving_a0_contract():
+    return {'hunk':0,'callable_kind':'direct','entry_offset':0,'inputs':[],
+            'effects':{'schema_version':1,'registers':{'state':'explicit','locations':[
+                {'location':{'kind':'register','register':r,'width':4},
+                 'effect':'preserved' if r=='A0' else 'clobbered'}
+                for r in [*[f'D{i}' for i in range(8)],*[f'A{i}' for i in range(8)]]]},
+                'memory':{'state':'unknown'},'escapes':{'state':'unknown'}},
+            'note':'A0 preservation declared at this canonical callee only.'}
+
+
+def test_external_summary_target_cannot_be_silently_rebound(tmp_path):
+    with external_call_project(tmp_path) as f,real_server() as origin:
+        c=Session(origin,f)
+        initial=c.call('state',migrate_current_definitions=True,media_paths=f['media_paths'])
+        row=c.call('inspect',member_id='main',source_offset=0)
+        # Unsupported foreign ownership must not be discarded by conversion
+        # into a local entry-0 summary, even when the local boundary is legal.
+        entries=[{'command_id':'comment.edit','context':row['commands']['context'],
+                  'parameters':{'text':'Must not commit on an unsupported foreign import.'}},
+                 {'command_id':'target.function_summary.add','context':row['target_context'],
+                  'parameters':{**preserving_a0_contract(),'canonical_owner':'overlay',
+                                'owner_revision':initial['owners']['overlay']}}]
+        for e in entries:e['evidence']={'reason':'Exact external JSR target; unsupported foreign summary import.',
+                                       'evidence_refs':[row['locator']['row_key']]}
+        with pytest.raises(OperationRefusal,match='unsupported.*(parameter|import)|cross.owner'):
+            c.complete(c.call('interpret_batch',member_id='main',expected_revision=initial['revision'],entries=entries),member_id='main')
+        assert c.call('state')['revision']==initial['revision']
+        with fresh_server() as (other,work):
+            fresh=Session(other,f)
+            assert fresh.call('state')['revision']==initial['revision']
+            assert not fresh.call('inspect',member_id='main',source_offset=0)['comment']
+        assert not any(work.values())
+
+
+def test_external_canonical_call_cannot_claim_semantic_completeness(tmp_path,record_property):
+    with external_call_project(tmp_path) as f,real_server() as origin:
+        c=Session(origin,f)
+        initial=c.call('state',migrate_current_definitions=True,media_paths=f['media_paths'])
+        head=initial['revision']
+        call=c.call('inspect',member_id='main',source_offset=0)
+        consumer=c.call('inspect',member_id='main',source_offset=6)
+        record_property('external_call',call['instructions']['items'])
+        record_property('external_consumer',consumer['instructions']['items'])
+        # Native transfer, not an absent optional diagnostics field: an external
+        # call has no imported effect and cannot justify the pointee afterwards.
+        assert '2(a0)' in consumer['instructions']['items'][0]['text'].lower()
+        baseline=c.call('verify',scope='components',expected_revision=head)
+        # Exact assembled bytes do not certify a project-wide semantic solve.
+        assert baseline['analysis_scope']=='canonical_owner_local'
+        assert baseline['cross_owner_semantic_completeness']=='not_verified'
+        row=c.call('inspect',member_id='overlay',source_offset=0)
+        changed=c.complete(c.call('interpret',member_id='overlay',expected_revision=head,
+            command_id='target.function_summary.add',context=row['target_context'],
+            parameters=preserving_a0_contract(),evidence={'reason':'Declared callee preservation is not a foreign caller import.',
+                'evidence_refs':[row['locator']['row_key']]}),member_id='overlay')
+        summaries=c.call('query',member_id='overlay',kind='definitions',path='policy/function_summaries')['items']
+        assert len(summaries)==1 and summaries[0]['effects']['registers']==preserving_a0_contract()['effects']['registers']
+        assert c.call('state')['owners']['main']==initial['owners']['main']
+        after=c.call('inspect',member_id='main',source_offset=6)
+        assert after['instructions']['items']==consumer['instructions']['items']
+        proof=c.call('verify',scope='components',expected_revision=changed['revision'],
+            base_verification_id=baseline['receipt_id'])
+        assert proof['affected_canonical_owners']==['overlay']
+        assert proof['analysis_scope']=='canonical_owner_local'
+        assert proof['cross_owner_semantic_completeness']=='not_verified'
+        with pytest.raises(OperationRefusal,match='stale component evidence'):
+            c.call('verify',scope='components',expected_revision=changed['revision'],
+                base_verification_id=baseline['receipt_id'],
+                component_verification_ids={'overlay':certificate_ids(f,baseline)['overlay']})
+        with pytest.raises(OperationRefusal,match='incomplete affected component evidence'):
+            c.call('verify',scope='components',expected_revision=changed['revision'],
+                base_verification_id=baseline['receipt_id'],component_verification_ids={})
+        with fresh_server() as (other,work):
+            reopened=Session(other,f)
+            assert reopened.call('state')['revision']==changed['revision']
+            assert reopened.call('inspect',member_id='main',source_offset=6)['instructions']['items']==consumer['instructions']['items']
+            assert reopened.call('query',member_id='overlay',kind='definitions',path='policy/function_summaries')['items']==summaries
+        assert not any(work.values())
+        started=time.perf_counter()
+        full=c.call('verify',expected_revision=changed['revision'])
+        record_property('independent_full_oracle_seconds',time.perf_counter()-started)
+        assert full['exact'] and full['current_owner_revisions']==c.call('state')['owners']
+        assert full['cross_owner_semantic_completeness']=='not_verified'
+        c.call('rollback',member_id='overlay',expected_revision=changed['revision'],action_id=changed['action']['action_id'])
+        assert c.call('state')['revision']==head
