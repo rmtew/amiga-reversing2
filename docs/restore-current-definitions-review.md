@@ -2597,3 +2597,28 @@ TypeErrors at `c_backend.py:2886` / `source_definition_records.py:904`, absent i
 the final affected run. Keep native teardown lifetime **open** for a discriminating
 owner-release/interpreter-exit test; do not count successful steady-state release
 as that proof. Probe scratch cleanup remains pending; Pandora stays specialist-only.
+
+#### Invocation and native teardown ownership — red controls
+
+Actual consumers: current `run_probe` creates a unique `machine-probe-*` under a
+legacy question bucket, compiles `scenario.json`, builds `rebuilt.adf` from the
+separate authenticated verification payload, then synchronously invokes the
+normal owned `CopperlineProcess`. `observe` reads scenario JSON before launch;
+the emulator mounts the ADF, and bounded traces write beneath `state_directory`.
+Process config/token state belongs to `CopperlineProcess`'s separate temporary
+directory, already closed/joined on exit. Completed captures are copied into the
+content-addressed receipt outside invocation scratch. The compiled scenario,
+ADF and invocation state have no post-return reader on the current normal route.
+There is no explicit artifact-export option on that route. Standalone CLI state
+folders/checkpoint destinations and legacy probe buckets are caller-owned and
+must not be swept. Trace request paths in summaries are historical parameters,
+not promised exported files; retention state must be explicit.
+
+The new normal raw/disk tests initially report eight failures in 52.22 s:
+six stop **before runtime** because `FrozenProbeSource.binding` feeds indexed
+metadata to plain JSON serialization; two genuine compile-error paths reach the
+scratch-retention assertion. Do not count those six as live cleanup proof.
+Correct the frozen portable binding first, then replay the same real synthetic
+payload route for repeated, simultaneous and failed sessions, exact receipt
+reopen, process exit and caller-owned/legacy/symlink isolation. ROM remains
+owner-supplied; no private game-media run is involved.
