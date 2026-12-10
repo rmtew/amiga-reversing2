@@ -1,0 +1,18 @@
+{
+  "schema": "restore-focused-qualification-v1",
+  "case": "retained_allocation_plan",
+  "baseline": {
+    "status": "red",
+    "reason": "OperationRefusal: allocation_plan: current-definition normal operation not yet implemented: allocation_plan",
+    "seconds": 1.5615407760051312,
+    "reached_operation": "allocation_plan",
+    "setup_admission_and_source_export": "passed"
+  },
+  "fixture_scope": "Public retained-prefix original and authored runtime-only pointer; not runtime allocation evidence.",
+  "setup_repairs": [
+    "complete authored metadata provenance",
+    "bounded assembler input lines",
+    "raw source_text versus disk package response"
+  ],
+  "source_definition_dependency": "runtime-only nominal symbol and logical value capture fixed separately; clean package and plan parity passed."
+}

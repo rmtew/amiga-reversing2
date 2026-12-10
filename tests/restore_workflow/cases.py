@@ -1013,3 +1013,6 @@ CASES['retained_local_scope_plans'] = local_scope_plans
 
 from tests.restore_workflow.publication import frozen_build
 CASES['retained_frozen_build'] = frozen_build
+
+from tests.restore_workflow.allocation_plans import allocation_plans
+CASES["retained_allocation_plan"] = allocation_plans
