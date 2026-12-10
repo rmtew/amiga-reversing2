@@ -29,12 +29,19 @@ def test_actual_recovery_and_object_hash_bytes_have_lock_phase_controls(tmp_path
         # not ordinary selected-owner resolution. Keep the positive control
         # proving that all three real checks are still counted there.
         current.fresh()
+        # Explicit full input validation is an admission/release boundary. This
+        # positive control proves that zero ordinary scoped calls are observed,
+        # rather than produced by a missing validator hook.
+        current.plan.full()
         descriptor=cc._put(tmp_path,{'truth':'synthetic'})
         with RevisionStore(tmp_path/'lock')._lock(exclusive=True):
             cc._read(tmp_path,descriptor)
     row=results['positive:read']
     assert row['project_owner_revision_checks']==3
     assert row['project_full_snapshot_checks']==1
+    assert row['input_definition_validation_calls']>0
+    assert row['input_definition_validation_hash_bytes']>0
+    assert row['input_definition_member_records_validated']==4*row['input_definition_validation_calls']
     assert row['project_validation_serialized_bytes']>0
     assert row['recoveries']==1 and row['codec_extractions']==2
     assert row['image_read_bytes']==images and row['image_hash_bytes']==images*3

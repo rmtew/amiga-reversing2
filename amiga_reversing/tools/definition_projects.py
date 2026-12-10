@@ -176,15 +176,17 @@ class ProjectDefinitions:
     def revision(self):
         return self.manifest["revision"]
 
-    def fresh(self):
+    def fresh(self, *, owners=None):
         value = json.loads(
             resources.read(self.store.path(self.revision), category="project-root")
         )
         self._validate(value)
         if value != self.record:
             raise ValueError("immutable project revision changed")
-        for revision in self.manifest["owners"].values():
-            self.store.path(revision)
+        if owners is None:
+            for revision in self.manifest['owners'].values():self.store.path(revision)
+        else:
+            for name in owners:self.store.path(self.manifest['owners'][name])
 
     def current_head(self):
         revision = self.store._head_unlocked()
@@ -330,9 +332,15 @@ def _migrate_owner_metadata(project, values, expected_revision):
         stage = AdmissionOwnerStore(project.store.root)
         candidate = _publish(stage, {**current.manifest,'schema':OWNER_SCHEMA})
         changes[name] = candidate['revision']
-    if not changes:raise ValueError('project already has indexed current definitions')
+    input_upgrade=hasattr(project.plan,'record') and 'assembly_owners' not in project.plan.record
+    if not changes and not input_upgrade:raise ValueError('project already has indexed current definitions')
     for name, revision in sorted(changes.items()):owners=owners.with_value(name, revision)
-    candidate = dc.seal({**project.record,'owners':owners.descriptor})
+    fields={**project.record,'owners':owners.descriptor}
+    if input_upgrade:
+        fields['inputs']=IndexedInputPlan.encode(project.store.root,project.plan.input_definitions())
+        if 'input_authority' in fields:
+            fields['input_authority']={**fields['input_authority'],'input_binding_sha256':fields['inputs']['sha256']}
+    candidate = dc.seal(fields)
     with project.store._lock(exclusive=True):
         if project.store._head_unlocked() != expected_revision:
             raise ValueError('stale project migration base')
@@ -341,5 +349,5 @@ def _migrate_owner_metadata(project, values, expected_revision):
         validate()
         _publish(project.store, candidate)
     return {'revision':candidate['revision'],'prior_revision':project.revision,
-            'migration':'indexed_owner_metadata','one_time_history_read':False,
+            'migration':'indexed_assembly_bindings' if input_upgrade else 'indexed_owner_metadata','one_time_history_read':False,
             'semantic_analysis_runs':0,'migrated_owners':sorted(changes)}

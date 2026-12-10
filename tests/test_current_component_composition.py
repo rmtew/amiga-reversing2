@@ -32,6 +32,17 @@ def two_owner_project(tmp_path, *, extra_owners=0, extra_links=0):
         shutil.rmtree(root,ignore_errors=True)
 
 
+def certificate_ids(f,proof):
+    from amiga_reversing.tools.definition_project_index import OwnerIndex
+    return OwnerIndex(f['root']/'.restore-current',proof['component_receipts'])
+
+
+def file_inventory(f,proof):
+    from amiga_reversing.tools.definition_project_index import OwnerIndex
+    index=OwnerIndex(f['root']/'.restore-current',proof['source_file_inventory'])
+    return [index[key]['file'] for key in index if key.startswith('f:')]
+
+
 def remove_field(c, owner):
     row=c.call('inspect',member_id=owner,source_offset=0)
     assert 'second' in row['instructions']['items'][0]['text']
@@ -53,7 +64,7 @@ def test_normal_affected_components_reuse_and_completeness(tmp_path,record_prope
         with patch.object(DiskSet,'build_snapshot',side_effect=AssertionError('local component proof rebuilt disk')):
             baseline=c.call('verify',scope='components',expected_revision=pin['revision'])
             assert baseline['affected_canonical_owners']==['main','overlay','palette']
-            assert baseline['reused_canonical_owners']==[]
+            assert baseline['reused_owner_count']==0
             main=remove_field(c,'main')
             overlay=remove_field(c,'overlay')
             head=overlay['revision']
@@ -62,13 +73,13 @@ def test_normal_affected_components_reuse_and_completeness(tmp_path,record_prope
             record_property('local_composition_seconds',time.perf_counter()-started)
             assert changed['affected_canonical_owners']==['main','overlay']
             assert changed['assembled_canonical_owners']==['main','overlay']
-            assert changed['reused_canonical_owners']==['palette']
-            assert changed['component_receipts']['palette']==baseline['component_receipts']['palette']
+            assert changed['reused_owner_count']==1
+            assert certificate_ids(f,changed)['palette']==certificate_ids(f,baseline)['palette']
             assert changed['linked_views']['return_view']=={'owner':'main','offset':4,'size':2}
             assert changed['complete_components'] is True and changed['media_exact'] is None
             assert changed['verification_work']['owners_assembled']==2
             assert changed['verification_work']['assembled_bytes']==12
-            actual={k:changed['component_receipts'][k] for k in ('main','overlay')}
+            actual={k:changed['changed_component_receipts'][k] for k in ('main','overlay')}
             # Caller evidence is checked against Restore's delta, not used to
             # choose which owner counts as affected.
             with pytest.raises(OperationRefusal,match='incomplete affected component evidence'):
@@ -76,7 +87,7 @@ def test_normal_affected_components_reuse_and_completeness(tmp_path,record_prope
                     component_verification_ids={'main':actual['main']},expected_revision=head)
             with pytest.raises(OperationRefusal,match='stale component evidence'):
                 c.call('verify',scope='components',base_verification_id=baseline['receipt_id'],
-                    component_verification_ids={**actual,'overlay':baseline['component_receipts']['overlay']},expected_revision=head)
+                    component_verification_ids={**actual,'overlay':certificate_ids(f,baseline)['overlay']},expected_revision=head)
             with patch.object(DiskSet,'_assemble_members',side_effect=AssertionError('supplied exact evidence was reassembled')):
                 composed=c.call('verify',scope='components',base_verification_id=baseline['receipt_id'],
                     component_verification_ids=actual,expected_revision=head)
@@ -126,26 +137,35 @@ def test_selected_assembly_work_separate_from_manifest_work(tmp_path,owners,link
         assert observed_work['owner_render_calls']==2
         assert observed_work['assembly_tool_source_read_bytes']==(ROOT/'tools/vasmm68k_mot.exe').stat().st_size
         assert observed_work['assembly_tool_image_auth_read_bytes']==observed_work['assembly_tool_source_read_bytes']
-        assert observed_work['input_definition_validation_calls']>0
-        assert observed_work['input_definition_validation_hash_bytes']>0
-        assert observed_work['input_definition_member_records_validated']==observed_work['input_definition_validation_calls']*(4+owners+links)
+        assert observed_work['input_definition_validation_calls']==0
+        assert observed_work['input_definition_validation_hash_bytes']==0
+        assert observed_work['input_definition_member_records_validated']==0
+        assert observed_work['project_owner_revision_checks']==4
+        assert observed_work['canonical_owner_opens']==4
+        # Include authenticated index/path and source work, not just the
+        # selected assembly counters. These fixed ceilings cover every row
+        # with the same touched packages, independently of unrelated growth.
+        assert observed_work['object_hash_bytes']<=780_000
+        assert observed_work['object_json_bytes_parsed']<=160_000
+        assert observed_work['index_node_lookups']<=14_000
+        assert observed_work['index_keys_enumerated']<=1_100
         work=actual['verification_work']
         assert actual['affected_canonical_owners']==['main','overlay']
         assert work['assembly_member_visits']==work['native_assembly_calls']==work['vasm_assembly_calls']==2
         assert work['assembly_alias_visits']==1 and work['assembly_relationship_visits']==0
         assert work['assembled_bytes']==12
-        assert work['input_index_member_visits']==4+owners+links
-        assert work['input_index_relationship_visits']==1+links
-        assert work['input_manifest_materializations']==1
+        assert work['input_index_member_visits']==3
+        assert work['input_index_relationship_visits']==1
+        assert work['input_manifest_materializations']==0
         record_property('component_scale',{'unrelated_owners':owners,'unrelated_links':links,
             'seconds':elapsed,'work':work,'ordinary':ordinary,
             'observed':{k:v for k,v in observed_work.items() if isinstance(v,(int,float))}})
         # Separate acceptance gate: bounded assembly is not bounded total work.
-        # This intentionally remains RED while ordinary verification traverses
-        # unrelated input definitions or unchanged component metadata.
-        assert work['input_index_member_visits']==4, 'unrelated members still walked during scoped verification'
+        # Input bootstrap/admission remains separately measured; an ordinary
+        # update must authenticate selected records and immutable roots only.
+        assert work['input_index_member_visits']==3, 'unrelated members still walked during scoped verification'
         assert work['input_index_relationship_visits']==1, 'unrelated links still walked during scoped verification'
-        assert work['component_evidence_records_checked']==3, 'unrelated certificate metadata still reread'
+        assert work['component_evidence_records_checked']==4, 'unrelated certificate metadata still reread'
 
 
 def test_normal_component_evidence_binds_executed_vasm_image(tmp_path):
@@ -207,13 +227,13 @@ def test_component_inputs_mapping_and_referenced_evidence_fail_closed(tmp_path):
         base=c.call('verify',scope='components',expected_revision=head)
         main=remove_field(c,'main');last=remove_field(c,'overlay');head=last['revision']
         exact=c.call('verify',scope='components',base_verification_id=base['receipt_id'],expected_revision=head)
-        assert {r['path'] for r in exact['source_file_inventory']}=={'main.s','overlay.s','palette.s'}
+        assert {r['path'] for r in file_inventory(f,exact)}=={'main.s','overlay.s','palette.s'}
         # Rendering regression is an untimed, separate oracle, never a
         # substitute for the component's assembled-byte evidence.
         files=validate_source_package(c.call('export',revision=head)['package'])
         assert exact['assembly_tools']['native_backend_sha256']==native_backend_identity(ROOT)['sha256']
         assert exact['assembly_tools']['vasm_arguments']==['-m68000','-Fbin','-quiet','-no-opt','-nosym']
-        for owner,identifier in exact['component_receipts'].items():
+        for owner,identifier in certificate_ids(f,exact).items():
             record=rv.load_receipt(f['target'],identifier)
             inputs=record['members'][owner]['assembly_inputs']
             assert record['assembly_tools']==exact['assembly_tools']
@@ -222,7 +242,7 @@ def test_component_inputs_mapping_and_referenced_evidence_fail_closed(tmp_path):
             for file in inputs['manifest']['files']:
                 assert file['size']==len(files[file['path']])
                 assert file['sha256']==hashlib.sha256(files[file['path']]).hexdigest()
-        supplied={name:exact['component_receipts'][name] for name in ('main','overlay')}
+        supplied={name:exact['changed_component_receipts'][name] for name in ('main','overlay')}
         with patch.object(DiskSet,'_assemble_members',side_effect=AssertionError('bad evidence triggered assembly')):
             wrong=rv.load_receipt(f['target'],supplied['main']);wrong.pop('receipt_id')
             wrong['members']['return_view']['offset']=2
@@ -255,12 +275,13 @@ def test_component_inputs_mapping_and_referenced_evidence_fail_closed(tmp_path):
                 c.call('verify',scope='components',base_verification_id=base['receipt_id'],expected_revision=head,
                     component_verification_ids={**supplied,'main':clashing['receipt_id']})
             incomplete=rv.load_receipt(f['target'],base['receipt_id']);incomplete.pop('receipt_id')
-            incomplete['component_receipts'].pop('palette')
+            from amiga_reversing.tools.definition_project_index import OwnerIndex
+            incomplete['verified_owner_index']=OwnerIndex(f['root']/'.restore-current',incomplete['verified_owner_index']).without_value('palette').descriptor
             missing=rv._persist(f['target'],incomplete)
             with pytest.raises(OperationRefusal,match='incomplete base component evidence'):
                 c.call('verify',scope='components',base_verification_id=missing['receipt_id'],expected_revision=head,
                     component_verification_ids=supplied)
-            path=rv._directory(f['target'])/(base['component_receipts']['palette']+'.json')
+            path=rv._directory(f['target'])/(certificate_ids(f,base)['main']+'.json')
             original=path.read_bytes()
             try:
                 path.write_bytes(original+b' ')
@@ -269,6 +290,122 @@ def test_component_inputs_mapping_and_referenced_evidence_fail_closed(tmp_path):
                         component_verification_ids=supplied)
             finally:path.write_bytes(original)
         assert c.call('state')['revision']==head
+
+
+@pytest.mark.parametrize('owners,links',[(0,0),(32,32)])
+def test_scoped_verification_reopens_from_roots_after_metadata_eviction(tmp_path,owners,links,record_property):
+    with two_owner_project(tmp_path,extra_owners=owners,extra_links=links) as f:
+        with real_server() as origin:
+            c=Session(origin,f)
+            head=c.call('state',migrate_current_definitions=True,media_paths=f['media_paths'])['revision']
+            head=c.call('state',input_authority='sealed_media_tool_v1',expected_revision=head)['revision']
+            baseline=c.call('verify',scope='components',expected_revision=head)
+            remove_field(c,'main');head=remove_field(c,'overlay')['revision']
+        control={}
+        with fresh_server(profile_scope=True,scope_control=control) as (origin,statistics):
+            c=Session(origin,f)
+            control['mark']('cold_input_admission');began=time.perf_counter()
+            assert c.call('state')['revision']==head
+            admission=time.perf_counter()-began
+            control['resource']('evict')
+            control['mark']('cold_metadata_verify');began=time.perf_counter()
+            proof=c.call('verify',scope='components',expected_revision=head,base_verification_id=baseline['receipt_id'])
+            elapsed=time.perf_counter()-began
+            assert proof['affected_canonical_owners']==['main','overlay']
+            assert proof['verification_work']['input_index_member_visits']==3
+        work=statistics['definition_scope']['cold_metadata_verify:verify']
+        assert work['input_definition_validation_calls']==0 and work['owner_render_calls']==2
+        assert work['project_owner_revision_checks']==4
+        assert not any(v for k,v in statistics.items() if k!='definition_scope')
+        record_property('cold_component_scope',{'owners':owners,'links':links,'admission_seconds':admission,
+            'verification_seconds':elapsed,'work':{k:v for k,v in work.items() if isinstance(v,(int,float))}})
+
+
+def test_old_input_index_needs_explicit_authenticated_migration(tmp_path):
+    from amiga_reversing.tools.definition_projects import ProjectDefinitions
+    from amiga_reversing.tools.definition_components import _read,_put,_publish
+    from amiga_reversing.tools import definition_checkpoint as dc
+    with two_owner_project(tmp_path) as f,real_server() as origin:
+        c=Session(origin,f)
+        head=c.call('state',migrate_current_definitions=True,media_paths=f['media_paths'])['revision']
+        project=ProjectDefinitions.open(f['root']/'.restore-current',f['root'],ROOT)
+        current=_read(project.store.root,project.record['inputs'])
+        old={k:v for k,v in current.items() if k!='assembly_owners'}
+        descriptor=_put(project.store.root,old)
+        old_root=dc.seal({**project.record,'inputs':descriptor})
+        _publish(project.store,old_root)
+        with pytest.raises(OperationRefusal,match='migration required'):
+            c.call('verify',scope='components',expected_revision=old_root['revision'])
+        migrated=c.call('state',migrate_current_definitions=True,expected_revision=old_root['revision'])
+        assert migrated['revision']==head
+        assert c.call('verify',scope='components',expected_revision=head)['complete_components']
+
+
+def test_selected_assembly_binding_and_file_index_corruption_refuse(tmp_path):
+    from amiga_reversing.tools.definition_projects import ProjectDefinitions
+    from amiga_reversing.tools.definition_project_index import OwnerIndex
+    with two_owner_project(tmp_path) as f,real_server() as origin:
+        c=Session(origin,f)
+        head=c.call('state',migrate_current_definitions=True,media_paths=f['media_paths'])['revision']
+        base=c.call('verify',scope='components',expected_revision=head)
+        remove_field(c,'main');head=remove_field(c,'overlay')['revision']
+        project=ProjectDefinitions.open(f['root']/'.restore-current',f['root'],ROOT)
+        summary=OwnerIndex(project.store.root,project.plan.record['assembly_owners'])['main']
+        for identity in (summary['sha256'],base['source_file_inventory']['sha256']):
+            path=project.store.root/'objects'/(identity+'.json');original=path.read_bytes()
+            import os
+            def replace(raw):
+                temporary=path.with_name('.replacement-object');temporary.write_bytes(raw);temporary.chmod(0o444)
+                os.replace(temporary,path)
+            try:
+                replace(original[:-1]+bytes([original[-1]^1]))
+                with pytest.raises(OperationRefusal):
+                    c.call('verify',scope='components',expected_revision=head,base_verification_id=base['receipt_id'])
+            finally:replace(original)
+        assert c.call('state')['revision']==head
+
+
+def test_frozen_scoped_proof_coexists_with_save_and_detects_real_staleness(tmp_path):
+    from threading import Event
+    from concurrent.futures import ThreadPoolExecutor
+    with two_owner_project(tmp_path,extra_owners=1) as f,real_server() as origin:
+        c=Session(origin,f)
+        head=c.call('state',migrate_current_definitions=True,media_paths=f['media_paths'])['revision']
+        base=c.call('verify',scope='components',expected_revision=head)
+        remove_field(c,'main');head=remove_field(c,'overlay')['revision']
+        entered=Event();release=Event();original=DiskSet._assemble_members
+        def held(plan,*args,**kwargs):
+            if not entered.is_set():
+                entered.set()
+                if not release.wait(20):raise AssertionError('foreground failed to progress during frozen proof')
+            return original(plan,*args,**kwargs)
+        with ThreadPoolExecutor(max_workers=1) as workers,patch.object(DiskSet,'_assemble_members',held):
+            pending=workers.submit(c.call,'verify',scope='components',expected_revision=head,base_verification_id=base['receipt_id'])
+            assert entered.wait(20)
+            try:
+                row=c.call('inspect',member_id='extra_0',source_offset=0)
+                saved=c.call('interpret',member_id='extra_0',expected_revision=head,command_id='comment.edit',
+                    context=row['commands']['context'],parameters={'text':'Foreground survives frozen proof.'},
+                    evidence={'reason':'Real disjoint save while immutable verification is gated.',
+                              'evidence_refs':[row['locator']['row_key']]})
+                assert not pending.done()
+            finally:release.set()
+            proof=pending.result(timeout=30)
+        assert proof['subject_revision']==head and saved['revision']!=head
+        assert c.call('inspect',member_id='extra_0',source_offset=0)['comment']=='Foreground survives frozen proof.'
+        with pytest.raises(OperationRefusal,match='stale_revision'):
+            c.call('verify',scope='components',expected_revision=head,base_verification_id=proof['receipt_id'])
+        current=c.call('verify',scope='components',expected_revision=saved['revision'],base_verification_id=proof['receipt_id'])
+        assert current['affected_canonical_owners']==['extra_0']
+        row=c.call('inspect',member_id='main',source_offset=0)
+        changed=c.complete(c.call('interpret',member_id='main',expected_revision=row['revision'],
+            command_id='target.custom_struct_field.add',context=row.get('target_context',{'kind':'target'}),
+            parameters={'struct_name':'Pair','name':'new_field','offset':2,'size':2,'type':'WORD'},
+            evidence={'reason':'Actual relevant source dependency changes after the proof.',
+                      'evidence_refs':[row['locator']['row_key']]}),member_id='main')
+        with pytest.raises(OperationRefusal,match='stale component evidence'):
+            c.call('verify',scope='components',expected_revision=changed['revision'],base_verification_id=current['receipt_id'],
+                component_verification_ids={'main':certificate_ids(f,proof)['main']})
 
 
 def test_uncaptured_tool_keeps_legacy_fallback_but_refuses_component_reuse(tmp_path):

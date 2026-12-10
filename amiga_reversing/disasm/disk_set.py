@@ -45,13 +45,14 @@ class _AssemblyInputs:
         self.plan=plan
         self.input_revision=plan.revision
         self.platform=plan.manifest['platform']
-        self.members=freeze(dict(plan.members))
-        links={r['member']:r for r in plan.manifest['relationships'] if r['kind']=='embedded'}
+        self.indexed=hasattr(plan,'assembly_record')
+        self.members={} if self.indexed else freeze(dict(plan.members))
+        links={} if self.indexed else {r['member']:r for r in plan.manifest['relationships'] if r['kind']=='embedded'}
         self.aliases={}
         pending=[]
         self.linked={}
         self.work={'input_index_member_visits':len(self.members),
-            'input_index_relationship_visits':len(plan.manifest['relationships']),
+            'input_index_relationship_visits':0 if self.indexed else len(plan.manifest['relationships']),
             'input_index_member_records_copied':len(self.members),
             'input_index_alias_visits':0,'input_index_link_steps':0,'assembly_member_visits':0,
             'assembly_relationship_visits':0,'assembly_alias_visits':0,'assembled_bytes':0,
@@ -74,8 +75,23 @@ class _AssemblyInputs:
             'vasm':vasm,'vasm_arguments':list(ASSEMBLY_ARGUMENTS),'native_target_cpu':'68000'}
 
     def check_plan(self):
+        if self.plan.current_input_definitions is not None:self.plan._require_input_definitions()
         if self.plan.revision!=self.input_revision:
             raise ValueError('assembly input plan changed during verification')
+
+    def select(self,owner):
+        if not self.indexed or owner in self.aliases:return
+        member,aliases=self.plan.assembly_record(owner)
+        self.members[owner]=member;self.aliases[owner]=[]
+        self.work['input_index_member_visits']+=1
+        for name,bias,linked in aliases:
+            self.members[name]=linked
+            self.aliases[owner].append((name,bias,linked['size']))
+            self.linked[name]={'owner':owner,'offset':bias,'size':linked['size']}
+            self.work['input_index_member_visits']+=1
+            self.work['input_index_alias_visits']+=1
+            self.work['input_index_relationship_visits']+=1
+            self.work['input_index_link_steps']+=1
 
 
 
@@ -1125,6 +1141,8 @@ class DiskSet:
                 assembly=stack.enter_context(self.assembly_inputs(vasm,require_capture=owner_package is not None))
             if assembly.plan is not self:
                 raise ValueError('assembly input index belongs to another plan')
+            if assembly.indexed:
+                for name in selected:assembly.select(name)
             if set(selected)-assembly.members.keys():raise ValueError('unknown selected assembly member')
             owners=sorted(name for name in selected if assembly.members[name]['source'] is not None)
             tmp=stack.enter_context(tempfile.TemporaryDirectory(prefix="disk-set-source-only-"))

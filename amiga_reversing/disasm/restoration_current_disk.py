@@ -359,17 +359,18 @@ def _verify_member(project,values,body,target_id,normal,*,assembly=None):
     # source spans are not certified by the assembler's flat-byte interface.
     with contextlib.ExitStack() as stack:
         if assembly is None:
-            plan=project.plan.full() if hasattr(project.plan,'full') else project.plan
+            plan=project.plan
             assembly=stack.enter_context(plan.assembly_inputs(project.project_root/'tools/vasmm68k_mot.exe'))
             assembly.tools['source_producer']=producer
         plan=assembly.plan
+        assembly.select(owner)
         folder=stack.enter_context(tempfile.TemporaryDirectory(prefix='restore-current-component-proof-'))
         built,builds=plan._assemble_members(Path(folder),values,{owner},
             vasm=project.project_root/'tools/vasmm68k_mot.exe',owner_package=package,assembly=assembly)
         assembly.check_tools()
     if owns_assembly and _source_producer()!=producer:
         raise ValueError('source producer changed during component assembly')
-    project.validate_inputs();project.fresh()
+    project.validate_inputs();project.fresh(owners=[owner])
     from amiga_reversing.tools.definition_resources import before_publish
     before_publish()
     # Preserve the existing frozen-payload consumer contract. This receipt is
@@ -403,6 +404,7 @@ def _verify_member(project,values,body,target_id,normal,*,assembly=None):
 def _component_evidence(project,assembly,target_id,owner,revision,receipt_id):
     from .restoration_verification import load_receipt
     evidence=load_receipt(target_id,receipt_id,project_root=project.project_root)
+    assembly.select(owner)
     member=assembly.members[owner]
     if (evidence.get('kind')!='current_definition_disk_member_build' or evidence.get('exact') is not True
             or evidence.get('canonical_owner')!=owner or evidence.get('owner_revision')!=revision
@@ -442,79 +444,118 @@ def _component_evidence(project,assembly,target_id,owner,revision,receipt_id):
     return evidence
 
 
-def _verify_components(project,values,body,target_id,normal):
-    """Certify all canonical components; replace only delta owners' evidence.
+def _file_ancestors(path):
+    parts=path.split('/')
+    return ['/'.join(parts[:n]) for n in range(1,len(parts))]
 
-    Owner revisions include accepted source decisions and their dependencies.
-    Linked views are covered by their canonical owner's complete assembly.
-    This is not a physical placement/re-encoding or release verification.
+
+def _change_file_index(index,owner,files,*,remove):
+    """Update exact file/ancestor cells in the existing immutable index.
+
+    Disjoint ownership is the admitted scope. Directory counters make a
+    file-versus-directory conflict a bounded lookup, including absent cells.
+    """
+    for file in files:
+        path=file['path'].lower();key='f:'+path
+        expected={'owner':owner,'file':file}
+        if remove:
+            if index.get(key)!=expected:raise ValueError('source inventory differs from prior component evidence')
+            index=index.without_value(key)
+        else:
+            if index.get(key) is not None or index.get('d:'+path,0):
+                raise ValueError('Duplicate or reserved package path')
+            if any(index.get('f:'+parent) is not None for parent in _file_ancestors(path)):
+                raise ValueError('Package file/directory path collision')
+            index=index.with_value(key,expected)
+        for parent in _file_ancestors(path):
+            key='d:'+parent;count=index.get(key,0)+( -1 if remove else 1 )
+            if count<0:raise ValueError('invalid source-directory contribution')
+            index=index.with_value(key,count) if count else index.without_value(key)
+    return index
+
+
+def _verify_components(project,values,body,target_id,normal):
+    """Replace the exact changed part of an already complete frozen proof.
+
+    The previous proof covers its exact authenticated owner-index root. Index
+    delta comparison proves all other bindings unchanged; it does not reopen
+    their certificates or replay a proof chain. Retrieval/file indexes are
+    existing immutable-store artifacts, never authoring authority.
     """
     from . import restoration_verification as verification
+    from amiga_reversing.tools.definition_project_index import OwnerIndex
+    from .source_package import SCHEMA as package_schema,validate_source_package_manifest,_json as package_manifest_bytes
     allowed={'operation','scope','expected_revision','media_paths','input_mode',
              'base_verification_id','component_verification_ids'}
     if set(body)-allowed or body.get('input_mode','media')!='media':
         raise ValueError('component-set verification requires a complete authenticated media scope')
     if body.get('expected_revision')!=project.revision:
         raise ValueError('component-set verification requires an explicit frozen revision')
-    plan=project.plan.full() if hasattr(project.plan,'full') else project.plan
+    plan=project.plan
+    if not hasattr(plan,'assembly_record'):
+        raise ValueError('explicit indexed assembly-binding migration required')
     with plan.assembly_inputs(project.project_root/'tools/vasmm68k_mot.exe') as assembly:
         assembly.tools['source_producer']=_source_producer()
-        owners=project.manifest['owners'];names=set(assembly.aliases)
-        if set(owners)!=names:raise ValueError('incomplete canonical project ownership')
-        receipts={};file_records={};affected=sorted(names);reused=[]
-        base_id=body.get('base_verification_id')
-        if base_id is not None:
+        owners=project.manifest['owners'];base_id=body.get('base_verification_id')
+        old_records={};checked=0
+        if base_id is None:
+            names=sorted(plan.assembly_names())
+            if set(owners)!=set(names):raise ValueError('incomplete canonical project ownership')
+            affected=names;covered=len(names);file_count=0
+            receipts=OwnerIndex.create(project.store.root,{})
+            inventory=OwnerIndex.create(project.store.root,{})
+        else:
             base=verification.load_receipt(target_id,base_id,project_root=project.project_root)
-            if (base.get('kind')!='current_definition_component_set' or base.get('schema')!='restore-component-set-v1'
+            if (base.get('kind')!='current_definition_component_set' or base.get('schema')!='restore-component-set-v2'
                     or base.get('exact') is not True or base.get('complete_components') is not True
                     or base.get('input_identity')!=project.record['inputs']
                     or base.get('assembly_tools')!=assembly.tools
-                    or base.get('linked_views')!=assembly.linked
                     or base.get('input_authority')!=project.record.get('input_authority',{'kind':'mutable'})
                     or base.get('tool_authority')!=project.record.get('tool_authority',{'kind':'mutable'})
                     or base.get('verification_implementation_sha256')!=LOADED_SOURCE.require_current()):
-                raise ValueError('stale component-set evidence: composition, input, authority or tools differ')
+                raise ValueError('stale component-set evidence: composition, input, authority or tools differ; bootstrap older proof formats explicitly')
             previous=ProjectDefinitions.open(project.store.root,project.directory,project.project_root,revision=base['subject_revision'])
-            if previous.record['inputs']!=project.record['inputs'] or set(previous.manifest['owners'])!=names:
+            if previous.record['inputs']!=project.record['inputs']:
                 raise ValueError('component composition changed; full verification or new admission required')
-            if set(base.get('component_receipts',{}))!=names:
-                raise ValueError('incomplete base component evidence')
-            # The existing immutable owner index supplies the delta, including
-            # outputs changed by propagation. The caller cannot choose it.
+            # This is the proof's coverage domain, not an unauthenticated count
+            # or a caller-selected list. Omitting any owner changes this root.
+            if base.get('verified_owner_index')!=previous.record['owners']:
+                raise ValueError('incomplete base component evidence: owner coverage root differs')
             before=previous.manifest['owners']
-            affected=(before.changed_keys(owners) if hasattr(before,'changed_keys') else
-                sorted(name for name in names if before[name]!=owners[name]))
-            reused=sorted(names-set(affected))
-            for name in sorted(names):
-                record=_component_evidence(project,assembly,target_id,name,before[name],base['component_receipts'][name])
-                if name in reused:file_records[name]=_assembly_files(record['members'][name]['assembly_inputs'])
-            receipts={name:base['component_receipts'][name] for name in reused}
+            affected=before.changed_keys(owners)
+            if any(name not in owners or name not in before for name in affected):
+                raise ValueError('canonical composition changed; explicit full bootstrap required')
+            covered=base['covered_owner_count'];file_count=base['covered_file_count']
+            receipts=OwnerIndex(project.store.root,base['component_receipts'])
+            inventory=OwnerIndex(project.store.root,base['source_file_inventory'])
+            for name in affected:
+                old_records[name]=_component_evidence(project,assembly,target_id,name,before[name],receipts[name]);checked+=1
         supplied=body.get('component_verification_ids')
         if supplied is not None and (not isinstance(supplied,dict) or set(supplied)!=set(affected)):
             raise ValueError('incomplete affected component evidence: exact canonical delta required')
-        assembled=[]
+        # Retract every changed owner's old namespace before admitting any new
+        # files, so a valid rename between affected owners composes atomically.
+        for name,record in old_records.items():
+            files=_assembly_files(record['members'][name]['assembly_inputs'])
+            inventory=_change_file_index(inventory,name,files,remove=True);file_count-=len(files)
+        assembled=[];changed={}
         for name in affected:
             if supplied is None:
                 evidence=_verify_member(project,values,{'operation':'verify_member','member_id':name,'input_mode':'media'},
                     target_id,normal,assembly=assembly)
-                record=_component_evidence(project,assembly,target_id,name,owners[name],evidence['receipt_id'])
-                receipts[name]=evidence['receipt_id'];assembled.append(name)
-            else:
-                record=_component_evidence(project,assembly,target_id,name,owners[name],supplied[name])
-                receipts[name]=supplied[name]
-            file_records[name]=_assembly_files(record['members'][name]['assembly_inputs'])
-        # Reuse the existing package inventory validator. Disjoint packages are
-        # certified here; shared include ownership or renamed entry placement
-        # still requires the complete renderer's composition boundary.
-        from .source_package import SCHEMA as package_schema,validate_source_package_manifest,_json as package_manifest_bytes
-        inventory=[{**file,'members':[name]} for name in sorted(names) for file in file_records[name]]
-        inventory_manifest={'schema':package_schema,'source':assembly.members[sorted(names)[0]]['source'],'files':inventory}
-        validate_source_package_manifest(inventory_manifest,dc.sha(package_manifest_bytes(inventory_manifest)))
+                identifier=evidence['receipt_id'];assembled.append(name)
+            else:identifier=supplied[name]
+            record=_component_evidence(project,assembly,target_id,name,owners[name],identifier);checked+=1
+            files=_assembly_files(record['members'][name]['assembly_inputs'])
+            mini={'schema':package_schema,'source':assembly.members[name]['source'],'files':files}
+            validate_source_package_manifest(mini,dc.sha(package_manifest_bytes(mini)))
+            inventory=_change_file_index(inventory,name,files,remove=False);file_count+=len(files)
+            receipts=receipts.with_value(name,identifier);changed[name]=identifier
         assembly.check_tools();assembly.check_plan()
         if _source_producer()!=assembly.tools['source_producer']:
             raise ValueError('source producer changed during component composition')
-        project.validate_inputs();project.fresh()
-        result={'schema':'restore-component-set-v1','kind':'current_definition_component_set',
+        project.validate_inputs();project.fresh(owners=affected)
+        result={'schema':'restore-component-set-v2','kind':'current_definition_component_set',
             'target_id':target_id,'subject_revision':project.revision,'input_identity':project.record['inputs'],
             'input_revision':assembly.input_revision,'assembly_tools':assembly.tools,
             'verification_implementation_sha256':LOADED_SOURCE.require_current(),
@@ -522,15 +563,13 @@ def _verify_components(project,values,body,target_id,normal):
             'tool_authority':project.record.get('tool_authority',{'kind':'mutable'}),
             'verification_scope':'canonical_components','exact':True,'complete_components':True,
             'media_verification':'not_performed','media_exact':None,'all_placement_coverage':None,'runtime':'not tested',
-            'component_receipts':receipts,'affected_canonical_owners':sorted(affected),
-            'source_file_inventory':inventory,
-            'reused_canonical_owners':reused,'assembled_canonical_owners':assembled,
+            'verified_owner_index':project.record['owners'],'covered_owner_count':covered,'covered_file_count':file_count,
+            'component_receipts':receipts.descriptor,'changed_component_receipts':changed,
+            'source_file_inventory':inventory.descriptor,'affected_canonical_owners':sorted(affected),
+            'reused_owner_count':covered-len(affected),'assembled_canonical_owners':assembled,
             'linked_views':assembly.linked,'verification_work':{**assembly.work,'owners_assembled':len(assembled),
-                'input_manifest_materializations':int(hasattr(project.plan,'full')),
-                'component_evidence_records_checked':len(names) if base_id is not None else 0},
+                'input_manifest_materializations':0,'component_evidence_records_checked':checked},
             **({'base_verification_id':base_id} if base_id is not None else {})}
-    # Complete the lease's final checks before publishing a complete-set claim.
-    # Individual valid member receipts may survive an interrupted composition.
     from amiga_reversing.tools.definition_resources import before_publish
     before_publish()
     return verification._persist(target_id,result,project_root=project.project_root)

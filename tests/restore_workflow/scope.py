@@ -35,6 +35,9 @@ def request_phase(operation, *, claim="current"):
         _RECORDER('native_image_admission_read_bytes',0)
         _RECORDER('sealed_native_auth_read_bytes',0)
         _RECORDER('sealed_native_guard_checks',0)
+        for name in ('input_definition_validation_calls','input_definition_validation_hash_bytes',
+                     'input_definition_member_records_validated','input_definition_relationship_records_validated'):
+            _RECORDER(name,0)
     try:yield
     finally:_LOCAL.phase=before
 
@@ -206,12 +209,12 @@ def measured(*, read_sets=False):
                 and revision!=getattr(_LOCAL,'project_root_revision',None)):
             add('project_owner_revision_checks',1)
         return revision_path(*args,**kwargs)
-    def measured_fresh(project):
+    def measured_fresh(project,**kwargs):
         previous=getattr(_LOCAL,'project_validation',False)
         root=getattr(_LOCAL,'project_root_revision',None)
         _LOCAL.project_validation=True;_LOCAL.project_root_revision=project.revision
         add('project_full_snapshot_checks',1)
-        try:return fresh(project)
+        try:return fresh(project,**kwargs)
         finally:_LOCAL.project_validation=previous;_LOCAL.project_root_revision=root
     def measured_canonical(value):
         data=canonical(value)

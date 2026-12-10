@@ -3836,8 +3836,45 @@ mutable-work gate is closed by these results. Keep those audit rows open.
 | Finding / disposition | Exact proof or open exit |
 |---|---|
 | **Affected-owner completeness: passed for disjoint, closed canonical packages.** `restoration_current_disk._verify_components` uses the existing immutable owner-index delta; callers cannot choose a smaller affected set. It reuses unchanged certificates and includes canonical linked slices. | `tests/test_current_component_composition.py::test_normal_affected_components_reuse_and_completeness`: real Main/overlay field removals, unrelated palette, linked return view, omitted/stale negatives, reopen/selective inverse and one independent frozen full-media oracle. No local disk rebuild. Compact pins: `validation/restore-component-set-qualification.json`. |
-| **Total scoped work: RED.** The repeated relationship-map rebuild and both whole-member loops in `DiskSet._assemble_members` are removed; one operation-owned canonical/alias index serves the existing builder. Actual selected assembly stays two owners, 12 bytes and one alias under independent owner/link growth. This does not close total work. | `test_selected_assembly_work_separate_from_manifest_work` explicitly fails for unrelated growth: `plan.full()` still reconstructs all input metadata, five input validations hash it, and `_verify_components` reads unchanged certificate metadata and validates the complete file inventory. Smallest exit: the same cold/active fixed-touch cases must stop visiting unrelated input and certificate records, using authenticated immutable input/proof descriptors and existing indexes, not an opaque or warm-only cache. |
+| **Total scoped work: focused pass from `55b66b50`.** Admission now persists canonical assembly bindings in the existing immutable owner index. Ordinary verification uses selected authenticated bindings, exact owner-root deltas, and indexed certificate/file contributions; it no longer calls `plan.full()` or enumerates unchanged certificates. | `test_selected_assembly_work_separate_from_manifest_work`: 0/8/32 unrelated owners and separately links; 3 selected member records, 1 alias, 4 owner checks, 4 old/new certificates, zero full input validations. Total hash/parse/lookup/enumeration ceilings remain asserted. Fresh-process, metadata eviction, consumed-object corruption, migration and gated concurrent-save controls pass. Pins: `validation/restore-component-index-qualification.json`. |
 | **Assembler/producer binding: keep.** The shared assembler executes an authenticated sealed vasm image; certificates bind its actual identity/arguments, native image, source producer and hash-validated package manifest. Source-file collision/placement checks use existing package validation. | Normal mutable-alias/mmap, stale producer/tool, wrong owner, corrupt consumed receipt, alias-placement, missing evidence and final-publication refusal controls pass. An exit failure cannot publish a complete-set receipt. Necessary single-member evidence may survive an interrupted set. |
 | **Unproved input/file closure: refuse, do not infer.** External SDK/application includes, shared file ownership and moved component source entry paths are outside this incremental certificate scope. | `_closed_assembly_inputs` / `_component_evidence` and the normal negative witnesses. The full renderer/independent verification remains available. The existing mutable-tool full-builder fallback is retained and explicitly cannot supply immutable reusable evidence. No source-authority/default switch. |
 
-The 46/52 integrated result and all other open gates remain unchanged; no integrated rerun, native build, private-media admission, target publication or Pandora change. The remaining full-manifest/certificate traversal is a structural qualification blocker, not a timing-only miss.
+The 46/52 integrated result and all other open gates remain unchanged; no integrated rerun, native build, private-media admission, target publication or Pandora change. The former full-manifest/certificate traversal is superseded in ordinary component verification; the full admission/migration/release path is retained explicitly.
+
+
+Component-index follow-through (same draft, native image unchanged): the previous
+complete receipt covers its exact authenticated owner-index root. A changed-key
+comparison identifies the replacement set; only its old/new certificates and
+source-file/ancestor cells are read. Unchanged historical certificate blobs are
+not presented as newly checked data. Consumed bindings, index nodes, file cells
+and certificates remain hash authenticated, including same-size corruption.
+The universal coverage root cannot omit an owner. Old v1 receipt reuse refuses;
+older input indexes require explicit authenticated migration. That migration
+control covers an older shape under the same engine, not re-admission after an
+engine change. Full freshness and input validation still have positive observer
+controls on their explicit audit path.
+
+The final fixed-touch matrix passes five rows: input validation member visits
+fall from 20/60/180 to zero, owner revision checks from 9/33/105 to four, and
+checked certificates from 3/11/35 to four (old and new affected pairs). Selected
+assembly remains two owners / 12 bytes / one alias. Actual object hashing stays
+762,931–765,520 bytes, parsing 131,490–132,118 bytes and index lookups
+13,475–13,477; unrelated links do not change these figures. These are bounded
+public-fixture results, not zero-work or a timing win: the indexed proof costs
+more than the old smallest case and creates additional durable index objects.
+Cold process + metadata eviction also passes at 0/0 and 32/32. Admission and
+first native-tool authentication are separately visible. The frozen completeness
+case agrees with one independent whole-media rebuild; scoped proof itself never
+rebuilds the disk. A deterministically gated proof permits an unrelated comment
+save, remains bound to its old revision, and refuses current/stale misuse.
+
+**Remaining limits:** completeness here is two explicitly edited canonical
+owners plus an alias, not one semantic edit propagating across canonical owners.
+External/shared input closure, source placement changes and canonical composition
+changes still refuse incremental reuse. Keep full release/migration proof,
+mutable-authority work, prior latency/diff gates and the 46/52 integrated pin
+separate. No private-media pilot or cutover is qualified. No native compilation
+or integrated rerun was needed; focused fixture repairs (read-only object staging,
+cross-filesystem rename, data-owner browse) are recorded separately from product
+checks in the compact receipt.

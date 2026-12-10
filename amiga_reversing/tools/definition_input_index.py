@@ -105,6 +105,19 @@ class IndexedInputPlan(DiskSet):
                 if r["kind"] == "embedded"
             },
         )
+        # An authenticated canonical-owner binding, admitted with the original
+        # flat definitions. Point queries do not rediscover reverse links.
+        by_name={m['id']:m for m in manifest['members']}
+        forward={r['member']:r for r in manifest['relationships'] if r['kind']=='embedded'}
+        assembly={name:{'member':members[name],'aliases':[]} for name,m in by_name.items() if m['source'] is not None}
+        for name,m in by_name.items():
+            if m['source'] is not None:continue
+            owner=name;bias=0;seen=set()
+            while owner in forward:
+                if owner in seen:raise ValueError('cyclic admitted assembly ownership')
+                seen.add(owner);link=forward[owner];bias+=link['offset'];owner=link['owner']
+            assembly[owner]['aliases'].append({'name':name,'offset':bias,'member':members[name]})
+        assembly_index=OwnerIndex.create(root,{name:_reference(root,row) for name,row in assembly.items()})
         media = [
             {
                 "summary": {k: v for k, v in m.items() if k != "outputs"},
@@ -133,6 +146,7 @@ class IndexedInputPlan(DiskSet):
                     root, [m["id"] for m in manifest["members"]]
                 ),
                 "links": links.descriptor,
+                'assembly_owners':assembly_index.descriptor,
                 "relationships": _reference(root, manifest["relationships"]),
                 "media": _reference(root, media),
                 "recipes": _reference(
@@ -182,6 +196,9 @@ class IndexedInputPlan(DiskSet):
         if (
             self.current_input_definitions is not self.record
             or self.package is not None
+            or self._bindings.index.descriptor!=self.record['members']
+            or self._links.descriptor!=self.record['links']
+            or any(self.manifest.get(k)!=v for k,v in self.record['header'].items())
         ):
             raise ValueError("indexed input capability rebound")
 
@@ -205,6 +222,32 @@ class IndexedInputPlan(DiskSet):
             name: {"owner": self.owner(name)[0], "offset": self.owner(name)[1]}
             for name in self._links
         }
+
+    def assembly_names(self):
+        if 'assembly_owners' not in self.record:
+            raise ValueError('explicit indexed assembly-binding migration required')
+        return iter(OwnerIndex(self.store_root,self.record['assembly_owners']))
+
+    def assembly_record(self,owner):
+        self._require_input_definitions()
+        if self.record['extras']['tools']!=DiskSet._input_definition_tools():
+            raise ValueError('indexed input implementation changed; reviewed re-admission required')
+        if 'assembly_owners' not in self.record:
+            raise ValueError('explicit indexed assembly-binding migration required')
+        index=OwnerIndex(self.store_root,self.record['assembly_owners'])
+        row=_read(self.store_root,index[owner])
+        if row['member']!=self._bindings.index[owner]:raise ValueError('canonical assembly binding differs')
+        member=_read(self.store_root,row['member'])
+        if member['id']!=owner or member['source'] is None:raise ValueError('not a canonical assembly owner')
+        aliases=[]
+        for alias in row['aliases']:
+            name=alias['name']
+            if alias['member']!=self._bindings.index[name] or self.owner(name)!=(owner,alias['offset']):
+                raise ValueError('indexed assembly alias binding differs')
+            linked=_read(self.store_root,alias['member'])
+            if linked['source'] is not None:raise ValueError('assembly alias became an independent source')
+            aliases.append((name,alias['offset'],linked))
+        return member,aliases
 
     def input_definitions(self):
         manifest = {
