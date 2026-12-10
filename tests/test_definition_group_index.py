@@ -120,8 +120,12 @@ def legacy_root(current):
     old["schema"] = cc.LEGACY_SCHEMA
     old = dc.seal(old)
     path = current.store.path(old["revision"])
-    path.write_bytes(dc.canonical(old))
-    path.chmod(0o400)
+    encoded = dc.canonical(old)
+    if path.exists():
+        assert path.read_bytes() == encoded, "historical fixture identity collision"
+    else:
+        path.write_bytes(encoded)
+        path.chmod(0o400)
     return old
 
 
@@ -270,3 +274,36 @@ def test_project_metadata_migration_interruption_never_publishes_partial_owners(
         )
         assert result["revision"] != prior
         assert c.call("export", binary_assets=True)["package"] == package
+
+
+def test_direct_component_writer_rechecks_consumed_index_without_request_frame(
+    tmp_path,
+):
+    from tests.test_definition_components import current as fixture_function
+
+    # Use the existing public-byte component fixture without a server frame.
+    original, document, state = fixture_function.__wrapped__(tmp_path)
+    from amiga_reversing.tools import definition_resources
+
+    assert definition_resources.current() is None
+    descriptor = state.manifest["groups"]["source_selections"]["chunks"].descriptor
+    path = state.store.root / "objects" / (descriptor["sha256"] + ".json")
+    raw = path.read_bytes()
+
+    def corrupt(stage):
+        if stage == "objects_durable":
+            path.chmod(0o600)
+            path.write_bytes(b"{}")
+
+    try:
+        with pytest.raises(ValueError, match="identity|component"):
+            state.replace_comment(
+                offset=0,
+                text="Must refuse changed metadata.",
+                expected_revision=state.revision,
+                fault=corrupt,
+            )
+        assert state.store.resolve_head() == state.revision
+    finally:
+        path.write_bytes(raw)
+        path.chmod(0o400)
