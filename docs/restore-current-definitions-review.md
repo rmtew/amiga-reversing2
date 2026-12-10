@@ -3733,3 +3733,57 @@ suite was run. General call/SCC semantics, exact diff-work, mutable authority,
 latency, migration and real-media cutover remain red/unqualified. The engine
 changed; existing projects require reviewed re-admission, not relabelling. No
 production/default, main/target, merge or Pandora change.
+
+#### Locality comparison closed: do not adopt the compact adapter
+
+[Comparison receipt](validation/restore-compact-state-comparison.json).
+A private observer on the **same solver** captured packet reads/publications for
+the existing public raw/disk caller and outside-reader cases. Its source/model
+results match the unmodified engine; normal changed saves, clean reference,
+fresh reopen and exact inverse pass. The production engine remains `9f875721…`
+and the `b952434d` active-copy implementation is retained.
+
+The tested representation uses a contiguous 40-byte control array, separate
+platform/diagnostic arrays, and dense 6,080-byte typed headers with one contiguous
+active-cell tail each. Tails grow geometrically, capped at the existing maximum;
+replacement storage overwrites the new tail, avoiding resize-preservation copies.
+These are measured **trial-owned buffers**, not a backend memory reduction:
+
+| Comparison | Current | Compact trial |
+|---|---:|---:|
+| 11-node body reservation | 852,720 B | 249,936–251,472 B |
+| Initial zeroing, same body | 852,720 B | 244,816 B |
+| Writer + reader logical copies | 1,763,680 B | at least 2,012,768 B through the full-state adapter |
+| Tail allocations during 40 actual solver visits | 0 | 28 (0.7/visit, plus 16 initial array allocations) |
+| 11 nodes, saturated 32/32/32 vectors: owned / peak | 852,720 B fixed | 853,072 / 869,456 B |
+| Saturation cumulative requests, excluding original graph | 852,720 B node array | 1,551,440 B / 136 allocations |
+
+The copy comparison counts observed graph accesses materialized to the existing
+full-state interface; it is a lower bound, omitting unchanged scratch-only work,
+not a measured optimized solver. The trial is about 14% above current copy work
+before that remainder. Native/runtime timing and cache-miss gains are **not**
+proved. Extra materialization reserves one 33,712-byte scratch packet. Saturation
+then emptiness retains the maximum tail capacity; shrinking every such transition
+would reintroduce allocation churn. Steady saturated stores themselves allocate
+nothing after growth. All three cell limits and byte-preserving round trips hold.
+
+The decisive ownership obstacle is concrete: `counter_loop_prove` retains touched
+nodes with struct assignment, clears their mutable states, then restores those
+saved values. A compact control node pointing at mutable side packets makes that
+snapshot shallow. The new UBSan control demonstrates both the current value-owned
+law and the pointer-alias counterexample. Cold entry/reset initialization also
+changes active packet bytes outside the shared copy helper (one observed change
+per scoped solve); that is not a defect in the existing solver or automatically
+a semantic difference, but the helper is not yet a complete storage publication
+API. Finally, `typed_state_copy` is infallible today; adaptive allocations require
+an explicit allocation/error boundary throughout transfer and retention.
+
+**Disposition:** drop the trial, not the limits or ownership checks. Adopting it
+would require a broader read/write-view and snapshot/error refactor to remove
+materialization and preserve deep values. The memory saving alone does not
+justify that change on the measured ~0.7 s normal workflow, whose main authority
+cost lies elsewhere. No competing layout or observer is retained in the engine.
+This closes this narrow optimization pass; return to workflow qualification.
+The approved next priority is explicit pinned original/tool authority in the
+draft, retaining mutable mode as comparison/fallback and all migration gates.
+No production/default, main/target, private-media, merge or Pandora changes.

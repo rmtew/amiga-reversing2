@@ -107,3 +107,35 @@ def test_fixture_package_comparison_preserves_body_and_exact_paths():
     assert _canonical_fixture_package(a)!=_canonical_fixture_package(package('two',' moveq #8,d0\r\n'))
     bad=package('two',' moveq #7,d0\r\n');bad['files'][0]['path']='extra.s'
     with pytest.raises(ValueError):_canonical_fixture_package(bad)
+
+
+def test_retained_flow_node_snapshot_owns_its_mutable_value(tmp_path):
+    """counter_loop_prove retains/restores nodes by value, not borrowed state."""
+    import subprocess
+    from tests.restore_workflow.fixture import ROOT
+    path=tmp_path/'snapshot.c'
+    path.write_text(r'''
+#include <assert.h>
+#include <string.h>
+#include "m68k_render_lookup_internal.h"
+typedef struct PointerControl {M68kRenderTypedState *input;} PointerControl;
+int main(void){
+  M68kRenderTypedFlowNode node={0},saved;
+  node.typed_in.addr_regs[0].known=1;node.typed_in.addr_regs[0].struct_id=7;
+  saved=node;
+  memset(&node.typed_in,0,sizeof(node.typed_in));
+  node=saved;
+  assert(node.typed_in.addr_regs[0].known==1 && node.typed_in.addr_regs[0].struct_id==7);
+  /* A pointer-only substitution fails that same law. Future compaction must
+   * change the actual snapshot API, not merely the node allocator. */
+  M68kRenderTypedState packet={0};packet.addr_regs[0].known=1;
+  PointerControl compact={.input=&packet},snapshot=compact;
+  memset(compact.input,0,sizeof(*compact.input));compact=snapshot;
+  assert(!compact.input->addr_regs[0].known);
+  return 0;
+}
+''')
+    binary=tmp_path/'snapshot'
+    subprocess.run(['cc','-std=c11','-fsanitize=undefined','-I',str(ROOT/'src'),str(path),'-o',str(binary)],check=True,capture_output=True,text=True)
+    result=subprocess.run([str(binary)],capture_output=True,text=True)
+    assert result.returncode==0,result.stderr
