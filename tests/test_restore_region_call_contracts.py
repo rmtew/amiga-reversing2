@@ -110,7 +110,17 @@ def test_normal_changed_call_contract_recomputes_caller_and_outside_reader(tmp_p
         assert ordinary['native_allocation_instrumentation']
         # Frozen engine's selected native work, invariant under both growth axes.
         assert ordinary['native_allocation_calls']==350
-        assert ordinary['native_allocation_requested_bytes']==3777246
+        metrics=('typed_state_copy_calls','typed_state_copy_bytes','typed_state_copy_capacity_bytes',
+                 'node_state_capacity_bytes','node_state_live_bytes')
+        # The formatted suffix temporary and final JSON result each grow by
+        # the added metrics: exactly 674 requested bytes, no new state storage.
+        diagnostic_bytes=sum(len(json.dumps({k:row[k] for k in metrics},separators=(',',':')))-1
+                             for row in ordinary['native_work'])
+        assert diagnostic_bytes==337
+        assert ordinary['native_allocation_requested_bytes']==3777246+2*diagnostic_bytes
+        assert sum(row['typed_state_copy_bytes'] for row in ordinary['native_work'])*2 < sum(
+            row['typed_state_copy_capacity_bytes'] for row in ordinary['native_work'])
+        assert any(row['node_state_live_bytes']>row['nodes']*2*6064 for row in ordinary['native_work'])
         # Rejoining through another ordinary save, not just snapshot restoration.
         changed=replace_contract(c,start,clobbered)
         restored=replace_contract(c,start,preserved)

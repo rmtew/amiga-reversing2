@@ -94,10 +94,14 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
   }
   if(m68k_region_storage_export(&storage,after_policy,&storage_json) || json_builder_append(&result,",\"storage\":") ||
       json_builder_append(&result,storage_json) || json_builder_appendf(&result,
-      ",\"nodes\":%zu,\"visits\":%zu,\"lookup_extent_bytes\":%zu,\"decode_arena_owned_bytes\":%zu,\"object_arena_owned_bytes\":%zu,\"fact_arena_owned_bytes\":%zu,\"lookup_arena_owned_bytes\":%zu,\"graph_arena_owned_bytes\":%zu,\"old_access_request_bytes\":%zu,\"definition_materializations\":%zu,\"original_copy_bytes\":0}",
+      ",\"nodes\":%zu,\"visits\":%zu,\"lookup_extent_bytes\":%zu,\"decode_arena_owned_bytes\":%zu,\"object_arena_owned_bytes\":%zu,\"fact_arena_owned_bytes\":%zu,\"lookup_arena_owned_bytes\":%zu,\"graph_arena_owned_bytes\":%zu,\"old_access_request_bytes\":%zu,\"definition_materializations\":%zu,\"typed_state_copy_calls\":%zu,\"typed_state_copy_bytes\":%zu,\"typed_state_copy_capacity_bytes\":%zu,\"node_state_capacity_bytes\":%zu,\"node_state_live_bytes\":%zu,\"original_copy_bytes\":0}",
       report[1].nodes,report[0].visits+report[1].visits,lookup_extents,arena_owned_requested_bytes(decode.arena),arena_owned_requested_bytes(object.arena),
       arena_owned_requested_bytes(facts.arena),lookup_bytes,report[0].graph_arena_owned_bytes>report[1].graph_arena_owned_bytes ? report[0].graph_arena_owned_bytes : report[1].graph_arena_owned_bytes,
-      old.typed_access_count*sizeof(*old_accesses),materializations)) goto done;
+      old.typed_access_count*sizeof(*old_accesses),materializations,
+      report[0].typed_state_copy_calls+report[1].typed_state_copy_calls,
+      report[0].typed_state_copy_bytes+report[1].typed_state_copy_bytes,
+      report[0].typed_state_copy_capacity_bytes+report[1].typed_state_copy_capacity_bytes,
+      report[1].node_state_capacity_bytes,report[1].node_state_live_bytes)) goto done;
   *out=json_builder_build(&result);rc=*out ? 0 : -1;
 done:
   free(old_accesses);free(storage_json);m68k_region_storage_destroy(&storage);json_builder_destroy(&result);

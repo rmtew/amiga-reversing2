@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <time.h>
 
+#include "m68k_typed_state_packet.h"
 #include "m68k_affine_entry_value.inc"
 
 /* Record fields are CPU data-flow facts; OS/hardware identities remain
@@ -11229,7 +11230,7 @@ static int typed_flow_merge_input(M68kRenderTypedFlowNode *node, const M68kRende
   int changed = 0;
   if (node == NULL || typed_state == NULL || platform_state == NULL) return 0;
   if (node->has_in == 0U) {
-    node->typed_in = *typed_state;
+    typed_state_copy(&node->typed_in, typed_state);
     node->platform_in = *platform_state;
     node->has_in = 1U;
     return 1;
@@ -11396,7 +11397,7 @@ static int typed_flow_infer_local_helper_output_reg_at(M68kRenderLookup *lookup,
           nested_resolution.output_reg_known, nested_resolution.output_reg_kind, nested_resolution.output_reg_index,
           &generated_platform_summary)) {
       call_summary = &generated_platform_summary;
-      call_input_state = typed_state;
+      typed_state_copy(&call_input_state, &typed_state);
     }
     typed_state_update_after_instruction(&typed_state, lookup, &platform_state, section->section_index,
       &instruction, candidate, call_summary, candidate->offset, 0);
@@ -11683,7 +11684,7 @@ static void typed_state_project_layout_roots(const M68kRenderTypedState *typed, 
 static void typed_flow_instruction_input(const M68kRenderLookup *lookup,
     const M68kDecodeSectionIR *section, const M68kRenderTypedFlowNode *node,
     M68kRenderTypedState *typed, M68kRenderPlatformState *platform) {
-  *typed = node->typed_in;
+  typed_state_copy(typed, &node->typed_in);
   *platform = node->platform_in;
   typed_state_apply_policy_register_seeds(typed, lookup, section->section_index,
     node->candidate->offset);
@@ -11941,7 +11942,7 @@ static int typed_flow_process_node_impl(M68kRenderLookup *lookup, const M68kDeco
   if ((instruction_has_call_flow_local(&instruction) || generated_platform_contract_selected != 0U) &&
       selected_local_effects != NULL &&
       selected_local_effects->result_contract_invalid == 0U && selected_local_effects->result_count != 0U) {
-    call_input_state = *out_typed_state;
+    typed_state_copy(&call_input_state, out_typed_state);
     result_summary = selected_local_effects;
     call_has_result_summary = 1U;
   }
@@ -12789,13 +12790,13 @@ static int typed_flow_recompute_node_input(M68kRenderTypedFlowGraph *graph, size
     int loop_cells = predecessor->candidate->mnemonic_id == M68K_ASM_MNEMONIC_DBF &&
       typed_flow_has_loop_cell_edge(graph, pred_index, node_index);
     if ((lookup && edge->zero_read_relation) || loop_cells) {
-      refined = *edge;
+      typed_state_copy(&refined, edge);
       if (lookup && edge->zero_read_relation) typed_read_refine_edge(lookup, predecessor, node, &refined);
       if (loop_cells) typed_flow_refine_loop_cell_edge(graph, lookup, pred_index, node_index, &refined);
       edge = &refined;
     }
     if (!has_input) {
-      typed_input = *edge;
+      typed_state_copy(&typed_input, edge);
       platform_input = predecessor->platform_out;
       has_input = 1;
     } else {
@@ -12811,7 +12812,7 @@ static int typed_flow_recompute_node_input(M68kRenderTypedFlowGraph *graph, size
       M68kRenderPlatformState platform;
       if (!caller->has_in) continue;
       typed_flow_call_entry_input(lookup, section, caller, &entry, &platform);
-      if (!has_input) { typed_input = entry; platform_input = platform; has_input = 1; }
+      if (!has_input) { typed_state_copy(&typed_input, &entry); platform_input = platform; has_input = 1; }
       else { (void)typed_state_merge_into(&typed_input, &entry, lookup ? lookup->policy : NULL);
         (void)platform_state_merge_into(&platform_input, &platform); }
     }
@@ -12824,7 +12825,7 @@ static int typed_flow_recompute_node_input(M68kRenderTypedFlowGraph *graph, size
       (typed_state_equal(&node->typed_in, &typed_input) && platform_states_equal(&node->platform_in, &platform_input)))) {
     return 0;
   }
-  node->typed_in = typed_input;
+  typed_state_copy(&node->typed_in, &typed_input);
   node->platform_in = platform_input;
   node->has_in = has_input ? 1U : 0U;
   return 1;
@@ -13212,13 +13213,8 @@ static int typed_flow_solve_region_mode(M68kRenderLookup *lookup, const M68kDeco
       TypedFlowVisitTrace *trace_node = &trace_nodes[node_index];
       ++trace_node->visits;
       if (!typed_state_equal(&node->typed_out, &next_typed_state)) {
-        const unsigned char *old_bytes = (const unsigned char *)&node->typed_out;
-        const unsigned char *new_bytes = (const unsigned char *)&next_typed_state;
-        size_t byte_index;
         ++trace_node->typed_changes;
-        for (byte_index = 0U; byte_index < sizeof(next_typed_state); ++byte_index)
-          if (old_bytes[byte_index] != new_bytes[byte_index]) break;
-        trace_node->typed_first_changed_byte = byte_index;
+        trace_node->typed_first_changed_byte = typed_state_first_changed_byte(&node->typed_out, &next_typed_state);
       }
       if (!platform_states_equal(&node->platform_out, &next_platform_state)) {
         const unsigned char *old_bytes = (const unsigned char *)&node->platform_out;
@@ -13239,7 +13235,7 @@ static int typed_flow_solve_region_mode(M68kRenderLookup *lookup, const M68kDeco
     if (inactive || node->has_out == 0U || !typed_state_equal(&node->typed_out, &next_typed_state) ||
         !platform_states_equal(&node->platform_out, &next_platform_state)) {
       if(!inactive) {
-        node->typed_out = next_typed_state;
+        typed_state_copy(&node->typed_out, &next_typed_state);
         node->platform_out = next_platform_state;
         node->has_out = 1U;
       }
@@ -13513,6 +13509,8 @@ int m68k_analysis_render_lookup_solve_source_region(M68kRenderLookup *lookup,con
     selected_section->region_presence_start=start;selected_section->region_presence_end=end;
   }
   uint8_t *local[1]={mask};M68kRenderTypedFlowWorkflow flow={0};int rc=1;clock_t began=clock();
+  M68kTypedStateCopyWork state_work={0}, *parent_work=typed_state_copy_work;
+  typed_state_copy_work=&state_work;
   inputs->failed=0;lookup->routine_inputs=inputs;
   uint32_t cursor=start;
   for(size_t i=0;i<section->candidate_count;++i) {
@@ -13670,8 +13668,18 @@ int m68k_analysis_render_lookup_solve_source_region(M68kRenderLookup *lookup,con
     "routine recomputed; complete writer dependency admission not claimed";
 done:
   lookup->routine_inputs=NULL;
+  typed_state_copy_work=parent_work;
   if(flow.graphs && flow.graphs[0].node_by_offset) {
     report->node_bytes=flow.graphs[0].node_count*sizeof(*flow.graphs[0].nodes);
+    report->node_state_capacity_bytes=flow.graphs[0].node_count*2*sizeof(M68kRenderTypedState);
+    for(size_t n=0;n<flow.graphs[0].node_count;++n) {
+      report->node_state_live_bytes+=typed_state_live_bytes(&flow.graphs[0].nodes[n].typed_in);
+      report->node_state_live_bytes+=typed_state_live_bytes(&flow.graphs[0].nodes[n].typed_out);
+    }
+    report->typed_state_copy_calls=state_work.calls;
+    report->typed_state_copy_bytes=state_work.bytes;
+    report->typed_state_copy_capacity_bytes=state_work.capacity_bytes;
+
     report->offset_index_bytes=flow.graphs[0].node_by_offset->owned_request_bytes;
   }
   report->presence_heap_bytes=section->selected_presence_token ? 0 : (size_t)section->size+1;

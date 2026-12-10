@@ -139,7 +139,7 @@ static void typed_flow_refine_loop_cell_edge(const M68kRenderTypedFlowGraph *gra
         (uint32_t)count->values[0] + 1U != c->iterations) return;
     for (size_t j = 0U; j < c->requirement_count; ++j)
       if (!loop_cell_root_matches(&c->requirements[j], &node->typed_out)) return;
-    if (!i) entry = node->typed_out;
+    if (!i) typed_state_copy(&entry, &node->typed_out);
     else (void)typed_state_merge_into(&entry, &node->typed_out, lookup->policy);
   }
   for (size_t i = 0U; i < c->storage_count; ++i) {
@@ -530,7 +530,7 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
     const M68kLoopEntryEdge *edge = &candidate->entries[i];
     if (graph->nodes[edge->node].has_out) continue;
     if (!edge->snapshot || !edge->iterations) { reason = "unknown_entry_counter"; goto cleanup; }
-    if (!found_entry) { entry = *edge->snapshot; iterations = edge->iterations; found_entry = 1; }
+    if (!found_entry) { typed_state_copy(&entry.typed, &edge->snapshot->typed); entry.platform = edge->snapshot->platform; iterations = edge->iterations; found_entry = 1; }
     else {
       if (iterations != edge->iterations) { reason = "different_entry_counts"; goto cleanup; }
       (void)typed_state_merge_into(&entry.typed, &edge->snapshot->typed, lookup->policy);
@@ -617,7 +617,7 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
   }
   if (context.failed) goto allocation;
   queue = malloc(body_count * sizeof(*queue)); if (!queue) goto allocation;
-  graph->nodes[candidate->header].typed_in = entry.typed;
+  typed_state_copy(&graph->nodes[candidate->header].typed_in, &entry.typed);
   graph->nodes[candidate->header].platform_in = entry.platform;
   graph->nodes[candidate->header].has_in = 2U; queue[queue_count++] = candidate->header;
   while (queue_count) {
@@ -644,7 +644,7 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
     for (size_t i = 0U; i < node->successor_count; ++i) {
       M68kRenderTypedFlowNode *next = &graph->nodes[node->successors[i]];
       int changed = !next->has_in;
-      if (!next->has_in) { next->typed_in = node->typed_out; next->platform_in = node->platform_out; }
+      if (!next->has_in) { typed_state_copy(&next->typed_in, &node->typed_out); next->platform_in = node->platform_out; }
       else {
         changed |= typed_state_merge_into(&next->typed_in, &node->typed_out, lookup->policy);
         changed |= platform_state_merge_into(&next->platform_in, &node->platform_out);
@@ -942,7 +942,7 @@ static int typed_flow_record_app_loop_ranges(M68kRenderLookup *lookup, const M68
           edge->iterations = (uint32_t)word->values[0] + 1U;
           edge->snapshot = malloc(sizeof(*edge->snapshot));
           if (!edge->snapshot) { result = -1; goto done; }
-          edge->snapshot->typed = node->typed_out; edge->snapshot->platform = node->platform_out;
+          typed_state_copy(&edge->snapshot->typed, &node->typed_out); edge->snapshot->platform = node->platform_out;
           snapshot_bytes += sizeof(*edge->snapshot);
         }
       }

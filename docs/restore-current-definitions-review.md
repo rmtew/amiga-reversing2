@@ -3677,3 +3677,59 @@ checks and one independent synthetic frozen-media proof separate. No full suite,
 native rebuild, private game admission, authority/default switch, main/target
 publication, merge or Pandora change. Broad reconciliation and migration readers
 remain necessary; no retirement is claimed from this narrow admission proof.
+
+#### Native typed-state locality: active value packets, fixed ownership
+
+[Focused receipt](validation/restore-native-state-locality.json).
+This is a copy-work improvement on the existing solver, **not** an allocation,
+cache-miss or ordinary-latency qualification. The node representation still
+reserves **77,520 bytes/node** on this x86-64 build: two 33,712-byte typed states,
+two 4,900-byte platform states, and 296 bytes of control/diagnostic metadata.
+Each typed state has a 6,040-byte prefix, three counts, and **27,648 bytes** of
+fixed stack/base/field cell capacity. Provenance and unknown/conflicting occupied
+cells cannot be discarded just because their useful-value flag is clear.
+
+| Exact path / finding | Disposition and proof |
+|---|---|
+| `typed_flow_build_nodes` / `M68kRenderTypedFlowNode` | **Keep reservation, open compaction:** 11 nodes request 852,720 node bytes; graph arena owns 861,080 bytes including capacity/headers. Counted typed packet content is 133,408 versus 741,664 reserved typed bytes. These are distinct from cumulative malloc requests, stack use or RSS. |
+| `typed_flow_instruction_input`, input recomputation, output publication, guarded call prefixes and loop snapshots | **Fixed:** replace full typed-state assignments with the one internal `typed_state_copy` contract. Copy the register/control prefix and every occupied cell, including unknown cells; no borrowed mutable vectors, per-cell allocations, interning or cache. Limits remain 32/32/32. The measured 11-node solve retains 92 core copies, reducing logical copied bytes **3,101,504 → 557,888** (82.0%); code/storage growth does not change selected work. |
+| Optional typed-flow first-byte tracing | **Fixed:** the former whole-packet byte scan could inspect unspecified inactive tails after the copy cut. Diagnostic comparison now obeys the same count boundaries; it never feeds transfer/join. Poisoned-tail, positive changed-byte, shrink, self-copy and full-capacity controls run under UBSan. |
+| Graph/lookup allocation and failure ownership | **Keep:** graph arena and predecessor/edge pools own nodes; temporary worklist marks rewind, graph/loop snapshots destroy on success and failure, lookup/policy/KB identities remain borrowed under their existing lifetimes. Scoped copy counters restore their thread-local parent on every post-admission exit. No new heap ownership or retained revision resource is introduced. A real held native reader survives eviction/release with exact output. |
+| Source-offset lookup | **Keep:** selected offsets use the existing sorted index and binary lookup (208 requested bytes here), presence token uses zero heap bytes. This does not fix the separate immutable-index/diff or whole-owner work gates. |
+| Native report formatting | **Account explicitly:** the normal 14-node save still has 350 explicit allocation calls. Requested bytes rise **3,777,246 → 3,777,920** solely from 337 bytes of new metrics in formatted temporaries and final JSON results. The test attributes the exact 674 bytes and retains the old base budget; no allocator saving is claimed. |
+
+The normal raw/disk call-import save copies **1,763,680 logical typed bytes**
+across its before/after writer and outside-reader solves; its full-width
+*equivalent* is 9,641,632 bytes, not an independently measured old 14-node run.
+Observed durable requests are **0.799 / 0.809 s**, worker-through-commit times
+**0.516 / 0.550 s**. They are not a matched speed benchmark or a 250 ms pass.
+Hardware cache counters were not collected (`perf` unavailable); copy bytes are
+not hardware bus traffic. Native stack high-water/RSS was not measured.
+
+A pre/post synthetic oracle preserves exact definitions, every model row and
+source decisions for closed, unknown-escape and alias cases. Raw package hashes
+initially differed because fresh fixtures generate different target IDs. The
+comparison now validates both packages, permits only that exact header/filename
+identity (and corresponding hashes), and checks all remaining bytes/metadata;
+body-change and path controls reject. One independent frozen synthetic disk proof
+passes with native/vasm owners and opaque media unchanged. No private input or
+runtime experiment was used. The instrumented baseline library hash was not
+retained before replacement; the final engine, files and measurement limitation
+are pinned in the receipt rather than inventing an exact-engine timing claim.
+
+**Remaining layout cut:** graph-owned compact immutable input/output packets,
+with reusable mutable transfer scratch, could avoid reserving unused cell tails.
+It requires explicit materialize/store boundaries for node states, entry/call and
+loop snapshots, plus lifetime-safe ownership across retained workflows. Simply
+replacing the inline arrays with pointers makes existing value copies alias
+mutable storage and is unsafe. Keep this open; do not lower capacities, omit
+negative/unknown state, serialize an arena or add a parallel cached solver.
+Platform strings/state copies and full initialization also remain separately
+unoptimized. The new shared copy boundary is preparation, not permission to
+claim the node allocation problem solved.
+
+Focused qualification and iteration costs are separate in the receipt. No full
+suite was run. General call/SCC semantics, exact diff-work, mutable authority,
+latency, migration and real-media cutover remain red/unqualified. The engine
+changed; existing projects require reviewed re-admission, not relabelling. No
+production/default, main/target, merge or Pandora change.
