@@ -1,0 +1,1071 @@
+"""Region source ownership on the existing current-definition components.
+
+Native transfer/projection owns semantics. These records bind its imports,
+contributions and output sites to one immutable canonical owner; no second
+store, listing generator, replay or independent value resolver lives here.
+"""
+
+import copy
+import ctypes as C
+import json
+
+from . import definition_checkpoint as dc
+from . import definition_components as cc
+from . import definition_type_scopes as scopes
+from .definition_revisions import _pin_decoder
+
+SCHEMA = "accepted-region-source-storage-v1"
+MODEL = frozenset((11, 12, 13))
+
+
+def token(group):
+    if group is None:
+        return None
+    if group["kind"] == "value":
+        return group["object"]
+    chunks = group["chunks"]
+    return {"kind": group["kind"], "count": group["count"], "index": chunks.descriptor}
+
+
+def _model(rows, start, end):
+    return [r for r in rows if start <= r["consumer"] < end and r["kind"] in MODEL]
+
+
+def _equal(a, b):
+    return sorted(dc.canonical(r) for r in a) == sorted(dc.canonical(r) for r in b)
+
+
+def _units(document, start, end):
+    rows = sorted(
+        (
+            u
+            for u in document["source_selections"]
+            if start <= u["source_offset"] < end and u["section_index"] == 0
+        ),
+        key=lambda r: r["source_offset"],
+    )
+    if not rows or any(r["kind"] != "instruction" for r in rows):
+        raise ValueError("region source has non-code ownership")
+    return rows
+
+
+def _policy(document, start, end, types, calls):
+    from amiga_reversing.disasm.target_metadata import (
+        TargetMetadata,
+        target_metadata_json_payload,
+    )
+
+    policy = json.loads(
+        dc.canonical(
+            target_metadata_json_payload(
+                TargetMetadata(target_type="raw_binary", entry_register_seeds=())
+            )
+        )
+    )
+    policy["custom_structs"] = types
+    policy["entry_register_seeds"] = [
+        r
+        for r in document["policy"].get("entry_register_seeds", [])
+        if start <= r.get("entry_offset", -1) < end
+    ]
+    policy["function_summaries"] = [
+        r
+        for r in document["policy"].get("function_summaries", [])
+        if r.get("entry_offset") in calls
+    ]
+    return policy
+
+
+def _imports(storage):
+    return [
+        {
+            **{
+                k: r[k]
+                for k in ("source_section", "source_offset", "state", "struct_name")
+            },
+            **(
+                {k: r[k] for k in ("array_count", "array_index", "byte_cursor")}
+                if r["state"] == "known"
+                else {}
+            ),
+        }
+        for r in storage["cells"]
+    ]
+
+
+def join(dll, contributions):
+    class Cell(C.Structure):
+        _fields_ = [
+            ("source_section", C.c_uint32),
+            ("source_offset", C.c_uint32),
+            ("struct_id", C.c_uint16),
+            ("array_count", C.c_uint16),
+            ("array_index", C.c_uint16),
+            ("byte_cursor", C.c_int32),
+            ("known_write", C.c_uint8),
+            ("unknown_write", C.c_uint8),
+            ("conflicted", C.c_uint8),
+        ]
+
+    class Storage(C.Structure):
+        _fields_ = [
+            ("arena", C.c_void_p),
+            ("cells", C.POINTER(Cell)),
+            ("count", C.c_size_t),
+            ("capacity", C.c_size_t),
+            ("recorded_writes", C.c_size_t),
+            ("unknown_effect", C.c_uint8),
+        ]
+
+    packed = []
+    sources = []
+    names = {}
+    for contribution in contributions:
+        if not contribution["complete"]:
+            raise scopes.WiderAnalysisRequired("unclosed storage contribution")
+        rows = contribution["cells"]
+        for r in rows:
+            if r["known_write"] and r["state"] != "conflicting":
+                names[r["struct_id"]] = r.get("known_struct_name", r["struct_name"])
+        data = (Cell * len(rows))(
+            *(
+                Cell(
+                    **{
+                        k: r[k]
+                        for k in (
+                            "source_section",
+                            "source_offset",
+                            "struct_id",
+                            "array_count",
+                            "array_index",
+                            "byte_cursor",
+                            "known_write",
+                            "unknown_write",
+                        )
+                    },
+                    conflicted=r["state"] == "conflicting",
+                )
+                for r in rows
+            )
+        )
+        packed.append(data)
+        sources.append(Storage(cells=data, count=len(rows), capacity=len(rows)))
+    refs = (C.POINTER(Storage) * len(sources))(*(C.pointer(r) for r in sources))
+    out = Storage()
+    dll.m68k_region_storage_join.argtypes = [
+        C.POINTER(Storage),
+        C.POINTER(C.POINTER(Storage)),
+        C.c_size_t,
+    ]
+    dll.m68k_region_storage_cell_state.argtypes = [C.POINTER(Cell)]
+    dll.m68k_region_storage_cell_state.restype = C.c_int
+    dll.m68k_region_storage_destroy.argtypes = [C.POINTER(Storage)]
+    try:
+        if (
+            dll.m68k_region_storage_join(C.byref(out), refs, len(sources))
+            or out.unknown_effect
+        ):
+            raise scopes.WiderAnalysisRequired(
+                "storage join requires wider alias closure"
+            )
+        cells = []
+        for n in range(out.count):
+            c = out.cells[n]
+            state = ("absent", "known", "unknown", "conflicting")[
+                dll.m68k_region_storage_cell_state(C.byref(c))
+            ]
+            cells.append(
+                {
+                    **{
+                        k: getattr(c, k)
+                        for k in (
+                            "source_section",
+                            "source_offset",
+                            "struct_id",
+                            "array_count",
+                            "array_index",
+                            "byte_cursor",
+                            "known_write",
+                            "unknown_write",
+                        )
+                    },
+                    "state": state,
+                    "struct_name": names.get(c.struct_id, "")
+                    if state == "known"
+                    else "",
+                    "known_struct_name": names.get(c.struct_id, ""),
+                }
+            )
+        return {"complete": True, "cells": cells}
+    finally:
+        dll.m68k_region_storage_destroy(C.byref(out))
+
+
+def semantic_storage(storage):
+    # Persist current semantic definitions, not native capacity or diagnostics.
+    return {"complete": storage["complete"], "cells": copy.deepcopy(storage["cells"])}
+
+
+def capture(document, raw, boundaries):
+    """Once at admission: qualify source and read-set parity, not names alone."""
+    rows = document.get("source_dependencies", {}).get("rows", [])
+    types = document["policy"].get("custom_structs", [])
+    if not rows or not types or len(types) > 16:
+        return boundaries
+    if any(scopes.custom_type_references(t) or t.get("tag_guard") for t in types):
+        return boundaries
+    load = document["context"].get("load_address")
+    if document["context"].get("platform") != "amiga-raw" or type(load) is not int:
+        return boundaries
+    views = document["policy"].get("execution_views", [])
+    canonical = (0, len(raw), load)
+    if len(views) > 1 or any(
+        (v["source_start"], v["source_end"], v["base_addr"]) != canonical
+        or v.get("runtime_view_provenance") not in (None, "configured")
+        for v in views
+    ):
+        return boundaries
+    if any(
+        document["policy"].get(k)
+        for k in ("runtime_observation_views", "runtime_data_ranges", "memory_regions")
+    ):
+        return boundaries
+    summaries = [r for r in rows if r["kind"] == 15]
+    if not summaries:
+        return boundaries
+    dll, _ = _pin_decoder(document["backend_sha256"])
+    result = dict(boundaries)
+    regions = {}
+
+    def owner(offset):
+        found = [
+            (key, r)
+            for key, r in boundaries.items()
+            if r["closed"] and r["start"] <= offset < r["end"]
+        ]
+        if len(found) != 1:
+            raise ValueError("ambiguous region ownership")
+        return found[0]
+
+    writes = {}
+    unowned_writers = set()
+    for row in rows:
+        if row["kind"] != 12:
+            continue
+        access = json.loads(row["semantic_inputs_json"])
+        if (
+            access["access"] != "write"
+            or access["domain"] != "physical_bus"
+            or access["width"] != 4
+            or len(access["spans"]) != 1
+        ):
+            continue
+        lo, hi = access["spans"][0]
+        if hi - lo == 4 and load <= lo < load + len(raw):
+            try:
+                writer = owner(row["consumer"])[0]
+            except ValueError:
+                unowned_writers.add((0, lo - load))
+                continue
+            writes.setdefault((0, lo - load), set()).add(writer)
+    for cell, producer_keys in writes.items():
+        try:
+            if cell in unowned_writers:
+                raise ValueError("unowned writer requires wider region")
+            for observation in rows:
+                if observation["kind"] != 12:
+                    continue
+                access = json.loads(observation["semantic_inputs_json"])
+                if access["access"] != "write":
+                    continue
+                if access["domain"] == "unknown_alias":
+                    raise ValueError("unknown writer may alias summary cell")
+                overlaps = any(
+                    lo < load + cell[1] + 4 and load + cell[1] < hi
+                    for lo, hi in access["spans"]
+                )
+                if overlaps and (
+                    access["domain"] != "physical_bus"
+                    or access["width"] != 4
+                    or access["spans"] != [[load + cell[1], load + cell[1] + 4]]
+                ):
+                    raise ValueError("partial or overlapping summary writer")
+            readers = {
+                owner(r["consumer"])[0]
+                for r in summaries
+                if (r["target_section"], r["target"]) == cell
+            }
+            if not readers:
+                continue
+            all_keys = producer_keys | readers
+            for key in all_keys:
+                if key in regions:
+                    continue
+                root = boundaries[key]
+                start, end = root["start"], root["end"]
+                units = _units(document, start, end)
+                model = _model(rows, start, end)
+                if any(
+                    r["kind"] in (2, 10) for r in rows if start <= r["consumer"] < end
+                ):
+                    raise ValueError("source-address producer needs wider boundary")
+                calls = [r["target"] for r in root.get("calls", [])]
+                for target in calls:
+                    _, callee = owner(target)
+                    if any(
+                        r["kind"] != 9
+                        for r in rows
+                        if callee["start"] <= r["consumer"] < callee["end"]
+                    ):
+                        raise ValueError("callee source depends on inputs")
+                policy = _policy(document, start, end, types, calls)
+                roles = scopes.nominal_inputs(policy["entry_register_seeds"], start)
+                queries = [v for v in summaries if start <= v["consumer"] < end]
+                if key in producer_keys and queries:
+                    raise ValueError("writer needs additional source-summary imports")
+                if key in readers and any(
+                    (q["target_section"], q["target"]) != cell for q in queries
+                ):
+                    raise ValueError("reader needs additional source-summary imports")
+                if key in readers:
+                    if (
+                        key in producer_keys
+                        or calls
+                        or any(
+                            json.loads(r["semantic_inputs_json"])["access"] == "write"
+                            for r in model
+                            if r["kind"] == 12
+                        )
+                    ):
+                        raise ValueError("reader/write SCC requires wider region")
+                    # A readonly reader has no local kill epoch that can
+                    # turn this imported source-summary query into another one.
+                    if any(
+                        r["kind"] == 9
+                        and r.get("name")
+                        not in (
+                            None,
+                            "unknown memory root",
+                            "nonliteral address producer",
+                        )
+                        for r in rows
+                        if start <= r["consumer"] < end
+                    ):
+                        raise ValueError("reader control needs wider imports")
+                regions[key] = {
+                    "start": start,
+                    "end": end,
+                    "policy": policy,
+                    "roles": roles,
+                    "calls": calls,
+                    "source_owner": document["member"],
+                    "entries": [
+                        e
+                        for e in document["policy"].get("seeded_code_entrypoints", [])
+                        if start <= e["addr"] < end
+                    ],
+                    "labels": [
+                        e
+                        for e in document["policy"].get("seeded_code_labels", [])
+                        if start <= e["addr"] < end
+                    ],
+                }
+            storage = {}
+            for key in producer_keys:
+                region = regions[key]
+                units = _units(document, region["start"], region["end"])
+                native = scopes.region_bundle(
+                    raw,
+                    units,
+                    region["policy"],
+                    region["policy"],
+                    region["roles"],
+                    region["roles"],
+                    [],
+                    [],
+                    dll,
+                    load,
+                )
+                if not _equal(
+                    _model(
+                        native["baseline_dependencies"], region["start"], region["end"]
+                    ),
+                    _model(rows, region["start"], region["end"]),
+                ):
+                    raise ValueError("producer model parity differs")
+                if any(
+                    next(
+                        r
+                        for r in document["source_selections"]
+                        if r["source_offset"] == u["source_offset"]
+                    )["instruction_definition"]
+                    != u["instruction_definition"]
+                    for u in native["instructions"]
+                ):
+                    raise ValueError("producer source parity differs")
+                storage[key] = native["storage"]
+            joined = join(dll, list(storage.values()))
+            if {(r["source_section"], r["source_offset"]) for r in joined["cells"]} != {
+                cell
+            }:
+                raise ValueError("multiple cell closure needs wider join")
+            for key in readers:
+                r = regions[key]
+                native = scopes.region_bundle(
+                    raw,
+                    _units(document, r["start"], r["end"]),
+                    r["policy"],
+                    r["policy"],
+                    r["roles"],
+                    r["roles"],
+                    _imports(joined),
+                    _imports(joined),
+                    dll,
+                    load,
+                )
+                if not _equal(
+                    _model(native["baseline_dependencies"], r["start"], r["end"]),
+                    _model(rows, r["start"], r["end"]),
+                ):
+                    raise ValueError("reader model parity differs")
+                if any(
+                    next(
+                        v
+                        for v in document["source_selections"]
+                        if v["source_offset"] == u["source_offset"]
+                    )["instruction_definition"]
+                    != u["instruction_definition"]
+                    for u in native["instructions"]
+                ):
+                    raise ValueError("reader source parity differs")
+            for key in producer_keys:
+                root = copy.deepcopy(result[key])
+                root["region_storage"] = {
+                    "schema": SCHEMA,
+                    "binding": {**root["binding"], "member": document["member"]},
+                    "namespace": [t["name"] for t in types],
+                    "region": regions[key],
+                    "contribution": semantic_storage(storage[key]),
+                    "producers": sorted(producer_keys),
+                    "readers": {k: regions[k] for k in sorted(readers)},
+                    "control_document": {
+                        "policy": {
+                            k: document["policy"].get(k, [])
+                            for k in (
+                                "seeded_code_entrypoints",
+                                "seeded_code_labels",
+                                "function_summaries",
+                                "custom_structs",
+                                "execution_views",
+                                "runtime_observation_views",
+                                "runtime_data_ranges",
+                                "memory_regions",
+                            )
+                        },
+                        "source_globals": {
+                            "labels": [
+                                r
+                                for r in document["source_globals"]["labels"]
+                                if root["start"]
+                                <= r.get("source_offset", -1)
+                                < root["end"]
+                            ]
+                        },
+                        "definitions": {
+                            family: [
+                                r
+                                for r in document["definitions"].get(family, [])
+                                if root["start"] <= r.get("offset", -1) < root["end"]
+                            ]
+                            for family in ("labels", "label_requests")
+                        },
+                    },
+                }
+                root["region_storage"]["control_document"]["definitions"]["facts"] = [
+                    r
+                    for r in document["definitions"]["facts"]
+                    if r.get("target_section_index") == 0
+                    and root["start"] < r.get("target_offset", -1) < root["end"]
+                    and not root["start"] <= r.get("offset", -1) < root["end"]
+                ]
+                result[key] = root
+        except (ValueError, KeyError, IndexError) as error:
+            for key in producer_keys:
+                result[key] = {**result[key], "region_storage_refusal": str(error)}
+            continue
+    return result
+
+
+def bind_admission(store, manifest):
+    """Bind derived recipes to existing immutable component identities once."""
+    from .definition_group_index import prepared
+
+    groups = manifest["groups"]
+    keys = [
+        k
+        for k, v in groups.items()
+        if k.startswith(scopes.ROUTINES)
+        and cc._read(store.root, v["object"]).get("region_storage")
+    ]
+    if not keys:
+        return manifest
+    manifest = prepared(store.root, manifest)
+    groups = manifest["groups"]
+    fixed = {
+        name: token(group)
+        for name, group in groups.items()
+        if name.startswith(("definitions/", "policy/"))
+        and name
+        not in (
+            "policy/entry_comments",
+            "policy/entry_register_seeds",
+            "policy/custom_structs",
+        )
+        or name
+        in (
+            "source_scope_epoch",
+            "source_globals/labels",
+            "source_globals/runtime_aliases",
+            "source_presentation",
+            "source_globals/declarations",
+        )
+    }
+    changes = {}
+    for key in keys:
+        record = dict(cc._read(store.root, groups[key]["object"]))
+        record["region_storage"] = {**record["region_storage"], "fixed": fixed}
+        changes[key] = cc._group(
+            store.root, ["source_routine_boundaries", key.split("/")[-1]], record
+        )
+    return {**manifest, "groups": groups.changed(changes)}
+
+
+def partition_expressions(store, document, group):
+    """Same ordered component codec, isolating mutable source-site cells once.
+
+    Immutable static runs stay shared. Empty owned cells reserve negative
+    lookups, so add/retract never changes the order or rewrites a static run.
+    """
+    sites = {
+        r["consumer"]
+        for r in document.get("source_dependencies", {}).get("rows", [])
+        if r["kind"] == 11
+    }
+    chunks = {}
+    order = []
+    pending = []
+    serial = 0
+
+    def flush():
+        nonlocal serial
+        if not pending:
+            return
+        key = f"static:{serial:08x}"
+        serial += 1
+        order.append(key)
+        chunks[key] = {
+            **cc._put(store.root, list(pending)),
+            "count": len(pending),
+            "bucket": key,
+        }
+        pending.clear()
+
+    indexed = {offset: [] for offset in sites}
+    for row in document["source_globals"]["expressions"]:
+        offset = row.get("source_offset", 0)
+        if offset in sites:
+            indexed[offset].append(row)
+    for row in document["source_globals"]["expressions"]:
+        offset = row.get("source_offset", 0)
+        if offset not in sites:
+            pending.append(row)
+            continue
+        key = f"field:{row.get('source_section_index', 0):08x}:{offset:08x}"
+        if key in chunks:
+            continue
+        flush()
+        order.append(key)
+        values = indexed[offset]
+        chunks[key] = {
+            **cc._put(store.root, values),
+            "count": len(values),
+            "bucket": key,
+            "start": offset,
+            "end": offset + 1,
+        }
+    flush()
+    # Empty sites are inserted by source address relative to existing field
+    # cells. No expression is emitted for them, preserving exact source order.
+    for offset in sorted(sites):
+        key = f"field:00000000:{offset:08x}"
+        if key in chunks:
+            continue
+        following = next(
+            (
+                k
+                for k in order
+                if k.startswith("field:") and int(k.rsplit(":", 1)[1], 16) > offset
+            ),
+            None,
+        )
+        order.insert(order.index(following) if following else len(order), key)
+        chunks[key] = {
+            **cc._put(store.root, []),
+            "count": 0,
+            "bucket": key,
+            "start": offset,
+            "end": offset + 1,
+        }
+    return {
+        **group,
+        "scope_keys": "owned-source-sites",
+        "chunks": chunks,
+        "order": order,
+    }
+
+
+def replace_expressions(current, before, after, work):
+    name = "source_globals/expressions"
+    group = current.manifest["groups"][name]
+    old = {scopes._expression_key(r): r for r in before}
+    new = {scopes._expression_key(r): r for r in after}
+    updates = {}
+    delta = 0
+    if len(old) != len(before) or len(new) != len(after):
+        raise scopes.WiderAnalysisRequired("ambiguous owned expression set")
+    for section, offset in sorted({(s, o) for s, o, _ in old.keys() | new.keys()}):
+        key = f"field:{section:08x}:{offset:08x}"
+        if key not in group["chunks"]:
+            raise scopes.WiderAnalysisRequired(
+                "source expression cell requires admission"
+            )
+        descriptor = group["chunks"][key]
+        rows = current._chunk(name, descriptor)
+        cells = {scopes._expression_key(r): r for r in rows}
+        if len(cells) != len(rows):
+            raise scopes.WiderAnalysisRequired("ambiguous source expression ownership")
+        for location in old.keys() | new.keys():
+            if location[:2] != (section, offset):
+                continue
+            if cells.get(location) != old.get(location):
+                raise scopes.WiderAnalysisRequired("owned baseline expression differs")
+            if location in new:
+                cells[location] = new[location]
+            else:
+                cells.pop(location, None)
+        values = work.copy([cells[k] for k in sorted(cells)])
+        updates[key] = {
+            **descriptor,
+            **cc._put(current.store.root, values),
+            "count": len(values),
+        }
+        delta += len(values) - len(rows)
+    return {
+        **group,
+        "chunks": group["chunks"].changed(updates),
+        "count": group["count"] + delta,
+    }
+
+
+def save(current, directory, source, intents, *, pending, objects, comments):
+    """One native region/reader transaction on the shared atomic publisher."""
+    import time
+
+    from amiga_reversing.disasm import restoration_definition_intents as definitions
+
+    if not intents or not all(
+        c in {"target.code.register_seed.add", "target.code.register_seed.remove"}
+        for c, _ in intents
+    ):
+        raise scopes.WiderAnalysisRequired(
+            "region family does not own these definitions"
+        )
+    objects.observe_rows = True
+    began = time.perf_counter()
+    groups = current.manifest["groups"]
+    work = scopes._Work()
+    seed_group = groups["policy/entry_register_seeds"]
+    starts = set()
+    for command, p in intents:
+        if command.endswith(".add"):
+            starts.add(p.get("addr"))
+        else:
+            found = [
+                d["start"]
+                for d in seed_group["chunks"].values()
+                if d.get("assertion_id") == p.get("register_seed_id")
+            ]
+            if len(found) != 1:
+                raise scopes.WiderAnalysisRequired("register seed identity differs")
+            starts.add(found[0])
+    if len(starts) != 1:
+        raise scopes.WiderAnalysisRequired(
+            "multiple writer regions need combined closure"
+        )
+    start = starts.pop()
+    key = scopes.ROUTINES + f"{start:08x}"
+    if key not in groups:
+        raise scopes.WiderAnalysisRequired("region ownership not admitted")
+    record = current._borrow_value(key)
+    recipe = record.get("region_storage")
+    if not recipe or recipe.get("schema") != SCHEMA:
+        raise scopes.WiderAnalysisRequired("region storage output not admitted")
+    binding = {
+        k: current.manifest["header"][k]
+        for k in ("input", "backend_sha256", "context", "member")
+    }
+    if recipe["binding"] != binding:
+        raise scopes.WiderAnalysisRequired("canonical region owner/input differs")
+    if any(token(groups.get(name)) != value for name, value in recipe["fixed"].items()):
+        raise scopes.WiderAnalysisRequired("region control or effect context moved")
+    for name in (
+        "source_record_views",
+        "source_routine_inputs",
+        "source_expression_ownership",
+    ):
+        if name in groups:
+            raise scopes.WiderAnalysisRequired("overlapping source interpretation")
+    expected_types = {}
+    type_rows = []
+    for ordinal, name in enumerate(recipe["namespace"]):
+        descriptor = groups["policy/custom_structs"]["chunks"].get(name)
+        if not descriptor or descriptor["ordinal"] != ordinal:
+            raise scopes.WiderAnalysisRequired("type namespace needs admission")
+        row = scopes.named_type(current, name)
+        expected_types[name] = descriptor
+        type_rows.append(row)
+    if type_rows != recipe["region"]["policy"]["custom_structs"]:
+        raise scopes.WiderAnalysisRequired("nominal type definitions moved")
+    region = recipe["region"]
+    end = region["end"]
+    units = scopes.routines._units(current, start, end)
+    before_seeds = scopes.seed_rows(current, start, end)
+    old_policy = work.copy(region["policy"])
+    old_policy["entry_register_seeds"] = work.copy(before_seeds)
+    policy = work.copy(old_policy)
+    authored = []
+    for command, p in intents:
+        if command.endswith(".add") and p.get("struct_name") not in recipe["namespace"]:
+            raise scopes.WiderAnalysisRequired("unadmitted nominal type")
+        delta, detail = definitions.reduce(
+            directory,
+            policy,
+            command,
+            p,
+            source=source,
+            identity="current_definition:" + current.revision,
+            spans=[
+                {"section_index": 0, "offset": start, "size": units[0]["source_size"]}
+            ],
+            size=len(current.raw),
+        )
+        policy.update(json.loads(dc.canonical(delta)))
+        authored.append(detail)
+    old_roles = scopes.nominal_inputs(before_seeds, start)
+    new_roles = scopes.nominal_inputs(policy["entry_register_seeds"], start)
+    dll, _ = _pin_decoder(binding["backend_sha256"])
+    allocation_before = scopes.native_allocation_snapshot(dll)
+    native = scopes.region_bundle(
+        current.raw,
+        units,
+        old_policy,
+        policy,
+        old_roles,
+        new_roles,
+        [],
+        [],
+        dll,
+        binding["context"]["load_address"],
+    )
+    producer_records = {}
+    producer_descriptors = {}
+    for producer in recipe["producers"]:
+        name = scopes.ROUTINES + producer
+        producer_descriptors[name] = groups[name]
+        producer_records[producer] = current._borrow_value(name)
+    before_join = join(
+        dll, [r["region_storage"]["contribution"] for r in producer_records.values()]
+    )
+    after_join = join(
+        dll,
+        [
+            native["storage"]
+            if p == f"{start:08x}"
+            else r["region_storage"]["contribution"]
+            for p, r in producer_records.items()
+        ],
+    )
+    outputs = [(region, units, native)]
+    reader_seeds = {}
+    summary_changed = before_join != after_join
+    if summary_changed:
+        for r in recipe["readers"].values():
+            span = (r["start"], r["end"])
+            reader_seeds[span] = scopes.seed_rows(current, *span)
+            if reader_seeds[span] != r["policy"]["entry_register_seeds"]:
+                raise scopes.WiderAnalysisRequired(
+                    "reader entry inputs need fresh admission"
+                )
+            selected = scopes.routines._units(current, r["start"], r["end"])
+            outputs.append(
+                (
+                    r,
+                    selected,
+                    scopes.region_bundle(
+                        current.raw,
+                        selected,
+                        r["policy"],
+                        r["policy"],
+                        r["roles"],
+                        r["roles"],
+                        _imports(before_join),
+                        _imports(after_join),
+                        dll,
+                        binding["context"]["load_address"],
+                    ),
+                )
+            )
+    spans = [(r["start"], r["end"]) for r, _, _ in outputs]
+    source_before = {}
+    source_updates = {}
+    model_before = {}
+    old_expr = []
+    new_expr = []
+    dependencies = groups["source_dependency_rows"]
+    dep_changes = {}
+    for r, selected, out in outputs:
+        old_expr += out["baseline_globals"]["expressions"]
+        new_expr += out["candidate_globals"]["expressions"]
+        for before, after in zip(selected, out["instructions"], strict=True):
+            chunk_key = f"00000000:{before['source_offset'] // groups['source_selections'].get('page_size', cc.PAGE):08x}"
+            descriptor = groups["source_selections"]["chunks"][chunk_key]
+            source_before[chunk_key] = descriptor
+            rows = work.copy(current._chunk("source_selections", descriptor))
+            if len(rows) != 1:
+                raise scopes.WiderAnalysisRequired("mixed region source cell")
+            rows[0][1] = {
+                **before,
+                "instruction_definition": after["instruction_definition"],
+            }
+            source_updates[chunk_key] = {
+                **descriptor,
+                **cc._put(current.store.root, rows),
+            }
+        old_rows = _model(out["baseline_dependencies"], r["start"], r["end"])
+        new_rows = _model(out["candidate_dependencies"], r["start"], r["end"])
+        for offset in sorted({v["consumer"] for v in old_rows + new_rows}):
+            prefix = f"00000000:{offset:08x}:"
+            matched = []
+            for occurrence in range(8):
+                ck = prefix + str(occurrence)
+                descriptor = dependencies["chunks"].get(ck)
+                if descriptor is None:
+                    break
+                rows = current._chunk("source_dependency_rows", descriptor)
+                matched.append((ck, descriptor, rows))
+                model_before[ck] = descriptor
+            actual = [v for _, _, rows in matched for v in rows if v["kind"] in MODEL]
+            expected = [v for v in old_rows if v["consumer"] == offset]
+            if not _equal(actual, expected):
+                raise scopes.WiderAnalysisRequired(
+                    "owned converged model differs from baseline"
+                )
+            candidate = [v for v in new_rows if v["consumer"] == offset]
+            if len(candidate) != len(actual):
+                raise scopes.WiderAnalysisRequired(
+                    "model shape needs broader ownership"
+                )
+            by_kind = {}
+            for v in candidate:
+                by_kind.setdefault(v["kind"], []).append(v)
+            for ck, descriptor, rows in matched:
+                values = []
+                for v in rows:
+                    values.append(
+                        by_kind[v["kind"]].pop(0) if v["kind"] in MODEL else v
+                    )
+                if rows != values:
+                    dep_changes[ck] = {
+                        **descriptor,
+                        **cc._put(current.store.root, work.copy(values)),
+                    }
+    changes = {}
+    seed_new = cc._group(
+        current.store.root,
+        ["policy", "entry_register_seeds"],
+        policy["entry_register_seeds"],
+    )
+    remove = [k for k, d in seed_group["chunks"].items() if start <= d["start"] < end]
+    changes["policy/entry_register_seeds"] = {
+        **seed_group,
+        "chunks": seed_group["chunks"].changed(
+            seed_new["chunks"], set(remove) - seed_new["chunks"].keys()
+        ),
+        "order": [k for k in seed_group["order"] if k not in remove]
+        + seed_new["order"],
+        "count": seed_group["count"] - len(remove) + seed_new["count"],
+    }
+    changes["source_selections"] = {
+        **groups["source_selections"],
+        "chunks": groups["source_selections"]["chunks"].changed(source_updates),
+    }
+    changes["source_dependency_rows"] = {
+        **dependencies,
+        "chunks": dependencies["chunks"].changed(dep_changes),
+    }
+    changes["source_globals/expressions"] = replace_expressions(
+        current, old_expr, new_expr, work
+    )
+    changes.update(scopes._diagnostic_withdrawal(current, [], work))
+    new_record = work.copy(record)
+    new_record["region_storage"]["contribution"] = semantic_storage(native["storage"])
+    # The ordinary control certificate follows the current input roles too.
+    mini = work.copy(recipe["control_document"])
+    mini["policy"]["entry_register_seeds"] = policy["entry_register_seeds"]
+    new_record["control_subject"] = scopes.control_subject(
+        mini,
+        [
+            v
+            for _, v in sum(
+                [
+                    current._chunk("source_selections", d)
+                    for d in source_before.values()
+                ],
+                [],
+            )
+            if start <= v["source_offset"] < end
+        ],
+        record["calls"],
+    )
+    new_record["input_roles"] = new_roles
+    new_record["region_storage"]["region"]["roles"] = new_roles
+    new_record["region_storage"]["region"]["policy"]["entry_register_seeds"] = policy[
+        "entry_register_seeds"
+    ]
+    changes[key] = cc._group(
+        current.store.root, ["source_routine_boundaries", f"{start:08x}"], new_record
+    )
+    if comments:
+        comment_rows = work.copy(current._borrow_value("policy/entry_comments"))
+        from .definition_comment_edit import set_comment
+
+        for offset, text in comments:
+            set_comment(comment_rows, offset, text)
+        changes["policy/entry_comments"] = cc._group(
+            current.store.root, ["policy", "entry_comments"], comment_rows
+        )
+
+    def guard(_base, live):
+        if live.manifest["header"] != current.manifest["header"]:
+            raise cc.DefinitionDependencyConflict(["canonical region owner"])
+        if any(
+            token(live.manifest["groups"].get(n)) != v
+            for n, v in recipe["fixed"].items()
+        ):
+            raise cc.DefinitionDependencyConflict(["region control/effects"])
+        if any(
+            n in live.manifest["groups"]
+            for n in (
+                "source_record_views",
+                "source_routine_inputs",
+                "source_expression_ownership",
+            )
+        ):
+            raise cc.DefinitionDependencyConflict(["overlapping source interpretation"])
+        if any(
+            scopes.seed_rows(live, *span) != rows for span, rows in reader_seeds.items()
+        ):
+            raise cc.DefinitionDependencyConflict(["reader entry roles"])
+        for n, d in producer_descriptors.items():
+            if live.manifest["groups"].get(n) != d:
+                raise cc.DefinitionDependencyConflict(["storage contribution"])
+        if scopes.seed_rows(live, start, end) != before_seeds:
+            raise cc.DefinitionDependencyConflict(["region input roles"])
+        if any(
+            live.manifest["groups"]["policy/custom_structs"]["chunks"].get(n) != d
+            for n, d in expected_types.items()
+        ):
+            raise cc.DefinitionDependencyConflict(["region types"])
+        for group_name, expected in (
+            ("source_selections", source_before),
+            ("source_dependency_rows", model_before),
+        ):
+            if any(
+                live.manifest["groups"][group_name]["chunks"].get(k) != d
+                for k, d in expected.items()
+            ):
+                raise cc.DefinitionDependencyConflict(["region output cell"])
+
+    allocation_after = scopes.native_allocation_snapshot(dll)
+    source_reads = sorted(
+        {
+            offset
+            for (name, _), read in objects.row_reads.items()
+            if name == "source_selections"
+            for offset in read["source_offsets"]
+        }
+    )
+    selected_offsets = {
+        u["source_offset"] for _, selected, _ in outputs for u in selected
+    }
+    emitted_offsets = {
+        u["source_offset"] for _, _, o in outputs for u in o["instructions"]
+    }
+    row_counts = {}
+    for (name, _), read in objects.row_reads.items():
+        row_counts[name] = row_counts.get(name, 0) + read["rows"]
+    profile = {
+        "scope": "owned_region_storage_outputs",
+        "summary_changed": summary_changed,
+        "affected_regions": spans,
+        "ordinary_work": {
+            "whole_owner_document_materialized": False,
+            "copied_definition_bytes": work.copied,
+            "distinct_semantic_owners_reopened": 1,
+            "source_selections_replanned": len(source_updates),
+            "affected_region_nodes": len(emitted_offsets & selected_offsets),
+            "unrelated_region_nodes": len(emitted_offsets - selected_offsets),
+            "affected_definition_rows": len(set(source_reads) & selected_offsets),
+            "unrelated_definition_rows": len(set(source_reads) - selected_offsets),
+            "source_rows_read": source_reads,
+            "component_rows_read": row_counts,
+            "native_allocation_instrumentation": bool(
+                allocation_before.enabled and allocation_after.enabled
+            ),
+            "native_allocation_requested_bytes": allocation_after.requested_bytes
+            - allocation_before.requested_bytes,
+            "native_allocation_calls": allocation_after.calls - allocation_before.calls,
+            "native_lookup_extent_bytes": sum(
+                o["lookup_extent_bytes"] for _, _, o in outputs
+            ),
+            "native_work": [
+                {
+                    k: v
+                    for k, v in o.items()
+                    if k
+                    not in (
+                        "instructions",
+                        "baseline_dependencies",
+                        "candidate_dependencies",
+                        "baseline_globals",
+                        "candidate_globals",
+                    )
+                }
+                for _, _, o in outputs
+            ],
+            "allocation_limits": "All explicit project C allocation requests during native reconciliation including policy parse, both solves, projection, serialization and joins; not external libc/Python allocation or RSS. Component rows and copied JSON bytes are separate.",
+        },
+    }
+    pending.update(reconciliation=profile, scope=profile["scope"])
+    changed = cc.ScopedComponentUpdate(
+        current, changes, {}, objects=objects, inventory_ignored=None, reconcile=guard
+    ).commit()
+    profile["seconds"] = time.perf_counter() - began
+    pending.update(
+        outcome="accepted",
+        result_revision=changed.revision,
+        seconds=profile["seconds"],
+        reconciled_components=changed.commit_profile["reconciled_components"],
+    )
+    changed.intent_details = authored
+    return changed

@@ -40,6 +40,8 @@ class ObjectAccess:
     def __init__(self, root):
         self.root = Path(root)
         self.consumed, self.written = {}, {}
+        self.observe_rows = False
+        self.row_reads = {}
 
     def add(self, root, descriptor, *, written=False):
         if Path(root) != self.root:
@@ -67,8 +69,12 @@ class ObjectAccess:
             return {'value': group['object']} if group['kind'] == 'value' else group['chunks']
         for name, group in changes.items():
             prior = refs(groups[name]) if name in groups else {}
-            for key, row in refs(group).items():
-                if row == prior.get(key):
+            proposed = refs(group)
+            from .definition_group_index import MetadataMap
+            keys = proposed.changed_keys(prior) if isinstance(proposed, MetadataMap) else proposed.keys()
+            for key in keys:
+                row = proposed.get(key)
+                if row is None or row == prior.get(key):
                     continue
                 registered = self.written.get(row['sha256']) or self.consumed.get(row['sha256'])
                 if registered != {'sha256':row['sha256'], 'size':row['size']}:
@@ -592,6 +598,12 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
             ):
                 raise ValueError("stale record projection inputs at migration")
             manifest["record_projection_affinity"] = _record_input_affinity(manifest)
+        if capture_type_inputs:
+            from . import definition_region_storage
+            if any(record.get('region_storage') for record in boundaries.values()):
+                groups['source_globals/expressions']=definition_region_storage.partition_expressions(store,document,groups['source_globals/expressions'])
+                manifest={**manifest,'groups':groups}
+                manifest=definition_region_storage.bind_admission(store,manifest)
         manifest = _publish(store, manifest)
     return CurrentDefinitions(store, manifest, original)
 
@@ -635,7 +647,13 @@ class CurrentDefinitions:
         identity = descriptor["sha256"]
         if identity not in self._loaded:
             self._loaded[identity] = _read(self.store.root, descriptor)
-        return self._loaded[identity]
+        value = self._loaded[identity]
+        if access is not None and access.observe_rows:
+            read = access.row_reads.setdefault((key, identity), {'calls':0, 'rows':len(value) if isinstance(value,list) else 1})
+            read['calls'] += 1
+            if key == 'source_selections':
+                read['source_offsets'] = [row['source_offset'] for _,row in value]
+        return value
 
     def _borrow_value(self, name):
         """Borrow ordered JSON for trusted internal read-only checks only.
@@ -1134,8 +1152,11 @@ class ScopedComponentUpdate:
             refs={'value':group['object']} if group['kind']=='value' else group['chunks']
             old=groups.get(name,{})
             inherited={'value':old['object']} if old.get('kind')=='value' else old.get('chunks',{})
-            for key,row in refs.items():
-                if row!=inherited.get(key):
+            from .definition_group_index import MetadataMap
+            keys=refs.changed_keys(inherited) if isinstance(refs,MetadataMap) else refs.keys()
+            for key in keys:
+                row=refs.get(key)
+                if row is not None and row!=inherited.get(key):
                     access.add(current.store.root,row)
         return cls(current,changes,expected,objects=access,inventory_ignored=ignored,removed=removed)
 

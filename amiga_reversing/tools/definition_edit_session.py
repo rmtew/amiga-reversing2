@@ -90,7 +90,7 @@ def _owner_preflight(current, start, end, name, enabled):
             raise ValueError("unknown retained field representation")
         return [
             r
-            for page in range(start // PAGE, (end - 1) // PAGE + 1)
+            for page in range(start // group.get("page_size", PAGE), (end - 1) // group.get("page_size", PAGE) + 1)
             if f"00000000:{page:08x}" in group["chunks"]
             for _, r in current._chunk(key, group["chunks"][f"00000000:{page:08x}"])
         ]

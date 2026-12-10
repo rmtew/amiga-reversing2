@@ -6,6 +6,7 @@ source text, bytes, native arena or edit history. Unsupported boundaries retain
 an explicit wider-analysis requirement.
 """
 import copy
+import ctypes as C
 import time
 from bisect import bisect_left
 
@@ -220,6 +221,8 @@ def capture(document,raw):
             record.update(closed=True,reason='complete nominal scalar lookup coverage; native closed read-only owners')
         elif not covered:record['reason']='native type lookups escape the closed nominal owners'
         elif physical or incoming or own_references:record['reason']='physical/referenced type owner needs wider reconciliation'
+    from . import definition_region_storage
+    boundaries=definition_region_storage.capture(document,raw,boundaries)
     records['__routines__']=boundaries
     return records
 
@@ -306,6 +309,9 @@ def _replace_layouts(current,before,after,work):
 def _replace_expressions(current,before,after,work):
     from amiga_reversing.tools import definition_components as cc
     name='source_globals/expressions';group=current.manifest['groups'][name]
+    if group.get('scope_keys')=='owned-source-sites':
+        from . import definition_region_storage
+        return definition_region_storage.replace_expressions(current,before,after,work)
     if group['kind']!='ordered-list':raise WiderAnalysisRequired('source expressions need current-cell ownership')
     old={_expression_key(row):row for row in before};new={_expression_key(row):row for row in after}
     if len(old)!=len(before) or len(new)!=len(after):raise WiderAnalysisRequired('overlapping type expression owners')
@@ -439,6 +445,11 @@ def _save(current,directory,source,intents,*,pending,objects,comments):
     if not intents:raise WiderAnalysisRequired('lexical-only batch needs its ordinary writer')
     fields=all(c in TYPE_COMMANDS and c not in {'target.custom_struct.add','target.custom_struct.remove','target.custom_struct.rename'} for c,_ in intents)
     nominal=all(c in {'target.code.register_seed.add','target.code.register_seed.remove'} for c,_ in intents)
+    if nominal:
+        from . import definition_region_storage
+        try:return definition_region_storage.save(current,directory,source,intents,pending=pending,objects=objects,comments=comments)
+        except WiderAnalysisRequired as error:pending['region_preflight_refusal']=str(error)
+        finally:objects.observe_rows=False
     if not fields and not nominal:raise WiderAnalysisRequired('wider semantic dependency family')
     if any(name in groups for name in ('source_record_views','source_routine_inputs','source_expression_ownership')):
         raise WiderAnalysisRequired('explicit source-input views need wider reconciliation')
@@ -558,3 +569,61 @@ def _save(current,directory,source,intents,*,pending,objects,comments):
     pending.update(outcome='accepted',result_revision=changed.revision,reconciled_components=changed.commit_profile['reconciled_components'],seconds=profile['seconds'])
     changed.intent_details=authored
     return changed
+
+
+def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,load):
+    """Complete selected source cells via the existing native projector."""
+    import ctypes as C,json,tempfile
+    from pathlib import Path
+    from . import source_definition_records as sr
+    defs=(sr.Instruction*len(units))(*(sr.instruction(u['instruction_definition']) for u in units))
+    keep=[]
+    def entry(roles,imports):
+        registers=(routines.RegisterInput*len(roles))(*(routines.RegisterInput(address_register=int(r['register'][1]),struct_name=r['struct_name'].encode(),alias_of=-1) for r in roles))
+        states={'absent':0,'known':1,'unknown':2,'conflicting':3}
+        cells=(routines.TypeImport*len(imports))(*(routines.TypeImport(**{**r,'state':states[r['state']],'struct_name':r.get('struct_name','').encode()}) for r in imports))
+        keep.extend((registers,cells))
+        return routines.EntryInput(identity=b'accepted-region-entry',registers=registers,register_count=len(roles),
+            memory_unknown=1,stack_unknown=1,platform_unknown=1,type_imports=cells,type_import_count=len(imports))
+    a,b=entry(before_roles,before_imports),entry(after_roles,after_imports);observed=[[],[]]
+    def sink_for(stage):
+        @dc.DependencySink
+        def sink(_user,pointer):
+            r=pointer.contents
+            if r.kind in (9,10,11,12,13):
+                observed[stage].append({name:(getattr(r,name).decode() if getattr(r,name) else None)
+                    if kind is C.c_char_p else int(getattr(r,name)) for name,kind in dc.Dependency._fields_})
+            return 0
+        return sink
+    sa,sb=sink_for(0),sink_for(1);output,error=C.c_void_p(),C.c_void_p()
+    function=dll.platform_file_region_source_bundle
+    function.argtypes=[C.c_void_p,C.c_uint32,C.POINTER(sr.Instruction),C.c_size_t,C.c_char_p,C.c_char_p,
+        C.c_uint32,C.c_uint32,C.c_uint32,C.POINTER(routines.EntryInput),C.POINTER(routines.EntryInput),
+        dc.DependencySink,C.c_void_p,dc.DependencySink,C.c_void_p,C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)]
+    function.restype=C.c_int
+    try:
+        with tempfile.TemporaryDirectory(prefix='region-bundle-') as folder:
+            paths=[Path(folder)/f'{i}.json' for i in (0,1)]
+            for path,policy in zip(paths,(before_policy,after_policy),strict=True):path.write_bytes(dc.canonical(policy))
+            allocation_before=native_allocation_snapshot(dll)
+            if function(C.c_char_p(raw),len(raw),defs,len(units),str(paths[0]).encode(),str(paths[1]).encode(),
+                load,units[0]['source_offset'],units[-1]['source_offset']+units[-1]['source_size'],C.byref(a),C.byref(b),
+                sa,None,sb,None,C.byref(output),C.byref(error)):
+                raise WiderAnalysisRequired(C.string_at(error.value).decode() if error.value else 'region source projection refused')
+        allocation_after=native_allocation_snapshot(dll)
+        result=json.loads(C.string_at(output.value));result['baseline_dependencies'],result['candidate_dependencies']=observed
+        result['native_allocator']={'enabled':bool(allocation_after.enabled),'calls':allocation_after.calls-allocation_before.calls,'requested_bytes':allocation_after.requested_bytes-allocation_before.requested_bytes,'scope':'all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate'}
+        return result
+    finally:
+        if output.value:dll.platform_file_free_text(output)
+        if error.value:dll.platform_file_free_text(error)
+
+
+class NativeAllocationCounts(C.Structure):
+    _fields_=[('enabled',C.c_size_t),('calls',C.c_size_t),('requested_bytes',C.c_size_t)]
+
+
+def native_allocation_snapshot(dll):
+    dll.m68k_allocation_counts.argtypes=[]
+    dll.m68k_allocation_counts.restype=NativeAllocationCounts
+    return dll.m68k_allocation_counts()

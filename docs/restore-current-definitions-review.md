@@ -3249,3 +3249,75 @@ loop, private admission, export or media gate. Extra actual-value diagnostics
 are capture-only, not mandatory ordinary-analysis logging. Keep the legacy
 merged-slot reducer only for its current callers and negative control; retire
 that role after the new boundary is integrated and publication qualified.
+
+#### Normal region output publication: qualified raw subset
+
+[Receipt and reproduction](validation/restore-region-output-publication.json)
+closes the normal-route gap left at `bbb75cea` for **nominal entry-type changes
+on qualified absolute-LONG writer regions and their read-only consumers**.
+This supersedes the earlier “native only / no scoped save” disposition for that
+subset, not for arbitrary call effects, alias escapes, new code or layout edits.
+
+Admission records the complete input/control/type identities, exact source
+summary queries **including misses**, producer membership and one semantic cell
+contribution per writer region. It stores definitions, not original bytes,
+source text, native arenas or capacity reports. Normal add/remove uses the
+existing selected decoder, fixed-point transfer/join and operand projector.
+Changed joins re-evaluate qualified external readers. Instructions, owned field
+expressions, converged source observations and the changed region contribution
+land through the existing immutable components and **one atomic publisher**.
+Shared declarations retain their authored owner and exact dependency; a
+withdrawn field does not delete a declaration still used by another routine.
+
+The clean oracle compares source globals, instruction/data selections and
+presentation. The normal rejoin additionally compares **all** source dependency
+rows and accepted definitions. Both writer orders, normal rejoin, two-region
+contributions, fresh reopen, exact inverse and one frozen raw-byte proof pass.
+A genuinely independent nominal save completes while propagation is gated;
+selective inverse preserves it. Real overlap refuses without losing the
+accepted change. Partial stores, unknown aliases/calls and unqualified imports
+remain conservative broad asynchronous work. No private/Main/disk-set pilot or
+complete SCC/call-storage save permission follows from the public raw fixture.
+
+The final normal gate passes **9 / 108.58 s**, including independent clean
+oracles and reopen. Four native/record-page controls pass **4 / 15.49 s**.
+A final observation-window correction includes type/control rows in the
+component-read meter and disables observation on fallback; its two-producer and
+three broad-path controls pass **4 / 25.40 s**. Shared component/type/index
+compatibility passed **70 / 95.23 s** before the final native bundle's
+length-refusal guard; unchanged shared paths were not rerun merely for that
+guard. These are focused checks, not the complete replacement qualification.
+
+| Fixed changed cone; extra code/storage | 0 / 0 | 32 / 0 | 0 / 32 |
+|---|---:|---:|---:|
+| Reconciled nodes / source rows consumed | 14 / 14 | 14 / 14 | 14 / 14 |
+| Unrelated nodes / source rows consumed | 0 / 0 | 0 / 0 | 0 / 0 |
+| Explicit project C allocation calls | 336 | 336 | 336 |
+| Total C heap request bytes | 3,697,044 | 3,697,130 | 3,697,130 |
+| Dense render-lookup extent bytes | 0 | 0 | 0 |
+| Whole-operation index-node lookups | 3,784 | 3,984 | 3,815 |
+| Enumerated index keys | 3 | 3 | 3 |
+| Writer lock held, seconds | .0617 | .0517 | .0510 |
+
+Heap requests include policy parsing, both native solves, projection,
+serialization and contribution joins; they are **not** RSS, live allocation,
+stack or external/Python allocator totals. Metadata ancestry/hash/parse work
+remains separately visible; do not describe all metadata cost as identical.
+The 11-node graph still requests **852,720 node bytes**. That locality finding,
+mutable authentication and existing foreground/cutover gates remain open.
+
+Audit/retirement updates from the actual route:
+
+| Path | Disposition and closure evidence |
+|---|---|
+| Global `typed_value_for_memory_read_operand` summary provenance | **Fixed:** cross-program type summaries no longer claim the table's incidental writer site as a reaching producer. Full and imported summaries share the unknown-origin contract; concrete local reaching cells are unchanged. |
+| `render_lookup_conflict_typed_storage_slot` | **Fixed:** retain an unknown tombstone before a useful writer arrives. Both reducer orders now agree. Retired the old lossy-table characterization; keep the global consumer for broad analysis. |
+| `ObjectAccess.require_changes`, scoped inverse and `definition_component_merge.merge_group` | **Fixed:** compare immutable changed keys, stage selected deltas, preserve unchanged order when source cells are reserved. The measured red enumerated 215 keys; final selected save enumerates three at each scale. Nonindexed migration/container fallbacks remain explicit. |
+| `definition_record_view._pages` / `definition_edit_session._owner_preflight.page_rows` | **Fixed:** direct selected page lookup; honor the retained group's actual page size. Three existing record controls exposed the pre-existing hardcoded-PAGE refusal, then passed after correction. |
+| `m68k_render_lookup_build_region` | **Qualified subset:** build semantic lookup inputs without byte-dense render grids; borrow authenticated original bytes and accepted source symbols. No second emitter or analyzer. Overlong planned expressions refuse the bundle rather than truncate. |
+| General writer/reader SCC and unknown call/shared-memory closure | **Keep broad path.** Close only with complete authenticated imports and propagation/output ownership; this receipt does not grant permission. |
+
+Iteration costs are explicit in the receipt: seven changed/instrumented native
+builds, roughly **182 s** total, focused red/green runs and several fixture or
+observer repairs. No unchanged Main preparation, full-suite round, private
+admission, target export, authority/default/main/merge or Pandora change occurred.

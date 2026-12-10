@@ -118,6 +118,7 @@ int m68k_region_storage_export(const M68kRegionStorage *storage,const M68kAnalys
         cell->source_section,cell->source_offset,states[state],cell->known_write ? "true" : "false",
         cell->unknown_write ? "true" : "false",cell->struct_id,cell->array_count,cell->array_index,cell->byte_cursor) ||
         json_builder_append_json_string(&b,state==M68K_REGION_CELL_KNOWN && name ? name : "") ||
+        json_builder_append(&b,",\"known_struct_name\":") || json_builder_append_json_string(&b,name ? name : "") ||
         json_builder_append(&b,"}")) goto done;
   }
   if(json_builder_append(&b,"]}")) goto done;

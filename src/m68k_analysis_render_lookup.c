@@ -2625,7 +2625,7 @@ static int render_lookup_build_static_record_arrays(M68kRenderLookup *lookup) {
   size_t n, item_count = 0U, candidate_count = 0U, i;
   size_t member_visits = 0U;
   int result = -1;
-  if (!policy || !lookup->object || !policy->structured_data_item_count) return 0;
+  if (lookup->region_only || !policy || !lookup->object || !policy->structured_data_item_count) return 0;
   n = policy->structured_data_item_count;
   items = malloc(n * sizeof(*items));
   candidates = malloc(n * sizeof(*candidates));
@@ -5375,6 +5375,8 @@ static int typed_value_for_memory_read_operand(const M68kRenderLookup *lookup, c
           M68K_CELL_WRITTEN_APP : M68K_CELL_WRITTEN_ABSOLUTE)) return 0;
     }
     if (value == NULL) {
+      if(out_origin) {out_origin->summary_lookup=1;out_origin->storage_kind=storage_kind;
+        out_origin->section_index=storage_section;out_origin->displacement=storage_displacement;out_origin->address=storage_address;}
       slot = lookup_typed_storage_slot(lookup, storage_kind, storage_section, storage_displacement, storage_address);
       value = slot != NULL ? &slot->value : NULL;
       /* An inferred cursor writer elsewhere is not a reaching definition at
@@ -5389,8 +5391,12 @@ static int typed_value_for_memory_read_operand(const M68kRenderLookup *lookup, c
         inferred_type.layout_base_id = 0U; inferred_type.entry_value_id = 0U;
         typed_stored_value_forget_concrete_long(&inferred_type);
         if (!typed_stored_value_has_useful_info(&inferred_type)) return 0;
-        inferred_type.provenance = typed_provenance_make(M68K_PLATFORM_TYPE_PROVENANCE_LOOKUP_STORAGE,
-          slot->source_section_index, slot->source_offset);
+        /* The slot's source site is an iteration/bookkeeping witness, not
+         * a reaching producer or complete support set. In particular a
+         * must-result can require both paths. Match an imported joined type
+         * without fabricating one writer's lineage. */
+        memset(&inferred_type.provenance, 0, sizeof(inferred_type.provenance));
+        inferred_type.provenance.merge_conflicted = 1U;
         value = &inferred_type;
       }
     }
@@ -13862,9 +13868,23 @@ static int definition_record_storage_access(M68kRenderLookup *lookup,size_t sect
   if(access!=M68K_SIM_ACCESS_MEMORY_READ && access!=M68K_SIM_ACCESS_MEMORY_WRITE) return 0;
   M68kTypedWriteFootprint footprint;
   typed_storage_write_footprint(input,lookup,platform,section,ins,operand,width,&footprint);
-  M68kRenderTypedStoredValue value;M68kRenderTypedStorageOrigin origin;
+  M68kRenderTypedStoredValue value;M68kRenderTypedStorageOrigin origin={0};
   int available=access==M68K_SIM_ACCESS_MEMORY_READ && typed_value_for_memory_read_operand(lookup,input,
     platform,section,&ins->operands[operand],access,width,&value,&origin);
+  if(access==M68K_SIM_ACCESS_MEMORY_READ && origin.summary_lookup) {
+    size_t target_section;uint32_t target_offset,runtime;
+    if(width!=4 || origin.storage_kind!=M68K_RENDER_TYPED_STORAGE_ABSOLUTE ||
+        !lookup_runtime_unique_source_point(lookup,origin.address,&target_section,&target_offset) ||
+        !lookup_source_unique_runtime_span(lookup,target_section,target_offset,4,&runtime) || runtime!=origin.address) {
+      M68kRoutineDependency d={.kind=M68K_ROUTINE_STORAGE_SUMMARY_READ,.section=(uint32_t)section,
+        .consumer=consumer,.target_section=UINT32_MAX,.target=0,.width=width,.name="unclosed summary read"};
+      if(lookup->definition_dependencies(lookup->definition_dependencies_user,&d)) return -1;
+    } else {
+      M68kRoutineDependency d={.kind=M68K_ROUTINE_STORAGE_SUMMARY_READ,.section=(uint32_t)section,
+        .consumer=consumer,.target_section=(uint32_t)target_section,.target=target_offset,.width=4};
+      if(lookup->definition_dependencies(lookup->definition_dependencies_user,&d)) return -1;
+    }
+  }
   const char *domain=footprint.kind==TYPED_WRITE_SPANS ? "physical_bus" :
     footprint.kind==TYPED_WRITE_APP ? "application_cell" :
     footprint.kind==TYPED_WRITE_HARDWARE ? "hardware" : "unknown_alias";
@@ -16600,8 +16620,15 @@ int render_lookup_conflict_typed_storage_slot(M68kRenderLookup *lookup, uint8_t 
     }
     return 0;
   }
-  (void)source_section_index;
-  (void)source_offset;
+  /* An unknown writer contributes even before any useful type is known.
+   * Otherwise discovery/worklist order can resurrect a later writer's type.
+   * Keep an explicit tombstone in the same keyed table used by known writes. */
+  M68kRenderTypedStorageSlot *created = typed_storage_reserve_identity(lookup,kind,section_index,displacement,address,NULL);
+  if(created == NULL) return -1;
+  created->source_section_index=source_section_index;
+  created->source_offset=source_offset;
+  created->conflicted=1U;
+  if(out_added != NULL) *out_added=1;
   return 0;
 }
 

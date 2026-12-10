@@ -1,0 +1,105 @@
+/* Whole selected-region source output, using the ordinary operand projector.
+ * It never serializes a native state packet or generates a second listing. */
+typedef struct RegionBundleEntry {
+  const M68kRoutineInputDefinition *entry;
+  uint32_t start;
+  M68kRoutineDependencySink sink;void *user;
+} RegionBundleEntry;
+static int region_bundle_provide(void *user,uint32_t section,uint32_t offset,M68kRoutineInputDefinition *out) {
+  RegionBundleEntry *v=user;if(section || offset!=v->start) return 0;
+  *out=*v->entry;return 1;
+}
+static int region_bundle_record(void *user,const M68kRoutineDependency *d) {
+  RegionBundleEntry *v=user;M68kRoutineDependency copy=*d;
+  /* These flags are capture diagnostics, not a change to the ordinary model. */
+  if(d->kind==M68K_ROUTINE_OBSERVED_ADDRESS_INPUT) copy.semantic_inputs_json=NULL;
+  return v->sink ? v->sink(v->user,&copy) : 0;
+}
+int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,
+    const M68kAnalysisPolicy *before_policy,const M68kAnalysisPolicy *after_policy,
+    uint32_t load,uint32_t start,uint32_t end,const M68kRoutineInputDefinition *before_entry,
+    const M68kRoutineInputDefinition *after_entry,M68kRoutineDependencySink before_sink,void *before_user,
+    M68kRoutineDependencySink after_sink,void *after_user,char **out) {
+  if(!raw || !definitions || !count || count>512 || !before_policy || !after_policy ||
+      !before_entry || !after_entry || !out || start>=end || end>size || end-start>4096 || load>UINT32_MAX-size) return -1;
+  *out=NULL;int rc=-1;M68kObject object;M68kSection section={0};M68kDecodeIR decode;M68kFactIR facts;
+  M68kRenderLookup lookup={0},old={0};M68kRenderTypedAccess *old_accesses=NULL;
+  M68kRegionStorage storage={0};M68kRoutineSolveReport report[2]={{0}};
+  JsonBuilder result={0};char *storage_json=NULL;size_t materializations=0,lookup_bytes=0,lookup_extents=0;
+  m68k_object_create(&object);object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
+  m68k_decode_ir_init(&decode);m68k_fact_ir_init(&facts);
+  /* Borrow immutable authenticated bytes synchronously; object owns metadata,
+   * not another copy of every untouched original byte. */
+  section.kind=M68K_SECTION_CODE;section.size=size;
+  if(!m68k_object_add_section(&object,&section).ok || json_builder_create(&result)) goto done;
+  object.sections[0].data=(uint8_t *)raw;object.sections[0].data_size=size;
+  M68kFact mapping={0};mapping.kind=M68K_FACT_RUNTIME_ADDRESS_RANGE;mapping.confidence=M68K_FACT_CONFIDENCE_REQUIRED;
+  mapping.size=size;mapping.has_runtime_address=1;mapping.runtime_kind=M68K_FACT_RUNTIME_RANGE_KIND_POLICY;mapping.runtime_address=load;
+  if(m68k_fact_ir_append(&facts,&mapping) || m68k_decode_ir_build_object_sections(&decode,&object,m68k_diag_sink(NULL))) goto done;
+  decode.sections[0].selected_decode=1;uint8_t token=1,*accepted[]={&token};uint32_t cursor=start;
+  for(size_t n=0;n<count;++n) {
+    const M68kAcceptedInstructionDefinition *d=&definitions[n];M68kRenderPlannedInstruction planned;
+    if(d->source_section_index || d->source_offset!=cursor || !d->source_size || d->source_size>end-cursor ||
+        !m68k_render_instruction_definition_materialize(&decode.sections[0],d,&planned) ||
+        m68k_decode_ir_ensure_candidate_at(&decode,0,cursor,d->target_cpu,NULL,m68k_diag_sink(NULL))) goto done;
+    cursor+=d->source_size;
+  }
+  if(cursor!=end || m68k_decode_ir_freeze_selection(&decode.sections[0],&token)) goto done;
+  const M68kAnalysisPolicy *policies[]={before_policy,after_policy};
+  const M68kRoutineInputDefinition *entries[]={before_entry,after_entry};
+  M68kRoutineDependencySink sinks[]={before_sink,after_sink};void *users[]={before_user,after_user};
+  for(size_t phase=0;phase<2;++phase) {
+    m68k_render_lookup_destroy(&lookup);
+    if(m68k_render_lookup_build_region(&lookup,&object,&decode,&facts,policies[phase],accepted)) goto done;
+    RegionBundleEntry provider={entries[phase],start,sinks[phase],users[phase]};
+    M68kRoutineInputs inputs={.user=&provider,.provide=region_bundle_provide,.record=region_bundle_record,.storage_output=&storage};
+    lookup.definition_dependencies=region_bundle_record;lookup.definition_dependencies_user=&provider;
+    if(m68k_analysis_render_lookup_solve_routine(&lookup,&decode,accepted,start,end,&inputs,&report[phase]) ||
+        report[phase].recorded_nodes!=count) goto done;
+    for(size_t s=0;s<lookup.section_count;++s)
+      lookup_extents+=lookup.label_extents[s]+lookup.relocation_extents[s];
+    size_t owned=arena_owned_requested_bytes(lookup.arena);if(owned>lookup_bytes) lookup_bytes=owned;
+    if(!phase) {
+      size_t bytes=lookup.typed_access_count*sizeof(*old_accesses);
+      old_accesses=malloc(bytes ? bytes : 1);if(!old_accesses) goto done;
+      if(bytes) memcpy(old_accesses,lookup.typed_accesses,bytes);
+      old.policy=before_policy;old.typed_accesses=old_accesses;old.typed_access_count=lookup.typed_access_count;
+    }
+  }
+  if(json_builder_append(&result,"{\"instructions\":[")) goto done;
+  for(size_t n=0;n<count;++n) {
+    char *row=NULL;
+    if(routine_source_projection(&decode.sections[0],&definitions[n],&old,&lookup,1,&materializations,&row)) {free(row);goto done;}
+    int failed=(n && json_builder_append(&result,",")) || json_builder_append(&result,row);free(row);if(failed) goto done;
+  }
+  if(json_builder_append(&result,"]")) goto done;
+  const M68kRenderLookup *views[]={&old,&lookup};
+  for(size_t phase=0;phase<2;++phase) {
+    M68kRenderIRPreview globals;char *json=NULL;m68k_render_ir_preview_init(&globals);
+    int failed=0;
+    for(size_t n=0;n<views[phase]->typed_access_count;++n) {
+      const M68kRenderTypedAccess *a=&views[phase]->typed_accesses[n];M68kRenderPlannedExpression e={0};
+      e.kind=M68K_RENDER_PLANNED_EXPRESSION_INSTRUCTION_OPERAND;e.outcome=M68K_RENDER_PLANNED_EXPRESSION_SYMBOLIC;
+      e.source_offset=a->offset;e.operand_index=a->operand_index;
+      size_t length=strlen(a->field_expr);
+      if(length>=sizeof(e.expression)) {failed=1;break;}
+      memcpy(e.expression,a->field_expr,length+1);
+      if(m68k_render_plan_append_expression(&globals.asm_source_plan,&e)) failed=1;
+    }
+    failed=failed || m68k_render_global_definitions_json_alloc(&globals.asm_source_plan,&json) ||
+      json_builder_append(&result,phase ? ",\"candidate_globals\":" : ",\"baseline_globals\":") ||
+      json_builder_append(&result,json ? json : "null");
+    free(json);m68k_render_ir_preview_destroy(&globals);if(failed) goto done;
+  }
+  if(m68k_region_storage_export(&storage,after_policy,&storage_json) || json_builder_append(&result,",\"storage\":") ||
+      json_builder_append(&result,storage_json) || json_builder_appendf(&result,
+      ",\"nodes\":%zu,\"visits\":%zu,\"lookup_extent_bytes\":%zu,\"decode_arena_owned_bytes\":%zu,\"object_arena_owned_bytes\":%zu,\"fact_arena_owned_bytes\":%zu,\"lookup_arena_owned_bytes\":%zu,\"graph_arena_owned_bytes\":%zu,\"old_access_request_bytes\":%zu,\"definition_materializations\":%zu,\"original_copy_bytes\":0}",
+      report[1].nodes,report[0].visits+report[1].visits,lookup_extents,arena_owned_requested_bytes(decode.arena),arena_owned_requested_bytes(object.arena),
+      arena_owned_requested_bytes(facts.arena),lookup_bytes,report[0].graph_arena_owned_bytes>report[1].graph_arena_owned_bytes ? report[0].graph_arena_owned_bytes : report[1].graph_arena_owned_bytes,
+      old.typed_access_count*sizeof(*old_accesses),materializations)) goto done;
+  *out=json_builder_build(&result);rc=*out ? 0 : -1;
+done:
+  free(old_accesses);free(storage_json);m68k_region_storage_destroy(&storage);json_builder_destroy(&result);
+  m68k_render_lookup_destroy(&lookup);m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);return rc;
+}

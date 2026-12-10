@@ -327,6 +327,7 @@ typedef struct M68kRenderTypedStorageOrigin {
   uint8_t kind;
   uint8_t storage_kind;
   uint8_t base_reg;
+  uint8_t summary_lookup; /* Query dependency, not a causal value origin. */
   size_t section_index;
   int32_t displacement;
   uint32_t address;
@@ -896,7 +897,7 @@ typedef enum M68kRoutineDependencyKind {
   M68K_ROUTINE_POINTER_FIELD, M68K_ROUTINE_EXIT_REGISTER,
   M68K_ROUTINE_CLOSED_SOURCE_SUBJECT, M68K_ROUTINE_SOURCE_MEMORY_ROOT,
   M68K_ROUTINE_OBSERVED_ADDRESS_INPUT, M68K_ROUTINE_STORAGE_ACCESS, M68K_ROUTINE_CALL_EFFECT,
-  M68K_ROUTINE_TYPE_IMPORT
+  M68K_ROUTINE_TYPE_IMPORT, M68K_ROUTINE_STORAGE_SUMMARY_READ
 } M68kRoutineDependencyKind;
 typedef struct M68kRoutineDependency {
   uint8_t kind; /* MEMORY_ACCESS is a site, not a complete cell/alias read set. */
@@ -936,6 +937,11 @@ typedef struct M68kRoutineSolveReport {
   double cpu_seconds;
   const char *reason;
 } M68kRoutineSolveReport;
+int m68k_render_lookup_build_region(M68kRenderLookup *,const M68kObject *,const M68kDecodeIR *,const M68kFactIR *,const M68kAnalysisPolicy *,uint8_t **);
+int m68k_render_region_bundle(const uint8_t *,uint32_t,const M68kAcceptedInstructionDefinition *,size_t,
+ const M68kAnalysisPolicy *,const M68kAnalysisPolicy *,uint32_t,uint32_t,uint32_t,
+ const M68kRoutineInputDefinition *,const M68kRoutineInputDefinition *,
+ M68kRoutineDependencySink,void *,M68kRoutineDependencySink,void *,char **);
 int m68k_render_routine_source_definitions(const uint8_t *,uint32_t,
   const M68kAcceptedInstructionDefinition *,size_t,const M68kAnalysisPolicy *,uint32_t,uint32_t,
   const M68kRoutineRegisterInput *,size_t,const M68kRoutineRegisterInput *,size_t,char **);
@@ -1104,7 +1110,7 @@ struct M68kRenderLookup {
   M68kRenderTypedAppSlot *typed_app_slots;
   size_t typed_app_slot_count;
   size_t typed_app_slot_capacity;
-  uint8_t record_region_storage;
+  uint8_t record_region_storage, region_only;
   M68kRenderTypedStorageSlot *typed_storage_slots;
   size_t typed_storage_slot_count;
   size_t typed_storage_slot_capacity;

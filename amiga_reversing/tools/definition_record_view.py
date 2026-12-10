@@ -59,12 +59,15 @@ def _pages(current, key, start, end):
         return [(None, current._chunk(key, group["object"]))]
     if group["kind"] != "paged-list":
         raise ValueError("unrecognized current definition representation")
-    return [
-        (page, current._chunk(key, descriptor))
-        for page, descriptor in group["chunks"].items()
-        if int(page[:8], 16) == 0
-        and start // group.get("page_size", cc.PAGE) <= int(page[9:], 16) <= (end - 1) // group.get("page_size", cc.PAGE)
-    ]
+    # The canonical page key already supplies the selected address index.
+    # Do not enumerate every unrelated source cell just to discard it.
+    result = []
+    for number in range(start // group.get("page_size", cc.PAGE), (end - 1) // group.get("page_size", cc.PAGE) + 1):
+        page = f"00000000:{number:08x}"
+        descriptor = group["chunks"].get(page)
+        if descriptor is not None:
+            result.append((page, current._chunk(key, descriptor)))
+    return result
 
 
 def _rows(current, key, start, end):

@@ -89,19 +89,29 @@ def merge_group(base,live,name,proposed):
         _conflict(name)
     fixed=lambda g:{k:v for k,v in g.items() if k not in {'chunks','count','order'}}
     if fixed(old)!=fixed(proposed) or fixed(old)!=fixed(current):_conflict(name)
-    result={**current,'chunks':dict(current['chunks'])};chunks=result['chunks']
-    for key in old['chunks'].keys()|proposed['chunks'].keys():
+    from .definition_group_index import MetadataMap
+    prior,new=old['chunks'],proposed['chunks']
+    keys=new.changed_keys(prior) if isinstance(new,MetadataMap) else prior.keys()|new.keys()
+    updates={};removed=[];delta=0
+    for key in keys:
         a,b,c=(group['chunks'].get(key) for group in (old,proposed,current))
         if a==b:continue
         if c!=a:
             if name!='source_globals/expressions':_conflict(name+':'+key)
             b=_expressions(base,live,name,a,b,c)
-        if b is None:chunks.pop(key,None)
-        else:chunks[key]=b
+        if current['kind']=='ordered-list':delta+=(b['count'] if b else 0)-(c['count'] if c else 0)
+        if b is None:removed.append(key)
+        else:updates[key]=b
+    chunks=current['chunks']
+    if isinstance(chunks,MetadataMap):chunks=chunks.changed(updates,removed)
+    else:chunks={k:v for k,v in chunks.items() if k not in removed}|updates
+    result={**current,'chunks':chunks,'count':current['count']+delta if current['kind']=='ordered-list' else current['count']+proposed['count']-old['count']}
     if result['kind']=='ordered-list':
-        result['order']=_order(old['order'],proposed['order'],current['order'],chunks)
-        result['count']=sum(row['count'] for row in chunks.values())
-    else:result['count']=current['count']+proposed['count']-old['count']
+        # Reserved source-site cells retain their order on replacement. A real
+        # insertion/removal still consumes the complete declared order.
+        result['order']=(current['order'] if old['order']==proposed['order']
+                         else _order(old['order'],proposed['order'],current['order'],chunks))
+
     return result
 
 

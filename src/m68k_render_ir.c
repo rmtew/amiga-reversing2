@@ -7225,6 +7225,8 @@ static int routine_source_projection(const M68kDecodeSectionIR *section,
   }
   return render_accepted_instruction_selection(section,definition,&planned,out);
 }
+#include "m68k_region_source_bundle.inc"
+
 static int routine_source_definitions(const uint8_t *raw,uint32_t size,
     const M68kAcceptedInstructionDefinition *definitions,size_t count,const M68kAnalysisPolicy *policy,
     const M68kAnalysisPolicy *candidate_policy,int layout_change,uint32_t start,uint32_t end,const M68kRoutineRegisterInput *baseline,size_t baseline_count,
@@ -8331,6 +8333,7 @@ static int render_lookup_build_mode(M68kRenderLookup *lookup, const M68kObject *
   lookup->object = object;
   lookup->policy = policy;
   lookup->control_facts = facts;
+  lookup->region_only=definitions_only==2;
   if (policy) {
     for (uint16_t i = 0U; i < policy->custom_struct_count; ++i)
       if (policy->custom_structs[i].has_tag_guard) ++lookup->tagged_layout_count;
@@ -8419,9 +8422,9 @@ static int render_lookup_build_mode(M68kRenderLookup *lookup, const M68kObject *
       lookup->runtime_address_ref_indices == NULL || lookup->runtime_address_ref_index_extents == NULL)
     goto oom;
   for (section_index = 0U; section_index < decode->section_count; ++section_index) {
-    uint32_t label_extent = render_section_extent(&decode->sections[section_index]);
+    uint32_t label_extent = definitions_only==2 ? 0 : render_section_extent(&decode->sections[section_index]);
     uint32_t block_start_extent = label_extent;
-    uint32_t relocation_extent = decode->sections[section_index].size;
+    uint32_t relocation_extent = definitions_only==2 ? 0 : decode->sections[section_index].size;
     uint32_t anchor_extent = relocation_extent, comment_extent = relocation_extent;
     uint32_t runtime_ref_extent = relocation_extent;
     lookup->label_extents[section_index] = label_extent;
@@ -8501,6 +8504,15 @@ static int render_lookup_build_mode(M68kRenderLookup *lookup, const M68kObject *
         lookup->string_span_indices[section_index] == NULL ||
         (runtime_ref_extent != 0U && lookup->runtime_address_ref_indices[section_index] == NULL))
       goto oom;
+  }
+  if(definitions_only==2) {
+    /* Semantic region reconciliation borrows accepted instruction symbols.
+     * No render labels, byte grids, PC xrefs or data classification are built.
+     * Missing source-data inference stays a miss; admission checks the bundle. */
+    for(size_t n=0;n<facts->fact_count;++n)
+      if(facts->facts[n].kind==M68K_FACT_RUNTIME_ADDRESS_RANGE &&
+          render_lookup_add_runtime_address_range(lookup,&facts->facts[n])) goto oom;
+    lookup->build_complete=1;return 0;
   }
   if (object != NULL) {
     size_t symbol_index;
@@ -8641,6 +8653,11 @@ int m68k_render_lookup_build(M68kRenderLookup *lookup, const M68kObject *object,
     const M68kFactIR *facts, const M68kAnalysisPolicy *policy, uint8_t **accepted_start,
     const M68kAnalysisLabelPoint *labels, size_t label_count) {
   return render_lookup_build_mode(lookup, object, decode, facts, policy, accepted_start, labels, label_count, 0);
+}
+
+int m68k_render_lookup_build_region(M68kRenderLookup *lookup,const M68kObject *object,
+    const M68kDecodeIR *decode,const M68kFactIR *facts,const M68kAnalysisPolicy *policy,uint8_t **accepted) {
+  return render_lookup_build_mode(lookup,object,decode,facts,policy,accepted,NULL,0,2);
 }
 
 int lookup_has_label(const M68kRenderLookup *lookup, size_t section_index, uint32_t offset) {
