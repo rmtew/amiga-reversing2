@@ -103,3 +103,30 @@ def test_normal_comment_authenticates_touched_objects_not_all_source(tmp_path,di
         assert row['native_tool_auth_read_bytes']>0,'save skipped mutable native authentication'
         if disk:assert row.get('image_read_bytes',0)>0
         assert not profile.get('whole_document_materialized',False)
+
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_composed_comment_inverse_preserves_existing_authored_order(tmp_path,disk):
+    rows=[{'hunk':0,'addr':12,'comment':'Existing late owner.'},
+          {'hunk':0,'addr':0,'comment':'Existing early owner.'}]
+    with fixture_case(tmp_path,disk,entry_comments=rows) as (f,route),real_server() as origin:
+        c=Session(origin,f);base=c.call('state',migrate_current_definitions=True,**route)['revision']
+        initial=c.call('export',binary_assets=True)['package']
+        body=request(c,route,6,'Added beside existing owners.')
+        entered,release=threading.Event(),threading.Event();real=cc.ScopedComponentUpdate.commit
+        def held(prepared):
+            if not entered.is_set():
+                entered.set();assert release.wait(10)
+            return real(prepared)
+        with patch.object(cc.ScopedComponentUpdate,'commit',held),concurrent.futures.ThreadPoolExecutor() as pool:
+            pending=pool.submit(c.call,'interpret',**body)
+            try:
+                assert entered.wait(5)
+                other=edit(c,route,12,'Changed existing owner.')
+            finally:release.set()
+            saved=pending.result(timeout=15)
+        reset=c.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'],**route)
+        assert reset['revision']==other['revision'],'composition reordered untouched authored comments'
+        final=c.call('rollback',expected_revision=reset['revision'],action_id=other['action']['action_id'],**route)
+        assert final['revision']==base and c.call('export',binary_assets=True)['package']==initial

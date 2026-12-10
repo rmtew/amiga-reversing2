@@ -18,8 +18,11 @@ from tests.restore_workflow.working_session import _fixture_source
 
 
 @contextlib.contextmanager
-def fixture_case(folder,disk,*,extra_owners=0,extra_code=0,extra_types=0):
+def fixture_case(folder,disk,*,extra_owners=0,extra_code=0,extra_types=0,entry_comments=None):
     text,metadata=_fixture_source(extra_code,extra_types)
+    if entry_comments is not None:
+        metadata['entry_comments']=[{'seed_origin':'manual_analysis','review_status':'seeded',
+            'citation':'Public annotation-order fixture.',**row} for row in entry_comments]
     path=folder/'source.s';path.write_text(text)
     if not disk:
         with project_fixture(source_path=path,metadata_fields=metadata) as fixture:yield fixture,{}

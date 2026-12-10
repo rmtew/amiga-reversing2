@@ -538,3 +538,24 @@ def test_wider_preparation_uses_shared_publisher_and_preserves_lexical_reconcili
     accepted=prepared.commit()
     assert accepted.revision==annotated.revision
     assert accepted.commit_profile['reconciled_components']==1
+
+
+def test_flat_migration_keeps_reader_but_no_second_current_writer(current, tmp_path):
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+    original,document,_=current
+    assert not hasattr(RevisionStore,'write'),'obsolete flat exact-parent writer remains in the shipped store'
+    legacy=RevisionStore(tmp_path/'legacy')
+    legacy.root.mkdir()
+    # A historical saved input fixture, not an alternate publication protocol.
+    legacy.path(document['revision']).write_bytes(dc.canonical(document))
+    (legacy.root/'HEAD').write_text(document['revision']+'\n')
+    historical=legacy.open_view(original,revision=document['revision'])
+    try:assert historical.query(0,expected_revision=document['revision'])['revision']==document['revision']
+    finally:historical.close()
+    migrated=legacy.import_current(document,original,expected_parent=document['revision'])
+    assert migrated.document()==document
+    legacy.path(document['revision']).unlink()
+    changed=migrated.replace_comment(offset=0,text='Migrated current writer.',expected_revision=migrated.revision)
+    fresh=RevisionStore(legacy.root).open_current(original,revision=changed.revision)
+    assert fresh.value('policy/entry_comments')[0]['comment']=='Migrated current writer.'
+    assert fresh.replace_comment(offset=0,text='old text',expected_revision=fresh.revision).revision==migrated.revision

@@ -32,5 +32,18 @@
     "repairs": "Raw export explicitly requests binary_assets; normal last-comment removal is rollback, not unsupported text=None. Both now reach shared-writer assertion.",
     "scope_control": "Unused source-presentation corruption is preserved by a scoped write and refused by full snapshot/export, while consumed corruption still refuses. Old whole-owner comment writer fails this explicit scoped contract.",
     "log": "SHA256 retained in final receipt."
+  },
+  "authored_order_control": {
+    "failed": 2,
+    "seconds": 4.7,
+    "scope": "In-progress shared implementation before the common comment merge fix; not a clean historical source pin. Three-way merge sorts addresses and changes authored order, breaking exact inverse.",
+    "log_sha256": "0549802cdd4650643656252c14e8ff938da6950b034bbd83de088b87e43f3114"
+  },
+  "flat_writer_retirement_control": {
+    "failed": 1,
+    "seconds": 0.69,
+    "test": "test_flat_migration_keeps_reader_but_no_second_current_writer",
+    "reason": "RevisionStore.write still ships a second exact-parent durable writer; caller audit finds test-only uses. Migration reader and import_current must remain usable.",
+    "log_sha256": "adcf6a4268b8d0e24496094c3082c75352e681d9c134449bf7e299230ff0a43e"
   }
 }
