@@ -1198,3 +1198,36 @@ helper re-export repair cost an 11.03 s failed run, with 20 unaffected controls
 passing. One coherent full qualification remains pending. The copied-range,
 coverage, authentication and remaining foreground gates are unchanged; no pilot,
 default/main/target change or cutover follows a focused pass.
+
+#### Pinned compressed-path qualification
+
+Frozen candidate `0821ab4be17f4f541518f9bced6eb5a1ba1221a3` completed **one** full
+normal-entry qualification in **775.17 s**, including **159/159 compatibility**
+tests (45.36 s). Inputs, implementation tree and native identity stayed stable;
+**45/46** correctness/work scenarios pass. Independent frozen native/vasm/media
+checks, linked/overlay ownership, opaque tail, stale proof refusal, conflict,
+selective undo and fresh reopen controls pass. Only `disk_work_scale` remains red
+for `whole_image_hash_under_writer_lock`; full authentication was kept.
+
+Disk scoped diff authenticates **34,112 bytes** (27,938 index + 6,174 definitions),
+identical for 0/8 unrelated owners, down from the previous 77,036 bytes. No full
+snapshot calls, whole-job discard or retry in independent live cases; genuine
+overlap still conflicts. These are measured total bytes, not only leaf bytes.
+
+Four full-harness metrics miss 250 ms: rename durable save (max 276 ms), disk
+browse (265 ms), scaled disk foreground (334 ms; work gate also red), local-scope
+planning (310 ms). The separate 286 ms focused long-save miss remains alongside
+them. Do not certify the goal from earlier fast samples. `allocation_plan`,
+`behaviour`, `history`, `probe`, `regenerate` remain unproved (113 replacement
+entries proved; 30 explicitly out of scope); none is excluded to get green.
+Native source/binary are unchanged, so the existing 906-pass / one copied-range
+failure remains the native gate without another compile or unit rerun.
+
+This qualifies the compressed storage change within the review workflow, not a
+production cutover. The full authentication/authority boundary and foreground
+cost outside the lock remain substantive next work; do not return to fan-out
+micro-tuning or revive watch-only proof. The read-only old-page codec is needed
+for actual saved-project migration and pinned old revisions; remove it only at
+the reviewed retirement gate. No private-media pilot, target export, main or
+default change was made. All measured samples and iteration/setup costs are in
+[the normal-route receipt](validation/restore-compressed-path-normal-route.json).
