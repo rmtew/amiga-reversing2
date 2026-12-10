@@ -18,6 +18,7 @@ class ResourceControl:
         self.artifact = None
         self.publication = None
         self.native_cold = None
+        self.native_build = None
         self.pressure = None
         self.pressure_trim = None
 
@@ -120,6 +121,20 @@ class ResourceControl:
         if method == 'native_cold_finish':
             result=self.native_cold.finish();self.native_cold=None
             return result
+        if method == 'native_build_arm':
+            from amiga_reversing.disasm.disk_set import DiskSet
+            from tests.restore_workflow.native_images import snapshot
+            if self.native_build is not None:raise ValueError('native build observer already armed')
+            real=DiskSet._assemble_members;rows=[]
+            def observed(*args,**kwargs):
+                before=snapshot();result=real(*args,**kwargs);rows.append({'before':before,'after':snapshot()})
+                return result
+            self.native_build=(real,rows);DiskSet._assemble_members=observed
+            return {'armed':True}
+        if method == 'native_build_finish':
+            from amiga_reversing.disasm.disk_set import DiskSet
+            real,rows=self.native_build;DiskSet._assemble_members=real;self.native_build=None
+            return {'frames':rows}
         if method == 'native_images':
             from tests.restore_workflow.native_images import snapshot
             return snapshot()
@@ -209,6 +224,9 @@ class ResourceControl:
         return hashlib.sha256(text.encode()).hexdigest()
 
     def close(self):
+        if self.native_build is not None:
+            from amiga_reversing.disasm.disk_set import DiskSet
+            DiskSet._assemble_members=self.native_build[0];self.native_build=None
         if self.native_cold is not None:
             self.native_cold.finish();self.native_cold=None
         self.stop_pressure()

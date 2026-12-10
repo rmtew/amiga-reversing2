@@ -2173,7 +2173,8 @@ def _load_dll(project_root: Path, name: str) -> CDLL:
     dll._amiga_immutable_image=image_fd is not None
     dll._amiga_image_fd=image_fd
     dll._amiga_loaded_identity=(resolved,identity,str(dll_root),name)
-    _require_loaded_native_identity(dll)
+    # Canonicalize ownership before any request frame can borrow the image.
+    # A losing cold candidate is disposable and must never enter a tool lease.
     with _NATIVE_IMAGE_LOCK:
         existing=_OWNED_NATIVE_IMAGES.setdefault((resolved,identity),dll)
     if existing is not dll:
@@ -2183,6 +2184,7 @@ def _load_dll(project_root: Path, name: str) -> CDLL:
         if image_fd is not None:
             atexit.unregister(dll._amiga_close_image)
             dll._amiga_close_image()
+    _require_loaded_native_identity(existing)
     return existing
 
 

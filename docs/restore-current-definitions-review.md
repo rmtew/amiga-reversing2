@@ -1469,3 +1469,76 @@ The authority byte/identity controls above are qualified within their tested
 scope. Simultaneous cold first-use, distinct multi-image tool sets and the wider
 full-stack audit remain unqualified. Current mutable fallback and conservative
 refusals remain available; do not infer production readiness from this slice.
+
+#### Cold native ownership and authority acceptance plan
+
+The conditional first-load finding is now reproduced through **two real normal
+HTTP requests** in a fresh server. Both actual CDLL constructors are gated before
+return; distinct threads/fds/handles own two 15,061,840-byte candidate images.
+Test-only checkpoint `79973918` is red: one request refuses with `sealed native
+binding unavailable` (**2.92 s**). The loader had admitted a losing candidate into
+its operation frame before canonical selection, then closed that frame's image.
+
+**Fixed:** select the canonical image and dispose the duplicate **before**
+`_require_loaded_native_identity` lends the actual returned DLL to the frame.
+No extra loader, cache, retry, authentication shortcut or wide lock. The basic
+witness passes in **2.94 s**. The extended witness passes in **3.71 s** and measures
+actual kernel fds, loader close calls and native handles, not media-pool charge:
+30,123,680 transient candidate bytes → **15,061,840 unique owned bytes**, one
+canonical fd/handle and exactly one closed duplicate. Registry ownership agrees
+with an independent `/proc/self/fd` scan.
+
+An old frozen source/tool lease remains held while a real comment save creates a
+new revision and its independent native/vasm/media build uses a detached frame.
+Both frames borrow the same canonical execution image. Exact old output survives
+new output, idle-program eviction and rebuild; releasing the old lease retires
+its native source-program handle. The execution image remains once under its
+existing **process owner**, deliberately available for later requests. Reopening
+the old frozen export is exact. This proves old/new **revision** leases sharing
+one matching tool image; it is not distinct-engine hot-swap support.
+
+| Finding | Disposition / proof |
+|---|---|
+| Cold candidate entered a frame before canonical image selection | **Fixed**, normal concurrent red/green witness; duplicate close, held old/new frames, detached rebuild and exact bytes verified. |
+| Execution-image bytes were previously visible only as a registry count | **Measured separately** by unique fd device/inode/size and unique handles, with independent kernel-fd observation. Media and source-program capacity retain their own accounting. |
+
+**Migration / normal-route acceptance (no cutover):**
+
+1. Preserve the verified project revision, originals and matching native image.
+   Old v1–v4 projects first use the existing explicit, expected-parent current
+   definition migration. v5 mutable and v6 media-only projects may explicitly
+   select `sealed_media_tool_v1` through normal `state` at an expected revision.
+   That global authority transition authenticates originals/tool and checks all
+   canonical owner backend identities once; ordinary reads/saves do not repeat
+   this project-wide admission. No journal replay or analysis is justified merely
+   by an authority change.
+2. Native SHA changes are **not** an authority-only migration. Existing facts must
+   remain bound to their original engine until explicit reference reanalysis and
+   exact-source/media qualification establish the new checkpoint. Never rewrite
+   a stored backend SHA or carry old receipts forward as a substitute. Keep the
+   old image available to reopen the preserved checkpoint.
+3. Qualify the existing normal-route families, owner/view isolation, scoped edits,
+   stale/competing publication, frozen review and export on the declared authority.
+   Use the same fixed-touch scale witness for the explicit arm; measure cold
+   admission, normal foreground/durable work and frozen verification separately.
+   The current frozen contract's **mutable** work gate remains unchanged/red.
+   Its safety controls remain mandatory. The explicit positive arm does not
+   relabel that result or silently select a new default.
+4. Without sealing, explicit opt-in refuses. Matching originals/tool allow the
+   tested full-authentication downgrade; unavailable or wrong inputs never
+   silently switch authority or trigger analysis. Live root switches refuse;
+   another path with identical tool bytes may be admitted on restart. Mixed
+   authority diffs and stale verification receipts refuse rather than certifying
+   a new subject from an old proof.
+5. A reviewed future replacement-contract checkpoint must pin both the normal
+   declared-authority qualification and portable mutable fallback safety, retain
+   historical red baselines, then close native correctness, retained-operation,
+   latency and full-stack audit gates before any pilot/default retirement. This
+   plan does not change the existing gate or authorize a production migration.
+
+First rename (364 ms), plan (303 ms), earlier scoped diff (346 ms) and all prior
+outliers remain open. Focused profiles already separate authentication from
+semantic work; do not retune these samples while substantive correctness and
+retained capabilities remain. Next work is the copied-range native correctness
+case and the retained operation surface. Reserve the next full qualification for
+one candidate combining those substantive closures.
