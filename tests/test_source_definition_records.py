@@ -8,6 +8,15 @@ from amiga_reversing.tools import definition_checkpoint as dc
 from amiga_reversing.tools import source_definition_records as sr
 
 
+def _legacy_snapshot(store, document):
+    """Historical file input fixture; deliberately not a writer protocol."""
+    store.root.mkdir(parents=True,exist_ok=True)
+    revision=document['revision']
+    store.path(revision).write_bytes(dc.canonical(document))
+    (store.root/'HEAD').write_text(revision+'\n')
+    return revision
+
+
 @pytest.fixture
 def source_fixture(tmp_path):
     original = tmp_path / "original.bin"
@@ -138,10 +147,10 @@ def test_immutable_reader_and_stale_writer_do_not_claim_latest(
 
     original, document, _ = source_fixture
     store = RevisionStore(tmp_path / "revisions")
-    first = store.write(document, original, expected_parent=None)
+    first = _legacy_snapshot(store,document)
     view = store.open_view(original, revision=first)
     changed = dc.seal({**document, "source_revision": "second"})
-    second = store.write(changed, original, expected_parent=first)
+    second = _legacy_snapshot(store,changed)
     assert store.resolve_head() == second
     result = view.query(0, expected_revision=first)
     assert result["revision"] == first
@@ -149,8 +158,16 @@ def test_immutable_reader_and_stale_writer_do_not_claim_latest(
     assert result["decoder_sha256"] == document["backend_sha256"]
     with pytest.raises(ValueError, match="exact revision"):
         view.query(0, expected_revision=second)
-    with pytest.raises(ValueError, match="stale definition writer base"):
-        store.write(document, original, expected_parent=first)
+    # Stale writes are exercised on the current shared publisher, while the
+    # flat file above is only a legacy immutable-reader fixture.
+    policy={**document['policy'],'entry_comments':[]}
+    admitted=dc.seal({**document,'policy':policy,
+        'admission_policy_sha256':dc.sha(dc.canonical(policy))})
+    current=RevisionStore(tmp_path/'current').import_current(admitted,original,expected_parent=None)
+    updated=current.add_comment(offset=0,text='Current shared writer.',expected_revision=current.revision)
+    assert updated.revision!=current.revision
+    with pytest.raises(ValueError,match='stale'):
+        current.add_comment(offset=0,text='Stale writer.',expected_revision=current.revision)
 
 
 def test_immutable_snapshot_does_not_weaken_mutable_paths_or_exports(
@@ -160,7 +177,7 @@ def test_immutable_snapshot_does_not_weaken_mutable_paths_or_exports(
 
     original, document, _ = source_fixture
     store = RevisionStore(tmp_path / "revisions")
-    revision = store.write(document, original, expected_parent=None)
+    revision = _legacy_snapshot(store,document)
     immutable = store.open_view(original, revision=revision)
     mutable = dc.DefinitionView.open(store.path(revision), original)
     original.write_bytes(bytes.fromhex("203c000000024e75"))
@@ -180,7 +197,7 @@ def test_immutable_rendered_lookup_pins_decoder_without_whole_file_recheck(
 
     original, document, _ = source_fixture
     store = RevisionStore(tmp_path / "revisions")
-    revision = store.write(document, original, expected_parent=None)
+    revision = _legacy_snapshot(store,document)
     view = store.open_view(original, revision=revision)
 
     def forbidden(*args, **kwargs):
@@ -195,7 +212,7 @@ def test_immutable_rendered_lookup_pins_decoder_without_whole_file_recheck(
 
 
 def test_bounded_storage_type_edit_and_removal_match_clean_analysis(tmp_path):
-    from amiga_reversing.tools.definition_storage_edit import retype_zero_storage
+    from tests.restore_workflow.legacy_definition_oracle import retype_zero_storage
 
     original = tmp_path / "scalar.bin"
     original.write_bytes(bytes.fromhex("2039000000084e7500000000"))
@@ -266,7 +283,7 @@ def test_bounded_storage_type_edit_and_removal_match_clean_analysis(tmp_path):
 
 
 def test_storage_edit_refuses_pointer_record_and_interior_dependency(source_fixture):
-    from amiga_reversing.tools.definition_storage_edit import (
+    from tests.restore_workflow.legacy_definition_oracle import (
         WiderAnalysisRequired,
         retype_zero_storage,
     )
@@ -297,7 +314,7 @@ def test_storage_edit_refuses_pointer_record_and_interior_dependency(source_fixt
 def test_fixed_comment_edit_matches_clean_reference_and_rejects_moved_or_long_text(
     tmp_path,
 ):
-    from amiga_reversing.tools.definition_storage_edit import (
+    from tests.restore_workflow.legacy_definition_oracle import (
         WiderAnalysisRequired,
         replace_existing_entry_comment,
     )
@@ -376,7 +393,7 @@ def test_immutable_decoder_is_sealed_not_a_mutable_path_snapshot(
 
     original, document, _ = source_fixture
     store = revisions.RevisionStore(tmp_path / "revisions")
-    revision = store.write(document, original, expected_parent=None)
+    revision = _legacy_snapshot(store,document)
     view = store.open_view(original, revision=revision)
     try:
         seals = fcntl.fcntl(view._decoder_fd, revisions.F_GET_SEALS)
@@ -398,7 +415,7 @@ def test_closing_one_view_keeps_shared_sealed_tooling_live(source_fixture, tmp_p
 
     original, document, _ = source_fixture
     store = RevisionStore(tmp_path / "revisions")
-    revision = store.write(document, original, expected_parent=None)
+    revision = _legacy_snapshot(store,document)
     first = store.open_view(original, revision=revision)
     second = store.open_view(original, revision=revision)
     assert first._decoder_fd == second._decoder_fd

@@ -1,4 +1,4 @@
-"""Review-only bounded primitive storage edit, not general type inference.
+"""Test-only legacy flat-definition transform oracle; no durable write path.
 
 The fixed non-code scalar owner and address bindings stay intact. This operation
 changes its storage-unit definition, with an explicit full-analysis fallback for

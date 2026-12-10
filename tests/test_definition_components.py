@@ -7,7 +7,7 @@ import pytest
 from amiga_reversing.tools import definition_checkpoint as dc
 from amiga_reversing.tools import definition_components as cp
 from amiga_reversing.tools.definition_revisions import RevisionStore
-from amiga_reversing.tools.definition_storage_edit import replace_existing_entry_comment
+from tests.restore_workflow.legacy_definition_oracle import replace_existing_entry_comment
 
 
 @pytest.fixture
