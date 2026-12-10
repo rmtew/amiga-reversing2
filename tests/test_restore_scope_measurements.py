@@ -18,10 +18,11 @@ def test_actual_recovery_and_object_hash_bytes_have_lock_phase_controls(tmp_path
         images=sum(Path(p).stat().st_size for p in paths.values())
         owner.recover(paths)
         from amiga_reversing.tools import definition_checkpoint as dc
-        from amiga_reversing.tools.definition_projects import SCHEMA, ProjectDefinitions
+        from amiga_reversing.tools.definition_projects import ProjectDefinitions
         plan=owner.input_definitions()
-        manifest=dc.seal({'schema':SCHEMA,'inputs':plan,'owners':dict.fromkeys(('main','overlay','palette'),'1'*64)})
-        store=RevisionStore(tmp_path/'project-head');store.root.mkdir();cc._publish(store,manifest)
+        store=RevisionStore(tmp_path/'project-head');store.root.mkdir()
+        manifest=ProjectDefinitions.indexed(store,plan,dict.fromkeys(('main','overlay','palette'),'1'*64))
+        cc._publish(store,manifest)
         current=ProjectDefinitions(store.root,target,project,manifest)
         assert results['positive:read'].get('project_owner_revision_checks',0)==0
         # Owner-reference traversal now belongs to explicit full freshness,
@@ -38,7 +39,12 @@ def test_actual_recovery_and_object_hash_bytes_have_lock_phase_controls(tmp_path
     assert row['recoveries']==1 and row['codec_extractions']==2
     assert row['image_read_bytes']==images and row['image_hash_bytes']==images*3
     assert row['extraction_bytes']==12
-    assert row['object_hash_bytes']==row['object_hash_bytes_under_lock']==descriptor['size']
+    # Indexed input admission legitimately authenticates other objects before
+    # this lock. The selected read remains exactly one authenticated body.
+    assert row['object_hashes'][descriptor['sha256']]==descriptor['size']
+    assert row['object_hash_bytes_under_lock']==row['object_hashes_under_lock'][descriptor['sha256']]==descriptor['size']
+    assert row['object_hash_bytes']==sum(row['object_hashes'].values())
+    assert row['object_hash_bytes']>row['object_hash_bytes_under_lock']
     assert row['exclusive_lock_held_seconds']>=0
     assert row['image_hash_bytes']!=row['extraction_bytes']
     assert hashlib.sha256(b'test').hexdigest()==digest(b'test')

@@ -6,11 +6,59 @@ process ownership; portable projects store only the exact image identity.
 
 import hashlib
 import os
+import contextlib
+from pathlib import Path
 
 from .behaviour_validation import LoadedSource
+from .sealed_media import SealedImage
 
 LOADED_SOURCE = LoadedSource(__file__)
 MAX_IMAGE_BYTES = 128 * 1024 * 1024
+
+
+class _ExecutableImage(SealedImage):
+    purpose = 'assembly_tool'  # Ownership accounting, never an authority grant.
+
+
+@contextlib.contextmanager
+def captured_executable(path, *, require_immutable=True):
+    """Execute the authenticated captured image, not a mutable path alias.
+
+    The shared sealed-byte owner supplies lifetime/immutability only. The
+    executable identity and the assembly inputs are recorded by the caller;
+    this does not grant media authority or change the project's source mode.
+    """
+    implementation=LOADED_SOURCE.require_current()
+    raw = Path(path).read_bytes()
+    if not 0 < len(raw) <= MAX_IMAGE_BYTES:
+        raise ValueError('assembly executable exceeds capture bounds')
+    identity = {'sha256':hashlib.sha256(raw).hexdigest(), 'size':len(raw),
+                'authority':'captured_executable_v1','capture_implementation_sha256':implementation}
+    try:
+        image = _ExecutableImage(raw, size=len(raw), sha256=identity['sha256'])
+    except ValueError as error:
+        if require_immutable or not str(error).startswith('kernel-sealed media unavailable'):
+            raise
+        # Preserve the established mutable-tool full-builder fallback. Its
+        # pre/post checks are not proof of immutable execution, so this result
+        # cannot be admitted as reusable component evidence.
+        identity['authority']='mutable_path_checked_v1'
+        def check_path():
+            LOADED_SOURCE.require_current()
+            if Path(path).read_bytes()!=raw:
+                raise ValueError('mutable assembly executable changed during verification')
+        check_path()
+        try:yield str(Path(path).resolve()), (), identity, check_path
+        finally:check_path()
+        return
+    def check():
+        LOADED_SOURCE.require_current()
+        image.check()
+    try:
+        yield '/proc/self/fd/'+str(image.fd), (image.fd,), identity, check
+        check()
+    finally:
+        image.close()
 
 
 def validate_descriptor(value):

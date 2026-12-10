@@ -372,6 +372,7 @@ def qualification_inputs():
     paths.add('tests/test_recorded_definition_inputs.py')
     paths.add('tests/test_current_definition_data_scope.py')
     paths.update({'tests/test_current_media_component_proof.py','docs/contracts/restore-machine-inputs-reviewed.json'})
+    paths.add('tests/test_current_component_composition.py')
     paths.add('tests/test_definition_control_reachability.py')
     paths.add('tests/test_restore_workflow_contract.py')
     paths.add('tests/test_restore_live_session_contract.py')

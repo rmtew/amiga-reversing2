@@ -25,7 +25,7 @@ from tests.test_import_adf import _ffs_adf_with_single_file
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, target_name="amiga_disk_fixture", context_overrides=None, extra_owners=0, return_offset=2, main_metadata=None, image_size=None, overlay_data=None, overlay_text=None, extra_owner_prefix="extra_", code_metadata=None):
+def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, target_name="amiga_disk_fixture", context_overrides=None, extra_owners=0, return_offset=2, main_metadata=None, image_size=None, overlay_data=None, overlay_text=None, extra_owner_prefix="extra_", code_metadata=None, extra_links=0):
     project = Path(project_root) if project_root is not None else tmp_path / "project"
     target = project / "targets" / target_name
     target.mkdir(parents=True)
@@ -55,11 +55,13 @@ def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, targ
         name=f'{extra_owner_prefix}{n}'
         payloads[name]=payloads['overlay']
         texts[name]=texts['overlay']
+    data_views={f'palette_view_{n}' for n in range(extra_links)}
+    for name in sorted(data_views):payloads[name]=payloads['palette'][:2]
     (target / "analysis").mkdir()
     members = []
     for name, data in payloads.items():
         analysis = None
-        if name not in {"return_view", "palette"}:
+        if name not in {"return_view", "palette", *data_views}:
             metadata = json.dumps(
                 (main_metadata if name=='main' and main_metadata is not None else code_metadata if code_metadata is not None else target_metadata_json_payload(
                     TargetMetadata(target_type="raw_binary", entry_register_seeds=())
@@ -74,22 +76,22 @@ def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, targ
                 "state_files": [],
             }
         start = (
-            0x1000+return_offset if name == "return_view" else 0x2000 if name == "palette" else 0x1000
+            0x1000+return_offset if name == "return_view" else 0x2000 if name == "palette" or name in data_views else 0x1000
         )
         members.append(
             {
                 "id": name,
-                "kind": "data" if name == "palette" else "code",
+                "kind": "data" if name == "palette" or name in data_views else "code",
                 "size": len(data),
                 "sha256": digest(data),
                 "context": {
                     "address_model": "runtime_absolute",
                     "load_address": start,
-                    "entrypoint": None if name == "palette" else start,
-                    "code_start_offset": None if name == "palette" else 0,
+                    "entrypoint": None if name == "palette" or name in data_views else start,
+                    "code_start_offset": None if name == "palette" or name in data_views else 0,
                     "phase": "decoded_resource",
                 },
-                "source": None if name == "return_view" else name + ".s",
+                "source": None if name == "return_view" or name in data_views else name + ".s",
                 "analysis": analysis,
             }
         )
@@ -101,7 +103,8 @@ def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, targ
     ndos[256:256+len(payloads["overlay"])] = payloads["overlay"]
     ndos[512:516] = payloads["palette"]
     for n in range(extra_owners):
-        ndos[1024+4*n:1028+4*n]=payloads[f'{extra_owner_prefix}{n}']
+        start=1024+len(payloads['overlay'])*n
+        ndos[start:start+len(payloads['overlay'])]=payloads[f'{extra_owner_prefix}{n}']
     ndos[-7:] = b"UNKNOWN"
     if image_size is not None:
         assert image_size>=len(ndos)
@@ -111,7 +114,7 @@ def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, targ
     media, paths = [], {}
     for name, bindings in [
         ("dos", [("main", 910 * 512)]),
-        ("custom", [("overlay", 256), ("palette", 512)]+[(f"{extra_owner_prefix}{n}",1024+4*n) for n in range(extra_owners)]),
+        ("custom", [("overlay", 256), ("palette", 512)]+[(f"{extra_owner_prefix}{n}",1024+len(payloads['overlay'])*n) for n in range(extra_owners)]),
     ]:
         image = images[name]
         path = tmp_path / (name + ".adf")
@@ -163,7 +166,8 @@ def fixture(tmp_path, *, main_data=None, main_text=None, project_root=None, targ
                 "size": 2,
                 "evidence": "Exact file tail and independently verified source assembly",
             }
-        ],
+        ]+[{'kind':'embedded','member':name,'owner':'palette','offset':0,'size':2,
+            'evidence':'Explicit first two bytes of the independent palette owner'} for name in sorted(data_views)],
     }
     packages = {
         name: build_source_package(

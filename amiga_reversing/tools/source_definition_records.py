@@ -1,5 +1,8 @@
 """Review-only named accepted-source DTOs; no analysis, source text or payload cache."""
 import contextlib
+from amiga_reversing.disasm.behaviour_validation import LoadedSource
+
+LOADED_SOURCE = LoadedSource(__file__)
 
 
 import ctypes as C

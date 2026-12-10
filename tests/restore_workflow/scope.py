@@ -134,6 +134,9 @@ def measured(*, read_sets=False):
             with guard:
                 hashes=result.setdefault(phase,{}).setdefault('object_hashes',{})
                 identity=Path(path).stem;hashes[identity]=hashes.get(identity,0)+len(raw)
+                if getattr(_LOCAL,'exclusive',False):
+                    locked=result[phase].setdefault('object_hashes_under_lock',{})
+                    locked[identity]=locked.get(identity,0)+len(raw)
                 if read_sets:
                     frame=resources.current()
                     stage='recheck' if frame is not None and frame.checking else 'initial'
@@ -283,14 +286,29 @@ def measured(*, read_sets=False):
         finally:_LOCAL.images=before
     def measured_bytes(path):
         value=read_bytes(path)
+        if getattr(_LOCAL,'assembly_tool_source',None)==str(path.resolve()):
+            add('assembly_tool_source_read_bytes',len(value))
         if getattr(_LOCAL,'native_auth',False):add('native_tool_auth_read_bytes',len(value))
         elif getattr(_LOCAL,'native_load',False):add('native_image_admission_read_bytes',len(value))
         if str(path.resolve()) in (getattr(_LOCAL,'images',None) or {}):add('image_read_bytes',len(value))
         return value
     def measured_digest(data):
+        if getattr(_LOCAL,'input_definition_validation',False):add('input_definition_validation_hash_bytes',len(data))
         sizes=(getattr(_LOCAL,'images',None) or {}).values()
         if sizes:add('image_hash_bytes' if len(data) in sizes else 'extracted_member_hash_bytes',len(data))
         return digest(data)
+    validate_inputs=disk_set.DiskSet._validate_input_definitions.__func__
+    def measured_input_definitions(cls,record):
+        old=getattr(_LOCAL,'input_definition_validation',False)
+        _LOCAL.input_definition_validation=True
+        add('input_definition_validation_calls',1)
+        try:
+            result=validate_inputs(cls,record)
+            add('input_definition_member_records_validated',len(record['manifest']['members']))
+            add('input_definition_relationship_records_validated',len(record['manifest']['relationships']))
+            return result
+        finally:_LOCAL.input_definition_validation=old
+    result['__coverage__']['input_definition_validation']=True
     def measured_extract(cls,image,recipe,*,project_root):
         add('codec_extractions',1)
         value=extract(image,recipe,project_root=project_root)
@@ -317,7 +335,7 @@ def measured(*, read_sets=False):
     from amiga_reversing.disasm.sealed_media import SealedImage
     seal_check=SealedImage.check;seal_read=SealedImage.read_bytes
     def measured_seal_check(image):
-        add('sealed_media_guard_checks',1)
+        add('assembly_tool_guard_checks' if getattr(image,'purpose',None)=='assembly_tool' else 'sealed_media_guard_checks',1)
         return seal_check(image)
     def measured_seal_read(image):
         value=seal_read(image)
@@ -334,15 +352,31 @@ def measured(*, read_sets=False):
     def measured_pread(*args,**kwargs):
         value=pread(*args,**kwargs)
         if getattr(_LOCAL,'native_seal_auth',False):add('sealed_native_auth_read_bytes',len(value))
+        elif getattr(_LOCAL,'assembly_tool_source',None):add('assembly_tool_image_auth_read_bytes',len(value))
         return value
     def measured_native_seal_check(*args,**kwargs):
         add('sealed_native_guard_checks',1)
         return native_check(*args,**kwargs)
     result['__coverage__']['sealed_native_guard_checks']=True
     result['__coverage__']['sealed_native_auth_read_bytes']=True
+    from amiga_reversing.disasm import sealed_native
+    capture_executable=sealed_native.captured_executable
+    @contextlib.contextmanager
+    def measured_capture(path,**kwargs):
+        old=getattr(_LOCAL,'assembly_tool_source',None)
+        _LOCAL.assembly_tool_source=str(Path(path).resolve())
+        try:
+            with capture_executable(path,**kwargs) as value:
+                _LOCAL.assembly_tool_source=old
+                try:yield value
+                finally:_LOCAL.assembly_tool_source=str(Path(path).resolve())
+        finally:_LOCAL.assembly_tool_source=old
+    result['__coverage__']['assembly_tool_authentication']=True
 
     # digest aliases are direct calls in DiskSet and the registered codec.
     with contextlib.ExitStack() as patches:
+        patches.enter_context(patch.object(sealed_native,'captured_executable',measured_capture))
+        patches.enter_context(patch.object(disk_set.DiskSet,'_validate_input_definitions',classmethod(measured_input_definitions)))
         for observer in (patch.object(indexes,'_node',measured_index_node),patch.object(indexes.OwnerIndex,'__iter__',measured_index_iter),patch.object(cc,'_put',measured_component_put),patch.object(resources.ResourcePool,'_trim_locked',measured_trim),patch.object(SealedNative,'__init__',measured_sealed_init),patch.object(SealedNative,'check',measured_native_seal_check),patch.object(os,'pread',measured_pread),patch.object(SealedImage,'check',measured_seal_check),patch.object(SealedImage,'read_bytes',measured_seal_read),patch.object(indexes,'durable_objects',measured_index_durability),patch.object(indexes,'_put',measured_index_put),patch.object(os,'replace',measured_replace),patch.object(os,'fsync',measured_fsync),patch.object(disk_set.DiskSet,'_authenticated_media',measured_media_reader),patch.object(resources.ToolBinding,'check',measured_binding),patch.object(c_backend,'_load_dll',measured_load),patch.object(source_records,'_create_source_artifact',measured_dto),patch.object(resources,'content_hash',measured_content),patch.object(resources,'parse_object',measured_parse),patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_validate_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
             dc,'sha',measured_sha),patch.object(ProjectDefinitions,'open_owner',measured_owner),patch.object(
             disk_set.DiskSet,'recover',measured_recover),patch.object(Path,'read_bytes',measured_bytes),patch.object(

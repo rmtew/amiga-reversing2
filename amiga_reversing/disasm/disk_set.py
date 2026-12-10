@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import base64
 import copy
+import contextlib
 import json
 import os
 import re
@@ -28,6 +29,55 @@ from amiga_reversing.disasm.source_package import (
 from amiga_reversing.disasm.source_package_publish import load_published_source_package
 
 MAX_BYTES = 32 * 1024 * 1024
+
+ASSEMBLY_ARGUMENTS = ('-m68000','-Fbin','-quiet','-no-opt','-nosym')
+
+
+class _AssemblyInputs:
+    """One operation's validated input/alias index and executed assembler lease.
+
+    Disposable metadata, not another persisted definition or proof store. Full
+    manifest construction is counted separately from selected assembly work.
+    """
+    def __init__(self, plan, executable):
+        from amiga_reversing.tools.definition_resources import freeze
+        from .c_backend import native_backend_identity
+        self.plan=plan
+        self.input_revision=plan.revision
+        self.platform=plan.manifest['platform']
+        self.members=freeze(dict(plan.members))
+        links={r['member']:r for r in plan.manifest['relationships'] if r['kind']=='embedded'}
+        self.aliases={}
+        pending=[]
+        self.linked={}
+        self.work={'input_index_member_visits':len(self.members),
+            'input_index_relationship_visits':len(plan.manifest['relationships']),
+            'input_index_member_records_copied':len(self.members),
+            'input_index_alias_visits':0,'input_index_link_steps':0,'assembly_member_visits':0,
+            'assembly_relationship_visits':0,'assembly_alias_visits':0,'assembled_bytes':0,
+            'native_assembly_calls':0,'vasm_assembly_calls':0,'staged_bytes_rechecked':0}
+        for name,m in self.members.items():
+            if m['source'] is not None:self.aliases[name]=[]
+            else:pending.append((name,m['size']))
+        for name,size in pending:
+            self.work['input_index_alias_visits']+=1
+            owner=name;bias=0;seen=set()
+            while owner in links:
+                if owner in seen:raise ValueError('cyclic assembly ownership')
+                seen.add(owner);row=links[owner];owner=row['owner'];bias+=row['offset']
+                self.work['input_index_link_steps']+=1
+            if owner not in self.aliases:raise ValueError('assembly alias has no canonical owner')
+            self.aliases[owner].append((name,bias,size))
+            self.linked[name]={'owner':owner,'offset':bias,'size':size}
+        self.executable,self.pass_fds,vasm,self.check_tools=executable
+        self.tools={'native_backend_sha256':native_backend_identity(plan.project_root)['sha256'],
+            'vasm':vasm,'vasm_arguments':list(ASSEMBLY_ARGUMENTS),'native_target_cpu':'68000'}
+
+    def check_plan(self):
+        if self.plan.revision!=self.input_revision:
+            raise ValueError('assembly input plan changed during verification')
+
+
 
 
 def subject_identity(manifest):
@@ -1054,40 +1104,55 @@ class DiskSet:
             raise ValueError('private output must be a fresh directory')
         return output
 
-    def _assemble_members(self, output, values, selected, *, vasm, owner_package=None):
+    @contextlib.contextmanager
+    def assembly_inputs(self, vasm, *, require_capture=True):
+        from .sealed_native import captured_executable
+        capture=(captured_executable(vasm) if require_capture else
+                 captured_executable(vasm,require_immutable=False))
+        with capture as executable:
+            inputs=_AssemblyInputs(self, executable)
+            yield inputs
+            inputs.check_plan()
+
+    def _assemble_members(self, output, values, selected, *, vasm, owner_package=None, assembly=None):
         from amiga_reversing.disasm.c_backend import (
             assemble_platform_source_path_with_c_backend,
         )
 
         built, builds = {}, {}
-        with tempfile.TemporaryDirectory(prefix="disk-set-source-only-") as tmp:
+        with contextlib.ExitStack() as stack:
+            if assembly is None:
+                assembly=stack.enter_context(self.assembly_inputs(vasm,require_capture=owner_package is not None))
+            if assembly.plan is not self:
+                raise ValueError('assembly input index belongs to another plan')
+            if set(selected)-assembly.members.keys():raise ValueError('unknown selected assembly member')
+            owners=sorted(name for name in selected if assembly.members[name]['source'] is not None)
+            tmp=stack.enter_context(tempfile.TemporaryDirectory(prefix="disk-set-source-only-"))
             stage = Path(tmp)
             # A current owner may be proved without rendering unrelated owners.
             # This is the same assembler/oracle/byte comparison as a full build;
             # the caller must not promote it to a placement or media proof.
             if owner_package is not None and len(selected) != 1:
                 raise ValueError('one exact assembly owner required for a component package')
-            materialize_source_package(owner_package if owner_package is not None else self.package, stage)
-            for name, member in self.members.items():
-                if name not in selected or member["source"] is None:
-                    continue
+            package=owner_package if owner_package is not None else self.package
+            materialize_source_package(package, stage)
+            for name in owners:
+                member=assembly.members[name]
+                assembly.work['assembly_member_visits']+=1
                 source = stage / (owner_package['manifest']['source'] if owner_package is not None else member["source"])
                 native, _ = assemble_platform_source_path_with_c_backend(
-                    self.manifest["platform"] + "-raw",
+                    assembly.platform + "-raw",
                     source,
                     include_dir=stage,
                     target_cpu="68000",
                     project_root=self.project_root,
                 )
+                assembly.work['native_assembly_calls']+=1
                 oracle = output / (name + "-vasm.bin")
                 p = subprocess.run(
                     [
-                        str(Path(vasm).resolve()),
-                        "-m68000",
-                        "-Fbin",
-                        "-quiet",
-                        "-no-opt",
-                        "-nosym",
+                        assembly.executable,
+                        *ASSEMBLY_ARGUMENTS,
                         "-o",
                         str(oracle),
                         str(source),
@@ -1096,7 +1161,9 @@ class DiskSet:
                     capture_output=True,
                     text=True,
                     timeout=120,
+                    pass_fds=assembly.pass_fds,
                 )
+                assembly.work['vasm_assembly_calls']+=1
                 if p.returncode or not oracle.is_file():
                     raise ValueError(
                         "independent member assembly failed: " + p.stdout + p.stderr
@@ -1105,6 +1172,7 @@ class DiskSet:
                 if native != other or native != values[name]:
                     raise ValueError("member assembly differs from oracle or original")
                 built[name] = native
+                assembly.work['assembled_bytes']+=len(native)
                 (output / (name + "-native.bin")).write_bytes(native)
                 builds[name] = {
                     "kind": "independent_assembly",
@@ -1113,11 +1181,21 @@ class DiskSet:
                     "native_exact": True,
                     "vasm_exact": True,
                     "source": member["source"],
+                    'assembly_tools':assembly.tools,
+                    'assembly_inputs':{'source_package_sha256':package['sha256'],
+                        'source':str(source.relative_to(stage)),
+                        **({'manifest':package['manifest']} if owner_package is not None else {})},
                 }
-        for name in self.members:
-            if name not in built and self.owner(name)[0] in selected:
-                owner, offset = self.owner(name)
-                size = self.members[name]["size"]
+            # The private stage is part of the exact captured package, including
+            # includes and INCBINs; it must not change during either assembler.
+            for record in package['manifest']['files']:
+                raw=(stage/record['path']).read_bytes()
+                assembly.work['staged_bytes_rechecked']+=len(raw)
+                if len(raw)!=record['size'] or digest(raw)!=record['sha256']:
+                    raise ValueError('assembly package inputs changed during verification')
+        for owner in owners:
+            for name,offset,size in assembly.aliases[owner]:
+                assembly.work['assembly_alias_visits']+=1
                 built[name] = built[owner][offset : offset + size]
                 if built[name] != values[name]:
                     raise ValueError("assembled embedded member differs")
