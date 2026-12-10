@@ -88,7 +88,11 @@ def test_concurrent_semantic_publication_refuses_and_keeps_annotation(tmp_path,m
         commit=cc.ScopedComponentUpdate.commit
         saved=[]
         def race(update):
-            annotated=current.add_comment(offset=0,text='Foreground survives.',expected_revision=current.revision)
+            # The foreground annotation now shares this publisher. Gate the
+            # semantic save only, rather than recursively intercepting itself.
+            with monkeypatch.context() as inner:
+                inner.setattr(cc.ScopedComponentUpdate,'commit',commit)
+                annotated=current.add_comment(offset=0,text='Foreground survives.',expected_revision=current.revision)
             # A real conflicting semantic definition, not a blanket busy flag.
             groups=annotated.manifest['groups']
             candidate=copy.deepcopy(annotated.value('policy/entry_register_seeds'))
@@ -114,7 +118,9 @@ def test_original_local_result_reconciles_first_comment_without_retry(tmp_path,m
             calls.append(1)
             return native(*args,**kwargs)
         def race(update):
-            current.add_comment(offset=0,text='First foreground comment.',expected_revision=current.revision)
+            with monkeypatch.context() as inner:
+                inner.setattr(cc.ScopedComponentUpdate,'commit',commit)
+                current.add_comment(offset=0,text='First foreground comment.',expected_revision=current.revision)
             return commit(update)
         monkeypatch.setattr(scopes,'window',count)
         monkeypatch.setattr(cc.ScopedComponentUpdate,'commit',race)

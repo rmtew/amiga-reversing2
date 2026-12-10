@@ -2706,3 +2706,60 @@ executed). No full-suite loop or native rebuild. The receipt records fixture/
 observer repairs separately from qualification and actual request work/timing.
 Wider caller propagation still reconciles all nine accepted fixture instructions;
 missing native visit/copy counters remain unavailable. No real-scale speed claim.
+
+#### Admitted caller extent, actual dependency cone, and remaining whole-owner work
+
+[Receipt](validation/restore-admitted-caller.json) extends the same caller case;
+it does not grant a new semantic fast lane. The public caller has an explicit
+entry-owned nominal input, a direct callee contract and a named storage-cell
+read. Independent conditional routines read separate WORD cells. Adding 32 such
+routine/storage pairs leaves the changed operation fixed. No global pointee,
+runtime execution, audible output or shared-storage lifetime is asserted.
+
+The existing native routine solver now admits **control-only** extents through
+one admission wrapper. It checks accepted instruction geometry, outgoing edges,
+fallthrough, declared call contracts and known/absent interior entries. The
+proposal boundary is not itself evidence. A point register seed is not admitted
+as a complete caller entry. The scalar semantic editor explicitly refuses this
+record kind. Beyond the exact header-bound raw load view, runtime/copied/
+observed mappings remain unsupported here.
+
+Normal `query source_diff` now identifies caller **[0,24)** and returns its actual
+accepted names in `routine_details`, separately before/after. Both generated
+runtime names and explicit storage names are preserved; names never establish
+ownership. The actual changed operand and observed dependency consumer are at
+**18**. Complete source selections, symbolic operands/references and nonempty
+observed address inputs agree with clean analysis, with no unrelated branch or
+storage changes. Removing the call contract or introducing an interior entry or
+callable contract withdraws the proof and role claims; a later note remains
+unassigned despite its surviving label. Changed unsupported states also receive
+the existing clean-source/reopen comparison, not merely a check after undo.
+
+| Audit boundary | Disposition and measured limit |
+| --- | --- |
+| Control extent vs semantic ownership | **Implemented distinction:** source geometry and explicit call contracts use the existing decoder/solver. `semantic_closed=false` prevents this proof from authorizing an arbitrary call/shared-memory edit. Missing/moved definitions refuse portable reuse. Git retains old proof history; current withdrawn records do not retain a stale positive proof. |
+| Atomic source result / independent foreground work | **Qualified public scope:** actual ABI-result replacement plus note, foreground conditional-branch browse/comment during native propagation, no original-job discard/retry; genuine call-effect/comment conflict controls retained. Fresh source, exact selective inverse and independent native/vasm rebuild remain off the save/diff path. |
+| Extent reuse at 0/32 extra pairs | Seven native solver nodes/visits and seven packed definitions in both cases; one native revalidation, 1/33 unchanged records reused. **Not constant total work:** 2/34 records checked, explicit Python source copies 58/442 bytes. C allocation/copy totals and failed-constructor work are unmeasured. |
+| Wider semantic save | **Keep conservative async fallback, still open:** 13/141 accepted instructions and 82/882 materialized definition rows. The coherent run measured baseline materialization about 56/293 ms versus native construction about 8/31 ms. Do not label the extra seven-node extent check the whole edit. A dependency/source-ownership proof is still needed for local call-result retraction and declaration updates. |
+| Scoped diff total work | **Open:** no whole document, source DTO or render, but metadata authentication grows roughly 239/566 kB at fixed changed cone; final samples are about 197/325 ms, retaining the 250 ms miss. `compare` scans routine descriptors and component keys; `_changed_rows` scans chunk entries. A future immutable-index delta/interval lookup must preserve overlap ambiguity and measure all metadata work. No cache/threshold change here. |
+| Existing differently identified call summary | **Open interface/ambiguity contract:** adding another ID at the same entry did not replace the admitted summary or produce the intended operand. The real fixture uses an explicit atomic remove/add. Do not count that as implicit-upsert or duplicate-contract qualification. |
+| Test callbacks after shared-writer retirement | **Corrected:** two old race hooks recursively intercepted their own foreground annotation on untouched `03b67d51`. Gate only the original semantic publisher; preserve the real conflicting definition, annotation, fresh reopen and no-retry assertions. |
+
+The initial frozen fixture red is explicitly superseded: it did not establish
+the intended operand change. Corrected old-route/current-engine controls assert
+that effect before grading attribution. The receipt preserves every disposition,
+including canonical-load-view, portable-guard and storage-name observer repairs,
+compile/setup cost and focused qualification. No 52-scenario/full compatibility
+loop, private F.O.F.T. admission, emulator replay, authority/default switch or
+target publication. Mutable authentication, broader effect/alias ownership,
+retained operations, migration, latency and cutover gates remain red; Pandora
+specialist callers are unchanged.
+
+Final normal caller family: **12/12, 78.77 s** on the final source pin, including
+the original six raw/disk conflict cases. The coherent preceding focused set
+passed **37/37, 111.77 s**; named output and withdrawal refinements then used
+their focused cases, not another full workflow loop. **909/909 native tests**
+pass on engine `afbe0e92`. This engine change requires real re-admission; no
+private saved state was relabelled. The last unsupported-state clean oracle
+passes **3/3, 19.43 s**. Optional negative diagnostic completeness stays
+unclaimed; positive changed-cone observations are mandatory and exact.

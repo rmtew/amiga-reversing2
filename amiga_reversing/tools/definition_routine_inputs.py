@@ -129,6 +129,39 @@ def _native(raw, units, types, baseline, requested, dll, *, candidate_types=None
             dll.platform_file_free_text(error)
 
 
+def _native_boundary(raw, units, policy, roots, dll, load_address=0, *, report=None):
+    """Admission only: ordinary solver proves a closed accepted control extent.
+
+    No source projection or permission to edit call/memory effects is implied.
+    """
+    definitions=(sr.Instruction*len(units))(*(sr.instruction(u['instruction_definition']) for u in units))
+    registers=(RegisterInput*len(roots))(*(RegisterInput(address_register=int(r['register'][1]),
+        struct_name=r['struct_name'].encode(),alias_of=-1) for r in roots))
+    output,error=C.c_void_p(),C.c_void_p();source=C.create_string_buffer(raw,len(raw))
+    if report is not None:
+        report['python_source_copy_bytes']+=len(raw)
+        report['packed_instruction_definitions']+=len(units)
+    if not hasattr(dll,'platform_file_routine_boundary'):
+        raise ValueError('current engine lacks routine extent admission; retain wider fallback')
+    function=dll.platform_file_routine_boundary
+    function.argtypes=[C.c_void_p,C.c_uint32,C.POINTER(sr.Instruction),C.c_size_t,C.c_char_p,
+        C.c_uint32,C.c_uint32,C.POINTER(RegisterInput),C.c_size_t,C.c_uint32,
+        C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)]
+    function.restype=C.c_int
+    try:
+        with tempfile.TemporaryDirectory(prefix='routine-extent-') as folder:
+            metadata=Path(folder)/'policy.json';metadata.write_bytes(dc.canonical(policy))
+            if report is not None:report['native_c_calls']+=1
+            if function(source,len(raw),definitions,len(units),str(metadata).encode(),units[0]['source_offset'],
+                    units[-1]['source_offset']+units[-1]['source_size'],registers,len(roots),load_address,
+                    C.byref(output),C.byref(error)):
+                raise ValueError(C.string_at(error.value).decode() if error.value else 'routine extent refused')
+        return json.loads(C.string_at(output.value))
+    finally:
+        if output.value:dll.platform_file_free_text(output)
+        if error.value:dll.platform_file_free_text(error)
+
+
 def _native_call(raw, units, types, roots, dll, entry_context=None, load_address=0):
     definitions = (sr.Instruction * len(units))(
         *(sr.instruction(u["instruction_definition"]) for u in units)

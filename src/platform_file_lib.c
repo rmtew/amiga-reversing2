@@ -14433,6 +14433,67 @@ int platform_file_record_store_definition(const void *raw,uint32_t size,
   return 0;
 }
 
+typedef struct RoutineBoundaryInput {
+  const M68kRoutineRegisterInput *registers;size_t count;uint32_t start;
+  JsonBuilder dependencies;
+} RoutineBoundaryInput;
+static int routine_boundary_input(void *user,uint32_t section,uint32_t offset,M68kRoutineInputDefinition *out) {
+  RoutineBoundaryInput *v=user;
+  if(section || offset!=v->start) return 0;
+  *out=(M68kRoutineInputDefinition){"accepted-extent-entry",v->registers,v->count,1,1,1,NULL,0};
+  return 1;
+}
+static int routine_boundary_dependency(void *user,const M68kRoutineDependency *d) {
+  RoutineBoundaryInput *v=user;JsonBuilder *b=&v->dependencies;
+  if(b->size && json_builder_append(b,",")) return -1;
+  return json_builder_appendf(b,"{\"kind\":%u,\"section\":%u,\"consumer\":%u,\"target_section\":%u,\"target\":%u,\"name\":",
+    d->kind,d->section,d->consumer,d->target_section,d->target) ||
+    json_builder_append_json_string(b,d->name ? d->name : "") || json_builder_append(b,"}");
+}
+int platform_file_routine_boundary(const void *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *metadata,uint32_t start,uint32_t end,
+    const M68kRoutineRegisterInput *registers,size_t register_count,uint32_t load,char **out,char **error) {
+  if(!out || !error) return -1;*out=NULL;*error=NULL;
+  if(!raw || !definitions || !count || count>512 || start>=end || end>size || end-start>4096 ||
+      register_count>7 || (register_count && !registers)) return -1;
+  M68kDiagList diagnostics={0};M68kAnalysisPolicy policy;
+  M68kObject object;M68kSection source={0};M68kDecodeIR decode;M68kFactIR facts;M68kRenderLookup lookup={0};
+  M68kRoutineSolveReport report={0};JsonBuilder result={0};int rc=-1;
+  RoutineBoundaryInput value={registers,register_count,start,{0}};
+  M68kRoutineInputs inputs={.user=&value,.provide=routine_boundary_input,.record=routine_boundary_dependency};
+  uint8_t *mask=calloc((size_t)size+1,1),*accepted[]={mask};
+  m68k_analysis_policy_init_default(&policy);m68k_object_create(&object);
+  m68k_decode_ir_init(&decode);m68k_fact_ir_init(&facts);
+  object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
+  source.kind=M68K_SECTION_CODE;source.data=(uint8_t *)raw;source.size=source.data_size=size;
+  if(!mask || configure_analysis_policy_for_alloc(&policy,"amiga-raw",metadata,NULL,&diagnostics) ||
+      !m68k_object_add_section(&object,&source).ok ||
+      !policy_add_raw_runtime_load_range_local(&policy,&object,1,load,&diagnostics) ||
+      m68k_decode_ir_build_object_sections(&decode,&object,m68k_diag_sink(NULL)) ||
+      json_builder_create(&result) || json_builder_create(&value.dependencies)) goto done;
+  uint32_t cursor=start;
+  for(size_t n=0;n<count;++n) {
+    const M68kAcceptedInstructionDefinition *d=&definitions[n];M68kRenderPlannedInstruction planned;
+    if(d->source_section_index || d->source_offset!=cursor || !d->source_size || d->source_size>end-cursor ||
+        !m68k_render_instruction_definition_materialize(&decode.sections[0],d,&planned) ||
+        m68k_decode_ir_ensure_candidate_at(&decode,0,cursor,d->target_cpu,NULL,m68k_diag_sink(NULL))) goto done;
+    mask[cursor]=1;cursor+=d->source_size;
+  }
+  if(cursor!=end || m68k_render_lookup_build(&lookup,&object,&decode,&facts,&policy,accepted,NULL,0) ||
+      m68k_analysis_render_lookup_solve_routine(&lookup,&decode,accepted,start,end,&inputs,&report) ||
+      report.recorded_nodes!=count) goto done;
+  if(json_builder_appendf(&result,"{\"start\":%u,\"end\":%u,\"nodes\":%zu,\"visits\":%zu,\"decoded_candidates\":%u,\"dependencies\":[",
+      start,end,report.nodes,report.visits,decode.decoded_candidate_count) ||
+      json_builder_append_builder(&result,&value.dependencies) || json_builder_append(&result,"]}")) goto done;
+  *out=json_builder_build(&result);if(*out) rc=0;
+done:
+  if(rc && report.reason) platform_file_add_error(&diagnostics,report.reason);
+  json_builder_destroy(&result);json_builder_destroy(&value.dependencies);free(mask);
+  m68k_render_lookup_destroy(&lookup);m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);
+  m68k_object_destroy(&object);m68k_analysis_policy_destroy(&policy);
+  return rc ? listing_artifact_set_error(error,&diagnostics,"routine extent requires wider admission") : 0;
+}
+
 int platform_file_routine_source_definitions(const void *raw,uint32_t size,
     const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *metadata,uint32_t start,uint32_t end,
     const M68kRoutineRegisterInput *baseline,size_t baseline_count,

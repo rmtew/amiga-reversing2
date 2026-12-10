@@ -325,7 +325,11 @@ def _save(current, directory, source, intents, comments, pending):
             if control:
                 candidate = {**candidate,'definitions':{k:captured[k] for k in candidate['definitions']}}
             candidate = sr.capture_source_definitions(candidate, artifact, captured)
+            from amiga_reversing.tools.definition_type_scopes import refresh_control_boundaries
+            extent_work={}
+            candidate = refresh_control_boundaries(candidate,current.raw,report=extent_work)
             profile = dict(artifact._definition_profile)
+            profile['control_extent_revalidation']=extent_work
             profile['subject_accepted_instructions'] = len(candidate['definitions']['spans'])
             profile['ordinary_work']={'baseline_materialization_seconds':materialization_seconds,
                 'whole_owner_document_materialized':True,'materialized_definition_rows':materialized_rows,

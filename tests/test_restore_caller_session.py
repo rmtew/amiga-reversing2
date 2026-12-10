@@ -16,7 +16,7 @@ from unittest.mock import patch
 import pytest
 
 from amiga_reversing.tools import definition_checkpoint as dc, definition_components as cc
-from tests.restore_workflow.cases import OperationRefusal, source, undo
+from tests.restore_workflow.cases import OperationRefusal, clean_reopen_agreement, mutate, source, undo
 from tests.restore_workflow.fixture import (ROOT, SOURCE, fresh_server, nominal_pair_metadata,
                                           project_fixture, real_server, watch_ordinary_work)
 from tests.restore_workflow.run import Session
@@ -46,6 +46,9 @@ def caller_subsystem(unrelated):
     """Same caller/slot coordinates, entry-owned A2 and independent branch readers."""
     text=SOURCE.with_name('absolute-slot.s').read_text().replace('$102A.w,a2','$102A.w,a3')
     metadata=json.loads(dc.canonical(nominal_pair_metadata(entry=0)))
+    metadata['seeded_code_labels']=[{'hunk':0,'addr':offset,'name':name,
+        'seed_origin':'manual_analysis','review_status':'seeded','citation':'Exact public fixture routine entry.'}
+        for offset,name in ((0,'fixture_entry'),(24,'helper'))]
     metadata['entry_register_seeds'][0]['register']='A2'
     helper=copy.deepcopy(metadata['entry_register_seeds'][0]);helper.update(entry_offset=24,register='A0')
     metadata['entry_register_seeds'].append(helper)
@@ -77,6 +80,11 @@ def test_admitted_caller_storage_fixed_touch(unrelated,tmp_path,record_property)
         client=MemberSession(origin,fixture)
         client.call('state',migrate_current_definitions=True)
         preimage=_document(fixture,False);base=client.ready()['revision']
+        boundary=preimage['source_routine_boundaries'].get('00000000')
+        if boundary:
+            assert boundary['start']==0 and boundary['end']==24 and boundary['semantic_closed'] is False
+            assert boundary['proof']['nodes']==boundary['proof']['decoded_candidates']==7
+            assert len(boundary['calls'])==1 and boundary['calls'][0]['target']==24
         before=source(client)
         assert 'active_record.w,a3' in before.lower() and 'Pair_second(a2)' not in before
         assert 'Pair_second(a0)' in before
@@ -90,6 +98,8 @@ def test_admitted_caller_storage_fixed_touch(unrelated,tmp_path,record_property)
             proof={'reason':'The explicit callee identity preserves the entry-owned nominal A2, without inventing slot contents.',
                    'evidence_refs':[row['locator']['row_key']]}
             pending=client.call('interpret_batch',expected_revision=base,entries=[
+                {'command_id':'target.function_summary.remove','context':row.get('target_context',{'kind':'target'}),
+                 'parameters':{'function_summary_id':'callee_effect'},'evidence':proof},
                 {'command_id':'target.function_summary.add','context':row.get('target_context',{'kind':'target'}),'parameters':identity_summary(),'evidence':proof},
                 {'command_id':'comment.edit','context':row['commands']['context'],
                  'parameters':{'text':'Direct callee result preserves this entry-owned role.'},'evidence':proof}])
@@ -107,6 +117,7 @@ def test_admitted_caller_storage_fixed_touch(unrelated,tmp_path,record_property)
             save_seconds=time.perf_counter()-started
         assert len(calls)==1 and not any(ordinary.values())
         assert changed['job']['discarded_work']==changed['job']['retried_work']==0
+        assert 'Pair_second(a2)' in str(client.call('inspect',source_offset=18)), 'fixture must change the actual dependent operand before attribution is graded'
         def forbidden(*args,**kwargs):raise AssertionError('diff called whole reconstruction')
         with measured() as diff_work,patch.object(cc.CurrentDefinitions,'document',forbidden),patch.object(cc.CurrentDefinitions,'_source_snapshot',forbidden):
             set_phase('subsystem_diff');start=time.perf_counter()
@@ -121,17 +132,120 @@ def test_admitted_caller_storage_fixed_touch(unrelated,tmp_path,record_property)
             source_revision='subsystem-clean-oracle',load_address=0x1000,entry_address=0x1000,capture_source_definitions=True)
         with contextlib.closing(artifact):expected,_=artifact.inline_source_text_with_profile()
         for key in ('source_globals','source_selections','source_presentation'):assert clean[key]==saved[key]
+        assert not saved['source_dependencies'].get('observed_inputs_unavailable')
+        observations=lambda d:{dc.canonical(r) for r in d['source_dependencies']['rows'] if r['kind']==11}
+        prior_inputs,actual_inputs,clean_inputs=map(observations,(preimage,saved,clean))
+        assert actual_inputs and actual_inputs==clean_inputs
+        dependency_delta=[json.loads(row) for row in prior_inputs^clean_inputs]
+        assert dependency_delta and any(r['consumer']==18 for r in dependency_delta)
+        assert all(0<=r['consumer']<24 for r in dependency_delta)
+        record_property('changed_dependency_consumers',sorted({r['consumer'] for r in dependency_delta}))
         delta=oracle(preimage,clean);delta['affected_routines']=[0]
         assert_diff(diff,delta,foreground['revision'],changed['revision'])
         assert not diff['unassigned']
+        detail=next(r for r in diff['routine_details'] if r['source_offset']==0)
+        assert detail['before']['source_end']==detail['after']['source_end']==24
+        assert 'fixture_entry' in detail['before']['names'] and 'fixture_entry' in detail['after']['names']
+        assert detail['after']['semantic_edit_closed'] is False
         assert [r['source_offset'] for r in diff['operands']]==[18]
+        units=lambda d:{(u['section_index'],u['source_offset']):u for u in d['source_selections']}
+        a,b=units(preimage),units(clean)
+        expected_units=[{'section_index':key[0],'source_offset':key[1],'before':a.get(key),'after':b.get(key)}
+                        for key in sorted(a.keys()|b.keys()) if a.get(key)!=b.get(key)]
+        assert diff['source_decisions']==expected_units
+        assert all(0<=row['source_offset']<24 for row in expected_units)
+        extent=changed['job']['reconciliation']['control_extent_revalidation']
+        assert extent['native_c_calls']==1 and extent['native_nodes']==7
+        assert extent['packed_instruction_definitions']==7 and extent['python_source_copy_bytes']==len(fixture['raw'])
+        assert extent['reused']==unrelated+1
         assert source(client).replace('\r\n','\n').endswith(expected.replace('\r\n','\n'))
+        if unrelated==0:
+            verify_started=time.perf_counter();proof=client.call('verify',expected_revision=changed['revision'])
+            assert proof['exact'] is True and proof['subject_revision']==changed['revision']
+            record_property('independent_frozen_verify_seconds',time.perf_counter()-verify_started)
         with fresh_server() as (fresh,_):
             reopened=MemberSession(fresh,fixture)
             assert 'Pair_second(a2)' in str(reopened.call('inspect',source_offset=18))
             assert 'Independent conditional reader.' in str(reopened.call('inspect',source_offset=50))
             undo(reopened,changed['actions'][0]);assert reopened.ready()['revision']==foreground['revision']
             undo(reopened,foreground['action']);assert reopened.ready()['revision']==base and source(reopened)==before
+
+
+@pytest.mark.parametrize('change',['unknown_call','interior_entry','interior_contract'])
+def test_caller_extent_withdraws_unproved_or_overlapping_entry(change,tmp_path):
+    from amiga_reversing.tools import definition_type_scopes as scopes
+    text,metadata=caller_subsystem(0);path=tmp_path/'caller.s';path.write_text(text)
+    with project_fixture(source_path=path,metadata_fields=metadata) as fixture,real_server() as origin:
+        client=MemberSession(origin,fixture);base=client.call('state',migrate_current_definitions=True)['revision']
+        before=source(client)
+        current=normal_current(fixture)
+        assert current.value(scopes.ROUTINES+'00000000')['closed'] is True
+        with pytest.raises(scopes.WiderAnalysisRequired,match='not scalar semantic-edit ownership'):
+            scopes.boundary(current,0)
+        if change=='unknown_call':
+            changed=mutate(client,'target.function_summary.remove',{'function_summary_id':'callee_effect'})
+        elif change=='interior_contract':
+            changed=mutate(client,'target.function_summary.add',{'hunk':0,'entry_offset':12,'callable_kind':'direct','inputs':[]})
+        else:
+            changed=mutate(client,'target.code.seed',{'hunk':0,'addr':12,'name':'additional_entry'})
+        fresh=normal_current(fixture);record=fresh.value(scopes.ROUTINES+'00000000')
+        assert record['closed'] is False
+        assert 'proof' not in record and 'input_roles' not in record
+        assert ('call requires admitted' if change=='unknown_call' else 'interior') in record['reason']
+        assert source(client)  # Accepted save remains renderable.
+        clean_reopen_agreement(client)
+        row=client.call('inspect',source_offset=18)
+        note=mutate(client,'comment.edit',{'text':'Do not guess this caller extent.'},offset=18)
+        diff=client.call('query',kind='source_diff',base_revision=changed['revision'],revision=note['revision'])
+        assert not diff['affected_routines']
+        assert diff['routine_details']==[]
+        assert diff['unassigned']==[{'section_index':0,'source_offset':18,'reason':'no unique admitted routine boundary'}]
+        with fresh_server() as (fresh_origin,_):
+            reopened=MemberSession(fresh_origin,fixture)
+            assert 'Do not guess' in str(reopened.call('inspect',source_offset=18))
+            undo(reopened,note['action']);undo(reopened,changed['action'])
+            assert reopened.ready()['revision']==base and source(reopened)==before
+
+
+def normal_current(fixture):
+    from amiga_reversing.disasm.restoration_current import open_current
+    return open_current(fixture['root'],project_root=ROOT)
+
+
+def test_portable_control_extent_binding_and_preimage_ownership(tmp_path):
+    from amiga_reversing.tools import definition_type_scopes as scopes
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+    from amiga_reversing.tools.definition_revisions import _pin_decoder
+    text,metadata=caller_subsystem(0);path=tmp_path/'caller.s';path.write_text(text)
+    with project_fixture(source_path=path,metadata_fields=metadata) as fixture,real_server() as origin:
+        client=MemberSession(origin,fixture);client.call('state',migrate_current_definitions=True)
+        document=normal_current(fixture).document()
+        clone=RevisionStore(tmp_path/'portable').import_current(document,fixture['original'],expected_parent=None)
+        assert clone.document()==document
+        # The existing whole-policy admission guard rejects a changed effect.
+        stale=copy.deepcopy(document)
+        stale['policy']['function_summaries'][0]['effects']['registers']['locations'][10]['effect']='preserved'
+        with pytest.raises(ValueError,match='policy edit requires fresh admission'):
+            RevisionStore(tmp_path/'stale').import_current(dc.seal(stale),fixture['original'],expected_parent=None)
+        # Isolate the new extent binding guard without first tripping that
+        # stronger, pre-existing policy check.
+        stale=copy.deepcopy(document)
+        stale['source_routine_boundaries']['00000000']['control_subject']='0'*64
+        with pytest.raises(ValueError,match='stale control extent'):
+            RevisionStore(tmp_path/'stale-extent').import_current(dc.seal(stale),fixture['original'],expected_parent=None)
+        # A candidate shares its preimage map until reconciliation. Withdraw
+        # only the candidate proof, retaining the old immutable comparison.
+        candidate={**document,'policy':{**document['policy'],'function_summaries':[]}}
+        updated=scopes.refresh_control_boundaries(candidate,fixture['raw'])
+        assert document['source_routine_boundaries']['00000000']['closed'] is True
+        assert updated['source_routine_boundaries']['00000000']['closed'] is False
+        assert 'proof' not in updated['source_routine_boundaries']['00000000']
+        # A truncated/fallthrough proposal is not a caller extent merely
+        # because all its instruction starts were already accepted.
+        units=[u for u in document['source_selections'] if u['section_index']==0 and u['source_offset']<18]
+        dll,_=_pin_decoder(document['backend_sha256'])
+        with pytest.raises(ValueError,match='fallthrough|outgoing control'):
+            scopes.control_boundary(document,fixture['raw'],units,dll)
 
 
 @contextlib.contextmanager

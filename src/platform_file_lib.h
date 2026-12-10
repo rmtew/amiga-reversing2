@@ -160,6 +160,11 @@ PLATFORM_FILE_API int platform_file_record_projection_batch(const char *metadata
 typedef struct PlatformFileRecordSession PlatformFileRecordSession;
 struct M68kRoutineRegisterInput;
 struct M68kRoutineInputDefinition;
+/* Admission-only control-extent proof using the ordinary routine solver.
+ * This does not grant the scalar source editor ownership of calls or memory. */
+PLATFORM_FILE_API int platform_file_routine_boundary(const void *,uint32_t,
+  const struct M68kAcceptedInstructionDefinition *,size_t,const char *,uint32_t,uint32_t,
+  const struct M68kRoutineRegisterInput *,size_t,uint32_t,char **,char **);
 PLATFORM_FILE_API int platform_file_routine_layout_definitions(const void *,uint32_t,
   const struct M68kAcceptedInstructionDefinition *,size_t,const char *,const char *,uint32_t,uint32_t,
   const struct M68kRoutineRegisterInput *,size_t,const struct M68kRoutineRegisterInput *,size_t,char **,char **);

@@ -43,6 +43,33 @@ def _keyed(rows, key):
     return result
 
 
+def _routine_detail(owner,start):
+    name=f'source_routine_boundaries/{start:08x}'
+    group=owner.manifest['groups'].get(name)
+    if not group or group.get('closed') is not True:return None
+    record=owner._borrow_value(name)
+    binding={key:owner.manifest['header'][key] for key in ('input','backend_sha256','context')}
+    if (record.get('binding')!=binding or record.get('start')!=start or
+            record.get('end')!=group.get('end') or record.get('closed') is not True):
+        raise ValueError('routine extent descriptor differs from its accepted definition')
+    family='source_globals/labels';labels=owner.manifest['groups'].get(family);rows=[]
+    if labels:
+        if labels['kind']=='value':rows=owner._chunk(family,labels['object'])
+        elif labels['kind']=='paged-list':
+            from amiga_reversing.tools.definition_components import PAGE
+            size=labels.get('page_size',PAGE)
+            page=labels['chunks'].get(f'{0:08x}:{start//size:08x}')
+            if page:rows=[row for _,row in owner._chunk(family,page)]
+        else:raise ValueError('unsupported accepted label representation')
+    # Labels decorate a proved extent. They never establish the extent, and
+    # before/after aliases stay separate across an authored rename.
+    names=sorted({name for row in rows if row.get('source_section_index',0)==0
+        and row.get('source_offset',0)==start
+        for name in (row.get('name'),row.get('storage_name') if row.get('has_storage_label') else None) if name})
+    return {'source_end':record['end'],'names':names,'evidence_schema':record['schema'],
+            'semantic_edit_closed':record.get('semantic_closed')}
+
+
 def compare(before, after, *, base_revision=None, revision=None):
     if before.manifest['header'] != after.manifest['header']:
         raise ValueError('source diff requires identical authenticated input, owner, context and backend')
@@ -121,6 +148,8 @@ def compare(before, after, *, base_revision=None, revision=None):
                                'reason': 'no unique admitted routine boundary'})
     return {'base_revision': base_revision or before.revision, 'revision': revision or after.revision,
             'affected_routines': sorted(routines), 'operands': operands, 'references': references,
+            'routine_details':[{'section_index':0,'source_offset':start,
+                'before':_routine_detail(before,start),'after':_routine_detail(after,start)} for start in sorted(routines)],
             'comments': comments, 'source_decisions': changed_units, 'unassigned': unassigned,
             'source_expression_decisions':expression_decisions,'global_definitions':globals_changed,
             'changed_components': sorted(name for name in before.manifest['groups'].keys() | after.manifest['groups'].keys()

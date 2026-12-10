@@ -560,8 +560,17 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
                 raise ValueError("stale source-type input dependencies")
             groups[type_scopes.PREFIX+name] = _group(store.root, ["source_type_inputs", name], record)
         for key,record in boundaries.items():
-            if record.get('schema')!=type_scopes.ROUTINE_SCHEMA or record.get('binding')!={k:document[k] for k in ('input','backend_sha256','context')}:
+            if record.get('schema') not in {type_scopes.ROUTINE_SCHEMA,type_scopes.CONTROL_SCHEMA} or record.get('binding')!={k:document[k] for k in ('input','backend_sha256','context')}:
                 raise ValueError('routine boundary input binding differs')
+            if record.get('schema')==type_scopes.CONTROL_SCHEMA:
+                units=[u for u in document['source_selections'] if u['section_index']==0
+                       and record['start']<=u['source_offset']<record['end']]
+                subject=type_scopes.control_subject(document,units,record.get('calls',[])) if units else None
+                if (record.get('semantic_closed') is not False or type(record.get('closed')) is not bool or
+                    key!=f'{record["start"]:08x}' or record.get('control_subject')!=subject or
+                    record['closed'] and (not units or units[0]['source_offset']!=record['start'] or
+                        units[-1]['source_offset']+units[-1]['source_size']!=record['end'])):
+                    raise ValueError('stale control extent definitions; require explicit admission')
             if capture_type_inputs:record={**record,'dependencies':scope_dependencies}
             groups[type_scopes.ROUTINES+key]=_group(store.root,['source_routine_boundaries',key],record)
         manifest = {"schema": SCHEMA, "header": header, "groups": groups}

@@ -6,6 +6,8 @@ source text, bytes, native arena or edit history. Unsupported boundaries retain
 an explicit wider-analysis requirement.
 """
 import copy
+import time
+from bisect import bisect_left
 
 from amiga_reversing.tools import definition_checkpoint as dc
 from amiga_reversing.tools import definition_routine_inputs as routines
@@ -16,6 +18,100 @@ SCHEMA = 'accepted-scalar-type-inputs-v1'
 PREFIX = 'source_type_inputs/'
 ROUTINES = 'source_routine_boundaries/'
 ROUTINE_SCHEMA = 'accepted-scalar-routine-v1'
+CONTROL_SCHEMA = 'accepted-control-routine-v1'
+
+
+def control_subject(document,units,calls):
+    """Extent dependencies only, never a semantic-effect closure certificate."""
+    start=units[0]['source_offset'];end=units[-1]['source_offset']+units[-1]['source_size']
+    policy=document['policy'];targets={r['target'] for r in calls}
+    contracts=[r for r in policy.get('function_summaries',[]) if r.get('entry_offset') in targets]
+    roles=[r for r in policy.get('entry_register_seeds',[]) if start<=r.get('entry_offset',-1)<end]
+    def names(value):
+        if isinstance(value,dict):
+            for key,item in value.items():
+                if key in {'struct_name','pointer_struct'} and isinstance(item,str):yield item
+                else:yield from names(item)
+        elif isinstance(value,(list,tuple)):
+            for item in value:yield from names(item)
+    types={r['name']:r for r in policy.get('custom_structs',[])};needed=set(names([roles,contracts]));pending=list(needed)
+    while pending:
+        for target in set(custom_type_references(types.get(pending.pop(),{})))-needed:
+            needed.add(target);pending.append(target)
+    # Source spelling and comments cannot change a decoded control edge.
+    # Original bytes/engine are bound separately; preserve only accepted
+    # geometry and CPU here, plus positive/negative entry/label lookups.
+    geometry=[(u['section_index'],u['source_offset'],u['source_size'],u['kind'],u.get('unsupported'),
+        tuple(u.get('instruction_definition',{}).get(key) for key in
+              ('source_section_index','source_offset','source_size','target_cpu'))) for u in units]
+    label_points=sorted({(r.get('source_section_index',r.get('section_index',0)),r.get('source_offset',r.get('offset',-1)))
+        for family in (document['source_globals'].get('labels',[]),document['definitions'].get('labels',[]),
+                       document['definitions'].get('label_requests',[])) for r in family
+        if start<=r.get('source_offset',r.get('offset',-1))<end})
+    return dc.sha(dc.canonical({'units':geometry,
+        'entries':[r for r in policy.get('seeded_code_entrypoints',[]) if start<=r['addr']<end],
+        'roles':roles,'types':{name:types.get(name) for name in sorted(needed)},
+        'labels':sorted({(r.get('hunk',0),r['addr']) for r in policy.get('seeded_code_labels',[]) if start<=r['addr']<end}),
+        'required_labels':label_points,
+        'callable_entries':[r for r in policy.get('function_summaries',[]) if start<r.get('entry_offset',-1)<end],
+        'calls':contracts,
+        'runtime_scopes':{name:policy.get(name,[]) for name in ('execution_views','runtime_observation_views','runtime_data_ranges','memory_regions')},
+        'incoming':[r for r in document['definitions']['facts'] if r.get('target_section_index')==0
+            and start<r.get('target_offset',-1)<end and not start<=r.get('offset',-1)<end]}))
+
+
+def control_boundary(document,raw,units,dll,*,report=None):
+    if document['context'].get('platform')!='amiga-raw' or type(document['context'].get('load_address')) is not int:
+        raise ValueError('control extent requires one explicitly based raw member')
+    views=document['policy'].get('execution_views',[])
+    canonical=(0,len(raw),document['context']['load_address'])
+    if (len(views)>1 or any((r['source_start'],r['source_end'],r['base_addr'])!=canonical or
+            r.get('runtime_view_provenance') not in (None,'configured') for r in views) or
+            any(document['policy'].get(key) for key in ('runtime_observation_views','runtime_data_ranges','memory_regions'))):
+        raise ValueError('runtime scope requires wider extent admission')
+    start=units[0]['source_offset'];end=units[-1]['source_offset']+units[-1]['source_size']
+    routines._control_preflight(_AcceptedRows(document),units,start,end)
+    inputs=nominal_inputs(document['policy'].get('entry_register_seeds',[]),start)
+    proof=routines._native_boundary(raw,units,document['policy'],inputs,dll,document['context']['load_address'],report=report)
+    calls=[r for r in proof['dependencies'] if r['kind']==5]
+    return {'schema':CONTROL_SCHEMA,'start':start,'end':end,'closed':True,'semantic_closed':False,
+        'binding':{k:document[k] for k in ('input','backend_sha256','context')},
+        'input_roles':inputs,'calls':calls,'control_subject':control_subject(document,units,calls),
+        'proof':proof}
+
+
+def refresh_control_boundaries(document,raw,*,report=None):
+    started=time.perf_counter()
+    if report is None:report={}
+    report.update(checked=0,reused=0,revalidation_attempts=0,native_c_calls=0,
+        python_source_copy_bytes=0,packed_instruction_definitions=0,native_nodes=0,native_visits=0,refused=0)
+    # The wider candidate may share its map with the three-way preimage.
+    # Replace this owned map, never mutate the baseline used for composition.
+    records=dict(document.get('source_routine_boundaries',{}))
+    rows=sorted((u for u in document['source_selections'] if u['section_index']==0),key=lambda u:u['source_offset'])
+    offsets=[u['source_offset'] for u in rows]
+    dll=None
+    for key,record in list(records.items()):
+        if record.get('schema')!=CONTROL_SCHEMA:continue
+        report['checked']+=1
+        units=rows[bisect_left(offsets,record['start']):bisect_left(offsets,record['end'])]
+        subject=control_subject(document,units,record['calls']) if units else None
+        if subject is not None and record.get('control_subject')==subject:
+            report['reused']+=1;continue
+        try:
+            if not units or units[0]['source_offset']!=record['start'] or units[-1]['source_offset']+units[-1]['source_size']!=record['end']:
+                raise ValueError('accepted extent removed or resized')
+            if dll is None:dll,_=_pin_decoder(document['backend_sha256'])
+            report['revalidation_attempts']+=1
+            records[key]=control_boundary(document,raw,units,dll,report=report)
+            proof=records[key]['proof'];report['native_nodes']+=proof['nodes'];report['native_visits']+=proof['visits']
+        except (ValueError,KeyError) as error:
+            withdrawn={k:v for k,v in record.items() if k not in {'proof','input_roles','dependencies'}}
+            withdrawn['calls']=[{**row,'name':''} for row in record['calls']]
+            records[key]={**withdrawn,'closed':False,'reason':str(error),'control_subject':subject}
+            report['refused']+=1
+    report['seconds']=time.perf_counter()-started
+    return {**document,'source_routine_boundaries':records} if 'source_routine_boundaries' in document else document
 
 
 def window(raw, units, types, candidate_types, inputs, dll, *, copy_units=copy.deepcopy, candidate_inputs=None):
@@ -71,8 +167,15 @@ def capture(document,raw):
     seeds=document['policy'].get('entry_register_seeds',[])
     starts={s['entry_offset'] for s in seeds if s.get('entry_offset') is not None}
     starts.update(r['addr'] for r in document['policy'].get('seeded_code_entrypoints',[]) if r.get('hunk',0) in (0,None))
+    starts.update(r['entry_offset'] for r in document['policy'].get('function_summaries',[])
+                  if r.get('callable_kind')=='direct' and r.get('hunk',0) in (0,None))
     context=document['context']
     if context.get('entry_address') is not None:starts.add(context['entry_address']-context['load_address'])
+    # A point register seed is not a whole-state or routine-entry barrier.
+    control_entries={r['addr'] for r in document['policy'].get('seeded_code_entrypoints',[]) if r.get('hunk',0) in (0,None)}
+    control_entries.update(r['entry_offset'] for r in document['policy'].get('function_summaries',[])
+        if r.get('callable_kind')=='direct' and r.get('hunk',0) in (0,None))
+    if context.get('entry_address') is not None:control_entries.add(context['entry_address']-context['load_address'])
     dll,_=_pin_decoder(document['backend_sha256']);accepted=_AcceptedRows(document)
     binding={k:document[k] for k in ('input','backend_sha256','context')};boundaries={}
     for start in sorted(starts):
@@ -88,6 +191,13 @@ def capture(document,raw):
             end=result['end'];selected=[u for u in units if u['source_offset']<end]
             routines._control_preflight(accepted,selected,start,end)
         except (ValueError,KeyError):
+            # The native scalar source editor excludes calls and branches.
+            # A separate control-only proof may still admit their extent.
+            if start not in control_entries:continue
+            cap=min((root for root in starts if root>start),default=offset)
+            selected=[u for u in units if u['source_offset']<cap]
+            try:boundaries[f'{start:08x}']=control_boundary(document,raw,selected,dll)
+            except (ValueError,KeyError,IndexError):pass
             continue
         incoming=[r for r in document['definitions']['facts'] if r.get('target_section_index')==0
                   and r.get('target_offset')==start and not start<=r.get('offset',-1)<end]
@@ -243,6 +353,8 @@ def boundary(current,start):
     key=ROUTINES+f'{start:08x}'
     if key not in current.manifest['groups']:raise WiderAnalysisRequired('no proved closed routine entry')
     record=current._borrow_value(key)
+    if record.get('schema')!=ROUTINE_SCHEMA:
+        raise WiderAnalysisRequired('control extent is not scalar semantic-edit ownership')
     if not record.get('closed') or record.get('dependencies')!=dependencies(current.manifest['groups']):
         raise WiderAnalysisRequired('routine control/input epoch changed')
     return record
