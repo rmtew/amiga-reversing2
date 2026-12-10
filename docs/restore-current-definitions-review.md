@@ -3463,3 +3463,87 @@ Audit dispositions / next coherent work:
 This checkpoint changes only the compact public receipt and this register.
 Production defaults, main, published targets and Pandora specialist tools are
 unchanged; private pilot and cutover remain prohibited while acceptance is red.
+
+#### Indexed adapters and scoped-diff attribution: focused follow-up
+
+The integrated **46/52** result above is preserved, not replaced. The
+[adapter receipt](validation/restore-indexed-harness-adapters.json) pins the
+test-only repair at `2a50daac`: both helpers now open the indexed manifest with
+the actual `definition_group_index.opened` reader. The corruption witness
+selects the offset-zero source page, proves that it contains that row, checks
+the healthy positive, changes its actual content, and requires normal refusal
+without losing HEAD or the exact restored source. Same-size wrong-original
+refusal remains independently checked.
+
+The three-case focused run took **121.05 s**. Undo passes; raw scale reaches all
+assertions and passes its correctness/work gate, but browse **301.6 ms** misses
+250 ms. Disk scale now reaches the intended red:
+`whole_image_hash_under_writer_lock`; foreground **299.4 ms** also misses its
+budget. These are reliable observations, not another integrated qualification.
+With the *same existing verified local* ROM/executable hashes from the runtime
+ownership receipt, both real synthetic raw/disk machine cases pass in **20.55 s**.
+No new executable/ROM/game input was obtained. Captures and prerequisite paths
+remain private; direct-payload proof is not original-game boot proof.
+
+[Attribution implementation, measurements and checks](validation/restore-indexed-routine-attribution.json)
+records the next coherent query change. The old normal diff enumerated every
+owner group for **each changed coordinate**. New admission/explicit inline
+metadata migration derives canonical dyadic interval cells into the **existing
+immutable key index**. Publication updates changed boundary contributions using
+that index's deltas; a point lookup retains every overlapping extent. Accepted
+extent records remain truth, not this reconstructible projection. There is no
+new analyzer, authoring API, cache, writer or emitter. An old indexed revision
+without the optional projection retains its scanning reader: it is not silently
+migrated by browse/save, and a general upgrade of those saved owners is not yet
+qualified. Keep that compatibility reader until explicit migration/caller proof.
+
+Routine details also reopened full dependency proofs solely to display the
+extent/schema. Their exact compact projection now travels with existing group
+metadata. Full snapshot verification checks projection/record parity (including
+closed=false records) and the complete interval inventory. It refuses fabricated
+or missing contributions; normal lookup retains absent, overlap, foreign header
+and corrupt-content refusal. Derived index roots are not semantic conflicts;
+the one publisher still authenticates consumed/staged objects and composes or
+refuses actual group dependencies. Undo reconstructs deterministic roots.
+
+| Raw query, same live-session fixture | prior integrated | interval + compact detail |
+|---|---:|---:|
+| Object hash bytes, baseline / 64 unrelated code roots | 248,038 / 410,184 | 183,392 / 208,226 |
+| JSON bytes actually parsed, baseline / 64 roots | 104,011 / 172,371 | 84,612 / 97,020 |
+| Hash bytes, 16 unrelated types | 277,518 | 190,848 |
+
+**Keep total-work red.** The final six live samples preserve all sample-level
+semantic, clean-source/affected-set, missing-change oracle, disjoint/conflicting
+save, fresh-reopen and inverse checks. The frozen public disk fixture still
+rebuilds through both assemblers with exact placements/media. Nevertheless,
+raw work grows and one diff takes **483.9 ms**; no timing speedup is claimed
+from unmatched outliers. Final foreground browse is **225.5 ms** and completed
+save **1.485 s** in this sample; earlier misses remain visible.
+
+The discriminating read trace covers authentication, parse and attribution:
+remaining growth is shared compressed-index ancestry, not the former complete
+group scan. Changed-row delta reads grow **46→50**, selected metadata paths gain
+ancestors, and the unchanged mutable operation guard rehashes consumed files at
+completion. No counter/filter/threshold or final guard was narrowed. Meeting
+the exact fixed-work gate still needs a proved coordinate/metadata lookup
+layout or explicit dependency-read boundary; another warm cache or accepting
+logarithmic growth would not satisfy the existing gate.
+
+Focused process accounting is retained stage by stage: first 10 controls pass
+in **1.73 s**; the broader affected persistence checks find **3 real migration
+interaction failures / 84 passes, 64.61 s**. Corrected migration controls pass;
+two incomplete new test doubles are repaired separately. Final migration/order/
+interval controls pass **13 / 19.81 s**; final component/order/interval safety
+checks pass **47 / 21.94 s**. Two focused live rounds take **44.50 / 51.99 s**.
+The last full-snapshot parity hardening is covered by the final safety checks,
+not mislabeled a new timed live run. The receipt records the observer repairs.
+There are **zero native builds and zero full-suite rounds** in this follow-up.
+
+Open audit/retirement items remain: exact diff total-work and latency, mutable
+authentication under the writer lock, explicit projection migration for prior
+indexed owners, retained coverage mappings, changed call-effect/SCC/cross-owner
+closure and real-project migration/cutover. Large-project interval-index admission,
+storage footprint and memory high-water are not qualified here. Only the owner-wide scan and needless
+proof read are replaced for projected revisions; necessary compatibility reads
+stay marked. Source authority, production/defaults/main/targets and Pandora are
+unchanged.

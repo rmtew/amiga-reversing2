@@ -60,7 +60,13 @@ def _routine_detail(owner,start):
     name=f'source_routine_boundaries/{start:08x}'
     group=owner.manifest['groups'].get(name)
     if not group or group.get('closed') is not True:return None
-    record=owner._borrow_value(name)
+    # Current writers publish this exact compact projection with the proof.
+    # Legacy descriptors remain readable; do not reinterpret or silently
+    # migrate them on a query. Full snapshot verification checks projection
+    # against its defining record.
+    record=group.get('extent_detail')
+    if record is None:
+        record=owner._borrow_value(name)
     binding={key:owner.manifest['header'][key] for key in ('input','backend_sha256','context')}
     if (record.get('binding')!=binding or record.get('start')!=start or
             record.get('end')!=group.get('end') or record.get('closed') is not True):
@@ -144,6 +150,11 @@ def compare(before, after, *, base_revision=None, revision=None):
         candidates = set()
         if section == 0:
             for owner in (before, after):
+                from .definition_routine_index import containing
+                indexed = containing(owner, section, offset)
+                if indexed is not None:
+                    candidates.update(indexed)
+                    continue
                 for name, group in owner.manifest['groups'].items():
                     if (not name.startswith('source_routine_boundaries/') or
                             not group.get('start', -1) <= offset < group.get('end', -1)):

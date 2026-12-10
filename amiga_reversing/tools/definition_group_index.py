@@ -174,6 +174,13 @@ def prepared(root, manifest):
     from .definition_components import SCHEMA
 
     groups = manifest["groups"]
-    if not isinstance(groups, MetadataMap):
+    initial = not isinstance(groups, MetadataMap)
+    if initial:
         groups = MetadataMap.create(root, groups, groups=True)
+    from .definition_routine_index import FIELD, prepare
+    # New admission/explicit metadata migration constructs the projection once.
+    # Existing saved revisions lacking it keep their legacy read cost; a normal
+    # save must not hide a whole-owner index migration.
+    if initial or FIELD in manifest:
+        manifest = {**manifest, FIELD: prepare(root, groups, None if initial else manifest.get(FIELD))}
     return opened(root, {**manifest, "schema": SCHEMA, "groups": groups})

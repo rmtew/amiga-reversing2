@@ -378,7 +378,9 @@ def _group_layout(path, value, put):
             "chunks": chunks,
         }
     if len(path)==2 and path[0]=="source_routine_boundaries":
-        return {"path":path,"kind":"value","object":put(value),"start":value["start"],"end":value["end"],"closed":value["closed"]}
+        from .definition_routine_index import detail
+        return {"path":path,"kind":"value","object":put(value),"start":value["start"],"end":value["end"],"closed":value["closed"],
+                "extent_detail":detail(value)}
     return {"path": path, "kind": "value", "object": put(value)}
 
 
@@ -656,6 +658,8 @@ class CurrentDefinitions:
         manifest = opened(store.root, manifest)
         if manifest.get("schema") not in (SCHEMA, LEGACY_SCHEMA) or manifest != _seal(manifest):
             raise ValueError("incompatible or modified component manifest")
+        from .definition_routine_index import require_binding
+        require_binding(manifest)
         self.store, self.manifest, self.original = store, manifest, Path(original)
         self.revision = manifest["revision"]
         self.raw = _authenticate(manifest["header"], original)
@@ -776,6 +780,8 @@ class CurrentDefinitions:
             raise ValueError("component row ordinals are incomplete or duplicated")
 
     def authenticate_objects(self, *, definitions_only=False):
+        from .definition_routine_index import verify
+        verify(self)
         total = 0
         for group in self.manifest["groups"].values():
             if definitions_only and group['path'][0] in {'legacy_audit','predicate_reviews'}:
@@ -1159,7 +1165,7 @@ class CurrentDefinitions:
 
 
 def root_metadata(manifest):
-    return {key:value for key,value in manifest.items() if key not in {'groups','revision'}}
+    return {key:value for key,value in manifest.items() if key not in {'groups','revision','routine_attribution_index'}}
 
 
 class ScopedComponentUpdate:
@@ -1266,6 +1272,8 @@ class ScopedComponentUpdate:
                 # mutable root metadata; accepted revisions must not share a
                 # writable header. The immutable group tree stays shared.
                 manifest = {**copy.deepcopy(root_metadata(live.manifest)), 'groups': groups}
+                if 'routine_attribution_index' in live.manifest:
+                    manifest['routine_attribution_index'] = live.manifest['routine_attribution_index']
                 if 'record_projection_inputs' in self.removed:
                     manifest.pop('record_projection_affinity', None)
                 manifest = _persist_manifest(base.store, manifest)
