@@ -2504,3 +2504,31 @@ pilot/cutover and latency gates remain open. Ordered headers and membership
 regrouping still cost their actual changed/consumed size; wider conservative
 analysis is not reclassified as bounded. The probe scratch lifecycle follow-up
 and Pandora specialist-only disposition are unchanged.
+
+#### Immutable staging and publication durability (test-first)
+
+At `98d32687` the owner change already groups **directory** barriers via
+`durable_objects`; every newly created child file still fsyncs before rename.
+Comment payload staging is off-lock. The writer then authenticates live state,
+reconciles, writes 17 owner index files under lock, syncs their directory,
+persists the owner root, and (disk) writes five project-index files before the
+one project HEAD. The previous raw file-sync counter was absent/null; **only
+disk 5→22** is a measured historical count regression. This pass does not infer
+an old raw zero. Current raw 17/disk 22 are measured.
+
+Six normal-route red cases (41.68 s) pin lock-held file writes/syncs and foreground
+staging blockage, plus exact inverse/reopen and true-conflict controls. Two
+baseline loss-simulator controls (11.73 s) prove the oracle: omitted child-file
+fsync followed by simulated content loss at HEAD makes normal fresh reopen
+fail, whereas intact barriers reopen a complete new state after the same
+injected crash. This is not only an exception between owners. The test observer
+now separately counts all actual immutable writes, file/directory barriers,
+index work, total request time and lock hold.
+
+Candidate protocol: reuse the existing immutable constructors/barriers outside
+the exclusive lock, persist one staged owner root, then authenticate and compare
+the exact observed parent under the existing writer lock before the same HEAD
+publisher runs. A changed parent requires bounded container reconciliation and
+restaging outside the lock (not a semantic-job rerun); genuine dependency
+conflicts refuse. Mutable input/tool checks remain inside the final guard.
+No grouped file-sync substitution, second writer or new storage format is planned.

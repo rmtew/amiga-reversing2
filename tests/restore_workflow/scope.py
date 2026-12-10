@@ -79,6 +79,7 @@ def measured():
     replace=os.replace
     fsync=os.fsync
     result['__coverage__']['index_persistence']=True
+    result['__coverage__']['all_object_writes_and_durability']=True
     def measured_index_put(*args,**kwargs):
         add('index_put_attempts',1)
         before=getattr(_LOCAL,'index_put',False);_LOCAL.index_put=True
@@ -86,18 +87,24 @@ def measured():
         finally:_LOCAL.index_put=before
     def measured_replace(source,destination,*args,**kwargs):
         path=Path(destination)
-        observed=getattr(_LOCAL,'index_put',False) and path.parent.name=='objects'
-        existed=path.exists() if observed else None
+        object_path=path.parent.name=='objects'
+        observed=getattr(_LOCAL,'index_put',False) and object_path
+        existed=path.exists() if object_path else None
         value=replace(source,destination,*args,**kwargs)
+        if object_path and not existed:
+            add('immutable_objects_created',1)
+            add('immutable_object_written_bytes',path.stat().st_size)
         if observed and not existed:
             add('index_objects_created',1)
             add('index_written_bytes',path.stat().st_size)
         return value
     def measured_fsync(fd):
         observed=getattr(_LOCAL,'index_put',False) or getattr(_LOCAL,'index_durability',False)
-        directory=stat.S_ISDIR(os.fstat(fd).st_mode) if observed else False
+        directory=stat.S_ISDIR(os.fstat(fd).st_mode)
         began=time.perf_counter()
         value=fsync(fd)
+        add('filesystem_directory_syncs' if directory else 'filesystem_file_syncs',1)
+        add('filesystem_fsync_seconds',time.perf_counter()-began)
         if observed:
             add('index_directory_syncs' if directory else 'index_file_syncs',1)
             add('index_fsync_seconds',time.perf_counter()-began)

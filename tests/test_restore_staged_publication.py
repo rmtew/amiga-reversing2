@@ -1,0 +1,227 @@
+"""Normal saves must stage immutable metadata before taking the writer lock."""
+
+import concurrent.futures
+import json
+import threading
+import time
+from unittest.mock import patch
+
+import pytest
+
+from amiga_reversing.tools import definition_components as cc
+from amiga_reversing.tools.definition_group_index import MetadataMap
+from tests.restore_workflow.cases import OperationRefusal
+from tests.restore_workflow.fixture import real_server, fresh_server
+from tests.restore_workflow.persistent_session import fixture_case
+from tests.restore_workflow.run import Session
+from tests.restore_workflow.scope import measured, set_phase
+from tests.test_restore_shared_comment_writer import edit, request
+
+
+@pytest.mark.parametrize("disk", [False, True])
+def test_normal_metadata_syncs_are_staged_and_reused(tmp_path, disk):
+    with (
+        fixture_case(tmp_path, disk, extra_code=64) as (f, route),
+        real_server() as origin,
+    ):
+        c = Session(origin, f)
+        c.call("state", migrate_current_definitions=True, **route)
+        first = edit(c, route, 6, "Initial durable owner.")
+        package = c.call("export", binary_assets=True)["package"]
+        body = request(c, route, 6, "New immutable path.")
+        with measured() as work:
+            set_phase("new")
+            began = time.perf_counter()
+            saved = c.call("interpret", **body)
+            seconds = time.perf_counter() - began
+            set_phase("inverse")
+            reset = c.call(
+                "rollback",
+                expected_revision=saved["revision"],
+                action_id=saved["action"]["action_id"],
+                **route,
+            )
+        assert reset["revision"] == first["revision"]
+        with fresh_server() as (fresh, _):
+            r = Session(fresh, f)
+            assert r.call("export", binary_assets=True)["package"] == package
+            assert "Initial durable owner." in str(
+                r.call("inspect", source_offset=6, **route)
+            )
+        new = work["new:interpret"]
+        inverse = work["inverse:rollback"]
+        print(
+            json.dumps(
+                {
+                    "disk": disk,
+                    "seconds": seconds,
+                    "new": {k: v for k, v in new.items() if k != "object_hashes"},
+                    "inverse": {
+                        k: v for k, v in inverse.items() if k != "object_hashes"
+                    },
+                },
+                sort_keys=True,
+            )
+        )
+        assert new.get("index_objects_created", 0) >= 17, (
+            "fixture did not create genuine new metadata"
+        )
+        assert new.get("index_file_syncs", 0) >= 17, "durability observation missing"
+        assert new.get("immutable_objects_created", 0) >= 18, (
+            "all-object write instrumentation absent"
+        )
+        assert new.get("filesystem_file_syncs", 0) > new.get("index_file_syncs", 0), (
+            "root/HEAD barriers missing"
+        )
+        assert new.get("filesystem_directory_syncs", 0) > 0, (
+            "directory barriers missing"
+        )
+        assert new.get("index_file_syncs_under_lock", 0) <= (5 if disk else 0)
+        assert new.get("index_objects_created_under_lock", 0) <= (5 if disk else 0)
+        assert inverse.get("index_objects_created", 0) == 0, (
+            "exact inverse rewrote immutable objects"
+        )
+        assert inverse.get("index_file_syncs", 0) == 0, (
+            "unchanged immutable files were resynced as new"
+        )
+
+
+@pytest.mark.parametrize("disk", [False, True])
+@pytest.mark.parametrize("overlap", [False, True])
+def test_foreground_save_finishes_while_metadata_staging_is_held(
+    tmp_path, disk, overlap
+):
+    with fixture_case(tmp_path, disk) as (f, route), real_server() as origin:
+        c = Session(origin, f)
+        c.call("state", migrate_current_definitions=True, **route)
+        edit(c, route, 6, "Original source.")
+        body = request(c, route, 6, "Held immutable stage.")
+        entered, release, foreground_done = (
+            threading.Event(),
+            threading.Event(),
+            threading.Event(),
+        )
+        real = MetadataMap.changed
+        claimed = []
+
+        def held(mapping, values, removed=()):
+            result = real(mapping, values, removed)
+            if not claimed:
+                claimed.append(threading.get_ident())
+                entered.set()
+                assert release.wait(15), "stage release watchdog"
+            return result
+
+        def foreground():
+            try:
+                return edit(c, route, 6 if overlap else 12, "Independent foreground.")
+            finally:
+                foreground_done.set()
+
+        with (
+            patch.object(MetadataMap, "changed", held),
+            concurrent.futures.ThreadPoolExecutor() as pool,
+        ):
+            pending = pool.submit(c.call, "interpret", **body)
+            assert entered.wait(5), "real metadata staging not reached"
+            other = pool.submit(foreground)
+            try:
+                assert foreground_done.wait(5), (
+                    "foreground waits on immutable staging writer lock"
+                )
+                foreground_result = other.result(timeout=1)
+            finally:
+                release.set()
+            if overlap:
+                with pytest.raises(OperationRefusal, match="stale|conflict"):
+                    pending.result(timeout=15)
+            else:
+                result = pending.result(timeout=15)
+                assert result["commit_profile"]["reconciled_components"] == 1
+        with fresh_server() as (fresh, _):
+            r = Session(fresh, f)
+            assert "Independent foreground." in str(
+                r.call("inspect", source_offset=6 if overlap else 12, **route)
+            )
+            assert (
+                "Held immutable stage."
+                in str(r.call("inspect", source_offset=6, **route))
+            ) is (not overlap)
+
+
+@pytest.mark.parametrize("disk", [False, True])
+def test_normal_reopen_detects_simulated_unsynced_child_loss(tmp_path, disk):
+    import os
+    import stat
+    from pathlib import Path
+
+    outcomes = []
+    for omit_child_sync in (False, True):
+        folder = tmp_path / str(omit_child_sync)
+        folder.mkdir()
+        with fixture_case(folder, disk) as (f, route), real_server() as origin:
+            c = Session(origin, f)
+            c.call("state", migrate_current_definitions=True, **route)
+            edit(c, route, 6, "Before simulated crash.")
+            body = request(c, route, 6, "After simulated crash.")
+            real_sync, real_replace = os.fsync, os.replace
+            synced = set()
+            unsynced = []
+            skipped = []
+            head_events = []
+            children = []
+
+            def sync(fd):
+                info = os.fstat(fd)
+                path = Path(os.readlink("/proc/self/fd/" + str(fd)))
+                child = not stat.S_ISDIR(info.st_mode) and path.parent.name == "objects"
+                if child and omit_child_sync and not skipped:
+                    skipped.append((info.st_dev, info.st_ino))
+                    return
+                result = real_sync(fd)
+                if child:
+                    synced.add((info.st_dev, info.st_ino))
+                return result
+
+            def replace(source, destination, *args, **kwargs):
+                path = Path(destination)
+                if path.parent.name == "objects":
+                    info = Path(source).stat()
+                    children.append(str(path))
+                    if (info.st_dev, info.st_ino) not in synced:
+                        unsynced.append(path)
+                result = real_replace(source, destination, *args, **kwargs)
+                if path.name == "HEAD":
+                    head_events.append(path)
+                    # Simulate loss of unsynced child contents, not merely a
+                    # raised exception between canonical owner updates. A
+                    # broken barrier must fail the normal fresh-read oracle.
+                    for child in unsynced:
+                        child.chmod(0o600)
+                        child.write_bytes(b"")
+                    raise OSError("simulated post-publication power loss")
+                return result
+
+            with patch.object(os, "fsync", sync), patch.object(os, "replace", replace):
+                with pytest.raises(OperationRefusal):
+                    c.call("interpret", **body)
+            assert head_events and children, (
+                "did not cross an actual HEAD/child-write boundary"
+            )
+            complete = False
+            with fresh_server() as (fresh, _):
+                r = Session(fresh, f)
+                try:
+                    row = r.call("inspect", source_offset=6, **route)
+                    complete = "After simulated crash." in str(row)
+                except OperationRefusal:
+                    pass
+            outcomes.append(
+                {
+                    "omitted": omit_child_sync,
+                    "complete": complete,
+                    "lost": len(unsynced),
+                }
+            )
+    assert outcomes[0]["complete"] and outcomes[0]["lost"] == 0, outcomes
+    assert not outcomes[1]["complete"] and outcomes[1]["lost"] > 0, outcomes
