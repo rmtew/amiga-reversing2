@@ -305,8 +305,9 @@ def _ordered_group(path, value, put):
         chunk.update(put(rows), count=len(rows))
         if path == ['source_dependencies','rows']:
             chunk.update(start=rows[0]['consumer'],end=rows[0]['consumer']+1)
-    if path==['source_dependencies','rows']:
-        order={'schema':SOURCE_ORDER_SCHEMA,'object':put(order)}
+    # All source-definition orders are cold immutable data. Queries comparing
+    # selected cells do not need every unrelated declaration/expression key.
+    order={'schema':SOURCE_ORDER_SCHEMA,'object':put(order)}
     return {"path": path, "kind": "ordered-list", "count": len(value), "order": order, "chunks": chunks}
 
 

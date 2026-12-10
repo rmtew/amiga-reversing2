@@ -299,11 +299,18 @@ def test_compact_receipt_keeps_gate_and_measured_work_without_mutating_full_resu
                     'actual_scope':{'save':{'recoveries':2}}}]},'requests':[{'native_stages':{'large':1},'durable_seconds':1}]}],
          'inventory':{'target_catalog':[],'unmapped_target_commands':['required']},
          'replacement_checklist':{'entries':[]},'retained_coverage_status':'fail','status':'fail'}
+    raw['cases'][0]['evidence']['samples'][0]['diff_actual_work']={'query':{
+        'object_hash_bytes':22,'object_read_set':{'/home/private/object.json':{
+            'size':11,'initial_calls':1,'recheck_calls':1,'parse_bytes':11}}}}
     before=copy.deepcopy(raw);out=public_summary(raw)
     assert raw==before and out['status']==out['retained_coverage_status']=='fail'
     sample=out['cases'][0]['evidence']['samples'][0]
     assert sample['reconciliation']=={'ordinary_work':{'actual':42}}
     assert sample['actual_scope']['save']['recoveries']==2
+    diff=sample['diff_actual_work']['query']
+    assert diff['object_hash_bytes']==22 and 'object_read_set' not in diff
+    assert diff['object_read_set_summary']=={'paths':1,'initial_bytes':11,'recheck_bytes':11,'parsed_bytes':11}
+    assert '/home/private' not in json.dumps(out)
     assert out['cases'][0]['requests'][0]['durable_seconds']==1
 
 

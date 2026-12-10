@@ -303,6 +303,7 @@ def _replace_layouts(current,before,after,work):
             changed['order'].insert(changed['order'].index(previous)+1,key)
         previous=key
     changed['count']+=len(after)-len(before)
+    changed['order']=cc.order_reference(current.store.root,changed['order'])
     return changed
 
 
@@ -315,7 +316,8 @@ def _replace_expressions(current,before,after,work):
     if group['kind']!='ordered-list':raise WiderAnalysisRequired('source expressions need current-cell ownership')
     old={_expression_key(row):row for row in before};new={_expression_key(row):row for row in after}
     if len(old)!=len(before) or len(new)!=len(after):raise WiderAnalysisRequired('overlapping type expression owners')
-    changed={**group,'chunks':dict(group['chunks']),'order':list(cc.order_keys(current.store.root,group))}
+    changed={**group,'chunks':dict(group['chunks'])}
+    order=None
     buckets={f'{s:08x}:{o//cc.PAGE:08x}' for s,o,_ in old.keys()|new.keys()}
     for bucket in sorted(buckets):
         keys=[key for key,chunk in group['chunks'].items() if chunk.get('bucket')==bucket]
@@ -335,10 +337,15 @@ def _replace_expressions(current,before,after,work):
         changed['count']+=len(replacement)-len(rows)
         if replacement:
             changed['chunks'][key]={**cc._put(current.store.root,replacement),'bucket':bucket,'count':len(replacement)}
-            if key not in changed['order']:changed['order'].append(key);changed['order'].sort()
+            if key not in group['chunks']:
+                if order is None:order=list(cc.order_keys(current.store.root,group))
+                order.append(key);order.sort()
         else:
             changed['chunks'].pop(key,None)
-            if key in changed['order']:changed['order'].remove(key)
+            if key in group['chunks']:
+                if order is None:order=list(cc.order_keys(current.store.root,group))
+                order.remove(key)
+    if order is not None:changed['order']=cc.order_reference(current.store.root,order)
     return changed
 
 

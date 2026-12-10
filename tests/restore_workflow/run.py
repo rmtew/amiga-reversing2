@@ -527,6 +527,17 @@ def public_summary(result):
             request.pop('native_stages', None)
         for sample in case.get('evidence', {}).get('samples', []):
             sample.get('reconciliation', {}).pop('native_profile', None)
+            for row in sample.get('diff_actual_work', {}).values():
+                readset=row.pop('object_read_set',None)
+                if readset is not None:
+                    # Preserve measured work; private filesystem coordinates
+                    # are an observer detail, not portable published evidence.
+                    row['object_read_set_summary']={
+                        'paths':len(readset),
+                        'initial_bytes':sum(r['size']*r['initial_calls'] for r in readset.values()),
+                        'recheck_bytes':sum(r['size']*r['recheck_calls'] for r in readset.values()),
+                        'parsed_bytes':sum(r['parse_bytes'] for r in readset.values())}
+
     # Static mappings are checked in at the pinned contract; avoid duplicating
     # each compatibility node and catalog schema in the result.
     out['inventory'] = {k:v for k,v in out['inventory'].items() if k not in

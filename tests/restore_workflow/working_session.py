@@ -172,12 +172,14 @@ def _sample(parent,fixture,*,disk,overlap,freeze):
     diff=None;snapshot=cc.CurrentDefinitions._source_snapshot;full=[]
     def snapshot_used(*args,**kwargs):full.append(1);return snapshot(*args,**kwargs)
     set_phase('live_diff')
-    with measured() as diff_actual,watch_ordinary_work() as diff_work,patch.object(cc.CurrentDefinitions,'_source_snapshot',snapshot_used):
+    with measured(read_sets=True) as diff_actual,watch_ordinary_work() as diff_work,patch.object(cc.CurrentDefinitions,'_source_snapshot',snapshot_used):
         start=time.perf_counter()
         try:diff=call('query',kind='source_diff',base_revision=base,revision=revision)
         except OperationRefusal as error:failures.append('scoped diff unavailable: '+str(error))
         result['diff_seconds']=time.perf_counter()-start
     result['diff_work']=diff_work;result['diff_actual_work']=diff_actual;result['diff_full_snapshot_calls']=len(full)
+    from tests.restore_workflow.scope import authenticated_read_set_failures
+    failures.extend(authenticated_read_set_failures(diff_actual))
     require(not any(diff_work.values()) and not full,'scoped diff performed full analysis/render/rebuild')
     require(not any(row.get('document_calls',0) for row in diff_actual.values()),'scoped diff materialized the whole current document')
     # Full independent source construction is deliberately after the timed path.

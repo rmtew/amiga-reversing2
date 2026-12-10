@@ -4,6 +4,7 @@ import os
 import stat
 import threading
 import time
+import weakref
 from pathlib import Path
 from unittest.mock import patch
 
@@ -39,7 +40,7 @@ def request_phase(operation, *, claim="current"):
 
 
 @contextlib.contextmanager
-def measured():
+def measured(*, read_sets=False):
     from amiga_reversing.disasm import c_backend, disk_codecs, disk_set
     from amiga_reversing.disasm import restoration_current_semantics as sem
     from amiga_reversing.tools import definition_checkpoint as dc
@@ -51,6 +52,10 @@ def measured():
         'scope':'Python I/O, codec, component and writer hooks; native visits require a separate measured producer.',
         'request_claims':True,'owner_manifest_serialized_bytes':True,'owner_metadata_serialized_bytes':True,'index_serialized_bytes':True,'comment_code_auth_bytes':True,
         'native_tool_auth_read_bytes':True,'current_snapshot_constructions':True,'component_view_constructions':True,'owner_render_calls':True,'source_dto_constructions':True,'definition_object_hash_bytes':True,'index_metadata_hash_bytes':True,'tool_binding_checks':True}}
+    result['__coverage__']['authenticated_object_read_sets']=read_sets
+    # Per-frame weak ownership prevents recycled Python ids and does not keep
+    # captured payloads or completed requests alive for observer bookkeeping.
+    raw_objects=weakref.WeakKeyDictionary() if read_sets else None
     guard=threading.Lock()
     def add(key,value):
         phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
@@ -129,10 +134,28 @@ def measured():
             with guard:
                 hashes=result.setdefault(phase,{}).setdefault('object_hashes',{})
                 identity=Path(path).stem;hashes[identity]=hashes.get(identity,0)+len(raw)
+                if read_sets:
+                    frame=resources.current()
+                    stage='recheck' if frame is not None and frame.checking else 'initial'
+                    readset=result[phase].setdefault('object_read_set',{})
+                    key=str(Path(path).absolute())
+                    record=readset.setdefault(key,{'sha256':identity,'size':len(raw),
+                        'category':category,'initial_calls':0,'recheck_calls':0,
+                        'parse_calls':0,'parse_bytes':0})
+                    record[stage+'_calls']+=1
+                    if stage=='initial' and frame is not None:
+                        raw_objects.setdefault(frame,{})[id(raw)]=(phase,key)
         return hash_content(raw,path,category=category)
     parse_object=resources.parse_object
     def measured_parse(raw):
         add('object_json_bytes_parsed',len(raw))
+        if read_sets:
+            frame=resources.current()
+            target=raw_objects.get(frame,{}).get(id(raw)) if frame is not None else None
+            if target:
+                with guard:
+                    record=result[target[0]]['object_read_set'][target[1]]
+                    record['parse_calls']+=1;record['parse_bytes']+=len(raw)
         return parse_object(raw)
     document=cc.CurrentDefinitions.document;read=cc._read;sha=dc.sha
     construct=cc.CurrentDefinitions.__init__;view_construct=cc.ComponentView.__init__
@@ -330,3 +353,30 @@ def measured():
         _RECORDER=add
         try:yield result
         finally:_RECORDER=None
+
+
+def authenticated_read_set_failures(work):
+    """Check observer completeness/reuse; this is NOT a fixed-work verdict."""
+    coverage=work.get('__coverage__',{})
+    if coverage.get('authenticated_object_read_sets') is not True:
+        return ['authenticated object read-set instrumentation unavailable']
+    failures=[];seen=0
+    for phase,row in work.items():
+        if phase=='__coverage__':continue
+        records=list(row.get('object_read_set',{}).values());seen+=len(records)
+        if any(any(type(r.get(k)) is not int or r[k]<0 for k in
+                   ('size','initial_calls','recheck_calls','parse_calls','parse_bytes')) for r in records):
+            failures.append('malformed authenticated object read-set record');continue
+        if records and (type(row.get('object_hash_bytes')) is not int or
+                        type(row.get('object_json_bytes_parsed')) is not int):
+            failures.append('actual hash/parse counters absent');continue
+        if any(r['size']==0 or r['initial_calls']!=1 or r['recheck_calls']!=1 for r in records):
+            failures.append('captured object not authenticated once plus final guard')
+        if any(r['parse_calls']>1 or r['parse_bytes']!=r['size']*r['parse_calls'] for r in records):
+            failures.append('captured object parsed repeatedly or incompletely')
+        hashed=sum(r['size']*(r['initial_calls']+r['recheck_calls']) for r in records)
+        parsed=sum(r['parse_bytes'] for r in records)
+        if row.get('object_hash_bytes',0)!=hashed or row.get('object_json_bytes_parsed',0)!=parsed:
+            failures.append('authenticated read set omits measured hash/parse work')
+    if not seen:failures.append('authenticated object read set missing')
+    return sorted(set(failures))

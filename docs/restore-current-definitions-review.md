@@ -3547,3 +3547,83 @@ storage footprint and memory high-water are not qualified here. Only the owner-w
 proof read are replaced for projected revisions; necessary compatibility reads
 stay marked. Source authority, production/defaults/main/targets and Pandora are
 unchanged.
+
+#### Scoped diff: authenticated read-set boundary and exact-bound counterexample
+
+[Pinned focused receipt](validation/restore-scoped-diff-read-set.json), based on
+`7b27f6fa`, retains the v26 integrated baseline, prior adapter/machine results
+and every existing work/latency gate. The native engine remains `ceea011c…07b32cb`.
+No new index, authority mode, authoring API, emitter or writer is introduced.
+
+The existing `OperationFrame` already reuses each exact object within a query.
+New opt-in **test instrumentation** distinguishes the initial hash, actual
+parse and final mutable-path recheck, accounts for every existing measured byte,
+and rejects absent/duplicate observations. Weak frame keys retain no payload or
+completed request. Public summaries remove private paths, retaining totals.
+Both six-sample live runs show **zero repeated initial hashes/parses**. The
+second object hash is the required final guard, not a removable cache miss.
+Stable native-tool authentication remains visible at **28,819,713 bytes/query**;
+source/tool checks and the mutable authority contract are unchanged.
+
+One avoidable read-set member was found: global declaration/expression metadata
+embedded its complete order vector. New source definitions use the **existing
+order-reference codec**, already used for dependency rows. Stable expression
+cell replacements keep that exact order identity without consuming/rewriting
+it; insertion/removal still authenticates and updates it. Inline emission for
+these source groups is replaced, while the old reader/exact inverse remains.
+This is cold metadata separation, not an optional projection or parallel store.
+
+The real raw/disk tests prove that a diff does **not** consume declaration order,
+whereas normal export authenticates it (two initial/full checks plus final guard
+here). Corrupt order may not invalidate an unrelated decision diff, but **does**
+make export refuse. All moved bytes remain observable to the real consumer.
+Clean full analysis/render, package equality and exact atomic batch inverse are
+checked outside query timing. Review correction: the older live samples prove
+fresh readback; their prior per-sample inverse wording was too broad. The new
+read-set tests execute inverse and copied-store/fresh-process reopen explicitly.
+
+| Raw diff, fixed touched dependencies | 7b27f6fa | cold-order correction |
+|---|---:|---:|
+| Baseline / 64 unrelated roots: hash bytes | 183,392 / 208,226 | 183,950 / 208,784 |
+| Baseline / 16 unrelated types: hash bytes | 183,392 / 190,848 | 183,950 / 188,090 |
+| 16-type growth over baseline | 7,456 | 4,140 |
+
+Fixed reference overhead raises the small baseline; the order vector no longer
+grows the hot metadata. Save/write/fsync and export consumption costs are kept
+in the receipt rather than hidden outside the query. No whole-pipeline speedup
+is inferred from two different wall times (**44.89 / 39.10 s** focused live runs).
+Final browse/save/diff maxima are **148.9 ms / 898.9 ms / 174.8 ms** in this sample;
+earlier latency misses stand. **Exact work remains red.** The 64-root difference
+is **12 extra selected index nodes / 12,408 initial bytes**, plus **9 bytes of
+selected variable-length metadata**; final authentication repeats those bytes.
+Definition payload remains the same twelve objects / **3,346 initial bytes**.
+
+The smaller executable counterexample uses the *existing* `OwnerIndex`, not
+another index: change key `00000000:00000003`, retain anchor `…0006`, ask for
+absent `…0004`, and add unrelated keys `…0010` through `…004f`. Real authenticated
+reads grow **15→19 nodes**, **8→10 pages**, **4→6 runs**; only the same selected
+leaf's two versions are read. Initial hash/parse grows **8,787→11,023 bytes**,
+and the final guard repeats it. There is no enumeration or duplicate initial
+read/parse to remove. The current compressed-path representation therefore
+cannot satisfy exact byte invariance through read-set reuse alone.
+
+**Next representation boundary, not implemented here:** replace the hot
+family/coordinate routing representation with stable-address, fixed-geometry
+pages and fixed-width digest/length/count/extent headers; keep variable orders
+and portable definition JSON cold. Reuse the existing store/interfaces and one
+publisher, replacing the relevant encoding rather than adding another index.
+Compare real cold/warm proof bytes, memory/capacity, allocations, durable writes,
+held readers, migration/interruption and exact output first. Padding all long
+string paths or accepting logarithmic growth is not a proved solution and does
+not change the frozen gate.
+
+Focused controls cover warm child corruption; deterministic same-size mutation
+after capture; a deliberately disabled-guard negative that accepts stale captured
+bytes (showing why that shortcut is unsafe); unconsumed corruption versus explicit
+full verification; stale revision/backend/member, overlay isolation and changed
+original/media refusal; copied-store restart without journals; and real unproved/
+overlapping caller withdrawal. **27 final controls pass / 44.48 s**; three new
+codec controls had the test-only `Work` versus `_Work` typo and pass separately
+after correction (**3 / 1.77 s**). Earlier observer repairs and the genuine cold-
+order red baseline are itemized in the receipt. No full-suite round, native
+rebuild, private input/runtime run, default/main/target/Pandora change or cutover.
