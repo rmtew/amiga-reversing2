@@ -71,7 +71,8 @@ def test_candidate_checklist_never_promotes_legacy_mapping_pending_or_failed_dis
 
 
 def test_strengthened_contract_keeps_the_frozen_predecessor_bytes():
-    for path,version,prior in ((CONTRACT,25,24),
+    for path,version,prior in ((CONTRACT,26,25),
+            (CONTRACT.parent/'restore-workflow-v25.json',25,24),
             (CONTRACT.parent/'restore-workflow-v24.json',24,23),
             (CONTRACT.parent/'restore-workflow-v23.json',23,22),
             (CONTRACT.parent/'restore-workflow-v20.json',20,19),
@@ -483,3 +484,23 @@ def test_caller_dispositions_pin_existing_entry_functions_and_preserve_other_gro
     nodes=lambda d:{node for family in ('commands','scoped_commands','operations')
         for mapping in d[family].values() for node in mapping.get('nodes',[])}
     assert nodes(prior)<=nodes(current_coverage), 'compatibility safety tests were dropped'
+
+
+
+def test_specialist_scope_decision_never_qualifies_restore_or_waives_gates():
+    from tests.restore_workflow.coverage import migration_preview
+    contract=json.loads(CONTRACT.read_text())
+    prior=(CONTRACT.parent/contract['predecessor']['path']).read_bytes()
+    assert hashlib.sha256(prior).hexdigest()==contract['predecessor']['sha256']
+    old=json.loads(prior)
+    for key in ('required_cases','budgets_seconds','concurrency','retained_groups','requirement_groups'):
+        assert contract.get(key)==old.get(key)
+    preview=migration_preview({'status':'fail','implementation':'current','cases':[]},contract)
+    assert set(preview['specialist_only_callers'])=={'pandora-volume-profile','pandora-dma-profiles'}
+    assert not preview['pending_decisions']
+    assert {'authored-semantic-review','machine-probe-owner-binding'}<=set(preview['unproved_callers'])
+    assert not preview['ready_for_cutover'] and not preview['default_switch_authorized']
+    assert 'synthetic_acceptance_not_green' in preview['blockers']
+    for row in preview['caller_dispositions']:
+        if row['disposition'] in {'specialist_only','required_unqualified'}:
+            assert not row['replacement_credit'] and not row['normal_route_proof']

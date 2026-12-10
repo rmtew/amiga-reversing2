@@ -61,11 +61,11 @@ def migration_preview(result,contract):
     for definition in definitions:
         identity=definition.get('id');kind=definition.get('disposition')
         if (not isinstance(identity,str) or not identity or identity in seen or
-            kind not in {'supported','migration_only','user_review'} or
+            kind not in {'supported','migration_only','user_review','specialist_only','required_unqualified'} or
             not definition.get('callers') or not definition.get('exit_condition')):
             raise ValueError('invalid or duplicate caller disposition')
         seen.add(identity)
-        if kind=='user_review':
+        if kind in {'user_review','specialist_only','required_unqualified'}:
             if not definition.get('decision'):raise ValueError('user review needs a specific decision')
             proof=False
         else:
@@ -81,7 +81,7 @@ def migration_preview(result,contract):
                      'normal_route_proof':bool(proof),
                      'replacement_credit':False if kind!='supported' else bool(proof)})
     pending=[r['id'] for r in rows if r['disposition']=='user_review']
-    unproved=[r['id'] for r in rows if r['disposition']!='user_review' and not r['normal_route_proof']]
+    unproved=[r['id'] for r in rows if r['disposition'] not in {'user_review','specialist_only'} and not r['normal_route_proof']]
     legacy=[r['id'] for r in rows if r['disposition']=='migration_only']
     blockers=['real_media_pilot_and_retirement_not_qualified','review_only_no_default_switch']
     if result.get('status')!='pass':blockers.append('synthetic_acceptance_not_green')
@@ -90,6 +90,7 @@ def migration_preview(result,contract):
     if legacy:blockers.append('migration_only_exit_conditions_require_project_and_caller_review')
     return {'schema':'restore-migration-preview-v1','synthetic_acceptance':result.get('status','not_run'),
         'caller_dispositions':rows,'pending_decisions':pending,'unproved_callers':unproved,
+        'specialist_only_callers':[r['id'] for r in rows if r['disposition']=='specialist_only'],
         'migration_only_callers':legacy,'ready_for_cutover':False,'default_switch_authorized':False,
         'blockers':blockers,
         'scope':'Read-only synthetic/caller preview. No private pilot, real saved-project migration, retirement or default authorization is inferred.'}

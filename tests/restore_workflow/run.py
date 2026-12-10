@@ -26,7 +26,7 @@ from amiga_reversing.disasm.manual_action_catalog import target_action_catalog
 from tests.restore_workflow.cases import CASES, OperationRefusal
 from tests.restore_workflow.fixture import ROOT, SOURCE, project_fixture, real_server
 
-CONTRACT = ROOT / 'docs/contracts/restore-workflow-v25.json'
+CONTRACT = ROOT / 'docs/contracts/restore-workflow-v26.json'
 COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v20.json'
 RETAINED = ROOT / 'docs/contracts/restore-retained-capabilities-v20.json'
 
