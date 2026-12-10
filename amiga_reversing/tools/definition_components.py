@@ -352,8 +352,12 @@ def _group_identity(path, value):
     return _group_layout(path, value, identify)
 
 
-def _publish(store, manifest, *, fault=None):
-    """Referenced objects are durable before manifest, and manifest before HEAD."""
+def _persist_manifest(store, manifest):
+    """Persist immutable current state without publishing any HEAD.
+
+    The same constructor is used by ordinary publication and off-lock staging;
+    child constructors retain their file-before-name and directory barriers.
+    """
     from .definition_group_index import prepared, record
     if manifest.get("schema") == LEGACY_SCHEMA:
         raise ValueError("legacy owner metadata requires explicit migration")
@@ -380,6 +384,12 @@ def _publish(store, manifest, *, fault=None):
     from amiga_reversing.tools import definition_resources as resources
     if resources.current() is not None:
         resources.read(path,sha256=dc.sha(raw),size=len(raw),force=True,category='manifest')
+    return manifest
+
+
+def _publish(store, manifest, *, fault=None):
+    """One publisher: durable child/root state before atomic HEAD replacement."""
+    manifest = _persist_manifest(store, manifest)
     if fault:
         fault("manifest_durable")
     if hasattr(store, "_publish_component_head"):
@@ -1112,59 +1122,97 @@ class ScopedComponentUpdate:
                     access.add(current.store.root,row)
         return cls(current,changes,expected,objects=access,inventory_ignored=ignored,removed=removed)
 
+    def _checked_changes(self, live, *, merge):
+        base = self.base
+        if live.manifest["header"] != base.manifest["header"]:
+            raise ValueError("dependency_conflict: scoped input binding changed")
+        if root_metadata(live.manifest) != root_metadata(base.manifest):
+            raise DefinitionDependencyConflict(['root metadata'])
+        changed = [name for name, value in self.expected.items()
+                   if live.manifest["groups"].get(name) != value]
+        if any(name not in self.expected or name not in base.manifest['groups']
+               for name in self.removed):
+            raise ValueError('group retraction requires an exact accepted dependency')
+        if self.inventory_ignored is not None:
+            # Absent group lookups remain dependencies, including at the final
+            # locked check. Staging is not acceptance of a stale proof.
+            changed.extend((live.manifest['groups'].keys() ^ base.manifest['groups'].keys())
+                           - set(self.inventory_ignored))
+        if changed:
+            raise DefinitionDependencyConflict(changed)
+        changes = self.changes
+        if self.reconcile is not None:
+            self.reconcile(base, live)
+            if merge:
+                from amiga_reversing.tools.definition_component_merge import merge as compose
+                changes = compose(base, live, changes)
+                if self.objects is not None:
+                    self.objects.require_changes(live.manifest['groups'], changes)
+        return changes
+
     def commit(self):
         base = self.base
         if base.manifest["schema"] != SCHEMA:
             raise ValueError("legacy owner metadata requires explicit migration")
         if self.objects is not None:
             self.objects.require_changes(base.manifest['groups'], self.changes)
-        with base.store._lock(exclusive=True):
-            head = base.store._head_unlocked()
-            if head is None:
+        from .definition_group_index import MetadataMap
+        staging_seconds = 0.0
+        for attempt in range(1, 9):
+            started = time.perf_counter()
+            observed = base.store.resolve_head()
+            if observed is None:
                 raise ValueError("semantic owner disappeared")
-            live = CurrentDefinitions.open(base.store, base.original, revision=head)
-            if live.manifest["header"] != base.manifest["header"]:
-                raise ValueError("dependency_conflict: scoped input binding changed")
-            if root_metadata(live.manifest)!=root_metadata(base.manifest):
-                raise DefinitionDependencyConflict(['root metadata'])
-            changed = [name for name, value in self.expected.items() if live.manifest["groups"].get(name) != value]
-            if any(name not in self.expected or name not in base.manifest['groups'] for name in self.removed):
-                raise ValueError('group retraction requires an exact accepted dependency')
-            if self.inventory_ignored is not None:
-                # Negative group lookups are dependencies too. In particular,
-                # a concurrently added source/alias policy must invalidate a
-                # proof captured when that component was absent.
-                changed.extend((live.manifest['groups'].keys() ^ base.manifest['groups'].keys())
-                               - set(self.inventory_ignored))
-            if changed:
-                raise DefinitionDependencyConflict(changed)
-            changes=self.changes
-            if self.reconcile is not None:
-                self.reconcile(base,live)
-                from amiga_reversing.tools.definition_component_merge import merge
-                changes=merge(base,live,changes)
-                if self.objects is not None:self.objects.require_changes(live.manifest['groups'],changes)
-            authenticated = (live.authenticate_objects() if self.objects is None
-                             else self.objects.authenticate(live.store.root))
-            consumed_count = None if self.objects is None else len(self.objects.consumed)
-            written_count = None if self.objects is None else len(self.objects.written)
-            from .definition_group_index import MetadataMap
-            parent_groups = live.manifest["groups"]
+            live = (base if observed == base.revision else
+                    CurrentDefinitions.open(base.store, base.original, revision=observed))
+            changes = self._checked_changes(live, merge=True)
+            parent_groups = live.manifest['groups']
             if not isinstance(parent_groups, MetadataMap):
                 raise ValueError("legacy owner metadata requires explicit migration")
-            groups = parent_groups.changed(changes, self.removed)
-            manifest = {**live.manifest, "groups": groups}
-            if 'record_projection_inputs' in self.removed:manifest.pop('record_projection_affinity',None)
-            manifest = _publish(base.store, manifest, fault=self.fault)
-        result = live._successor(manifest)
+            # Keep each immutable stage's authentication set separate from the
+            # semantic inputs. A superseded stage is unreachable, never a new
+            # current revision or a reason to rerun the original solver.
+            with object_access(base.store.root) as staged_objects:
+                groups = parent_groups.changed(changes, self.removed)
+                manifest = {**live.manifest, 'groups': groups}
+                if 'record_projection_inputs' in self.removed:
+                    manifest.pop('record_projection_affinity', None)
+                manifest = _persist_manifest(base.store, manifest)
+            staging_seconds += time.perf_counter() - started
+            if self.fault:
+                self.fault('metadata_staged')
+            with base.store._lock(exclusive=True):
+                if base.store._head_unlocked() != observed:
+                    # Retry only immutable container reconciliation/staging.
+                    # The existing dependency checker decides true conflicts.
+                    continue
+                fresh = CurrentDefinitions.open(base.store, base.original, revision=observed)
+                self._checked_changes(fresh, merge=False)
+                authenticated = (fresh.authenticate_objects() if self.objects is None
+                                 else self.objects.authenticate(fresh.store.root))
+                metadata_authenticated = staged_objects.authenticate(fresh.store.root)
+                consumed_count = None if self.objects is None else len(self.objects.consumed)
+                written_count = None if self.objects is None else len(self.objects.written)
+                # Reuses the one publisher: immutable root bytes are compared
+                # again; original/tool checks and final HEAD guard stay intact.
+                manifest = _publish(base.store, manifest, fault=self.fault)
+            break
+        else:
+            raise ValueError('publication_retry_limit: parent repeatedly changed; refresh and retry')
+        result = fresh._successor(manifest)
         result.commit_profile = {"base_revision": base.revision, "result_revision": result.revision,
-            "effective_parent_revision": live.revision, "changed_components": len(self.changes)+len(self.removed),
-            "reconciled_components": (sum(live.manifest['groups'].get(name)!=base.manifest['groups'].get(name)
+            "effective_parent_revision": fresh.revision, "changed_components": len(self.changes)+len(self.removed),
+            "reconciled_components": (sum(fresh.manifest['groups'].get(name)!=base.manifest['groups'].get(name)
                 for name in self.inventory_ignored) if self.reconcile is None and self.inventory_ignored is not None
-                else int(live.revision != base.revision)),
+                else int(fresh.revision != base.revision)),
             "authenticated_component_bytes": authenticated,
             "authenticated_consumed_objects": consumed_count,
             "authenticated_written_objects": written_count,
+            "authenticated_staged_metadata_bytes": metadata_authenticated,
+            "staged_metadata_objects": len(staged_objects.written),
+            "immutable_staging_attempts": attempt,
+            "superseded_immutable_stages": attempt-1,
+            "immutable_staging_seconds": staging_seconds,
             "publication_written_objects": None if self.objects is None else len(self.objects.written)-written_count,
             "whole_document_written_under_lock": False}
         return result

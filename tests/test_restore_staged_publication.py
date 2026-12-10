@@ -34,6 +34,13 @@ def test_normal_metadata_syncs_are_staged_and_reused(tmp_path, disk):
             began = time.perf_counter()
             saved = c.call("interpret", **body)
             seconds = time.perf_counter() - began
+            set_phase("held_old_reader")
+            assert (
+                c.call("export", revision=first["revision"], binary_assets=True)[
+                    "package"
+                ]
+                == package
+            )
             set_phase("inverse")
             reset = c.call(
                 "rollback",
@@ -41,6 +48,7 @@ def test_normal_metadata_syncs_are_staged_and_reused(tmp_path, disk):
                 action_id=saved["action"]["action_id"],
                 **route,
             )
+        assert saved["commit_profile"]["immutable_staging_attempts"] == 1
         assert reset["revision"] == first["revision"]
         with fresh_server() as (fresh, _):
             r = Session(fresh, f)
@@ -138,6 +146,8 @@ def test_foreground_save_finishes_while_metadata_staging_is_held(
             else:
                 result = pending.result(timeout=15)
                 assert result["commit_profile"]["reconciled_components"] == 1
+                assert result["commit_profile"]["immutable_staging_attempts"] == 2
+                assert result["commit_profile"]["superseded_immutable_stages"] == 1
         with fresh_server() as (fresh, _):
             r = Session(fresh, f)
             assert "Independent foreground." in str(

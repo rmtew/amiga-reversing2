@@ -2532,3 +2532,20 @@ publisher runs. A changed parent requires bounded container reconciliation and
 restaging outside the lock (not a semantic-job rerun); genuine dependency
 conflicts refuse. Mutable input/tool checks remain inside the final guard.
 No grouped file-sync substitution, second writer or new storage format is planned.
+
+The implementation factors `_persist_manifest` out of the existing `_publish`,
+not a second publisher. The shared scoped writer stages owner index/header/root
+files before locking. It then checks the same exact parent and dependencies,
+reauthenticates original/tool and consumed/new metadata, and calls `_publish`.
+Changed parents retry only container merge/staging, with eight attempts and
+explicit superseded-stage counts; actual conflicts refuse. Existing directory
+and individual file barriers are unchanged. Disk still constructs its five-node
+project owner-index path against the latest project root under lock, preserving
+other owners. Mutable authority and the final byte guard remain unchanged.
+
+The new `metadata_staged` crash point is after durable owner/root staging but
+before any HEAD. Existing actual process-crash tests include it. The loss model
+also checks a deliberately omitted child-file sync: no barrier or filesystem
+promise is inferred from mere exception recovery. Supported behavior retains
+the same successful file fsync, directory fsync and atomic rename assumptions;
+no watcher, timestamp, syncfs substitute or unqualified grouped-file flush.

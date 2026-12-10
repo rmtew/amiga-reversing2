@@ -144,7 +144,7 @@ def test_wrong_input_refuses_and_untouched_corruption_requires_full_validation(c
 
 @pytest.mark.parametrize(
     "stage",
-    ["objects_durable", "manifest_durable", "head_pending_durable", "head_published"],
+    ["objects_durable", "metadata_staged", "manifest_durable", "head_pending_durable", "head_published"],
 )
 def test_process_crash_leaves_complete_old_or_new_state(current, stage):
     original, document, state = current
@@ -422,7 +422,7 @@ def test_first_last_comment_round_trip(current):
 
 @pytest.mark.parametrize(
     "stage",
-    ["objects_durable", "manifest_durable", "head_pending_durable", "head_published"],
+    ["objects_durable", "metadata_staged", "manifest_durable", "head_pending_durable", "head_published"],
 )
 def test_comment_membership_crash_is_atomic(current, stage):
     original, _, state = current
