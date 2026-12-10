@@ -2346,3 +2346,22 @@ Source anchors: `restoration_current_disk._open/_set_input_authority`,
 and `restore-mutable-publication.json`. Current raw pinning, cross-host/engine
 migration, other input-codec scope and real-media pilot remain unqualified.
 Pandora stays specialist-only; the probe scratch lifecycle follow-up remains open.
+
+
+#### Fresh-review correction: preflight before scope selection
+
+An actual `target.custom_struct.add` plus a 192-byte comment exposed an existing
+wider-path gap: scope selection refused early, bypassing the codec check inside
+the bounded implementation. The wider result could persist invalid text; a
+later render would refuse it. First evidence reached this on disk, while the raw
+fixture stopped on optional `target_context`; the documented target fallback
+fix was replayed against clean `a74f3854` in an isolated worktree. **Both** then
+show refused=false, changed HEAD and one actual wider native preparation
+(2 failures / 4.52 s). No game payload or private state was involved.
+
+The existing one-batch native text validation now runs at the public scoped-save
+facade **before** selecting a bounded or wider family; the duplicate late check
+is removed. No codec or capacity is invented in Python, and valid source output
+is unchanged. Positive wide tests use real type addition and observe the shared
+prepared publisher, not a forced solver substitute. Invalid text must keep HEAD
+and make zero wider native calls. Earlier byte/proof checks remain intact.

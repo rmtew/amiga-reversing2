@@ -1,6 +1,5 @@
 """Normal comment writes must use the shared atomic owner publisher."""
 import concurrent.futures
-import contextlib
 import json
 import threading
 import time
@@ -138,7 +137,6 @@ def test_composed_comment_inverse_preserves_existing_authored_order(tmp_path,dis
 @pytest.mark.parametrize('disk,offset,wide',[(False,0,False),(False,6,False),(True,0,False),
     (True,6,False),(False,0,True),(True,6,True)])
 def test_mixed_save_keeps_comment_order_provenance_and_exact_inverse(tmp_path,disk,offset,wide):
-    from amiga_reversing.tools import definition_type_scopes as scopes
     from tests.restore_workflow.working_session import _document
     from tests.restore_workflow.persistent_session import field_batch
     comments=[{'hunk':0,'addr':12,'comment':'Existing late owner.'},
@@ -150,9 +148,17 @@ def test_mixed_save_keeps_comment_order_provenance_and_exact_inverse(tmp_path,di
         note=request(c,route,offset,'Mixed durable owner.')
         entries=field_batch(helper,'mixed')+[{'command_id':'comment.edit','context':note['context'],
             'parameters':note['parameters'],'evidence':note['evidence']}]
-        def fallback(*args,**kwargs):raise scopes.WiderAnalysisRequired('Explicit wider-branch control')
-        with patch.object(scopes,'save',fallback) if wide else contextlib.nullcontext():
+        if wide:
+            # A real unsupported narrow family, not a mocked solver branch.
+            entries[0]={'command_id':'target.custom_struct.add','context':helper.get('target_context',{'kind':'target'}),
+                'parameters':{'name':'MixedRecord','size':2,'fields':[{'name':'value','type':'WORD','offset':0,'size':2}]},
+                'evidence':entries[0]['evidence']}
+        prepared=[];real_prepare=cc.CurrentDefinitions.prepare_update
+        def observed_prepare(current,*args,**kwargs):
+            result=real_prepare(current,*args,**kwargs);prepared.append(result);return result
+        with patch.object(cc.CurrentDefinitions,'prepare_update',observed_prepare):
             saved=c.complete(c.call('interpret_batch',expected_revision=base,entries=entries,**route))
+        if wide:assert len(prepared)==1 and isinstance(prepared[0],cc.ScopedComponentUpdate)
         expected=[{**r,**({'comment':'Mixed durable owner.'} if r['addr']==offset else {})} for r in prior]
         if offset==6:expected.append({'hunk':0,'addr':offset,'comment':'Mixed durable owner.'})
         assert _document(f,disk)['policy']['entry_comments']==expected
@@ -170,7 +176,7 @@ def test_invalid_mixed_comment_refuses_before_real_wider_preparation(tmp_path,di
         c=Session(origin,f);base=c.call('state',migrate_current_definitions=True,**route)['revision']
         row=c.call('inspect',source_offset=6,**route);calls=[];real=dc.reconcile_artifact
         def observed(*args,**kwargs):calls.append(True);return real(*args,**kwargs)
-        entries=[{'command_id':'target.custom_struct.add','context':row['target_context'],
+        entries=[{'command_id':'target.custom_struct.add','context':row.get('target_context',{'kind':'target'}),
             'parameters':{'name':'WideRecord','size':2,'fields':[{'name':'value','type':'WORD','offset':0,'size':2}]},
             'evidence':{'reason':'Actual wider-family preflight control.','evidence_refs':[row['locator']['row_key']]}},
             {'command_id':'comment.edit','context':row['commands']['context'],'parameters':{'text':'x'*192},

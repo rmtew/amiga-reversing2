@@ -308,6 +308,10 @@ def _diagnostic_withdrawal(current,roots,work):
 
 def save(current,directory,source,intents,*,pending,comments=()):
     from amiga_reversing.tools import definition_components as cc
+    # Validate before selecting a narrow or wider scope. Otherwise an early
+    # wider-family refusal bypasses the native text codec entirely.
+    if comments:
+        dc.cb.validate_entry_comments_with_c_backend(tuple(text for _,text in comments),project_root=dc.ROOT)
     with cc.object_access(current.store.root) as objects:
         return _save(current,directory,source,intents,pending=pending,objects=objects,comments=comments)
 
@@ -420,7 +424,6 @@ def _save(current,directory,source,intents,*,pending,objects,comments):
     changes['source_selections']=replacement
     if nominal:changes.update(_diagnostic_withdrawal(current,list(roots.values()),work))
     if comments:
-        dc.cb.validate_entry_comments_with_c_backend(tuple(text for _,text in comments),project_root=dc.ROOT)
         rows=work.copy(current._borrow_value('policy/entry_comments'))
         for offset,text in comments:
             # Reconsume the exact authoring boundary inside this transaction.
