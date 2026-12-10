@@ -1999,6 +1999,34 @@ inspect, interpret, interpret_batch, regenerate, verify, probe, review, review_b
 are annotated read-only; mutations require explicit revisions. HTTP domain
 refusals surface as MCP tool errors, without automatic retries.
 
+For an already admitted current-definition project, keep this adapter running
+through the analysis session. It shares the existing `RestorationClient`; do not
+start a new CLI process just to poll a dispatched edit. One-off CLI use remains
+supported and its benchmarks are unchanged.
+
+`interpret` / `interpret_batch` may return `pending: true`, `saved: false` and a
+`job.job_id`. Keep that exact token. Use `restoration_state(project, job_id=...,
+member_id=...)` until that job is `completed` or `failed`; canonical disk jobs
+need their member selector, and `media_paths` may provide the authenticated
+original bindings. Check the returned `job.job_id`, never assume the latest job
+is yours. Read `job.result` only on completion. A failed/stale/conflicting edit
+is not saved and must not be retried automatically. Foreground browse and
+independent edits may continue while the existing server worker propagates.
+
+The state envelope describes the current view, while a completed
+`job.result.revision` describes that saved result and may already be older than
+current HEAD. Refresh before authoring the next edit. Disconnecting the adapter
+does not cancel work owned by the still-running project server: reconnect and
+query the same token. Restarting the project server loses disposable job records;
+refresh the accepted saved revision rather than replaying an unknown job. No
+new completion endpoint, writer or alternate client is involved.
+
+Client startup, first state, foreground response and observed durable completion
+are separate costs. Persistent transport does not skip mutable original/tool
+checks. Each progress query can still authenticate those bytes; polling too
+frequently increases work. Keep the existing CLI timing/work failures separate
+from these persistent-client samples.
+
 The adapter uses the official `mcp>=2.3,<3` Python SDK, structured tool results and
 stdio lifecycle: [SDK documentation](https://py.sdk.modelcontextprotocol.io/) and
 [transport documentation](https://py.sdk.modelcontextprotocol.io/run/).

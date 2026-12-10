@@ -61,7 +61,7 @@ async def complete(session,requests,project,started,route):
         if job['status']=='completed':return job['result'],job
         if job['status']=='failed':return None,job
         assert time.monotonic()<deadline,'durable result watchdog'
-        await asyncio.sleep(.005)
+        await asyncio.sleep(.02)
 
 
 def field_batch(row,name,*,comment=None):
@@ -156,11 +156,37 @@ async def live_case(origin,fixture,route,*,conflict=False):
         stale=await request(session,requests,'restoration_interpret_batch',{'project':project,'expected_revision':base,
             'entries':field_batch(helper,'stale'),**route},allow_error=True)
         assert stale.is_error,'stale write was automatically rebased'
+        # A later foreground annotation must not make an older job result
+        # certify the new HEAD. Both identities remain observable.
+        late=await request(session,requests,'restoration_interpret',{
+            'project':project,'expected_revision':current['revision'],'command_id':'comment.edit',
+            'context':other_actual['commands']['context'],'parameters':{'text':'Later foreground annotation.'},
+            'question':'Keep current and completed result revisions distinct?',
+            'reason':'Exact current source row.','source_evidence_status':'analysis_proven',
+            'source_evidence_refs':[other_actual['locator']['row_key']],**route})
+        pinned=await request(session,requests,'restoration_state',{'project':project,'job_id':pending['job']['job_id'],**route})
+        assert pinned['revision']==late['revision']
+        if not conflict:assert pinned['job']['result']['revision']==saved['revision']!=pinned['revision']
+        from tests.restore_workflow.fixture import fresh_server
+        from amiga_reversing.disasm.source_package import validate_source_package
+        with fresh_server() as (fresh_origin,fresh_work):
+            async with connected(fresh_origin) as (fresh,_):
+                reopened=await request(fresh,requests,'restoration_state',{'project':project,**route})
+                assert reopened['revision']==late['revision']
+                # One final source review, outside all save/overlap timings.
+                exported=await request(fresh,requests,'restoration_export',{'project':project,'revision':late['revision'],'binary_assets':True})
+                files=validate_source_package(exported['package'])
+                text='\n'.join(v.decode() for k,v in files.items() if k.endswith('.s'))
+                assert 'Later foreground annotation.' in text
+                assert ('Atomic persistent-session note.' in text)==(not conflict)
+                if not conflict:assert 'Pair_updated' in text and 'Other_extra' in text
+        assert not any(fresh_work.values()),fresh_work
         return {'disk':bool(route),'conflict_control':conflict,'startup_seconds':startup,
             'dispatch_seconds':dispatch,'foreground_browse_seconds':browse,'independent_durable_seconds':independent_time,
             'completion_after_release_seconds':completion,'ordinary_work':dict(work),'requests':requests,
             'discarded_work':job['discarded_work'],'retried_work':job['retried_work'],
-            'result_revision':saved['revision'] if saved else None,'final_revision':current['revision']}
+            'result_revision':saved['revision'] if saved else None,'final_revision':late['revision'],
+            'fresh_source_and_annotation':True,'old_result_not_current':True,'fresh_work':dict(fresh_work)}
 
 
 async def matched_case(origin,folder,disk):
@@ -168,6 +194,7 @@ async def matched_case(origin,folder,disk):
     import hashlib
     from amiga_reversing.disasm import server
     from tests.restore_workflow.run import Session
+    from tests.restore_workflow.scope import measured,set_phase
     results=[]
     for transport in ('cli','persistent_mcp'):
         private=folder/transport;private.mkdir()
@@ -179,7 +206,8 @@ async def matched_case(origin,folder,disk):
                 if path=='/api/app-contract':contracts.append(True)
                 return original(method,path,query,body)
             requests=[];samples=[];startup=None;cold=None
-            with patch.object(server,'route_request',counted):
+            with measured() as work,patch.object(server,'route_request',counted):
+                set_phase('matched_'+transport)
                 if transport=='cli':
                     for n in range(2):
                         row=cli.call('inspect',source_offset=6,**route)
@@ -211,6 +239,70 @@ async def matched_case(origin,folder,disk):
             text,_=_fixture_source(0,0)
             results.append({'transport':transport,'input_source_sha256':hashlib.sha256(text.encode()).hexdigest(),
                 'samples':samples,'requests':requests,'app_contract_requests':len(contracts),
-                'client_startup_seconds':startup,'first_state_seconds':cold,'exact_inverse':True})
+                'client_startup_seconds':startup,'first_state_seconds':cold,'exact_inverse':True,
+                'measured_work':{phase:{k:v for k,v in row.items() if k in {
+                    'phase_entries','native_tool_auth_read_bytes','native_tool_auth_read_bytes_under_lock',
+                    'image_read_bytes','image_read_bytes_under_lock','exclusive_lock_held_seconds',
+                    'exclusive_lock_wait_seconds','current_snapshot_constructions','canonical_owner_opens'}}
+                    for phase,row in work.items() if phase!='__coverage__'}})
     assert len({r['input_source_sha256'] for r in results})==1
     return {'disk':disk,'matched':results,'scope':'Transport comparison only; same writer, mutable guards and semantic dependencies; existing CLI budgets unchanged.'}
+
+
+async def restarted_case(origin,fixture,route,*,interrupt):
+    """Client loss doesn't own/cancel server work; failed publication isn't saved."""
+    from amiga_reversing.tools import definition_checkpoint as dc,definition_routine_inputs as routines
+    from amiga_reversing.tools import definition_resources as resources
+    from tests.restore_workflow.fixture import fresh_server,watch_ordinary_work
+    project=fixture['target'];requests=[];entered,released=threading.Event(),threading.Event()
+    native=dc.reconcile_artifact;local=routines._native;publish=resources.before_publish
+    def gate(*args,_real=native,**kwargs):
+        if not entered.is_set():
+            entered.set()
+            if not released.wait(20):raise AssertionError('reconnect gate watchdog')
+        return _real(*args,**kwargs)
+    def interrupted():
+        if interrupt:raise OSError('simulated persistent-session publication interruption')
+        return publish()
+    startups=[]
+    with watch_ordinary_work() as work,patch.object(dc,'reconcile_artifact',gate), \
+         patch.object(routines,'_native',lambda *a,**k:gate(*a,_real=local,**k)), \
+         patch.object(resources,'before_publish',interrupted):
+        try:
+            async with connected(origin) as (first,startup):
+                startups.append(startup)
+                state=await request(first,requests,'restoration_state',{'project':project,**route});base=state['revision']
+                row=await request(first,requests,'restoration_inspect',{'project':project,'expected_revision':base,'source_offset':6,**route})
+                pending=await request(first,requests,'restoration_interpret_batch',{'project':project,'expected_revision':base,'entries':field_batch(row,'resumed'),**route})
+                assert await asyncio.to_thread(entered.wait,15)
+            # First adapter has exited, but the real analysis server still owns
+            # this exact pending job and immutable source dependencies.
+            async with connected(origin) as (second,startup):
+                startups.append(startup)
+                running=await request(second,requests,'restoration_state',{'project':project,'job_id':pending['job']['job_id'],**route})
+                assert running['job']['job_id']==pending['job']['job_id'] and running['job']['status']=='running'
+                released.set();saved,job=await complete(second,requests,project,pending,route)
+                if interrupt:
+                    assert saved is None and job['status']=='failed' and 'publication interruption' in job['error']
+                    assert (fixture['root']/'.restore-current/HEAD').read_text().strip()==base
+                    expected=base
+                else:
+                    assert saved and job['status']=='completed' and job['discarded_work']==job['retried_work']==0
+                    expected=saved['revision']
+        finally:released.set()
+    assert not any(work.values()),work
+    # Restarting the server intentionally loses disposable jobs, not accepted
+    # definitions. No journal/admission is needed to recover the saved source.
+    with fresh_server() as (fresh_origin,fresh_work):
+        async with connected(fresh_origin) as (third,startup):
+            startups.append(startup)
+            current=await request(third,requests,'restoration_state',{'project':project,**route})
+            assert current['revision']==expected
+            unknown=await request(third,requests,'restoration_state',{'project':project,'job_id':pending['job']['job_id'],**route},allow_error=True)
+            assert unknown.is_error,'server restart silently replayed/replaced a lost job'
+            actual=await request(third,requests,'restoration_inspect',{'project':project,'expected_revision':expected,'source_offset':6,**route})
+            assert ('Pair_second' if interrupt else 'Pair_resumed') in actual['instructions']['items'][0]['text']
+    assert not any(fresh_work.values()),fresh_work
+    return {'disk':bool(route),'publication_interrupted':interrupt,'client_startup_seconds':startups,
+        'same_job_after_client_restart':True,'lost_job_after_server_restart_refused':True,
+        'fresh_source_correct':True,'ordinary_work':dict(work),'restart_work':dict(fresh_work),'requests':requests}

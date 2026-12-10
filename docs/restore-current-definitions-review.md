@@ -2025,3 +2025,67 @@ symbol-page assertion. **Open native/fixture qualification finding:** inspect
 that identity before assigning a native fix; do not award current-route credit
 or conflate it with the separate copied-range defect. No native engine change
 or extra full run is made here.
+
+### Persistent client: exact completion token, not a second write path
+
+Test-first `300b5863` pins five genuine normal-entry failures and one existing
+positive (16.49 s). Raw single-job MCP completion already worked, but the state
+tool omitted `job_id`: with a later independent job, a poll silently returned
+that latest job. Disk state also omitted `member_id`, so it could not obtain the
+canonical owner's job. This is a thin-adapter correctness gap, not slow native
+propagation or a reason for another client/daemon.
+
+**Fixed in the existing `restoration_mcp.create_server.restoration_state`:** expose
+optional `job_id`, `member_id`, `media_paths` through the existing shared HTTP
+client and state endpoint. Plain state calls keep their old shape. There are
+still 18 MCP tools, one writer and one dependency engine. No wait endpoint,
+transport flag, cache, mutation retry or source-authority shortcut is added.
+The existing client caches its app contract for the session; the working-session
+witness checks one handshake instead of a fresh handshake/process per CLI call.
+
+The installed SDK/actual stdio process, real project server and native solver
+pass ten focused scenarios (45.45 s): raw and disk independent edits while one
+native propagation is gated, actual overlapping dependency refusal, later-head
+versus completed-result distinction, fresh source/comment readback, exact
+inverse, adapter disconnect/reconnect and server restart. Independent work is
+accepted without discarding/replaying the original job; the overlapping job
+explicitly fails with discarded work and no hidden retry. Publication
+interruption leaves prior HEAD and source intact. Server restart loses job
+records, not accepted definitions; an unknown old token refuses, rather than
+triggering analysis. All ordinary replay/discovery counters remain zero.
+Thirty-four existing transport/interface/adapter controls also pass (14.66 s).
+No private game or runtime observation was used.
+
+| Audit finding / path | Disposition and remaining proof |
+| --- | --- |
+| `restoration_mcp.restoration_state` drops job/owner selectors | **Fixed:** real two-job and same-address-overlay/unknown-job controls, durable result and fresh reopen, not catalog or mocked-dispatch credit. The superseded project-only forwarding statement is removed. |
+| Worker usage spawning `tools.restoration` for every completion poll | **Replace for sustained sessions:** use the existing long-lived stdio MCP/HTTP client. **Keep CLI** for one-off scripting, compatibility and its frozen benchmarks; do not substitute MCP samples into CLI gates or add a permanent fast-client branch. |
+| `RestorationClient.call` app-contract handshake | **Keep existing session reuse:** one observed handshake through the MCP session versus 10–11 across the matched CLI requests. No new connection/cache implementation. |
+| `state(job_id)` still opens/authenticates current source to return the current-view envelope | **Open measured cost:** persistent polling can issue more byte authentication than slower CLI polling. Do not cache away this mutable safety promise or call transport speed a native-work reduction. A different progress-only scope would require explicit claims/tests, not another route-specific fast patch. |
+
+Matched source/field-edit/inverse samples use the same public caller/helper and
+accepted type inputs, with real wall time, foreground and durable observations
+separate. CLI and MCP use the same 20 ms pending-poll interval; SDK startup and
+first state are separately measured. No unconditional wall-time assertion drives
+concurrency: the native entry/release events prove useful overlap. First-save
+outliers remain in the receipt, and the older 253/245/262 ms rename and 353 ms
+local-plan observations are not erased. Mutable locked-byte, native copied-range,
+legacy raw-reference ambiguity and remaining qualification gates stay open.
+
+#### Smallest explicit authority decision (not changed here)
+
+The decision is whether work follows **the current byte contents at the original
+paths** or **a chosen authenticated content revision**. Existing evidence is in
+`restore-mutable-publication.json`, `restore-foreground-media-authority.json` and
+`restore-native-image-authority.json`; no unchanged media/runtime run is repeated.
+
+| Choice | User-visible consequences and tested boundary |
+| --- | --- |
+| Current mutable paths (unchanged default) | Each read/save validates the required original/tool bytes. Same-size corruption before the final check refuses, including the pre-dirtied writable-mmap counterexample. Watching timestamps/events or remembering a pre-lock digest cannot detect all such writes. Mutation after the last check can precede HEAD replacement; the admitted image may publish, and the next read refuses the changed alias. This is not atomic external pathname currency. Full input hashing therefore remains visible under lock. |
+| Explicit pinned originals/tool revision | Work continues on the chosen sealed bytes if mutable aliases later change; those path edits do **not** silently become the project's input. Users must see/retain that input identity and explicitly choose a new authority/input revision to change it. On process restart, missing/mismatched originals refuse until matching bytes are supplied; no opaque cache or payload in the checkpoint is portable truth. Tool/engine changes require reviewed re-admission. The existing qualified opt-in transition is disk-project scoped, not a new general raw-source default. |
+
+Pinned authority is not an equivalent faster implementation of mutable-path
+currency. An enforceable coordinated publisher is the other option, but advisory
+locks cannot control existing unmanaged writable mappings. No authority choice,
+default switch, Pandora wrapper placement, target publication, pilot or cutover
+is made by this client work.

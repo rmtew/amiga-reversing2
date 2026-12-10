@@ -38,9 +38,19 @@ def create_server(client: RestorationClient):
     )
 
     @server.tool(annotations=read, structured_output=True)
-    def restoration_state(project: str) -> dict[str, object]:
-        """Prepare/read current analysis, its revision, readiness and remaining gaps."""
-        return call(project, "state")
+    def restoration_state(
+        project: str, job_id: str | None = None, member_id: str | None = None,
+        media_paths: dict[str, str] | None = None,
+    ) -> dict[str, object]:
+        """Read current state or the exact dispatched job on its canonical owner.
+
+        A pending edit is not saved. Poll its job_id until completed/failed;
+        never substitute the latest job or automatically retry a stale edit.
+        Completed result revisions may precede the current view revision.
+        """
+        return call(project, "state", **{key:value for key,value in {
+            "job_id":job_id, "member_id":member_id, "media_paths":media_paths,
+        }.items() if value is not None})
 
     @server.tool(annotations=read, structured_output=True)
     def restoration_export(

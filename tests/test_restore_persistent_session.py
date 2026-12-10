@@ -20,3 +20,13 @@ def test_persistent_mcp_owns_the_requested_job_and_keeps_foreground_usable(tmp_p
 def test_matched_cli_and_persistent_mcp_durable_edits(tmp_path,disk):
     with real_server() as origin:
         print(json.dumps(asyncio.run(matched_case(origin,tmp_path,disk)),sort_keys=True))
+
+
+@pytest.mark.parametrize('disk',[False,True])
+@pytest.mark.parametrize('interrupt',[False,True])
+def test_client_restart_and_publication_interruption_preserve_durable_truth(tmp_path,disk,interrupt):
+    from tests.restore_workflow.persistent_session import restarted_case
+    with fixture_case(tmp_path,disk) as (fixture,route),real_server() as origin:
+        Session(origin,fixture).call('state',migrate_current_definitions=True,**route)
+        result=asyncio.run(restarted_case(origin,fixture,route,interrupt=interrupt))
+        print(json.dumps(result,sort_keys=True))
