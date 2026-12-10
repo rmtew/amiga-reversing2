@@ -14,7 +14,7 @@ from . import definition_components as cc
 from . import definition_type_scopes as scopes
 from .definition_revisions import _pin_decoder
 
-SCHEMA = "accepted-region-source-storage-v1"
+SCHEMA = "accepted-region-source-storage-v2"
 MODEL = frozenset((11, 12, 13))
 
 
@@ -25,6 +25,41 @@ def token(group):
         return group["object"]
     chunks = group["chunks"]
     return {"kind": group["kind"], "count": group["count"], "index": chunks.descriptor}
+
+
+def binding(subject):
+    """Exact canonical input identity; a linked view is never a new owner."""
+    result = {k: subject[k] for k in ("input", "backend_sha256", "context", "member")}
+    if "disk_owner_binding" in subject:
+        result["disk_owner_binding"] = subject["disk_owner_binding"]
+    return result
+
+
+def require_bound_recipe(recipe, expected):
+    if recipe.get("schema") != SCHEMA or recipe.get("binding") != expected:
+        raise scopes.WiderAnalysisRequired("canonical region owner/input differs")
+    regions = [recipe["region"], *recipe["readers"].values()]
+    if any(region.get("source_owner") != expected["member"] for region in regions):
+        raise scopes.WiderAnalysisRequired("foreign region summary/source owner")
+
+
+def require_closed_queries(native, imports):
+    """A changed nominal input must not introduce an unadmitted lookup miss.
+
+    Imported absolute cells may be hits or misses, but do not authorize a new
+    base/alias domain or another source cell. The existing native recorder owns
+    query identity; this is an admission check, not another value resolver.
+    """
+    allowed = {(r["source_section"], r["source_offset"]) for r in imports}
+    for rows in (native["baseline_dependencies"], native["candidate_dependencies"]):
+        if any(
+            r["kind"] == 15
+            and (r["width"] != 4 or (r["target_section"], r["target"]) not in allowed)
+            for r in rows
+        ):
+            raise scopes.WiderAnalysisRequired(
+                "changed source-summary lookup requires wider imports"
+            )
 
 
 def _model(rows, start, end):
@@ -206,6 +241,37 @@ def semantic_storage(storage):
     return {"complete": storage["complete"], "cells": copy.deepcopy(storage["cells"])}
 
 
+def control_policy(document, root):
+    """Retain exactly the control policy consumed by control_subject.
+
+    Entry/label membership is region local. Call targets and interior callable
+    entries remain explicit dependencies; unrelated routines are not copied
+    with every save. The complete bounded nominal namespace remains available
+    because a later input edit may select any of those admitted types.
+    """
+    start, end = root["start"], root["end"]
+    policy = document["policy"]
+    targets = {r["target"] for r in root.get("calls", [])}
+    result = {
+        k: policy.get(k, [])
+        for k in (
+            "custom_structs",
+            "execution_views",
+            "runtime_observation_views",
+            "runtime_data_ranges",
+            "memory_regions",
+        )
+    }
+    for family in ("seeded_code_entrypoints", "seeded_code_labels"):
+        result[family] = [r for r in policy.get(family, []) if start <= r["addr"] < end]
+    result["function_summaries"] = [
+        r
+        for r in policy.get("function_summaries", [])
+        if r["entry_offset"] in targets or start < r["entry_offset"] < end
+    ]
+    return result
+
+
 def capture(document, raw, boundaries):
     """Once at admission: qualify source and read-set parity, not names alone."""
     rows = document.get("source_dependencies", {}).get("rows", [])
@@ -359,16 +425,6 @@ def capture(document, raw, boundaries):
                     "roles": roles,
                     "calls": calls,
                     "source_owner": document["member"],
-                    "entries": [
-                        e
-                        for e in document["policy"].get("seeded_code_entrypoints", [])
-                        if start <= e["addr"] < end
-                    ],
-                    "labels": [
-                        e
-                        for e in document["policy"].get("seeded_code_labels", [])
-                        if start <= e["addr"] < end
-                    ],
                 }
             storage = {}
             for key in producer_keys:
@@ -442,26 +498,14 @@ def capture(document, raw, boundaries):
                 root = copy.deepcopy(result[key])
                 root["region_storage"] = {
                     "schema": SCHEMA,
-                    "binding": {**root["binding"], "member": document["member"]},
+                    "binding": binding(document),
                     "namespace": [t["name"] for t in types],
                     "region": regions[key],
                     "contribution": semantic_storage(storage[key]),
                     "producers": sorted(producer_keys),
                     "readers": {k: regions[k] for k in sorted(readers)},
                     "control_document": {
-                        "policy": {
-                            k: document["policy"].get(k, [])
-                            for k in (
-                                "seeded_code_entrypoints",
-                                "seeded_code_labels",
-                                "function_summaries",
-                                "custom_structs",
-                                "execution_views",
-                                "runtime_observation_views",
-                                "runtime_data_ranges",
-                                "memory_regions",
-                            )
-                        },
+                        "policy": control_policy(document, root),
                         "source_globals": {
                             "labels": [
                                 r
@@ -620,7 +664,7 @@ def partition_expressions(store, document, group):
         **group,
         "scope_keys": "owned-source-sites",
         "chunks": chunks,
-        "order": order,
+        "order": cc.order_reference(store.root,order),
     }
 
 
@@ -710,12 +754,8 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     recipe = record.get("region_storage")
     if not recipe or recipe.get("schema") != SCHEMA:
         raise scopes.WiderAnalysisRequired("region storage output not admitted")
-    binding = {
-        k: current.manifest["header"][k]
-        for k in ("input", "backend_sha256", "context", "member")
-    }
-    if recipe["binding"] != binding:
-        raise scopes.WiderAnalysisRequired("canonical region owner/input differs")
+    subject_binding = binding(current.manifest["header"])
+    require_bound_recipe(recipe, subject_binding)
     if any(token(groups.get(name)) != value for name, value in recipe["fixed"].items()):
         raise scopes.WiderAnalysisRequired("region control or effect context moved")
     for name in (
@@ -763,7 +803,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         authored.append(detail)
     old_roles = scopes.nominal_inputs(before_seeds, start)
     new_roles = scopes.nominal_inputs(policy["entry_register_seeds"], start)
-    dll, _ = _pin_decoder(binding["backend_sha256"])
+    dll, _ = _pin_decoder(subject_binding["backend_sha256"])
     allocation_before = scopes.native_allocation_snapshot(dll)
     native = scopes.region_bundle(
         current.raw,
@@ -775,14 +815,24 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         [],
         [],
         dll,
-        binding["context"]["load_address"],
+        subject_binding["context"]["load_address"],
     )
+    require_closed_queries(native, [])
     producer_records = {}
     producer_descriptors = {}
     for producer in recipe["producers"]:
         name = scopes.ROUTINES + producer
         producer_descriptors[name] = groups[name]
         producer_records[producer] = current._borrow_value(name)
+        retained = producer_records[producer]["region_storage"]
+        require_bound_recipe(retained, subject_binding)
+        if (
+            retained["namespace"] != recipe["namespace"]
+            or retained["region"]["policy"]["custom_structs"] != type_rows
+        ):
+            raise scopes.WiderAnalysisRequired(
+                "retained contribution type identity differs"
+            )
     before_join = join(
         dll, [r["region_storage"]["contribution"] for r in producer_records.values()]
     )
@@ -821,10 +871,12 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                         _imports(before_join),
                         _imports(after_join),
                         dll,
-                        binding["context"]["load_address"],
+                        subject_binding["context"]["load_address"],
                     ),
                 )
             )
+    for _, _, out in outputs[1:]:
+        require_closed_queries(out, _imports(before_join) + _imports(after_join))
     spans = [(r["start"], r["end"]) for r, _, _ in outputs]
     source_before = {}
     source_updates = {}

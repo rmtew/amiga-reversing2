@@ -3321,3 +3321,82 @@ Iteration costs are explicit in the receipt: seven changed/instrumented native
 builds, roughly **182 s** total, focused red/green runs and several fixture or
 observer repairs. No unchanged Main preparation, full-suite round, private
 admission, target export, authority/default/main/merge or Pandora change occurred.
+
+#### Canonical disk owners and linked views: same nominal-region lane
+
+[Receipt and reproduction](validation/restore-region-disk-qualification.json)
+qualifies the preceding semantic lane through normal Restore disk routing. The
+public fixture has Main's looping producer and separate reader, an embedded
+alias at its entry, an isolated same-address overlay, data-only owner and opaque
+media tail. Target parameters use the reported **canonical owner coordinates**;
+a linked alias has no separate mutable definitions, summary or HEAD.
+
+The test-first baseline found that region recipes lacked `disk_owner_binding`.
+V2 certificates now pin the exact original input-plan revision/canonical owner
+as well as member, bytes, decoder and context. Writer, reader and retained
+contribution owners/type identities must agree. Stale and wrong-owner contexts
+refuse. Fresh review also found the adapter discarded native summary-query
+records: it now retains kind 15 and rejects new unadmitted domains/cells,
+including misses. Deliberately disabling either guard permits the false scoped
+result; enabled guards force a clean broad result. These controls do not claim
+new game observations or cross-owner pointer identities.
+
+Review of total work found two additional real costs, both fixed in the same
+store/publisher rather than another cache:
+
+| Path | Finding and disposition |
+|---|---|
+| `definition_region_storage.capture` control document | Retained unrelated entrypoints and summaries, copied on each save. **Fixed:** only region-local entry/label membership, called and interior summaries; bounded nominal namespace and actual scope controls remain. Global immutable control identities still guard membership changes. Removed unused duplicated recipe `entries`/`labels`. |
+| Source model/expression group order | The unchanged global key list was serialized with each changed group: owner metadata grew 2,210 → 5,030 bytes. **Fixed:** store source-defining order as a separate authenticated JSON object in the existing immutable store; local replacement shares its reference without reading the complete order. The source-model writer/withdrawal and owned-expression admission use this encoding. No second store, emitter, command or writer. |
+| Old inline order / v1 certificates | **Keep read/inverse compatibility.** Legacy reopen/export and exact inverse pass. V1 certificates do not silently gain v2 permission: broad editing remains available, with proof recertification a separate future gate. No journal is made authority. |
+
+The frozen focused candidate passes **15 / 135.09 s**: twelve disk scenarios and
+three order-codec controls. Coverage includes alias add/remove/rejoin, exact
+source/all stored dependency rows, fresh reopen/inverse; disjoint overlay
+annotation before propagation release; genuine same-owner conflict; and a
+same-size mutation of the *other disk's opaque tail* before publication. Conflict
+and changed-input jobs fail explicitly with one discarded result and zero
+retries. The unrelated annotation composes without semantic discard/retry.
+Corrupt order objects, unprepared new references, legacy inline order and exact
+restoration of the prior revision have direct controls.
+
+The frozen media proof is now **one separate test**, not an edit/scale
+precondition. It independently assembles each canonical owner both ways, derives
+the alias from its assembled owner, re-decodes placements and matches both
+original image hashes. The alias is an assembled owner slice, not a second
+independent assembly. Earlier lifecycle iterations repeated this public proof;
+that coupling was removed after the observer repairs. No private image was used.
+
+| Independent unrelated growth | baseline | 32 code roots | 32 storage rows | 8 owners |
+|---|---:|---:|---:|---:|
+| Reconciled nodes / source rows | 14 / 14 | 14 / 14 | 14 / 14 | 14 / 14 |
+| Unrelated nodes / source rows | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Actual owners opened by edit | Main | Main | Main | Main |
+| Explicit native allocation calls | 350 | 350 | 350 | 350 |
+| Native heap request bytes | 3,776,180 | 3,776,268 | 3,776,268 | 3,776,180 |
+| Definition JSON bytes copied | 50,531 | 50,672 | 50,656 | 50,531 |
+| Owner metadata bytes serialized | 1,632 | 1,637 | 1,634 | 1,632 |
+| Index lookups / enumerated keys | 4707 / 3 | 4971 / 3 | 4764 / 3 | 4707 / 3 |
+| Semantic worker, seconds | .410 | .500 | .329 | .334 |
+
+The complete four-point witness asserts copy spread <1 KiB, measured metadata
+<2,300 bytes, no whole-document/complete-source-order read and actual index work;
+it does not infer a bound from native node count. Native dense lookup extents
+remain zero. Heap requests are not process/Python live memory or stack. Metadata
+ancestry/hash work is separately visible, not claimed identical. CLI context
+browse + save + completion takes **.66–.86 s**, not a 250 ms pass. Mutable
+publication still reads **1,802,240 media bytes and 14,409,856 tool bytes under
+the lock**, held **.068–.102 s** here; that authority/work gate remains red.
+
+Support checks: **73 / 95.43 s** component/type/index/order checks after order
+integration, and **3 / 33.91 s** final raw composition/legacy controls after
+consumer finalization; initial seven disk/raw safeguards also pass. The receipt
+separates those stages, fixture/observer repair, red work assertions and actual
+frozen qualification. Zero native compilations or full-suite rounds occurred.
+
+Cross-owner storage propagation remains unqualified: a matching numeric address
+alone is not a relationship. Out-of-owner cells and competing runtime maps
+receive no local certificate; their broad results match clean analysis. Changed
+call contracts, arbitrary SCCs, large native node capacity, remaining workflow/
+retirement/performance gates and private real-media qualification stay separate.
+Pandora, source authority, defaults, main and target publications are unchanged.

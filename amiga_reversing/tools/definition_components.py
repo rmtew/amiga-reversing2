@@ -69,6 +69,12 @@ class ObjectAccess:
             return {'value': group['object']} if group['kind'] == 'value' else group['chunks']
         for name, group in changes.items():
             prior = refs(groups[name]) if name in groups else {}
+            order=order_object(group)
+            old_order=order_object(groups[name]) if name in groups else None
+            if order is not None and order!=old_order:
+                registered=self.written.get(order['sha256']) or self.consumed.get(order['sha256'])
+                if registered!={'sha256':order['sha256'],'size':order['size']}:
+                    raise ValueError('new source order lacks prepared write authentication')
             proposed = refs(group)
             from .definition_group_index import MetadataMap
             keys = proposed.changed_keys(prior) if isinstance(proposed, MetadataMap) else proposed.keys()
@@ -247,6 +253,40 @@ def _ordered_bucket(path, row):
     return f"{row.get('source_section_index', 0):08x}:{row.get('source_offset', 0) // PAGE:08x}"
 
 
+
+SOURCE_ORDER_SCHEMA = "restore-source-order-v1"
+
+
+def order_reference(root, keys):
+    """Source-defining order in the existing immutable object store."""
+    return {"schema": SOURCE_ORDER_SCHEMA, "object": _put(root, list(keys))}
+
+
+def order_object(group):
+    if group.get("kind") != "ordered-list" or isinstance(group.get("order"), list):
+        return None
+    order = group.get("order")
+    if (
+        not isinstance(order, dict)
+        or set(order) != {"schema", "object"}
+        or order["schema"] != SOURCE_ORDER_SCHEMA
+    ):
+        raise ValueError("invalid source order binding")
+    return order["object"]
+
+
+def order_keys(root, group):
+    descriptor = order_object(group)
+    if descriptor is None:
+        return group["order"]
+    access = _OBJECT_SCOPE.get()
+    if access is not None:
+        access.add(root, descriptor)
+    rows = _read(root, descriptor)
+    if not isinstance(rows, list) or any(not isinstance(k, str) for k in rows):
+        raise ValueError("invalid source order rows")
+    return rows
+
 def _ordered_group(path, value, put):
     """Ordered current cells; changed lengths never renumber unrelated objects."""
     chunks, order, occurrences = {}, [], defaultdict(int)
@@ -265,6 +305,8 @@ def _ordered_group(path, value, put):
         chunk.update(put(rows), count=len(rows))
         if path == ['source_dependencies','rows']:
             chunk.update(start=rows[0]['consumer'],end=rows[0]['consumer']+1)
+    if path==['source_dependencies','rows']:
+        order={'schema':SOURCE_ORDER_SCHEMA,'object':put(order)}
     return {"path": path, "kind": "ordered-list", "count": len(value), "order": order, "chunks": chunks}
 
 
@@ -667,10 +709,11 @@ class CurrentDefinitions:
         if group["kind"] == "value":
             return self._chunk(name, group["object"])
         if group["kind"] == "ordered-list":
-            if len(group["order"]) != len(set(group["order"])) or set(group["order"]) != set(group["chunks"]):
+            order=order_keys(self.store.root,group)
+            if len(order) != len(set(order)) or set(order) != set(group["chunks"]):
                 raise ValueError("invalid ordered component index")
             rows = []
-            for key in group["order"]:
+            for key in order:
                 chunk = group["chunks"][key]
                 values = self._chunk(name, chunk)
                 if not isinstance(values, list) or len(values) != chunk["count"]:
@@ -746,6 +789,8 @@ class CurrentDefinitions:
             )
             for descriptor in refs:
                 total += _read(self.store.root, descriptor, parse=False)
+            order=order_object(group)
+            if order is not None:total+=_read(self.store.root,order,parse=False)
         return total
 
     def _successor(self, manifest):
@@ -816,14 +861,17 @@ class CurrentDefinitions:
                 # authenticate their bytes; do not parse them for export.
                 for row in ([group['object']] if group['kind']=='value' else group['chunks'].values()):
                     _read(self.store.root,row,parse=False)
+                order=order_object(group)
+                if order is not None:_read(self.store.root,order,parse=False)
                 continue
             if group["kind"] == "value":
                 value = _read(self.store.root, group["object"])
             elif group["kind"] == "ordered-list":
-                if len(group["order"]) != len(set(group["order"])) or set(group["order"]) != set(group["chunks"]):
+                order=order_keys(self.store.root,group)
+                if len(order) != len(set(order)) or set(order) != set(group["chunks"]):
                     raise ValueError("invalid ordered component index")
                 value = []
-                for key in group["order"]:
+                for key in order:
                     descriptor = group["chunks"][key]
                     rows = _read(self.store.root, descriptor)
                     if len(rows) != descriptor["count"]:
@@ -1152,6 +1200,8 @@ class ScopedComponentUpdate:
             refs={'value':group['object']} if group['kind']=='value' else group['chunks']
             old=groups.get(name,{})
             inherited={'value':old['object']} if old.get('kind')=='value' else old.get('chunks',{})
+            order=order_object(group)
+            if order is not None and order!=order_object(old):access.add(current.store.root,order)
             from .definition_group_index import MetadataMap
             keys=refs.changed_keys(inherited) if isinstance(refs,MetadataMap) else refs.keys()
             for key in keys:

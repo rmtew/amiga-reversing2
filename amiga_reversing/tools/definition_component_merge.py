@@ -109,8 +109,13 @@ def merge_group(base,live,name,proposed):
     if result['kind']=='ordered-list':
         # Reserved source-site cells retain their order on replacement. A real
         # insertion/removal still consumes the complete declared order.
-        result['order']=(current['order'] if old['order']==proposed['order']
-                         else _order(old['order'],proposed['order'],current['order'],chunks))
+        if old['order']==proposed['order']:
+            result['order']=current['order']
+        else:
+            order=_order(cc.order_keys(base.store.root,old),cc.order_keys(base.store.root,proposed),cc.order_keys(live.store.root,current),chunks)
+            result['order']=(cc.order_reference(base.store.root,order)
+                             if any(cc.order_object(g) is not None for g in (old,proposed,current)) else order)
+
 
     return result
 

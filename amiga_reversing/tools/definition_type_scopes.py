@@ -286,7 +286,7 @@ def _replace_layouts(current,before,after,work):
     if group['kind']!='ordered-list':raise WiderAnalysisRequired('declaration cells need admission')
     old={row['name']:row for row in before};new={row['name']:row for row in after}
     if len(old)!=len(before) or len(new)!=len(after):raise WiderAnalysisRequired('ambiguous declaration symbol')
-    changed={**group,'chunks':dict(group['chunks']),'order':list(group['order'])}
+    changed={**group,'chunks':dict(group['chunks']),'order':list(cc.order_keys(current.store.root,group))}
     for symbol in old.keys()-new.keys():
         key='layout:'+symbol+':0'
         if key not in group['chunks'] or current._chunk(name,group['chunks'][key])!=[old[symbol]]:
@@ -315,7 +315,7 @@ def _replace_expressions(current,before,after,work):
     if group['kind']!='ordered-list':raise WiderAnalysisRequired('source expressions need current-cell ownership')
     old={_expression_key(row):row for row in before};new={_expression_key(row):row for row in after}
     if len(old)!=len(before) or len(new)!=len(after):raise WiderAnalysisRequired('overlapping type expression owners')
-    changed={**group,'chunks':dict(group['chunks']),'order':list(group['order'])}
+    changed={**group,'chunks':dict(group['chunks']),'order':list(cc.order_keys(current.store.root,group))}
     buckets={f'{s:08x}:{o//cc.PAGE:08x}' for s,o,_ in old.keys()|new.keys()}
     for bucket in sorted(buckets):
         keys=[key for key,chunk in group['chunks'].items() if chunk.get('bucket')==bucket]
@@ -411,7 +411,7 @@ def _diagnostic_withdrawal(current,roots,work):
     header['scope_epoch_identity']=dc.sha(dc.canonical(groups['source_scope_epoch']))
     if not roots:return {'source_dependencies':cc._group(current.store.root,['source_dependencies'],header)}
     if 'source_dependency_rows' not in groups:raise WiderAnalysisRequired('local diagnostic rows need admission')
-    group=groups['source_dependency_rows'];result={**group,'chunks':dict(group['chunks']),'order':list(group['order'])}
+    group=groups['source_dependency_rows'];result={**group,'chunks':dict(group['chunks']),'order':list(cc.order_keys(current.store.root,group))}
     for key,desc in group['chunks'].items():
         if not any(root['start']<=desc['start']<root['end'] for root in roots):continue
         rows=current._chunk('source_dependency_rows',desc)
@@ -421,6 +421,7 @@ def _diagnostic_withdrawal(current,roots,work):
         if kept:result['chunks'][key]={**desc,**cc._put(current.store.root,work.copy(kept)),'count':len(kept)}
         else:result['chunks'].pop(key);result['order'].remove(key)
     header['unavailable_ranges']=sorted({tuple(row) for row in header.get('unavailable_ranges',[])}|{(r['start'],r['end']) for r in roots})
+    result['order']=cc.order_reference(current.store.root,result['order'])
     return {'source_dependencies':cc._group(current.store.root,['source_dependencies'],header),'source_dependency_rows':result}
 
 
@@ -590,7 +591,7 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
         @dc.DependencySink
         def sink(_user,pointer):
             r=pointer.contents
-            if r.kind in (9,10,11,12,13):
+            if r.kind in (9,10,11,12,13,15):
                 observed[stage].append({name:(getattr(r,name).decode() if getattr(r,name) else None)
                     if kind is C.c_char_p else int(getattr(r,name)) for name,kind in dc.Dependency._fields_})
             return 0
