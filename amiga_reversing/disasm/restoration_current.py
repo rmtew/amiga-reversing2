@@ -496,7 +496,11 @@ def _row(current, target_id, body):
         raise ValueError('inspect requires exact source coordinates in the current member')
     kind = body.get('row_kind', 'instruction')
     if kind == 'label':
-        labels = [r for r in current.value('source_globals/labels') if r.get('source_offset', 0) == offset]
+        if 'source_globals/symbol_program' in current.manifest['groups']:
+            from amiga_reversing.tools.source_symbol_program import label_at
+            selected,names=label_at(current,offset);labels=[{**selected,**names}]
+        else:
+            labels = [r for r in current.value('source_globals/labels') if r.get('source_offset', 0) == offset]
         if len(labels) != 1:
             raise ValueError('explicit label selection required for ambiguous source labels')
         # A storage label and its runtime alias are one admitted definition,
@@ -526,10 +530,14 @@ def _row(current, target_id, body):
         group=current.manifest['groups']['source_selections']
         if group['kind']!='paged-list':
             raise ValueError('data source selections require an address partition')
-        units=[unit for descriptor in group['chunks'].values()
-               if descriptor['start']<=offset<descriptor['end']
-               for _,unit in current._chunk('source_selections',descriptor)
-               if unit['section_index']==0 and unit['source_offset']<=offset<unit['source_offset']+unit['source_size']]
+        if 'source_globals/symbol_program' in current.manifest['groups']:
+            from amiga_reversing.tools.source_symbol_program import source_unit_at
+            _,_,_,(_,selected)=source_unit_at(current,offset);units=[selected]
+        else:
+            units=[unit for descriptor in group['chunks'].values()
+                   if descriptor['start']<=offset<descriptor['end']
+                   for _,unit in current._chunk('source_selections',descriptor)
+                   if unit['section_index']==0 and unit['source_offset']<=offset<unit['source_offset']+unit['source_size']]
         if len(units)!=1 or units[0]['kind']=='instruction':
             raise ValueError('not an exact accepted data boundary')
         unit=units[0]
@@ -1110,7 +1118,7 @@ def execute(directory, target_id, body, *, project_root):
     if 'expected_revision' in body:
         _require(current, body['expected_revision'])
     if 'source_globals/symbol_program' in current.manifest['groups']:
-        if operation not in {'state','export','verify'} and not(operation=='query' and body.get('kind')=='definitions'):
+        if operation not in {'state','export','verify','inspect','interpret','rollback'} and not(operation=='query' and body.get('kind')=='definitions'):
             raise ValueError('canonical source normal operation not yet qualified; frozen export remains supported')
     if operation == 'state':
         from amiga_reversing.disasm.restoration_current_semantics import job

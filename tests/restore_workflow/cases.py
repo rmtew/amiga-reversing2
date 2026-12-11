@@ -66,6 +66,27 @@ def clean_reopen_agreement(session, *, dependency_kinds=(11,), observe=None):
             observe(document, clean, artifact)
     check(expected.replace('\r\n', '\n').endswith(text), 'saved source differs from independent clean analysis')
     if current:
+        from amiga_reversing.tools import source_symbol_program
+        if source_symbol_program.present(document):
+            clean=source_symbol_program.capture(clean)
+            # IDs are owner/revision-relative. Compare the complete native
+            # definition/use graph modulo a bijective ID permutation, never
+            # by spelling substitution or by dropping source fields.
+            def normalized(value):
+                import copy
+                value=copy.deepcopy(value);program=value['source_globals']['symbol_program']
+                sites={i:[] for i in range(len(program['symbols']))}
+                for u in program['uses']:
+                    if u['kind']==3 or (u['kind']==2 and u['field']==0):
+                        sites[u['symbol']].append((u['kind'],u['row'],u['field'],u['operand']))
+                keys=[(tuple(sorted(sites[i])),s['origin'],s['section'],s['offset'],s['declaration_kind'],s['declaration_ordinal'])
+                      for i,s in enumerate(program['symbols'])]
+                check(all(sites.values()) and len(set(keys))==len(keys),'ambiguous canonical definition identity')
+                order=sorted(range(len(keys)),key=lambda i:keys[i]);ids={old:new for new,old in enumerate(order)}
+                program['symbols']=[program['symbols'][i] for i in order]
+                for u in program['uses']:u['symbol']=ids[u['symbol']]
+                return value
+            document=normalized(document);clean=normalized(clean)
         for name in ('source_globals', 'source_selections', 'source_presentation'):
             check(document[name] == clean[name], 'saved '+name+' differs from clean analysis')
         observed = lambda d: sorted(json.dumps(r, sort_keys=True) for r in d.get('source_dependencies', {}).get('rows', []) if r['kind'] in dependency_kinds)

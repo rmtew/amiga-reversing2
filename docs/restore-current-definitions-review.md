@@ -4598,3 +4598,68 @@ Iteration costs are recorded, including seven changed-input native builds
 repairs, focused controls and the premature proofs superseded by the final
 subject. The 125.67 s initial focused freeze and 47.48 s compatibility check
 were concurrent; they are not additive wall time or comparative benchmarks.
+
+### Normal raw canonical browse/name edit: source slice qualified, total red
+
+[Executable mixed-owner cases](../tests/test_current_rename_mixed_universe.py),
+[receipt](validation/restore-normal-canonical-raw-rename.json), engine `61a0d433…`.
+This supersedes the component-only interaction limitation above for one existing
+authored global raw data label: real normal `inspect`, `label.rename`, reopen,
+comment composition and exact inverse now execute. No new command or writer.
+Explicit opt-in admission remains; defaults and existing targets are unchanged.
+
+The existing owner component root now stores `source-symbol-components-v1`.
+ID/namespace keys reference **one immutable definition object**; owned typed
+reference slots are grouped by native source record. Cold export reconstructs
+and validates the same portable definitions. Browse fetches only its source
+record, owned slots and referenced definitions, then uses the **same native
+resolver** and existing instruction renderer. Names remain absent from persisted
+consumer records. Normal rename replaces the definition/namespace claims and
+selected owned annotation through the existing atomic publisher; the existing
+label reducer updates authored policy. No post-save map, reverse-index authority,
+separate service or full source reconstruction on this path.
+
+The focused freeze is **19 pass / 2 red** in **136.87 s**, including the ten
+existing emitter/input/lifetime/worker controls. Both work cases first complete
+normal browse/rename, exact clean-source/full definition-use comparison,
+independent reopen and exact undo. Canonical IDs are compared modulo a bijection
+from actual definition ownership sites; names and all source fields still compare,
+so this does not waive a missing consumer. Reference corruption and changed
+same-size original refuse. A gated save permits real foreground browse/comment,
+then composes without losing it; a second normal label save claiming the same
+namespace causes explicit conflict, preserving foreground work.
+
+At **0/64 unrelated routines**, the active read-set observer finds **zero
+unrelated source payload reads and zero whole-document calls**. Injecting a real
+extra source read is detected by that same witness. Accepted CFG inputs and
+source replanning are zero. The two total-work assertions **remain red**:
+whole-policy materialization is **9 → 73 top-level rows**. No metric relabelling:
+whole-document definition rows are zero; policy rows are reported separately.
+The original no-whole-document assertion is retained, with the additional
+whole-policy failure rather than calling a partial source improvement bounded.
+
+Actual semantic-job work is **309,851 → 379,019 hashed object bytes**, **124,462 →
+143,080 parsed bytes**, **45,831 → 49,972 written immutable bytes**; observed
+server job elapsed **341 → 576 ms**, lock hold **66 → 98 ms**. These are instrumented
+samples, not a fresh CLI 250 ms pass. **14,454,680 native-tool bytes still read
+under lock** in each sample. Mutable original/tool checks were not weakened.
+Source-local selection is useful, but total work and foreground budgets are not
+qualified. Initial admission/native arrays remain measured separately.
+
+One final normal-route frozen export passes the independent exact and framework
+byte oracle (`fc5138ed…`), then undoes exactly; the test exits red at its unchanged
+work requirement. It ran asynchronously while the remaining policy reads were
+traced without changing the frozen input. Overlap duration was not measured.
+No integrated run, private media, disk/package broadening or runtime replay.
+
+**Next shared boundary / retirement:** `save_rename` loads policy for the shared
+reducer; `partition_delta` validates before/after policy; label contexts inspect
+authored comment declarations. The semantic policy digest and group read set
+remain coarse. Replace these only with a proved selected-policy/nominal dependency
+boundary, preserving collision/absence and stale guards. Independent semantic
+name edits may still conflict conservatively; comments are qualified. General
+canonical reference/planning/type/code writers remain explicit unsupported paths.
+The single-value canonical writer is no longer generated; its generic value
+reader stays only for explicit cold legacy export/re-admission. Retire that reader
+and legacy spelling producers only after real project migration/caller gates.
+No authority/default/main/target/Pandora change or merge.

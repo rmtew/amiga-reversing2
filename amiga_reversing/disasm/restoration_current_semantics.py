@@ -193,7 +193,7 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
                       'current_evidence':False,'evidence_scope':'published_revision',
                       'authority': 'current_definitions_review_v1',
                       **({'action': action} if single else {'actions': [action]}),
-                      'semantic_analysis_runs': 1, 'commit_profile': changed.commit_profile}
+                      'semantic_analysis_runs': 0 if changed.commit_profile.get('canonical_symbol_replacement') else 1, 'commit_profile': changed.commit_profile}
             project_revision=getattr(changed.store,'published_project_revision',None)
             if project_revision is not None:
                 project=changed.store.project
@@ -234,7 +234,8 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
 def _save(current, directory, source, intents, comments, pending, *, prepare_only=False):
     """Reconcile once off the writer lock, then publish on an exact read set."""
     if 'source_globals/symbol_program' in current.manifest['groups']:
-        raise ValueError('canonical source semantic writer integration not yet qualified')
+        from amiga_reversing.tools.source_symbol_program import save_rename
+        return save_rename(current,directory,source,intents,comments,pending)
     # A rename still takes the conservative native source-planning route.
     # Retain that route's actual consumed/written objects rather than walking
     # the complete owner inventory again under the publication lock.

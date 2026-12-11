@@ -730,8 +730,8 @@ static int source_symbol_origin_matches(const M68kAcceptedSourceGlobals *g,
   }
   return !physical || (s->origin==1 && s->section==section && s->offset==offset);
 }
-int m68k_render_source_symbols_resolve(M68kAcceptedSourceGlobals *g,M68kAcceptedInstructionDefinition *ins,size_t ni,
-    const M68kAcceptedSourceSymbol *symbols,size_t ns,const M68kAcceptedSourceSymbolUse *uses,size_t nu) {
+static int source_symbols_resolve_mode(M68kAcceptedSourceGlobals *g,M68kAcceptedInstructionDefinition *ins,size_t ni,
+    const M68kAcceptedSourceSymbol *symbols,size_t ns,const M68kAcceptedSourceSymbolUse *uses,size_t nu,int closed) {
   if(!g || (ni&&!ins) || (ns&&!symbols) || (nu&&!uses) || g->runtime_alias_count || ns>UINT32_MAX) return -1;
   if((g->expression_count&&!g->expressions)||(g->declaration_count&&!g->declarations)||(g->label_count&&!g->labels) ||
       ni>UINT32_MAX || g->expression_count>UINT32_MAX || g->declaration_count>UINT32_MAX || g->label_count>UINT32_MAX ||
@@ -776,9 +776,27 @@ int m68k_render_source_symbols_resolve(M68kAcceptedSourceGlobals *g,M68kAccepted
       for(size_t j=0;j<n;++j)if(o[j].symbol_ref.has_name&&!o[j].symbol_ref.name[0])goto failed;}
     for(size_t j=0;j<d->symbol_access_count;++j)if(!d->symbol_accesses[j].symbol_name[0])goto failed;
   }
-  for(size_t i=0;i<ns;++i)if(!sorted[i].declaration_ordinal)goto failed;
+  if(closed)for(size_t i=0;i<ns;++i)if(!sorted[i].declaration_ordinal)goto failed;
   free(sorted);return 0;
  failed:free(sorted);return -1;
+}
+
+int m68k_render_source_symbols_resolve(M68kAcceptedSourceGlobals *g,M68kAcceptedInstructionDefinition *ins,size_t ni,
+    const M68kAcceptedSourceSymbol *symbols,size_t ns,const M68kAcceptedSourceSymbolUse *uses,size_t nu) {
+  return source_symbols_resolve_mode(g,ins,ni,symbols,ns,uses,nu,1);
+}
+/* An authenticated selected source record imports only its referenced symbol
+ * definitions. Definition membership is certified by the component root;
+ * native slot, origin, width and missing-reference checks remain identical. */
+int m68k_render_source_symbol_slots_resolve(M68kAcceptedSourceGlobals *g,M68kAcceptedInstructionDefinition *ins,size_t ni,
+    const M68kAcceptedSourceSymbol *symbols,size_t ns,const M68kAcceptedSourceSymbolUse *uses,size_t nu) {
+  return source_symbols_resolve_mode(g,ins,ni,symbols,ns,uses,nu,0);
+}
+int m68k_render_instruction_definition_json_alloc(const M68kAcceptedInstructionDefinition *d,char **out) {
+  if(!d||!out||d->encoding_operand_count>4||d->display_operand_count>4||d->symbol_access_count>4)return -1;
+  *out=NULL;JsonBuilder b={0};int rc=-1;
+  if(!json_builder_create(&b)&&!instruction_definition_json(&b,d)){*out=json_builder_build(&b);rc=*out?0:-1;}
+  json_builder_destroy(&b);return rc;
 }
 
 int m68k_render_source_symbols_capture_json_alloc(const M68kAcceptedSourceGlobals *in,

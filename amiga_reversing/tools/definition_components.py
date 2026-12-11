@@ -322,6 +322,9 @@ def _ordered_group(path, value, put):
 
 
 def _group_layout(path, value, put):
+    if path==['source_globals','symbol_program']:
+        from .source_symbol_program import partition
+        return partition(value,put)
     if path == ['review_notes']:
         chunks={}
         for row in value:
@@ -723,6 +726,9 @@ class CurrentDefinitions:
         No semantic result or cross-request analysis cache is retained here.
         """
         group = self.manifest["groups"][name] if group is None else group
+        if group['kind']=='symbol-program':
+            from .source_symbol_program import materialize
+            return materialize(self,group)
         if group["kind"] == "value":
             return self._chunk(name, group["object"])
         if group["kind"] == "ordered-list":
@@ -747,7 +753,7 @@ class CurrentDefinitions:
 
     def value(self, name):
         borrowed = self._borrow_value(name)
-        if self.manifest["groups"][name]["kind"] == "value":
+        if self.manifest["groups"][name]["kind"] in ("value","symbol-program"):
             return copy.deepcopy(borrowed)
         return [copy.deepcopy(row) for row in borrowed]
 
@@ -883,7 +889,10 @@ class CurrentDefinitions:
                 order=order_object(group)
                 if order is not None:_read(self.store.root,order,parse=False)
                 continue
-            if group["kind"] == "value":
+            if group['kind']=='symbol-program':
+                from .source_symbol_program import materialize
+                value=materialize(self,group)
+            elif group["kind"] == "value":
                 value = _read(self.store.root, group["object"])
             elif group["kind"] == "ordered-list":
                 order=order_keys(self.store.root,group)
@@ -1374,8 +1383,7 @@ class ComponentView(ImmutableDefinitionView):
     def query(self, offset, *, expected_revision, rendered=False):
         started = time.perf_counter()
         self._fresh(expected_revision)
-        if 'source_globals/symbol_program' in self.current.manifest['groups']:
-            raise ValueError('canonical source interactive binding not yet qualified; frozen export remains supported')
+        canonical='source_globals/symbol_program' in self.current.manifest['groups']
         if type(offset) is not int or not 0 <= offset < len(self._raw):
             raise ValueError("source offset outside authenticated member")
         group = self.current.manifest["groups"]["source_selections"]
@@ -1393,6 +1401,14 @@ class ComponentView(ImmutableDefinitionView):
             descriptors = chunks.values()
         units = [row for d in descriptors if d["start"] <= offset < d["end"]
                  for _, row in self.current._chunk("source_selections", d)]
+        if canonical:
+            from .source_symbol_program import selected
+            units=copy.deepcopy(units)
+            for unit in units:
+                if unit['kind']=='instruction':
+                    if type(unit.get('source_symbol_row')) is not int:raise ValueError('canonical instruction source needs versioned admission')
+                    unit['instruction_definition']=selected(self.current,4,unit['source_symbol_row'],instruction=unit['instruction_definition'])
+            self._source_scopes=[]
         self._source_units = {u["source_offset"]: u for u in units}
         self._spans = [
             {
@@ -1410,7 +1426,7 @@ class ComponentView(ImmutableDefinitionView):
         self._labels = defaultdict(list)
         self._label_requests = defaultdict(list)
         self._seeds = defaultdict(list)
-        if self._source_scopes is None or self.current.manifest["groups"]["source_globals/labels"].get("page_size") == 1:
+        if not canonical and (self._source_scopes is None or self.current.manifest["groups"]["source_globals/labels"].get("page_size") == 1):
             label_group = self.current.manifest["groups"]["source_globals/labels"]
             self._source_scopes = []
             if label_group["kind"] == "paged-list" and label_group.get("page_size") == 1:

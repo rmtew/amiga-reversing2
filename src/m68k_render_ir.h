@@ -372,4 +372,9 @@ int m68k_render_source_symbols_resolve(M68kAcceptedSourceGlobals *,
   M68kAcceptedInstructionDefinition *, size_t, const M68kAcceptedSourceSymbol *, size_t,
   const M68kAcceptedSourceSymbolUse *, size_t);
 
+int m68k_render_source_symbol_slots_resolve(M68kAcceptedSourceGlobals *,
+  M68kAcceptedInstructionDefinition *, size_t, const M68kAcceptedSourceSymbol *, size_t,
+  const M68kAcceptedSourceSymbolUse *, size_t);
+int m68k_render_instruction_definition_json_alloc(const M68kAcceptedInstructionDefinition *,char **);
+
 #endif

@@ -52,9 +52,33 @@ def test_mixed_producer_rename_has_bounded_total_work(tmp_path,extra,record_prop
         source_parts=('source_globals','source_selections','source_presentation')
         admission.update(named_source_definition_bytes=len(dc.canonical({k:document[k] for k in source_parts})),
             canonical_source_definition_bytes=len(dc.canonical({k:canonical[k] for k in source_parts})))
+        from amiga_reversing.tools import definition_components as cc
+        current=cc.import_current(current.store,canonical,current.original,expected_parent=base)
+        base=current.revision
+        assert source(c)==before
+        assert 'Values(pc)' in c.call('inspect',source_offset=4)['instructions']['items'][0]['text']
         set_phase('mixed_rename')
-        with measured() as work:
+        forbidden={d['sha256'] for d in current.manifest['groups']['source_selections']['chunks'].values() if d['start']>=16}
+        symbols_group=current.manifest['groups']['source_globals/symbol_program']
+        forbidden.update(d['sha256'] for key,d in symbols_group['chunks'].items()
+            if key.startswith('s:') and current._chunk('source_globals/symbol_program',d)[0]['offset']>=16
+            and current._chunk('source_globals/symbol_program',d)[0]['origin']==1)
+        with measured(read_sets=True) as work:
             changed=mutate(c,'label.rename',{'name':'RenamedValues'},offset=10,row_kind='label')
+        assert work['__coverage__']['authenticated_object_read_sets'] is True
+        assert any(row.get('phase_entries') for key,row in work.items() if key.endswith(':semantic_job'))
+        observed={r['sha256'] for key,row in work.items() if key!='__coverage__' for r in row.get('object_read_set',{}).values()}
+        assert not (observed&forbidden),'ordinary rename read unrelated source payload'
+        assert not sum(row.get('document_calls',0) for key,row in work.items() if key!='__coverage__')
+        if forbidden:
+            # A real extra authenticated read must trip this same witness.
+            descriptor=next(d for d in current.manifest['groups']['source_selections']['chunks'].values() if d['sha256'] in forbidden)
+            from amiga_reversing.tools import definition_components as cc
+            probe=cc.CurrentDefinitions.open(current.store,current.original,revision=current.revision)
+            with measured(read_sets=True) as injected:probe._chunk('source_selections',descriptor)
+            injected_hashes={r['sha256'] for key,row in injected.items() if key!='__coverage__' for r in row.get('object_read_set',{}).values()}
+            assert injected_hashes&forbidden,'unrelated-source read observer did not detect the control'
+
         after=source(c)
         assert 'RenamedValues(pc)' in after and 'dc.l RenamedValues' in after
         assert 'Pair_second RS.W 1' in after and 'Pair_second(a0)' in after
@@ -70,6 +94,7 @@ def test_mixed_producer_rename_has_bounded_total_work(tmp_path,extra,record_prop
         undo(c,changed['action']);assert c.ready()['revision']==base and source(c)==before
         record_property('mixed_rename_work',{'unrelated_code':extra,
             'one_time_canonical_admission':admission,
+            'unrelated_source_payload_reads':len(observed&forbidden),'read_set_observer_active':True,
             'ordinary_work':changed['job']['reconciliation']['ordinary_work'],
             'actual_work':{p:{k:v for k,v in row.items() if isinstance(v,(int,float))} for p,row in work.items() if p!='__coverage__'},
             'source_records':{'expressions':len(document['source_globals']['expressions']),
@@ -78,6 +103,8 @@ def test_mixed_producer_rename_has_bounded_total_work(tmp_path,extra,record_prop
             'contribution_coverage':document['source_globals']['identifier_contract']})
         assert not changed['job']['reconciliation']['ordinary_work']['whole_owner_document_materialized'], \
             'Complete mixed-producer rename still materializes the whole owner; bound is not qualified'
+        assert not changed['job']['reconciliation']['ordinary_work'].get('whole_policy_materialized'), \
+            'Canonical rename still materializes the whole policy; total-work bound remains unqualified'
 
 
 def test_omitted_data_producer_is_invisible_to_base_contributions_but_not_source_oracle(tmp_path,record_property):
@@ -293,8 +320,68 @@ def test_canonical_symbol_program_refuses_omission_collision_and_unsupported_pro
                 symbols.capture(unsupported)
         # Never let an unqualified normal reader silently treat unresolved
         # names as numeric values or return a false empty reference set.
-        with pytest.raises(OperationRefusal,match='canonical.*not yet qualified'):
-            c.call('inspect',source_offset=4)
+        assert 'Values(pc)' in c.call('inspect',source_offset=4)['instructions']['items'][0]['text']
         with pytest.raises(OperationRefusal,match='canonical.*not yet qualified'):
             c.call('query',kind='references',symbol='Values')
+        assert source(c)==before
+
+
+@pytest.mark.parametrize('collision',[False,True])
+def test_normal_canonical_rename_composes_comment_or_detects_namespace_conflict(tmp_path,collision):
+    import threading
+    from unittest.mock import patch
+    from amiga_reversing.tools import source_symbol_program as symbols,definition_components as cc
+    from tests.restore_workflow.cases import OperationRefusal
+    with mixed_owner(tmp_path) as (c,f,current,document,base,before):
+        current=cc.import_current(current.store,symbols.capture(document),current.original,expected_parent=base)
+        base=current.revision;entered,released=threading.Event(),threading.Event();commit=cc.ScopedComponentUpdate.commit
+        destination='Destination'
+        def gate(update):
+            if symbols.GROUP in update.changes and not entered.is_set():
+                entered.set();assert released.wait(30),'canonical save gate watchdog'
+            return commit(update)
+        with patch.object(cc.ScopedComponentUpdate,'commit',gate):
+            pending=mutate(c,'label.rename',{'name':destination},offset=10,row_kind='label',wait_ready=False)
+            assert entered.wait(15)
+            try:
+                assert 'Values(pc)' in c.call('inspect',source_offset=4)['instructions']['items'][0]['text']
+                foreground=(mutate(c,'label.rename',{'name':destination},offset=12,row_kind='label') if collision else
+                    mutate(c,'comment.edit',{'text':'Normal canonical foreground note.'},offset=8))
+            finally:released.set()
+            if collision:
+                with pytest.raises(OperationRefusal,match='conflict|changed'):
+                    c.complete(pending)
+                assert c.ready()['revision']==foreground['revision']
+                assert 'dc.l Values' in source(c) and 'Destination:' in source(c)
+            else:
+                changed=c.complete(pending)
+                assert changed['semantic_analysis_runs']==0
+                assert 'Destination(pc)' in c.call('inspect',source_offset=4)['instructions']['items'][0]['text']
+                assert 'dc.l Destination' in source(c) and 'Normal canonical foreground note.' in source(c)
+                clean_reopen_agreement(c)
+                undo(c,changed['action']);assert 'Normal canonical foreground note.' in source(c)
+        clean_reopen_agreement(c)
+        undo(c,foreground['action']);assert c.ready()['revision']==base and source(c)==before
+
+
+def test_normal_canonical_read_refuses_corrupt_use_and_changed_original(tmp_path):
+    from amiga_reversing.tools import source_symbol_program as symbols,definition_components as cc
+    from tests.restore_workflow.cases import OperationRefusal
+    with mixed_owner(tmp_path) as (c,f,current,document,base,before):
+        current=cc.import_current(current.store,symbols.capture(document),current.original,expected_parent=base)
+        assert 'Values(pc)' in c.call('inspect',source_offset=4)['instructions']['items'][0]['text']
+        descriptor=current.manifest['groups'][symbols.GROUP]['chunks']['u:00000004:00000001']
+        path=current.store.root/'objects'/(descriptor['sha256']+'.json')
+        payload=path.read_bytes();mode=path.stat().st_mode&0o777
+        try:
+            path.chmod(0o600);path.write_bytes(b'X'+payload[1:])
+            with pytest.raises(OperationRefusal,match='identity|component|authentication'):
+                c.call('inspect',source_offset=4)
+        finally:path.write_bytes(payload);path.chmod(mode)
+        original=f['original'].read_bytes()
+        try:
+            f['original'].write_bytes(bytes([original[0]^1])+original[1:])
+            with pytest.raises(OperationRefusal,match='input|original|identity'):
+                c.call('inspect',source_offset=4)
+        finally:f['original'].write_bytes(original)
         assert source(c)==before

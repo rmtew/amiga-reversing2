@@ -84,10 +84,11 @@ def _record(cls, value):
     if not isinstance(value, dict):
         raise ValueError("unrecognized accepted source field")
     unknown=set(value)-fields.keys()
-    if cls is Label:unknown.discard('identifier_definition')
+    if cls is Label:
+        unknown.discard('identifier_definition');unknown.discard('source_symbol_row')
     if unknown:raise ValueError("unrecognized accepted source field")
     for name, item in value.items():
-        if cls is Label and name=='identifier_definition':continue
+        if cls is Label and name in ('identifier_definition','source_symbol_row'):continue
         field = fields[name]
         if issubclass(field, C.Structure):
             item = _record(field, item)
