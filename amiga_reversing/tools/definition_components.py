@@ -693,6 +693,7 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
                 groups['source_globals/expressions']=definition_region_storage.partition_expressions(store,document,groups['source_globals/expressions'])
                 manifest={**manifest,'groups':groups}
                 manifest=definition_region_storage.bind_admission(store,manifest)
+                groups=manifest["groups"]
         if routing:
             from .definition_group_index import MetadataMap
             from .definition_routine_index import prepare,FIELD

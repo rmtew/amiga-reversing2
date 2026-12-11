@@ -1733,7 +1733,7 @@ mutable work gate, pilot or retirement gates. Disk current evidence, current
 semantic review and legacy-specific profiles are not silently qualified from the
 raw synthetic fixture. Original disk/ROMs, raw captures and published targets are
 not used or changed. The native engine remains the already qualified `3eb3095f…`;
-there is no engine relabelling or F.O.F.T. readmission.
+there is no engine relabelling or F.O.F.T. re-admission.
 
 Focused normal entry: **one native-profile family passes, 10.89 s / 79 requests**;
 three successful predicate requests and two successful probes have real timing
@@ -6581,3 +6581,111 @@ geometry/batch formats, compact-state adapter, incoming-index work and latency
 micro-tuning. Open broad/SCC, parser/routing, mutable authority, retained-operation,
 disk/migration and full replacement gates are not waived. No production/default,
 main/target, private media, pilot, merge or Pandora change.
+
+### First accepted-region vertical slice — after c2105329
+
+**Implemented, narrowly qualified; overall replacement remains red.** The normal
+live CLI session now uses one canonical admitted raw owner for a real entry-type
+withdrawal/rejoin, shared-cell contribution replacement, outside-reader field
+retraction/creation, code rename, concurrent unrelated annotation, a competing
+semantic conflict, fresh-process reopen and exact inverse. This changes a nominal
+entry interpretation and actual dependent operands; it is not a label-only edit
+or a claim that custom-struct geometry edits are now bounded. No private game,
+emulator, default, target or production workflow was changed. Composed inspect
+remains parked.
+
+`AcceptedRegionInput` / `AcceptedRegionResult` in `source_definition_records.py`
+are consumed by both full region admission and the ordinary selected producer via
+`definition_region_storage.evaluate`. They bind canonical owner, authenticated
+original size/engine/context, contiguous original-coordinate source, before/after
+policies/roles and explicit type-only imports. The existing native solver and join
+remain the only inference implementation. Result construction requires all source
+sites and a complete contribution; absent, unknown, known and conflicting imports
+remain distinct. It carries borrowed source buffers, never an arena to serialize.
+`AcceptedProgramInput` feeds the same native canonical capture from full and
+selected source production. One `ScopedComponentUpdate` publishes source units,
+expression uses, model rows, policy and the complete replacement contribution.
+
+Retraction exposed a representation requirement: source-expression references
+cannot use shifting emission ordinals. Explicit canonical admission now produces
+`accepted-source-symbols-v3`: stable IDs on the existing primary expression rows,
+with bounded complete-empty reservations on existing owned source-site descriptors
+(four operand slots per admitted field-query site). There is no reverse index or
+second store. The full native hydration maps stable IDs to its temporary array
+ordinals; only that ABI view is renumbered. Missing IDs, foreign namespaces and
+incomplete results refuse. Old v2 stays readable and is not upgraded by lookup;
+explicit re-admission rederives proof inputs and preserves exact emitted output.
+Older format writes retain their version on conservative full reconciliation.
+Canonical source-diff compatibility is still explicitly unsupported, not silently
+counted as an authored delta or certified by ignoring fields.
+
+The intended normal-entry red was `canonical edit requires wider producer
+admission`. Earlier fixture preflight reds were not product progress: the reused
+assembly's existing records/receiver/candidate extents were not all declared, its
+WORD used the obsolete `data_unit` spelling, and appended declarations were not
+in the existing reducer's canonical address order. Their exact assembly extents
+are now declared and ordered before admission; no original bytes, producer guard,
+alias or unknown-tail refusal was relaxed.
+
+#### Ownership / layout ledger
+
+| Actual storage | Owner and lifetime; copy/allocation contract |
+| --- | --- |
+| Original bytes / native image | Existing authenticated current/input lease. Raw bytes borrowed synchronously by native solve; **zero original-copy bytes** in both measured regions. Mutable final authentication and publication HEAD checks remain. No payload enters checkpoint records. |
+| Selected instruction DTO array plus symbol/use arrays | `AcceptedRegionInput` owns the ctypes keepalive; transferred to its result through projection/commit, then released. One existing native slot-resolution call binds the slice in place. The normal region caller no longer runs `_units → selected(single row) → JSON → ctypes` for each instruction. No native per-instruction allocation/JSON conversion at this input boundary. Python record packing/allocation still exists and is not counted as C allocator work. |
+| Entry register/type-import arrays; two policy files | Region call owns borrowed ctypes arrays until return; policy files are invocation temporary files removed on success/refusal. Known imports remain type-only, with memory/stack/platform unknown flags; no invented concrete pointee. Actual input policy serialization is 8,900 bytes across the two regions. |
+| Native graph/decode/lookup/fact/storage arenas | Existing native call owns and destroys them, including error exits. Reported graph ownership: 861,080 / 240,920 bytes for writer/reader; typed-state capacity 741,664 / 202,272, live state 134,224 / 36,384. These are reported arena/state values, **not total native peak**. Hot transfer uses existing arrays/arena scratch and active-state copy; no per-cell heap design added. |
+| Canonical producer arrays | Native capture owns six bulk arrays per synchronous call and frees them before return. Four before/after captures request 62,372 / 62,312 / 18,724 / 18,664 array bytes. Maximum reported bulk-array request is 62,372; not summed as simultaneous live ownership. Native copies are required by the current const-input/mutable-interning ABI. |
+| Native JSON / Python outputs | Native output freed in `finally` after parsing; Python result lives through transaction. Region JSON totals 13,520 bytes; canonical capture JSON 21,014 bytes. Remaining per-instruction native **output** serialization and Python JSON/ctypes bridges are real allocation work, not declared optimized away. This is the next shared ABI retirement boundary, not permission for another serializer. |
+| Primary objects / index nodes / root | Existing immutable staging and atomic publisher; no alternate writer. Cumulative canonical serialization, actual write bytes/fsyncs, hash/parse and lock work remain in the receipt. Logical definition copies are ~51.7 KB; no whole-owner document/projection is used by the certified semantic save. |
+| Process memory | Actual server/test-process RSS, libc live and HWM before/after are retained. They include admission, pools and test infrastructure; no isolated exact native peak or Python allocation count is available. Hardware cache counters were not collected. Contiguous buffers and lower request counts do not prove cache locality or total memory efficiency. |
+
+The executable limits hold the affected set at an 11-node writer plus 3-node reader,
+not at a percentage of the original. At 0/64 unrelated routines and independently
+0/64 unrelated storage words: exactly 14 affected nodes/source rows, zero unrelated
+rows/nodes, zero dense lookup-extent bytes, whole-worker **516 C allocation requests
+/ 4,109,331 requested bytes**, identical at all three points. The preceding same
+semantic slice used 580 / 4,174,810; the typed borrowed-array boundary removes the
+per-instruction preparation conversion. Tests preserve the former upper bounds
+and require the whole-worker reduction, not only the solver-stage count. Logical
+state copies total1,651,536 bytes; body/parser allocation is still substantial.
+Gated, heavily observed session times are **not** unprofiled latency benchmarks.
+
+Total metadata work is **not flat**: 0→64 code still changes worker authentication
+805,838→823,273 bytes, parsing267,573→288,118 and index visits8680→8845. Storage
+likewise adds parsed metadata. The existing routing/parser gate remains red;
+native/source boundedness cannot hide that work or close250ms/whole-workflow goals.
+
+#### Proof, compatibility and retirement status
+
+* The ten focused current-slice checks pass in 84.79 s: real normal stdio client,
+  both independent scale axes, deterministic disjoint-save overlap without semantic
+  retry, explicit same-input conflict, clean full source/model oracle, fresh reopen,
+  exact inverse, omitted bundle/owner controls and explicit old-format admission.
+  Existing selected scalar and outgoing-reference consumers pass on the shared
+  producer. One frozen public raw subject passed native and independent vasm byte
+  equality during the substantive source milestone; it does not certify later HEADs.
+* Ordinary raw/disk call controls exposed stale native identifier contributions in
+  their old region writer. It now adopts the native instruction **and contribution**
+  together using the existing classifier contract. Their first semantic/source,
+  clean reopen and inverse checks pass before their allocation assertion.
+  Their frozen counter assertions remain **red** (observed 354 / 3,792,386 versus
+  expected 350 / 3,777,920). This discrepancy is not waived or called an efficiency
+  win; later statements beyond that failed gate were unexecuted.
+* **Retired in this slice:** duplicate direct native-symbol-capture setup in full
+  `project` and selected producer; per-instruction serialize/repack adapter from
+  the normal canonical region caller; redundant command-family refusal and duplicate
+  field preflight in `_save_impl`. Shared typed producers/read sets now determine
+  the scope. Point inspection still legitimately uses its single-record reader.
+* **Keep pending explicit exits:** full-document adapters for genuinely broad or
+  unadmitted scopes, old-format compatibility readers/writes until reviewed migration,
+  ordinary source-routes writers until retained families use the shared model,
+  canonical diff and other producer classes, arbitrary call/SCC/alias effects, exact
+  total metadata work and native/process peak qualification. No second permanent
+  workbench is established, and no unsupported entry is granted bounded permission.
+
+Reproduction/pins, resource rows, frozen proof and process accounting:
+`validation/restore-accepted-region-slice-v1.json`. No native rebuild or full
+integrated suite ran. Focused fixture/admission/observer repairs and the known-red
+legacy controls are recorded separately from the current-slice result; source and
+byte oracles stayed outside the ordinary save path.

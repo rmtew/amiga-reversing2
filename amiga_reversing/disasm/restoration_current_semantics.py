@@ -252,8 +252,6 @@ def _save(current, directory, source, intents, comments, pending, *, prepare_onl
         from amiga_reversing.tools.source_symbol_program import save_rename
         if intents and all(command=='label.rename' for command,_ in intents):
             return save_rename(current,directory,source,intents,comments,pending)
-        if not intents or any(not command.startswith('target.custom_struct_field.') for command,_ in intents):
-            raise ValueError('canonical edit requires wider producer admission')
     # A rename still takes the conservative native source-planning route.
     # Retain that route's actual consumed/written objects rather than walking
     # the complete owner inventory again under the publication lock.
@@ -282,9 +280,6 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
         from amiga_reversing.tools import definition_type_scopes
         canonical='source_globals/symbol_program' in current.manifest['groups']
         try:
-            if canonical:
-                from amiga_reversing.tools.source_symbol_program import selected_field_preflight
-                selected_field_preflight(current,intents)
             if prepare_only:raise definition_type_scopes.WiderAnalysisRequired('coordinated callable preparation')
             return definition_type_scopes.save(current,directory,source,intents,pending=pending,comments=comments)
         except definition_type_scopes.WiderAnalysisRequired as refusal:
@@ -400,7 +395,7 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
             set_comment(rows,offset,text)
         candidate = _reseal(candidate)
         if canonical:
-            candidate=symbols.project(candidate)
+            candidate=symbols.project(candidate,schema=current.manifest["groups"][symbols.GROUP]["header"]["schema"])
             profile['canonical_projection']='native accepted-source output; whole owner and fresh semantic proofs'
         removed = {'record_projection_inputs'} & current.manifest['groups'].keys()
         if owners.GROUP not in candidate and owners.GROUP in current.manifest['groups']:

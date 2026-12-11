@@ -856,7 +856,7 @@ def _source_references(current, *, outgoing_source=None):
                             ordinal=sum(expression_group['chunks'][key]['count'] for key in order[:order.index(bucket)])
                             for index,row in enumerate(current._chunk(name,desc)):
                                 if row.get('source_section_index',0)==0 and row.get('source_offset',0)==outgoing_source:
-                                    yield symbols.selected(current,1,ordinal+index,expression=row)
+                                    yield symbols.selected(current,1,row.get('source_symbol_row',ordinal+index),expression=row)
                         else:raise ValueError('unknown selected reference family')
                 yield from _source_references(Selected())
                 return

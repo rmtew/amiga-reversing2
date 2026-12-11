@@ -63,6 +63,12 @@ def require_closed_queries(native, imports):
             )
 
 
+
+def evaluate(subject,raw,region,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,*,view=None):
+    from .source_definition_records import AcceptedRegionInput
+    return AcceptedRegionInput(binding(subject),region,raw,units,before_policy,after_policy,
+        before_roles,after_roles,before_imports,after_imports,view=view).solve(dll)
+
 def _model(rows, start, end):
     return [r for r in rows if start <= r["consumer"] < end and r["kind"] in MODEL]
 
@@ -431,8 +437,8 @@ def capture(document, raw, boundaries):
             for key in producer_keys:
                 region = regions[key]
                 units = _units(document, region["start"], region["end"])
-                native = scopes.region_bundle(
-                    raw,
+                native = evaluate(
+                    document,raw,region,
                     units,
                     region["policy"],
                     region["policy"],
@@ -441,8 +447,7 @@ def capture(document, raw, boundaries):
                     [],
                     [],
                     dll,
-                    load,
-                )
+                ).native
                 if not _equal(
                     _model(
                         native["baseline_dependencies"], region["start"], region["end"]
@@ -468,8 +473,8 @@ def capture(document, raw, boundaries):
                 raise ValueError("multiple cell closure needs wider join")
             for key in readers:
                 r = regions[key]
-                native = scopes.region_bundle(
-                    raw,
+                native = evaluate(
+                    document,raw,r,
                     _units(document, r["start"], r["end"]),
                     r["policy"],
                     r["policy"],
@@ -478,8 +483,7 @@ def capture(document, raw, boundaries):
                     _imports(joined),
                     _imports(joined),
                     dll,
-                    load,
-                )
+                ).native
                 if not _equal(
                     _model(native["baseline_dependencies"], r["start"], r["end"]),
                     _model(rows, r["start"], r["end"]),
@@ -683,10 +687,13 @@ def bind_admission(store, manifest):
             "source_globals/declarations",
         )
     }
+    from . import source_symbol_program as symbols
+    canonical=groups.get(symbols.GROUP,{}).get('header',{}).get('schema')==symbols.SCHEMA
     changes = {}
     for key in keys:
         record = dict(cc._read(store.root, groups[key]["object"]))
         record["region_storage"] = {**record["region_storage"], "fixed": fixed}
+        if canonical:record['region_storage']['dependency_semantics']=scopes.CANONICAL_DEPENDENCIES
         changes[key] = cc._group(
             store.root, ["source_routine_boundaries", key.split("/")[-1]], record
         )
@@ -769,6 +776,17 @@ def partition_expressions(store, document, group):
             "start": offset,
             "end": offset + 1,
         }
+    from . import source_symbol_program as symbols
+    if document.get('source_globals',{}).get('symbol_program',{}).get('schema')==symbols.SCHEMA:
+        next_id=max((r['source_symbol_row'] for r in document['source_globals']['expressions']),default=-1)+1
+        for offset in sorted(sites):
+            key=f'field:00000000:{offset:08x}';desc=chunks[key]
+            rows=cc._read(store.root,desc)
+            reserved={f"{r['kind']}:{r.get('operand_index',0)}":r['source_symbol_row'] for r in rows if r['kind']==1}
+            for operand in range(4):
+                slot=f'1:{operand}'
+                if slot not in reserved:reserved[slot]=next_id;next_id+=1
+            chunks[key]={**desc,'source_symbol_rows':reserved}
     return {
         **group,
         "scope_keys": "owned-source-sites",
@@ -819,6 +837,21 @@ def replace_expressions(current, before, after, work):
         "count": group["count"] + delta,
     }
 
+
+
+def fixed_current(recipe,current):
+    fixed=recipe['fixed']
+    from . import source_symbol_program as symbols
+    if symbols.GROUP in current.manifest['groups'] and recipe.get('dependency_semantics')==scopes.CANONICAL_DEPENDENCIES:
+        symbols.code_policy_binding(current)
+        fixed={n:v for n,v in fixed.items() if n!='policy/seeded_code_labels'}
+    return fixed
+
+
+def selected_units(current,start,end):
+    from . import source_symbol_program as symbols,definition_record_view as rv
+    if symbols.GROUP not in current.manifest['groups']:return scopes.routines._units(current,start,end)
+    return sorted((u for u in rv._rows(current,'source_selections',start,end) if start<=u['source_offset']<end),key=lambda u:u['source_offset'])
 
 def save(current, directory, source, intents, *, pending, objects, comments):
     """One native region/reader transaction on the shared atomic publisher."""
@@ -895,11 +928,11 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         raise scopes.WiderAnalysisRequired("region ownership not admitted")
     record = current._borrow_value(key)
     recipe = record.get("region_storage")
-    if not recipe or recipe.get("schema") != SCHEMA:
+    if not recipe or recipe.get("schema") != SCHEMA or "fixed" not in recipe:
         raise scopes.WiderAnalysisRequired("region storage output not admitted")
     subject_binding = binding(current.manifest["header"])
     require_bound_recipe(recipe, subject_binding)
-    if any(token(groups.get(name)) != value for name, value in recipe["fixed"].items()):
+    if any(token(groups.get(name)) != value for name, value in fixed_current(recipe,current).items()):
         raise scopes.WiderAnalysisRequired("region control or effect context moved")
     for name in (
         "source_record_views",
@@ -921,7 +954,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         raise scopes.WiderAnalysisRequired("nominal type definitions moved")
     region = recipe["region"]
     end = region["end"]
-    units = scopes.routines._units(current, start, end)
+    units = selected_units(current, start, end)
     before_seeds = scopes.seed_rows(current, start, end)
     old_policy = work.copy(region["policy"])
     old_policy["entry_register_seeds"] = work.copy(before_seeds)
@@ -952,8 +985,8 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         _register_only_contract(old_contract, new_contract, old_roles)
     dll, _ = _pin_decoder(subject_binding["backend_sha256"])
     allocation_before = scopes.native_allocation_snapshot(dll)
-    native = scopes.region_bundle(
-        current.raw,
+    writer = evaluate(
+        current.manifest["header"],current.raw,region,
         units,
         old_policy,
         policy,
@@ -961,9 +994,9 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         new_roles,
         [],
         [],
-        dll,
-        subject_binding["context"]["load_address"],
+        dll,view=current if "source_globals/symbol_program" in groups else None,
     )
+    native=writer.native
     require_closed_queries(native, [])
     producer_records = {}
     producer_descriptors = {}
@@ -992,7 +1025,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             for p, r in producer_records.items()
         ],
     )
-    outputs = [(region, units, native)]
+    outputs = [writer]
     reader_seeds = {}
     summary_changed = before_join != after_join
     if summary_changed:
@@ -1003,27 +1036,30 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                 raise scopes.WiderAnalysisRequired(
                     "reader entry inputs need fresh admission"
                 )
-            selected = scopes.routines._units(current, r["start"], r["end"])
+            selected = selected_units(current, r["start"], r["end"])
             outputs.append(
-                (
-                    r,
-                    selected,
-                    scopes.region_bundle(
-                        current.raw,
-                        selected,
+                    evaluate(
+                        current.manifest["header"],current.raw,r,selected,
                         r["policy"],
                         r["policy"],
                         r["roles"],
                         r["roles"],
                         _imports(before_join),
                         _imports(after_join),
-                        dll,
-                        subject_binding["context"]["load_address"],
-                    ),
-                )
+                        dll,view=current if "source_globals/symbol_program" in groups else None,
+                    )
             )
     for _, _, out in outputs[1:]:
         require_closed_queries(out, _imports(before_join) + _imports(after_join))
+    from . import source_symbol_program as symbols
+    canonical=symbols.GROUP in groups
+    bundles=outputs
+    projected=[bundle.canonical(current,dll) for bundle in bundles] if canonical else [None]*len(outputs)
+    symbol_updates={};symbol_removed=[];symbol_delta=0;expression_before={}
+    if canonical:
+        for result in projected:
+            symbol_updates.update(result['uses']);symbol_removed.extend(result['removed_uses']);symbol_delta+=result['use_delta']
+            expression_before.update(result['expression_dependencies'])
     spans = [(r["start"], r["end"]) for r, _, _ in outputs]
     source_before = {}
     source_updates = {}
@@ -1032,20 +1068,22 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     new_expr = []
     dependencies = groups["source_dependency_rows"]
     dep_changes = {}
-    for r, selected, out in outputs:
-        old_expr += out["baseline_globals"]["expressions"]
-        new_expr += out["candidate_globals"]["expressions"]
-        for before, after in zip(selected, out["instructions"], strict=True):
+    for (r, selected, out),result in zip(outputs,projected,strict=True):
+        old_expr += result['baseline_expressions'] if result is not None else out["baseline_globals"]["expressions"]
+        new_expr += result['candidate_expressions'] if result is not None else out["candidate_globals"]["expressions"]
+        emitted=([{**row,'instruction_definition':instruction} for row,instruction in zip(out['instructions'],result['instructions'],strict=True)] if result is not None else out['instructions'])
+        for before, after in zip(selected, emitted, strict=True):
             chunk_key = f"00000000:{before['source_offset'] // groups['source_selections'].get('page_size', cc.PAGE):08x}"
             descriptor = groups["source_selections"]["chunks"][chunk_key]
             source_before[chunk_key] = descriptor
             rows = work.copy(current._chunk("source_selections", descriptor))
             if len(rows) != 1:
                 raise scopes.WiderAnalysisRequired("mixed region source cell")
-            rows[0][1] = {
-                **before,
-                "instruction_definition": after["instruction_definition"],
-            }
+            if result is None and 'identifier_contribution' in before:
+                from .source_identifier_records import adopt_instruction
+                rows[0][1]=adopt_instruction(work.copy(before),after)
+            else:
+                rows[0][1] = {**before,"instruction_definition": after["instruction_definition"]}
             source_updates[chunk_key] = {
                 **descriptor,
                 **cc._put(current.store.root, rows),
@@ -1114,6 +1152,14 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             + seed_new["order"],
             "count": seed_group["count"] - len(remove) + seed_new["count"],
         }
+    if canonical:
+        symbol_group=groups[symbols.GROUP]
+        policy_key='function_summaries' if call_edit else 'entry_register_seeds'
+        value=current._borrow_value('policy/'+policy_key,group=changes['policy/'+policy_key])
+        changes[symbols.GROUP]={**symbol_group,
+            'header':symbols.policy_header(symbol_group['header'],{policy_key:value}),
+            'chunks':symbol_group['chunks'].changed(symbol_updates,symbol_removed),
+            'use_count':symbol_group['use_count']+symbol_delta,'count':symbol_group['count']+symbol_delta}
     changes["source_selections"] = {
         **groups["source_selections"],
         "chunks": groups["source_selections"]["chunks"].changed(source_updates),
@@ -1174,7 +1220,12 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             raise cc.DefinitionDependencyConflict(["call import ownership"])
         if live.manifest["header"] != current.manifest["header"]:
             raise cc.DefinitionDependencyConflict(["canonical region owner"])
-        moved = [n for n, v in recipe["fixed"].items()
+        if canonical:
+            if live.manifest['groups'][symbols.GROUP]!=groups[symbols.GROUP]:
+                raise cc.DefinitionDependencyConflict(['canonical source imports'])
+            if any(live.manifest['groups']['source_globals/expressions']['chunks'].get(k)!=v for k,v in expression_before.items()):
+                raise cc.DefinitionDependencyConflict(['canonical source expression ownership'])
+        moved = [n for n, v in fixed_current(recipe,live).items()
                  if token(live.manifest["groups"].get(n)) != v]
         if moved:
             raise cc.DefinitionDependencyConflict(["region control/effects: " + ", ".join(moved)])
@@ -1211,6 +1262,9 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             ):
                 raise cc.DefinitionDependencyConflict(["region output cell"])
 
+    guard.publication_inputs=('owned-region-storage-v3',subject_binding,recipe,expected_types,
+        before_seeds,reader_seeds,producer_descriptors,source_before,model_before,expression_before,
+        groups[symbols.GROUP] if canonical else None,call_key if call_edit else None,call_record_descriptor)
     allocation_after = scopes.native_allocation_snapshot(dll)
     source_reads = sorted(
         {
@@ -1268,12 +1322,14 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                 }
                 for _, _, o in outputs
             ],
+            "canonical_capture_work":[work for result in projected if result is not None for work in result['native_capture_work']],
             "allocation_limits": "All explicit project C allocation requests during native reconciliation including policy parse, both solves, projection, serialization and joins; not external libc/Python allocation or RSS. Component rows and copied JSON bytes are separate.",
         },
     }
     pending.update(reconciliation=profile, scope=profile["scope"])
+    certificate=symbols._SelectedSourceProof(current,changes,{},guard) if canonical else None
     changed = cc.ScopedComponentUpdate(
-        current, changes, {}, objects=objects, inventory_ignored=None, reconcile=guard
+        current, changes, {}, objects=objects, inventory_ignored=None, reconcile=guard,_source_proof=certificate
     ).commit()
     profile["seconds"] = time.perf_counter() - began
     pending.update(

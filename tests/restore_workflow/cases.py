@@ -75,6 +75,16 @@ def clean_reopen_agreement(session, *, dependency_kinds=(11,), observe=None):
             def normalized(value):
                 import copy
                 value=copy.deepcopy(value);program=value['source_globals']['symbol_program']
+                if program['schema']==source_symbol_program.SCHEMA:
+                    expressions=value['source_globals']['expressions']
+                    rows={r['source_symbol_row']:i for i,r in enumerate(expressions)}
+                    check(len(rows)==len(expressions),'ambiguous stable expression identity')
+                    for r in expressions:r['source_symbol_row']=rows[r['source_symbol_row']]
+                    for use in program['uses']:
+                        if use['kind']==1:
+                            check(use['row'] in rows,'omitted stable expression owner')
+                            use['row']=rows[use['row']]
+                    program['uses'].sort(key=lambda u:(u['kind'],u['row'],u['field'],u['operand']))
                 sites={i:[] for i in range(len(program['symbols']))}
                 for u in program['uses']:
                     if u['kind']==3 or (u['kind']==2 and u['field']==0):

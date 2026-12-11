@@ -12,7 +12,8 @@ from amiga_reversing.disasm.behaviour_validation import LoadedSource
 
 LOADED_SOURCE=LoadedSource(__file__)
 
-SCHEMA='accepted-source-symbols-v2'
+SCHEMA='accepted-source-symbols-v3'
+PREVIOUS_SCHEMA='accepted-source-symbols-v2'
 LEGACY_SCHEMA='accepted-source-symbols-v1'
 
 class Symbol(C.Structure):
@@ -57,10 +58,18 @@ def resolve(dll, globals_, instructions, definitions):
     if program is None:return
     LOADED_SOURCE.require_current()
     binding_key='policy_sha256' if program.get('schema')==LEGACY_SCHEMA else 'policy_binding'
-    if set(program)!= {'schema','owner','namespace','symbols','uses',binding_key} or program['schema'] not in (SCHEMA,LEGACY_SCHEMA) or program['owner']!='self' or program['namespace']!='source-global':
+    if set(program)!= {'schema','owner','namespace','symbols','uses',binding_key} or program['schema'] not in (SCHEMA,PREVIOUS_SCHEMA,LEGACY_SCHEMA) or program['owner']!='self' or program['namespace']!='source-global':
         raise ValueError('incompatible canonical source owner/namespace')
     symbols=(Symbol*len(program['symbols']))(*(sr._record(Symbol,r) for r in program['symbols']))
-    uses=(Use*len(program['uses']))(*(sr._record(Use,r) for r in program['uses']))
+    uses_rows=program['uses']
+    if program['schema']==SCHEMA:
+        rows=definitions['expressions']
+        if any(type(r.get('source_symbol_row')) is not int or not 0<=r['source_symbol_row']<2**32 for r in rows):raise ValueError('invalid accepted expression identity')
+        mapping={r['source_symbol_row']:i for i,r in enumerate(rows)}
+        if len(mapping)!=len(rows):raise ValueError('ambiguous accepted expression identity')
+        if any(u['kind']==1 and u['row'] not in mapping for u in uses_rows):raise ValueError('omitted accepted expression owner')
+        uses_rows=[{**u,'row':mapping[u['row']]} if u['kind']==1 else u for u in uses_rows]
+    uses=(Use*len(uses_rows))(*(sr._record(Use,r) for r in uses_rows))
     function=dll.m68k_render_source_symbols_resolve
     function.argtypes=[C.POINTER(sr.Globals),C.POINTER(sr.Instruction),C.c_size_t,C.POINTER(Symbol),C.c_size_t,C.POINTER(Use),C.c_size_t]
     function.restype=C.c_int
@@ -101,7 +110,7 @@ def resolved(document):
     return _seal(result)
 
 
-def project(document,*,profile=None):
+def project(document,*,profile=None,schema=SCHEMA):
     """Canonicalize native-owned accepted output before the one publication.
 
     Admission and ordinary semantic output use this same native producer.
@@ -111,6 +120,7 @@ def project(document,*,profile=None):
     from . import definition_checkpoint as dc,source_definition_records as sr
     LOADED_SOURCE.require_current()
     if present(document):raise ValueError('source symbols already admitted')
+    if schema not in (SCHEMA,PREVIOUS_SCHEMA):raise ValueError('explicit source schema admission required')
     # Eligibility is a typed source-record grammar, never a token scan. Other
     # body producers may introduce names outside the fields interned below.
     for unit in document['source_selections']:
@@ -130,16 +140,8 @@ def project(document,*,profile=None):
     if dc.cb.native_backend_identity(dc.ROOT)['sha256']!=document['backend_sha256']:
         raise ValueError('canonical source engine differs')
     program,keep=sr.prepare_program(dll,document)
-    function=dll.m68k_render_source_symbols_capture_json_alloc
-    function.argtypes=[C.POINTER(sr.Globals),C.POINTER(sr.Instruction),C.c_size_t,C.POINTER(C.c_void_p)]
-    function.restype=C.c_int
-    output=C.c_void_p()
-    try:
-        if function(C.byref(program.globals),program.instructions,program.instruction_count,C.byref(output)) or not output.value:
-            raise ValueError('canonical source producer unsupported; retain broad representation')
-        encoded=json.loads(C.string_at(output).decode('utf-8'))
-    finally:
-        if output.value:dll.platform_file_free_text(output)
+    encoded=sr.AcceptedProgramInput({k:document[k] for k in ('member','input','context','backend_sha256')},
+        program.globals,program.instructions,program.instruction_count,keep).capture(dll)
     # These optional proofs bind the prior source encoding. Neither admission
     # nor semantic projection may refresh their hashes. The importer/publisher
     # independently rederives native boundary proofs for the final records.
@@ -152,7 +154,9 @@ def project(document,*,profile=None):
     result['source_globals'].pop('identifier_contract',None)
     for index,row in enumerate(result['source_globals']['labels']):
         row.pop('identifier_definition',None);row['source_symbol_row']=index
-    result['source_globals']['symbol_program']={'schema':SCHEMA,'owner':'self','namespace':'source-global',
+    if schema==SCHEMA:
+        for index,row in enumerate(result['source_globals']['expressions']):row['source_symbol_row']=index
+    result['source_globals']['symbol_program']={'schema':schema,'owner':'self','namespace':'source-global',
         'symbols':encoded['symbols'],'uses':encoded['uses'],
         'policy_binding':{'schema':'source-policy-keys-v1','fields':{k:dc.sha(dc.canonical(v)) for k,v in document['policy'].items() if k!='entry_comments'}}}
     iterator=iter(enumerate(encoded['instructions']))
@@ -210,7 +214,7 @@ def validate_changes(base, changes, removed, *, restore_prior=None, proof=None, 
     if marker not in base.manifest['groups'] and marker not in changes:return
     LOADED_SOURCE.require_current()
     if proof is not None:
-        if type(proof) is not _SelectedFieldProof:raise ValueError('unknown selected canonical proof')
+        if type(proof) is not _SelectedSourceProof:raise ValueError('unknown selected canonical proof')
         proof.require(base,changes,removed,protection)
         return
     if partition_delta(base,changes,removed,restore_prior=restore_prior):return
@@ -267,6 +271,7 @@ def partition(value, put):
 
 def materialize(current, group):
     LOADED_SOURCE.require_current()
+    require_header(group)
     if group.get('format') not in FORMATS:raise ValueError('canonical symbol components need admission')
     chunks=group['chunks'];symbols=[];uses=[];seen=0
     for index in range(group['symbol_count']):
@@ -287,6 +292,15 @@ def materialize(current, group):
             'uses':sorted(uses,key=lambda u:(u['kind'],u['row'],u['field'],u['operand']))}
 
 
+
+def require_header(group):
+    header=group.get('header',{});schema=header.get('schema')
+    policy='policy_sha256' if schema==LEGACY_SCHEMA else 'policy_binding'
+    if (schema not in (SCHEMA,PREVIOUS_SCHEMA,LEGACY_SCHEMA) or
+        set(header)!={'schema','owner','namespace',policy} or
+        header['owner']!='self' or header['namespace']!='source-global'):
+        raise ValueError('incompatible canonical source owner/namespace/schema')
+
 def read_symbol(current,index,*,group=None):
     LOADED_SOURCE.require_current()
     group=current.manifest['groups'][GROUP] if group is None else group
@@ -302,6 +316,7 @@ def read_symbol(current,index,*,group=None):
 def owned_uses(current,kind,row):
     LOADED_SOURCE.require_current()
     group=current.manifest['groups'][GROUP]
+    require_header(group)
     if group.get('format') not in FORMATS:raise ValueError('canonical source uses need admission')
     descriptor=group['chunks'].get(f'u:{kind:08x}:{row:08x}')
     if descriptor is None:return []
@@ -311,12 +326,16 @@ def owned_uses(current,kind,row):
     return copy.deepcopy(uses)
 
 
-def selected(current,kind,row,*,instruction=None,label=None,expression=None,replacement=None):
+def selected(current,kind,row,*,instruction=None,label=None,expression=None,declaration=None,replacement=None):
     """Same native slot resolver on an authenticated source record, no planner."""
     LOADED_SOURCE.require_current()
     from . import source_definition_records as sr,definition_checkpoint as dc
     uses=owned_uses(current,kind,row);ids=sorted({u['symbol'] for u in uses})
     definitions=[(replacement[i] if replacement and i in replacement else read_symbol(current,i)) for i in ids]
+    if declaration is not None:
+        # The existing native resolver checks declaration ownership in its
+        # supplied array's coordinates; preserve semantic type/field identity.
+        definitions=[{**value,'declaration_ordinal':0} if value['origin']==2 else value for value in definitions]
     local={index:n for n,index in enumerate(ids)}
     refs=[{**u,'row':0,'symbol':local[u['symbol']]} for u in uses]
     symbols=(Symbol*len(definitions))(*(sr._record(Symbol,r) for r in definitions))
@@ -324,7 +343,8 @@ def selected(current,kind,row,*,instruction=None,label=None,expression=None,repl
     labels=(sr.Label*1)(sr._record(sr.Label,label)) if label is not None else (sr.Label*0)()
     ins=(sr.Instruction*1)(sr.instruction(instruction,_unresolved_symbols=True)) if instruction is not None else (sr.Instruction*0)()
     expressions=(sr.Expression*1)(sr._record(sr.Expression,expression)) if expression is not None else (sr.Expression*0)()
-    globals_=sr.Globals();globals_.labels=labels;globals_.label_count=len(labels);globals_.expressions=expressions;globals_.expression_count=len(expressions)
+    declarations=(sr.Declaration*1)(sr._record(sr.Declaration,declaration)) if declaration is not None else (sr.Declaration*0)()
+    globals_=sr.Globals();globals_.labels=labels;globals_.label_count=len(labels);globals_.expressions=expressions;globals_.expression_count=len(expressions);globals_.declarations=declarations;globals_.declaration_count=len(declarations)
     dll=dc.cb._platform_file_dll(dc.ROOT)
     function=dll.m68k_render_source_symbol_slots_resolve
     function.argtypes=[C.POINTER(sr.Globals),C.POINTER(sr.Instruction),C.c_size_t,C.POINTER(Symbol),C.c_size_t,C.POINTER(Use),C.c_size_t]
@@ -333,12 +353,12 @@ def selected(current,kind,row,*,instruction=None,label=None,expression=None,repl
         raise ValueError('canonical selected source binding refused')
     if label is not None:
         return {'name':labels[0].name.decode(),'storage_name':labels[0].storage_name.decode()}
-    if expression is not None:
+    if expression is not None or declaration is not None:
         output=C.c_void_p();encode=dll.m68k_render_source_program_json_alloc
         encode.argtypes=[C.POINTER(sr.Globals),C.POINTER(sr.Instruction),C.c_size_t,C.POINTER(C.c_void_p)];encode.restype=C.c_int
         try:
             if encode(C.byref(globals_),ins,len(ins),C.byref(output)) or not output.value:raise ValueError('canonical expression DTO refused')
-            return json.loads(C.string_at(output))['globals']['expressions'][0]
+            return json.loads(C.string_at(output))['globals']['declarations' if declaration is not None else 'expressions'][0]
         finally:
             if output.value:dll.platform_file_free_text(output)
     output=C.c_void_p();encode=dll.m68k_render_instruction_definition_json_alloc
@@ -349,6 +369,24 @@ def selected(current,kind,row,*,instruction=None,label=None,expression=None,repl
     finally:
         if output.value:dll.platform_file_free_text(output)
 
+
+
+def bind_instruction_slice(current,units,dll):
+    """One borrowed native instruction array; no per-record C/JSON adapter."""
+    from . import source_definition_records as sr
+    require_header(current.manifest['groups'][GROUP]);LOADED_SOURCE.require_current()
+    positions={u['source_symbol_row']:n for n,u in enumerate(units)}
+    if len(positions)!=len(units):raise ValueError('ambiguous source instruction ownership')
+    uses=[{**use,'row':n} for n,unit in enumerate(units) for use in owned_uses(current,4,unit['source_symbol_row'])]
+    ids=sorted({u['symbol'] for u in uses});local={value:n for n,value in enumerate(ids)}
+    definitions=(Symbol*len(ids))(*(sr._record(Symbol,read_symbol(current,index)) for index in ids))
+    refs=(Use*len(uses))(*(sr._record(Use,{**use,'symbol':local[use['symbol']]}) for use in uses))
+    instructions=(sr.Instruction*len(units))(*(sr.instruction(u['instruction_definition'],_unresolved_symbols=True) for u in units))
+    globals_=sr.Globals();function=dll.m68k_render_source_symbol_slots_resolve
+    function.argtypes=[C.POINTER(sr.Globals),C.POINTER(sr.Instruction),C.c_size_t,C.POINTER(Symbol),C.c_size_t,C.POINTER(Use),C.c_size_t];function.restype=C.c_int
+    if function(C.byref(globals_),instructions,len(units),definitions,len(ids),refs,len(uses)):
+        raise ValueError('canonical source slice binding refused')
+    return instructions,(instructions,definitions,refs,globals_)
 
 def policy(current,changes=None):
     result={}
@@ -593,7 +631,7 @@ def policy_inputs(current,*,changes=None):
     from amiga_reversing.disasm.effective_metadata import LABEL_DATA_POLICY_KEYS,LABEL_DATA_POLICY_EMPTY
     from .definition_checkpoint import canonical,sha
     header=current.manifest['groups'][GROUP]['header'];binding=header.get('policy_binding')
-    if header.get('schema')!=SCHEMA or not binding or binding.get('schema')!='source-policy-keys-v1':
+    if header.get('schema') not in (SCHEMA,PREVIOUS_SCHEMA) or not binding or binding.get('schema')!='source-policy-keys-v1':
         before=policy(current);after=policy(current,changes) if changes else before
         expected={n:current.manifest['groups'][n] for n in current.manifest['groups'] if n.startswith('policy/') and n!='policy/entry_comments'}
         return PolicyInputs(after,before,expected,{},whole=True)
@@ -652,7 +690,7 @@ def code_policy_binding(current):
     group=current.manifest['groups'][GROUP]
     value,present_=read_policy_key(current,'seeded_code_labels')
     header=group['header']
-    if header.get('schema')!=SCHEMA or header.get('policy_binding',{}).get('fields',{}).get('seeded_code_labels')!=(sha(canonical(value)) if present_ else None):
+    if header.get('schema') not in (SCHEMA,PREVIOUS_SCHEMA) or header.get('policy_binding',{}).get('fields',{}).get('seeded_code_labels')!=(sha(canonical(value)) if present_ else None):
         raise ValueError('canonical source code-label policy changed')
 
 
@@ -692,7 +730,7 @@ def selected_field_preflight(current,intents,old=None,new=None):
         if geometry(old)!=geometry(new):raise WiderAnalysisRequired('canonical field geometry changed')
 
 
-class _SelectedFieldProof:
+class _SelectedSourceProof:
     """Request-local native result, never persisted authority or a cache."""
     def __init__(self,current,changes,expected,guard):
         from .definition_components import _publication_identity
@@ -711,23 +749,15 @@ class _SelectedFieldProof:
             raise ValueError('selected canonical native output changed before publication')
 
 
-def _selected_native(globals_,units,dll):
-    """Existing native canonical producer on selected original coordinates."""
+def _selected_native(globals_,units,dll,*,binding,definitions=None):
+    """Same owner-qualified producer input as full accepted source capture."""
     from . import source_definition_records as sr
     es=(sr.Expression*len(globals_['expressions']))(*(sr._record(sr.Expression,r) for r in globals_['expressions']))
     ds=(sr.Declaration*len(globals_['declarations']))(*(sr._record(sr.Declaration,r) for r in globals_['declarations']))
-    g=sr.Globals();g.expressions=es;g.expression_count=len(es);g.declarations=ds;g.declaration_count=len(ds)
-    ins=(sr.Instruction*len(units))(*(sr.instruction(r['instruction_definition']) for r in units))
-    function=dll.m68k_render_source_symbols_capture_json_alloc
-    function.argtypes=[C.POINTER(sr.Globals),C.POINTER(sr.Instruction),C.c_size_t,C.POINTER(C.c_void_p)];function.restype=C.c_int
-    out=C.c_void_p()
-    try:
-        if function(C.byref(g),ins,len(ins),C.byref(out)) or not out.value:
-            from .definition_type_scopes import WiderAnalysisRequired
-            raise WiderAnalysisRequired('selected canonical native producer requires wider imports')
-        return json.loads(C.string_at(out.value))
-    finally:
-        if out.value:dll.platform_file_free_text(out)
+    ls=(sr.Label*len(globals_.get('labels',[])))(*(sr._record(sr.Label,r) for r in globals_.get('labels',[])))
+    g=sr.Globals();g.expressions=es;g.expression_count=len(es);g.declarations=ds;g.declaration_count=len(ds);g.labels=ls;g.label_count=len(ls)
+    ins=definitions if definitions is not None else (sr.Instruction*len(units))(*(sr.instruction(r['instruction_definition']) for r in units))
+    return sr.AcceptedProgramInput(binding,g,ins,len(ins),(es,ds,ls,g,ins)).capture(dll)
 
 
 def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pending,comments,nodes,visits,decodes,materializations,began):
@@ -748,8 +778,8 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
         root=scopes.boundary(current,start);before_units.extend(routines._units(current,start,root['end']))
     after_units=[updates[o] for o in offsets]
     dll=dc.cb._platform_file_dll(dc.ROOT)
-    before=_selected_native({'declarations':bd,'expressions':be},before_units,dll)
-    after=_selected_native({'declarations':ad,'expressions':ae},after_units,dll)
+    before=_selected_native({'declarations':bd,'expressions':be},before_units,dll,binding={k:current.manifest['header'][k] for k in ('member','input','context','backend_sha256')})
+    after=_selected_native({'declarations':ad,'expressions':ae},after_units,dll,binding={k:current.manifest['header'][k] for k in ('member','input','context','backend_sha256')})
     # Native slot topology and canonical source records must be exactly equal;
     # the changed names live only in their definition records.
     key=lambda r:(r['origin'],r['section'],r['offset'],r['declaration_kind'])
@@ -795,9 +825,9 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
         bucket=f"{row.get('source_section_index',0):08x}:{row.get('source_offset',0)//cc.PAGE:08x}:0"
         desc=expr['chunks'].get(bucket);rows=[] if desc is None else current._chunk('source_globals/expressions',desc)
         hits=[r for r in rows if scopes._expression_key(r)==scopes._expression_key(row)]
-        if hits!=[row]:raise WiderAnalysisRequired('canonical selected expression owner differs')
+        if len(hits)!=1 or {k:v for k,v in hits[0].items() if k!='source_symbol_row'}!=row:raise WiderAnalysisRequired('canonical selected expression owner differs')
         order=cc.order_keys(current.store.root,expr)
-        ordinal=sum(expr['chunks'][key]['count'] for key in order[:order.index(bucket)])+rows.index(row)
+        ordinal=hits[0].get('source_symbol_row',sum(expr['chunks'][key]['count'] for key in order[:order.index(bucket)])+rows.index(hits[0]))
         expected_uses=[{**u,'row':ordinal,'symbol':imports[u['symbol']]} for u in before['uses'] if u['kind']==1 and u['row']==position]
         if owned_uses(current,1,ordinal)!=expected_uses:
             raise WiderAnalysisRequired('canonical selected expression references differ')
@@ -811,7 +841,7 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
                     'chunks':group['chunks'].changed(aliases,removed=removed)}
     expected={n:current.manifest['groups'][n] for n in scopes.dependencies(current.manifest['groups'])}
     expected[GROUP]=group
-    certificate=_SelectedFieldProof(current,changes,expected,guard)
+    certificate=_SelectedSourceProof(current,changes,expected,guard)
     result=cc.ScopedComponentUpdate(current,changes,expected,objects=objects,
         inventory_ignored={'policy/entry_comments','review_notes'},reconcile=guard,_source_proof=certificate).commit()
     profile={'scope':'closed canonical scalar native output; equal topology','seconds':time.perf_counter()-began,
@@ -822,3 +852,105 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
         'preserved_proof_records':True,'native_capture_work':[before['work'],after['work']]}
     pending.update(reconciliation=profile,scope=profile['scope']);result.intent_details=[]
     return result
+
+
+def region_output(current,units_before,native,dll,types,before_definitions=None):
+    """Canonicalize one complete native region output, including empty uses.
+
+    Source-site IDs are primary expression records/reservations admitted once;
+    they are not global emission ordinals. Full hydration translates those IDs
+    only at the existing native resolver boundary. No names are scanned/replaced.
+    """
+    from . import definition_components as cc,definition_type_scopes as scopes
+    if getattr(current.store,'project',None) is not None:
+        raise scopes.WiderAnalysisRequired('canonical regional source publication requires raw-owner qualification')
+    if current.manifest['groups'][GROUP]['header']['schema']!=SCHEMA:
+        raise scopes.WiderAnalysisRequired('stable region expressions require explicit source admission')
+    binding={k:current.manifest['header'][k] for k in ('member','input','context','backend_sha256')}
+    expression_group=current.manifest['groups']['source_globals/expressions']
+    before_uses={};after_uses={};labels={};expected={};count_delta=0
+    def reserve(row):
+        key=f"field:{row.get('source_section_index',0):08x}:{row['source_offset']:08x}"
+        descriptor=expression_group['chunks'].get(key)
+        slot=f"{row['kind']}:{row.get('operand_index',0)}"
+        if descriptor is None or slot not in descriptor.get('source_symbol_rows',{}):
+            raise scopes.WiderAnalysisRequired('complete region expression ownership needs admission')
+        expected[key]=descriptor
+        return descriptor['source_symbol_rows'][slot]
+    for unit in units_before:
+        for use in owned_uses(current,4,unit['source_symbol_row']):
+            symbol=read_symbol(current,use['symbol'])
+            if symbol['origin']==1:
+                label,names=label_at(current,symbol['offset'])
+                labels[label['source_symbol_row']]={**label,**names}
+    for row in native['baseline_globals']['expressions']:
+        for use in owned_uses(current,1,reserve(row)):
+            symbol=read_symbol(current,use['symbol'])
+            if symbol['origin']==1:
+                label,names=label_at(current,symbol['offset']);labels[label['source_symbol_row']]={**label,**names}
+    # Import accepted nominal declarations by their typed owner/field IDs.
+    declarations=[];table=current.manifest['groups']['source_globals/declarations']
+    order=cc.order_keys(current.store.root,table)
+    for value in types:
+        type_id=current.manifest['groups']['policy/custom_structs']['chunks'][value['name']]['ordinal']+1
+        for field_id in [0]+[f['offset']+1 for f in value['fields']]:
+            key=f'nominal:{type_id}:{field_id}:0';descriptor=table['chunks'].get(key)
+            if descriptor is None:raise scopes.WiderAnalysisRequired('nominal declaration import missing')
+            ordinal=sum(table['chunks'][k]['count'] for k in order[:order.index(key)])
+            rows=current._chunk('source_globals/declarations',descriptor)
+            if len(rows)!=1:raise scopes.WiderAnalysisRequired('ambiguous nominal declaration import')
+            declarations.append(selected(current,2,ordinal,declaration=rows[0]))
+    programs=[]
+    for stage in ('baseline','candidate'):
+        units=units_before if stage=='baseline' else native['instructions']
+        globals_={**native[stage+'_globals'],'declarations':declarations,'labels':list(labels.values())}
+        programs.append(_selected_native(globals_,units,dll,binding=binding,definitions=before_definitions if stage=='baseline' else None))
+    before,after=programs
+    if before['globals']['declarations']!=after['globals']['declarations']:
+        raise scopes.WiderAnalysisRequired('region declaration replacement needs broader producer closure')
+    # Every physical/nominal import must resolve to the same accepted identity.
+    def import_ids(program):
+        result={}
+        for local,symbol in enumerate(program['symbols']):
+            descriptor=current.manifest['groups'][GROUP]['chunks'].get('n:'+symbol['name'])
+            if descriptor is None:raise scopes.WiderAnalysisRequired('unadmitted region symbol definition')
+            index=descriptor['symbol'];actual=read_symbol(current,index)
+            fields=('origin','section','offset','declaration_kind')
+            if any(actual[k]!=symbol[k] for k in fields):raise ValueError('region canonical import owner differs')
+            result[local]=index
+        return result
+    def remap(program):
+        ids=import_ids(program);rows=program['globals']['expressions']
+        expressions=[{**row,'source_symbol_row':reserve(row)} for row in rows]
+        uses={}
+        for use in program['uses']:
+            if use['kind'] not in (1,4):continue
+            row=(expressions[use['row']]['source_symbol_row'] if use['kind']==1 else units_before[use['row']]['source_symbol_row'])
+            value={**use,'row':row,'symbol':ids[use['symbol']]}
+            uses.setdefault((use['kind'],row),[]).append(value)
+        for unit in units_before:uses.setdefault((4,unit['source_symbol_row']),[])
+        for row in expressions:uses.setdefault((1,row['source_symbol_row']),[])
+        return expressions,uses
+    be,bu=remap(before);ae,au=remap(after)
+    # Complete-empty reservations are negative dependencies, not absent evidence.
+    for unit in units_before:
+        key=f"field:00000000:{unit['source_offset']:08x}"
+        descriptor=expression_group['chunks'].get(key)
+        if descriptor is not None:
+            for row_id in descriptor.get('source_symbol_rows',{}).values():
+                bu.setdefault((1,row_id),[]);au.setdefault((1,row_id),[])
+    for key in bu.keys()|au.keys():
+        actual=owned_uses(current,*key)
+        if actual!=bu.get(key,[]):raise ValueError('owned region reference baseline differs')
+        count_delta+=len(au.get(key,[]))-len(actual)
+    for unit,canonical in zip(units_before,before['instructions'],strict=True):
+        saved=source_unit_at(current,unit['source_offset'])[3][1]
+        if saved['instruction_definition']!=canonical:raise ValueError('owned canonical region baseline differs')
+    uses={};removed=[]
+    for kind,row_id in bu.keys()|au.keys():
+        key=f'u:{kind:08x}:{row_id:08x}';values=au.get((kind,row_id),[])
+        if values:uses[key]={**cc._put(current.store.root,values),'count':len(values)}
+        elif key in current.manifest['groups'][GROUP]['chunks']:removed.append(key)
+    return {'instructions':after['instructions'],'baseline_expressions':be,'candidate_expressions':ae,
+            'uses':uses,'removed_uses':removed,'use_delta':count_delta,'expression_dependencies':expected,
+            'native_capture_work':[p['work'] for p in programs]}

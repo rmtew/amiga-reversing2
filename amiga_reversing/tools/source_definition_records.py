@@ -84,11 +84,13 @@ def _record(cls, value):
     if not isinstance(value, dict):
         raise ValueError("unrecognized accepted source field")
     unknown=set(value)-fields.keys()
+    if cls is Expression:
+        unknown.discard("source_symbol_row")
     if cls is Label:
         unknown.discard('identifier_definition');unknown.discard('source_symbol_row')
     if unknown:raise ValueError("unrecognized accepted source field")
     for name, item in value.items():
-        if cls is Label and name in ('identifier_definition','source_symbol_row'):continue
+        if cls is Label and name in ('identifier_definition','source_symbol_row') or cls is Expression and name=='source_symbol_row':continue
         field = fields[name]
         if issubclass(field, C.Structure):
             item = _record(field, item)
@@ -569,6 +571,112 @@ def _owner(dll, value):
                 raise ValueError("invalid source owner text")
     return result
 
+
+
+class AcceptedRegionInput:
+    """The same borrowed owner/boundary input for admission and normal edits."""
+    def __init__(self,binding,region,raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,view=None):
+        LOADED_SOURCE.require_current()
+        if region['source_owner']!=binding['member'] or type(raw) is not bytes or len(raw)!=binding['input']['size']:
+            raise ValueError('region input owner/original binding differs')
+        cursor=region['start']
+        for unit in units:
+            if unit['section_index']!=0 or unit['source_offset']!=cursor:
+                raise ValueError('region input has an unowned gap or overlap')
+            cursor+=unit['source_size']
+        if not units or cursor!=region['end']:raise ValueError('incomplete region input boundary')
+        self.binding,self.region,self.raw,self.units=binding,region,raw,units
+        self.before_policy,self.after_policy=before_policy,after_policy
+        self.before_roles,self.after_roles=before_roles,after_roles
+        self.before_imports,self.after_imports=before_imports,after_imports
+        self.view=view
+
+    def solve(self,dll):
+        from . import definition_type_scopes as scopes,definition_checkpoint as dc
+        if dc.cb._require_loaded_native_identity(dll)['sha256']!=self.binding['backend_sha256']:
+            raise ValueError('region input executed engine differs')
+        if self.view is not None:
+            from .source_symbol_program import bind_instruction_slice
+            definitions,keep=bind_instruction_slice(self.view,self.units,dll)
+        else:
+            definitions=(Instruction*len(self.units))(*(instruction(u['instruction_definition']) for u in self.units));keep=(definitions,)
+        result=scopes.region_bundle(self.raw,self.units,self.before_policy,self.after_policy,
+            self.before_roles,self.after_roles,self.before_imports,self.after_imports,dll,self.binding['context']['load_address'],definitions=definitions)
+        output=AcceptedRegionResult(self.binding,self.region,self.units,result,self.before_imports,self.after_imports)
+        output.definitions,output.keep=definitions,keep
+        return output
+
+
+class AcceptedRegionResult:
+    """Complete owned result of the existing region solver, not a writer.
+
+    Imports keep absent/unknown/known/conflicting explicit; type-only imports
+    never supply concrete pointer bytes. All source sites in the interval are
+    replaced together, and a region contributes exactly one storage summary.
+    """
+    def __init__(self,binding,region,selected,native,before_imports,after_imports):
+        LOADED_SOURCE.require_current()
+        if region['source_owner']!=binding['member']:
+            raise ValueError('region output canonical owner differs')
+        if not selected or any(u['section_index']!=0 or not region['start']<=u['source_offset']<region['end'] for u in selected):
+            raise ValueError('region output interval differs')
+        if [u['source_offset'] for u in selected]!=[u['source_offset'] for u in native['instructions']]:
+            raise ValueError('incomplete region source replacement')
+        if native['storage'].get('complete') is not True:
+            raise ValueError('incomplete region contribution replacement')
+        for rows in (before_imports,after_imports):
+            for row in rows:
+                if row['state'] not in ('absent','unknown','known','conflicting'):
+                    raise ValueError('unknown imported cell state')
+        self.binding,self.region,self.selected,self.native=binding,region,selected,native
+        self.before_imports,self.after_imports=before_imports,after_imports
+
+    def __iter__(self):
+        return iter((self.region,self.selected,self.native))
+
+    def canonical(self,current,dll):
+        from .source_symbol_program import region_output
+        if {k:current.manifest['header'][k] for k in self.binding}!=self.binding:
+            raise ValueError('region result current owner differs')
+        return region_output(current,self.selected,self.native,dll,self.region["policy"]["custom_structs"],getattr(self,"definitions",None))
+
+
+class AcceptedProgramInput:
+    """Owner-qualified borrowed native program, shared by full/region capture.
+
+    The caller owns backing ctypes arrays for the synchronous call. This does
+    not own an arena, infer data or authorize publication. Portable definitions
+    and the enclosing exact dependency transaction remain authority.
+    """
+    def __init__(self, binding, globals_, instructions, count, keep=()):
+        from .definition_checkpoint import canonical
+        required={'member','input','context','backend_sha256'}
+        if set(binding)!=required or not binding['member']:
+            raise ValueError('accepted program requires canonical owner identity')
+        self.binding=canonical(binding)
+        self.globals,self.instructions,self.count=globals_,instructions,count
+        self.keep=keep
+
+    def capture(self,dll):
+        LOADED_SOURCE.require_current()
+        from . import definition_checkpoint as dc
+        import json
+        binding=json.loads(self.binding)
+        if dc.cb.native_backend_identity(dc.ROOT)['sha256']!=binding['backend_sha256']:
+            raise ValueError('accepted program engine identity changed')
+        function=dll.m68k_render_source_symbols_capture_json_alloc
+        function.argtypes=[C.POINTER(Globals),C.POINTER(Instruction),C.c_size_t,C.POINTER(C.c_void_p)]
+        function.restype=C.c_int;output=C.c_void_p()
+        try:
+            if function(C.byref(self.globals),self.instructions,self.count,C.byref(output)) or not output.value:
+                raise ValueError('accepted native source producer requires wider imports')
+            raw=C.string_at(output.value);result=json.loads(raw)
+            result['work'].update(serialized_output_bytes=len(raw),
+                borrowed_ffi_bytes=C.sizeof(Globals)+self.count*C.sizeof(Instruction)+
+                    self.globals.expression_count*C.sizeof(Expression)+self.globals.declaration_count*C.sizeof(Declaration)+self.globals.label_count*C.sizeof(Label))
+            return result
+        finally:
+            if output.value:dll.platform_file_free_text(output)
 
 def prepare_program(dll, document):
     """Hydrate explicit current source definitions into borrowed C DTOs.
