@@ -1,4 +1,10 @@
-# Current-definition Restore draft: review handoff
+# Current-definition Restore draft: architecture and review record
+
+
+**Current direction:** [the single-workflow replacement boundary](#single-workflow-replacement-boundary--architectural-checkpoint)
+below supersedes the operational recommendations in the historical prototype
+sections. Those sections and receipts remain evidence, not a recommendation to
+keep multiple authoring clients or representations. No cutover is authorized.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -6334,3 +6340,244 @@ No exact total-byte or parsed-work growth gate is closed by this change.
 | Current evidence / source policy / conflicts | **Preserved:** normal stale revision, wrong original, corrupt use/proof, stale native policy; actual disjoint note composition and real field conflict. |
 | Cross-request source/reference readback | **Keep distinct:** each is a current-evidence request and independently authenticated; historical completion is not substituted. |
 | Remaining guard, policy projection, publication and readback costs | **Open:** no further lane, namespace proof relaxation or authority change in this cut. |
+
+
+## Single-workflow replacement boundary — architectural checkpoint
+
+Richard's direction supersedes the readback optimization. Baseline is
+`a1df1d332403bf4b2a30f78fb24af5caf2ab6042`; **no production change is proposed in
+this checkpoint**. The uncommitted composed-inspect patch and its receipts are
+parked locally in `/workspace/scratch/restore-composed-inspect-parked.patch` and
+`restore-composed-inspect-parked-receipt.json`. They are not part of the draft.
+The experiment removed a request/authentication pass but did not prove the total
+250 ms goal. It cannot substitute for a complete workflow design.
+
+### Decision: one accepted program, one transaction, multiple read purposes
+
+Keep the existing component store, authenticated original inputs, native
+analysis/decoder/emitter and atomic root publisher. Replace the *boundary between
+these*, rather than accumulate command-specific eligible paths. The missing
+shared contract is an **accepted-program view and regional output transaction**:
+all normal semantic reducers, native full/scoped analysis, source rendering,
+references and diff consume the same owner-qualified current definitions;
+all semantic producers return owned replacements through the same transaction.
+These are interfaces over current records, not another database, scanner, cache,
+client protocol or persisted native graph. Existing certificates remain valid
+only for their exact declared dependencies; admission never refreshes them by
+changing a digest.
+
+The desired ordinary path is:
+
+`normal client → authenticated revision lease → typed definition delta → native
+region transaction → immutable staging → compare/read-set commit → same saved
+revision available to all normal readers`
+
+The interface must carry concrete fields, not a permission boolean:
+`RegionInput` binds canonical owner/root, source intervals and instruction IDs,
+input/tool/schema identity, entry imports and queried present/absent keys.
+`RegionResult` owns replacement source units, expression/declaration/use records,
+source-site ownership, per-region storage/call contributions and new dependency
+queries; optional diagnostics have an explicit availability state. Local native
+ordinals are translated by existing semantic type/field identities, never persisted
+as global meaning. The transaction carries read/write/absence sets and coupled
+owner roots; the existing publisher alone decides whether that result can compose.
+Full and scoped producers return the same typed bundle. Neither may infer a
+pointee, namespace completeness or runtime lifetime from missing information.
+
+Full discovery is an explicit producer for admission or genuinely broad changes,
+not an alternate authoring workflow. Its output must obey that same transaction
+contract. There must be no command that edits authoritative source through a
+second writer, and no renderer that must reconstruct semantics first.
+
+| State | Authority and lifetime |
+| --- | --- |
+| Original code/data/media; native tool; external assembler | Explicit authenticated input capability. Mutable mode retains its checks; approved explicit pinned mode leases enforceably sealed bytes. They are distinguishable contracts, never a silent default change. Original payloads do not enter the portable checkpoint. |
+| Project identity, canonical owner/view mapping, authored definitions, accepted source/analysis decisions and scope/import/output ownership | Portable current root plus reachable immutable objects. Stable semantic identities (owner/section/coordinate/type/field/symbol), not local declaration order or repeated spelling. An accepted result carries its input/dependency provenance and engine/schema identity. It is current reusable analysis, not an opaque cache. |
+| Positive and absent lookups, region imports, per-region shared-storage contributions, call boundary summaries | Portable accepted definitions where needed to reproduce/withdraw decisions without discovery. Absent, unknown, conflict and complete-empty are distinct. Runtime observations remain context-bound evidence, not global input assumptions. |
+| Decoded instructions, graph/worklists, lookup indexes, Python objects, FFI arrays, native rendering programs | Disposable revision-owned derived resources. Borrow immutable pages; bounded active leases and idle eviction. Rebuild from current definitions and authenticated bytes. No serialized arena, journal or generated source needed. |
+| Emitted files/assets, assembled components, verification receipts | Derived frozen artifacts, bound to exact input/tool/root/composition. They certify only their subject. Git is durable edit history; legacy journals are one-time import/audit inputs. |
+
+Authored definitions and accepted outputs are not independently editable copies.
+Only a producer transaction may replace the accepted materialization, together
+with its dependency binding. Physical source names have one definition; nominal
+names derive through semantic type/field identity from that definition. Legacy
+policy spelling mirrors must become compatibility projections, not another saved
+name authority. Code-entry/reachability intent remains separate from presentation
+names; a reducer cannot decide they are equivalent merely because the same UI
+command supplied them. This is a required producer migration, not a global text
+substitution or a digest refresh.
+
+A true cold reopen authenticates the root, schema/engine/input binding and selected
+reachable records, then rebuilds cheap lookup state. It must not load every owner,
+copy a portable whole document, emit source, run the planner or replay history.
+A native upgrade needs an explicit compatibility decision/re-admission; changing
+its stored hash does not establish semantic compatibility. Cross-host portability
+means portable definitions plus owner-supplied matching originals/tools, not
+portability of live handles or a requirement to copy private binaries into state.
+
+### What actually happens now, and the boundary to replace
+
+| Current code path | Observed ownership/work | Replacement obligation |
+| --- | --- | --- |
+| `restoration_mcp.create_server` / `restoration_current.execute` / `open_current`; disk `ProjectDefinitions` and `IndexedInputPlan` | Existing one-shot and stdio clients enter the same service. Revision opening authenticates originals/backend; mutable checks repeat by operation. Project/owner roots are indexed; views canonicalize to owners. | One revision lease object shared by consumers within an operation, with explicit latest vs frozen intent. Do not disguise cold admission as warm lookup or completion as current evidence. Preserve selected-path corruption checks and alias/overlay isolation. |
+| `restoration_current_semantics.start → _save → _save_impl` | Dispatch has bounded job retention and immutable completion. Selected field path exists, but other changes materialize `current.document()`, translate policy/DTOs, reconcile accepted CFG, project canonical source and rederive proofs. Canonical output has an explicit family allowlist. | One reducer produces a typed delta and read/write/absence contract. The same accepted-program view supplies native inputs. No command-specific second semantic state or whole-owner materialization merely to adapt output formats. Broad work remains visible and asynchronous. |
+| `definition_type_scopes.window`, `source_symbol_program.save_selected_field`, `selected`, `project/resolved`; `source_definition_records.prepare_program` | Python JSON/list copies, ctypes packing and native JSON capture/parse still bridge selected and full programs differently. Source-routes and canonical symbolic forms are not yet generally interchangeable. | Native-owned source records reference canonical identities. A producer returns complete owned units/declarations/expressions/references plus imports/summary delta. Readers resolve names from definitions. A full-document adapter is migration/diagnostic fallback, not an ordinary stitching step. |
+| `definition_region_storage`, native typed transfer/join; `definition_callable_imports.save_coupled` | Closed absolute-cell regions are supported. One-hop canonical caller propagation publishes a project bundle but reconciles whole affected owners. Unknown alias/call/SCC scope remains limited. | Re-evaluate a certified complete region/SCC from authenticated boundary inputs; atomically replace its outputs and its summary contribution. Join contributions using existing transfer/join, enqueue external consumers only when joined results change. Widen on unknown closure. Do not use incidental origins/refcounts as must-result provenance. |
+| `ScopedComponentUpdate.stage/commit`, `_PublicationProof`, `publish_bundle`, `OwnerIndex.changed`, `MetadataMap.changed` | One publisher stages reachable immutable objects off lock, checks exact HEAD/dependencies, authenticates bytes and publishes one root. Request-local logical proof reuse exists. Objects still incur serialization/fsync costs; total metadata work has remaining growth. | Keep this writer. Compute one exact transaction write set, preserve disjoint changes on current HEAD without rerunning the semantic job, refuse true conflicts. One project root publishes all dependent owners and coupled inverse. No new batch store or weaker durability barrier. |
+| `definition_source_diff.compare`, normal source/reference views, `source_resource` and native emitter | Selected readers exist; some incoming/namespace/exact-metadata queries still require complete traversal. Export leases native source DTOs and authenticates full frozen output input. | Views read the same program records and ownership map; diff uses authoritative changed-record roots and admitted extents, never guessed routine labels. Full render/diagnostics are explicitly separate jobs. Composition of views is optional only after this shared interface, not an optimization architecture. |
+| `DiskSet._assemble_members`, source-package validation, `restoration_verification` and Copperline | Independent assembler/component/media proof and context-bound machine probes remain separate from edits. Probe scratch lifetime and native teardown controls exist. | Retain complete closure/tool/placement binding. Routine proof may assemble affected whole components and reuse unchanged exact certificates; omission/staleness must refuse. Full frozen independent media proof remains admission/migration/release oracle, not an edit prerequisite. Pandora CPU/DMA tools remain specialist-only. |
+
+### Data movement, allocation and CPU locality
+
+This is not solved by a project cache-hit ratio. The accepted-program interface
+must permit bounded **borrowed, typed slices** through decoder → transfer/join →
+source planner → emitter, rather than Python document → canonical JSON → parsed
+lists → ctypes → native JSON → parsed lists for each local edit. Begin with the
+existing ABI and producer ownership; remove a bridge only when its callers use
+the shared interface. An unmeasured binary-format/language rewrite is not chosen.
+
+Hot native control records should be traversed as contiguous stable-ID arrays;
+source coordinates remain original coordinates, not dense whole-member presence
+arrays for selected regions. Keep cold spelling, diagnostics and asset metadata
+out of repeatedly copied transfer state. Use operation/region arenas and reusable
+scratch with explicit success/failure lifetime, not per-cell heap allocations.
+Mutable transfer scratch must never alias retained input/output or loop snapshots.
+The hot view should expose numeric family/record IDs and contiguous borrowed
+ranges, keeping Python UI dictionaries and string formatting at the response
+boundary; that is an interface objective, not a measured cache-miss improvement.
+Original/tool admission buffers and executed image handles have explicit owners:
+mutable validation still streams/reads the actual consumed input at its required
+boundary, while an explicitly sealed capability shares one image lease. Repeated
+per-request byte buffers, JSON/ctypes arrays and pending result bundles must be
+included in peak accounting, not just the 32 MiB idle pool.
+Import/export records must express allocation failure/ownership before any
+compaction that makes existing infallible value copies unsafe.
+
+The current active-state copy cut is kept. The rejected compact adapter is not
+revived: its lower reservation also added copies/allocations and broke shallow
+loop-snapshot ownership. First complete native state read/store/snapshot boundaries
+where they serve the shared region transaction. Right-sized storage is a later
+layout choice evaluated against saturation, not a prerequisite or another trial
+this checkpoint. Charge retained **capacity**, including native policy tables,
+not live element counts. Frozen readers can exceed idle limits while leased;
+release must reclaim unique ownership without invalidating them.
+
+Evidence and limits, not forecasts:
+
+* [Native locality receipt](validation/restore-native-state-locality.json):
+  11 nodes reserved 852,720 bytes; active-copy work fell 3,101,504 → 557,888 bytes.
+  [Compact comparison](validation/restore-compact-state-comparison.json) was
+  rejected: tail allocations and adapter copies defeated a safe adoption.
+* [Selected canonical receipt](validation/restore-canonical-selected-field-v1.json):
+  a two-node selected edit uses 159 tracked native allocations and ~874 KB
+  cumulative requests. That is not native peak/RSS, Python allocation count or
+  proof of compact layout. Whole-owner fallback remains substantially larger.
+* [Request snapshot receipt](validation/restore-request-index-snapshot-v1.json):
+  ~3,200 duplicate frame dispatches removed, **authentication/parse/traversal
+  counts unchanged**; durable medians 218/215 ms, total usability 312/309 ms.
+  It demonstrates shared request lifetime reuse, not architectural completion.
+* Earlier steady publication [accounting](validation/restore-publication-required-write-set-v1.json): 49 required objects/51 syncs; 131–160 ms commit.
+  Do not infer unreachable writes or remove barriers. The batch trial was rejected.
+* Hardware cache-miss profiles and comprehensive allocator counts are unavailable.
+  Existing work counters, isolated RSS/libc/native ownership and capacity tests
+  cover different quantities. No cache-locality or total peak reduction is proved.
+
+
+The tested-stack audit scope also includes components that are not edit-loop
+optimizations. No new measurements were run for this architecture checkpoint:
+
+| Layer / exact path | Measured or exercised status; design disposition |
+| --- | --- |
+| Input/metadata: `definition_input_index.py`, `definition_project_index.py`, `definition_group_index.py`, `definition_resources.py`, sealed input/tool modules | Actual selected bytes/visits, resource capacity, corruption, locks and ownership have focused receipts. Keep immutable roots and existing publisher; do not introduce lookup-only truth. Remaining parsed/routing growth is open. |
+| Decoder: `src/m68k_decode_ir.c`, generated KB/tables, `_pin_decoder` | Native identity and selected decode work are exercised. Keep instruction semantics generated from the KB, one decoder for full/scoped paths. No claim to have measured decoder cache misses or all decode forms. |
+| Analysis/dataflow: `src/m68k_analysis_render_lookup.c`, `m68k_typed_state_packet.h`, region/call contributions | Scoped visits, packet-copy/request/owned bytes and negative controls are measured for supported public scopes. Complete fixed-point recomputation is retained as oracle/fallback; consolidate input/output boundaries before changing node layout. All ISA/transfer semantics remain shared. |
+| Python/native bridge and persistence: `definition_checkpoint.reconcile_artifact`, `source_symbol_program`, `source_definition_records`, `ScopedComponentUpdate` | Whole document/JSON/ctypes conversion and selected alternatives are source-confirmed; native allocation counts do not count Python churn. Make one borrowed typed interface and atomic output replacement; quantify Python/native serialization separately before promising savings. |
+| Rendering/assembly: native source emitter, `source_package.py`, `c_backend.assemble_platform_source_path_with_c_backend`, `DiskSet._assemble_members`, external vasm | Exact source/assets and independent assembled bytes are exercised on pinned subjects. Keep the single emitter and independent assembler. Per-phase export work/capacity is measured in earlier receipts; assembler allocator/cache efficiency is **not audited quantitatively**. It stays off ordinary save. |
+| Simulation/runtime: `src/m68k_simulator.c` and generated tables; `restoration_verification.run_probe` / Copperline | Simulator unit/oracle suites and machine-probe workflow establish different scopes. Do not infer full CPU correctness or allocator/cache efficiency from Restore probe success. Runtime processes are explicitly bounded jobs with invocation scratch cleanup; accepted observations are context-bound. Pandora CPU/DMA specialists stay intact. |
+
+
+### Foreground, propagation and publication law
+
+A foreground view holds an immutable revision lease. Analysis builds a private
+candidate from that revision and an explicit read set. Unrelated saves may advance
+HEAD; they do not invalidate semantic work unless a positive/negative dependency
+changes. At commit, compose unchanged cells into current HEAD; preserve independent
+annotations and semantic owners without discarding/restarting the job. True
+conflict returns changed identities and a refresh/retry route. Shared-storage
+summary changes, alias escape and newly reached code can enlarge the work cone;
+that is a reported broad job, not a busy refusal called dependency detection.
+
+Publication owns one authoritative root and never exposes partially updated
+callee/caller owners. Immutable object durability precedes HEAD replacement.
+Logical proof reuse is request-bound to exact parent, read/write set and guard
+inputs; it does not excuse final authentication. Mutable source/tool contracts
+retain the known check-to-publication limitations/costs and same-size/mmap refusal
+controls. Explicit sealed authority is a separate approved option, not a metadata
+shortcut. Independent verification/export leases an old frozen revision while
+foreground work proceeds; neither a completed job nor an old proof claims latest
+HEAD currency.
+
+### One first vertical slice and stop conditions
+
+Do **not** add another edit lane. Reuse the existing public region/outside-reader
+subsystem and mixed-session witnesses through the normal live entry. The first
+slice must change semantic bindings and retract outputs, **not** demonstrate only
+the already-green names-only field operation:
+
+1. Define one accepted-program input/output interface over existing component
+   roots and native source records, covering the admitted mixed producer grammar:
+   instructions, nominal declarations and non-instruction physical expressions.
+   Include complete-empty versus unknown producer coverage. First pin executable
+   failure if a selected operation calls whole-document projection to stitch output.
+2. Route both full and selected producer output through it and the existing
+   `ScopedComponentUpdate`; retain the same source identities/proofs and output
+   ownership. In one canonical admitted subsystem, a real supported type/layout
+   change must create then withdraw a dependent operand, including the closed
+   outside reader, alongside code rename and disjoint annotation. Both orders,
+   exact inverse and restart must use one admission/root model. Keep the existing
+   source-routes arm as a temporary oracle, not another authoring mode. Unknown
+   effects explicitly widen/refuse; no fake proof refresh. This remains a bounded
+   representative slice, not the complete replacement.
+3. References, bounded source and changed-row diff consume that same view. Prove
+   exact equality to full native source/reference output and the existing clean
+   semantic oracle after reopen. Measure the *complete useful session*, not each
+   subcommand that happens to pass 250 ms.
+4. Then extend the same regional transaction to the declared-call fixture and
+   coupled canonical owners. Unknown/escape and two-producer shared-output
+   cases must retract/rejoin correctly; one-hop cross-owner propagation must remain
+   atomic. Do not add application-specific overrides or silently certify old callers.
+
+If the native ABI cannot return a complete owned output bundle without full
+projection, that is the first implementation blocker to fix. If producer coverage
+or namespace proof is incomplete, retain conservative analysis; a faster lookup
+or composed response does not close the slice. No source-routing format experiment,
+new cache, API lane or native allocation trial is authorized by this design.
+
+### Architecture acceptance and retirement checklist
+
+Use the existing normal harness and frozen v26 requirements. Do not rewrite old
+red baselines or use this table to grant coverage. New interface controls belong
+in the existing mixed/session/scale families before implementation, not a new runner.
+
+| Gate / implementation order | Discriminating evidence and retirement condition |
+| --- | --- |
+| **A. Portable one-program admission** | Current checkpoint reopens in a clean process without journal, generated output, native arena or prior revisions. Wrong same-size originals, schema/engine changes and omitted producer coverage refuse. Encoding-only migration has no authored delta. Keep legacy readers only until supported migrations and actual callers pass; no history replay on open. |
+| **B. Shared producer/reader interface** | Extend `test_restore_unified_source_session.py` and existing mixed universe tests: full and selected outputs/definitions/references exact after both operation orders, reopen and inverse. Forbid `document()/project()/resolved()` whole-owner adaptation in certified local work. Corrupt/omitted consumed unit, absent producer and namespace collision negatives must fail. Then remove those normal-path adapters/allowlists for covered callers, not the migration reader. |
+| **C. Complete semantic invalidation** | Existing region loop/outside-reader/shared-output/call fixtures: add/replace/remove, negative queries, unknown writes, aliases, loops and changed call imports against clean full oracle. Retract one region while another supports the same symbolic output. Canonical owner/linked/overlay and stale caller certificate controls. Unclosed SCCs remain visible broad fallback, not qualified bounded work. |
+| **D. Fixed-touch complete work** | Existing 0/64 raw code/type cohorts plus independent owner/media/chunk/link scaling. Count decode/graph visits, every parsed/hashed/written byte, materialized rows, native allocation calls/requested/owned/peak and lock I/O. No whole-owner preparation, hidden asynchronous scan or unrelated owner traversal for a certified local edit. Existing exact routing/parser work reds stay red; no padding or counter exclusion. |
+| **E. Sustained lifetime and locality** | Existing held-reader/eviction/byte-pressure cases plus distinct revision sessions: active vs idle unique capacity, native/Python ownership, failure teardown, RSS/high-water and allocation/copy counts. Old output exact through eviction; safe release and plateau. CPU-cache effects only if actually measured; no inference from contiguous arrays or passing tests alone. |
+| **F. Concurrent durable session** | Deterministic gated propagation with real foreground browse/annotation and independent semantic save, no whole-job discard/retry; actual overlapping dependency must refuse/recompute explicitly. Selective inverse in either order, fresh reopen, crash at object/manifest/HEAD and corruption controls. Required fsync/authentication/locked HEAD remain. |
+| **G. Useful latency** | Preserve cold open budget (3 s after authentication, also report full startup/admission), foreground 250 ms and bounded semantic/export 5 s gates. Additionally report complete bounded save-to-both-real-views against the 250 ms goal; currently open. Same admitted fixture per size; multiple steady samples/spread, fresh process and explicit authority mode, no reused-arm publication artifacts. Broad completion and observation cost separate. |
+| **H. Frozen independent correctness** | Existing emitter/package/assets and native/vasm/component/media controls: exact file/path inventory, asset spans/hashes, opaque bytes, omitted/stale component proofs, placement/relocation/tool closure. One full frozen oracle at a coherent milestone, component proofs for routine affected work; proof never certifies newer HEAD. Machine preflight fails fast; unavailable inputs are unexecuted. |
+| **I. One workflow retirement** | Review actual callers before deletion. `definition_edit_session` has live imports (`definition_record_view`, `CurrentDefinitions` methods); move reusable logic under the shared model before retiring its competing command surface. Remove normal journal/recompute paths only after migration/compatibility gates, retain explicit analysis/oracle engines. `source-routes-v2` and canonical-symbol forms must not remain separate writable modes: migrate to one complete producer model, keep versioned historical read compatibility. No default switch until full retained coverage, public integrated qualification, real-media pilot and review gates pass. |
+
+Kept: canonical stable identities and accepted source records; sparse selected
+solver, sound region contributions, negative-dependency guards, single atomic
+publisher, bounded leased resources, explicit input authority, one emitter and
+independent oracles. Replaced at the shared boundary: whole-document stitching,
+repeated policy/source representations, producer-specific normal adapters and
+competing authoring surfaces. Deferred: parked composed-inspect patch, new routing
+geometry/batch formats, compact-state adapter, incoming-index work and latency
+micro-tuning. Open broad/SCC, parser/routing, mutable authority, retained-operation,
+disk/migration and full replacement gates are not waived. No production/default,
+main/target, private media, pilot, merge or Pandora change.
