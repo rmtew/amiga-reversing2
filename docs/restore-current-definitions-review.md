@@ -5416,3 +5416,54 @@ benchmarks. No native rebuild, full render/rebuild, integrated suite, private me
 disk admission, authority/default, main, merge or target change occurred. Further
 publication tuning is not justified by these measurements without the primary
 representation decision above.
+
+### One batch feasibility candidate — rejected before integration
+
+The publication pass is bounded to one candidate. First, exclusive stage
+accounting now observes exactly one steady normal semantic save (not its undo),
+on the existing public 0/64 fixtures. The final instrumented commits took
+108/107 ms. Excluding nested fsync time, dependency guards took 22/23 ms,
+changed-reference validation 7/8 ms, object construction/checking/serialization
+15/22 ms, final binding checks 16/16 ms, and object authentication 3/2 ms.
+There are two dependency guard calls and three changed-reference validations
+inside commit, 61 object-put attempts, two manifest constructor calls and one
+actual publisher. Attempt counts are not new-file counts. These are diagnostic
+observations with test instrumentation; their ranges differ from the initial
+attribution and prior unprofiled loop, so they are not a speed comparison.
+
+One test-only batch candidate puts the actual 49 newly written objects into one
+file: a 16-byte header, sorted 48-byte digest/offset/length records, and exact
+canonical content. It binary-searches records without loading a whole index,
+and authenticates only the selected content with its unchanged original SHA.
+Even giving it the correct batch identity in advance, every selected read adds
+64–304 routing bytes. The same 27,540 payload bytes require 39,700 read bytes
+(12,160 extra, 44.15%). The file occupies 29,908 bytes before any global locator
+metadata. Actual constructor instrumentation counts one file-content sync and
+one directory sync. That is a real barrier reduction, but fails the required
+selected-read work control; it is not sufficient for adoption.
+
+The executable test asserts that split verdict: the existing layout fails the
+one-data-barrier goal and passes selected-read work; the candidate does the
+reverse. All 49 extents preserve their exact bytes and identities; selected
+corruption and missing identity refuse, and the old batch remains readable when
+another batch is created. This is a deliberately optimistic primitive feasibility
+check, not normal-store integration, source emission, or a replacement proof.
+The existing normal save still browses the actual changed field and exactly
+undoes through the unchanged writer. See
+[the receipt](validation/restore-publication-batch-feasibility-v1.json).
+
+| Finding / retirement item | Disposition and next proof |
+| --- | --- |
+| Indexed per-publish batch with independent extents | **Rejected:** loses selected-read work before global object-location routing is included. Test helper only; no production import, API, cache, file format, migration path or alternate writer. No second candidate attempted. |
+| Repeated semantic/ownership validation against the same observed immutable parent (`ScopedComponentUpdate._checked_changes`, `ObjectAccess.require_changes`) | **Open shared boundary:** two guard calls and three ownership checks inside one commit. A future revision-bound proof reuse must keep final object/input authentication, exact HEAD binding, true dependency conflicts, corruption and independent composition controls. This pass removes no guard. |
+| Candidate crash/restart/migration and end-to-end speed | **Unqualified, not retained:** reject at necessary read-cost gate rather than build a new store. Existing production four-boundary/frozen-reader proof from 14dfd617 remains unchanged. No power-loss or migration claim for the candidate. |
+| CLI tail / exact verifier and parsing / actual label mutation | **Open unchanged:** no ordinary-loop or integrated rerun to replace existing red evidence. |
+
+Focused process accounting: first attribution/primitive test 18.51 s (2 tests);
+second run with actual candidate barrier instrumentation 14.25 s (2 tests);
+final run with both baseline/candidate verdicts derived from observed barrier
+counts 13.61 s (2 tests). These instrumentation changes did not change encoding
+or tune latency. An initial cProfile discovery mixed save and inverse
+(0.475 s profile aggregate, not wall latency), so it was replaced by one-save
+exclusive attribution. No native rebuild, full render/rebuild, integrated suite,
+private media, disk admission, authority/default, main, merge or target change.

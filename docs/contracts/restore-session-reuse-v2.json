@@ -100,7 +100,13 @@
       "evidence": "docs/validation/restore-publication-required-write-set-v1.json",
       "status": "Accounting and four crash boundaries pass; no production alternative qualified. Ordinary latency gate remains red.",
       "invariant": "Every new immutable object has file-content durability before rename and is final-root reachable; child/root names durable before HEAD. Old frozen readers and fresh process reopen preserve exact old/new semantics.",
-      "limits": "Whole frozen graph observer is untimed and test-only. Process crashes do not prove power-loss semantics; existing barriers are unchanged. No thresholds or acceptance scoring changed."
+      "limits": "Whole frozen graph observer is untimed and test-only. Process crashes do not prove power-loss semantics; existing barriers are unchanged. No thresholds or acceptance scoring changed.",
+      "batch_feasibility": {
+        "test": "tests/test_restore_persistent_session.py::test_single_batch_feasibility_rejects_read_amplification",
+        "evidence": "docs/validation/restore-publication-batch-feasibility-v1.json",
+        "verdict": "rejected before production integration: one data sync, but every selected lookup reads extra routing bytes",
+        "limits": "Test-only primitive candidate, not another operational format. No end-to-end speed, project crash/restart/migration or production adoption credit. No existing correctness/work/latency gate changed."
+      }
     }
   }
 }

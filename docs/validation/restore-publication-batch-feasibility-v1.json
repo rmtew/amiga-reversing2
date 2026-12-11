@@ -1,0 +1,1292 @@
+{
+  "base_commit": "14dfd61744f084e788e4c9d17041a0048c73440d",
+  "command": "PYTHONPATH=. python -m pytest tests/test_restore_persistent_session.py::test_single_batch_feasibility_rejects_read_amplification -q",
+  "contract": {
+    "attribution": "Exclusive nested stage accounting in first ScopedComponentUpdate.commit only, worker-thread local. Inverse excluded. Inclusive/exclusive sums checked. Existing barrier observer is present, so these are instrumented diagnostic timings, not unprofiled end-to-end benchmarks.",
+    "candidate": "One publish-once file, 16-byte header, 49 sorted fixed 48-byte digest/offset/length records, then exact original canonical object contents. Content hashes/identities unchanged; selected extent independently hashed; binary search without retained whole index or whole-batch hash.",
+    "controls": "All 49 selected objects equal canonical existing objects with requested sizes checked; missing identity refuses; selected payload corruption fails its original SHA; old batch read survives creation of a new file. These primitive controls are not project reopen, full emission or durable publication proof. Wrong-size negative, project recovery and migration remain unexecuted after early cost rejection.",
+    "input": "One admitted public raw fixture per 0/64 size, warmed ordinary field-plus-note save and exact inverse; one further same normal-route save is attributed, browsed and exactly undone. Its 49 new persisted objects are the candidate payload.",
+    "optimism": "Candidate caller is given the correct batch in advance. No global object-to-batch route cost included. Even this best-case locator fails the read gate.",
+    "work_cost": "Baseline is red for <=1 data-file barrier, green for exact selected payload read work. Candidate must reduce content barriers AND avoid higher selected read bytes; it is red for the latter. No threshold, latency budget or production scoring changed."
+  },
+  "gates": {
+    "candidate_end_to_end_improvement": "UNQUALIFIED: no normal save improvement measured or claimed; isolated constructor barrier reduction is insufficient.",
+    "candidate_project_crash_restart_migration": "UNEXECUTED: candidate fails necessary read-cost gate before integration. No production changes retained, so no claim of project crash/recovery/migration qualification.",
+    "exact_verifier_parser_actual_label_mutation": "OPEN unchanged; no work counters narrowed or repeated proof to erase red.",
+    "ordinary_cli_browse_tail": "OPEN: prior 396.872 ms sample and earlier 250 ms misses retained; no transport/authority or acceptance changes.",
+    "production_crash_frozen_reader": "Prior 14dfd617 normal-route four-boundary/fresh-reopen proof retained unchanged; not rerun."
+  },
+  "interpretation": {
+    "costs": "Final instrumented commit 108/107 ms; non-sync exclusive dependency guard 22/23 ms, changed-reference proof 7/8 ms, object creation/check/serialization outside fsync 15/22 ms, final binding checks 16/16 ms. Samples vary materially across unchanged code and prior unprofiled loop. No speedup inferred.",
+    "durability": "Measured candidate constructor performs one data-file fsync and one directory fsync. Production still performs the original barriers and uses its one unchanged publisher. No barrier was removed.",
+    "not_attempted": "No second representation or page geometry trial. No new production physical reader, locator map, root field, cache, migration writer or alternate client.",
+    "rejection": "Same 27,540 payload bytes become 39,700 bytes across selected reads: 12,160 additional index bytes (44.15%). Each selected lookup adds 64\u2013304 bytes. Stored candidate 29,908 bytes versus 27,540 content bytes, before global location metadata.",
+    "remaining_shared_boundary": "Same observed immutable parent is guarded before staging and under lock; exact changed-reference ownership is checked three times inside commit. Reusing validated revision-bound semantic proof, with final input/object authentication and HEAD check retained, is a concrete next boundary to test. This receipt does not authorize removing any guard; mutation, corrupted nodes, disjoint composition, namespace collision and changed dependencies need discriminating normal-route controls."
+  },
+  "native_engine_sha256": "61a0d433f4f424db421de84cce4a56f62143f0aefd0186ad9c875d2f40843c3c",
+  "process_accounting": {
+    "diagnostic_probe": "One earlier cProfile discovery included save and inverse (0.475 s profile aggregate, not wall latency); this exposed attribution ambiguity. Replaced by exclusive one-save accounting rather than using it as benchmark.",
+    "final_with_all_verdicts_derived_from_observed_counts": {
+      "elapsed_seconds": 13.612,
+      "failures": 0,
+      "tests": 2
+    },
+    "first_attribution_and_primitive_read_test": {
+      "elapsed_seconds": 18.509,
+      "failures": 0,
+      "observations": [
+        {
+          "baseline_file_syncs": 51,
+          "candidate_bytes": 29908,
+          "candidate_data_file_syncs": 1,
+          "candidate_status": "rejected before normal-store integration: higher tiny-read bytes; global lookup, full publication/recovery and migration are unqualified",
+          "commit_attribution": {
+            "calls": {
+              "commit": 1,
+              "dependency_check": 2,
+              "final_binding_check": 1,
+              "fsync": 40,
+              "group_encoding": 5,
+              "manifest": 2,
+              "metadata_map_change": 1,
+              "object_authentication": 2,
+              "object_put": 61,
+              "publish": 1,
+              "require_changed_references": 3,
+              "stage": 1
+            },
+            "exclusive_seconds": {
+              "commit": 0.0009827529429458082,
+              "dependency_check": 0.04122261199518107,
+              "final_binding_check": 0.028974257002118975,
+              "fsync": 0.038381648977519944,
+              "group_encoding": 0.001033497042953968,
+              "manifest": 0.001381389971356839,
+              "metadata_map_change": 0.0024164410133380443,
+              "object_authentication": 0.004846933006774634,
+              "object_put": 0.016328833968145773,
+              "publish": 0.0008152440132107586,
+              "require_changed_references": 0.015339224017225206,
+              "stage": 4.9403024604544044e-05
+            },
+            "inclusive_seconds": {
+              "commit": 0.15177223697537556,
+              "dependency_check": 0.0467708189971745,
+              "final_binding_check": 0.028974257002118975,
+              "fsync": 0.038381648977519944,
+              "group_encoding": 0.03271344897802919,
+              "manifest": 0.00437539498670958,
+              "metadata_map_change": 0.05069955697399564,
+              "object_authentication": 0.004846933006774634,
+              "object_put": 0.04670544492546469,
+              "publish": 0.03440033202059567,
+              "require_changed_references": 0.015339224017225206,
+              "stage": 0.08711153399781324
+            }
+          },
+          "limits": "Attribution and candidate I/O are observed diagnostics, not unprofiled end-to-end speed comparisons. Batch routing is optimistically preselected; no cache or whole-batch authentication.",
+          "new_objects": 49,
+          "payload_bytes": 27540,
+          "selected_reads": [
+            {
+              "read_bytes": 1339,
+              "routing_bytes": 304,
+              "size": 1035
+            },
+            {
+              "read_bytes": 428,
+              "routing_bytes": 256,
+              "size": 172
+            },
+            {
+              "read_bytes": 1003,
+              "routing_bytes": 304,
+              "size": 699
+            },
+            {
+              "read_bytes": 373,
+              "routing_bytes": 208,
+              "size": 165
+            },
+            {
+              "read_bytes": 393,
+              "routing_bytes": 304,
+              "size": 89
+            },
+            {
+              "read_bytes": 1291,
+              "routing_bytes": 256,
+              "size": 1035
+            },
+            {
+              "read_bytes": 859,
+              "routing_bytes": 160,
+              "size": 699
+            },
+            {
+              "read_bytes": 1003,
+              "routing_bytes": 304,
+              "size": 699
+            },
+            {
+              "read_bytes": 363,
+              "routing_bytes": 256,
+              "size": 107
+            },
+            {
+              "read_bytes": 332,
+              "routing_bytes": 208,
+              "size": 124
+            },
+            {
+              "read_bytes": 1003,
+              "routing_bytes": 304,
+              "size": 699
+            },
+            {
+              "read_bytes": 1291,
+              "routing_bytes": 256,
+              "size": 1035
+            },
+            {
+              "read_bytes": 584,
+              "routing_bytes": 112,
+              "size": 472
+            },
+            {
+              "read_bytes": 449,
+              "routing_bytes": 304,
+              "size": 145
+            },
+            {
+              "read_bytes": 955,
+              "routing_bytes": 256,
+              "size": 699
+            },
+            {
+              "read_bytes": 1243,
+              "routing_bytes": 208,
+              "size": 1035
+            },
+            {
+              "read_bytes": 1003,
+              "routing_bytes": 304,
+              "size": 699
+            },
+            {
+              "read_bytes": 955,
+              "routing_bytes": 256,
+              "size": 699
+            },
+            {
+              "read_bytes": 301,
+              "routing_bytes": 160,
+              "size": 141
+            },
+            {
+              "read_bytes": 398,
+              "routing_bytes": 304,
+              "size": 94
+            },
+            {
+              "read_bytes": 399,
+              "routing_bytes": 256,
+              "size": 143
+            },
+            {
+              "read_bytes": 358,
+              "routing_bytes": 208,
+              "size": 150
+            },
+            {
+              "read_bytes": 1339,
+              "routing_bytes": 304,
+              "size": 1035
+            },
+            {
+              "read_bytes": 637,
+              "routing_bytes": 256,
+              "size": 381
+            },
+            {
+              "read_bytes": 1099,
+              "routing_bytes": 64,
+              "size": 1035
+            },
+            {
+              "read_bytes": 1003,
+              "routing_bytes": 304,
+              "size": 699
+            },
+            {
+              "read_bytes": 347,
+              "routing_bytes": 256,
+              "size": 91
+            },
+            {
+              "read_bytes": 443,
+              "routing_bytes": 304,
+              "size": 139
+            },
+            {
+              "read_bytes": 907,
+              "routing_bytes": 208,
+              "size": 699
+            },
+            {
+              "read_bytes": 520,
+              "routing_bytes": 304,
+              "size": 216
+            },
+            {
+              "read_bytes": 955,
+              "routing_bytes": 256,
+              "size": 699
+            },
+            {
+              "read_bytes": 953,
+              "routing_bytes": 160,
+              "size": 793
+            },
+            {
+              "read_bytes": 1003,
+              "routing_bytes": 304,
+              "size": 699
+            },
+            {
+              "read_bytes": 955,
+              "routing_bytes": 256,
+              "size": 699
+            },
+            {
+              "read_bytes": 1243,
+              "routing_bytes": 208,
+              "size": 1035
+            },
+            {
+              "read_bytes": 680,
+              "routing_bytes": 304,
+              "size": 376
+            },
+            {
+              "read_bytes": 353,
+              "routing_bytes": 256,
+              "size": 97
+            },
+            {
+              "read_bytes": 811,
+              "routing_bytes": 112,
+              "size": 699
+            },
+            {
+              "read_bytes": 1003,
+              "routing_bytes": 304,
+              "size": 699
+            },
+            {
+              "read_bytes": 364,
+              "routing_bytes": 256,
+              "size": 108
+            },
+            {
+              "read_bytes": 1243,
+              "routing_bytes": 208,
+              "size": 1035
+            },
+            {
+              "read_bytes": 1003,
+              "routing_bytes": 304,
+              "size": 699
+            },
+            {
+              "read_bytes": 407,
+              "routing_bytes": 256,
+              "size": 151
+            },
+            {
+              "read_bytes": 1195,
+              "routing_bytes": 160,
+              "size": 1035
+            },
+            {
+              "read_bytes": 647,
+              "routing_bytes": 304,
+              "size": 343
+            },
+            {
+              "read_bytes": 730,
+              "routing_bytes": 256,
+              "size": 474
+            },
+            {
+              "read_bytes": 1243,
+              "routing_bytes": 208,
+              "size": 1035
+            },
+            {
+              "read_bytes": 1003,
+              "routing_bytes": 304,
+              "size": 699
+            },
+            {
+              "read_bytes": 1291,
+              "routing_bytes": 256,
+              "size": 1035
+            }
+          ],
+          "unrelated_code": 0
+        },
+        {
+          "baseline_file_syncs": 51,
+          "candidate_bytes": 29908,
+          "candidate_data_file_syncs": 1,
+          "candidate_status": "rejected before normal-store integration: higher tiny-read bytes; global lookup, full publication/recovery and migration are unqualified",
+          "commit_attribution": {
+            "calls": {
+              "commit": 1,
+              "dependency_check": 2,
+              "final_binding_check": 1,
+              "fsync": 40,
+              "group_encoding": 5,
+              "manifest": 2,
+              "metadata_map_change": 1,
+              "object_authentication": 2,
+              "object_put": 61,
+              "publish": 1,
+              "require_changed_references": 3,
+              "stage": 1
+            },
+            "exclusive_seconds": {
+              "commit": 0.000967279018368572,
+              "dependency_check": 0.04114505200413987,
+              "final_binding_check": 0.02480536699295044,
+              "fsync": 0.06169744307408109,
+              "group_encoding": 0.0011504600697662681,
+              "manifest": 0.001316751993726939,
+              "metadata_map_change": 0.004711173940449953,
+              "object_authentication": 0.0029757179727312177,
+              "object_put": 0.026921181939542294,
+              "publish": 0.00033705501118674874,
+              "require_changed_references": 0.019947367982240394,
+              "stage": 5.138700362294912e-05
+            },
+            "inclusive_seconds": {
+              "commit": 0.18602623700280674,
+              "dependency_check": 0.04574494599364698,
+              "final_binding_check": 0.02480536699295044,
+              "fsync": 0.06169744307408109,
+              "group_encoding": 0.054046057019149885,
+              "manifest": 0.0027252609725110233,
+              "metadata_map_change": 0.0889887610101141,
+              "object_authentication": 0.0029757179727312177,
+              "object_put": 0.08257644300465472,
+              "publish": 0.02937492201454006,
+              "require_changed_references": 0.019947367982240394,
+              "stage": 0.12377634199219756
+            }
+          },
+          "limits": "Attribution and candidate I/O are observed diagnostics, not unprofiled end-to-end speed comparisons. Batch routing is optimistically preselected; no cache or whole-batch authentication.",
+          "new_objects": 49,
+          "payload_bytes": 27540,
+          "selected_reads": [
+            {
+              "read_bytes": 1339,
+              "routing_bytes": 304,
+              "size": 1035
+            },
+            {
+              "read_bytes": 428,
+              "routing_bytes": 256,
+              "size": 172
+            },
+            {
+              "read_bytes": 1003,
+              "routing_bytes": 304,
+              "size": 699
+            },
+            {
+              "read_bytes": 373,
+              "routing_bytes": 208,
+              "size": 165
+            },
+            {
+              "read_bytes": 393,
+              "routing_bytes": 304,
+              "size": 89
+            },
+            {
+              "read_bytes": 1291,
+              "routing_bytes": 256,
+              "size": 1035
+            },
+            {
+              "read_bytes": 634,
+              "routing_bytes": 160,
+              "size": 474
+            },
+            {
+              "read_bytes": 1003,
+              "routing_bytes": 304,
+              "size": 699
+            },
+            {
+              "read_bytes": 637,
+              "routing_bytes": 256,
+              "size": 381
+            },
+            {
+              "read_bytes": 907,
+              "routing_bytes": 208,
+              "size": 699
+            },
+            {
+              "read_bytes": 411,
+              "routing_bytes": 304,
+              "size": 107
+            },
+            {
+              "read_bytes": 380,
+              "routing_bytes": 256,
+              "size": 124
+            },
+            {
+              "read_bytes": 253,
+              "routing_bytes": 112,
+              "size": 141
+            },
+            {
+              "read_bytes": 1339,
+              "routing_bytes": 304,
+              "size": 1035
+            },
+            {
+              "read_bytes": 955,
+              "routing_bytes": 256,
+              "size": 699
+            },
+            {
+              "read_bytes": 680,
+              "routing_bytes": 208,
+              "size": 472
+            },
+            {
+              "read_bytes": 1003,
+              "routing_bytes": 304,
+              "size": 699
+            },
+            {
+              "read_bytes": 401,
+              "routing_bytes": 256,
+              "size": 145
+            },
+            {
+              "read_bytes": 311,
+              "routing_bytes": 160,
+              "size": 151
+            },
+            {
+              "read_bytes": 1339,
+              "routing_bytes": 304,
+              "size": 1035
+            },
+            {
+              "read_bytes": 1291,
+              "routing_bytes": 256,
+              "size": 1035
+            },
+            {
+              "read_bytes": 907,
+              "routing_bytes": 208,
+              "size": 699
+            },
+            {
+              "read_bytes": 398,
+              "routing_bytes": 304,
+              "size": 94
+            },
+            {
+              "read_bytes": 399,
+              "routing_bytes": 256,
+              "size": 143
+            },
+            {
+              "read_bytes": 763,
+              "routing_bytes": 64,
+              "size": 699
+            },
+            {
+              "read_bytes": 1003,
+              "routing_bytes": 304,
+              "size": 699
+            },
+            {
+              "read_bytes": 406,
+              "routing_bytes": 256,
+              "size": 150
+            },
+            {
+              "read_bytes": 1339,
+              "routing_bytes": 304,
+              "size": 1035
+            },
+            {
+              "read_bytes": 907,
+              "routing_bytes": 208,
+              "size": 699
+            },
+            {
+              "read_bytes": 1339,
+              "routing_bytes": 304,
+              "size": 1035
+            },
+            {
+              "read_bytes": 1291,
+              "routing_bytes": 256,
+              "size": 1035
+            },
+            {
+              "read_bytes": 251,
+              "routing_bytes": 160,
+              "size": 91
+            },
+            {
+              "read_bytes": 443,
+              "routing_bytes": 304,
+              "size": 139
+            },
+            {
+              "read_bytes": 955,
+              "routing_bytes": 256,
+              "size": 699
+            },
+            {
+              "read_bytes": 424,
+              "routing_bytes": 208,
+              "size": 216
+            },
+            {
+              "read_bytes": 1097,
+              "routing_bytes": 304,
+              "size": 793
+            },
+            {
+              "read_bytes": 955,
+              "routing_bytes": 256,
+              "size": 699
+            },
+            {
+              "read_bytes": 1147,
+              "routing_bytes": 112,
+              "size": 1035
+            },
+            {
+              "read_bytes": 680,
+              "routing_bytes": 304,
+              "size": 376
+            },
+            {
+              "read_bytes": 353,
+              "routing_bytes": 256,
+              "size": 97
+            },
+            {
+              "read_bytes": 907,
+              "routing_bytes": 208,
+              "size": 699
+            },
+            {
+              "read_bytes": 1003,
+              "routing_bytes": 304,
+              "size": 699
+            },
+            {
+              "read_bytes": 364,
+              "routing_bytes": 256,
+              "size": 108
+            },
+            {
+              "read_bytes": 1195,
+              "routing_bytes": 160,
+              "size": 1035
+            },
+            {
+              "read_bytes": 647,
+              "routing_bytes": 304,
+              "size": 343
+            },
+            {
+              "read_bytes": 955,
+              "routing_bytes": 256,
+              "size": 699
+            },
+            {
+              "read_bytes": 907,
+              "routing_bytes": 208,
+              "size": 699
+            },
+            {
+              "read_bytes": 1003,
+              "routing_bytes": 304,
+              "size": 699
+            },
+            {
+              "read_bytes": 1291,
+              "routing_bytes": 256,
+              "size": 1035
+            }
+          ],
+          "unrelated_code": 64
+        }
+      ],
+      "tests": 2
+    },
+    "full_renders_rebuilds": 0,
+    "integrated_suites": 0,
+    "intermediate_with_actual_batch_barrier_observer": {
+      "elapsed_seconds": 14.247,
+      "failures": 0,
+      "tests": 2
+    },
+    "native_builds": 0,
+    "private_media": 0,
+    "repeat_reason": "Second focused run added actual batch constructor sync observations instead of inferring them from code; final focused run derives both baseline and candidate barrier verdicts from observed events instead of declarative booleans. No format change or latency tuning between runs."
+  },
+  "result": {
+    "elapsed_seconds": 13.612,
+    "failures": 0,
+    "observations": [
+      {
+        "baseline_data_file_syncs": 49,
+        "baseline_file_syncs": 51,
+        "candidate_bytes": 29908,
+        "candidate_data_file_syncs": 1,
+        "candidate_directory_syncs": 1,
+        "candidate_status": "rejected before normal-store integration: higher tiny-read bytes; global lookup, full publication/recovery and migration are unqualified",
+        "commit_attribution": {
+          "calls": {
+            "commit": 1,
+            "dependency_check": 2,
+            "final_binding_check": 1,
+            "fsync": 40,
+            "group_encoding": 5,
+            "manifest": 2,
+            "metadata_map_change": 1,
+            "object_authentication": 2,
+            "object_put": 61,
+            "publish": 1,
+            "require_changed_references": 3,
+            "stage": 1
+          },
+          "exclusive_seconds": {
+            "commit": 0.001242324069608003,
+            "dependency_check": 0.021876446960959584,
+            "final_binding_check": 0.01645127998199314,
+            "fsync": 0.037679147033486515,
+            "group_encoding": 0.0011066929728258401,
+            "manifest": 0.0017052199982572347,
+            "metadata_map_change": 0.0021927400666754693,
+            "object_authentication": 0.0029842019721399993,
+            "object_put": 0.015105675964150578,
+            "publish": 0.0003717319923453033,
+            "require_changed_references": 0.007184945017797872,
+            "stage": 4.872598219662905e-05
+          },
+          "inclusive_seconds": {
+            "commit": 0.10794913201243617,
+            "dependency_check": 0.024228726979345083,
+            "final_binding_check": 0.01645127998199314,
+            "fsync": 0.037679147033486515,
+            "group_encoding": 0.034435665991622955,
+            "manifest": 0.003069370985031128,
+            "metadata_map_change": 0.05302957401727326,
+            "object_authentication": 0.0029842019721399993,
+            "object_put": 0.04917604799265973,
+            "publish": 0.01880473698838614,
+            "require_changed_references": 0.007184945017797872,
+            "stage": 0.07238740898901597
+          }
+        },
+        "gates": {
+          "baseline_one_data_barrier": false,
+          "baseline_selected_read_bytes": true,
+          "candidate_one_data_barrier": true,
+          "candidate_selected_read_bytes": false
+        },
+        "limits": "Attribution and candidate I/O are observed diagnostics, not unprofiled end-to-end speed comparisons. Batch routing is optimistically preselected; no cache or whole-batch authentication.",
+        "new_objects": 49,
+        "payload_bytes": 27540,
+        "selected_reads": [
+          {
+            "read_bytes": 1339,
+            "routing_bytes": 304,
+            "size": 1035
+          },
+          {
+            "read_bytes": 428,
+            "routing_bytes": 256,
+            "size": 172
+          },
+          {
+            "read_bytes": 1003,
+            "routing_bytes": 304,
+            "size": 699
+          },
+          {
+            "read_bytes": 373,
+            "routing_bytes": 208,
+            "size": 165
+          },
+          {
+            "read_bytes": 393,
+            "routing_bytes": 304,
+            "size": 89
+          },
+          {
+            "read_bytes": 1291,
+            "routing_bytes": 256,
+            "size": 1035
+          },
+          {
+            "read_bytes": 859,
+            "routing_bytes": 160,
+            "size": 699
+          },
+          {
+            "read_bytes": 411,
+            "routing_bytes": 304,
+            "size": 107
+          },
+          {
+            "read_bytes": 380,
+            "routing_bytes": 256,
+            "size": 124
+          },
+          {
+            "read_bytes": 907,
+            "routing_bytes": 208,
+            "size": 699
+          },
+          {
+            "read_bytes": 1339,
+            "routing_bytes": 304,
+            "size": 1035
+          },
+          {
+            "read_bytes": 728,
+            "routing_bytes": 256,
+            "size": 472
+          },
+          {
+            "read_bytes": 257,
+            "routing_bytes": 112,
+            "size": 145
+          },
+          {
+            "read_bytes": 1003,
+            "routing_bytes": 304,
+            "size": 699
+          },
+          {
+            "read_bytes": 1291,
+            "routing_bytes": 256,
+            "size": 1035
+          },
+          {
+            "read_bytes": 907,
+            "routing_bytes": 208,
+            "size": 699
+          },
+          {
+            "read_bytes": 1003,
+            "routing_bytes": 304,
+            "size": 699
+          },
+          {
+            "read_bytes": 397,
+            "routing_bytes": 256,
+            "size": 141
+          },
+          {
+            "read_bytes": 254,
+            "routing_bytes": 160,
+            "size": 94
+          },
+          {
+            "read_bytes": 447,
+            "routing_bytes": 304,
+            "size": 143
+          },
+          {
+            "read_bytes": 406,
+            "routing_bytes": 256,
+            "size": 150
+          },
+          {
+            "read_bytes": 1243,
+            "routing_bytes": 208,
+            "size": 1035
+          },
+          {
+            "read_bytes": 685,
+            "routing_bytes": 304,
+            "size": 381
+          },
+          {
+            "read_bytes": 1291,
+            "routing_bytes": 256,
+            "size": 1035
+          },
+          {
+            "read_bytes": 763,
+            "routing_bytes": 64,
+            "size": 699
+          },
+          {
+            "read_bytes": 1003,
+            "routing_bytes": 304,
+            "size": 699
+          },
+          {
+            "read_bytes": 347,
+            "routing_bytes": 256,
+            "size": 91
+          },
+          {
+            "read_bytes": 443,
+            "routing_bytes": 304,
+            "size": 139
+          },
+          {
+            "read_bytes": 907,
+            "routing_bytes": 208,
+            "size": 699
+          },
+          {
+            "read_bytes": 520,
+            "routing_bytes": 304,
+            "size": 216
+          },
+          {
+            "read_bytes": 955,
+            "routing_bytes": 256,
+            "size": 699
+          },
+          {
+            "read_bytes": 953,
+            "routing_bytes": 160,
+            "size": 793
+          },
+          {
+            "read_bytes": 1003,
+            "routing_bytes": 304,
+            "size": 699
+          },
+          {
+            "read_bytes": 955,
+            "routing_bytes": 256,
+            "size": 699
+          },
+          {
+            "read_bytes": 1243,
+            "routing_bytes": 208,
+            "size": 1035
+          },
+          {
+            "read_bytes": 680,
+            "routing_bytes": 304,
+            "size": 376
+          },
+          {
+            "read_bytes": 353,
+            "routing_bytes": 256,
+            "size": 97
+          },
+          {
+            "read_bytes": 811,
+            "routing_bytes": 112,
+            "size": 699
+          },
+          {
+            "read_bytes": 1003,
+            "routing_bytes": 304,
+            "size": 699
+          },
+          {
+            "read_bytes": 364,
+            "routing_bytes": 256,
+            "size": 108
+          },
+          {
+            "read_bytes": 1243,
+            "routing_bytes": 208,
+            "size": 1035
+          },
+          {
+            "read_bytes": 1003,
+            "routing_bytes": 304,
+            "size": 699
+          },
+          {
+            "read_bytes": 407,
+            "routing_bytes": 256,
+            "size": 151
+          },
+          {
+            "read_bytes": 1195,
+            "routing_bytes": 160,
+            "size": 1035
+          },
+          {
+            "read_bytes": 647,
+            "routing_bytes": 304,
+            "size": 343
+          },
+          {
+            "read_bytes": 730,
+            "routing_bytes": 256,
+            "size": 474
+          },
+          {
+            "read_bytes": 1243,
+            "routing_bytes": 208,
+            "size": 1035
+          },
+          {
+            "read_bytes": 1003,
+            "routing_bytes": 304,
+            "size": 699
+          },
+          {
+            "read_bytes": 1291,
+            "routing_bytes": 256,
+            "size": 1035
+          }
+        ],
+        "unrelated_code": 0
+      },
+      {
+        "baseline_data_file_syncs": 49,
+        "baseline_file_syncs": 51,
+        "candidate_bytes": 29908,
+        "candidate_data_file_syncs": 1,
+        "candidate_directory_syncs": 1,
+        "candidate_status": "rejected before normal-store integration: higher tiny-read bytes; global lookup, full publication/recovery and migration are unqualified",
+        "commit_attribution": {
+          "calls": {
+            "commit": 1,
+            "dependency_check": 2,
+            "final_binding_check": 1,
+            "fsync": 40,
+            "group_encoding": 5,
+            "manifest": 2,
+            "metadata_map_change": 1,
+            "object_authentication": 2,
+            "object_put": 61,
+            "publish": 1,
+            "require_changed_references": 3,
+            "stage": 1
+          },
+          "exclusive_seconds": {
+            "commit": 0.0010121309896931052,
+            "dependency_check": 0.022911275998922065,
+            "final_binding_check": 0.01557007699739188,
+            "fsync": 0.02899603490368463,
+            "group_encoding": 0.001633248059079051,
+            "manifest": 0.0015972720284480602,
+            "metadata_map_change": 0.0025124950043391436,
+            "object_authentication": 0.0017901929968502373,
+            "object_put": 0.021515393018489704,
+            "publish": 0.0006021939916536212,
+            "require_changed_references": 0.008419652993325144,
+            "stage": 5.731399869546294e-05
+          },
+          "inclusive_seconds": {
+            "commit": 0.1066172809805721,
+            "dependency_check": 0.02561449899803847,
+            "final_binding_check": 0.01557007699739188,
+            "fsync": 0.02899603490368463,
+            "group_encoding": 0.030644974001916125,
+            "manifest": 0.003460978012299165,
+            "metadata_map_change": 0.05126084299990907,
+            "object_authentication": 0.0017901929968502373,
+            "object_put": 0.04662407794967294,
+            "publish": 0.0179257029958535,
+            "require_changed_references": 0.008419652993325144,
+            "stage": 0.07221566999214701
+          }
+        },
+        "gates": {
+          "baseline_one_data_barrier": false,
+          "baseline_selected_read_bytes": true,
+          "candidate_one_data_barrier": true,
+          "candidate_selected_read_bytes": false
+        },
+        "limits": "Attribution and candidate I/O are observed diagnostics, not unprofiled end-to-end speed comparisons. Batch routing is optimistically preselected; no cache or whole-batch authentication.",
+        "new_objects": 49,
+        "payload_bytes": 27540,
+        "selected_reads": [
+          {
+            "read_bytes": 1339,
+            "routing_bytes": 304,
+            "size": 1035
+          },
+          {
+            "read_bytes": 428,
+            "routing_bytes": 256,
+            "size": 172
+          },
+          {
+            "read_bytes": 1003,
+            "routing_bytes": 304,
+            "size": 699
+          },
+          {
+            "read_bytes": 373,
+            "routing_bytes": 208,
+            "size": 165
+          },
+          {
+            "read_bytes": 393,
+            "routing_bytes": 304,
+            "size": 89
+          },
+          {
+            "read_bytes": 1291,
+            "routing_bytes": 256,
+            "size": 1035
+          },
+          {
+            "read_bytes": 634,
+            "routing_bytes": 160,
+            "size": 474
+          },
+          {
+            "read_bytes": 1003,
+            "routing_bytes": 304,
+            "size": 699
+          },
+          {
+            "read_bytes": 637,
+            "routing_bytes": 256,
+            "size": 381
+          },
+          {
+            "read_bytes": 907,
+            "routing_bytes": 208,
+            "size": 699
+          },
+          {
+            "read_bytes": 411,
+            "routing_bytes": 304,
+            "size": 107
+          },
+          {
+            "read_bytes": 380,
+            "routing_bytes": 256,
+            "size": 124
+          },
+          {
+            "read_bytes": 253,
+            "routing_bytes": 112,
+            "size": 141
+          },
+          {
+            "read_bytes": 1003,
+            "routing_bytes": 304,
+            "size": 699
+          },
+          {
+            "read_bytes": 1291,
+            "routing_bytes": 256,
+            "size": 1035
+          },
+          {
+            "read_bytes": 907,
+            "routing_bytes": 208,
+            "size": 699
+          },
+          {
+            "read_bytes": 776,
+            "routing_bytes": 304,
+            "size": 472
+          },
+          {
+            "read_bytes": 401,
+            "routing_bytes": 256,
+            "size": 145
+          },
+          {
+            "read_bytes": 311,
+            "routing_bytes": 160,
+            "size": 151
+          },
+          {
+            "read_bytes": 1339,
+            "routing_bytes": 304,
+            "size": 1035
+          },
+          {
+            "read_bytes": 1291,
+            "routing_bytes": 256,
+            "size": 1035
+          },
+          {
+            "read_bytes": 907,
+            "routing_bytes": 208,
+            "size": 699
+          },
+          {
+            "read_bytes": 398,
+            "routing_bytes": 304,
+            "size": 94
+          },
+          {
+            "read_bytes": 399,
+            "routing_bytes": 256,
+            "size": 143
+          },
+          {
+            "read_bytes": 763,
+            "routing_bytes": 64,
+            "size": 699
+          },
+          {
+            "read_bytes": 1003,
+            "routing_bytes": 304,
+            "size": 699
+          },
+          {
+            "read_bytes": 406,
+            "routing_bytes": 256,
+            "size": 150
+          },
+          {
+            "read_bytes": 1339,
+            "routing_bytes": 304,
+            "size": 1035
+          },
+          {
+            "read_bytes": 907,
+            "routing_bytes": 208,
+            "size": 699
+          },
+          {
+            "read_bytes": 1339,
+            "routing_bytes": 304,
+            "size": 1035
+          },
+          {
+            "read_bytes": 1291,
+            "routing_bytes": 256,
+            "size": 1035
+          },
+          {
+            "read_bytes": 251,
+            "routing_bytes": 160,
+            "size": 91
+          },
+          {
+            "read_bytes": 443,
+            "routing_bytes": 304,
+            "size": 139
+          },
+          {
+            "read_bytes": 955,
+            "routing_bytes": 256,
+            "size": 699
+          },
+          {
+            "read_bytes": 424,
+            "routing_bytes": 208,
+            "size": 216
+          },
+          {
+            "read_bytes": 1097,
+            "routing_bytes": 304,
+            "size": 793
+          },
+          {
+            "read_bytes": 955,
+            "routing_bytes": 256,
+            "size": 699
+          },
+          {
+            "read_bytes": 1147,
+            "routing_bytes": 112,
+            "size": 1035
+          },
+          {
+            "read_bytes": 680,
+            "routing_bytes": 304,
+            "size": 376
+          },
+          {
+            "read_bytes": 353,
+            "routing_bytes": 256,
+            "size": 97
+          },
+          {
+            "read_bytes": 907,
+            "routing_bytes": 208,
+            "size": 699
+          },
+          {
+            "read_bytes": 1003,
+            "routing_bytes": 304,
+            "size": 699
+          },
+          {
+            "read_bytes": 364,
+            "routing_bytes": 256,
+            "size": 108
+          },
+          {
+            "read_bytes": 1195,
+            "routing_bytes": 160,
+            "size": 1035
+          },
+          {
+            "read_bytes": 647,
+            "routing_bytes": 304,
+            "size": 343
+          },
+          {
+            "read_bytes": 955,
+            "routing_bytes": 256,
+            "size": 699
+          },
+          {
+            "read_bytes": 907,
+            "routing_bytes": 208,
+            "size": 699
+          },
+          {
+            "read_bytes": 1003,
+            "routing_bytes": 304,
+            "size": 699
+          },
+          {
+            "read_bytes": 1291,
+            "routing_bytes": 256,
+            "size": 1035
+          }
+        ],
+        "unrelated_code": 64
+      }
+    ],
+    "tests": 2
+  },
+  "schema": "restore-publication-batch-feasibility-v1",
+  "scope": "Existing review draft only; defaults, authority, disk admission, main, merge, targets and F.O.F.T. pilot untouched.",
+  "status": "Candidate rejected on selected-read cost before normal-store integration. No production change or speed qualification.",
+  "test": "tests/test_restore_persistent_session.py::test_single_batch_feasibility_rejects_read_amplification",
+  "tested_code_sha256": {
+    "tests/restore_workflow/persistent_session.py": "db693bcd4fcd954ca35b5986a237c7b8ebb24f2aa56bca9f8c50b4e82958bd27",
+    "tests/test_restore_persistent_session.py": "691c01339effeb85ee6f2c86604b89d31a386865d60b8cafaa3075bc6716941e"
+  },
+  "unchanged_production_sha256": {
+    "amiga_reversing/tools/definition_components.py": "9f3f77ea16be4217391fb0df5abb90ae62e88da773dfa43390e48a85f4baeba7",
+    "amiga_reversing/tools/definition_project_index.py": "aa216bfccd9e660975f49b58d5188a69a4301eb23d7945df6cd5b15a4d8719bc",
+    "amiga_reversing/tools/definition_resources.py": "d470a9840deccc68989de540b2c2e04846904ea735eb5066ff1a74ff56bf7420"
+  }
+}

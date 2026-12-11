@@ -188,3 +188,65 @@ def test_normal_semantic_publication_process_crash_reopens_exact_root(tmp_path,s
         finally:
             if process.is_alive():process.terminate();process.join(10)
             parent.close()
+
+
+@pytest.mark.parametrize('unrelated_code',[0,64])
+def test_single_batch_feasibility_rejects_read_amplification(tmp_path,unrelated_code,record_property):
+    import hashlib
+    from tests.restore_workflow.persistent_session import field_batch,publication_accounting,commit_cost_accounting,BatchFeasibility
+    with fixture_case(tmp_path,False,extra_code=unrelated_code) as (fixture,_),real_server() as origin:
+        c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True,source_routing='source-routes-v2')['revision']
+        root=fixture['root']/'.restore-current'
+        def save(name):
+            row=c.call('inspect',expected_revision=base,source_offset=6)
+            return c.complete(c.call('interpret_batch',expected_revision=base,entries=field_batch(row,name,comment='Batch feasibility note.')))
+        warm=save('warmup')
+        assert c.call('rollback',expected_revision=warm['revision'],action_id=warm['actions'][0]['action_id'])['revision']==base
+        with publication_accounting(root) as writes,commit_cost_accounting() as costs:
+            saved=save('candidate')
+        created={e['identity']:(root/'objects'/(e['identity']+'.json')).read_bytes() for e in writes['events'] if e['kind']=='object' and e['new']}
+        assert len(created)==49 and costs['calls']['commit']==1
+        assert abs(sum(costs['exclusive_seconds'].values())-costs['inclusive_seconds']['commit'])<1e-6
+        from tests.restore_workflow.scope import measured,set_phase
+        set_phase('batch_candidate_data_write')
+        with measured() as batch_write_work:
+            batch=BatchFeasibility(tmp_path/'candidate.batch',created)
+        batch_file_syncs=sum(r.get('filesystem_file_syncs',0) for r in batch_write_work.values())
+        batch_directory_syncs=sum(r.get('filesystem_directory_syncs',0) for r in batch_write_work.values())
+        assert batch_file_syncs==batch_directory_syncs==1
+        samples=[]
+        for identity,raw in sorted(created.items()):
+            before=batch.read_bytes;before_index=batch.index_bytes
+            assert batch.read(identity,size=len(raw))==raw
+            samples.append({'size':len(raw),'read_bytes':batch.read_bytes-before,'routing_bytes':batch.index_bytes-before_index})
+        # Discriminating contract: the old object path is green for selected
+        # read bytes but red for one-batch content barriers. This candidate
+        # reduces barriers, but cannot pass even an optimistic tiny-read gate.
+        baseline_reads=sum(len(raw) for raw in created.values())
+        assert batch.payload_bytes==baseline_reads
+        assert all(s['read_bytes']>s['size'] for s in samples)
+        assert batch.index_bytes>0 and batch.read_bytes>baseline_reads
+        baseline_file_syncs=sum(e['kind']=='file_sync' for e in writes['events'])
+        baseline_data_syncs=sum(e['kind']=='file_sync' and e['directory']=='objects' for e in writes['events'])
+        assert baseline_file_syncs==51 and baseline_data_syncs==len(created)
+        identity,raw=next(iter(sorted(created.items())))
+        frozen=batch.read(identity,size=len(raw))
+        second=BatchFeasibility(tmp_path/'next.batch',created)
+        assert batch.read(identity,size=len(raw))==frozen==second.read(identity,size=len(raw))
+        # Corrupt only a selected payload. No whole-batch hash is allowed to
+        # substitute for independently authenticated selected bytes.
+        payload_at=batch.HEADER.size+batch.RECORD.size*len(created)
+        with batch.path.open('r+b') as out:
+            out.seek(payload_at);first=out.read(1);out.seek(payload_at);out.write(bytes([first[0]^1]))
+        with pytest.raises(ValueError,match='changed batch object'):batch.read(identity,size=len(raw))
+        with pytest.raises(ValueError,match='missing batch object'):batch.read(hashlib.sha256(b'absent').hexdigest())
+        actual=c.call('inspect',expected_revision=saved['revision'],source_offset=6)
+        assert 'Pair_candidate' in actual['instructions']['items'][0]['text']
+        assert c.call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'])['revision']==base
+        record_property('batch_feasibility',{'unrelated_code':unrelated_code,'commit_attribution':costs,
+            'new_objects':len(created),'payload_bytes':baseline_reads,'candidate_bytes':second.path.stat().st_size,
+            'selected_reads':samples,'baseline_file_syncs':baseline_file_syncs,'baseline_data_file_syncs':baseline_data_syncs,'candidate_data_file_syncs':batch_file_syncs,'candidate_directory_syncs':batch_directory_syncs,
+            'gates':{'baseline_one_data_barrier':baseline_data_syncs<=1,'baseline_selected_read_bytes':sum(len(v) for v in created.values())<=baseline_reads,
+                'candidate_one_data_barrier':batch_file_syncs==1,'candidate_selected_read_bytes':sum(s['read_bytes'] for s in samples)<=baseline_reads},
+            'candidate_status':'rejected before normal-store integration: higher tiny-read bytes; global lookup, full publication/recovery and migration are unqualified',
+            'limits':'Attribution and candidate I/O are observed diagnostics, not unprofiled end-to-end speed comparisons. Batch routing is optimistically preselected; no cache or whole-batch authentication.'})

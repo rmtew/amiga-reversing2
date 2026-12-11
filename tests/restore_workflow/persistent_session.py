@@ -540,3 +540,95 @@ def serve_publication_crash(connection,stage):
         connection.send(('origin',origin))
         threading.Event().wait(60)
     os._exit(1)
+
+
+@contextlib.contextmanager
+def commit_cost_accounting():
+    """Exclusive stage attribution for one save, not a stopwatch benchmark."""
+    import os
+    from amiga_reversing.tools import definition_components as cc,definition_resources as resources
+    from amiga_reversing.tools import definition_group_index as groups,definition_project_index as indexes
+    result={'calls':{},'exclusive_seconds':{},'inclusive_seconds':{}};local=threading.local();selected=[False]
+    def wrap(name,function,*,entry=False):
+        def call(*a,**kw):
+            if entry:
+                if selected[0]:return function(*a,**kw)
+                selected[0]=True;local.frames=[]
+            frames=getattr(local,'frames',None)
+            if frames is None:return function(*a,**kw)
+            frame=[time.perf_counter(),0.0];frames.append(frame)
+            try:return function(*a,**kw)
+            finally:
+                elapsed=time.perf_counter()-frame[0];frames.pop()
+                result['calls'][name]=result['calls'].get(name,0)+1
+                result['inclusive_seconds'][name]=result['inclusive_seconds'].get(name,0)+elapsed
+                result['exclusive_seconds'][name]=result['exclusive_seconds'].get(name,0)+elapsed-frame[1]
+                if frames:frames[-1][1]+=elapsed
+                if entry:local.frames=None
+        return call
+    with contextlib.ExitStack() as stack:
+        for owner,key,name in (
+            (cc.ScopedComponentUpdate,'stage','stage'),(cc.ScopedComponentUpdate,'_checked_changes','dependency_check'),
+            (cc.ObjectAccess,'require_changes','require_changed_references'),(cc.ObjectAccess,'authenticate','object_authentication'),
+            (cc,'_persist_manifest','manifest'),(cc,'_publish','publish'),
+            (groups.MetadataMap,'changed','metadata_map_change'),(groups,'store_group','group_encoding'),
+            (resources.OperationFrame,'check','final_binding_check'),(os,'fsync','fsync')):
+            stack.enter_context(patch.object(owner,key,wrap(name,getattr(owner,key))))
+        put=wrap('object_put',cc._put)
+        stack.enter_context(patch.object(cc,'_put',put));stack.enter_context(patch.object(indexes,'_store',put))
+        stack.enter_context(patch.object(cc.ScopedComponentUpdate,'commit',wrap('commit',cc.ScopedComponentUpdate.commit,entry=True)))
+        yield result
+
+
+class BatchFeasibility:
+    """Rejected-candidate probe, not a saved-project format or normal writer.
+
+    Optimistically assumes the caller already knows the correct batch. It has
+    no persisted global locator, replay, cache, or alternate source emitter.
+    """
+    import struct as _struct
+    HEADER=_struct.Struct('>8sQ');RECORD=_struct.Struct('>32sQQ');MAGIC=b'RSTRB001'
+    def __init__(self,path,objects):
+        import hashlib,os,tempfile
+        self.path=Path(path);self.read_bytes=self.index_bytes=self.payload_bytes=0
+        self.records=len(objects)
+        fd,temp=tempfile.mkstemp(dir=self.path.parent)
+        offset=self.HEADER.size+self.RECORD.size*len(objects)
+        try:
+            with os.fdopen(fd,'wb') as out:
+                out.write(self.HEADER.pack(self.MAGIC,len(objects)))
+                for identity,raw in sorted(objects.items()):
+                    assert hashlib.sha256(raw).hexdigest()==identity
+                    out.write(self.RECORD.pack(bytes.fromhex(identity),offset,len(raw)));offset+=len(raw)
+                for _,raw in sorted(objects.items()):out.write(raw)
+                out.flush();os.fsync(out.fileno())
+            os.replace(temp,self.path)
+            fd=os.open(self.path.parent,os.O_RDONLY|os.O_DIRECTORY)
+            try:os.fsync(fd)
+            finally:os.close(fd)
+        finally:Path(temp).unlink(missing_ok=True)
+    def read(self,identity,*,size=None):
+        import hashlib,os
+        with self.path.open('rb',buffering=0) as stream:
+            def fetch(offset,length,index=False):
+                raw=os.pread(stream.fileno(),length,offset)
+                self.read_bytes+=len(raw)
+                if index:self.index_bytes+=len(raw)
+                else:self.payload_bytes+=len(raw)
+                if len(raw)!=length:raise ValueError('incomplete batch extent')
+                return raw
+            magic,count=self.HEADER.unpack(fetch(0,self.HEADER.size,True))
+            total=os.fstat(stream.fileno()).st_size
+            if magic!=self.MAGIC or count>(total-self.HEADER.size)//self.RECORD.size:raise ValueError('invalid batch header')
+            lo,hi=0,count;wanted=bytes.fromhex(identity)
+            while lo<hi:
+                middle=(lo+hi)//2
+                digest,offset,length=self.RECORD.unpack(fetch(self.HEADER.size+middle*self.RECORD.size,self.RECORD.size,True))
+                if digest<wanted:lo=middle+1
+                elif digest>wanted:hi=middle
+                else:
+                    if offset<self.HEADER.size+count*self.RECORD.size or offset+length>total or (size is not None and size!=length):raise ValueError('invalid batch extent binding')
+                    raw=fetch(offset,length)
+                    if hashlib.sha256(raw).digest()!=wanted:raise ValueError('changed batch object')
+                    return raw
+            raise ValueError('missing batch object')
