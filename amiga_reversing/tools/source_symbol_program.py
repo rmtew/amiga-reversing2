@@ -311,7 +311,7 @@ def owned_uses(current,kind,row):
     return copy.deepcopy(uses)
 
 
-def selected(current,kind,row,*,instruction=None,label=None,replacement=None):
+def selected(current,kind,row,*,instruction=None,label=None,expression=None,replacement=None):
     """Same native slot resolver on an authenticated source record, no planner."""
     LOADED_SOURCE.require_current()
     from . import source_definition_records as sr,definition_checkpoint as dc
@@ -323,7 +323,8 @@ def selected(current,kind,row,*,instruction=None,label=None,replacement=None):
     references=(Use*len(refs))(*(sr._record(Use,r) for r in refs))
     labels=(sr.Label*1)(sr._record(sr.Label,label)) if label is not None else (sr.Label*0)()
     ins=(sr.Instruction*1)(sr.instruction(instruction,_unresolved_symbols=True)) if instruction is not None else (sr.Instruction*0)()
-    globals_=sr.Globals();globals_.labels=labels;globals_.label_count=len(labels)
+    expressions=(sr.Expression*1)(sr._record(sr.Expression,expression)) if expression is not None else (sr.Expression*0)()
+    globals_=sr.Globals();globals_.labels=labels;globals_.label_count=len(labels);globals_.expressions=expressions;globals_.expression_count=len(expressions)
     dll=dc.cb._platform_file_dll(dc.ROOT)
     function=dll.m68k_render_source_symbol_slots_resolve
     function.argtypes=[C.POINTER(sr.Globals),C.POINTER(sr.Instruction),C.c_size_t,C.POINTER(Symbol),C.c_size_t,C.POINTER(Use),C.c_size_t]
@@ -332,6 +333,14 @@ def selected(current,kind,row,*,instruction=None,label=None,replacement=None):
         raise ValueError('canonical selected source binding refused')
     if label is not None:
         return {'name':labels[0].name.decode(),'storage_name':labels[0].storage_name.decode()}
+    if expression is not None:
+        output=C.c_void_p();encode=dll.m68k_render_source_program_json_alloc
+        encode.argtypes=[C.POINTER(sr.Globals),C.POINTER(sr.Instruction),C.c_size_t,C.POINTER(C.c_void_p)];encode.restype=C.c_int
+        try:
+            if encode(C.byref(globals_),ins,len(ins),C.byref(output)) or not output.value:raise ValueError('canonical expression DTO refused')
+            return json.loads(C.string_at(output))['globals']['expressions'][0]
+        finally:
+            if output.value:dll.platform_file_free_text(output)
     output=C.c_void_p();encode=dll.m68k_render_instruction_definition_json_alloc
     encode.argtypes=[C.POINTER(sr.Instruction),C.POINTER(C.c_void_p)];encode.restype=C.c_int
     try:
@@ -343,9 +352,9 @@ def selected(current,kind,row,*,instruction=None,label=None,replacement=None):
 
 def policy(current,changes=None):
     result={}
-    for name in current.manifest['groups']:
-        if name.startswith('policy/'):
-            result[name.split('/',1)[1]]=current.value(name)
+    groups=current.manifest['groups']
+    names=groups.selected_names(lambda name:name.startswith('policy/')) if hasattr(groups,'selected_names') else (name for name in groups if name.startswith('policy/'))
+    for name in names:result[name.split('/',1)[1]]=current.value(name)
     if changes:
         for name,group in changes.items():
             if name.startswith('policy/'):

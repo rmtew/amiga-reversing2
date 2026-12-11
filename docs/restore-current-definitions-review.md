@@ -6199,3 +6199,82 @@ are retained in the receipt rather than counted as save latency.
 | Native local IDs / owned reference imports | **Qualified narrowly:** actual nominal identity/claim and source-site comparisons; physical/unknown imports widen. No new generic index or text substitution. |
 | Request-local selected result | **Bounded lifetime/protection:** exact base/write/read/guard/frame binding; altered bundle refuses; immutable byte/HEAD checks remain independent. |
 | Whole-owner routine count / native allocation growth on local saves | **Closed in the tested native/source layer:** exact fixed-touch equality at 0/64. Total metadata and wall gates remain explicitly red. |
+
+### Warm canonical workspace: remove whole-owner reference readback (2026-12-11)
+
+The [paired receipt](validation/restore-canonical-workspace-loop-v1.json) separates
+one admission per 0/64 cohort, one normal `restoration --stdio` process per cohort,
+four no-heavy-observer edit cycles and two separately observed work cycles.
+Both phases (before/after code rename) save distinct field names, wait once on the
+exact historical job, read current acknowledged source and outgoing references,
+and exactly undo. Independent clean/fresh-process comparison runs once outside
+the timed loop. Startup and admission are not counted as warm request latency.
+
+The baseline was genuinely red: source readback itself was ~39/56 ms, exact
+completion lag ~3 ms, but outgoing reference readback was **161/756 ms** at 0/64
+unrelated routines. Each such query materialized the entire canonical owner:
+71/200 source units, 176/432 root-map enumerations and 390/1,608 non-root map key
+visits in the observed before-name samples. This dominated the 64-routine usable
+loop; another solver or poll optimization would not address it.
+
+The existing reference iterator now consumes an authenticated selected view for
+**coordinate-anchored outgoing** reads. It reuses the existing source pages,
+expression buckets, native reference-slot resolver and DTO serializer. Selected
+instruction/expression records feed the same reference predicates; no new command,
+index, cache, store or reference interpreter. Incoming, unanchored and unknown or
+interleaved representations retain the complete reader. Expression ordinal lookup
+still uses the existing order metadata, so this is not a general all-expression
+fixed-work claim.
+
+A focused differential contract compares instruction, nominal, data-pointer,
+empty and interior-coordinate results exactly with the complete iterator. Incoming
+queries still find both retained pointer/call owners. Stale revisions, corrupted
+consumed use objects and wrong same-size originals refuse. Review caught a necessary
+extra guard: the old complete reader also verified the native semantic policy
+binding. The first selected implementation missed that check; an executable stale
+policy test failed as intended. The final selected reader authenticates the exact
+same full policy binding, using existing family selection rather than materializing
+the source/analysis owner. No digest is refreshed and mutable authentication stays.
+
+No-heavy-observer medians (four warm saves per cohort):
+
+| Clock | Baseline 0 / 64 | Final 0 / 64 |
+| --- | --- | --- |
+| Foreground acceptance | 89 / 108 ms | 92 / 145 ms |
+| Durable commit | 243 / 283 ms | 267 / 277 ms |
+| Source readback | 39 / 56 ms | 38 / 66 ms |
+| Reference readback | 161 / 756 ms | **47 / 83 ms** |
+| Source plus references usable | 443 / 1,102 ms | **359 / 428 ms** |
+
+The selected solver remains ~1–2 ms. Preparation is ~58–64 ms, projection/guard
+~49–61 ms and publication ~65–72 ms in the final sample medians. Exact completion
+lag remains ~2–3 ms. The measured correction is reference scope, not a claim that
+these other stages became faster. The final warm foreground/source/reference
+component checks pass their existing 250 ms limits; **whole save-to-usable is not
+250 ms**. The cold one-shot path, total metadata work and broader replacement
+gates stay open.
+
+Observed before-name reference work: object authentication drops from
+~835 KB / 2,579 KB to ~181 KB / 213 KB; parsing from ~239 KB / 1,223 KB to
+~76 KB / 93 KB. Whole-owner materialization and root-map enumeration are zero;
+23 selected policy-family names are still required. Non-root map iteration is
+6 keys at either size (the observer's `namespace_keys` counts all non-root maps,
+not only symbol spellings). Native-tool authentication remains **28,910,512 bytes
+per observed query**, unchanged, and is not hidden outside the work receipt.
+Policy binding still grows with unrelated authored definitions; no total flat-byte
+claim or authority change. No native build was needed.
+
+The final paired/control run passes 5 tests in 57.16 s. Six targeted qualification
+checks pass in 48.01 s, including no-whole-owner semantic save, actual disjoint
+note/conflict publication, exact reference results and policy refusal. One frozen
+public raw milestone passes native and vasm byte equality; it certifies only that
+frozen revision. No integrated suite or long safety matrix was rerun. Baseline,
+provisional selected run, guard counterexample and final run costs remain in the
+receipt; admission was ~4/15 s in the baseline and separate stdio startup ~1 s.
+
+| Audit / retirement item | Disposition |
+| --- | --- |
+| Canonical outgoing coordinate query materializes all source/namespace records | **Replaced:** selected primary records and same native reference DTO/predicate path; complete materialization is an executable failure in the contract. |
+| Whole reader implicitly supplied semantic-policy binding check | **Preserved explicitly:** red/green stale-policy witness; full authored policy identity remains authenticated. |
+| Incoming/unanchored/interleaved complete reader | **Keep:** actual retained callers require completeness not provided by a coordinate slice; no reverse index introduced. |
+| Remaining preparation/publication/authentication and cold CLI | **Open:** clocks and bytes visible; no polling, durability, final HEAD or input guard relaxation. |

@@ -823,10 +823,43 @@ def _verification_identity(current):
             for key in ('schema', 'member', 'input', 'context', 'backend_sha256')}
 
 
-def _source_references(current):
+def _source_references(current, *, outgoing_source=None):
     """Read accepted source decisions, not speculative facts or relocation anchors."""
     if 'source_globals/symbol_program' in current.manifest['groups']:
         from amiga_reversing.tools import source_symbol_program as symbols
+        if outgoing_source is not None:
+            from amiga_reversing.tools import definition_components as cc
+            from amiga_reversing.tools.definition_record_view import _rows
+            expression_group=current.manifest['groups']['source_globals/expressions']
+            bucket=f'{0:08x}:{outgoing_source//cc.PAGE:08x}:0'
+            # Unknown or interleaved representations retain the complete reader.
+            if expression_group['kind']=='ordered-list' and expression_group['chunks'].get(bucket[:-1]+'1') is None:
+                # Preserve the full reader's semantic-policy freshness guard.
+                # These are authored definitions, not whole source/analysis DTOs.
+                symbols.require_binding({'source_globals':{'symbol_program':current.manifest['groups'][symbols.GROUP]['header']},'policy':symbols.policy(current)})
+                class Selected:
+                    manifest={'header':current.manifest['header'],'groups':{
+                        key:current.manifest['groups'][key] for key in ('policy/data_block_layouts','policy/manual_runtime_address_refs')
+                        if key in current.manifest['groups']}}
+                    def value(self,name):return current.value(name)
+                    def _iter_rows(self,name):
+                        if name=='source_selections':
+                            for row in _rows(current,name,outgoing_source,outgoing_source+1):
+                                if row['source_offset']!=outgoing_source:continue
+                                if row['kind']=='instruction':
+                                    row={**row,'instruction_definition':symbols.selected(current,4,row['source_symbol_row'],instruction=row['instruction_definition'])}
+                                yield row
+                        elif name=='source_globals/expressions':
+                            desc=expression_group['chunks'].get(bucket)
+                            if desc is None:return
+                            order=cc.order_keys(current.store.root,expression_group)
+                            ordinal=sum(expression_group['chunks'][key]['count'] for key in order[:order.index(bucket)])
+                            for index,row in enumerate(current._chunk(name,desc)):
+                                if row.get('source_section_index',0)==0 and row.get('source_offset',0)==outgoing_source:
+                                    yield symbols.selected(current,1,ordinal+index,expression=row)
+                        else:raise ValueError('unknown selected reference family')
+                yield from _source_references(Selected())
+                return
         document=symbols.resolved(current.document())
         class Resolved:
             manifest={**current.manifest,'groups':{name:group for name,group in current.manifest['groups'].items() if name!='source_globals/symbol_program'}}
@@ -1045,7 +1078,7 @@ def _references(current, body):
     if 'symbol' in body and (not isinstance(symbol, str) or not symbol or len(symbol) > 256):
         raise ValueError('symbol must be a nonempty string of at most 256 characters')
     items = []
-    for row in _source_references(current):
+    for row in _source_references(current,outgoing_source=offset if direction=='outgoing' else None):
         if direction == 'incoming' and row.get('xref_generation_mode') == 'source_only':
             continue
         if symbol is not None and row['symbol'] != symbol:

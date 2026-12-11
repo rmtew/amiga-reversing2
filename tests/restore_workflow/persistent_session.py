@@ -730,3 +730,112 @@ async def cli_session_loop_case(origin,fixture,base,*,cycles=3):
         'session_completion_requests':sum(r['phase']=='session' and r['historical'] for r in routes),
         'one_shot_completion_requests':sum(r['phase']=='one_shot' and r['historical'] for r in routes),
         'forbidden_work':dict(forbidden),'summary':{mode:{k:{'count':len(v),'median':statistics.median(v),'min':min(v),'max':max(v)} for k in clocks for v in [[s[k] for s in samples if s['mode']==mode]]} for mode in ('one_shot','session')}}
+
+
+async def canonical_loop_case(origin,fixture,*,cycles=2):
+    """Existing one-process CLI, no heavy observers in timing samples."""
+    from amiga_reversing.disasm import restoration_current_semantics as sem
+    from amiga_reversing.tools import definition_components as cc,definition_type_scopes as scopes,definition_group_index as gi
+    from tests.restore_workflow.scope import measured,set_phase
+    from tests.restore_workflow.cases import clean_reopen_agreement
+    from tests.restore_workflow.run import Session
+    import statistics
+    active=[None];samples=[];requests=[]
+    native=scopes.window;commit=cc.ScopedComponentUpdate.commit;submit=sem._workers.submit
+    iterator=gi.MetadataMap.__iter__;selection=gi.MetadataMap.selected_names;document=cc.CurrentDefinitions.document
+    def window(*a,**kw):
+        d=active[0];start=time.perf_counter();result=native(*a,**kw)
+        if d is not None:d.update(native_start=start,native_end=time.perf_counter(),native_nodes=result['nodes'])
+        return result
+    def publish(update):
+        d=active[0]
+        if d is not None:d['commit_start']=time.perf_counter()
+        result=commit(update)
+        if d is not None:d.update(commit_end=time.perf_counter(),commit_profile=dict(result.commit_profile))
+        return result
+    def enqueue(fn,*a,**kw):
+        d=active[0]
+        if d is not None:d['submit']=time.perf_counter()
+        def run():
+            if d is not None:d['worker_start']=time.perf_counter()
+            try:return fn(*a,**kw)
+            finally:
+                if d is not None:d['worker_end']=time.perf_counter()
+        return submit(run)
+    def enumerated(self):
+        for key in iterator(self):
+            d=active[0]
+            if d is not None and d['observed']:
+                item=d.setdefault('enumeration',{}).setdefault(d['operation'],{'root_keys':0,'namespace_keys':0})
+                item['root_keys' if self.groups else 'namespace_keys']+=1
+            yield key
+    def selected_names(self,predicate):
+        result=selection(self,predicate);d=active[0]
+        if d is not None and d['observed']:
+            item=d.setdefault('enumeration',{}).setdefault(d['operation'],{'root_keys':0,'namespace_keys':0})
+            item['selected_root_names']=item.get('selected_root_names',0)+len(result)
+        return result
+    def materialized(self):
+        result=document(self);d=active[0]
+        if d is not None and d['observed']:
+            item=d.setdefault('materialization',{}).setdefault(d['operation'],{'documents':0,'source_units':0})
+            item['documents']+=1;item['source_units']+=len(result['source_selections'])
+        return result
+    async with connected(origin,normal_cli=True) as (session,startup),contextlib.AsyncExitStack() as stack:
+        for obj,name,fn in ((scopes,'window',window),(cc.ScopedComponentUpdate,'commit',publish),(sem._workers,'submit',enqueue),
+                            (gi.MetadataMap,'__iter__',enumerated),(gi.MetadataMap,'selected_names',selected_names),(cc.CurrentDefinitions,'document',materialized)):
+            stack.enter_context(patch.object(obj,name,fn))
+        async def call(op,**kw):
+            if active[0] is not None:active[0]['operation']=op
+            return await request(session,requests,'restoration_'+op,{'project':fixture['target'],**kw})
+        async def finish(proposal):
+            ack=await call('state',state_scope='job',job_id=proposal['job']['job_id'],wait_seconds=10)
+            assert ack['current_evidence'] is False and ack['job']['status']=='completed',ack
+            assert ack['job']['discarded_work']==ack['job']['retried_work']==0
+            return ack['job']['result']
+        async def field(base,name):
+            row=await call('inspect',source_offset=6,expected_revision=base)
+            return await call('interpret',expected_revision=base,command_id='target.custom_struct_field.rename',
+                context={'kind':'target'},parameters={'struct_name':'Pair','offset':2,'name':name},
+                question='Local field interpretation?',reason='Same native public helper consumer.',source_evidence_status='analysis_proven',source_evidence_refs=[row['locator']['row_key']])
+        first=time.perf_counter();original=(await call('state'))['revision'];first_access=time.perf_counter()-first
+        label=None;base=original
+        for phase in ('before-name','after-name'):
+            if phase=='after-name':
+                row=await call('inspect',source_offset=6,row_kind='label',expected_revision=base)
+                context=next(r for r in row['commands']['commands'] if r['command_id']=='label.rename')['target_context']
+                label=await finish(await call('interpret',expected_revision=base,command_id='label.rename',context=context,parameters={'name':'renamed_helper'},
+                    question='Rename code?',reason='Same accepted public code declaration.',source_evidence_status='analysis_proven',source_evidence_refs=[row['locator']['row_key']]))
+                base=label['revision']
+            for index in range(cycles+1):
+                observed=index==cycles;d={'observed':observed,'operation':'inspect'};active[0]=d;start_request=len(requests)
+                name=('profile_' if observed else 'timing_')+phase.replace('-','_')+'_'+str(index)
+                set_phase('canonical_loop_'+phase+'_'+str(index));d['start']=time.perf_counter()
+                with measured(read_sets=True,allocation_counts=True) if observed else contextlib.nullcontext({}) as work:
+                    pending=await field(base,name);d['foreground']=time.perf_counter()
+                    saved=await finish(pending);d['observed_end']=time.perf_counter()
+                    view=await call('inspect',source_offset=6,expected_revision=saved['revision']);d['source_end']=time.perf_counter()
+                    assert 'Pair_'+name in view['instructions']['items'][0]['text'] and view['revision']==saved['revision']
+                    refs=await call('query',kind='references',source_offset=6,direction='outgoing',expected_revision=saved['revision']);d['references_end']=time.perf_counter()
+                    assert any(r['symbol']=='Pair_'+name and r['source_offset']==6 and r['target_offset'] is None for r in refs['items'])
+                active[0]=None
+                assert d['native_nodes']==2 and saved['current_evidence'] is False
+                samples.append({'phase':phase,'iteration':index,'heavy_observer':observed,
+                    'foreground_seconds':d['foreground']-d['start'],'durable_seconds':d['commit_end']-d['start'],
+                    'observed_durable_seconds':d['observed_end']-d['start'],'source_usable_seconds':d['source_end']-d['start'],
+                    'reference_usable_seconds':d['references_end']-d['start'],'queue_seconds':d['worker_start']-d['submit'],
+                    'worker_preparation_seconds':d['native_start']-d['worker_start'],'selected_solver_seconds':d['native_end']-d['native_start'],
+                    'projection_and_guard_seconds':d['commit_start']-d['native_end'],'publication_seconds':d['commit_end']-d['commit_start'],
+                    'completion_lag_seconds':d['observed_end']-d['commit_end'],'source_readback_seconds':d['source_end']-d['observed_end'],
+                    'reference_readback_seconds':d['references_end']-d['source_end'],'request_count':len(requests)-start_request,
+                    'enumeration':d.get('enumeration',{}),'materialization':d.get('materialization',{}),'work':work,'commit_profile':d['commit_profile']})
+                assert (await call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id']))['revision']==base
+        # One independent clean oracle outside the measured repeated loop.
+        final=await finish(await field(base,'final_check'));active[0]=None
+        oracle_start=time.perf_counter();await asyncio.to_thread(clean_reopen_agreement,Session(origin,fixture));oracle_seconds=time.perf_counter()-oracle_start
+        assert (await call('rollback',expected_revision=final['revision'],action_id=final['action']['action_id']))['revision']==base
+        if label:assert (await call('rollback',expected_revision=base,action_id=label['action']['action_id']))['revision']==original
+        assert (await call('state'))['revision']==original
+    clocks=('foreground_seconds','durable_seconds','observed_durable_seconds','source_usable_seconds','reference_usable_seconds','worker_preparation_seconds','selected_solver_seconds','projection_and_guard_seconds','publication_seconds','completion_lag_seconds','source_readback_seconds','reference_readback_seconds')
+    return {'startup_seconds':startup,'first_authenticated_access_seconds':first_access,'oracle_seconds':oracle_seconds,'samples':samples,
+        'summary':{k:{'count':len(v),'median':statistics.median(v),'min':min(v),'max':max(v)} for k in clocks for v in [[s[k] for s in samples if not s['heavy_observer']]]}}

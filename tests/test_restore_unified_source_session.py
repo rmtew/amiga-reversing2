@@ -319,3 +319,77 @@ def test_old_canonical_proof_semantics_widen_without_read_time_refresh(tmp_path,
         assert normal.open_current(f['root'],project_root=ROOT).value(key)['dependency_semantics']==scopes.CANONICAL_DEPENDENCIES
         clean_reopen_agreement(c);undo(c,saved['action']);assert c.ready()['revision']==old['revision']
         assert normal.open_current(f['root'],project_root=ROOT).value(key)==record
+
+
+@pytest.mark.parametrize('extra',[0,64])
+def test_warm_canonical_workspace_loop(tmp_path,extra,record_property):
+    import asyncio
+    from tests.restore_workflow.persistent_session import canonical_loop_case
+    setup=time.perf_counter()
+    with admitted_code_owner(tmp_path,routines=extra) as (c,f,current,admission):
+        setup_seconds=time.perf_counter()-setup
+        result=asyncio.run(canonical_loop_case(c.origin,f))
+        result.update(unrelated_routines=extra,setup_seconds=setup_seconds,canonical_admission=admission)
+        if dest:=os.environ.get('RESTORE_CANONICAL_LOOP_RECEIPTS'):
+            p=Path(dest);p.mkdir(parents=True,exist_ok=True);(p/(str(extra)+'.json')).write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')
+        record_property('warm_canonical_loop',result['summary'])
+        # Existing250ms foreground/read contract; completion remains separately reported.
+        violations=[(r['phase'],r['iteration'],k,r[k]) for r in result['samples'] if not r['heavy_observer'] for k in ('foreground_seconds','source_readback_seconds','reference_readback_seconds') if r[k]>.25]
+        assert violations==[],violations
+
+
+def test_outgoing_reference_rows_use_existing_selected_records(tmp_path):
+    from tests.test_current_rename_mixed_universe import mixed_owner
+    with mixed_owner(tmp_path) as (c,f,current,document,base,before):
+        current=cc.import_current(current.store,symbols.capture(document),current.original,expected_parent=base)
+        all_refs=c.call('query',kind='references',direction='both')['items']
+        assert {r['source_offset'] for r in all_refs}>={0,4,12}
+        def forbidden(*a,**kw):raise AssertionError('coordinate reference read materialized whole owner/namespace')
+        with patch.object(cc.CurrentDefinitions,'document',forbidden),patch.object(symbols,'materialize',forbidden):
+            for offset in (0,4,5,10,12,13):
+                value=c.call('query',kind='references',source_offset=offset,direction='outgoing',expected_revision=current.revision)
+                assert value['items']==[r for r in all_refs if r['source_offset']==offset]
+                assert value['revision']==current.revision
+        # Incoming queries still have to find every retained source owner.
+        incoming=c.call('query',kind='references',source_offset=10,direction='incoming')
+        assert {r['source_offset'] for r in incoming['items']}=={4,12}
+
+
+def test_selected_outgoing_reference_refuses_stale_and_corrupt_inputs(tmp_path):
+    from tests.test_current_rename_mixed_universe import mixed_owner
+    with mixed_owner(tmp_path) as (c,f,current,document,base,before):
+        current=cc.import_current(current.store,symbols.capture(document),current.original,expected_parent=base)
+        base=current.revision
+        note=mutate(c,'comment.edit',{'text':'Reference freshness control.'},offset=8)
+        with pytest.raises(OperationRefusal,match='stale'):
+            c.call('query',kind='references',source_offset=4,direction='outgoing',expected_revision=base)
+        undo(c,note['action']);assert c.ready()['revision']==base
+        row=symbols.source_unit_at(current,4)[3][1];descriptor=current.manifest['groups'][symbols.GROUP]['chunks'][f"u:{4:08x}:{row['source_symbol_row']:08x}"]
+        path=current.store.root/'objects'/(descriptor['sha256']+'.json');data=path.read_bytes();mode=path.stat().st_mode;path.chmod(mode|0o200)
+        try:
+            path.write_bytes(bytes([data[0]^1])+data[1:])
+            with pytest.raises(OperationRefusal,match='bytes|identity|hash'):
+                c.call('query',kind='references',source_offset=4,direction='outgoing',expected_revision=base)
+        finally:path.write_bytes(data);path.chmod(mode)
+        original=f['original'];data=original.read_bytes();mode=original.stat().st_mode;original.chmod(mode|0o200)
+        try:
+            original.write_bytes(bytes([data[0]^1])+data[1:])
+            with pytest.raises(OperationRefusal,match='original|input|bytes'):
+                c.call('query',kind='references',source_offset=4,direction='outgoing',expected_revision=base)
+        finally:original.write_bytes(data);original.chmod(mode)
+        assert c.call('query',kind='references',source_offset=4,direction='outgoing')['items'][0]['target_offset']==10
+        assert c.ready()['revision']==base and source(c)==before
+
+
+def test_selected_outgoing_reference_preserves_native_policy_binding(tmp_path):
+    from tests.test_current_rename_mixed_universe import mixed_owner
+    with mixed_owner(tmp_path) as (c,f,current,document,base,before):
+        current=cc.import_current(current.store,symbols.capture(document),current.original,expected_parent=base)
+        family='policy/custom_structs';types=current.value(family);types[0]['fields'][0]['name']='UnadmittedName'
+        with current.store._lock(exclusive=True):
+            bad=cc._publish(current.store,{**current.manifest,'groups':current.manifest['groups'].changed({family:cc._group(current.store.root,family.split('/'),types)})})
+        with pytest.raises(OperationRefusal,match='policy.*changed'):
+            c.call('query',kind='references',source_offset=4,direction='outgoing',expected_revision=bad['revision'])
+        assert current.store.resolve_head()==bad['revision']
+        with current.store._lock(exclusive=True):cc._publish(current.store,current.manifest)
+        assert c.call('query',kind='references',source_offset=4,direction='outgoing')['items'][0]['target_offset']==10
