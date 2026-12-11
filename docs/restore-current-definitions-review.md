@@ -7246,3 +7246,89 @@ allocation requests /3,792,386 requested bytes against the original350/
 also allocates and serializes: its0/64 counters are in the receipt, not credited
 as a bounded root update. The next architectural dependency is selective owned
 output production/retraction, not graph traversal or numeric-body grammar.
+
+### Selected root transaction: normal-route blocker after 3aaa180a
+
+`tests/test_restore_selected_root_contract.py` now pins the next vertical gate,
+raw and canonical disk at0/64 unrelated routines on the same admitted owner. It
+adds an explicit root to the same already-reachable helper24, preserves an
+authored outside-reader note, compares fresh full fact/request multisets and
+structured source, restarts and undoes exactly **before** asserting scope. All
+four cases fail at the intended `whole_owner_document_materialized is False`
+assertion; none is an adapter failure, rejected edit or missing semantic effect.
+The accepted instruction closure is unchanged in all four cases, yet native
+inputs grow32→288 instructions,91→795 facts and16→144 requests. Whole-owner
+materialization grows188→1,660 rows. The measured graph builds/traversals,
+canonical capture, metadata/hash/parse, writes and process/pool memory are retained
+in `validation/restore-selected-root-contract-v1.json`; these are not latency
+qualification or isolated native peak measurements.
+
+The primary cell experiment **rejects an unnecessary storage redesign for this
+case**: exactly one fact cell changes and zero request cells change at both
+sizes; no semantically unchanged cell is rewritten solely for global ordinals.
+Global occurrence ordinals exist in the paged encoding, but that alone is not
+proof they force growth on this operation. Existing immutable cells, metadata
+roots and atomic publisher already express this observed small durable delta.
+Do not install a second graph/index or rewrite the encoding to bypass the native
+boundary below.
+
+| Exact boundary | Current behavior / required exit |
+| --- | --- |
+| `restoration_current_semantics._save_impl` → `definition_checkpoint.reconcile_artifact` | `current.document()` + `symbols.resolved` hydrate the whole owner; all spans/facts become native arrays. Exit: authenticated selected input from existing source/control cells, with a certified closure and negative frontier. |
+| `m68k_analysis_facts_v2.c:definition_control_prepare_replacement` | Validates every prior accepted node/edge, destroys all imported facts, zeros whole-section acceptance and runtime state, then `seed_current_owner` processes every current root. The selective routine solver preserves CFG; it cannot stand in for this code-creation/retraction producer. Exit: a selected control replacement mode in this same collector, bounded decode/presence plus authenticated external control/typed imports. |
+| `M68kDefinitionIO` / `M68kDefinitionOutputOwnership` | Only one complete owner contribution `[0,size)` is certifiable. The new normal witness explicitly proves a relabelled `[24,30)` header refuses. A selected marker cannot be invented by the Python publisher. Exit: native complete region replacement output with exact source sites and external import identities, or explicit opaque/widening result. |
+| `M68kLabelRequest` / `m68k_fact_ir_append_label_request` | Stores target section/offset/confidence only. Root, direct-control, traced-value, table and runtime-range producers call the same append function. Counts and a reachability graph do not identify which request occurrences a selected producer replaces. Exit: capture producer-region/source-site contributions at those existing append boundaries, retaining duplicates and explicit unknown producers. No post-hoc ownership guess/refcount. |
+| Native accepted-program capture → `OwnedOutputReplacement.full` | Complete source coverage is correct, but the output contract cannot splice code/data or global declaration claims for a selected root. Exit: complete region source/claim output through the existing `AcceptedRegionResult` and same component publisher; preserve other contributions and propagate changed joins. |
+
+The smallest coherent implementation is therefore **one native selected-control
+input/output extension**, not a faster graph walk or a new writer. Keep original
+coordinates and canonical owner/input/engine identity. Use existing cell keys for
+selected spans, facts and canonical source; build disposable adjacency only from
+that authenticated closure. Imports must carry unchanged external support and
+absent/unknown typed state, and unknown control/alias escape must widen. Capture
+full producer-region fact/request occurrences and complete body/declaration
+contributions before replacing anything. Join shared outputs using region
+contributions, never incidental origins. Admission and updates must use the same
+collector. The current flat arrays may be derived transiently for native callers;
+if exact regional contribution membership cannot be represented in existing
+records, version **those primary records**, not a parallel lookup store. Such an
+admission must obtain ownership from one explicit native capture, preserve old
+read-only interchange, and remove the old normal full-output serializer once
+both producers and all readers have parity. The existing count-only ownership
+header cannot be silently promoted or blindly remigrated.
+
+Exit evidence remains the four normal-route tests with unrelated input hydration
+and solve prohibited, plus existing65-instruction broad loss, overlapping support,
+concurrent disjoint/true-conflict, restart/inverse and byte oracle. Those safety
+controls and the independent disk proof are unchanged from3aaa180a on the exact
+same engine; they were not rerun merely to repeat a proof while the selected gate
+is red. No fast-root permission was enabled and no safe broad branch was removed.
+This checkpoint is **test-first/blocked at the native contract**, not a bounded
+root implementation. Historical strict metadata and both allocation reds remain
+open and unchanged. Two focused matrix runs (100.29s,107.24s) established the red
+and then added cell/read-set/memory attribution; no native rebuild, admission
+outside each fixture, full suite, media rerun, defaults or private inputs.
+
+Matched instrumented semantic-job work (one sample per row, **not** an unprofiled
+latency verdict; save clock includes normal CLI completion/readback):
+
+| Cohort | Admission /save seconds | Hash /parse bytes | Hash bytes under lock | Index lookups | Native allocation requests /requested bytes |
+| --- | --- | --- | --- | --- | --- |
+| Raw0 |3.32 /1.36|1,577,868 /476,014|853,673|27,800|1,790 /18,001,009|
+| Raw64 |17.88 /5.84|8,876,613 /2,752,943|4,810,306|176,406|11,070 /121,523,787|
+| Disk0 |4.33 /1.49|1,585,188 /521,358|859,514|27,730|1,785 /17,919,069|
+| Disk64 |18.03 /7.72|8,862,175 /3,184,694|4,805,268|176,336|11,070 /121,523,787|
+
+Actual native canonical capture alone grows194,268→1,737,948 owned-array
+requested bytes and24,247→214,749 serialized bytes. These are output/policy/
+owner traversal costs, not unavoidable selected index ancestry. Mutable tool
+validation remains14,477,944 bytes under lock; disk mutable-original validation
+is also retained and reported separately. No authentication was bypassed to
+isolate the semantic growth. Existing `document_definition_rows` observer also
+counts six ownership-header dictionary fields per document; the correct native
+input/materialization rows above come from the producer/profile, and that
+observer caveat is explicit rather than reducing an old ceiling. Whole-process
+RSS/high-water and allocator live, plus charged pool capacity/evictions, are
+retained with their scope; no isolated native peak or hardware-cache measurement
+is claimed. The measured retirement blocker is the **unselected native control
+capture contract**; no persistent encoding change is justified by this cell test.
