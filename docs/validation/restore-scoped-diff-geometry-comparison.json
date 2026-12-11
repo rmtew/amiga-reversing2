@@ -1,0 +1,926 @@
+{
+  "active_gate": "raw scoped-diff verified work independent of unrelated definitions",
+  "candidate": "8580fb1c59bd60b3f9613858a7b0118d777906d5",
+  "comparisons": {
+    "compressed_runs": {
+      "initial_read_ratio_to_current": 1.0,
+      "new_written_byte_ratio_to_current": 1.0,
+      "selected_metadata_growth_code_bytes": 8,
+      "selected_metadata_growth_types_bytes": 2
+    },
+    "fixed_binary": {
+      "distinct_binary_branch_nodes": 3590,
+      "initial_read_ratio_to_current": 6.20846583033395,
+      "new_written_byte_ratio_to_current": 4.450100840336135,
+      "selected_metadata_growth_code_bytes": 8,
+      "selected_metadata_growth_types_bytes": 2,
+      "two_digest_payload_lower_bound_bytes": 229760
+    },
+    "fixed_nibble": {
+      "initial_read_ratio_to_current": 11.001747213194953,
+      "new_written_byte_ratio_to_current": 7.902823529411765,
+      "selected_metadata_growth_code_bytes": 8,
+      "selected_metadata_growth_types_bytes": 2
+    }
+  },
+  "controls": {
+    "cold_reopen_limit": "Comparison processes start fresh before admission/save. This is not qualification of reopening a newly supported format; no new format exists. Default canonical-depth rules explicitly refuse the counterfactual geometry. Existing current-format fresh saved-store reopen is covered by the preserved read-set tests.",
+    "comparison_negative_controls": "Every comparison row checks consumed-node corruption, stale query, post-capture mutation refusal, clean source oracle and exact inverse.",
+    "concurrency_limit": "No new production concurrency behavior introduced or qualified; previous integrated controls retain their own pin.",
+    "normal_raw_disk_readset_safety_interchange": "10 existing tests pass, including corruption after warm parse, deterministic capture/guard race plus disabled-guard negative, stale revision/backend/member/original, copied-store fresh reopen, optional unconsumed corruption vs full audit, omission oracle and exact inverse.",
+    "source_diff_scope": "No normal production code, cache boundary or authority changed; existing live-session and integrated reds preserved."
+  },
+  "decision": "reject both uncompressed UTF-8 routing alternatives: actual shared save/read costs worsen, and selected owner metadata still grows",
+  "gate_status": "red; no production representation adopted",
+  "implementation_changes": 0,
+  "method": {
+    "counterfactuals": [
+      "fixed_nibble: same OwnerIndex writer/traversal with DIRECTORY_DEPTH past key lengths; every persisted page routes real source key bits, no dummy authentication or padding.",
+      "fixed_binary: same traversal/writer with existing binary migration node wire codec and its exact prefix-free UTF-8 key bits; adapter expands to the current 16-slot traversal interface in memory only. No filler slots persisted."
+    ],
+    "entry_point": "existing normal Restore Session -> CLI -> real server -> one current solver/publisher; actual scoped query, atomic semantic save and inverse",
+    "isolation": "One spawned interpreter per geometry/scale row, including server and native backend. No retained native or operation artifacts inherited. Each diff authenticates every captured object initially and at the final guard.",
+    "memory": "Whole isolated worker/server/native process ru_maxrss high-water; traced Python query live/peak includes existing tool-authentication buffers. Neither is an allocator count or retained native capacity. CLI subprocess memory and CPU cache misses not measured.",
+    "readset": "Actual immutable object bytes and parser calls; each consumed object one initial hash/read, one final hash/read, at most one parse; no duplicate work hidden.",
+    "save": "Actual newly created object bytes, file/directory syncs, index calls and exclusive-lock duration; not root-size or put-attempt estimates.",
+    "scale": "independently 0 vs 64 unrelated ordinary code routines and 0 vs 16 unrelated types, fixed field/note outputs",
+    "source_reference": "Untimed full native reanalysis, exact source globals/selections/presentation equality and scoped operand/reference oracle. No full media oracle commissioned.",
+    "timing": "Actual request-to-durable-completion includes normal CLI transport plus measured work observers. Query memory pass is separate from timed query. No threshold or frozen contract changes."
+  },
+  "native_backend_sha256": "11e59b3f1ea3d51ccf1f2b978876dc625fe25f51426e544fd96bd025e76cc7b1",
+  "process_accounting": {
+    "fixture_or_observer_repairs": 0,
+    "focused_runner_wall_seconds": 245.85500000000002,
+    "focused_test_seconds": 242.065,
+    "full_media_runs": 0,
+    "integrated_runs": 0,
+    "isolated_geometry_rows": 9,
+    "native_builds": 0,
+    "repeated_comparison_rows": 0
+  },
+  "runs": [
+    {
+      "cases": [
+        "test_existing_codec_fixed_geometry_tradeoff_on_normal_diff"
+      ],
+      "passed": 1,
+      "run": "restore-fixed-geometry-comparison",
+      "runner_wall_seconds": 72.668,
+      "testcase_seconds": 71.348
+    },
+    {
+      "cases": [
+        "test_compact_binary_geometry_tradeoff_on_normal_diff"
+      ],
+      "passed": 1,
+      "run": "restore-compact-geometry-comparison",
+      "runner_wall_seconds": 151.263,
+      "testcase_seconds": 150.107
+    },
+    {
+      "cases": [
+        "test_existing_index_has_an_exact_fixed_work_counterexample",
+        "test_normal_diff_authenticated_read_set_safety_and_interchange[False]",
+        "test_normal_diff_authenticated_read_set_safety_and_interchange[True]",
+        "test_read_set_accounting_detects_missing_and_repeated_work[none]",
+        "test_read_set_accounting_detects_missing_and_repeated_work[instrumentation]",
+        "test_read_set_accounting_detects_missing_and_repeated_work[missing]",
+        "test_read_set_accounting_detects_missing_and_repeated_work[guard]",
+        "test_read_set_accounting_detects_missing_and_repeated_work[duplicate]",
+        "test_read_set_accounting_detects_missing_and_repeated_work[parse]",
+        "test_read_set_accounting_detects_missing_and_repeated_work[counter]"
+      ],
+      "passed": 10,
+      "run": "restore-geometry-preserved-controls",
+      "runner_wall_seconds": 21.924,
+      "testcase_seconds": 20.61
+    }
+  ],
+  "samples": [
+    {
+      "admission_work": {
+        "exclusive_lock_held_seconds": 0.5266947399941273,
+        "exclusive_lock_wait_seconds": 0.00014725001528859138,
+        "filesystem_directory_syncs": 72,
+        "filesystem_file_syncs": 374,
+        "filesystem_fsync_seconds": 0.3080518768110778,
+        "immutable_object_written_bytes": 170217,
+        "immutable_objects_created": 372,
+        "index_node_lookups": 294,
+        "index_serialized_bytes": 125171
+      },
+      "adoption": "current",
+      "baseline_process_peak_rss_kib": 88180,
+      "clean_source_equal": true,
+      "corrupt_race_stale_refused": true,
+      "diff_seconds": 0.17709881099290214,
+      "expected_diff": {
+        "affected_routines": [
+          6
+        ],
+        "operands": [
+          {
+            "after": "Pair_geometry_field",
+            "before": "Pair_second",
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 6
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_geometry_field"
+            }
+          ],
+          "removed": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_second"
+            }
+          ]
+        }
+      },
+      "fresh_process": true,
+      "geometry": "compressed_runs",
+      "inverse_exact": true,
+      "object_bytes_on_disk": 229717,
+      "objects_on_disk": 466,
+      "process_peak_rss_kib": 154660,
+      "python_query_traced_live_bytes": 15233,
+      "python_query_traced_peak_bytes": 15116931,
+      "read_set": {
+        "duplicate_initial_calls": 0,
+        "duplicate_parse_calls": 0,
+        "guard_bytes": 85851,
+        "initial_bytes": 85851,
+        "objects": 159,
+        "parsed_bytes": 80201
+      },
+      "read_shape_bytes": {
+        "definition": 2037,
+        "index": 14,
+        "leaf": 3207,
+        "owner-metadata": 3613,
+        "page": 72450,
+        "run": 4530
+      },
+      "save_seconds": 0.6776463330024853,
+      "save_work": {
+        "exclusive_lock_held_seconds": 0.08060576199204661,
+        "exclusive_lock_wait_seconds": 4.347000503912568e-05,
+        "filesystem_directory_syncs": 10,
+        "filesystem_file_syncs": 96,
+        "filesystem_fsync_seconds": 0.10646899111452512,
+        "immutable_object_written_bytes": 59500,
+        "immutable_objects_created": 94,
+        "index_node_lookups": 10185,
+        "index_serialized_bytes": 63144
+      },
+      "unrelated_code": 0,
+      "unrelated_types": 0
+    },
+    {
+      "admission_work": {
+        "exclusive_lock_held_seconds": 4.576859382999828,
+        "exclusive_lock_wait_seconds": 0.00015407497994601727,
+        "filesystem_directory_syncs": 584,
+        "filesystem_file_syncs": 3034,
+        "filesystem_fsync_seconds": 2.661296940932516,
+        "immutable_object_written_bytes": 1905856,
+        "immutable_objects_created": 3032,
+        "index_node_lookups": 3366,
+        "index_serialized_bytes": 1372727
+      },
+      "adoption": "current",
+      "baseline_process_peak_rss_kib": 88180,
+      "clean_source_equal": true,
+      "corrupt_race_stale_refused": true,
+      "diff_seconds": 0.17231167401769198,
+      "expected_diff": {
+        "affected_routines": [
+          6
+        ],
+        "operands": [
+          {
+            "after": "Pair_geometry_field",
+            "before": "Pair_second",
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 6
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_geometry_field"
+            }
+          ],
+          "removed": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_second"
+            }
+          ]
+        }
+      },
+      "fresh_process": true,
+      "geometry": "compressed_runs",
+      "inverse_exact": true,
+      "object_bytes_on_disk": 1967427,
+      "objects_on_disk": 3128,
+      "process_peak_rss_kib": 173636,
+      "python_query_traced_live_bytes": 14901,
+      "python_query_traced_peak_bytes": 15150579,
+      "read_set": {
+        "duplicate_initial_calls": 0,
+        "duplicate_parse_calls": 0,
+        "guard_bytes": 98267,
+        "initial_bytes": 98267,
+        "objects": 171,
+        "parsed_bytes": 92609
+      },
+      "read_shape_bytes": {
+        "definition": 2037,
+        "index": 14,
+        "leaf": 3207,
+        "owner-metadata": 3621,
+        "page": 84870,
+        "run": 4518
+      },
+      "save_seconds": 1.2505972840008326,
+      "save_work": {
+        "exclusive_lock_held_seconds": 0.23323260300094262,
+        "exclusive_lock_wait_seconds": 5.0292001105844975e-05,
+        "filesystem_directory_syncs": 10,
+        "filesystem_file_syncs": 98,
+        "filesystem_fsync_seconds": 0.09021604197914712,
+        "immutable_object_written_bytes": 61571,
+        "immutable_objects_created": 96,
+        "index_node_lookups": 39561,
+        "index_serialized_bytes": 167033
+      },
+      "unrelated_code": 64,
+      "unrelated_types": 0
+    },
+    {
+      "admission_work": {
+        "exclusive_lock_held_seconds": 1.0234945839911234,
+        "exclusive_lock_wait_seconds": 0.00017284302157349885,
+        "filesystem_directory_syncs": 136,
+        "filesystem_file_syncs": 611,
+        "filesystem_fsync_seconds": 0.4216434778936673,
+        "immutable_object_written_bytes": 283001,
+        "immutable_objects_created": 609,
+        "index_node_lookups": 377,
+        "index_serialized_bytes": 175823
+      },
+      "adoption": "current",
+      "baseline_process_peak_rss_kib": 88180,
+      "clean_source_equal": true,
+      "corrupt_race_stale_refused": true,
+      "diff_seconds": 0.14208218798739836,
+      "expected_diff": {
+        "affected_routines": [
+          6
+        ],
+        "operands": [
+          {
+            "after": "Pair_geometry_field",
+            "before": "Pair_second",
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 6
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_geometry_field"
+            }
+          ],
+          "removed": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_second"
+            }
+          ]
+        }
+      },
+      "fresh_process": true,
+      "geometry": "compressed_runs",
+      "inverse_exact": true,
+      "object_bytes_on_disk": 344365,
+      "objects_on_disk": 704,
+      "process_peak_rss_kib": 143248,
+      "python_query_traced_live_bytes": 15214,
+      "python_query_traced_peak_bytes": 15121988,
+      "read_set": {
+        "duplicate_initial_calls": 0,
+        "duplicate_parse_calls": 0,
+        "guard_bytes": 87921,
+        "initial_bytes": 87921,
+        "objects": 161,
+        "parsed_bytes": 82269
+      },
+      "read_shape_bytes": {
+        "definition": 2037,
+        "index": 14,
+        "leaf": 3207,
+        "owner-metadata": 3615,
+        "page": 74520,
+        "run": 4528
+      },
+      "save_seconds": 0.7222429120156448,
+      "save_work": {
+        "exclusive_lock_held_seconds": 0.11542204397846945,
+        "exclusive_lock_wait_seconds": 4.070100840181112e-05,
+        "filesystem_directory_syncs": 10,
+        "filesystem_file_syncs": 97,
+        "filesystem_fsync_seconds": 0.0778138893074356,
+        "immutable_object_written_bytes": 61364,
+        "immutable_objects_created": 95,
+        "index_node_lookups": 17107,
+        "index_serialized_bytes": 105272
+      },
+      "unrelated_code": 0,
+      "unrelated_types": 16
+    },
+    {
+      "admission_work": {
+        "exclusive_lock_held_seconds": 3.3732288719911594,
+        "exclusive_lock_wait_seconds": 0.00012083302135579288,
+        "filesystem_directory_syncs": 72,
+        "filesystem_file_syncs": 2056,
+        "filesystem_fsync_seconds": 1.6399694704450667,
+        "immutable_object_written_bytes": 2009135,
+        "immutable_objects_created": 2054,
+        "index_node_lookups": 1544,
+        "index_serialized_bytes": 1964089
+      },
+      "adoption": "requires explicit new format/migration; counterfactual is not enabled",
+      "baseline_process_peak_rss_kib": 88180,
+      "clean_source_equal": true,
+      "corrupt_race_stale_refused": true,
+      "diff_seconds": 0.326293969003018,
+      "expected_diff": {
+        "affected_routines": [
+          6
+        ],
+        "operands": [
+          {
+            "after": "Pair_geometry_field",
+            "before": "Pair_second",
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 6
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_geometry_field"
+            }
+          ],
+          "removed": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_second"
+            }
+          ]
+        }
+      },
+      "fresh_process": true,
+      "geometry": "fixed_nibble",
+      "inverse_exact": true,
+      "object_bytes_on_disk": 2479353,
+      "objects_on_disk": 2525,
+      "process_peak_rss_kib": 168616,
+      "python_query_traced_live_bytes": 66136,
+      "python_query_traced_peak_bytes": 17323779,
+      "read_set": {
+        "duplicate_initial_calls": 0,
+        "duplicate_parse_calls": 0,
+        "guard_bytes": 944511,
+        "initial_bytes": 944511,
+        "objects": 949,
+        "parsed_bytes": 938861
+      },
+      "read_shape_bytes": {
+        "definition": 2037,
+        "index": 14,
+        "leaf": 3207,
+        "owner-metadata": 3613,
+        "page": 935640
+      },
+      "save_seconds": 2.3830852789978962,
+      "save_work": {
+        "exclusive_lock_held_seconds": 0.3997423069959041,
+        "exclusive_lock_wait_seconds": 4.30369982495904e-05,
+        "filesystem_directory_syncs": 10,
+        "filesystem_file_syncs": 473,
+        "filesystem_fsync_seconds": 0.37461210406036116,
+        "immutable_object_written_bytes": 470218,
+        "immutable_objects_created": 471,
+        "index_node_lookups": 58891,
+        "index_serialized_bytes": 564098
+      },
+      "unrelated_code": 0,
+      "unrelated_types": 0
+    },
+    {
+      "admission_work": {
+        "exclusive_lock_held_seconds": 12.369847333990037,
+        "exclusive_lock_wait_seconds": 0.0001751160016283393,
+        "filesystem_directory_syncs": 584,
+        "filesystem_file_syncs": 7226,
+        "filesystem_fsync_seconds": 7.121782521309797,
+        "immutable_object_written_bytes": 6930064,
+        "immutable_objects_created": 7224,
+        "index_node_lookups": 10130,
+        "index_serialized_bytes": 6396935
+      },
+      "adoption": "requires explicit new format/migration; counterfactual is not enabled",
+      "baseline_process_peak_rss_kib": 88180,
+      "clean_source_equal": true,
+      "corrupt_race_stale_refused": true,
+      "diff_seconds": 0.3563813980144914,
+      "expected_diff": {
+        "affected_routines": [
+          6
+        ],
+        "operands": [
+          {
+            "after": "Pair_geometry_field",
+            "before": "Pair_second",
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 6
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_geometry_field"
+            }
+          ],
+          "removed": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_second"
+            }
+          ]
+        }
+      },
+      "fresh_process": true,
+      "geometry": "fixed_nibble",
+      "inverse_exact": true,
+      "object_bytes_on_disk": 7400285,
+      "objects_on_disk": 7695,
+      "process_peak_rss_kib": 194400,
+      "python_query_traced_live_bytes": 66237,
+      "python_query_traced_peak_bytes": 17324155,
+      "read_set": {
+        "duplicate_initial_calls": 0,
+        "duplicate_parse_calls": 0,
+        "guard_bytes": 944519,
+        "initial_bytes": 944519,
+        "objects": 949,
+        "parsed_bytes": 938861
+      },
+      "read_shape_bytes": {
+        "definition": 2037,
+        "index": 14,
+        "leaf": 3207,
+        "owner-metadata": 3621,
+        "page": 935640
+      },
+      "save_seconds": 3.954632987995865,
+      "save_work": {
+        "exclusive_lock_held_seconds": 0.6433480739942752,
+        "exclusive_lock_wait_seconds": 5.7716009905561805e-05,
+        "filesystem_directory_syncs": 10,
+        "filesystem_file_syncs": 473,
+        "filesystem_fsync_seconds": 0.4150409590511117,
+        "immutable_object_written_bytes": 470221,
+        "immutable_objects_created": 471,
+        "index_node_lookups": 179733,
+        "index_serialized_bytes": 682069
+      },
+      "unrelated_code": 64,
+      "unrelated_types": 0
+    },
+    {
+      "admission_work": {
+        "exclusive_lock_held_seconds": 4.332407101988792,
+        "exclusive_lock_wait_seconds": 0.0012418240075930953,
+        "filesystem_directory_syncs": 136,
+        "filesystem_file_syncs": 2824,
+        "filesystem_fsync_seconds": 2.1448848289146554,
+        "immutable_object_written_bytes": 2727023,
+        "immutable_objects_created": 2822,
+        "index_node_lookups": 1578,
+        "index_serialized_bytes": 2619845
+      },
+      "adoption": "requires explicit new format/migration; counterfactual is not enabled",
+      "baseline_process_peak_rss_kib": 88180,
+      "clean_source_equal": true,
+      "corrupt_race_stale_refused": true,
+      "diff_seconds": 0.29619636401184835,
+      "expected_diff": {
+        "affected_routines": [
+          6
+        ],
+        "operands": [
+          {
+            "after": "Pair_geometry_field",
+            "before": "Pair_second",
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 6
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_geometry_field"
+            }
+          ],
+          "removed": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_second"
+            }
+          ]
+        }
+      },
+      "fresh_process": true,
+      "geometry": "fixed_nibble",
+      "inverse_exact": true,
+      "object_bytes_on_disk": 3198071,
+      "objects_on_disk": 3293,
+      "process_peak_rss_kib": 171624,
+      "python_query_traced_live_bytes": 66205,
+      "python_query_traced_peak_bytes": 17323637,
+      "read_set": {
+        "duplicate_initial_calls": 0,
+        "duplicate_parse_calls": 0,
+        "guard_bytes": 944513,
+        "initial_bytes": 944513,
+        "objects": 949,
+        "parsed_bytes": 938861
+      },
+      "read_shape_bytes": {
+        "definition": 2037,
+        "index": 14,
+        "leaf": 3207,
+        "owner-metadata": 3615,
+        "page": 935640
+      },
+      "save_seconds": 2.5752906030102167,
+      "save_work": {
+        "exclusive_lock_held_seconds": 0.5214935200056061,
+        "exclusive_lock_wait_seconds": 4.34389803558588e-05,
+        "filesystem_directory_syncs": 10,
+        "filesystem_file_syncs": 473,
+        "filesystem_fsync_seconds": 0.3488052362226881,
+        "immutable_object_written_bytes": 471048,
+        "immutable_objects_created": 471,
+        "index_node_lookups": 82811,
+        "index_serialized_bytes": 1199090
+      },
+      "unrelated_code": 0,
+      "unrelated_types": 16
+    },
+    {
+      "admission_work": {
+        "exclusive_lock_held_seconds": 9.709727684006793,
+        "exclusive_lock_wait_seconds": 0.00017428098362870514,
+        "filesystem_directory_syncs": 72,
+        "filesystem_file_syncs": 7698,
+        "filesystem_fsync_seconds": 4.119510747026652,
+        "immutable_object_written_bytes": 1155312,
+        "immutable_objects_created": 7696,
+        "index_node_lookups": 6012,
+        "index_serialized_bytes": 1110278
+      },
+      "adoption": "requires explicit new format/migration; counterfactual is not enabled",
+      "baseline_process_peak_rss_kib": 88268,
+      "clean_source_equal": true,
+      "corrupt_race_stale_refused": true,
+      "diff_seconds": 1.0783027849975042,
+      "expected_diff": {
+        "affected_routines": [
+          6
+        ],
+        "operands": [
+          {
+            "after": "Pair_geometry_field",
+            "before": "Pair_second",
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 6
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_geometry_field"
+            }
+          ],
+          "removed": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_second"
+            }
+          ]
+        }
+      },
+      "fresh_process": true,
+      "geometry": "fixed_binary",
+      "inverse_exact": true,
+      "object_bytes_on_disk": 1420093,
+      "objects_on_disk": 9500,
+      "process_peak_rss_kib": 162252,
+      "python_query_traced_live_bytes": 214468,
+      "python_query_traced_peak_bytes": 18665356,
+      "read_set": {
+        "duplicate_initial_calls": 0,
+        "duplicate_parse_calls": 0,
+        "guard_bytes": 533003,
+        "initial_bytes": 533003,
+        "objects": 3635,
+        "parsed_bytes": 527361
+      },
+      "read_shape_bytes": {
+        "binary_branch": 524140,
+        "definition": 2037,
+        "index": 14,
+        "leaf": 3207,
+        "owner-metadata": 3605
+      },
+      "save_seconds": 7.8195792860060465,
+      "save_work": {
+        "exclusive_lock_held_seconds": 1.4722877609892748,
+        "exclusive_lock_wait_seconds": 4.3356005335226655e-05,
+        "filesystem_directory_syncs": 10,
+        "filesystem_file_syncs": 1806,
+        "filesystem_fsync_seconds": 1.6590365598967765,
+        "immutable_object_written_bytes": 264781,
+        "immutable_objects_created": 1804,
+        "index_node_lookups": 229617,
+        "index_serialized_bytes": 316152
+      },
+      "unrelated_code": 0,
+      "unrelated_types": 0
+    },
+    {
+      "admission_work": {
+        "exclusive_lock_held_seconds": 35.96458881901344,
+        "exclusive_lock_wait_seconds": 0.00012621100177057087,
+        "filesystem_directory_syncs": 584,
+        "filesystem_file_syncs": 25447,
+        "filesystem_fsync_seconds": 20.781596896762494,
+        "immutable_object_written_bytes": 4170085,
+        "immutable_objects_created": 25445,
+        "index_node_lookups": 38895,
+        "index_serialized_bytes": 3636968
+      },
+      "adoption": "requires explicit new format/migration; counterfactual is not enabled",
+      "baseline_process_peak_rss_kib": 88268,
+      "clean_source_equal": true,
+      "corrupt_race_stale_refused": true,
+      "diff_seconds": 0.8105832269939128,
+      "expected_diff": {
+        "affected_routines": [
+          6
+        ],
+        "operands": [
+          {
+            "after": "Pair_geometry_field",
+            "before": "Pair_second",
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 6
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_geometry_field"
+            }
+          ],
+          "removed": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_second"
+            }
+          ]
+        }
+      },
+      "fresh_process": true,
+      "geometry": "fixed_binary",
+      "inverse_exact": true,
+      "object_bytes_on_disk": 4434869,
+      "objects_on_disk": 27249,
+      "process_peak_rss_kib": 187196,
+      "python_query_traced_live_bytes": 214192,
+      "python_query_traced_peak_bytes": 18665344,
+      "read_set": {
+        "duplicate_initial_calls": 0,
+        "duplicate_parse_calls": 0,
+        "guard_bytes": 533011,
+        "initial_bytes": 533011,
+        "objects": 3635,
+        "parsed_bytes": 527361
+      },
+      "read_shape_bytes": {
+        "binary_branch": 524140,
+        "definition": 2037,
+        "index": 14,
+        "leaf": 3207,
+        "owner-metadata": 3613
+      },
+      "save_seconds": 12.449041523999767,
+      "save_work": {
+        "exclusive_lock_held_seconds": 2.1412174199940637,
+        "exclusive_lock_wait_seconds": 4.275800893083215e-05,
+        "filesystem_directory_syncs": 10,
+        "filesystem_file_syncs": 1806,
+        "filesystem_fsync_seconds": 1.7209071832476184,
+        "immutable_object_written_bytes": 264784,
+        "immutable_objects_created": 1804,
+        "index_node_lookups": 695282,
+        "index_serialized_bytes": 384841
+      },
+      "unrelated_code": 64,
+      "unrelated_types": 0
+    },
+    {
+      "admission_work": {
+        "exclusive_lock_held_seconds": 15.309392756986199,
+        "exclusive_lock_wait_seconds": 0.00031893502455204725,
+        "filesystem_directory_syncs": 136,
+        "filesystem_file_syncs": 10366,
+        "filesystem_fsync_seconds": 7.4935409118188545,
+        "immutable_object_written_bytes": 1595864,
+        "immutable_objects_created": 10364,
+        "index_node_lookups": 6118,
+        "index_serialized_bytes": 1488698
+      },
+      "adoption": "requires explicit new format/migration; counterfactual is not enabled",
+      "baseline_process_peak_rss_kib": 88268,
+      "clean_source_equal": true,
+      "corrupt_race_stale_refused": true,
+      "diff_seconds": 1.6227480130037293,
+      "expected_diff": {
+        "affected_routines": [
+          6
+        ],
+        "operands": [
+          {
+            "after": "Pair_geometry_field",
+            "before": "Pair_second",
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 6
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_geometry_field"
+            }
+          ],
+          "removed": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_second"
+            }
+          ]
+        }
+      },
+      "fresh_process": true,
+      "geometry": "fixed_binary",
+      "inverse_exact": true,
+      "object_bytes_on_disk": 1861475,
+      "objects_on_disk": 12168,
+      "process_peak_rss_kib": 184112,
+      "python_query_traced_live_bytes": 213973,
+      "python_query_traced_peak_bytes": 18664863,
+      "read_set": {
+        "duplicate_initial_calls": 0,
+        "duplicate_parse_calls": 0,
+        "guard_bytes": 533005,
+        "initial_bytes": 533005,
+        "objects": 3635,
+        "parsed_bytes": 527361
+      },
+      "read_shape_bytes": {
+        "binary_branch": 524140,
+        "definition": 2037,
+        "index": 14,
+        "leaf": 3207,
+        "owner-metadata": 3607
+      },
+      "save_seconds": 10.349803685996449,
+      "save_work": {
+        "exclusive_lock_held_seconds": 2.1712582010077313,
+        "exclusive_lock_wait_seconds": 5.4302014177665114e-05,
+        "filesystem_directory_syncs": 10,
+        "filesystem_file_syncs": 1806,
+        "filesystem_fsync_seconds": 1.5016742031730246,
+        "immutable_object_written_bytes": 265611,
+        "immutable_objects_created": 1804,
+        "index_node_lookups": 322271,
+        "index_serialized_bytes": 679298
+      },
+      "unrelated_code": 0,
+      "unrelated_types": 16
+    }
+  ],
+  "schema": "restore-scoped-diff-geometry-comparison-v1",
+  "separate_gates": [
+    "Mutable under-lock authentication authority",
+    "Rename/local-scope 250-ms misses",
+    "Stale catalog/retained harness bindings",
+    "One-hop whole-owner reconciliation and broader semantic closure"
+  ],
+  "smallest_remaining_boundary": {
+    "acceptance": "Prove the combined encoding, delta/floor/missing lookup and publication behavior on the same existing fixtures before adopting; compare write amplification, lock work, held-reader/corruption, cold restart and explicit migration. A routing-only change cannot pass.",
+    "exact_interfaces": [
+      "definition_group_index.MetadataMap.create currently knows groups vs chunks, not a portable hot-key domain; store_group has the defining group path at the point where chunks are encoded.",
+      "definition_project_index.OwnerIndex descriptors/route validation must bind any new domain/geometry; old roots cannot be reinterpreted through a global constant change.",
+      "definition_components._group_layout and definition_group_index.store_group materialize JSON counts/order/object sizes in consumed group headers; a replacement must keep their complete authenticated meaning."
+    ],
+    "migration": "No migration introduced. Both current writer and old read-only migration readers remain unchanged. A future explicit versioned replacement must validate old roots and atomically publish new ones; counterfactual current-format unary nodes cannot be silently reinterpreted.",
+    "routing": "Define schema-owned hot key domains in the existing index codec, e.g. coordinate fields and source-family identity rather than nine prefix bits per UTF-8 byte of their textual spelling. Preserve exact identity and ordering/absence semantics; arbitrary strings still need a specified escape/domain. Do not truncate hashes or build another lookup index.",
+    "selected_headers": "The consumed owner-metadata bytes alone grow by 8/2 across code/types even after page work is constant. A new hot-record wire format must encode required sizes/counts/bindings with natural fixed-width fields and keep cold ordering/semantic JSON separately authenticated, not pad JSON or omit the header from accounting."
+  },
+  "source_sha256": {
+    "tests/test_restore_source_diff_readset.py": "bd8541d1de36f65fd0f228e903d72282100112dba9af4f9d592030d4ed46d27f"
+  }
+}

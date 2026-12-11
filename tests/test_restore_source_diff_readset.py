@@ -247,3 +247,186 @@ def test_read_set_accounting_detects_missing_and_repeated_work(damage):
     if damage=='parse':r.update(parse_calls=2,parse_bytes=20)
     if damage=='counter':w['query'].pop('object_hash_bytes')
     assert bool(authenticated_read_set_failures(w)) is (damage!='none')
+
+
+def _geometry_comparison_worker(connection, folder, fixed, code, types):
+    """Counterfactual geometry, not a second writer or a supported format.
+
+    Exercise the *existing* codec with its compression boundary moved past all
+    keys. All stored pages route real key bits; none are padding/dummy reads.
+    Spawn gives every comparison independent resources and native ownership.
+    """
+    import resource
+    import time
+    import traceback
+    import tracemalloc
+    from amiga_reversing.tools import definition_project_index as index
+    try:
+        folder=Path(folder);folder.mkdir()
+        baseline_rss=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        with contextlib.ExitStack() as geometry:
+            geometry.enter_context(patch.object(index,'DIRECTORY_DEPTH',index.MAX_DEPTH if fixed else 3))
+            if fixed=='binary':
+                # Compare the existing compact two-child migration wire
+                # records too, through the same current traversal/writer.
+                # The test adapter expands only in memory to that traversal's
+                # existing 16-slot interface; no empty slots are persisted.
+                from amiga_reversing.tools import definition_binary_index as binary
+                geometry.enter_context(patch.object(index,'_route',lambda key:bytes(binary._bits(key))))
+                def put_binary(root,value):
+                    if set(value)=={'page'}:
+                        assert value['page'][128:]==index.EMPTY*14
+                        value={'branch':[value['page'][:64],value['page'][64:128]]}
+                    return cc._put(root,value,category='index')
+                def node_binary(root,identity,**kwargs):
+                    row=binary._node(root,identity,**kwargs)
+                    return ('page',row[1]+row[2]+index.EMPTY*14) if row[0]=='branch' else row
+                geometry.enter_context(patch.object(index,'_put',put_binary))
+                geometry.enter_context(patch.object(index,'_node',node_binary))
+            with fixture_case(folder,False,extra_code=code,extra_types=types) as (fixture,route),real_server() as origin:
+                c=Session(origin,fixture)
+                with measured() as admission:
+                    set_phase('geometry_admission')
+                    base=c.call('state',migrate_current_definitions=True)['revision']
+                before=_document(fixture,False)
+                row=c.call('inspect',source_offset=6)
+                began=time.perf_counter()
+                with measured() as save_work:
+                    set_phase('geometry_save')
+                    changed=c.complete(c.call('interpret_batch',expected_revision=base,
+                        entries=field_batch(row,'geometry_field',comment='Geometry comparison.')))
+                save_seconds=time.perf_counter()-began
+                query={'kind':'source_diff','base_revision':base,'revision':changed['revision']}
+                began=time.perf_counter()
+                with measured(read_sets=True) as reads:
+                    set_phase('geometry_diff')
+                    actual=c.call('query',**query)
+                diff_seconds=time.perf_counter()-began
+                current,_=owner(fixture,False,{})
+                document=current.document()
+                from amiga_reversing.tools import definition_checkpoint as dc
+                clean,artifact,_=dc.migrate(current.original,document['policy'],member=document['member'],
+                    source_revision='geometry-clean',load_address=0x1000,entry_address=0x1000,
+                    capture_source_definitions=True)
+                with contextlib.closing(artifact):
+                    assert all(clean[k]==document[k] for k in ('source_globals','source_selections','source_presentation'))
+                expected=oracle(before,clean);assert_diff(actual,expected,base,changed['revision'])
+                rs=records(reads)
+                assert rs and all(r['initial_calls']==r['recheck_calls']==1 for r in rs)
+                assert all(r['parse_calls']<=1 for r in rs)
+                assert sum(r.get('object_hash_bytes',0) for r in reads.values())==2*totals(reads)['initial_bytes']
+                # Negative controls consume exactly the same current paths.
+                with pytest.raises(OperationRefusal,match='stale'):
+                    c.call('query',**query,expected_revision=base)
+                selected=next(Path(p) for phase in reads.values() for p,r in phase.get('object_read_set',{}).items()
+                    if r['category']=='index' and Path(p).is_relative_to(current.store.root))
+                content=selected.read_bytes();mode=selected.stat().st_mode & 0o777
+                def corrupt():selected.chmod(0o600);selected.write_bytes(b'X'+content[1:])
+                try:
+                    corrupt()
+                    with pytest.raises(OperationRefusal,match='identity|component'):c.call('query',**query)
+                finally:selected.write_bytes(content);selected.chmod(mode)
+                real_hash=resources.content_hash;mutated=[];guard=[]
+                def mutation(raw,path=None,*,category='definition'):
+                    result=real_hash(raw,path,category=category)
+                    if path is not None and Path(path)==selected:
+                        if resources.current().checking:guard.append(True)
+                        elif not mutated:corrupt();mutated.append(True)
+                    return result
+                try:
+                    with patch.object(resources,'content_hash',mutation),pytest.raises(OperationRefusal,match='consumed input changed'):
+                        c.call('query',**query)
+                    assert mutated and guard
+                finally:selected.write_bytes(content);selected.chmod(mode)
+                tracemalloc.start()
+                assert c.call('query',**query)==actual
+                python_live,python_peak=tracemalloc.get_traced_memory();tracemalloc.stop()
+                shape_bytes=collections.Counter()
+                for phase in reads.values():
+                    for path,record in phase.get('object_read_set',{}).items():
+                        value=json.loads(Path(path).read_bytes())
+                        shape=('page' if isinstance(value,dict) and set(value)=={'page'} else
+                            'run' if isinstance(value,dict) and set(value)=={'run','next'} else
+                            'binary_branch' if isinstance(value,dict) and set(value)=={'branch'} else
+                            'leaf' if isinstance(value,dict) and set(value)=={'key','value'} else record['category'])
+                        shape_bytes[shape]+=record['size']
+                store_files=list((current.store.root/'objects').glob('*.json'))
+                # A format change cannot silently reinterpret the old format's
+                # canonical depth rules. This is a deliberate adoption blocker.
+                if fixed:
+                    with patch.object(index,'DIRECTORY_DEPTH',3),resources.operation(),pytest.raises(ValueError,match='unary|wrong ownership'):
+                        current.manifest['groups'].get('source_globals/expressions')
+                inverse=c.call('rollback',expected_revision=changed['revision'],action_id=changed['actions'][0]['action_id'])
+                assert inverse['revision']==base
+                assert c.call('query',**query)==actual
+                def summed(work):
+                    keys=('immutable_objects_created','immutable_object_written_bytes','filesystem_file_syncs',
+                        'filesystem_directory_syncs','filesystem_fsync_seconds','exclusive_lock_held_seconds',
+                        'exclusive_lock_wait_seconds','index_serialized_bytes','index_node_lookups')
+                    return {key:sum(v.get(key,0) for k,v in work.items() if k!='__coverage__') for key in keys}
+                connection.send({'geometry':'fixed_binary' if fixed=='binary' else 'fixed_nibble' if fixed else 'compressed_runs','unrelated_code':code,
+                    'unrelated_types':types,'read_set':totals(reads),'read_shape_bytes':dict(shape_bytes),
+                    'save_work':summed(save_work),'admission_work':summed(admission),'save_seconds':save_seconds,
+                    'diff_seconds':diff_seconds,'python_query_traced_live_bytes':python_live,
+                    'python_query_traced_peak_bytes':python_peak,'process_peak_rss_kib':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                    'baseline_process_peak_rss_kib':baseline_rss,'objects_on_disk':len(store_files),
+                    'object_bytes_on_disk':sum(p.stat().st_size for p in store_files),
+                    'fresh_process':True,'clean_source_equal':True,'inverse_exact':True,'corrupt_race_stale_refused':True,
+                    'adoption':'requires explicit new format/migration; counterfactual is not enabled' if fixed else 'current',
+                    'expected_diff':expected})
+    except BaseException:
+        connection.send({'error':traceback.format_exc()})
+    finally:connection.close()
+
+
+def test_existing_codec_fixed_geometry_tradeoff_on_normal_diff(tmp_path,record_property):
+    """Do not adopt stable routing merely because it removes branch growth."""
+    import multiprocessing
+    samples=[]
+    for fixed in (False,True):
+        for code,types in ((0,0),(64,0),(0,16)):
+            context=multiprocessing.get_context('spawn');parent,child=context.Pipe()
+            process=context.Process(target=_geometry_comparison_worker,args=(child,tmp_path/f'{fixed}-{code}-{types}',fixed,code,types))
+            process.start();child.close()
+            try:
+                assert parent.poll(180),'normal geometry comparison watchdog'
+                result=parent.recv()
+                assert 'error' not in result,result.get('error')
+                samples.append(result)
+            finally:
+                process.join(30)
+                if process.is_alive():process.terminate();process.join()
+                parent.close()
+            assert process.exitcode==0
+    record_property('normal_geometry_comparison',samples)
+    # This comparison must retain the existing red until *all* consumed bytes,
+    # not just branch count, satisfy the unchanged live-session requirement.
+    runs=[s for s in samples if s['geometry']=='compressed_runs']
+    fixed=[s for s in samples if s['geometry']=='fixed_nibble']
+    assert runs[1]['read_set']['initial_bytes']>runs[0]['read_set']['initial_bytes']
+    assert fixed[0]['read_set']['initial_bytes']>runs[0]['read_set']['initial_bytes']
+    assert fixed[0]['save_work']['immutable_objects_created']>runs[0]['save_work']['immutable_objects_created']
+    assert all(s['expected_diff']==samples[0]['expected_diff'] for s in samples)
+
+
+def test_compact_binary_geometry_tradeoff_on_normal_diff(tmp_path,record_property):
+    import multiprocessing
+    samples=[]
+    for code,types in ((0,0),(64,0),(0,16)):
+        context=multiprocessing.get_context('spawn');parent,child=context.Pipe()
+        process=context.Process(target=_geometry_comparison_worker,args=(child,tmp_path/f'binary-{code}-{types}','binary',code,types))
+        process.start();child.close()
+        try:
+            assert parent.poll(180),'compact geometry comparison watchdog'
+            result=parent.recv()
+            assert 'error' not in result,result.get('error')
+            samples.append(result)
+        finally:
+            process.join(30)
+            if process.is_alive():process.terminate();process.join()
+            parent.close()
+        assert process.exitcode==0
+    record_property('compact_binary_geometry_comparison',samples)
+    assert all(s['read_set']['duplicate_initial_calls']==s['read_set']['duplicate_parse_calls']==0 for s in samples)
+    assert all(s['read_shape_bytes']['binary_branch']==samples[0]['read_shape_bytes']['binary_branch'] for s in samples)
+    assert all(s['expected_diff']==samples[0]['expected_diff'] for s in samples)

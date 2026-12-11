@@ -3927,3 +3927,49 @@ The next structural work is the existing scoped-diff representation boundary;
 there is no newly exposed local bug justifying another tactical patch in this
 qualification checkpoint. Authority/defaults, main, targets and Pandora remain
 unchanged.
+
+### Scoped-diff encoding comparison after `8580fb1c`
+
+[Normal-route comparison and controls](validation/restore-scoped-diff-geometry-comparison.json).
+**The active fixed-total-work gate stays RED. No production format was changed.**
+Two concrete fixed-geometry alternatives were exercised through the existing
+`OwnerIndex` writer/traversal, normal atomic field-plus-note save, scoped diff and
+inverse in nine isolated spawned server/native processes. This is a test-only
+comparison, not another index, writer or supported authoring format. Both use
+real key routes and authenticating reads, without padded work or omitted checks.
+
+| Existing-code alternative / disposition | Measured shared-path cost (base fixture) |
+|---|---|
+| `definition_project_index`: current compressed UTF-8 runs — **keep** pending a better coherent replacement. | 85,851 initial object bytes; 94 new save objects / 59,500 bytes; 96 file syncs; 0.68 s durable save; 81 ms exclusive lock. Unrelated code raises initial bytes to 98,267; unrelated types to 87,921. Each captured object has exactly one initial and one final read, so duplicate removal cannot close this gate. |
+| Existing traversal with fixed nibble depth — **reject**, do not restore the old uncompressed writer. | 944,511 initial bytes; 471 new objects / 470,218 bytes; 473 file syncs; 2.38 s durable save; 400 ms lock. Routing bytes become constant but selected owner metadata still grows by 8/2 bytes. |
+| Existing compact binary migration wire records, using the same current traversal/writer in a test adapter — **reject**, migration reader remains read-only. | 533,003 initial bytes; 1,804 new objects / 264,781 bytes; 1,806 file syncs; 7.82 s durable save; 1.47 s lock. Saves with unrelated code/types take 12.45/10.35 s. Even two bare 32-byte child identities for the 3,590 actually read branch nodes require 229,760 bytes, before any key/header/payload. Smaller JSON alone cannot fix that fanout/depth choice. |
+
+All nine rows match clean full native source globals/selections/presentation and
+the exact scoped operand/reference oracle; save/inverse restores the exact root.
+Each tests stale revision, selected-node corruption and deterministic mutation
+between capture and guard. Query Python traced peaks are about 15.1 MB current,
+17.3 MB fixed nibble and 18.7 MB fixed binary; these include existing tool buffers,
+are **not allocator counts**, and the binary traversal adapter expands slots in
+memory. The receipt also retains isolated server/native process RSS high-water,
+actual new disk bytes, syncs, lock work and all scale rows. Timing observers are
+shared; these are comparison results, not a new latency qualification.
+
+**Smallest remaining structural cut:** combine schema-owned hot key domains
+(coordinates/families rather than the UTF-8 spelling of those fields) with
+natural fixed-width operational headers for required sizes/counts/bindings.
+Current fixed geometry still authenticates 3,613 → 3,621/3,615 bytes of selected
+owner metadata. Changing routing alone cannot meet the frozen gate. The new
+encoding must live in the existing index/group representation, retain exact
+ordered/absent lookups, and prove read *and write* benefit before adoption; no
+truncated digest, duplicate index, padding, warmer-cache argument or hidden scan.
+This is a measured boundary, not a claim that the proposed encoding is proved.
+
+The ten existing read-set controls pass separately (21.92 s), including normal
+raw/disk corruption/race/omission guards, stale backend/input/owner and copied-store
+fresh reopen with exact inverse. The comparisons start fresh before admission;
+they do **not** qualify a new saved-format reopen/migration. Default canonical
+rules deliberately reject the counterfactual unary geometry. A future format
+needs explicit versioned migration, not a constant flip. No new concurrency
+claim, native rebuild, integrated run, full-media gate, authority/default/main,
+private-media, target or Pandora change. Mutable authentication, foreground
+latency and stale retained bindings remain separate open gates.
