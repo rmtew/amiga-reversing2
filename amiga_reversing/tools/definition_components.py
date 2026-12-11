@@ -210,6 +210,12 @@ def _read(root, descriptor, *, parse=True, category="definition"):
     digest = descriptor["sha256"]
     if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
         raise ValueError("invalid component identity")
+    access = _OBJECT_SCOPE.get()
+    # Index/group headers already belong to the operation's authenticated
+    # metadata set (and staged metadata has its own publisher guard). Carry
+    # actual definition payloads, not a duplicate metadata authentication set.
+    if access is not None and category=='definition' and digest not in access.written:
+        access.add(root, descriptor)
     from amiga_reversing.tools import definition_resources as resources
     try:
         raw = resources.read(root / "objects" / (digest + ".json"),sha256=digest,size=descriptor['size'],force=not parse,category=category)
@@ -1102,7 +1108,7 @@ class CurrentDefinitions:
     def view(self):
         return ComponentView(self)
 
-    def prepare_update(self, document, *, ignore_groups=(), remove_groups=(), compose_groups=()):
+    def prepare_update(self, document, *, ignore_groups=(), remove_groups=(), compose_groups=(), objects=None):
         """Prepare changed immutable objects off the writer lock.
 
         The full read set is conservative. Only explicitly lexical/disposable
@@ -1118,6 +1124,11 @@ class CurrentDefinitions:
         compose_groups=frozenset(compose_groups)
         if compose_groups-{'policy/entry_comments'} or compose_groups & (set(ignore_groups)|set(remove_groups)):
             raise ValueError('only authored comment cells may compose during wider preparation')
+        if objects is not None:
+            from .definition_resources import current as resource_frame
+            if objects is not _OBJECT_SCOPE.get() or objects.root!=self.store.root or resource_frame() is None:
+                raise ValueError('prepared publication needs its active object and resource scope')
+            objects.publication_frame=resource_frame()
         dc.validate(document, self.original)
         from amiga_reversing.disasm import restoration_owner_definitions as owners
         owners.validate(document)
@@ -1162,7 +1173,7 @@ class CurrentDefinitions:
         return ScopedComponentUpdate(self, changes,
             {name:group for name,group in self.manifest['groups'].items() if name not in set(ignore_groups)|compose_groups},
             inventory_ignored=frozenset(ignore_groups)|compose_groups,removed=frozenset(remove_groups),
-            compose=bool(compose_groups))
+            compose=bool(compose_groups),objects=objects)
 
 
 def root_metadata(manifest):
@@ -1218,6 +1229,10 @@ class ScopedComponentUpdate:
         return cls(current,changes,expected,objects=access,inventory_ignored=ignored,removed=removed)
 
     def _checked_changes(self, live, *, merge):
+        if self.objects is not None and getattr(self.objects,'publication_frame',None) is not None:
+            from .definition_resources import current as resource_frame
+            if self.objects.publication_frame is not resource_frame():
+                raise ValueError('prepared publication resource scope ended; refresh and retry')
         base = self.base
         if live.manifest["header"] != base.manifest["header"]:
             raise ValueError("dependency_conflict: scoped input binding changed")

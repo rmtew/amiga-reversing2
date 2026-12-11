@@ -1,0 +1,474 @@
+{
+  "base_commit": "9c60784f60aaeb5f3f6503c2017ac01b19f2a771",
+  "budgets": {
+    "latest_final_guard_durable_seconds": 0.5957687759946566,
+    "ordinary_durable_seconds": 0.25,
+    "qualification": "Actual unprofiled normal Session CLI dispatch through durable result, including startup/poll/durability. Fixed-touch rows expose growth; this is not a bounded work or statistical speedup claim.",
+    "within_budget": false
+  },
+  "change": {
+    "after": "Retain actual consumed/written definition objects through existing ObjectAccess, authenticate those exact payloads at publication, and keep metadata/staged-object/source/tool guards in the same OperationFrame and atomic publisher.",
+    "authority": "Mutable source/tool authentication, stale dependency inventory and namespace semantics unchanged. No cache, source text rewrite, new command or second writer.",
+    "before": "Initial full owner authentication/materialization, then another full owner inventory traversal under the publication lock.",
+    "guards": "prepare_update requires the active object/root/resource frame; preparation cannot escape or be committed in a different/expired resource frame. New references require registered writes. Metadata is authenticated by its existing read/staged/final guards, not duplicated into the payload set."
+  },
+  "controls": {
+    "archive": "Archive-specific route not separately exercised in this slice; no new archive or local-label fast-path claim.",
+    "clean_reference": "Each fixed-touch sample compares dependent source against fresh same-engine clean analysis, browses/exports/reopens, and exact inverse restores original root/source.",
+    "current_compatibility": "Focused prior object authentication, owner composition and current-intent tests retained; no integrated compatibility sweep.",
+    "linked": "Real linked return-view rename persists in canonical Main only; overlay revision and all unrelated export files unchanged, clean native result and fresh-process full source tree equality; exact linked inverse.",
+    "negative_and_concurrent": [
+      "Consumed payload corruption",
+      "Written payload corruption",
+      "Referenced metadata corruption despite metadata not duplicated in payload set",
+      "Unregistered new reference",
+      "Wrong canonical-owner inverse / same-address overlay isolation",
+      "Stale context/revision and existing global-name collision",
+      "Gated analysis plus independent foreground comment and exact selective inverse",
+      "Genuine conflicting accepted foreground semantic inverse, explicit background refusal",
+      "Active object/resource frame required; expired preparation refused"
+    ]
+  },
+  "independent_raw_byte_gate": {
+    "definition_binding": {
+      "backend_sha256": "11e59b3f1ea3d51ccf1f2b978876dc625fe25f51426e544fd96bd025e76cc7b1",
+      "context": {
+        "entry_address": 4096,
+        "load_address": 4096,
+        "platform": "amiga-raw"
+      },
+      "input": {
+        "sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+        "size": 44
+      },
+      "schema": "restore-current-definitions-review-v1"
+    },
+    "exact": true,
+    "framework_exact": true,
+    "receipt_id": "da1c1dc718c5bd576fbe62afddacb5acc007ae9012a572c1b45379d845ebbc8e",
+    "receipt_pin": {
+      "exact": true,
+      "framework_exact": true,
+      "kind": "verification",
+      "oracle": {
+        "assembler_status": "accepted",
+        "comparison_level": "oracle.full_file_match",
+        "message": "oracle output matched original bytes",
+        "oracle_id": "vasm",
+        "output_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9"
+      },
+      "original_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "original_size": 44,
+      "output_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "source_package_sha256": null,
+      "source_sha256": "8bcaa15fe626de208e47bfb07281c45db07a15068603167ca0c7ddf4de8374cf",
+      "subject_revision": "7360012989652df124615ec2ee28bfbea70e5a865e8355d35392d4aa7cc58887"
+    },
+    "scope": "One changed frozen public raw component, not full media or global semantic coverage.",
+    "tool_identity_limit": "Existing raw verification receipt names vasm but does not carry its executed-image digest. No stronger release/tool-identity qualification is claimed."
+  },
+  "iteration_accounting": {
+    "fixture_and_observer_repairs": [
+      "Use canonical serialized custom-struct fields for unrelated-type fixture before intended assertion",
+      "Read actual rendered comment instead of absent top-level inspect.comment",
+      "Use normal source export transport without unsupported media_paths",
+      "Supply complete canonical raw policy to synthetic disk fixture before qualifying its rename"
+    ],
+    "full_media_runs": 0,
+    "implementation_iteration": "The first all-object capture duplicated metadata validation and was slower; final capture keeps actual definition payloads while metadata retains its existing mandatory OperationFrame/staging guard. Counters are not excluded from observers.",
+    "independent_raw_component_runs": 1,
+    "integrated_runs": 0,
+    "native_builds": 0,
+    "observed_focused_runner_seconds": 157.794,
+    "runs": [
+      {
+        "failed": 1,
+        "passed": 0,
+        "run": "restore-rename-publication-red",
+        "runner_seconds": 4.543
+      },
+      {
+        "failed": 1,
+        "passed": 2,
+        "run": "restore-rename-publication-green",
+        "runner_seconds": 16.138
+      },
+      {
+        "failed": 0,
+        "passed": 1,
+        "run": "restore-rename-publication-types-fixed",
+        "runner_seconds": 5.792
+      },
+      {
+        "failed": 1,
+        "passed": 4,
+        "run": "restore-rename-publication-safety",
+        "runner_seconds": 11.411
+      },
+      {
+        "failed": 0,
+        "passed": 27,
+        "run": "restore-rename-publication-controls",
+        "runner_seconds": 18.1
+      },
+      {
+        "failed": 0,
+        "passed": 11,
+        "run": "restore-rename-final-focused",
+        "runner_seconds": 54.297
+      },
+      {
+        "failed": 1,
+        "passed": 14,
+        "run": "restore-rename-guard-linked",
+        "runner_seconds": 13.4
+      },
+      {
+        "failed": 1,
+        "passed": 8,
+        "run": "restore-rename-linked-fixed",
+        "runner_seconds": 12.583
+      },
+      {
+        "failed": 0,
+        "passed": 6,
+        "run": "restore-rename-final-safety",
+        "runner_seconds": 15.789
+      },
+      {
+        "failed": 0,
+        "passed": 1,
+        "run": "restore-rename-frozen-byte-control",
+        "runner_seconds": 5.741
+      }
+    ]
+  },
+  "latest_final_guard_sample": [
+    {
+      "carried": true,
+      "commit": {
+        "authenticated_component_bytes": 45015,
+        "authenticated_consumed_objects": 178,
+        "authenticated_staged_metadata_bytes": 73079,
+        "authenticated_written_objects": 23,
+        "base_revision": "16f5e81bb4e3ab7ebd0aaff1a61ee12f4f2338ddd3102d114248acbd14431aba",
+        "changed_components": 6,
+        "effective_parent_revision": "16f5e81bb4e3ab7ebd0aaff1a61ee12f4f2338ddd3102d114248acbd14431aba",
+        "immutable_staging_attempts": 1,
+        "immutable_staging_seconds": 0.2041119119967334,
+        "publication_written_objects": 0,
+        "reconciled_components": 0,
+        "result_revision": "7360012989652df124615ec2ee28bfbea70e5a865e8355d35392d4aa7cc58887",
+        "staged_metadata_objects": 132,
+        "superseded_immutable_stages": 0,
+        "whole_document_written_under_lock": false
+      },
+      "durable_seconds": 0.5957687759946566,
+      "full_inventory_authentications": 1,
+      "ordinary_work": {
+        "accepted_cfg_input_bytes": 28,
+        "accepted_cfg_input_instructions": 9,
+        "baseline_materialization_seconds": 0.06046888101263903,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 55,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.000879,
+          "platform_analysis_typed_graph_seconds": 0.000382,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 44,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 12,
+        "whole_owner_document_materialized": true
+      },
+      "unrelated_code": 0,
+      "unrelated_types": 0
+    }
+  ],
+  "matched_samples": [
+    {
+      "carried": false,
+      "commit": {
+        "authenticated_component_bytes": 42551,
+        "authenticated_consumed_objects": null,
+        "authenticated_staged_metadata_bytes": 73079,
+        "authenticated_written_objects": null,
+        "base_revision": "093bf96dbe3d3ef33af15a9df0249e4442064b6a209ce43427948979871549c6",
+        "changed_components": 6,
+        "effective_parent_revision": "093bf96dbe3d3ef33af15a9df0249e4442064b6a209ce43427948979871549c6",
+        "immutable_staging_attempts": 1,
+        "immutable_staging_seconds": 0.1638780829962343,
+        "publication_written_objects": null,
+        "reconciled_components": 0,
+        "result_revision": "720a515c2ba67470b7e92ea296d4ee3aaf217bb0f432fa8a246d778090dd068b",
+        "staged_metadata_objects": 132,
+        "superseded_immutable_stages": 0,
+        "whole_document_written_under_lock": false
+      },
+      "durable_seconds": 0.5977772909973282,
+      "full_inventory_authentications": 2,
+      "ordinary_work": {
+        "accepted_cfg_input_bytes": 28,
+        "accepted_cfg_input_instructions": 9,
+        "baseline_materialization_seconds": 0.06529149002744816,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 55,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.000538,
+          "platform_analysis_typed_graph_seconds": 7.3e-05,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 44,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 12,
+        "whole_owner_document_materialized": true
+      },
+      "unrelated_code": 0,
+      "unrelated_types": 0
+    },
+    {
+      "carried": true,
+      "commit": {
+        "authenticated_component_bytes": 45015,
+        "authenticated_consumed_objects": 178,
+        "authenticated_staged_metadata_bytes": 73079,
+        "authenticated_written_objects": 23,
+        "base_revision": "3b86e49f1d79091da787698c5f5e2b392fc597f0929707e6d4bb118664fbeeaf",
+        "changed_components": 6,
+        "effective_parent_revision": "3b86e49f1d79091da787698c5f5e2b392fc597f0929707e6d4bb118664fbeeaf",
+        "immutable_staging_attempts": 1,
+        "immutable_staging_seconds": 0.133278474007966,
+        "publication_written_objects": 0,
+        "reconciled_components": 0,
+        "result_revision": "81d4a06d95b3061b6e33ac76360febf28bad1e4b3a09381ceda1f9b11d077d64",
+        "staged_metadata_objects": 132,
+        "superseded_immutable_stages": 0,
+        "whole_document_written_under_lock": false
+      },
+      "durable_seconds": 0.4707840470073279,
+      "full_inventory_authentications": 1,
+      "ordinary_work": {
+        "accepted_cfg_input_bytes": 28,
+        "accepted_cfg_input_instructions": 9,
+        "baseline_materialization_seconds": 0.08617573100491427,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 55,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.000426,
+          "platform_analysis_typed_graph_seconds": 9e-05,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 44,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 12,
+        "whole_owner_document_materialized": true
+      },
+      "unrelated_code": 0,
+      "unrelated_types": 0
+    },
+    {
+      "carried": false,
+      "commit": {
+        "authenticated_component_bytes": 495063,
+        "authenticated_consumed_objects": null,
+        "authenticated_staged_metadata_bytes": 230099,
+        "authenticated_written_objects": null,
+        "base_revision": "2787b9c16e2f995dabb2970c228c840ab3a213940584536b10eeef16b60abd5a",
+        "changed_components": 6,
+        "effective_parent_revision": "2787b9c16e2f995dabb2970c228c840ab3a213940584536b10eeef16b60abd5a",
+        "immutable_staging_attempts": 1,
+        "immutable_staging_seconds": 0.3110332309734076,
+        "publication_written_objects": null,
+        "reconciled_components": 0,
+        "result_revision": "ab54bfdee5fd3118bed1778ab2906675384dccb368d7304384dcd8436d5346ef",
+        "staged_metadata_objects": 521,
+        "superseded_immutable_stages": 0,
+        "whole_document_written_under_lock": false
+      },
+      "durable_seconds": 1.5211528159852605,
+      "full_inventory_authentications": 2,
+      "ordinary_work": {
+        "accepted_cfg_input_bytes": 284,
+        "accepted_cfg_input_instructions": 137,
+        "baseline_materialization_seconds": 0.36885191602050327,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 631,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.002347,
+          "platform_analysis_typed_graph_seconds": 0.001643,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 300,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 140,
+        "whole_owner_document_materialized": true
+      },
+      "unrelated_code": 64,
+      "unrelated_types": 0
+    },
+    {
+      "carried": true,
+      "commit": {
+        "authenticated_component_bytes": 503266,
+        "authenticated_consumed_objects": 952,
+        "authenticated_staged_metadata_bytes": 230099,
+        "authenticated_written_objects": 215,
+        "base_revision": "2a4b8f898a1cdc89d70e2024fa37c999e280b1ecd882c6a1489fe20004d15ea6",
+        "changed_components": 6,
+        "effective_parent_revision": "2a4b8f898a1cdc89d70e2024fa37c999e280b1ecd882c6a1489fe20004d15ea6",
+        "immutable_staging_attempts": 1,
+        "immutable_staging_seconds": 0.26724554400425404,
+        "publication_written_objects": 0,
+        "reconciled_components": 0,
+        "result_revision": "bfdd20a70e8f985ee2b3ffc671dd14a349de9aecfdf6df877ba15bb397cc7846",
+        "staged_metadata_objects": 521,
+        "superseded_immutable_stages": 0,
+        "whole_document_written_under_lock": false
+      },
+      "durable_seconds": 1.3516883550037164,
+      "full_inventory_authentications": 1,
+      "ordinary_work": {
+        "accepted_cfg_input_bytes": 284,
+        "accepted_cfg_input_instructions": 137,
+        "baseline_materialization_seconds": 0.4468583010020666,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 631,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.002433,
+          "platform_analysis_typed_graph_seconds": 0.001909,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 300,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 140,
+        "whole_owner_document_materialized": true
+      },
+      "unrelated_code": 64,
+      "unrelated_types": 0
+    },
+    {
+      "carried": false,
+      "commit": {
+        "authenticated_component_bytes": 102241,
+        "authenticated_consumed_objects": null,
+        "authenticated_staged_metadata_bytes": 107144,
+        "authenticated_written_objects": null,
+        "base_revision": "00d20af938667138534e32cc805bbd30a8b68589ad8795e8ccf489348c131f59",
+        "changed_components": 6,
+        "effective_parent_revision": "00d20af938667138534e32cc805bbd30a8b68589ad8795e8ccf489348c131f59",
+        "immutable_staging_attempts": 1,
+        "immutable_staging_seconds": 0.20565839900518768,
+        "publication_written_objects": null,
+        "reconciled_components": 0,
+        "result_revision": "15dc2d226967f0946421ae0d925c3eeb2535de3bd884e69b8397fbd3c160dc96",
+        "staged_metadata_objects": 236,
+        "superseded_immutable_stages": 0,
+        "whole_document_written_under_lock": false
+      },
+      "durable_seconds": 0.7212639990029857,
+      "full_inventory_authentications": 2,
+      "ordinary_work": {
+        "accepted_cfg_input_bytes": 28,
+        "accepted_cfg_input_instructions": 9,
+        "baseline_materialization_seconds": 0.10145708001800813,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 55,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.000135,
+          "platform_analysis_typed_graph_seconds": 0.000257,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 44,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 12,
+        "whole_owner_document_materialized": true
+      },
+      "unrelated_code": 0,
+      "unrelated_types": 16
+    },
+    {
+      "carried": true,
+      "commit": {
+        "authenticated_component_bytes": 104705,
+        "authenticated_consumed_objects": 346,
+        "authenticated_staged_metadata_bytes": 107144,
+        "authenticated_written_objects": 55,
+        "base_revision": "4dcbabe3dc780b96d0855403504f64b7ebee018392fbf29ffd936ea3703d12eb",
+        "changed_components": 6,
+        "effective_parent_revision": "4dcbabe3dc780b96d0855403504f64b7ebee018392fbf29ffd936ea3703d12eb",
+        "immutable_staging_attempts": 1,
+        "immutable_staging_seconds": 0.22590205000597052,
+        "publication_written_objects": 0,
+        "reconciled_components": 0,
+        "result_revision": "df868c5cf30972e2503a5748ae702120b8c799248145b9df2882d88df65f67d8",
+        "staged_metadata_objects": 236,
+        "superseded_immutable_stages": 0,
+        "whole_document_written_under_lock": false
+      },
+      "durable_seconds": 0.664028747996781,
+      "full_inventory_authentications": 1,
+      "ordinary_work": {
+        "accepted_cfg_input_bytes": 28,
+        "accepted_cfg_input_instructions": 9,
+        "baseline_materialization_seconds": 0.08873678700183518,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 55,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.000127,
+          "platform_analysis_typed_graph_seconds": 0.000103,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 44,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 12,
+        "whole_owner_document_materialized": true
+      },
+      "unrelated_code": 0,
+      "unrelated_types": 16
+    }
+  ],
+  "native_backend_sha256": "11e59b3f1ea3d51ccf1f2b978876dc625fe25f51426e544fd96bd025e76cc7b1",
+  "red_before": "Two full-inventory authenticate_objects calls for one normal rename; test expected one and failed. No new fast-path success claimed.",
+  "remaining_blocker": {
+    "consequence": "Presentation-only intent cannot safely justify generic string substitution or skipping the existing source planner. Whole-owner materialization remains: 55\u2192631 rows with unrelated code.",
+    "dependency": "Exported expressions have positive target/target_symbol fields, but there is no complete bounded symbol-to-all-consumers plus global-name-absence proof in this saved layout. Some declarations share an ordered other chunk.",
+    "next": "Certify the actual source-name/reference and namespace dependency cone in existing accepted records before enabling an analysis-free rename. Keep whole-owner/native fallback and global collision guards otherwise."
+  },
+  "reproduce": "PYTHONPATH=. python -m pytest -q tests/test_current_rename_publication.py tests/test_scoped_object_authentication.py tests/test_restoration_owner_composition.py",
+  "schema": "restore-rename-publication-readset-v1",
+  "scope": "Normal global label.rename uses unchanged broad native source reconciliation and one atomic component publisher. No presentation-only/bounded semantic lane was enabled.",
+  "separate_parked_gates": [
+    "Raw scoped-diff exact work growth parked; rejected codecs remain test-only and unused",
+    "Mutable publication authority work",
+    "Local-scope latency",
+    "Acceptance mapping repair",
+    "Wider semantic/call/SCC qualification"
+  ],
+  "source_sha256": {
+    "amiga_reversing/disasm/restoration_current_semantics.py": "4c7aa0571a54a71f6cf66f4b1aac263d7c9289a11709b30a9bdee04c2636451a",
+    "amiga_reversing/tools/definition_components.py": "05d68bcc72c45d275a076f665534ecd9031cd80822ac2696fd985755e16b7c4d",
+    "tests/test_current_rename_publication.py": "e662b93d78a4559868e71fb3f7a4fab067863b32bba5c6dd47c81eae5c709156"
+  },
+  "status": "partial publication improvement; 250-ms rename and bounded-work gates remain red"
+}

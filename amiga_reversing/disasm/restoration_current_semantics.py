@@ -233,6 +233,18 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
 @resource_scoped
 def _save(current, directory, source, intents, comments, pending, *, prepare_only=False):
     """Reconcile once off the writer lock, then publish on an exact read set."""
+    # A rename still takes the conservative native source-planning route.
+    # Retain that route's actual consumed/written objects rather than walking
+    # the complete owner inventory again under the publication lock.
+    if not prepare_only and intents and all(command=='label.rename' for command,_ in intents):
+        from amiga_reversing.tools.definition_components import object_access
+        with object_access(current.store.root) as objects:
+            return _save_impl(current,directory,source,intents,comments,pending,
+                prepare_only=prepare_only,publication_objects=objects)
+    return _save_impl(current,directory,source,intents,comments,pending,prepare_only=prepare_only)
+
+
+def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=False,publication_objects=None):
     from amiga_reversing.disasm.effective_metadata import reduce_definition_type_intent
     from amiga_reversing.disasm.target_metadata import TargetMetadata, target_metadata_json_payload
 
@@ -363,7 +375,7 @@ def _save(current, directory, source, intents, comments, pending, *, prepare_onl
         if owners.GROUP not in candidate and owners.GROUP in current.manifest['groups']:
             removed.add(owners.GROUP)
         prepared = current.prepare_update(candidate, ignore_groups={'review_notes'} if comments else LEXICAL,
-            compose_groups={'policy/entry_comments'} if comments else (), remove_groups=removed)
+            compose_groups={'policy/entry_comments'} if comments else (), remove_groups=removed,objects=publication_objects)
         if prepare_only:return {'prepared':prepared,'candidate':candidate,'authored':authored,'profile':profile}
         try:
             changed = prepared.commit()
@@ -376,7 +388,7 @@ def _save(current, directory, source, intents, comments, pending, *, prepare_onl
             from amiga_reversing.disasm.restoration_owner_composition import compose
             live = current.store.open_current(current.original, revision=current.store.resolve_head())
             merged, composition = compose(baseline, candidate, live.document(), directory, source)
-            changed = live.prepare_update(merged, ignore_groups=LEXICAL).commit()
+            changed = live.prepare_update(merged, ignore_groups=LEXICAL,objects=publication_objects).commit()
             changed.commit_profile.update(effective_parent_revision=live.revision,
                                           dependency_composition=composition)
             keys = live.manifest['groups'].keys() | current.manifest['groups'].keys()

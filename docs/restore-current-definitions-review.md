@@ -4045,3 +4045,66 @@ remain the timing baseline. Early prototype repairs (shared empty identity,
 optional absent families, inverse value/list lookup) and repeated setup are
 itemized. No integrated rerun, native build, new independent full-media gate,
 private media, authority/default/main/target/Pandora or merge change.
+
+### Rename publication read set after `9c60784f`
+
+[Red/green, fixed-touch samples and guards](validation/restore-rename-publication-readset.json).
+**Rename's 250-ms and bounded-work gates stay RED.** Scoped-diff work is explicitly
+parked; neither rejected codec is active. Local-scope latency and coverage-map
+repair remain separate work.
+
+The normal rename path now carries the existing `ObjectAccess` payload read/write
+set through `CurrentDefinitions.prepare_update` to the same atomic publisher.
+It removes a second complete owner-inventory walk under the lock, not the final
+authentication: consumed and newly written payloads are force-checked, staged and
+consumed metadata keep their existing guards, original/tool checks remain, and
+HEAD changes only after the same final publication guard. This API requires its
+active object/root/resource frame and refuses preparation used after that frame
+ends. There is no cache, alternate command, second writer or changed authority.
+Other producers without a qualified set retain their full-authentication path;
+that fallback is still required, not a retired duplicate.
+
+| Unrelated work held outside the renamed symbol | Full-publication control | Carried-set sample |
+|---|---:|---:|
+| No added code/types: full owner inventory passes | 2 | 1 |
+| No added code/types: actual durable CLI save | 598 ms | 471 ms |
+| 64 added code routines: actual durable CLI save | 1,521 ms | 1,352 ms |
+| 16 added types: actual durable CLI save | 721 ms | 664 ms |
+
+These are matched samples, not a statistical speedup or latency qualification.
+The final frame-guard/independent-byte fixture repeated at **596 ms**. Actual
+payload authentication bytes slightly increase (42,551 → 45,015 in the base
+pair) because the carried proof includes writes too; no byte/work counter is
+excluded. The deterministic reduction is **two full inventory traversals to
+one**, across all three variants. Native reconciliation and first materialization
+remain whole-owner: **55 → 631 rows** with added code. This does not satisfy a
+fixed-touch semantic work claim.
+
+**Why no analysis-free name patch:** source operands expose positive
+`has_target`/`target_offset`/`target_symbol`, but this layout lacks complete bounded
+symbol-to-consumer and global-name-absence proofs. Declarations can share an
+ordered `other` chunk. Authored storage names, runtime aliases, generated names,
+local scope and asset names do not have interchangeable contracts. Native label
+reduction/source planning therefore remains in use; no token substitution or
+claim that a spelling change cannot affect meaning is introduced. A bounded
+presentation-only lane needs those complete accepted dependency/namespace
+contracts first. Archive-specific behavior was not separately qualified here.
+
+Focused controls prove clean same-engine dependent source and fresh reopen,
+exact inverse, consumed/written/metadata corruption refusal, unregistered
+reference rejection, stale and global collision refusal, and a real conflicting
+foreground inverse. A gated normal rename also accepts an independent comment
+without losing it. A linked-view rename updates canonical Main only, preserves
+the same-address overlay and every unrelated export file, matches clean native
+source, reopens in a new process, rejects wrong-owner inverse and restores the
+exact original project/export. One independent frozen **public raw component**
+vasm/native byte check passes; it is not a full-media or global semantic proof.
+Its existing receipt does not carry a vasm executed-image digest; no stronger
+release identity claim is added.
+
+The first collector duplicated metadata authentication and was slower; final
+code carries definition payloads while keeping the mandatory metadata/final
+resource guard. Observer/fixture repairs (canonical unused types, actual rendered
+comment, normal export parameters and complete disk policy) are itemized rather
+than credited as product fixes. No integrated rerun, native rebuild, original or
+private media, default/main/target/Pandora or merge change.
