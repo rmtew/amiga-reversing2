@@ -316,7 +316,7 @@ async def restarted_case(origin,fixture,route,*,interrupt):
         'fresh_source_correct':True,'ordinary_work':dict(work),'restart_work':dict(fresh_work),'requests':requests}
 
 
-async def ordinary_loop_case(origin,fixture,*,cycles=3):
+async def ordinary_loop_case(origin,fixture,*,cycles=3,prefix='',run_controls=True):
     """One admitted owner, real MCP/CLI cycles, independently observed stages."""
     import statistics
     from amiga_reversing.disasm import restoration_current as current,restoration_current_semantics as semantics
@@ -349,7 +349,7 @@ async def ordinary_loop_case(origin,fixture,*,cycles=3):
         d=active[0]
         if d is not None:d['commit_start']=time.perf_counter()
         result=commit(update)
-        if d is not None:d['commit_end']=time.perf_counter()
+        if d is not None:d['commit_end']=time.perf_counter();d['commit_profile']=dict(result.commit_profile)
         return result
     def observed_submit(function,*a,**kw):
         d=active[0]
@@ -388,7 +388,7 @@ async def ordinary_loop_case(origin,fixture,*,cycles=3):
                     set_phase('ordinary_'+transport+'_'+str(index))
                     with measured() as work:
                         d['start']=time.perf_counter()
-                        pending=await call('interpret_batch',expected_revision=base,entries=field_batch(row,transport+'_'+str(index).zfill(2),comment='Repeated atomic field and note.'))
+                        pending=await call('interpret_batch',expected_revision=base,entries=field_batch(row,prefix+transport+'_'+str(index).zfill(2),comment='Repeated atomic field and note.'))
                         d['dispatch_return']=time.perf_counter();dispatch_route=route(transport)
                         assert pending['pending'] and pending['saved'] is False and pending['current_evidence'] is False
                         if transport=='mcp':saved,job=await complete(session,requests,project,pending)
@@ -406,7 +406,7 @@ async def ordinary_loop_case(origin,fixture,*,cycles=3):
                     usable=time.perf_counter();view_route=route(transport)
                     assert actual['revision']==actual['subject_revision']==actual['locator']['projection_hash']==saved['revision']
                     assert actual['authority']=='current_definitions_review_v1'
-                    assert ('Pair_'+transport+'_'+str(index).zfill(2)) in actual['instructions']['items'][0]['text']
+                    assert ('Pair_'+prefix+transport+'_'+str(index).zfill(2)) in actual['instructions']['items'][0]['text']
                     assert 'Repeated atomic field and note.' in actual['instructions']['items'][0]['text']
                     assert all(k in d for k in ('worker_start','native_start','native_end','commit_start','commit_end','worker_end'))
                     assert d['native_start']<=d['native_end']<=d['commit_start']<=d['commit_end']<=d['observed']
@@ -428,12 +428,12 @@ async def ordinary_loop_case(origin,fixture,*,cycles=3):
                         'commit_seconds':d['commit_end']-d['commit_start'],'worker_post_commit_seconds':d['worker_end']-d['commit_end'],
                         'observation_after_commit_seconds':d['observed']-d['commit_end'],
                         'undo_seconds':undo_seconds,'poll_requests':count,'row_resolutions':d['row_resolutions'],
-                        'native_work':d['native_work'],'work':totals,
+                        'native_work':d['native_work'],'work':totals,'commit_profile':d['commit_profile'],
                         'current_view_work':{k:sum(r.get(k,0) for r in view_work.values()) for k in ('object_hash_bytes','native_tool_auth_read_bytes','component_view_constructions')}})
             controls=[]
             # Real progress is determined by the gate, never by sleeping until
             # an assumed long-running operation should still be active.
-            for conflict in (False,True):
+            for conflict in ((False,True) if run_controls else ()):
                 row=await live('inspect',source_offset=6,expected_revision=base)
                 d={'gate':True,'entered':threading.Event(),'release':threading.Event(),'finished':threading.Event(),'row_resolutions':[]};active[0]=d
                 pending=await live('interpret_batch',expected_revision=base,entries=field_batch(row,'controlled',comment='Gated atomic note.'))

@@ -107,6 +107,13 @@
         "verdict": "rejected before production integration: one data sync, but every selected lookup reads extra routing bytes",
         "limits": "Test-only primitive candidate, not another operational format. No end-to-end speed, project crash/restart/migration or production adoption credit. No existing correctness/work/latency gate changed."
       }
+    },
+    "invocation_publication_proof": {
+      "test": "tests/test_scoped_publication_proof.py",
+      "evidence": "docs/validation/restore-request-publication-proof-v1.json",
+      "requirement": "One actual logical/ownership derivation per exact root, write set and dependency/absence identity; changed stage inputs refuse, changed parent re-derives; final bytes and HEAD always checked.",
+      "scope": "Same verifier and publisher. Opaque callbacks/legacy shapes retain conservative checks; no persisted or cross-request result.",
+      "status": "Focused correctness and repeated logical/index-work reduction pass. Matched wall timings mixed; existing CLI, parsed/exact work, label-mutation and full replacement gates remain open."
     }
   }
 }

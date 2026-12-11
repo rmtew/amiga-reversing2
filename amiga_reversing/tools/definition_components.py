@@ -1241,6 +1241,83 @@ def root_metadata(manifest):
     return {key:value for key,value in manifest.items() if key not in {'groups','revision','routine_attribution_index'}}
 
 
+
+def _publication_identity(value):
+    """Exact request inputs; indexed values bind roots without enumerating them."""
+    from .definition_group_index import MetadataMap
+    if isinstance(value, MetadataMap):
+        if value.index.legacy is not None:raise TypeError('legacy index requires full verification')
+        return ('metadata', str(value.root), str(value.index.root), value.groups,
+                _publication_identity(value.descriptor), value.index.domain, value.index.compact)
+    if isinstance(value, dict):
+        return ('dict', frozenset((_publication_identity(k), _publication_identity(v)) for k,v in value.items()))
+    if isinstance(value, (list,tuple)):
+        return ('list' if isinstance(value,list) else 'tuple', tuple(_publication_identity(v) for v in value))
+    if isinstance(value, (set,frozenset)):
+        return ('set', frozenset(_publication_identity(v) for v in value))
+    if value is None or type(value) in (str,int,bool):
+        return (type(value).__name__,value)
+    raise TypeError('publication input has no immutable identity')
+
+
+class _PublicationProof:
+    """One commit's verified logical result, never bytes or cross-request state.
+
+    Opaque callbacks keep the existing under-lock verification. A known pure
+    dependency guard explicitly binds all of its captured semantic inputs.
+    Authentication of consumed/written bytes and final HEAD remain separate.
+    """
+    def __init__(self, frame):
+        self.frame=frame;self.logical=self.ownership=self.staged=None
+        self.profile=dict(logical_proof_derivations=0,logical_proof_reuses=0,
+                          ownership_proof_derivations=0,ownership_proof_reuses=0)
+
+    def _live_frame(self):
+        from .definition_resources import current
+        if current() is not self.frame:
+            raise ValueError('publication proof resource scope ended; refresh and retry')
+
+    def binding(self, update, live):
+        self._live_frame()
+        guard=update.reconcile
+        inputs=getattr(guard,'publication_inputs',None) if guard is not None else None
+        access=update.objects
+        try:
+            return (str(update.base.store.root),getattr(update.base.store,'owner',None),
+                    str(update.base.original),str(live.original),
+                    _publication_identity(update.base.manifest),_publication_identity(live.manifest),
+                    _publication_identity(update.changes),_publication_identity(update.expected),
+                    _publication_identity(update.removed),_publication_identity(update.inventory_ignored),
+                    update.compose,guard,_publication_identity(inputs),
+                    None if access is None else (str(access.root),getattr(access,'publication_frame',None),_publication_identity(access.consumed),_publication_identity(access.written)))
+        except TypeError:
+            return None
+
+    def require_changes(self, access, groups, changes):
+        self._live_frame()
+        try:key=(_publication_identity(groups),_publication_identity(changes),
+                 str(access.root),_publication_identity(access.consumed),_publication_identity(access.written))
+        except TypeError:key=None
+        if key is not None and key==self.ownership:
+            self.profile['ownership_proof_reuses']+=1
+            return
+        access.require_changes(groups,changes)
+        self.profile['ownership_proof_derivations']+=1
+        self.ownership=key
+
+    def reusable(self, update):
+        return update.reconcile is None or getattr(update.reconcile,'publication_inputs',None) is not None
+
+    def bind_stage(self, update, live, manifest, objects):
+        key=self.binding(update,live)
+        self.staged=(key,_publication_identity(manifest),_publication_identity(objects.consumed),_publication_identity(objects.written)) if key is not None else None
+
+    def check_stage(self, update, live, manifest, objects):
+        if self.staged is None:return
+        actual=(self.binding(update,live),_publication_identity(manifest),_publication_identity(objects.consumed),_publication_identity(objects.written))
+        if actual!=self.staged:
+            raise ValueError('prepared publication inputs changed; refresh and retry')
+
 class ScopedComponentUpdate:
     """Sparse publication of native-reconciled source decisions on a read set.
 
@@ -1287,7 +1364,18 @@ class ScopedComponentUpdate:
                 access.add(current.store.root,row)
         return cls(current,changes,expected,objects=access,inventory_ignored=ignored,removed=removed,_restore_prior=prior)
 
-    def _checked_changes(self, live, *, merge):
+    def _checked_changes(self, live, *, merge, proof=None):
+        key=proof.binding(self,live) if proof is not None else None
+        if key is not None and proof.reusable(self) and proof.logical is not None and proof.logical[0]==key:
+            proof.profile['logical_proof_reuses']+=1
+            return proof.logical[1]
+        changes=self._derive_changes(live,merge=merge,proof=proof)
+        if proof is not None:
+            proof.profile['logical_proof_derivations']+=1
+            proof.logical=(proof.binding(self,live),changes)
+        return changes
+
+    def _derive_changes(self, live, *, merge, proof=None):
         if self.objects is not None and getattr(self.objects,'publication_frame',None) is not None:
             from .definition_resources import current as resource_frame
             if self.objects.publication_frame is not resource_frame():
@@ -1318,10 +1406,11 @@ class ScopedComponentUpdate:
             from amiga_reversing.tools.definition_component_merge import merge as compose
             changes = compose(base, live, changes)
             if self.objects is not None:
-                self.objects.require_changes(live.manifest['groups'], changes)
+                if proof is None:self.objects.require_changes(live.manifest['groups'], changes)
+                else:proof.require_changes(self.objects,live.manifest['groups'],changes)
         return changes
 
-    def stage(self, live):
+    def stage(self, live, *, proof=None):
         """Prepare this exact dependency delta without moving any HEAD.
 
         Ordinary and coordinated publication share the same reconciliation,
@@ -1329,8 +1418,9 @@ class ScopedComponentUpdate:
         """
         from .definition_group_index import MetadataMap
         if self.objects is not None:
-            self.objects.require_changes(self.base.manifest['groups'],self.changes)
-        changes=self._checked_changes(live,merge=True)
+            if proof is None:self.objects.require_changes(self.base.manifest['groups'],self.changes)
+            else:proof.require_changes(self.objects,self.base.manifest['groups'],self.changes)
+        changes=self._checked_changes(live,merge=True,proof=proof)
         if not isinstance(live.manifest['groups'],MetadataMap):
             raise ValueError('legacy owner metadata requires explicit migration')
         with object_access(self.base.store.root) as staged:
@@ -1340,15 +1430,15 @@ class ScopedComponentUpdate:
                 manifest['routine_attribution_index']=live.manifest['routine_attribution_index']
             if 'record_projection_inputs' in self.removed:manifest.pop('record_projection_affinity',None)
             manifest=_persist_manifest(self.base.store,manifest)
+        if proof is not None:proof.bind_stage(self,live,manifest,staged)
         return manifest,staged
 
     def commit(self):
         base = self.base
         if base.manifest["schema"] != SCHEMA:
             raise ValueError("legacy owner metadata requires explicit migration")
-        if self.objects is not None:
-            self.objects.require_changes(base.manifest['groups'], self.changes)
-        from .definition_group_index import MetadataMap
+        from .definition_resources import current as resource_frame
+        proof=_PublicationProof(resource_frame()) if resource_frame() is not None else None
         staging_seconds = 0.0
         for attempt in range(1, 9):
             started = time.perf_counter()
@@ -1357,7 +1447,7 @@ class ScopedComponentUpdate:
                 raise ValueError("semantic owner disappeared")
             live = (base if observed == base.revision else
                     CurrentDefinitions.open(base.store, base.original, revision=observed))
-            manifest,staged_objects=self.stage(live)
+            manifest,staged_objects=self.stage(live,proof=proof)
             staging_seconds += time.perf_counter() - started
             if self.fault:
                 self.fault('metadata_staged')
@@ -1367,7 +1457,8 @@ class ScopedComponentUpdate:
                     # The existing dependency checker decides true conflicts.
                     continue
                 fresh = CurrentDefinitions.open(base.store, base.original, revision=observed)
-                self._checked_changes(fresh, merge=False)
+                if proof is not None:proof.check_stage(self,fresh,manifest,staged_objects)
+                self._checked_changes(fresh, merge=False,proof=proof)
                 authenticated = (fresh.authenticate_objects() if self.objects is None
                                  else self.objects.authenticate(fresh.store.root))
                 metadata_authenticated = staged_objects.authenticate(fresh.store.root)
@@ -1396,7 +1487,8 @@ class ScopedComponentUpdate:
             "superseded_immutable_stages": attempt-1,
             "immutable_staging_seconds": staging_seconds,
             "publication_written_objects": None if self.objects is None else len(self.objects.written)-written_count,
-            "whole_document_written_under_lock": False}
+            "whole_document_written_under_lock": False,
+            "logical_verification": None if proof is None else dict(proof.profile)}
         return result
 
 

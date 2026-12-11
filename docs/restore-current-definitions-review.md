@@ -5467,3 +5467,69 @@ or tune latency. An initial cProfile discovery mixed save and inverse
 (0.475 s profile aggregate, not wall latency), so it was replaced by one-save
 exclusive attribution. No native rebuild, full render/rebuild, integrated suite,
 private media, disk admission, authority/default, main, merge or target change.
+
+### Invocation-bound publication verification
+
+Normal publication can now retain one logical result from its existing verifier
+inside a single commit invocation. It binds the base/live immutable roots,
+canonical owner/store and original path, exact changed definitions and expected
+identities, removal/absence coverage, composition policy, dependency callback
+and captured inputs, consumed/written registrations and their operation frame.
+Indexed values contribute their primary root descriptor, without row enumeration.
+The generated staged manifest and staged authentication registrations are bound
+as well. A changed staged input refuses; a moved HEAD restages/re-derives against
+the new parent. Nothing is persisted or shared with another request/revision.
+
+The existing scalar dependency guard explicitly exposes every captured positive
+and negative type, entry, source-cell, consumer-membership, incoming-relationship
+and comment-boundary input. Opaque callbacks retain their locked execution;
+legacy/unknown identity shapes fall back. The same verifier remains in
+`_derive_changes`; `_checked_changes` may reuse its exact result. The duplicate
+pre-stage ownership call is removed, and equivalent composition no longer
+re-derives the same ownership result. Final object/input/tool byte authentication,
+locked HEAD comparison, staging protocol and every durability barrier remain.
+
+The red normal-route witness counted forward 3 ownership / 2 logical checks and
+exact-parent inverse 2 ownership / 2 logical checks. Supported save and inverse
+now each derive one of each, recorded by exact root/write/dependency/coverage
+identity. Exact-parent inverse has no routine callback; it is not credited with
+an invented one. Normal source readback and exact undo pass at both sizes.
+Changed write set/reference, dependency/absence coverage, callback inputs,
+owner/frame, returned manifest and staged registration all refuse after staging.
+Same-size consumed-object and original mutation still refuse. A deterministic
+post-stage parent move composes a foreground note with no native job discard or
+retry; a real seed/input conflict preserves the foreground state and refuses.
+Sequential/gated disjoint fields, new incoming dependency, namespace collision,
+full clean source comparison and four crash/frozen-reader boundaries pass in the
+focused 29-case selection. Final extra frame and exact-identity controls also pass.
+
+The paired ordinary loop uses one admitted fixture per size, separated structural
+warmup and three real saves per entry/mode, with exact undo and distinct equal-width
+names. Its prior-order control reintroduces the old verification calls through
+the **same** solver/publisher; it is test-only, not a product flag or second writer.
+Order is reversed at size 64. Every save has 3,563 → 2,715 index-node lookups,
+with unchanged object-auth bytes (371,865 / 371,899), 14,454,680 native-tool bytes
+under lock and 51 file syncs. Native visits remain four. Final commit medians
+(prior → reuse, ms): 156 → 130 live / 168 → 161 CLI at size 0; 140 → 142 live /
+126 → 131 CLI at size 64. Timing is mixed; fewer logical derivations are proved,
+not universal wall-time improvement or a new latency qualification. All spreads,
+foreground/durable/usable clocks and polls are retained in
+[the receipt](validation/restore-request-publication-proof-v1.json).
+
+| Finding / retirement item | Disposition and evidence |
+| --- | --- |
+| Repeated proof for unchanged parent/write/dependency identities | **Replaced narrowly:** one invocation-local result; exact normal save/inverse identity witness passes. No cross-request cache or new portable authority. |
+| Stale stage or altered proof coverage | **Closed for tested shapes:** input/result/registration changes refuse; changed HEAD re-derives, disjoint work composes, true dependence refuses. Same-size byte corruption still fails independent final authentication. |
+| Unknown callback / legacy index / unsupported identity | **Keep conservative verifier:** no inferred purity or proof identity, no fast-path claim. Coordinated stage callers remain unchanged. |
+| Byte authentication, locked HEAD and 51 file syncs | **Keep:** all still measured. No barrier, mutable-source check or frozen-reader guarantee removed. |
+| Actual latency, parser growth, label mutation and full replacement | **Open:** paired timings do not erase earlier CLI tails or the residual 34-byte exact-work delta. No integrated/default or migration qualification inferred. |
+
+Process accounting is explicit in the receipt: red 14.33 s; first candidate
+observer failure 13.23 s; mutation/adapter run 41.45 s; parent-adapter correction
+7.43 s; focused controls 98.04 s; final frame/identity controls 16.04 s; two paired
+runs 34.89/35.56 s; strengthened exact-identity witness 12.80 s. Observer repairs
+were the nonexistent inverse callback, MCP-shaped evidence sent to the CLI, and
+counting the foreground comment's stage as the pending semantic stage. Production
+review also bound the object publication frame and indexed storage root explicitly.
+No native build, integrated run, per-edit full render/rebuild, disk admission,
+private media, authority/default, main, merge, target or Pandora change occurred.

@@ -447,6 +447,11 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
             chunks=live.manifest['groups']['source_selections']['chunks']
             if any(chunks.get(key)!=desc for key,desc in rows):changed.append('routine source cells')
         if changed:raise DefinitionDependencyConflict(changed)
+    # Pure guard inputs, captured from accepted definitions. Bind every
+    # positive/negative ownership, entry, consumer and source-cell dependency;
+    # the publisher may reuse this result only for the same immutable parent.
+    check.publication_inputs=('scalar-dependency-guard-v1',strict,expected_types,contexts,
+        expected_seeds,expected_units,memberships,proofs,comment_cells)
     return check
 
 
