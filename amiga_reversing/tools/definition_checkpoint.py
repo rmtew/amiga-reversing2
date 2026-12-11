@@ -306,7 +306,7 @@ def open_artifact(
 
 
 def reconcile_artifact(document, original, *, control=False, runtime_views=False):
-    """Recompute accepted-CFG source decisions; no discovery or text/listing build.
+    """Recompute accepted-CFG decisions, or current-root closure; no text/listing build.
 
     This is explicitly wider semantic work, not ordinary reopen/view/export.
     The caller must reconcile its result and commit against an exact parent.
@@ -318,7 +318,7 @@ def reconcile_artifact(document, original, *, control=False, runtime_views=False
         summary, profile = artifact.summary_payload()
         native = profile['facts_v2']
         if (summary['total_rows'] != 0 or (not control and native['control_discovery_seconds'] != 0)
-                or native['control_read_proof_passes'] != 0 or native['asm_source_plan_bytes'] != 0
+                or (not control and native['control_read_proof_passes'] != 0) or native['asm_source_plan_bytes'] != 0
                 or native['preview_source_bytes'] != 0):
             raise ValueError('semantic reconciliation attempted discovery or text/listing emission')
         artifact._definition_profile.update(scope='whole_accepted_cfg_reconciliation',
@@ -327,13 +327,14 @@ def reconcile_artifact(document, original, *, control=False, runtime_views=False
             old = {(r['section_index'],r['offset'],r['size']) for r in document['definitions']['spans']}
             new = {(r['section_index'],r['offset'],r['size']) for r in captured['spans']}
             artifact._definition_profile.update(scope=('native_runtime_view_current_roots_reconciliation' if runtime_views else 'native_root_reachability_and_accepted_cfg_reconciliation'),
-                whole_owner_root_rebuild=bool(runtime_views),
+                whole_owner_root_rebuild=True,
                 control_work={'prior_instructions':len(old),'retained':len(old & new),
                     'admitted':len(new-old),'retracted':len(old-new),
                     'prior_facts_count':len(document['definitions']['facts']),
                     'provenance_edge_reads':native['control_root_provenance_edge_reads'],
                     'queue_iterations':native.get('queue_iterations'),
-                    'control_discovery_seconds':native['control_discovery_seconds']})
+                    'control_discovery_seconds':native['control_discovery_seconds'],
+                    'control_read_proof_passes':native['control_read_proof_passes']})
         return artifact, captured, elapsed
     except BaseException:
         artifact.close()

@@ -6999,3 +6999,78 @@ private media, F.O.F.T. pilot, default/main/target change or merge.
 
 Pins, precise red/green commands, row-level wider counterexample and iteration
 accounting: `validation/restore-owner-label-control-v1.json`.
+
+### Complete current-root contribution replacement — after 5fded8fa
+
+**The pinned wider-entry correctness blocker is closed for the supported raw and
+canonical disk owner. This is broad affected-owner closure, not a bounded root
+edit or a metadata/allocation gate pass.** The complete contribution is produced
+by the same native initial seed, reachability fixed point, references, required
+labels and data-complement pipeline. Prior accepted edges are validated as an
+input ownership check, then withdrawn together. They no longer support the next
+fixed point independently of the current roots. Previously decoded candidates
+are reused; no history, remigration or second analysis implementation is invoked.
+
+`definition_control_reconcile` and its queue's skip-already-accepted flag are
+removed. That branch retained the wrong support and separately reconstructed
+requests. Its missing fallthrough and three duplicate requests are not patched
+or deduplicated. The full producer now supplies **93 facts /16 requests**, exactly
+the fresh oracle's complete multisets, including every field and multiplicity.
+The temporary canonical-root refusal is removed only for this qualified native
+scope. The normal unproved-prior-edge test replaces the refusal-only test and
+still proves unchanged HEAD/source after restart. Wrong/unknown edge provenance,
+unrooted cycles, wrong original bytes and indirect control remain refusals.
+
+The raw/disk normal lifecycle authors a helper name and note, adds an overlapping
+entry, removes it, and rejoins it. The original caller still supports the helper;
+facts change **93 →91 →93**, requests remain16 and all32 accepted instructions
+remain. Each state matches a fresh full oracle, including fact/request multisets
+and source metadata. Fresh reopen and all inverses restore the exact saved roots
+and source. During gated broad analysis, foreground browse and a note complete;
+the original analysis publishes without discard/retry and preserves that note.
+A differently named competing entry wins and the stale publisher explicitly
+conflicts. Raw and disk with64 unrelated owners both exercise that control.
+
+Both observed broad transactions consume32 accepted instructions /100 code bytes,
+materialize188 definition rows, replan35 source selections and use37 queue visits
+and2,912 prior-provenance edge reads. Only the selected semantic owner enters the
+native producer. This does **not** assert that disk authentication, index or
+publication metadata work is independent of unrelated owners. Those original
+strict controls remain open. Reconciliation builds zero listing rows, source-plan
+text or preview text. A broad root rebuild now honestly permits the existing
+read-proof pass; non-control reconciliation retains its no-discovery/read-proof
+guard. The profile marks `whole_owner_root_rebuild=True`.
+
+Ownership remains conventional: the imported fact arena is private to the native
+call and is destroyed before reseeding; the decode candidates and acceptance
+maps live for that same call; source capture owns the replacement handed to the
+existing immutable component publisher. No per-root support cache or competing
+writable representation was introduced. Whole-owner maps, materialization and
+the prior-provenance traversal remain costs, not a locality improvement claim.
+
+Final focused qualification: **15 pass,111.32s**. One frozen public disk revision
+passes native plus independent vasm assembly for main, overlay and palette, exact
+linked-view slicing, both complete media comparisons and opaque-byte preservation.
+That byte proof does not certify runtime behavior or cross-owner semantics.
+Independent controls run concurrently: three runtime-view/unknown-call cases pass;
+the two unchanged historical allocation tests still fail **354 versus350 requests**
+(3,792,386 versus3,777,920 requested bytes). Assertions after that ceiling remain
+unexecuted. The original metadata/21-operation reds are retained from their pinned
+receipt; no broad suite or threshold rewrite was used here.
+
+| Retirement item | Disposition / remaining gate |
+| --- | --- |
+| Retained-edge control producer and queue flag | Removed; initial/reconcile share one complete producer. |
+| Emergency wider-root refusal | Removed after complete raw/disk parity; unsupported native ownership still fails closed before publication. |
+| Ordinary non-control accepted-CFG/selected-region producers | Keep: distinct justified scope, not replaced by broad discovery. |
+| Whole-owner root closure and materialization | Explicit broad cost. Incremental root-region permission requires a separately proved boundary. |
+| Original metadata and allocation reds, other label/control writers | Remain open; this correctness result does not retire their gates. |
+
+Two native builds were needed (the final incremental build took9.48s). An initial
+55.54s lifecycle run passed; a264.38s broader selection also repeated old cohorts
+because a second `-k` overrode the intended filter. Its only four failures were
+lost refusal diagnostics, restored without weakening tests. The final111.32s
+qualification and40.97s independent controls used separate processes with stable
+inputs. No per-edit build/render gate, integrated rerun, default/authority change,
+private media, target publication or merge. Exact pins, commands and results:
+`validation/restore-owner-root-contributions-v1.json`.

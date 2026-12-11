@@ -131,11 +131,18 @@ def test_foreign_owner_or_changed_inverse_is_not_an_accepted_contract(tmp_path,d
 
 
 @pytest.mark.parametrize('disk',[False,True])
-def test_unqualified_wider_root_never_publishes_partial_facts(tmp_path,disk):
+def test_unproved_prior_root_never_publishes_partial_facts(tmp_path,disk):
     from tests.restore_workflow.cases import OperationRefusal
     with admitted_owner(tmp_path,disk) as (c,f,current,start,admission):
         base=c.ready()['revision'];before=source(c);row=c.call('inspect',source_offset=24)
-        with pytest.raises(OperationRefusal,match='wider code-root reconstruction required'):
+        native=dc.reconcile_artifact
+        def unproved(document,*args,**kwargs):
+            import copy
+            candidate=copy.deepcopy(document)
+            edge=next(r for r in candidate['definitions']['facts'] if r['kind']==1 and r['reason']==4)
+            edge['code_start_evidence_kind']=16
+            return native(dc.seal(candidate),*args,**kwargs)
+        with patch.object(dc,'reconcile_artifact',unproved),pytest.raises(OperationRefusal,match='control|ownership'):
             c.complete(c.call('interpret',expected_revision=base,command_id='target.code.seed',context=row.get('target_context',{'kind':'target'}),
                 parameters={'hunk':0,'addr':24,'name':'structural_entry'},
                 evidence={'reason':'An unqualified wider producer cannot certify its partial fact set.','evidence_refs':[row['locator']['row_key']]}))
@@ -146,7 +153,7 @@ def test_unqualified_wider_root_never_publishes_partial_facts(tmp_path,disk):
 
 
 def test_native_wider_root_fact_replacement_matches_clean_reference(tmp_path,record_property):
-    """Known RED producer prerequisite; no publisher bypass or new writer."""
+    """Complete producer parity, including duplicate request multiplicity."""
     from collections import Counter
     from amiga_reversing.disasm import restoration_definition_intents as intents
     from amiga_reversing.disasm.binary_source import resolve_target_binary_source
@@ -172,3 +179,94 @@ def test_native_wider_root_fact_replacement_matches_clean_reference(tmp_path,rec
         record_property('wider_fact_replacement',differences)
         assert c.ready()['revision']==base
         assert all(not r['missing'] and not r['extra'] for r in differences.values()),differences
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_overlapping_root_contributions_remove_and_rejoin(tmp_path,disk,record_property):
+    """The implicit entry still reaches helper24 when its explicit root retracts."""
+    from collections import Counter
+    from tests.test_restore_region_disk import selected,clean_disk
+    traces=[]
+    with admitted_owner(tmp_path,disk) as (c,f,current,start,admission):
+        base=c.ready()['revision'];original=source(c)
+        authored=mutate(c,'label.rename',{'name':'authored_helper'},offset=24,row_kind='label')
+        note=mutate(c,'comment.edit',{'text':'Authored note survives current-root replacement.'},offset=24)
+        baseline=c.ready()['revision']
+        def act(command,parameters):
+            row=c.call('inspect',source_offset=24)
+            return c.complete(c.call('interpret',expected_revision=row['revision'],command_id=command,
+                context=row.get('target_context',{'kind':'target'}),parameters=parameters,
+                evidence={'reason':'Current explicit root overlaps the original caller path.','evidence_refs':[row['locator']['row_key']]}))
+        def check(stage):
+            owner=selected(f)[1] if disk else normal_current(f);saved=owner.document()
+            reference,artifact,_=dc.migrate(current.original,saved['policy'],member=saved['member'],source_revision='root-lifecycle-clean',
+                load_address=0x1000,entry_address=0x1000,capture_source_definitions=True)
+            artifact.close()
+            counts={}
+            for family in ('facts','label_requests'):
+                actual=Counter(dc.canonical(row) for row in saved['definitions'][family])
+                expected=Counter(dc.canonical(row) for row in reference['definitions'][family])
+                assert actual==expected,(stage,family,actual-expected,expected-actual)
+                counts[family]=sum(actual.values())
+            assert 'authored_helper' in str(c.call('inspect',source_offset=14))
+            assert 'Authored note survives' in str(c.call('inspect',source_offset=24))
+            assert any(row['offset']==24 for row in saved['definitions']['spans'])
+            traces.append({'stage':stage,'counts':counts,'spans':saved['definitions']['spans']})
+        added=act('target.code.seed',{'hunk':0,'addr':24,'name':'overlap_entry'});check('add')
+        removed=act('target.seed.remove',{'seed_id':added['action']['seed']['seed_id']});check('remove')
+        rejoined=act('target.code.seed',{'hunk':0,'addr':24,'name':'overlap_entry'});check('rejoin')
+        if disk:clean_disk(c)
+        else:clean_reopen_agreement(c,dependency_kinds=(9,10,11,12,13,15))
+        with fresh_server() as (server,_):
+            fresh=MemberSession(server,f)
+            assert 'Authored note survives' in str(fresh.call('inspect',source_offset=24))
+            for value in (rejoined,removed,added):undo(fresh,value['action'])
+            assert fresh.ready()['revision']==baseline
+            undo(fresh,note['action']);undo(fresh,authored['action'])
+            assert fresh.ready()['revision']==base and source(fresh)==original
+        record_property('root_contribution_lifecycle',{'disk':disk,'stages':traces,'fresh_reopen':True,'exact_inverse':True})
+
+
+@pytest.mark.parametrize('disk,owners',[(False,0),(True,64)])
+def test_wider_roots_compose_note_and_refuse_conflicting_publisher(tmp_path,disk,owners,record_property):
+    from threading import Event
+    from tests.restore_workflow.cases import OperationRefusal
+    entered,release=Event(),Event();calls=[];invocations=[];native=dc.reconcile_artifact
+    def gate(*args,**kwargs):
+        invocations.append(args[0]['member'])
+        if kwargs.get('control') and not calls:
+            calls.append(1);entered.set();assert release.wait(30)
+        return native(*args,**kwargs)
+    with admitted_owner(tmp_path,disk,owners=owners) as (c,f,current,start,admission):
+        base=c.ready()['revision'];before=source(c)
+        def submit(client,name='overlap_entry'):
+            row=client.call('inspect',source_offset=24)
+            return client.call('interpret',expected_revision=row['revision'],command_id='target.code.seed',
+                context=row.get('target_context',{'kind':'target'}),parameters={'hunk':0,'addr':24,'name':name},
+                evidence={'reason':'A current root requires a complete owner contribution.', 'evidence_refs':[row['locator']['row_key']]})
+        other=MemberSession(c.origin,f)
+        with patch.object(dc,'reconcile_artifact',gate):
+            pending=submit(c);assert entered.wait(30)
+            try:
+                assert 'helper' in str(other.call('inspect',source_offset=14)) and not release.is_set()
+                note=mutate(other,'comment.edit',{'text':'Foreground note during root closure.'},offset=24)
+                assert not release.is_set()
+            finally:release.set()
+            added=c.complete(pending)
+        assert len(calls)==len(invocations)==1
+        assert 'Foreground note' in str(c.call('inspect',source_offset=24))
+        assert added['job']['discarded_work']==added['job']['retried_work']==0
+        undo(c,added['action']);assert 'Foreground note' in str(c.call('inspect',source_offset=24))
+        entered.clear();release.clear();calls.clear();invocations.clear()
+        with patch.object(dc,'reconcile_artifact',gate):
+            pending=submit(c);assert entered.wait(30)
+            try:competing=other.complete(submit(other,'competing_entry'));assert not release.is_set()
+            finally:release.set()
+            with pytest.raises(OperationRefusal,match='conflict|changed|stale'):c.complete(pending)
+        assert len(calls)==1 and len(invocations)==2
+        assert 'Foreground note' in str(c.call('inspect',source_offset=24))
+        undo(c,competing['action']);undo(c,note['action'])
+        assert c.ready()['revision']==base and source(c)==before
+        record_property('wider_root_concurrency',{'disk':disk,'unrelated_owners':owners,'disjoint_native_calls':1,
+            'reconciliation':added['job']['reconciliation'],'conflicting_native_calls':len(invocations),
+            'conflicting_publisher_refused':True,'exact_inverse':True})
