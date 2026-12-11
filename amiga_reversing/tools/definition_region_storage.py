@@ -1013,6 +1013,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             raise scopes.WiderAnalysisRequired(
                 "retained contribution type identity differs"
             )
+    join_allocation_before=scopes.native_allocation_snapshot(dll)
     before_join = join(
         dll, [r["region_storage"]["contribution"] for r in producer_records.values()]
     )
@@ -1025,6 +1026,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             for p, r in producer_records.items()
         ],
     )
+    join_allocation_after=scopes.native_allocation_snapshot(dll)
     outputs = [writer]
     reader_seeds = {}
     summary_changed = before_join != after_join
@@ -1054,7 +1056,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     from . import source_symbol_program as symbols
     canonical=symbols.GROUP in groups
     bundles=outputs
-    projected=[bundle.canonical(current,dll) for bundle in bundles] if canonical else [None]*len(outputs)
+    projected=[bundle.canonical(current) for bundle in bundles] if canonical else [None]*len(outputs)
     symbol_updates={};symbol_removed=[];symbol_delta=0;expression_before={}
     if canonical:
         for result in projected:
@@ -1304,6 +1306,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             "native_allocation_requested_bytes": allocation_after.requested_bytes
             - allocation_before.requested_bytes,
             "native_allocation_calls": allocation_after.calls - allocation_before.calls,
+            "native_join_allocator":{"calls":join_allocation_after.calls-join_allocation_before.calls,"requested_bytes":join_allocation_after.requested_bytes-join_allocation_before.requested_bytes},
             "native_lookup_extent_bytes": sum(
                 o["lookup_extent_bytes"] for _, _, o in outputs
             ),
@@ -1318,6 +1321,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                         "candidate_dependencies",
                         "baseline_globals",
                         "candidate_globals",
+                        "canonical_programs",
                     )
                 }
                 for _, _, o in outputs

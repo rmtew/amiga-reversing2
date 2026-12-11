@@ -716,7 +716,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
     return changed
 
 
-def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,load,*,definitions=None):
+def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,load,*,definitions=None,source_imports=None):
     """Complete selected source cells via the existing native projector."""
     import ctypes as C,json,tempfile
     from pathlib import Path
@@ -744,7 +744,7 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
     function=dll.platform_file_region_source_bundle
     function.argtypes=[C.c_void_p,C.c_uint32,C.POINTER(sr.Instruction),C.c_size_t,C.c_char_p,C.c_char_p,
         C.c_uint32,C.c_uint32,C.c_uint32,C.POINTER(routines.EntryInput),C.POINTER(routines.EntryInput),
-        dc.DependencySink,C.c_void_p,dc.DependencySink,C.c_void_p,C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)]
+        dc.DependencySink,C.c_void_p,dc.DependencySink,C.c_void_p,C.POINTER(sr.Globals),C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)]
     function.restype=C.c_int
     try:
         with tempfile.TemporaryDirectory(prefix='region-bundle-') as folder:
@@ -755,12 +755,15 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
             allocation_before=native_allocation_snapshot(dll)
             if function(C.c_char_p(raw),len(raw),defs,len(units),str(paths[0]).encode(),str(paths[1]).encode(),
                 load,units[0]['source_offset'],units[-1]['source_offset']+units[-1]['source_size'],C.byref(a),C.byref(b),
-                sa,None,sb,None,C.byref(output),C.byref(error)):
+                sa,None,sb,None,C.byref(source_imports) if source_imports is not None else None,C.byref(output),C.byref(error)):
                 raise WiderAnalysisRequired(C.string_at(error.value).decode() if error.value else 'region source projection refused')
         allocation_after=native_allocation_snapshot(dll)
         raw_result=C.string_at(output.value);result=json.loads(raw_result)
+        source_import_ffi_bytes=(0 if source_imports is None else C.sizeof(sr.Globals)+source_imports.expression_count*C.sizeof(sr.Expression)+source_imports.declaration_count*C.sizeof(sr.Declaration)+source_imports.label_count*C.sizeof(sr.Label))
         result.update(policy_serialized_bytes=policy_serialized_bytes,serialized_output_bytes=len(raw_result),
-            borrowed_ffi_bytes=C.sizeof(defs)+sum(C.sizeof(v) for v in keep)+C.sizeof(a)+C.sizeof(b))
+            source_import_ffi_bytes=source_import_ffi_bytes,borrowed_ffi_bytes=source_import_ffi_bytes+C.sizeof(defs)+sum(C.sizeof(v) for v in keep)+C.sizeof(a)+C.sizeof(b))
+        for program,size in zip(result.get('canonical_programs',[]),result.get('capture_serialized_bytes',[]),strict=True):
+            program['work'].update(serialized_output_bytes=size,borrowed_ffi_bytes=0,native_handoff=True)
         result['baseline_dependencies'],result['candidate_dependencies']=observed
         result['native_allocator']={'enabled':bool(allocation_after.enabled),'calls':allocation_after.calls-allocation_before.calls,'requested_bytes':allocation_after.requested_bytes-allocation_before.requested_bytes,'scope':'all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate'}
         return result

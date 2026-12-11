@@ -108,6 +108,10 @@ def test_normal_changed_call_contract_recomputes_caller_and_outside_reader(tmp_p
         assert ordinary['affected_region_nodes']==ordinary['affected_definition_rows']==14
         assert ordinary['native_lookup_extent_bytes']==0
         assert ordinary['native_allocation_instrumentation']
+        # Account for joins as well as both native producer calls before the
+        # preserved historical red ceiling. Never omit them to get green.
+        assert ordinary['native_allocation_calls']==sum(r['native_allocator']['calls'] for r in ordinary['native_work'])+ordinary['native_join_allocator']['calls']
+        assert ordinary['native_allocation_requested_bytes']==sum(r['native_allocator']['requested_bytes'] for r in ordinary['native_work'])+ordinary['native_join_allocator']['requested_bytes']
         # Frozen engine's selected native work, invariant under both growth axes.
         assert ordinary['native_allocation_calls']==350
         metrics=('typed_state_copy_calls','typed_state_copy_bytes','typed_state_copy_capacity_bytes',

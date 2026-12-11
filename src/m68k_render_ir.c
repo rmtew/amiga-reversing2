@@ -7192,9 +7192,9 @@ static int routine_source_registers(const M68kAnalysisPolicy *policy,const M68kR
   }
   return 1;
 }
-static int routine_source_projection(const M68kDecodeSectionIR *section,
+static int routine_source_plan(const M68kDecodeSectionIR *section,
     const M68kAcceptedInstructionDefinition *definition,const M68kRenderLookup *before,
-    const M68kRenderLookup *after,int layout_change,size_t *materializations,char **out) {
+    const M68kRenderLookup *after,int layout_change,size_t *materializations,M68kRenderPlannedInstruction *out) {
   M68kRenderPlannedInstruction planned;
   if(materializations) ++*materializations;
   if(!m68k_render_instruction_definition_materialize(section,definition,&planned)) return -1;
@@ -7243,6 +7243,13 @@ static int routine_source_projection(const M68kDecodeSectionIR *section,
     access->operand_index=a->operand_index;access->access_kind=M68K_RENDERED_SYMBOL_ACCESS_OPERAND;
     snprintf(access->symbol_name,sizeof(access->symbol_name),"%s",a->field_expr);
   }
+  *out=planned;return 0;
+}
+static int routine_source_projection(const M68kDecodeSectionIR *section,
+    const M68kAcceptedInstructionDefinition *definition,const M68kRenderLookup *before,
+    const M68kRenderLookup *after,int layout_change,size_t *materializations,char **out) {
+  M68kRenderPlannedInstruction planned;
+  if(routine_source_plan(section,definition,before,after,layout_change,materializations,&planned)) return -1;
   return render_accepted_instruction_selection(section,definition,&planned,out);
 }
 #include "m68k_region_source_bundle.inc"

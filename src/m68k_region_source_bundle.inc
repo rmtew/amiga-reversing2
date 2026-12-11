@@ -15,18 +15,31 @@ static int region_bundle_record(void *user,const M68kRoutineDependency *d) {
   if(d->kind==M68K_ROUTINE_OBSERVED_ADDRESS_INPUT) copy.semantic_inputs_json=NULL;
   return v->sink ? v->sink(v->user,&copy) : 0;
 }
+/* One expression producer for named admission and canonical handoff. */
+static int region_bundle_globals(const M68kRenderLookup *view,M68kRenderIRPreview *globals) {
+  for(size_t n=0;n<view->typed_access_count;++n) {
+    const M68kRenderTypedAccess *a=view->typed_accesses+n;M68kRenderPlannedExpression e={0};
+    e.kind=M68K_RENDER_PLANNED_EXPRESSION_INSTRUCTION_OPERAND;e.outcome=M68K_RENDER_PLANNED_EXPRESSION_SYMBOLIC;
+    e.source_offset=a->offset;e.operand_index=a->operand_index;
+    size_t length=strlen(a->field_expr);if(length>=sizeof(e.expression)) return -1;
+    memcpy(e.expression,a->field_expr,length+1);
+    if(m68k_render_plan_append_expression(&globals->asm_source_plan,&e)) return -1;
+  }
+  return 0;
+}
 int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
     const M68kAcceptedInstructionDefinition *definitions,size_t count,
     const M68kAnalysisPolicy *before_policy,const M68kAnalysisPolicy *after_policy,
     uint32_t load,uint32_t start,uint32_t end,const M68kRoutineInputDefinition *before_entry,
     const M68kRoutineInputDefinition *after_entry,M68kRoutineDependencySink before_sink,void *before_user,
-    M68kRoutineDependencySink after_sink,void *after_user,char **out) {
+    M68kRoutineDependencySink after_sink,void *after_user,const M68kAcceptedSourceGlobals *source_imports,char **out) {
   if(!raw || !definitions || !count || count>512 || !before_policy || !after_policy ||
       !before_entry || !after_entry || !out || start>=end || end>size || end-start>4096 || load>UINT32_MAX-size) return -1;
   *out=NULL;int rc=-1;M68kObject object;M68kSection section={0};M68kDecodeIR decode;M68kFactIR facts;
   M68kRenderLookup lookup={0},old={0};M68kRenderTypedAccess *old_accesses=NULL;
   M68kRegionStorage storage={0};M68kRoutineSolveReport report[2]={{0}};
-  JsonBuilder result={0};char *storage_json=NULL;size_t materializations=0,lookup_bytes=0,lookup_extents=0;
+  JsonBuilder result={0};char *storage_json=NULL;
+  M68kAcceptedInstructionDefinition *projected=NULL;size_t capture_bytes[2]={0};size_t materializations=0,lookup_bytes=0,lookup_extents=0;
   m68k_object_create(&object);object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
   m68k_decode_ir_init(&decode);m68k_fact_ir_init(&facts);
   /* Borrow immutable authenticated bytes synchronously; object owns metadata,
@@ -67,6 +80,40 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
       old.policy=before_policy;old.typed_accesses=old_accesses;old.typed_access_count=lookup.typed_access_count;
     }
   }
+  if(source_imports) {
+    /* One affected-set array. No named JSON -> Python -> C round trip. The
+     * common capture owns its temporary canonical copies, never this buffer. */
+    if(source_imports->expression_count || source_imports->runtime_alias_count ||
+        count>SIZE_MAX/sizeof(*projected)) goto done;
+    projected=malloc(count*sizeof(*projected));if(!projected) goto done;
+    for(size_t n=0;n<count;++n) {
+      M68kRenderPlannedInstruction planned;M68kRenderPolicy policy;M68kDiagList diagnostics;
+      if(routine_source_plan(&decode.sections[0],definitions+n,&old,&lookup,1,&materializations,&planned)) goto done;
+      m68k_render_policy_init_default(&policy);m68k_diag_list_reset(&diagnostics);
+      M68kIrRenderResult rendered=m68k_ir_render_one_at_with_policy(&planned.render_instruction,
+        definitions[n].source_offset,&policy,m68k_diag_sink(&diagnostics));
+      if(m68k_diag_has_errors(&diagnostics) || !rendered.text[0]) goto done;
+      planned.rendered_operand_symbol_mask=rendered.rendered_operand_symbol_mask;
+      if(!m68k_render_instruction_definition_extract(&decode.sections[0],&planned,projected+n)) goto done;
+    }
+    if(json_builder_append(&result,"{\"canonical_programs\":[")) goto done;
+    const M68kRenderLookup *views[]={&old,&lookup};
+    for(size_t phase=0;phase<2;++phase) {
+      M68kRenderIRPreview globals;char *json=NULL;m68k_render_ir_preview_init(&globals);int failed=0;
+      failed=region_bundle_globals(views[phase],&globals);
+      M68kAcceptedSourceGlobals input=*source_imports;
+      input.expressions=globals.asm_source_plan.expressions;input.expression_count=globals.asm_source_plan.expression_count;
+      failed=failed || m68k_render_source_symbols_capture_json_alloc(&input,phase?projected:definitions,count,&json) ||
+        (phase && json_builder_append(&result,",")) || json_builder_append(&result,json?json:"null");
+      if(json) capture_bytes[phase]=strlen(json);
+      free(json);m68k_render_ir_preview_destroy(&globals);if(failed) goto done;
+    }
+    if(json_builder_append(&result,"],\"instructions\":[")) goto done;
+    for(size_t n=0;n<count;++n) if((n && json_builder_append(&result,",")) ||
+        json_builder_appendf(&result,"{\"section_index\":0,\"source_offset\":%u,\"source_size\":%u}",
+          definitions[n].source_offset,definitions[n].source_size)) goto done;
+    if(json_builder_append(&result,"]")) goto done;
+  } else {
   if(json_builder_append(&result,"{\"instructions\":[")) goto done;
   for(size_t n=0;n<count;++n) {
     char *row=NULL;
@@ -78,20 +125,15 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
   for(size_t phase=0;phase<2;++phase) {
     M68kRenderIRPreview globals;char *json=NULL;m68k_render_ir_preview_init(&globals);
     int failed=0;
-    for(size_t n=0;n<views[phase]->typed_access_count;++n) {
-      const M68kRenderTypedAccess *a=&views[phase]->typed_accesses[n];M68kRenderPlannedExpression e={0};
-      e.kind=M68K_RENDER_PLANNED_EXPRESSION_INSTRUCTION_OPERAND;e.outcome=M68K_RENDER_PLANNED_EXPRESSION_SYMBOLIC;
-      e.source_offset=a->offset;e.operand_index=a->operand_index;
-      size_t length=strlen(a->field_expr);
-      if(length>=sizeof(e.expression)) {failed=1;break;}
-      memcpy(e.expression,a->field_expr,length+1);
-      if(m68k_render_plan_append_expression(&globals.asm_source_plan,&e)) failed=1;
-    }
+    failed=region_bundle_globals(views[phase],&globals);
     failed=failed || m68k_render_global_definitions_json_alloc(&globals.asm_source_plan,&json) ||
       json_builder_append(&result,phase ? ",\"candidate_globals\":" : ",\"baseline_globals\":") ||
       json_builder_append(&result,json ? json : "null");
     free(json);m68k_render_ir_preview_destroy(&globals);if(failed) goto done;
   }
+  }
+  if(source_imports && json_builder_appendf(&result,",\"capture_serialized_bytes\":[%zu,%zu],\"projected_definition_buffer_bytes\":%zu,\"named_output_repack_bytes\":0",
+      capture_bytes[0],capture_bytes[1],count*sizeof(*projected))) goto done;
   if(m68k_region_storage_export(&storage,after_policy,&storage_json) || json_builder_append(&result,",\"storage\":") ||
       json_builder_append(&result,storage_json) || json_builder_appendf(&result,
       ",\"nodes\":%zu,\"visits\":%zu,\"lookup_extent_bytes\":%zu,\"decode_arena_owned_bytes\":%zu,\"object_arena_owned_bytes\":%zu,\"fact_arena_owned_bytes\":%zu,\"lookup_arena_owned_bytes\":%zu,\"graph_arena_owned_bytes\":%zu,\"old_access_request_bytes\":%zu,\"definition_materializations\":%zu,\"typed_state_copy_calls\":%zu,\"typed_state_copy_bytes\":%zu,\"typed_state_copy_capacity_bytes\":%zu,\"node_state_capacity_bytes\":%zu,\"node_state_live_bytes\":%zu,\"original_copy_bytes\":0}",
@@ -104,6 +146,6 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
       report[1].node_state_capacity_bytes,report[1].node_state_live_bytes)) goto done;
   *out=json_builder_build(&result);rc=*out ? 0 : -1;
 done:
-  free(old_accesses);free(storage_json);m68k_region_storage_destroy(&storage);json_builder_destroy(&result);
+  free(projected);free(old_accesses);free(storage_json);m68k_region_storage_destroy(&storage);json_builder_destroy(&result);
   m68k_render_lookup_destroy(&lookup);m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);return rc;
 }

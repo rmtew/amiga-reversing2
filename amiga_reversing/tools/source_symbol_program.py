@@ -752,12 +752,9 @@ class _SelectedSourceProof:
 def _selected_native(globals_,units,dll,*,binding,definitions=None):
     """Same owner-qualified producer input as full accepted source capture."""
     from . import source_definition_records as sr
-    es=(sr.Expression*len(globals_['expressions']))(*(sr._record(sr.Expression,r) for r in globals_['expressions']))
-    ds=(sr.Declaration*len(globals_['declarations']))(*(sr._record(sr.Declaration,r) for r in globals_['declarations']))
-    ls=(sr.Label*len(globals_.get('labels',[])))(*(sr._record(sr.Label,r) for r in globals_.get('labels',[])))
-    g=sr.Globals();g.expressions=es;g.expression_count=len(es);g.declarations=ds;g.declaration_count=len(ds);g.labels=ls;g.label_count=len(ls)
+    g,keep=sr.borrow_source_globals(globals_)
     ins=definitions if definitions is not None else (sr.Instruction*len(units))(*(sr.instruction(r['instruction_definition']) for r in units))
-    return sr.AcceptedProgramInput(binding,g,ins,len(ins),(es,ds,ls,g,ins)).capture(dll)
+    return sr.AcceptedProgramInput(binding,g,ins,len(ins),(*keep,ins)).capture(dll)
 
 
 def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pending,comments,nodes,visits,decodes,materializations,began):
@@ -854,40 +851,23 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
     return result
 
 
-def region_output(current,units_before,native,dll,types,before_definitions=None):
-    """Canonicalize one complete native region output, including empty uses.
-
-    Source-site IDs are primary expression records/reservations admitted once;
-    they are not global emission ordinals. Full hydration translates those IDs
-    only at the existing native resolver boundary. No names are scanned/replaced.
-    """
+def region_source_imports(current,units_before,types):
+    """Authenticated source-site imports before solve; no emitted-text scan."""
     from . import definition_components as cc,definition_type_scopes as scopes
-    if getattr(current.store,'project',None) is not None:
-        raise scopes.WiderAnalysisRequired('canonical regional source publication requires raw-owner qualification')
-    if current.manifest['groups'][GROUP]['header']['schema']!=SCHEMA:
-        raise scopes.WiderAnalysisRequired('stable region expressions require explicit source admission')
-    binding={k:current.manifest['header'][k] for k in ('member','input','context','backend_sha256')}
-    expression_group=current.manifest['groups']['source_globals/expressions']
-    before_uses={};after_uses={};labels={};expected={};count_delta=0
-    def reserve(row):
-        key=f"field:{row.get('source_section_index',0):08x}:{row['source_offset']:08x}"
-        descriptor=expression_group['chunks'].get(key)
-        slot=f"{row['kind']}:{row.get('operand_index',0)}"
-        if descriptor is None or slot not in descriptor.get('source_symbol_rows',{}):
-            raise scopes.WiderAnalysisRequired('complete region expression ownership needs admission')
-        expected[key]=descriptor
-        return descriptor['source_symbol_rows'][slot]
+    expression_group=current.manifest['groups']['source_globals/expressions'];labels={}
     for unit in units_before:
         for use in owned_uses(current,4,unit['source_symbol_row']):
             symbol=read_symbol(current,use['symbol'])
             if symbol['origin']==1:
                 label,names=label_at(current,symbol['offset'])
                 labels[label['source_symbol_row']]={**label,**names}
-    for row in native['baseline_globals']['expressions']:
-        for use in owned_uses(current,1,reserve(row)):
-            symbol=read_symbol(current,use['symbol'])
-            if symbol['origin']==1:
-                label,names=label_at(current,symbol['offset']);labels[label['source_symbol_row']]={**label,**names}
+    for unit in units_before:
+        descriptor=expression_group['chunks'].get(f"field:00000000:{unit['source_offset']:08x}")
+        for row_id in ([] if descriptor is None else descriptor.get('source_symbol_rows',{}).values()):
+            for use in owned_uses(current,1,row_id):
+                symbol=read_symbol(current,use['symbol'])
+                if symbol['origin']==1:
+                    label,names=label_at(current,symbol['offset']);labels[label['source_symbol_row']]={**label,**names}
     # Import accepted nominal declarations by their typed owner/field IDs.
     declarations=[];table=current.manifest['groups']['source_globals/declarations']
     order=cc.order_keys(current.store.root,table)
@@ -900,12 +880,34 @@ def region_output(current,units_before,native,dll,types,before_definitions=None)
             rows=current._chunk('source_globals/declarations',descriptor)
             if len(rows)!=1:raise scopes.WiderAnalysisRequired('ambiguous nominal declaration import')
             declarations.append(selected(current,2,ordinal,declaration=rows[0]))
-    programs=[]
-    for stage in ('baseline','candidate'):
-        units=units_before if stage=='baseline' else native['instructions']
-        globals_={**native[stage+'_globals'],'declarations':declarations,'labels':list(labels.values())}
-        programs.append(_selected_native(globals_,units,dll,binding=binding,definitions=before_definitions if stage=='baseline' else None))
-    before,after=programs
+    return {'expressions':[],'declarations':declarations,'labels':list(labels.values())}
+
+
+def region_output(current,units_before,native):
+    """Canonicalize one complete native region output, including empty uses.
+
+    Source-site IDs are primary expression records/reservations admitted once;
+    they are not global emission ordinals. Full hydration translates those IDs
+    only at the existing native resolver boundary. No names are scanned/replaced.
+    """
+    from . import definition_components as cc,definition_type_scopes as scopes
+    if getattr(current.store,'project',None) is not None:
+        raise scopes.WiderAnalysisRequired('canonical regional source publication requires raw-owner qualification')
+    if current.manifest['groups'][GROUP]['header']['schema']!=SCHEMA:
+        raise scopes.WiderAnalysisRequired('stable region expressions require explicit source admission')
+    expression_group=current.manifest['groups']['source_globals/expressions']
+    expected={};count_delta=0
+    def reserve(row):
+        key=f"field:{row.get('source_section_index',0):08x}:{row['source_offset']:08x}"
+        descriptor=expression_group['chunks'].get(key)
+        slot=f"{row['kind']}:{row.get('operand_index',0)}"
+        if descriptor is None or slot not in descriptor.get('source_symbol_rows',{}):
+            raise scopes.WiderAnalysisRequired('complete region expression ownership needs admission')
+        expected[key]=descriptor
+        return descriptor['source_symbol_rows'][slot]
+    if 'canonical_programs' not in native:
+        raise scopes.WiderAnalysisRequired('region result lacks native canonical handoff')
+    programs=native['canonical_programs'];before,after=programs
     if before['globals']['declarations']!=after['globals']['declarations']:
         raise scopes.WiderAnalysisRequired('region declaration replacement needs broader producer closure')
     # Every physical/nominal import must resolve to the same accepted identity.

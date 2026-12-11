@@ -37,7 +37,7 @@ def test_canonical_region_input_change_retracts_and_rejoins_outside_reader(tmp_p
         _,payload=target_catalog_manual_payload('target.code.register_seed.add',{'hunk':0,'addr':start,'register':'A1','struct_name':'Pair'})
         def forbidden(*a,**kw):raise AssertionError('local region transaction materialized a whole owner')
         from amiga_reversing.tools import definition_routine_inputs as routines
-        with patch.object(cc.CurrentDefinitions,'document',forbidden),patch.object(symbols,'project',forbidden),patch.object(routines,'_units',forbidden):
+        with patch.object(cc.CurrentDefinitions,'document',forbidden),patch.object(symbols,'project',forbidden),patch.object(routines,'_units',forbidden),patch.object(symbols,'_selected_native',forbidden):
             removed=mutate(c,'target.code.register_seed.remove',{'register_seed_id':payload['register_seed']['register_seed_id']})
         for offset in (start+26,start+44):assert 'Pair_second(a2)' not in str(c.call('inspect',source_offset=offset))
         with fresh_server() as (server,_):
@@ -146,19 +146,20 @@ def test_normal_live_accepted_region_work_is_bounded(tmp_path,extra,storage,reco
         # Fixed 11-node writer plus3-node outside reader, four complete native
         # canonical captures and six nominal imports per output. These are the
         # frozen affected-set counts, not a budget scaled by unrelated code.
-        assert ordinary['native_allocation_calls']<=528
-        assert ordinary['native_allocation_requested_bytes']<=4_121_455
+        assert ordinary['native_allocation_calls']<=448
+        assert ordinary['native_allocation_requested_bytes']<4_109_331
         assert ordinary['copied_definition_bytes']<60_000
         assert len(ordinary['canonical_capture_work'])==4
-        assert all(r['arrays']==6 and r['borrowed_ffi_bytes']>0 and r['serialized_output_bytes']>0 for r in ordinary['canonical_capture_work'])
+        assert all(r['arrays']==6 and r['native_handoff'] is True and r['borrowed_ffi_bytes']==0 and r['serialized_output_bytes']>0 for r in ordinary['canonical_capture_work'])
+        assert all(r['named_output_repack_bytes']==0 and r['projected_definition_buffer_bytes']>0 for r in ordinary['native_work'])
         for row in ordinary['native_work']:
             assert row['original_copy_bytes']==0 and row['borrowed_ffi_bytes']>0
             assert row['node_state_live_bytes']<=row['node_state_capacity_bytes']
         assert sum(r['nodes'] for r in ordinary['native_work'])==14
         workers=[v for k,v in result['work'].items() if k.endswith(':semantic_job')]
         assert len(workers)==1 and workers[0]['native_allocation_counting_qualified']==1
-        assert workers[0]['native_allocation_calls']<580
-        assert workers[0]['native_allocation_requested_bytes']<=4_174_810
+        assert workers[0]['native_allocation_calls']<=448
+        assert workers[0]['native_allocation_requested_bytes']<4_109_331
 
 
         # Every requested owner, converged output, source and reference agrees
@@ -227,3 +228,73 @@ def test_previous_source_form_requires_explicit_admission_and_keeps_exact_output
         from tests.restore_workflow.cases import OperationRefusal
         with pytest.raises(OperationRefusal,match='not yet qualified|schema|migration'):
             c.call('query',kind='source_diff',base_revision=old.revision,revision=admitted.revision)
+
+
+@pytest.mark.parametrize('nodes',[14,128])
+def test_native_region_handoff_matches_existing_capture_at_broader_scope(tmp_path,nodes,record_property):
+    """Compare the removed round trip as an untimed oracle, not a normal lane."""
+    import ctypes as C,time
+    from amiga_reversing.tools import definition_type_scopes as scopes,source_definition_records as sr
+    from amiga_reversing.tools.definition_revisions import _pin_decoder
+    from tests.restore_workflow.fixture import nominal_pair_metadata
+    path=tmp_path/'broader.s';path.write_text(' SECTION code,code\n ORG $1000\nfixture_entry:\n'+(' move.w 2(a0),d0\n'*(nodes-1))+' rts\n')
+    with project_fixture(source_path=path,metadata_fields=nominal_pair_metadata()) as f,real_server() as origin:
+        c=MemberSession(origin,f);c.call('state',migrate_current_definitions=True)
+        current=normal_current(f);doc=current.document();dll,_=_pin_decoder(doc['backend_sha256'])
+        units=[u for u in doc['source_selections'] if u['kind']=='instruction'];assert len(units)==nodes
+        policy=doc['policy'];roles=[{'register':'A0','struct_name':'Pair'}]
+        binding={k:doc[k] for k in ('member','input','context','backend_sha256')}
+        imports={**doc['source_globals'],'expressions':[]};g,keep=sr.borrow_source_globals(imports)
+        defs=(sr.Instruction*len(units))(*(sr.instruction(u['instruction_definition']) for u in units))
+        before=scopes.native_allocation_snapshot(dll);began=time.perf_counter()
+        named=scopes.region_bundle(current.raw,units,policy,policy,roles,[],[],[],dll,doc['context']['load_address'],definitions=defs)
+        expected=[symbols._selected_native({**named[stage+'_globals'],'declarations':imports['declarations'],'labels':imports['labels']},
+            units if stage=='baseline' else named['instructions'],dll,binding=binding,definitions=defs if stage=='baseline' else None)
+            for stage in ('baseline','candidate')]
+        prior_seconds=time.perf_counter()-began;after=scopes.native_allocation_snapshot(dll)
+        first=scopes.native_allocation_snapshot(dll);began=time.perf_counter()
+        direct=scopes.region_bundle(current.raw,units,policy,policy,roles,[],[],[],dll,doc['context']['load_address'],definitions=defs,source_imports=g)
+        direct_seconds=time.perf_counter()-began;last=scopes.native_allocation_snapshot(dll)
+        strip=lambda program:{k:v for k,v in program.items() if k!='work'}
+        assert [strip(p) for p in direct['canonical_programs']]==[strip(p) for p in expected]
+        assert direct['storage']==named['storage']
+        for key in ('visits','nodes','typed_state_copy_bytes','node_state_capacity_bytes','node_state_live_bytes'):
+            assert direct[key]==named[key]
+        assert direct['named_output_repack_bytes']==0 and direct['projected_definition_buffer_bytes']==nodes*C.sizeof(sr.Instruction)
+        assert last.calls-first.calls<after.calls-before.calls
+        # Larger scopes may spend more on the one contiguous result buffer;
+        # measured absolute requests and stage clocks are kept, not inferred.
+        row={'nodes':nodes,'prior':{'calls':after.calls-before.calls,'requested_bytes':after.requested_bytes-before.requested_bytes,'seconds':prior_seconds},
+             'direct':{'calls':last.calls-first.calls,'requested_bytes':last.requested_bytes-first.requested_bytes,'seconds':direct_seconds},
+             'owned':{k:direct[k] for k in ('graph_arena_owned_bytes','lookup_arena_owned_bytes','node_state_capacity_bytes','node_state_live_bytes','projected_definition_buffer_bytes','typed_state_copy_bytes')},
+             'exact_capture_parity':True,'native_peak':'not measured; capacities are not summed as peak'}
+        record_property('region_handoff_comparison',row)
+        empty,empty_keep=sr.borrow_source_globals({'expressions':[],'declarations':[],'labels':[]})
+        with pytest.raises(scopes.WiderAnalysisRequired):
+            scopes.region_bundle(current.raw,units,policy,policy,roles,[],[],[],dll,doc['context']['load_address'],definitions=defs,source_imports=empty)
+
+
+def region_total_work_violations(samples):
+    """Separate architectural red gate; native boundedness cannot mask it."""
+    workers=[]
+    for sample in samples:
+        rows=[v for k,v in sample['work'].items() if k.endswith(':semantic_job')]
+        if len(rows)!=1 or rows[0].get('native_allocation_counting_qualified')!=1:
+            return ['missing complete worker instrumentation']
+        workers.append(rows[0])
+    keys=('object_hash_bytes','object_json_bytes_parsed','index_node_lookups')
+    missing=[k for k in keys if any(k not in row for row in workers)]
+    if missing:return ['missing work counters: '+','.join(missing)]
+    return [k for k in keys if len({row[k] for row in workers})!=1]
+
+
+def test_total_work_red_control_detects_growth_and_missing_instrumentation():
+    def sample(hash_bytes,parsed_bytes,visits):
+        return {'work':{'gate:semantic_job':{'native_allocation_counting_qualified':1,
+            'object_hash_bytes':hash_bytes,'object_json_bytes_parsed':parsed_bytes,
+            'index_node_lookups':visits}}}
+    a=sample(100,100,2)
+    assert region_total_work_violations([a,a])==[]
+    assert set(region_total_work_violations([a,sample(101,102,3)]))=={
+        'object_hash_bytes','object_json_bytes_parsed','index_node_lookups'}
+    assert region_total_work_violations([{'work':{}}])==['missing complete worker instrumentation']

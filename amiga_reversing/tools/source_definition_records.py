@@ -600,10 +600,15 @@ class AcceptedRegionInput:
             definitions,keep=bind_instruction_slice(self.view,self.units,dll)
         else:
             definitions=(Instruction*len(self.units))(*(instruction(u['instruction_definition']) for u in self.units));keep=(definitions,)
+        source_imports=None;import_keep=()
+        if self.view is not None:
+            from .source_symbol_program import region_source_imports
+            source_imports,import_keep=borrow_source_globals(region_source_imports(self.view,self.units,self.region['policy']['custom_structs']))
         result=scopes.region_bundle(self.raw,self.units,self.before_policy,self.after_policy,
-            self.before_roles,self.after_roles,self.before_imports,self.after_imports,dll,self.binding['context']['load_address'],definitions=definitions)
+            self.before_roles,self.after_roles,self.before_imports,self.after_imports,dll,self.binding['context']['load_address'],definitions=definitions,source_imports=source_imports)
         output=AcceptedRegionResult(self.binding,self.region,self.units,result,self.before_imports,self.after_imports)
-        output.definitions,output.keep=definitions,keep
+        # All borrowed FFI arrays end at this synchronous boundary. The result
+        # owns only portable producer records, not redundant native input.
         return output
 
 
@@ -634,11 +639,20 @@ class AcceptedRegionResult:
     def __iter__(self):
         return iter((self.region,self.selected,self.native))
 
-    def canonical(self,current,dll):
+    def canonical(self,current):
         from .source_symbol_program import region_output
         if {k:current.manifest['header'][k] for k in self.binding}!=self.binding:
             raise ValueError('region result current owner differs')
-        return region_output(current,self.selected,self.native,dll,self.region["policy"]["custom_structs"],getattr(self,"definitions",None))
+        return region_output(current,self.selected,self.native)
+
+
+def borrow_source_globals(globals_):
+    """One bulk FFI array per source family, owned by the synchronous caller."""
+    es=(Expression*len(globals_['expressions']))(*(_record(Expression,r) for r in globals_['expressions']))
+    ds=(Declaration*len(globals_['declarations']))(*(_record(Declaration,r) for r in globals_['declarations']))
+    ls=(Label*len(globals_.get('labels',[])))(*(_record(Label,r) for r in globals_.get('labels',[])))
+    g=Globals();g.expressions=es;g.expression_count=len(es);g.declarations=ds;g.declaration_count=len(ds);g.labels=ls;g.label_count=len(ls)
+    return g,(es,ds,ls,g)
 
 
 class AcceptedProgramInput:

@@ -1,0 +1,870 @@
+{
+  "base": "baea38779391490f0c62d7697c6a75099fff77ff",
+  "broader_same_engine_comparison": [
+    {
+      "direct": {
+        "calls": 362,
+        "requested_bytes": 3737798,
+        "seconds": 0.004470253014005721
+      },
+      "exact_capture_parity": true,
+      "native_peak": "not measured; capacities are not summed as peak",
+      "nodes": 14,
+      "owned": {
+        "graph_arena_owned_bytes": 1093640,
+        "lookup_arena_owned_bytes": 42376,
+        "node_state_capacity_bytes": 943936,
+        "node_state_live_bytes": 169792,
+        "projected_definition_buffer_bytes": 67424,
+        "typed_state_copy_bytes": 1358336
+      },
+      "prior": {
+        "calls": 425,
+        "requested_bytes": 3733912,
+        "seconds": 0.02867773995967582
+      }
+    },
+    {
+      "direct": {
+        "calls": 2326,
+        "requested_bytes": 31404482,
+        "seconds": 0.025804492994211614
+      },
+      "exact_capture_parity": true,
+      "native_peak": "not measured; capacities are not summed as peak",
+      "nodes": 128,
+      "owned": {
+        "graph_arena_owned_bytes": 9935048,
+        "lookup_arena_owned_bytes": 197576,
+        "node_state_capacity_bytes": 8630272,
+        "node_state_live_bytes": 1552384,
+        "projected_definition_buffer_bytes": 616448,
+        "typed_state_copy_bytes": 12419072
+      },
+      "prior": {
+        "calls": 2913,
+        "requested_bytes": 31385630,
+        "seconds": 0.052268635015934706
+      }
+    }
+  ],
+  "cohorts": [
+    {
+      "canonical_json_bytes_nested_in_output": 21014,
+      "clean_oracle": true,
+      "conflict": {
+        "discarded_work": 1,
+        "outcome": "conflict",
+        "retried_work": 0,
+        "status": "failed"
+      },
+      "exact_inverse": true,
+      "gated_session_seconds": 0.8032909060129896,
+      "memory_after": {
+        "allocator_arena_bytes": 86515712,
+        "allocator_heap_live_bytes": 27647808,
+        "allocator_live_bytes": 29974336,
+        "allocator_mmap_bytes": 2326528,
+        "high_water_bytes": 171020288,
+        "rss_bytes": 171020288
+      },
+      "memory_before": {
+        "allocator_arena_bytes": 86515712,
+        "allocator_heap_live_bytes": 26982448,
+        "allocator_live_bytes": 29308976,
+        "allocator_mmap_bytes": 2326528,
+        "high_water_bytes": 164491264,
+        "rss_bytes": 164491264
+      },
+      "native": {
+        "affected_region_nodes": 14,
+        "canonical_capture_work": [
+          {
+            "arrays": 6,
+            "borrowed_ffi_bytes": 0,
+            "native_handoff": true,
+            "owned_array_requested_bytes": 62372,
+            "serialized_output_bytes": 8088,
+            "symbols": 9,
+            "uses": 34
+          },
+          {
+            "arrays": 6,
+            "borrowed_ffi_bytes": 0,
+            "native_handoff": true,
+            "owned_array_requested_bytes": 62312,
+            "serialized_output_bytes": 7756,
+            "symbols": 9,
+            "uses": 30
+          },
+          {
+            "arrays": 6,
+            "borrowed_ffi_bytes": 0,
+            "native_handoff": true,
+            "owned_array_requested_bytes": 18724,
+            "serialized_output_bytes": 2752,
+            "symbols": 5,
+            "uses": 12
+          },
+          {
+            "arrays": 6,
+            "borrowed_ffi_bytes": 0,
+            "native_handoff": true,
+            "owned_array_requested_bytes": 18664,
+            "serialized_output_bytes": 2418,
+            "symbols": 5,
+            "uses": 8
+          }
+        ],
+        "copied_definition_bytes": 51698,
+        "native_allocation_calls": 448,
+        "native_allocation_requested_bytes": 4108845,
+        "native_join_allocator": {
+          "calls": 6,
+          "requested_bytes": 8400
+        },
+        "native_work": [
+          {
+            "borrowed_ffi_bytes": 53224,
+            "capture_serialized_bytes": [
+              8088,
+              7756
+            ],
+            "decode_arena_owned_bytes": 12680,
+            "definition_materializations": 11,
+            "fact_arena_owned_bytes": 10376,
+            "graph_arena_owned_bytes": 861080,
+            "lookup_arena_owned_bytes": 42376,
+            "lookup_extent_bytes": 0,
+            "named_output_repack_bytes": 0,
+            "native_allocator": {
+              "calls": 191,
+              "enabled": true,
+              "requested_bytes": 2891712,
+              "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+            },
+            "node_state_capacity_bytes": 741664,
+            "node_state_live_bytes": 134224,
+            "nodes": 11,
+            "object_arena_owned_bytes": 16488,
+            "old_access_request_bytes": 808,
+            "original_copy_bytes": 0,
+            "policy_serialized_bytes": 6322,
+            "projected_definition_buffer_bytes": 52976,
+            "serialized_output_bytes": 17400,
+            "storage": {
+              "arena_owned_bytes": 4200,
+              "cell_count": 1,
+              "cell_record_bytes": 24,
+              "cells": [
+                {
+                  "array_count": 0,
+                  "array_index": 0,
+                  "byte_cursor": 0,
+                  "known_struct_name": "Pair",
+                  "known_write": true,
+                  "source_offset": 42,
+                  "source_section": 0,
+                  "state": "unknown",
+                  "struct_id": 32768,
+                  "struct_name": "",
+                  "unknown_write": true
+                }
+              ],
+              "complete": true,
+              "recorded_writes": 2
+            },
+            "typed_state_copy_bytes": 1354752,
+            "typed_state_copy_calls": 220,
+            "typed_state_copy_capacity_bytes": 7416640,
+            "visits": 29
+          },
+          {
+            "borrowed_ffi_bytes": 14640,
+            "capture_serialized_bytes": [
+              2752,
+              2418
+            ],
+            "decode_arena_owned_bytes": 12680,
+            "definition_materializations": 3,
+            "fact_arena_owned_bytes": 10376,
+            "graph_arena_owned_bytes": 240920,
+            "lookup_arena_owned_bytes": 42376,
+            "lookup_extent_bytes": 0,
+            "named_output_repack_bytes": 0,
+            "native_allocator": {
+              "calls": 153,
+              "enabled": true,
+              "requested_bytes": 1127393,
+              "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+            },
+            "node_state_capacity_bytes": 202272,
+            "node_state_live_bytes": 36384,
+            "nodes": 3,
+            "object_arena_owned_bytes": 16488,
+            "old_access_request_bytes": 808,
+            "original_copy_bytes": 0,
+            "policy_serialized_bytes": 2578,
+            "projected_definition_buffer_bytes": 14448,
+            "serialized_output_bytes": 6075,
+            "storage": {
+              "arena_owned_bytes": 4200,
+              "cell_count": 0,
+              "cell_record_bytes": 24,
+              "cells": [],
+              "complete": true,
+              "recorded_writes": 0
+            },
+            "typed_state_copy_bytes": 296784,
+            "typed_state_copy_calls": 48,
+            "typed_state_copy_capacity_bytes": 1618176,
+            "visits": 6
+          }
+        ],
+        "unrelated_region_nodes": 0
+      },
+      "native_output_json_bytes": 23475,
+      "receipt_sha256": "a6efbf3e7141ab683321c5760c7c0fd33722439cccfa8eb54231901330350d26",
+      "unrelated_code": 0,
+      "unrelated_storage": 0,
+      "worker": {
+        "canonical_serialized_bytes": 199516,
+        "canonical_serialized_bytes_under_lock": 3729,
+        "exclusive_lock_held_seconds": 0.07929719297681004,
+        "exclusive_lock_wait_seconds": 8.038902888074517e-05,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs_under_lock": 1,
+        "immutable_object_written_bytes": 96539,
+        "index_file_syncs": 94,
+        "index_node_lookups": 8878,
+        "index_written_bytes": 57273,
+        "native_allocation_calls": 448,
+        "native_allocation_requested_bytes": 4108845,
+        "native_tool_auth_read_bytes_under_lock": 14462456,
+        "object_hash_bytes": 805838,
+        "object_json_bytes_parsed": 267573
+      }
+    },
+    {
+      "canonical_json_bytes_nested_in_output": 21014,
+      "clean_oracle": true,
+      "conflict": {
+        "discarded_work": 1,
+        "outcome": "conflict",
+        "retried_work": 0,
+        "status": "failed"
+      },
+      "exact_inverse": true,
+      "gated_session_seconds": 0.7706658520037308,
+      "memory_after": {
+        "allocator_arena_bytes": 128876544,
+        "allocator_heap_live_bytes": 31372320,
+        "allocator_live_bytes": 33698848,
+        "allocator_mmap_bytes": 2326528,
+        "high_water_bytes": 225169408,
+        "rss_bytes": 224862208
+      },
+      "memory_before": {
+        "allocator_arena_bytes": 128876544,
+        "allocator_heap_live_bytes": 31235280,
+        "allocator_live_bytes": 33561808,
+        "allocator_mmap_bytes": 2326528,
+        "high_water_bytes": 225169408,
+        "rss_bytes": 224858112
+      },
+      "native": {
+        "affected_region_nodes": 14,
+        "canonical_capture_work": [
+          {
+            "arrays": 6,
+            "borrowed_ffi_bytes": 0,
+            "native_handoff": true,
+            "owned_array_requested_bytes": 62372,
+            "serialized_output_bytes": 8088,
+            "symbols": 9,
+            "uses": 34
+          },
+          {
+            "arrays": 6,
+            "borrowed_ffi_bytes": 0,
+            "native_handoff": true,
+            "owned_array_requested_bytes": 62312,
+            "serialized_output_bytes": 7756,
+            "symbols": 9,
+            "uses": 30
+          },
+          {
+            "arrays": 6,
+            "borrowed_ffi_bytes": 0,
+            "native_handoff": true,
+            "owned_array_requested_bytes": 18724,
+            "serialized_output_bytes": 2752,
+            "symbols": 5,
+            "uses": 12
+          },
+          {
+            "arrays": 6,
+            "borrowed_ffi_bytes": 0,
+            "native_handoff": true,
+            "owned_array_requested_bytes": 18664,
+            "serialized_output_bytes": 2418,
+            "symbols": 5,
+            "uses": 8
+          }
+        ],
+        "copied_definition_bytes": 51706,
+        "native_allocation_calls": 448,
+        "native_allocation_requested_bytes": 4108845,
+        "native_join_allocator": {
+          "calls": 6,
+          "requested_bytes": 8400
+        },
+        "native_work": [
+          {
+            "borrowed_ffi_bytes": 53224,
+            "capture_serialized_bytes": [
+              8088,
+              7756
+            ],
+            "decode_arena_owned_bytes": 12680,
+            "definition_materializations": 11,
+            "fact_arena_owned_bytes": 10376,
+            "graph_arena_owned_bytes": 861080,
+            "lookup_arena_owned_bytes": 42376,
+            "lookup_extent_bytes": 0,
+            "named_output_repack_bytes": 0,
+            "native_allocator": {
+              "calls": 191,
+              "enabled": true,
+              "requested_bytes": 2891712,
+              "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+            },
+            "node_state_capacity_bytes": 741664,
+            "node_state_live_bytes": 134224,
+            "nodes": 11,
+            "object_arena_owned_bytes": 16488,
+            "old_access_request_bytes": 808,
+            "original_copy_bytes": 0,
+            "policy_serialized_bytes": 6322,
+            "projected_definition_buffer_bytes": 52976,
+            "serialized_output_bytes": 17400,
+            "storage": {
+              "arena_owned_bytes": 4200,
+              "cell_count": 1,
+              "cell_record_bytes": 24,
+              "cells": [
+                {
+                  "array_count": 0,
+                  "array_index": 0,
+                  "byte_cursor": 0,
+                  "known_struct_name": "Pair",
+                  "known_write": true,
+                  "source_offset": 42,
+                  "source_section": 0,
+                  "state": "unknown",
+                  "struct_id": 32768,
+                  "struct_name": "",
+                  "unknown_write": true
+                }
+              ],
+              "complete": true,
+              "recorded_writes": 2
+            },
+            "typed_state_copy_bytes": 1354752,
+            "typed_state_copy_calls": 220,
+            "typed_state_copy_capacity_bytes": 7416640,
+            "visits": 29
+          },
+          {
+            "borrowed_ffi_bytes": 14640,
+            "capture_serialized_bytes": [
+              2752,
+              2418
+            ],
+            "decode_arena_owned_bytes": 12680,
+            "definition_materializations": 3,
+            "fact_arena_owned_bytes": 10376,
+            "graph_arena_owned_bytes": 240920,
+            "lookup_arena_owned_bytes": 42376,
+            "lookup_extent_bytes": 0,
+            "named_output_repack_bytes": 0,
+            "native_allocator": {
+              "calls": 153,
+              "enabled": true,
+              "requested_bytes": 1127393,
+              "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+            },
+            "node_state_capacity_bytes": 202272,
+            "node_state_live_bytes": 36384,
+            "nodes": 3,
+            "object_arena_owned_bytes": 16488,
+            "old_access_request_bytes": 808,
+            "original_copy_bytes": 0,
+            "policy_serialized_bytes": 2578,
+            "projected_definition_buffer_bytes": 14448,
+            "serialized_output_bytes": 6075,
+            "storage": {
+              "arena_owned_bytes": 4200,
+              "cell_count": 0,
+              "cell_record_bytes": 24,
+              "cells": [],
+              "complete": true,
+              "recorded_writes": 0
+            },
+            "typed_state_copy_bytes": 296784,
+            "typed_state_copy_calls": 48,
+            "typed_state_copy_capacity_bytes": 1618176,
+            "visits": 6
+          }
+        ],
+        "unrelated_region_nodes": 0
+      },
+      "native_output_json_bytes": 23475,
+      "receipt_sha256": "cc2b8d9fed3b9818d93489e5df40f58c75bb329b78c45c72b8cbf7c8dd4d6cbc",
+      "unrelated_code": 64,
+      "unrelated_storage": 0,
+      "worker": {
+        "canonical_serialized_bytes": 201607,
+        "canonical_serialized_bytes_under_lock": 3729,
+        "exclusive_lock_held_seconds": 0.08058243902632967,
+        "exclusive_lock_wait_seconds": 7.442396599799395e-05,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs_under_lock": 1,
+        "immutable_object_written_bytes": 98622,
+        "index_file_syncs": 96,
+        "index_node_lookups": 9043,
+        "index_written_bytes": 59347,
+        "native_allocation_calls": 448,
+        "native_allocation_requested_bytes": 4108845,
+        "native_tool_auth_read_bytes_under_lock": 14462456,
+        "object_hash_bytes": 823273,
+        "object_json_bytes_parsed": 288118
+      }
+    },
+    {
+      "canonical_json_bytes_nested_in_output": 21014,
+      "clean_oracle": true,
+      "conflict": {
+        "discarded_work": 1,
+        "outcome": "conflict",
+        "retried_work": 0,
+        "status": "failed"
+      },
+      "exact_inverse": true,
+      "gated_session_seconds": 0.8257753389771096,
+      "memory_after": {
+        "allocator_arena_bytes": 156614656,
+        "allocator_heap_live_bytes": 29570384,
+        "allocator_live_bytes": 31896912,
+        "allocator_mmap_bytes": 2326528,
+        "high_water_bytes": 258596864,
+        "rss_bytes": 257667072
+      },
+      "memory_before": {
+        "allocator_arena_bytes": 156614656,
+        "allocator_heap_live_bytes": 29558064,
+        "allocator_live_bytes": 31884592,
+        "allocator_mmap_bytes": 2326528,
+        "high_water_bytes": 258596864,
+        "rss_bytes": 257662976
+      },
+      "native": {
+        "affected_region_nodes": 14,
+        "canonical_capture_work": [
+          {
+            "arrays": 6,
+            "borrowed_ffi_bytes": 0,
+            "native_handoff": true,
+            "owned_array_requested_bytes": 62372,
+            "serialized_output_bytes": 8088,
+            "symbols": 9,
+            "uses": 34
+          },
+          {
+            "arrays": 6,
+            "borrowed_ffi_bytes": 0,
+            "native_handoff": true,
+            "owned_array_requested_bytes": 62312,
+            "serialized_output_bytes": 7756,
+            "symbols": 9,
+            "uses": 30
+          },
+          {
+            "arrays": 6,
+            "borrowed_ffi_bytes": 0,
+            "native_handoff": true,
+            "owned_array_requested_bytes": 18724,
+            "serialized_output_bytes": 2752,
+            "symbols": 5,
+            "uses": 12
+          },
+          {
+            "arrays": 6,
+            "borrowed_ffi_bytes": 0,
+            "native_handoff": true,
+            "owned_array_requested_bytes": 18664,
+            "serialized_output_bytes": 2418,
+            "symbols": 5,
+            "uses": 8
+          }
+        ],
+        "copied_definition_bytes": 51699,
+        "native_allocation_calls": 448,
+        "native_allocation_requested_bytes": 4108845,
+        "native_join_allocator": {
+          "calls": 6,
+          "requested_bytes": 8400
+        },
+        "native_work": [
+          {
+            "borrowed_ffi_bytes": 53224,
+            "capture_serialized_bytes": [
+              8088,
+              7756
+            ],
+            "decode_arena_owned_bytes": 12680,
+            "definition_materializations": 11,
+            "fact_arena_owned_bytes": 10376,
+            "graph_arena_owned_bytes": 861080,
+            "lookup_arena_owned_bytes": 42376,
+            "lookup_extent_bytes": 0,
+            "named_output_repack_bytes": 0,
+            "native_allocator": {
+              "calls": 191,
+              "enabled": true,
+              "requested_bytes": 2891712,
+              "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+            },
+            "node_state_capacity_bytes": 741664,
+            "node_state_live_bytes": 134224,
+            "nodes": 11,
+            "object_arena_owned_bytes": 16488,
+            "old_access_request_bytes": 808,
+            "original_copy_bytes": 0,
+            "policy_serialized_bytes": 6322,
+            "projected_definition_buffer_bytes": 52976,
+            "serialized_output_bytes": 17400,
+            "storage": {
+              "arena_owned_bytes": 4200,
+              "cell_count": 1,
+              "cell_record_bytes": 24,
+              "cells": [
+                {
+                  "array_count": 0,
+                  "array_index": 0,
+                  "byte_cursor": 0,
+                  "known_struct_name": "Pair",
+                  "known_write": true,
+                  "source_offset": 42,
+                  "source_section": 0,
+                  "state": "unknown",
+                  "struct_id": 32768,
+                  "struct_name": "",
+                  "unknown_write": true
+                }
+              ],
+              "complete": true,
+              "recorded_writes": 2
+            },
+            "typed_state_copy_bytes": 1354752,
+            "typed_state_copy_calls": 220,
+            "typed_state_copy_capacity_bytes": 7416640,
+            "visits": 29
+          },
+          {
+            "borrowed_ffi_bytes": 14640,
+            "capture_serialized_bytes": [
+              2752,
+              2418
+            ],
+            "decode_arena_owned_bytes": 12680,
+            "definition_materializations": 3,
+            "fact_arena_owned_bytes": 10376,
+            "graph_arena_owned_bytes": 240920,
+            "lookup_arena_owned_bytes": 42376,
+            "lookup_extent_bytes": 0,
+            "named_output_repack_bytes": 0,
+            "native_allocator": {
+              "calls": 153,
+              "enabled": true,
+              "requested_bytes": 1127393,
+              "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+            },
+            "node_state_capacity_bytes": 202272,
+            "node_state_live_bytes": 36384,
+            "nodes": 3,
+            "object_arena_owned_bytes": 16488,
+            "old_access_request_bytes": 808,
+            "original_copy_bytes": 0,
+            "policy_serialized_bytes": 2578,
+            "projected_definition_buffer_bytes": 14448,
+            "serialized_output_bytes": 6075,
+            "storage": {
+              "arena_owned_bytes": 4200,
+              "cell_count": 0,
+              "cell_record_bytes": 24,
+              "cells": [],
+              "complete": true,
+              "recorded_writes": 0
+            },
+            "typed_state_copy_bytes": 296784,
+            "typed_state_copy_calls": 48,
+            "typed_state_copy_capacity_bytes": 1618176,
+            "visits": 6
+          }
+        ],
+        "unrelated_region_nodes": 0
+      },
+      "native_output_json_bytes": 23475,
+      "receipt_sha256": "d6619fa31c4e909b2c910e5a290e8adf9b7e5d5342bea2ec6a1eebc1d6a9f411",
+      "unrelated_code": 0,
+      "unrelated_storage": 64,
+      "worker": {
+        "canonical_serialized_bytes": 199518,
+        "canonical_serialized_bytes_under_lock": 3729,
+        "exclusive_lock_held_seconds": 0.06741903797956184,
+        "exclusive_lock_wait_seconds": 0.00016811100067570806,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs_under_lock": 1,
+        "immutable_object_written_bytes": 96540,
+        "index_file_syncs": 94,
+        "index_node_lookups": 8878,
+        "index_written_bytes": 57273,
+        "native_allocation_calls": 448,
+        "native_allocation_requested_bytes": 4108845,
+        "native_tool_auth_read_bytes_under_lock": 14462456,
+        "object_hash_bytes": 805846,
+        "object_json_bytes_parsed": 272068
+      }
+    }
+  ],
+  "commands": {
+    "legacy_red": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q 'tests/test_restore_region_call_contracts.py::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-False]' 'tests/test_restore_region_call_contracts.py::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-True]'",
+    "qualified": "PYTHONPATH=. RESTORE_ACCEPTED_REGION_RECEIPTS=/tmp/region-handoff RESTORE_ACCEPTED_REGION_VERIFY=1 /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test_restore_accepted_region_session.py",
+    "total_work_red": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -c \"import json,pathlib; from tests.test_restore_accepted_region_session import region_total_work_violations as check; p=pathlib.Path('/tmp/region-handoff'); failures=check([json.loads((p/(s+'.json')).read_text()) for s in ('0-0','64-0','0-64')]); print(failures); raise SystemExit(bool(failures))\""
+  },
+  "frozen_raw": {
+    "current_definition_identity": {
+      "backend_sha256": "1b46826b421c8af455496e0fa3ecc1765e864e9f0ce4d2d99dc58c0b8024077e",
+      "context": {
+        "entry_address": 4096,
+        "load_address": 4096,
+        "platform": "amiga-raw"
+      },
+      "input": {
+        "sha256": "7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e",
+        "size": 114
+      },
+      "member": "amiga_restore_contract_cenhlrnf",
+      "schema": "restore-current-definitions-review-v1"
+    },
+    "exact": true,
+    "framework_exact": true,
+    "frozen_revision": "0cd7971476305daec0f966d0c27ebd6c477797c93a575d4b25d32859638cfdb0",
+    "independent_seconds": 0.009086749982088804,
+    "native_seconds": 0.023773427994456142,
+    "oracle": {
+      "assembler_status": "accepted",
+      "comparison_level": "oracle.full_file_match",
+      "message": "oracle output matched original bytes",
+      "oracle_id": "vasm",
+      "output_sha256": "7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e"
+    },
+    "original_sha256": "7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e",
+    "output_sha256": "7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e",
+    "receipt_id": "515441401c44b94af3be87640aa95e0eab7d9af6bf317836bf2670c2c1aa3bba",
+    "scope": "Only named frozen public raw revision, never later HEAD or disk; exact output unchanged by additive accounting followup.",
+    "source_sha256": "901f7354ab6646d10c701b65ce5514d253c15b792b35740292a39e50ee3ff960"
+  },
+  "legacy_red_accounting": [
+    {
+      "disk": false,
+      "expected_calls": 350,
+      "expected_requested_bytes": 3777920,
+      "join": {
+        "calls": 6,
+        "requested_bytes": 8400
+      },
+      "native_calls": 354,
+      "native_requested_bytes": 3792386,
+      "producer_allocations": [
+        {
+          "calls": 204,
+          "enabled": true,
+          "requested_bytes": 2710341,
+          "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+        },
+        {
+          "calls": 144,
+          "enabled": true,
+          "requested_bytes": 1073645,
+          "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+        }
+      ],
+      "status": "semantic, clean/reopen and first inverse pass; unchanged allocation assertion fails; later assertions unexecuted"
+    },
+    {
+      "disk": true,
+      "expected_calls": 350,
+      "expected_requested_bytes": 3777920,
+      "join": {
+        "calls": 6,
+        "requested_bytes": 8400
+      },
+      "native_calls": 354,
+      "native_requested_bytes": 3792386,
+      "producer_allocations": [
+        {
+          "calls": 204,
+          "enabled": true,
+          "requested_bytes": 2710341,
+          "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+        },
+        {
+          "calls": 144,
+          "enabled": true,
+          "requested_bytes": 1073645,
+          "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+        }
+      ],
+      "status": "semantic, clean/reopen and first inverse pass; unchanged allocation assertion fails; later assertions unexecuted"
+    }
+  ],
+  "measurement_limits": [
+    "C allocation requests are cumulative explicit project allocator requests, not live ownership or peaks",
+    "Native arena/state capacities and live-state fields are distinct; not summed as simultaneous peak",
+    "RSS/libc live/HWM are measured for same test/server process including admission, observer and pools across cohorts, not isolated native peak",
+    "No Python allocation count or hardware cache-miss profile; timings are single observed stage clocks, not warm durable budget qualification",
+    "New output buffer and one planned-record assignment per source site remain; no claim of zero-copy",
+    "Counters in recorded live rows predate additive source_import_ffi_bytes report correction; request counts and primary output unchanged; focused accounting followup covers final code"
+  ],
+  "native_limits": {
+    "affected_nodes": 14,
+    "named_output_repack_bytes": 0,
+    "original_copy_bytes": 0,
+    "requested_bytes_lt": 4109331,
+    "requests_max": 448,
+    "unrelated_nodes": 0
+  },
+  "native_sha256": "1b46826b421c8af455496e0fa3ecc1765e864e9f0ce4d2d99dc58c0b8024077e",
+  "prior": {
+    "canonical_json_bytes": 21014,
+    "native_output_json_bytes": 13520,
+    "native_sha256": "a04d18b3b28e0517f0bd935dc0a6fce912f8d2899d62d236d163307ea28ea986",
+    "reference": "docs/validation/restore-accepted-region-slice-v1.json",
+    "whole_worker_calls": 516,
+    "whole_worker_requested_bytes": 4109331
+  },
+  "process_accounting": {
+    "accounting_followup": "2 focused checks11.13s after correcting FFI import capacity accounting; native/image and portable source identical, no repeated frozen rebuild.",
+    "broader_and_old_controls": "2 broader positives /2 preserved allocation reds17.54s; same-engine direct and removed-roundtrip comparison outside ordinary timed path.",
+    "compatibility": "2 existing selected consumers pass /2 original allocation gates remain red24.46s; exact early source/reopen/inverse precede those ceilings; later statements unexecuted.",
+    "focused_feedback": "First functional normal session10.19s; broadened fixture initially failed source-before-section twice, repaired only assembly section/ORG header; paired broad plus0 live13.14s included those two fixture failures.",
+    "media": "Public synthetic fixture admissions only. One final raw frozen proof, no full disk, integrated or private-media run.",
+    "native_builds": "Two builds: transitive ABI build ~22s, final incremental render build ~10s (log creation-to-last-write, second-resolution approximation). No unchanged rebuild thereafter.",
+    "qualification": "11 focused checks77.66s with one frozen native+vasm raw oracle; not integrated suite.",
+    "red": "Normal canonical removal fails at forbidden old recapture,5.25s; no fixture/native setup red counted as semantic proof.",
+    "total_work_control": "Pure discriminating counter/missing-observer control passes0.42s; actual three-cohort comparison exits1 with all three metadata gates red."
+  },
+  "retained_with_exit": [
+    "Named output serializer remains for actually exercised noncanonical raw/disk and one-time full admission; remove only after shared canonical producer qualification/migration for those callers",
+    "_selected_native still serves distinct existing scalar-field producer and untimed test oracle; not falsely marked dead",
+    "Same native const-input canonical capture requires six temporary arrays; four captures retained for exact baseline/output validation",
+    "Whole metadata/index scans and broad fallback retained pending separate complete dependency/encoding qualification"
+  ],
+  "retired": [
+    "region_output -> _selected_native named JSON/ctypes recapture on normal canonical region save",
+    "per-instruction named output serialization in native canonical region branch",
+    "retention of input ctypes arrays through canonical projection/publication"
+  ],
+  "schema": "restore-accepted-region-handoff-v1",
+  "scope": "Existing public raw canonical region/outside-reader live session; named raw/disk paths retained as explicit compatibility controls. No new command, store, default or private media.",
+  "source_pins": {
+    "amiga_reversing/tools/definition_region_storage.py": "134d73f944c62bc00649dc26b3b06b8efa3440859fa71a97a5396589649f047a",
+    "amiga_reversing/tools/definition_type_scopes.py": "3ec369871a4d5a72f1aac317fae5a0cdfadcfe350c031ba3938b7065bff05d32",
+    "amiga_reversing/tools/source_definition_records.py": "d6aa8c635ee87ff9a9349709804d79f0e7f171492e02cccfa549bee39b0f9821",
+    "amiga_reversing/tools/source_symbol_program.py": "5c989fb2b4d94a6475d9c9cf119e8f6d0de9ffa76f5e04206819c577059941db",
+    "src/m68k_region_source_bundle.inc": "4818a08d1583bf530d37d83c420f3a7f93eea81ec443486050d8c5270fa5d829",
+    "src/m68k_render_ir.c": "ed0141f9db0afc0f006308726e31279f08e3bb377954a3092963072aecb21a2f",
+    "src/m68k_render_lookup_internal.h": "5ce0d46a97e38665cbb1dac8d03622e0ca62d7ad1684db848d2d3d3bfb90b19c",
+    "src/platform_file_lib.c": "87c745c3f43c10f9234a28f07ca0934dd474c30a65e5c0b11ee65e28d304ba5b",
+    "tests/test_restore_accepted_region_session.py": "35768f7d8e22e69d3dceea3426546bd4616185c6be8cae0526250a8f60527fa4",
+    "tests/test_restore_region_call_contracts.py": "2a00725eeaccf8e2f0bc893171c2ce99c1e135e1937ce3bfb73db553af98b198"
+  },
+  "status": "canonical native handoff qualified; total metadata and legacy allocation gates remain red",
+  "tests": {
+    "restore-region-handoff-accounting": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "81ff2ec0afff7459f7a073db59d1a6547d9dcd1048db713df6616ed41e21b98b",
+      "skipped": "0",
+      "tests": "2",
+      "time": "11.128"
+    },
+    "restore-region-handoff-broader-legacy": {
+      "errors": "0",
+      "failures": "2",
+      "sha256": "0204cf74ecea89106f2680637318e7401ee8fadf6f400743486bd14a9f2cc737",
+      "skipped": "0",
+      "tests": "4",
+      "time": "17.541"
+    },
+    "restore-region-handoff-compat": {
+      "errors": "0",
+      "failures": "2",
+      "sha256": "5ca719f5b3e34989e1aa985e7c3408d3f337b60c8e4167eb522d5e3c888e9bad",
+      "skipped": "0",
+      "tests": "4",
+      "time": "24.460"
+    },
+    "restore-region-handoff-final": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "18aab842ac27f880aafac3466369318f87f31c6bbbdc947fc5ef8a6a301a7261",
+      "skipped": "0",
+      "tests": "11",
+      "time": "77.652"
+    },
+    "restore-region-handoff-first": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "651034e99be94afa93d60110c2977cacc15de76f482bb8ffe0d032474b766909",
+      "skipped": "0",
+      "tests": "1",
+      "time": "10.194"
+    },
+    "restore-region-handoff-gate-control": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "0560e20fe6cfbad8c2cc627ccb41bf00664b999522307206aeec4dc040df91f2",
+      "skipped": "0",
+      "tests": "1",
+      "time": "0.415"
+    },
+    "restore-region-handoff-red": {
+      "errors": "0",
+      "failures": "1",
+      "sha256": "31a435b1e3f71adee01e7712e5192c934cef1881c8c511c408c9e45c2e3a34fc",
+      "skipped": "0",
+      "tests": "1",
+      "time": "5.245"
+    },
+    "restore-region-handoff-second": {
+      "errors": "0",
+      "failures": "2",
+      "sha256": "22833f11175629247617f6e4b1ab3125ce3f03c1be5740d0576589a2a4884c91",
+      "skipped": "0",
+      "tests": "3",
+      "time": "13.135"
+    }
+  },
+  "total_metadata_gate": {
+    "missing_instrumentation_is_failure": true,
+    "status": "red",
+    "violations": [
+      "object_hash_bytes",
+      "object_json_bytes_parsed",
+      "index_node_lookups"
+    ]
+  }
+}

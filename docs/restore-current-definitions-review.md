@@ -6689,3 +6689,93 @@ Reproduction/pins, resource rows, frozen proof and process accounting:
 integrated suite ran. Focused fixture/admission/observer repairs and the known-red
 legacy controls are recorded separately from the current-slice result; source and
 byte oracles stayed outside the ordinary save path.
+
+### Accepted-region representation/lifetime cut — after baea3877
+
+**Native canonical handoff qualified; total resource/retirement gate remains red.**
+The public live session still exercises entry-type withdrawal/rejoin, an actual
+outside-reader operand, rename, independent note, genuine semantic conflict,
+restart and exact inverse through the same normal client and atomic publisher.
+No command, authority, permanent cache, writer or analysis engine was added.
+The architecture above remains the target; composed inspect stays parked.
+
+The intended red forbids `source_symbol_program._selected_native` during the
+normal region removal. Before this cut it fails after the solve: native named
+source JSON was parsed, its instruction/expression records repacked into ctypes,
+and before/after native canonical capture serialized them again. The replacement
+passes authenticated physical/nominal imports into the existing region call.
+The native solver's live output feeds the **same** canonical capture used by full
+source production, before its arenas/arrays die. Only portable canonical output
+crosses back to the publisher. `routine_source_plan` and `region_bundle_globals`
+are the shared actual producers for the named and canonical consumers; there is
+no translated instruction engine or Python expression scanner. Exact baseline
+source/use checks, complete-empty source-site replacement, negative dependencies,
+unknown imports, contribution join/retraction and locked publication guards stay.
+Missing declaration imports refuse in the native consumer rather than inventing
+numeric or symbolic meaning.
+
+| Boundary / actual storage | Ownership and disposition |
+| --- | --- |
+| Authenticated originals/tool and primary source/policy/import records | Existing immutable revision/read set plus unchanged mutable final authentication. Native borrows original bytes. Selected inputs still resolve accepted records against the owner/engine. No original payload or native cache enters saved definitions. |
+| ctypes instruction and import arrays | Region input owns them **only through the synchronous native call**; result no longer retains redundant input arrays through projection/publication. One bulk allocation per input family; no per-instruction native JSON round trip. FFI byte accounting now includes the global/declaration/label imports as well as instruction/register/cell arrays. Python packing allocations remain uncounted by the C allocator. |
+| Decode/lookup/typed solver state | Same native owner/destructors and unknown/alias guards. Two complete solves validate before/after; typed-state logical copies remain **1,651,536 bytes**, with writer/reader capacity741,664/202,272 and live134,224/36,384. These are capacity/live-state fields, not native peak. This cut does not claim the 4 MB solver reservation is compact. |
+| Projected instructions | One native contiguous affected-region buffer; writer52,976 bytes, reader14,448. Freed on success/refusal in the region call. A planned-record assignment remains per source site; not described as zero-copy or measured hardware locality. No per-site heap buffer is introduced. |
+| Canonical capture | Existing six temporary arrays and const-input/mutable-interning contract, four before/after captures. Identity/spelling has one durable definition; no new authority. Capture still makes copies; changing that ABI is not smuggled into this slice. |
+| Portable output | Only the final native result is parsed. Native named instruction/globals JSON and Python→ctypes reconstruction are absent from this normal canonical branch. Whole result is23,475 bytes, **including**21,014 bytes of canonical programs; prior separate results totalled34,534. Do not add the nested programs twice. Native result is freed in `finally`; Python output lives through one component transaction. |
+| Indexed staging / durability | Same authenticated roots, read-set proof, immutable staging and publisher. Publication writes and syncs did not disappear: fixed0/64 code still writes57,273/59,347 index bytes and94/96 index file syncs in the observed worker. Input authentication is not waived or moved out of observability. |
+
+At0/64 unrelated routines and independently0/64 storage words, whole-worker native
+requests fall **516→448** and requested bytes **4,109,331→4,108,845**, identical at
+all three points. The new ceilings are lower, not raised. This is a removed
+transformation and68 fewer requests, **not a meaningful requested-byte reduction**.
+Exact native capacities and copies remain in the receipt. Process RSS/libc-live/HWM
+are measured before/after, but include server/admission/pool/observer lifetimes
+across cohorts; no isolated native peak, Python allocator count or hardware cache
+profile was obtained. Those limitations block a claim of complete locality or
+memory efficiency.
+
+A broader same-engine128-node comparison preserves exact canonical records,
+storage, visits, capacities and state copies against the removed round trip:
+2,913→2,326 requests,31,385,630→31,404,482 requested bytes. The new616,448-byte
+contiguous output buffer explains a real space tradeoff; no allocator threshold
+was padded to hide it. Single observed stage clocks52.3→25.8ms protect against an
+obvious throughput regression but are not a repeated latency qualification.
+The14-node comparison likewise has exact output but slightly higher requested
+bytes. The ordinary selected scalar/outgoing consumers pass unchanged.
+
+**Explicit red controls:** `region_total_work_violations` requires actual worker
+instrumentation and compares authentication, parsing and index lookups; its
+missing-observer/growth negatives pass, while the real three-cohort matrix exits1.
+0→64 code still hashes805,838→823,273 bytes, parses267,573→288,118, and performs
+8,878→9,043 index lookups. Hash/parse/write work is unchanged from the prior slice;
+lookup attempts increase198 at both sizes because source imports are collected
+before solving, including empty reservation lookups. No flat-total-work or250ms
+claim follows from fewer native requests.
+
+The original raw **and disk** call controls retain their350/3,777,920 ceilings and
+still fail at354/3,792,386. Added exact accounting proves current requests are204
+writer +144 reader +6 join, bytes2,710,341 +1,073,645 +8,400. Thus current allocations
+are completely attributed, but the historical four-request/14,466-byte discrepancy
+is not waived as an efficiency gain. Source change, clean comparison, reopen and
+first inverse precede the failing assertion; later controls remain unexecuted.
+
+**Retired:** the region caller's `_selected_native` serialize/repack/recapture path,
+per-instruction named output serialization in the canonical native branch, and
+input-array retention after native return. **Retained with exit criteria:** named
+output serves exercised ordinary noncanonical raw/disk and one-time full admission;
+retire only after their shared canonical producer/migration gate passes. The
+`_selected_native` helper still has an actual scalar-field consumer and untimed
+oracle caller, so deleting it would be false retirement. Full metadata routing,
+broad fallback, remaining producer families, alias/SCC and default/disk/migration
+gates remain open. No original/target/default/Pandora change or pilot occurred.
+
+Evidence and exact reproduction commands: `validation/restore-accepted-region-handoff-v1.json`.
+11 focused checks pass77.66s with one final frozen public raw native/vasm oracle;
+2 existing consumers pass alongside2 preserved red allocation controls24.46s.
+One small observer/FFI accounting followup passes2 checks11.13s without another
+frozen rebuild; it changes no source or native image. Two necessary native build
+steps took roughly22s and10s (log file timestamps), then no unchanged rebuild.
+The new broader fixture initially lacked SECTION/ORG; that setup failure was
+repaired separately and is not a product red/green. No integrated or full disk
+suite loop ran. The independent byte proof certifies its exact frozen revision,
+not a later HEAD or complete semantic coverage.

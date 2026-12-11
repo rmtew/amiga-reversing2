@@ -943,7 +943,7 @@ int m68k_render_lookup_build_region(M68kRenderLookup *,const M68kObject *,const 
 int m68k_render_region_bundle(const uint8_t *,uint32_t,const M68kAcceptedInstructionDefinition *,size_t,
  const M68kAnalysisPolicy *,const M68kAnalysisPolicy *,uint32_t,uint32_t,uint32_t,
  const M68kRoutineInputDefinition *,const M68kRoutineInputDefinition *,
- M68kRoutineDependencySink,void *,M68kRoutineDependencySink,void *,char **);
+ M68kRoutineDependencySink,void *,M68kRoutineDependencySink,void *,const M68kAcceptedSourceGlobals *,char **);
 int m68k_render_routine_source_definitions(const uint8_t *,uint32_t,
   const M68kAcceptedInstructionDefinition *,size_t,const M68kAnalysisPolicy *,uint32_t,uint32_t,
   const M68kRoutineRegisterInput *,size_t,const M68kRoutineRegisterInput *,size_t,char **);
