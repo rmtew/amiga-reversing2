@@ -4232,3 +4232,52 @@ spawn a fresh process; the actual existing module CLI was then used. The case's
 one public raw frozen rebuild remains separate from planning. No native rebuild,
 integrated rerun, private media, authority/default/main/target/Pandora or merge
 change.
+
+### Shared request boundary: causal comparison, no new gate pass
+
+[Matched current evidence](validation/restore-shared-request-boundary-evidence.json)
+from `504205fe`, unchanged engine `11e59b3f…`, reuses the pinned planner, rename,
+read-set, persistent-client and paired-authority receipts. One focused normal-route
+comparison adds only the missing same-project CLI/live-client distinction:
+**12 samples**, raw mutable / disk mutable / explicit sealed disk, existing local
+namespace fixture and existing 44-byte data-label rename/diff fixture. Each
+transport gets a fresh server; admission, server start, first authenticated
+access, repeated reads, dispatch and durable completion remain separate. No
+cProfile, native rebuild, integrated run, new service or production code change.
+
+| Cause | Matched observation / limit |
+|---|---|
+| **Client lifetime, real fixed cost.** | Typical fresh-CLI read remainder **80–130 ms**, existing live `RestorationClient` **1–7 ms**. CLI repeats the app-contract handshake per process; live client does it once. Server startup separately costs **279–399 ms**. The live client does not remove first project admission: initial raw state **81–269 ms**, disk **103–367 ms**, with a **259 ms** sealed-live first-state outlier retained. Direct HTTP is the existing client shared by CLI/MCP, not a measured MCP SDK round trip. |
+| **Authority, separate from transport.** | Mutable current requests still read **28,820,336 tool bytes** in either transport. Disk plans additionally read **3,604,480 media bytes**, diffs **1,802,240**. Explicit sealing makes repeated operation media/tool auth bytes zero, while cold state still loads/authenticates originals and tool. Same-project CLI/live pairs are exact; cross-authority projects here are independently instantiated. The earlier same-media paired receipt remains the authority causal control. No default or mutable check waived. |
+| **Source demand, not solved by a live client/pin.** | Raw diff remains **464 index lookups / 167,956 hash bytes**; disk **584 lookups**, **196,152 mutable / 195,078 sealed hash bytes**. Plans retain **879 raw / 1,428 disk** lookups and complete namespace proof. Rename still materializes **55 rows**, supplies **9 accepted instructions / 28 bytes** to whole-owner reconciliation, and replans **12 selections**. These are input counts, not invented per-visit counters. |
+| **Durable result, not dispatch.** | Raw rename CLI/live **573/379 ms**, disk mutable **648/405 ms**, sealed **1,357/339 ms**. The sealed CLI dispatch **469 ms** outlier is retained; no speedup factor is inferred. Faster live completion makes **11–13 polls** versus CLI **4–5**, but every poll has zero media/tool authentication and explicitly remains historical evidence. Both transports observe the real changed operand/diff and exact inverse. |
+
+**Next shared boundary: the retained-operation contract at the existing live
+Restore entry.** The official HTTP client already removes the common process
+floor, but `restoration_mcp.restoration_query` cannot express a revision-pinned
+`source_diff`, and that facade has no local-scope planning operation. This is a
+source/schema-confirmed gap, not a new SDK effect qualification. Use one canonical
+retained operation definition/routing model for the current client/adapters,
+not individual caches or another client/writer. Before integration, run the same
+existing planner and working-session effect/diff assertions at the actual worker
+entry and pin its missing interaction red; require exact owner/revision, conflict,
+undo and invalid-input controls. Keep the existing cold CLI/server 250 ms test
+independent. A live pass must not replace that red sample.
+
+There is **no newly proved safely redundant mutable authentication** to remove.
+The frame's entry/return checks cover different moments; the historical completion
+path already avoids current-source work. Cold planner **404 ms**, rename's missing
+complete name/consumer and namespace-absence proof, and raw diff's variable
+routing/header work remain separate blockers. Do not reopen rejected encodings,
+weaken validators or infer an all-gates solution from the live numbers. The hand
+maintained facade/catalog duplication is a **replace-after-contract-proof** audit
+item; no callers, specialist tools or migration paths are deleted now.
+
+Process accounting: the diagnostic comparison passed in **27.98 s**. Two short
+setup attempts (**3.79 / 3.76 s**) tried to combine the namespace fixture with an
+unqualified imported-local rename; those failures receive no behavior or speed
+credit. The final comparison instead reuses the already-qualified global
+`original.s` data-label rename and the existing planner fixture separately.
+No private media, full rebuild, score/authority/default/main/target/Pandora or
+merge change. The opt-in pinned result remains narrowly passed; all earlier red
+latency/work and integrated qualifications retain their pins.
