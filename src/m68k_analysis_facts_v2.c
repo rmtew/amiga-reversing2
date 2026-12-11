@@ -9000,9 +9000,8 @@ static int accepted_reachability_enqueue(Arena *arena, M68kAcceptedReachabilityQ
   return 0;
 }
 
-static int prune_unreachable_accepted_code(M68kDecodeIR *decode, const M68kFactIR *facts,
-    uint8_t **accepted_start, uint8_t **accepted_bytes, uint32_t *accepted_count, Arena *arena, uint8_t max_cpu,
-    uint64_t *provenance_edge_reads) {
+static int prune_unqualified_accepted_code(M68kDecodeIR *decode, const M68kFactIR *facts,
+    uint8_t **accepted_start, uint8_t **accepted_bytes, uint32_t *accepted_count, Arena *arena, uint8_t max_cpu) {
   ArenaMark mark;
   uint8_t **reachable_start;
   M68kAcceptedReachabilityQueue queue;
@@ -9023,9 +9022,7 @@ static int prune_unreachable_accepted_code(M68kDecodeIR *decode, const M68kFactI
   for (fact_index = 0U; fact_index < facts->fact_count; ++fact_index) {
     const M68kFact *fact = &facts->facts[fact_index];
     if ((fact->kind != M68K_FACT_CODE_ACCEPTED && fact->kind != M68K_FACT_CODE_START) ||
-        !(provenance_edge_reads ? fact->reason>=M68K_FACT_CODE_START_REASON_SECTION_ENTRY &&
-          fact->reason<=M68K_FACT_CODE_START_REASON_POLICY_ENTRY_POINT :
-          code_start_reason_is_executable_seed(fact->reason))) {
+        !code_start_reason_is_executable_seed(fact->reason)) {
       continue;
     }
     if (accepted_reachability_enqueue(arena, &queue, reachable_start, accepted_start, decode,
@@ -9046,20 +9043,6 @@ static int prune_unreachable_accepted_code(M68kDecodeIR *decode, const M68kFactI
       goto fail;
     }
     if (candidate == NULL) continue;
-    if(provenance_edge_reads) {
-      /* Source coordinates, including translated absolute branches, are
-       * already proved by native CODE_START provenance. A control target is
-       * an edge here, never an independent root after its caller is removed. */
-      for(size_t n=0;n<facts->fact_count;n++) {
-        const M68kFact *edge=&facts->facts[n]; ++*provenance_edge_reads;
-        if(edge->kind==M68K_FACT_CODE_START &&
-            edge->reason>M68K_FACT_CODE_START_REASON_POLICY_ENTRY_POINT &&
-            edge->source_section_index==node.section_index && edge->source_offset==node.offset &&
-            accepted_reachability_enqueue(arena,&queue,reachable_start,accepted_start,decode,
-              edge->section_index,edge->offset)) goto fail;
-      }
-      continue;
-    }
     for (target_index = 0U; target_index < candidate->target_count; ++target_index) {
       const M68kDecodeTarget *target = &candidate->targets[target_index];
       if (!target->has_section || target->kind == M68K_DECODE_TARGET_DATA) continue;
@@ -9105,6 +9088,100 @@ static int prune_unreachable_accepted_code(M68kDecodeIR *decode, const M68kFactI
 fail:
   arena_rewind(arena, mark);
   return -1;
+}
+
+static int definition_direct_control(const M68kDecodeCandidate *candidate);
+static int definition_control_fact_supported(const M68kFact *f);
+static int definition_control_edge_proved(const M68kFact *,const M68kDecodeIR *,const M68kRuntimeAddressSpace *);
+
+/* In-place heapsort: no libc qsort scratch allocation hidden from ownership. */
+static uint64_t control_points_sort(uint64_t *points,size_t count) {
+  uint64_t comparisons=0;
+  for(size_t step=count/2+count;step>0;step--) {
+    size_t root,end;
+    if(step>count) {root=step-count-1;end=count;}
+    else {
+      end=step;
+      if(end==count)continue;
+      uint64_t swap=points[0];points[0]=points[end];points[end]=swap;root=0;
+    }
+    uint64_t value=points[root];
+    while(root<end/2) {
+      size_t child=2*root+1;
+      if(child+1<end) {++comparisons;if(points[child]<points[child+1])++child;}
+      ++comparisons;if(value>=points[child])break;
+      points[root]=points[child];root=child;
+    }
+    points[root]=value;
+  }
+  return comparisons;
+}
+static void record_control_graph(M68kFactsV2Profile *p,const M68kControlGraphWork *w) {
+  M68kControlGraphWork *d=&p->control_graph;
+#define CONTROL_ADD(field) d->field+=w->field
+  CONTROL_ADD(nodes);CONTROL_ADD(edges);CONTROL_ADD(roots);CONTROL_ADD(fact_visits);CONTROL_ADD(lookup_steps);
+  CONTROL_ADD(visited_nodes);CONTROL_ADD(visited_edges);CONTROL_ADD(allocation_calls);CONTROL_ADD(requested_bytes);
+  CONTROL_ADD(copied_bytes);CONTROL_ADD(initialized_bytes);
+#undef CONTROL_ADD
+  if(w->reserved_peak_bytes>d->reserved_peak_bytes)d->reserved_peak_bytes=w->reserved_peak_bytes;
+  if(w->live_peak_bytes>d->live_peak_bytes)d->live_peak_bytes=w->live_peak_bytes;
+}
+/* This is a transient index over the canonical accepted facts, not another
+ * source of accepted code. Stable point IDs survive traversal/order changes;
+ * CSR slots and scratch exist only for this native call. Root contributions
+ * remain explicit, and shared/cyclic reachability is recomputed as a union,
+ * never withdrawn by a guessed single producer or a reference count. */
+static int direct_control_graph(M68kDecodeIR *decode,const M68kObject *object,const M68kFactIR *facts,
+    const M68kRuntimeAddressSpace *runtime,uint8_t **starts,uint8_t **bytes,uint32_t *accepted_count,
+    M68kFactsV2Profile *profile,int validate_only) {
+  if(decode->section_count!=1 || object->fixup_count || object->symbol_count || facts->relative_dispatch_count)return 1;
+  for(size_t n=0;n<facts->fact_count;n++) {
+    ++profile->control_graph.fact_visits;
+    if(!definition_control_fact_supported(facts->facts+n) || !definition_control_edge_proved(facts->facts+n,decode,runtime))return 1;
+  }
+  size_t count=0;const M68kDecodeSectionIR *section=decode->sections;
+  for(size_t n=0;n<section->candidate_count;n++) {
+    const M68kDecodeCandidate *c=section->candidates+n;M68kInstructionIR ins;
+    if(!starts[0][c->offset])continue;
+    if(m68k_decode_candidate_to_instruction(c,&ins))return 1;
+    const M68kSimFormMetadata *m=m68k_sim_metadata_for_instruction(&ins);
+    if(!m || ((m->flow_kind==M68K_SIM_FLOW_CALL || m->flow_kind==M68K_SIM_FLOW_JUMP) && !definition_direct_control(c)))return 1;
+    ++count;
+  }
+  if(count>SIZE_MAX/sizeof(uint64_t))return -1;
+  uint64_t *points=malloc((count?count:1)*sizeof(*points));if(!points)return -1;
+  size_t at=0;
+  for(size_t n=0;n<section->candidate_count;n++)if(starts[0][section->candidates[n].offset])points[at++]=section->candidates[n].offset;
+  profile->control_graph_sort_comparisons+=control_points_sort(points,count);
+  M68kControlGraph graph={0};M68kControlWalk walk={0};
+  int status=m68k_control_graph_build(&graph,points,count,facts->facts,facts->fact_count);++profile->control_graph_builds;
+  graph.work.allocation_calls++;graph.work.requested_bytes+=(count?count:1)*sizeof(*points);
+  graph.work.reserved_peak_bytes+=(count?count:1)*sizeof(*points);
+  graph.work.live_peak_bytes+=(count?count:1)*sizeof(*points);
+  free(points);
+  if(status)goto done;
+  if(m68k_control_graph_walk(&graph,NULL,0,&walk)) {status=-1;goto done;}
+  if(validate_only) {if(walk.count!=count)status=-1;goto done;}
+  for(size_t n=0;n<count;n++)if(!walk.reachable[n]) {
+    const M68kDecodeCandidate *c=m68k_decode_ir_find_candidate_at_offset(section,(uint32_t)graph.points[n]);
+    if(!c) {status=-1;goto done;}
+    clear_accepted_candidate(starts[0],bytes[0],c,accepted_count);
+  }
+done:
+  /* Old counter now reports actual traversed provenance edges, not all facts
+   * rescanned per visited instruction. Build/validation reads remain separate. */
+  if(validate_only)profile->control_root_provenance_edge_reads+=graph.work.visited_edges;
+  record_control_graph(profile,&graph.work);
+  m68k_control_walk_destroy(&walk);m68k_control_graph_destroy(&graph);return status;
+}
+static int prune_unreachable_accepted_code(M68kDecodeIR *decode,const M68kObject *object,const M68kFactIR *facts,
+    const M68kRuntimeAddressSpace *runtime,uint8_t **starts,uint8_t **bytes,uint32_t *count,Arena *arena,
+    uint8_t cpu,M68kFactsV2Profile *profile) {
+  int result=direct_control_graph(decode,object,facts,runtime,starts,bytes,count,profile,0);
+  if(result!=1)return result;
+  /* Unknown/relocated producer classes have not acquired this closed contract.
+   * Keep their existing broad admission behavior; imported unknowns still refuse. */
+  return prune_unqualified_accepted_code(decode,facts,starts,bytes,count,arena,cpu);
 }
 
 static int fallthrough_candidate_should_replace_overlap(const M68kFactIR *facts,
@@ -11580,21 +11657,11 @@ static int definition_control_edge_proved(const M68kFact *f, const M68kDecodeIR 
  * This is deliberately broad owner-local work; no history or remigration. */
 static int definition_control_prepare_replacement(const M68kObject *object,M68kDecodeIR *decode,
     M68kFactIR *facts,M68kRuntimeAddressSpace *runtime,uint8_t **starts,uint8_t **bytes,
-    M68kFactsV2Profile *profile,Arena *arena,uint8_t cpu,const char **stage) {
+    M68kFactsV2Profile *profile,const char **stage) {
   *stage="control-root reconciliation refused: single unrelocated source owner";
   if(decode->section_count!=1 || object->fixup_count || object->symbol_count || facts->relative_dispatch_count) return -1;
-  *stage="control-root reconciliation refused: existing direct control provenance";
-  for(size_t n=0;n<facts->fact_count;n++)
-    if(!definition_control_fact_supported(facts->facts+n) ||
-        !definition_control_edge_proved(facts->facts+n,decode,runtime)) return -1;
-  *stage="control-root reconciliation refused: existing acceptance lacks root reachability";
-  uint8_t **proved_starts=NULL,**proved_bytes=NULL;
-  if(allocate_section_maps(decode,arena,&proved_starts,&proved_bytes)) return -1;
-  memcpy(proved_starts[0],starts[0],decode->sections[0].size);
-  memcpy(proved_bytes[0],bytes[0],decode->sections[0].size);
-  if(prune_unreachable_accepted_code(decode,facts,proved_starts,proved_bytes,NULL,arena,cpu,
-      &profile->control_root_provenance_edge_reads) ||
-      memcmp(proved_starts[0],starts[0],decode->sections[0].size)) return -1;
+  *stage="control-root reconciliation refused: existing acceptance lacks root reachability or direct control provenance";
+  if(direct_control_graph(decode,object,facts,runtime,starts,bytes,NULL,profile,1)) return -1;
   m68k_fact_ir_destroy(facts);m68k_fact_ir_init(facts);
   memset(starts[0],0,decode->sections[0].size);memset(bytes[0],0,decode->sections[0].size);
   runtime->count=0;
@@ -11781,7 +11848,7 @@ static int facts_v2_collect_profile_internal(const M68kObject *object, const M68
       fail_stage="wider control analysis required: unsupported prior ownership";
       control_started=clock();
       if(definition_control_prepare_replacement(object,&decode,&facts,&runtime_addresses,accepted_start,accepted_bytes,
-          out_profile,workflow.arena,max_cpu,&fail_stage)) goto fail;
+          out_profile,&fail_stage)) goto fail;
       control_replacement=1;
       goto seed_current_owner;
     }
@@ -12044,8 +12111,8 @@ seed_current_owner:
     out_profile->fixed_point_required_label_materialize_seconds;
   start = clock();
   fail_stage = "accepted code reachability prune";
-  if (prune_unreachable_accepted_code(&decode, &facts, accepted_start, accepted_bytes,
-      &out_profile->accepted_instructions, workflow.arena, max_cpu, NULL) != 0) {
+  if (prune_unreachable_accepted_code(&decode, object, &facts, &runtime_addresses, accepted_start, accepted_bytes,
+      &out_profile->accepted_instructions, workflow.arena, max_cpu, out_profile) != 0) {
     goto fail;
   }
   end = clock();

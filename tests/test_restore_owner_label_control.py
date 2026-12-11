@@ -10,7 +10,7 @@ from tests.test_restore_caller_session import shared_storage_subsystem,MemberSes
 
 
 @contextlib.contextmanager
-def admitted_owner(folder,disk,code=0,owners=0):
+def admitted_owner(folder,disk,code=0,owners=0,wide=False):
     text,metadata,start,_=shared_storage_subsystem(code,0,cyclic=True,outside=True,call_first=True)
     for row in metadata['seeded_entities']:
         if 'data_unit' in row:row['unit']=row.pop('data_unit')
@@ -19,6 +19,13 @@ def admitted_owner(folder,disk,code=0,owners=0):
             'subtype':'pointer_table' if unit=='pointer' else 'raw','seed_origin':'manual_analysis','review_status':'seeded','citation':'Exact existing public assembly extent.'})
     metadata['seeded_code_entrypoints'].append({'hunk':0,'addr':38,'name':'candidate','seed_origin':'manual_analysis','review_status':'seeded','citation':'Existing public assembly entry.'})
     metadata['seeded_entities'].sort(key=lambda r:r['addr'])
+    wide_entry=None
+    if wide:
+        raw,_=dc.cb.assemble_platform_source_text_with_c_backend('amiga-raw',text,project_root=ROOT)
+        wide_entry=len(raw)
+        text+='wide_entry:\n'+''.join(f' bsr.w trailing_branch_{n}\n' for n in range(code))+' rts\n'
+        metadata['seeded_code_entrypoints'].append({'hunk':0,'addr':wide_entry,'name':'wide_entry',
+            'seed_origin':'manual_analysis','review_status':'seeded','citation':'Public deliberately connected control root.'})
     path=folder/'source.s';path.write_text(text)
     with contextlib.ExitStack() as stack:
         if disk:
@@ -31,6 +38,7 @@ def admitted_owner(folder,disk,code=0,owners=0):
             original=folder/'main-original.bin';original.write_bytes(raw)
             f={'root':target,'target':target.name,'media_paths':paths,'raw':raw,'original':original}
         else:f=stack.enter_context(project_fixture(source_path=path,metadata_fields=metadata))
+        if wide_entry is not None:f['wide_entry']=wide_entry
         origin=stack.enter_context(real_server());c=MemberSession(origin,f)
         began=time.perf_counter();c.call('state',migrate_current_definitions=True,**({'media_paths':f['media_paths']} if disk else {'source_routing':'source-routes-v2'}))
         current=selected(f)[1] if disk else normal_current(f)
@@ -270,3 +278,116 @@ def test_wider_roots_compose_note_and_refuse_conflicting_publisher(tmp_path,disk
         record_property('wider_root_concurrency',{'disk':disk,'unrelated_owners':owners,'disjoint_native_calls':1,
             'reconciliation':added['job']['reconciliation'],'conflicting_native_calls':len(invocations),
             'conflicting_publisher_refused':True,'exact_inverse':True})
+
+
+def root_seed(c,name,offset=24):
+    row=c.call('inspect',source_offset=offset)
+    return c.complete(c.call('interpret',expected_revision=row['revision'],command_id='target.code.seed',
+        context=row.get('target_context',{'kind':'target'}),parameters={'hunk':0,'addr':offset,'name':name},
+        evidence={'reason':'Measure the accepted owner graph contribution through normal control reconciliation.',
+                  'evidence_refs':[row['locator']['row_key']]}))
+
+
+@pytest.mark.parametrize('disk,code,owners,wide',[(False,0,0,False),(False,64,0,False),(True,0,0,False),(True,0,64,False),(False,64,0,True)])
+def test_accepted_control_graph_work_ledger(tmp_path,disk,code,owners,wide,record_property):
+    """One native accepted graph contract; owner-wide output work stays visible."""
+    with admitted_owner(tmp_path,disk,code,owners,wide=wide) as (c,f,current,start,admission):
+        base=c.ready()['revision'];before=source(c)
+        changed=root_seed(c,'graph_overlap',f.get('wide_entry',24))
+        profile=changed['job']['reconciliation'];native=profile['native_profile']
+        fields=('builds','sort_comparisons','nodes','edges','roots','fact_visits','lookup_steps','visited_nodes','visited_edges',
+                'allocation_calls','requested_bytes','reserved_peak_bytes','live_peak_bytes','copied_bytes','initialized_bytes')
+        graph={name:native['control_graph_'+name] for name in fields}
+        assert graph['nodes']>0 and graph['requested_bytes']>0 and graph['copied_bytes']>0
+        assert graph['builds']>=2 # prior ownership and newly produced contribution
+        assert graph['visited_edges']<=graph['edges']
+        assert graph['visited_nodes']<=graph['nodes']
+        assert graph['allocation_calls']<=4*graph['builds']
+        assert graph['reserved_peak_bytes']<=48*(32+4*code+(code+1 if wide else 0))+64*graph['roots']+128
+        assert graph['live_peak_bytes']<=graph['reserved_peak_bytes']
+        # The widely connected case is also a complete fresh semantic oracle,
+        # not a topology-only graph claim. Byte proof stays at one frozen case.
+        if wide:
+            from collections import Counter
+            saved=normal_current(f).document()
+            clean,artifact,_=dc.migrate(current.original,saved['policy'],member=saved['member'],
+                source_revision='connected-graph-oracle',load_address=0x1000,entry_address=0x1000,capture_source_definitions=True)
+            artifact.close()
+            for family in ('facts','label_requests'):
+                assert Counter(dc.canonical(r) for r in saved['definitions'][family])==Counter(dc.canonical(r) for r in clean['definitions'][family])
+            clean_reopen_agreement(c,dependency_kinds=(9,10,11,12,13,15))
+        undo(c,changed['action']);assert c.ready()['revision']==base and source(c)==before
+        record_property('accepted_control_graph',{'disk':disk,'code':code,'owners':owners,'wide':wide,'admission_seconds':admission,
+            'graph':graph,'ordinary':profile['ordinary_work'],'whole_owner_root_rebuild':profile['whole_owner_root_rebuild']})
+
+
+def test_root_update_output_locality_remains_required(tmp_path,record_property):
+    """Strict scope gate: a compact graph must not disguise whole-owner output work."""
+    with admitted_owner(tmp_path,False,64) as (c,f,current,start,admission):
+        changed=root_seed(c,'local_overlap')
+        work=changed['job']['reconciliation']['ordinary_work']
+        undo(c,changed['action'])
+        record_property('root_output_locality',work)
+        assert work['whole_owner_document_materialized'] is False
+        assert work['materialized_definition_rows']<=16
+
+
+def test_connected_root_loss_and_rejoin_preserves_other_root_contributions(tmp_path,record_property):
+    """A real broad loss, distinct from replacing a root's name on the wide cohort."""
+    from collections import Counter
+    from tests.restore_workflow.cases import OperationRefusal
+    with admitted_owner(tmp_path,False,64,wide=True) as (c,f,current,start,admission):
+        base=c.ready()['revision'];original=source(c)
+        rooted=root_seed(c,'connected_root',f['wide_entry'])
+        note=mutate(c,'comment.edit',{'text':'Authored note outside the withdrawn connected entry.'},offset=24)
+        before=c.ready()['revision'];before_text=source(c)
+        row=c.call('inspect',source_offset=24)
+        observed=[];native=dc.reconcile_artifact
+        def observe(document,*args,**kwargs):
+            artifact,captured,elapsed=native(document,*args,**kwargs)
+            observed.append((document,captured,artifact._definition_profile['control_work']))
+            return artifact,captured,elapsed
+        def remove_root():
+            with patch.object(dc,'reconcile_artifact',observe):
+                return c.complete(c.call('interpret',expected_revision=before,command_id='target.seed.remove',
+                context=row.get('target_context',{'kind':'target'}),parameters={'seed_id':rooted['action']['seed']['seed_id']},
+                evidence={'reason':'Withdraw the connected root; keep the independently rooted callees and authored note.',
+                          'evidence_refs':[row['locator']['row_key']]}))
+        try:removed=remove_root()
+        except OperationRefusal as error:
+            assert c.ready()['revision']==before and source(c)==before_text
+            with fresh_server() as (server,_):assert source(MemberSession(server,f))==before_text
+            assert len(observed)==1
+            candidate,captured,work=observed[0]
+            assert work['retracted']==65 and work['admitted']==0
+            assert len(captured['spans'])==288 and all(r['offset']<f['wide_entry'] for r in captured['spans'])
+            clean,artifact,_=dc.migrate(current.original,candidate['policy'],member=candidate['member'],
+                source_revision='refused-wide-loss-native-oracle',load_address=0x1000,entry_address=0x1000,capture_source_definitions=True)
+            artifact.close()
+            for family in ('facts','label_requests'):
+                assert Counter(dc.canonical(r) for r in captured[family])==Counter(dc.canonical(r) for r in clean['definitions'][family])
+            record_property('connected_root_boundary',{'refusal':str(error),'head_preserved':True,'restart_exact':True,
+                'native_retracted':65,'native_independent_instructions_preserved':288,'complete_fact_request_oracle':True,
+                'publication_and_rejoin':'unexecuted after explicit source-body refusal'})
+            pytest.fail('Connected root loss is safely refused but remains unqualified: '+str(error))
+        saved=normal_current(f).document()
+        assert removed['job']['reconciliation']['control_work']['retracted']==65
+        assert all(r['offset']<f['wide_entry'] for r in saved['definitions']['spans'])
+        assert len(saved['definitions']['spans'])==288
+        clean,artifact,_=dc.migrate(current.original,saved['policy'],member=saved['member'],source_revision='wide-loss-oracle',
+            load_address=0x1000,entry_address=0x1000,capture_source_definitions=True)
+        artifact.close()
+        for family in ('facts','label_requests'):
+            assert Counter(dc.canonical(r) for r in saved['definitions'][family])==Counter(dc.canonical(r) for r in clean['definitions'][family])
+        clean_reopen_agreement(c,dependency_kinds=(9,10,11,12,13,15))
+        assert 'Authored note outside' in str(c.call('inspect',source_offset=24))
+        rejoined=root_seed(c,'connected_root',f['wide_entry'])
+        assert rejoined['job']['reconciliation']['control_work']['admitted']==65
+        assert source(c)==before_text
+        with fresh_server() as (server,_):
+            fresh=MemberSession(server,f)
+            assert source(fresh)==before_text
+            for action in (rejoined,removed,note,rooted):undo(fresh,action['action'])
+            assert fresh.ready()['revision']==base and source(fresh)==original
+        record_property('connected_root_boundary',{'retracted':65,'rejoined':65,'independent_instructions_preserved':288,
+            'complete_fact_request_oracle':True,'fresh_reopen':True,'exact_inverse':True})

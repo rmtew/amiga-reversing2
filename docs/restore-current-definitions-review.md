@@ -7074,3 +7074,105 @@ qualification and40.97s independent controls used separate processes with stable
 inputs. No per-edit build/render gate, integrated rerun, default/authority change,
 private media, target publication or merge. Exact pins, commands and results:
 `validation/restore-owner-root-contributions-v1.json`.
+
+### Accepted control graph boundary — after 27f1c970
+
+**A simpler shared native graph replacement is qualified; local root-output
+publication is still RED.** `m68k_control_graph.{h,c}` derives one disposable
+accepted graph from the authoritative native facts and accepted boundaries. Both
+initial admission and current-root reconciliation use it for the qualified direct
+owner. It is neither serialized state nor a second accepted-code store. The
+existing original/tool/owner/revision binding and atomic publisher are unchanged.
+
+The owner-qualified source coordinate is the stable node ID. A sorted contiguous
+8-byte point array maps it to transient dense slots; CSR row starts are4 bytes,
+edges are8 bytes (target slot plus exact fact occurrence), roots are16 bytes
+(point, reason, exact fact occurrence). Root contributions remain explicit and
+duplicates are retained. A selected root-set walk computes a union, so a loop
+cannot support itself and withdrawing one root cannot erase another root's shared
+node. Root membership is **control support**, not guessed ownership of merged
+typed values or emitted operands. Canonical owner identity encloses the graph;
+equal runtime/source addresses in another owner do not supply that binding.
+
+| Buffer | Owner / lifetime / unavoidable work |
+| --- | --- |
+| Accepted point vector | Native call;8 bytes/node, filled from accepted candidates and sorted in place. Heapsort avoids hidden libc sort scratch. Freed after graph construction. |
+| Graph slab | Native call; contiguous points/row starts/edges/roots, one allocation. Points are copied once; facts themselves are not copied into graph nodes. |
+| Prefix-fill cursor | Construction only;4 bytes/node, one allocation/copy, freed before traversal. |
+| Walk marks and queue | One reusable contiguous buffer;1+4 bytes/node plus alignment. No per-record or per-visit allocation. Still owner-sized and cleared per walk. |
+| Original fact IR / decoder / source output | Existing native ownership. Graph stores integer indices, never pointers into a different revision. Graph and walk die before returning an artifact. Existing whole-owner source work remains. |
+
+The supported path no longer allocates duplicate full-source acceptance maps to
+clone/compare the prior proof, or scans every fact for each reached instruction.
+It validates direct provenance, builds adjacency with three linear fact passes
+and binary coordinate lookups, then follows actual edges. The initial producer
+uses that same graph contract. `control_root_provenance_edge_reads` now counts
+actual prior edges; **all graph qualification/build fact visits, binary lookups,
+sort comparisons, initialization/copy bytes and allocation work are separately
+reported**, rather than removing those costs from observation.
+
+Numbers below sum the prior and newly produced graphs; peaks are maximum
+simultaneous **requested buffer payload capacity /populated payload**, not malloc
+bucket overhead, RSS or whole-native/process peak. Copy bytes mean explicit
+`memcpy`; initialization means explicit `memset`, not all processor stores.
+Unchanged post-result validation, typed analysis and source planning are outside
+the graph ledger. No measured hardware-cache/locality or total allocator claim.
+
+| Ordinary root request | Raw0 | Raw64 unrelated routines | Disk64 other owners | Raw64, connected topology |
+| --- | --- | --- | --- | --- |
+| Native graph builds /allocation requests |2 /8|2 /8|2 /8|2 /8|
+| Nodes /edges visited |64 /59|576 /571|64 /59|706 /826|
+| Graph fact visits /binary lookups |724 /2,056|6,356 /32,810|724 /2,056|8,412 /47,274|
+| Sort comparisons |462|8,032|462|10,310|
+| Requested bytes /capacity peak /live peak |2,552 /1,128 /1,124|23,544 /10,344 /10,340|2,552 /1,128 /1,124|29,376 /12,916 /12,916|
+| Explicit copy /zero-initialization bytes |768 /328|6,912 /2,888|768 /328|8,472 /3,538|
+| Whole-owner materialized rows /source replans |188 /35|1,660 /291|188 /35|2,113 /356|
+
+The disk0 cohort exactly matches raw0 as well. Other-owner growth does not enter
+the graph, but **same-owner unrelated growth still enters construction, traversal
+and output materialization**. This is not a bounded update result. The primitive
+selected-contribution controls visit three edges at both0/64 unrelated nodes
+(including a duplicate edge); the deliberately connected root visits67 edges. Scratch
+initialization and cold construction remain visible and are not credited as
+affected-only work. The normal wide cohort replaces an existing wide root name;
+it is not credit for removing that root.
+
+The separate real connected-root removal reaches the important deeper boundary:
+native analysis retracts65 connector instructions, preserves288 independently
+rooted instructions, and matches the fresh full fact/request multisets. Then
+`source_symbol_program.project` rejects the resulting non-instruction/
+non-structured source body at its existing eligibility guard. HEAD, the note and
+fresh-restart source remain exact. The executable test stays **RED**, and
+publication/rejoin/inverse after that refusal are unexecuted. No raw-body producer
+was guessed or grammar guard weakened to finish the test.
+
+The first red normal-route ledger failed on missing graph instrumentation; a
+catalog-adapter failure was repaired before accepting that baseline. Final focused
+qualification is **30 pass,226.83s**, with complete fact/request multisets, source
+oracles, overlapping-root remove/rejoin, names/notes, exact restart/inverse, real
+disjoint/competing saves, owner and unknown-edge refusals, plus one independent
+native/vasm whole-media oracle. Three runtime safety controls pass separately.
+The root-output-locality test still fails (whole-owner hydration,188→1,660 rows),
+and both historical allocation ceilings still fail354 versus350 requests;
+3,792,386 versus3,777,920 requested bytes. The original metadata controls are
+unchanged and remain open from their pinned receipts. No integrated rerun or
+latency acceptance claim.
+
+| Audit / retirement item | Disposition and next proof |
+| --- | --- |
+| Nested prior fact scan, duplicate proof maps | Removed for qualified direct owners; graph root/loop/unknown and full-oracle controls replace them. |
+| Qualified source-sized reachability map /growing pointer-pair queue | Replaced with the shared compact graph. |
+| `prune_unqualified_accepted_code` | Keep for broad admission of unqualified relocated/indirect/other-seed producers. Imported root updates fail closed, never fall through to it. Retire only after equivalent producer qualification. |
+| Flat `M68kDefinitionIO` / `M68kDefinitionSink`, three-field `M68kLabelRequest` | **Blocks local publication.** Requests lack producing-site/region identity; typed source outputs and declarations are whole-owner bundles. A reachable node set is not sufficient retraction proof. |
+| Whole-owner `_save_impl` / source projection | Keep correctness path, locality RED. Next cut must capture complete certified region output bundles and boundary imports/joins in the existing accepted program/publisher, including duplicate requests and shared support; no parallel graph authority or incidental refcount. |
+| Canonical body eligibility at `source_symbol_program.project` | Real broad-loss RED above. Qualify the newly produced body through the existing canonical producer before permitting publication; do not silently use another representation. |
+
+Focused work included one failed C compile (internal forward declaration), one
+synthetic Fact-schema repair, and the same-engine broad-loss follow-up to observe
+the native result before refusal. Five changed-input build attempts, four
+successful; their wall clocks were not retained. The first scale pass took122.75s;
+final qualification and the74.26s open-control run overlapped in separate
+processes. A transient environment disconnect occurred **after** qualification;
+retained outputs were recovered without rerunning it. No original media, policy/
+default/main/target/Pandora change, pilot or merge. Pins, commands, counter scope,
+all reds and iteration accounting: `validation/restore-accepted-control-graph-v1.json`.

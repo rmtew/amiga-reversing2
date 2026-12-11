@@ -12027,6 +12027,21 @@ static int json_builder_append_facts_v2_profile(JsonBuilder *builder, const M68k
     "\"control_read_proof_seconds\":%.6f,"
     "\"control_read_proof_passes\":%u,"
     "\"control_root_provenance_edge_reads\":%" PRIu64 ","
+    "\"control_graph_builds\":%" PRIu64 ","
+    "\"control_graph_sort_comparisons\":%" PRIu64 ","
+    "\"control_graph_nodes\":%" PRIu64 ","
+    "\"control_graph_edges\":%" PRIu64 ","
+    "\"control_graph_roots\":%" PRIu64 ","
+    "\"control_graph_fact_visits\":%" PRIu64 ","
+    "\"control_graph_lookup_steps\":%" PRIu64 ","
+    "\"control_graph_visited_nodes\":%" PRIu64 ","
+    "\"control_graph_visited_edges\":%" PRIu64 ","
+    "\"control_graph_allocation_calls\":%" PRIu64 ","
+    "\"control_graph_requested_bytes\":%" PRIu64 ","
+    "\"control_graph_reserved_peak_bytes\":%" PRIu64 ","
+    "\"control_graph_live_peak_bytes\":%" PRIu64 ","
+    "\"control_graph_copied_bytes\":%" PRIu64 ","
+    "\"control_graph_initialized_bytes\":%" PRIu64 ","
     "\"control_read_pointer_proofs\":%" PRIu64 ","
     "\"control_read_selector_proofs\":%" PRIu64 ","
     "\"asm_source_hash\":\"%016" PRIx64 "\""
@@ -12195,6 +12210,21 @@ static int json_builder_append_facts_v2_profile(JsonBuilder *builder, const M68k
     profile->control_read_proof_seconds,
     (unsigned)profile->control_read_proof_passes,
     (uint64_t)profile->control_root_provenance_edge_reads,
+    (uint64_t)profile->control_graph_builds,
+    (uint64_t)profile->control_graph_sort_comparisons,
+    (uint64_t)profile->control_graph.nodes,
+    (uint64_t)profile->control_graph.edges,
+    (uint64_t)profile->control_graph.roots,
+    (uint64_t)profile->control_graph.fact_visits,
+    (uint64_t)profile->control_graph.lookup_steps,
+    (uint64_t)profile->control_graph.visited_nodes,
+    (uint64_t)profile->control_graph.visited_edges,
+    (uint64_t)profile->control_graph.allocation_calls,
+    (uint64_t)profile->control_graph.requested_bytes,
+    (uint64_t)profile->control_graph.reserved_peak_bytes,
+    (uint64_t)profile->control_graph.live_peak_bytes,
+    (uint64_t)profile->control_graph.copied_bytes,
+    (uint64_t)profile->control_graph.initialized_bytes,
     (uint64_t)profile->control_read_pointer_proofs,
     (uint64_t)profile->control_read_selector_proofs,
     (uint64_t)profile->asm_source_hash);

@@ -9,6 +9,7 @@
 
 #include <stdint.h>
 #include "m68k_fact_ir.h"
+#include "m68k_control_graph.h"
 
 /* Opt-in review prototype: explicit current definitions, not a native cache.
  * No bytes, render rows, queue state or pointers survive serialization. */
@@ -229,6 +230,9 @@ typedef struct M68kFactsV2Profile {
   double control_read_proof_seconds;
   uint32_t control_read_proof_passes;
   uint64_t control_root_provenance_edge_reads;
+  uint64_t control_graph_builds;
+  uint64_t control_graph_sort_comparisons;
+  M68kControlGraphWork control_graph;
   uint64_t control_read_pointer_proofs;
   uint64_t control_read_selector_proofs;
 } M68kFactsV2Profile;
