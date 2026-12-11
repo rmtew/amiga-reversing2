@@ -1171,6 +1171,26 @@ static int render_asm_declare_target_equates(M68kRenderIRPreview *preview, const
   return 1;
 }
 
+/* Same nominal producer identity during clean planning and accepted-source
+ * emission. The latter consumes its admitted spelling, never regenerates a
+ * second authoritative field name from policy text. */
+static int planned_custom_symbol(M68kRenderIRPreview *preview,const char *fallback,
+    uint16_t type_plus_one,uint32_t field_plus_one,char *out,size_t capacity) {
+  M68kRenderPlan *plan=&preview->asm_source_plan;
+  for(size_t i=0;i<plan->declaration_count;++i){
+    const M68kRenderPlannedDeclaration *d=plan->declarations+i;
+    if(d->nominal_type_plus_one==type_plus_one && d->nominal_field_plus_one==field_plus_one){
+      if(d->kind!=M68K_RENDER_PLANNED_DECLARATION_LAYOUT || !d->name[0] || strlen(d->name)>=capacity)return 0;
+      memcpy(out,d->name,strlen(d->name)+1);return 1;
+    }
+  }
+  M68kRenderPlannedDeclaration d={0};d.kind=M68K_RENDER_PLANNED_DECLARATION_LAYOUT;
+  d.nominal_type_plus_one=type_plus_one;d.nominal_field_plus_one=field_plus_one;
+  if(strlen(fallback)>=sizeof(d.name)||strlen(fallback)>=capacity)return 0;
+  strcpy(d.name,fallback);strcpy(out,fallback);
+  return m68k_render_plan_append_declaration(plan,&d)==0;
+}
+
 /*
  * Custom layouts are source declarations, not a sequence of unrelated data
  * labels.  RSRESET keeps each layout independent from the app/base RSSET
@@ -1188,10 +1208,10 @@ static int render_asm_declare_custom_struct_layouts(M68kRenderIRPreview *preview
     uint16_t sorted_field_indices[M68K_ANALYSIS_CUSTOM_STRUCT_FIELD_LIMIT];
     uint16_t sorted_field_count = 0U;
     uint32_t cursor = 0U;
-    char line[192];
+    char line[192], sizeof_symbol[96], field_symbol[96];
     if (custom_struct->name[0] == '\0' || custom_struct->size == 0U) continue;
     snprintf(line, sizeof(line), "%s_SIZEOF", custom_struct->name);
-    if (!plan_asm_layout_symbol_once(preview, line)) return 0;
+    if (!planned_custom_symbol(preview,line,struct_index+1,0,sizeof_symbol,sizeof(sizeof_symbol))) return 0;
     hash_asm_text(preview, "; STRUCT ");
     hash_asm_text(preview, custom_struct->name);
     hash_asm_text(preview, "\n    RSRESET\n");
@@ -1216,8 +1236,8 @@ static int render_asm_declare_custom_struct_layouts(M68kRenderIRPreview *preview
       }
       directive = field->size == 4U ? "RS.L" : field->size == 2U ? "RS.W" : "RS.B";
       snprintf(line, sizeof(line), "%s_%s", custom_struct->name, field->name);
-      if (!plan_asm_layout_symbol_once(preview, line)) return 0;
-      snprintf(line, sizeof(line), "%s_%s %s %u\n", custom_struct->name, field->name, directive,
+      if (!planned_custom_symbol(preview,line,struct_index+1,field->offset+1,field_symbol,sizeof(field_symbol))) return 0;
+      snprintf(line, sizeof(line), "%s %s %u\n", field_symbol, directive,
         (unsigned)(field->size == 4U || field->size == 2U ? 1U : field->size));
       hash_asm_text(preview, line);
       ++preview->asm_source_lines;
@@ -1228,7 +1248,7 @@ static int render_asm_declare_custom_struct_layouts(M68kRenderIRPreview *preview
       hash_asm_text(preview, line);
       ++preview->asm_source_lines;
     }
-    snprintf(line, sizeof(line), "%s_SIZEOF EQU __RS\n\n", custom_struct->name);
+    snprintf(line, sizeof(line), "%s EQU __RS\n\n", sizeof_symbol);
     hash_asm_text(preview, line);
     preview->asm_source_lines += 2U;
   }

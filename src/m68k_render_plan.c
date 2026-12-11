@@ -455,6 +455,8 @@ int m68k_render_plan_append_declaration(M68kRenderPlan *plan,
         (!existing->has_runtime_target || same_runtime_target) &&
         existing->logical_address == declaration->logical_address &&
         existing->emits_header_text == declaration->emits_header_text &&
+        existing->nominal_type_plus_one == declaration->nominal_type_plus_one &&
+        existing->nominal_field_plus_one == declaration->nominal_field_plus_one &&
         strcmp(existing->expression, declaration->expression) == 0) {
       return 0;
     }

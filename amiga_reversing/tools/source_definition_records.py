@@ -108,7 +108,11 @@ def _record(cls, value):
     return result
 
 
-def instruction(value):
+def instruction(value, *, _unresolved_symbols=False):
+    if not _unresolved_symbols:
+        for family in ('encoding_operands','display_operands'):
+            if any(r.get('symbol_ref',{}).get('has_name') and not r['symbol_ref'].get('name') for r in value[family]):
+                raise ValueError('canonical source instruction requires its program symbol resolver')
     value = dict(value)
     arrays = {}
     for name, cls in [
@@ -225,6 +229,8 @@ class Declaration(C.Structure):
         ("has_runtime_target", U8),
         ("emits_header_text", U8),
         ("layout_region_index_plus_one", U16),
+        ("nominal_type_plus_one", U16),
+        ("nominal_field_plus_one", U32),
         ("name", C.c_char * 96),
         ("expression", C.c_char * 96),
     ]
@@ -569,6 +575,8 @@ def prepare_program(dll, document):
     The returned keepalive is local ownership, never a persisted native cache.
     No policy parsing, byte decode, analysis or rendering occurs here.
     """
+    from .source_symbol_program import require_binding
+    require_binding(document)
     accepted_spans = {
         (s["section_index"], s["offset"], s["size"])
         for s in document["definitions"]["spans"]
@@ -627,9 +635,11 @@ def prepare_program(dll, document):
         if value["kind"] == "instruction":
             if value.get("unsupported") or value.get("instruction_definition") is None:
                 raise ValueError("source definition requires full analysis fallback")
-            instructions.append(instruction(value["instruction_definition"]))
+            instructions.append(instruction(value["instruction_definition"],_unresolved_symbols="symbol_program" in definitions))
     units = (Unit * len(units))(*units)
     instructions = (Instruction * len(instructions))(*instructions)
+    from .source_symbol_program import resolve as resolve_symbols
+    resolve_symbols(dll,globals_,instructions,definitions)
     presentation = document["source_presentation"]
     base = presentation["base_layout"]
     slots = (Slot * len(base["slots"]))(*(_record(Slot, v) for v in base["slots"]))

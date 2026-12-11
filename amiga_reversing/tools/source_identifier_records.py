@@ -73,6 +73,8 @@ def _label(dll,row):
 
 def validate_document(document,raw):
     LOADED_SOURCE.require_current()
+    from .source_symbol_program import validate as validate_symbols
+    validate_symbols(document,raw)
     contract=document.get('source_globals',{}).get('identifier_contract')
     if contract is None:return  # Legacy is unqualified, never complete-empty.
     if contract!=CONTRACT:raise ValueError('incompatible identifier coverage contract')

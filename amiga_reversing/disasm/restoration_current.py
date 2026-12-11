@@ -780,6 +780,8 @@ def _verification_identity(current):
 
 def _source_references(current):
     """Read accepted source decisions, not speculative facts or relocation anchors."""
+    if 'source_globals/symbol_program' in current.manifest['groups']:
+        raise ValueError('canonical source reference query not yet qualified; frozen export remains supported')
     import ctypes as C
 
     from amiga_reversing.tools import source_definition_records as sr
@@ -1107,6 +1109,9 @@ def execute(directory, target_id, body, *, project_root):
     current = open_current(directory, project_root=project_root)
     if 'expected_revision' in body:
         _require(current, body['expected_revision'])
+    if 'source_globals/symbol_program' in current.manifest['groups']:
+        if operation not in {'state','export','verify'} and not(operation=='query' and body.get('kind')=='definitions'):
+            raise ValueError('canonical source normal operation not yet qualified; frozen export remains supported')
     if operation == 'state':
         from amiga_reversing.disasm.restoration_current_semantics import job
         return {**_revision(current), 'ready': True, 'job': job(current, body.get('job_id')),

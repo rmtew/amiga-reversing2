@@ -4524,3 +4524,77 @@ main/default/target/Pandora change or merge. Iteration cost was one 19.87 s focu
 run (both intended work reds plus a test-only context-manager mistake), a 2.15 s
 fixed omission control, and the 37.49 s frozen run; only that last run requested
 the independent changed-byte proof.
+
+### Canonical source symbols: implemented native/component/emitter slice
+
+[Implementation evidence](validation/restore-canonical-source-symbol-program.json)
+and the existing [mixed-owner harness](../tests/test_current_rename_mixed_universe.py).
+The final engine is `e8dd422a…`. **Six cases pass; the two original total-work
+assertions remain red** (48.99 s). This closes the representation/emission slice,
+not the normal bounded rename gate. No new command, service, scanner or writer.
+
+* Native accepted-source capture interns the winning physical/nominal names into
+  one owner/revision-bound definition table. Typed expression, declaration,
+  label and instruction slots reference it; persisted consumer fields no longer
+  carry another authoritative spelling. Canonical capture does not emit the old
+  partial identifier metadata. The legacy format remains the default/fallback.
+* Custom-layout declarations now retain the real native type/field producer
+  identity. The existing header emitter consumes its admitted spelling instead
+  of regenerating a competing field name. Literal constants remain literal;
+  unsupported expression/body/alias producers refuse this representation.
+* Existing component admission, prepare/update, atomic publication and inverse
+  persist the records. The same emitter resolves names into temporary C DTOs.
+  Two symbol-definition changes update the instruction, `dc.l` expression and
+  nominal field declaration with **unchanged consumer records**, matching the
+  clean native source. Independent reopen and exact undo pass. A prepared save
+  composes with an independent comment and its inverse preserves that comment;
+  stale saves and namespace collisions refuse.
+* Native resolution rejects missing/duplicate slots, foreign owner/namespace,
+  stale physical/nominal origins, copied named alternatives and unclaimed
+  definitions. The original byte-local instruction check is retained. Nominal
+  ordinals bind the exact semantic policy (comments excluded); changed policy
+  requires re-admission rather than silently reinterpreting old identities.
+
+The final saved revision has an independent exact-byte receipt `36597d42…`.
+Earlier `7849…` (pre-policy-binding) and `e158…` (previous native image) are **not**
+used to certify it. Four existing emitter/input/DTO/lifetime controls also pass
+on the final engine. Ten source/worker controls passed on the preceding engine;
+that evidence is kept separately, not relabelled. No integrated rerun or full
+compatibility claim. No private media, main/default/authority/target/Pandora
+change or merge.
+
+Measured one-time source admission at 0/64 unrelated routines requests
+**22,084 → 754,756 bytes across six contiguous native arrays**, with **6 → 70
+symbols / 20 → 148 references**. These exclude bridge DTOs, JSON/output,
+resolver scratch and process peak; no allocator/cache-miss/RSS claim. The direct
+empty native control now correctly meters its **6,092-byte** minimum reservation.
+Source-definition JSON is **5,608 → 5,558 bytes** for the small named/canonical
+pair and **95,287 → 82,054 bytes** for the larger pair. Baseline includes the
+previous partial-contribution metadata. Full checkpoint size differences also
+include explicitly invalidated optional proofs and are not storage savings.
+
+The final observed **component API** save is **0.98 s**, changing one component;
+it is not a CLI/worker 250 ms pass or a matched broad-route speed comparison.
+Full source materialization/native validation and mutable authentication remain
+visible in the receipt. The canonical symbol program is currently one value;
+rewriting it and validating all source cannot qualify fixed-touch work. The two
+unchanged normal-route assertions still expose whole-owner work.
+
+**Qualification / retirement register:** normal canonical browse, references,
+planning and semantic commands explicitly refuse; only frozen export/verification
+and primary-definition reads are exposed for the opted-in representation. No
+normal owner is converted automatically. Old source-type/routine scope proofs
+bind the named encoding and are invalidated on this explicit admission; authored
+policy/facts/source are retained, active output views refuse migration. Remaining
+work is binding-aware normal readers/writers, stable dependency identity for
+policy edits, source-owned partitioning of symbols/uses, broader producer and
+namespace closure, and real migration/compatibility gates. Retire old persistent
+spelling producers/partial contributions only when those callers are covered;
+keep the one emitter and legacy migration/fallback until then. No bounded rename
+permission is inferred from this slice.
+
+Iteration costs are recorded, including seven changed-input native builds
+(approximately 60 s of log-write windows, not CPU profiles), fixture/observer
+repairs, focused controls and the premature proofs superseded by the final
+subject. The 125.67 s initial focused freeze and 47.48 s compatibility check
+were concurrent; they are not additive wall time or comparative benchmarks.

@@ -255,7 +255,11 @@ def _ordered_bucket(path, row):
     if path == ['source_dependencies','rows']:
         return f"{row.get('section',0):08x}:{row['consumer']:08x}"
     if path == ["source_globals", "declarations"]:
-        return "layout:"+row['name'] if row.get("kind") == 3 else "other"
+        if row.get("kind") != 3:return "other"
+        if 'name' in row:return "layout:"+row['name']
+        if row.get('nominal_type_plus_one'):
+            return f"nominal:{row['nominal_type_plus_one']}:{row.get('nominal_field_plus_one',0)}"
+        raise ValueError('unnamed declaration has no canonical nominal producer')
     return f"{row.get('source_section_index', 0):08x}:{row.get('source_offset', 0) // PAGE:08x}"
 
 
@@ -710,7 +714,7 @@ class CurrentDefinitions:
                 read['source_offsets'] = [row['source_offset'] for _,row in value]
         return value
 
-    def _borrow_value(self, name):
+    def _borrow_value(self, name, *, group=None):
         """Borrow ordered JSON for trusted internal read-only checks only.
 
         Same authenticated chunks and complete ordinal check as value(), with
@@ -718,7 +722,7 @@ class CurrentDefinitions:
         Do not expose the returned mutable containers or pass them to a writer.
         No semantic result or cross-request analysis cache is retained here.
         """
-        group = self.manifest["groups"][name]
+        group = self.manifest["groups"][name] if group is None else group
         if group["kind"] == "value":
             return self._chunk(name, group["object"])
         if group["kind"] == "ordered-list":
@@ -1203,6 +1207,8 @@ class ScopedComponentUpdate:
             raise ValueError("conflicting group replacement and retraction")
         from .source_identifier_records import validate_changes
         validate_changes(base,changes,self.removed,restore_prior=_restore_prior)
+        from .source_symbol_program import validate_changes as validate_symbol_changes
+        validate_symbol_changes(base,changes,self.removed,restore_prior=_restore_prior)
 
     @classmethod
     def restore(cls, current, prior, expected, *, ignored=()):
@@ -1368,6 +1374,8 @@ class ComponentView(ImmutableDefinitionView):
     def query(self, offset, *, expected_revision, rendered=False):
         started = time.perf_counter()
         self._fresh(expected_revision)
+        if 'source_globals/symbol_program' in self.current.manifest['groups']:
+            raise ValueError('canonical source interactive binding not yet qualified; frozen export remains supported')
         if type(offset) is not int or not 0 <= offset < len(self._raw):
             raise ValueError("source offset outside authenticated member")
         group = self.current.manifest["groups"]["source_selections"]

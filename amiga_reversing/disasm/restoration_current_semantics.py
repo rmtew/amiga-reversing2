@@ -233,6 +233,8 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
 @resource_scoped
 def _save(current, directory, source, intents, comments, pending, *, prepare_only=False):
     """Reconcile once off the writer lock, then publish on an exact read set."""
+    if 'source_globals/symbol_program' in current.manifest['groups']:
+        raise ValueError('canonical source semantic writer integration not yet qualified')
     # A rename still takes the conservative native source-planning route.
     # Retain that route's actual consumed/written objects rather than walking
     # the complete owner inventory again under the publication lock.

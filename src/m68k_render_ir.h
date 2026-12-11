@@ -356,4 +356,20 @@ void m68k_render_ir_preview_set_prepared_sink(M68kRenderIRPreview *preview,
   M68kRenderIRPreparedSink sink, void *user);
 int candidate_calls_a6_lvo(const M68kDecodeCandidate *candidate, int16_t *out_lvo);
 
+/* Portable, owner/revision-relative symbol definitions and typed reference
+ * slots. Names live once here; the ordinary plan receives resolved transient
+ * strings. This closed slice does not grant whole-program rename coverage. */
+typedef struct M68kAcceptedSourceSymbol {
+  uint32_t origin, section, offset, declaration_kind, declaration_ordinal;
+  char name[256];
+} M68kAcceptedSourceSymbol;
+typedef struct M68kAcceptedSourceSymbolUse {
+  uint32_t kind, row, field, operand, symbol;
+} M68kAcceptedSourceSymbolUse;
+int m68k_render_source_symbols_capture_json_alloc(const M68kAcceptedSourceGlobals *,
+  const M68kAcceptedInstructionDefinition *, size_t, char **);
+int m68k_render_source_symbols_resolve(M68kAcceptedSourceGlobals *,
+  M68kAcceptedInstructionDefinition *, size_t, const M68kAcceptedSourceSymbol *, size_t,
+  const M68kAcceptedSourceSymbolUse *, size_t);
+
 #endif

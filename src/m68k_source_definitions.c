@@ -7,6 +7,7 @@
 
 #include <string.h>
 #include <stdlib.h>
+#include <stdio.h>
 
 static void extract_decoration(M68kAcceptedOperandDecoration *out, const M68kOperandIR *operand) {
   memset(out, 0, sizeof(*out));
@@ -398,7 +399,7 @@ failed:
 /* Current, source-visible global decisions. Solver graph IDs deliberately do
  * not cross this boundary: physical source/target coordinates and expression
  * domains do. Rows and decoded numeric payloads are not definitions. */
-int m68k_render_global_definitions_json_alloc(const M68kRenderPlan *plan, char **out_json) {
+static int global_definitions_json_alloc_mode(const M68kRenderPlan *plan, char **out_json, int identifiers) {
   if (!out_json) return -1;
   *out_json = NULL;
   if (!plan) return -1;
@@ -448,6 +449,8 @@ int m68k_render_global_definitions_json_alloc(const M68kRenderPlan *plan, char *
         number(json, "has_runtime_target", d->has_runtime_target) ||
         number(json, "emits_header_text", d->emits_header_text) ||
         number(json, "layout_region_index_plus_one", d->layout_region_index_plus_one) ||
+        number(json, "nominal_type_plus_one", d->nominal_type_plus_one) ||
+        number(json, "nominal_field_plus_one", d->nominal_field_plus_one) ||
         text_field(json, "name", d->name, strlen(d->name)) ||
         text_field(json, "expression", d->expression, strlen(d->expression)) ||
         json_builder_append(json, "}")) goto failed;
@@ -465,7 +468,7 @@ int m68k_render_global_definitions_json_alloc(const M68kRenderPlan *plan, char *
         number(json, "name_is_generated", l->name_is_generated) ||
         text_field(json, "name", l->name, strlen(l->name)) ||
         text_field(json, "storage_name", l->storage_name, strlen(l->storage_name)) ||
-        json_builder_append(json, ",\"identifier_definition\":") || identifier_label_json(json,l) ||
+        (identifiers && (json_builder_append(json, ",\"identifier_definition\":") || identifier_label_json(json,l))) ||
         json_builder_append(json, "}")) goto failed;
   }
   if (json_builder_append(json, "],\"runtime_aliases\":[")) goto failed;
@@ -477,13 +480,17 @@ int m68k_render_global_definitions_json_alloc(const M68kRenderPlan *plan, char *
         number(json, "runtime_address", a->runtime_address) ||
         text_field(json, "name", a->name, strlen(a->name)) || json_builder_append(json, "}")) goto failed;
   }
-  if (json_builder_append(json, "],\"identifier_contract\":{\"schema\":\"native-source-identifiers-v1\",\"coverage\":\"partial\",\"scope\":\"base-source-records\",\"unqualified\":[\"expressions\",\"declarations\",\"runtime_aliases\",\"packaging\"]}}")) goto failed;
+  if (identifiers ? json_builder_append(json, "],\"identifier_contract\":{\"schema\":\"native-source-identifiers-v1\",\"coverage\":\"partial\",\"scope\":\"base-source-records\",\"unqualified\":[\"expressions\",\"declarations\",\"runtime_aliases\",\"packaging\"]}}") : json_builder_append(json,"]}")) goto failed;
   *out_json = json_builder_build(json);
   json_builder_destroy(json);
   return *out_json ? 0 : -1;
 failed:
   json_builder_destroy(json);
   return -1;
+}
+
+int m68k_render_global_definitions_json_alloc(const M68kRenderPlan *plan,char **out_json) {
+  return global_definitions_json_alloc_mode(plan,out_json,1);
 }
 
 static int source_position_valid(const uint32_t *extents, size_t count, uint32_t section, uint32_t offset) {
@@ -653,4 +660,207 @@ int m68k_render_source_presentation_json_alloc(const M68kRenderPlan *plan,
   if (json_builder_append(&b,"]}")) goto failed;
   *out_json=json_builder_build(&b);json_builder_destroy(&b);return *out_json ? 0 : -1;
 failed:json_builder_destroy(&b);return -1;
+}
+
+/* Closed canonical source-program slice. These are typed native fields, not a
+ * scan/tokenisation of generated listing text. Unsupported expression grammar,
+ * external names and runtime aliases refuse admission. The caller retains the
+ * old broad representation for those producers. */
+static int source_symbol_compare(const void *a,const void *b) {
+  return strcmp(((const M68kAcceptedSourceSymbol *)a)->name,((const M68kAcceptedSourceSymbol *)b)->name);
+}
+static int source_symbol_identity_equal(const M68kAcceptedSourceSymbol *a,const M68kAcceptedSourceSymbol *b) {
+  return a->origin==b->origin && a->section==b->section && a->offset==b->offset &&
+    a->declaration_kind==b->declaration_kind && a->declaration_ordinal==b->declaration_ordinal;
+}
+static int source_scalar_literal(const char *s) {
+  if(*s=='-') ++s;
+  int hex=*s=='$';if(hex) ++s;
+  if(!*s) return 0;
+  for(;*s;++s) if(!((*s>='0'&&*s<='9') || (hex&&((*s>='a'&&*s<='f')||(*s>='A'&&*s<='F'))))) return 0;
+  return 1;
+}
+static char *source_symbol_slot(M68kAcceptedSourceGlobals *g,M68kAcceptedInstructionDefinition *ins,size_t ni,
+    const M68kAcceptedSourceSymbolUse *u,size_t *capacity) {
+  if(u->kind==1 && u->row<g->expression_count && !u->operand) {
+    M68kRenderPlannedExpression *e=(M68kRenderPlannedExpression *)g->expressions+u->row;
+    if(u->field==0){*capacity=sizeof(e->expression);return e->expression;}
+    if(u->field==1){*capacity=sizeof(e->target_symbol);return e->target_symbol;}
+    if(u->field==2){*capacity=sizeof(e->base_symbol);return e->base_symbol;}
+  }
+  if(u->kind==2 && u->row<g->declaration_count && !u->operand) {
+    M68kRenderPlannedDeclaration *d=(M68kRenderPlannedDeclaration *)g->declarations+u->row;
+    if(u->field==0){*capacity=sizeof(d->name);return d->name;}
+    if(u->field==1){*capacity=sizeof(d->expression);return d->expression;}
+  }
+  if(u->kind==3 && u->row<g->label_count && !u->operand) {
+    M68kRenderPlannedLabel *l=(M68kRenderPlannedLabel *)g->labels+u->row;
+    if(u->field==0){*capacity=sizeof(l->name);return l->name;}
+    if(u->field==1 && l->has_storage_label){*capacity=sizeof(l->storage_name);return l->storage_name;}
+  }
+  if(u->kind==4 && u->row<ni) {
+    M68kAcceptedInstructionDefinition *d=ins+u->row;
+    M68kSymbolRefIR *s=NULL;
+    if(u->field==0 && u->operand<d->encoding_operand_count)s=&d->encoding_operands[u->operand].symbol_ref;
+    if(u->field==1 && u->operand<d->display_operand_count)s=&d->display_operands[u->operand].symbol_ref;
+    if(s && s->has_name && !s->has_symbolic_addend ){*capacity=sizeof(s->name);return s->name;}
+    if(u->field==2 && u->operand<d->symbol_access_count){*capacity=sizeof(d->symbol_accesses[0].symbol_name);return d->symbol_accesses[u->operand].symbol_name;}
+  }
+  return NULL;
+}
+static int source_symbol_origin_matches(const M68kAcceptedSourceGlobals *g,
+    const M68kAcceptedInstructionDefinition *ins,const M68kAcceptedSourceSymbolUse *u,const M68kAcceptedSourceSymbol *s) {
+  uint32_t section=0,offset=0;int physical=0;
+  if(u->kind==1) {
+    const M68kRenderPlannedExpression *e=g->expressions+u->row;
+    if((u->field==0 || u->field==1)&&e->has_target){physical=1;section=e->target_section_index;offset=e->target_offset;}
+    if(u->field==2&&e->has_base_target){physical=1;section=e->base_section_index;offset=e->base_offset;}
+  } else if(u->kind==2 && u->field==0) {
+    const M68kRenderPlannedDeclaration *d=g->declarations+u->row;
+    if(d->has_source_target){physical=1;section=d->section_index;offset=d->offset;}
+    else return s->origin==2 && s->declaration_kind==d->kind && s->declaration_ordinal==u->row && s->section==d->nominal_type_plus_one && s->offset==d->nominal_field_plus_one;
+  } else if(u->kind==3) {
+    const M68kRenderPlannedLabel *l=g->labels+u->row;physical=1;section=l->source_section_index;offset=l->source_offset;
+  } else if(u->kind==4) {
+    const M68kAcceptedInstructionDefinition *d=ins+u->row;
+    if(u->field<2){const M68kSymbolRefIR *r=u->field?&d->display_operands[u->operand].symbol_ref:&d->encoding_operands[u->operand].symbol_ref;
+      if(r->has_section && r->has_section_offset){physical=1;section=(uint32_t)r->section_index;offset=r->section_offset;}}
+    else {const M68kRenderPlannedSymbolAccess *r=d->symbol_accesses+u->operand;
+      if(r->has_target){physical=1;section=r->target_section_index;offset=r->target_offset;}}
+  }
+  return !physical || (s->origin==1 && s->section==section && s->offset==offset);
+}
+int m68k_render_source_symbols_resolve(M68kAcceptedSourceGlobals *g,M68kAcceptedInstructionDefinition *ins,size_t ni,
+    const M68kAcceptedSourceSymbol *symbols,size_t ns,const M68kAcceptedSourceSymbolUse *uses,size_t nu) {
+  if(!g || (ni&&!ins) || (ns&&!symbols) || (nu&&!uses) || g->runtime_alias_count || ns>UINT32_MAX) return -1;
+  if((g->expression_count&&!g->expressions)||(g->declaration_count&&!g->declarations)||(g->label_count&&!g->labels) ||
+      ni>UINT32_MAX || g->expression_count>UINT32_MAX || g->declaration_count>UINT32_MAX || g->label_count>UINT32_MAX ||
+      ns>SIZE_MAX/sizeof(M68kAcceptedSourceSymbol))return -1;
+  for(size_t i=0;i<ni;++i)if(ins[i].encoding_operand_count>4 || ins[i].display_operand_count>4 || ins[i].symbol_access_count>4)return -1;
+  /* Canonical records cannot carry an alternative named spelling. Only
+   * literal constants may occupy a non-reference expression slot. */
+  for(uint32_t kind=1;kind<=4;++kind){size_t n=kind==1?g->expression_count:kind==2?g->declaration_count:kind==3?g->label_count:ni;
+    for(size_t row=0;row<n;++row)for(uint32_t field=0;field<(kind==1||kind==4?3U:2U);++field)
+      for(uint32_t operand=0;operand<(kind==4?4U:1U);++operand){
+        M68kAcceptedSourceSymbolUse u={kind,(uint32_t)row,field,operand,0};size_t cap=0;
+        char *slot=source_symbol_slot(g,ins,ni,&u,&cap);
+        if(slot && (!memchr(slot,0,cap) || (*slot && !(((kind==1&&field==0)||(kind==2&&field==1))&&source_scalar_literal(slot)))))return -1;
+      }
+  }
+  M68kAcceptedSourceSymbol *sorted=ns?malloc(ns*sizeof(*sorted)):NULL;
+  if(ns&&!sorted)return -1;
+  for(size_t i=0;i<ns;++i) {
+    const M68kAcceptedSourceSymbol *s=symbols+i;
+    if(!memchr(s->name,0,sizeof(s->name)) || !simple_source_name(s->name) || (s->origin!=1 && s->origin!=2)) {free(sorted);return -1;}
+    sorted[i]=*s;
+  }
+  if(ns)qsort(sorted,ns,sizeof(*sorted),source_symbol_compare);
+  for(size_t i=1;i<ns;++i)if(!strcmp(sorted[i-1].name,sorted[i].name)){free(sorted);return -1;}
+  for(size_t i=0;i<ns;++i)sorted[i].declaration_ordinal=0;
+  for(size_t i=0;i<nu;++i){const M68kAcceptedSourceSymbolUse *u=uses+i;size_t cap=0;
+    char *slot=source_symbol_slot(g,ins,ni,u,&cap);
+    if(!slot || *slot || u->symbol>=ns || strlen(symbols[u->symbol].name)>=cap ||
+        !source_symbol_origin_matches(g,ins,u,symbols+u->symbol))goto failed;
+    memcpy(slot,symbols[u->symbol].name,strlen(symbols[u->symbol].name)+1);
+    if(u->kind==3 || (u->kind==2&&u->field==0))sorted[u->symbol].declaration_ordinal=1;
+  }
+  /* Required symbolic slots must not degrade silently to numeric output if a
+   * producer/reference was omitted. Literal constants remain literal. */
+  for(size_t i=0;i<g->expression_count;++i){const M68kRenderPlannedExpression *e=g->expressions+i;
+    if(e->outcome==M68K_RENDER_PLANNED_EXPRESSION_SYMBOLIC && !e->expression[0])goto failed;}
+  for(size_t i=0;i<g->declaration_count;++i)if(!g->declarations[i].name[0])goto failed;
+  for(size_t i=0;i<g->label_count;++i)if(!g->labels[i].name[0] || (g->labels[i].has_storage_label&&!g->labels[i].storage_name[0]))goto failed;
+  for(size_t i=0;i<ni;++i){const M68kAcceptedInstructionDefinition *d=ins+i;
+    if(d->encoding_operand_count>4 || d->display_operand_count>4 || d->symbol_access_count>4)goto failed;
+    for(size_t k=0;k<2;++k){const M68kAcceptedOperandDecoration *o=k?d->display_operands:d->encoding_operands;size_t n=k?d->display_operand_count:d->encoding_operand_count;
+      for(size_t j=0;j<n;++j)if(o[j].symbol_ref.has_name&&!o[j].symbol_ref.name[0])goto failed;}
+    for(size_t j=0;j<d->symbol_access_count;++j)if(!d->symbol_accesses[j].symbol_name[0])goto failed;
+  }
+  for(size_t i=0;i<ns;++i)if(!sorted[i].declaration_ordinal)goto failed;
+  free(sorted);return 0;
+ failed:free(sorted);return -1;
+}
+
+int m68k_render_source_symbols_capture_json_alloc(const M68kAcceptedSourceGlobals *in,
+    const M68kAcceptedInstructionDefinition *instructions,size_t ni,char **out) {
+  if(!in||!out||(ni&&!instructions)||in->runtime_alias_count || ni>UINT32_MAX ||
+      in->label_count>UINT32_MAX/2 || in->declaration_count>UINT32_MAX || in->expression_count>UINT32_MAX) return -1;
+  *out=NULL;int status=-1;JsonBuilder b={0};
+  if((in->expression_count&&!in->expressions)||(in->declaration_count&&!in->declarations)||(in->label_count&&!in->labels))return -1;
+  for(size_t i=0;i<ni;++i)if(instructions[i].encoding_operand_count>4 || instructions[i].display_operand_count>4 || instructions[i].symbol_access_count>4)return -1;
+  size_t cap=in->label_count*2+in->declaration_count,ns=0,nu=0;
+  if(cap>SIZE_MAX/sizeof(M68kAcceptedSourceSymbol) || ni>SIZE_MAX/sizeof(*instructions))return -1;
+  size_t maxuses=in->expression_count*3+in->declaration_count*2+in->label_count*2+ni*12;
+  if(maxuses>SIZE_MAX/sizeof(M68kAcceptedSourceSymbolUse))return -1;
+  M68kAcceptedSourceSymbol *symbols=calloc(cap?cap:1,sizeof(*symbols));
+  M68kAcceptedSourceSymbolUse *uses=calloc(maxuses?maxuses:1,sizeof(*uses));
+  M68kRenderPlannedExpression *e=malloc((in->expression_count?in->expression_count:1)*sizeof(*e));
+  M68kRenderPlannedDeclaration *d=malloc((in->declaration_count?in->declaration_count:1)*sizeof(*d));
+  M68kRenderPlannedLabel *l=malloc((in->label_count?in->label_count:1)*sizeof(*l));
+  M68kAcceptedInstructionDefinition *ins=malloc((ni?ni:1)*sizeof(*ins));
+  if(!symbols||!uses||!e||!d||!l||!ins)goto done;
+  if(in->expression_count)memcpy(e,in->expressions,in->expression_count*sizeof(*e));
+  if(in->declaration_count)memcpy(d,in->declarations,in->declaration_count*sizeof(*d));
+  if(in->label_count)memcpy(l,in->labels,in->label_count*sizeof(*l));
+  if(ni)memcpy(ins,instructions,ni*sizeof(*ins));
+  M68kAcceptedSourceGlobals g={e,in->expression_count,d,in->declaration_count,l,in->label_count,NULL,0};
+  for(size_t i=0;i<g.label_count;++i)for(size_t k=0;k<(l[i].has_storage_label?2U:1U);++k){
+    M68kAcceptedSourceSymbol s={0};s.origin=1;s.section=l[i].source_section_index;s.offset=l[i].source_offset;
+    const char *name=k?l[i].storage_name:l[i].name;
+    if(!simple_source_name(name))goto done;
+    snprintf(s.name,sizeof(s.name),"%s",name);symbols[ns++]=s;
+  }
+  for(size_t i=0;i<g.declaration_count;++i){
+    if(d[i].kind==M68K_RENDER_PLANNED_DECLARATION_INCLUDE || !simple_source_name(d[i].name) || d[i].has_runtime_target)goto done;
+    M68kAcceptedSourceSymbol s={0};s.origin=d[i].has_source_target?1:2;
+    if(s.origin==1){s.section=d[i].section_index;s.offset=d[i].offset;}
+    else{s.declaration_kind=d[i].kind;s.declaration_ordinal=(uint32_t)i;
+      s.section=d[i].nominal_type_plus_one;s.offset=d[i].nominal_field_plus_one;
+      if(d[i].kind==M68K_RENDER_PLANNED_DECLARATION_LAYOUT&&!d[i].nominal_type_plus_one)goto done;}
+    snprintf(s.name,sizeof(s.name),"%s",d[i].name);symbols[ns++]=s;
+  }
+  qsort(symbols,ns,sizeof(*symbols),source_symbol_compare);
+  size_t unique=0;
+  for(size_t i=0;i<ns;++i){if(unique&&!strcmp(symbols[unique-1].name,symbols[i].name)){
+      if(!source_symbol_identity_equal(symbols+unique-1,symbols+i))goto done;
+    }else symbols[unique++]=symbols[i];}ns=unique;
+  /* Enumerate exactly the native fields consumed by this closed grammar. */
+  for(uint32_t kind=1;kind<=4;++kind){size_t n=kind==1?g.expression_count:kind==2?g.declaration_count:kind==3?g.label_count:ni;
+    for(size_t row=0;row<n;++row)for(uint32_t field=0;field<(kind==1||kind==4?3U:2U);++field)
+      for(uint32_t operand=0;operand<(kind==4?4U:1U);++operand){
+        M68kAcceptedSourceSymbolUse u={kind,(uint32_t)row,field,operand,0};size_t length=0;
+        char *slot=source_symbol_slot(&g,ins,ni,&u,&length);
+        if(!slot||!*slot)continue;
+        M68kAcceptedSourceSymbol key={0};if(strlen(slot)>=sizeof(key.name))goto done;strcpy(key.name,slot);
+        M68kAcceptedSourceSymbol *symbol=bsearch(&key,symbols,ns,sizeof(*symbols),source_symbol_compare);
+        if(!symbol){if((kind==1&&field==0)||(kind==2&&field==1)){if(source_scalar_literal(slot))continue;}goto done;}
+        if(nu>=maxuses || !source_symbol_origin_matches(&g,ins,&u,symbol))goto done;
+        u.symbol=(uint32_t)(symbol-symbols);uses[nu++]=u;*slot=0;
+      }
+  }
+  for(size_t i=0;i<ni;++i)for(size_t k=0;k<2;++k){M68kAcceptedOperandDecoration *o=k?ins[i].display_operands:ins[i].encoding_operands;
+    size_t n=k?ins[i].display_operand_count:ins[i].encoding_operand_count;
+    if(n>4)goto done;
+    for(size_t j=0;j<n;++j)if(o[j].manual_representation_style_id||o[j].symbol_ref.has_symbolic_addend)goto done;
+  }
+  if(json_builder_create(&b) || json_builder_append(&b,"{\"symbols\":["))goto done;
+  for(size_t i=0;i<ns;++i){const M68kAcceptedSourceSymbol *s=symbols+i;
+    if((i&&json_builder_append(&b,","))||json_builder_appendf(&b,"{\"origin\":%u,\"section\":%u,\"offset\":%u,\"declaration_kind\":%u,\"declaration_ordinal\":%u,\"name\":",s->origin,s->section,s->offset,s->declaration_kind,s->declaration_ordinal)||json_builder_append_json_string(&b,s->name)||json_builder_append(&b,"}"))goto done;
+  }
+  if(json_builder_append(&b,"],\"uses\":["))goto done;
+  for(size_t i=0;i<nu;++i){const M68kAcceptedSourceSymbolUse *u=uses+i;
+    if((i&&json_builder_append(&b,","))||json_builder_appendf(&b,"{\"kind\":%u,\"row\":%u,\"field\":%u,\"operand\":%u,\"symbol\":%u}",u->kind,u->row,u->field,u->operand,u->symbol))goto done;
+  }
+  M68kRenderPlan plan={0};plan.expressions=e;plan.expression_count=g.expression_count;
+  plan.declarations=d;plan.declaration_count=g.declaration_count;plan.labels=l;plan.label_count=g.label_count;
+  char *globals=NULL;
+  if(global_definitions_json_alloc_mode(&plan,&globals,0))goto done;
+  int failed=json_builder_append(&b,"],\"globals\":")||json_builder_append(&b,globals)||json_builder_append(&b,",\"instructions\":[");free(globals);if(failed)goto done;
+  for(size_t i=0;i<ni;++i)if((i&&json_builder_append(&b,","))||instruction_definition_json(&b,ins+i))goto done;
+  size_t owned=(cap?cap:1)*sizeof(*symbols)+(maxuses?maxuses:1)*sizeof(*uses)+
+    (g.expression_count?g.expression_count:1)*sizeof(*e)+(g.declaration_count?g.declaration_count:1)*sizeof(*d)+
+    (g.label_count?g.label_count:1)*sizeof(*l)+(ni?ni:1)*sizeof(*ins);
+  if(json_builder_appendf(&b,"],\"work\":{\"owned_array_requested_bytes\":%zu,\"symbols\":%zu,\"uses\":%zu,\"arrays\":6}}",owned,ns,nu))goto done;
+  *out=json_builder_build(&b);status=*out?0:-1;
+ done:json_builder_destroy(&b);free(symbols);free(uses);free(e);free(d);free(l);free(ins);return status;
 }

@@ -100,6 +100,9 @@ typedef struct M68kRenderPlannedDeclaration {
   uint8_t emits_header_text;
   /* Canonical layout declaration ownership, zero when unrelated. */
   uint16_t layout_region_index_plus_one;
+  /* Authenticated nominal producer identity, independent of spelling. */
+  uint16_t nominal_type_plus_one;
+  uint32_t nominal_field_plus_one; /* zero denotes SIZEOF; otherwise byte offset+1 */
   char name[96];
   char expression[96];
 } M68kRenderPlannedDeclaration;

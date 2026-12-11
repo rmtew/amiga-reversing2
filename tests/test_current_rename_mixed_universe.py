@@ -47,6 +47,11 @@ def mixed_owner(tmp_path, extra=0):
 def test_mixed_producer_rename_has_bounded_total_work(tmp_path,extra,record_property):
     """Intentionally red until the real normal rename proves complete scope."""
     with mixed_owner(tmp_path,extra) as (c,f,current,document,base,before):
+        from amiga_reversing.tools import source_symbol_program as symbols
+        admission={};canonical=symbols.capture(document,profile=admission)
+        source_parts=('source_globals','source_selections','source_presentation')
+        admission.update(named_source_definition_bytes=len(dc.canonical({k:document[k] for k in source_parts})),
+            canonical_source_definition_bytes=len(dc.canonical({k:canonical[k] for k in source_parts})))
         set_phase('mixed_rename')
         with measured() as work:
             changed=mutate(c,'label.rename',{'name':'RenamedValues'},offset=10,row_kind='label')
@@ -64,6 +69,7 @@ def test_mixed_producer_rename_has_bounded_total_work(tmp_path,extra,record_prop
             record_property('independent_changed_byte_proof',{k:proof[k] for k in ('exact','framework_exact','receipt_id')})
         undo(c,changed['action']);assert c.ready()['revision']==base and source(c)==before
         record_property('mixed_rename_work',{'unrelated_code':extra,
+            'one_time_canonical_admission':admission,
             'ordinary_work':changed['job']['reconciliation']['ordinary_work'],
             'actual_work':{p:{k:v for k,v in row.items() if isinstance(v,(int,float))} for p,row in work.items() if p!='__coverage__'},
             'source_records':{'expressions':len(document['source_globals']['expressions']),
@@ -139,3 +145,156 @@ def test_mixed_universe_safe_fallback_composes_or_refuses_namespace_race(tmp_pat
                 assert 'Independent mixed-owner note.' in source(c) and 'dc.l Values' in source(c)
         clean_reopen_agreement(c)
         undo(c,foreground['action']);assert c.ready()['revision']==base and source(c)==before
+
+
+def test_canonical_native_symbol_program_emits_mixed_owner(tmp_path,record_property):
+    """The representation/emitter cut, not permission for a bounded rename."""
+    from amiga_reversing.tools import source_symbol_program as symbols
+    with mixed_owner(tmp_path) as (c,f,current,document,base,before):
+        profile={};canonical=symbols.capture(document,profile=profile)
+        table=canonical['source_globals']['symbol_program']
+        assert table['namespace']=='source-global' and table['owner']=='self'
+        assert {r['name'] for r in table['symbols']} >= {'Values','Pair_second','Pair_SIZEOF','PointerCells'}
+        assert any(u['kind']==1 and u['row']==0 for u in table['uses'])
+        assert any(u['kind']==4 for u in table['uses'])
+        assert any(u['kind']==2 for u in table['uses'])
+        assert all(not e.get('expression') and not e.get('target_symbol') and not e.get('base_symbol')
+                   for e in canonical['source_globals']['expressions'])
+        assert all(not r.get('name') for r in canonical['source_globals']['declarations'])
+        for row in canonical['source_selections']:
+            assert 'identifier_contribution' not in row
+            if row['kind']=='instruction':
+                ins=row['instruction_definition']
+                assert all(not d['symbol_ref'].get('name') for k in ('encoding_operands','display_operands') for d in ins[k])
+                assert all(not a.get('symbol_name') for a in ins['symbol_accesses'])
+        baseline=sr.open_source_artifact(document,current.original)
+        try:expected=baseline.inline_source_text_with_profile()[0]
+        finally:baseline.close()
+        artifact=sr.open_source_artifact(canonical,current.original)
+        try:assert artifact.inline_source_text_with_profile()[0]==expected
+        finally:artifact.close()
+        record_property('canonical_native_capture',profile)
+        # Meter actual minimum array reservations, including zero live rows.
+        import ctypes as C,json
+        dll=dc.cb._platform_file_dll(ROOT);empty=C.c_void_p()
+        function=dll.m68k_render_source_symbols_capture_json_alloc
+        function.argtypes=[C.POINTER(sr.Globals),C.POINTER(sr.Instruction),C.c_size_t,C.POINTER(C.c_void_p)]
+        function.restype=C.c_int
+        try:
+            assert function(C.byref(sr.Globals()),None,0,C.byref(empty))==0
+            measured_empty=json.loads(C.string_at(empty))['work']
+            expected_empty=sum(C.sizeof(t) for t in (symbols.Symbol,symbols.Use,sr.Expression,sr.Declaration,sr.Label,sr.Instruction))
+            assert measured_empty['owned_array_requested_bytes']==expected_empty
+            record_property('canonical_empty_array_reservation',measured_empty)
+        finally:
+            if empty.value:dll.platform_file_free_text(empty)
+
+
+
+def test_canonical_symbols_save_reopen_and_exact_inverse(tmp_path,record_property):
+    from amiga_reversing.tools import source_symbol_program as symbols,definition_components as cc
+    with mixed_owner(tmp_path) as (c,f,current,document,base,before):
+        # Independent, ordinary native reconciliation supplies the source oracle.
+        physical=mutate(c,'label.rename',{'name':'ValueRecord'},offset=10,row_kind='label')
+        nominal=mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'amount'})
+        clean_reopen_agreement(c)
+        reference=normal.open_current(f['root'],project_root=ROOT)
+        artifact=sr.open_source_artifact(reference,reference.original)
+        try:expected_native=artifact.inline_source_text_with_profile()[0]
+        finally:artifact.close()
+        undo(c,nominal['action']);undo(c,physical['action'])
+        assert c.ready()['revision']==base
+        profile={};canonical=symbols.capture(document,profile=profile)
+        admitted=cc.import_current(current.store,canonical,current.original,expected_parent=base)
+        assert source(c)==before
+        changed=admitted.document()
+        for symbol in changed['source_globals']['symbol_program']['symbols']:
+            if symbol['name']=='Values':symbol['name']='ValueRecord'
+            if symbol['name']=='Pair_second':symbol['name']='Pair_amount'
+        changed=symbols._seal(changed)
+        import time
+        set_phase('canonical_component')
+        started=time.perf_counter()
+        with measured() as work:
+            saved=admitted.prepare_update(changed).commit()
+        save_seconds=time.perf_counter()-started
+        assert saved.revision!=admitted.revision
+        assert saved.value('source_selections')==admitted.value('source_selections')
+        assert saved.value('source_globals/expressions')==admitted.value('source_globals/expressions')
+        assert saved.value('source_globals/declarations')==admitted.value('source_globals/declarations')
+        artifact=sr.open_source_artifact(saved,saved.original)
+        try:assert artifact.inline_source_text_with_profile()[0]==expected_native
+        finally:artifact.close()
+        exact=source(c)
+        assert 'ValueRecord(pc)' in exact and 'dc.l ValueRecord' in exact
+        assert 'Pair_amount(a0)' in exact and 'Pair_amount RS.W 1' in exact
+        with fresh_server() as (origin,counts):assert source(Session(origin,f))==exact
+        assert not any(counts.values())
+        if os.environ.get('RESTORE_CANONICAL_SYMBOL_FINAL_VERIFY')=='1':
+            proof=c.call('verify',expected_revision=saved.revision)
+            assert proof['exact'] and proof['framework_exact']
+            record_property('canonical_independent_byte_proof',{k:proof[k] for k in ('exact','framework_exact','receipt_id')})
+        with pytest.raises(ValueError,match='changed|conflict|stale'):
+            admitted.prepare_update(changed).commit()
+        restored=cc.ScopedComponentUpdate.restore(saved,admitted,saved.manifest['groups']).commit()
+        assert restored.revision==admitted.revision and source(c)==before
+        # Same publisher: a genuinely independent authored comment can advance
+        # HEAD while the prepared source change remains valid.
+        pending=restored.prepare_update(changed,ignore_groups={'policy/entry_comments'})
+        noted=restored.add_comment(offset=8,text='Independent canonical note.',expected_revision=restored.revision)
+        composed=pending.commit()
+        assert 'Independent canonical note.' in source(c) and 'Pair_amount(a0)' in source(c)
+        retained=cc.ScopedComponentUpdate.restore(composed,noted,composed.manifest['groups']).commit()
+        assert retained.revision==noted.revision and 'Independent canonical note.' in source(c)
+        cleared=retained.remove_comment(offset=8,expected_revision=retained.revision)
+        assert cleared.revision==admitted.revision and source(c)==before
+        record_property('canonical_component_save',{'native_capture':profile,'source_spelling_definitions_changed':2,
+            'consumer_records_unchanged':True,'native_clean_source_exact':True,'fresh_reopen':True,
+            'exact_inverse':True,'independent_comment_composed':True,'saved_commit_profile':saved.commit_profile,'component_save_seconds':save_seconds,
+            'work':{p:{k:v for k,v in row.items() if isinstance(v,(int,float))} for p,row in work.items() if p!='__coverage__'},
+            'canonical_source_bytes':len(dc.canonical(canonical)), 'named_source_bytes':len(dc.canonical(document)),
+            'limits':'Explicit component admission/save only. Normal interactive canonical queries and semantic writers remain unqualified; full source validation is not bounded.'})
+
+
+def test_canonical_symbol_program_refuses_omission_collision_and_unsupported_producers(tmp_path):
+    from amiga_reversing.tools import source_symbol_program as symbols,definition_components as cc
+    from tests.restore_workflow.cases import OperationRefusal
+    with mixed_owner(tmp_path) as (c,f,current,document,base,before):
+        canonical=symbols.capture(document)
+        admitted=cc.import_current(current.store,canonical,current.original,expected_parent=base)
+        for damage in ('missing_use','duplicate_use','foreign_owner','foreign_namespace','collision','stale_physical_origin','stale_nominal_origin','copied_spelling','wrong_operand_kind','changed_policy'):
+            candidate=admitted.document();program=candidate['source_globals']['symbol_program']
+            if damage=='missing_use':
+                program['uses']=[u for u in program['uses'] if not(u['kind']==1 and u['row']==0 and u['field']==0)]
+            elif damage=='duplicate_use':program['uses'].append(copy.deepcopy(program['uses'][0]))
+            elif damage=='foreign_owner':program['owner']='overlay'
+            elif damage=='foreign_namespace':program['namespace']='external'
+            elif damage=='collision':program['symbols'][0]['name']=program['symbols'][1]['name']
+            elif damage=='stale_physical_origin':next(s for s in program['symbols'] if s['name']=='Values')['offset']+=2
+            elif damage=='stale_nominal_origin':next(s for s in program['symbols'] if s['name']=='Pair_second')['offset']+=2
+            elif damage=='changed_policy':
+                candidate['policy']['custom_structs'][0]['fields'][0]['offset']=0
+                candidate['admission_policy_sha256']=dc.sha(dc.canonical(candidate['policy']))
+            elif damage=='wrong_operand_kind':candidate['source_selections'][0]['instruction_definition']['encoding_operands'][0]['operand_kind']+=1
+            else:candidate['source_globals']['expressions'][0]['expression']='Values'
+            with pytest.raises(ValueError,match='canonical|symbol|namespace'):
+                admitted.prepare_update(symbols._seal(candidate)).commit()
+            assert admitted.store.resolve_head()==admitted.revision
+        for damage in ('alias','compound_expression','external_reference','unowned_layout','string_body'):
+            unsupported=copy.deepcopy(document)
+            if damage=='alias':unsupported['source_globals']['runtime_aliases']=[{'name':'OtherAlias','source_offset':10,'runtime_address':4106}]
+            elif damage=='compound_expression':unsupported['source_globals']['expressions'][0]['expression']='Values+$0'
+            elif damage=='external_reference':unsupported['source_selections'][0]['instruction_definition']['display_operands'][0]['symbol_ref']['name']='UnprovedExternal'
+            elif damage=='string_body':next(u for u in unsupported['source_selections'] if u['kind']=='structured_data')['kind']='string'
+            else:
+                for d in unsupported['source_globals']['declarations']:
+                    d.pop('nominal_type_plus_one',None);d.pop('nominal_field_plus_one',None)
+            with pytest.raises(ValueError,match='unsupported|unrecognized'):
+                symbols.capture(unsupported)
+        # Never let an unqualified normal reader silently treat unresolved
+        # names as numeric values or return a false empty reference set.
+        with pytest.raises(OperationRefusal,match='canonical.*not yet qualified'):
+            c.call('inspect',source_offset=4)
+        with pytest.raises(OperationRefusal,match='canonical.*not yet qualified'):
+            c.call('query',kind='references',symbol='Values')
+        assert source(c)==before
