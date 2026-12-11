@@ -77,11 +77,17 @@ class Instruction(C.Structure):
 
 
 def _record(cls, value):
+    # Native identifier metadata belongs to the same source label record, not
+    # the C ABI struct. Its classifier is checked at import/publication below.
     result = cls()
     fields = dict(cls._fields_)
-    if not isinstance(value, dict) or set(value) - fields.keys():
+    if not isinstance(value, dict):
         raise ValueError("unrecognized accepted source field")
+    unknown=set(value)-fields.keys()
+    if cls is Label:unknown.discard('identifier_definition')
+    if unknown:raise ValueError("unrecognized accepted source field")
     for name, item in value.items():
+        if cls is Label and name=='identifier_definition':continue
         field = fields[name]
         if issubclass(field, C.Structure):
             item = _record(field, item)
@@ -832,6 +838,9 @@ def _create_source_artifact(document, original):
         raise ValueError(
             "source definitions changed; admission or bounded invalidation required"
         )
+    if current is None:
+        from .source_identifier_records import validate_document as validate_identifiers
+        validate_identifiers(document, authenticated)
     dll = dc.cb._platform_file_dll(dc.ROOT)
     program, keep = prepare_program(dll, document)
     arrays = {

@@ -161,6 +161,12 @@ typedef struct M68kAcceptedInstructionDefinition {
 
 /* Unsupported source transformations refuse extraction; the caller retains
  * the full-analysis path. These routines never discover control flow. */
+/* Same record classifier at capture and authenticated publication/import.
+ * Optional profile: JSON arena owned bytes, output bytes, planned-record size,
+ * display operands visited, and arena block count. No retained solver state. */
+int m68k_render_source_instruction_identifiers_json_alloc(const uint8_t *, uint32_t,
+  const M68kAcceptedInstructionDefinition *, char **, size_t *);
+int m68k_render_source_label_identifier_json_alloc(const M68kRenderPlannedLabel *, char **);
 int m68k_render_instruction_definition_text_alloc(const uint8_t *source, uint32_t source_size,
   const M68kAcceptedInstructionDefinition *definition, const char *lexical_scope, char **out_text);
 int m68k_render_instruction_definition_extract(const M68kDecodeSectionIR *section,

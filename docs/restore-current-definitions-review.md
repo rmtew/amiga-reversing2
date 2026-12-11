@@ -4394,3 +4394,58 @@ states. No native compilation, integrated run, media/rebuild gate or new byte
 claim: no production transformation changed. Existing ordinary rename's pinned
 byte proof and every auth/default/latency/fallback gate remain. No private media,
 main/default/target/Pandora or merge change; draft test/evidence checkpoint only.
+
+### Native identifier contributions: exercised partial source-record boundary
+
+[Contract and measured receipt](validation/restore-native-source-identifier-contributions.json),
+with [frozen red](validation/restore-source-identifier-contract-red.json) at
+`a3e1c668`. Native capture now embeds identifier contributions in its existing
+instruction and label records. Simple same-section physical label uses carry a
+symbol identity separate from spelling; `self` means the enclosing authenticated
+canonical owner. Complete-empty and unknown are distinct. Local/storage/platform
+or ambiguous domains remain unknown. The global contract is **always partial**:
+expression/declaration/runtime-alias/packaging and effective composed-source
+consumer coverage is unqualified. **No bounded rename permission was enabled.**
+
+Admission and the existing atomic component update validate the changed records
+with the same native classifier. Missing/stale/foreign-owner/foreign-namespace
+contributions and coverage promotion refuse before publication. Broad native
+capture, code-root add/retract, normal rename, exact inverse and scoped field
+reinterpretation are exercised. Scoped type/routine writers now replace the
+instruction and its native contribution together; the field test caught the
+previous split replacement. Old unmarked records remain unqualified; an exact
+trusted inverse may restore that legacy shape. This does not waive engine
+identity or admit an old engine's state under the new binary.
+
+Focused final evidence: **14 contribution tests**, **10 emitter/worker controls**,
+and **2 consumer/namespace safety controls** pass (38.43 / 29.78 / 17.47 s;
+independent processes overlapped). A separate final frozen lifecycle/independent
+byte check passes in **6.96 s**, with clean-source/reopen and exact undo. The
+concurrent namespace occupation still refuses safely. These are focused public
+synthetic raw controls, not disk/linked or real-game qualification. The retained
+ordinary broad fallback and all prior integrated red pins remain authoritative.
+
+Measured added storage: the public fixed-touch fixtures with 0/64 unrelated code
+roots add **1,026 / 25,250 serialized bytes** versus identical definitions without
+these fields. One native validation requests a **4,200-byte JSON arena** and
+**194-byte output**, uses a **5,216-byte planned record**, and visits 2 display
+operands; the resulting Python contribution retains 1,312 bytes by the existing
+size estimator. No solver-node storage was added. These are not total allocator,
+process-memory or cache-miss measurements. Existing JSON assembly owns the
+capture additions; no per-use heap objects or second reverse index were added.
+
+There is **no fixed-touch saving yet**: normal rename still materializes
+**16 → 592 rows**. Whole-operation immutable writes are **63,513 → 75,260 bytes**;
+lock hold **83 → 394 ms**, semantic-job elapsed **468 → 1,830 ms** in these
+instrumented overlapping runs. Those counters include the broad operation and
+cannot isolate contribution overhead. This checkpoint establishes a producer
+contract, not a latency improvement or complete namespace proof.
+
+Retirement/disposition: retain broad reconciliation and unknown handling until
+all effective source producers atomically replace exhaustive contributions in
+the same owner/root publication. The two scoped adoption sites now share one
+record replacement helper; no alternate writer, scanner, cache or post-save
+index exists to retire. Next closure must qualify remaining producer families
+and canonical disk/linked contexts before any complete consumer claim. Do not
+infer namespace absence from this partial record set. No integrated rerun,
+private originals, main/default/target/Pandora change or merge.

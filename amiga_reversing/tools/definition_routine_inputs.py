@@ -942,7 +942,8 @@ def save(
             result["source_size"],
         ):
             raise ValueError("native routine ownership changed")
-        row["instruction_definition"] = result["instruction_definition"]
+        from .source_identifier_records import adopt_instruction
+        adopt_instruction(row,result)
     locations = [(1, 0, own["offset"], own["operand_index"]) for own in owned]
     base_expressions = expression_owners.rows(locations)
     base_by_key = {eo.key(row): row for row in base_expressions}

@@ -526,7 +526,8 @@ def _save(current,directory,source,intents,*,pending,objects,comments):
         old_declarations=result['baseline_type_globals']['declarations'];new_declarations=result['candidate_type_globals']['declarations']
         old_expr.extend(result['baseline_type_globals']['expressions']);new_expr.extend(result['candidate_type_globals']['expressions'])
         for before,after in zip(units,result['instructions'],strict=True):
-            row=work.copy(before);row['instruction_definition']=after['instruction_definition'];updates[before['source_offset']]=row
+            from .source_identifier_records import adopt_instruction
+            updates[before['source_offset']]=adopt_instruction(work.copy(before),after)
     changes={}
     if fields:
         changed_types=copy.deepcopy(table)

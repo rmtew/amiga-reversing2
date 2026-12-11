@@ -489,6 +489,8 @@ def _record_input_affinity(manifest):
 def import_current(store, document, original, *, expected_parent, capture_type_inputs=False):
     """One-time migration from a validated materialized checkpoint, no replay."""
     raw = dc.validate(document, original)
+    from .source_identifier_records import validate_document as validate_identifiers
+    validate_identifiers(document,raw)
     from amiga_reversing.tools import definition_type_scopes as type_scopes
     inputs = type_scopes.capture(document, raw) if capture_type_inputs else document.get("source_type_inputs", {})
     inputs = dict(inputs)
@@ -1130,6 +1132,9 @@ class CurrentDefinitions:
                 raise ValueError('prepared publication needs its active object and resource scope')
             objects.publication_frame=resource_frame()
         dc.validate(document, self.original)
+        if ('source_globals/identifier_contract' in self.manifest['groups'] and
+                document.get('source_globals',{}).get('identifier_contract') is None):
+            raise ValueError('identifier contract cannot be dropped')
         from amiga_reversing.disasm import restoration_owner_definitions as owners
         owners.validate(document)
         if any(document.get(key) != value for key, value in self.manifest['header'].items()):
@@ -1186,7 +1191,7 @@ class ScopedComponentUpdate:
     A request may supply its consumed/written object set. Other callers retain
     complete authentication; full export/verification never uses this scope.
     """
-    def __init__(self, base, changes, expected, *, objects=None, inventory_ignored=None, reconcile=None, removed=(), fault=None, compose=False):
+    def __init__(self, base, changes, expected, *, objects=None, inventory_ignored=None, reconcile=None, removed=(), fault=None, compose=False, _restore_prior=None):
         self.base, self.changes, self.expected = base, changes, expected
         self.objects = objects
         self.inventory_ignored = inventory_ignored
@@ -1196,6 +1201,8 @@ class ScopedComponentUpdate:
         self.removed = frozenset(removed)
         if self.removed & self.changes.keys():
             raise ValueError("conflicting group replacement and retraction")
+        from .source_identifier_records import validate_changes
+        validate_changes(base,changes,self.removed,restore_prior=_restore_prior)
 
     @classmethod
     def restore(cls, current, prior, expected, *, ignored=()):
@@ -1226,7 +1233,7 @@ class ScopedComponentUpdate:
                 row=refs.get(key)
                 if row is not None and row!=inherited.get(key):
                     access.add(current.store.root,row)
-        return cls(current,changes,expected,objects=access,inventory_ignored=ignored,removed=removed)
+        return cls(current,changes,expected,objects=access,inventory_ignored=ignored,removed=removed,_restore_prior=prior)
 
     def _checked_changes(self, live, *, merge):
         if self.objects is not None and getattr(self.objects,'publication_frame',None) is not None:

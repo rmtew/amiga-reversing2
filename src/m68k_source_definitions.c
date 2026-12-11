@@ -285,6 +285,69 @@ static int relocation_json(JsonBuilder *json, const M68kFact *fact) {
 #undef DEF_S
 #undef DEF_TEXT
 
+/* Identifier contributions for a deliberately small source-record domain.
+ * These inspect the accepted render IR, never tokenise generated text or
+ * rediscover control flow. Unknown is not a complete empty contribution. */
+static int simple_source_name(const char *s) {
+  if (!s || !((*s>='A'&&*s<='Z')||(*s>='a'&&*s<='z')||*s=='_')) return 0;
+  for (++s;*s;++s) if (!((*s>='A'&&*s<='Z')||(*s>='a'&&*s<='z')||(*s>='0'&&*s<='9')||*s=='_')) return 0;
+  return 1;
+}
+static int identifier_instruction_json(JsonBuilder *json, const M68kRenderPlannedInstruction *p) {
+  int complete=p && !p->has_noncanonical_byte_immediate;
+  if (p) for (size_t i=0;i<p->render_instruction.operand_count;++i) {
+    const M68kOperandIR *o=&p->render_instruction.operands[i];
+    const M68kSymbolRefIR *s=&o->symbol_ref;
+    if (o->manual_representation_style_id || s->has_symbolic_addend || s->symbolic_addend_name[0]) complete=0;
+    if (s->has_name && (!(p->rendered_operand_symbol_mask&(1U<<i)) || !s->has_section ||
+        !s->has_section_offset || s->section_index!=p->source_section_index || s->name_provenance ||
+        !simple_source_name(s->name))) complete=0;
+    if (!s->has_name && (p->rendered_operand_symbol_mask&(1U<<i))) complete=0;
+  }
+  if (json_builder_appendf(json,"{\"schema\":\"native-source-identifiers-v1\",\"state\":\"%s\",\"uses\":[",complete?"complete":"unknown")) return -1;
+  size_t count=0;
+  if (complete) for (size_t i=0;i<p->render_instruction.operand_count;++i) {
+    const M68kSymbolRefIR *s=&p->render_instruction.operands[i].symbol_ref;
+    if (!s->has_name) continue;
+    if ((count++ && json_builder_append(json,",")) || json_builder_appendf(json,
+        "{\"owner\":\"self\",\"namespace\":\"source-global\",\"operand_index\":%u,\"symbol_id\":[\"source-label\",%u,%u],\"spelling\":",
+        (unsigned)i,(unsigned)s->section_index,s->section_offset) || json_builder_append_json_string(json,s->name) || json_builder_append(json,"}")) return -1;
+  }
+  return json_builder_append(json,complete?"]}":"],\"reason\":\"unqualified-source-record\"}");
+}
+static int identifier_label_json(JsonBuilder *json, const M68kRenderPlannedLabel *l) {
+  int complete=l && !l->has_storage_label && simple_source_name(l->name);
+  if (json_builder_appendf(json,"{\"schema\":\"native-source-identifiers-v1\",\"state\":\"%s\",\"owner\":\"self\",\"namespace\":",complete?"complete":"unknown")) return -1;
+  if (complete) {
+    if (json_builder_appendf(json,"\"source-global\",\"symbol_id\":[\"source-label\",%u,%u]",l->source_section_index,l->source_offset)) return -1;
+  } else if (json_builder_append(json,"null,\"symbol_id\":null")) return -1;
+  if (json_builder_append(json,",\"spelling\":") || json_builder_append_json_string(json,l->name)) return -1;
+  return json_builder_append(json,complete?"}":",\"reason\":\"unqualified-label-domain\"}");
+}
+
+int m68k_render_source_instruction_identifiers_json_alloc(const uint8_t *source, uint32_t size,
+    const M68kAcceptedInstructionDefinition *d, char **out, size_t *profile) {
+  if (!source || !d || !out) return -1;
+  *out=NULL;
+  M68kDecodeSectionIR section={0};section.section_index=d->source_section_index;section.data=source;section.size=size;
+  M68kRenderPlannedInstruction p;
+  if (!m68k_render_instruction_definition_materialize(&section,d,&p)) return -1;
+  JsonBuilder b={0};int status=-1;
+  if (!json_builder_create(&b) && !identifier_instruction_json(&b,&p)) {
+    if (profile) {profile[0]=arena_owned_requested_bytes(b.arena);profile[1]=b.size+1U;profile[2]=sizeof(p);profile[3]=p.render_instruction.operand_count;profile[4]=arena_stats(b.arena).current_block_count;}
+    *out=json_builder_build(&b);status=*out?0:-1;
+  }
+  json_builder_destroy(&b);return status;
+}
+int m68k_render_source_label_identifier_json_alloc(const M68kRenderPlannedLabel *l, char **out) {
+  if (!l || !out) return -1;
+  *out=NULL;
+  if (!memchr(l->name,'\0',sizeof(l->name)) || !memchr(l->storage_name,'\0',sizeof(l->storage_name))) return -1;
+  JsonBuilder b={0};int status=-1;
+  if (!json_builder_create(&b) && !identifier_label_json(&b,l)) {*out=json_builder_build(&b);status=*out?0:-1;}
+  json_builder_destroy(&b);return status;
+}
+
 int m68k_render_source_selection_json_alloc(const M68kRenderSourceSelection *selection, char **out_json) {
   if (!out_json) return -1;
   *out_json = NULL;
@@ -312,13 +375,17 @@ int m68k_render_source_selection_json_alloc(const M68kRenderSourceSelection *sel
       selection->kind == M68K_SOURCE_SELECTION_STRUCTURED_DATA ? ",\"selected_owner\":" : ",\"fragment_context_owner\":") ||
       owner_json(json, selection->structured_owner))) goto failed;
   if (selection->relocation && (json_builder_append(json, ",\"relocation\":") || relocation_json(json, selection->relocation))) goto failed;
+  int identifier_supported=0;
   if (selection->kind == M68K_SOURCE_SELECTION_INSTRUCTION) {
     M68kAcceptedInstructionDefinition definition;
     if (selection->instruction && selection->source_section &&
         m68k_render_instruction_definition_extract(selection->source_section, selection->instruction, &definition)) {
+      identifier_supported=1;
       if (json_builder_append(json, ",\"instruction_definition\":") || instruction_definition_json(json, &definition)) goto failed;
     } else if (json_builder_append(json, ",\"instruction_definition\":null,\"unsupported\":\"instruction_definition_not_lossless\"")) goto failed;
   }
+  if (json_builder_append(json, ",\"identifier_contribution\":") ||
+      identifier_instruction_json(json, identifier_supported?selection->instruction:NULL)) goto failed;
   if (json_builder_append(json, "}")) goto failed;
   *out_json = json_builder_build(json);
   json_builder_destroy(json);
@@ -398,6 +465,7 @@ int m68k_render_global_definitions_json_alloc(const M68kRenderPlan *plan, char *
         number(json, "name_is_generated", l->name_is_generated) ||
         text_field(json, "name", l->name, strlen(l->name)) ||
         text_field(json, "storage_name", l->storage_name, strlen(l->storage_name)) ||
+        json_builder_append(json, ",\"identifier_definition\":") || identifier_label_json(json,l) ||
         json_builder_append(json, "}")) goto failed;
   }
   if (json_builder_append(json, "],\"runtime_aliases\":[")) goto failed;
@@ -409,7 +477,7 @@ int m68k_render_global_definitions_json_alloc(const M68kRenderPlan *plan, char *
         number(json, "runtime_address", a->runtime_address) ||
         text_field(json, "name", a->name, strlen(a->name)) || json_builder_append(json, "}")) goto failed;
   }
-  if (json_builder_append(json, "]}")) goto failed;
+  if (json_builder_append(json, "],\"identifier_contract\":{\"schema\":\"native-source-identifiers-v1\",\"coverage\":\"partial\",\"scope\":\"base-source-records\",\"unqualified\":[\"expressions\",\"declarations\",\"runtime_aliases\",\"packaging\"]}}")) goto failed;
   *out_json = json_builder_build(json);
   json_builder_destroy(json);
   return *out_json ? 0 : -1;
