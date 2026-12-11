@@ -72,51 +72,66 @@ def test_combined_authority_is_explicit_and_revision_bound(tmp_path):
         shutil.rmtree(root, ignore_errors=True)
 
 
-def test_combined_fixed_touch_normal_work_gate(tmp_path):
+def test_paired_mutable_and_combined_fixed_touch_work_gate(tmp_path):
+    """Same project/edit in both explicit modes; mutable failure stays a failure."""
     import json
+    import os
 
-    from tests.restore_workflow.scaling import disk_scale
+    from tests.restore_workflow.scaling import disk_scale_samples, evaluate
 
+    samples = []
     with real_server() as origin:
         parent = Session(origin, {"root": tmp_path, "target": "unused"})
-        result = disk_scale(parent, authority="sealed_media_tool_v1")
-    for sample in result["samples"]:
-        scope = sample["actual_scope"]
+        for sample, _ in disk_scale_samples(
+            parent, authorities=(None, "sealed_media_tool_v1")
+        ):
+            samples.append(sample)
+    mutable, sealed = samples[::2], samples[1::2]
+    result = {"mutable_work_failures": evaluate(mutable, disk=True),
+              "sealed_work_failures": evaluate(sealed, disk=True), "samples": samples}
+    # Preserve observations even if a final assertion exposes an observer defect.
+    if output := os.environ.get("RESTORE_AUTHORITY_PAIR_RECEIPT"):
+        Path(output).write_text(json.dumps(result, sort_keys=True))
+    assert len(mutable) == len(sealed) == 5
+    assert evaluate(mutable, disk=True) == ["whole_image_hash_under_writer_lock"]
+    assert evaluate(sealed, disk=True) == []
+    for old, new in zip(mutable, sealed):
+        assert old["media_identities"] == new["media_identities"]
+        assert old["source_sha256"] == new["source_sha256"]
+        assert old["export_tree"] == new["export_tree"]
+        assert old["authority"]["backend_sha256"] == new["authority"]["backend_sha256"]
+        assert old["authority"]["tool"] == {"kind": "mutable"}
+        assert new["authority"]["tool"]["kind"] == "sealed_native_v1"
+        assert not new["admission_detail"]["initial_migration"]
+        assert not any(new["admission_detail"]["work"].values())
+        for metric in ("decoded_instruction_visits", "dependency_nodes_visited", "copied_definition_bytes"):
+            assert old["reconciliation"]["ordinary_work"][metric] == new["reconciliation"]["ordinary_work"][metric]
+        scope = new["actual_scope"]
         assert scope["__coverage__"]["sealed_native_guard_checks"] is True
+        assert scope["__coverage__"]["sealed_media_guard_checks"] is True
         assert scope["cold_open:state"]["sealed_native_auth_read_bytes"] > 0
         assert scope["cold_open:state"]["native_image_admission_read_bytes"] > 0
         assert scope["browse:inspect"]["sealed_native_guard_checks"] > 0
         for phase, row in scope.items():
-            if phase.startswith("browse:"):
-                assert (
-                    row["native_tool_auth_read_bytes"]
-                    == row["sealed_native_auth_read_bytes"]
-                    == row["native_image_admission_read_bytes"]
-                    == 0
-                )
-        assert any(
-            v.get("sealed_native_auth_read_bytes", 0) > 0
-            for v in scope.values()
-            if isinstance(v, dict)
-        ), "cold reopen must independently authenticate the executed image"
-        for phase, row in scope.items():
-            if phase.startswith("save:"):
-                assert (
-                    row["native_tool_auth_read_bytes"]
-                    == row["native_image_admission_read_bytes"]
-                    == row["sealed_native_auth_read_bytes"]
-                    == 0
-                )
-                if row.get("exclusive_lock_held_seconds", 0):
-                    assert row["sealed_native_guard_checks_under_lock"] > 0
-                    assert (
-                        row["image_read_bytes_under_lock"]
-                        == row["sealed_native_auth_read_bytes_under_lock"]
-                        == row["native_tool_auth_read_bytes_under_lock"]
-                        == row["native_image_admission_read_bytes_under_lock"]
-                        == 0
-                    )
-    print(json.dumps(result, sort_keys=True))
+            if phase.startswith(("browse:", "save:")):
+                for metric in ("native_tool_auth_read_bytes", "sealed_native_auth_read_bytes",
+                               "native_image_admission_read_bytes"):
+                    assert row[metric] == 0, metric
+        locked = [row for phase, row in scope.items()
+                  if phase.startswith("save:") and row.get("exclusive_lock_held_seconds", 0)]
+        assert locked, "completed save must exercise publication lock instrumentation"
+        for row in locked:
+            assert row["sealed_native_guard_checks_under_lock"] > 0
+            assert row["sealed_media_guard_checks_under_lock"] > 0
+            for metric in ("image_read_bytes_under_lock", "image_hash_bytes_under_lock", "sealed_media_read_bytes_under_lock",
+                           "native_tool_auth_read_bytes_under_lock", "sealed_native_auth_read_bytes_under_lock",
+                           "native_image_admission_read_bytes_under_lock"):
+                assert row[metric] == 0, metric
+    print(json.dumps({"mutable_work_failures": result["mutable_work_failures"],
+                      "sealed_work_failures": result["sealed_work_failures"],
+                      "rows": [{k: sample[k] for k in ("mode", "unrelated_owners", "media_bytes", "authority",
+                                 "admission_seconds", "cold_reopen_seconds", "foreground_seconds", "durable_seconds",
+                                 "browse_seconds", "export_seconds")} for sample in samples]}, sort_keys=True))
 
 
 def _tool_root(tmp_path):
@@ -266,6 +281,24 @@ def test_executed_tool_pin_mutation_switch_restart_and_exact_build(
                 with pytest.raises(OperationRefusal):
                     c.call("inspect", member_id="main", source_offset=0)
             mapped[-1] ^= 1
+            # With the tool restored, isolate the original-media restart boundary.
+            # A live sealed lease accepts approved bytes; a fresh process must
+            # re-authenticate aliases rather than silently re-admit replacements.
+            changed = bytearray(originals["custom"])
+            changed[-1] ^= 1
+            Path(paths["custom"]).write_bytes(changed)
+            try:
+                with fresh_server() as (origin, _):
+                    c = Session(origin, {"root": root, "target": root.name})
+                    with pytest.raises(OperationRefusal):
+                        c.call("state")
+                Path(paths["custom"]).unlink()
+                with fresh_server() as (origin, _):
+                    c = Session(origin, {"root": root, "target": root.name})
+                    with pytest.raises(OperationRefusal):
+                        c.call("state")
+            finally:
+                Path(paths["custom"]).write_bytes(originals["custom"])
         assert tool.read_bytes() == original_tool
         monkeypatch.setenv("AMIGA_C_BACKEND_DLL_ROOT", str(other))
         with fresh_server() as (origin, _):
@@ -393,3 +426,128 @@ def test_actual_sealed_bytes_not_claimed_native_identity():
             )
     finally:
         image.close()
+
+
+def test_paired_field_save_foreground_conflict_and_inverse(tmp_path):
+    """Same nominal removal under both authorities, with real off-lock overlap."""
+    import json
+    import os
+    import threading
+    import time
+    from unittest.mock import patch
+
+    import pytest
+
+    from amiga_reversing.disasm.c_backend import assemble_platform_source_text_with_c_backend
+    from amiga_reversing.tools import definition_checkpoint as dc, definition_routine_inputs as routines
+    from tests.restore_workflow.cases import OperationRefusal, source
+    from tests.restore_workflow.fixture import fresh_server, nominal_pair_metadata
+
+    root = Path(tempfile.mkdtemp(prefix="restore_authority_session_", dir=ROOT / "targets"))
+    root.rmdir()
+    text = " SECTION code,code\n ORG $1000\n move.w 2(a0),d0\n rts\n"
+    raw, _ = assemble_platform_source_text_with_c_backend("amiga-raw", text, project_root=ROOT)
+    samples = []
+    try:
+        _, root, paths, _ = fixture(tmp_path, project_root=ROOT, target_name=root.name,
+            main_data=raw, main_text=text, return_offset=4, main_metadata=nominal_pair_metadata())
+        project = {"root": root, "target": root.name}
+        with real_server() as origin:
+            c = Session(origin, project)
+            c.call("state", migrate_current_definitions=True, media_paths=paths)
+            for authority in (None, "sealed_media_tool_v1"):
+                base = c.ready()["revision"]
+                if authority:
+                    base = c.call("state", input_authority=authority, expected_revision=base)["revision"]
+                baseline = source(c)
+                for overlap in (False, True):
+                    def act(command, parameters):
+                        row = c.call("inspect", member_id="main", source_offset=0)
+                        return c.call("interpret", member_id="main", expected_revision=row["revision"],
+                            command_id=command,
+                            context=row["commands"]["context"] if command == "comment.edit" else row["target_context"],
+                            parameters=parameters, evidence={"reason": "Paired authority live-session control.",
+                                "evidence_refs": [row["locator"]["row_key"]]})
+
+                    prior = None
+                    if overlap:
+                        prior = c.complete(act("target.custom_struct_field.rename",
+                            {"struct_name": "Pair", "offset": 2, "name": "intermediate"}), member_id="main")
+                    entered, release = threading.Event(), threading.Event()
+                    invocations = []
+                    clocks = {}
+                    original, local = dc.reconcile_artifact, routines._native
+                    def gate(*args, _real=original, **kwargs):
+                        invocations.append(1)
+                        if len(invocations) == 1:
+                            clocks["entered"] = time.perf_counter()
+                            entered.set()
+                            assert release.wait(45), "real propagation watchdog expired"
+                        return _real(*args, **kwargs)
+                    def local_gate(*args, **kwargs):
+                        return gate(*args, _real=local, **kwargs)
+                    with patch.object(dc, "reconcile_artifact", gate), patch.object(routines, "_native", local_gate):
+                        started = time.perf_counter()
+                        pending = act("target.custom_struct_field.remove", {"struct_name": "Pair", "offset": 2})
+                        dispatch = time.perf_counter() - started
+                        try:
+                            assert entered.wait(30), "field save never entered real native propagation"
+                            foreground_started = time.perf_counter()
+                            seen = c.call("inspect", member_id="main", source_offset=0)
+                            browse = time.perf_counter() - foreground_started
+                            if overlap:
+                                foreground = c.call("rollback", member_id="main", expected_revision=seen["revision"],
+                                    action_id=prior["action"]["action_id"])
+                            else:
+                                foreground = act("comment.edit", {"text": "Independent foreground note."})
+                            foreground_seconds = time.perf_counter() - foreground_started
+                            assert not release.is_set(), "foreground completed only after releasing propagation"
+                        finally:
+                            clocks["released"] = time.perf_counter()
+                            release.set()
+                        if overlap:
+                            with pytest.raises(OperationRefusal) as refused:
+                                c.complete(pending, member_id="main")
+                            job = refused.value.payload
+                            assert job["outcome"] == "conflict", job
+                            completed_seconds = time.perf_counter() - started
+                            assert c.ready()["revision"] == base
+                        else:
+                            saved = c.complete(pending, member_id="main")
+                            completed_seconds = time.perf_counter() - started
+                            job = saved["job"]
+                            assert job["discarded_work"] == job["retried_work"] == 0
+                            restart_started = time.perf_counter()
+                            with fresh_server() as (fresh, _):
+                                restart_ready = time.perf_counter()
+                                reopened = Session(fresh, project)
+                                row = reopened.call("inspect", member_id="main", source_offset=0)
+                                restart_read = time.perf_counter()
+                                assert "2(a0)" in row["instructions"]["items"][0]["text"]
+                                assert "Independent foreground note." in str(row)
+                            inverse = c.call("rollback", member_id="main", expected_revision=saved["revision"],
+                                action_id=saved["action"]["action_id"])
+                            restored = c.call("rollback", member_id="main", expected_revision=inverse["revision"],
+                                action_id=foreground["action"]["action_id"])
+                            assert restored["revision"] == base
+                    assert source(c) == baseline
+                    with fresh_server() as (fresh, _):
+                        reopened = Session(fresh, project)
+                        assert reopened.ready()["revision"] == base
+                        assert source(reopened) == baseline
+                    samples.append({"authority": authority or "mutable", "overlap": overlap,
+                        "dispatch_seconds": dispatch, "foreground_browse_seconds": browse,
+                        "foreground_durable_seconds": foreground_seconds,
+                        "foreground_completed_before_release": True,
+                        "completed_seconds_including_gate": completed_seconds,
+                        "deterministic_gate_seconds": clocks["released"] - clocks["entered"],
+                        "fresh_server_startup_seconds": None if overlap else restart_ready - restart_started,
+                        "fresh_process_through_semantic_read_seconds": None if overlap else restart_read - restart_started,
+                        "outcome": job["outcome"], "discarded_work": job["discarded_work"],
+                        "retried_work": job["retried_work"], "native_invocations": len(invocations),
+                        "fresh_semantics_and_exact_inverse": True})
+        if output := os.environ.get("RESTORE_AUTHORITY_SESSION_RECEIPT"):
+            Path(output).write_text(json.dumps(samples, sort_keys=True))
+        print(json.dumps(samples, sort_keys=True))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)

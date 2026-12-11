@@ -11,6 +11,7 @@ from tests.restore_workflow.fixture import (
     fresh_server,
     nominal_pair_metadata,
     project_fixture,
+    watch_ordinary_work,
 )
 
 
@@ -45,12 +46,16 @@ def _measure(parent,fixture,*,disk=False,authority=None):
     bindings={'member_id':'main'} if disk else {}
     admitted.phase='scale_admission'
     start=time.perf_counter()
-    admitted.call('state',migrate_current_definitions=True,**({'media_paths':fixture['media_paths']} if disk else {}))
+    needs_migration=not (fixture['root']/'.restore-current'/'HEAD').exists()
+    with watch_ordinary_work() as admission_work:
+        initial=admitted.call('state',**({'migrate_current_definitions':True} if needs_migration else {}),
+            **({'media_paths':fixture['media_paths']} if disk else {}))
+    opened_at=time.perf_counter()
     if authority is not None:
         check(disk,'explicit combined authority requires a disk project')
-        state=admitted.call('state')
-        admitted.call('state',input_authority=authority,expected_revision=state['revision'])
+        admitted.call('state',input_authority=authority,expected_revision=initial['revision'])
     admission=time.perf_counter()-start
+    metadata_started=time.perf_counter()
     import json
     root=fixture['root']/'.restore-current'
     revision=(root/'HEAD').read_text().strip()
@@ -66,6 +71,7 @@ def _measure(parent,fixture,*,disk=False,authority=None):
     unrelated={chunk['sha256'] for group in manifest['groups'].values() if group['kind']=='paged-list'
                for chunk in group['chunks'].values() if chunk.get('start',0)>=0x4000}
     chunk_count=sum(len(g.get('chunks',{})) for g in manifest['groups'].values())
+    metadata_observer_seconds=time.perf_counter()-metadata_started
     control={}
     with fresh_server(profile_scope=True,scope_control=control) as (origin,statistics):
         session=type(parent)(origin,fixture);session.requests=parent.requests
@@ -93,6 +99,9 @@ def _measure(parent,fixture,*,disk=False,authority=None):
             check(all(now['owners'][k]==v for k,v in old_owners.items() if k!='main'),'unrelated disk owner changed')
         mark('export');began=time.perf_counter();exported=session.call('export');export=time.perf_counter()-began
         check(exported['revision']==saved['revision'],'export did not pin saved revision')
+        from amiga_reversing.disasm.source_package import validate_source_package
+        export_tree={name:{'size':len(value),'sha256':hashlib.sha256(value).hexdigest()}
+                     for name,value in validate_source_package(exported['package']).items()}
         mark('reference');began=time.perf_counter();oracle=clean_reference(session,fixture,disk=disk);reference=time.perf_counter()-began
         mark('undo');inverse=session.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'],**bindings)
         check(inverse['revision']==state['revision'],'inverse did not restore exact revision')
@@ -102,11 +111,17 @@ def _measure(parent,fixture,*,disk=False,authority=None):
         reopened=type(parent)(origin,fixture);reopened.requests=parent.requests
         check(source(reopened)==baseline,'inverse did not survive fresh process restart')
     check(not any(ordinary.values()),'inverse reopen replayed or performed discovery')
-    return {'admission_seconds':admission,'cold_reopen_seconds':cold,'foreground_seconds':foreground,
+    return {'admission_seconds':admission,
+        'admission_detail':{'initial_migration':needs_migration,'open_or_migration_seconds':opened_at-start,
+            'explicit_authority_seconds':admission-(opened_at-start),'work':admission_work,
+            'metadata_observer_seconds':metadata_observer_seconds},
+        'authority':{'requested':authority or 'mutable','input':state.get('input_authority',{'kind':'mutable'}),
+            'tool':state.get('tool_authority',{'kind':'mutable'}),'backend_sha256':manifest['header']['backend_sha256']},
+        'cold_reopen_seconds':cold,'foreground_seconds':foreground,
         'browse_seconds':browse,'durable_seconds':durable,'export_seconds':export,'reference_seconds':reference,
         'reconciliation':work,'forbidden_replay_work':{k:v for k,v in statistics.items() if k!='definition_scope'},'actual_scope':statistics['definition_scope'],'clean_reference':oracle,
         'fresh_inverse':True,'unrelated_owners_preserved':True,'admitted_chunk_count':chunk_count,
-        'unrelated_chunk_ids':sorted(unrelated),'source_sha256':hashlib.sha256(baseline.encode()).hexdigest()}
+        'unrelated_chunk_ids':sorted(unrelated),'source_sha256':hashlib.sha256(baseline.encode()).hexdigest(),'export_tree':export_tree}
 
 
 def evaluate(samples,*,disk=False):
@@ -188,7 +203,7 @@ def raw_scale(session):
     return evidence
 
 
-def disk_scale(session,*,authority=None):
+def disk_scale_samples(session,*,authorities=(None,)):
     import shutil
 
     from amiga_reversing.disasm.c_backend import (
@@ -197,7 +212,6 @@ def disk_scale(session,*,authority=None):
     from tests.test_disk_set import fixture as disk_fixture
     text=' SECTION code,code\n ORG $1000\n move.w 2(a0),d0\n rts\n'
     raw,_=assemble_platform_source_text_with_c_backend('amiga-raw',text,project_root=ROOT)
-    samples=[]
     with tempfile.TemporaryDirectory() as folder:
         variants=[('owners',n,None) for n in (0,8,32)]+[('media',0,n) for n in (2*901120,4*901120)]
         for ordinal,(mode,owners,size) in enumerate(variants):
@@ -208,10 +222,16 @@ def disk_scale(session,*,authority=None):
                     main_data=raw,main_text=text,return_offset=4,main_metadata=nominal_pair_metadata(),
                     extra_owners=owners,image_size=size)
                 fixture={'root':target,'target':target.name,'media_paths':paths}
-                sample=_measure(session,fixture,disk=True,authority=authority)
-                sample.update(mode=mode,unrelated_owners=owners,media_bytes=sum(Path(p).stat().st_size for p in paths.values()))
-                samples.append(sample)
+                media_identities={k:{'size':Path(p).stat().st_size,'sha256':hashlib.sha256(Path(p).read_bytes()).hexdigest()} for k,p in paths.items()}
+                for authority in authorities:
+                    sample=_measure(session,fixture,disk=True,authority=authority)
+                    sample.update(mode=mode,unrelated_owners=owners,media_bytes=sum(v['size'] for v in media_identities.values()),media_identities=media_identities)
+                    yield sample,fixture
             finally:shutil.rmtree(directory)
+
+
+def disk_scale(session,*,authority=None):
+    samples=[sample for sample,_ in disk_scale_samples(session,authorities=(authority,))]
     evidence={'samples':samples,'failed_work_requirements':evaluate(samples,disk=True),
         'foreground_max_seconds':max(s['foreground_seconds'] for s in samples),
         'durable_max_seconds':max(s['durable_seconds'] for s in samples),

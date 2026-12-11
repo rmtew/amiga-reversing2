@@ -325,7 +325,7 @@ def measured(*, read_sets=False):
             add('exclusive_lock_wait_seconds' if exclusive else 'shared_lock_wait_seconds',acquired-began)
             _LOCAL.exclusive=old or exclusive
             if exclusive:
-                add('sealed_media_read_bytes',0);add('image_read_bytes',0)
+                add('sealed_media_read_bytes',0);add('image_read_bytes',0);add('image_hash_bytes',0)
                 add('native_tool_auth_read_bytes',0);add('sealed_native_auth_read_bytes',0)
                 add('native_image_admission_read_bytes',0)
                 add('sealed_native_guard_checks',0)

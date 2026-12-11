@@ -4157,3 +4157,41 @@ No integrated scenario/compatibility sweep was rerun, and the previous pinned
 parked scoped-diff work, mutable authority, timing and real-media/cutover gates
 remain open. No production analyzer/writer, native build, store/format, private
 media, default/main/target/Pandora or merge change.
+
+### Paired current disk-scale authority qualification
+
+From `856e70ef`, unchanged native `11e59b3f…` (14,410,168 bytes):
+[focused receipt](validation/restore-paired-input-authority-qualification.json).
+The existing scale scenario now runs mutable then explicit
+`sealed_media_tool_v1` on the **same physical synthetic project**, with the same
+original hashes, six-byte reader, field removal, clean semantic reference,
+complete exported file/hash inventory and exact inverse. Each mode opens in a
+fresh spawned process. The old standalone sealed-only test is superseded by this
+paired witness; the integrated mutable case and its evaluator remain unchanged.
+No production implementation, authority default or acceptance score changed.
+
+| Check / audit disposition | Observed result |
+|---|---|
+| **Explicit pinned ordinary work: focused PASS.** | At 0/8/32 unrelated owners and separately 1,802,240/2,703,360/4,505,600 media bytes, all ten saves visit **2 instructions / 4 dependencies**, copy **3,367 definition bytes**, and materialize **6 definitions / 1 semantic owner**. No history replay, whole-owner document, unrelated saved chunk or whole-CFG save. Media/native guard counters are active and positive. |
+| **Mutable authority: RED retained, not retired.** | Per completed save, **1,802,240 → 4,505,600 media bytes** and **14,410,168 tool bytes** still read/authenticate under lock. Same evaluator returns `whole_image_hash_under_writer_lock`. Sealing returns no bounded-work failure; actual media/tool reads and hashes under lock are **zero**. Selected component hashing remains about **196 KB**, owner serialization **3,405 B**, project validation serialization **556 / 1,268 B** mutable/sealed; these are not claimed zero. |
+| **Actual normal request latency: measured, no budget waiver.** | Mutable foreground dispatch **146–165 ms**, browse **136–174 ms**, durable **551–616 ms**. Sealed dispatch **120–183 ms**, browse **97–120 ms**, durable **331–382 ms**. Mutable lock hold **75–95 ms**, sealed **53–104 ms**; the 32-owner sealed outlier is retained. Complete 32-owner export is **3.15 / 3.21 s** mutable/sealed. This is one ordered matched run, not a statistical speedup or a local-export claim. |
+| **Admission / true restart: explicit cost.** | Initial one-time mutable migration **0.88–2.27 s**; saved-project open **85–109 ms** then explicit sealed transition **153–198 ms**. Those different operations are not compared as a migration speedup. Scale cold state requests take mutable **245–352 ms**, sealed **182–336 ms**, excluding server startup but including CLI startup. A separate base-session restart through rendered semantic read takes **692 / 461 ms** total, including **357 / 283 ms** server startup. Fresh sealed open re-authenticates original/tool bytes; cold input-definition validation grows **843,400 → 4,196,052 B** with owner count. Cold admission/recovery is not hidden in a warm-only claim. |
+| **Concurrent save / real conflict / undo: focused PASS.** | In both modes foreground browse and an independent note finish before a genuine native propagation gate releases. The original field job then saves with **0 discarded / 0 retried**, one native invocation. Fresh reopen sees numeric operand plus note; selective inverses restore the exact root/source. A same-field accepted inverse during propagation causes explicit **conflict**, one discarded job, no retry, preserving the foreground revision. Sealed live browse **97–113 ms**; combined browse-plus-note durable **267–337 ms**, still above 250 ms. First-session dispatch outliers under concurrent test load remain in the receipt. |
+| **Identity / interruption / exact frozen proof: focused PASS.** | Live same-size original/tool alias mutations do not change admitted sealed execution, and mutable fallback refuses them. Fresh processes separately refuse changed tool, changed media and missing media; restored exact bytes reopen, and an equal-byte tool at a new path reopens after fresh loading. Live tool binding switch, falsely claimed tool identity, wrong expected media hash, kernel writes, interrupted/unavailable admission and stale old-authority review all refuse. **One** normal frozen synthetic build/review compares complete regenerated media to originals; no full media build per scale sample. |
+
+Eight focused cases pass. The first paired run (98.31 s) reached both semantic
+verdicts but failed on a **test observer** missing-zero key: image hashing emitted
+no key when none occurred. Zero initialization was added only inside the active
+exclusive-lock observer; the mutable positive hash control still proves it sees
+real hashing. The final paired run took **95.83 s**; live-session final **15.58 s**,
+lifecycle four controls **11.45 s**, transition two controls **4.55 s**. Initial
+live session was **16.86 s**; one small rerun added process-start timing, no media
+rebuild. No native compilation or integrated/compatibility sweep. The existing
+pin/result remains historical, not retroactively green.
+
+This qualifies the approved opt-in authority for this fixed-touch lane, **not**
+a default switch or complete replacement. Mutable currency work, parked raw
+scoped-diff work, rename/local-scope latency, wider call/SCC semantics,
+migration/retirement and private-pilot/cutover gates remain. The matrix did not
+independently vary link count or qualify new cross-owner semantics. No private
+media, main, target, Pandora or merge change.
