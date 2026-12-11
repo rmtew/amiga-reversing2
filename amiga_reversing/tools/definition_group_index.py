@@ -103,15 +103,12 @@ class MetadataMap(Mapping):
 
         index = self.index
         with durable_objects(self.root):
+            changed = {}
             for key, value in sorted(values.items()):
-                old = self.get(key)
-                if old == value:
+                if self.groups and self.get(key) == value:
                     continue
-                index = index.with_value(
-                    key, store_group(self.root, value) if self.groups else value
-                )
-            for key in sorted(removed):
-                index = index.without_value(key)
+                changed[key] = store_group(self.root, value) if self.groups else value
+            index = index.changed(changed, removed)
         return MetadataMap(self.root, index.descriptor, groups=self.groups)
 
 

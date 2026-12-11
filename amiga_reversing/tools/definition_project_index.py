@@ -412,96 +412,156 @@ class OwnerIndex(Mapping):
         return cls(root, descriptor)
 
     def with_value(self, key, value):
-        return self._changed(key, value, remove=False)
+        return self.changed({key:value})
 
     def without_value(self, key):
-        return self._changed(key, None, remove=True)
+        return self.changed({}, removed=(key,))
 
-    def _changed(self, key, value, *, remove):
+    def changed(self, values, removed=()):
+        """Plan one touched-path union, then durably emit only its final nodes.
+
+        Mutable nodes are transaction-local, not retained revision authority.
+        Unchanged children remain authenticated content references. No path is
+        serialized between edits, and no HEAD is published by this constructor.
+        """
         if self.legacy is not None:
             raise ValueError("legacy definition index requires explicit migration")
-        digits, path, depth, previous = _route(key), [], 0, None
-        identity = self.descriptor["sha256"]
-        with durable_objects(self.root):
+        edits={key:(value,False) for key,value in values.items()}
+        edits.update((key,(None,True)) for key in removed)
+        root=_EditNode(self.descriptor['sha256'],self.descriptor['size'])
+        for key,(value,remove) in sorted(edits.items()):
+            digits=_route(key);node=root;depth=0;previous=None;path=[]
             while True:
-                row = _node(
-                    self.root,
-                    identity,
-                    size=self.descriptor["size"] if previous is None else None,
-                )
-                if row[0] == "empty":
+                row=node.load(self.root)
+                if row[0]=='empty':
                     if remove:
+                        if key in values:break  # put/remove of an absent key is a net no-op
                         raise KeyError(key)
-                    leaf = _put(self.root, {"key": key, "value": value})
-                    child = _suffix(self.root, digits[depth:], depth, leaf)
+                    node.assign(_edit_suffix(digits[depth:],depth,_EditNode.leaf(key,value)))
                     break
-                if row[0] == "leaf":
-                    if depth != len(digits) or row[1] != key:
-                        raise ValueError("key-page leaf has wrong ownership")
-                    child = _put(
-                        self.root,
-                        {"empty": True} if remove else {"key": key, "value": value},
-                    )
+                if row[0]=='leaf':
+                    if depth!=len(digits) or row[1]!=key:
+                        raise ValueError('key-page leaf has wrong ownership')
+                    if not remove and row[2]==value:break
+                    node.assign(_EditNode.empty() if remove else _EditNode.leaf(key,value))
                     break
-                if row[0] == "run":
-                    if (
-                        previous == "run"
-                        or depth < DIRECTORY_DEPTH
-                        or depth + len(row[1]) > MAX_DEPTH
-                    ):
-                        raise ValueError("noncanonical definition index run")
-                    skip = row[1]
-                    common = 0
-                    while (
-                        common < len(skip)
-                        and depth + common < len(digits)
-                        and skip[common] == digits[depth + common]
-                    ):
-                        common += 1
-                    if common != len(skip):
+                if row[0]=='run':
+                    if previous=='run' or depth<DIRECTORY_DEPTH or depth+len(row[1])>MAX_DEPTH:
+                        raise ValueError('noncanonical definition index run')
+                    skip=row[1];common=0
+                    while common<len(skip) and depth+common<len(digits) and skip[common]==digits[depth+common]:common+=1
+                    if common!=len(skip):
                         if remove:
+                            if key in values:break
                             raise KeyError(key)
-                        if depth + common == len(digits):
-                            raise ValueError("index run crosses key boundary")
-                        old = _run(
-                            self.root, skip[common + 1 :], _reference(self.root, row[2])
-                        )
-                        new = _run(
-                            self.root,
-                            digits[depth + common + 1 :],
-                            _put(self.root, {"key": key, "value": value}),
-                        )
-                        children = {
-                            skip[common]: old["sha256"],
-                            digits[depth + common]: new["sha256"],
-                        }
-                        branch = _branch(
-                            self.root,
-                            "".join(children.get(n, EMPTY) for n in range(16)),
-                            depth + common,
-                        )
-                        child = _run(self.root, skip[:common], branch)
+                        if depth+common==len(digits):raise ValueError('index run crosses key boundary')
+                        old=_edit_run(skip[common+1:],node.run_child())
+                        new=_edit_run(digits[depth+common+1:],_EditNode.leaf(key,value))
+                        branch=_EditNode.page({skip[common]:old,digits[depth+common]:new})
+                        node.assign(_edit_run(skip[:common],branch))
                         break
-                    path.append(("run", skip))
-                    depth += len(skip)
-                    identity = row[2]
+                    path.append(node);node=node.run_child();depth+=len(skip)
                 else:
-                    _validate_page_depth(row, depth)
-                    if depth >= len(digits):
-                        raise ValueError("index path exceeds key boundary")
-                    digit = digits[depth]
-                    path.append(("page", (digit, row[1], depth)))
-                    identity = row[1][digit * 64 : (digit + 1) * 64]
-                    depth += 1
-                previous = row[0]
-            for kind, payload in reversed(path):
-                if kind == "run":
-                    child = _run(self.root, payload, child)
-                else:
-                    digit, page, depth = payload
-                    at = digit * 64
-                    child = _branch(
-                        self.root, page[:at] + child["sha256"] + page[at + 64 :], depth
-                    )
-            descriptor = {**child, "format": FORMAT}
-        return OwnerIndex(self.root, descriptor)
+                    if not node.dirty:_validate_page_depth(row,depth)
+                    if depth>=len(digits):raise ValueError('index path exceeds key boundary')
+                    path.append(node);node=node.page_child(digits[depth]);depth+=1
+                previous=row[0]
+            if node.dirty:
+                for parent in path:parent.dirty=True
+        if not root.dirty:return self
+        # Normalize first, so merged virtual runs/pages are never written and
+        # fsynced only to become unreachable at their parent's normalization.
+        stack=[(root,0,False)]
+        while stack:
+            node,depth,ready=stack.pop()
+            if not node.dirty:continue
+            if not ready:
+                stack.append((node,depth,True))
+                if node.row[0]=='run':stack.append((node.run_child(),depth+len(node.row[1]),False))
+                elif node.row[0]=='page':
+                    stack.extend((child,depth+1,False) for child in node.children.values())
+                continue
+            if node.row[0]=='page':
+                live=[n for n in range(16) if not node.page_empty(n)]
+                if not live:node.assign(_EditNode.empty())
+                elif len(live)==1 and depth>=DIRECTORY_DEPTH:
+                    digit=live[0];node.assign(_edit_run(bytes((digit,)),node.page_child(digit)))
+            if node.row[0]=='run':
+                child=node.run_child()
+                # The tail of an unchanged canonical run is already a
+                # non-run boundary. Splitting/concatenating that prefix does
+                # not consume its arbitrary leaf value. Authenticate it on
+                # actual traversal; full snapshot audit remains explicit.
+                if child.row is None and child.below_run and not child.dirty:continue
+                row=child.load(self.root)
+                if row[0]=='empty':node.assign(_EditNode.empty())
+                elif row[0]=='run':node.assign(_edit_run(node.row[1]+row[1],child.run_child()))
+                if node.row[0]=='run' and len(node.row[1])>MAX_DEPTH:raise ValueError('definition index run exceeds key boundary')
+        with durable_objects(self.root):
+            stack=[(root,False)]
+            while stack:
+                node,ready=stack.pop()
+                if not node.dirty:continue
+                if not ready:
+                    stack.append((node,True))
+                    if node.row[0]=='run':stack.append((node.run_child(),False))
+                    elif node.row[0]=='page':stack.extend((child,False) for child in node.children.values())
+                    continue
+                kind=node.row[0]
+                if kind=='empty':value={'empty':True}
+                elif kind=='leaf':value={'key':node.row[1],'value':node.row[2]}
+                elif kind=='run':value={'run':''.join(format(n,'x') for n in node.row[1]),'next':node.run_child().identity}
+                else:value={'page':''.join(node.page_identity(n) for n in range(16))}
+                descriptor=_put(self.root,value);node.identity=descriptor['sha256'];node.size=descriptor['size'];node.dirty=False
+        return OwnerIndex(self.root,{'sha256':root.identity,'size':root.size,'format':FORMAT})
+
+
+class _EditNode:
+    """Compact transient overlay for touched nodes of the existing key trie."""
+    __slots__=('identity','size','row','children','child','dirty','below_run')
+    def __init__(self,identity=None,size=None,*,row=None,children=None,child=None,below_run=False):
+        self.identity,self.size,self.row=identity,size,row
+        self.children={} if children is None else children
+        self.child=child;self.dirty=identity is None;self.below_run=below_run
+    def load(self,root):
+        if self.row is None:self.row=_node(root,self.identity,size=self.size)
+        if self.below_run and self.row[0]=='run':raise ValueError('noncanonical definition index run')
+        return self.row
+    def assign(self,other):
+        self.identity,self.size,self.row=other.identity,other.size,other.row
+        self.children,self.child=other.children,other.child;self.dirty=True;self.below_run=other.below_run
+    def run_child(self):
+        if self.child is None:self.child=_EditNode(self.row[2],below_run=True)
+        return self.child
+    def page_child(self,digit):
+        if digit not in self.children:self.children[digit]=_EditNode(self.row[1][digit*64:(digit+1)*64])
+        return self.children[digit]
+    def page_identity(self,digit):
+        child=self.children.get(digit)
+        return child.identity if child is not None else self.row[1][digit*64:(digit+1)*64]
+    def page_empty(self,digit):
+        child=self.children.get(digit)
+        return child.is_empty() if child is not None else self.page_identity(digit)==EMPTY
+    def is_empty(self):
+        return self.identity==EMPTY or self.row is not None and self.row[0]=='empty'
+    @classmethod
+    def empty(cls):return cls(row=('empty',))
+    @classmethod
+    def leaf(cls,key,value):return cls(row=('leaf',key,value))
+    @classmethod
+    def page(cls,children):return cls(row=('page',EMPTY_PAGE),children=children)
+
+
+def _edit_run(prefix,child):
+    if not prefix:return child
+    prefix=bytes(prefix)
+    if child.row is not None and child.row[0]=='run':
+        prefix+=child.row[1];child=child.run_child()
+    return _EditNode(row=('run',prefix,None),child=child)
+
+
+def _edit_suffix(prefix,depth,child):
+    directory=min(len(prefix),max(0,DIRECTORY_DEPTH-depth))
+    child=_edit_run(prefix[directory:],child)
+    for digit in reversed(prefix[:directory]):child=_EditNode.page({digit:child})
+    return child

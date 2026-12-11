@@ -4706,3 +4706,49 @@ Keep the v1 full-binding reader/fallback for explicit old checkpoints only; no
 silent schema promotion. Remove it only after canonical checkpoint migration and
 old-reader callers qualify. Keep the shared broad reducer for uncertified producer
 classes; this change does not authorize bounded rename there.
+
+### Compressed-index publication: one shared batch plan
+
+`docs/validation/restore-index-batch-transaction.json` pins the focused evidence.
+The new red witness found **33 new index objects / 13 final reachable objects**
+for one four-key update. The normal 64-routine rename emitted **66 nodes**.
+`MetadataMap.changed` now uses one touched-path overlay over the existing trie;
+normalization precedes durable emission, so common paths are not serialized and
+fsynced after each individual key. Sparse slotted nodes are transaction-local;
+portable definitions and the one root publisher remain authority. No format,
+second index, native ABI, authentication or durability-barrier change.
+
+The batch creates only **13 final objects**, with **13 file / 1 directory sync**;
+retry reuses exact objects with **0 file / 1 directory sync**. A run-split red
+caught unnecessary decoding of an unchanged sibling leaf. The existing canonical
+run boundary now preserves that tail by reference. This is not a full audit of
+unused values: actual read/edit of the deliberately corrupted leaf still refuses.
+The old per-key `_changed` implementation is removed; retained `with_value` and
+`without_value` callers adapt to this one planner. Admission/full construction and
+prior-format migration readers keep their existing roles and refusal boundaries.
+
+**Qualification:** 39 focused rename/index cases pass (**135.06 s**), including
+normal source/clean agreement, comments/conflict, corruption, migration, reopen,
+inverse and a new normal staging-interruption/retry control. Fresh review found
+the put/remove-absent net-noop compatibility edge; a red control precedes its fix,
+then six focused edge checks pass (**3.26 s**). Ten emitter/input/shared-reducer
+controls pass (**1.45 s**). One final frozen changed-export independent byte case
+passes exact/framework-exact (**8.87 s** full case, not isolated assembly), in
+parallel with compatibility while read-only review continued. No native rebuild
+or integrated run; iteration/setup costs are retained in the receipt.
+
+At **0/64 unrelated routines**, normal rename index puts fall **62/66 → 47/51**,
+file syncs **61/65 → 46/50**, and index writes **43,693/47,829 → 30,055/34,191 B**.
+Both sizes remove **13,638 B** of intermediate writes, **40,914 B** of verified
+object reads and **13,638 B** of parse work. Whole-policy materialization remains
+false at **3/3** values and unrelated source/entrypoint-policy payload reads remain
+zero. These are work reductions, not equivalent-work stopwatch claims.
+
+**Still red:** total verified work grows **216,183 → 249,298 B**, parse
+**85,549 → 100,042 B**, immutable writes **34,099 → 38,240 B**. Selected routing and
+header representation work remains; this does not reopen the rejected codecs.
+Server samples **301/212 ms**, lock **42/46 ms**, do not qualify the fresh CLI
+250 ms gate. Mutable tool authentication remains **14,454,680 B under lock**.
+No RSS/allocation-peak claim, producer expansion, authority/default/main/target or
+Pandora change, private media or merge. Existing broader semantic, migration and
+retained-operation gates remain separately graded.

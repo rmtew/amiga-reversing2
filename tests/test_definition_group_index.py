@@ -358,3 +358,94 @@ def test_source_row_delta_uses_immutable_index_not_mapping_scan(tmp_path,monkeyp
         old,new=_changed_rows(a,b,'source_selections')
         assert old==[{'source_offset':3,'value':0}] and new==[{'source_offset':3,'value':1}]
         assert _changed_keys(a.manifest['groups'],b.manifest['groups'])==['source_selections']
+
+
+def test_metadata_batch_publishes_only_final_index_nodes(tmp_path,record_property,monkeypatch):
+    """A multi-key transaction must not fsync unreachable intermediate roots."""
+    from amiga_reversing.tools.definition_group_index import MetadataMap
+    from amiga_reversing.tools import definition_project_index as module
+    values={f'shared/long/prefix/{n:04x}':n for n in range(32)}
+    before=MetadataMap.create(tmp_path,values)
+    old=set(p.stem for p in (tmp_path/'objects').glob('*.json'))
+    import os,stat
+    syncs=[];fsync=os.fsync
+    def sync(fd):
+        syncs.append('directory' if stat.S_ISDIR(os.fstat(fd).st_mode) else 'file')
+        return fsync(fd)
+    changes={'shared/long/prefix/0000':100,'shared/long/prefix/0001':101,'shared/long/prefix/new':102}
+    with monkeypatch.context() as patch:
+        patch.setattr(os,'fsync',sync)
+        after=before.changed(changes,removed=['shared/long/prefix/0002'])
+    created={p.stem for p in (tmp_path/'objects').glob('*.json')}-old
+    reachable=set();stack=[after.descriptor['sha256']]
+    while stack:
+        identity=stack.pop()
+        if identity in reachable:continue
+        reachable.add(identity);row=module._node(tmp_path,identity)
+        if row[0]=='run':stack.append(row[2])
+        elif row[0]=='page':stack.extend(row[1][n:n+64] for n in range(0,1024,64) if row[1][n:n+64]!=module.EMPTY)
+    expected={**values,'shared/long/prefix/0000':100,'shared/long/prefix/0001':101,
+              'shared/long/prefix/new':102};expected.pop('shared/long/prefix/0002')
+    assert dict(after)==expected and dict(before)==values
+    assert after.descriptor==MetadataMap.create(tmp_path,expected).descriptor
+    record_property('batch_index_work',{'created':len(created),'reachable_created':len(created&reachable),'unreachable_created':len(created-reachable),'file_syncs':syncs.count('file'),'directory_syncs':syncs.count('directory')})
+    assert not created-reachable,'transaction durably wrote intermediate index paths'
+    assert syncs.count('file')==len(created) and syncs.count('directory')==1
+    syncs.clear()
+    with monkeypatch.context() as patch:
+        patch.setattr(os,'fsync',sync)
+        retried=before.changed(changes,removed=['shared/long/prefix/0002'])
+    assert retried.descriptor==after.descriptor
+    assert syncs.count('file')==0 and syncs.count('directory')==1
+
+
+def test_shared_index_batch_split_join_long_keys_and_noop(tmp_path):
+    import random
+    rng=random.Random(129)
+    keys=['', '\0', 'é', '雪', '🌍', 'long/'+'x'*4000]+[f'common/{i:04x}' for i in range(48)]
+    values={k:i for i,k in enumerate(keys[:8])};index=OwnerIndex.create(tmp_path,values)
+    for turn in range(30):
+        changes={k:rng.randrange(1000) for k in rng.sample(keys,8)}
+        removed=rng.sample(list(values),min(3,len(values)))
+        before=index;prior=dict(values)
+        index=index.changed(changes,removed)
+        values.update(changes)
+        for key in removed:values.pop(key)
+        assert dict(index)==values and dict(before)==prior
+        assert index.descriptor==OwnerIndex.create(tmp_path,values).descriptor
+        assert index.changed(values).descriptor==index.descriptor
+    with pytest.raises(KeyError):index.changed({},['absent'])
+
+
+def test_index_batch_does_not_consume_unchanged_leaf_on_run_split(tmp_path,monkeypatch):
+    from amiga_reversing.tools import definition_project_index as module
+    # Inserting into a compressed run must preserve its admitted tail without
+    # decoding the old sibling's arbitrary value just to concatenate prefixes.
+    before=OwnerIndex.create(tmp_path,{'prefix/a':{'opaque':'x'*10000},'z':1})
+    opened=[];read=module._node
+    def observed(*args,**kwargs):
+        row=read(*args,**kwargs);opened.append(row);return row
+    with monkeypatch.context() as patch:
+        patch.setattr(module,'_node',observed)
+        after=before.changed({'prefix/b':2})
+    assert after['prefix/a']=={'opaque':'x'*10000} and after['prefix/b']==2
+    assert not any(row[0]=='leaf' and row[1]=='prefix/a' for row in opened), 'batch parsed unchanged sibling payload'
+    # Reuse is not an assertion that an untouched value has been consumed or
+    # audited. Corrupting that leaf must still refuse at an actual read/edit.
+    original=next(path for path in (tmp_path/'objects').glob('*.json')
+                  if module._node(tmp_path,path.stem)[:2]==('leaf','prefix/a'))
+    saved=original.read_bytes();original.chmod(0o600);original.write_bytes(b'{}')
+    try:
+        with pytest.raises(ValueError,match='identity|changed|size'):after['prefix/a']
+        with pytest.raises(ValueError,match='identity|changed|size'):after.changed({'prefix/a':3})
+    finally:original.write_bytes(saved);original.chmod(0o400)
+
+
+@pytest.mark.parametrize('values',[{}, {'existing':1}, {'prefix/newA':1}])
+def test_metadata_batch_put_then_remove_absent_preserves_net_noop(tmp_path,values):
+    from amiga_reversing.tools.definition_group_index import MetadataMap
+    before=MetadataMap.create(tmp_path,values)
+    files=set((tmp_path/'objects').iterdir())
+    after=before.changed({'prefix/newB':2},removed=['prefix/newB'])
+    assert after.descriptor==before.descriptor and dict(after)==values
+    assert set((tmp_path/'objects').iterdir())==files

@@ -63,8 +63,20 @@ def test_mixed_producer_rename_has_bounded_total_work(tmp_path,extra,record_prop
         forbidden.update(d['sha256'] for key,d in symbols_group['chunks'].items()
             if key.startswith('s:') and current._chunk('source_globals/symbol_program',d)[0]['offset']>=16
             and current._chunk('source_globals/symbol_program',d)[0]['origin']==1)
-        with measured(read_sets=True) as work:
-            changed=mutate(c,'label.rename',{'name':'RenamedValues'},offset=10,row_kind='label')
+        from unittest.mock import patch
+        from amiga_reversing.tools import definition_project_index as index_module
+        opened=[];emitted=[];read_node=index_module._node;put_node=index_module._put
+        def observe_node(*args,**kwargs):
+            row=read_node(*args,**kwargs);opened.append(row)
+            return row
+        def observe_put(*args,**kwargs):
+            result=put_node(*args,**kwargs);emitted.append((args[1],result['sha256']));return result
+        with patch.object(index_module,'_node',observe_node),patch.object(index_module,'_put',observe_put):
+            with measured(read_sets=True) as work:
+                changed=mutate(c,'label.rename',{'name':'RenamedValues'},offset=10,row_kind='label')
+        record_property('rename_index_trace',{'leaf_keys':sorted({r[1] for r in opened if r[0]=='leaf'}),
+            'node_reads':len(opened),'node_puts':len(emitted),'distinct_puts':len({identity for _,identity in emitted}),
+            'page_puts':sum('page' in value for value,_ in emitted)})
         assert work['__coverage__']['authenticated_object_read_sets'] is True
         assert any(row.get('phase_entries') for key,row in work.items() if key.endswith(':semantic_job'))
         observed={r['sha256'] for key,row in work.items() if key!='__coverage__' for r in row.get('object_read_set',{}).values()}
@@ -449,3 +461,28 @@ def test_normal_canonical_rename_refuses_uncertified_policy_bounds(tmp_path):
         with pytest.raises(OperationRefusal,match='wider accepted-source reconciliation required'):
             mutate(c,'label.rename',{'name':'NewName'},offset=10,row_kind='label')
         assert c.ready()['revision']==current.revision and source(c)==before
+
+
+def test_normal_canonical_index_staging_interruption_preserves_old_head(tmp_path):
+    from unittest.mock import patch
+    from amiga_reversing.tools import source_symbol_program as symbols,definition_components as cc,definition_project_index as index_module
+    from tests.restore_workflow.cases import OperationRefusal
+    with mixed_owner(tmp_path) as (c,f,current,document,base,before):
+        current=cc.import_current(current.store,symbols.capture(document),current.original,expected_parent=base)
+        base=current.revision;put=index_module._put;calls=[]
+        def fail(root,value):
+            calls.append(value)
+            if len(calls)==3:raise OSError('injected batch staging interruption')
+            return put(root,value)
+        with patch.object(index_module,'_put',fail):
+            with pytest.raises(OperationRefusal,match='injected batch staging interruption'):
+                mutate(c,'label.rename',{'name':'InterruptedName'},offset=10,row_kind='label')
+        assert len(calls)==3 and c.ready()['revision']==base
+        with fresh_server() as (origin,counts):
+            reopened=Session(origin,f)
+            assert reopened.ready()['revision']==base and source(reopened)==before
+        assert not any(counts.values())
+        changed=mutate(c,'label.rename',{'name':'InterruptedName'},offset=10,row_kind='label')
+        assert 'InterruptedName(pc)' in source(c)
+        clean_reopen_agreement(c)
+        undo(c,changed['action']);assert c.ready()['revision']==base and source(c)==before
