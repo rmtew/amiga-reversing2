@@ -5957,3 +5957,76 @@ its remaining callers include seeds, unknown producers and ambiguous ownership.
 Final strengthened gate: **4 pass, 46.85 s**. It explicitly requires zero native
 allocation calls/requested bytes at each size, rather than equality alone; clean
 source, fresh reopen and exact inverse pass on that final candidate too.
+
+### One source authority / mixed-session prerequisite (2026-12-11)
+
+The [normal-entry replacement contract](../tests/test_restore_unified_source_session.py)
+and [pinned receipt](validation/restore-unified-source-session-v1.json) expose a
+real integration gap. On the **same public original** and normal `Session`, the
+`source-routes-v2` arm passes caller-to-helper references, a `Pair.second` to
+`Pair.value` semantic edit with actual changed helper operand, local code rename,
+full clean-source/metadata comparison, fresh-process export and exact inverse.
+The canonical-symbol arm passes browse/rename/reopen/export/inverse but remains
+**red** for references and scalar save. These are explicit product refusals, not
+skips, empty diagnostics or mocked dispatch. No second admission is allowed in
+the ordinary operation/reopen/inverse sequence; untimed independent clean analysis
+is only an oracle and does not publish. The mixed run is 1 pass / 1 fail in
+21.85 s. An actual unclassified-tail admission refusal passes separately in
+3.72 s and leaves source and HEAD unchanged.
+
+`source-routes-v2` is a primary **encoding profile**, not another solver or data
+authority. Both paths already use the same immutable owner store, original/tool
+bindings, source emitter and `ScopedComponentUpdate` publisher. The incompatible
+source DTOs and dispatch guards currently make them two operational subsets:
+
+| Primary data / path | Ordinary admitted owner | Explicit canonical capture |
+| --- | --- | --- |
+| `policy/*`, `definitions/*`, input/backend/context header | Authored current definitions and accepted spans/facts; shared reducer | Same authority and original identities; not a separate binary or source-text store |
+| `source_globals/{labels,expressions,declarations,runtime_aliases}` and instruction definitions in `source_selections` | Native accepted DTOs contain symbolic spellings; semantic windows replace owned outputs | Native capture strips winning spellings into `source_globals/symbol_program`; typed use slots point to canonical symbol IDs and `source_symbol_row` links |
+| `source_presentation` / full emission | Existing `source_definition_records.prepare_program` and emitter | Same preparation calls existing native resolver into private DTO arrays, then same emitter |
+| Selected browse | Existing `ComponentView.query` reads accepted unit | Same query resolves that unit with `source_symbol_program.selected`; actual caller spelling is correct |
+| Reference query | `_source_references` reads accepted instruction accesses and native-predicated data expressions | Blocked by `restoration_current.execute`, and separately by `_source_references`; unresolved stored names must not be reported as empty |
+| Scalar semantic save | `definition_type_scopes.save/window` consumes admitted routine/type inputs and invokes existing solver; wider `_save_impl` remains available | `_save` unconditionally diverts this representation to `save_rename`, which refuses the scalar intent |
+| Closed semantic proofs | Four `source_type_inputs/*` / `source_routine_boundaries/*` groups in this fixture | `source_symbol_program.capture` deliberately drops those groups plus epoch/projection/policy-input proofs; zero remain, so removing the dispatch guard would not restore sound permissions |
+| Canonical names / namespace | Broad native reconstruction for code rename | Existing names-only certificate replaces one symbol/namespace/policy claim in the same publisher; not a general semantic writer |
+| Root routing after explicit capture/import | `source-routes-v2` survives ordinary saves | `cc.import_current` replaces the owner from the document and does not carry manifest-only `source_routing`; this sample becomes legacy literal routing. Meaning/export survives, but the prior routing/work qualification must not be assumed |
+
+The native information is complementary, not competing authority: semantic edits
+need decoded accepted forms, complete entry/type/storage/call imports and observed
+positive/negative lookup closure; emission and renaming need winning physical or
+nominal declaration identity plus every owned use slot. Symbol membership alone
+is not a flow proof. Existing `source_symbol_program.require_binding` correctly
+binds nominal producer ordinals to the exact semantic policy. Updating that digest
+without rebuilding the changed owned outputs would certify stale source.
+
+**Smallest coherent unification boundary:** extend the existing accepted-source
+producer/consumer seam, not rename eligibility or another index. Use the existing
+native slot resolver to supply transient named DTOs to ordinary query/solver
+consumers. Have the existing solver/source planner export changed owned canonical
+instructions, expression/declaration claims and use contributions through the
+same native symbol construction rules, then atomically publish those with the
+policy and updated dependency proofs. The current native capture ABI takes the
+complete globals/instruction program; it does not yet export a selected semantic
+output bundle that preserves/retracts canonical IDs and shared declaration uses.
+The selected resolver is read-only, not that missing producer. This is why simply
+lifting `_save`/query guards, re-capturing the entire owner after every edit, or
+refreshing old proof bindings is not the replacement.
+
+Qualify that producer and semantic-identity proof migration together before
+retaining scoped permissions across representation admission; preserve the
+manifest routing profile through the explicit import boundary. The red mixed
+session is the exit test: one admitted owner must perform both edits, show the
+actual references/operands, retain full clean-source/metadata agreement and exact
+inverse without another authority replacement. Missing/unknown producer classes,
+aliases and reachability continue to refuse or widen. No production path was
+changed or enabled in this checkpoint. In particular, seeds/control work, label
+policy/parser growth, type-cohort diff, cold/default/mutable disk and the full
+replacement qualification remain open. No integrated suite, native build, full
+media proof, default/authority change, disk admission or private target work.
+
+| Audit / retirement finding | Disposition / exit proof |
+| --- | --- |
+| Canonical guard in `restoration_current.execute` and canonical-only `_save` dispatch | **Required now, not stale:** retire only when ordinary readers/semantic producers consume canonical records through the shared seam and the mixed-session contract passes. |
+| Capture drops old semantic proofs / global policy-ordinal binding | **Safety retained:** replace with proved semantic-identity migration and owned-output rebinding, never silently refresh old permissions. |
+| Parallel persisted spellings | **Do not introduce:** resolved names may be transient solver/emitter inputs, not a second stored source program or post-save index. |
+| Existing broad semantic writer | **Keep:** necessary for unclosed dependencies and unsupported producers; no new re-admission wrapper or second writer added. |

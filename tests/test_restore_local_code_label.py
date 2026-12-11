@@ -18,7 +18,7 @@ from tests.restore_workflow.scope import measured,set_phase
 
 
 @contextmanager
-def admitted_code_owner(folder,labels=0,routines=0):
+def admitted_code_owner(folder,labels=0,routines=0,*,canonical=True):
     text,metadata,tail=workload(labels,routines)
     # Explicit word-format assertions close the source grammar, not code
     # reachability. The separate legacy seed case owns actual raw admission.
@@ -33,8 +33,9 @@ def admitted_code_owner(folder,labels=0,routines=0):
         current=normal.open_current(f['root'],project_root=ROOT);before=source(c);started=time.perf_counter();capture={}
         # Existing explicit native admission and existing primary importer.
         # Not a new service, command or implicit/default upgrade.
-        doc=symbols.capture(current.document(),profile=capture)
-        current=cc.import_current(current.store,doc,current.original,expected_parent=current.revision)
+        if canonical:
+            doc=symbols.capture(current.document(),profile=capture)
+            current=cc.import_current(current.store,doc,current.original,expected_parent=current.revision)
         admission=time.perf_counter()-started
         assert source(c)==before
         yield c,f,current,{'capture':capture,'seconds':admission}
