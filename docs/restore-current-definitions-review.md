@@ -4293,3 +4293,44 @@ missing schema-discovery credit. The test then requires canonical-result parity,
 historical selection after inverse, stale/current claims, wrong-owner/overlay
 isolation, exact undo and new worker readback. Native/service/writer, mutable
 checks, all cold/latency and broader semantic/work gates remain unchanged.
+
+### Worker retained reads: focused red → green
+
+[Qualified evidence](validation/restore-worker-operation-parity-qualified.json)
+follows the pushed test-only `4c916940` red: **6 unknown-tool failures → 6 actual
+SDK/stdio passes**, plus **4 existing focused transport/durable-edit controls**.
+`restoration_mcp` adds only two typed read methods (**35 lines**) forwarding to
+the existing `plan_local_scopes` and `query(kind=source_diff)` service operations.
+No analyzer, validator, writer, cache, store or HTTP route was added. A dedicated
+source-diff method keeps two selected revisions mandatory without relaxing the
+ordinary query's current-revision/limit signature. Both methods preserve server
+validation and existing read-only tool annotations.
+
+**Closed narrowly:** raw, canonical mutable disk and explicitly pinned disk.
+Full worker plan/diff responses equal canonical normal results. Planning from an
+older namespace after a real independent comment retains that namespace while
+requiring the new current root; stale old-root and missing namespace refuse.
+Rename completes through the existing worker writer, changes the real operand,
+then undoes to the exact base. The historical selected diff remains valid after
+undo, while a stale current claim or omitted selected revision refuses. Wrong
+canonical owner/overlay planning refuses; explicitly selecting the valid overlay
+for diff yields only its empty isolated result. A new worker process reads the
+saved inverse. Ordinary replay/discovery counters are zero. This is not a claim
+that all other facade operations or broader semantic scopes are qualified.
+
+Actual worker tool clocks: initial/moved plans **29–97 ms**, changed/historical
+main-owner diffs **38–67 ms** (isolated overlay **17–52 ms**, kept separate).
+One-time public fixture admission **604–964 ms**, explicit pin transition and
+worker startup are separately retained; SDK/stdio startup **685–1,068 ms**.
+SDK rename dispatch and exact durable result remain separate; durable
+**436–507 ms** here still does not meet a 250 ms lexical-save goal. Underlying
+server is already admitted; these are not fresh CLI/server cold samples.
+
+The test-first run took **16.61 s**, first green **26.15 s**, strengthened final
+**29.72 s**, and four existing focused controls **16.63 s**. Final controls add
+historical namespace selection, mandatory revision refusal and zero ordinary
+replay checks; no native recompilation, export, full rebuild or integrated run.
+The entry gap for these two operations is closed. Existing fresh 250 ms red,
+mutable authentication/default, broader rename dependency/excess-work and raw
+scoped-diff gates retain their prior pins. No private target/media, main/default,
+Pandora, target publication or merge change.

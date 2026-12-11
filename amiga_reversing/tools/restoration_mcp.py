@@ -143,6 +143,41 @@ def create_server(client: RestorationClient):
         )
 
     @server.tool(annotations=read, structured_output=True)
+    def restoration_plan_local_scopes(
+        project: str, expected_revision: str, namespace_revision: str,
+        canonical_owner: str, source_offset: int, name: str | None = None,
+        member_id: str | None = None, media_paths: dict[str, str] | None = None,
+    ) -> dict[str, object]:
+        """Plan source spellings from an explicit portable namespace; never apply.
+
+        Both the current subject and namespace revision, exact canonical owner
+        and source coordinate are checked by the existing project service.
+        """
+        return call(project, "plan_local_scopes", **{key:value for key,value in {
+            "expected_revision": expected_revision, "namespace_revision": namespace_revision,
+            "canonical_owner": canonical_owner, "source_offset": source_offset,
+            "name": name, "member_id": member_id, "media_paths": media_paths,
+        }.items() if value is not None})
+
+    @server.tool(annotations=read, structured_output=True)
+    def restoration_source_diff(
+        project: str, base_revision: str, revision: str,
+        expected_revision: str | None = None,
+        member_id: str | None = None, media_paths: dict[str, str] | None = None,
+    ) -> dict[str, object]:
+        """Compare accepted source decisions at two explicit immutable revisions.
+
+        The selected pair may be historical. expected_revision separately
+        asserts the current HEAD when supplied; do not infer currency from a
+        selected revision. This is neither assembled-byte nor runtime proof.
+        """
+        return call(project, "query", kind="source_diff", **{key:value for key,value in {
+            "base_revision": base_revision, "revision": revision,
+            "expected_revision": expected_revision, "member_id": member_id,
+            "media_paths": media_paths,
+        }.items() if value is not None})
+
+    @server.tool(annotations=read, structured_output=True)
     def restoration_inspect(
         project: str,
         expected_revision: str,
