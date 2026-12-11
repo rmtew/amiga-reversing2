@@ -5906,3 +5906,54 @@ hash without the flat import producer and proof migration would be another
 partial fix. Its limited share of current whole-owner cost also argues against
 claiming it alone will make these operations immediate. No integrated run,
 native rebuild, private media/pilot, default/main/target/Pandora change or merge.
+
+### Local code-name reconciliation cut (2026-12-11)
+
+The [focused contract and receipt](validation/restore-local-code-label-v1.json)
+now qualify `label.rename` on one uniquely authored code declaration in an
+**explicitly native-captured/imported canonical raw owner**. This is not default
+admission, disk support, or permission to treat every label operation as lexical.
+`append_metadata_seeded_code_label_local` adds a declared source name; unlike a
+seed it does not add an entry point. The qualified lane requires an existing
+accepted instruction boundary, complete native source-producer capture, no
+competing entry/data owner, no runtime/storage alias, and no attached label
+comment. Independent entry comments remain supported. The existing metadata
+codec limits this lane to ASCII names shorter than 64 bytes.
+
+The same native reference slots, emitter, metadata projector and atomic component
+publisher now replace the canonical spelling and namespace claim. Instruction
+cells, reference slots and reachability stay unchanged. The validator checks the
+exact existing projector output, including authorship provenance; inverse uses
+the authenticated prior groups rather than ignoring those fields. No whole-owner
+`document()` or reconciliation call is permitted by the test. An exact selected
+instruction-cell publication guard permits a concurrent unrelated comment;
+a real competing namespace save refuses the pending rename without losing the
+foreground change. Full clean source/logical metadata, independent fresh reopen
+and exact revision/source inverse agree.
+
+| Operation / finding | Disposition and evidence |
+| --- | --- |
+| Existing eligible code-label spelling | **Qualified narrowly:** base, 64 unrelated labels and 64 unrelated routines each perform zero tracked native allocation calls/bytes and zero accepted-CFG input instructions during the worker save. Four focused tests pass (47.50 s including admission/oracles). |
+| Add/remove declaration, interior label, seed or competing entry | **Retain wider path/refusal:** winning names, boundaries or reachability can change. Existing normal seed control actually adds two and retracts two instructions; no name-only shortcut. |
+| Namespace absence, alias and metadata codec | **Preserved:** actual collision, runtime alias/unsupported producer, competing entry and name-length controls refuse; 63-byte name agrees with clean source and exact inverse. Existing omitted/corrupt canonical producer controls remain effective. |
+| Concurrent source changes | **Qualified lexical composition only:** deterministic unrelated comment composes and survives inverse; actual second rename to the destination causes explicit conflict. No disjoint-semantic composition claim for the whole canonical group. |
+| Python policy materialization | **Still open:** unrelated labels increase policy rows 4 to 68, parsed bytes 77,954 to 92,947 and canonical bytes 37,005 to 156,911. Native reconciliation has been removed for this lane, not all unrelated work. |
+| Default/legacy representation and unknown source bodies | **Keep:** a raw unclassified tail cannot be admitted as name-free. The fixture explicitly declares word-format tails; unsupported native producer classes stay wide/refused. `source-routes-v2` alone does not enable this lane. |
+| Canonical references query / other semantic mutations | **Unqualified:** actual caller assembly changes are proved, but the optional canonical reference-query API and wider semantic edits are not added here. |
+| Flat identity migration, parser/type/disk/cold gates | **Parked/unchanged:** identity scan is a small share of prior work; no new format, authority, default or latency waiver. |
+
+Instrumented worker-route samples were 187.6–212.5 ms; they are not fresh-CLI or
+end-to-end 250 ms qualification. Admission and full clean oracle costs are
+separate. Focused safety tests took 44.40 s, alias/bounds 15.38 s and existing data
+rename regressions 17.36 s. Expected implementation failures (6.39 s and 28.57 s)
+exposed instruction annotation and exact provenance mistakes before publication;
+both are fixed. No unchanged native compilation, 21-case matrix, integrated
+qualification or full-media rebuild was repeated. The native engine identity is
+unchanged. The earlier independent frozen media proof remains separate; this
+checkpoint proves clean human-readable source/metadata and exact undo, without
+claiming a new independent media gate. No broad fallback can yet be retired:
+its remaining callers include seeds, unknown producers and ambiguous ownership.
+
+Final strengthened gate: **4 pass, 46.85 s**. It explicitly requires zero native
+allocation calls/requested bytes at each size, rather than equality alone; clean
+source, fresh reopen and exact inverse pass on that final candidate too.

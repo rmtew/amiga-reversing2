@@ -1,0 +1,372 @@
+{
+  "classification": [
+    {
+      "class": "presentation/namespace only",
+      "implemented": "Shared native slot resolver + canonical symbol row/namespace alias replacement, exact existing policy projector result, atomic shared publisher. Code bytes, source units and reachability unchanged.",
+      "operation": "label.rename on eligible authored code label"
+    },
+    {
+      "class": "potentially names-only only after exact field/ownership proof",
+      "implemented": "Not added in this slice; existing broad/unsupported boundary retained.",
+      "operation": "code_label.add replacement at same accepted boundary"
+    },
+    {
+      "class": "may change winning declaration, fallback generated names, owner or required boundary",
+      "implemented": "Widen/refuse; never reduce to arbitrary spelling substitution.",
+      "operation": "code_label.add new declaration or remove"
+    },
+    {
+      "class": "can split/withdraw accepted instruction",
+      "implemented": "Existing conservative refusal/reachability path retained.",
+      "operation": "interior code label"
+    },
+    {
+      "class": "actual reachability and solver effects",
+      "implemented": "Existing native path independently exercises2 newly admitted and2 retracted instructions, complete clean source and inverse.",
+      "operation": "code.seed add/remove"
+    },
+    {
+      "class": "must prove control/call/entry effects separately",
+      "implemented": "No names-only seed shortcut; existing broader path retained.",
+      "operation": "existing code.seed name or role edit"
+    },
+    {
+      "class": "not certified by this names-only delta",
+      "implemented": "Explicit wider/refusal; no global pointee or alias assumption.",
+      "operation": "runtime/storage alias, entry/data co-owner, attached label comment"
+    }
+  ],
+  "commands": {
+    "data_regression": "PYTHONPATH=. python -m pytest tests/test_current_rename_mixed_universe.py::test_normal_canonical_rename_composes_comment_or_detects_namespace_conflict tests/test_current_rename_mixed_universe.py::test_certified_policy_omission_changes_real_collision_result -q",
+    "matched": "RESTORE_LOCAL_CODE_RECEIPTS=<local directory> PYTHONPATH=. python -m pytest tests/test_restore_local_code_label.py::test_local_code_rename_avoids_whole_owner_analysis tests/test_restore_local_code_label.py::test_local_code_fixed_native_work -q --junitxml=LOCAL.xml",
+    "safety": "PYTHONPATH=. python -m pytest tests/test_restore_local_code_label.py::test_local_code_namespace_and_disjoint_publication tests/test_restore_local_code_label.py::test_actual_seed_reachability_remains_a_distinct_native_path tests/test_restore_local_code_label.py::test_local_code_refuses_entry_claim_and_preserves_metadata_name_bounds tests/test_restore_local_code_label.py::test_local_code_alias_is_not_silently_admitted tests/test_current_rename_mixed_universe.py::test_canonical_symbol_program_refuses_omission_collision_and_unsupported_producers -q"
+  },
+  "correctness_and_dependencies": {
+    "byte_evidence": "Full native clean source/metadata equivalence and exact revision/source inverse; unchanged native emitter/decoder. Existing frozen independent media oracle remains separate, not rerun for every edit.",
+    "concurrency": "Deterministic native-slot gate: normal browse sees old current name while pending; unrelated comment4 saves before release and survives renamed source/reopen/undo. A real second code rename at16 occupies Destination; first result explicitly conflicts without losing the foreground save.",
+    "native_solver": "No new engine or resolver. The existing native source-symbol slot resolver handles the same recorded physical/nominal fields; canonical spelling is changed once, all uses retain their IDs. Complete consumer ownership comes from explicit native capture.",
+    "negative": "Actual Carrier namespace collision, entry12 competing claim, overlong name64 and genuine mapped runtime alias input refuse. Name63 matches clean oracle. Native omission/duplicate/foreign owner/namespace/origin/copied-spelling/changed-policy and unsupported alias/body controls pass.",
+    "policy_delta": "Normal code-label projector changes name plus authorship fields. Local certificate recomputes the exact shared _manual_label_to_code_label result; it does not ignore extra fields. Exact inverse accepts only authenticated matching prior symbol/policy groups with the same owner/input header.",
+    "publication": "Same ObjectAccess/ScopedComponentUpdate publisher. Exact namespace and policy positive/negative roots remain dependencies. A selected instruction-cell guard permits an unrelated comment but refuses source-boundary changes; strict GROUP root detects real namespace conflicts."
+  },
+  "final_native_zero_work_control": {
+    "0-0": {
+      "native_allocation_calls": 0,
+      "native_allocation_counting_qualified": 1,
+      "native_allocation_requested_bytes": 0,
+      "receipt_sha256": "e1890081d34e222975836541bde72ae7ca617baf92c550261ced63987c0fd751"
+    },
+    "0-64": {
+      "native_allocation_calls": 0,
+      "native_allocation_counting_qualified": 1,
+      "native_allocation_requested_bytes": 0,
+      "receipt_sha256": "125a23b7ddd6781babed68cce3a7ef7a73398f59ef3abdd3d4fe3e54967724f7"
+    },
+    "64-0": {
+      "native_allocation_calls": 0,
+      "native_allocation_counting_qualified": 1,
+      "native_allocation_requested_bytes": 0,
+      "receipt_sha256": "472c32c1d23033f0afe0522a75cc7edb9d9521d8d4012cc84e8abd95de40f2cd"
+    }
+  },
+  "framework_base": "7efffea89800cbd312a0207cf1fec2a313a65d1b",
+  "full_media_rebuilds": 0,
+  "integrated_runs": 0,
+  "native_backend_sha256": "61a0d433f4f424db421de84cce4a56f62143f0aefd0186ad9c875d2f40843c3c",
+  "native_rebuilds": 0,
+  "process_accounting": {
+    "alias_bounds": "2 pass15.38s. Alias capture/rename refusal only, never counted as alias fast-save qualification.",
+    "data_regression": "3 pass17.36s retained data-pointer source, comment composition, namespace and omitted-policy controls.",
+    "final_strengthened_gate": "4 pass46.85s: assertion requires zero native allocation calls/requested bytes at all three sizes, not merely equal values. Fresh clean/reopen/inverse controls repeated only for this strengthened final gate.",
+    "first_fix": "6.39s failure: code branch incorrectly attempted data selected_owner annotation. Corrected without publishing a source change.",
+    "initial_probe": "Original unclassified raw tail refused native capture; retained as scope limit, not bypassed. Narrow test uses explicit authored word-format data.",
+    "matched_green": "4 pass47.50s;3 full clean/reopen/inverse cohorts plus native fixed-work assertion. Not the old21-edit matrix.",
+    "no_full_loop": "No integrated suite, native rebuild, private media, default/authority/main/target/Pandora change or merge.",
+    "red": "Normal code rename refused data-only eligibility6.19s.",
+    "safety": "4 pass44.40s incl deterministic overlap/namespace, actual native root lifecycle, existing complete-universe controls.",
+    "validator_counterexample": "3 cohort saves refused forbidden full validation28.57s: existing code projector also changes authorship provenance. Fixed certificate uses exact shared projector, not looser field dropping."
+  },
+  "qualification_scope": {
+    "entry": "Existing normal CLI/server label.rename; the owner has explicit existing native symbol capture + primary import, not a new command, cache, implicit migration or default.",
+    "not_supported": [
+      "Default raw source-routes alone without complete symbol producer admission",
+      "New/deleted code-label declarations, arbitrary seeded controls and type changes on this canonical representation",
+      "Runtime/storage aliases, source-local scopes, competing entry/data owners and unsupported body producers",
+      "Canonical reference query remains explicitly unqualified; caller instruction view/full source readback is verified",
+      "Unrelated semantic name saves may conflict on the namespace root; only disjoint lexical work composition is qualified here"
+    ],
+    "operation": "A single authored physical source code label at an exact accepted instruction, no entry/data competing claim, attached code-label comment, runtime/storage alias or disk/hunk owner. ASCII native metadata name capacity63. One native declaration claim and canonical namespace absence.",
+    "source_grammar": "Native accepted instructions and declared word/long/pointer producers. Fixture explicitly declares its raw tail as words (or word gaps around independently admitted code), preserving original bytes. The unclassified raw-tail workload fails this capture and remains wide; no unknown body silently becomes name-free."
+  },
+  "remaining_work": {
+    "clocks": "Observed worker route212/206/188ms with work instrumentation. Not fresh-CLI dispatch, durable readback or unchanged250ms contract qualification. Explicit capture/import cost is separate in samples.",
+    "native_reconciliation": "Qualified narrowly:0 accepted CFG inputs/replanning and0 instrumented native allocation requests at all3 sizes; actual whole-document/reconcile calls forbidden.",
+    "old_gates": [
+      "136-byte scalar lock residual parked",
+      "flat primary identity migration deferred",
+      "admitted16-type diff remains red",
+      "default mutable/disk/cold/migration and full replacement gates unchanged"
+    ],
+    "python_metadata": "Not fully bounded: policy rows4\u219268 with extra labels, canonical bytes37005\u2192156911 and parsed bytes77954\u219292947. Routines cohort canonical39931/parsed77954. No claim of zero Python allocation or total I/O equality."
+  },
+  "samples": [
+    {
+      "clean_oracle": true,
+      "consumer_proof": "Native accepted symbol/reference program, not copied spellings. Saved branch0 actually renders the renamed physical declaration6. Whole-document and whole-analyser calls are executable failures during the save.",
+      "exact_inverse": true,
+      "explicit_admission": {
+        "capture": {
+          "arrays": 6,
+          "owned_array_requested_bytes": 361296,
+          "symbols": 8,
+          "uses": 20
+        },
+        "seconds": 0.9450056600035168
+      },
+      "extra_labels": 0,
+      "extra_routines": 0,
+      "full_local_receipt_sha256": "3b58765591ca04f2c88467fcc7d848616de3d07d966683268c24b3a7c251ff37",
+      "normal_caller_operand": true,
+      "profile": {
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 0,
+          "accepted_cfg_input_instructions": 0,
+          "counter_limits": "Definition rows count whole-document materialization only; policy rows are top-level values, not allocator or nested-field counts.",
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 0,
+          "policy_keys_certified": [
+            "policy/absolute_code_labels",
+            "policy/data_block_layouts",
+            "policy/seeded_code_entrypoints",
+            "policy/seeded_code_labels",
+            "policy/seeded_entities",
+            "policy/suppressed_seeded_items",
+            "policy/target_type"
+          ],
+          "source_selections_replanned": 0,
+          "top_level_policy_rows_materialized": 4,
+          "whole_owner_document_materialized": false,
+          "whole_policy_materialized": false
+        },
+        "scope": "canonical source definition replacement; certified policy keys"
+      },
+      "semantic_job": {
+        "canonical_serialized_bytes": 37005,
+        "current_snapshot_constructions": 2,
+        "definition_document_materializations": null,
+        "exclusive_lock_held_seconds": 0.04436477000126615,
+        "filesystem_file_syncs": 44,
+        "immutable_object_written_bytes": 22923,
+        "native_allocation_calls": 0,
+        "native_allocation_counting_qualified": 1,
+        "native_allocation_images": 1,
+        "native_allocation_requested_bytes": 0,
+        "object_hash_bytes": 183627,
+        "object_hash_bytes_under_lock": 104621,
+        "object_json_bytes_parsed": 77954,
+        "route_elapsed_seconds": 0.2124603439879138
+      }
+    },
+    {
+      "clean_oracle": true,
+      "consumer_proof": "Native accepted symbol/reference program, not copied spellings. Saved branch0 actually renders the renamed physical declaration6. Whole-document and whole-analyser calls are executable failures during the save.",
+      "exact_inverse": true,
+      "explicit_admission": {
+        "capture": {
+          "arrays": 6,
+          "owned_array_requested_bytes": 446800,
+          "symbols": 72,
+          "uses": 148
+        },
+        "seconds": 2.4971007350250147
+      },
+      "extra_labels": 64,
+      "extra_routines": 0,
+      "full_local_receipt_sha256": "ead4136edbfa5185ef5704476879e735f550610816ad4225eb875f47463dd479",
+      "normal_caller_operand": true,
+      "profile": {
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 0,
+          "accepted_cfg_input_instructions": 0,
+          "counter_limits": "Definition rows count whole-document materialization only; policy rows are top-level values, not allocator or nested-field counts.",
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 0,
+          "policy_keys_certified": [
+            "policy/absolute_code_labels",
+            "policy/data_block_layouts",
+            "policy/seeded_code_entrypoints",
+            "policy/seeded_code_labels",
+            "policy/seeded_entities",
+            "policy/suppressed_seeded_items",
+            "policy/target_type"
+          ],
+          "source_selections_replanned": 0,
+          "top_level_policy_rows_materialized": 68,
+          "whole_owner_document_materialized": false,
+          "whole_policy_materialized": false
+        },
+        "scope": "canonical source definition replacement; certified policy keys"
+      },
+      "semantic_job": {
+        "canonical_serialized_bytes": 156911,
+        "current_snapshot_constructions": 2,
+        "definition_document_materializations": null,
+        "exclusive_lock_held_seconds": 0.032442099996842444,
+        "filesystem_file_syncs": 44,
+        "immutable_object_written_bytes": 37913,
+        "native_allocation_calls": 0,
+        "native_allocation_counting_qualified": 1,
+        "native_allocation_images": 1,
+        "native_allocation_requested_bytes": 0,
+        "object_hash_bytes": 259203,
+        "object_hash_bytes_under_lock": 165204,
+        "object_json_bytes_parsed": 92947,
+        "route_elapsed_seconds": 0.20582925400231034
+      }
+    },
+    {
+      "clean_oracle": true,
+      "consumer_proof": "Native accepted symbol/reference program, not copied spellings. Saved branch0 actually renders the renamed physical declaration6. Whole-document and whole-analyser calls are executable failures during the save.",
+      "exact_inverse": true,
+      "explicit_admission": {
+        "capture": {
+          "arrays": 6,
+          "owned_array_requested_bytes": 1093968,
+          "symbols": 72,
+          "uses": 148
+        },
+        "seconds": 3.5606262320070527
+      },
+      "extra_labels": 0,
+      "extra_routines": 64,
+      "full_local_receipt_sha256": "fd3872683070e8833a56cd8efaca90a6ca8d3f1dbb41684e9038a90086f8ed39",
+      "normal_caller_operand": true,
+      "profile": {
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 0,
+          "accepted_cfg_input_instructions": 0,
+          "counter_limits": "Definition rows count whole-document materialization only; policy rows are top-level values, not allocator or nested-field counts.",
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 0,
+          "policy_keys_certified": [
+            "policy/absolute_code_labels",
+            "policy/data_block_layouts",
+            "policy/seeded_code_entrypoints",
+            "policy/seeded_code_labels",
+            "policy/seeded_entities",
+            "policy/suppressed_seeded_items",
+            "policy/target_type"
+          ],
+          "source_selections_replanned": 0,
+          "top_level_policy_rows_materialized": 5,
+          "whole_owner_document_materialized": false,
+          "whole_policy_materialized": false
+        },
+        "scope": "canonical source definition replacement; certified policy keys"
+      },
+      "semantic_job": {
+        "canonical_serialized_bytes": 39931,
+        "current_snapshot_constructions": 2,
+        "definition_document_materializations": null,
+        "exclusive_lock_held_seconds": 0.03812730801291764,
+        "filesystem_file_syncs": 44,
+        "immutable_object_written_bytes": 22923,
+        "native_allocation_calls": 0,
+        "native_allocation_counting_qualified": 1,
+        "native_allocation_images": 1,
+        "native_allocation_requested_bytes": 0,
+        "object_hash_bytes": 184893,
+        "object_hash_bytes_under_lock": 105465,
+        "object_json_bytes_parsed": 77954,
+        "route_elapsed_seconds": 0.18759287399007007
+      }
+    }
+  ],
+  "schema": "restore-local-code-label-qualification-v1",
+  "source_pins": {
+    "amiga_reversing/tools/source_symbol_program.py": "bac47aaba4975006af94645b474bba8347b326998b962ce0d0934613523c96f3",
+    "tests/test_restore_local_code_label.py": "06f37455c3cd7f3f271e039a008a744b1533f86a438d96e925e73ca792287edd"
+  },
+  "tests": {
+    "restore-local-code-alias-bounds.xml": {
+      "counts": {
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "2",
+        "time": "15.379"
+      },
+      "sha256": "244389b0a96c1798f01cff1043b8cd972f2de88d26bee3f1d1dd66c8a7a2953a"
+    },
+    "restore-local-code-candidate.xml": {
+      "counts": {
+        "errors": "0",
+        "failures": "4",
+        "skipped": "0",
+        "tests": "4",
+        "time": "28.567"
+      },
+      "sha256": "a523578b58b3b80ac5e87485f375d3ef0c71302fc42903835091186984d1eba1"
+    },
+    "restore-local-code-data-regression.xml": {
+      "counts": {
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "3",
+        "time": "17.357"
+      },
+      "sha256": "4f89ba71af3b23b3110e38a1f05d75e8a3ed2067129e1bb9d1e5405b79349ba6"
+    },
+    "restore-local-code-final.xml": {
+      "counts": {
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "4",
+        "time": "46.848"
+      },
+      "sha256": "95653f91bbbe2f04a852cab4bf9c3c840ccf638fc38526a77a7465e8cbe10003"
+    },
+    "restore-local-code-first.xml": {
+      "counts": {
+        "errors": "0",
+        "failures": "1",
+        "skipped": "0",
+        "tests": "1",
+        "time": "6.385"
+      },
+      "sha256": "ff73c6d6bf77727c2d5177c5507e14c9c5a0d22ece7d283ca1cd69a4d11c202b"
+    },
+    "restore-local-code-qualified.xml": {
+      "counts": {
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "4",
+        "time": "47.495"
+      },
+      "sha256": "9d161158e8e00ffc61dc82ba7c2e9ed1bbb99a10af8aeba43af2307ec4ac0d04"
+    },
+    "restore-local-code-red.xml": {
+      "counts": {
+        "errors": "0",
+        "failures": "1",
+        "skipped": "0",
+        "tests": "1",
+        "time": "6.192"
+      },
+      "sha256": "9c157b19d75462429eccadc4242509c194dd945be997eb467d7f2b1f0dd5e436"
+    },
+    "restore-local-code-safety.xml": {
+      "counts": {
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "4",
+        "time": "44.398"
+      },
+      "sha256": "a8072475f4faf9f0339e6e2853db832d78d0a0185bcfaaf209650ca4a62eb53b"
+    }
+  }
+}

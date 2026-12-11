@@ -2,7 +2,8 @@
 
 No string scanner/resolver lives here. Native capture owns typed reference slots;
 this bridge serializes those slots and supplies borrowed C arrays for resolution.
-Not a fast-rename permission or a second authoring/export path.
+Names-only saves require the closed native producer model and unique authored
+ownership. The same emitter and atomic owner publisher consume these records.
 """
 import copy
 import ctypes as C
@@ -175,7 +176,7 @@ def validate_changes(base, changes, removed, *, restore_prior=None):
     if not any(n.startswith(('source_globals/','source_presentation/')) or n=='source_selections' or (n.startswith('policy/') and n!='policy/entry_comments') for n in touched):return
     if marker not in base.manifest['groups'] and marker not in changes:return
     LOADED_SOURCE.require_current()
-    if partition_delta(base,changes,removed):return
+    if partition_delta(base,changes,removed,restore_prior=restore_prior):return
     if marker in removed:
         if restore_prior is None or restore_prior.store.root!=base.store.root or restore_prior.manifest['header']!=base.manifest['header']:
             raise ValueError('canonical source requires explicit validated re-admission')
@@ -340,11 +341,33 @@ def source_unit_at(current,offset):
     return group,descriptor,rows,matches[0]
 
 
-def partition_delta(base,changes,removed):
+def _code_label_context(current,label,symbol,policy):
+    """One physical code declaration, never an entry/reachability decision."""
+    if current.manifest['header']['context'].get('platform')!='amiga-raw' or getattr(current.store,'project',None) is not None:
+        raise ValueError('canonical code rename requires a qualified raw owner')
+    offset=symbol['offset']
+    units,descriptor,rows,(_,unit)=source_unit_at(current,offset)
+    if unit['kind']!='instruction':raise ValueError('canonical code rename requires an accepted instruction boundary')
+    claims=[r for r in policy.get('seeded_code_labels',[]) if r.get('hunk',0)==0 and r.get('addr')==offset]
+    if len(claims)!=1 or claims[0].get('name')!=symbol['name']:
+        raise ValueError('canonical code rename requires one authored code label')
+    if claims[0].get('comment'):
+        raise ValueError('canonical code label comment projection requires wider reconciliation')
+    if (policy_rows_at(current,'seeded_code_entrypoints',offset) or
+            any(r.get('hunk',0)==0 and r['addr']<=offset<(r.get('end') or r['addr']+1) for r in policy.get('seeded_entities',[]))):
+        raise ValueError('canonical code rename has competing entry/data ownership; wider reconciliation required')
+    if label.get('has_storage_label') or any(r['addr']==label.get('runtime_address') for r in policy.get('absolute_code_labels',[])):
+        raise ValueError('canonical code rename has runtime/storage alias ownership; wider reconciliation required')
+    key=f'00000000:{offset//units.get("page_size",256):08x}'
+    return key,descriptor
+
+
+def partition_delta(base,changes,removed,*,restore_prior=None):
     """Certify the closed names-only delta; never infer wider semantics.
 
-    Reference-slot objects are unchanged. Their namespace/ID aliases and the
-    single owned data annotation change atomically through the same publisher.
+    Reference-slot objects are unchanged. Their namespace/ID aliases and one
+    authored policy claim change atomically through the same publisher. Data
+    updates its owned annotation; code retains its accepted instruction cell.
     Certified policy-key identities retain absence and publication conflicts.
     """
     LOADED_SOURCE.require_current()
@@ -352,7 +375,10 @@ def partition_delta(base,changes,removed):
     if removed or GROUP not in changes:return False
     old=base.manifest['groups'].get(GROUP);new=changes[GROUP]
     if not old or old.get('format') not in FORMATS or new.get('format') not in FORMATS:return False
-    if set(changes)-{GROUP,'policy/seeded_entities','source_selections'}:return False
+    if set(changes)-{GROUP,'policy/seeded_entities','policy/seeded_code_labels','source_selections'}:return False
+    families=[family for family in ('seeded_entities','seeded_code_labels') if 'policy/'+family in changes]
+    if len(families)!=1:return False
+    family=families[0]
     if {k:v for k,v in old.items() if k not in ('chunks','header')}!={k:v for k,v in new.items() if k not in ('chunks','header')}:return False
     if {k:v for k,v in old['header'].items() if k not in ('policy_sha256','policy_binding')}!={k:v for k,v in new['header'].items() if k not in ('policy_sha256','policy_binding')}:return False
     from .definition_group_index import MetadataMap
@@ -370,16 +396,33 @@ def partition_delta(base,changes,removed):
     selected(base,3,label['source_symbol_row'],label=label,replacement={index:after})
     scoped=policy_inputs(base,changes=changes)
     old_policy=scoped.before;new_policy=scoped.values
-    old_entities=old_policy.get('seeded_entities',[]);new_entities=new_policy.get('seeded_entities',[])
+    old_entities=old_policy.get(family,[]);new_entities=new_policy.get(family,[])
     if len(old_entities)!=len(new_entities):return False
     changes_in_policy=[]
     for ordinal,(a,b) in enumerate(zip(old_entities,new_entities,strict=True)):
         if a!=b:
-            if a.get('addr')!=before['offset'] or a.get('name')!=before['name'] or b.get('name')!=after['name'] or {k:v for k,v in a.items() if k!='name'}!={k:v for k,v in b.items() if k!='name'}:return False
+            if a.get('addr')!=before['offset'] or a.get('name')!=before['name'] or b.get('name')!=after['name']:return False
+            if family=='seeded_code_labels':
+                # The existing projector also updates authorship provenance.
+                # Certify its exact result, never ignore arbitrary extra fields.
+                from dataclasses import asdict
+                from amiga_reversing.disasm.effective_metadata import _manual_label_to_code_label
+                projected=_manual_label_to_code_label({'hunk':0,'addr':before['offset'],'name':after['name'],
+                    'scope':'global','comment':a.get('comment'),'_current_definition_intent':True,
+                    'label_id':'current_definition:'+base.revision})
+                restoring=(restore_prior is not None and restore_prior.store.root==base.store.root and
+                    restore_prior.manifest['header']==base.manifest['header'] and
+                    all(changes.get(n)==restore_prior.manifest['groups'].get(n) for n in (GROUP,'policy/'+family)))
+                if b!=json.loads(dc.canonical(asdict(projected))) and not restoring:return False
+            elif {k:v for k,v in a.items() if k!='name'}!={k:v for k,v in b.items() if k!='name'}:return False
             changes_in_policy.append(ordinal)
     if len(changes_in_policy)!=1:return False
     if policy_header(old['header'],new_policy)!=new['header']:
         raise ValueError('canonical namespace policy binding differs')
+    if family=='seeded_code_labels':
+        if 'source_selections' in changes:return False
+        _code_label_context(base,label,before,old_policy)
+        return True
     if 'source_selections' not in changes:return False
     old_units=base.manifest['groups']['source_selections'];new_units=changes['source_selections']
     keys=new_units['chunks'].changed_keys(old_units['chunks'])
@@ -417,29 +460,43 @@ def save_rename(current,directory,source,intents,comments,pending):
         if scoped.whole and group['header'].get('schema')==SCHEMA:
             raise WiderPolicyInputs('wider accepted-source reconciliation required for policy bounds')
         before=scoped.values
-        matches=[r for r in before.get('seeded_entities',[]) if r.get('hunk',0)==0 and r.get('addr')==offset and r.get('name')==symbol['name']]
-        if len(matches)!=1:raise ValueError('canonical rename requires one authored data owner')
+        units,old_descriptor,rows,(ordinal,unit)=source_unit_at(current,offset)
+        code=unit['kind']=='instruction';guard=None
+        family='seeded_code_labels' if code else 'seeded_entities'
+        matches=[r for r in before.get(family,[]) if r.get('hunk',0)==0 and r.get('addr')==offset and r.get('name')==symbol['name']]
+        if len(matches)!=1:raise ValueError('canonical rename requires one authored '+('code label' if code else 'data owner'))
+        if code:
+            # Software metadata ABI, not an ISA rule: the existing native
+            # append_metadata_seeded_code_label_local parser uses name[64].
+            if not name.isascii() or len(name)>=64:
+                raise ValueError('canonical code name exceeds the native metadata codec; wider producer required')
+            cell,cell_descriptor=_code_label_context(current,label,symbol,before)
+            scoped.expected['policy/seeded_code_entrypoints']=current.manifest['groups'].get('policy/seeded_code_entrypoints')
+            def guard(_base,live):
+                if live.manifest['groups']['source_selections']['chunks'].get(cell)!=cell_descriptor:
+                    raise cc.DefinitionDependencyConflict(['code label source boundary'])
+            guard.publication_inputs=('canonical-code-label-boundary-v1',cell,cell_descriptor)
         fields=reduce_definition_label_intent(directory,scoped.metadata,payload,
             binary_source=source,intent_identity='current_definition:'+current.revision,
             policy_scope=None if scoped.whole else scoped)
         after={**before,**fields}
-        if set(fields)!={'seeded_entities'}:raise ValueError('canonical rename requires wider policy ownership')
+        if set(fields)!={family}:raise ValueError('canonical rename requires wider policy ownership')
         descriptor={**cc._put(current.store.root,[replacement]),'symbol':index,'count':1}
         new={**group,'header':policy_header(group['header'],after),
             'chunks':group['chunks'].changed({f's:{index:08x}':descriptor,'n:'+name:descriptor},removed=['n:'+symbol['name']])}
-        units,old_descriptor,rows,(ordinal,unit)=source_unit_at(current,offset)
-        if unit['kind']!='structured_data' or unit.get('selected_owner',{}).get('label')!=symbol['name']:
+        if not code and (unit['kind']!='structured_data' or unit.get('selected_owner',{}).get('label')!=symbol['name']):
             raise ValueError('canonical data annotation ownership differs')
-        new_rows=copy.deepcopy(rows)
-        for position,row in new_rows:
-            if position==ordinal:row['selected_owner']['label']=name
-        key=f'00000000:{offset//units.get("page_size",256):08x}'
-        new_units={**units,'chunks':units['chunks'].changed({key:{**old_descriptor,**cc._put(current.store.root,new_rows)}})}
-        changes={GROUP:new,'policy/seeded_entities':cc._group(current.store.root,['policy','seeded_entities'],after['seeded_entities']),
-            'source_selections':new_units}
+        changes={GROUP:new,'policy/'+family:cc._group(current.store.root,['policy',family],after[family])}
+        if not code:
+            new_rows=copy.deepcopy(rows)
+            for position,row in new_rows:
+                if position==ordinal:row['selected_owner']['label']=name
+            key=f'00000000:{offset//units.get("page_size",256):08x}'
+            changes['source_selections']={**units,'chunks':units['chunks'].changed({key:{**old_descriptor,**cc._put(current.store.root,new_rows)}})}
         expected=dict(scoped.expected)
-        expected.update({GROUP:group,'source_selections':units,'source_globals/labels':current.manifest['groups']['source_globals/labels']})
-        changed=cc.ScopedComponentUpdate(current,changes,expected,objects=access).commit()
+        expected.update({GROUP:group,'source_globals/labels':current.manifest['groups']['source_globals/labels']})
+        if not code:expected['source_selections']=units
+        changed=cc.ScopedComponentUpdate(current,changes,expected,objects=access,reconcile=guard).commit()
     profile={'scope':'canonical source definition replacement; certified policy keys' if not scoped.whole else 'canonical source definition replacement; wider policy fallback',
         'ordinary_work':{'whole_owner_document_materialized':False,'whole_policy_materialized':scoped.whole,
             'materialized_definition_rows':0,
