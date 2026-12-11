@@ -179,3 +179,50 @@ def test_prepared_full_source_read_set_cannot_outlive_resource_guard():
         with resources.operation(),pytest.raises(ValueError,match='resource scope ended'):
             prepared.commit()
         assert current.store.resolve_head()==base
+
+
+@pytest.mark.parametrize('unrelated_code',[0,64])
+def test_existing_reference_absence_cannot_certify_a_bounded_presentation_rename(tmp_path,unrelated_code,record_property):
+    """Executable prerequisite, not permission for a name-only fast writer."""
+    text=' SECTION code,code\n ORG $1000\n lea values(pc),a0\n lea values(pc),a1\n rts\nvalues:\n dc.w 1\n'
+    text+=''.join(' moveq #0,d3\n rts\n' for _ in range(unrelated_code))
+    path=tmp_path/'name_cone.s';path.write_text(text)
+    fields={'seeded_code_labels':[{'hunk':0,'addr':0,'name':'taken','seed_origin':'manual_analysis',
+        'review_status':'seeded','citation':'Unreferenced but occupied global name.'}],
+        'seeded_code_entrypoints':[{'hunk':0,'addr':12+4*n,'name':'independent_'+str(n),
+        'seed_origin':'manual_analysis','review_status':'seeded','citation':'Unrelated ordinary root.'} for n in range(unrelated_code)]}
+    with project_fixture(source_path=path,metadata_fields=fields) as f,real_server() as origin:
+        c=Session(origin,f);c.call('state',migrate_current_definitions=True)
+        initial=mutate(c,'label.rename',{'name':'values_old'},offset=10,row_kind='label')
+        base=initial['revision'];before=source(c)
+        yielded={};iterate=cc.CurrentDefinitions._iter_rows
+        def observed(self,name):
+            for row in iterate(self,name):
+                yielded[name]=yielded.get(name,0)+1;yield row
+        with patch.object(cc.CurrentDefinitions,'_iter_rows',observed):
+            first=c.call('query',kind='references',source_offset=10,direction='incoming',limit=1)
+        assert first['total']==2 and len(first['items'])==1 and first['next_cursor']
+        assert yielded['source_selections']>=3+2*unrelated_code
+        second=c.call('query',kind='references',source_offset=10,direction='incoming',limit=1,cursor=first['next_cursor'])
+        assert {first['items'][0]['source_offset'],second['items'][0]['source_offset']}=={0,4}
+        # Zero reference hits do not prove namespace absence. The normal
+        # native/reducer route must still refuse the actually occupied name.
+        assert c.call('query',kind='references',symbol='taken')['total']==0
+        assert c.call('inspect',source_offset=0,row_kind='label')
+        with pytest.raises(OperationRefusal,match='conflict|collision|duplicate|label'):
+            mutate(c,'label.rename',{'name':'taken'},offset=10,row_kind='label')
+        assert c.call('state')['revision']==base and source(c)==before
+        changed=mutate(c,'label.rename',{'name':'values_new'},offset=10,row_kind='label')
+        actual=c.call('query',kind='source_diff',base_revision=base,revision=changed['revision'])
+        assert [r['source_offset'] for r in actual['operands']]==[0,4]
+        missed=copy.deepcopy(actual);missed['operands']=missed['operands'][:1]
+        with pytest.raises(AssertionError):assert [r['source_offset'] for r in missed['operands']]==[0,4]
+        assert source(c).count('values_new(pc)')==2
+        clean_reopen_agreement(c)
+        work=changed['job']['reconciliation']['ordinary_work']
+        assert work['whole_owner_document_materialized'] is True
+        record_property('name_cone_prerequisite',{'unrelated_code':unrelated_code,'reference_query_rows':yielded,
+            'partial_page_misses_real_consumer':True,'zero_refs_does_not_prove_name_absent':True,
+            'presentation_change_matches_clean_source':True,'fast_scope':'not_certified','fallback_work':work})
+        undo(c,changed['action']);assert c.call('state')['revision']==base and source(c)==before
+        undo(c,initial['action'])

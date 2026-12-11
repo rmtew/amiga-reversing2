@@ -4108,3 +4108,25 @@ resource guard. Observer/fixture repairs (canonical unused types, actual rendere
 comment, normal export parameters and complete disk policy) are itemized rather
 than credited as product fixes. No integrated rerun, native rebuild, original or
 private media, default/main/target/Pandora or merge change.
+
+### Name-cone prerequisite and queued mapping red after `cc090b58`
+
+[Executable blocker / frozen red](validation/restore-name-cone-and-mapping-red.json).
+Two normal-route rename controls pass as **blocker evidence**, not a bounded
+rename qualification. A two-reader label has two real reference pages; a partial
+page omits a consumer. The existing query visits **4 → 132 source-selection rows**
+with unrelated code while its two expression references stay fixed. A real
+occupied global name has **zero** reference hits, yet native rename correctly
+refuses it. An already-authored global's spelling change updates both references,
+compares with clean source, reopens and undoes exactly, but still materializes
+**22 → 598 definition rows**. Dropping one changed operand fails the full result
+oracle. Positive identity/reference rows alone are not a bounded complete
+consumer/declaration and namespace-absence certificate.
+
+Stop rename changes here: implementing that missing proof would need a new
+source-definition projection/layout decision. No generic index, store/format
+work or string substitution is authorized by these observations. The existing
+safe native fallback, timing and scaling reds stay visible. Work moves directly
+to the queued mapping repair. Its checked-in normal-route binding assertion is
+red against v20: behaviour/probe point at obsolete placeholder flags rather than
+`native_evidence_operations`. Older contract files remain frozen before repair.
