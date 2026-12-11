@@ -202,6 +202,31 @@ def validate(document, raw):
             if output.value:dll.platform_file_free_text(output)
 
 
+def complete_accepted_restore(base,changes,removed,prior):
+    """A complete known v3 checkpoint inverse needs no new source planning.
+
+    This is not a selective semantic shortcut. Every primary difference except
+    notes/comments must equal the accepted prior root; other compositions still
+    need the normal producer/proof. Actual reintroduced objects are authenticated
+    by ScopedComponentUpdate's existing write/read set and final byte guard.
+    """
+    if prior is None or GROUP not in prior.manifest['groups'] or GROUP not in base.manifest['groups']:return False
+    if prior.store.root!=base.store.root or prior.manifest['header']!=base.manifest['header']:
+        raise ValueError('accepted inverse owner/input differs')
+    if any(owner.manifest['groups'][GROUP]['header']['schema']!=SCHEMA for owner in (base,prior)):
+        return False
+    from .source_definition_records import require_accepted_owner
+    require_accepted_owner(base);require_accepted_owner(prior)
+    require_header(base.manifest['groups'][GROUP]);require_header(prior.manifest['groups'][GROUP])
+    current,old=base.manifest['groups'],prior.manifest['groups']
+    names=current.changed_keys(old) if hasattr(current,'changed_keys') else current.keys()|old.keys()
+    for name in set(names)|set(changes)|set(removed):
+        if name in {'policy/entry_comments','review_notes'}:continue
+        proposed=None if name in removed else changes.get(name,current.get(name))
+        if proposed!=old.get(name):return False
+    return True
+
+
 def validate_changes(base, changes, removed, *, restore_prior=None, proof=None, protection=None):
     """Closed representation check at the existing atomic component boundary.
 
@@ -217,6 +242,7 @@ def validate_changes(base, changes, removed, *, restore_prior=None, proof=None, 
         if type(proof) is not _SelectedSourceProof:raise ValueError('unknown selected canonical proof')
         proof.require(base,changes,removed,protection)
         return
+    if complete_accepted_restore(base,changes,removed,restore_prior):return
     if partition_delta(base,changes,removed,restore_prior=restore_prior):return
     if marker in removed:
         if restore_prior is None or restore_prior.store.root!=base.store.root or restore_prior.manifest['header']!=base.manifest['header']:
@@ -427,8 +453,8 @@ def source_unit_at(current,offset):
 
 def _code_label_context(current,label,symbol,policy):
     """One physical code declaration, never an entry/reachability decision."""
-    if current.manifest['header']['context'].get('platform')!='amiga-raw' or getattr(current.store,'project',None) is not None:
-        raise ValueError('canonical code rename requires a qualified raw owner')
+    from .source_definition_records import require_accepted_owner
+    require_accepted_owner(current)
     offset=symbol['offset']
     units,descriptor,rows,(_,unit)=source_unit_at(current,offset)
     if unit['kind']!='instruction':raise ValueError('canonical code rename requires an accepted instruction boundary')
@@ -580,7 +606,12 @@ def save_rename(current,directory,source,intents,comments,pending):
         expected=dict(scoped.expected)
         expected.update({GROUP:group,'source_globals/labels':current.manifest['groups']['source_globals/labels']})
         if not code:expected['source_selections']=units
-        changed=cc.ScopedComponentUpdate(current,changes,expected,objects=access,reconcile=guard).commit()
+        proof=None
+        if code:
+            if not partition_delta(current,changes,()):
+                raise ValueError('wider code-name reconciliation: incomplete accepted ownership')
+            proof=_SelectedSourceProof(current,changes,expected,guard)
+        changed=cc.ScopedComponentUpdate(current,changes,expected,objects=access,reconcile=guard,_source_proof=proof).commit()
     profile={'scope':'canonical source definition replacement; certified policy keys' if not scoped.whole else 'canonical source definition replacement; wider policy fallback',
         'ordinary_work':{'whole_owner_document_materialized':False,'whole_policy_materialized':scoped.whole,
             'materialized_definition_rows':0,
@@ -891,8 +922,8 @@ def region_output(current,units_before,native):
     only at the existing native resolver boundary. No names are scanned/replaced.
     """
     from . import definition_components as cc,definition_type_scopes as scopes
-    if getattr(current.store,'project',None) is not None:
-        raise scopes.WiderAnalysisRequired('canonical regional source publication requires raw-owner qualification')
+    from .source_definition_records import require_accepted_owner
+    require_accepted_owner(current)
     if current.manifest['groups'][GROUP]['header']['schema']!=SCHEMA:
         raise scopes.WiderAnalysisRequired('stable region expressions require explicit source admission')
     expression_group=current.manifest['groups']['source_globals/expressions']

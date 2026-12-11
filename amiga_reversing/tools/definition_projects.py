@@ -215,6 +215,15 @@ class ProjectDefinitions:
         store = self.owner_store(owner)
         store.original=original
         current = store.open_current(original, revision=self.manifest["owners"][owner])
+        self.require_owner_binding(owner,current)
+        from .definition_callable_imports import require_current
+        if check_imports:require_current(current)
+        return current
+
+    def require_owner_binding(self,owner,current):
+        """The same canonical identity for open and accepted-source producers."""
+        if getattr(current.store,'project',None) is not self or getattr(current.store,'owner',None)!=owner:
+            raise ValueError('current canonical owner store differs')
         member = self.plan.members[owner]
         header = current.manifest["header"]
         context = member["context"]
@@ -227,9 +236,7 @@ class ProjectDefinitions:
             or header["context"]["entry_address"] != context["entrypoint"]
         ):
             raise ValueError("current canonical owner binding differs")
-        from .definition_callable_imports import require_current
-        if check_imports:require_current(current)
-        return current
+        return member
 
 
 class ProjectOwnerStore(RevisionStore):

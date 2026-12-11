@@ -355,6 +355,12 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
         control = (policy.get('seeded_code_entrypoints',[]) != baseline['policy'].get('seeded_code_entrypoints',[])
                    or runtime_views)
         if control:
+            if canonical and policy.get('seeded_code_entrypoints',[])!=baseline['policy'].get('seeded_code_entrypoints',[]):
+                # Accepted-source control reconciliation currently retains an
+                # incomplete fact/label-request replacement (pinned raw/disk
+                # clean oracle). Do not certify a wider code-root edit merely
+                # because its rendered instructions assemble. Keep HEAD intact.
+                raise ValueError('wider code-root reconstruction required: complete accepted fact replacement is unqualified')
             if baseline['context']['entry_address'] is None:
                 raise ValueError('code-root changes require explicit data-to-code owner admission; current owner is data-only')
             roots = {baseline['context']['entry_address']-baseline['context']['load_address']}

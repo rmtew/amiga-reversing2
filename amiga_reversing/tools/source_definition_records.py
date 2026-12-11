@@ -573,6 +573,19 @@ def _owner(dll, value):
 
 
 
+def require_accepted_owner(current):
+    """One original-coordinate owner contract, independent of raw/project storage."""
+    if current.manifest['header']['context'].get('platform')!='amiga-raw' or current.manifest['header']['context'].get('code_start_offset',0)!=0:
+        raise ValueError('accepted-source owner needs the qualified raw coordinate model')
+    project=getattr(current.store,'project',None)
+    if project is not None:
+        member=project.require_owner_binding(current.store.owner,current)
+        if member['context']['address_model']!='runtime_absolute' or (member['kind']!='data' and member['context']['code_start_offset']!=0):
+            raise ValueError('accepted-source owner needs unprefixed runtime-absolute coordinates')
+    elif getattr(current.store,'owner',None) is not None:
+        raise ValueError('accepted-source owner lacks its project binding')
+
+
 class AcceptedRegionInput:
     """The same borrowed owner/boundary input for admission and normal edits."""
     def __init__(self,binding,region,raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,view=None):

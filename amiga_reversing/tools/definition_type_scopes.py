@@ -282,7 +282,9 @@ def current_dependencies(record,current):
     expected=record.get('dependencies');actual=dependencies(current.manifest['groups'])
     if 'source_globals/symbol_program' not in current.manifest['groups']:return expected==actual
     if (record.get('dependency_semantics')!=CANONICAL_DEPENDENCIES or
-            current.manifest['header']['context'].get('platform')!='amiga-raw' or getattr(current.store,'project',None) is not None):return False
+            current.manifest['header']['context'].get('platform')!='amiga-raw'):return False
+    from .source_definition_records import require_accepted_owner
+    require_accepted_owner(current)
     from .source_symbol_program import code_policy_binding
     code_policy_binding(current)
     # Declared code names do not seed entry/reachability. Canonical labels bind

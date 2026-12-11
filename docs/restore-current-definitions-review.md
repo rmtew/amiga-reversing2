@@ -6881,3 +6881,121 @@ Compact pins, raw/disk and region rows, attribution, clocks and iteration overhe
 `validation/restore-publication-owned-set-v1.json`. The underlying primary storage
 encoding is unchanged; no saved project needs re-admission for this resource
 lifecycle change. Restart/migration still obey existing schema/engine rules.
+
+### Admitted owner label/control routing — after e3817679
+
+**One admitted class qualified on raw and canonical disk; wider root/control
+replacement and the original metadata gates remain RED.** The class is existing
+authored code-name replacement plus nominal entry-type remove/add with complete
+region/outside-reader retraction/rejoin. It is not new label creation/deletion,
+arbitrary control roots, aliases/call/SCC widening or a default promotion.
+Admission uses the existing explicit native capture/import and primary routing
+migration once. Normal stdio sessions need no second admission. The disk `state`
+source-routing surface/default remains unqualified; this checkpoint does not
+silently change it.
+
+The initial normal-entry test passes raw and refuses the identical admitted disk
+owner at a raw-only check. Three storage-shape exclusions have been replaced by
+`require_accepted_owner` and the same `ProjectDefinitions.require_owner_binding`
+used by ordinary open: canonical store/owner, original size/hash and input revision,
+load/entry context and qualified unprefixed runtime-absolute coordinates. The
+source program still owns a complete `self` / `source-global` namespace; symbol
+IDs, declarations, uses and imported region cells retain the existing contracts.
+No synthetic relocation, translated resolver or second writable state is used.
+The project's existing publisher handles linked views and isolated same-address
+owners; unchanged owners remain exact across these edits.
+
+Two actual representation boundaries also had to retire:
+
+* The existing typed label codec supplies optional defaults. On disk, its output
+  padded **untouched** literal claims with null fields, defeating the exact
+  one-claim proof. The shared scoped reducer now keeps each semantically unchanged
+  accepted row using equality from that same typed codec. It preserves raw row
+  identity, not a field whitelist or spelling substitution. The target claim's
+  complete projected provenance still has to match. A certified code rename now
+  passes the exact partition proof before creating the existing request-bound
+  publication certificate; failure explicitly requires wider reconciliation,
+  instead of silently entering full-source validation.
+* An exact accepted-v3 inverse previously enumerated all groups and hydrated the
+  source document. `ScopedComponentUpdate.restore` now follows primary changed
+  paths. The source validator admits that complete inverse only if every primary
+  difference, except notes/comments, equals the authenticated prior checkpoint,
+  with the same owner/input/engine and valid source header. Actual introduced
+  object references still enter the existing authentication set/final guard.
+  Partial/composed/legacy changes keep the normal wider proof; this does not
+  bless a guessed selective inverse or erase an independent annotation.
+
+The guarded working session covers browse/references, rename, nominal-type loss
+and rejoin, actual outside-reader operands, concurrent note, accepted competing
+semantic edit and explicit stale publisher conflict, fresh restart and inverse.
+Whole-document/capture calls are executable failures throughout those edits and
+rollbacks. The note survives the three semantic/name inverses before its own
+inverse restores the exact original root/source. A same-address foreign owner
+context and an incomplete inverse do not acquire permission. Full clean analysis
+agrees. Disk's legacy named-source oracle now uses the **same existing complete,
+bijective symbol/expression-ID normalization as raw**, including missing/ambiguous
+owner checks; no fact or source field is dropped.
+
+| Qualified ordinary remove work | Raw0 /64 routines | Disk0 /64 routines /64 other owners |
+| --- | --- | --- |
+| Affected /unrelated native nodes and source rows |14 /0 at both|14 /0 at all three|
+| Native requests /requested bytes |448 /4,108,845 at both|448 /4,108,845 at all three|
+| Component/index hash bytes |552,114 /565,367|569,191 /582,444 /569,193|
+| JSON bytes decoded |228,962 /249,498|239,308 /278,925 /242,476|
+| Index lookup attempts |8,878 /9,043|8,903 /9,068 /8,903|
+| Enumerated metadata keys |16 /16|16 /16 /16|
+
+Actual owner admission clocks are3.87/21.66s raw and3.84/18.09/6.55s disk.
+The long64-owner test also exports/reopens the whole project for untimed correctness;
+that is not a claim of160 seconds ordinary admission or edit latency. Selected
+index ancestry, decoding cache pressure, media/tool authentication, durability and
+process memory remain separate in the receipt. **No250ms or flat-total-work claim.**
+The unchanged original strict region control still fails hash/parse/index equality
+on code growth; owner growth still fails hash/parse equality. The unchanged original
+21-interaction label/control matrix was run once and remains red for all seven
+add/edit/rename/delete/seed families. The architecturally justified affected-set
+bound does not replace those assertions.
+
+#### Concrete wider-producer blocker, not an accepted fallback
+
+Adding a new entry at already accepted helper24 exposes a genuine full-reference
+mismatch in `definition_checkpoint.reconcile_artifact(control=True)` /
+`src/m68k_analysis_facts_v2.c::definition_control_reconcile`:
+
+* 92 versus93 facts: the full producer requires the fallthrough fact24→28
+(kind1, reason5, evidence4, runtime address4124), which reconciliation omits.
+* 19 versus16 label requests: reconciliation retains three extra requests at42.
+
+These are complete row-multiset differences, not order/ID noise. Unchanged source
+and exact assembled bytes cannot certify them. The normal wider-entry acceptance
+tests and the direct native-producer/clean oracle remain **red**. A separate safety
+control proves canonical entry-root changes now refuse before publishing partial
+facts and preserve HEAD/source across restart. Runtime-view and noncanonical/default
+routing were not silently reclassified. The next coherent native cut must replace
+complete current root/edge/label-request contributions through the existing seeding
+and reachability logic, then pass add/retract/clean parity before removing this
+refusal. Blindly switching to fresh discovery could discard accepted authored
+source definitions and is not a solution proved here.
+
+#### Retirement / remaining proof
+
+| Path | Disposition |
+| --- | --- |
+| Raw-only exclusion in code-name, canonical region and canonical dependency checks |**Replaced** with the existing canonical-owner identity contract; raw/disk share actual producers and publisher.|
+| Names-only `validate_changes` full-document fallback |**Removed from the certified code-name route.** Exact partition proof/certificate or explicit wider refusal. Other producer classes remain unqualified.|
+| Full group enumeration /source hydration for complete accepted inverse |**Replaced** by sparse primary delta and exact prior-root equivalence; mismatched/partial/legacy inverses retain existing validation.|
+| Default literal writers, new label claims/loss, incomplete source grammar, old admission adapters |**Keep pending migration/coverage gates**, not a permanent second workflow. They remain visible in the original strict red matrix.|
+| Accepted-control root reconciliation |**Blocked, not certified.** Exact missing fact/duplicate requests above, normal entry remains red, safe refusal separately green.|
+
+Nine qualification cases pass160.63s including all five cohorts, owner/inverse
+negatives, refusal safety and one frozen public media oracle. Main, overlay and
+palette each pass native and independent vasm assembly; linked return_view is an
+exact main-owner slice. Five existing namespace/selected-field/stale-object controls
+pass32.33s. The two historical allocation tests are unchanged and still fail354
+versus350 (3,792,386 versus3,777,920 bytes); later assertions remain unexecuted.
+Fixture context/original-path repairs and the canonical/named oracle adapter were
+proved separately from product changes. No native rebuild, integrated suite,
+private media, F.O.F.T. pilot, default/main/target change or merge.
+
+Pins, precise red/green commands, row-level wider counterexample and iteration
+accounting: `validation/restore-owner-label-control-v1.json`.

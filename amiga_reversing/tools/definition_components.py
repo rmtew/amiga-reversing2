@@ -1422,9 +1422,12 @@ class ScopedComponentUpdate:
         groups=current.manifest['groups']; previous=prior.manifest['groups']
         if root_metadata(prior.manifest)!=root_metadata(current.manifest):
             raise ValueError('scoped inverse root metadata differs')
-        removed=(groups.keys()-previous.keys())-set(ignored)
-        changes={name:group for name,group in previous.items()
-                 if name not in ignored and group != groups.get(name)}
+        # The accepted prior root already owns a complete inverse. Compare
+        # primary changed paths, not every unrelated family/owner record.
+        names=(groups.changed_keys(previous) if hasattr(groups,'changed_keys') else groups.keys()|previous.keys())
+        names=set(names)-set(ignored)
+        removed={name for name in names if name not in previous}
+        changes={name:previous[name] for name in names if name in previous and previous[name]!=groups.get(name)}
         access=ObjectAccess(current.store.root)
         for name,group in changes.items():
             old=groups.get(name,{})

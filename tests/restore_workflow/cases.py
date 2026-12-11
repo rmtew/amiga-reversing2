@@ -40,6 +40,33 @@ def source(session):
     return result['source_text']
 
 
+def canonical_source_graph(value):
+    """Complete graph modulo bijective IDs; shared raw/disk clean oracle."""
+    from amiga_reversing.tools import source_symbol_program
+    import copy
+    value=copy.deepcopy(value);program=value['source_globals']['symbol_program']
+    if program['schema']==source_symbol_program.SCHEMA:
+        expressions=value['source_globals']['expressions']
+        rows={r['source_symbol_row']:i for i,r in enumerate(expressions)}
+        check(len(rows)==len(expressions),'ambiguous stable expression identity')
+        for r in expressions:r['source_symbol_row']=rows[r['source_symbol_row']]
+        for use in program['uses']:
+            if use['kind']==1:
+                check(use['row'] in rows,'omitted stable expression owner')
+                use['row']=rows[use['row']]
+        program['uses'].sort(key=lambda u:(u['kind'],u['row'],u['field'],u['operand']))
+    sites={i:[] for i in range(len(program['symbols']))}
+    for u in program['uses']:
+        if u['kind']==3 or (u['kind']==2 and u['field']==0):
+            sites[u['symbol']].append((u['kind'],u['row'],u['field'],u['operand']))
+    keys=[(tuple(sorted(sites[i])),s['origin'],s['section'],s['offset'],s['declaration_kind'],s['declaration_ordinal'])
+          for i,s in enumerate(program['symbols'])]
+    check(all(sites.values()) and len(set(keys))==len(keys),'ambiguous canonical definition identity')
+    order=sorted(range(len(keys)),key=lambda i:keys[i]);ids={old:new for new,old in enumerate(order)}
+    program['symbols']=[program['symbols'][i] for i in order]
+    for u in program['uses']:u['symbol']=ids[u['symbol']]
+    return value
+
 def clean_reopen_agreement(session, *, dependency_kinds=(11,), observe=None):
     """Independent full-analysis oracle, off the timed authoring path."""
     import contextlib
@@ -72,31 +99,7 @@ def clean_reopen_agreement(session, *, dependency_kinds=(11,), observe=None):
             # IDs are owner/revision-relative. Compare the complete native
             # definition/use graph modulo a bijective ID permutation, never
             # by spelling substitution or by dropping source fields.
-            def normalized(value):
-                import copy
-                value=copy.deepcopy(value);program=value['source_globals']['symbol_program']
-                if program['schema']==source_symbol_program.SCHEMA:
-                    expressions=value['source_globals']['expressions']
-                    rows={r['source_symbol_row']:i for i,r in enumerate(expressions)}
-                    check(len(rows)==len(expressions),'ambiguous stable expression identity')
-                    for r in expressions:r['source_symbol_row']=rows[r['source_symbol_row']]
-                    for use in program['uses']:
-                        if use['kind']==1:
-                            check(use['row'] in rows,'omitted stable expression owner')
-                            use['row']=rows[use['row']]
-                    program['uses'].sort(key=lambda u:(u['kind'],u['row'],u['field'],u['operand']))
-                sites={i:[] for i in range(len(program['symbols']))}
-                for u in program['uses']:
-                    if u['kind']==3 or (u['kind']==2 and u['field']==0):
-                        sites[u['symbol']].append((u['kind'],u['row'],u['field'],u['operand']))
-                keys=[(tuple(sorted(sites[i])),s['origin'],s['section'],s['offset'],s['declaration_kind'],s['declaration_ordinal'])
-                      for i,s in enumerate(program['symbols'])]
-                check(all(sites.values()) and len(set(keys))==len(keys),'ambiguous canonical definition identity')
-                order=sorted(range(len(keys)),key=lambda i:keys[i]);ids={old:new for new,old in enumerate(order)}
-                program['symbols']=[program['symbols'][i] for i in order]
-                for u in program['uses']:u['symbol']=ids[u['symbol']]
-                return value
-            document=normalized(document);clean=normalized(clean)
+            document=canonical_source_graph(document);clean=canonical_source_graph(clean)
         for name in ('source_globals', 'source_selections', 'source_presentation'):
             check(document[name] == clean[name], 'saved '+name+' differs from clean analysis')
         observed = lambda d: sorted(json.dumps(r, sort_keys=True) for r in d.get('source_dependencies', {}).get('rows', []) if r['kind'] in dependency_kinds)

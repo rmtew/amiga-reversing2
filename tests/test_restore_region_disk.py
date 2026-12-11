@@ -134,6 +134,11 @@ def clean_disk(client, *, unavailable_ranges=()):
     )
     with contextlib.closing(artifact):
         text, _ = artifact.inline_source_text_with_profile()
+    from amiga_reversing.tools import source_symbol_program as symbols
+    if symbols.present(saved):
+        from tests.restore_workflow.cases import canonical_source_graph
+        saved=canonical_source_graph(saved)
+        clean=canonical_source_graph(symbols.capture(clean))
     for name in (
         "source_globals",
         "source_selections",

@@ -408,7 +408,26 @@ def reduce_definition_label_intent(target_dir, metadata, payload, *, binary_sour
     allowed = {'seeded_code_labels', 'absolute_code_labels', 'seeded_entities'}
     if any(old[k] != new[k] for k in old if k not in allowed):
         raise ValueError('wider label analysis required: additional definition family changed')
-    return {k: new[k] for k in allowed if old[k] != new[k]}
+    changed = {k: new[k] for k in allowed if old[k] != new[k]}
+    if policy_scope is not None:
+        # The typed codec adds optional defaults. Preserve the accepted bytes
+        # of every semantically unchanged row rather than rewriting unrelated
+        # claims as a side effect of a selected label action. The same codec
+        # supplies both sides of this equality; no field is ignored.
+        import json
+        key=lambda row:json.dumps(row,sort_keys=True,separators=(',',':'))
+        for family,rows in changed.items():
+            original=policy_scope.values.get(family,[])
+            if len(original)!=len(old[family]):
+                raise ValueError('wider label reconciliation: policy row ownership differs')
+            retained={}
+            for normalized,raw in zip(old[family],original,strict=True):
+                identity=key(normalized)
+                if identity in retained and retained[identity]!=raw:
+                    raise ValueError('wider label reconciliation: ambiguous accepted claim')
+                retained[identity]=raw
+            changed[family]=[retained.get(key(row),row) for row in rows]
+    return changed
 
 
 def _manual_seed_comment(seed: dict[str, object]) -> str | None:

@@ -63,7 +63,7 @@ async def live_region_session(origin,f,start,base,remove):
             calls.append(1);entered.set();assert release.wait(30)
         return native(*a,**kw)
     async with connected(origin,normal_cli=True) as (session,startup):
-        async def call(op,**kw):return await request(session,requests,'restoration_'+op,{'project':f['target'],**kw})
+        async def call(op,**kw):return await request(session,requests,'restoration_'+op,{'project':f['target'],**({'member_id':'main'} if 'media_paths' in f else {}),**kw})
         async def finish(value):
             if not value.get('pending'):return value
             state=await call('state',state_scope='job',job_id=value['job']['job_id'],wait_seconds=10)
@@ -72,7 +72,7 @@ async def live_region_session(origin,f,start,base,remove):
             return {**state['job']['result'],'reconciliation':state['job'].get('reconciliation')}
         async def edit(revision,command,params,offset,*,kind=None):
             row=await call('inspect',expected_revision=revision,source_offset=offset,**({'row_kind':kind} if kind else {}))
-            context=({'kind':'target'} if command.startswith('target.') else row['commands']['context'])
+            context=(row.get('target_context',{'kind':'target'}) if command.startswith('target.') else row['commands']['context'])
             if command=='label.rename':context=next(r for r in row['commands']['commands'] if r['command_id']==command)['target_context']
             return await call('interpret',expected_revision=revision,command_id=command,context=context,parameters=params,
                 question='Interpret this admitted public region?',reason='Complete source-site, imported type and region contribution contract.',
