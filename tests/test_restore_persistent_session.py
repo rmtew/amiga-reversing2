@@ -123,3 +123,68 @@ def test_batch_keeps_only_consumed_mutator_contexts(tmp_path,monkeypatch):
         actual=c.call('inspect',source_offset=6,expected_revision=saved['revision'])
         assert 'Pair_context_bound' in actual['instructions']['items'][0]['text'] and 'Bound context retained.' in actual['instructions']['items'][0]['text']
         assert c.call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'])['revision']==base
+
+
+@pytest.mark.parametrize('unrelated_code',[0,64])
+def test_ordinary_publication_accounts_final_reachable_set(tmp_path,unrelated_code,record_property):
+    from tests.restore_workflow.persistent_session import field_batch,publication_accounting,publication_reachable
+    with fixture_case(tmp_path,False,extra_code=unrelated_code) as (fixture,_),real_server() as origin:
+        c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True,source_routing='source-routes-v2')['revision']
+        root=fixture['root']/'.restore-current';rows=[]
+        for name in ('warmup','audit_00','audit_01','audit_02'):
+            row=c.call('inspect',expected_revision=base,source_offset=6)
+            with publication_accounting(root) as audit:
+                saved=c.complete(c.call('interpret_batch',expected_revision=base,entries=field_batch(row,name,comment='Count exact durable publication.')))
+            reachable=publication_reachable(root,saved['revision'])
+            created=[e for e in audit['events'] if e['kind']=='object' and e['new']]
+            assert len(created)==len({e['identity'] for e in created}),'same immutable object newly written twice'
+            assert all(e['identity'] in reachable for e in created),'new write is unreachable from final root'
+            assert {e['kind'] for e in audit['events']}=={'object','manifest','head','file_sync','directory_sync'}
+            assert audit['events'][-1]['kind']=='directory_sync','HEAD name not durable on success'
+            rows.append({'iteration':name,'new_objects':len(created),'object_bytes':sum(e['bytes'] for e in created),
+                'reachable_new_objects':len(created),'file_syncs':sum(e['kind']=='file_sync' for e in audit['events']),
+                'directory_syncs':sum(e['kind']=='directory_sync' for e in audit['events']),
+                'file_sync_seconds':sum(e['seconds'] for e in audit['events'] if e['kind']=='file_sync'),
+                'directory_sync_seconds':sum(e['seconds'] for e in audit['events'] if e['kind']=='directory_sync'),
+                'events':audit['events']})
+            actual=c.call('inspect',expected_revision=saved['revision'],source_offset=6)
+            assert 'Pair_'+name in actual['instructions']['items'][0]['text']
+            assert c.call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'])['revision']==base
+        record_property('publication_accounting',{'unrelated_code':unrelated_code,'iterations':rows})
+
+
+@pytest.mark.parametrize('stage',['metadata_staged','manifest_durable','head_pending_durable','head_published'])
+def test_normal_semantic_publication_process_crash_reopens_exact_root(tmp_path,stage):
+    import multiprocessing
+    from tests.restore_workflow.persistent_session import field_batch,serve_publication_crash
+    from tests.restore_workflow.fixture import fresh_server
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+    with fixture_case(tmp_path,False) as (fixture,_):
+        with real_server() as origin:
+            c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True,source_routing='source-routes-v2')['revision']
+        store=RevisionStore(fixture['root']/'.restore-current')
+        held=store.open_current(fixture['original'],revision=base).view()
+        semantic=lambda result:{k:v for k,v in result.items() if k not in {'query_seconds','freshness_seconds'}}
+        frozen=semantic(held.query(6,expected_revision=base,rendered=True))
+        context=multiprocessing.get_context('spawn');parent,child=context.Pipe()
+        process=context.Process(target=serve_publication_crash,args=(child,stage));process.start();child.close()
+        try:
+            assert parent.poll(20);kind,origin=parent.recv();assert kind=='origin'
+            c=Session(origin,fixture);row=c.call('inspect',expected_revision=base,source_offset=6)
+            pending=c.call('interpret_batch',expected_revision=base,entries=field_batch(row,'crashed',comment='Atomic crash note.'))
+            assert parent.poll(20);assert parent.recv()==('boundary',stage)
+            assert semantic(held.query(6,expected_revision=base,rendered=True))==frozen,'old frozen reader changed while publisher held boundary'
+            parent.send('crash');process.join(10);assert process.exitcode==73
+            assert semantic(held.query(6,expected_revision=base,rendered=True))==frozen,'old frozen reader changed after process loss'
+            with fresh_server() as (origin,work):
+                c=Session(origin,fixture);state=c.call('state');actual=c.call('inspect',expected_revision=state['revision'],source_offset=6)
+                if stage=='head_published':
+                    assert state['revision']!=base
+                    assert 'Pair_crashed' in actual['instructions']['items'][0]['text'] and 'Atomic crash note.' in actual['instructions']['items'][0]['text']
+                else:
+                    assert state['revision']==base and 'Pair_second' in actual['instructions']['items'][0]['text']
+                    assert 'Atomic crash note.' not in actual['instructions']['items'][0]['text']
+            assert not any(work.values()),work
+        finally:
+            if process.is_alive():process.terminate();process.join(10)
+            parent.close()

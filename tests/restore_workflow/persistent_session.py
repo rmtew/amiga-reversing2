@@ -466,3 +466,77 @@ async def ordinary_loop_case(origin,fixture,*,cycles=3):
         metrics=('read_seconds','foreground_seconds','durable_seconds','observed_durable_seconds','usable_seconds','current_view_seconds','source_prepare_seconds','native_seconds','worker_pre_native_seconds','commit_seconds','worker_post_commit_seconds','observation_after_commit_seconds','undo_seconds','poll_requests')
         return {'startup_seconds':startup,'first_authenticated_worker_access_seconds':first_access,'samples':rows,'concurrency':controls,'forbidden_ordinary_work':dict(forbidden),
             'summary':{t:{k:summary([r[k] for r in rows if r['transport']==t]) for k in metrics} for t in ('mcp','cli')}}
+
+
+@contextlib.contextmanager
+def publication_accounting(root):
+    """Untimed write-set/durability witness; does not change any barrier."""
+    import os,stat
+    root=Path(root);events=[];synced=set();replace=os.replace;fsync=os.fsync
+    result={'events':events}
+    def sync(fd):
+        info=os.fstat(fd);directory=stat.S_ISDIR(info.st_mode)
+        path=Path(os.readlink('/proc/self/fd/'+str(fd)))
+        began=time.perf_counter();value=fsync(fd)
+        synced.add((info.st_dev,info.st_ino))
+        if path==root or path.parent==root or path.parent.parent==root:
+            events.append({'kind':'directory_sync' if directory else 'file_sync',
+                'directory':path.name if directory else path.parent.name,
+                'seconds':time.perf_counter()-began})
+        return value
+    def rename(source,destination,*a,**kw):
+        p=Path(destination);tracked=p.parent==root or p.parent==root/'objects'
+        if not tracked:return replace(source,destination,*a,**kw)
+        info=os.stat(source);assert (info.st_dev,info.st_ino) in synced,'immutable content renamed before file sync'
+        new=not p.exists();value=replace(source,destination,*a,**kw)
+        kind='object' if p.parent.name=='objects' else 'head' if p.name=='HEAD' else 'manifest'
+        events.append({'kind':kind,'identity':p.stem,'new':new,'bytes':p.stat().st_size})
+        if kind=='head':
+            # Every child name and the frozen root name precedes the one HEAD
+            # replacement. File sync and directory sync are different proofs.
+            last={}
+            for i,event in enumerate(events[:-1]):
+                if event['kind'] in ('object','manifest'):last['objects' if event['kind']=='object' else root.name]=i
+                elif event['kind']=='directory_sync':last.pop(event['directory'],None)
+            assert not last,'HEAD became visible before child/root name durability'
+        return value
+    with patch.object(os,'replace',rename),patch.object(os,'fsync',sync):yield result
+
+
+def publication_reachable(root,revision):
+    """Untimed observer over persisted definitions, including compact edges.
+
+    This intentionally reads the whole frozen graph; it is not a proposed
+    ordinary writer, cached reachability proof, or substitute for byte rebuild.
+    """
+    import base64,re
+    root=Path(root);seen=set();stack=[(root/(revision+'.json')).read_text()]
+    while stack:
+        raw=stack.pop();value=json.loads(raw)
+        if isinstance(value,dict) and set(value)=={'children'}:
+            raw=base64.b64decode(value['children'],validate=True).hex()
+        for identity in re.findall('[0-9a-f]{64}',raw):
+            path=root/'objects'/(identity+'.json')
+            if identity in seen or not path.exists():continue
+            seen.add(identity);stack.append(path.read_text())
+    return seen
+
+
+def serve_publication_crash(connection,stage):
+    """Fresh normal server killed at an existing publisher fault boundary."""
+    import os
+    from amiga_reversing.tools import definition_components as components
+    original=components.ScopedComponentUpdate.__init__
+    def init(update,*a,**kw):
+        def crash(at):
+            if at==stage:
+                connection.send(('boundary',at))
+                assert connection.poll(20) and connection.recv()=='crash','boundary release watchdog'
+                os._exit(73)
+        kw['fault']=crash
+        return original(update,*a,**kw)
+    from tests.restore_workflow.fixture import real_server
+    with patch.object(components.ScopedComponentUpdate,'__init__',init),real_server() as origin:
+        connection.send(('origin',origin))
+        threading.Event().wait(60)
+    os._exit(1)

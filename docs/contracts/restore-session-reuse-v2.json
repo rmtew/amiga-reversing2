@@ -91,6 +91,16 @@
     "evidence": "docs/validation/restore-ordinary-live-loop-v1.json",
     "current_scope": "Final focused raw run passes; earlier CLI 250 ms misses remain open. No integrated replacement score change.",
     "no_missing_metrics": "All stage timestamps/work/writer barriers must have real samples. No whole analysis/replay and no fake saved/current claim for proposals or historical jobs.",
-    "concurrency": "Gated real producer with foreground comment success and genuine overlapping input conflict; deterministic events rather than delay guesses."
+    "concurrency": "Gated real producer with foreground comment success and genuine overlapping input conflict; deterministic events rather than delay guesses.",
+    "publication_required_write_set": {
+      "tests": [
+        "tests/test_restore_persistent_session.py::test_ordinary_publication_accounts_final_reachable_set",
+        "tests/test_restore_persistent_session.py::test_normal_semantic_publication_process_crash_reopens_exact_root"
+      ],
+      "evidence": "docs/validation/restore-publication-required-write-set-v1.json",
+      "status": "Accounting and four crash boundaries pass; no production alternative qualified. Ordinary latency gate remains red.",
+      "invariant": "Every new immutable object has file-content durability before rename and is final-root reachable; child/root names durable before HEAD. Old frozen readers and fresh process reopen preserve exact old/new semantics.",
+      "limits": "Whole frozen graph observer is untimed and test-only. Process crashes do not prove power-loss semantics; existing barriers are unchanged. No thresholds or acceptance scoring changed."
+    }
   }
 }

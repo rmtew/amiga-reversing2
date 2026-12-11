@@ -5356,3 +5356,63 @@ Iteration accounting, including the fixture-only shared-evidence-dict repair and
 added current-view instrumentation, is retained in the receipt. No native rebuild,
 full render/media proof, integrated suite, disk admission, private media, authority
 or default change was required or performed for this ordinary-loop checkpoint.
+
+### Publication required-write set — no barrier removal qualified
+
+The normal repeated field-plus-note save was audited before attempting another
+publication change. The first save creates 58 objects; after exact undo, each
+of three distinct steady saves creates 49 objects / 27,529 bytes at both 0 and
+64 unrelated routines. Every new object is unique and reachable from the final
+root. The 51 steady **file** syncs are those 49 content files, one frozen manifest
+and one pending HEAD; there are also 11 directory syncs (62 barriers total).
+No superseded/intermediate/unreachable content write was found. This does not
+prove that the representation itself is minimal.
+
+The existing `definition_components._put` syncs each content file before rename.
+`durable_objects` already groups child-directory durability. `ScopedComponentUpdate.stage`
+constructs its immutable graph off lock, `_persist_manifest` makes the frozen root
+durable, and `_publish` performs final authentication and one atomic HEAD replace.
+The executable accounting test observes those boundaries without changing them.
+Its complete-graph reachability walk is untimed test-only work, not a proposed
+ordinary write/read-set scan. The initial diagnostic observer missed compact
+base64 child edges; that observer error was corrected before interpreting the
+reachable set.
+
+The focused accounting samples put steady file sync time at 34–63 ms and
+directory sync time at 3–5 ms. They must not be equated with the entire commit.
+The unchanged normal loop then measured commit medians of 169/201 ms at size 0
+(live/CLI) and 149/148 ms at size 64, with native medians 1.6–2.3 ms. Usable current
+readback medians were 424/709 and 336/594 ms respectively. Three samples per entry
+and all setup/admission, spreads, counters and historical-observation clocks are
+in [the receipt](validation/restore-publication-required-write-set-v1.json).
+The ordinary loop remains **red**: size-0 CLI browse took 396.872 ms once against
+the unchanged 250 ms threshold. Prior CLI misses are not erased. No wall-time
+improvement is claimed, and no production code changed in this checkpoint.
+
+Four actual normal semantic-save publication boundaries now have fresh-process
+crash controls: `metadata_staged`, `manifest_durable`, `head_pending_durable`,
+and `head_published`. A reader held on the old immutable root renders exact old
+content while each writer is deterministically gated, and after abrupt process
+loss. A separate fresh server reopens complete old state before HEAD publication
+or complete new field-plus-note state after it, with no replay/admission/discovery.
+The first observer compared two elapsed-clock fields as semantic content; only
+`query_seconds` and `freshness_seconds` are now excluded from that exact content
+comparison. Corrected controls pass (4 tests, 16.62 s). These are real process
+crashes, not a power-loss simulation. Existing barrier placement is unchanged.
+
+| Finding / retirement item | Disposition and next proof |
+| --- | --- |
+| 49 required immutable content files per steady local save (`_put`, `MetadataMap.changed`, `OwnerIndex.changed`, `ScopedComponentUpdate.stage`) | **Open representation cost:** all are final-root reachable; deleting writes or suppressing file fsync would be unsound. No stale writer/helper identified for removal. |
+| Grouping directory barriers only (`durable_objects`) | **Keep:** already used; further grouping alone addresses only 3–5 ms observed, insufficient evidence for a dominant architectural improvement. |
+| Fewer file-content barriers | **Not implemented:** requires fewer primary files, e.g. versioned authenticated extents in a durable container or coarser primary records. This changes object-location/reader and migration contracts. Require fixed-touch read/write tradeoff plus corruption, interruption/power-loss, held-reader, exact inverse and frozen-output proof before adoption; no hidden pack, second store or syncfs shortcut. |
+| Normal publication process-loss/frozen-reader boundary | **Closed narrowly:** focused normal-route four-stage test passes on public raw fixture, preserving complete old/new root behavior. |
+| Total ordinary latency / exact verifier and parser work / real label mutation | **Open:** current CLI tail reproduced; earlier 34/18-byte residual, roughly 8 KB parsed growth and whole-label mutation remain separately pinned, not remeasured or waived. |
+
+Process accounting: 26.62 s for the accounting plus initially miscompared crash
+controls; 16.62 s for the corrected crash controls; 32.17 s for one unchanged
+ordinary-loop run (1 pass / 1 latency failure). Two instrumented discovery probes
+had separate fixture admission and unmeasured elapsed time; they are not latency
+benchmarks. No native rebuild, full render/rebuild, integrated suite, private media,
+disk admission, authority/default, main, merge or target change occurred. Further
+publication tuning is not justified by these measurements without the primary
+representation decision above.
