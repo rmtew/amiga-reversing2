@@ -336,6 +336,8 @@ def test_warm_canonical_workspace_loop(tmp_path,extra,record_property):
         # Existing250ms foreground/read contract; completion remains separately reported.
         violations=[(r['phase'],r['iteration'],k,r[k]) for r in result['samples'] if not r['heavy_observer'] for k in ('foreground_seconds','source_readback_seconds','reference_readback_seconds') if r[k]>.25]
         assert violations==[],violations
+        assert all(row['repeated_reads']==0 for sample in result['samples'] if sample['heavy_observer']
+                   for row in sample['index_snapshot'].values()), [s['index_snapshot'] for s in result['samples'] if s['heavy_observer']]
 
 
 def test_outgoing_reference_rows_use_existing_selected_records(tmp_path):

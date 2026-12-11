@@ -59,19 +59,25 @@ def _reference(root, identity):
 def _node(root, identity, *, size=None):
     if not isinstance(identity, str) or _ID.fullmatch(identity) is None:
         raise ValueError("invalid definition index identity")
+    frame = resources.current()
+    cache = getattr(frame, "index_nodes", None) if frame else None
+    if cache is None and frame is not None:
+        cache = frame.index_nodes = {}
+    # A node is an immutable, authenticated member of this request's read set.
+    # Reuse the existing decoded snapshot before rebuilding its path/read call.
+    # Bind the backing root too: equal digests at another path require admission.
+    cache_key = (FORMAT, root, identity)
+    if cache is not None and cache_key in cache:
+        length, result = cache[cache_key]
+        if size is not None and length != size:
+            raise ValueError("consumed input bytes do not match identity")
+        return result
     raw = resources.read(
         root / "objects" / (identity + ".json"),
         sha256=identity,
         size=size,
         category="index",
     )
-    frame = resources.current()
-    cache = getattr(frame, "index_nodes", None) if frame else None
-    if cache is None and frame is not None:
-        cache = frame.index_nodes = {}
-    cache_key = (FORMAT, identity)
-    if cache is not None and cache_key in cache:
-        return cache[cache_key]
     value = resources.parse_object(raw)
     if isinstance(value,dict) and set(value)=={'children'}:
         try:
@@ -110,7 +116,7 @@ def _node(root, identity, *, size=None):
     else:
         raise ValueError("invalid definition key-page/run node")
     if cache is not None:
-        cache[cache_key] = result
+        cache[cache_key] = (len(raw), result)
     return result
 
 

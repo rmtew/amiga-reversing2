@@ -739,8 +739,22 @@ async def canonical_loop_case(origin,fixture,*,cycles=2):
     from tests.restore_workflow.scope import measured,set_phase
     from tests.restore_workflow.cases import clean_reopen_agreement
     from tests.restore_workflow.run import Session
-    import statistics
+    import statistics,threading
+    from amiga_reversing.tools import definition_resources as resources,definition_project_index as index
     active=[None];samples=[];requests=[]
+    node_read=threading.local();read=resources.read;node=index._node
+    def snapshot_node(*a,**kw):
+        previous=getattr(node_read,"active",False);node_read.active=True
+        try:return node(*a,**kw)
+        finally:node_read.active=previous
+    def snapshot_read(path,**kw):
+        result=read(path,**kw);d=active[0]
+        if d is not None and d["observed"] and getattr(node_read,"active",False):
+            frame=resources.current();key=(frame,str(path))
+            seen=d.setdefault("snapshot_seen",set());repeated=key in seen;seen.add(key)
+            row=d.setdefault("index_snapshot",{}).setdefault(d["operation"],{"reads":0,"repeated_reads":0,"repeated_bytes":0})
+            row["reads"]+=1;row["repeated_reads"]+=int(repeated);row["repeated_bytes"]+=len(result) if repeated else 0
+        return result
     native=scopes.window;commit=cc.ScopedComponentUpdate.commit;submit=sem._workers.submit
     iterator=gi.MetadataMap.__iter__;selection=gi.MetadataMap.selected_names;document=cc.CurrentDefinitions.document
     def window(*a,**kw):
@@ -782,7 +796,7 @@ async def canonical_loop_case(origin,fixture,*,cycles=2):
             item['documents']+=1;item['source_units']+=len(result['source_selections'])
         return result
     async with connected(origin,normal_cli=True) as (session,startup),contextlib.AsyncExitStack() as stack:
-        for obj,name,fn in ((scopes,'window',window),(cc.ScopedComponentUpdate,'commit',publish),(sem._workers,'submit',enqueue),
+        for obj,name,fn in ((resources,'read',snapshot_read),(index,'_node',snapshot_node),(scopes,'window',window),(cc.ScopedComponentUpdate,'commit',publish),(sem._workers,'submit',enqueue),
                             (gi.MetadataMap,'__iter__',enumerated),(gi.MetadataMap,'selected_names',selected_names),(cc.CurrentDefinitions,'document',materialized)):
             stack.enter_context(patch.object(obj,name,fn))
         async def call(op,**kw):
@@ -828,7 +842,7 @@ async def canonical_loop_case(origin,fixture,*,cycles=2):
                     'projection_and_guard_seconds':d['commit_start']-d['native_end'],'publication_seconds':d['commit_end']-d['commit_start'],
                     'completion_lag_seconds':d['observed_end']-d['commit_end'],'source_readback_seconds':d['source_end']-d['observed_end'],
                     'reference_readback_seconds':d['references_end']-d['source_end'],'request_count':len(requests)-start_request,
-                    'enumeration':d.get('enumeration',{}),'materialization':d.get('materialization',{}),'work':work,'commit_profile':d['commit_profile']})
+                    'index_snapshot':d.get('index_snapshot',{}),'enumeration':d.get('enumeration',{}),'materialization':d.get('materialization',{}),'work':work,'commit_profile':d['commit_profile']})
                 assert (await call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id']))['revision']==base
         # One independent clean oracle outside the measured repeated loop.
         final=await finish(await field(base,'final_check'));active[0]=None

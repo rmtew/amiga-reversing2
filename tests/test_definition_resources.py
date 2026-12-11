@@ -472,3 +472,52 @@ def test_run_and_page_codec_contexts_remain_distinct(tmp_path):
                 ix.OwnerIndex(tmp_path,{**descriptor,'format':ix.FORMAT})['main']
             with pytest.raises(ValueError):
                 ix.OwnerIndex(tmp_path,{**new.descriptor,'format':ix.PAGE_FORMAT})['main']
+
+
+def test_request_index_snapshot_reuses_nodes_but_keeps_exact_size_root_and_final_bytes(tmp_path,monkeypatch):
+    """Existing request snapshot may reuse meaning, never an unchecked path."""
+    from amiga_reversing.tools import definition_project_index as ix
+    left=tmp_path/'left';right=tmp_path/'right'
+    left.mkdir();right.mkdir()
+    a=ix.OwnerIndex.create(left,{'main':1,'other':2})
+    b=ix.OwnerIndex.create(right,{'main':1,'other':2})
+    assert a.descriptor==b.descriptor
+    reads=[];read=r.read
+    def observed(path,**kw):
+        if kw.get('category')=='index':reads.append(str(path))
+        return read(path,**kw)
+    monkeypatch.setattr(r,'read',observed)
+    with r.operation():
+        assert a['main']==1
+        first=list(reads);assert first
+        assert ix.OwnerIndex(left,a.descriptor)['main']==1
+        assert reads==first, 'same exact node is re-read through the request frame'
+        with pytest.raises(ValueError,match='identity'):
+            ix._node(left,a.descriptor['sha256'],size=a.descriptor['size']+1)
+        changed=a.with_value('main',3)
+        assert changed['main']==3 and a['main']==1
+    # Same digest in a second store still needs its own path admission.
+    path=right/'objects'/(b.descriptor['sha256']+'.json');raw=path.read_bytes()
+    path.chmod(0o600);path.write_bytes(b'!' + raw[1:])
+    with pytest.raises(ValueError,match='identity'):
+        with r.operation():
+            assert a['main']==1
+            assert b['main']==1
+    path.write_bytes(raw)
+    # No request snapshot survives a new operation/process boundary.
+    reads.clear()
+    with r.operation():
+        assert a['main']==1
+        assert reads
+    path=left/'objects'/(a.descriptor['sha256']+'.json');raw=path.read_bytes()
+    with pytest.raises(ValueError,match='changed during operation'):
+        with r.operation():
+            assert a['main']==1
+            path.chmod(0o600);path.write_bytes(b'!' + raw[1:])
+            # The prior implementation also read the frame's captured bytes.
+            assert a['main']==1
+            r.before_publish() # Final byte authentication must still refuse.
+    with pytest.raises(ValueError,match='identity'):
+        with r.operation():assert a['main']==1
+    path.write_bytes(raw)
+    with r.operation():assert a['main']==1

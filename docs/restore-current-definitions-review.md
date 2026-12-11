@@ -6278,3 +6278,59 @@ receipt; admission was ~4/15 s in the baseline and separate stdio startup ~1 s.
 | Whole reader implicitly supplied semantic-policy binding check | **Preserved explicitly:** red/green stale-policy witness; full authored policy identity remains authenticated. |
 | Incoming/unanchored/interleaved complete reader | **Keep:** actual retained callers require completeness not provided by a coordinate slice; no reverse index introduced. |
 | Remaining preparation/publication/authentication and cold CLI | **Open:** clocks and bytes visible; no polling, durability, final HEAD or input guard relaxation. |
+
+### Request-owned index snapshot reuse (after 56220ba5)
+
+The paired canonical warm loop found repeated **dispatch into the same request
+read set**, not repeated disk authentication. A scoped save visits about 3,000
+index nodes through preparation, native-output projection, guard and publication.
+The index already retained each decoded node in `OperationFrame.index_nodes`, but
+looked there only after constructing the backing path and calling the frame's
+byte reader again. One profiled zero-cohort save recorded 4,489 frame read calls and ~112 ms
+cumulative resource-read dispatch time (profiled, not an unprofiled budget
+result); native solve and queue wait were negligible. The red normal-client witness counts the repetition
+independently of latency.
+
+The existing snapshot now returns a previously authenticated decoded node before
+that repeated path/read dispatch. Its identity includes the backing store root,
+format and content digest, and retains the checked byte length for every caller's
+size constraint. There is no new retained pool, query index, client route or
+cross-request cache. The original path remains in the operation read set; final
+byte authentication, tool authentication and locked HEAD publication are unchanged.
+A new operation admits its paths again. Equal content digests at different stores
+do **not** authorize skipping admission of the second path.
+
+| Warm no-heavy-observer medians, ms | Before 0 / 64 | Candidate 0 / 64 |
+| --- | --- | --- |
+| Foreground (including initial current row lookup) | 88 / 122 | 84 / 87 |
+| Durable save | 287 / 260 | 218 / 215 |
+| Preparation | 74 / 65 | 46 / 52 |
+| Projection and guard | 67 / 46 | 49 / 41 |
+| Publication | 79 / 62 | 65 / 60 |
+| Save through current source and outgoing references | 382 / 386 | 312 / 309 |
+
+Each cell summarizes four timing samples (two before and two after code rename)
+from one admitted owner and one normal stdio CLI process per size. Min/max,
+individual samples, startup/admission and heavy work observations are retained in
+`validation/restore-request-index-snapshot-v1.json`. These are matched cohorts,
+not a claim that filesystem/CPU noise disappeared. Candidate durable ranges were
+207–239 / 211–239 ms; total usability 290–320 / 303–325 ms. **The complete 250 ms
+usability gate remains open.** Cold/one-shot, incoming/unanchored, exact metadata,
+larger semantic/disk and default qualification remain separate.
+
+Across each heavy cycle, repeated node-to-frame reads fall from 3,294 before-name
+and 3,238 after-name to **zero**, at both sizes. Distinct backing node admissions
+remain 512 / 502, respectively. Actual authentication bytes, parsed bytes, native
+authentication and index traversal counts match exactly between before and after
+for each measured operation and size. In particular the semantic job still reads
+14,455,256 native-tool bytes under lock. `repeated_bytes` in the observer means
+bytes returned repeatedly by the in-memory frame, **not** extra physical/hash I/O.
+No exact total-byte or parsed-work growth gate is closed by this change.
+
+| Audit / retirement item | Disposition / proof |
+| --- | --- |
+| Parsed node snapshot consulted after repeated path/read work | **Replaced in the existing reader:** red normal warm loop and resource witness; no competing reader retained. |
+| Snapshot root/size/operation scope | **Qualified:** changed root, wrong declared size, same-digest corrupt second store, fresh operation admission, mid-operation same-size mutation refused by final authentication. |
+| Current evidence / source policy / conflicts | **Preserved:** normal stale revision, wrong original, corrupt use/proof, stale native policy; actual disjoint note composition and real field conflict. |
+| Cross-request source/reference readback | **Keep distinct:** each is a current-evidence request and independently authenticated; historical completion is not substituted. |
+| Remaining guard, policy projection, publication and readback costs | **Open:** no further lane, namespace proof relaxation or authority change in this cut. |
