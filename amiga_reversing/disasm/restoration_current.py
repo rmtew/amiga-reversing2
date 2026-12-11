@@ -514,10 +514,15 @@ def _row(current, target_id, body):
                'canonical_label': name, 'canonical_label_address_domain': 'source' if source_name else 'runtime',
                'canonical_label_address': offset if source_name else label['runtime_address'],
                'canonical_label_hunk': 0}
-        declarations = runtime_rows if not source_name else [
-            r for family in ('seeded_code_labels', 'seeded_code_entrypoints', 'seeded_entities')
-            if 'policy/'+family in current.manifest['groups'] for r in current.value('policy/'+family)
-            if r.get('hunk') in (None, 0)]
+        if source_name and 'source_globals/symbol_program' in current.manifest['groups']:
+            from amiga_reversing.tools.source_symbol_program import policy_rows_at
+            declarations=[r for family in ('seeded_code_labels','seeded_code_entrypoints','seeded_entities')
+                          for r in policy_rows_at(current,family,offset)]
+        else:
+            declarations = runtime_rows if not source_name else [
+                r for family in ('seeded_code_labels', 'seeded_code_entrypoints', 'seeded_entities')
+                if 'policy/'+family in current.manifest['groups'] for r in current.value('policy/'+family)
+                if r.get('hunk') in (None, 0)]
         address = offset if source_name else label['runtime_address']
         comments = {r['comment'] for r in declarations
                     if r.get('name') == name and r.get('addr') == address and r.get('comment')}

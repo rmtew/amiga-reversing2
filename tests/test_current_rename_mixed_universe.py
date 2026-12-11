@@ -69,6 +69,12 @@ def test_mixed_producer_rename_has_bounded_total_work(tmp_path,extra,record_prop
         assert any(row.get('phase_entries') for key,row in work.items() if key.endswith(':semantic_job'))
         observed={r['sha256'] for key,row in work.items() if key!='__coverage__' for r in row.get('object_read_set',{}).values()}
         assert not (observed&forbidden),'ordinary rename read unrelated source payload'
+        unrelated_policy=current.manifest['groups'].get('policy/seeded_code_entrypoints')
+        if unrelated_policy and unrelated_policy['kind']=='paged-list':
+            assert not observed & {d['sha256'] for d in unrelated_policy['chunks'].values()}, 'rename loaded unrelated policy payload'
+        ordinary=changed['job']['reconciliation']['ordinary_work']
+        assert ordinary['top_level_policy_rows_materialized']==3
+        assert 'policy/seeded_code_entrypoints' not in ordinary['policy_keys_certified']
         assert not sum(row.get('document_calls',0) for key,row in work.items() if key!='__coverage__')
         if forbidden:
             # A real extra authenticated read must trip this same witness.
@@ -385,3 +391,61 @@ def test_normal_canonical_read_refuses_corrupt_use_and_changed_original(tmp_path
                 c.call('inspect',source_offset=4)
         finally:f['original'].write_bytes(original)
         assert source(c)==before
+
+
+def test_certified_policy_omission_changes_real_collision_result(tmp_path, monkeypatch):
+    """Dropping an input would accept an authored collision, not just read less."""
+    from amiga_reversing.tools import source_symbol_program as symbols, definition_components as cc
+    from amiga_reversing.disasm.effective_metadata import reduce_definition_label_intent
+    from tests.restore_workflow.cases import OperationRefusal
+    with mixed_owner(tmp_path) as (c,f,current,document,base,before):
+        # An authored namespace constraint is input to the reducer even when
+        # that spelling is not a winning native source definition.
+        document['policy']['seeded_code_labels']=[dict(hunk=0,addr=0,name='fixture_entry',
+            seed_origin='manual_analysis',review_status='seeded',citation='Public namespace constraint.')]
+        document['admission_policy_sha256']=dc.sha(dc.canonical(document['policy']))
+        current=cc.import_current(current.store,symbols.capture(document),current.original,expected_parent=base)
+        base=current.revision
+        assert current.manifest['groups'][symbols.GROUP]['chunks'].get('n:fixture_entry') is None
+        before=source(c)
+        inputs=symbols.policy_inputs(current)
+        legacy=current.document();program=legacy['source_globals']['symbol_program']
+        program['schema']=symbols.LEGACY_SCHEMA;program.pop('policy_binding')
+        program['policy_sha256']=dc.sha(dc.canonical({k:v for k,v in legacy['policy'].items() if k!='entry_comments'}))
+        symbols.require_binding(legacy)
+        legacy['policy']['seeded_code_labels'][0]['name']='ChangedAfterAdmission'
+        with pytest.raises(ValueError,match='producer re-admission'):
+            symbols.require_binding(legacy)
+        payload={'label':{'name':'fixture_entry','previous_name':'Values','addr':10,'hunk':0,'scope':'global','address_domain':'source'}}
+        from amiga_reversing.disasm.binary_source import resolve_target_binary_source
+        kwargs=dict(binary_source=resolve_target_binary_source(f['root'],ROOT),intent_identity='current_definition:'+base)
+        # The existing complete reducer refuses the actual metadata namespace.
+        with pytest.raises(ValueError,match='conflict'):
+            reduce_definition_label_intent(f['root'],inputs.metadata,payload,policy_scope=inputs,**kwargs)
+        # Deliberately unsafe missing input admits that same wrong declaration.
+        from dataclasses import replace
+        unsafe=replace(inputs.metadata,seeded_code_labels=())
+        fields=reduce_definition_label_intent(f['root'],unsafe,payload,**kwargs)
+        assert any(r['addr']==10 and r['name']=='fixture_entry' for r in fields['seeded_entities'])
+        with pytest.raises(ValueError,match='incomplete certified'):
+            reduce_definition_label_intent(f['root'],unsafe,payload,policy_scope=inputs,**kwargs)
+        read=symbols.read_policy_key
+        monkeypatch.setattr(symbols,'read_policy_key',lambda owner,key,group=None:
+            (None,False) if key=='seeded_code_labels' else read(owner,key,group))
+        with pytest.raises(OperationRefusal,match='policy dependency omitted or stale'):
+            mutate(c,'label.rename',{'name':'SafeName'},offset=10,row_kind='label')
+        assert c.ready()['revision']==base and source(c)==before
+
+
+def test_normal_canonical_rename_refuses_uncertified_policy_bounds(tmp_path):
+    from amiga_reversing.tools import source_symbol_program as symbols,definition_components as cc
+    from tests.restore_workflow.cases import OperationRefusal
+    with mixed_owner(tmp_path) as (c,f,current,document,base,before):
+        document['policy']['suppressed_seeded_items']=[dict(kind='seeded_code_entrypoint',hunk=0,addr=14)]
+        document['admission_policy_sha256']=dc.sha(dc.canonical(document['policy']))
+        current=cc.import_current(current.store,symbols.capture(document),current.original,expected_parent=base)
+        before=source(c)
+        assert symbols.policy_inputs(current).whole
+        with pytest.raises(OperationRefusal,match='wider accepted-source reconciliation required'):
+            mutate(c,'label.rename',{'name':'NewName'},offset=10,row_kind='label')
+        assert c.ready()['revision']==current.revision and source(c)==before

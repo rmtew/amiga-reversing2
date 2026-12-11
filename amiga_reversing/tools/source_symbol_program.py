@@ -11,7 +11,8 @@ from amiga_reversing.disasm.behaviour_validation import LoadedSource
 
 LOADED_SOURCE=LoadedSource(__file__)
 
-SCHEMA='accepted-source-symbols-v1'
+SCHEMA='accepted-source-symbols-v2'
+LEGACY_SCHEMA='accepted-source-symbols-v1'
 
 class Symbol(C.Structure):
     _fields_=[(n,C.c_uint32) for n in ('origin','section','offset','declaration_kind','declaration_ordinal')]+[('name',C.c_char*256)]
@@ -31,9 +32,15 @@ def require_binding(document):
     """
     if not present(document):return
     from . import definition_checkpoint as dc
-    expected=dc.sha(dc.canonical({k:v for k,v in document['policy'].items() if k!='entry_comments'}))
-    if document['source_globals']['symbol_program'].get('policy_sha256')!=expected:
-        raise ValueError('canonical source policy changed; producer re-admission required')
+    program=document['source_globals']['symbol_program']
+    actual={k:v for k,v in document['policy'].items() if k!='entry_comments'}
+    if program['schema']==LEGACY_SCHEMA:
+        if program.get('policy_sha256')!=dc.sha(dc.canonical(actual)):
+            raise ValueError('canonical source policy changed; producer re-admission required')
+    elif program.get('policy_binding')!={'schema':'source-policy-keys-v1',
+            'fields':{k:dc.sha(dc.canonical(v)) for k,v in actual.items()}}:
+        raise ValueError('canonical source policy keys changed; producer re-admission required')
+
 
 
 def _seal(document):
@@ -48,7 +55,8 @@ def resolve(dll, globals_, instructions, definitions):
     program=definitions.get('symbol_program')
     if program is None:return
     LOADED_SOURCE.require_current()
-    if set(program)!= {'schema','owner','namespace','symbols','uses','policy_sha256'} or program['schema']!=SCHEMA or program['owner']!='self' or program['namespace']!='source-global':
+    binding_key='policy_sha256' if program.get('schema')==LEGACY_SCHEMA else 'policy_binding'
+    if set(program)!= {'schema','owner','namespace','symbols','uses',binding_key} or program['schema'] not in (SCHEMA,LEGACY_SCHEMA) or program['owner']!='self' or program['namespace']!='source-global':
         raise ValueError('incompatible canonical source owner/namespace')
     symbols=(Symbol*len(program['symbols']))(*(sr._record(Symbol,r) for r in program['symbols']))
     uses=(Use*len(program['uses']))(*(sr._record(Use,r) for r in program['uses']))
@@ -112,7 +120,7 @@ def capture(document,*,profile=None):
         row.pop('identifier_definition',None);row['source_symbol_row']=index
     result['source_globals']['symbol_program']={'schema':SCHEMA,'owner':'self','namespace':'source-global',
         'symbols':encoded['symbols'],'uses':encoded['uses'],
-        'policy_sha256':dc.sha(dc.canonical({k:v for k,v in document['policy'].items() if k!='entry_comments'}))}
+        'policy_binding':{'schema':'source-policy-keys-v1','fields':{k:dc.sha(dc.canonical(v)) for k,v in document['policy'].items() if k!='entry_comments'}}}
     iterator=iter(enumerate(encoded['instructions']))
     for row in result['source_selections']:
         row.pop('identifier_contribution',None)
@@ -320,10 +328,11 @@ def label_at(current,offset):
 
 
 def source_unit_at(current,offset):
+    from .definition_components import PAGE
     from .definition_group_index import MetadataMap
     group=current.manifest['groups']['source_selections'];chunks=group['chunks']
     if not isinstance(chunks,MetadataMap):raise ValueError('canonical source needs indexed selections')
-    descriptor=chunks.floor(f'00000000:{offset//group.get("page_size",256):08x}')
+    descriptor=chunks.floor(f'00000000:{offset//group.get("page_size",PAGE):08x}')
     rows=[] if descriptor is None else current._chunk('source_selections',descriptor)
     matches=[(ordinal,row) for ordinal,row in rows if row['section_index']==0 and row['source_offset']==offset]
     if len(matches)!=1:raise ValueError('canonical source owner is not an exact boundary')
@@ -335,7 +344,7 @@ def partition_delta(base,changes,removed):
 
     Reference-slot objects are unchanged. Their namespace/ID aliases and the
     single owned data annotation change atomically through the same publisher.
-    Policy is still deliberately coarse and measured, not a bounded claim.
+    Certified policy-key identities retain absence and publication conflicts.
     """
     LOADED_SOURCE.require_current()
     from . import definition_components as cc,definition_checkpoint as dc
@@ -344,7 +353,7 @@ def partition_delta(base,changes,removed):
     if not old or old.get('format')!=FORMAT or new.get('format')!=FORMAT:return False
     if set(changes)-{GROUP,'policy/seeded_entities','source_selections'}:return False
     if {k:v for k,v in old.items() if k not in ('chunks','header')}!={k:v for k,v in new.items() if k not in ('chunks','header')}:return False
-    if {k:v for k,v in old['header'].items() if k!='policy_sha256'}!={k:v for k,v in new['header'].items() if k!='policy_sha256'}:return False
+    if {k:v for k,v in old['header'].items() if k not in ('policy_sha256','policy_binding')}!={k:v for k,v in new['header'].items() if k not in ('policy_sha256','policy_binding')}:return False
     from .definition_group_index import MetadataMap
     if not isinstance(new['chunks'],MetadataMap):return False
     changed=new['chunks'].changed_keys(old['chunks'])
@@ -358,7 +367,8 @@ def partition_delta(base,changes,removed):
         raise ValueError('canonical namespace collision or incomplete replacement')
     label,_=label_at(base,before['offset'])
     selected(base,3,label['source_symbol_row'],label=label,replacement={index:after})
-    old_policy=policy(base);new_policy=policy(base,changes)
+    scoped=policy_inputs(base,changes=changes)
+    old_policy=scoped.before;new_policy=scoped.values
     old_entities=old_policy.get('seeded_entities',[]);new_entities=new_policy.get('seeded_entities',[])
     if len(old_entities)!=len(new_entities):return False
     changes_in_policy=[]
@@ -367,7 +377,7 @@ def partition_delta(base,changes,removed):
             if a.get('addr')!=before['offset'] or a.get('name')!=before['name'] or b.get('name')!=after['name'] or {k:v for k,v in a.items() if k!='name'}!={k:v for k,v in b.items() if k!='name'}:return False
             changes_in_policy.append(ordinal)
     if len(changes_in_policy)!=1:return False
-    if new['header']['policy_sha256']!=dc.sha(dc.canonical({k:v for k,v in new_policy.items() if k!='entry_comments'})):
+    if policy_header(old['header'],new_policy)!=new['header']:
         raise ValueError('canonical namespace policy binding differs')
     if 'source_selections' not in changes:return False
     old_units=base.manifest['groups']['source_selections'];new_units=changes['source_selections']
@@ -387,7 +397,6 @@ def save_rename(current,directory,source,intents,comments,pending):
     LOADED_SOURCE.require_current()
     from . import definition_components as cc,definition_checkpoint as dc
     from amiga_reversing.disasm.effective_metadata import reduce_definition_label_intent
-    from amiga_reversing.disasm.target_metadata import TargetMetadata
     if comments or len(intents)!=1 or intents[0][0]!='label.rename':raise ValueError('canonical edit requires wider producer admission')
     payload=intents[0][1];request=payload['label'];offset=request['addr']
     if request.get('address_domain','source')!='source' or request.get('hunk',0)!=0:raise ValueError('canonical rename requires an authored raw data owner')
@@ -403,15 +412,19 @@ def save_rename(current,directory,source,intents,comments,pending):
         if group['chunks'].get('n:'+name) is not None:raise ValueError('canonical namespace collision')
         replacement={**symbol,'name':name}
         selected(current,3,label['source_symbol_row'],label=label,replacement={index:replacement})
-        before=policy(current)
+        scoped=policy_inputs(current)
+        if scoped.whole and group['header'].get('schema')==SCHEMA:
+            raise WiderPolicyInputs('wider accepted-source reconciliation required for policy bounds')
+        before=scoped.values
         matches=[r for r in before.get('seeded_entities',[]) if r.get('hunk',0)==0 and r.get('addr')==offset and r.get('name')==symbol['name']]
         if len(matches)!=1:raise ValueError('canonical rename requires one authored data owner')
-        fields=reduce_definition_label_intent(directory,TargetMetadata.from_dict(before),payload,
-            binary_source=source,intent_identity='current_definition:'+current.revision)
+        fields=reduce_definition_label_intent(directory,scoped.metadata,payload,
+            binary_source=source,intent_identity='current_definition:'+current.revision,
+            policy_scope=None if scoped.whole else scoped)
         after={**before,**fields}
         if set(fields)!={'seeded_entities'}:raise ValueError('canonical rename requires wider policy ownership')
         descriptor={**cc._put(current.store.root,[replacement]),'symbol':index,'count':1}
-        new={**group,'header':{**group['header'],'policy_sha256':dc.sha(dc.canonical({k:v for k,v in after.items() if k!='entry_comments'}))},
+        new={**group,'header':policy_header(group['header'],after),
             'chunks':group['chunks'].changed({f's:{index:08x}':descriptor,'n:'+name:descriptor},removed=['n:'+symbol['name']])}
         units,old_descriptor,rows,(ordinal,unit)=source_unit_at(current,offset)
         if unit['kind']!='structured_data' or unit.get('selected_owner',{}).get('label')!=symbol['name']:
@@ -423,13 +436,14 @@ def save_rename(current,directory,source,intents,comments,pending):
         new_units={**units,'chunks':units['chunks'].changed({key:{**old_descriptor,**cc._put(current.store.root,new_rows)}})}
         changes={GROUP:new,'policy/seeded_entities':cc._group(current.store.root,['policy','seeded_entities'],after['seeded_entities']),
             'source_selections':new_units}
-        expected={n:current.manifest['groups'][n] for n in current.manifest['groups'] if n.startswith('policy/') and n!='policy/entry_comments'}
+        expected=dict(scoped.expected)
         expected.update({GROUP:group,'source_selections':units,'source_globals/labels':current.manifest['groups']['source_globals/labels']})
         changed=cc.ScopedComponentUpdate(current,changes,expected,objects=access).commit()
-    profile={'scope':'canonical source definition replacement; coarse policy snapshot retained',
-        'ordinary_work':{'whole_owner_document_materialized':False,'whole_policy_materialized':True,
+    profile={'scope':'canonical source definition replacement; certified policy keys' if not scoped.whole else 'canonical source definition replacement; wider policy fallback',
+        'ordinary_work':{'whole_owner_document_materialized':False,'whole_policy_materialized':scoped.whole,
             'materialized_definition_rows':0,
             'top_level_policy_rows_materialized':sum(len(v) if isinstance(v,list) else 1 for v in before.values()),
+            'policy_keys_certified':sorted(scoped.expected),
             'source_selections_replanned':0,'accepted_cfg_input_instructions':0,'accepted_cfg_input_bytes':0,
             'distinct_semantic_owners_reopened':1,
             'counter_limits':'Definition rows count whole-document materialization only; policy rows are top-level values, not allocator or nested-field counts.'}}
@@ -438,3 +452,88 @@ def save_rename(current,directory,source,intents,comments,pending):
     changed.commit_profile['canonical_symbol_replacement']=True
     changed.intent_details=[]
     return changed
+
+
+class WiderPolicyInputs(ValueError):
+    pass
+
+
+class PolicyInputs:
+    """Authenticated, complete declared input set for the shared reducer."""
+    def __init__(self,values,before,expected,identities,*,whole=False):
+        from amiga_reversing.disasm.target_metadata import TargetMetadata
+        self.values,self.before,self.expected,self.identities=values,before,expected,identities
+        defaults={'entry_register_seeds':[], 'bootblock':None, 'resident':None,
+            'library':None, 'custom_structs':[], 'rsset_layout_regions':[]}
+        self.metadata=TargetMetadata.from_dict({**defaults,**values});self.whole=whole
+
+    def require(self,keys,metadata):
+        from .definition_checkpoint import canonical,sha
+        if set(self.identities)!=set(keys) or metadata!=self.metadata:
+            raise ValueError('incomplete certified label policy dependencies')
+        for key in keys:
+            actual=sha(canonical(self.values[key])) if key in self.values else None
+            if self.identities[key]!=actual:
+                raise ValueError('certified label policy dependency changed')
+
+
+def read_policy_key(current,key,group=None):
+    """One authenticated key, including a negative lookup at the same root."""
+    name='policy/'+key
+    descriptor=current.manifest['groups'].get(name) if group is None else group
+    if descriptor is None:return None,False
+    return copy.deepcopy(current._borrow_value(name,group=descriptor)),True
+
+
+def policy_inputs(current,*,changes=None):
+    from amiga_reversing.disasm.effective_metadata import LABEL_DATA_POLICY_KEYS,LABEL_DATA_POLICY_EMPTY
+    from .definition_checkpoint import canonical,sha
+    header=current.manifest['groups'][GROUP]['header'];binding=header.get('policy_binding')
+    if header.get('schema')!=SCHEMA or not binding or binding.get('schema')!='source-policy-keys-v1':
+        before=policy(current);after=policy(current,changes) if changes else before
+        expected={n:current.manifest['groups'][n] for n in current.manifest['groups'] if n.startswith('policy/') and n!='policy/entry_comments'}
+        return PolicyInputs(after,before,expected,{},whole=True)
+    before={};after={};expected={};identities={}
+    for key in LABEL_DATA_POLICY_KEYS:
+        name='policy/'+key;expected[name]=current.manifest['groups'].get(name)
+        value,present=read_policy_key(current,key)
+        actual=sha(canonical(value)) if present else None
+        if actual!=binding['fields'].get(key):raise ValueError('certified policy dependency omitted or stale: '+key)
+        if present:before[key]=value
+        if changes and name in changes:
+            value,present=read_policy_key(current,key,group=changes[name])
+        if present:after[key]=value
+        identities[key]=sha(canonical(value)) if present else None
+    if any(before.get(key) for key in LABEL_DATA_POLICY_EMPTY):
+        # The existing reducer may expand/suppress imported owners here. Keep
+        # its complete context rather than guessing an incomplete read set.
+        before=policy(current);after=policy(current,changes) if changes else before
+        expected={n:current.manifest['groups'][n] for n in current.manifest['groups'] if n.startswith('policy/') and n!='policy/entry_comments'}
+        return PolicyInputs(after,before,expected,{},whole=True)
+    return PolicyInputs(after,before,expected,identities)
+
+
+def policy_header(header,values):
+    """Patch only present keys; unchanged digests retain their exact identity."""
+    from .definition_checkpoint import canonical,sha
+    result=copy.deepcopy(header)
+    if header.get('schema')==LEGACY_SCHEMA:
+        result['policy_sha256']=sha(canonical({k:v for k,v in values.items() if k!='entry_comments'}))
+    else:
+        fields=result['policy_binding']['fields']
+        for key,value in values.items():
+            if key!='entry_comments':fields[key]=sha(canonical(value))
+    return result
+
+
+def policy_rows_at(current,key,offset):
+    """Use the existing address partition for label-context comment reads."""
+    from .definition_components import PAGE
+    name='policy/'+key;group=current.manifest['groups'].get(name)
+    if group is None:return []
+    if group['kind']=='paged-list' and group.get('scope_keys')!='name':
+        descriptor=group['chunks'].get(f'00000000:{offset//group.get("page_size",PAGE):08x}')
+        if descriptor is None or not descriptor['start']<=offset<descriptor['end']:return []
+        rows=[row for _,row in current._chunk(name,descriptor)]
+    else:rows=current.value(name)
+    return [row for row in rows if row.get('hunk') in (None,0) and row.get('addr')==offset]

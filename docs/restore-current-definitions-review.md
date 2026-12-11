@@ -4663,3 +4663,46 @@ The single-value canonical writer is no longer generated; its generic value
 reader stays only for explicit cold legacy export/re-admission. Retire that reader
 and legacy spelling producers only after real project migration/caller gates.
 No authority/default/main/target/Pandora change or merge.
+
+### Canonical raw rename: certified policy inputs (v2)
+
+The existing normal mixed-rename gate now passes **13/13** focused cases
+(**87.24 s**) plus **10/10** emitter/input/lifetime/shared-reducer controls
+(**1.94 s**). Exact receipt: `docs/validation/restore-canonical-rename-policy-keys.json`.
+The existing reducer's actual global-name inputs are code labels, absolute labels
+and data entities. The v2 source header binds semantic policy by key; the normal
+lane authenticates those keys plus target kind and empty layout/suppression
+bounds, including absent-key dependencies. Atomic publication retains those exact
+read dependencies and unchanged policy identities. Label context reuses the
+existing address partition rather than copying unrelated entrypoint declarations.
+No second reducer, name scan, store, renderer, native ABI or default path.
+
+At **0/64 unrelated routines**, whole-document and whole-policy materialization
+are both false; selected policy is **3/3 top-level values** instead of **9/73**.
+The active observer confirms zero unrelated source **and entrypoint-policy**
+payload reads. The omission control is behavioural: omit an authored namespace
+constraint and the existing reducer admits an actual colliding data name; the
+certified normal path refuses the omitted input and leaves HEAD/source intact.
+Concurrent comments, true namespace conflict, corruption, wrong same-size
+original, clean source comparison, independent reopen and exact inverse pass.
+Unknown layout/suppression bounds explicitly require wider reconciliation.
+
+The one final independent changed-export case passes exact/framework bytes
+(`5092c83c…`, full case **8.42 s**, not isolated assembler time). No native build
+or integrated run. The gate overlapped focused controls and read-only work review;
+overlap duration was not measured. Iteration overhead and failed controls remain
+in the receipt, including a stale-loaded-source run and a corrected missing import.
+
+**Still open:** verified index/header work grows: semantic hash **257,097 →
+290,212 B**, parse **99,187 → 113,680 B**, immutable writes **47,737 → 51,878 B**.
+Server semantic stage **270/289 ms**, lock **42/57 ms**, are samples, not a fresh
+CLI 250 ms qualification. Mutable tool authentication remains **14,454,680 B under
+lock**. Required policy keys are still whole-key reads; unrelated rows *within*
+those required keys are not claimed bounded. Parked encoding, latency, broader
+producer, native/retained-operation and real-project migration gates remain.
+
+**Retirement:** v2 ordinary rename no longer uses the aggregate policy scan/digest.
+Keep the v1 full-binding reader/fallback for explicit old checkpoints only; no
+silent schema promotion. Remove it only after canonical checkpoint migration and
+old-reader callers qualify. Keep the shared broad reducer for uncertified producer
+classes; this change does not authorize bounded rename there.

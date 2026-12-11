@@ -358,7 +358,15 @@ def reduce_definition_type_intent(target_dir, metadata, command_id, parameters, 
                        'validation_scope': 'catalog parameters and current type ownership; native admission pending'}
 
 
-def reduce_definition_label_intent(target_dir, metadata, payload, *, binary_source, intent_identity):
+# The data-owner label projector's complete read contract. Other metadata is
+# passthrough for a label-only projection; owner expansion/suppression needs
+# its full-context caller and is not certified by this scope.
+LABEL_DATA_POLICY_KEYS=frozenset(('target_type','seeded_code_labels','absolute_code_labels',
+    'seeded_entities','data_block_layouts','suppressed_seeded_items'))
+LABEL_DATA_POLICY_EMPTY=frozenset(('data_block_layouts','suppressed_seeded_items'))
+
+
+def reduce_definition_label_intent(target_dir, metadata, payload, *, binary_source, intent_identity, policy_scope=None):
     """One exact current label action through the existing label projector.
 
     Physical owner expansion needs its independent assertion inputs; callers
@@ -376,6 +384,8 @@ def reduce_definition_label_intent(target_dir, metadata, payload, *, binary_sour
     )
     from amiga_reversing.disasm.target_metadata import target_metadata_json_payload
 
+    if policy_scope is not None:
+        policy_scope.require(LABEL_DATA_POLICY_KEYS,metadata)
     if not re.fullmatch(r'current_definition:[0-9a-f]{64}', intent_identity):
         raise ValueError('label intent requires an immutable definition identity')
     if metadata.data_block_layouts:
