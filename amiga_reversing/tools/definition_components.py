@@ -1245,6 +1245,27 @@ class ScopedComponentUpdate:
                 self.objects.require_changes(live.manifest['groups'], changes)
         return changes
 
+    def stage(self, live):
+        """Prepare this exact dependency delta without moving any HEAD.
+
+        Ordinary and coordinated publication share the same reconciliation,
+        immutable layout and object authentication set.
+        """
+        from .definition_group_index import MetadataMap
+        if self.objects is not None:
+            self.objects.require_changes(self.base.manifest['groups'],self.changes)
+        changes=self._checked_changes(live,merge=True)
+        if not isinstance(live.manifest['groups'],MetadataMap):
+            raise ValueError('legacy owner metadata requires explicit migration')
+        with object_access(self.base.store.root) as staged:
+            groups=live.manifest['groups'].changed(changes,self.removed)
+            manifest={**copy.deepcopy(root_metadata(live.manifest)),'groups':groups}
+            if 'routine_attribution_index' in live.manifest:
+                manifest['routine_attribution_index']=live.manifest['routine_attribution_index']
+            if 'record_projection_inputs' in self.removed:manifest.pop('record_projection_affinity',None)
+            manifest=_persist_manifest(self.base.store,manifest)
+        return manifest,staged
+
     def commit(self):
         base = self.base
         if base.manifest["schema"] != SCHEMA:
@@ -1260,24 +1281,7 @@ class ScopedComponentUpdate:
                 raise ValueError("semantic owner disappeared")
             live = (base if observed == base.revision else
                     CurrentDefinitions.open(base.store, base.original, revision=observed))
-            changes = self._checked_changes(live, merge=True)
-            parent_groups = live.manifest['groups']
-            if not isinstance(parent_groups, MetadataMap):
-                raise ValueError("legacy owner metadata requires explicit migration")
-            # Keep each immutable stage's authentication set separate from the
-            # semantic inputs. A superseded stage is unreachable, never a new
-            # current revision or a reason to rerun the original solver.
-            with object_access(base.store.root) as staged_objects:
-                groups = parent_groups.changed(changes, self.removed)
-                # A stage can reuse the held base facade. Detach its small
-                # mutable root metadata; accepted revisions must not share a
-                # writable header. The immutable group tree stays shared.
-                manifest = {**copy.deepcopy(root_metadata(live.manifest)), 'groups': groups}
-                if 'routine_attribution_index' in live.manifest:
-                    manifest['routine_attribution_index'] = live.manifest['routine_attribution_index']
-                if 'record_projection_inputs' in self.removed:
-                    manifest.pop('record_projection_affinity', None)
-                manifest = _persist_manifest(base.store, manifest)
+            manifest,staged_objects=self.stage(live)
             staging_seconds += time.perf_counter() - started
             if self.fault:
                 self.fault('metadata_staged')
@@ -1295,7 +1299,9 @@ class ScopedComponentUpdate:
                 written_count = None if self.objects is None else len(self.objects.written)
                 # Reuses the one publisher: immutable root bytes are compared
                 # again; original/tool checks and final HEAD guard stay intact.
-                manifest = _publish(base.store, manifest, fault=self.fault)
+                base.store.publication_parent=fresh
+                try:manifest = _publish(base.store, manifest, fault=self.fault)
+                finally:del base.store.publication_parent
             break
         else:
             raise ValueError('publication_retry_limit: parent repeatedly changed; refresh and retry')

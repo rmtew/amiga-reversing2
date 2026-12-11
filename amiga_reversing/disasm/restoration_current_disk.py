@@ -96,6 +96,8 @@ def admit(directory, body, *, project_root, fault=None):
                     target_metadata_json_payload,
                 )
                 policy=target_metadata_json_payload(TargetMetadata(target_type='raw_binary',entry_register_seeds=()))
+            from amiga_reversing.tools.definition_callable_imports import imports
+            if imports(policy):raise ValueError('author callable imports only after authenticated canonical project admission')
             document,artifact,_=dc.migrate(source.path,policy,member=name,
                 source_revision=legacy.revision,load_address=source.load_address,
                 entry_address=member['context']['entrypoint'],capture_source_definitions=True)
@@ -148,6 +150,7 @@ def _open(directory, body, project_root, *, revision=None):
         def check():
             if project.plan.analysis_values(member,body)!=values:raise ValueError('member input changed during operation')
         project.validate_inputs=check
+        project.callable_owner_values=values
         return project,values,{}
     if body.get('input_mode','media')!='media' or body.get('member_paths'):
         raise ValueError('select exactly one input_mode: media or member')
@@ -158,6 +161,7 @@ def _open(directory, body, project_root, *, revision=None):
     values=proof.values
     if authority is not None:paths=proof.paths
     project.validate_inputs=proof.check
+    project.callable_owner_values=values
     return project,values,paths
 
 
@@ -711,6 +715,9 @@ def execute(directory,target_id,body,*,project_root):
         if any(snapshot.record.get(key)!=project.record.get(key) for snapshot in (before,after)
                for key in ('input_authority','tool_authority')):
             raise ValueError('source diff authority changed; compare within one explicit authority')
+        for snapshot in (before,after):
+            snapshot.validate_inputs=project.validate_inputs
+            snapshot.callable_owner_values=values
         old,member,owner,bias=_selected(before,values,body)
         new,_,_,_=_selected(after,values,body)
         result=compare(old,new,base_revision=before.revision,revision=after.revision)
@@ -771,6 +778,8 @@ def execute(directory,target_id,body,*,project_root):
         namespace_project=ProjectDefinitions.open(_root(directory),directory,project_root,revision=revision)
         if namespace_project.manifest['inputs']!=project.manifest['inputs']:
             raise ValueError('wrong_namespace_binding: project input or ownership differs')
+        namespace_project.validate_inputs=project.validate_inputs
+        namespace_project.callable_owner_values=values
         namespace,_,namespace_owner,_=_selected(namespace_project,values,body)
         if namespace_owner!=owner:raise ValueError('wrong_owner: namespace canonical owner differs')
         result=scopes.plan(current,namespace,scoped,selected,owner=owner,subject=project.revision,
@@ -789,7 +798,11 @@ def execute(directory,target_id,body,*,project_root):
             project.validate_inputs()
     elif operation=='interpret':result=normal._interpret(current,scoped,selected)
     elif operation=='interpret_batch':result=normal._semantic_batch(current,scoped,selected)
-    elif operation=='rollback':result=normal._rollback(current,selected)
+    elif operation=='rollback':
+        if str(selected.get('action_id','')).startswith('definition-project-semantic:'):
+            from amiga_reversing.tools.definition_callable_imports import undo_coupled
+            result=undo_coupled(current,selected['action_id'])
+        else:result=normal._rollback(current,selected)
     elif operation in {'review','review_batch'}:result=_review(project,current,owner,selected,target_id,batch=operation=='review_batch')
     elif operation=='query' and body.get('kind')=='review_receipt':
         from .restoration_current_reviews import read

@@ -450,6 +450,10 @@ def _save(current,directory,source,intents,*,pending,objects,comments):
     from amiga_reversing.disasm.target_metadata import TargetMetadata,target_metadata_json_payload
     from amiga_reversing.tools import definition_components as cc
     began=time.perf_counter();groups=current.manifest['groups'];work=_Work()
+    from .definition_callable_imports import imports,policy as callable_policy
+    if imports(callable_policy(current)) or any(
+            c=='target.function_summary.add' and p.get('callable_kind')=='import' for c,p in intents):
+        raise WiderAnalysisRequired('canonical callable inputs use shared accepted-CFG reconciliation')
     if not intents:raise WiderAnalysisRequired('lexical-only batch needs its ordinary writer')
     fields=all(c in TYPE_COMMANDS and c not in {'target.custom_struct.add','target.custom_struct.remove','target.custom_struct.rename'} for c,_ in intents)
     nominal=all(c in {'target.code.register_seed.add','target.code.register_seed.remove'} for c,_ in intents)

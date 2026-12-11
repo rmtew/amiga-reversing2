@@ -7698,6 +7698,23 @@ static uint8_t typed_flow_instruction_written_unsaved_address_mask(const M68kIns
   return (uint8_t)(writes >> 8U) & requested_mask & (uint8_t)~saved_mask;
 }
 
+/* Foreign interfaces are selected by their authenticated caller site and
+ * actual decoded target. They never become local code roots or call edges. */
+static const M68kAnalysisFunctionSummary *lookup_imported_call_summary(
+    const M68kRenderLookup *lookup,size_t section,const M68kDecodeCandidate *candidate) {
+  M68kInstructionIR instruction;uint32_t address;
+  if (!lookup || !lookup->policy || !candidate || m68k_decode_candidate_to_instruction(candidate,&instruction)) return NULL;
+  const M68kSimFormMetadata *m=m68k_sim_metadata_for_instruction(&instruction);
+  if (!m || m->flow_kind!=M68K_SIM_FLOW_CALL || m->target_operand_index>=instruction.operand_count ||
+      !operand_absolute_offset_local(&instruction.operands[m->target_operand_index],&address)) return NULL;
+  for (uint16_t i=0;i<lookup->policy->function_summary_count;++i) {
+    const M68kAnalysisFunctionSummary *s=&lookup->policy->function_summaries[i];
+    if(s->callable_kind==M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_IMPORT && s->section_index==section &&
+        s->call_site==candidate->offset && s->callee_runtime_address==address) return s;
+  }
+  return NULL;
+}
+
 static int typed_flow_local_absolute_jump_target(const M68kRenderLookup *lookup,
     const M68kDecodeCandidate *candidate, size_t *out_section, uint32_t *out_offset);
 
@@ -11728,11 +11745,18 @@ static int definition_record_call_effect(M68kRenderLookup *lookup,uint32_t secti
       consumer,section,known?"true":"false",target_section,target) ||
       (summary ? json_builder_append_json_string(&b,summary->function_summary_id) : json_builder_append(&b,"null")) ||
       json_builder_appendf(&b,",\"generated_platform\":%s,\"register_state\":%u,\"memory_state\":%u,\"escape_state\":%u,"
-      "\"invalid\":%s,\"result_count\":%u,\"memory_effect_count\":%u,\"escape_count\":%u,\"complete_for_retraction\":false}",
+      "\"invalid\":%s,\"result_count\":%u,\"memory_effect_count\":%u,\"escape_count\":%u,\"complete_for_retraction\":false",
       generated?"true":"false",summary?summary->register_effect_state:0,
       summary?summary->memory_effect_state:0,summary?summary->escape_effect_state:0,
       !summary || summary->effects_invalid || summary->result_contract_invalid ? "true":"false",
       summary?summary->result_count:0,summary?summary->memory_effect_count:0,summary?summary->escape_count:0)) goto done;
+  if (summary && summary->callable_kind==M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_IMPORT) {
+    if(json_builder_append(&b,",\"canonical_callee\":{\"owner\":") ||
+       json_builder_append_json_string(&b,summary->callee_owner) ||
+       json_builder_appendf(&b,",\"entry_offset\":%u,\"contract_sha256\":",summary->callee_entry_offset) ||
+       json_builder_append_json_string(&b,summary->callee_contract_sha256) || json_builder_append(&b,"}")) goto done;
+  }
+  if(json_builder_append(&b,"}")) goto done;
   json=json_builder_build(&b);if(!json) goto done;
   M68kRoutineDependency d={.kind=M68K_ROUTINE_CALL_EFFECT,.section=section,.consumer=consumer,
     .semantic_inputs_json=json};
@@ -11789,7 +11813,10 @@ static int typed_flow_process_node_impl(M68kRenderLookup *lookup, const M68kDeco
   if (instruction_has_call_flow_local(&instruction)) {
     uint8_t requested_address = 0U;
     uint8_t reg;
-    if (typed_flow_local_call_target(lookup, node->candidate, &target_section_index, &target_offset)) {
+    selected_local_effects=lookup_imported_call_summary(lookup,section->section_index,node->candidate);
+    if (selected_local_effects != NULL) {
+      /* Keep local_call_target_known false: the pointee is a different owner. */
+    } else if (typed_flow_local_call_target(lookup, node->candidate, &target_section_index, &target_offset)) {
       local_call_target_known = 1U;
       /* A target-declared summary is the durable callable contract.  Inferred
        * local effects remain useful only when no declared direct contract

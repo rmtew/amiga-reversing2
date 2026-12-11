@@ -142,7 +142,8 @@ typedef struct M68kAnalysisRegisterSeed {
 typedef enum M68kAnalysisFunctionSummaryCallableKind {
   M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_NONE = 0,
   M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_DIRECT = 1,
-  M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_CALLBACK_TABLE = 2
+  M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_CALLBACK_TABLE = 2,
+  M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_IMPORT = 3
 } M68kAnalysisFunctionSummaryCallableKind;
 
 /* This is the canonical ABI location identity for callable inputs, results,
@@ -322,6 +323,10 @@ typedef struct M68kAnalysisFunctionSummary {
   uint32_t entry_count;
   char function_summary_id[96];
   char context_name[64];
+  /* Imported interfaces identify a caller site and a foreign canonical entry,
+   * never an invented object-local target. Effect transfer remains shared. */
+  uint32_t call_site, callee_entry_offset, callee_runtime_address;
+  char callee_owner[96], callee_input_sha256[65], callee_contract_sha256[65];
   M68kAnalysisFunctionSummaryInput inputs[M68K_ANALYSIS_FUNCTION_SUMMARY_INPUT_LIMIT];
   M68kAnalysisFunctionSummaryResult results[M68K_ANALYSIS_FUNCTION_SUMMARY_RESULT_LIMIT];
   M68kFunctionSummaryLocationEffectIR location_effects[M68K_ANALYSIS_FUNCTION_SUMMARY_LOCATION_EFFECT_LIMIT];

@@ -6633,8 +6633,13 @@ def _target_function_summary_action() -> dict[str, object]:
             "type": "object",
             "properties": {
                 "hunk": {"type": "integer", "minimum": 0},
-                "callable_kind": {"type": "string", "enum": ["direct", "callback_table"]},
+                "callable_kind": {"type": "string", "enum": ["direct", "callback_table", "import"]},
                 "entry_offset": {"type": "integer", "minimum": 0},
+                "call_site": {"type":"integer","minimum":0},
+                "callee": {"type":"object","properties":{
+                    "canonical_owner":{"type":"string"},"entry_offset":{"type":"integer","minimum":0},
+                    "function_summary_id":{"type":"string"}},
+                    "required":["canonical_owner","entry_offset","function_summary_id"],"additionalProperties":False},
                 "table_offset": {"type": "integer", "minimum": 0},
                 "entry_count": {"type": "integer", "minimum": 1},
                 "inputs": {"type": "array", "minItems": 0},
@@ -6643,7 +6648,10 @@ def _target_function_summary_action() -> dict[str, object]:
                 "effects": {"type": "object", "description": "Validated register, memory and escape partitions. Explicit registers require all 16 general registers."},
                 "note": {"type": "string"},
             },
-            "required": ["hunk", "callable_kind", "inputs"],
+            "required": ["hunk", "callable_kind"],
+            "description":"Direct/callback contracts require inputs; import requires call_site and canonical callee, resolved only by the current disk workflow.",
+            "allOf":[{"if":{"properties":{"callable_kind":{"const":"import"}}},
+                      "then":{"required":["call_site","callee"]},"else":{"required":["inputs"]}}],
         },
     )
 
@@ -6754,6 +6762,10 @@ def _target_code_register_seed_payload(params: Mapping[str, object]) -> dict[str
 
 
 def _target_function_summary_payload(params: Mapping[str, object]) -> dict[str, object]:
+    if params.get('callable_kind')=='import':
+        raise ValueError('callable import requires the authenticated current project resolver')
+    if 'callee' in params or 'call_site' in params:
+        raise ValueError('unsupported foreign callable parameters on a local summary; use an explicit canonical import')
     # The same converter admits normal edits and current-definition re-analysis.
     # Retained metadata can carry its derived ID; foreign owner/revision fields
     # are not an import contract and must never disappear into a local summary.

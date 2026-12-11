@@ -110,6 +110,8 @@ class ProjectDefinitions:
             raise ValueError("project store implementation changed; restart owner")
         expected = {"schema", "inputs", "owners", "revision"}
         if isinstance(manifest, dict):
+            if "callable_callers" in manifest and manifest.get("schema") in (SCHEMA,PINNED_MEDIA_SCHEMA,PINNED_TOOL_SCHEMA):
+                expected.add("callable_callers")
             if manifest.get("schema") in (PINNED_MEDIA_SCHEMA, PINNED_TOOL_SCHEMA):
                 expected.add("input_authority")
             if manifest.get("schema") == PINNED_TOOL_SCHEMA:
@@ -122,7 +124,7 @@ class ProjectDefinitions:
         ):
             raise ValueError("invalid current project revision")
         if manifest["schema"] in INDEXED_SCHEMAS:
-            for field in ("inputs", "owners"):
+            for field in ("inputs", "owners", *(("callable_callers",) if "callable_callers" in manifest else ())):
                 if (
                     not isinstance(manifest[field], dict)
                     or not {"sha256", "size"} <= manifest[field].keys()
@@ -209,8 +211,9 @@ class ProjectDefinitions:
             raise ValueError("not a canonical project owner")
         return ProjectOwnerStore(self, owner)
 
-    def open_owner(self, owner, original):
+    def open_owner(self, owner, original, *, check_imports=True):
         store = self.owner_store(owner)
+        store.original=original
         current = store.open_current(original, revision=self.manifest["owners"][owner])
         member = self.plan.members[owner]
         header = current.manifest["header"]
@@ -224,6 +227,8 @@ class ProjectDefinitions:
             or header["context"]["entry_address"] != context["entrypoint"]
         ):
             raise ValueError("current canonical owner binding differs")
+        from .definition_callable_imports import require_current
+        if check_imports:require_current(current)
         return current
 
 
@@ -259,7 +264,28 @@ class ProjectOwnerStore(RevisionStore):
         owners = OwnerIndex(self.root, parent["owners"]).with_value(
             self.owner, manifest["revision"]
         )
-        value = dc.seal({**parent, "owners": owners.descriptor})
+        from . import definition_callable_imports as ci
+        index=(OwnerIndex(self.root,parent['callable_callers']) if 'callable_callers' in parent else None)
+        relevant=getattr(self,'callable_import_edit',False) or (index is not None and
+            (index.get('in:'+self.owner,[]) or index.get('out:'+self.owner,[])))
+        fields={**parent,'owners':owners.descriptor}
+        if relevant:
+            from .definition_components import CurrentDefinitions
+            old=getattr(self,'publication_parent',None)
+            if old is None:raise ValueError('canonical callable publication needs its authenticated parent')
+            new=CurrentDefinitions.open(self,self.original,revision=manifest['revision'])
+            before,after=ci.policy(old),ci.policy(new)
+            if index is not None and index.get('in:'+self.owner,[]) and (ci.local_contracts(before)!=ci.local_contracts(after) or
+                    old.manifest['groups'].get('definitions/spans')!=new.manifest['groups'].get('definitions/spans')):
+                raise ValueError('coordinated_callable_publication_required: dependent caller must be prepared before callee publication')
+            live_project=ProjectDefinitions(self.root,self.project.directory,self.project.project_root,parent)
+            live_project.validate_inputs=self.project.validate_inputs
+            live_project.callable_owner_values=self.project.callable_owner_values
+            ci.require_policy_current(new,after,live_project)
+            index=ci.update_index(self.root,index,self.owner,before,after)
+            if index is not None and len(index):fields['callable_callers']=index.descriptor
+            else:fields.pop('callable_callers',None)
+        value=dc.seal(fields)
         _publish(self.project.store, value, fault=fault)
         self.published_project_revision = value["revision"]
 

@@ -3880,46 +3880,22 @@ cross-filesystem rename, data-owner browse) are recorded separately from product
 checks in the compact receipt.
 
 
-### Cross-owner semantic qualification (from `4ea3f95c`)
+### Cross-owner callable qualification (from `49b4ff44`)
 
 | Finding / disposition | Normal-route evidence / exit |
 |---|---|
-| **Semantic completeness: unsupported, still RED.** Each canonical owner has its own section-0 source definitions, routine summaries and dependency rows. `restoration_current_disk._selected` opens only that owner; `ProjectOwnerStore._publish_component_head` replaces only that owner index entry. `FunctionSummaryMetadata` identifies `hunk`/`entry_offset`/optional execution context, not another canonical owner. A `load` relation is a byte-placement observation contract, not a callable import. Broad owner reconciliation does not supply missing foreign semantics. | `test_external_canonical_call_cannot_claim_semantic_completeness`: actual Main `JSR $3000.l` reaches the non-overlapping overlay's load address. Main's following `2(a0)` remains numeric both before and after one real overlay A0-preservation contract edit, on fresh reopen. This is a conservative unknown, **not a supported cross-owner dependency or successful propagation**. Exact byte proofs may reuse Main, but cannot certify cross-owner analysis. |
-| **Foreign summary request silently rebound locally: FIXED.** `_target_function_summary_payload` discarded unknown owner/revision parameters. A request asking for a foreign summary could instead commit an entry-0 summary in the selected local owner. The shared converter now rejects unsupported parameters, retaining the existing metadata-ID compatibility field for re-analysis. No import or second reducer was added. | Frozen red `57b50022`, `test_external_summary_target_cannot_be_silently_rebound`; previously no refusal, now the normal atomic comment-plus-summary batch refuses with no HEAD/comment change, including fresh reopen. This closes a refusal defect, not the semantic-completeness gate. |
-| **Exact assembly versus analysis: explicit scope.** Full-media, component and composed-component receipts now state `analysis_scope=canonical_owner_local` and `cross_owner_semantic_completeness=not_verified`; composition checks that scope rather than upgrading it. | Supported callee-local save/readback/exact inverse, stale/omitted callee certificates, one frozen independent full-media oracle, and actual event-gated foreground caller-note composition / overlapping callee conflict. The bounded local 0/8/32 matrix is retained separately. |
-| **Required semantic acceptance is executable and RED (from `62f006dd`).** `test_one_callee_edit_retracts_foreign_caller_and_previous_certificate` uses the real external call and a distinct canonical owner with identical callee bytes, summary and runtime address. It requires a single callee replacement to retract the caller operand, change both canonical revisions, invalidate the old caller certificate, preserve a concurrent note or refuse a real caller-layout conflict, reopen and undo exactly. | Both foreground arms fail at explicit import admission after their no-import caller agrees with a fresh full native semantic reference. No downstream assertion, imported reference or frozen byte proof is credited as executed. Pins and one exact reproduce command: `validation/restore-canonical-callable-semantic-red.json`. |
-| **Native import interface: concretely absent, not a parser guard to relax.** `M68kDefinitionIO` (`src/m68k_analysis_facts_v2.h`) carries accepted local facts/spans and an observation sink, no callable input provider. `lookup_configured_direct_function_summary` / `typed_flow_process_node_impl` resolve contracts through object-local section/entry. `definition_record_call_effect` records an unknown external call without a canonical callee identity. | `test_native_callable_interface_cannot_substitute_a_foreign_section`: a valid local summary parses but leaves this external call unknown; section 1 refuses source bounds; virtual local offset `$2000` refuses entry bounds. No synthetic section/offset is admitted as a foreign identity. `platform_file_definition_checkpoint_raw_path_create` loads one raw object; full and accepted-CFG paths both need the same explicit input boundary. |
-| **Publication/inverse boundary: not implemented.** `ProjectOwnerStore._publish_component_head` updates only `self.owner` in the one authoritative root; semantic action tokens and undo currently describe one child owner pair. | Preparing the caller after a callee commit would expose stale accepted state. Do not enable imported contracts until both immutable component candidates can be prepared off lock, checked on their complete dependency read set and published atomically through the existing project root, including an inverse delta. |
+| **One-hop declared register contract: focused PASS.** The existing function-summary input now carries canonical callee owner/entry, original member identity and semantic contract digest at an exact decoded caller site. Full and accepted-CFG solving consume it through the same native call transfer; external calls do not become fabricated local roots. | `test_one_callee_edit_retracts_foreign_caller_and_previous_certificate`: valid import renders `Pair_second(a0)`; one callee preserve-to-clobber replacement retracts it and matches a fresh full semantic oracle. Both concurrent caller-note and material caller-layout conflict arms pass. Historical red remains in `validation/restore-canonical-callable-semantic-red.json`. |
+| **Atomic dependent publication and inverse: focused PASS.** Both owners prepare off lock using the existing solver and component stager. The same project HEAD publishes the complete cone once. The reverse caller index is part of that root, not another summary authority. | Actual HEAD replacement observer sees no callee-only accepted root. Unrelated note composes with zero native discard/retry; genuine dependency change refuses without partial publication. Fresh reopen, stale/omitted/wrong-owner certificates, coupled inverse and selective annotation inverse restore exact revisions. |
+| **Owner and negative dependency guards: focused PASS for this scope.** Same address/bytes/interface under another canonical owner have a distinct binding. Missing or wider callee contracts refuse; no unknown effect is made empty. | `test_canonical_import_same_address_identity_and_unresolved_refusals`; flat/nested foreign requests cannot silently bind locally. The forged-owner publisher control recomputes a valid source candidate before testing the read-set rejection. Raw/legacy import admission refuses without a canonical resolver. |
+| **Frozen reads: focused PASS.** Diff and namespace facades reuse the authenticated operation lease only after checking input/authority identity. | Current mutable session source diff names exactly operand 6, with zero analysis/full render. Existing exact total diff-work gate remains separately unqualified. |
+| **Scope/performance: still limited.** This lane reconciles whole affected canonical owners, not bounded routines. Initial fixture caller/callee work is 3/2 accepted instructions and 15/11 materialized rows. Typed inputs/results, memory/alias/escape effects, phase and recursive imports require wider analysis or refusal. | Current mutable/sealed sessions, one reconciliation of a concurrent note, clean full semantic agreement, component proofs, fresh process and sealed-alias mutation control pass. No Main-scale or arbitrary SCC claim. |
+| **Independent bytes: separate proof.** One synthetic frozen full-media oracle used native assembly plus captured vasm and preserved opaque/linked ranges. | Receipt records its exact historical revision and tool hashes. Later guard/query refinements use focused component/semantic checks, not a claim that the old receipt certifies a newer revision. Byte receipts still say global `cross_owner_semantic_completeness=not_verified`. |
+| **Retirement / regression control.** Ordinary and coordinated saves share `ScopedComponentUpdate.stage` and the one publisher; no separate reducer, solver or persistent summary database. | Shared writer tests caught an eager empty-policy load, now removed by the authenticated canonical-empty descriptor. Two older Pair-chunk corruption adapters were repaired separately in `dd08f7ff`; neither is credited as a product behavior fix. |
 
-
-**Smallest next semantic cut:** introduce an explicitly authenticated foreign
-callable import in the existing definition/dependency model: caller source site,
-canonical callee owner/entry and exact summary identity, including absent/unknown
-inputs and the relevant placement/context. The solver's external-call lookup must
-consume that owner-qualified contract; its negative lookup must be invalidated
-when the import or callee summary changes. The shared project publisher must
-then replace the affected caller outputs and callee definition together, or
-refuse before either is current. Existing owner-local broad fallback cannot
-establish that contract. Matching runtime addresses, copied types, `load` links,
-or a fabricated local entry offset are insufficient. Until that boundary is
-implemented and qualified, unsupported imports refuse and callers stay unknown.
-No general cross-owner solver or new authoring API was introduced in this slice.
-
-Compact red/green pins and process accounting:
-`validation/restore-cross-owner-semantic-qualification.json`. No engine rebuild,
-integrated rerun, private input, authority/default, target or Pandora change.
-
-
-The next coherent implementation is the callable-input boundary shared by clean
-full and accepted-CFG solving (through the existing policy/lookup or input
-provider, not a second solver), followed by the coordinated existing publisher;
-not a permissive `callable_kind` codec alone. The imported target must carry its
-canonical owner/entry and exact semantic contract identity, rather than claiming
-an object-local section. Absent and unknown results must reach the existing
-dependency recorder. The initial public case only needs register preservation /
-clobber with explicit unknown memory/escape partitions; this does not authorize
-foreign pointee types, aliases or arbitrary shared-memory effects. Its clean
-oracle must receive the same authenticated import inputs, never saved derived
-source expressions. The required source/proof assertions remain red until that
-end-to-end boundary is present. Current production code and the prior bounded
-local verification implementation are unchanged by this test-first checkpoint.
+Compact pins, observed session timings/work, test commands, process accounting and
+exact independent oracle identities: [qualification receipt](validation/restore-canonical-callable-qualification.json).
+The native ABI changed and was built once; the prior integrated 46/52 result is
+historical, not requalified here. Bounded local verification 0/8/32 matrix passes
+separately. Exact diff-work, broader call/SCC, mutable authority performance and
+remaining retained-operation gates stay open. No integrated rerun, private media,
+source authority/default, main, target or Pandora change.

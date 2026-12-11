@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass, replace
 from enum import StrEnum
@@ -544,6 +545,8 @@ class FunctionSummaryMetadata:
     entry_offset: int | None = None
     table_offset: int | None = None
     entry_count: int | None = None
+    call_site: int | None = None
+    callee: dict[str, object] | None = None
 
     @classmethod
     def from_dict(cls, payload: dict[str, object]) -> FunctionSummaryMetadata:
@@ -559,11 +562,11 @@ class FunctionSummaryMetadata:
         entry_count = payload.get("entry_count")
         assert isinstance(function_summary_id, str) and function_summary_id
         assert isinstance(hunk, int) and hunk >= 0
-        assert callable_kind in {"direct", "callback_table"}
+        assert callable_kind in {"direct", "callback_table", "import"}
         assert isinstance(note, str)
         assert context_name is None or isinstance(context_name, str)
         allowed_keys = {"function_summary_id", "hunk", "callable_kind", "inputs", "results", "effects", "note",
-                        "context_name", "entry_offset", "table_offset", "entry_count"}
+                        "context_name", "entry_offset", "table_offset", "entry_count", "call_site", "callee"}
         assert set(payload) <= allowed_keys
         parsed_inputs = tuple(
             FunctionSummaryInputMetadata.from_dict(_json_object(item))
@@ -576,10 +579,21 @@ class FunctionSummaryMetadata:
         )
         assert len({item.location for item in parsed_results}) == len(parsed_results)
         effects = FunctionSummaryEffectsMetadata.from_dict(_json_object(payload["effects"]), parsed_inputs, parsed_results)
+        call_site,callee = payload.get('call_site'),payload.get('callee')
+        if callable_kind == 'import':
+            assert type(call_site) is int and call_site>=0 and entry_offset is None and table_offset is None and entry_count is None
+            assert isinstance(callee,dict) and set(callee)=={'canonical_owner','entry_offset','function_summary_id','input_sha256','runtime_address','contract_sha256'}
+            assert all(isinstance(callee[k],str) and 0<len(callee[k])<96 for k in ('canonical_owner','function_summary_id'))
+            assert all(isinstance(callee[k],str) and re.fullmatch(r'[0-9a-f]{64}',callee[k]) for k in ('input_sha256','contract_sha256'))
+            assert type(callee['entry_offset']) is int and callee['entry_offset']>=0
+            assert type(callee['runtime_address']) is int and 0<=callee['runtime_address']<0x1000000
+            assert not parsed_inputs and not parsed_results and effects.memory_state=='unknown' and effects.escapes_state=='unknown'
+        elif call_site is not None or callee is not None:
+            raise ValueError('foreign callable identity requires an explicit import')
         if callable_kind == "direct":
             assert isinstance(entry_offset, int) and entry_offset >= 0
             assert table_offset is None and entry_count is None
-        else:
+        elif callable_kind == "callback_table":
             assert entry_offset is None
             assert isinstance(table_offset, int) and table_offset >= 0
             assert isinstance(entry_count, int) and entry_count > 0
@@ -595,6 +609,7 @@ class FunctionSummaryMetadata:
             entry_offset=entry_offset,
             table_offset=table_offset,
             entry_count=entry_count,
+            call_site=call_site,callee=callee,
         )
 
 
@@ -2500,7 +2515,7 @@ def target_metadata_json_payload(metadata: TargetMetadata, *, selected_fields=No
         for summary in function_summaries:
             if not isinstance(summary, dict):
                 continue
-            for key in ("entry_offset", "table_offset", "entry_count", "context_name"):
+            for key in ("entry_offset", "table_offset", "entry_count", "context_name", "call_site", "callee"):
                 if summary.get(key) is None:
                     summary.pop(key, None)
             result_records = summary.get("results")

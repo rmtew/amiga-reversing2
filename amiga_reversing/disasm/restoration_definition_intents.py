@@ -87,7 +87,11 @@ def reduce(directory, policy, command, parameters, *, source, identity, spans, s
     metadata = TargetMetadata.from_dict(policy)
     if metadata.data_block_layouts:
         raise ValueError('wider assertion reconciliation required: physical owners')
-    if isinstance(parameters,SelectedSeed):
+    from amiga_reversing.tools.definition_callable_imports import ResolvedCallableImport
+    if isinstance(parameters,ResolvedCallableImport):
+        if command!='target.function_summary.add':raise ValueError('resolved callable input cannot redirect another definition family')
+        kind,payload='create_manual_function_summary',{'function_summary':dict(parameters)}
+    elif isinstance(parameters,SelectedSeed):
         if command not in {'target.code.seed','target.data.seed','target.data.name'}:
             raise ValueError('selected seed cannot redirect another definition family')
         kind,payload='create_manual_seed',parameters.payload
@@ -187,8 +191,11 @@ def reduce(directory, policy, command, parameters, *, source, identity, spans, s
         family,key = 'function_summaries',lambda row:row.function_summary_id
         if command.endswith('.add'):
             value = em._manual_function_summary_to_metadata(projection.function_summaries[0])
-            if value is None or value.callable_kind!='direct' or not any(r['offset']==value.entry_offset for r in spans):
+            if value is None or (value.callable_kind!='import' and (value.callable_kind!='direct' or
+                    not any(r['section_index']==value.hunk and r['offset']==value.entry_offset for r in spans))):
                 raise ValueError('call contract requires an accepted direct routine')
+            if value.callable_kind=='import' and not any(r['section_index']==value.hunk and r['offset']==value.call_site for r in spans):
+                raise ValueError('callable import requires an accepted caller site')
         else:
             matches = [r for r in metadata.function_summaries if r.function_summary_id==payload['function_summary_id']]
             if len(matches)!=1: raise ValueError('summary removal requires one existing assertion identity')

@@ -60,6 +60,8 @@ def admit(directory, *, project_root):
         source = _source(directory, project_root)
         text = effective_metadata_text(directory, binary_source=source)
         policy = json.loads(text) if text else {}
+        from amiga_reversing.tools.definition_callable_imports import imports
+        if imports(policy):raise ValueError('author callable imports only after authenticated canonical project admission')
         document, artifact, elapsed = dc.migrate(
             source.path, policy, member=directory.name,
             source_revision=hashlib.sha256(text.encode()).hexdigest(),
@@ -87,6 +89,8 @@ def open_current(directory, *, project_root, revision=None):
     if pinned is None:
         raise ValueError('current definitions not admitted')
     current = store.open_current(source.path, revision=pinned)
+    from amiga_reversing.tools.definition_callable_imports import imports,policy
+    if imports(policy(current)):raise ValueError('canonical callable input requires its current disk project')
     header = current.manifest['header']
     if (header['member'] != Path(directory).name or
             header['context']['load_address'] != source.load_address or

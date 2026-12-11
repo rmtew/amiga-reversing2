@@ -3306,6 +3306,19 @@ static int append_metadata_function_summary_local(const char *object_start, cons
     summary->callable_kind = M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_CALLBACK_TABLE;
     summary->table_offset = table_offset;
     summary->entry_count = entry_count;
+  } else if (strcmp(callable_kind, "import") == 0 && !has_entry_offset && !has_table_offset && !has_entry_count) {
+    const char *end, *callee = json_object_field_local(object_start,object_end,"callee",&end);
+    int present=0;
+    summary->callable_kind=M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_IMPORT;
+    if (!callee || !json_number_field_local(object_start,object_end,"call_site",&summary->call_site,&present) || !present ||
+        !json_number_field_local(callee,end,"entry_offset",&summary->callee_entry_offset,&present) || !present ||
+        !json_number_field_local(callee,end,"runtime_address",&summary->callee_runtime_address,&present) || !present ||
+        !json_optional_string_field_local(callee,end,"canonical_owner",summary->callee_owner,sizeof(summary->callee_owner)) || !summary->callee_owner[0] ||
+        !json_optional_string_field_local(callee,end,"input_sha256",summary->callee_input_sha256,sizeof(summary->callee_input_sha256)) || strlen(summary->callee_input_sha256)!=64 ||
+        !json_optional_string_field_local(callee,end,"contract_sha256",summary->callee_contract_sha256,sizeof(summary->callee_contract_sha256)) || strlen(summary->callee_contract_sha256)!=64) return 0;
+    for (uint16_t i=0;i<policy->function_summary_count;++i)
+      if (policy->function_summaries[i].callable_kind==M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_IMPORT &&
+          policy->function_summaries[i].section_index==hunk && policy->function_summaries[i].call_site==summary->call_site) return 0;
   } else return 0;
   if (!copy_policy_text(summary->function_summary_id, sizeof(summary->function_summary_id), function_summary_id) ||
       !copy_policy_text(summary->context_name, sizeof(summary->context_name), context_name)) return 0;
@@ -3328,6 +3341,9 @@ static int append_metadata_function_summary_local(const char *object_start, cons
     cursor = json_skip_ws_local(result_end, results_end);
   }
   if (!append_metadata_function_summary_effects_local(object_start, object_end, summary)) return 0;
+  if (summary->callable_kind==M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_IMPORT &&
+      (summary->input_count || summary->result_count || summary->memory_effect_state!=M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_UNKNOWN ||
+       summary->escape_effect_state!=M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_UNKNOWN)) return 0;
   policy->function_summary_count += 1U;
   return 1;
 }
@@ -10286,7 +10302,11 @@ static int validate_effective_policy_against_object_local(M68kDiagList *diagnost
           !validate_policy_range_local(diagnostics, object, 1U, summary->section_index, summary->table_offset,
             summary->entry_count * 4U))) ||
         (summary->callable_kind != M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_DIRECT &&
-         summary->callable_kind != M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_CALLBACK_TABLE)) {
+         summary->callable_kind != M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_CALLBACK_TABLE &&
+         summary->callable_kind != M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_IMPORT) ||
+        (summary->callable_kind == M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_IMPORT &&
+         !validate_policy_offset_local(diagnostics,object,1U,summary->section_index,summary->call_site,
+           "target metadata callable import site is outside source file"))) {
       platform_file_add_error(diagnostics, "target metadata function summary is invalid");
       return 0;
     }

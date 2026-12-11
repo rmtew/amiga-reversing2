@@ -175,7 +175,9 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
             changed = _save(current, directory, source, intents, comments, pending)
             tag = 'definition-semantic-with-comments' if comments else 'definition-semantic'
             parent = changed.commit_profile.get('effective_parent_revision', current.revision)
-            action = {'action_id': f'{tag}:{parent}:{changed.revision}',
+            coupled=changed.commit_profile.get('coupled_project')
+            action_id=(f"definition-project-semantic:{coupled['before']}:{coupled['after']}" if coupled else f'{tag}:{parent}:{changed.revision}')
+            action = {'action_id': action_id,
                       'kind': 'current_semantic', 'atomic_entries': entry_count}
             if single and getattr(changed, 'intent_details', None):
                 action.update(changed.intent_details[0])
@@ -229,7 +231,7 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
 
 
 @resource_scoped
-def _save(current, directory, source, intents, comments, pending):
+def _save(current, directory, source, intents, comments, pending, *, prepare_only=False):
     """Reconcile once off the writer lock, then publish on an exact read set."""
     from amiga_reversing.disasm.effective_metadata import reduce_definition_type_intent
     from amiga_reversing.disasm.target_metadata import TargetMetadata, target_metadata_json_payload
@@ -240,8 +242,13 @@ def _save(current, directory, source, intents, comments, pending):
         resource_frame().bind_tool_authority(project.record['tool_authority'])
     started = time.perf_counter()
     try:
+        from amiga_reversing.tools import definition_callable_imports as callable_inputs
+        if not prepare_only and callable_inputs.has_dependents(current):
+            return callable_inputs.save_coupled(current,directory,source,intents,comments,pending)
+        intents=callable_inputs.resolve_intents(current,intents)
         from amiga_reversing.tools import definition_type_scopes
         try:
+            if prepare_only:raise definition_type_scopes.WiderAnalysisRequired('coordinated callable preparation')
             return definition_type_scopes.save(current,directory,source,intents,pending=pending,comments=comments)
         except definition_type_scopes.WiderAnalysisRequired as refusal:
             pending['bounded_preflight_refusal'] = str(refusal)
@@ -345,6 +352,7 @@ def _save(current, directory, source, intents, comments, pending):
         with _lock:
             pending['reconciliation'] = profile
             pending['scope'] = profile['scope']
+        callable_inputs.require_observations(candidate)
         candidate['policy']['entry_comments'] = baseline['policy'].get('entry_comments', [])
         for offset, text in comments:
             rows = candidate['policy']['entry_comments']
@@ -356,6 +364,7 @@ def _save(current, directory, source, intents, comments, pending):
             removed.add(owners.GROUP)
         prepared = current.prepare_update(candidate, ignore_groups={'review_notes'} if comments else LEXICAL,
             compose_groups={'policy/entry_comments'} if comments else (), remove_groups=removed)
+        if prepare_only:return {'prepared':prepared,'candidate':candidate,'authored':authored,'profile':profile}
         try:
             changed = prepared.commit()
         except DefinitionDependencyConflict:
