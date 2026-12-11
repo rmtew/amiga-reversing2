@@ -512,3 +512,28 @@ def test_reference_kind_transition_does_not_skip_authentication(tmp_path):
         assert rows
         for row in rows:access.add(tmp_path,row)
         access.require_changes({'g':prior},{'g':proposed})
+
+
+@pytest.mark.parametrize('domain',[None,'source-families-v2'])
+def test_selected_dependency_families_preserve_unknown_and_absent_lookups(tmp_path,domain):
+    from amiga_reversing.tools.definition_group_index import MetadataMap
+    from amiga_reversing.tools.definition_type_scopes import dependencies,_control_dependency
+    names=['definitions/facts','policy/seeded_entities','source_globals/labels',
+        'policy/future_dependency','definitions/future_dependency',
+        'source_routine_boundaries/00000000','source_type_inputs/Pair','source_selections']
+    def value(name):return {'path':name.split('/'),'kind':'value','object':cc._put(tmp_path,{'name':name})}
+    groups=MetadataMap.create(tmp_path,{name:value(name) for name in names},groups=True,domain=domain)
+    exhaustive=lambda state:{name:dc.sha(dc.canonical(state[name])) for name in state if _control_dependency(name)}
+    assert dependencies(groups)==exhaustive(groups)
+    # Unknown keys live in the literal bucket. Omitting it would make a newly
+    # introduced control input invisible, despite unchanged known family roots.
+    unknown='policy/new_dependency'
+    changed=groups.changed({unknown:value(unknown)})
+    assert dependencies(changed)==exhaustive(changed)!=dependencies(groups)
+    assert unknown in changed.selected_names(_control_dependency)
+    retracted=changed.changed({},[unknown])
+    assert dependencies(retracted)==dependencies(groups)
+    # Unrelated proof families are excluded, not silently interpreted as input.
+    key='source_routine_boundaries/00000040'
+    unrelated=groups.changed({key:value(key)})
+    assert dependencies(unrelated)==dependencies(groups)

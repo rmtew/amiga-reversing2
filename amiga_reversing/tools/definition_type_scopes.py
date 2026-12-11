@@ -256,12 +256,17 @@ def named_type(current,name):
     return rows[0][1]
 
 
+def _control_dependency(name):
+    return (name.startswith('definitions/') or name.startswith('policy/') and name not in {
+        'policy/custom_structs','policy/entry_comments','policy/entry_register_seeds'} or name in {
+        'source_globals/labels','source_globals/runtime_aliases','source_presentation','source_scope_epoch'})
+
+
 def dependencies(groups):
-    """Component identities, not copied facts or a whole-document fingerprint."""
-    return {name:dc.sha(dc.canonical(group)) for name,group in groups.items()
-        if name.startswith('definitions/') or name.startswith('policy/') and name not in {
-            'policy/custom_structs','policy/entry_comments','policy/entry_register_seeds'} or name in {
-            'source_globals/labels','source_globals/runtime_aliases','source_presentation','source_scope_epoch'}}
+    """Exact existing logical proof identities, from the selected primary families."""
+    names=(groups.selected_names(_control_dependency) if hasattr(groups,'selected_names') else
+           sorted(name for name in groups if _control_dependency(name)))
+    return {name:dc.sha(dc.canonical(groups[name])) for name in names}
 
 
 class WiderAnalysisRequired(ValueError):
@@ -373,19 +378,25 @@ def boundary(current,start):
     return record
 
 
+def _source_cells(current,start,end):
+    from .definition_record_view import _pages
+    group=current.manifest['groups']['source_selections']
+    if group['kind']!='paged-list':
+        raise WiderAnalysisRequired('source cells require admitted page boundaries')
+    return [(key,group['chunks'][key]) for key,_ in _pages(current,'source_selections',start,end)]
+
+
 def _dependency_guard(base,roots,type_names,field_names,comments=()):
     strict=dependencies(base.manifest['groups'])
     type_group=base.manifest['groups']['policy/custom_structs']
     expected_types={name:type_group['chunks'][name] for name in type_names}
     contexts={name:incoming_type_dependencies(base.manifest['groups'],name) for name in field_names}
     expected_seeds={(r['start'],r['end']):seed_rows(base,r['start'],r['end']) for r in roots}
-    expected_units={(r['start'],r['end']):[(key,desc) for key,desc in base.manifest['groups']['source_selections']['chunks'].items()
-                    if r['start']<=desc['start']<r['end']] for r in roots}
+    expected_units={(r['start'],r['end']):_source_cells(base,r['start'],r['end']) for r in roots}
     memberships={name:type_entries(base,name) for name in field_names}
     proofs={ROUTINES+f'{r["start"]:08x}':base.manifest['groups'][ROUTINES+f'{r["start"]:08x}'] for r in roots}
     proofs.update({PREFIX+name:base.manifest['groups'][PREFIX+name] for name in field_names})
-    comment_cells={key:desc for key,desc in base.manifest['groups']['source_selections']['chunks'].items()
-                   if any(desc['start']<=offset<desc['end'] for offset,_ in comments)}
+    comment_cells={key:desc for offset,_ in comments for key,desc in _source_cells(base,offset,offset+1)}
     def check(_base,live):
         from amiga_reversing.tools.definition_components import DefinitionDependencyConflict
         changed=[]
@@ -549,27 +560,29 @@ def _save(current,directory,source,intents,*,pending,objects,comments):
         changes_seed['count']=sum(d['count'] for d in changes_seed['chunks'].values())
         changes['policy/entry_register_seeds']=changes_seed
     changes['source_globals/expressions']=_replace_expressions(current,old_expr,new_expr,work)
-    selected=groups['source_selections'];replacement={**selected,'chunks':dict(selected['chunks'])}
-    for key,desc in selected.get('chunks',{}).items():
-        if not any(desc['start']<=offset<desc['end'] for offset in updates):continue
+    selected=groups['source_selections'];cell_changes={}
+    cells={key:desc for root in roots.values() for key,desc in _source_cells(current,root['start'],root['end'])}
+    source_descriptor_bytes=len(dc.canonical(cells))
+    for key,desc in cells.items():
         rows=current._chunk('source_selections',desc)
         if any(row['source_offset'] not in updates for _,row in rows):raise WiderAnalysisRequired('mixed source owner cell')
         rows=work.copy(rows)
         for row in rows:row[1]=updates[row[1]['source_offset']]
-        replacement['chunks'][key]={**desc,**cc._put(current.store.root,rows)}
-    changes['source_selections']=replacement
+        cell_changes[key]={**desc,**cc._put(current.store.root,rows)}
+    chunks=selected['chunks']
+    changes['source_selections']={**selected,'chunks':chunks.changed(cell_changes) if hasattr(chunks,'changed') else {**chunks,**cell_changes}}
     if nominal:changes.update(_diagnostic_withdrawal(current,list(roots.values()),work))
     if comments:
         rows=work.copy(current._borrow_value('policy/entry_comments'))
         for offset,text in comments:
             # Reconsume the exact authoring boundary inside this transaction.
-            cells=[d for d in selected['chunks'].values() if d['start']<=offset<d['end']]
+            cells=[d for _,d in _source_cells(current,offset,offset+1) if d['start']<=offset<d['end']]
             if len(cells)!=1 or not any(r['source_offset']==offset for _,r in current._chunk('source_selections',cells[0])):
                 raise ValueError('comment source boundary changed')
             from .definition_comment_edit import set_comment
             set_comment(rows,offset,text)
         changes['policy/entry_comments']=cc._group(current.store.root,['policy','entry_comments'],rows)
-    profile={'scope':'closed_scalar_type_owners' if fields else 'closed_routine_inputs','metadata_descriptor_bytes':len(dc.canonical(selected)),
+    profile={'scope':'closed_scalar_type_owners' if fields else 'closed_routine_inputs','selected_source_descriptor_bytes':source_descriptor_bytes,
         'ordinary_work':{'whole_owner_document_materialized':False,'copied_definition_bytes':work.copied,'decoded_instruction_visits':decodes,
         'dependency_nodes_visited':visits,'definition_materializations':materializations,'source_selections_replanned':len(updates),'distinct_semantic_owners_reopened':1},
         'selected_nodes':nodes,'native_visits':visits,'seconds':time.perf_counter()-began}

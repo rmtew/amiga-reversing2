@@ -170,7 +170,12 @@ def compare(before, after, *, base_revision=None, revision=None):
         else:
             unassigned.append({'section_index': section, 'source_offset': offset,
                                'reason': 'no unique admitted routine boundary'})
-    return {'base_revision': base_revision or before.revision, 'revision': revision or after.revision,
+    profiles=[owner.manifest.get('source_routing') for owner in (before,after)]
+    scope=('encoding_compatibility_scan' if profiles[0]!=profiles[1] else
+           'admitted_source_routes_v2' if profiles[0]=='source-routes-v2' else 'legacy_indexed_comparison')
+    return {'comparison_scope':scope,
+            **({'bounded_work_qualified':False} if scope!='admitted_source_routes_v2' else {}),
+            'base_revision': base_revision or before.revision, 'revision': revision or after.revision,
             'affected_routines': sorted(routines), 'operands': operands, 'references': references,
             'routine_details':[{'section_index':0,'source_offset':start,
                 'before':_routine_detail(before,start),'after':_routine_detail(after,start)} for start in sorted(routines)],

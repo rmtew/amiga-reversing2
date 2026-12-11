@@ -75,6 +75,21 @@ class MetadataMap(Mapping):
     def __iter__(self):
         return iter(self.index)
 
+    def selected_names(self, predicate):
+        """Complete selected family inventory, including unknown literal keys.
+
+        Family routing is primary authority. The fallback bucket must always be
+        visited: a newly authored unrecognized name can be a negative dependency.
+        Historical encodings retain their explicit complete inventory fallback.
+        """
+        if self.groups and self.index.domain=='source-families-v2':
+            from .definition_source_routing import FAMILIES,require_current
+            require_current()
+            prefixes=[b'\x00\x00']+[bytes((n>>4,n&15)) for n,name in enumerate(FAMILIES,1) if predicate(name)]
+            names=self.index._iter_routes(prefixes=prefixes)
+        else:names=iter(self)
+        return sorted(name for name in names if predicate(name))
+
     def changed_keys(self, other):
         if isinstance(other, MetadataMap) and self.groups == other.groups:
             return self.index.changed_keys(other.index)

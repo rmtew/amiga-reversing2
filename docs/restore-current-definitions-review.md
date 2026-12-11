@@ -5088,3 +5088,72 @@ receipt; an ignored/unsupported selector cannot qualify by dispatch alone.
 
 Mutable original/tool guards, production defaults, main and published targets are
 unchanged. No private F.O.F.T. admission, pilot, merge or Pandora change.
+
+### Raw routing follow-up: history controls and semantic-save verification
+
+Evidence: `docs/validation/restore-source-routing-save-verifier-v1.json`.
+The normal raw diff now explicitly labels pre-/post-admission comparisons as
+`encoding_compatibility_scan`, with no bounded-work qualification. Encoding-only
+migration has **no authored delta**; its 172 enumerated keys are compatibility
+work, not admitted-to-admitted evidence. A separate native/full-source oracle
+control proves that an offset uniquely covered by start 0 before and start 2
+after remains **unassigned**, while its actual comment delta remains visible.
+
+The semantic-save gate was pinned red before implementation. It requires active
+phase instrumentation and equality of both total and lock-held authentication
+work, not just flat native visits. The existing primary family routes now select
+control inputs before headers are opened, including the unknown literal bucket
+for negative dependencies. Source-cell updates and guards use actual page
+boundaries and the existing persistent index delta. Absent-group guards compare
+index deltas rather than re-enumerating every name. The old full source-cell
+metadata reconstruction in this lane is removed. A profiling-only whole-owner
+serialization is replaced by explicitly measured selected descriptor bytes;
+actual total authentication/parse/index work remains visible.
+
+| Fixed touched field + note, 0 / 64 unrelated routines | Before | Candidate |
+|---|---:|---:|
+| Semantic-save authenticated bytes | 398,324 / 666,722 | **383,776 / 430,390** |
+| Authenticated bytes under writer lock | 196,880 / 331,080 | **189,613 / 212,921** |
+| Diff authenticated / parsed bytes | 169,288 / 77,390 each | **169,288 / 77,390 each** |
+
+**The semantic-save exact-work gate stays red.** Attribution isolates nearly all
+remaining growth to `source_globals/labels` chunk metadata: 23,764 / 70,344
+verified bytes. Existing accepted scope fingerprints hash that complete logical
+metadata, not its immutable routing identity. Removing the scan requires a
+primary authenticated dependency identity bound to that exact metadata, admitted
+and maintained by every relevant writer. Reading only a selected label subset or
+refreshing old proof hashes would weaken the current contract and is not done.
+There is no new index, cache, proof re-admission or encoding in this cut.
+
+Final focused run: **4 pass / 1 expected red, 30.09 s**. Both diff controls, clean
+semantic oracle, fresh reopen/inverse, existing admission/held-reader/interruption
+control and flat admitted diff pass. Separate final public raw exact native/vasm
+proof: **0.374 s**. Observed request-to-durable save clocks are **472 / 513 ms**;
+semantic lock hold **53 / 77 ms**; admission **1.12 / 9.39 s**. These are separate
+stages and do not close 250 ms or full-workflow gates. Mutable native tool checks
+remain, including 14,454,680 bytes under the lock.
+
+Safety run: **86 pass / 2 red, 129.36 s**, including current raw/disk safety (not
+new disk admission), stale-scope widening without publication, corruption/race,
+atomic restart, exact inverse and real dependency refusal. The two disjoint-field
+controls reveal a separately pre-existing fallback: selected native declarations
+number `Other_extra` as nominal type 1 while the full program numbers it as 2.
+This reproduces with the preimage scalar-scope implementation; the broad safe
+path remains. Do not count these two cases as bounded or change their assertions.
+
+No native compilation, integrated qualification or full disk/private-media run.
+Existing focused fixtures repeated admission (roughly 1–1.3 s / 8.6–12.2 s) and
+untimed native clean controls during iteration; the receipt separates that cost
+from ordinary saving. Only the final candidate ran the independent raw assembly
+proof. No allocator/high-water or cache-miss measurement was collected.
+
+| Audit / retirement item | Current disposition / exit test |
+|---|---|
+| Full source-cell inventory rebuild in scalar save | **Removed**; selected page/persistent-index update, reopen/inverse and safety controls pass. |
+| Full group-name XOR in the scoped publisher | **Replaced** by authenticated differing-key inventory checks, including absence conflicts. |
+| Discarded proof/source header reads during dependency collection | **Removed for admitted family routing**; exhaustive-vs-selected and unknown-family add/retract controls preserve exact old fingerprints. Legacy encodings retain explicit inventory fallback. |
+| Global logical label metadata fingerprint | **Open and measured**; exact total/locked gate remains red pending sound primary dependency binding. |
+| Selected/full nominal declaration ordinal mismatch | **Pre-existing open boundary**; preserve broad fallback until real disjoint field edits pass in either order with full source equality. |
+
+Defaults, source/tool authority, main, targets and specialist Pandora tools stay
+unchanged. Raw qualification remains opt-in; no new disk admission or pilot.

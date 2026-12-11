@@ -1302,8 +1302,10 @@ class ScopedComponentUpdate:
         if self.inventory_ignored is not None:
             # Absent group lookups remain dependencies, including at the final
             # locked check. Staging is not acceptance of a stale proof.
-            changed.extend((live.manifest['groups'].keys() ^ base.manifest['groups'].keys())
-                           - set(self.inventory_ignored))
+            before,after=base.manifest['groups'],live.manifest['groups']
+            candidates=(before.changed_keys(after) if hasattr(before,'changed_keys') else before.keys() ^ after.keys())
+            changed.extend(name for name in candidates if name not in self.inventory_ignored
+                           and (name in before)!=(name in after))
         if changed:
             raise DefinitionDependencyConflict(changed)
         changes = self.changes

@@ -135,6 +135,15 @@
       "separate frozen exact assembly"
     ],
     "latency": "existing v26 budgets unchanged; work comparison is separate",
-    "release": "no default switch or old-reader retirement until work, cost, migration and integrated gates qualify"
+    "release": "no default switch or old-reader retirement until work, cost, migration and integrated gates qualify",
+    "semantic_save_fixed_touch": {
+      "gate": "Normal atomic field-plus-comment save, unchanged native dependencies at 0/64 unrelated routines; total and lock-held immutable object authentication bytes must both be equal. Missing phase instrumentation fails.",
+      "status": "RED: complete logical global-label dependency fingerprint still scales. Do not replace this with a partial label read or blindly refresh accepted proofs."
+    }
+  },
+  "comparison_boundaries": {
+    "legacy_or_domain_migration": "Encoding-only migration has no authored delta. Comparing old to admitted records is an explicit encoding_compatibility_scan with bounded_work_qualified=false; it may enumerate legacy/domain-mismatched inventories.",
+    "admitted_new_to_new": "comparison_scope=admitted_source_routes_v2 identifies the admitted representation, not a universal latency or arbitrary-key bound. The existing 0/64 fixed-touch gate must still pass.",
+    "changed_unique_extent": "Union before and after admitted routine starts. Different individually unique starts leave attribution unassigned while preserving the actual delta; compare to full accepted/native oracle."
   }
 }

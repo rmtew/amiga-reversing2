@@ -39,6 +39,72 @@ def totals(work):
         'duplicate_parse_calls':sum(max(0,r['parse_calls']-1) for r in rs)}
 
 
+def test_source_routing_history_comparison_is_explicit_compatibility(tmp_path,record_property):
+    with fixture_case(tmp_path,False,extra_code=8) as (fixture,_),real_server() as origin:
+        c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True)['revision']
+        before=_document(fixture,False)
+        admitted=c.call('state',migrate_current_definitions=True,source_routing='source-routes-v2',expected_revision=base)['revision']
+        assert _document(fixture,False)==before
+        set_phase('history_compatibility')
+        with measured() as work:
+            diff=c.call('query',kind='source_diff',base_revision=base,revision=admitted)
+        assert_diff(diff,oracle(before,before),base,admitted)
+        for field in ('comments','source_decisions','global_definitions'):
+            assert not diff[field]
+        assert not any(diff['source_expression_decisions'].values())
+        assert diff['comparison_scope']=='encoding_compatibility_scan'
+        assert diff['bounded_work_qualified'] is False
+        assert sum(row.get('index_keys_enumerated',0) for row in work.values())>0
+        same=c.call('query',kind='source_diff',base_revision=admitted,revision=admitted)
+        assert same['comparison_scope']=='admitted_source_routes_v2'
+        record_property('history_compatibility',{'authored_delta_empty':True,
+            'scope':diff['comparison_scope'],'index_keys_enumerated':sum(row.get('index_keys_enumerated',0) for row in work.values())})
+
+
+def test_diff_different_unique_before_after_extents_remain_unassigned(tmp_path,record_property):
+    from tests.restore_workflow.fixture import project_fixture
+    from amiga_reversing.tools import definition_type_scopes as scopes,definition_checkpoint as dc
+    path=tmp_path/'suffix.s'
+    path.write_text(' SECTION code,code\n ORG $1000\n moveq #0,d0\n moveq #1,d1\n moveq #2,d2\n rts\n')
+    with project_fixture(source_path=path) as fixture,real_server() as origin:
+        c=Session(origin,fixture)
+        base=c.call('state',migrate_current_definitions=True,source_routing='source-routes-v2')['revision']
+        current,_=owner(fixture,False,{})
+        before=current.document();raw=current.raw
+        units=before['source_selections'];dll=dc.cb._platform_file_dll(ROOT)
+        # Both starts are real decoded instruction boundaries with independently
+        # checked closed control extents; no alias/range guess supplies a root.
+        records={start:scopes.control_boundary(before,raw,[u for u in units if u['source_offset']>=start],dll)
+            for start in (0,2)}
+        assert all(r['closed'] and r['end']==8 for r in records.values())
+        row=c.call('inspect',source_offset=4)
+        note=c.call('interpret',command_id='comment.edit',expected_revision=base,
+            context=row['commands']['context'],parameters={'text':'Visible delta across changed extent ownership.'},
+            evidence={'reason':'Public suffix control.','evidence_refs':[row['locator']['row_key']]})
+        changed,_=owner(fixture,False,{})
+        groups=changed.manifest['groups']
+        replacements={scopes.ROUTINES+f'{2:08x}':cc._group(changed.store.root,['source_routine_boundaries',f'{2:08x}'],records[2])}
+        removed=[name for name in groups if name.startswith(scopes.ROUTINES)]
+        with changed.store._lock(exclusive=True):
+            final=cc._publish(changed.store,{**changed.manifest,'groups':groups.changed(replacements,removed)})
+        after=_document(fixture,False)
+        # Full accepted extent scan is deliberately independent of the index.
+        candidates=lambda doc:{r['start'] for r in doc['source_routine_boundaries'].values()
+            if r['closed'] and r['start']<=4<r['end']}
+        assert candidates(before)=={0} and candidates(after)=={2}
+        clean,artifact,_=dc.migrate(current.original,after['policy'],member=after['member'],source_revision='extent-full-oracle',
+            load_address=0x1000,entry_address=0x1000,capture_source_definitions=True)
+        with contextlib.closing(artifact):
+            assert all(clean[k]==after[k] for k in ('source_globals','source_selections','source_presentation'))
+            assert 'Visible delta across changed extent ownership.' in artifact.inline_source_text_with_profile()[0]
+        diff=c.call('query',kind='source_diff',base_revision=base,revision=final['revision'])
+        assert diff['affected_routines']==[] and diff['routine_details']==[]
+        assert diff['unassigned']==[{'section_index':0,'source_offset':4,'reason':'no unique admitted routine boundary'}]
+        assert diff['comments']==[{'section_index':0,'source_offset':4,'before':None,'after':after['policy']['entry_comments'][0]['comment']}]
+        assert diff['operands']==[] and diff['source_decisions']==[]
+        record_property('unique_extent_union',{'before':[0],'after':[2],'actual_delta_visible':True,'assigned':False,'full_oracle':True})
+
+
 @pytest.fixture(scope='module')
 def source_route_cost_matrix():return {}
 
@@ -66,7 +132,7 @@ def test_normal_diff_fixed_touch_total_work(tmp_path,record_property,routing,sou
             admitted_storage={'objects':len(admitted_files),'bytes':sum(p.stat().st_size for p in admitted_files)}
             row=c.call('inspect',source_offset=6)
             set_phase('route_save');began=time.perf_counter()
-            with measured() as save:
+            with measured(read_sets=True) as save:
                 changed=c.complete(c.call('interpret_batch',expected_revision=base,
                     entries=field_batch(row,'fixed_touch_field',comment='Fixed touched field and note.')))
             save_seconds=time.perf_counter()-began
@@ -154,7 +220,9 @@ def test_normal_diff_fixed_touch_total_work(tmp_path,record_property,routing,sou
                 'save_work':{key:sum(row.get(key,0) for row in save.values()) for key in (
                     'object_hash_bytes','object_json_bytes_parsed','index_node_lookups','index_serialized_bytes',
                     'immutable_objects_created','immutable_object_written_bytes','filesystem_file_syncs',
-                    'filesystem_fsync_seconds','exclusive_lock_held_seconds')},
+                    'filesystem_fsync_seconds','exclusive_lock_held_seconds','object_hash_bytes_under_lock')},
+                'save_phases':{phase:{key:value for key,value in values.items() if isinstance(value,(int,float))}
+                    for phase,values in save.items() if phase!='__coverage__'},
                 'admission_work':{key:sum(row.get(key,0) for row in admission.values()) for key in (
                     'immutable_objects_created','immutable_object_written_bytes','filesystem_file_syncs')},
                 'normal_cli_seconds':next(r['seconds'] for r in c.requests if r['operation']=='query')})
@@ -181,6 +249,23 @@ def test_source_routing_candidate_ordinary_cost_gate(source_route_cost_matrix,re
     regressions=source_route_cost_regressions(old,new)
     record_property('source_route_ordinary_cost_regressions',regressions)
     assert not regressions,'candidate increases ordinary authenticated or lookup work'
+
+
+def test_source_routing_semantic_verifier_fixed_touch(source_route_cost_matrix,record_property):
+    assert 'source-routes-v2' in source_route_cost_matrix,'run candidate normal workflow first'
+    samples=source_route_cost_matrix['source-routes-v2']
+    record_property('semantic_verifier_work',[{'unrelated_routines':s['unrelated_routines'],
+        'work':s['save_work'],'phases':s['save_phases'],'native':s['semantic_work']} for s in samples])
+    assert samples[0]['semantic_work']==samples[1]['semantic_work']
+    for sample in samples:
+        phase=sample['save_phases']['route_save:semantic_job']
+        assert phase['phase_entries']==1 and phase['object_hash_bytes_under_lock']>0
+        assert phase['exclusive_lock_held_seconds']>0
+        for metric in ('object_hash_bytes','object_hash_bytes_under_lock'):
+            assert type(sample['save_work'][metric]) is int and sample['save_work'][metric]>0
+    growth=[metric for metric in ('object_hash_bytes','object_hash_bytes_under_lock')
+            if samples[0]['save_work'][metric]!=samples[1]['save_work'][metric]]
+    assert not growth,'fixed semantic dependencies grow: '+', '.join(growth)
 
 
 def test_source_route_cost_gate_missing_and_growth_controls():

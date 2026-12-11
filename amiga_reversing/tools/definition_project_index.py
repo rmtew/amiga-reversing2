@@ -259,14 +259,17 @@ class OwnerIndex(Mapping):
             yield from sorted(self._iter_routes())
         else:yield from self._iter_routes()
 
-    def _iter_routes(self):
+    def _iter_routes(self, *, prefixes=None):
         if self.legacy is not None:
             yield from self.legacy
             return
         stack = [(self.descriptor["sha256"], b"", None)]
         empty = False
+        def selected(prefix):
+            return prefixes is None or any(prefix.startswith(wanted) or wanted.startswith(prefix) for wanted in prefixes)
         while stack:
             identity, prefix, previous = stack.pop()
+            if not selected(prefix):continue
             row = _node(
                 self.root,
                 identity,
@@ -292,10 +295,12 @@ class OwnerIndex(Mapping):
                     raise ValueError("definition index key exceeds inventory bound")
                 for digit in range(15, -1, -1):
                     child = row[1][digit * 64 : (digit + 1) * 64]
+                    next_prefix=prefix+bytes((digit,))
+                    if not selected(next_prefix):continue
                     if child == EMPTY:
                         empty = True
                     else:
-                        stack.append((child, prefix + bytes((digit,)), "page"))
+                        stack.append((child, next_prefix, "page"))
         if empty:
             _node(self.root, EMPTY)
 
