@@ -47,11 +47,11 @@ def detail(record):
     return {k:record[k] for k in ('start','end','closed','binding','schema','semantic_closed') if k in record}
 
 
-def prepare(root, groups, previous=None):
+def prepare(root, groups, previous=None, *, domain=None):
     require_current()
     if previous is None:
         old = {}
-        index = OwnerIndex.create(root, {})
+        index = OwnerIndex.create(root, {},domain=domain)
         changed = groups.keys()
     else:
         if previous.get('schema') != SCHEMA:
@@ -93,12 +93,22 @@ def require_binding(manifest):
     # consume a projection copied by a current-to-legacy compatibility fixture.
     from .definition_components import LEGACY_SCHEMA
     if manifest.get('schema') == LEGACY_SCHEMA:
+        if manifest.get('source_routing') is not None:raise ValueError('source routing profile requires indexed primary roots')
         return None
     if projection is not None and (set(projection) != {'schema','groups','index'} or
             projection['schema'] != SCHEMA or
             not isinstance(manifest['groups'], MetadataMap) or
             projection['groups'] != manifest['groups'].descriptor):
         raise ValueError('stale routine attribution index binding')
+    if projection is not None and projection['index'].get('domain') not in (None,'source-intervals-v2'):
+        raise ValueError('routine attribution index domain differs')
+    if manifest.get('source_routing') is not None:
+        from .definition_source_routing import PROFILE,FAMILY_DOMAIN,INTERVAL_DOMAIN,require_current as require_source_routing
+        require_source_routing()
+        if (manifest['source_routing']!=PROFILE or projection is None or
+                manifest['groups'].index.domain!=FAMILY_DOMAIN or
+                projection['index'].get('domain')!=INTERVAL_DOMAIN):
+            raise ValueError('source routing profile differs from primary roots')
     return projection
 
 

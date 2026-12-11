@@ -5009,3 +5009,82 @@ stale input/engine/revision, an omitted-result oracle negative and exact inverse
 The raw diff CLI observations are **250/156 ms**, not a latency qualification.
 No native build, integrated run or extra full media proof. The mutable-tool
 guard, defaults, targets and all other red gates remain unchanged.
+
+### Versioned source/routine routing: narrow normal-route qualification
+
+`docs/contracts/restore-source-routing-v2.json` is the executable admission/field
+contract. `docs/validation/restore-source-routing-candidate-v2.json` pins engine,
+implementation digests, red/green results, ordinary costs and iteration accounting.
+The final candidate uses **the normal raw CLI, solver, emitter, immutable store,
+batch planner and atomic publisher**. No query-only index or second authoring
+pipeline is added; the current/default path is deliberately kept as a red control.
+
+Explicit `state` admission with `source_routing=source-routes-v2` selects primary
+schema-family, true routine-coordinate and interval routes. Existing canonical
+source-record full-SHA child storage and source-coordinate handling are reused.
+Type names, including hex-looking names, remain literal identifiers; unknown
+names retain exact fallback with no new bounded-cost claim. Named header fields
+have natural uint64 widths and restore their original types. There is one primary
+cold header reference, not a second hot copy. The initial inline-v2 branch was
+removed. Old checkpoints are not converted on ordinary reopen.
+
+**Essential admission correction:** the first candidate also normalized ordinary
+point-policy descriptors, invalidating still-valid type-scope fingerprints. A new
+normal-route scope-preservation assertion caught that in 5.12 s. The migration now
+preserves logical descriptors and asserts their semantic dependency identities
+are unchanged; it does not re-admit a proof. Existing point schemas still receive
+their normal bounds validation. A deliberately stale type scope remains stale
+and reaches the conservative wider path without publishing. Decoded definitions,
+source facts and valid transformation inputs remain exact.
+
+| Same touched work, 0/64 unrelated routines | Current | Qualified raw candidate |
+|---|---:|---:|
+| Diff authenticated bytes, including final guards | 173,088 / 197,920 | **169,288 / 169,288** |
+| Diff parsed bytes | 80,309 / 92,717 | **77,390 / 77,390** |
+| Diff index visits | 661 / 691 | **483 / 483** |
+| Semantic-save authenticated bytes | 437,029 / 1,200,314 | **398,324 / 666,722** |
+| Semantic-save file syncs | 74 / 76 | **60 / 60** |
+
+The matched no-worse ordinary-work gate passes for semantic save, annotation and
+browse. Native semantic work stays at **2 decoded instructions, 4 dependency
+nodes, 4,384 copied definition bytes**, no whole-owner document materialization.
+**Total semantic-save metadata work still grows**, so this is not a bounded-save
+or full replacement qualification. The candidate's observed CLI durable saves
+are **583/971 ms**, annotations **180/198 ms**, browse **141/120 ms** and diff
+**180/142 ms** in the final comparison. Those individual clocks do not close the
+existing multi-sample 250 ms, live-session or cold-start contracts. No cache limit,
+source/tool authentication, work counter or safety guard was weakened.
+
+The final focused cost run is **one expected current red / three pass, 37.39 s**:
+candidate fixed-touch hashing/parsing, ordinary-cost comparison, and missing/growth
+counter negatives pass. The safety run is **42 pass / 26.74 s**: exact fields and
+absence, valid/stale scopes, wrong interval domain, atomic interrupted migration,
+held old reader, stale/wrong input and engine, referenced corruption, mutation,
+interchange, reopen and inverse. Disk candidate admission explicitly refuses in a
+separate negative; it is not credited as disk parity. One final public raw native
+and vasm exact rebuild takes **0.406 s**, outside interactive timing.
+
+The earlier rejected normalizing prototype also ran a 0.358 s raw proof. That
+receipt is superseded, not reused to certify the final revision: **two raw proofs
+total**, no full disk/private media run. The receipt separates initial red,
+inline/cold-header iterations, admission response and import-shadow repairs,
+matched cost rejection, scope-preservation failure/fix and final qualification.
+There is no native-engine compilation or integrated suite run. Actual object
+writes/bytes and retention counters are recorded; native allocation high-water
+and CPU cache misses were not collected, so memory efficiency is not claimed.
+
+Admission also now refuses a nonexistent expected revision **before** first HEAD
+publication on both current and candidate. The red previously returned stale
+only after publishing. The selected profile is explicit in the normal admission
+receipt; an ignored/unsupported selector cannot qualify by dispatch alone.
+
+| Audit / retirement boundary | Disposition and exit proof |
+|---|---|
+| New primary routing and versioned admission | **Narrow raw review qualification passes.** Keep opt-in. Before default selection, qualify remaining semantic metadata traversal, disk/canonical-program diff, arbitrary-name costs, migration and full integrated gates. |
+| Point-policy normalization during routing-only migration | **Removed.** Fingerprint-preservation invariant and valid/stale scope controls prevent recurrence; no proof hashes are blindly refreshed. |
+| Inline-v2 header copy | **Removed** in favor of one cold primary reference; no competing v2 header layout remains. |
+| Current generic and canonical v1 reader/writer | **Keep:** required by unchanged defaults, old projects and qualified canonical rename. Retire only after the appropriate migration/caller and full cutover gates, not from this small-fixture pass. |
+| Type proof dependency collection / ordinary semantic metadata growth | **Open:** decoded solver work is fixed but authenticated metadata still grows. Use actual dependency ownership; do not credit fixed native visits as fixed total work. |
+
+Mutable original/tool guards, production defaults, main and published targets are
+unchanged. No private F.O.F.T. admission, pilot, merge or Pandora change.

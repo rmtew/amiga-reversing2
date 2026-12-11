@@ -1,0 +1,140 @@
+{
+  "schema": "restore-source-routing-contract-v2",
+  "status": "qualified narrow raw review candidate; no default or integrated replacement qualification",
+  "admission": {
+    "operation": "state",
+    "migrate_current_definitions": true,
+    "source_routing": "source-routes-v2",
+    "existing_project_expected_revision": "required by qualification; stale roots refuse",
+    "scope": "canonical raw owner; disk explicitly unqualified",
+    "normal_reopen": "root descriptors select their reader; no automatic conversion or history replay",
+    "proof_preservation": "Decoded logical descriptors and all accepted type dependency identities remain unchanged; no point-policy normalization or proof re-admission during routing migration."
+  },
+  "authority": "Same authenticated original, native tool, semantic definitions and atomic component publisher. Routing/header records are primary, not an extra query index.",
+  "index_format": "definition-source-records-v1",
+  "domains": {
+    "source-families-v2": {
+      "family_ids": [
+        "definitions",
+        "definitions/facts",
+        "definitions/label_requests",
+        "definitions/labels",
+        "definitions/relative_dispatches",
+        "definitions/spans",
+        "legacy_audit",
+        "policy",
+        "record_projection_inputs",
+        "source_record_views",
+        "source_routine_inputs",
+        "source_expression_ownership",
+        "source_policy_inputs",
+        "review_notes",
+        "predicate_reviews/",
+        "policy/absolute_code_labels",
+        "policy/absolute_storage_slots",
+        "policy/abstract_regions",
+        "policy/bootblock",
+        "policy/custom_structs",
+        "policy/data_block_layouts",
+        "policy/entry_comments",
+        "policy/entry_register_seeds",
+        "policy/execution_views",
+        "policy/function_summaries",
+        "policy/library",
+        "policy/manual_data_references",
+        "policy/manual_representations",
+        "policy/manual_runtime_address_refs",
+        "policy/resident",
+        "policy/rsset_layout_regions",
+        "policy/rsset_use_site_bindings",
+        "policy/seeded_code_entrypoints",
+        "policy/seeded_code_labels",
+        "policy/seeded_entities",
+        "policy/suppressed_seeded_items",
+        "policy/target_equates",
+        "policy/target_type",
+        "source_dependencies",
+        "source_dependency_rows",
+        "source_globals",
+        "source_globals/declarations",
+        "source_globals/expressions",
+        "source_globals/labels",
+        "source_globals/runtime_aliases",
+        "source_globals/schema",
+        "source_presentation",
+        "source_scope_epoch",
+        "source_selections",
+        "source_routine_boundaries/",
+        "source_type_inputs/"
+      ],
+      "id_rule": "1-based, append-only; 0 is the literal UTF-8 fallback",
+      "route": "two family nibbles; exact kind 0, uint32 kind 1 plus eight coordinate nibbles, literal suffix kind 2",
+      "coordinate_families": [
+        "source_routine_boundaries/"
+      ],
+      "fallback": "unknown families or non-coordinate suffixes preserve exact text; not newly bounded",
+      "iteration": "explicit complete lexical iteration; namespace floor refuses (not an address index)",
+      "type_names": "source_type_inputs suffixes are literal identifiers, including eight-hex-digit names"
+    },
+    "source-intervals-v2": {
+      "key": "decimal depth 00..32, colon, eight lowercase hex digits",
+      "route": "uint8 depth followed by uint32 prefix, ten nibbles",
+      "constraint": "0 <= prefix < 2**depth",
+      "absence": "missing route differs from a present empty contribution vector",
+      "floor": "ordered depth/prefix predecessor"
+    }
+  },
+  "group_header": {
+    "schema": "source-group-header-v2",
+    "storage": "one source_group reference per primary metadata leaf; cold fields remain in its authenticated header object",
+    "v1_unsigned_fields": [
+      "count",
+      "symbol_count",
+      "use_count",
+      "page_size",
+      "point_start",
+      "point_end"
+    ],
+    "additional_uint64_paths": [
+      [
+        "object",
+        "size"
+      ],
+      [
+        "order",
+        "size"
+      ],
+      [
+        "extent_detail",
+        "binding",
+        "input",
+        "size"
+      ],
+      [
+        "chunks",
+        "index",
+        "size"
+      ]
+    ],
+    "wire": "16 lowercase hex digits for listed unsigned fields; decode restores integer type, including zero. Existing point-policy v1 already encodes its chunk-root size.",
+    "other_fields": "literal JSON values preserved, including booleans, signed numbers, fractional values, names and opaque digests; no source text, original payload or native arena is added",
+    "invalid": "unknown header version or wrong typed fields refuse"
+  },
+  "qualification": {
+    "fixed_touch": "same atomic nominal field rename plus note; 0/64 independently unrelated routines",
+    "ordinary_cost": "compare actual authenticated bytes and lookup visits for semantic save, annotation and browse; absence of counters fails",
+    "correctness": [
+      "same-engine clean full oracle",
+      "fresh process reopen",
+      "exact inverse",
+      "held old reader",
+      "atomic interrupted admission",
+      "referenced corruption and in-request mutation",
+      "stale root and wrong interval domain",
+      "explicit unsupported disk admission",
+      "separate frozen exact assembly"
+    ],
+    "latency": "existing v26 budgets unchanged; work comparison is separate",
+    "release": "no default switch or old-reader retirement until work, cost, migration and integrated gates qualify"
+  }
+}

@@ -717,6 +717,31 @@ class CurrentDefinitions:
             manifest = _publish(self.store, {**self.manifest,"schema":SCHEMA}, fault=fault)
         return self._successor(manifest)
 
+    def migrate_source_routing(self, *, expected_revision, fault=None):
+        """Explicit primary-record admission; payload facts and bytes unchanged."""
+        from .definition_source_routing import PROFILE,FAMILY_DOMAIN,INTERVAL_DOMAIN
+        from .definition_group_index import MetadataMap
+        from .definition_routine_index import prepare,FIELD
+        if expected_revision!=self.revision:raise ValueError('stale source routing admission')
+        if self.manifest.get('source_routing')==PROFILE:return self
+        self._fresh_export_subject(self.original)
+        self.authenticate_objects()
+        groups={}
+        for name,group in self.manifest['groups'].items():
+            value=dict(group)
+            if 'chunks' in value:value['chunks']=dict(value['chunks'])
+            groups[name]=value
+        groups=MetadataMap.create(self.store.root,groups,groups=True,domain=FAMILY_DOMAIN)
+        from .definition_type_scopes import dependencies
+        if dependencies(groups)!=dependencies(self.manifest['groups']):
+            raise ValueError('source routing admission changed semantic dependency definitions')
+        manifest={**self.manifest,'schema':SCHEMA,'source_routing':PROFILE,'groups':groups}
+        manifest[FIELD]=prepare(self.store.root,groups,domain=INTERVAL_DOMAIN)
+        with self.store._lock(exclusive=True):
+            if self.store._head_unlocked()!=expected_revision:raise ValueError('stale source routing admission')
+            manifest=_publish(self.store,manifest,fault=fault)
+        return self._successor(manifest)
+
     def _chunk(self, key, descriptor):
         access = _OBJECT_SCOPE.get()
         if access is not None:

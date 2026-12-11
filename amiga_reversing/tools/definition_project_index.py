@@ -35,7 +35,7 @@ from amiga_reversing.tools.definition_key_encoding import (
 DIRECTORY_DEPTH = 3
 FORMAT = "definition-key-runs-v1"
 SOURCE_FORMAT = "definition-source-records-v1"
-SOURCE_DOMAINS = {"source-offset32", "source-symbols", "source-groups"}
+SOURCE_DOMAINS = {"source-offset32", "source-symbols", "source-groups", "source-families-v2", "source-intervals-v2"}
 PAGE_FORMAT = "definition-key-page-v1"
 BINARY_FORMAT = "definition-key-path-v1"
 _PAGE = re.compile(r"[0-9a-f]{1024}\Z")
@@ -193,6 +193,9 @@ class OwnerIndex(Mapping):
             raise ValueError("incompatible definition index format")
 
     def route(self,key):
+        if self.domain in ("source-families-v2","source-intervals-v2"):
+            from .definition_source_routing import route
+            return route(self.domain,key,_route)
         if self.domain=='source-offset32':
             if not isinstance(key,str) or re.fullmatch(r'00000000:[0-9a-f]{8}',key) is None:
                 raise ValueError('source coordinate requires canonical section-zero uint32')
@@ -206,6 +209,9 @@ class OwnerIndex(Mapping):
         return _route(key)
 
     def minimum(self,prefix):
+        if self.domain in ("source-families-v2","source-intervals-v2"):
+            from .definition_source_routing import minimum
+            return minimum(self.domain,prefix)
         if self.domain=='source-offset32':return 8
         if self.domain=='source-symbols':
             return {0:4,1:9,2:10}[prefix[0]] if prefix else 1
@@ -249,6 +255,11 @@ class OwnerIndex(Mapping):
             previous = row[0]
 
     def __iter__(self):
+        if self.domain=="source-families-v2":
+            yield from sorted(self._iter_routes())
+        else:yield from self._iter_routes()
+
+    def _iter_routes(self):
         if self.legacy is not None:
             yield from self.legacy
             return
@@ -357,6 +368,8 @@ class OwnerIndex(Mapping):
         """
         if self.legacy is not None:
             raise ValueError("legacy definition index requires explicit migration")
+        if self.domain=="source-families-v2":
+            raise ValueError('source-family namespace is not an address index')
         goal = self.route(key)
         stack = [(self.descriptor["sha256"], b"", None)]
         while stack:

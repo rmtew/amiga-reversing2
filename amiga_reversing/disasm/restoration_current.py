@@ -39,7 +39,7 @@ def _source(directory, project_root):
     return source
 
 
-def admit(directory, *, project_root):
+def admit(directory, *, project_root,source_routing=None,expected_revision=None):
     """The only legacy read. It may replay once and run whole-member discovery."""
     from amiga_reversing.disasm.effective_metadata import effective_metadata_text
     from amiga_reversing.disasm.target_history import target_lock
@@ -47,16 +47,25 @@ def admit(directory, *, project_root):
     from amiga_reversing.tools.definition_revisions import RevisionStore
 
     directory = Path(directory)
+    if source_routing not in (None,'source-routes-v2'):raise ValueError('unsupported source routing admission')
     if not directory.is_dir() or directory.parent.resolve() != (Path(project_root)/'targets').resolve():
         raise ValueError('current-definition admission currently requires one existing top-level raw project')
     with target_lock(directory):
         store = RevisionStore(directory/STORE_DIRECTORY)
         if store.resolve_head() is not None:
             current = open_current(directory, project_root=project_root)
+            if source_routing is not None:
+                if expected_revision is not None:_require(current,expected_revision)
+                migrated=current.migrate_source_routing(expected_revision=current.revision)
+                return {'revision':migrated.revision,'prior_revision':current.revision,
+                    'migration':source_routing,'source_routing':source_routing,
+                    'semantic_analysis_runs':0,'one_time_history_read':False,'review_only':True}
             migrated = current.migrate_metadata(expected_revision=current.revision)
             return {'revision':migrated.revision,'prior_revision':current.revision,
                     'migration':'indexed_owner_metadata','semantic_analysis_runs':0,
                     'one_time_history_read':False,'review_only':True}
+        if expected_revision is not None:
+            raise ValueError('stale admission: no saved revision exists')
         source = _source(directory, project_root)
         text = effective_metadata_text(directory, binary_source=source)
         policy = json.loads(text) if text else {}
@@ -77,7 +86,9 @@ def admit(directory, *, project_root):
         from .restoration_current_evidence import migrate as migrate_behaviour
         document=migrate_behaviour(document,directory.name,directory)
         current = store.import_current(document, source.path, expected_parent=None, capture_type_inputs=True)
+        if source_routing is not None:current=current.migrate_source_routing(expected_revision=current.revision)
         return {'admission_seconds': elapsed, 'revision': current.revision,
+                **({'source_routing':source_routing} if source_routing is not None else {}),
                 'one_time_history_read': True, 'review_only': True}
 
 
@@ -1110,13 +1121,16 @@ def execute(directory, target_id, body, *, project_root):
     from amiga_reversing.disasm import restoration_current_disk as disk
     from amiga_reversing.disasm.disk_set import is_disk_set
     if disk.is_current(directory) or (body.get('migrate_current_definitions') is True and is_disk_set(directory)):
+        if 'source_routing' in body:raise ValueError('source routing candidate requires a canonical raw owner; disk admission is unqualified')
         return disk.execute(directory,target_id,body,project_root=project_root)
     operation = body.get('operation')
+    if 'source_routing' in body and not (operation=='state' and body.get('migrate_current_definitions') is True):
+        raise ValueError('source routing requires explicit admission')
     if operation == 'state' and body.get('migrate_current_definitions') is True:
         if installed(directory) and 'expected_revision' in body:
             _require(open_current(directory, project_root=project_root), body['expected_revision'])
-        receipt = admit(directory, project_root=project_root)
-        if receipt.get('migration') == 'indexed_owner_metadata':
+        receipt = admit(directory, project_root=project_root,source_routing=body.get('source_routing'),expected_revision=body.get('expected_revision'))
+        if receipt.get('migration') in ('indexed_owner_metadata','source-routes-v2'):
             body = {k:v for k,v in body.items() if k != 'expected_revision'}
     else:
         receipt = None

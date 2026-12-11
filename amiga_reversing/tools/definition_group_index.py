@@ -41,10 +41,14 @@ class MetadataMap(Mapping):
             return value
         from .definition_components import _read
 
-        if self.index.domain=='source-groups':
-            if not isinstance(value,dict) or set(value)!={'group_record'}:
-                raise ValueError('missing source group record')
-            group=decode_header(value['group_record'])
+        if self.index.domain in ('source-groups','source-families-v2'):
+            if self.index.domain=='source-families-v2':
+                if not isinstance(value,dict) or set(value)!={'source_group'}:raise ValueError('missing source group record')
+                from .definition_source_routing import decode_header as decode
+                group=decode(_read(self.root,value['source_group'],category='owner-metadata'))
+            else:
+                if not isinstance(value,dict) or set(value)!={'group_record'}:raise ValueError('missing source group record')
+                group=decode_header(value['group_record'])
             # This pre-existing public schema key intentionally names the
             # nested dependency row field; preserve that one declared alias.
             expected_path=['source_dependencies','rows'] if key=='source_dependency_rows' else None
@@ -103,11 +107,11 @@ class MetadataMap(Mapping):
         from .definition_project_index import OwnerIndex
         from .definition_components import durable_objects
 
-        if groups and any(value.get('format')=='source-symbol-components-v2' for value in values.values()):
+        if groups and domain is None and any(value.get('format')=='source-symbol-components-v2' for value in values.values()):
             domain='source-groups'
         with durable_objects(root):
             items = {
-                key: store_group(root, value, inline=domain=='source-groups') if groups else value
+                key: store_group(root, value, inline=domain in ('source-groups','source-families-v2'),version=2 if domain=='source-families-v2' else 1) if groups else value
                 for key, value in values.items()
             }
             index = OwnerIndex.create(root, items,domain=domain)
@@ -122,15 +126,18 @@ class MetadataMap(Mapping):
             for key, value in sorted(values.items()):
                 if self.groups and self.get(key) == value:
                     continue
-                changed[key] = store_group(self.root, value,inline=self.index.domain=='source-groups') if self.groups else value
+                changed[key] = store_group(self.root, value,inline=self.index.domain in ('source-groups','source-families-v2'),version=2 if self.index.domain=='source-families-v2' else 1) if self.groups else value
             index = index.changed(changed, removed)
         return MetadataMap(self.root, index.descriptor, groups=self.groups)
 
 
-def store_group(root, value, *, inline=False):
+def store_group(root, value, *, inline=False,version=1):
     from .definition_components import _put
 
-    group = point_policy_group(root,value) if inline else dict(value)
+    # Canonical-name v1 admission owns point-policy normalization. A pure v2
+    # routing migration must preserve the exact existing logical descriptors:
+    # accepted semantic scopes fingerprint them, including known-empty shape.
+    group = point_policy_group(root,value) if inline and (version==1 or value.get('point_schema') is not None) else dict(value)
     if group.get("kind") != "value":
         chunks = group["chunks"]
         if not isinstance(chunks, MetadataMap):
@@ -156,6 +163,11 @@ def store_group(root, value, *, inline=False):
         if chunks.root != root or chunks.groups:
             raise ValueError("chunk index owner differs")
         group["chunks"] = {"schema": CHUNKS, "index": chunks.descriptor}
+    if inline and version==2:
+        from .definition_source_routing import encode_header as encode
+        # Names-only enumeration/structural deltas must not pull cold extent
+        # proofs into every hot routing leaf. One primary reference, no copy.
+        return {'source_group':_put(root,encode(group),category='owner-metadata')}
     return {'group_record':encode_header(group)} if inline else _put(root, group, category="owner-metadata")
 
 

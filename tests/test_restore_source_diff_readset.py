@@ -39,20 +39,39 @@ def totals(work):
         'duplicate_parse_calls':sum(max(0,r['parse_calls']-1) for r in rs)}
 
 
-def test_normal_diff_fixed_touch_total_work(tmp_path,record_property):
+@pytest.fixture(scope='module')
+def source_route_cost_matrix():return {}
+
+
+@pytest.mark.parametrize('routing',[None,'source-routes-v2'],ids=['current','candidate'])
+def test_normal_diff_fixed_touch_total_work(tmp_path,record_property,routing,source_route_cost_matrix):
     """Existing live-session edit, exact authenticated work at 0/64 routines."""
     samples=[]
     for code in (0,64):
         folder=tmp_path/str(code);folder.mkdir()
         with fixture_case(folder,False,extra_code=code) as (fixture,route),real_server() as origin:
             c=Session(origin,fixture)
-            base=c.call('state',migrate_current_definitions=True)['revision']
+            import time
+            set_phase('route_admission');began=time.perf_counter()
+            with measured() as admission:
+                opened=c.call('state',migrate_current_definitions=True,
+                    **({'source_routing':routing} if routing else {}))
+                if routing:assert opened['admission']['source_routing']==routing
+                base=opened['revision']
+            admission_seconds=time.perf_counter()-began
             before=_document(fixture,False)
             prior,_=owner(fixture,False,{})
+            if routing:assert prior.manifest.get('source_routing')==routing
+            admitted_files=list((prior.store.root/'objects').glob('*.json'))
+            admitted_storage={'objects':len(admitted_files),'bytes':sum(p.stat().st_size for p in admitted_files)}
             row=c.call('inspect',source_offset=6)
-            changed=c.complete(c.call('interpret_batch',expected_revision=base,
-                entries=field_batch(row,'fixed_touch_field',comment='Fixed touched field and note.')))
+            set_phase('route_save');began=time.perf_counter()
+            with measured() as save:
+                changed=c.complete(c.call('interpret_batch',expected_revision=base,
+                    entries=field_batch(row,'fixed_touch_field',comment='Fixed touched field and note.')))
+            save_seconds=time.perf_counter()-began
             query={'kind':'source_diff','base_revision':base,'revision':changed['revision']}
+            pool_before_diff=resources.POOL.counters()
             set_phase('fixed_diff')
             with measured(read_sets=True) as work:actual=c.call('query',**query)
             from tests.restore_workflow.scope import authenticated_read_set_failures
@@ -107,13 +126,203 @@ def test_normal_diff_fixed_touch_total_work(tmp_path,record_property):
                 assert Session(fresh_origin,fixture).call('query',**query)==actual
             inverse=c.call('rollback',expected_revision=changed['revision'],action_id=changed['actions'][0]['action_id'])
             assert inverse['revision']==base and c.call('query',**query)==actual
+            set_phase('route_annotation_browse')
+            with measured() as browse:
+                note=c.call('inspect',source_offset=4)
+            browse_seconds=c.requests[-1]['seconds']
+            set_phase('route_annotation_save')
+            with measured() as annotation:
+                annotated=c.call('interpret',expected_revision=base,command_id='comment.edit',
+                    context=note['commands']['context'],parameters={'text':'Independent ordinary annotation.'},
+                    evidence={'reason':'Public return instruction.','evidence_refs':[note['locator']['row_key']]})
+            assert not annotated.get('pending')
+            annotation_seconds=c.requests[-1]['seconds']
+            assert c.call('rollback',expected_revision=annotated['revision'],action_id=annotated['action']['action_id'])['revision']==base
             samples.append({'unrelated_routines':code,'totals':totals(work),'shape_bytes':dict(shape),
                 'records':details,'actual_work':{key:sum(row.get(key,0) for row in work.values())
                     for key in ('object_hash_bytes','object_json_bytes_parsed','index_node_lookups','index_keys_enumerated')},
+                'routing':routing,'admission_seconds':admission_seconds,'save_seconds':save_seconds,
+                'semantic_scope':changed.get('job',{}).get('reconciliation',{}).get('scope'),
+                'semantic_work':changed.get('job',{}).get('reconciliation',{}).get('ordinary_work',{}),
+                'admitted_storage':admitted_storage,'pool_before_diff':pool_before_diff,
+                'annotation_seconds':annotation_seconds,'browse_seconds':browse_seconds,
+                'annotation_work':{key:sum(row.get(key,0) for row in annotation.values()) for key in (
+                    'object_hash_bytes','object_json_bytes_parsed','index_node_lookups','immutable_object_written_bytes',
+                    'filesystem_file_syncs','exclusive_lock_held_seconds')},
+                'browse_work':{key:sum(row.get(key,0) for row in browse.values()) for key in (
+                    'object_hash_bytes','object_json_bytes_parsed','index_node_lookups')},
+                'save_work':{key:sum(row.get(key,0) for row in save.values()) for key in (
+                    'object_hash_bytes','object_json_bytes_parsed','index_node_lookups','index_serialized_bytes',
+                    'immutable_objects_created','immutable_object_written_bytes','filesystem_file_syncs',
+                    'filesystem_fsync_seconds','exclusive_lock_held_seconds')},
+                'admission_work':{key:sum(row.get(key,0) for row in admission.values()) for key in (
+                    'immutable_objects_created','immutable_object_written_bytes','filesystem_file_syncs')},
                 'normal_cli_seconds':next(r['seconds'] for r in c.requests if r['operation']=='query')})
+    source_route_cost_matrix[routing]=samples
     record_property('current_diff_work_gate',samples)
     for metric in ('object_hash_bytes','object_json_bytes_parsed'):
         assert samples[0]['actual_work'][metric]==samples[1]['actual_work'][metric],metric+' grows with unrelated routines'
+
+
+def source_route_cost_regressions(before,after):
+    problems=[]
+    assert [s['unrelated_routines'] for s in before]==[s['unrelated_routines'] for s in after]
+    for a,b in zip(before,after):
+        for phase in ('save_work','annotation_work','browse_work'):
+            for key in ('object_hash_bytes','index_node_lookups'):
+                assert type(a[phase].get(key)) is type(b[phase].get(key)) is int,'missing actual cost counter'
+                if b[phase][key]>a[phase][key]:problems.append((a['unrelated_routines'],phase,key,a[phase][key],b[phase][key]))
+    return problems
+
+
+def test_source_routing_candidate_ordinary_cost_gate(source_route_cost_matrix,record_property):
+    assert set(source_route_cost_matrix)=={None,'source-routes-v2'},'run both normal-route variants before cost qualification'
+    old,new=source_route_cost_matrix[None],source_route_cost_matrix['source-routes-v2']
+    regressions=source_route_cost_regressions(old,new)
+    record_property('source_route_ordinary_cost_regressions',regressions)
+    assert not regressions,'candidate increases ordinary authenticated or lookup work'
+
+
+def test_source_route_cost_gate_missing_and_growth_controls():
+    baseline=[{'unrelated_routines':0,**{phase:{'object_hash_bytes':10,'index_node_lookups':2}
+        for phase in ('save_work','annotation_work','browse_work')}}]
+    assert source_route_cost_regressions(baseline,copy.deepcopy(baseline))==[]
+    growth=copy.deepcopy(baseline);growth[0]['save_work']['object_hash_bytes']=11
+    assert source_route_cost_regressions(baseline,growth)
+    del growth[0]['save_work']['object_hash_bytes']
+    with pytest.raises(AssertionError,match='missing actual cost'):source_route_cost_regressions(baseline,growth)
+
+
+def test_source_routing_v2_field_and_absence_contract(tmp_path):
+    from amiga_reversing.tools.definition_source_routing import FAMILIES
+    contract=json.loads((ROOT/'docs/contracts/restore-source-routing-v2.json').read_text())
+    assert list(FAMILIES)==contract['domains']['source-families-v2']['family_ids']
+    from amiga_reversing.tools.definition_source_routing import route,FAMILY_DOMAIN
+    from amiga_reversing.tools.definition_key_encoding import _route
+    assert route(FAMILY_DOMAIN,'source_type_inputs/deadbeef',_route)[2]==2, 'type names are literal identifiers, not source coordinates'
+    from amiga_reversing.tools.definition_group_index import MetadataMap
+    from amiga_reversing.tools.definition_routine_index import cells
+    fields={'source_globals/expressions':{'path':['source_globals','expressions'],'kind':'value',
+        'object':{'sha256':'1'*64,'size':17},'future':{'size':'literal','flag':False,'signed':-7,'ratio':0.25}},
+        'source_routine_boundaries/00000006':{'path':['source_routine_boundaries','00000006'],
+            'kind':'value','object':{'sha256':'2'*64,'size':2**32},'start':6,'end':12,'closed':True},
+        'extension/é':{'path':['extension','é'],'kind':'value','object':{'sha256':'3'*64,'size':1}}}
+    with resources.operation():
+        group=MetadataMap.create(tmp_path,fields,groups=True,domain='source-families-v2')
+        assert dict(group)==fields and list(group)==sorted(fields)
+        assert group.get('source_routine_boundaries/00000007') is None
+        assert group.get('source_globals/runtime_aliases') is None
+        assert group.get('extension/missing') is None
+        changed=group.changed({'source_routine_boundaries/00000006':{**fields['source_routine_boundaries/00000006'],'end':14}})
+        assert group.changed_keys(changed)==['source_routine_boundaries/00000006']
+        assert changed.changed({'source_routine_boundaries/00000006':fields['source_routine_boundaries/00000006']}).descriptor==group.descriptor
+        intervals={key:[{'name':'source_routine_boundaries/00000006','start':6,'end':12}] for key in cells(6,12)}
+        index=OwnerIndex.create(tmp_path,intervals,domain='source-intervals-v2')
+        assert dict(index)==intervals and index.get('32:00000007') is None
+        known_empty=index.with_value('32:00000007',[])
+        assert '32:00000007' in known_empty and known_empty['32:00000007']==[]
+        assert '32:00000008' not in known_empty
+        assert known_empty.without_value('32:00000007').descriptor==index.descriptor
+        assert index.floor('31:00000004') is not None
+        with pytest.raises(ValueError):index['33:00000000']
+        with pytest.raises(ValueError):index['01:ffffffff']
+        from amiga_reversing.tools.definition_source_routing import encode_header,decode_header
+        encoded=encode_header(fields['source_globals/expressions'])
+        assert decode_header(encoded)==fields['source_globals/expressions']
+        for bad in (17,True,'17','g'*16):
+            wrong=copy.deepcopy(encoded);wrong['fields']['object']['size']=bad
+            with pytest.raises(ValueError):decode_header(wrong)
+        wrong=copy.deepcopy(encoded);wrong['schema']='future'
+        with pytest.raises(ValueError):decode_header(wrong)
+        from amiga_reversing.tools.definition_group_index import point_policy_group
+        point=point_policy_group(tmp_path,cc._group(tmp_path,['policy','seeded_code_entrypoints'],[{'hunk':0,'addr':16}]))
+        valid=MetadataMap.create(tmp_path,{'policy/seeded_code_entrypoints':point},groups=True,domain='source-families-v2')
+        assert valid['policy/seeded_code_entrypoints']['point_start']==16
+        wrong={**point,'point_start':0}
+        with pytest.raises(ValueError,match='bounds|extent'):
+            valid.changed({'policy/seeded_code_entrypoints':wrong})
+
+
+def test_source_routing_explicit_admission_old_reader_and_failure(tmp_path,record_property):
+    with fixture_case(tmp_path,False,extra_code=8) as (fixture,_),real_server() as origin:
+        c=Session(origin,fixture)
+        base=c.call('state',migrate_current_definitions=True)['revision']
+        old,_=owner(fixture,False,{})
+        expected=old.document()
+        publish=cc._publish;stages=[]
+        def interrupted(store,manifest,**kwargs):
+            def fault(stage):
+                stages.append(stage)
+                if stage=='head_pending_durable':raise OSError('source routing admission interrupted')
+            return publish(store,manifest,fault=fault)
+        with patch.object(cc,'_publish',interrupted),pytest.raises(OperationRefusal,match='interrupted'):
+            c.call('state',migrate_current_definitions=True,source_routing='source-routes-v2',expected_revision=base)
+        assert 'head_pending_durable' in stages
+        assert c.call('state')['revision']==base and old.document()==expected
+        with watch_ordinary_work() as work:
+            admitted=c.call('state',migrate_current_definitions=True,source_routing='source-routes-v2',expected_revision=base)
+        assert not any(work.values()),work
+        assert admitted['revision']!=base
+        assert admitted['admission']['source_routing']=='source-routes-v2'
+        current,_=owner(fixture,False,{})
+        assert current.document()==expected and old.document()==expected
+        from amiga_reversing.tools import definition_type_scopes as scopes
+        valid_types=[name for name,record in expected['source_type_inputs'].items()
+            if record.get('eligible') and record.get('dependencies')==scopes.dependencies(old.manifest['groups'])]
+        assert valid_types,'scope-preservation control has no initially valid proof'
+        for name in valid_types:
+            assert current.value(scopes.PREFIX+name)['dependencies']==scopes.dependencies(current.manifest['groups']), 'encoding admission invalidated an accepted type scope'
+        assert current.manifest['groups'].index.domain=='source-families-v2'
+        assert old.manifest['groups'].index.domain is None
+        wrong={**current.manifest,'routine_attribution_index':{**current.manifest['routine_attribution_index'],
+            'index':current.manifest['groups'].descriptor}}
+        wrong=cc._persist_manifest(current.store,wrong)
+        with pytest.raises(OperationRefusal,match='domain|profile'):
+            c.call('query',kind='source_diff',base_revision=base,revision=wrong['revision'])
+        assert c.call('state',migrate_current_definitions=True,source_routing='source-routes-v2',expected_revision=admitted['revision'])['revision']==admitted['revision']
+        with pytest.raises(OperationRefusal,match='stale'):
+            c.call('state',migrate_current_definitions=True,source_routing='source-routes-v2',expected_revision=base)
+        with pytest.raises(OperationRefusal,match='explicit admission'):
+            c.call('state',source_routing='source-routes-v2')
+        with pytest.raises(OperationRefusal,match='unsupported source routing'):
+            c.call('state',migrate_current_definitions=True,source_routing='future',expected_revision=admitted['revision'])
+        with fresh_server() as (fresh_origin,_):
+            assert Session(fresh_origin,fixture).call('state')['revision']==admitted['revision']
+        record_property('source_routing_admission',{'payload_and_definition_document_exact':True,
+            'old_reader_held_across_publication':True,'interrupted_head_unchanged':True,
+            'fresh_reopen':True,'idempotent_admission':True,'ordinary_analysis_work':work})
+        import os
+        if os.environ.get('RESTORE_SOURCE_ROUTING_VERIFY')=='1':
+            proof=c.call('verify',expected_revision=admitted['revision'])
+            assert proof['exact'] is True
+            record_property('source_routing_independent_proof',{'exact':proof['exact'],
+                'seconds':c.requests[-1]['seconds'],'scope':'Frozen public raw fixture; separate from interactive metrics.'})
+
+
+def test_source_routing_does_not_readmit_stale_semantic_scope(tmp_path):
+    from amiga_reversing.tools import definition_type_scopes as scopes,definition_checkpoint as dc
+    with fixture_case(tmp_path,False) as (fixture,_),real_server() as origin:
+        c=Session(origin,fixture);c.call('state',migrate_current_definitions=True)
+        current,_=owner(fixture,False,{})
+        name=scopes.PREFIX+'Pair';record=current.value(name)
+        assert record['eligible'] and record['dependencies']==scopes.dependencies(current.manifest['groups'])
+        # An existing proof can be stale without making the saved source
+        # unreadable. Build that state via the same immutable owner publisher.
+        stale=copy.deepcopy(record);stale['dependencies']['policy/seeded_entities']='0'*64
+        with current.store._lock(exclusive=True):
+            group=cc._group(current.store.root,['source_type_inputs','Pair'],stale)
+            manifest=cc._publish(current.store,{**current.manifest,
+                'groups':current.manifest['groups'].changed({name:group})})
+        base=manifest['revision']
+        migrated=c.call('state',migrate_current_definitions=True,source_routing='source-routes-v2',expected_revision=base)
+        after,_=owner(fixture,False,{})
+        assert after.value(name)==stale and after.value(name)['dependencies']!=scopes.dependencies(after.manifest['groups'])
+        row=c.call('inspect',source_offset=6)
+        def wider(*args,**kwargs):raise ValueError('test reached required wider analysis')
+        with patch.object(dc,'reconcile_artifact',wider):
+            pending=c.call('interpret_batch',expected_revision=migrated['revision'],entries=field_batch(row,'stale_control'))
+            with pytest.raises(OperationRefusal,match='required wider analysis'):c.complete(pending)
+        assert c.call('state')['revision']==migrated['revision']
 
 
 def test_existing_index_has_an_exact_fixed_work_counterexample(tmp_path,record_property):
@@ -155,12 +364,14 @@ def test_existing_index_has_an_exact_fixed_work_counterexample(tmp_path,record_p
     record_property('fixed_touch_counterexample',samples)
 
 
-@pytest.mark.parametrize('disk',[False,True])
-def test_normal_diff_authenticated_read_set_safety_and_interchange(tmp_path,disk,record_property):
+@pytest.mark.parametrize('disk,routing',[(False,None),(True,None),(False,'source-routes-v2')],
+    ids=['current-raw','current-disk','candidate-raw'])
+def test_normal_diff_authenticated_read_set_safety_and_interchange(tmp_path,disk,record_property,routing):
     with fixture_case(tmp_path,disk,extra_code=8,extra_types=8) as (fixture,route):
         with real_server() as origin:
             c=Session(origin,fixture)
-            base=c.call('state',migrate_current_definitions=True,**route)['revision']
+            base=c.call('state',migrate_current_definitions=True,**route,
+                **({'source_routing':routing} if routing else {}))['revision']
             before=_document(fixture,disk)
             original_package=c.call('export',binary_assets=True)['package']
             row=c.call('inspect',source_offset=6,**route)
@@ -308,6 +519,30 @@ def test_normal_diff_authenticated_read_set_safety_and_interchange(tmp_path,disk
             assert reopened.call('state',**route)['revision']==base
             assert reopened.call('export',binary_assets=True)['package']==original_package
         assert not any(ordinary.values())
+
+
+def test_source_routing_disk_admission_refuses_without_installing(tmp_path):
+    with fixture_case(tmp_path,True) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture)
+        with pytest.raises(OperationRefusal,match='disk admission is unqualified'):
+            c.call('state',migrate_current_definitions=True,source_routing='source-routes-v2',**route)
+        # This is an unsupported-scope control, never disk candidate parity.
+        assert not (fixture['root']/'.restore-current'/'HEAD').exists()
+        assert c.call('state',migrate_current_definitions=True,**route)['ready'] is True
+
+
+@pytest.mark.parametrize('routing',[None,'source-routes-v2'],ids=['current','candidate'])
+def test_source_routing_new_project_stale_expectation_does_not_publish(tmp_path,routing):
+    with fixture_case(tmp_path,False) as (fixture,_),real_server() as origin:
+        c=Session(origin,fixture)
+        with pytest.raises(OperationRefusal,match='stale'):
+            c.call('state',migrate_current_definitions=True,expected_revision='0'*64,
+                **({'source_routing':routing} if routing else {}))
+        assert not (fixture['root']/'.restore-current'/'HEAD').exists()
+        opened=c.call('state',migrate_current_definitions=True,**({'source_routing':routing} if routing else {}))
+        if routing:assert opened['admission']['source_routing']==routing
+        else:assert 'source_routing' not in opened['admission']
+        assert owner(fixture,False,{})[0].manifest.get('source_routing')==routing
 
 
 @pytest.mark.parametrize('damage',['none','instrumentation','missing','guard','duplicate','parse','counter'])
