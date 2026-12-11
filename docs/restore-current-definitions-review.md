@@ -4449,3 +4449,78 @@ index exists to retire. Next closure must qualify remaining producer families
 and canonical disk/linked contexts before any complete consumer claim. Do not
 infer namespace absence from this partial record set. No integrated rerun,
 private originals, main/default/target/Pandora change or merge.
+
+### Mixed native source universe: bound red; no further partial metadata
+
+[Normal-route test](../tests/test_current_rename_mixed_universe.py) and
+[pinned evidence](validation/restore-mixed-source-rename-universe.json) on
+`f90204b7`, unchanged native engine `783acd0e…`: **3 controls pass; 2 bounded-work
+assertions fail** in 37.49 s. No production implementation or extra contribution
+fields were added. This is a deliberately red acceptance boundary, not an
+improvement or replacement qualification.
+
+The public raw owner actually emits `lea Values(pc),a1`, `dc.l Values`, the
+nominal `Pair_second(a0)` expression and `Pair_second RS.W 1` / `Pair_SIZEOF`
+declarations. Native construction produces the non-instruction kind-4 pointer
+expression through `plan_rendered_structured_pointer_expressions`, then
+`derive_rendered_pointer_declarations`; nominal definitions go through
+`plan_asm_layout_symbol_once`. Their real captured records are asserted before
+rename, so this is not another instruction-only positive fixture.
+
+**Omission control:** remove just the source-offset-12 data expression from a
+throwaway captured definition, leaving every instruction contribution, label
+contribution and declaration unchanged. The partial identifier validator passes;
+the existing emitter loses `dc.l Values`, and the exact source oracle rejects
+the difference. Nothing is published. This is not an input-authentication bypass:
+the test explicitly reseals/re-admits its throwaway source bundle to isolate the
+producer-completeness question. The advertised contract remains partial. It
+cannot serve as the complete consumer or namespace certificate.
+
+The retained broad rename changes **both** instruction and data consumers,
+preserves nominal declarations, matches clean native analysis after independent
+reopen, and restores the exact original revision/source on undo. Its changed
+revision passes one independent frozen original-byte check. A deterministically
+gated rename allows foreground browse/comment save and preserves the comment
+through selective inverse; a concurrent equate occupying the destination causes
+explicit refusal without losing the foreground save. These passing controls do
+not make the bound green.
+
+With touched outputs fixed and 0/64 unrelated routines, normal rename still
+materializes **22 → 598 rows**, gives the native solver **3 → 131 instructions /
+10 → 266 input bytes**, hashes **522,771 → 3,292,288 object bytes**, and parses
+**151,139 → 919,434 JSON bytes** in its semantic-job phase. Immutable writes are
+**70,654 → 81,368 bytes**, lock hold **69 → 411 ms**, and semantic-job elapsed
+**411 → 2,101 ms**. Full per-phase measured work is in the receipt. Allocation
+counts/peak native memory were not available in this observer; no such reduction
+is claimed. The prior contribution cost remains unchanged. No fast candidate
+exists to justify an A/B improvement claim or to enable the lane.
+
+**Disposition / coherent replacement boundary:** current expression records
+retain physical targets where available, but `expression`, `target_symbol`,
+`base_symbol`, operand decoration names and declaration names still duplicate
+spelling. Nominal declarations do not have uniform canonical symbol identity.
+Existing source-site ownership handles retraction; source-page expression
+buckets and the non-layout declaration `other` bucket do not certify a complete
+symbol consumer set or an absent destination name. A guard assembled from these
+records must enumerate the owner or trust an incomplete set. More per-row
+metadata alone would add cost without removing that work.
+
+Replace that representation at the **existing native accepted-source-program**
+boundary: typed symbolic references to canonical owner/namespace identities and
+one authoritative symbol spelling/namespace definition, consumed by the same
+emitter. All admitted native producers must publish/retract their namespace
+claims and typed references with their source outputs in the existing atomic
+root, including explicit unknowns; no post-save scanner or independently trusted
+lookup may grant completeness. Qualify versioned admission and the changed
+writers before permitting bounded rename. An incremental secondary lookup can
+be disposable, but cannot repair missing authoritative references. This is the
+smallest coherent design cut identified here, not an implemented migration or
+permission to start another storage experiment. Retire copied-spelling and
+partial-contribution duplication only after the replacement covers its callers.
+
+Keep the broad fallback and all disk/package/alias contexts unqualified for this
+lane. No native rebuild, integrated rerun, private originals, source-authority,
+main/default/target/Pandora change or merge. Iteration cost was one 19.87 s focused
+run (both intended work reds plus a test-only context-manager mistake), a 2.15 s
+fixed omission control, and the 37.49 s frozen run; only that last run requested
+the independent changed-byte proof.

@@ -1,0 +1,354 @@
+{
+  "candidate": "f90204b76c10a1aa92a8194d23381aeabec8136b",
+  "command": "PYTHONPATH=. RESTORE_MIXED_RENAME_FINAL_VERIFY=1 python -m pytest tests/test_current_rename_mixed_universe.py -q -o junit_family=legacy",
+  "decision": {
+    "bounded_rename_permission": false,
+    "introduced_production_allocations_or_serialized_bytes": 0,
+    "new_partial_metadata": false,
+    "production_changes": false,
+    "reason": "Current completeness validation would require an unconditional enumeration of source expressions, declarations and namespace producers. Its scope cannot be certified by the new base-record contributions. No demonstrated reduction in ordinary work, so do not enable or extend a partial lane.",
+    "retirement": "Retire copied string/contribution duplication only when the canonical native source definitions cover its actual callers and exact migration/emission controls. Keep the present broad planner and partial marker until then.",
+    "smallest_coherent_replacement": "At the existing native accepted-source-program boundary, replace duplicated symbol spellings in admitted expression/operand/declaration records with canonical owner/namespace symbol identities and typed symbolic expression references. The same source program must own exhaustive namespace claims, including nominal declarations and complete-empty/unknown producer state, published/retracted with source outputs in the existing atomic root. The emitter resolves spelling from those definitions; a disposable consumer lookup cannot grant authority. Versioned one-time admission/migration must qualify every admitted producer and absence writer before enabling bounded rename.",
+    "unqualified": [
+      "complete raw namespace/consumer proof",
+      "bounded rename",
+      "canonical disk/package/alias coverage",
+      "independent no-render diff work gate",
+      "current mutable auth and latency gates"
+    ]
+  },
+  "engine_sha256": "783acd0e0fb6c091f3d904a53441e8d21aa0df5d2e59f6d32091ecebb555cf1d",
+  "file_sha256": {
+    "amiga_reversing/disasm/restoration_current.py": "b59efbabc21a71f162619acdc9539c68c839449173f084ad7e516811d55277d5",
+    "amiga_reversing/tools/definition_components.py": "4fa7f41ec0a24bc6f8413aa7f0902d29030ee80fe95c7b508c007bee0286041c",
+    "amiga_reversing/tools/definition_expression_ownership.py": "b26da4dad7fef57e8ec5992d21096e28c846809049af44b3f319e0335b0af92c",
+    "amiga_reversing/tools/source_identifier_records.py": "44624098f540a50f222778cbbedc64e60c7e867e806e02c457d1e5bb803eabf9",
+    "src/m68k_render_ir.c": "1a98ddccfdbdab639c03b6c3270ffd5d0a6c008baa98d9133d9ab7fd60726aa6",
+    "src/m68k_render_plan.c": "db0b261bd3a678079d796cd09f895274a784a63d4d989548130356703260d21a",
+    "src/m68k_render_plan.h": "1171d502ed42111ce73c7be79a1bdbad3e40df82412e4da4565bf663c97ba048",
+    "src/m68k_source_definitions.c": "b666a22c927c1c1b561531dc26ca4c6cbbd172d10145df7716e5c1b3936f2e20",
+    "tests/test_current_rename_mixed_universe.py": "17e9613ce20070a46e502726cb3307311b93efa40faa3c66a4b7f69ffb844406"
+  },
+  "iteration_accounting": {
+    "fixture_repair": "Use SourceArtifact.close in finally; no production changes. Focused omission control passed in 2.15 seconds.",
+    "frozen_run_seconds": 37.49,
+    "initial_focused_result": "Both work assertions reached intended product red; omission test had an invalid context-manager assumption.",
+    "initial_focused_run_seconds": 19.87,
+    "repeated_full_oracles": false,
+    "setup_probe": "First public fixture metadata omitted required authored provenance and refused; corrected from the established fixture schema. One successful native capture probe established real source producer kinds."
+  },
+  "measurements": {
+    "allocation_counts": "Unavailable in this existing whole-save observer; no allocation-count, peak-RSS or cache-miss improvement claimed. Materialized rows are actual row counts, not copy-byte estimates. Prior f90204b7 contribution allocation receipt remains unchanged.",
+    "comparison": "Same unchanged engine and broad publication at 0/64 unrelated routines with actual instruction, data-expression and declaration producers. No candidate fast implementation exists, so this is a causal red bound, not an A/B speed claim.",
+    "independent_changed_byte_oracles": 1,
+    "integrated_runs": 0,
+    "native_builds": 0
+  },
+  "native_boundary": [
+    {
+      "finding": "The actual winning data pointer producer creates a native kind-4 expression and a declaration. It is not covered by instruction-only contributions.",
+      "functions": [
+        "plan_rendered_structured_pointer_expressions",
+        "derive_rendered_pointer_declarations",
+        "append_planned_source_label_declaration"
+      ],
+      "path": "src/m68k_render_ir.c"
+    },
+    {
+      "finding": "Physical symbol uses may retain coordinates; nominal layout declarations and general declaration expression strings are not a uniform canonical identifier-reference model.",
+      "functions": [
+        "append_rendered_instruction_expression",
+        "plan_asm_layout_symbol_once",
+        "render_asm_declare_symbol_expr_once"
+      ],
+      "path": "src/m68k_render_ir.c"
+    },
+    {
+      "finding": "Existing strings expression/target_symbol/base_symbol/name duplicate spelling. Some physical edges exist, but nominal identity and all identifier dependencies are not represented as symbol references.",
+      "functions": [
+        "M68kRenderPlannedExpression",
+        "M68kRenderPlannedDeclaration"
+      ],
+      "path": "src/m68k_render_plan.h"
+    },
+    {
+      "finding": "Capture retains the actual expressions and declarations, but the advertised identifier coverage remains partial. No loss of reconstructable full source is claimed.",
+      "functions": [
+        "m68k_render_global_definitions_json_alloc"
+      ],
+      "path": "src/m68k_source_definitions.c"
+    },
+    {
+      "finding": "Selections/labels use physical coordinate chunks. Expressions are source-page buckets; non-layout declarations share other, layout declarations use their name. No complete symbol consumer or global namespace-absence relation is asserted.",
+      "functions": [
+        "_partition_key",
+        "_ordered_bucket"
+      ],
+      "path": "amiga_reversing/tools/definition_components.py"
+    },
+    {
+      "finding": "Existing kind-1 source-site ownership supports retraction but is not a complete consumer universe for data expressions/declarations.",
+      "functions": [
+        "key",
+        "Ownership"
+      ],
+      "path": "amiga_reversing/tools/definition_expression_ownership.py"
+    },
+    {
+      "finding": "The query scans source tables and intentionally filters xref modes. Neither its hits nor zero results certify complete identifier use or namespace absence.",
+      "functions": [
+        "_source_references"
+      ],
+      "path": "amiga_reversing/disasm/restoration_current.py"
+    }
+  ],
+  "records": [
+    {
+      "assertion": "AssertionError: Complete mixed-producer rename still materializes the whole owner; bound is not qualified\nassert not True",
+      "case": "test_mixed_producer_rename_has_bounded_total_work[0]",
+      "independent_changed_byte_proof": {
+        "exact": true,
+        "framework_exact": true,
+        "receipt_id": "70a391efaf4698d4116650649dbcc4180dccc8256ca47a1a1230ca667915decd"
+      },
+      "mixed_rename_work": {
+        "actual_work": {
+          "mixed_rename:GET": {
+            "native_tool_auth_read_bytes": 0,
+            "phase_entries": 7,
+            "route_elapsed_seconds": 0.00020428499556146562
+          },
+          "mixed_rename:inspect": {
+            "definition_object_hash_bytes": 3636,
+            "index_keys_enumerated": 4,
+            "index_metadata_hash_bytes": 58628,
+            "index_node_lookups": 241,
+            "native_tool_auth_read_bytes": 28830336,
+            "object_hash_bytes": 62264,
+            "object_json_bytes_parsed": 28194,
+            "owner_manifest_serialized_bytes": 1015,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.039478827005950734
+          },
+          "mixed_rename:interpret": {
+            "definition_object_hash_bytes": 3636,
+            "index_keys_enumerated": 8,
+            "index_metadata_hash_bytes": 58628,
+            "index_node_lookups": 474,
+            "native_tool_auth_read_bytes": 28830336,
+            "object_hash_bytes": 62264,
+            "object_json_bytes_parsed": 28194,
+            "owner_manifest_serialized_bytes": 1015,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.07768144900910556
+          },
+          "mixed_rename:semantic_job": {
+            "definition_object_hash_bytes": 240826,
+            "exclusive_lock_held_seconds": 0.06914708099793643,
+            "exclusive_lock_wait_seconds": 3.612201544456184e-05,
+            "filesystem_directory_syncs": 19,
+            "filesystem_file_syncs": 112,
+            "immutable_object_written_bytes": 70654,
+            "immutable_objects_created": 110,
+            "index_keys_enumerated": 460,
+            "index_metadata_hash_bytes": 281945,
+            "index_node_lookups": 9846,
+            "native_tool_auth_read_bytes": 28830336,
+            "native_tool_auth_read_bytes_under_lock": 14415168,
+            "object_hash_bytes": 522771,
+            "object_json_bytes_parsed": 151139,
+            "owner_manifest_serialized_bytes": 6246,
+            "owner_metadata_serialized_bytes": 1702,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.410750643000938
+          },
+          "mixed_rename:state": {
+            "index_metadata_hash_bytes": 11356,
+            "index_node_lookups": 8,
+            "native_tool_auth_read_bytes": 28830336,
+            "object_hash_bytes": 11356,
+            "object_json_bytes_parsed": 5527,
+            "owner_manifest_serialized_bytes": 1015,
+            "phase_entries": 5,
+            "route_elapsed_seconds": 0.04443959498894401
+          }
+        },
+        "contribution_coverage": {
+          "coverage": "partial",
+          "schema": "native-source-identifiers-v1",
+          "scope": "base-source-records",
+          "unqualified": [
+            "expressions",
+            "declarations",
+            "runtime_aliases",
+            "packaging"
+          ]
+        },
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 10,
+          "accepted_cfg_input_instructions": 3,
+          "baseline_materialization_seconds": 0.08448260399745777,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 22,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.001081,
+            "platform_analysis_typed_graph_seconds": 2.4e-05,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 16,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 5,
+          "whole_owner_document_materialized": true
+        },
+        "source_records": {
+          "declarations": 5,
+          "expressions": 3,
+          "selections": 5
+        },
+        "unrelated_code": 0
+      },
+      "seconds": 6.107,
+      "status": "red"
+    },
+    {
+      "assertion": "AssertionError: Complete mixed-producer rename still materializes the whole owner; bound is not qualified\nassert not True",
+      "case": "test_mixed_producer_rename_has_bounded_total_work[64]",
+      "mixed_rename_work": {
+        "actual_work": {
+          "mixed_rename:GET": {
+            "native_tool_auth_read_bytes": 0,
+            "phase_entries": 17,
+            "route_elapsed_seconds": 0.000570313015487045
+          },
+          "mixed_rename:inspect": {
+            "definition_object_hash_bytes": 71386,
+            "index_keys_enumerated": 69,
+            "index_metadata_hash_bytes": 173988,
+            "index_node_lookups": 1110,
+            "native_tool_auth_read_bytes": 28830336,
+            "object_hash_bytes": 245374,
+            "object_json_bytes_parsed": 121465,
+            "owner_manifest_serialized_bytes": 1016,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.08319526299601421
+          },
+          "mixed_rename:interpret": {
+            "definition_object_hash_bytes": 71386,
+            "index_keys_enumerated": 138,
+            "index_metadata_hash_bytes": 173988,
+            "index_node_lookups": 2212,
+            "native_tool_auth_read_bytes": 28830336,
+            "object_hash_bytes": 245374,
+            "object_json_bytes_parsed": 85772,
+            "owner_manifest_serialized_bytes": 1016,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.1504590100084897
+          },
+          "mixed_rename:semantic_job": {
+            "definition_object_hash_bytes": 2286103,
+            "exclusive_lock_held_seconds": 0.41139360101078637,
+            "exclusive_lock_wait_seconds": 5.452099139802158e-05,
+            "filesystem_directory_syncs": 211,
+            "filesystem_file_syncs": 117,
+            "immutable_object_written_bytes": 81368,
+            "immutable_objects_created": 115,
+            "index_keys_enumerated": 2255,
+            "index_metadata_hash_bytes": 1006185,
+            "index_node_lookups": 45120,
+            "native_tool_auth_read_bytes": 28830336,
+            "native_tool_auth_read_bytes_under_lock": 14415168,
+            "object_hash_bytes": 3292288,
+            "object_json_bytes_parsed": 919434,
+            "owner_manifest_serialized_bytes": 6252,
+            "owner_metadata_serialized_bytes": 1706,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 2.1011240810039453
+          },
+          "mixed_rename:state": {
+            "index_metadata_hash_bytes": 11356,
+            "index_node_lookups": 8,
+            "native_tool_auth_read_bytes": 28830336,
+            "object_hash_bytes": 11356,
+            "object_json_bytes_parsed": 5527,
+            "owner_manifest_serialized_bytes": 1016,
+            "phase_entries": 15,
+            "route_elapsed_seconds": 0.06911872394266538
+          }
+        },
+        "contribution_coverage": {
+          "coverage": "partial",
+          "schema": "native-source-identifiers-v1",
+          "scope": "base-source-records",
+          "unqualified": [
+            "expressions",
+            "declarations",
+            "runtime_aliases",
+            "packaging"
+          ]
+        },
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 266,
+          "accepted_cfg_input_instructions": 131,
+          "baseline_materialization_seconds": 0.6507971739920322,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 598,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.004556,
+            "platform_analysis_typed_graph_seconds": 0.001713,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 272,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 133,
+          "whole_owner_document_materialized": true
+        },
+        "source_records": {
+          "declarations": 69,
+          "expressions": 3,
+          "selections": 133
+        },
+        "unrelated_code": 64
+      },
+      "seconds": 14.512,
+      "status": "red"
+    },
+    {
+      "case": "test_omitted_data_producer_is_invisible_to_base_contributions_but_not_source_oracle",
+      "omitted_producer_control": {
+        "base_records_identical": true,
+        "full_source_oracle_rejected_omission": true,
+        "native_expression_kind": 4,
+        "omitted_source_site": 12,
+        "partial_base_validation_passed": true,
+        "persisted": false
+      },
+      "seconds": 1.934,
+      "status": "pass"
+    },
+    {
+      "case": "test_mixed_universe_safe_fallback_composes_or_refuses_namespace_race[False]",
+      "seconds": 9.324,
+      "status": "pass"
+    },
+    {
+      "case": "test_mixed_universe_safe_fallback_composes_or_refuses_namespace_race[True]",
+      "seconds": 5.165,
+      "status": "pass"
+    }
+  ],
+  "result": {
+    "exit": 1,
+    "failed": 2,
+    "gate": "Bounded mixed-producer rename remains red; no new lane enabled.",
+    "passed": 3,
+    "seconds": 37.49,
+    "tests": 5
+  },
+  "schema": "restore-mixed-source-rename-universe-v1"
+}
