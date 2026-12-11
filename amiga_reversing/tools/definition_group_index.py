@@ -1,6 +1,8 @@
 """Current owner metadata on the existing immutable key index.
 
-Only selected metadata paths are opened by browse/save. Complete iteration is
+Only selected metadata paths are opened by browse/save. Explicit canonical
+source admission uses versioned inline group records and typed coordinate roots;
+old roots keep their original reader/writer until explicit re-admission. Complete iteration is
 explicit (export, full validation, wider analysis). No prior revision, source
 text, payload or derived analysis is part of this representation.
 """
@@ -39,7 +41,19 @@ class MetadataMap(Mapping):
             return value
         from .definition_components import _read
 
-        group = dict(_read(self.root, value, category="owner-metadata"))
+        if self.index.domain=='source-groups':
+            if not isinstance(value,dict) or set(value)!={'group_record'}:
+                raise ValueError('missing source group record')
+            group=decode_header(value['group_record'])
+            # This pre-existing public schema key intentionally names the
+            # nested dependency row field; preserve that one declared alias.
+            expected_path=['source_dependencies','rows'] if key=='source_dependency_rows' else None
+            path=group.get('path')
+            if not isinstance(path,list) or not all(isinstance(part,str) for part in path):
+                raise ValueError('source group record owner/path differs')
+            if (path!=expected_path if expected_path is not None else '/'.join(path)!=key):
+                raise ValueError('source group record owner/path differs')
+        else:group = dict(_read(self.root, value, category="owner-metadata"))
         if group.get("kind") != "value":
             binding = group["chunks"]
             if (
@@ -86,16 +100,18 @@ class MetadataMap(Mapping):
         return {key: copy.deepcopy(value, memo) for key, value in self.items()}
 
     @classmethod
-    def create(cls, root, values, *, groups=False):
+    def create(cls, root, values, *, groups=False, domain=None):
         from .definition_project_index import OwnerIndex
         from .definition_components import durable_objects
 
+        if groups and any(value.get('format')=='source-symbol-components-v2' for value in values.values()):
+            domain='source-groups'
         with durable_objects(root):
             items = {
-                key: store_group(root, value) if groups else value
+                key: store_group(root, value, inline=domain=='source-groups') if groups else value
                 for key, value in values.items()
             }
-            index = OwnerIndex.create(root, items)
+            index = OwnerIndex.create(root, items,domain=domain)
         return cls(root, index.descriptor, groups=groups)
 
     def changed(self, values, removed=()):
@@ -107,12 +123,12 @@ class MetadataMap(Mapping):
             for key, value in sorted(values.items()):
                 if self.groups and self.get(key) == value:
                     continue
-                changed[key] = store_group(self.root, value) if self.groups else value
+                changed[key] = store_group(self.root, value,inline=self.index.domain=='source-groups') if self.groups else value
             index = index.changed(changed, removed)
         return MetadataMap(self.root, index.descriptor, groups=self.groups)
 
 
-def store_group(root, value):
+def store_group(root, value, *, inline=False):
     from .definition_components import _put
 
     group = dict(value)
@@ -131,11 +147,17 @@ def store_group(root, value):
                             "overlapping source ranges require explicit ownership resolution"
                         )
                     previous[section] = row["end"]
-            chunks = MetadataMap.create(root, chunks)
+            domain=None
+            if inline:
+                import re
+                if group['path']==['source_globals','symbol_program']:domain='source-symbols'
+                elif group['path'] in (['source_selections'],['source_globals','labels']) and all(
+                        re.fullmatch(r'00000000:[0-9a-f]{8}',key) for key in chunks):domain='source-offset32'
+            chunks = MetadataMap.create(root, chunks,domain=domain)
         if chunks.root != root or chunks.groups:
             raise ValueError("chunk index owner differs")
         group["chunks"] = {"schema": CHUNKS, "index": chunks.descriptor}
-    return _put(root, group, category="owner-metadata")
+    return {'group_record':encode_header(group)} if inline else _put(root, group, category="owner-metadata")
 
 
 def record(manifest):
@@ -181,3 +203,31 @@ def prepared(root, manifest):
     if initial or FIELD in manifest:
         manifest = {**manifest, FIELD: prepare(root, groups, None if initial else manifest.get(FIELD))}
     return opened(root, {**manifest, "schema": SCHEMA, "groups": groups})
+
+
+# These are operational unsigned counts in the existing source/group schema,
+# not arbitrary user values. A natural uint64 wire width keeps selected headers
+# independent of the number of unrelated admitted rows. Other fields keep their
+# exact meaning; no tagged copy of every metadata value is introduced.
+_COUNT_FIELDS=('count','symbol_count','use_count','page_size')
+
+def encode_header(group):
+    result=dict(group)
+    for key in _COUNT_FIELDS:
+        if key in result:
+            value=result[key]
+            if type(value) is not int or not 0<=value<2**64:raise ValueError('group count outside uint64')
+            result[key]=value.to_bytes(8,'big').hex()
+    return result
+
+def decode_header(record):
+    import re
+    if not isinstance(record,dict):raise ValueError('invalid source group header')
+    result=dict(record)
+    for key in _COUNT_FIELDS:
+        if key in result:
+            value=result[key]
+            if not isinstance(value,str) or re.fullmatch('[0-9a-f]{16}',value) is None:
+                raise ValueError('invalid source group count')
+            result[key]=int(value,16)
+    return result

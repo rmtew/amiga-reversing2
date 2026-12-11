@@ -1,4 +1,4 @@
-"""Mixed native source universe: a red bound, with a discriminating omission oracle.
+"""Mixed native source universe and paired authenticated read-set contract.
 
 No fast rename or candidate certificate is manufactured here. Native capture and
 normal saves remain the only producers; this fixture includes a real non-code
@@ -43,9 +43,28 @@ def mixed_owner(tmp_path, extra=0):
         yield c,f,current,document,base,text
 
 
+@pytest.fixture(scope='module')
+def selected_read_matrix():
+    return {}
+
+
+def selected_read_footprint(shapes,work):
+    from collections import Counter
+    # Full observed authentication, not only selected shape classes. Omission
+    # of an observed dependency cannot make the paired work assertion green.
+    measured_bytes=sum(r['size']*(r['initial_calls']+r['recheck_calls']) for r in shapes)
+    assert measured_bytes==work['object_hash_bytes'], 'authenticated read-set omission'
+    footprint=Counter()
+    for row in shapes:
+        shape=row['shape']
+        if shape.startswith('index/run/'):shape='index/run'
+        footprint[(shape,row['size'],row['initial_calls'],row['recheck_calls'])]+=1
+    return sorted(footprint.items())
+
+
 @pytest.mark.parametrize('extra',[0,64])
-def test_mixed_producer_rename_has_bounded_total_work(tmp_path,extra,record_property):
-    """Intentionally red until the real normal rename proves complete scope."""
+def test_mixed_producer_rename_has_bounded_total_work(tmp_path,extra,record_property,selected_read_matrix):
+    """Normal mixed rename with exact paired fixed-touch save authentication."""
     with mixed_owner(tmp_path,extra) as (c,f,current,document,base,before):
         from amiga_reversing.tools import source_symbol_program as symbols
         admission={};canonical=symbols.capture(document,profile=admission)
@@ -71,15 +90,43 @@ def test_mixed_producer_rename_has_bounded_total_work(tmp_path,extra,record_prop
             return row
         def observe_put(*args,**kwargs):
             result=put_node(*args,**kwargs);emitted.append((args[1],result['sha256']));return result
+        import time
+        client_begin=time.perf_counter();request_begin=len(c.requests)
         with patch.object(index_module,'_node',observe_node),patch.object(index_module,'_put',observe_put):
             with measured(read_sets=True) as work:
                 changed=mutate(c,'label.rename',{'name':'RenamedValues'},offset=10,row_kind='label')
+        record_property('normal_client_timing',{'workflow_seconds':time.perf_counter()-client_begin,
+            'requests':[{k:r[k] for k in ('operation','seconds','durable_seconds','route_timing') if k in r} for r in c.requests[request_begin:]]})
         record_property('rename_index_trace',{'leaf_keys':sorted({r[1] for r in opened if r[0]=='leaf'}),
             'node_reads':len(opened),'node_puts':len(emitted),'distinct_puts':len({identity for _,identity in emitted}),
             'page_puts':sum('page' in value for value,_ in emitted)})
         assert work['__coverage__']['authenticated_object_read_sets'] is True
         assert any(row.get('phase_entries') for key,row in work.items() if key.endswith(':semantic_job'))
         observed={r['sha256'] for key,row in work.items() if key!='__coverage__' for r in row.get('object_read_set',{}).values()}
+        # Inspect only the already-captured authenticated read set, outside
+        # timed/observed work. No extra analysis/export is commissioned here.
+        import json
+        shapes=[]
+        for phase,row in work.items():
+            if not phase.endswith(':semantic_job'):continue
+            for record in row.get('object_read_set',{}).values():
+                path=current.store.root/'objects'/(record['sha256']+'.json')
+                value=json.loads(path.read_bytes())
+                if isinstance(value,dict) and set(value) in ({'page'},{'children'}):shape='index/page'
+                elif isinstance(value,dict) and set(value)=={'run','next'}:shape='index/run/'+str(len(value['run']))
+                elif isinstance(value,dict) and set(value)=={'key','value'}:shape='index/leaf/'+value['key']
+                elif isinstance(value,dict) and 'path' in value:shape='group/'+('/'.join(value['path']))
+                else:shape='payload/'+str(type(value).__name__)
+                shapes.append({**{k:v for k,v in record.items() if k not in ('category',)},'shape':shape,'category':record['category']})
+        record_property('authenticated_read_shapes',shapes)
+        job_work=work['mixed_rename:semantic_job']
+        footprint=selected_read_footprint(shapes,job_work)
+        with pytest.raises(AssertionError,match='read-set omission'):
+            selected_read_footprint(shapes[1:],job_work)
+        selected_read_matrix[extra]=footprint
+        if set(selected_read_matrix)=={0,64}:
+            assert selected_read_matrix[0]==selected_read_matrix[64], 'unrelated definitions grew the authenticated read set'
+            record_property('paired_selected_read_gate',{'same_authenticated_shapes':True,'sizes':[0,64]})
         assert not (observed&forbidden),'ordinary rename read unrelated source payload'
         unrelated_policy=current.manifest['groups'].get('policy/seeded_code_entrypoints')
         if unrelated_policy and unrelated_policy['kind']=='paged-list':
@@ -470,10 +517,10 @@ def test_normal_canonical_index_staging_interruption_preserves_old_head(tmp_path
     with mixed_owner(tmp_path) as (c,f,current,document,base,before):
         current=cc.import_current(current.store,symbols.capture(document),current.original,expected_parent=base)
         base=current.revision;put=index_module._put;calls=[]
-        def fail(root,value):
+        def fail(root,value,**kwargs):
             calls.append(value)
             if len(calls)==3:raise OSError('injected batch staging interruption')
-            return put(root,value)
+            return put(root,value,**kwargs)
         with patch.object(index_module,'_put',fail):
             with pytest.raises(OperationRefusal,match='injected batch staging interruption'):
                 mutate(c,'label.rename',{'name':'InterruptedName'},offset=10,row_kind='label')
@@ -486,3 +533,36 @@ def test_normal_canonical_index_staging_interruption_preserves_old_head(tmp_path
         assert 'InterruptedName(pc)' in source(c)
         clean_reopen_agreement(c)
         undo(c,changed['action']);assert c.ready()['revision']==base and source(c)==before
+
+
+def test_canonical_source_record_explicit_migration_keeps_old_reader(tmp_path):
+    from unittest.mock import patch
+    from amiga_reversing.tools import source_symbol_program as symbols,definition_components as cc
+    with mixed_owner(tmp_path) as (c,f,current,document,base,before):
+        admitted=symbols.capture(document)
+        with patch.object(symbols,'FORMAT','source-symbol-components-v1'):
+            old=cc.import_current(current.store,admitted,current.original,expected_parent=base)
+        assert old.manifest['groups'].index.domain is None
+        old_document=old.document()
+        changed=mutate(c,'label.rename',{'name':'OldFormatName'},offset=10,row_kind='label')
+        assert 'OldFormatName(pc)' in source(c)
+        undo(c,changed['action']);assert c.ready()['revision']==old.revision
+        put=__import__('amiga_reversing.tools.definition_project_index',fromlist=['_put'])._put
+        def interrupted(root,value,**kwargs):
+            if isinstance(value,dict) and isinstance(value.get('value'),dict) and 'group_record' in value['value']:
+                raise OSError('injected source-record migration interruption')
+            return put(root,value,**kwargs)
+        with patch('amiga_reversing.tools.definition_project_index._put',interrupted):
+            with pytest.raises(OSError,match='source-record migration interruption'):
+                cc.import_current(old.store,old_document,old.original,expected_parent=old.revision)
+        assert old.store.resolve_head()==old.revision and old.document()==old_document
+        migrated=cc.import_current(old.store,old_document,old.original,expected_parent=old.revision)
+        assert migrated.manifest['groups'].index.domain=='source-groups'
+        assert migrated.document()==old_document==old.document()
+        assert source(c)==before
+        with fresh_server() as (origin,counts):
+            reopened=Session(origin,f);assert source(reopened)==before
+            changed=mutate(reopened,'label.rename',{'name':'MigratedName'},offset=10,row_kind='label')
+            assert 'MigratedName(pc)' in source(reopened)
+            undo(reopened,changed['action']);assert reopened.ready()['revision']==migrated.revision
+        assert not any(counts.values())

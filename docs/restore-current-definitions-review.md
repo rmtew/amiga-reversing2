@@ -4752,3 +4752,70 @@ Server samples **301/212 ms**, lock **42/46 ms**, do not qualify the fresh CLI
 No RSS/allocation-peak claim, producer expansion, authority/default/main/target or
 Pandora change, private media or merge. Existing broader semantic, migration and
 retained-operation gates remain separately graded.
+
+### Selected source-record authentication: paired raw save gate
+
+`docs/validation/restore-source-record-authentication.json` pins the actual
+`e4776569` red and focused candidate. Classifying the **already captured** read
+sets isolates the old growth: **14 extra routing pages**, **14,490 initial page
+bytes / 33,120 verified page bytes**, 14 fewer run bytes and **11 extra selected
+header bytes**. No extra source/policy payload is involved in that save stage.
+
+The same index, batch planner and atomic publisher now have an explicit
+`definition-source-records-v1` wire/domain. Native section-zero uint32 coordinates
+and source-family/row IDs route as numeric fields, not their textual formatting.
+Branch frames contain all sixteen full SHA-256 children in compact binary-digest
+encoding; no digest truncation or fabricated padding. Selected group headers
+reside once in their authenticated leaves. Their operational counts retain exact
+uint64 values. This removes header indirection instead of adding the rejected
+prototype's tagged duplicate map. Header bytes remain included in index/read/write
+counters. Semantic `accepted-source-symbols-v2` facts and native emitter are
+unchanged; this is not another analyzer, renderer, cache or application route.
+
+| Same normal raw rename, 0 / 64 unrelated routines | Old wire | Source-record wire |
+|---|---:|---:|
+| Selected unique immutable objects | 157 / 171 | 157 / 157 |
+| Verified object bytes | 216,183 / 249,298 | **193,020 / 193,020** |
+| New immutable bytes | 34,099 / 38,240 | **29,546 / 29,546** |
+| New objects / total file syncs | 52 / 56; 54 / 58 | 53 / 53; 55 / 55 |
+| Index file syncs | 46 / 50 | 50 / 50 |
+
+The small-case extra object/sync is explicit, not hidden by the smaller wire.
+The paired test compares actual authenticated shapes, **exact leaf keys**, sizes
+and multiplicities and reconciles them to operation-level byte counters; deleting
+an observed dependency fails. It fails against the real pinned old framework
+(one pass / one growth failure), then passes on the new representation. Existing
+zero unrelated source/entrypoint-policy payload and **3/3 selected policy value**
+controls remain. The batch's no-intermediate-write, sibling-value, exact undo and
+durability controls remain active.
+
+**Qualification:** 45 focused checks pass (**124.54 s**), plus ten existing
+emitter/input/lifetime/shared-reducer controls (**1.31 s**). The paired assertion
+was subsequently strengthened to retain leaf keys; both focused cases pass
+(**20.37 s**), with framework code unchanged. Old-format save/undo stays on its
+old layout. Explicit re-admission tests failure before HEAD, successful migration,
+held old-reader meaning, fresh-process read/save/inverse and exact document/source
+agreement. Unknown domains/counts, missing/wrong-owner records and malformed
+children refuse. Concurrent comments compose; actual destination collisions
+refuse. One final frozen independent exact/framework byte case passes (**6.56 s**
+full case, not isolated assembly). It ran beside compatibility and read-only
+counter review; no native rebuild, private media or integrated run.
+
+**Still open:** foreground inspect/interpret authentication **87,424 → 94,402 B**
+is outside this save-stage gate; its growing read set needs attribution before
+another change. Semantic manifest serialization **6,594 → 6,600 B**, mutable
+original/tool work and wider namespace-prefix growth are not claimed bounded.
+Names retain ordered compressed UTF-8 routing. Parser input **80,175 / 80,187 B**
+differs by reuse of the same required 12-byte scalar, not another dependency.
+No new memory-high-water, allocator or CPU-cache qualification is claimed.
+Observed fresh-CLI workflow **561/595 ms**, interpret-to-durable **323/363 ms**,
+and **14,454,680 native-tool bytes under lock** leave latency/mutable gates red.
+Independent semantic renames retain the prior conservative group conflict;
+comment composition does not qualify broader semantic rebasing.
+
+**Keep / retirement:** generic routing still serves arbitrary metadata, fallback
+coordinate domains, old saved roots and unchanged defaults. Keep it and the old
+canonical component reader/writer until real saved-project migration/callers
+qualify; no covert reopen conversion. Non-section-zero, disk/package producers
+and the broader integrated/real-media gates are not newly qualified. No
+main/default/target/Pandora change, private pilot or merge.

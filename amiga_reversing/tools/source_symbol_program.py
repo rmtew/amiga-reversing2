@@ -201,7 +201,8 @@ def validate_changes(base, changes, removed, *, restore_prior=None):
 
 
 GROUP='source_globals/symbol_program'
-FORMAT='source-symbol-components-v1'
+FORMAT='source-symbol-components-v2'
+FORMATS={FORMAT,'source-symbol-components-v1'}
 
 
 def partition(value, put):
@@ -228,7 +229,7 @@ def partition(value, put):
 
 def materialize(current, group):
     LOADED_SOURCE.require_current()
-    if group.get('format')!=FORMAT:raise ValueError('canonical symbol components need admission')
+    if group.get('format') not in FORMATS:raise ValueError('canonical symbol components need admission')
     chunks=group['chunks'];symbols=[];uses=[];seen=0
     for index in range(group['symbol_count']):
         descriptor=chunks[f's:{index:08x}'];rows=current._chunk(GROUP,descriptor)
@@ -251,7 +252,7 @@ def materialize(current, group):
 def read_symbol(current,index,*,group=None):
     LOADED_SOURCE.require_current()
     group=current.manifest['groups'][GROUP] if group is None else group
-    if group.get('format')!=FORMAT:raise ValueError('canonical symbol components need admission')
+    if group.get('format') not in FORMATS:raise ValueError('canonical symbol components need admission')
     descriptor=group['chunks'][f's:{index:08x}'];rows=current._chunk(GROUP,descriptor)
     if descriptor.get('symbol')!=index or len(rows)!=1:raise ValueError('canonical symbol identity differs')
     symbol=rows[0]
@@ -263,7 +264,7 @@ def read_symbol(current,index,*,group=None):
 def owned_uses(current,kind,row):
     LOADED_SOURCE.require_current()
     group=current.manifest['groups'][GROUP]
-    if group.get('format')!=FORMAT:raise ValueError('canonical source uses need admission')
+    if group.get('format') not in FORMATS:raise ValueError('canonical source uses need admission')
     descriptor=group['chunks'].get(f'u:{kind:08x}:{row:08x}')
     if descriptor is None:return []
     uses=current._chunk(GROUP,descriptor)
@@ -350,7 +351,7 @@ def partition_delta(base,changes,removed):
     from . import definition_components as cc,definition_checkpoint as dc
     if removed or GROUP not in changes:return False
     old=base.manifest['groups'].get(GROUP);new=changes[GROUP]
-    if not old or old.get('format')!=FORMAT or new.get('format')!=FORMAT:return False
+    if not old or old.get('format') not in FORMATS or new.get('format') not in FORMATS:return False
     if set(changes)-{GROUP,'policy/seeded_entities','source_selections'}:return False
     if {k:v for k,v in old.items() if k not in ('chunks','header')}!={k:v for k,v in new.items() if k not in ('chunks','header')}:return False
     if {k:v for k,v in old['header'].items() if k not in ('policy_sha256','policy_binding')}!={k:v for k,v in new['header'].items() if k not in ('policy_sha256','policy_binding')}:return False

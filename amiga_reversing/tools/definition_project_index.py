@@ -4,11 +4,16 @@ Beyond the shallow directory, only real branch points occupy pages. Unary
 paths are one bounded contiguous run, authenticated with the selected leaf;
 siblings are never opened by lookup
 or a local update. Definitions remain content-addressed, not an opaque cache.
-Previous formats are read-only migration inputs. One current writer is shared
+An explicit source-record format additionally routes uint32 coordinates and
+native source-family IDs directly, with full binary child digests on the wire.
+The same traversal and batch planner serve both formats; names keep ordered
+compressed UTF-8 routing. Previous historical formats are read-only migration
+inputs. One current writer is shared
 by canonical owners, member bindings and embedded-view bindings.
 """
 
 import re
+import base64
 from collections.abc import Mapping
 
 from amiga_reversing.tools import definition_resources as resources
@@ -29,6 +34,8 @@ from amiga_reversing.tools.definition_key_encoding import (
 # its lookup work; longer unary paths are compressed, not padded or scanned.
 DIRECTORY_DEPTH = 3
 FORMAT = "definition-key-runs-v1"
+SOURCE_FORMAT = "definition-source-records-v1"
+SOURCE_DOMAINS = {"source-offset32", "source-symbols", "source-groups"}
 PAGE_FORMAT = "definition-key-page-v1"
 BINARY_FORMAT = "definition-key-path-v1"
 _PAGE = re.compile(r"[0-9a-f]{1024}\Z")
@@ -36,7 +43,9 @@ _RUN = re.compile(r"[0-9a-f]+\Z")
 _ID = re.compile(r"[0-9a-f]{64}\Z")
 
 
-def _put(root, value):
+def _put(root, value, *, compact=False):
+    if compact and isinstance(value,dict) and set(value)=={'page'}:
+        value={'children':base64.b64encode(bytes.fromhex(value['page'])).decode('ascii')}
     return _store(root, value, category="index")
 
 
@@ -64,6 +73,13 @@ def _node(root, identity, *, size=None):
     if cache is not None and cache_key in cache:
         return cache[cache_key]
     value = resources.parse_object(raw)
+    if isinstance(value,dict) and set(value)=={'children'}:
+        try:
+            children=base64.b64decode(value['children'],validate=True)
+        except (ValueError,TypeError) as error:raise ValueError('invalid compact index children') from error
+        if len(children)!=512 or base64.b64encode(children).decode('ascii')!=value['children']:
+            raise ValueError('invalid compact index child width')
+        value={'page':children.hex()}
     if isinstance(value, dict) and set(value) == {"empty"} and value["empty"] is True:
         result = ("empty",)
     elif (
@@ -98,7 +114,7 @@ def _node(root, identity, *, size=None):
     return result
 
 
-def _run(root, prefix, child):
+def _run(root, prefix, child, *, compact=False):
     if child["sha256"] == EMPTY or not prefix:
         return child
     row = _node(root, child["sha256"])
@@ -108,30 +124,30 @@ def _run(root, prefix, child):
     if len(prefix) > MAX_DEPTH:
         raise ValueError("definition index run exceeds key boundary")
     return _put(
-        root, {"run": "".join(format(n, "x") for n in prefix), "next": child["sha256"]}
+        root, {"run": "".join(format(n, "x") for n in prefix), "next": child["sha256"]}, compact=compact
     )
 
 
-def _suffix(root, prefix, depth, child):
-    directory = min(len(prefix), max(0, DIRECTORY_DEPTH - depth))
-    child = _run(root, prefix[directory:], child)
+def _suffix(root, prefix, depth, child, *, minimum=DIRECTORY_DEPTH, compact=False):
+    directory = min(len(prefix), max(0, minimum - depth))
+    child = _run(root, prefix[directory:], child,compact=compact)
     for digit in reversed(prefix[:directory]):
         at = digit * 64
         child = _put(
-            root, {"page": EMPTY_PAGE[:at] + child["sha256"] + EMPTY_PAGE[at + 64 :]}
+            root, {"page": EMPTY_PAGE[:at] + child["sha256"] + EMPTY_PAGE[at + 64 :]}, compact=compact
         )
     return child
 
 
-def _validate_page_depth(row, depth):
+def _validate_page_depth(row, depth, minimum=DIRECTORY_DEPTH):
     if (
-        depth >= DIRECTORY_DEPTH
+        depth >= minimum
         and sum(row[1][n : n + 64] != EMPTY for n in range(0, 1024, 64)) < 2
     ):
         raise ValueError("noncanonical unary key-page outside directory")
 
 
-def _branch(root, page, depth):
+def _branch(root, page, depth, *, minimum=DIRECTORY_DEPTH, compact=False):
     children = [
         (n, page[n * 64 : (n + 1) * 64])
         for n in range(16)
@@ -139,10 +155,10 @@ def _branch(root, page, depth):
     ]
     if not children:
         return _put(root, {"empty": True})
-    if len(children) == 1 and depth >= DIRECTORY_DEPTH:
+    if len(children) == 1 and depth >= minimum:
         digit, child = children[0]
-        return _run(root, (digit,), _reference(root, child))
-    return _put(root, {"page": page})
+        return _run(root, (digit,), _reference(root, child), compact=compact)
+    return _put(root, {"page": page},compact=compact)
 
 
 class OwnerIndex(Mapping):
@@ -156,6 +172,10 @@ class OwnerIndex(Mapping):
             raise ValueError("invalid definition index root binding")
         self.root, self.descriptor = root, descriptor
         self.legacy = None
+        self.domain=descriptor.get("domain")
+        self.compact=descriptor.get("format")==SOURCE_FORMAT
+        if self.compact and (self.domain not in SOURCE_DOMAINS or set(descriptor)!={"sha256","size","format","domain"}):raise ValueError("unknown source index domain/binding")
+        if not self.compact and self.domain is not None:raise ValueError("unexpected index domain")
         kind = descriptor.get("format")
         if kind == PAGE_FORMAT:
             from amiga_reversing.tools.definition_page_index import PageOwnerIndex
@@ -169,13 +189,32 @@ class OwnerIndex(Mapping):
             from amiga_reversing.tools.definition_legacy_index import LegacyOwnerIndex
 
             self.legacy = LegacyOwnerIndex(root, descriptor)
-        elif kind != FORMAT:
+        elif kind not in (FORMAT,SOURCE_FORMAT):
             raise ValueError("incompatible definition index format")
+
+    def route(self,key):
+        if self.domain=='source-offset32':
+            if not isinstance(key,str) or re.fullmatch(r'00000000:[0-9a-f]{8}',key) is None:
+                raise ValueError('source coordinate requires canonical section-zero uint32')
+            return bytes(int(n,16) for n in key[9:])
+        if self.domain=='source-symbols':
+            if isinstance(key,str) and key.startswith('n:'):return b'\x00'+_route(key[2:])
+            if isinstance(key,str) and re.fullmatch(r's:[0-9a-f]{8}',key):return b'\x01'+bytes(int(n,16) for n in key[2:])
+            if isinstance(key,str) and re.fullmatch(r'u:0000000[0-9a-f]:[0-9a-f]{8}',key):
+                return bytes((2,int(key[9],16)))+bytes(int(n,16) for n in key[11:])
+            raise ValueError('source symbol coordinate is outside the admitted domain')
+        return _route(key)
+
+    def minimum(self,prefix):
+        if self.domain=='source-offset32':return 8
+        if self.domain=='source-symbols':
+            return {0:4,1:9,2:10}[prefix[0]] if prefix else 1
+        return DIRECTORY_DEPTH
 
     def __getitem__(self, key):
         if self.legacy is not None:
             return self.legacy[key]
-        digits, depth, previous = _route(key), 0, None
+        digits, depth, previous = self.route(key), 0, None
         identity = self.descriptor["sha256"]
         while True:
             row = _node(
@@ -192,7 +231,7 @@ class OwnerIndex(Mapping):
             if row[0] == "run":
                 if (
                     previous == "run"
-                    or depth < DIRECTORY_DEPTH
+                    or depth < self.minimum(digits[:depth])
                     or depth + len(row[1]) > MAX_DEPTH
                 ):
                     raise ValueError("noncanonical definition index run")
@@ -201,7 +240,7 @@ class OwnerIndex(Mapping):
                 depth += len(row[1])
                 identity = row[2]
             else:
-                _validate_page_depth(row, depth)
+                _validate_page_depth(row, depth,self.minimum(digits[:depth]))
                 if depth >= len(digits):
                     raise ValueError("index path exceeds key boundary")
                 at = digits[depth] * 64
@@ -225,19 +264,19 @@ class OwnerIndex(Mapping):
             if row[0] == "empty":
                 continue
             if row[0] == "leaf":
-                if _route(row[1]) != prefix:
+                if self.route(row[1]) != prefix:
                     raise ValueError("key-page leaf has wrong ownership")
                 yield row[1]
             elif row[0] == "run":
                 if (
                     previous == "run"
-                    or len(prefix) < DIRECTORY_DEPTH
+                    or len(prefix) < self.minimum(prefix)
                     or len(prefix) + len(row[1]) > MAX_DEPTH
                 ):
                     raise ValueError("noncanonical definition index run")
                 stack.append((row[2], prefix + row[1], "run"))
             else:
-                _validate_page_depth(row, len(prefix))
+                _validate_page_depth(row, len(prefix),self.minimum(prefix))
                 if len(prefix) >= MAX_DEPTH:
                     raise ValueError("definition index key exceeds inventory bound")
                 for digit in range(15, -1, -1):
@@ -259,7 +298,7 @@ class OwnerIndex(Mapping):
         """
         if not isinstance(other, OwnerIndex):
             raise TypeError("index delta requires an immutable index")
-        if self.legacy is not None or other.legacy is not None:
+        if self.legacy is not None or other.legacy is not None or self.domain!=other.domain:
             return sorted(key for key in self.keys() | other.keys()
                           if self.get(key) != other.get(key) or
                           (key in self) != (key in other))
@@ -277,15 +316,15 @@ class OwnerIndex(Mapping):
             if row[0] == 'empty':
                 return None, {}
             if row[0] == 'leaf':
-                if _route(row[1]) != prefix:
+                if index.route(row[1]) != prefix:
                     raise ValueError("key-page leaf has wrong ownership")
                 return (row[1], row[2]), {}
             if row[0] == 'run':
-                if (previous == 'run' or len(prefix) < DIRECTORY_DEPTH or
+                if (previous == 'run' or len(prefix) < index.minimum(prefix) or
                         len(prefix) + len(row[1]) > MAX_DEPTH):
                     raise ValueError("noncanonical definition index run")
                 return None, {row[1][0]: (row[2], row[1][1:], 'run', None)}
-            _validate_page_depth(row, len(prefix))
+            _validate_page_depth(row, len(prefix),index.minimum(prefix))
             if len(prefix) >= MAX_DEPTH:
                 raise ValueError("definition index key exceeds inventory bound")
             return None, {digit: (child, b'', 'page', None)
@@ -318,7 +357,7 @@ class OwnerIndex(Mapping):
         """
         if self.legacy is not None:
             raise ValueError("legacy definition index requires explicit migration")
-        goal = _route(key)
+        goal = self.route(key)
         stack = [(self.descriptor["sha256"], b"", None)]
         while stack:
             identity, prefix, previous = stack.pop()
@@ -329,15 +368,15 @@ class OwnerIndex(Mapping):
             if row[0] == "empty":
                 continue
             if row[0] == "leaf":
-                if _route(row[1]) != prefix:
+                if self.route(row[1]) != prefix:
                     raise ValueError("key-page leaf has wrong ownership")
                 return row[1], row[2]
             if row[0] == "run":
-                if previous == "run" or len(prefix) < DIRECTORY_DEPTH or len(prefix)+len(row[1]) > MAX_DEPTH:
+                if previous == "run" or len(prefix) < self.minimum(prefix) or len(prefix)+len(row[1]) > MAX_DEPTH:
                     raise ValueError("noncanonical definition index run")
                 stack.append((row[2], prefix+row[1], "run"))
             else:
-                _validate_page_depth(row, len(prefix))
+                _validate_page_depth(row, len(prefix),self.minimum(prefix))
                 if len(prefix) >= MAX_DEPTH:
                     raise ValueError("definition index key exceeds inventory bound")
                 for digit in range(16):
@@ -356,10 +395,11 @@ class OwnerIndex(Mapping):
         return isinstance(other, Mapping) and dict(self) == dict(other)
 
     @classmethod
-    def create(cls, root, items):
+    def create(cls, root, items, *, domain=None):
         # Build from sorted compact routes, not one allocated dictionary per
         # key nibble. This is one-time admission, never part of a local save.
-        rows = sorted((_route(k), k, v) for k, v in items.items())
+        mode=cls(root,{"sha256":EMPTY,"size":14,**({"format":SOURCE_FORMAT,"domain":domain} if domain else {"format":FORMAT})})
+        rows = sorted((mode.route(k), k, v) for k, v in items.items())
         with durable_objects(root):
             empty = _put(root, {"empty": True})
             results, stack = {}, [(0, len(rows), 0, None)]
@@ -371,13 +411,13 @@ class OwnerIndex(Mapping):
                 elif hi - lo == 1:
                     digits, key, value = rows[lo]
                     leaf = _put(root, {"key": key, "value": value})
-                    results[token] = _suffix(root, digits[depth:], depth, leaf)
+                    results[token] = _suffix(root, digits[depth:], depth, leaf,minimum=mode.minimum(digits),compact=mode.compact)
                 elif pending is not None:
                     kind, payload = pending
                     if kind == "run":
                         end = payload
                         results[token] = _run(
-                            root, rows[lo][0][depth:end], results[(lo, hi, end)]
+                            root, rows[lo][0][depth:end], results[(lo, hi, end)],compact=mode.compact
                         )
                     else:
                         children = {
@@ -387,14 +427,14 @@ class OwnerIndex(Mapping):
                         results[token] = _branch(
                             root,
                             "".join(children.get(n, EMPTY) for n in range(16)),
-                            depth,
+                            depth,minimum=mode.minimum(rows[lo][0][:depth]),compact=mode.compact,
                         )
                 else:
                     first, last = rows[lo][0], rows[hi - 1][0]
                     end = depth
                     while end < min(len(first), len(last)) and first[end] == last[end]:
                         end += 1
-                    if end > depth and depth >= DIRECTORY_DEPTH:
+                    if end > depth and depth >= mode.minimum(rows[lo][0][:depth]):
                         stack.extend(
                             [(lo, hi, depth, ("run", end)), (lo, hi, end, None)]
                         )
@@ -408,7 +448,7 @@ class OwnerIndex(Mapping):
                             a = b
                         stack.append((lo, hi, depth, ("page", groups)))
                         stack.extend((a, b, depth + 1, None) for _, a, b in groups)
-            descriptor = {**results[(0, len(rows), 0)], "format": FORMAT}
+            descriptor = {**results[(0, len(rows), 0)], "format": SOURCE_FORMAT if domain else FORMAT, **({"domain":domain} if domain else {})}
         return cls(root, descriptor)
 
     def with_value(self, key, value):
@@ -430,14 +470,14 @@ class OwnerIndex(Mapping):
         edits.update((key,(None,True)) for key in removed)
         root=_EditNode(self.descriptor['sha256'],self.descriptor['size'])
         for key,(value,remove) in sorted(edits.items()):
-            digits=_route(key);node=root;depth=0;previous=None;path=[]
+            digits=self.route(key);node=root;depth=0;previous=None;path=[]
             while True:
                 row=node.load(self.root)
                 if row[0]=='empty':
                     if remove:
                         if key in values:break  # put/remove of an absent key is a net no-op
                         raise KeyError(key)
-                    node.assign(_edit_suffix(digits[depth:],depth,_EditNode.leaf(key,value)))
+                    node.assign(_edit_suffix(digits[depth:],depth,_EditNode.leaf(key,value),minimum=self.minimum(digits)))
                     break
                 if row[0]=='leaf':
                     if depth!=len(digits) or row[1]!=key:
@@ -446,7 +486,7 @@ class OwnerIndex(Mapping):
                     node.assign(_EditNode.empty() if remove else _EditNode.leaf(key,value))
                     break
                 if row[0]=='run':
-                    if previous=='run' or depth<DIRECTORY_DEPTH or depth+len(row[1])>MAX_DEPTH:
+                    if previous=='run' or depth<self.minimum(digits[:depth]) or depth+len(row[1])>MAX_DEPTH:
                         raise ValueError('noncanonical definition index run')
                     skip=row[1];common=0
                     while common<len(skip) and depth+common<len(digits) and skip[common]==digits[depth+common]:common+=1
@@ -462,7 +502,7 @@ class OwnerIndex(Mapping):
                         break
                     path.append(node);node=node.run_child();depth+=len(skip)
                 else:
-                    if not node.dirty:_validate_page_depth(row,depth)
+                    if not node.dirty:_validate_page_depth(row,depth,self.minimum(digits[:depth]))
                     if depth>=len(digits):raise ValueError('index path exceeds key boundary')
                     path.append(node);node=node.page_child(digits[depth]);depth+=1
                 previous=row[0]
@@ -471,20 +511,20 @@ class OwnerIndex(Mapping):
         if not root.dirty:return self
         # Normalize first, so merged virtual runs/pages are never written and
         # fsynced only to become unreachable at their parent's normalization.
-        stack=[(root,0,False)]
+        stack=[(root,b'',False)]
         while stack:
-            node,depth,ready=stack.pop()
+            node,prefix,ready=stack.pop();depth=len(prefix)
             if not node.dirty:continue
             if not ready:
-                stack.append((node,depth,True))
-                if node.row[0]=='run':stack.append((node.run_child(),depth+len(node.row[1]),False))
+                stack.append((node,prefix,True))
+                if node.row[0]=='run':stack.append((node.run_child(),prefix+node.row[1],False))
                 elif node.row[0]=='page':
-                    stack.extend((child,depth+1,False) for child in node.children.values())
+                    stack.extend((child,prefix+bytes((digit,)),False) for digit,child in node.children.items())
                 continue
             if node.row[0]=='page':
                 live=[n for n in range(16) if not node.page_empty(n)]
                 if not live:node.assign(_EditNode.empty())
-                elif len(live)==1 and depth>=DIRECTORY_DEPTH:
+                elif len(live)==1 and depth>=self.minimum(prefix):
                     digit=live[0];node.assign(_edit_run(bytes((digit,)),node.page_child(digit)))
             if node.row[0]=='run':
                 child=node.run_child()
@@ -512,8 +552,8 @@ class OwnerIndex(Mapping):
                 elif kind=='leaf':value={'key':node.row[1],'value':node.row[2]}
                 elif kind=='run':value={'run':''.join(format(n,'x') for n in node.row[1]),'next':node.run_child().identity}
                 else:value={'page':''.join(node.page_identity(n) for n in range(16))}
-                descriptor=_put(self.root,value);node.identity=descriptor['sha256'];node.size=descriptor['size'];node.dirty=False
-        return OwnerIndex(self.root,{'sha256':root.identity,'size':root.size,'format':FORMAT})
+                descriptor=_put(self.root,value,**({"compact":True} if self.compact else {}));node.identity=descriptor['sha256'];node.size=descriptor['size'];node.dirty=False
+        return OwnerIndex(self.root,{'sha256':root.identity,'size':root.size,'format':SOURCE_FORMAT if self.compact else FORMAT,**({'domain':self.domain} if self.compact else {})})
 
 
 class _EditNode:
@@ -560,8 +600,8 @@ def _edit_run(prefix,child):
     return _EditNode(row=('run',prefix,None),child=child)
 
 
-def _edit_suffix(prefix,depth,child):
-    directory=min(len(prefix),max(0,DIRECTORY_DEPTH-depth))
+def _edit_suffix(prefix,depth,child,*,minimum=DIRECTORY_DEPTH):
+    directory=min(len(prefix),max(0,minimum-depth))
     child=_edit_run(prefix[directory:],child)
     for digit in reversed(prefix[:directory]):child=_EditNode.page({digit:child})
     return child

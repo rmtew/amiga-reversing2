@@ -449,3 +449,50 @@ def test_metadata_batch_put_then_remove_absent_preserves_net_noop(tmp_path,value
     after=before.changed({'prefix/newB':2},removed=['prefix/newB'])
     assert after.descriptor==before.descriptor and dict(after)==values
     assert set((tmp_path/'objects').iterdir())==files
+
+
+def test_source_owned_coordinate_roots_have_stable_selected_read_shape(tmp_path,monkeypatch):
+    from amiga_reversing.tools import definition_project_index as module
+    counts=[]
+    for count in (0,64):
+        root=tmp_path/str(count);root.mkdir()
+        values={f'00000000:{n:08x}':{'v':n} for n in [0,5,10]+list(range(16,16+count))}
+        index=OwnerIndex.create(root,values,domain='source-offset32')
+        reads=[];read=module._node
+        def observed(*args,**kwargs):
+            row=read(*args,**kwargs);reads.append(row);return row
+        with monkeypatch.context() as patch:
+            patch.setattr(module,'_node',observed)
+            assert index['00000000:00000005']=={'v':5}
+            assert index.floor('00000000:00000007')==('00000000:00000005',{'v':5})
+            assert index.get('00000000:00000006') is None
+        counts.append([(r[0],len(r[1]) if r[0]=='page' else None) for r in reads])
+        assert dict(index)==values
+        assert index.changed({'00000000:00000005':{'v':100}}).changed({'00000000:00000005':{'v':5}}).descriptor==index.descriptor
+        with pytest.raises(ValueError,match='source.*coordinate'):index['00000001:00000005']
+    assert counts[0]==counts[1]
+
+
+def test_source_record_codecs_refuse_unknown_corrupt_and_wrong_owner(tmp_path):
+    import base64
+    from amiga_reversing.tools import definition_project_index as module
+    from amiga_reversing.tools.definition_group_index import MetadataMap,encode_header,decode_header
+    index=OwnerIndex.create(tmp_path,{'00000000:00000001':1},domain='source-offset32')
+    for damage in ({**index.descriptor,'domain':'unknown'}, {**index.descriptor,'extra':True}):
+        with pytest.raises(ValueError,match='domain'):OwnerIndex(tmp_path,damage)
+    for children in ('!',base64.b64encode(b'x').decode(),base64.b64encode(bytes.fromhex(module.EMPTY*16)).decode()):
+        record=cc._put(tmp_path,{'children':children})
+        with pytest.raises(ValueError,match='compact|index|key-page'):
+            module._node(tmp_path,record['sha256'])
+    header={'path':['source_selections'],'kind':'paged-list','count':100,'chunks':{'schema':'definition-owner-chunks-v1','index':index.descriptor}}
+    assert decode_header(encode_header(header))==header
+    for count in (True,-1,2**64):
+        with pytest.raises(ValueError,match='count'):encode_header({**header,'count':count})
+    for count in ('1','X'*16,1):
+        with pytest.raises(ValueError,match='count'):decode_header({**encode_header(header),'count':count})
+    groups=OwnerIndex.create(tmp_path,{'source_selections':{'group_record':encode_header({**header,'path':['other']})}},domain='source-groups')
+    with pytest.raises(ValueError,match='owner/path'):
+        MetadataMap(tmp_path,groups.descriptor,groups=True)['source_selections']
+    missing=groups.with_value('source_selections',{})
+    with pytest.raises(ValueError,match='missing source group'):
+        MetadataMap(tmp_path,missing.descriptor,groups=True)['source_selections']
