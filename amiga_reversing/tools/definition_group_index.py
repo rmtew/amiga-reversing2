@@ -74,9 +74,8 @@ class MetadataMap(Mapping):
     def changed_keys(self, other):
         if isinstance(other, MetadataMap) and self.groups == other.groups:
             return self.index.changed_keys(other.index)
-        return sorted(key for key in self.keys() | other.keys()
-                      if self.get(key) != other.get(key) or
-                      (key in self) != (key in other))
+        ours,theirs=set(self),set(other)
+        return sorted((ours^theirs) | {key for key in ours & theirs if self[key]!=other[key]})
 
     def floor(self, key):
         if self.groups:
@@ -131,7 +130,7 @@ class MetadataMap(Mapping):
 def store_group(root, value, *, inline=False):
     from .definition_components import _put
 
-    group = dict(value)
+    group = point_policy_group(root,value) if inline else dict(value)
     if group.get("kind") != "value":
         chunks = group["chunks"]
         if not isinstance(chunks, MetadataMap):
@@ -209,7 +208,9 @@ def prepared(root, manifest):
 # not arbitrary user values. A natural uint64 wire width keeps selected headers
 # independent of the number of unrelated admitted rows. Other fields keep their
 # exact meaning; no tagged copy of every metadata value is introduced.
-_COUNT_FIELDS=('count','symbol_count','use_count','page_size')
+POINT_SCHEMA='source-policy-points-v1'
+_POINT_PATHS={('policy',key) for key in ('seeded_code_labels','seeded_code_entrypoints','seeded_entities')}
+_COUNT_FIELDS=('count','symbol_count','use_count','page_size','point_start','point_end')
 
 def encode_header(group):
     result=dict(group)
@@ -218,6 +219,9 @@ def encode_header(group):
             value=result[key]
             if type(value) is not int or not 0<=value<2**64:raise ValueError('group count outside uint64')
             result[key]=value.to_bytes(8,'big').hex()
+    if group.get('point_schema')==POINT_SCHEMA:
+        result['chunks']={**group['chunks'],'index':dict(group['chunks']['index'])}
+        result['chunks']['index']['size']=group['chunks']['index']['size'].to_bytes(8,'big').hex()
     return result
 
 def decode_header(record):
@@ -230,4 +234,60 @@ def decode_header(record):
             if not isinstance(value,str) or re.fullmatch('[0-9a-f]{16}',value) is None:
                 raise ValueError('invalid source group count')
             result[key]=int(value,16)
+    if 'point_schema' in result:
+        if result['point_schema']!=POINT_SCHEMA or result.get('kind')!='paged-list':
+            raise ValueError('unsupported point policy schema')
+        if not all(key in result for key in ('count','point_start','point_end','page_size')):
+            raise ValueError('missing point policy bounds')
+        count,start,end=(result[key] for key in ('count','point_start','point_end'))
+        if result['page_size']<=0 or count==0 and (start or end) or count>0 and not start<end:
+            raise ValueError('invalid point policy bounds')
+        size=result['chunks']['index']['size']
+        if not isinstance(size,str) or re.fullmatch('[0-9a-f]{16}',size) is None:
+            raise ValueError('invalid point policy index size')
+        result['chunks']={**result['chunks'],'index':{**result['chunks']['index'],'size':int(size,16)}}
     return result
+
+
+def point_policy_group(root,value):
+    """Primary point metadata, built from the actual changed field's rows.
+
+    No secondary lookup is stored. Recompute/validate bounds on admission or
+    a changed group; ordinary reads consume its authenticated complete extent.
+    Unknown/multisection shapes keep their previous complete reader.
+    """
+    from .definition_components import _read,PAGE,_partition_key
+    group=dict(value)
+    if tuple(group.get('path',())) not in _POINT_PATHS:return group
+    if group.get('kind')=='value':
+        from .definition_checkpoint import canonical,sha
+        descriptor=group['object']
+        if descriptor.get('sha256')!=sha(canonical([])) or descriptor.get('size')!=2:return group
+        if _read(root,descriptor)!=[]:raise ValueError('point policy empty value differs')
+        group={'path':group['path'],'kind':'paged-list','count':0,'chunks':{}}
+    if group.get('kind')!='paged-list' or group.get('scope_keys'):return group
+    chunks=group['chunks'];rows=[];starts=[];ends=[]
+    page_size=group.get('page_size',PAGE)
+    if type(page_size) is not int or page_size<=0:raise ValueError('invalid point policy bounds/page size')
+    for key,descriptor in chunks.items():
+        entries=_read(root,descriptor)
+        if not isinstance(entries,list) or not entries:raise ValueError('invalid point policy rows')
+        offsets=[]
+        for ordinal,row in entries:
+            coordinate=_partition_key(row,group['path'])
+            if coordinate is None or coordinate[0]!=0:
+                if 'point_schema' in group:raise ValueError('point policy section changed')
+                return group
+            _,offset=coordinate
+            if key!=f'00000000:{offset//page_size:08x}':raise ValueError('point policy chunk ownership differs')
+            rows.append(ordinal);offsets.append(offset)
+        start,end=min(offsets),max(offsets)+1
+        if descriptor.get('start')!=start or descriptor.get('end')!=end:
+            raise ValueError('point policy bounds differ from actual rows')
+        starts.append(start);ends.append(end)
+    if sorted(rows)!=list(range(group['count'])):raise ValueError('point policy count/ordinals differ')
+    start,end=(min(starts),max(ends)) if starts else (0,0)
+    if 'point_schema' in group and (group['point_schema']!=POINT_SCHEMA or
+            group.get('point_start')!=start or group.get('point_end')!=end):
+        raise ValueError('point policy bounds differ from actual rows')
+    return {**group,'point_schema':POINT_SCHEMA,'point_start':start,'point_end':end,'page_size':page_size}

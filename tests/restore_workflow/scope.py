@@ -74,8 +74,11 @@ def measured(*, read_sets=False):
     binding_check=resources.ToolBinding.check
     def measured_binding(tool):
         add('tool_binding_checks',1)
+        began=time.perf_counter()
         try:return binding_check(tool)
-        finally:add('tool_full_auth_checks',int(tool.pin is None))
+        finally:
+            add('tool_full_auth_checks',int(tool.pin is None))
+            add('tool_binding_check_seconds',time.perf_counter()-began)
     # Observe actual new index objects and successful durability operations,
     # rather than assuming every put creates content. The normal writer runs.
     from amiga_reversing.tools import definition_project_index as indexes
@@ -242,8 +245,11 @@ def measured(*, read_sets=False):
     def measured_native(*args,**kwargs):
         add('native_tool_auth_calls',1)
         before=getattr(_LOCAL,'native_auth',False);_LOCAL.native_auth=True
+        began=time.perf_counter()
         try:return native_auth(*args,**kwargs)
-        finally:_LOCAL.native_auth=before
+        finally:
+            add('native_tool_auth_seconds',time.perf_counter()-began)
+            _LOCAL.native_auth=before
     def measured_render(*args,**kwargs):
         add('owner_render_calls',1)
         return render_owner(*args,**kwargs)

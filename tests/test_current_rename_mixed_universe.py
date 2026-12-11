@@ -48,6 +48,11 @@ def selected_read_matrix():
     return {}
 
 
+@pytest.fixture(scope='module')
+def foreground_read_matrix():
+    return {}
+
+
 def selected_read_footprint(shapes,work):
     from collections import Counter
     # Full observed authentication, not only selected shape classes. Omission
@@ -63,7 +68,7 @@ def selected_read_footprint(shapes,work):
 
 
 @pytest.mark.parametrize('extra',[0,64])
-def test_mixed_producer_rename_has_bounded_total_work(tmp_path,extra,record_property,selected_read_matrix):
+def test_mixed_producer_rename_has_bounded_total_work(tmp_path,extra,record_property,selected_read_matrix,foreground_read_matrix):
     """Normal mixed rename with exact paired fixed-touch save authentication."""
     with mixed_owner(tmp_path,extra) as (c,f,current,document,base,before):
         from amiga_reversing.tools import source_symbol_program as symbols
@@ -106,9 +111,10 @@ def test_mixed_producer_rename_has_bounded_total_work(tmp_path,extra,record_prop
         # Inspect only the already-captured authenticated read set, outside
         # timed/observed work. No extra analysis/export is commissioned here.
         import json
-        shapes=[]
+        phase_shapes={}
         for phase,row in work.items():
-            if not phase.endswith(':semantic_job'):continue
+            if 'object_read_set' not in row:continue
+            shapes=phase_shapes.setdefault(phase,[])
             for record in row.get('object_read_set',{}).values():
                 path=current.store.root/'objects'/(record['sha256']+'.json')
                 value=json.loads(path.read_bytes())
@@ -118,7 +124,32 @@ def test_mixed_producer_rename_has_bounded_total_work(tmp_path,extra,record_prop
                 elif isinstance(value,dict) and 'path' in value:shape='group/'+('/'.join(value['path']))
                 else:shape='payload/'+str(type(value).__name__)
                 shapes.append({**{k:v for k,v in record.items() if k not in ('category',)},'shape':shape,'category':record['category']})
+        # Attribute consumed payloads from the same already-read header/leaf
+        # records, without another discovery or render.
+        values={r['sha256']:json.loads((current.store.root/'objects'/(r['sha256']+'.json')).read_bytes())
+                for rows in phase_shapes.values() for r in rows}
+        roles={}
+        def assign(identity,role):
+            if identity not in values:return
+            roles.setdefault(identity,set()).add(role)
+        for identity,value in values.items():
+            if not isinstance(value,dict):continue
+            group=(value.get('value') or {}).get('group_record') if isinstance(value.get('value'),dict) else None
+            if not isinstance(group,dict):continue
+            role='/'.join(group.get('path',[]))
+            if 'object' in group:assign(group['object']['sha256'],role)
+            if isinstance(group.get('order'),dict):assign(group['order']['object']['sha256'],'order/'+role)
+        for phase,rows in phase_shapes.items():
+            for row in rows:
+                row['roles']=sorted(roles.get(row['sha256'],()))
+                value=values[row['sha256']]
+                if isinstance(value,list) and value:
+                    first=value[0]
+                    row['payload_element']=(sorted(first) if isinstance(first,dict) else type(first).__name__)
+        shapes=phase_shapes['mixed_rename:semantic_job']
         record_property('authenticated_read_shapes',shapes)
+        record_property('foreground_read_shapes',{p:r for p,r in phase_shapes.items() if p.endswith((':inspect',':interpret'))})
+        record_property('foreground_stage_work',{p:{k:v for k,v in r.items() if isinstance(v,(int,float))} for p,r in work.items() if p.endswith((':inspect',':interpret',':semantic_job'))})
         job_work=work['mixed_rename:semantic_job']
         footprint=selected_read_footprint(shapes,job_work)
         with pytest.raises(AssertionError,match='read-set omission'):
@@ -127,6 +158,10 @@ def test_mixed_producer_rename_has_bounded_total_work(tmp_path,extra,record_prop
         if set(selected_read_matrix)=={0,64}:
             assert selected_read_matrix[0]==selected_read_matrix[64], 'unrelated definitions grew the authenticated read set'
             record_property('paired_selected_read_gate',{'same_authenticated_shapes':True,'sizes':[0,64]})
+        for phase in ('mixed_rename:inspect','mixed_rename:interpret'):
+            foreground_read_matrix[(phase,extra)]=selected_read_footprint(phase_shapes[phase],work[phase])
+            if (phase,0) in foreground_read_matrix and (phase,64) in foreground_read_matrix:
+                assert foreground_read_matrix[(phase,0)]==foreground_read_matrix[(phase,64)], 'unrelated definitions grew foreground '+phase
         assert not (observed&forbidden),'ordinary rename read unrelated source payload'
         unrelated_policy=current.manifest['groups'].get('policy/seeded_code_entrypoints')
         if unrelated_policy and unrelated_policy['kind']=='paged-list':
@@ -217,6 +252,8 @@ def test_mixed_universe_safe_fallback_composes_or_refuses_namespace_race(tmp_pat
                 context=row['commands']['context'],parameters={'name':'Destination'},
                 evidence={'reason':'Exact public instruction and data consumers.',
                           'evidence_refs':[row['locator']['row_key']]})
+            assert pending['saved'] is False and pending['current_evidence'] is False
+            assert pending['evidence_scope']=='pending_proposal'
             assert entered.wait(15)
             try:
                 assert 'dc.l Values' in source(c)  # Foreground browse while gated.
@@ -407,6 +444,8 @@ def test_normal_canonical_rename_composes_comment_or_detects_namespace_conflict(
             return commit(update)
         with patch.object(cc.ScopedComponentUpdate,'commit',gate):
             pending=mutate(c,'label.rename',{'name':destination},offset=10,row_kind='label',wait_ready=False)
+            assert pending['saved'] is False and pending['current_evidence'] is False
+            assert pending['evidence_scope']=='pending_proposal'
             assert entered.wait(15)
             try:
                 assert 'Values(pc)' in c.call('inspect',source_offset=4)['instructions']['items'][0]['text']
@@ -566,3 +605,104 @@ def test_canonical_source_record_explicit_migration_keeps_old_reader(tmp_path):
             assert 'MigratedName(pc)' in source(reopened)
             undo(reopened,changed['action']);assert reopened.ready()['revision']==migrated.revision
         assert not any(counts.values())
+
+
+def test_point_policy_bounds_are_real_dependencies(tmp_path):
+    from amiga_reversing.tools import source_symbol_program as symbols,definition_components as cc
+    from amiga_reversing.tools.definition_group_index import POINT_SCHEMA
+    with mixed_owner(tmp_path,64) as (c,f,current,document,base,before):
+        current=cc.import_current(current.store,symbols.capture(document),current.original,expected_parent=base)
+        key='policy/seeded_code_entrypoints';group=current.manifest['groups'][key]
+        assert group['point_schema']==POINT_SCHEMA and group['point_start']==16
+        assert symbols.policy_rows_at(current,'seeded_code_entrypoints',10)==[]
+        assert symbols.policy_rows_at(current,'seeded_code_entrypoints',16)[0]['addr']==16
+        for damage in ('bound','chunk','page_size','count'):
+            forged=copy.deepcopy(group)
+            if damage=='bound':forged['point_start']=17
+            elif damage=='page_size':forged['page_size']=0
+            elif damage=='count':forged['count']+=1
+            else:
+                at=next(iter(forged['chunks']));forged['chunks'][at]['start']+=1
+            with pytest.raises(ValueError,match='bounds|count|ordinals'):
+                cc.ScopedComponentUpdate(current,{key:forged},{key:group}).commit()
+            assert current.store.resolve_head()==current.revision
+        from amiga_reversing.tools.definition_group_index import decode_header
+        wire=copy.deepcopy(current.manifest['groups'].index[key]['group_record'])
+        for damage in ('missing','version','size'):
+            bad=copy.deepcopy(wire)
+            if damage=='missing':bad.pop('point_end')
+            elif damage=='version':bad['point_schema']='unknown'
+            else:bad['chunks']['index']['size']='1'
+            with pytest.raises(ValueError,match='point policy'):
+                decode_header(bad)
+        assert source(c)==before
+
+
+def test_live_worker_rename_notification_and_durability_are_distinct(tmp_path,record_property):
+    import asyncio,json,threading,time
+    from unittest.mock import patch
+    from tests.restore_workflow.persistent_session import connected,request,complete
+    from tests.restore_workflow.run import case_metrics
+    from amiga_reversing.tools import source_symbol_program as symbols,definition_components as cc
+    with mixed_owner(tmp_path) as (c,f,current,document,base,before):
+        current=cc.import_current(current.store,symbols.capture(document),current.original,expected_parent=base)
+        base=current.revision;calls=[];samples=[];actions=[];foreground=[]
+        entered,released=threading.Event(),threading.Event();commit=cc.ScopedComponentUpdate.commit
+        def gate(update):
+            if symbols.GROUP in update.changes and not entered.is_set():
+                entered.set();assert released.wait(30),'live notification gate watchdog'
+            return commit(update)
+        async def run():
+            async with connected(c.origin) as (worker,startup):
+                project=f['target'];revision=base
+                for index in range(3):
+                    row=await request(worker,calls,'restoration_inspect',{'project':project,
+                        'expected_revision':revision,'source_offset':10,'row_kind':'label'})
+                    start=time.perf_counter()
+                    context=patch.object(cc.ScopedComponentUpdate,'commit',gate) if index==0 else __import__('contextlib').nullcontext()
+                    with context:
+                        pending=await request(worker,calls,'restoration_interpret',{'project':project,
+                            'expected_revision':revision,'command_id':'label.rename','context':row['commands']['context'],
+                            'parameters':{'name':'WorkerValues'+str(index)},'question':'Rename this proved data owner?',
+                            'reason':'Exact native physical definition and consumers.','source_evidence_status':'analysis_proven',
+                            'source_evidence_refs':[row['locator']['row_key']]})
+                        dispatch=time.perf_counter()-start
+                        assert pending['pending'] and pending['saved'] is False and pending['current_evidence'] is False
+                        assert pending['evidence_scope']=='pending_proposal'
+                        if index==0:
+                            assert await asyncio.to_thread(entered.wait,15)
+                            try:
+                                visible=await request(worker,calls,'restoration_inspect',{'project':project,'expected_revision':revision,'source_offset':4})
+                                assert 'Values(pc)' in visible['instructions']['items'][0]['text']
+                                note_row=await request(worker,calls,'restoration_inspect',{'project':project,'expected_revision':revision,'source_offset':8})
+                                note=await request(worker,calls,'restoration_interpret',{'project':project,
+                                    'expected_revision':note_row['revision'],'command_id':'comment.edit',
+                                    'context':note_row['commands']['context'],'parameters':{'text':'Live worker foreground note.'},
+                                    'question':'Document the independent return?','reason':'Public independent instruction.',
+                                    'source_evidence_status':'analysis_proven','source_evidence_refs':[note_row['locator']['row_key']]})
+                                assert not note.get('pending');foreground.append(note['action'])
+                                assert pending['revision']==base and note['revision']!=base
+                                assert pending['current_evidence'] is False
+                            finally:released.set()
+                        result,job=await complete(worker,calls,project,pending)
+                        durable=time.perf_counter()-start
+                        assert result and job['status']=='completed' and result['current_evidence'] is False
+                        revision=result['revision'];actions.append(result['action'])
+                        checked=await request(worker,calls,'restoration_inspect',{'project':project,
+                            'expected_revision':revision,'source_offset':4})
+                        assert 'WorkerValues'+str(index)+'(pc)' in checked['instructions']['items'][0]['text']
+                        samples.append({'operation':'interpret','command_id':'label.rename','phase':'case','exit_code':0,
+                            'seconds':dispatch,**({'durable_seconds':durable} if index else {}),'deterministically_gated':index==0})
+                return startup
+        startup=asyncio.run(run())
+        assert 'dc.l WorkerValues2' in source(c) and 'Live worker foreground note.' in source(c)
+        clean_reopen_agreement(c)
+        for action in reversed(actions):undo(c,action)
+        assert 'Live worker foreground note.' in source(c) and 'Values(pc)' in source(c)
+        undo(c,foreground[0]);assert c.ready()['revision']==base and source(c)==before
+        contract=json.loads((ROOT/'docs/contracts/restore-workflow-v26.json').read_text())
+        metrics,latency=case_metrics('rename',samples,{},correctness='pass',contract=contract)
+        record_property('live_worker_notification',{'startup_seconds':startup,'samples':samples,'metrics':metrics,
+            'latency_status':latency,'correctness':'pass','calls':calls,'scope':'Existing stdio MCP/client -> same normal service and atomic writer; fresh CLI gate remains separate.',
+            'gated_control':'First save paused at publication; notification stays noncurrent while browse/comment proceeds. Gated durable duration deliberately not used as a latency sample.'})
+        assert latency=='pass', 'live worker missed unchanged v26 rename budget'

@@ -65,26 +65,41 @@ class ObjectAccess:
         Descriptor comparison is outside the publication lock. Unchanged
         inherited references are not read; the immutable parent binds them.
         """
-        def refs(group):
-            return {'value': group['object']} if group['kind'] == 'value' else group['chunks']
         for name, group in changes.items():
-            prior = refs(groups[name]) if name in groups else {}
             order=order_object(group)
             old_order=order_object(groups[name]) if name in groups else None
             if order is not None and order!=old_order:
                 registered=self.written.get(order['sha256']) or self.consumed.get(order['sha256'])
                 if registered!={'sha256':order['sha256'],'size':order['size']}:
                     raise ValueError('new source order lacks prepared write authentication')
-            proposed = refs(group)
-            from .definition_group_index import MetadataMap
-            keys = proposed.changed_keys(prior) if isinstance(proposed, MetadataMap) else proposed.keys()
-            for key in keys:
-                row = proposed.get(key)
-                if row is None or row == prior.get(key):
-                    continue
+            for row in changed_reference_rows(group, groups.get(name,{})):
                 registered = self.written.get(row['sha256']) or self.consumed.get(row['sha256'])
                 if registered != {'sha256':row['sha256'], 'size':row['size']}:
                     raise ValueError('new immutable object lacks prepared write authentication')
+
+
+def changed_reference_rows(group,previous):
+    """Authenticate new values across explicit storage-kind/domain changes.
+
+    A scalar object's sentinel key is not a coordinate lookup. Distinct
+    reference namespaces require authentication, never a speculative equality.
+    Ordinary equal-domain indexes keep their existing sparse delta traversal.
+    """
+    from .definition_group_index import MetadataMap
+    def refs(value):
+        return {'value':value['object']} if value.get('kind')=='value' else value.get('chunks',{})
+    proposed,inherited=refs(group),refs(previous)
+    same=(group.get('kind')=='value')==(previous.get('kind')=='value')
+    if isinstance(proposed,MetadataMap) and isinstance(inherited,MetadataMap) and same and proposed.index.domain==inherited.index.domain:
+        keys=proposed.changed_keys(inherited)
+        prior=lambda key:inherited.get(key)
+    else:
+        prior_keys=set(inherited) if same else set()
+        keys=proposed.keys()
+        prior=lambda key:inherited[key] if key in prior_keys else None
+    for key in keys:
+        row=proposed.get(key)
+        if row is not None and row!=prior(key):yield row
 
 
 @contextlib.contextmanager
@@ -1237,17 +1252,11 @@ class ScopedComponentUpdate:
                  if name not in ignored and group != groups.get(name)}
         access=ObjectAccess(current.store.root)
         for name,group in changes.items():
-            refs={'value':group['object']} if group['kind']=='value' else group['chunks']
             old=groups.get(name,{})
-            inherited={'value':old['object']} if old.get('kind')=='value' else old.get('chunks',{})
             order=order_object(group)
             if order is not None and order!=order_object(old):access.add(current.store.root,order)
-            from .definition_group_index import MetadataMap
-            keys=refs.changed_keys(inherited) if isinstance(refs,MetadataMap) else refs.keys()
-            for key in keys:
-                row=refs.get(key)
-                if row is not None and row!=inherited.get(key):
-                    access.add(current.store.root,row)
+            for row in changed_reference_rows(group,old):
+                access.add(current.store.root,row)
         return cls(current,changes,expected,objects=access,inventory_ignored=ignored,removed=removed,_restore_prior=prior)
 
     def _checked_changes(self, live, *, merge):

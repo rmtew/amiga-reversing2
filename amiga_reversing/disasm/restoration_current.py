@@ -407,7 +407,8 @@ def _semantic_batch(current, target_id, body, *, single=False):
     job = semantics.start(current, directory, source, intents, comments=comments,
                           single=single, entry_count=len(entries))
     return {**_revision(current), 'pending': True, 'job': job,
-            'saved': False, 'semantic_analysis_runs': 0}
+            'saved': False, 'current_evidence':False, 'evidence_scope':'pending_proposal',
+            'semantic_analysis_runs': 0}
 
 
 def _rollback(current, body):

@@ -496,3 +496,19 @@ def test_source_record_codecs_refuse_unknown_corrupt_and_wrong_owner(tmp_path):
     missing=groups.with_value('source_selections',{})
     with pytest.raises(ValueError,match='missing source group'):
         MetadataMap(tmp_path,missing.descriptor,groups=True)['source_selections']
+
+
+def test_reference_kind_transition_does_not_skip_authentication(tmp_path):
+    from amiga_reversing.tools.definition_group_index import MetadataMap
+    old=cc._put(tmp_path,[[0,{'addr':0}]])
+    fresh=cc._put(tmp_path,[])
+    indexed={'kind':'paged-list','chunks':MetadataMap.create(tmp_path,{'00000000:00000000':old},domain='source-offset32')}
+    scalar={'kind':'value','object':fresh}
+    for prior,proposed in ((indexed,scalar),(scalar,indexed)):
+        access=cc.ObjectAccess(tmp_path)
+        with pytest.raises(ValueError,match='prepared write authentication'):
+            access.require_changes({'g':prior},{'g':proposed})
+        rows=list(cc.changed_reference_rows(proposed,prior))
+        assert rows
+        for row in rows:access.add(tmp_path,row)
+        access.require_changes({'g':prior},{'g':proposed})

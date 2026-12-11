@@ -532,6 +532,9 @@ def policy_rows_at(current,key,offset):
     from .definition_components import PAGE
     name='policy/'+key;group=current.manifest['groups'].get(name)
     if group is None:return []
+    from .definition_group_index import POINT_SCHEMA
+    if group.get('point_schema')==POINT_SCHEMA and (group['count']==0 or
+            not group['point_start']<=offset<group['point_end']):return []
     if group['kind']=='paged-list' and group.get('scope_keys')!='name':
         descriptor=group['chunks'].get(f'00000000:{offset//group.get("page_size",PAGE):08x}')
         if descriptor is None or not descriptor['start']<=offset<descriptor['end']:return []

@@ -4819,3 +4819,63 @@ canonical component reader/writer until real saved-project migration/callers
 qualify; no covert reopen conversion. Non-section-zero, disk/package producers
 and the broader integrated/real-media gates are not newly qualified. No
 main/default/target/Pandora change, private pilot or merge.
+
+### Foreground point-policy reads and useful completion
+
+`docs/validation/restore-foreground-point-policy.json` pins the real foreground
+red at `22d9e849` and focused qualification. `_row → policy_rows_at` opens the
+`seeded_code_entrypoints` page index for offset 10 even when every declaration
+starts at 16 or later. Its empty-scalar/nonempty-index transition adds **6,978
+verified bytes**: three pages, a run, a leaf and a larger header. This is actual
+foreground work, distinct from the previously flat save-stage set.
+
+The existing primary policy record now carries versioned, complete **point**
+bounds, including known-empty. Admission/changed-field construction checks actual
+rows, ordinals and bucket extents; forged bounds/count/page size and missing or
+unknown wire fields refuse. Reads outside the authenticated extent do not open
+unrelated chunks. No secondary index/cache or source ownership extent is inferred.
+Unknown/multisection shapes retain the prior full reader. Existing generic policy
+chunk geometry is deliberately retained: reusing fixed numeric geometry here
+measured worse (93,724 foreground / 198,720 save bytes) and was not adopted.
+
+At **0/64 unrelated routines**, foreground inspect/interpret is now **88,792 /
+88,792 B** (old **87,424 / 94,402 B**), and save authentication **193,854 / 193,854 B**
+(old **193,020 / 193,020 B**). The small bounds-record overhead is explicit; written
+bytes stay **29,546 / 29,546** and total file syncs **55 / 55**. Actual captured
+shapes/keys reconcile to operation counters and compare across both sizes.
+
+The shape transition exposed a scalar-sentinel/coordinate-namespace bug in
+prepared-reference validation. One shared `changed_reference_rows` now serves
+validation and inverse; distinct namespaces require new-object authentication,
+with a direct missing-registration negative. The duplicated logic is removed.
+Same-domain indexes retain sparse deltas. This is the same atomic publisher,
+not a second mutation path. Old roots keep their old reader until re-admission;
+new bounded point records do not silently appear on ordinary reopen.
+
+A pending response is explicitly **unsaved / noncurrent / pending_proposal**.
+The existing SDK/stdio worker proves three notifications (**35–39 ms**) and two
+ungated durable renames (**181/183 ms**) against the **unchanged v26 250 ms** metrics.
+Startup (**851 ms**) is separate. During a deterministic publication pause, browse
+and an independent comment progress; completion remains historical, fresh inspect
+observes the saved source, and reopen plus all inverse steps restore exact state.
+The deliberate pause is not a durable performance sample. Real namespace conflict
+and the existing corruption/wrong-original controls remain.
+
+**Qualification:** 48 distinct focused cases pass in two parts: 15 before a test
+refusal-text mismatch, then 33 remaining cases after repair (90.77/70.24 s). The
+negative count was already correctly refused by the earlier ordinal validator;
+no guard was relaxed. Ten compatibility controls pass (1.16 s). One final frozen
+independent byte case passes exact/framework-exact (6.95 s full case). Compatibility
+and byte proof overlap with read-only review; no native build or integrated run.
+
+**Still red / causal boundary:** fresh CLI durable completion is **392/369 ms**,
+not a 250 ms pass. Its exact historical polls take sub-millisecond server time but
+roughly **80–115 ms per fresh CLI** outside the server. Current-source readiness
+remains a separate authenticated request. Worker save time includes **52/30 ms**
+native authentication and **44/51 ms** filesystem sync in **208/192 ms** elapsed;
+ToolBinding time is nested, not additive. Foreground has no sync and about 22–24 ms
+native auth in those observations. The live client removes repeated process cost;
+it does not waive the cold CLI gate or mutable checks (**14,454,680 native-tool
+bytes under lock**). No authority/default/main/target/Pandora changes, private media,
+new transport, broader eligibility or full-stack latency claim. Keep broader
+namespace, semantic, migration, memory and integrated gates separately graded.
