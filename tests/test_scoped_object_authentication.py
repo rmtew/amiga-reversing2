@@ -45,7 +45,9 @@ def test_changed_consumed_or_written_object_refuses_before_head_publication(tmp_
         def damage(update):
             assert update.objects.consumed and update.objects.written
             group=(update.base.manifest['groups'] if which=='consumed' else update.changes)['policy/custom_structs']
-            corrupt(current,group['object'])
+            # The current store indexes each nominal record by name. Damage
+            # the actual Pair row consumed/written by this scoped edit.
+            corrupt(current,group['chunks']['Pair'])
             return commit(update)
         monkeypatch.setattr(cc.ScopedComponentUpdate,'commit',damage)
         with pytest.raises(ValueError,match='component bytes'):
