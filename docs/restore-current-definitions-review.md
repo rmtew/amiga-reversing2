@@ -5810,3 +5810,99 @@ not separately instrumented. No native build or integrated run, private media,
 disk authority/default/main/target/Pandora change, pilot or merge. Existing
 independent frozen byte evidence stays separate; this metadata-only cut uses
 the same clean full semantic/render oracles, not a per-edit media rebuild.
+
+### Actual label/control writer audit — after efdf4899
+
+[Test-first receipt and commands](validation/restore-label-control-writer-audit-v1.json).
+No production code or identity format changed. The new normal-route case keeps
+the original assembly **identical** across three cohorts: no extra state,
+64 unrelated labels, or 64 unrelated routines. A fixed reachable carrier supplies
+label sites independently of routine roots; the same raw tail supplies the
+independent roots. Label6 add/edit/delete/rename and root146 add/edit/delete are
+identical requests across cohorts. Each of **21 edits** matches clean full source
+and logical facts and fresh reopen; selective/final undo restores the exact root
+and source. Admission/audit/oracles are outside the measured saves.
+
+The same-work baseline is **red for all seven writers** (238.67 s). The concern
+is confirmed: v3/v4 capture moves a complete flat-map fingerprint onto an actual
+label/control write; it is not an incremental identity.
+
+| Operation / metric | Base | +64 labels | +64 routines |
+| --- | ---: | ---: | ---: |
+| Label-add primary control fingerprint bytes | 11,027 | 42,263 | 42,515 |
+| Of those, physical label-map bytes | 1,710 | 32,928 | 33,180 |
+| Rename primary control fingerprint bytes | 5,902 | 26,725 | 26,891 |
+| Control-add primary control fingerprint bytes | 11,810 | 43,045 | 43,306 |
+| Label-add total canonical bytes, semantic worker | 1,335,324 | 1,908,629 | 5,132,533 |
+| Label-add stdlib JSON parse bytes, worker | 313,668 | 484,571 | 1,471,861 |
+| Label-add instrumented native allocation requests | 501 / 10,960,247 B | 549 / 11,200,133 B | 1,087 / 28,915,372 B |
+| Control-add instrumented native allocation requests | 545 / 11,488,770 B | 593 / 11,729,072 B | 1,913 / 30,740,794 B |
+
+The native counts are **actual semantic-worker TLS deltas** on the existing
+admitted image, with enabled instrumentation and unchanged image-set controls.
+An initial driver-thread snapshot was invalid (zero deltas while worker ran);
+its numbers are excluded. A focused six-save follow-up repaired that observation
+without repeating the clean-oracle matrix (45.86 s, pass). Python traced peaks
+in the full matrix range roughly 19–34 MB, including driver/server and observer
+cost. These are not allocator event totals; native cumulative requested bytes
+are not live/peak capacity and cannot be added to Python peaks. CLI/libc/Python
+allocator events, native-internal parse byte totals and CPU-cache misses remain
+unmeasured. Canonical/object and stdlib JSON counters overlap, not additive.
+
+The larger problem remains visible: label edits use
+`whole_accepted_cfg_reconciliation`; root edits use native reachability plus
+accepted-CFG reconciliation. Unrelated routines grow accepted inputs from 70
+to 198 instructions. These are conservative current fallbacks, **not proof that
+all those source effects genuinely require a global solve**. In these samples,
+primary fingerprints are about 0.4–2.3% of all canonical bytes. Removing only that
+scan would not qualify the ordinary workflow or its time/memory budgets.
+Tracing inflates the baseline clocks; the receipt separates those clocks from
+worker-only follow-up and from admission. No new 250 ms claim.
+
+| Actionable finding / retirement item | Disposition / closure proof |
+| --- | --- |
+| `definition_group_index.store_group` hashes a complete logical map on every affected v3/v4 header write | **Confirmed open:** all normal add/edit/delete/rename effects exercised; fixed-touch bytes grow. Retain current safety until versioned proof migration is qualified. |
+| `definition_components.from_document` calls `type_scopes.dependencies` on flat groups before constructing primary metadata | **Same replacement boundary:** a header-only change would leave this import-time scan. New analysis/import and ordinary writers must use the same staged primary record identities. |
+| Whole-owner source/CFG reconstruction on actual label/control writes | **Larger open burden:** complete consumer/namespace and reachability closure must justify narrowing. Do not call a global scan bounded or drop conservative unknown/call effects. |
+| Native allocation observer sampled wrong thread | **Corrected:** optional test observer samples already loaded images on real worker; six real positive samples qualify. No extra tool load/authentication or native rebuild for counting. |
+| Stale/negative dependency safety | **Preserved:** exact valid request replay refuses stale revision; a different authored `Carrier` definition causes a real namespace collision refusal. Concurrent real label change rejects the pending semantic result, preserves foreground comment and supports exact inverse (2 pass, 12.92 s). |
+| Scalar 136-byte lock residual / 16-type diff / disk limits | **Separate and unchanged:** no geometry, padding, scope exclusion, admission/default or authority change. |
+
+The smallest credible identity design is **one primary-root identity**, not a
+fourth routing experiment or a cached flat digest:
+
+1. Version the identity semantics. A bounded primary group header binds canonical
+   owner/family/kind/count, the existing authenticated chunk-index root/domain,
+   and the complete order reference where relevant. Its content address becomes
+   the new dependency identity. Drop the flat logical hash from this new version.
+   Legacy/unbounded inline-order or unknown shapes require explicit migration or
+   wider fallback. Updating one leaf then uses the existing path-copy publisher;
+   it does not reserialize every sibling. SHA256 of arbitrary flat JSON cannot
+   generally be updated from the changed leaf plus its old digest.
+2. Fix the **shared producer boundary** before enabling it: stage each primary
+   control header once through the existing encoder, derive new accepted proof
+   bindings from those exact staged records, attach the owned proof outputs, then
+   construct/publish one final root. `from_document` must not first generate flat
+   fingerprints, and the writer must not encode the same group twice. No separate
+   identity store or intermediate authoritative owner root.
+3. Make proof migration explicit. Authenticate/recompute the old flat identities
+   once. Convert only proofs whose entire old dependency set, input/tool/context,
+   closed-boundary and consumer assumptions still match. Preserve every other
+   proof/output field; version the binding schema so the new digest is never
+   confused with the old meaning. Mismatching/unknown old proofs stay stale or
+   widen/refuse. Never replace their bindings with current IDs merely because
+   bytes still match. Ordinary read must not perform this migration.
+4. Keep one encoder/solver/atomic writer. Old v2-v4 readers and flat fingerprints
+   are migration-only inputs until reviewed project/caller cutover; do not
+   maintain parallel old/new authoritative stores indefinitely. Qualify import
+   and edit identity equality, exact source/fresh reopen/inverse, stale-proof and
+   absent/order/unknown controls, omitted consumers, namespace races, held old
+   readers and interrupted HEAD publication. The existing seven-writer fixed-touch
+   red remains the work gate. Check total writes/allocations/reads too, then use
+   one independent frozen rebuild at a final candidate.
+
+This is an **outline, not an adopted format**. Implementing only an O(1) header
+hash without the flat import producer and proof migration would be another
+partial fix. Its limited share of current whole-owner cost also argues against
+claiming it alone will make these operations immediate. No integrated run,
+native rebuild, private media/pilot, default/main/target/Pandora change or merge.

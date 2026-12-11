@@ -46,7 +46,7 @@ def request_phase(operation, *, claim="current"):
 
 
 @contextlib.contextmanager
-def measured(*, read_sets=False):
+def measured(*, read_sets=False, allocation_counts=False):
     from amiga_reversing.disasm import c_backend, disk_codecs, disk_set
     from amiga_reversing.disasm import restoration_current_semantics as sem
     from amiga_reversing.tools import definition_checkpoint as dc
@@ -61,6 +61,18 @@ def measured(*, read_sets=False):
         'native_tool_auth_read_bytes':True,'current_snapshot_constructions':True,'component_view_constructions':True,'owner_render_calls':True,'source_dto_constructions':True,'definition_object_hash_bytes':True,'index_metadata_hash_bytes':True,'tool_binding_checks':True}}
     result['__coverage__']['authenticated_object_read_sets']=read_sets
     result['__coverage__']['logical_read_frontier']=read_sets
+    result['__coverage__']['worker_native_allocation_counts']=allocation_counts
+    result['__coverage__']['stdlib_json_calls']=allocation_counts
+    import json
+    json_loads,json_dumps=json.loads,json.dumps
+    def measured_json_loads(raw,*args,**kwargs):
+        add('stdlib_json_parse_calls',1)
+        add('stdlib_json_parse_bytes',len(raw.encode('utf-8')) if isinstance(raw,str) else len(raw))
+        return json_loads(raw,*args,**kwargs)
+    def measured_json_dumps(*args,**kwargs):
+        text=json_dumps(*args,**kwargs)
+        add('stdlib_json_serialization_calls',1);add('stdlib_json_serialized_bytes',len(text.encode('utf-8')))
+        return text
     chunk=cc.CurrentDefinitions._chunk;metadata_get=MetadataMap.__getitem__
     @contextlib.contextmanager
     def logical_read(family):
@@ -191,6 +203,7 @@ def measured(*, read_sets=False):
         return hash_content(raw,path,category=category)
     parse_object=resources.parse_object
     def measured_parse(raw):
+        add('object_json_parse_calls',1)
         add('object_json_bytes_parsed',len(raw))
         if read_sets:
             frame=resources.current()
@@ -255,6 +268,16 @@ def measured(*, read_sets=False):
         finally:_LOCAL.project_validation=previous;_LOCAL.project_root_revision=root
     def measured_canonical(value):
         data=canonical(value)
+        add('canonical_serialization_calls',1)
+        add('canonical_serialized_bytes',len(data))
+        if isinstance(value,dict) and isinstance(value.get('path'),list) and all(isinstance(p,str) for p in value['path']):
+            from amiga_reversing.tools.definition_type_scopes import _control_dependency
+            family='/'.join(value['path'])
+            if _control_dependency(family):
+                phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
+                with guard:
+                    entry=result.setdefault(phase,{}).setdefault('control_metadata_canonicalization',{}).setdefault(family,{'calls':0,'bytes':0})
+                    entry['calls']+=1;entry['bytes']+=len(data)
         if isinstance(value,dict) and value.get('path')==['source_globals','labels']:
             add('logical_label_metadata_serialization_calls',1)
             add('logical_label_metadata_serialized_bytes',len(data))
@@ -377,7 +400,27 @@ def measured(*, read_sets=False):
                 held=time.perf_counter()-acquired;_LOCAL.exclusive=old
                 add('exclusive_lock_held_seconds' if exclusive else 'shared_lock_held_seconds',held)
     def measured_save(*args,**kwargs):
-        with request_phase('semantic_job'):return save(*args,**kwargs)
+        def native_allocations():
+            from amiga_reversing.tools.definition_type_scopes import native_allocation_snapshot
+            # Counters are thread-local: observe already admitted images on
+            # this real worker, never load/authenticate another tool for a probe.
+            with c_backend._NATIVE_IMAGE_LOCK:images=list(c_backend._OWNED_NATIVE_IMAGES.values())
+            return {image._handle:native_allocation_snapshot(image) for image in images
+                    if hasattr(image,'m68k_allocation_counts')}
+        with request_phase('semantic_job'):
+            before=native_allocations() if allocation_counts else None
+            try:return save(*args,**kwargs)
+            finally:
+                if before is not None:
+                    after=native_allocations()
+                    qualified=bool(before) and before.keys()==after.keys() and all(
+                        a.enabled and after[k].enabled and after[k].calls>=a.calls and
+                        after[k].requested_bytes>=a.requested_bytes for k,a in before.items())
+                    add('native_allocation_counting_qualified',int(qualified))
+                    add('native_allocation_images',len(after))
+                    if qualified:
+                        add('native_allocation_calls',sum(after[k].calls-a.calls for k,a in before.items()))
+                        add('native_allocation_requested_bytes',sum(after[k].requested_bytes-a.requested_bytes for k,a in before.items()))
     from amiga_reversing.disasm.sealed_media import SealedImage
     seal_check=SealedImage.check;seal_read=SealedImage.read_bytes
     def measured_seal_check(image):
@@ -421,6 +464,9 @@ def measured(*, read_sets=False):
 
     # digest aliases are direct calls in DiskSet and the registered codec.
     with contextlib.ExitStack() as patches:
+        if allocation_counts:
+            patches.enter_context(patch.object(json,'loads',measured_json_loads))
+            patches.enter_context(patch.object(json,'dumps',measured_json_dumps))
         if read_sets:
             patches.enter_context(patch.object(cc.CurrentDefinitions,'_chunk',measured_chunk))
             patches.enter_context(patch.object(MetadataMap,'__getitem__',measured_metadata_get))
