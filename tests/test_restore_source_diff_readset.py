@@ -266,6 +266,9 @@ def _geometry_comparison_worker(connection, folder, fixed, code, types):
         baseline_rss=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
         with contextlib.ExitStack() as geometry:
             geometry.enter_context(patch.object(index,'DIRECTORY_DEPTH',index.MAX_DEPTH if fixed else 3))
+            if fixed=='schema':
+                from tests.restore_workflow.schema_codec_comparison import combined_codec
+                geometry.enter_context(combined_codec())
             if fixed=='binary':
                 # Compare the existing compact two-child migration wire
                 # records too, through the same current traversal/writer.
@@ -353,7 +356,13 @@ def _geometry_comparison_worker(connection, folder, fixed, code, types):
                 store_files=list((current.store.root/'objects').glob('*.json'))
                 # A format change cannot silently reinterpret the old format's
                 # canonical depth rules. This is a deliberate adoption blocker.
-                if fixed:
+                if fixed=='schema':
+                    # Explicit wire version: an unmodified legacy JSON reader
+                    # cannot silently consume the admitted new header bytes.
+                    from json.decoder import JSONDecoder
+                    with pytest.raises((ValueError,UnicodeError)):
+                        JSONDecoder().decode(current.store.path(current.revision).read_bytes().decode())
+                elif fixed:
                     with patch.object(index,'DIRECTORY_DEPTH',3),resources.operation(),pytest.raises(ValueError,match='unary|wrong ownership'):
                         current.manifest['groups'].get('source_globals/expressions')
                 inverse=c.call('rollback',expected_revision=changed['revision'],action_id=changed['actions'][0]['action_id'])
@@ -364,7 +373,7 @@ def _geometry_comparison_worker(connection, folder, fixed, code, types):
                         'filesystem_directory_syncs','filesystem_fsync_seconds','exclusive_lock_held_seconds',
                         'exclusive_lock_wait_seconds','index_serialized_bytes','index_node_lookups')
                     return {key:sum(v.get(key,0) for k,v in work.items() if k!='__coverage__') for key in keys}
-                connection.send({'geometry':'fixed_binary' if fixed=='binary' else 'fixed_nibble' if fixed else 'compressed_runs','unrelated_code':code,
+                connection.send({'geometry':'schema_owned' if fixed=='schema' else 'fixed_binary' if fixed=='binary' else 'fixed_nibble' if fixed else 'compressed_runs','unrelated_code':code,
                     'unrelated_types':types,'read_set':totals(reads),'read_shape_bytes':dict(shape_bytes),
                     'save_work':summed(save_work),'admission_work':summed(admission),'save_seconds':save_seconds,
                     'diff_seconds':diff_seconds,'python_query_traced_live_bytes':python_live,
@@ -430,3 +439,69 @@ def test_compact_binary_geometry_tradeoff_on_normal_diff(tmp_path,record_propert
     assert all(s['read_set']['duplicate_initial_calls']==s['read_set']['duplicate_parse_calls']==0 for s in samples)
     assert all(s['read_shape_bytes']['binary_branch']==samples[0]['read_shape_bytes']['binary_branch'] for s in samples)
     assert all(s['expected_diff']==samples[0]['expected_diff'] for s in samples)
+
+
+@pytest.mark.parametrize('variant',[False,'schema'],ids=['current','combined'])
+def test_combined_schema_codec_compared_before_adoption(tmp_path,record_property,variant):
+    import multiprocessing
+    samples=[]
+    for variant,code,types in ((variant,0,0),):
+        context=multiprocessing.get_context('spawn');parent,child=context.Pipe()
+        process=context.Process(target=_geometry_comparison_worker,args=(child,tmp_path/f'combined-{variant}-{code}-{types}',variant,code,types))
+        process.start();child.close()
+        try:
+            assert parent.poll(180),'combined codec comparison watchdog'
+            result=parent.recv()
+            assert 'error' not in result,result.get('error')
+            samples.append(result)
+        finally:
+            process.join(30)
+            if process.is_alive():process.terminate();process.join()
+            parent.close()
+        assert process.exitcode==0
+    record_property('combined_schema_codec_comparison',samples)
+    assert samples[0]['inverse_exact']
+
+
+def test_combined_codec_domain_order_absence_and_wire_version(tmp_path):
+    from tests.restore_workflow.schema_codec_comparison import combined_codec,encode,decode,MAGIC,DOMAIN
+    from amiga_reversing.tools.definition_group_index import MetadataMap
+    from amiga_reversing.tools import definition_project_index as index
+    values={'none':None,'boolean':True,'negative':-7,'count':2**40,'fraction':1.25,
+        'name':'é\0雪','digest':'abcdef01'*8,'cold':['ordered',{'complete':'meaning'}]}
+    assert decode(MAGIC+encode(values))==values
+    with pytest.raises(ValueError):decode(MAGIC+encode(values)+b'junk')
+    with pytest.raises(ValueError):decode((MAGIC+encode(values))[:-1])
+    with combined_codec():
+        # No type is inferred from an arbitrary mixed-key map. Its existing
+        # compressed UTF-8 route retains lexical order and full fallback.
+        arbitrary={'00000000:00000003':1,'a':2,'é':3,'\0':4}
+        fallback=MetadataMap.create(tmp_path,arbitrary)
+        assert fallback.descriptor['key_domain']=='utf8'
+        assert list(fallback)==sorted(arbitrary)
+        assert fallback.index.floor('b')==('a',2)
+        coordinates={f'00000000:{n:08x}':n for n in (0,3,6)}
+        scoped=MetadataMap.create(tmp_path,coordinates)
+        assert scoped.descriptor['key_domain']=='coordinates'
+        assert list(scoped)==sorted(coordinates)
+        assert scoped.floor('00000000:00000004')==3
+        assert scoped.get('00000000:00000004') is None
+        assert scoped.get('value') is None  # Inverse value/list transition.
+        # Retained old reader remains exact after creating/removing a child.
+        later=scoped.changed({'00000000:00000003':30})
+        assert scoped['00000000:00000003']==3 and later['00000000:00000003']==30
+        assert scoped.changed_keys(later)==['00000000:00000003']
+        restored=later.changed({'00000000:00000003':3})
+        assert restored.descriptor==scoped.descriptor
+        token=DOMAIN.set('families')
+        try:
+            names={'source_globals/expressions':1,'source_globals/labels':2,'source_routine_boundaries/00000006':3,'source_type_inputs/é':4}
+            families=index.OwnerIndex.create(tmp_path,names)
+        finally:DOMAIN.reset(token)
+        assert list(families)==sorted(names)
+        assert families.get('source_routine_inputs') is None
+        assert families.changed_keys(families.with_value('source_globals/labels',20))==['source_globals/labels']
+        tagged=scoped.descriptor
+    # This is a versioned admission experiment, never automatic migration or
+    # a root the unchanged normal reader silently interprets as old-format.
+    with pytest.raises(ValueError,match='format'):index.OwnerIndex(tmp_path,tagged)

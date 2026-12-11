@@ -3973,3 +3973,75 @@ needs explicit versioned migration, not a constant flip. No new concurrency
 claim, native rebuild, integrated run, full-media gate, authority/default/main,
 private-media, target or Pandora change. Mutable authentication, foreground
 latency and stale retained bindings remain separate open gates.
+
+### Combined schema-key/header cut after `9c80d2c2`: rejected; next gate profiled
+
+[Measured cut and fallback profile](validation/restore-combined-schema-codec-comparison.json).
+The **same scoped-diff total-work gate remains RED**. One combined design was
+implemented only as an opt-in test fixture around the existing index traversal,
+object store and atomic publisher. No production encoding or default changed.
+
+The prototype binds a versioned key domain in each immutable index descriptor:
+compact fixed coordinate/interval fields, explicit source-family IDs with
+lossless suffixes, and existing compressed UTF-8 for arbitrary mixed-key maps.
+Version-tagged selected headers retain all nested meaning, with naturally
+fixed-width integer/count/size fields, binary digests and 16-child pages. It
+contains no original payload, source text or native cache. Default readers
+refuse this wire/domain version; it is not an automatic migration reader.
+
+| Representative normal save/diff | Current compressed encoding | Combined prototype |
+|---|---:|---:|
+| Consumed immutable objects | 159 | 223 |
+| Initial authenticated bytes (same again at guard) | 85,851 | 99,014 |
+| Actual parser input bytes | 80,201 | 92,834 |
+| New save objects / bytes | 94 / 59,500 | 113 / 50,695 |
+| File syncs / exclusive lock | 96 / 79 ms | 115 / 137 ms |
+| Observed durable save | 0.615 s | 0.920 s |
+
+Actual index calls decrease slightly (10,185 → 9,844), but that does not offset
+more unique I/O objects, parsing and durability barriers. Selected page/header
+bytes increase from 72,450/3,613 to 89,096/4,143. Python query traced peak rises
+about 245 KB; isolated server/native RSS high-water rises about 920 KiB. These
+are not allocator counts or cache-miss measurements. Query timing is noisy and
+not used to credit the design: the stable absolute work regression rejects it.
+**No unrelated-growth variants were run after base-cost rejection.**
+
+The normal route passed actual field-plus-comment save, scoped operand/reference
+comparison with untimed clean full source, captured-node corruption, stale query,
+post-capture race refusal and exact inverse. A cheap separate control covers
+ordering/floor/absence, arbitrary Unicode/NUL fallback, held old index view,
+nested cold meaning and truncated/trailing/unknown-version refusal. New-format
+saved reopen, lease/concurrency/migration/crash and full byte qualification are
+explicitly **unexecuted**, not waived: this counterfactual failed before adoption.
+Its test-only module is reproducibility scaffolding with no production caller;
+never dispatch normal saved roots through it or count its green round-trip as
+a green replacement gate. Current and old migration readers remain untouched.
+
+**Evidenced blocker / disposition:** compact textual keys and complete tagged-map
+headers do not by themselves recover the extra objects imposed by fixed typed
+paths. Do not iterate more fanouts, padding or caches. A future shared record
+layout must first demonstrate fewer real selected routing objects *and* smaller
+header decode footprint, with its own explicit version/migration proof. Keep the
+current representation until it does.
+
+Following the requested stop rule, the next tracked foreground gate was profiled
+through existing `rename` and `retained_local_scope_plans` scenarios. Both retain
+correctness. Three actual rename jobs each materialize **55 definition rows**,
+reconcile the **whole 9-instruction/28-byte accepted CFG**, and replan **12 source
+selections**. Both CPU-profile modes observe six full `authenticate_objects`
+passes and 318 index puts. The planner performs repeated snapshot/index reads
+and explicitly scans complete label/declaration lists for namespace collision
+proof (`restoration_current_scopes.plan`). Investigate the rename's actual symbol
+read/write cone before another fast path; retain global collision and mutable
+publication guards. This is a source/job-counter finding, not permission to
+substitute strings or drop the native resolver.
+
+Instrumented profile clocks are not latency qualification. The first pass used
+scope observers (63.34 s); one rename-only CPU pass omitted those observers
+(16.42 s). Async cProfile entries include self/cumulative anomalies; the receipt
+marks that limit, never adds cumulative costs or promises a derived saving.
+The unchanged integrated 430–552 ms rename and 255/272 ms local-scope outliers
+remain the timing baseline. Early prototype repairs (shared empty identity,
+optional absent families, inverse value/list lookup) and repeated setup are
+itemized. No integrated rerun, native build, new independent full-media gate,
+private media, authority/default/main/target/Pandora or merge change.
