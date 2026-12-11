@@ -5738,3 +5738,75 @@ Observer accounting: the first package-negative test had two expectation errors
 `AssertionError`), repaired and rerun in 0.46 s. The first raw scale execution
 was not repeated. No production implementation changed in this checkpoint;
 new optional arguments select profiles only inside the existing test case.
+
+### Control-proof metadata on the raw save path — after daef09be
+
+[Matched endpoint receipt, frontier and commands](validation/restore-control-metadata-v1.json).
+The new normal-entry witness uses **the exact raw-scale source/metadata and
+field removal**, at 0/192 unrelated routines, on default and explicitly admitted
+owners. All actual payload hashes match the previous fixture. Fresh workers
+record initial/final authenticated objects, first-observed logical family,
+shared/unattributed index work, publication bytes and whole-job parsing. These
+are real reads, not owner-size proxies; first-consumer attribution is not a claim
+that shared routing nodes belong exclusively to that family. The semantic
+frontier remains `Pair` field 2 and routine `[0,6)` (instructions 0 and 4).
+
+The baseline endpoint tests both stay red under the new exact total-work check
+(75.76 s). Explicit admission already removes most default growth, but not all:
+
+| Semantic-job counter, 0 → 192 routines | Default baseline | Prior admitted | This admitted cut |
+| --- | ---: | ---: | ---: |
+| Hash bytes under exclusive lock | 160,331 → 567,595 | 144,962 → 148,483 | 137,466 → 137,602 |
+| Total hash bytes | see receipt | 259,926 → 266,962 | 244,934 → 245,200 |
+| Parsed bytes (whole job, **not lock-only**) | 104,230 → 511,782 | 92,213 → 100,164 | 82,113 → 86,679 |
+
+The trace found `definition_type_scopes.dependencies` rebuilding fingerprints
+by serializing indexed logical descriptors. In particular,
+`policy/seeded_code_entrypoints` includes the unrelated roots. The v3 label
+header already avoids its corresponding large scan. This change extends that
+**same primary-header mechanism** to the other existing control-proof families;
+it does not change what a dependency means or narrow its membership. Removing
+the remaining full fingerprint scan accounts for exactly 10,100 / 13,485 parsed
+bytes in the two admitted endpoints. The authoritative owner writer computes
+the same `sha(canonical(logical group))` before indexing and atomically stores
+it in a versioned v4 header. The existing dependency reader consumes it; full
+snapshot audit independently recomputes it. There is no extra proof map, cache,
+solver or publisher.
+
+Explicit `source-routes-v2` admission now records
+`source_dependency_metadata=control-logical-metadata-v1`. It authenticates the
+old snapshot, preserves the exact logical document and accepted `Pair` proof,
+compares old/new dependency identities, and publishes through the existing
+root transaction. Old v2/v3 roots retain the full-fingerprint reader; ordinary
+read does not upgrade them. The normal owner writer updates the identity when
+a control-family definition changes. The label schema/error contract stays v3.
+
+| Audit / retirement item | Disposition and evidence |
+| --- | --- |
+| Indexed control metadata fingerprint rebuilt during a local field save | **Reduced coherently:** existing primary header/writer generalized; normal save and exact inverse pass while any canonical serialization of an indexed control family is made an executable failure. Both endpoint clean source/fact oracles, fresh reopen and exact inverse pass. |
+| Wrong/missing proof or actual changed control input | **Fail closed:** all three normal-route controls enter the conservative wider path; forced broader refusal preserves HEAD. False stored metadata identity fails full audit. |
+| Old saved/admitted input | **Qualified on public fixtures:** old v2/v3 headers remain readable without mutation, explicit re-admission is idempotent and does not refresh scalar proof identity. Encoding-only history still has no authored delta; changed unique routine ownership remains unassigned. |
+| Fingerprint fallback / v2-v3 readers | **Keep for migration:** retire only after reviewed project/caller cutover. No default/profile selection change and no parallel writer introduced. |
+| Exact total hash/parse work | **Still red:** admitted residual growth is 266 total hash / 136 locked hash / 4,566 parsed bytes. Native visits and copied definitions remain fixed. No counter exclusion, padding or geometry adjustment. |
+| Admitted 16-type diff growth | **Separate open gate:** two extra index nodes remain unqualified. `source_globals/declarations` is not a captured control dependency; sharing a physical owner root does not establish a common cause. No new claim or rerun of that cohort. |
+
+Cost is explicit: initial migration/admission is 0.716/20.542 s before and
+0.854/23.244 s after at the two sizes; this includes cold analysis and is not
+ordinary reopen latency. Selected owner-metadata initial reads rise by 2,604
+bytes, replacing 10,100/13,485 index bytes. Ordinary immutable bytes written stay
+**20,999** and file syncs stay **39**; no durability barrier was removed. Single
+instrumented durable samples are 430→568 ms at size 0 (worse) and 390→378 ms at
+192. This is a measured work reduction, **not** a general speed or 250 ms claim.
+The remaining 14,454,680 mutable native-tool bytes under lock are unchanged.
+
+Focused accounting: prerequisite identity assertion red in 2.92 s; initial
+admission/refusal controls 3 pass in 7.06 s; post-change endpoint plus old label
+controls 1 retained work red / 5 pass in 58.14 s; expanded migration/refusal
+controls 4 pass in 9.80 s; no-rescan normal save/inverse 1 pass in 5.54 s;
+history/attribution controls 2 pass in 6.38 s. One throwaway trace initially used
+an instruction-row catalog instead of the actual target context and refused
+before saving; corrected without a broad solve/media loop. Probe wall time was
+not separately instrumented. No native build or integrated run, private media,
+disk authority/default/main/target/Pandora change, pilot or merge. Existing
+independent frozen byte evidence stays separate; this metadata-only cut uses
+the same clean full semantic/render oracles, not a per-edit media rebuild.

@@ -17,6 +17,7 @@ def require_current():
     read(_SOURCE,sha256=_SOURCE_SHA,category='tool-source')
 
 PROFILE='source-routes-v2'
+CONTROL_IDENTITIES='control-logical-metadata-v1'
 FAMILY_DOMAIN='source-families-v2'
 INTERVAL_DOMAIN='source-intervals-v2'
 # Wire identifiers: never reorder or derive from the admitted project.
@@ -87,10 +88,12 @@ def encode_header(group, *, logical_metadata_sha256=None):
             at[path[-1]]=number.to_bytes(8,'big').hex()
     record={'schema':'source-group-header-v2','fields':value}
     if logical_metadata_sha256 is not None:
-        if (group.get('path')!=['source_globals','labels'] or not isinstance(logical_metadata_sha256,str) or
+        from .definition_type_scopes import _control_dependency
+        if (not _control_dependency('/'.join(group['path'])) or not isinstance(logical_metadata_sha256,str) or
                 re.fullmatch('[0-9a-f]{64}',logical_metadata_sha256) is None):
-            raise ValueError('invalid logical label metadata identity')
-        record.update(schema='source-group-header-v3',logical_metadata_sha256=logical_metadata_sha256)
+            raise ValueError('invalid logical control metadata identity')
+        record.update(schema='source-group-header-v3' if group['path']==['source_globals','labels'] else 'source-group-header-v4',
+                      logical_metadata_sha256=logical_metadata_sha256)
     return record
 
 
@@ -100,12 +103,16 @@ def decode_header(record):
     import copy
     if not isinstance(record,dict) or not isinstance(record.get('fields'),dict):
         raise ValueError('unsupported source group header')
-    if record.get('schema')=='source-group-header-v3':
+    if record.get('schema') in ('source-group-header-v3','source-group-header-v4'):
+        from .definition_type_scopes import _control_dependency
+        path=record['fields'].get('path')
         if (set(record)!={'schema','fields','logical_metadata_sha256'} or
-                record['fields'].get('path')!=['source_globals','labels'] or
+                not isinstance(path,list) or not all(isinstance(part,str) for part in path) or
+                (path!=['source_globals','labels'] if record['schema']=='source-group-header-v3' else
+                 not _control_dependency('/'.join(path)) or path==['source_globals','labels']) or
                 not isinstance(record['logical_metadata_sha256'],str) or
                 re.fullmatch('[0-9a-f]{64}',record['logical_metadata_sha256']) is None):
-            raise ValueError('invalid logical label metadata identity')
+            raise ValueError('invalid logical control metadata identity')
     elif record.get('schema')!='source-group-header-v2' or set(record)!={'schema','fields'}:
         raise ValueError('unsupported source group header')
     value=copy.deepcopy(record['fields'])

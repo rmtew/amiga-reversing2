@@ -54,15 +54,18 @@ def export_tree(exported,*,disk=False):
             for name,value in files.items()}
 
 
-def _measure(parent,fixture,*,disk=False,authority=None):
+def _measure(parent,fixture,*,disk=False,authority=None,source_routing=None,read_sets=False):
     admitted=type(parent)(parent.origin,fixture)
     bindings={'member_id':'main'} if disk else {}
     admitted.phase='scale_admission'
     start=time.perf_counter()
     needs_migration=not (fixture['root']/'.restore-current'/'HEAD').exists()
     with watch_ordinary_work() as admission_work:
-        initial=admitted.call('state',**({'migrate_current_definitions':True} if needs_migration else {}),
+        check(source_routing is None or not disk,'source routing admission requires raw owner')
+        initial=admitted.call('state',**({'migrate_current_definitions':True} if needs_migration or source_routing else {}),
+            **({'source_routing':source_routing} if source_routing else {}),
             **({'media_paths':fixture['media_paths']} if disk else {}))
+        if source_routing:check(initial['admission']['source_routing']==source_routing,'source routing profile not admitted')
     opened_at=time.perf_counter()
     if authority is not None:
         check(disk,'explicit combined authority requires a disk project')
@@ -86,7 +89,7 @@ def _measure(parent,fixture,*,disk=False,authority=None):
     chunk_count=sum(len(g.get('chunks',{})) for g in manifest['groups'].values())
     metadata_observer_seconds=time.perf_counter()-metadata_started
     control={}
-    with fresh_server(profile_scope=True,scope_control=control) as (origin,statistics):
+    with fresh_server(profile_scope='read_sets' if read_sets else True,scope_control=control) as (origin,statistics):
         session=type(parent)(origin,fixture);session.requests=parent.requests
         mark=control['mark'];session.phase='scale_cold_open';mark('cold_open')
         began=time.perf_counter();state=session.call('state',**bindings);cold=time.perf_counter()-began
@@ -124,7 +127,7 @@ def _measure(parent,fixture,*,disk=False,authority=None):
         reopened=type(parent)(origin,fixture);reopened.requests=parent.requests
         check(source(reopened)==baseline,'inverse did not survive fresh process restart')
     check(not any(ordinary.values()),'inverse reopen replayed or performed discovery')
-    return {'admission_seconds':admission,
+    return {'admission_seconds':admission,'source_routing':source_routing or 'default',
         'admission_detail':{'initial_migration':needs_migration,'open_or_migration_seconds':opened_at-start,
             'explicit_authority_seconds':admission-(opened_at-start),'work':admission_work,
             'metadata_observer_seconds':metadata_observer_seconds},
@@ -183,26 +186,31 @@ def evaluate(samples,*,disk=False):
     return sorted(set(failures))
 
 
-def raw_scale(session):
+def raw_scale_source(mode,amount):
+    text=' SECTION code,code\n ORG $1000\n move.w 2(a0),d0\n rts\n'
+    roots=[];position=6
+    if mode=='code':
+        for _n in range(amount):
+            roots.append(position);text+=' moveq #0,d1\n rts\n';position+=4
+    else:
+        for n in range(amount):
+            target=(n+1)*0x4000
+            text+=f' dcb.b {target-position},0\n moveq #0,d1\n rts\n'
+            roots.append(target);position=target+4
+    text+=' dc.w 0\n'
+    metadata=nominal_pair_metadata()
+    metadata['seeded_code_entrypoints']=[{'hunk':0,'addr':a,'name':f'unrelated_{n}','seed_origin':'manual_analysis','review_status':'seeded','citation':'Public independent scale root.'} for n,a in enumerate(roots)]
+    return text,metadata
+
+
+def raw_scale(session,*,source_routing=None,read_sets=False):
     samples=[]
     with tempfile.TemporaryDirectory() as folder:
         for mode,amount in [('code',0),('code',64),('code',192),('chunks',2),('chunks',8)]:
             source_path=Path(folder)/'scaled.s'
-            text=' SECTION code,code\n ORG $1000\n move.w 2(a0),d0\n rts\n'
-            roots=[];position=6
-            if mode=='code':
-                for _n in range(amount):
-                    roots.append(position);text+=' moveq #0,d1\n rts\n';position+=4
-            else:
-                for n in range(amount):
-                    target=(n+1)*0x4000
-                    text+=f' dcb.b {target-position},0\n moveq #0,d1\n rts\n'
-                    roots.append(target);position=target+4
-            text+=' dc.w 0\n';source_path.write_text(text)
-            metadata=nominal_pair_metadata()
-            metadata['seeded_code_entrypoints']=[{'hunk':0,'addr':a,'name':f'unrelated_{n}','seed_origin':'manual_analysis','review_status':'seeded','citation':'Public independent scale root.'} for n,a in enumerate(roots)]
+            text,metadata=raw_scale_source(mode,amount);source_path.write_text(text)
             with project_fixture(source_path=source_path,metadata_fields=metadata) as fixture:
-                sample=_measure(session,fixture)
+                sample=_measure(session,fixture,source_routing=source_routing,read_sets=read_sets)
                 sample.update(mode=mode,unrelated=amount,original_bytes=len(fixture['raw']),
                               payload_sha256=hashlib.sha256(fixture['raw']).hexdigest())
                 samples.append(sample)

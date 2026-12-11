@@ -145,7 +145,7 @@ def real_server():
 def _serve_fresh(connection, profile_scope=False):
     # Spawn, not fork: no resident native artifacts or parent's disposable indexes.
     from tests.restore_workflow.scope import measured, set_phase
-    with watch_ordinary_work() as calls, (measured() if profile_scope else contextlib.nullcontext({})) as scope, real_server() as origin:
+    with watch_ordinary_work() as calls, (measured(read_sets=profile_scope=='read_sets') if profile_scope else contextlib.nullcontext({})) as scope, real_server() as origin:
         from tests.restore_workflow.resource_control import ResourceControl
         control=ResourceControl()
         connection.send(origin)

@@ -78,23 +78,26 @@ class MetadataMap(Mapping):
     def dependency_identity(self, key, *, verify=False):
         """Accepted logical descriptor identity in its primary immutable header.
 
-        Only the label writer/admission computes it. It binds the same header's
+        Only the owning writer/admission computes it. It binds the same header's
         complete chunk root; no per-session cache or independent proof store.
         Old headers retain the full logical fingerprint fallback. A full snapshot
         audit can check the admitted relationship, without burdening local edits.
         """
-        if not self.groups or self.index.domain!='source-families-v2' or key!='source_globals/labels':return None
+        from .definition_type_scopes import _control_dependency
+        if not self.groups or self.index.domain!='source-families-v2' or not _control_dependency(key):return None
         from .definition_components import _read
         from .definition_source_routing import decode_header
         value=self.index[key]
         if not isinstance(value,dict) or set(value)!={'source_group'}:raise ValueError('missing source group record')
         record=_read(self.root,value['source_group'],category='owner-metadata')
         decoded=decode_header(record)
-        if decoded.get('path')!=['source_globals','labels']:raise ValueError('source group record owner/path differs')
+        if decoded.get('path')!=key.split('/'):raise ValueError('source group record owner/path differs')
         identity=record.get('logical_metadata_sha256')
         if verify and identity is not None:
             from .definition_checkpoint import sha,canonical
-            if sha(canonical(self[key]))!=identity:raise ValueError('logical label metadata identity differs')
+            if sha(canonical(self[key]))!=identity:
+                kind='label' if key=='source_globals/labels' else 'control'
+                raise ValueError('logical '+kind+' metadata identity differs')
         return identity
 
     def selected_names(self, predicate):
@@ -176,7 +179,8 @@ def store_group(root, value, *, inline=False,version=1):
     # accepted semantic scopes fingerprint them, including known-empty shape.
     group = point_policy_group(root,value) if inline and (version==1 or value.get('point_schema') is not None) else dict(value)
     logical_identity=None
-    if inline and version==2 and group.get('path')==['source_globals','labels']:
+    from .definition_type_scopes import _control_dependency
+    if inline and version==2 and _control_dependency('/'.join(group['path'])):
         from .definition_checkpoint import sha,canonical
         # Every writer computes the authoritative identity before converting
         # logical chunk descriptors to their primary indexed representation.

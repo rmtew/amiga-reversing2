@@ -51,6 +51,7 @@ def measured(*, read_sets=False):
     from amiga_reversing.disasm import restoration_current_semantics as sem
     from amiga_reversing.tools import definition_checkpoint as dc
     from amiga_reversing.tools import definition_components as cc
+    from amiga_reversing.tools.definition_group_index import MetadataMap
     from amiga_reversing.tools.definition_projects import ProjectDefinitions
     from amiga_reversing.tools.definition_revisions import RevisionStore
     global _RECORDER
@@ -59,6 +60,23 @@ def measured(*, read_sets=False):
         'request_claims':True,'owner_manifest_serialized_bytes':True,'owner_metadata_serialized_bytes':True,'index_serialized_bytes':True,'comment_code_auth_bytes':True,
         'native_tool_auth_read_bytes':True,'current_snapshot_constructions':True,'component_view_constructions':True,'owner_render_calls':True,'source_dto_constructions':True,'definition_object_hash_bytes':True,'index_metadata_hash_bytes':True,'tool_binding_checks':True}}
     result['__coverage__']['authenticated_object_read_sets']=read_sets
+    result['__coverage__']['logical_read_frontier']=read_sets
+    chunk=cc.CurrentDefinitions._chunk;metadata_get=MetadataMap.__getitem__
+    @contextlib.contextmanager
+    def logical_read(family):
+        previous=getattr(_LOCAL,'definition_family',None)
+        _LOCAL.definition_family=family
+        try:yield
+        finally:_LOCAL.definition_family=previous
+    def measured_chunk(current,key,descriptor):
+        with logical_read(key):return chunk(current,key,descriptor)
+    def measured_metadata_get(current,key):
+        family=key if current.groups else getattr(current,'_test_family',None)
+        with logical_read(family):value=metadata_get(current,key)
+        if read_sets and current.groups and isinstance(value,dict) and isinstance(value.get('chunks'),MetadataMap):
+            value['chunks']._test_family=key
+            value['chunks'].index._test_family=key
+        return value
     result['__coverage__']['logical_label_metadata_serialization']=True
     # Per-frame weak ownership prevents recycled Python ids and does not keep
     # captured payloads or completed requests alive for observer bookkeeping.
@@ -89,9 +107,10 @@ def measured(*, read_sets=False):
         add('index_node_lookups',1)
         return index_node(*args,**kwargs)
     def measured_index_iter(*args,**kwargs):
-        for key in index_iter(*args,**kwargs):
-            add('index_keys_enumerated',1)
-            yield key
+        with logical_read(getattr(args[0],'_test_family',getattr(_LOCAL,'definition_family',None))):
+            for key in index_iter(*args,**kwargs):
+                add('index_keys_enumerated',1)
+                yield key
     result['__coverage__']['index_lookup_work']=True
     index_put=indexes._put
     index_durability=indexes.durable_objects
@@ -156,6 +175,17 @@ def measured(*, read_sets=False):
                         'category':category,'initial_calls':0,'recheck_calls':0,
                         'parse_calls':0,'parse_bytes':0})
                     record[stage+'_calls']+=1
+                    family=getattr(_LOCAL,'definition_family',None)
+                    if family:
+                        logical=record.setdefault('logical_families',[])
+                        if family not in logical:logical.append(family)
+                    elif stage=='initial' and category=='index' and 'callers' not in record:
+                        import sys
+                        frame_at=sys._getframe(1);callers=[]
+                        while frame_at is not None and len(callers)<16:
+                            callers.append(frame_at.f_code.co_name)
+                            frame_at=frame_at.f_back
+                        record['callers']=callers
                     if stage=='initial' and frame is not None:
                         raw_objects.setdefault(frame,{})[id(raw)]=(phase,key)
         return hash_content(raw,path,category=category)
@@ -391,6 +421,9 @@ def measured(*, read_sets=False):
 
     # digest aliases are direct calls in DiskSet and the registered codec.
     with contextlib.ExitStack() as patches:
+        if read_sets:
+            patches.enter_context(patch.object(cc.CurrentDefinitions,'_chunk',measured_chunk))
+            patches.enter_context(patch.object(MetadataMap,'__getitem__',measured_metadata_get))
         patches.enter_context(patch.object(sealed_native,'captured_executable',measured_capture))
         patches.enter_context(patch.object(disk_set.DiskSet,'_validate_input_definitions',classmethod(measured_input_definitions)))
         for observer in (patch.object(indexes,'_node',measured_index_node),patch.object(indexes.OwnerIndex,'__iter__',measured_index_iter),patch.object(cc,'_put',measured_component_put),patch.object(resources.ResourcePool,'_trim_locked',measured_trim),patch.object(SealedNative,'__init__',measured_sealed_init),patch.object(SealedNative,'check',measured_native_seal_check),patch.object(os,'pread',measured_pread),patch.object(SealedImage,'check',measured_seal_check),patch.object(SealedImage,'read_bytes',measured_seal_read),patch.object(indexes,'durable_objects',measured_index_durability),patch.object(indexes,'_put',measured_index_put),patch.object(os,'replace',measured_replace),patch.object(os,'fsync',measured_fsync),patch.object(disk_set.DiskSet,'_authenticated_media',measured_media_reader),patch.object(resources.ToolBinding,'check',measured_binding),patch.object(c_backend,'_load_dll',measured_load),patch.object(source_records,'_create_source_artifact',measured_dto),patch.object(resources,'content_hash',measured_content),patch.object(resources,'parse_object',measured_parse),patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_validate_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(

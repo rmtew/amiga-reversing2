@@ -719,11 +719,12 @@ class CurrentDefinitions:
 
     def migrate_source_routing(self, *, expected_revision, fault=None):
         """Explicit primary-record admission; payload facts and bytes unchanged."""
-        from .definition_source_routing import PROFILE,FAMILY_DOMAIN,INTERVAL_DOMAIN
+        from .definition_source_routing import PROFILE,FAMILY_DOMAIN,INTERVAL_DOMAIN,CONTROL_IDENTITIES
         from .definition_group_index import MetadataMap
         from .definition_routine_index import prepare,FIELD
         if expected_revision!=self.revision:raise ValueError('stale source routing admission')
         if (self.manifest.get('source_routing')==PROFILE and
+                self.manifest.get('source_dependency_metadata')==CONTROL_IDENTITIES and
                 self.manifest['groups'].dependency_identity('source_globals/labels') is not None):return self
         self._fresh_export_subject(self.original)
         self.authenticate_objects()
@@ -736,7 +737,8 @@ class CurrentDefinitions:
         from .definition_type_scopes import dependencies
         if dependencies(groups)!=dependencies(self.manifest['groups']):
             raise ValueError('source routing admission changed semantic dependency definitions')
-        manifest={**self.manifest,'schema':SCHEMA,'source_routing':PROFILE,'groups':groups}
+        manifest={**self.manifest,'schema':SCHEMA,'source_routing':PROFILE,
+                  'source_dependency_metadata':CONTROL_IDENTITIES,'groups':groups}
         manifest[FIELD]=prepare(self.store.root,groups,domain=INTERVAL_DOMAIN)
         with self.store._lock(exclusive=True):
             if self.store._head_unlocked()!=expected_revision:raise ValueError('stale source routing admission')
@@ -844,8 +846,8 @@ class CurrentDefinitions:
         verify(self)
         total = 0
         groups=self.manifest['groups']
-        if hasattr(groups,'dependency_identity'):groups.dependency_identity('source_globals/labels',verify=True)
-        for group in groups.values():
+        for name,group in groups.items():
+            if hasattr(groups,'dependency_identity'):groups.dependency_identity(name,verify=True)
             if definitions_only and group['path'][0] in {'legacy_audit','predicate_reviews'}:
                 # Optional audit is not an input to the emitter. Explicit
                 # full snapshot verification still authenticates this object.
