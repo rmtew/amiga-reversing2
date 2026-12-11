@@ -129,5 +129,12 @@
       },
       "limits": "Session startup/admission separate. Cold one-shot tail remains red; existing storage/parse/label/full replacement/default gates unchanged. No disk admission or private pilot."
     }
+  },
+  "unchanged_gates_scope": "Frozen v20 design-time snapshot; not the current acceptance scoreboard. Historical fields retained unchanged.",
+  "current_acceptance": {
+    "contract": "restore-workflow-v26.json",
+    "receipt": "../validation/restore-integrated-0bc64a5c-qualification.json",
+    "candidate": "0bc64a5cc5ae19630407ef9c97dc24b517281c99",
+    "status": "red; supplemental session proofs do not replace normal one-shot gates"
   }
 }

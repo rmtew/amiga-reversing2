@@ -83,6 +83,20 @@ def validate_document(document,raw):
     for row in document['source_selections']:_unit(dll,raw,row)
 
 
+def _producer_chunks(base,name,group):
+    if group is None:return {}
+    if group['kind']=='value':
+        # Empty lists use the ordinary scalar encoding. Authenticate the value;
+        # an absent or malformed producer family is not complete-empty coverage.
+        value=base._chunk(name,group['object'])
+        if not isinstance(value,list) or value:
+            raise ValueError('scalar identifier producer family must be an empty list')
+        return {}
+    if group['kind'] not in {'ordered-list','paged-list'}:
+        raise ValueError('unsupported identifier producer family encoding')
+    return group['chunks']
+
+
 def validate_changes(base,changes,removed,*,restore_prior=None):
     LOADED_SOURCE.require_current()
     relevant={'source_selections','source_globals/labels','source_globals/identifier_contract'}
@@ -115,7 +129,7 @@ def validate_changes(base,changes,removed,*,restore_prior=None):
             group=base.manifest['groups'].get(name)
         if group is None:continue
         old=base.manifest['groups'].get(name) if prior is not None else None
-        chunks=group['chunks'];previous=old['chunks'] if old else {}
+        chunks=_producer_chunks(base,name,group);previous=_producer_chunks(base,name,old)
         keys=chunks.changed_keys(previous) if hasattr(chunks,'changed_keys') else chunks.keys()
         for key in keys:
             descriptor=chunks.get(key)

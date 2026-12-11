@@ -5623,3 +5623,54 @@ before-lookup witness reproduced one failure / five passes (1.05 s). Range-first
 validation plus the existing real positive/timeout wait now pass all seven cases
 (4.03 s). No job lookup or source access occurs for invalid waits. This refusal
 ordering does not change the timed valid requests; no timing rerun was commissioned.
+
+### Public integrated checkpoint — 0bc64a5c (2026-12-11)
+
+The unchanged **v26 normal one-shot contract** ran once on clean
+`0bc64a5cc5ae19630407ef9c97dc24b517281c99`, native
+`61a0d433f4f424db421de84cce4a56f62143f0aefd0186ad9c875d2f40843c3c`:
+**47/52 correctness, 159/159 compatibility; replacement remains red**.
+[Exact command, identities, outcomes and measured work](validation/restore-integrated-0bc64a5c-qualification.json).
+Reviewed local Copperline/Kickstart identities passed preflight in the runner's
+launch environment; both public raw/disk machine cases executed successfully.
+No missing prerequisite was credited as a pass. Native identity, inode, size
+and mtime were unchanged; no native build. Previous integrated engine identity
+was different, so these clocks are not a like-for-like speed comparison.
+
+The current inventory maps 71 commands, 51 scoped commands and 26 operations;
+there is no catalog drift or unmapped entry. Retained effects are **74 passing,
+one failing, 30 explicitly excluded**, not 105 passing capabilities. The failed
+family is string selection. Historical `restore-session-reuse-v2` v20 counts
+remain frozen design-time evidence; v26 and this receipt are the current matrix.
+The sustained raw session receipt remains supplementary: it does not replace
+cold one-shot 250 ms gates, broaden semantic scope, or select a default.
+
+Ranked blockers and disposition:
+
+| Gate / exact path | Evidence and next disposition |
+| --- | --- |
+| Data-owner and named-string saves, `source_identifier_records.validate_changes` | **Shared product defect fixed in focused checks:** empty producer lists are authenticated scalar `[]`, not chunk maps. Validate that exact empty representation, retaining native checks for nonempty contributions; never interpret missing/malformed data as empty. Existing data-owner normal batch and canonical disk named-string route now save/reopen/undo. Data-owner clean oracle and independent whole synthetic media rebuild pass. Partial identifier coverage remains partial. No native, writer or authority change. |
+| Raw `ordinary_work_scale`, `scaling._measure` | **Harness failure / scaling unqualified:** assumes `export()['package']` although raw default export is `source_text`; package needs explicit `binary_assets`. It aborts before intended scale assertions. Repair this adapter separately with a discriminating package control, then rerun only raw scale. Missing observations are not zero work. |
+| Default raw scoped diff, `live_working_session` | **Product work gate remains red:** fixed edit with 0→64 unrelated routines hashes 186,904→211,738 bytes and parses 84,963→97,371. Unrelated types also grow work. Disk unrelated-owner work is flat in this case. Explicit source-routing admission is a different, narrowly qualified path. |
+| One-shot foreground | **Latency remains red:** rename 331–431 ms; local scope planning up to 506 ms; one review-note proposal 259 ms, against unchanged 250 ms. Live request, cold launch, durable completion and current readback are distinct clocks. No new performance claim from the validator repair. |
+| Default mutable disk authority | **Safety retained / work red:** media authentication under lock grows with actual media; 14,454,680 native-tool bytes also authenticated. Opt-in sealed input evidence remains separate; no default change or weakened mutable check. |
+| Wider semantics / migration / retirement | Whole affected-owner reconciliation and conservative unknown/call widening remain explicit. One-hop cross-owner qualification is not arbitrary SCC support. Public synthetic qualification is not private-media pilot/cutover approval. Pandora tools remain specialist-only. |
+
+The live scenario accepts originally gated independent work with **zero discarded
+or retried jobs** at every scale; its real conflict discards one job explicitly.
+Useful overlap is 0.61–1.15 seconds in non-conflicting samples. These semantic
+controls passed even though raw diff work failed. No stale historical job receipt
+was promoted to current-source evidence.
+
+Process accounting: one integrated run **1,020.93 s** including **51.67 s**
+compatibility. A missing `/usr/bin/time` wrapper exited before runner launch;
+that was setup failure, not a second run. Focused trace was 2.55 s. The first
+five-case red check took 10.26 s: one real data-owner failure, three malformed
+scalar controls and one faulty test observer (raw named range did not exercise
+the empty family). Existing identifier checks plus the first focused correction
+were **18 passes / one observer failure in 51.74 s**. A 7.69 s observer-only retry
+confirmed that raw range was the wrong witness. Reused the actual canonical
+**disk** named-string route from the integrated failure: final two normal-route
+checks **pass in 12.66 s**. The earlier observer failure is retained in the compact
+receipt, not counted as a product red or erased. No integrated rerun or extra
+native setup was commissioned; no game media or target publication was used.

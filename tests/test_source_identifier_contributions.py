@@ -186,3 +186,44 @@ def test_legacy_shape_is_unknown_and_exact_inverse_can_restore_it(tmp_path):
         restored,doc=document(f)
         assert restored.revision==old.revision and 'identifier_contract' not in doc['source_globals']
         assert source(c)==baseline
+
+
+@pytest.mark.parametrize('family',['data_owner','disk_named_range'])
+def test_native_identifier_empty_family_transition_normal_workflow(tmp_path,monkeypatch,family,record_property):
+    from amiga_reversing.tools import source_identifier_records as identifiers
+    transitions=[];validate=identifiers.validate_changes
+    def observed(base,changes,removed,**kw):
+        for name in ('source_selections','source_globals/labels'):
+            old=base.manifest['groups'].get(name)
+            # First contract admission also validates unchanged producer
+            # families; a label-free owner legitimately has scalar [] here.
+            new=changes.get(name,old if 'source_globals/identifier_contract' not in base.manifest['groups'] else None)
+            if old and new and (old['kind']=='value' or new['kind']=='value'):
+                empty=old if old['kind']=='value' else new
+                transitions.append({'family':name,'before':old['kind'],'after':new['kind'],
+                    'empty_payload':base._chunk(name,empty['object'])})
+        return validate(base,changes,removed,**kw)
+    monkeypatch.setattr(identifiers,'validate_changes',observed)
+    with real_server() as origin:
+        if family=='data_owner':
+            from tests.restore_workflow.extended import data_owner
+            result=data_owner(Session(origin,{'root':ROOT/'targets'/'unused','target':'unused'}))
+            assert result['independent_whole_media'] and result['exact_inverse']
+        else:
+            from tests.restore_workflow.string_selections import disk_route
+            disk_route(Session(origin,{'root':ROOT/'targets'/'unused','target':'unused'}))
+        record_property('empty_identifier_transitions',{'case':family,'transitions':transitions})
+        assert transitions and all(row['empty_payload']==[] for row in transitions)
+
+
+@pytest.mark.parametrize('payload',[None,{},[{'unqualified':'producer'}]])
+def test_scalar_identifier_family_must_authenticate_as_exact_empty_list(payload,monkeypatch):
+    from types import SimpleNamespace
+    from amiga_reversing.tools import source_identifier_records as identifiers
+    contract={'kind':'value','object':{'sha256':'contract'}};scalar={'kind':'value','object':{'sha256':'scalar'}}
+    base=SimpleNamespace(manifest={'header':{},'groups':{'source_globals/identifier_contract':contract,
+        'source_globals/labels':scalar}},raw=b'')
+    base._chunk=lambda name,descriptor:identifiers.CONTRACT if name=='source_globals/identifier_contract' else payload
+    monkeypatch.setattr(identifiers,'_dll',lambda _:object())
+    with pytest.raises(ValueError,match='empty|producer'):
+        identifiers.validate_changes(base,{'source_globals/labels':scalar},())
