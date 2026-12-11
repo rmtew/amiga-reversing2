@@ -22,6 +22,7 @@ def set_phase(label):
 @contextlib.contextmanager
 def request_phase(operation, *, claim="current"):
     before=getattr(_LOCAL,'phase',None)
+    started=time.perf_counter()
     _LOCAL.phase=_LABEL+':'+str(operation)
     if _RECORDER is not None:
         _RECORDER('phase_entries',1)
@@ -39,7 +40,9 @@ def request_phase(operation, *, claim="current"):
                      'input_definition_member_records_validated','input_definition_relationship_records_validated'):
             _RECORDER(name,0)
     try:yield
-    finally:_LOCAL.phase=before
+    finally:
+        if _RECORDER is not None:_RECORDER('route_elapsed_seconds',time.perf_counter()-started)
+        _LOCAL.phase=before
 
 
 @contextlib.contextmanager

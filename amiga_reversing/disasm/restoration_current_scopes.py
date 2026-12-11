@@ -38,15 +38,20 @@ def plan(current,namespace,target_id,body,*,owner,subject,bounds):
         raise ValueError('wrong_namespace_binding: input, decoder, address context or owner differs')
     offset=body['source_offset']
     if not bounds[0]<=offset<bounds[1]:raise ValueError('namespace owner outside selected source view')
-    if not accepted_boundary(current,offset) or not accepted_boundary(namespace,offset):
-        raise ValueError('namespace owner is not an exact accepted instruction boundary')
-    for selected in (current,namespace):
-        row,_,_=normal._row(selected,target_id,{'source_offset':offset,'row_kind':'label'})
+    snapshots=(current,) if namespace is current else (current,namespace)
+    owner_rows=[]
+    for selected in snapshots:
+        if not accepted_boundary(selected,offset):
+            raise ValueError('namespace owner is not an exact accepted instruction boundary')
+        inspected=normal._row(selected,target_id,{'source_offset':offset,'row_kind':'label'})
+        row=inspected[0]
         if row['canonical_label_address_domain']!='source' or row['canonical_label_address']!=offset:
             raise ValueError('local scope requires a unique source-domain owner')
+        owner_rows.append(inspected)
     def policy(snapshot):return {k:snapshot.value('policy/'+k) if 'policy/'+k in snapshot.manifest['groups'] else []
         for k in ('seeded_code_labels','seeded_entities')}
-    origin,live=policy(namespace),policy(current)
+    origin=policy(namespace)
+    live=origin if namespace is current else policy(current)
     family=imported_local_family(origin,live,owner_offset=offset,member_start=bounds[0],member_end=bounds[1],name=body.get('name'))
     desired=family['owner_name']
     if any(desired in {r.get('name'),r.get('storage_name')} and
@@ -56,17 +61,21 @@ def plan(current,namespace,target_id,body,*,owner,subject,bounds):
     if any(r['name']==desired for r in current.value('source_globals/declarations')):
         raise ValueError('source-local owner name collides with an accepted declaration')
     entries=[]
-    def entry(at,parameters):
-        inspected=normal._inspect(current,target_id,{'source_offset':at,'row_kind':'label'})
-        if not any(r['command_id']=='label.rename' and r['enabled'] for r in inspected['commands']['commands']):
+    def entry(at,parameters,inspected=None):
+        # A proposal needs the ordinary row/catalog contract, not inspect's
+        # review-note query or a second reconstruction of the checked owner.
+        row,locator,_=inspected if inspected is not None else normal._row(current,target_id,{'source_offset':at,'row_kind':'label'})
+        context={'kind':'row','locator':locator}
+        commands=normal._commands(normal._row_actions(row),context)
+        if not any(r['command_id']=='label.rename' and r['enabled'] for r in commands):
             raise ValueError('normal source label rename unavailable')
         # Schema/coordinate checking only. Do not reduce, apply or emit this payload.
-        element=selected_listing_element_context(inspected['source_definition_row'],{'element_kind':'label'})
-        listing_catalog_manual_payload(inspected['source_definition_row'],'label.rename',element_context=element,parameters=parameters)
-        return {'command_id':'label.rename','context':inspected['commands']['context'],'parameters':parameters,
+        element=selected_listing_element_context(row,{'element_kind':'label'})
+        listing_catalog_manual_payload(row,'label.rename',element_context=element,parameters=parameters)
+        return {'command_id':'label.rename','context':context,'parameters':parameters,
             'evidence':{'reason':'Explicit portable namespace snapshot and exact accepted source owner/label; spelling proposal only.',
-                        'evidence_refs':[inspected['locator']['row_key']]}}
-    if family['owner_name']!=family['current_owner_name']:entries.append(entry(offset,{'name':desired}))
+                        'evidence_refs':[locator['row_key']]}}
+    if family['owner_name']!=family['current_owner_name']:entries.append(entry(offset,{'name':desired},owner_rows[0]))
     for child in family.pop('candidates'):
         at=child['source_offset']
         if not accepted_boundary(current,at):

@@ -4195,3 +4195,40 @@ scoped-diff work, rename/local-scope latency, wider call/SCC semantics,
 migration/retirement and private-pilot/cutover gates remain. The matrix did not
 independently vary link count or qualify new cross-owner semantics. No private
 media, main, target, Pandora or merge change.
+
+### Local-scope planning: repeated row work removed, latency remains red
+
+From `2ec42acb`, unchanged native `11e59b3f…` and v26 **250 ms** budget:
+[focused measurements](validation/restore-local-scope-read-reuse.json).
+`restoration_current_scopes.plan` reconstructed an already checked owner through
+`_inspect` when making its rename proposal, queried unused review notes, and
+repeated the namespace owner/boundary/policy work even when both were the very
+same snapshot object. It now carries that checked row into the existing
+row/action/element payload validators. Different archived namespaces still get
+independent checks. Full global-label/declaration collision evidence, headers,
+native instruction boundaries, enabled commands, final HEAD and operation-frame
+input authentication remain. No new cache, index, renderer or operational path.
+
+| Finding / disposition | Exact evidence |
+|---|---|
+| **Duplicate planning work: fixed, narrow shared cut.** | Current-namespace label reads **5→3**, policy-label reads **6→3**, index lookups **1,551→879**. Archived-namespace label reads **5→4**, lookups **1,551→1,277**. Recorded baseline fails the new work assertion. Authenticated bytes remain **100,830 / 111,374** current/archived; this is reduced traversal/plumbing, not eliminated authentication or bounded namespace absence. |
+| **Latency gate: RED preserved.** | Original three unprofiled/scoped warm samples **158–181 ms**, revised **147–174 ms**; first request **169→174 ms**, so no general stopwatch speedup claim. The actual unchanged normal planner case passes correctness but still has **314 / 505 ms** fresh-process outliers. A focused child-process observer measures **404 ms = 217 ms server + 186 ms outside**; its cold request does not first call state/inspect. Cold loading reads **14,410,168 native-image bytes** and the unchanged mutable checks read **28,820,336 tool bytes**. Warm transport/CLI remains roughly **74–112 ms**. Server startup is explicitly outside these request clocks. |
+| **Evidence/namespace safety: focused PASS.** | Existing normal raw/disk case passes exact proposals, zero mutation, fresh reopen, prior namespace, linked/overlay/wrong-owner and global collision refusals, concurrent save during held plan and explicit stale refusal. Extra normal controls cover a declaration-only collision, same-size corruption of actually consumed global evidence after planning but before return, new-read corruption refusal, retained old immutable rows and exact restoration. Accepted-source read failure still propagates. |
+
+The remaining cold request cannot be certified below 250 ms by this reuse cut.
+Do not begin another namespace/index representation or mutable-authority change
+from these observations. Global absence remains a separate representation
+boundary; cold tool/command initialization and real CLI/transport costs remain
+visible. Explicit pinned qualification, mutable default/red, rename, parked raw
+scoped-diff work and integrated score are unchanged.
+
+Process costs: baseline **4.88 s**, initial two focused tests **5.99 s**, added
+cold observation **7.21 s** (correctly red only for latency), guard control
+**4.92 s**, selected existing normal case **18.24 s** / driver **19.77 s**.
+One guard fixture first failed before mutation because objects are read-only;
+explicit synthetic permission/byte restoration fixed the witness (**4.07 s**
+failed attempt), not production behavior. An initial stdin driver could not
+spawn a fresh process; the actual existing module CLI was then used. The case's
+one public raw frozen rebuild remains separate from planning. No native rebuild,
+integrated rerun, private media, authority/default/main/target/Pandora or merge
+change.
