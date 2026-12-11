@@ -59,6 +59,7 @@ def measured(*, read_sets=False):
         'request_claims':True,'owner_manifest_serialized_bytes':True,'owner_metadata_serialized_bytes':True,'index_serialized_bytes':True,'comment_code_auth_bytes':True,
         'native_tool_auth_read_bytes':True,'current_snapshot_constructions':True,'component_view_constructions':True,'owner_render_calls':True,'source_dto_constructions':True,'definition_object_hash_bytes':True,'index_metadata_hash_bytes':True,'tool_binding_checks':True}}
     result['__coverage__']['authenticated_object_read_sets']=read_sets
+    result['__coverage__']['logical_label_metadata_serialization']=True
     # Per-frame weak ownership prevents recycled Python ids and does not keep
     # captured payloads or completed requests alive for observer bookkeeping.
     raw_objects=weakref.WeakKeyDictionary() if read_sets else None
@@ -224,6 +225,9 @@ def measured(*, read_sets=False):
         finally:_LOCAL.project_validation=previous;_LOCAL.project_root_revision=root
     def measured_canonical(value):
         data=canonical(value)
+        if isinstance(value,dict) and value.get('path')==['source_globals','labels']:
+            add('logical_label_metadata_serialization_calls',1)
+            add('logical_label_metadata_serialized_bytes',len(data))
         if getattr(_LOCAL,'owner_metadata_put',False):add('owner_metadata_serialized_bytes',len(data))
         if getattr(_LOCAL,'index_put',False):add('index_serialized_bytes',len(data))
         if getattr(_LOCAL,'project_validation',False):add('project_validation_serialized_bytes',len(data))

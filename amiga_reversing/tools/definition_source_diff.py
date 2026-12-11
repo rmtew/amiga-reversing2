@@ -171,7 +171,9 @@ def compare(before, after, *, base_revision=None, revision=None):
             unassigned.append({'section_index': section, 'source_offset': offset,
                                'reason': 'no unique admitted routine boundary'})
     profiles=[owner.manifest.get('source_routing') for owner in (before,after)]
-    scope=('encoding_compatibility_scan' if profiles[0]!=profiles[1] else
+    label_formats=[(owner.manifest['groups'].dependency_identity('source_globals/labels') is not None)
+        if hasattr(owner.manifest['groups'],'dependency_identity') else False for owner in (before,after)]
+    scope=('encoding_compatibility_scan' if profiles[0]!=profiles[1] or label_formats[0]!=label_formats[1] else
            'admitted_source_routes_v2' if profiles[0]=='source-routes-v2' else 'legacy_indexed_comparison')
     return {'comparison_scope':scope,
             **({'bounded_work_qualified':False} if scope!='admitted_source_routes_v2' else {}),

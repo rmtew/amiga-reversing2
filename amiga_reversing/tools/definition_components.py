@@ -723,7 +723,8 @@ class CurrentDefinitions:
         from .definition_group_index import MetadataMap
         from .definition_routine_index import prepare,FIELD
         if expected_revision!=self.revision:raise ValueError('stale source routing admission')
-        if self.manifest.get('source_routing')==PROFILE:return self
+        if (self.manifest.get('source_routing')==PROFILE and
+                self.manifest['groups'].dependency_identity('source_globals/labels') is not None):return self
         self._fresh_export_subject(self.original)
         self.authenticate_objects()
         groups={}
@@ -842,7 +843,9 @@ class CurrentDefinitions:
         from .definition_routine_index import verify
         verify(self)
         total = 0
-        for group in self.manifest["groups"].values():
+        groups=self.manifest['groups']
+        if hasattr(groups,'dependency_identity'):groups.dependency_identity('source_globals/labels',verify=True)
+        for group in groups.values():
             if definitions_only and group['path'][0] in {'legacy_audit','predicate_reviews'}:
                 # Optional audit is not an input to the emitter. Explicit
                 # full snapshot verification still authenticates this object.

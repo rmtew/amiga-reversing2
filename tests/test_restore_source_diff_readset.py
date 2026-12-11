@@ -153,7 +153,7 @@ def test_normal_diff_fixed_touch_total_work(tmp_path,record_property,routing,sou
                     chunks=group.get('chunks',{})
                     if hasattr(chunks,'descriptor'):roots.append((name+'/routing',chunks.descriptor['sha256']))
                     for key,d in chunks.items():roles[d['sha256']].add(name+':'+key)
-            wire={rec['sha256']:json.loads(Path(path).read_bytes()) for phase in work.values()
+            wire={rec['sha256']:json.loads(Path(path).read_bytes()) for phase in list(work.values())+list(save.values())
                 for path,rec in phase.get('object_read_set',{}).items()}
             def assign(role,identity,visited):
                 if identity in visited or identity not in wire:return
@@ -220,11 +220,16 @@ def test_normal_diff_fixed_touch_total_work(tmp_path,record_property,routing,sou
                 'save_work':{key:sum(row.get(key,0) for row in save.values()) for key in (
                     'object_hash_bytes','object_json_bytes_parsed','index_node_lookups','index_serialized_bytes',
                     'immutable_objects_created','immutable_object_written_bytes','filesystem_file_syncs',
-                    'filesystem_fsync_seconds','exclusive_lock_held_seconds','object_hash_bytes_under_lock')},
+                    'filesystem_fsync_seconds','exclusive_lock_held_seconds','object_hash_bytes_under_lock',
+                    'logical_label_metadata_serialization_calls','logical_label_metadata_serialized_bytes')},
+                'save_coverage':save['__coverage__'],
+                'save_label_index_auth_bytes':sum(rec['size']*(rec['initial_calls']+rec['recheck_calls'])
+                    for rec in records(save) if 'source_globals/labels/routing' in roles[rec['sha256']]),
                 'save_phases':{phase:{key:value for key,value in values.items() if isinstance(value,(int,float))}
                     for phase,values in save.items() if phase!='__coverage__'},
                 'admission_work':{key:sum(row.get(key,0) for row in admission.values()) for key in (
-                    'immutable_objects_created','immutable_object_written_bytes','filesystem_file_syncs')},
+                    'immutable_objects_created','immutable_object_written_bytes','filesystem_file_syncs',
+                    'logical_label_metadata_serialization_calls','logical_label_metadata_serialized_bytes')},
                 'normal_cli_seconds':next(r['seconds'] for r in c.requests if r['operation']=='query')})
     source_route_cost_matrix[routing]=samples
     record_property('current_diff_work_gate',samples)
@@ -266,6 +271,21 @@ def test_source_routing_semantic_verifier_fixed_touch(source_route_cost_matrix,r
     growth=[metric for metric in ('object_hash_bytes','object_hash_bytes_under_lock')
             if samples[0]['save_work'][metric]!=samples[1]['save_work'][metric]]
     assert not growth,'fixed semantic dependencies grow: '+', '.join(growth)
+
+
+def test_admitted_label_fingerprint_does_not_walk_label_index(source_route_cost_matrix,record_property):
+    assert 'source-routes-v2' in source_route_cost_matrix
+    samples=source_route_cost_matrix['source-routes-v2']
+    actual=[s['save_label_index_auth_bytes'] for s in samples]
+    record_property('label_index_save_auth_bytes',actual)
+    # Content-addressed nodes can also belong to other consumed indexes. Keep
+    # their actual bytes visible; zero is not a valid expectation for shared
+    # nodes. The serialization counter distinguishes the old complete logical
+    # fingerprint, with a real old-header positive control below.
+    assert actual[0]==actual[1], 'label-related authenticated work grows'
+    for sample in samples:
+        assert sample['save_coverage']['logical_label_metadata_serialization'] is True
+        assert sample['save_work']['logical_label_metadata_serialized_bytes']==0
 
 
 def test_source_route_cost_gate_missing_and_growth_controls():
@@ -902,3 +922,174 @@ def test_combined_codec_domain_order_absence_and_wire_version(tmp_path):
     # This is a versioned admission experiment, never automatic migration or
     # a root the unchanged normal reader silently interprets as old-format.
     with pytest.raises(ValueError,match='format'):index.OwnerIndex(tmp_path,tagged)
+
+
+def _assert_label_identity(current):
+    from amiga_reversing.tools import definition_checkpoint as dc
+    groups=current.manifest['groups']
+    assert hasattr(groups,'dependency_identity'),'primary metadata lacks admitted logical dependency identity'
+    actual=groups.dependency_identity('source_globals/labels')
+    assert actual==dc.sha(dc.canonical(groups['source_globals/labels']))
+    return actual
+
+
+@pytest.mark.parametrize('mutation',['add','edit','delete','rename'])
+def test_normal_label_writers_maintain_primary_dependency_identity(tmp_path,mutation,record_property):
+    from tests.restore_workflow.cases import mutate
+    with fixture_case(tmp_path,False) as (fixture,_),real_server() as origin:
+        c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True,source_routing='source-routes-v2')['revision']
+        # Exercise retained normal add, replacement and removal, not direct
+        # dispatch success or a private label-only writer.
+        set_phase('normal_label_write')
+        with measured() as first_work:
+            added=mutate(c,'target.code_label.add',{'hunk':0,'addr':6,'name':'named_helper'})
+        if mutation=='rename':changed=mutate(c,'label.rename',{'name':'renamed_helper'},offset=6,row_kind='label')
+        elif mutation=='edit':changed=mutate(c,'target.code_label.add',{'hunk':0,'addr':6,'name':'changed_helper'})
+        elif mutation=='delete':changed=mutate(c,'target.code_label.remove',{'label_id':added['action']['label']['label_id']})
+        else:changed=added
+        current,_=owner(fixture,False,{})
+        identity=_assert_label_identity(current)
+        with fresh_server() as (fresh_origin,_):
+            fresh=Session(fresh_origin,fixture);assert fresh.call('state')['revision']==changed['revision']
+            assert _assert_label_identity(owner(fixture,False,{})[0])==identity
+        actions=[changed['action']] if mutation=='add' else [changed['action'],added['action']]
+        for action in actions:
+            c.call('rollback',expected_revision=c.call('state')['revision'],action_id=action['action_id'])
+        assert c.call('state')['revision']==base
+        record_property('label_writer',{'mutation':mutation,'primary_identity_exact':True,'reopen_and_inverse':True,
+            'add_work':{key:sum(r.get(key,0) for r in first_work.values()) for key in ('logical_label_metadata_serialization_calls','logical_label_metadata_serialized_bytes','object_hash_bytes','immutable_object_written_bytes','index_serialized_bytes','filesystem_file_syncs','exclusive_lock_held_seconds')}})
+
+
+@pytest.mark.parametrize('mutation',['add','edit','delete'])
+def test_label_changes_do_not_refresh_accepted_scalar_proof(tmp_path,mutation):
+    from amiga_reversing.tools import definition_type_scopes as scopes,definition_checkpoint as dc
+    with fixture_case(tmp_path,False) as (fixture,_),real_server() as origin:
+        c=Session(origin,fixture);c.call('state',migrate_current_definitions=True)
+        current,_=owner(fixture,False,{})
+        proof=current.value(scopes.PREFIX+'Pair');labels=current.value('source_globals/labels')
+        assert proof['dependencies']==scopes.dependencies(current.manifest['groups'])
+        labels=copy.deepcopy(labels)
+        if mutation=='add':labels.append({**labels[0],'source_offset':4,'name':'new_label'})
+        elif mutation=='edit':labels[0]['name']='changed_label'
+        else:labels.pop(0)
+        # One immutable definition update deliberately leaves the old proof in
+        # place. Admission must neither bless it nor restore its old identity.
+        group=cc._group(current.store.root,['source_globals','labels'],labels)
+        with current.store._lock(exclusive=True):
+            manifest=cc._publish(current.store,{**current.manifest,'groups':current.manifest['groups'].changed({'source_globals/labels':group})})
+        admitted=c.call('state',migrate_current_definitions=True,source_routing='source-routes-v2',expected_revision=manifest['revision'])
+        after,_=owner(fixture,False,{})
+        assert after.value(scopes.PREFIX+'Pair')==proof
+        assert _assert_label_identity(after)!=proof['dependencies']['source_globals/labels']
+        assert scopes.dependencies(after.manifest['groups'])!=proof['dependencies']
+        row=c.call('inspect',source_offset=6)
+        def wider(*args,**kwargs):raise ValueError('label change needs wider analysis')
+        with patch.object(dc,'reconcile_artifact',wider):
+            pending=c.call('interpret_batch',expected_revision=admitted['revision'],entries=field_batch(row,'must_not_reuse'))
+            with pytest.raises(OperationRefusal,match='label change needs wider analysis'):c.complete(pending)
+        assert c.call('state')['revision']==admitted['revision']
+
+
+def test_out_of_band_primary_label_metadata_change_refuses_pending_save(tmp_path,monkeypatch):
+    from amiga_reversing.tools import definition_type_scopes as scopes
+    with fixture_case(tmp_path,False) as (fixture,_),real_server() as origin:
+        c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True,source_routing='source-routes-v2')['revision']
+        current,_=owner(fixture,False,{})
+        header=current.manifest['groups'].index['source_globals/labels']['source_group']
+        path=current.store.root/'objects'/(header['sha256']+'.json');original=path.read_bytes();mode=path.stat().st_mode
+        path.chmod(0o600)
+        native=scopes.window;fired=[]
+        def corrupt(*args,**kwargs):
+            result=native(*args,**kwargs);fired.append(True)
+            path.write_bytes(original.replace(b'"fields"',b'"fiXlds"',1));assert path.read_bytes()!=original
+            return result
+        monkeypatch.setattr(scopes,'window',corrupt)
+        row=c.call('inspect',source_offset=6)
+        try:
+            pending=c.call('interpret_batch',expected_revision=base,entries=field_batch(row,'must_not_publish'))
+            with pytest.raises(OperationRefusal,match='changed|corrupt|hash|identity|SHA|digest'):c.complete(pending)
+        finally:
+            path.write_bytes(original);path.chmod(mode)
+        assert fired and c.call('state')['revision']==base
+
+
+def test_label_identity_versioned_admission_and_full_audit(tmp_path,record_property):
+    from amiga_reversing.tools import definition_type_scopes as scopes
+    from amiga_reversing.tools.definition_group_index import MetadataMap
+    with fixture_case(tmp_path,False) as (fixture,_),real_server() as origin:
+        c=Session(origin,fixture);c.call('state',migrate_current_definitions=True,source_routing='source-routes-v2')
+        current,_=owner(fixture,False,{})
+        before=current.document();proof=current.value(scopes.PREFIX+'Pair')
+        groups=current.manifest['groups'];ref=groups.index['source_globals/labels']['source_group']
+        header=copy.deepcopy(cc._read(current.store.root,ref))
+        assert header['schema']=='source-group-header-v3'
+        header.pop('logical_metadata_sha256');header['schema']='source-group-header-v2'
+        # Construct the exact old portable primary header, not a second writer.
+        legacy_index=groups.index.changed({'source_globals/labels':{'source_group':cc._put(current.store.root,header)}})
+        legacy_groups=MetadataMap(current.store.root,legacy_index.descriptor,groups=True)
+        with current.store._lock(exclusive=True):
+            legacy=cc._publish(current.store,{**current.manifest,'groups':legacy_groups})
+        old,_=owner(fixture,False,{})
+        assert old.manifest['groups'].dependency_identity('source_globals/labels') is None
+        assert old.document()=={**before,'revision':old.document()['revision']}
+        assert old.value(scopes.PREFIX+'Pair')==proof
+        # Same supported normal field save on an authentic old header must
+        # exercise the compatibility full fingerprint. This is a positive
+        # observer control, not another full semantic/render oracle.
+        row=c.call('inspect',source_offset=6);set_phase('old_label_identity_save')
+        with measured() as old_work:
+            saved=c.complete(c.call('interpret_batch',expected_revision=legacy['revision'],entries=field_batch(row,'compatibility_field')))
+        assert sum(r.get('logical_label_metadata_serialized_bytes',0) for r in old_work.values())>0
+        assert c.call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'])['revision']==legacy['revision']
+        set_phase('logical_identity_admission')
+        with measured() as work:
+            result=c.call('state',migrate_current_definitions=True,source_routing='source-routes-v2',expected_revision=legacy['revision'])
+        admitted,_=owner(fixture,False,{})
+        assert admitted.document()=={**before,'revision':admitted.document()['revision']}
+        assert admitted.value(scopes.PREFIX+'Pair')==proof
+        assert _assert_label_identity(admitted)==proof['dependencies']['source_globals/labels']
+        diff=c.call('query',kind='source_diff',base_revision=legacy['revision'],revision=result['revision'])
+        assert diff['comparison_scope']=='encoding_compatibility_scan' and diff['bounded_work_qualified'] is False
+        assert not diff['operands'] and not diff['global_definitions'] and not diff['source_decisions']
+        # A structurally valid but false asserted relationship isn't admitted by
+        # the full snapshot audit. Ordinary writers cannot supply this field;
+        # they always compute it from their actual logical metadata.
+        bad=copy.deepcopy(cc._read(admitted.store.root,admitted.manifest['groups'].index['source_globals/labels']['source_group']))
+        bad['logical_metadata_sha256']='0'*64
+        poisoned=admitted.manifest['groups'].index.changed({'source_globals/labels':{'source_group':cc._put(admitted.store.root,bad)}})
+        fake=MetadataMap(admitted.store.root,poisoned.descriptor,groups=True)
+        with pytest.raises(ValueError,match='logical label metadata identity differs'):
+            fake.dependency_identity('source_globals/labels',verify=True)
+        record_property('label_identity_admission',{'proof_exact':True,'logical_document_exact':True,'false_binding_full_audit_refuses':True,
+            'old_save_label_metadata_serialized_bytes':sum(r.get('logical_label_metadata_serialized_bytes',0) for r in old_work.values()),
+            'work':{k:sum(row.get(k,0) for row in work.values()) for k in ('object_hash_bytes','object_json_bytes_parsed','immutable_objects_created','immutable_object_written_bytes','index_serialized_bytes','logical_label_metadata_serialized_bytes','logical_label_metadata_serialization_calls')}})
+
+
+def test_concurrent_label_change_conflicts_without_losing_foreground_comment(tmp_path,monkeypatch):
+    import threading
+    from tests.restore_workflow.cases import mutate
+    from amiga_reversing.tools import definition_type_scopes as scopes
+    with fixture_case(tmp_path,False) as (fixture,_),real_server() as origin:
+        c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True,source_routing='source-routes-v2')['revision']
+        entered,release=threading.Event(),threading.Event();native=scopes.window
+        def gate(*args,**kwargs):
+            entered.set();assert release.wait(30),'label conflict gate watchdog'
+            return native(*args,**kwargs)
+        monkeypatch.setattr(scopes,'window',gate)
+        row=c.call('inspect',source_offset=6)
+        pending=c.call('interpret_batch',expected_revision=base,entries=field_batch(row,'must_refuse'))
+        try:
+            assert entered.wait(15),'semantic proposal did not reach native gate'
+            note=mutate(c,'comment.edit',{'text':'Independent foreground note.'},offset=4)
+            label=mutate(c,'target.code_label.add',{'hunk':0,'addr':6,'name':'concurrent_helper'})
+        finally:release.set()
+        with pytest.raises(OperationRefusal,match='dependency_conflict'):c.complete(pending)
+        with fresh_server() as (fresh_origin,_):
+            fresh=Session(fresh_origin,fixture)
+            assert fresh.call('state')['revision']==label['revision']
+            current,_=owner(fixture,False,{})
+            assert any(r['name']=='concurrent_helper' for r in current.value('source_globals/labels'))
+            assert 'Independent foreground note.' in str(current.value('policy/entry_comments'))
+            _assert_label_identity(current)
+        c.call('rollback',expected_revision=label['revision'],action_id=label['action']['action_id'])
+        assert c.call('rollback',expected_revision=c.call('state')['revision'],action_id=note['action']['action_id'])['revision']==base

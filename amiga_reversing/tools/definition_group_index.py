@@ -75,6 +75,28 @@ class MetadataMap(Mapping):
     def __iter__(self):
         return iter(self.index)
 
+    def dependency_identity(self, key, *, verify=False):
+        """Accepted logical descriptor identity in its primary immutable header.
+
+        Only the label writer/admission computes it. It binds the same header's
+        complete chunk root; no per-session cache or independent proof store.
+        Old headers retain the full logical fingerprint fallback. A full snapshot
+        audit can check the admitted relationship, without burdening local edits.
+        """
+        if not self.groups or self.index.domain!='source-families-v2' or key!='source_globals/labels':return None
+        from .definition_components import _read
+        from .definition_source_routing import decode_header
+        value=self.index[key]
+        if not isinstance(value,dict) or set(value)!={'source_group'}:raise ValueError('missing source group record')
+        record=_read(self.root,value['source_group'],category='owner-metadata')
+        decoded=decode_header(record)
+        if decoded.get('path')!=['source_globals','labels']:raise ValueError('source group record owner/path differs')
+        identity=record.get('logical_metadata_sha256')
+        if verify and identity is not None:
+            from .definition_checkpoint import sha,canonical
+            if sha(canonical(self[key]))!=identity:raise ValueError('logical label metadata identity differs')
+        return identity
+
     def selected_names(self, predicate):
         """Complete selected family inventory, including unknown literal keys.
 
@@ -153,6 +175,12 @@ def store_group(root, value, *, inline=False,version=1):
     # routing migration must preserve the exact existing logical descriptors:
     # accepted semantic scopes fingerprint them, including known-empty shape.
     group = point_policy_group(root,value) if inline and (version==1 or value.get('point_schema') is not None) else dict(value)
+    logical_identity=None
+    if inline and version==2 and group.get('path')==['source_globals','labels']:
+        from .definition_checkpoint import sha,canonical
+        # Every writer computes the authoritative identity before converting
+        # logical chunk descriptors to their primary indexed representation.
+        logical_identity=sha(canonical(group))
     if group.get("kind") != "value":
         chunks = group["chunks"]
         if not isinstance(chunks, MetadataMap):
@@ -182,7 +210,7 @@ def store_group(root, value, *, inline=False,version=1):
         from .definition_source_routing import encode_header as encode
         # Names-only enumeration/structural deltas must not pull cold extent
         # proofs into every hot routing leaf. One primary reference, no copy.
-        return {'source_group':_put(root,encode(group),category='owner-metadata')}
+        return {'source_group':_put(root,encode(group,logical_metadata_sha256=logical_identity),category='owner-metadata')}
     return {'group_record':encode_header(group)} if inline else _put(root, group, category="owner-metadata")
 
 

@@ -118,7 +118,15 @@
     ],
     "wire": "16 lowercase hex digits for listed unsigned fields; decode restores integer type, including zero. Existing point-policy v1 already encodes its chunk-root size.",
     "other_fields": "literal JSON values preserved, including booleans, signed numbers, fractional values, names and opaque digests; no source text, original payload or native arena is added",
-    "invalid": "unknown header version or wrong typed fields refuse"
+    "invalid": "unknown header version or wrong typed fields refuse",
+    "label_schema": "source-group-header-v3",
+    "logical_label_metadata_identity": {
+      "field": "logical_metadata_sha256",
+      "meaning": "Exact prior sha(canonical(decoded complete logical label metadata)), in the same primary authenticated label header as its chunk-root binding. Not a post-save cache.",
+      "admission": "Explicit source-routes-v2 admission upgrades old label headers without refreshing any proof. Normal reopen does not convert. Old v2 headers retain full fingerprint fallback.",
+      "writer": "Every label header passes the same store_group producer. Native reconciliation, normal label changes and exact inverse compute/reuse the exact authoritative value.",
+      "audit": "Full snapshot authentication verifies the relationship; ordinary local saves authenticate consumed header/root identities, not all unchanged subtrees."
+    }
   },
   "qualification": {
     "fixed_touch": "same atomic nominal field rename plus note; 0/64 independently unrelated routines",
@@ -138,7 +146,22 @@
     "release": "no default switch or old-reader retirement until work, cost, migration and integrated gates qualify",
     "semantic_save_fixed_touch": {
       "gate": "Normal atomic field-plus-comment save, unchanged native dependencies at 0/64 unrelated routines; total and lock-held immutable object authentication bytes must both be equal. Missing phase instrumentation fails.",
-      "status": "RED: complete logical global-label dependency fingerprint still scales. Do not replace this with a partial label read or blindly refresh accepted proofs."
+      "status": "RED: growing label scan removed, but total authenticated work still differs by 34 bytes and under-lock work by 18 bytes at 0/64; parsing also differs. Frozen exact-work assertions remain unchanged."
+    },
+    "label_dependency_controls": [
+      "Normal code label add/replace/remove and label.rename update the exact primary identity, with fresh reopen/inverse.",
+      "Add/edit/delete do not refresh deliberately stale accepted type proofs at admission; subsequent normal semantic save widens/refuses.",
+      "Prepared save refuses same-size consumed-header corruption and concurrent related label edit; foreground comment survives.",
+      "Old header positive observer control must serialize actual logical metadata; admitted new-header ordinary save must serialize none.",
+      "Old/new header comparison is compatibility work with no authored delta; full audit refuses false claimed relationship."
+    ],
+    "disjoint_bounded_field_gate": {
+      "status": "RED / blocks disjoint bounded field qualification, separate from label controls",
+      "tests": [
+        "tests/test_definition_type_scopes.py::test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses[sequential]",
+        "tests/test_definition_type_scopes.py::test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses[gated]"
+      ],
+      "reason": "Existing selected/full declaration nominal ordinal mismatch widens the Other edit to whole_accepted_cfg_reconciliation. Safe fallback preserved; no assertion or declaration semantics changed."
     }
   },
   "comparison_boundaries": {

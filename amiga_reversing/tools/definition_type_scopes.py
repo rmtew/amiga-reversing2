@@ -266,7 +266,10 @@ def dependencies(groups):
     """Exact existing logical proof identities, from the selected primary families."""
     names=(groups.selected_names(_control_dependency) if hasattr(groups,'selected_names') else
            sorted(name for name in groups if _control_dependency(name)))
-    return {name:dc.sha(dc.canonical(groups[name])) for name in names}
+    def identity(name):
+        admitted=groups.dependency_identity(name) if hasattr(groups,'dependency_identity') else None
+        return admitted if admitted is not None else dc.sha(dc.canonical(groups[name]))
+    return {name:identity(name) for name in names}
 
 
 class WiderAnalysisRequired(ValueError):

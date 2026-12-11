@@ -5157,3 +5157,82 @@ proof. No allocator/high-water or cache-miss measurement was collected.
 
 Defaults, source/tool authority, main, targets and specialist Pandora tools stay
 unchanged. Raw qualification remains opt-in; no new disk admission or pilot.
+
+### Primary logical label dependency identity (opt-in raw)
+
+Evidence: `docs/validation/restore-logical-label-identity-v1.json`. The growing
+whole-label fingerprint is replaced by **one authoritative identity in the
+existing primary label header**, `source-group-header-v3`. It is the exact prior
+`sha(canonical(logical label group))`, with the complete chunk root in that same
+authenticated record. `store_group` computes it for every label write; normal
+readers cannot supply or mutate a separate hint. No cache, parallel index,
+post-save update or proof refresh is introduced. Full snapshot authentication
+checks the relationship; local publication authenticates its consumed primary
+header/root and new writes. Unread unchanged subtrees inherit their admitted
+identities as elsewhere in the immutable store, not a claimed all-object scan.
+
+Explicit raw admission upgrades an old header and asserts exact old/new logical
+dependency equality. Existing proof records remain exact, including intentionally
+stale ones. Ordinary reopen does not migrate. A new-to-old header comparison is
+explicit compatibility work with no authored delta, even when both revisions use
+family routing v2. Old header readers keep the full fingerprint fallback until
+explicit admission; the default workflow is unchanged.
+
+Normal code-label add, replacement, remove and `label.rename` maintain the exact
+identity through fresh reopen and inverse. Independent label add/edit/delete do
+not bless stale accepted proofs: the following normal field save widens/refuses.
+A same-size consumed-header mutation after preparation refuses publication. A
+deterministically gated semantic save also conflicts with a concurrent label
+change, preserves the foreground comment, and reopens/undoes exactly.
+
+| Same normal field+note, 0 / 64 unrelated routines | e20c86cd | Candidate |
+|---|---:|---:|
+| Total authenticated bytes | 383,776 / 430,390 | **371,916 / 371,950** |
+| Authenticated bytes under lock | 189,613 / 212,921 | **183,590 / 183,608** |
+| Index lookups | 3,891 / 7,833 | **3,657 / 3,657** |
+| Logical label metadata serialized during save | Full fingerprint | **0 / 0** |
+| New save object bytes / file syncs | 32,230 / 60 each | **32,230 / 60 each** |
+
+**Exact total-work qualification remains red:** 34 total and 18 locked bytes,
+plus parsed work of 126,537 / 134,566 bytes. No tolerance or counter exclusion is
+added. These remaining descriptor/binding/parse costs must qualify separately;
+fixed native work is not a substitute. New admitted diff work remains flat at
+169,474 authenticated bytes, 77,390 parsed bytes and 491 index lookups.
+
+Admission/writing cost is visible. Fresh admission has the same 582 / 4,692
+objects and **93 extra stored bytes** at either size. It records 1,971 / 33,316
+logical-label metadata serialization bytes across initial capture/admission,
+rather than moving that scan into every save. Existing old-header upgrade does
+510,427 authenticated bytes and 134,869 attempted index-serialization bytes; its
+zero *new* object writes in that control reflect already-existing immutable
+objects, not free admission. A normal label-add witness records 1,710 logical
+metadata bytes over three calls and 33,417 newly written object bytes. Such
+label-changing work is distinct from an unrelated bounded field save.
+
+Final work run: **3 pass / 1 expected exact-work red, 23.30 s**, including one
+independent public raw exact-byte proof (**0.334 s**). Save clocks are **475 / 539
+ms**, lock hold **55 / 54 ms**, initial admission **1.08 / 7.93 s**; no 250 ms gate
+claim. Label safety plus existing relevant controls: **15 pass, 43.62 s**; gated
+conflict/comment control **1 pass, 7.51 s**. The two existing selected/full nominal
+declaration ordinal tests are separately pinned and remain **2 red / 7.68 s**:
+they block disjoint bounded field saves and keep their safe broad fallback.
+
+The initial six label-identity controls were red before implementation. One fault
+injector initially hit read-only permissions (3.57 s); after correcting the
+injector, the unchanged preimage passed its corruption guard (3.63 s). Another
+new observer initially misattributed shared content-addressed nodes as exclusive
+label work. The corrected witness leaves all 11,658 shared bytes visible and
+requires zero actual full logical serialization, with an old-header positive
+control recording 3,420 bytes. The frozen total-work gate was never relaxed.
+Two candidate work runs were needed around that observer repair; the existing
+fixture couples admission and untimed clean semantic oracles. Earlier pinned
+counters supply preimage evidence. No native recompilation, integrated run, full
+disk/private media run, per-edit full build, allocator trial or target update.
+
+| Audit / retirement item | Disposition / remaining exit |
+|---|---|
+| Repeated complete label-descriptor fingerprint on admitted local saves | **Replaced** by the primary header identity; normal mutation, stale-proof, corruption, concurrent conflict and inverse controls pass. |
+| Old header full fingerprint | **Keep compatibility only:** ordinary reopen is read-only; explicit admission upgrades. Retire only with the old-format migration/default gate. |
+| False claimed header relationship | Full audit refuses; accepted writers compute rather than copy a supplied assertion. Local saves retain scoped integrity, not an all-object corruption claim. |
+| Remaining exact verification work / parsing | **Open:** 34 / 18 authenticated-byte growth and parsed-work difference remain measured red. |
+| Selected/full nominal declaration ordinal | **Separate end-to-end RED gate**, no waiver from label qualification; conservative broad reconciliation retained. |

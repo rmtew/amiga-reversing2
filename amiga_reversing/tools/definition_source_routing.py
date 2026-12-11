@@ -68,7 +68,7 @@ def minimum(domain,prefix):
     return 11 if prefix[2]==1 else 3
 
 
-def encode_header(group):
+def encode_header(group, *, logical_metadata_sha256=None):
     """Only schema-owned unsigned fields change wire type; all else is literal."""
     require_current()
     from .definition_group_index import encode_header as old
@@ -85,15 +85,28 @@ def encode_header(group):
             number=at[path[-1]]
             if type(number) is not int or not 0<=number<1<<64:raise ValueError('source header size outside uint64')
             at[path[-1]]=number.to_bytes(8,'big').hex()
-    return {'schema':'source-group-header-v2','fields':value}
+    record={'schema':'source-group-header-v2','fields':value}
+    if logical_metadata_sha256 is not None:
+        if (group.get('path')!=['source_globals','labels'] or not isinstance(logical_metadata_sha256,str) or
+                re.fullmatch('[0-9a-f]{64}',logical_metadata_sha256) is None):
+            raise ValueError('invalid logical label metadata identity')
+        record.update(schema='source-group-header-v3',logical_metadata_sha256=logical_metadata_sha256)
+    return record
 
 
 def decode_header(record):
     require_current()
     from .definition_group_index import decode_header as old
     import copy
-    if (not isinstance(record,dict) or set(record)!={'schema','fields'} or
-            record['schema']!='source-group-header-v2' or not isinstance(record['fields'],dict)):
+    if not isinstance(record,dict) or not isinstance(record.get('fields'),dict):
+        raise ValueError('unsupported source group header')
+    if record.get('schema')=='source-group-header-v3':
+        if (set(record)!={'schema','fields','logical_metadata_sha256'} or
+                record['fields'].get('path')!=['source_globals','labels'] or
+                not isinstance(record['logical_metadata_sha256'],str) or
+                re.fullmatch('[0-9a-f]{64}',record['logical_metadata_sha256']) is None):
+            raise ValueError('invalid logical label metadata identity')
+    elif record.get('schema')!='source-group-header-v2' or set(record)!={'schema','fields'}:
         raise ValueError('unsupported source group header')
     value=copy.deepcopy(record['fields'])
     paths=[('object','size'),('order','size'),('extent_detail','binding','input','size')]
