@@ -39,6 +39,83 @@ def totals(work):
         'duplicate_parse_calls':sum(max(0,r['parse_calls']-1) for r in rs)}
 
 
+def test_normal_diff_fixed_touch_total_work(tmp_path,record_property):
+    """Existing live-session edit, exact authenticated work at 0/64 routines."""
+    samples=[]
+    for code in (0,64):
+        folder=tmp_path/str(code);folder.mkdir()
+        with fixture_case(folder,False,extra_code=code) as (fixture,route),real_server() as origin:
+            c=Session(origin,fixture)
+            base=c.call('state',migrate_current_definitions=True)['revision']
+            before=_document(fixture,False)
+            prior,_=owner(fixture,False,{})
+            row=c.call('inspect',source_offset=6)
+            changed=c.complete(c.call('interpret_batch',expected_revision=base,
+                entries=field_batch(row,'fixed_touch_field',comment='Fixed touched field and note.')))
+            query={'kind':'source_diff','base_revision':base,'revision':changed['revision']}
+            set_phase('fixed_diff')
+            with measured(read_sets=True) as work:actual=c.call('query',**query)
+            from tests.restore_workflow.scope import authenticated_read_set_failures
+            assert not authenticated_read_set_failures(work)
+            current,_=owner(fixture,False,{})
+            roles=collections.defaultdict(set);roots=[]
+            for view in (prior,current):
+                roots.append(('owner/group-routing',view.manifest['groups'].descriptor['sha256']))
+                roots.append(('routine-attribution',view.manifest['routine_attribution_index']['index']['sha256']))
+                for name,group in view.manifest['groups'].items():
+                    for identity in (cc.order_object(group),group.get('object')):
+                        if identity:roles[identity['sha256']].add(name)
+                    chunks=group.get('chunks',{})
+                    if hasattr(chunks,'descriptor'):roots.append((name+'/routing',chunks.descriptor['sha256']))
+                    for key,d in chunks.items():roles[d['sha256']].add(name+':'+key)
+            wire={rec['sha256']:json.loads(Path(path).read_bytes()) for phase in work.values()
+                for path,rec in phase.get('object_read_set',{}).items()}
+            def assign(role,identity,visited):
+                if identity in visited or identity not in wire:return
+                visited.add(identity);roles[identity].add(role);value=wire[identity]
+                if not isinstance(value,dict):return
+                if set(value)=={'page'}:
+                    for n in range(0,len(value['page']),64):assign(role,value['page'][n:n+64],visited)
+                elif set(value)=={'children'}:
+                    import base64
+                    raw=base64.b64decode(value['children'])
+                    for n in range(0,len(raw),32):assign(role,raw[n:n+32].hex(),visited)
+                elif set(value)=={'run','next'}:assign(role,value['next'],visited)
+            for role,identity in roots:assign(role,identity,set())
+            shape=collections.Counter();details=[]
+            # Attribute only already observed bytes, outside timed work.
+            for phase in work.values():
+                for path,rec in phase.get('object_read_set',{}).items():
+                    value=json.loads(Path(path).read_bytes())
+                    if isinstance(value,dict) and 'path' in value:kind='header:'+('/'.join(value['path']))
+                    elif isinstance(value,dict) and set(value)=={'run','next'}:kind='index/run'
+                    elif isinstance(value,dict) and set(value) in ({'page'},{'children'}):kind='index/page'
+                    elif isinstance(value,dict) and set(value)=={'key','value'}:kind='index/leaf'
+                    else:kind='payload:'+','.join(sorted(roles[rec['sha256']])) if roles[rec['sha256']] else rec['category']
+                    if kind.startswith('index/'):kind+=':'+','.join(sorted(roles[rec['sha256']]))
+                    shape[kind]+=rec['size']*(rec['initial_calls']+rec['recheck_calls'])
+                    details.append({'kind':kind,'size':rec['size'],'initial':rec['initial_calls'],
+                        'guard':rec['recheck_calls'],'parsed':rec['parse_bytes']})
+            document=current.document()
+            from amiga_reversing.tools import definition_checkpoint as dc
+            clean,artifact,_=dc.migrate(current.original,document['policy'],member=document['member'],
+                source_revision='fixed-diff-oracle',load_address=0x1000,entry_address=0x1000,capture_source_definitions=True)
+            with contextlib.closing(artifact):
+                assert all(clean[k]==document[k] for k in ('source_globals','source_selections','source_presentation'))
+            assert_diff(actual,oracle(before,clean),base,changed['revision'])
+            with fresh_server() as (fresh_origin,_):
+                assert Session(fresh_origin,fixture).call('query',**query)==actual
+            inverse=c.call('rollback',expected_revision=changed['revision'],action_id=changed['actions'][0]['action_id'])
+            assert inverse['revision']==base and c.call('query',**query)==actual
+            samples.append({'unrelated_routines':code,'totals':totals(work),'shape_bytes':dict(shape),
+                'records':details,'actual_work':{key:sum(row.get(key,0) for row in work.values())
+                    for key in ('object_hash_bytes','object_json_bytes_parsed','index_node_lookups','index_keys_enumerated')},
+                'normal_cli_seconds':next(r['seconds'] for r in c.requests if r['operation']=='query')})
+    record_property('current_diff_work_gate',samples)
+    for metric in ('object_hash_bytes','object_json_bytes_parsed'):
+        assert samples[0]['actual_work'][metric]==samples[1]['actual_work'][metric],metric+' grows with unrelated routines'
+
+
 def test_existing_index_has_an_exact_fixed_work_counterexample(tmp_path,record_property):
     samples=[]
     key='00000000:00000003';missing='00000000:00000004'

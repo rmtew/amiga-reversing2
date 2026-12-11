@@ -4960,3 +4960,52 @@ run adds explicit changed-hash/unchanged-metadata and browse-clock observations.
 Two existing publication safety controls pass in 5.41 s. No native compilation,
 integrated rerun, private media or additional byte proof; output code is unchanged.
 The work blocker is preserved, not marked fixed by the correctness passes.
+
+### Current normal scoped diff: four-root encoding boundary
+
+`docs/validation/restore-normal-scoped-diff-work.json` pins the normal-entry
+fixed-touch red on `abb2fb97`. The existing live-session public fixture performs
+the same atomic field rename plus note with **0/64 unrelated routines**. The
+actual scoped result matches a clean full semantic oracle, a fresh process sees
+the same selected-revision diff, inverse restores the exact base, and the
+historical diff remains exact afterward. The final unchanged work assertion fails:
+**173,088 → 197,920 authenticated bytes**, **80,309 → 92,717 parsed bytes**, and
+**160 → 172 distinct objects**. Both initial and final guard reads are counted;
+every selected object is read once and no object is parsed twice.
+
+| Primary authenticated record family | Verified-byte growth |
+|---|---:|
+| Owner/group routing pages | +6,210 B |
+| Routine-attribution routing pages | +4,140 B |
+| Label chunk routing pages | +6,210 B |
+| Source-selection routing pages | +8,280 B |
+| Compressed runs across those roots | −24 B |
+| Selected declaration/label/extent/selection headers | +16 B |
+| **Total** | **+24,832 B** |
+
+The 12 additional routing pages each have a 1,035-byte wire record, authenticated
+initially and at the final guard. Selected expression, declaration, instruction,
+label and note payload bytes stay fixed. Node lookups grow **661 → 691**, with
+one enumerated key in each case. The attribution uses only already-observed
+objects; no extra native inspection or render is part of the measured query.
+
+**Disposition: RED, no production change.** `OwnerIndex.changed_keys/get`,
+`MetadataMap.__getitem__` and `definition_routine_index.containing` need these
+root-to-selected-record paths, including authenticated absence probes. Dropping
+an ancestor would detach the row/absence proof from its authoritative root.
+`OperationFrame` already removes duplicate reads/parses, so another memo or
+read-set counter adjustment is not a fix. The existing canonical rename's newer
+storage contract cannot simply be enabled for this expression-backed type edit:
+canonical `source_diff` is still explicitly unqualified. A coherent cut must
+qualify authoritative source-family/group and interval-root encoding plus
+versioned admission across all four roots. No fourth geometry experiment,
+query-only store or partial codec migration is adopted here; prior rejected
+ordinary-cost comparisons remain constraints on that cut.
+
+**Focused checks:** the red reproduces in 15.33 s, then 15.99 s with primary-root
+attribution. Nine existing raw read-set/interchange/accounting controls pass in
+10.14 s, including changed/corrupt referenced objects, mutation after capture,
+stale input/engine/revision, an omitted-result oracle negative and exact inverse.
+The raw diff CLI observations are **250/156 ms**, not a latency qualification.
+No native build, integrated run or extra full media proof. The mutable-tool
+guard, defaults, targets and all other red gates remain unchanged.
