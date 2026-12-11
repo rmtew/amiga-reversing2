@@ -67,7 +67,7 @@ def canonical_source_graph(value):
     for u in program['uses']:u['symbol']=ids[u['symbol']]
     return value
 
-def clean_reopen_agreement(session, *, dependency_kinds=(11,), observe=None):
+def clean_reopen_agreement(session, *, dependency_kinds=(11,), observe=None, control_occurrences=False):
     """Independent full-analysis oracle, off the timed authoring path."""
     import contextlib
     import json
@@ -80,8 +80,8 @@ def clean_reopen_agreement(session, *, dependency_kinds=(11,), observe=None):
 
     expected = source(session)
     current = session.ready().get('authority') == 'current_definitions_review_v1'
-    document = (restoration_current.open_current(session.fixture['root'], project_root=ROOT).document()
-                if current else None)
+    owner = restoration_current.open_current(session.fixture['root'], project_root=ROOT) if current else None
+    document = owner.document() if current else None
     policy = (document['policy'] if current else json.loads(effective_metadata_text(
         session.fixture['root'], binary_source=resolve_target_binary_source(session.fixture['root'], ROOT))))
     clean, artifact, _ = dc.migrate(session.fixture['original'], policy, member=session.fixture['target'],
@@ -93,9 +93,17 @@ def clean_reopen_agreement(session, *, dependency_kinds=(11,), observe=None):
             observe(document, clean, artifact)
     check(expected.replace('\r\n', '\n').endswith(text), 'saved source differs from independent clean analysis')
     if current:
+        if control_occurrences:
+            from collections import Counter
+            for family in ('facts','label_requests'):
+                check(Counter(dc.canonical(r) for r in document['definitions'][family]) ==
+                      Counter(dc.canonical(r) for r in clean['definitions'][family]),
+                      'saved '+family+' occurrence multiset differs from clean analysis')
         from amiga_reversing.tools import source_symbol_program
         if source_symbol_program.present(document):
-            clean=source_symbol_program.capture(clean)
+            from amiga_reversing.tools.source_definition_records import OwnedOutputReplacement
+            output=OwnedOutputReplacement.full(owner,document,clean,clean['definitions']) if any(u['kind']=='bytes' for u in clean['source_selections']) else None
+            clean=source_symbol_program.capture(clean,owned=output)
             # IDs are owner/revision-relative. Compare the complete native
             # definition/use graph modulo a bijective ID permutation, never
             # by spelling substitution or by dropping source fields.

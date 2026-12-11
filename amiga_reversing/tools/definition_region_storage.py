@@ -1057,6 +1057,9 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     canonical=symbols.GROUP in groups
     bundles=outputs
     projected=[bundle.canonical(current) for bundle in bundles] if canonical else [None]*len(outputs)
+    owned_control={}
+    if canonical:
+        for result in projected:owned_control.update(result['owned_output']['control_dependencies'])
     symbol_updates={};symbol_removed=[];symbol_delta=0;expression_before={}
     if canonical:
         for result in projected:
@@ -1218,6 +1221,8 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         )
 
     def guard(_base, live):
+        if any({'root':token(live.manifest['groups'].get(name)),'order':live.manifest['groups'].get(name,{}).get('order')}!=expected for name,expected in owned_control.items()):
+            raise cc.DefinitionDependencyConflict(['owned control contribution'])
         if call_edit and live.manifest["groups"].get(call_key) != call_record_descriptor:
             raise cc.DefinitionDependencyConflict(["call import ownership"])
         if live.manifest["header"] != current.manifest["header"]:
@@ -1266,7 +1271,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
 
     guard.publication_inputs=('owned-region-storage-v3',subject_binding,recipe,expected_types,
         before_seeds,reader_seeds,producer_descriptors,source_before,model_before,expression_before,
-        groups[symbols.GROUP] if canonical else None,call_key if call_edit else None,call_record_descriptor)
+        groups[symbols.GROUP] if canonical else None,owned_control,call_key if call_edit else None,call_record_descriptor)
     allocation_after = scopes.native_allocation_snapshot(dll)
     source_reads = sorted(
         {
@@ -1288,6 +1293,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     profile = {
         "scope": "owned_region_storage_outputs",
         "summary_changed": summary_changed,
+        "owned_outputs": [result["owned_output"] for result in projected if result is not None],
         "affected_regions": spans,
         "ordinary_work": {
             "whole_owner_document_materialized": False,

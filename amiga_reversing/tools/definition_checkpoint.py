@@ -154,6 +154,12 @@ class Dependency(C.Structure):
 DependencySink = C.CFUNCTYPE(C.c_int, C.c_void_p, C.POINTER(Dependency))
 
 
+class OutputOwnership(C.Structure):
+    _fields_=[(name,U32) for name in ('version','complete','section','start','end')]+[(name,SIZE) for name in ('fact_count','label_request_count')]
+
+OwnershipSink=C.CFUNCTYPE(C.c_int,C.POINTER(OutputOwnership),C.c_void_p)
+
+
 class IO(C.Structure):
     _fields_ = [
         ("facts", C.POINTER(Facts)),
@@ -166,6 +172,8 @@ class IO(C.Structure):
         ('dependencies', DependencySink),
         ('reconcile_control', U8),
         ('data_only', U8),
+        ('control_output_owned',U8),
+        ('capture_ownership',OwnershipSink),
     ]
 
 
@@ -305,7 +313,7 @@ def open_artifact(
                                capture_source_selections=capture_source_selections, reconcile_only=False)
 
 
-def reconcile_artifact(document, original, *, control=False, runtime_views=False):
+def reconcile_artifact(document, original, *, control=False, runtime_views=False, canonical_output=False):
     """Recompute accepted-CFG decisions, or current-root closure; no text/listing build.
 
     This is explicitly wider semantic work, not ordinary reopen/view/export.
@@ -313,7 +321,7 @@ def reconcile_artifact(document, original, *, control=False, runtime_views=False
     """
     artifact, captured, elapsed = _construct_artifact(
         document, original, capture=False, capture_source_selections=True, reconcile_only=True,
-        reconcile_control=2 if runtime_views else control)
+        reconcile_control=2 if runtime_views else control, canonical_output=canonical_output)
     try:
         summary, profile = artifact.summary_payload()
         native = profile['facts_v2']
@@ -342,7 +350,7 @@ def reconcile_artifact(document, original, *, control=False, runtime_views=False
 
 
 def _construct_artifact(document, original, *, capture, capture_source_selections, reconcile_only,
-                        reconcile_control=False):
+                        reconcile_control=False, canonical_output=False):
     opened_at = time.perf_counter()
     authenticated = validate(document, original)
     authenticated_at = time.perf_counter()
@@ -387,6 +395,13 @@ def _construct_artifact(document, original, *, capture, capture_source_selection
             value = selection.contents
             output = C.c_void_p()
             try:
+                if canonical_output and int(value.kind)==1:
+                    if value.structured_owner or value.relocation:
+                        raise ValueError('canonical instruction source has an unqualified fragment owner')
+                    captured.setdefault("source_selections",[]).append({'schema':'restore-source-selection-review-v1','complete_source_definition':False,
+                        'section_index':int(value.section_index),'source_offset':int(value.source_offset),
+                        'source_size':int(value.source_size),'kind':'instruction'})
+                    return 0
                 if selection_json(selection, C.byref(output)) or not output.value:
                     raise ValueError("source selection serialization refused")
                 captured.setdefault("source_selections", []).append(
@@ -433,8 +448,25 @@ def _construct_artifact(document, original, *, capture, capture_source_selection
             captured["error"] = str(exc)
             return -1
 
+    @OwnershipSink
+    def save_ownership(pointer,_user):
+        value=pointer.contents
+        if value.version!=1:
+            captured['ownership_error']='incompatible native output ownership version'
+            return -1
+        captured['output_ownership']={'schema':'accepted-control-output-v1','producer':'native-control-region-v1','complete':bool(value.complete),
+            'region':{'section':int(value.section),'start':int(value.start),'end':int(value.end)},
+            'facts':int(value.fact_count),'label_requests':int(value.label_request_count)}
+        return 0
+
     arrays = {}
     io = IO()
+    io.capture_ownership=save_ownership
+    from .source_definition_records import require_control_output_ownership
+    if not capture and document['definitions'].get('output_ownership') is not None:
+        if document['definitions']['output_ownership'].get('complete'):
+            require_control_output_ownership(document)
+            io.control_output_owned=1
     @DependencySink
     def save_dependency(_user, pointer):
         try:
@@ -451,7 +483,7 @@ def _construct_artifact(document, original, *, capture, capture_source_selection
         io.dependencies = save_dependency
     io.data_only = int(document["context"]["entry_address"] is None)
     io.reconcile_control = int(reconcile_control)
-    if capture or reconcile_control:
+    if capture or reconcile_only or reconcile_control:
         io.capture = save
     if not capture:
         defs = document["definitions"]
@@ -507,6 +539,21 @@ def _construct_artifact(document, original, *, capture, capture_source_selection
     if status or not handle.value:
         raise ValueError("native definition constructor refused: " + message)
     artifact = cb.CListingArtifact(dll, handle)
+    if canonical_output:
+        function=dll.platform_file_definition_checkpoint_canonical_program_json_alloc
+        function.argtypes=[C.c_void_p,C.POINTER(C.c_void_p)];function.restype=C.c_int
+        from .definition_type_scopes import native_allocation_snapshot
+        allocation_before=native_allocation_snapshot(dll);capture_started=time.perf_counter()
+        try:
+            encoded=artifact._text_from_artifact_call(function)
+            captured['canonical_program']=json.loads(encoded)
+            allocation_after=native_allocation_snapshot(dll)
+            captured['canonical_program']['work'].update(native_handoff=True,serialized_output_bytes=len(encoded.encode()),
+                seconds=time.perf_counter()-capture_started,
+                native_allocator={'enabled':bool(allocation_after.enabled),'calls':allocation_after.calls-allocation_before.calls,
+                    'requested_bytes':allocation_after.requested_bytes-allocation_before.requested_bytes})
+        except BaseException:artifact.close();raise
+
     # Fresh source identity is mandatory both before and after native construction.
     try:
         validate(document, original)
@@ -568,6 +615,7 @@ def migrate(
         capture_source_selections=capture_source_definitions,
     )
     definitions = {k: captured[k] for k in document["definitions"]}
+    definitions["output_ownership"]=captured["output_ownership"]
     document = seal({**document, "definitions": definitions})
     if capture_source_definitions:
         from amiga_reversing.tools.source_definition_records import (

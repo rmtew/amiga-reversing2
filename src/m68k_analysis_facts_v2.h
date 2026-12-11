@@ -21,6 +21,14 @@ typedef int (*M68kDefinitionSink)(const M68kFactIR *, const M68kDefinitionSpan *
 struct M68kRenderSourceSelection;
 struct M68kRoutineDependency;
 typedef int (*M68kDefinitionSourceSelectionSink)(const struct M68kRenderSourceSelection *, void *);
+/* Complete region contribution emitted with the exact fact/request arrays.
+ * Occurrence ordinals, not sets or incidental origins, retain multiplicity.
+ * The canonical owner/input/engine binding is the enclosing definition IO. */
+typedef struct M68kDefinitionOutputOwnership {
+  uint32_t version, complete, section, start, end;
+  size_t fact_count, label_request_count;
+} M68kDefinitionOutputOwnership;
+typedef int (*M68kDefinitionOwnershipSink)(const M68kDefinitionOutputOwnership *,void *);
 typedef struct M68kDefinitionIO {
   const M68kFactIR *facts;
   const M68kDefinitionSpan *spans;
@@ -32,6 +40,8 @@ typedef struct M68kDefinitionIO {
   int (*dependencies)(void *, const struct M68kRoutineDependency *);
   uint8_t reconcile_control; /* Explicit root change; never ordinary reopen. */
   uint8_t data_only; /* No executable entry: current data owner, not a guessed root. */
+  uint8_t control_output_owned; /* Authenticated unchanged imported control contribution. */
+  M68kDefinitionOwnershipSink capture_ownership;
 } M68kDefinitionIO;
 
 

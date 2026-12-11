@@ -902,3 +902,24 @@ int m68k_render_source_symbols_capture_json_alloc(const M68kAcceptedSourceGlobal
   *out=json_builder_build(&b);status=*out?0:-1;
  done:json_builder_destroy(&b);free(symbols);free(uses);free(e);free(d);free(l);free(ins);return status;
 }
+
+
+/* A body class proof over the SAME typed program consumed by the emitter.
+ * No text scan or second decoder. This says only that the requested byte unit
+ * has no hidden source-name slots; ownership/old coverage are publisher duties. */
+int m68k_render_source_numeric_body_contract(const M68kAcceptedSourceProgram *p,uint32_t start,uint32_t size) {
+  if(!p || !size || size>UINT32_MAX-start || p->globals.runtime_alias_count || p->semantic_use_count)return -1;
+  int found=0;
+  for(size_t n=0;n<p->unit_count;n++) {
+    const M68kAcceptedSourceUnit *u=p->units+n;
+    if(u->source_offset!=start || u->source_size!=size)continue;
+    if(u->kind!=7 || u->owner || u->comment)return -1;
+    ++found;
+  }
+  if(found!=1)return -1;
+  for(size_t n=0;n<p->globals.expression_count;n++) {
+    const M68kRenderPlannedExpression *e=p->globals.expressions+n;
+    if(e->source_section_index==0 && e->source_offset>=start && e->source_offset-start<size)return -1;
+  }
+  return 0;
+}

@@ -120,7 +120,7 @@ def seed_id(start, register="A0"):
     return p["register_seed"]["register_seed_id"]
 
 
-def clean_disk(client, *, unavailable_ranges=()):
+def clean_disk(client, *, unavailable_ranges=(), control_occurrences=False):
     project, current = selected(client.fixture)
     saved = current.document()
     clean, artifact, _ = dc.migrate(
@@ -134,11 +134,17 @@ def clean_disk(client, *, unavailable_ranges=()):
     )
     with contextlib.closing(artifact):
         text, _ = artifact.inline_source_text_with_profile()
+    if control_occurrences:
+        from collections import Counter
+        for family in ('facts','label_requests'):
+            assert Counter(dc.canonical(r) for r in saved['definitions'][family]) == Counter(dc.canonical(r) for r in clean['definitions'][family]), family
     from amiga_reversing.tools import source_symbol_program as symbols
     if symbols.present(saved):
         from tests.restore_workflow.cases import canonical_source_graph
         saved=canonical_source_graph(saved)
-        clean=canonical_source_graph(symbols.capture(clean))
+        from amiga_reversing.tools.source_definition_records import OwnedOutputReplacement
+        output=OwnedOutputReplacement.full(current,current.document(),clean,clean['definitions']) if any(u['kind']=='bytes' for u in clean['source_selections']) else None
+        clean=canonical_source_graph(symbols.capture(clean,owned=output))
     for name in (
         "source_globals",
         "source_selections",

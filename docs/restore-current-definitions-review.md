@@ -7176,3 +7176,73 @@ processes. A transient environment disconnect occurred **after** qualification;
 retained outputs were recovered without rerunning it. No original media, policy/
 default/main/target/Pandora change, pilot or merge. Pins, commands, counter scope,
 all reds and iteration accounting: `validation/restore-accepted-control-graph-v1.json`.
+
+### Owned capture and publication (following 900fccf4)
+
+The next replacement boundary is an **output contribution**, not a reachable
+node set. `M68kDefinitionIO` now captures a versioned complete native control
+contribution for one owner region `[0,input_size)`. Facts and label requests keep
+their occurrence order and multiplicity; overlapping roots are reconciled by the
+same native collector used for admission. This is deliberately coarse ownership:
+no per-root output attribution or bounded root-update permission is claimed.
+Relocated/multi-section/symbol-bearing inputs cannot claim this complete contract.
+Imported control requires the authenticated prior contribution, not inferred
+ownership from matching counts alone.
+
+`OwnedOutputReplacement` binds that contribution to canonical owner, original,
+context and engine. Full output replaces facts, requests, spans, labels and
+relative dispatches together with complete source-site coverage. Certified typed
+regions use the same contract to preserve authenticated control roots **and row
+order**, replace their complete instruction source sites, and publish one storage
+contribution before the existing join. Boundary type imports retain explicit
+absent/known/unknown/conflicting states; unmodeled memory, stack and platform
+state stay unknown. A changed control contribution invalidates the regional
+publication guard, while independent annotations do not.
+
+Code loss may now replace previously admitted instruction intervals with numeric
+bodies. This is not raw-tail admission: the prior instruction/numeric intervals
+must cover every replaced byte. The existing native accepted-program/emitter
+records prove that the new body has no hidden name/expression/alias consumers.
+Other raw bodies, incomplete ownership and missing legacy ownership refuse before
+publication. Code rejoin uses the ordinary data-row context. New rejoin evidence
+may change only the source metadata hash; undo restores the exact prior revision.
+
+The normal full canonical producer now hands its live accepted program directly
+to the **same native canonical capture used by selected producers**. Globals are
+borrowed for the call; one transient contiguous instruction-definition array is
+freed after capture. Python keeps source outlines and canonical output, rather
+than serializing named instruction DTOs then hydrating them back into C. The
+publisher validates the proposed source and definition components together;
+previously it incorrectly checked new source against old spans after code loss.
+
+| Ownership / lifetime | Kept work / retirement |
+| --- | --- |
+| Native listing owns live source plan; canonical call borrows globals/section bytes | One transient instruction array plus capture arrays/JSON; request counters record allocations and serialized output. Not a zero-copy or hardware-cache claim. |
+| Request owns prior/new control and source coverage | Full path still materializes the owner; unrelated same-owner growth remains RED. This contract makes the broad replacement safe, not local. |
+| Regional request borrows current control header and immutable root/order identities | No fact/request payload hydration added to selected typed output; publication checks those exact identities. |
+| Atomic component publisher owns proposed root and existing crash/authentication checks | Remains the only writer; no source-output shadow store. |
+| Normal `source_symbol_program.project` named DTO repack | Removed from full canonical updates. Retained only for explicit admission/reference compatibility; no ordinary alternate writer. |
+| Pre-projection `refresh_control_boundaries` on canonical full updates | Removed: canonical projection discarded those proofs and atomic publication independently derives final proofs. Noncanonical compatibility still requires its refresh. |
+
+Qualification commands, actual results, independent media proof and iteration
+repairs are recorded in `validation/restore-owned-output-v1.json`. Prior metadata,
+root-locality and historical allocation ceilings remain independent open gates.
+No default/authority change, target publication, private media or integrated rerun.
+
+Final focused qualification: **16 pass in 362.25s**; disk loss/rejoin with the
+single independent native/vasm media oracle **1 pass in 101.77s**. The strengthened
+raw/disk regional occurrence checks **2 pass in 30.25s**, reusing their existing
+fresh full oracle. These are overlapping focused process times, not one elapsed
+latency benchmark. Full loss retracts65 instructions while retaining288; the
+frozen disk matches all canonical components, linked placement and untouched
+opaque media bytes. The disk job composes main/overlay foreground notes with
+zero discarded/retried native work. Request/fact multiplicity, structured source,
+fresh reopen, exact inverse and true conflict controls pass.
+
+Open controls are still **3 failures in 48.73s** at their intended assertions:
+root output hydrates1,660 rows, and raw/disk14-node selected output still makes354
+allocation requests /3,792,386 requested bytes against the original350/
+3,777,920 ceilings. No thresholds changed. The whole-owner direct handoff itself
+also allocates and serializes: its0/64 counters are in the receipt, not credited
+as a bounded root update. The next architectural dependency is selective owned
+output production/retraction, not graph traversal or numeric-body grammar.

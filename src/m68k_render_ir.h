@@ -338,6 +338,8 @@ typedef struct M68kAcceptedSourceProgram {
   size_t semantic_use_count;
   const M68kTargetOsCompatibilitySummary *os_summary;
 } M68kAcceptedSourceProgram;
+/* Exact numeric-byte body class, consumed by owned replacement admission. */
+int m68k_render_source_numeric_body_contract(const M68kAcceptedSourceProgram *,uint32_t,uint32_t);
 int m68k_render_ir_preview_emit_source_definitions(const M68kObject *object,
   const M68kAnalysisPolicy *policy, const M68kFactIR *facts,
   const M68kAcceptedSourceProgram *program, M68kRenderIRPreview *preview);

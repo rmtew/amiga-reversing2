@@ -15453,6 +15453,29 @@ int platform_file_definition_checkpoint_source_presentation_json_alloc(PlatformF
     artifact->object.platform_backend_kind, out_text);
 }
 
+/* Native accepted-program handoff: same capture used by region producers.
+ * No named instruction JSON -> Python -> C reconstruction on normal updates. */
+int platform_file_definition_checkpoint_canonical_program_json_alloc(PlatformFileListingArtifact *artifact,char **out) {
+  if(!artifact || !out)return -1;
+  *out=NULL;const M68kRenderPlan *p=&artifact->source_plan;
+  if(p->instruction_count>SIZE_MAX/sizeof(M68kAcceptedInstructionDefinition))return -1;
+  M68kAcceptedInstructionDefinition *instructions=calloc(p->instruction_count?p->instruction_count:1,sizeof(*instructions));
+  if(!instructions)return -1;
+  int status=-1;
+  for(size_t n=0;n<p->instruction_count;n++) {
+    const M68kRenderPlannedInstruction *row=p->instructions+n;
+    if(row->source_section_index>=artifact->object.section_count)goto done;
+    const M68kSection *source=artifact->object.sections+row->source_section_index;
+    M68kDecodeSectionIR section={0};section.section_index=row->source_section_index;
+    section.data=source->data;section.size=source->data_size;
+    if(!m68k_render_instruction_definition_extract(&section,row,instructions+n))goto done;
+  }
+  M68kAcceptedSourceGlobals globals={p->expressions,p->expression_count,p->declarations,p->declaration_count,
+    p->labels,p->label_count,p->runtime_aliases,p->runtime_alias_count};
+  status=m68k_render_source_symbols_capture_json_alloc(&globals,instructions,p->instruction_count,out);
+done:free(instructions);return status;
+}
+
 int platform_file_definition_checkpoint_source_globals_json_alloc(PlatformFileListingArtifact *artifact,
     char **out_text) {
   if (!out_text) return -1;

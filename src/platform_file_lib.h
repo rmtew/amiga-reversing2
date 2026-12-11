@@ -253,6 +253,8 @@ PLATFORM_FILE_API int platform_file_definition_checkpoint_source_presentation_js
     PlatformFileListingArtifact *, char **);
 PLATFORM_FILE_API int platform_file_definition_checkpoint_source_globals_json_alloc(
     PlatformFileListingArtifact *, char **);
+PLATFORM_FILE_API int platform_file_definition_checkpoint_canonical_program_json_alloc(
+    PlatformFileListingArtifact *, char **);
 PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_source_plan_json_alloc(
   PlatformFileListingArtifact *artifact, char **out_text);
 /* Read-only source-program ownership; never renders or constructs analysis. */

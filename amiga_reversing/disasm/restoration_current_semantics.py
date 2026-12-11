@@ -290,7 +290,7 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
             from amiga_reversing.tools import source_symbol_program as symbols
             baseline=symbols.resolved(baseline)
         materialization_seconds=time.perf_counter()-materialized_at
-        materialized_rows=sum(len(v) for v in baseline['definitions'].values())+len(baseline['source_selections'])
+        materialized_rows=sum(len(v) for v in baseline['definitions'].values() if isinstance(v,list))+len(baseline['source_selections'])
         if any(baseline.get(name) for name in (
                 'source_record_views', 'source_routine_inputs', 'source_expression_ownership')):
             raise ValueError('wider analysis required: scoped source dependencies need reconciliation')
@@ -352,8 +352,12 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
         check_scope(policy,baseline['input']['size'])
         candidate = _reseal({**candidate, 'policy': policy})
         runtime_views = control_views(policy) != control_views(baseline['policy'])
-        control = (policy.get('seeded_code_entrypoints',[]) != baseline['policy'].get('seeded_code_entrypoints',[])
-                   or runtime_views)
+        # These declarations feed the native control/required-label producer.
+        # A changed name in the certified literal route has already returned;
+        # wider declaration changes must replace its complete contribution.
+        control_fields=[key for key in ('seeded_code_entrypoints','seeded_code_labels','seeded_entities')
+                        if policy.get(key,[])!=baseline['policy'].get(key,[])]
+        control = bool(control_fields) or runtime_views
         if control:
             if baseline['context']['entry_address'] is None:
                 raise ValueError('code-root changes require explicit data-to-code owner admission; current owner is data-only')
@@ -362,19 +366,23 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
             if any(r['kind'] in (1,2) and r['reason'] in (1,2,3) and r['offset'] not in roots
                    for r in baseline['definitions']['facts']):
                 raise ValueError('wider control analysis required: independent root has no current owner definition')
-        artifact, captured, _ = dc.reconcile_artifact(candidate, current.original, **({'control':True, 'runtime_views':runtime_views} if control else {}))
+        artifact, captured, _ = dc.reconcile_artifact(candidate, current.original, canonical_output=canonical, **({'control':True, 'runtime_views':runtime_views} if control else {}))
         with contextlib.closing(artifact):
             if control:
                 candidate = {**candidate,'definitions':{k:captured[k] for k in candidate['definitions']}}
             candidate = sr.capture_source_definitions(candidate, artifact, captured)
             from amiga_reversing.tools.definition_type_scopes import refresh_control_boundaries
             extent_work={}
-            candidate = refresh_control_boundaries(candidate,current.raw,report=extent_work)
+            if not canonical:
+                candidate = refresh_control_boundaries(candidate,current.raw,report=extent_work)
+            else:
+                extent_work={'scope':'proofs independently rederived by atomic publisher; discarded pre-projection refresh retired'}
             profile = dict(artifact._definition_profile)
             profile['control_extent_revalidation']=extent_work
             profile['subject_accepted_instructions'] = len(candidate['definitions']['spans'])
             profile['ordinary_work']={'baseline_materialization_seconds':materialization_seconds,
                 'whole_owner_document_materialized':True,'materialized_definition_rows':materialized_rows,
+                'materialized_output_ownership_headers':int('output_ownership' in baseline['definitions']),
                 'accepted_cfg_input_instructions':len(baseline['definitions']['spans']),
                 'accepted_cfg_input_bytes':sum(r['size'] for r in baseline['definitions']['spans']),
                 'source_selections_replanned':len(candidate['source_selections']),
@@ -395,8 +403,11 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
             set_comment(rows,offset,text)
         candidate = _reseal(candidate)
         if canonical:
-            candidate=symbols.project(candidate,schema=current.manifest["groups"][symbols.GROUP]["header"]["schema"])
-            profile['canonical_projection']='native accepted-source output; whole owner and fresh semantic proofs'
+            output=sr.OwnedOutputReplacement.full(current,baseline,candidate,captured)
+            symbols.require_source_bodies(candidate,output)
+            candidate=symbols.install_program(candidate,captured['canonical_program'],schema=current.manifest["groups"][symbols.GROUP]["header"]["schema"])
+            profile['owned_output']={**output.report,'control_input_fields':control_fields,'runtime_views_changed':runtime_views}
+            profile['canonical_projection']='native owned accepted-program handoff; no named DTO reconstruction'
         removed = {'record_projection_inputs'} & current.manifest['groups'].keys()
         if owners.GROUP not in candidate and owners.GROUP in current.manifest['groups']:
             removed.add(owners.GROUP)

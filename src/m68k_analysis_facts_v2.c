@@ -12165,6 +12165,17 @@ definitions_ready:
     for(size_t n=0;n<label_lookup.point_count;n++) labels[n]=(M68kLabelRequest){label_lookup.points[n].section_index,
       label_lookup.points[n].offset,label_lookup.points[n].confidence};
     int status=definitions->capture(&facts,spans,count,labels,label_lookup.point_count,definitions->user);
+    if(!status && definitions->capture_ownership) {
+      M68kDefinitionOutputOwnership ownership={0};ownership.version=1;
+      /* This collector owns a COMPLETE owner region, not a guessed root/site.
+       * Imported control is preserved only with an authenticated input claim.
+       * Regional typed producers do not overwrite this contribution. */
+      ownership.complete=decode.section_count==1 && !object->fixup_count && !object->symbol_count &&
+        (!definitions->facts || definitions->reconcile_control || definitions->control_output_owned);
+      ownership.end=decode.section_count==1?decode.sections[0].size:0;
+      ownership.fact_count=facts.fact_count;ownership.label_request_count=facts.label_request_count;
+      status=definitions->capture_ownership(&ownership,definitions->user);
+    }
     free(spans);free(labels);if(status) goto fail;
   }
   /* No later source-analysis or rendering stage consults reachability queue

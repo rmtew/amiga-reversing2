@@ -77,9 +77,9 @@ def resolve(dll, globals_, instructions, definitions):
         raise ValueError('canonical source references/namespace refused')
 
 
-def capture(document,*,profile=None):
+def capture(document,*,profile=None,owned=None):
     """Explicit initial representation admission; not an ordinary edit."""
-    return project(document,profile=profile)
+    return project(document,profile=profile,owned=owned)
 
 
 def resolved(document):
@@ -110,21 +110,15 @@ def resolved(document):
     return _seal(result)
 
 
-def project(document,*,profile=None,schema=SCHEMA):
-    """Canonicalize native-owned accepted output before the one publication.
-
-    Admission and ordinary semantic output use this same native producer.
-    Semantic proofs must be independently derived against its final records;
-    they are never made current by updating their old dependency digests.
-    """
-    from . import definition_checkpoint as dc,source_definition_records as sr
-    LOADED_SOURCE.require_current()
-    if present(document):raise ValueError('source symbols already admitted')
-    if schema not in (SCHEMA,PREVIOUS_SCHEMA):raise ValueError('explicit source schema admission required')
+def require_source_bodies(document,owned=None):
+    from .source_definition_records import OwnedOutputReplacement
+    if owned is not None and type(owned) is not OwnedOutputReplacement:
+        raise ValueError('unknown output ownership contract')
     # Eligibility is a typed source-record grammar, never a token scan. Other
     # body producers may introduce names outside the fields interned below.
     for unit in document['source_selections']:
         if unit['kind']=='instruction':continue
+        if unit['kind']=='bytes' and owned is not None and owned.permits_numeric_body(document,unit):continue
         if unit['kind']!='structured_data':
             raise ValueError('canonical source body producer unsupported; retain broad representation')
         owner=unit.get('selected_owner',{})
@@ -136,12 +130,32 @@ def project(document,*,profile=None,schema=SCHEMA):
                 owner.get('table_base_expression') not in (None,'target_label') or
                 owner.get('semantic_role') not in (None,'pointer_table')):
             raise ValueError('canonical source table producer unsupported; retain broad representation')
+
+
+def project(document,*,profile=None,schema=SCHEMA,owned=None):
+    """Canonicalize native-owned accepted output before the one publication.
+
+    Admission and ordinary semantic output use this same native producer.
+    Semantic proofs must be independently derived against its final records;
+    they are never made current by updating their old dependency digests.
+    """
+    from . import definition_checkpoint as dc,source_definition_records as sr
+    LOADED_SOURCE.require_current()
+    if present(document):raise ValueError('source symbols already admitted')
+    if schema not in (SCHEMA,PREVIOUS_SCHEMA):raise ValueError('explicit source schema admission required')
+    require_source_bodies(document,owned)
     dll=dc.cb._platform_file_dll(dc.ROOT)
     if dc.cb.native_backend_identity(dc.ROOT)['sha256']!=document['backend_sha256']:
         raise ValueError('canonical source engine differs')
     program,keep=sr.prepare_program(dll,document)
+    if owned is not None:require_numeric_bodies(dll,program,document)
     encoded=sr.AcceptedProgramInput({k:document[k] for k in ('member','input','context','backend_sha256')},
         program.globals,program.instructions,program.instruction_count,keep).capture(dll)
+    return install_program(document,encoded,schema=schema,profile=profile)
+
+
+def install_program(document,encoded,*,schema=SCHEMA,profile=None):
+    from . import definition_checkpoint as dc
     # These optional proofs bind the prior source encoding. Neither admission
     # nor semantic projection may refresh their hashes. The importer/publisher
     # independently rederives native boundary proofs for the final records.
@@ -163,10 +177,24 @@ def project(document,*,profile=None,schema=SCHEMA):
     for row in result['source_selections']:
         row.pop('identifier_contribution',None)
         if row['kind']=='instruction':
-            index,definition=next(iterator);row['instruction_definition']=definition;row['source_symbol_row']=index
+            index,definition=next(iterator)
+            if (definition['source_section_index'],definition['source_offset'],definition['source_size'])!=(row['section_index'],row['source_offset'],row['source_size']):
+                raise ValueError('native source-site output identity differs')
+            row['instruction_definition']=definition;row['source_symbol_row']=index
     if next(iterator,None) is not None:raise ValueError('native instruction record count differs')
     if profile is not None:profile.update(encoded['work'])
     return _seal(result)
+
+
+def require_numeric_bodies(dll,program,document):
+    from . import source_definition_records as sr
+    for unit in document['source_selections']:
+        if unit['kind']!='bytes':continue
+        sr.require_control_output_ownership(document)
+        body=dll.m68k_render_source_numeric_body_contract
+        body.argtypes=[C.POINTER(sr.Program),C.c_uint32,C.c_uint32];body.restype=C.c_int
+        if body(C.byref(program),unit['source_offset'],unit['source_size']):
+            raise ValueError('owned numeric body has an unsupported source consumer')
 
 
 def validate(document, raw):
@@ -188,6 +216,7 @@ def validate(document, raw):
         raise ValueError('canonical instruction source ownership differs')
     # Hydrate into private arrays. Native resolution never mutates definitions.
     program,keep=sr.prepare_program(dll,document)
+    require_numeric_bodies(dll,program,document)
     # Keep the existing byte-local accepted-instruction check. Structural
     # reference resolution alone must not admit a changed operand/form DTO.
     check=dll.m68k_render_source_instruction_identifiers_json_alloc
@@ -235,7 +264,7 @@ def validate_changes(base, changes, removed, *, restore_prior=None, proof=None, 
     """
     marker='source_globals/symbol_program'
     touched=set(changes)|set(removed)
-    if not any(n.startswith(('source_globals/','source_presentation/')) or n=='source_selections' or (n.startswith('policy/') and n!='policy/entry_comments') for n in touched):return
+    if not any(n.startswith(('source_globals/','source_presentation/','definitions/')) or n=='source_selections' or (n.startswith('policy/') and n!='policy/entry_comments') for n in touched):return
     if marker not in base.manifest['groups'] and marker not in changes:return
     LOADED_SOURCE.require_current()
     if proof is not None:
@@ -259,7 +288,7 @@ def validate_changes(base, changes, removed, *, restore_prior=None, proof=None, 
         for p in path[:-1]:cursor=cursor[p]
         cursor.pop(path[-1],None)
     for name,group in changes.items():
-        if not(group['path'][0] in ('source_globals','source_selections','source_presentation','policy')):continue
+        if not(group['path'][0] in ('source_globals','source_selections','source_presentation','policy','definitions')):continue
         if '/'.join(group['path'])!=name:raise ValueError('canonical source component path differs')
         cursor=document
         for p in group['path'][:-1]:cursor=cursor.setdefault(p,{})

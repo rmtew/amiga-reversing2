@@ -64,8 +64,8 @@ def test_admitted_owner_label_and_control_use_one_contract(tmp_path,disk,code,ow
         assert {k:v for k,v in c.ready().get('owners',{}).items() if k!='main'}=={k:v for k,v in inventory.items() if k!='main'}
         if disk:
             from tests.test_restore_region_call_contracts import clean_disk
-            clean_disk(c)
-        else:clean_reopen_agreement(c,dependency_kinds=(9,10,11,12,13,15))
+            clean_disk(c,control_occurrences=True)
+        else:clean_reopen_agreement(c,dependency_kinds=(9,10,11,12,13,15),control_occurrences=True)
         import os
         if disk and code==owners==0 and os.environ.get('RESTORE_OWNER_VERIFY')=='1':
             proof=c.call('verify',expected_revision=result['rejoined']['revision'])
@@ -280,8 +280,8 @@ def test_wider_roots_compose_note_and_refuse_conflicting_publisher(tmp_path,disk
             'conflicting_publisher_refused':True,'exact_inverse':True})
 
 
-def root_seed(c,name,offset=24):
-    row=c.call('inspect',source_offset=offset)
+def root_seed(c,name,offset=24,row_kind=None):
+    row=c.call('inspect',source_offset=offset,**({'row_kind':row_kind} if row_kind else {}))
     return c.complete(c.call('interpret',expected_revision=row['revision'],command_id='target.code.seed',
         context=row.get('target_context',{'kind':'target'}),parameters={'hunk':0,'addr':offset,'name':name},
         evidence={'reason':'Measure the accepted owner graph contribution through normal control reconciliation.',
@@ -341,6 +341,7 @@ def test_connected_root_loss_and_rejoin_preserves_other_root_contributions(tmp_p
         rooted=root_seed(c,'connected_root',f['wide_entry'])
         note=mutate(c,'comment.edit',{'text':'Authored note outside the withdrawn connected entry.'},offset=24)
         before=c.ready()['revision'];before_text=source(c)
+        before_policy=normal_current(f).document()['policy']
         row=c.call('inspect',source_offset=24)
         observed=[];native=dc.reconcile_artifact
         def observe(document,*args,**kwargs):
@@ -381,12 +382,20 @@ def test_connected_root_loss_and_rejoin_preserves_other_root_contributions(tmp_p
             assert Counter(dc.canonical(r) for r in saved['definitions'][family])==Counter(dc.canonical(r) for r in clean['definitions'][family])
         clean_reopen_agreement(c,dependency_kinds=(9,10,11,12,13,15))
         assert 'Authored note outside' in str(c.call('inspect',source_offset=24))
-        rejoined=root_seed(c,'connected_root',f['wide_entry'])
+        rejoined=root_seed(c,'connected_root',f['wide_entry'],row_kind='data')
         assert rejoined['job']['reconciliation']['control_work']['admitted']==65
-        assert source(c)==before_text
+        rejoined_text=source(c)
+        before_lines=before_text.splitlines();after_lines=rejoined_text.splitlines()
+        assert len(before_lines)==len(after_lines)
+        differences=[(a,b) for a,b in zip(before_lines,after_lines,strict=True) if a!=b]
+        assert len(differences)<=1 and all(a.startswith('; Metadata hash: ') and b.startswith('; Metadata hash: ') for a,b in differences)
+        after_policy=normal_current(f).document()['policy']
+        semantic=lambda p:{**p,'seeded_code_entrypoints':[{k:v for k,v in r.items() if not(r.get('addr')==f['wide_entry'] and k in {'source','citation'})} for r in p.get('seeded_code_entrypoints',[])]}
+        assert semantic(before_policy)==semantic(after_policy)
+        clean_reopen_agreement(c,dependency_kinds=(9,10,11,12,13,15))
         with fresh_server() as (server,_):
             fresh=MemberSession(server,f)
-            assert source(fresh)==before_text
+            assert source(fresh)==rejoined_text
             for action in (rejoined,removed,note,rooted):undo(fresh,action['action'])
             assert fresh.ready()['revision']==base and source(fresh)==original
         record_property('connected_root_boundary',{'retracted':65,'rejoined':65,'independent_instructions_preserved':288,

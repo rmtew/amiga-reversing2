@@ -656,7 +656,10 @@ class AcceptedRegionResult:
         from .source_symbol_program import region_output
         if {k:current.manifest['header'][k] for k in self.binding}!=self.binding:
             raise ValueError('region result current owner differs')
-        return region_output(current,self.selected,self.native)
+        ownership=OwnedOutputReplacement.region(current,self)
+        result=region_output(current,self.selected,self.native)
+        result['owned_output']=ownership
+        return result
 
 
 def borrow_source_globals(globals_):
@@ -849,11 +852,16 @@ def capture_source_definitions(document, artifact, captured):
             "platform_file_definition_checkpoint_source_presentation_json_alloc",
         ),
     ):
+        if field=='source_globals' and 'canonical_program' in captured:
+            document[field]=captured['canonical_program']['globals']
+            continue
         function = getattr(artifact._dll, function_name)
         function.argtypes = [C.c_void_p, C.POINTER(C.c_void_p)]
         function.restype = C.c_int
         document[field] = json.loads(artifact._text_from_artifact_call(function))
     document["source_selections"] = captured["source_selections"]
+    if "output_ownership" in captured:
+        document["definitions"]={**document["definitions"],"output_ownership":captured["output_ownership"]}
     if 'source_dependencies' in captured or document['policy'].get('memory_regions'):
         document['source_dependencies'] = {
             'schema': 'restore-source-dependencies-v1', 'input': document['input'],
@@ -1301,6 +1309,115 @@ def main():
             artifact.close()
     (args.output / "receipt.json").write_bytes(dc.canonical(receipt))
     print(json.dumps(receipt, sort_keys=True), flush=True)
+
+
+def require_control_output_header(own,size,counts=None):
+    expected={'schema','producer','complete','region','facts','label_requests'}
+    if (not isinstance(own,dict) or set(own)!=expected or
+        own.get('schema')!='accepted-control-output-v1' or own.get('producer')!='native-control-region-v1' or
+        own.get('complete') is not True or own.get('region')!={'section':0,'start':0,'end':size} or
+        any(type(own.get(k)) is not int or own[k]<0 for k in ('facts','label_requests')) or
+        any(type(own.get('region',{}).get(k)) is not int for k in ('section','start','end')) or
+        (counts is not None and (own['facts'],own['label_requests'])!=counts)):
+        raise ValueError('missing or incomplete native control output ownership; explicit source admission required')
+    return own
+
+
+def require_control_output_ownership(document):
+    """Complete native region contribution; occurrence ordinals are not a set."""
+    return require_control_output_header(document['definitions'].get('output_ownership'),document['input']['size'],
+        (len(document['definitions']['facts']),len(document['definitions']['label_requests'])))
+
+
+class OwnedOutputReplacement:
+    """One capture/replacement contract, not a writer or another source store.
+
+    Full control owns a complete owner region; regional typed output preserves
+    that imported contribution and replaces complete source sites + one storage
+    contribution. A root set is never used to guess an emitted value's owner.
+    """
+    @classmethod
+    def full(cls,current,before,after,captured):
+        require_accepted_owner(current)
+        for key in ('member','input','context','backend_sha256'):
+            if before[key]!=after[key] or before[key]!=current.manifest['header'][key]:
+                raise ValueError('owned output canonical owner/input/engine binding differs')
+        require_control_output_ownership(before)
+        own=require_control_output_ownership(after)
+        if own!=captured.get('output_ownership'):
+            raise ValueError('owned output missing native capture contribution')
+        for family in ('facts','label_requests','spans','labels','relative_dispatches'):
+            if after['definitions'][family]!=captured.get(family):
+                raise ValueError('owned native output occurrence sequence differs')
+        import copy
+        value=cls();value.binding=copy.deepcopy({k:after[k] for k in ('member','input','context','backend_sha256')})
+        value.previous=tuple((u['source_offset'],u['source_offset']+u['source_size'],u['kind']) for u in before['source_selections'])
+        value.after=after;value.raw_bodies=[]
+        value._coverage(after['source_selections'],after['input']['size'])
+        value.report={'schema':'accepted-output-replacement-v1','scope':'complete-owner',
+            'control_region':own['region'],'control_families':['facts','label_requests','spans','labels','relative_dispatches'],'fact_occurrences':own['facts'],'request_occurrences':own['label_requests'],
+            'source_sites':len(after['source_selections']),'boundary_inputs':'complete native policy; unknown external/memory effects remain conservative',
+            'entry_type_imports':len(after['policy'].get('entry_register_seeds',[])),
+            'replaced_body_ranges':value.raw_bodies,'native_capture_work':captured.get('canonical_program',{}).get('work')}
+        return value
+
+    @staticmethod
+    def _coverage(units,size):
+        cursor=0
+        for unit in sorted(units,key=lambda u:u['source_offset']):
+            if unit['section_index']!=0 or unit['source_offset']!=cursor or unit['source_size']<=0:
+                raise ValueError('owned source replacement has gap/overlap or foreign section')
+            cursor+=unit['source_size']
+        if cursor!=size:raise ValueError('owned source replacement is incomplete')
+
+    def permits_numeric_body(self,document,unit):
+        if document is not self.after or unit['kind']!='bytes' or unit.get('selected_owner') or unit.get('fragment_context_owner') or unit.get('relocation'):
+            return False
+        for key,value in self.binding.items():
+            if document[key]!=value:raise ValueError('owned body binding changed')
+        # Exactly replace previously admitted code or an already admitted numeric
+        # body. Unclassified original tails and other data producers do not gain
+        # admission just because the native output is printable as bytes.
+        lo=unit['source_offset'];hi=lo+unit['source_size'];cursor=lo
+        for start,end,kind in sorted(self.previous):
+            if end<=cursor:continue
+            if start>cursor or kind not in ('instruction','bytes'):break
+            cursor=min(hi,end)
+            if cursor==hi:
+                self.raw_bodies.append({'section':0,'start':lo,'end':hi,'class':'native-numeric-retired-code'})
+                return True
+        return False
+
+    @classmethod
+    def region(cls,current,result):
+        require_accepted_owner(current)
+        name='definitions/output_ownership'
+        if name not in current.manifest['groups']:
+            raise ValueError('regional output lacks admitted control ownership')
+        own=current._borrow_value(name)
+        require_control_output_header(own,len(current.raw))
+        if result.native['storage'].get('complete') is not True:
+            raise ValueError('regional storage contribution is incomplete')
+        if [u['source_offset'] for u in result.selected]!=[u['source_offset'] for u in result.native['instructions']]:
+            raise ValueError('regional source output is incomplete')
+        sites={u['source_offset'] for u in result.selected}
+        if any(u['kind']!='instruction' for u in result.selected):
+            raise ValueError('regional typed producer cannot replace control/body kinds')
+        for program in result.native.get('canonical_programs',[]):
+            if any(r.get('source_section_index',0)!=0 or r['source_offset'] not in sites for r in program['globals']['expressions']):
+                raise ValueError('regional expression escapes owned source sites')
+        for rows in (result.before_imports,result.after_imports):
+            if any(r['state'] not in ('absent','known','unknown','conflicting') for r in rows):
+                raise ValueError('regional typed boundary import state is missing')
+        from .definition_region_storage import token
+        return {'schema':'accepted-output-replacement-v1','scope':'certified-region',
+            'region':{k:result.region[k] for k in ('start','end')},
+            'control':'preserved authenticated owner contribution; no CFG/fact/request replacement',
+            'control_dependencies':{key:{'root':token(current.manifest['groups'][key]),'order':current.manifest['groups'][key].get('order')}
+                for key in (name,'definitions/facts','definitions/label_requests','definitions/spans','definitions/labels','definitions/relative_dispatches')},
+            'source_sites':len(result.selected),'storage_contributions':1,
+            'unmodeled_entry_state':{'memory':'unknown','stack':'unknown','platform':'unknown'},
+            'before_type_imports':result.before_imports,'after_type_imports':result.after_imports}
 
 
 if __name__ == "__main__":
