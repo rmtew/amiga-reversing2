@@ -3899,3 +3899,31 @@ historical, not requalified here. Bounded local verification 0/8/32 matrix passe
 separately. Exact diff-work, broader call/SCC, mutable authority performance and
 remaining retained-operation gates stay open. No integrated rerun, private media,
 source authority/default, main, target or Pandora change.
+
+### Frozen integrated qualification at `dbdf8524`
+
+[Exact candidate receipt](validation/restore-integrated-dbdf8524-qualification.json).
+One unchanged v26 normal-entry run, including the unchanged compatibility node
+set, completed in **1,022.22 s**: **50/52 scenarios and 159/159 compatibility
+tests passed**. The worktree and qualification inputs stayed clean/stable and
+the actual engine was `11e59b3f…7b1`. The same launch environment passed reviewed
+Copperline/Kickstart identity preflight; both real synthetic machine cases ran.
+No engine build, fixture repair, integrated retry or production fix was made.
+
+| Open gate / disposition | Observed evidence / next boundary |
+|---|---|
+| **Raw scoped-diff total work: reproduced product defect, first priority.** | Fixed-touch hash/parse bytes grow **184,762/84,867 → 209,596/97,275** with unrelated code, and **188,902/86,935** with unrelated types. No full snapshot, render, replay or native discovery occurred. All six diff clocks were below 195 ms; this does not waive work. Keep the existing routing-format counterexample and exact gate; no optional projection or another index. |
+| **Mutable publication work: reproduced product defect under the unchanged authority contract.** | Under-lock media authentication grows **1,802,240 → 4,505,600 bytes**; each row also reads the **14,410,168-byte tool** under lock. Owner/project serialization remains fixed at **3,405/556 bytes**. Lock hold is 79–113 ms; total durable completion 527–611 ms. Qualify approved explicit pinned authority separately while retaining mutable currency/fallback, never substitute a watcher or pre-lock digest. |
+| **Foreground latency: reproduced misses.** | Three rename saves are **430–552 ms**; two of seven local-scope plans are **255/272 ms** against 250 ms. Live browse max **134 ms**, live diff max **195 ms** and overlap remain useful current observations, not deletion of earlier misses. Next implementation needs a matched shared-route profile, not per-command timing polish. |
+| **Inventory / retained coverage: stale harness bindings, still RED.** | The catalog digest still pins the pre-import `target.function_summary.add` schema. Behaviour/probe rows still bind to `retained_scoped_routes` placeholder flags, while dedicated `native_evidence_operations`, authored predicate and real raw/disk machine scenarios pass. No unmapped command or row/range catalog error. Keep frozen assertions unchanged here; qualify a later mapping change independently against the actual effects. |
+| **Semantic coverage / release: explicit limits retained.** | The one-hop register import focused proof is separate and reconciles whole affected owners. Typed/memory/alias/recursive calls and arbitrary SCC closure are not established. This run's byte checks do not upgrade them; the first-green one-hop full-media receipt keeps its own historical revision. No private real-media pilot or cutover is qualified. |
+
+The accepted disjoint live jobs had **zero discarded/retried work**; the real
+conflict control discarded one job and did not retry. Useful overlap is retained
+per sample in the receipt, along with source-diff oracle/omission controls.
+Every required scenario executed; no prerequisite or unavailable-machine case
+was hidden. The current product/work and harness identity failures remain red.
+The next structural work is the existing scoped-diff representation boundary;
+there is no newly exposed local bug justifying another tactical patch in this
+qualification checkpoint. Authority/defaults, main, targets and Pandora remain
+unchanged.
