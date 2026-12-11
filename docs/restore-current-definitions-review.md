@@ -4281,3 +4281,15 @@ credit. The final comparison instead reuses the already-qualified global
 No private media, full rebuild, score/authority/default/main/target/Pandora or
 merge change. The opt-in pinned result remains narrowly passed; all earlier red
 latency/work and integrated qualifications retain their pins.
+
+### Worker retained-operation parity: executable red before adapter integration
+
+[Red checkpoint](validation/restore-worker-operation-parity-red.json), from
+`62d332a2`: six actual SDK/stdio cases fail at unknown tools for local planning
+and exact two-revision source diff, across raw, mutable disk and explicit pinned
+disk. All three diff cases first complete the existing rename and read its actual
+changed operand through the worker entry. These are missing interactions, not
+missing schema-discovery credit. The test then requires canonical-result parity,
+historical selection after inverse, stale/current claims, wrong-owner/overlay
+isolation, exact undo and new worker readback. Native/service/writer, mutable
+checks, all cold/latency and broader semantic/work gates remain unchanged.
