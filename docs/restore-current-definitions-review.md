@@ -4879,3 +4879,41 @@ it does not waive the cold CLI gate or mutable checks (**14,454,680 native-tool
 bytes under lock**). No authority/default/main/target/Pandora changes, private media,
 new transport, broader eligibility or full-stack latency claim. Keep broader
 namespace, semantic, migration, memory and integrated gates separately graded.
+
+### Fresh CLI completion boundary (test-only attribution)
+
+`docs/validation/restore-fresh-cli-completion-trace.json` pins the focused normal
+CLI trace on `cc93d2ca`. The existing mixed-owner test now asserts **one protocol
+negotiation and one requested operation per process**. No duplicate current read
+was found in the CLI. Exact historical completion polls perform zero source/tool,
+media or immutable-object authentication and construct zero current snapshots;
+the subsequent expected-revision inspect still authenticates current evidence.
+Clean source agreement, fresh-process reopen and exact inverse pass.
+
+The traced rename dispatch takes **171 ms**. The worker's terminal record follows
+durable publication at **274 ms** from dispatch start; the observer receives it at
+**399 ms**, another **125 ms** later. Two polls cost **109/99 ms** end to end but
+only **0.23/0.17 ms** in their server operations. Before each protocol request,
+fresh processes spend **66–95 ms** in startup/imports/argument parsing/connection
+setup; exit/response consumption adds **11–14 ms**, protocol handling about
+**0.05 ms**, and between-route transport about **1 ms**. These are attributed
+wall-clock intervals, not separate CPU profiles. The semantic job itself takes
+**149 ms**, including **30 ms** native authentication and **42 ms** filesystem
+sync (nested measurements must not be added to elapsed time). Full mutable tool
+authentication under lock remains **14,454,680 B**.
+
+**Disposition:** no production edit is justified by this trace. The CLI is a
+one-operation process; the harness starts another CLI for each explicit poll.
+The existing long-lived worker avoids that repeated startup without another
+writer. Its previous qualification does **not** close the cold CLI budget. This
+single attribution case records the durable **over-budget** result and missing
+three-dispatch sample count honestly; it does not change the v26 contract.
+Contract negotiation and current-evidence checks are retained. Replacing the
+standard-library transport or interpreter startup is not a demonstrated duplicate
+operation and is not introduced here. Other rename/diff/authority gates remain.
+
+**Focused qualification:** trace passes in 5.12 s, five existing transport,
+changed-input/corrupt-reference and concurrent comment/namespace-conflict controls
+pass in 16.02 s. An initial 5.95 s attempt exposed only the test observer remaining
+enabled in the fresh-reopen adapter; repaired without production changes. No
+native compilation, extra byte gate or integrated run; output code is unchanged.

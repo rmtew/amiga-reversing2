@@ -706,3 +706,86 @@ def test_live_worker_rename_notification_and_durability_are_distinct(tmp_path,re
             'latency_status':latency,'correctness':'pass','calls':calls,'scope':'Existing stdio MCP/client -> same normal service and atomic writer; fresh CLI gate remains separate.',
             'gated_control':'First save paused at publication; notification stays noncurrent while browse/comment proceeds. Gated durable duration deliberately not used as a latency sample.'})
         assert latency=='pass', 'live worker missed unchanged v26 rename budget'
+
+
+def test_fresh_cli_rename_completion_trace(tmp_path,record_property):
+    """Attribute real process/poll delay without replacing the normal client.
+
+    Contract negotiation is protocol evidence, completion is historical, and a
+    later current-source read must still authenticate. None can substitute for
+    another merely because its reply happens to mention the same revision.
+    """
+    import time
+    from unittest.mock import patch
+    from amiga_reversing.disasm import server
+    from amiga_reversing.tools import definition_components as cc,definition_resources as resources
+    from amiga_reversing.tools import source_symbol_program as symbols
+    from tests.restore_workflow.run import case_metrics
+    import json
+    with mixed_owner(tmp_path) as (initial,f,current,document,base,before):
+        current=cc.import_current(current.store,symbols.capture(document),current.original,expected_parent=base)
+        base=current.revision;routes=[];requests=[];terminal=[]
+        route=server.route_request;freeze=resources.freeze
+        def observe_route(method,path,query,body=None):
+            began=time.perf_counter()
+            try:return route(method,path,query,body)
+            finally:routes.append({'start':began,'end':time.perf_counter(),
+                'kind':'contract' if path=='/api/app-contract' else 'operation',
+                'operation':body.get('operation') if isinstance(body,dict) else None})
+        def observe_freeze(value):
+            result=freeze(value)
+            if isinstance(value,dict) and value.get('record_complete') and value.get('status')=='completed':
+                terminal.append(time.perf_counter())
+            return result
+        class TracedSession(Session):
+            trace_enabled=True
+            def call(self,operation,**parameters):
+                if not self.trace_enabled:return super().call(operation,**parameters)
+                began=time.perf_counter();first=len(routes)
+                result=super().call(operation,**parameters)
+                ended=time.perf_counter();seen=routes[first:]
+                # Real subprocess CLI: one handshake and exactly one requested
+                # operation. A duplicate snapshot request makes this red.
+                assert [r['kind'] for r in seen]==['contract','operation']
+                assert seen[1]['operation']==operation
+                requests.append({'operation':operation,'historical':parameters.get('state_scope')=='job',
+                    'before_protocol_seconds':seen[0]['start']-began,
+                    'contract_route_seconds':seen[0]['end']-seen[0]['start'],
+                    'between_routes_seconds':seen[1]['start']-seen[0]['end'],
+                    'operation_route_seconds':seen[1]['end']-seen[1]['start'],
+                    'after_route_seconds':ended-seen[1]['end'],
+                    'wall_seconds':ended-began})
+                return result
+        c=TracedSession(initial.origin,f);set_phase('fresh_cli_trace')
+        with patch.object(server,'route_request',observe_route),patch.object(resources,'freeze',observe_freeze),measured() as work:
+            row=c.call('inspect',source_offset=10,row_kind='label')
+            started=time.perf_counter()
+            pending=c.call('interpret',expected_revision=row['revision'],command_id='label.rename',
+                context=row['commands']['context'],parameters={'name':'TraceValues'},
+                evidence={'reason':'Exact public mixed producer rename.','evidence_refs':[row['locator']['row_key']]})
+            assert pending['pending'] and pending['saved'] is False and pending['current_evidence'] is False
+            changed=c.complete(pending)
+            observed=time.perf_counter()
+            assert len(terminal)==1 and started<=terminal[0]<=observed
+            assert changed['current_evidence'] is False and changed['observation_scope']=='job'
+            checked=c.call('inspect',expected_revision=changed['revision'],source_offset=4)
+            assert 'TraceValues(pc)' in checked['instructions']['items'][0]['text']
+        TracedSession.trace_enabled=False
+        historical=work['fresh_cli_trace:state']
+        assert historical['historical_job_requests']>=1 and historical['current_subject_requests']==0
+        for counter in ('native_tool_auth_read_bytes','image_read_bytes','object_hash_bytes',
+                        'current_snapshot_constructions','component_view_constructions'):
+            assert historical.get(counter,0)==0,(counter,historical)
+        assert work['fresh_cli_trace:inspect']['native_tool_auth_read_bytes']>0
+        assert work['fresh_cli_trace:semantic_job']['native_tool_auth_read_bytes_under_lock']>0
+        clean_reopen_agreement(c)
+        undo(c,changed['action']);assert c.ready()['revision']==base and source(c)==before
+        metrics,latency=case_metrics('rename',c.requests,{},correctness='pass',
+            contract=json.loads((ROOT/'docs/contracts/restore-workflow-v26.json').read_text()))
+        record_property('fresh_cli_trace',{'requests':requests,
+            'dispatch_to_terminal_record_seconds':terminal[0]-started,
+            'dispatch_to_observed_completion_seconds':observed-started,
+            'terminal_record_to_observed_completion_seconds':observed-terminal[0],
+            'historical_poll_work':historical,'actual_work':work,
+            'existing_contract_metrics':metrics,'existing_contract_latency':latency,
+            'limits':'Before protocol includes process startup/imports/argument parsing/HTTP setup, not pure CPU time. Terminal record follows durable publication. Post-completion current inspect remains separately authenticated. One trace is attribution, not a multi-sample latency qualification.'})
