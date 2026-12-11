@@ -4109,7 +4109,7 @@ comment, normal export parameters and complete disk policy) are itemized rather
 than credited as product fixes. No integrated rerun, native rebuild, original or
 private media, default/main/target/Pandora or merge change.
 
-### Name-cone prerequisite and queued mapping red after `cc090b58`
+### Name-cone prerequisite blocked; evidence mappings repaired after `cc090b58`
 
 [Executable blocker / frozen red](validation/restore-name-cone-and-mapping-red.json).
 Two normal-route rename controls pass as **blocker evidence**, not a bounded
@@ -4126,7 +4126,34 @@ consumer/declaration and namespace-absence certificate.
 Stop rename changes here: implementing that missing proof would need a new
 source-definition projection/layout decision. No generic index, store/format
 work or string substitution is authorized by these observations. The existing
-safe native fallback, timing and scaling reds stay visible. Work moves directly
-to the queued mapping repair. Its checked-in normal-route binding assertion is
-red against v20: behaviour/probe point at obsolete placeholder flags rather than
-`native_evidence_operations`. Older contract files remain frozen before repair.
+safe native fallback, timing and scaling reds stay visible. Work moved directly
+to the queued mapping repair after this executable checkpoint (`341381c5`). Its
+normal-route assertion first failed against v20: behaviour/probe pointed at
+obsolete placeholder flags. Those historical bytes remain frozen.
+
+**Mapping disposition: focused repair passed, not integrated qualification.**
+[Exact evidence](validation/restore-native-evidence-mapping-repair.json).
+Versioned retained/coverage v21 binds behaviour/probe to the actual assertions and
+normal successful requests from `native_evidence_operations`. The real scenario
+observed three behaviour and two probe successes, native modeled-word/return,
+review/freshness, frozen verified-byte and negative-limit/undo effects. Removing
+each required assertion or the successful request, or leaving only legacy-phase
+requests, keeps its group red. Machine raw/disk and authored semantic review
+remain separately required; Pandora specialists stay intact/outside Restore.
+
+The `target.function_summary.add` catalog pin was refreshed only after actual
+local caller effects and canonical-import save/reopen/inverse, independent note,
+same-address wrong-owner and unresolved-contract controls passed (**21 focused
+branch/catalog tests**). A pending stale digest was the sole failure during the
+initial 37-pass mapping/contract check; the final **37 controls pass** after the
+digest-only refresh. Exactly two retained groups, two operation bindings and one
+command digest changed. No surfaces were removed/excluded; all **74 compatibility
+nodes** and v26 workflow cases/budgets/concurrency rules remain unchanged. The
+historical history/regenerate transition assertion now pins its v20 transition;
+a new exact v21 predecessor/delta control covers this repair.
+
+No integrated scenario/compatibility sweep was rerun, and the previous pinned
+50/52 result is not retroactively green. The bounded rename/source-name graph,
+parked scoped-diff work, mutable authority, timing and real-media/cutover gates
+remain open. No production analyzer/writer, native build, store/format, private
+media, default/main/target/Pandora or merge change.

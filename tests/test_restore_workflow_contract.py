@@ -71,7 +71,7 @@ def test_candidate_checklist_never_promotes_legacy_mapping_pending_or_failed_dis
 
 
 def test_strengthened_contract_keeps_the_frozen_predecessor_bytes():
-    for path,version,prior in ((CONTRACT,26,25),
+    for path,version,prior in ((CONTRACT,26,25),(COVERAGE,21,20),
             (CONTRACT.parent/'restore-workflow-v25.json',25,24),
             (CONTRACT.parent/'restore-workflow-v24.json',24,23),
             (CONTRACT.parent/'restore-workflow-v23.json',23,22),
@@ -400,7 +400,9 @@ def test_remaining_operation_review_never_supplies_replacement_credit():
             assert coverage['operations'][op]['kind']=='required_case'
             assert coverage['operations'][op]['cases']==[{'review_batch':'retained_atomic_reviews','plan_local_scopes':'retained_local_scope_plans','build':'retained_frozen_build','allocation_plan':'retained_allocation_plan','history':'legacy_publication_consumers','regenerate':'legacy_publication_consumers'}[op]]
         else:
-            assert coverage['operations'][op]['kind']=='existing_test'
+            assert op in {'behaviour','probe'}
+            assert coverage['operations'][op]['kind']=='required_case'
+            assert coverage['operations'][op]['cases']==['native_evidence_operations']
 
 
 def test_migration_preview_keeps_caller_decisions_and_default_authorization_separate():
@@ -478,7 +480,9 @@ def test_caller_dispositions_pin_existing_entry_functions_and_preserve_other_gro
                     else:walk(child,prefix)
             walk(tree)
             assert qualified in found,reference
-    new=json.loads(RETAINED.read_text())
+    # This historical caller test pins the v20 history/regenerate change.
+    # Later retained-family repairs have their own exact predecessor controls.
+    new=json.loads((RETAINED.parent/'restore-retained-capabilities-v20.json').read_text())
     parent=new['predecessor'];raw=(RETAINED.parent/parent['path']).read_bytes()
     assert hashlib.sha256(raw).hexdigest()==parent['sha256']
     old={g['id']:g for g in json.loads(raw)['groups']}

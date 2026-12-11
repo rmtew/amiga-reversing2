@@ -27,8 +27,8 @@ from tests.restore_workflow.cases import CASES, OperationRefusal
 from tests.restore_workflow.fixture import ROOT, SOURCE, project_fixture, real_server
 
 CONTRACT = ROOT / 'docs/contracts/restore-workflow-v26.json'
-COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v20.json'
-RETAINED = ROOT / 'docs/contracts/restore-retained-capabilities-v20.json'
+COVERAGE = ROOT / 'docs/contracts/restore-workflow-coverage-v21.json'
+RETAINED = ROOT / 'docs/contracts/restore-retained-capabilities-v21.json'
 
 
 def validate_mapping(mapping, functions=None):
@@ -375,6 +375,8 @@ def qualification_inputs():
     paths.add('tests/test_current_component_composition.py')
     paths.add('tests/test_definition_control_reachability.py')
     paths.add('tests/test_restore_workflow_contract.py')
+    paths.add('tests/test_restore_evidence_mapping.py')
+    paths.update({'docs/contracts/restore-workflow-coverage-v20.json','docs/contracts/restore-retained-capabilities-v20.json'})
     paths.add('tests/test_restore_live_session_contract.py')
     paths.add('tests/test_restore_scope_measurements.py')
     paths.update({'tests/test_current_legacy_history.py','tests/test_current_regenerate.py','tests/test_disk_set_state.py','tests/test_restore_migration_preview.py'})

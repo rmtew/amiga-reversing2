@@ -1,0 +1,181 @@
+{
+  "base_commit": "cc090b585bec12efa9227ba706b38c767e30751a",
+  "failure_classification": {
+    "after_refresh": "37 contract/pin controls pass; real effects and negative tests already passed before the digest-only refresh. No expensive effect replay for changing a digest.",
+    "baseline": "Expected stale behaviour/probe placeholder binding red before repair.",
+    "before_catalog_refresh": "37 pass / 1 expected inventory failure while the function-summary digest deliberately remains old."
+  },
+  "frozen_contracts": {
+    "compatibility_nodes": {
+      "count": 74,
+      "same_set": true,
+      "sha256": "4b3d9b26bd6a0bb6a77ba50f69a040e41d7f20ac9a47dd01e318928f97a98244"
+    },
+    "coverage_predecessor": {
+      "path": "restore-workflow-coverage-v20.json",
+      "sha256": "0ee78de912cdfda52205b1f93c06504d4e70ae3ae148c23dbdea5bb01b3325a7"
+    },
+    "retained_predecessor": {
+      "path": "restore-retained-capabilities-v20.json",
+      "sha256": "e368c8436213e378ec6dd9221c1e0fcd17dc3797064bd4342eec497ce532f79d"
+    },
+    "surface_and_thresholds": "No command removed/excluded, no latency, scale, overlap or byte-proof gate waived. Historical history/regenerate transition test pins v20; new v21 test checks exactly the two effect bindings and one catalog pin changed.",
+    "workflow": {
+      "changed": false,
+      "file": "restore-workflow-v26.json",
+      "sha256": "89abc1e37b8ef10eaf2d1442aab7541bda1a5e8ef06c13916e86b7f66a1f85ec"
+    }
+  },
+  "mapping": {
+    "bindings": [
+      {
+        "assertions": [
+          "reviewed_native_predicate",
+          "original_word_and_return",
+          "fresh_no_history",
+          "negative_predicates",
+          "contract_review_invalidation",
+          "annotation_composition",
+          "exact_undo"
+        ],
+        "case": "native_evidence_operations",
+        "commands": [
+          "behaviour"
+        ],
+        "id": "operations:behaviour",
+        "operation_aliases": {
+          "behaviour": "behaviour"
+        }
+      },
+      {
+        "assertions": [
+          "probe_verified_bytes",
+          "negative_predicates",
+          "readonly",
+          "exact_undo"
+        ],
+        "case": "native_evidence_operations",
+        "commands": [
+          "probe"
+        ],
+        "id": "operations:probe",
+        "operation_aliases": {
+          "probe": "probe"
+        }
+      }
+    ],
+    "catalog": {
+      "before_refresh": "Normal callers_shared_storage local summary effects pass; canonical-import saved source/concurrent note/inverse and same-address wrong-owner/unknown boundaries pass, plus existing local/catalog parser controls.",
+      "command": "target.function_summary.add",
+      "new_sha256": "ab9065eb144b4ebabb9e65ca7f3010ce8860717f0737ca7f11b4c5359c6bd37c",
+      "prior_sha256": "0c3deab45f3d96316cffd347bdfc1ee856ba1d9dbcb04df69739f2132c1f1ac2",
+      "qualification_scope": "Direct local and the existing closed one-hop canonical import; not every callback/memory/recursive contract."
+    },
+    "changed_retained_groups": [
+      "operations:behaviour",
+      "operations:probe"
+    ],
+    "coverage": "restore-workflow-coverage-v21.json",
+    "effect_scope": "Actual native modeled CPU only. Copperline raw/disk and authored semantic review keep separate requirements. Pandora CPU/DMA specialist wrappers are preserved, not integrated or retired.",
+    "final_inventory": {
+      "changed_catalog_definitions": [],
+      "coverage_status": "mapped, not execution proof",
+      "unmapped_target_commands": []
+    },
+    "full_retained_acceptance": "Not rerun. Focused bindings repaired; do not relabel integrated 50/52 result as green.",
+    "missing_controls": [
+      "Remove every successful normal request for either operation: red",
+      "Remove each required real effect assertion individually: red",
+      "Only migration_legacy requests remain: red",
+      "Existing all-green-representative/missing distinct capability negative remains intact"
+    ],
+    "observed": {
+      "case": "native_evidence_operations",
+      "completed_operations": {
+        "behaviour": 3,
+        "probe": 2
+      },
+      "correctness": "pass",
+      "evidence": {
+        "annotation_composition": true,
+        "contract_review_invalidation": true,
+        "exact_undo": true,
+        "fresh_no_history": true,
+        "negative_predicates": true,
+        "original_word_and_return": true,
+        "probe_verified_bytes": true,
+        "readonly": true,
+        "reviewed_native_predicate": true,
+        "scope": "Native modeled CPU fixture; no machine, audible, IRQ, DMA or all-input equivalence."
+      },
+      "inputs_stable": true,
+      "local_summary_positive": true,
+      "native_backend_sha256": "11e59b3f1ea3d51ccf1f2b978876dc625fe25f51426e544fd96bd025e76cc7b1",
+      "scope": "Native modeled CPU; raw/disk Copperline remain their separately required scenarios; no legacy or specialist credit."
+    },
+    "retained": "restore-retained-capabilities-v21.json"
+  },
+  "native_backend_sha256": "11e59b3f1ea3d51ccf1f2b978876dc625fe25f51426e544fd96bd025e76cc7b1",
+  "process_accounting": {
+    "canonical_session_and_negative_runs": 1,
+    "full_media_runs": 0,
+    "integrated_runs": 0,
+    "local_callers_scenario_runs": 1,
+    "native_builds": 0,
+    "native_effect_scenario_runs": 1,
+    "observed_focused_runner_seconds": 110.08,
+    "private_media_or_machine_runs": 0,
+    "verification": "Existing native_evidence_operations includes its required public raw verification; canonical session uses existing component proof, no full disk run."
+  },
+  "rename": "No production change. Complete bounded source-name/consumer and namespace-absence proof is not available; executable blocker in restore-name-cone-and-mapping-red.json; native fallback/work/latency reds stay open.",
+  "review_only": true,
+  "runs": [
+    {
+      "failed": 0,
+      "passed": 2,
+      "run": "restore-rename-name-cone",
+      "runner_seconds": 23.67
+    },
+    {
+      "failed": 1,
+      "passed": 0,
+      "run": "restore-evidence-mapping-red",
+      "runner_seconds": 0.413
+    },
+    {
+      "failed": 1,
+      "passed": 37,
+      "run": "restore-evidence-mapping-effects",
+      "runner_seconds": 61.652
+    },
+    {
+      "failed": 0,
+      "passed": 21,
+      "run": "restore-summary-branches-before-pin",
+      "runner_seconds": 19.588
+    },
+    {
+      "failed": 0,
+      "passed": 37,
+      "run": "restore-evidence-mapping-final-controls",
+      "runner_seconds": 4.757
+    }
+  ],
+  "schema": "restore-native-evidence-mapping-repair-v1",
+  "separate_open_gates": [
+    "Uncertified bounded presentation rename and 250-ms save budget",
+    "Parked raw scoped-diff total-work growth",
+    "Mutable publication authentication work",
+    "Local-scope latency",
+    "Broader semantic closure, real-media pilot/migration/retirement/default cutover"
+  ],
+  "source_sha256": {
+    "docs/contracts/restore-retained-capabilities-v21.json": "db2291a76f357593e81228d76ef7ea715bfe14c598b1fc04eba0acca4dfeaaad",
+    "docs/contracts/restore-workflow-coverage-v21.json": "3ac9a2892814faaa5c69ae33e1daedf610c3fc192ebc71f4913f5dbae1434604",
+    "docs/contracts/restore-workflow-v26.json": "89abc1e37b8ef10eaf2d1442aab7541bda1a5e8ef06c13916e86b7f66a1f85ec",
+    "tests/restore_workflow/run.py": "5681ae3b85a3f545910ca4a262214807d1b6e72c24a933f117be0056d7924c6f",
+    "tests/test_restore_evidence_mapping.py": "fcd8fd499a01bbf2077ffc65bf9d0cecf514b692e3d538011c1e182a517b4f5c",
+    "tests/test_restore_workflow_contract.py": "efe8fae308b8188d6dc1b049e1e0ab091764eaae12ecf2f8085d773ea1f425ac"
+  },
+  "test_first_commit": "341381c5230d1e2dbddc6305cf8fd1cdaabc329e"
+}
