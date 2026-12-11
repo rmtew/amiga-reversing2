@@ -515,3 +515,18 @@ def test_specialist_scope_decision_never_qualifies_restore_or_waives_gates():
     for row in preview['caller_dispositions']:
         if row['disposition'] in {'specialist_only','required_unqualified'}:
             assert not row['replacement_credit'] and not row['normal_route_proof']
+
+
+@pytest.mark.parametrize('damage',['missing_package','missing_file','changed_source'])
+def test_scale_export_observer_rejects_broken_requested_package(damage):
+    from tests.restore_workflow.scaling import export_tree
+    from amiga_reversing.disasm.source_package import build_source_package
+    payload={'filename':'main.s','source_text':' dc.w $1234\n','target':'public',
+             'assembler_profile':'vasm','metadata_hash':'a'*64,'target_identity_sha256':'b'*64}
+    payload['package']=build_source_package(payload,[],256)
+    assert export_tree(payload)['main.s']['size']==len(payload['source_text'].encode())
+    if damage=='missing_package':payload.pop('package')
+    elif damage=='missing_file':payload['package']['files']=[]
+    else:payload['source_text']=' dc.w $5678\n'
+    with pytest.raises((AssertionError,ValueError)):
+        export_tree(payload)

@@ -5674,3 +5674,67 @@ confirmed that raw range was the wrong witness. Reused the actual canonical
 checks **pass in 12.66 s**. The earlier observer failure is retained in the compact
 receipt, not counted as a product red or erased. No integrated rerun or extra
 native setup was commissioned; no game media or target publication was used.
+
+### Raw scale observer and matched live profiles — after befce43f
+
+[Focused receipt and exact commands](validation/restore-raw-scale-live-profiles-v1.json).
+No integrated rerun or native build; same `61a0d433…` engine. The raw scale
+observer now requests the documented `binary_assets=true` export, validates the
+real package inventory, and requires its entry bytes/name to equal the actual
+raw export. Missing package/file and inconsistent source controls all refuse
+(three passing controls). There is no inline-text fallback.
+
+The **one full `ordinary_work_scale` case passes correctness and its unchanged
+latency/work assertions**, in 62.88 s (64.39 s runner). It executes all five
+code/chunk cohorts, fresh-process reopen, clean native source/fact comparisons,
+real package validation and exact inverse. Every edit has 2 decoded visits,
+4 dependency nodes, 4,057 copied definition bytes and one reopened semantic
+owner. Foreground proposals are 134–175 ms, durable results 472–840 ms, cold
+reopen 183–315 ms and packaged exports 294–3,266 ms. This focused runner leaves
+all 51 unrequested cases unexecuted/red; it does not refresh the integrated score.
+
+**Passing these particular work assertions is not proof of bounded total save
+metadata.** At 0→192 unrelated routines, under-lock object hashes grow
+160,331→567,595 bytes; whole semantic-job parsed bytes grow
+104,230→511,782 (not a lock-only parsing counter), while native work stays
+fixed. Mutable native-tool authentication remains 14,454,680 bytes under lock.
+Keep this publisher/metadata boundary open; no authentication was bypassed.
+
+The existing live session was then run once per profile with identical actual
+source/metadata hashes at raw 0/64 unrelated routines, 0/16 unrelated types and
+the existing true-conflict control. Admission is explicit and separately timed;
+`source-routes-v2` is not input sealing, disk admission or a default selection.
+
+| Raw cohort | Default diff hash / parse bytes | Admitted diff hash / parse bytes |
+| --- | ---: | ---: |
+| Baseline | 186,904 / 84,963 | 185,634 / 83,141 |
+| 64 unrelated routines | 211,738 / 97,371 | 185,634 / 83,141 |
+| 16 unrelated types | 191,044 / 87,031 | 189,770 / 85,209 |
+
+Both aggregate profile tests remain **red** under the unchanged exact-work
+assertions (56.76 s total). Each cohort's real dependency/source oracle,
+missing-change negative, fresh reopen, atomic comment and independent nominal
+save pass, without full source snapshots on the measured diff. Independent
+jobs have zero discard/retry; the genuine conflict explicitly discards one job.
+The candidate proves code-only equality beyond the previous isolated edit, but
+**does not qualify the broader replacement**: the type cohort reads two extra
+index objects, makes six extra lookups and adds 2,068 parse / 4,136 hash bytes.
+Definition payload (4,321 initial bytes) and owner metadata (5,355 initial bytes)
+are fixed. Exact semantic keys behind the added index frontier are not yet
+established; no fourth representation or blind geometry change was attempted.
+The admitted type cohort also has a 266 ms foreground browse outlier, retained
+against 250 ms; cold CLI and durable clocks remain distinct.
+
+Next priorities: (1) the admitted type-dependent index frontier; (2) default
+raw save metadata/authentication growth despite flat native work; (3) existing
+cold/foreground latency misses; (4) unchanged mutable disk/migration boundaries.
+Disk cohorts were not rerun; prior integrated disk results remain separately
+pinned. Global label mutation was not exercised by this field/seed/comment
+session and retains its existing open gate. No private media, full media
+rebuild, default/main/target/Pandora change or merge.
+
+Observer accounting: the first package-negative test had two expectation errors
+(it caught `ContractFailure`, whereas the existing `check` raises
+`AssertionError`), repaired and rerun in 0.46 s. The first raw scale execution
+was not repeated. No production implementation changed in this checkpoint;
+new optional arguments select profiles only inside the existing test case.

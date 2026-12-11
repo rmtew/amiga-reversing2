@@ -68,7 +68,7 @@ def _fixture_source(code,types):
     return text+' dc.w 0\n',metadata
 
 
-def _sample(parent,fixture,*,disk,overlap,freeze):
+def _sample(parent,fixture,*,disk,overlap,freeze,source_routing=None):
     from amiga_reversing.tools import definition_checkpoint as dc,definition_components as cc,definition_routine_inputs as routines
     bindings={'member_id':'main'} if disk else {}
     session=type(parent)(parent.origin,fixture);session.requests=parent.requests
@@ -78,7 +78,14 @@ def _sample(parent,fixture,*,disk,overlap,freeze):
         if not condition:failures.append(message)
     def call(operation,**params):return session.call(operation,**bindings,**params)
     started=time.perf_counter()
-    call('state',migrate_current_definitions=True,**({'media_paths':fixture['media_paths']} if disk else {}))
+    if source_routing is not None:
+        check(not disk,'source routing candidate is qualified only for raw admission')
+    admitted=call('state',migrate_current_definitions=True,
+        **({'media_paths':fixture['media_paths']} if disk else {}),
+        **({'source_routing':source_routing} if source_routing else {}))
+    if source_routing:
+        check(admitted['admission']['source_routing']==source_routing,'explicit routing profile was not admitted')
+    result['source_routing']=source_routing or 'default'
     result['admission_seconds']=time.perf_counter()-started
     before=_document(fixture,disk);base=call('state')['revision']
     # Follow a real caller -> callee reference through normal query and browse.
@@ -222,18 +229,20 @@ def _sample(parent,fixture,*,disk,overlap,freeze):
     return result
 
 
-def working_session(parent):
+def working_session(parent,*,source_routing=None,raw_only=False):
     from amiga_reversing.disasm.c_backend import assemble_platform_source_text_with_c_backend
     from tests.test_disk_set import fixture as disk_fixture
     samples=[]
     with tempfile.TemporaryDirectory() as folder:
         variants=[('raw',0,0,0,False),('raw',64,0,0,False),('raw',0,16,0,False),
                   ('disk',0,0,0,False),('disk',0,0,8,False),('raw',0,0,0,True)]
+        if raw_only:variants=[row for row in variants if row[0]=='raw']
+        check(source_routing is None or raw_only,'explicit raw routing must not silently change the disk cohort')
         for n,(mode,code,types,owners,overlap) in enumerate(variants):
             text,metadata=_fixture_source(code,types);path=Path(folder)/('fixture'+str(n)+'.s');path.write_text(text)
             if mode=='raw':
                 with project_fixture(source_path=path,metadata_fields=metadata) as fixture:
-                    sample=_sample(parent,fixture,disk=False,overlap=overlap,freeze=False)
+                    sample=_sample(parent,fixture,disk=False,overlap=overlap,freeze=False,source_routing=source_routing)
             else:
                 directory=Path(tempfile.mkdtemp(prefix='restore_live_session_',dir=ROOT/'targets'));directory.rmdir()
                 private=Path(folder)/str(n);private.mkdir()
@@ -245,7 +254,9 @@ def working_session(parent):
                     fixture={'root':target,'target':target.name,'media_paths':paths,'original':original}
                     sample=_sample(parent,fixture,disk=True,overlap=False,freeze=owners==0)
                 finally:shutil.rmtree(directory)
-            sample.update(mode=mode,unrelated_code=code,unrelated_types=types,unrelated_owners=owners)
+            sample.update(mode=mode,unrelated_code=code,unrelated_types=types,unrelated_owners=owners,
+                fixture_source_sha256=hashlib.sha256(text.encode()).hexdigest(),
+                fixture_metadata_sha256=hashlib.sha256(json.dumps(metadata,sort_keys=True).encode()).hexdigest())
             samples.append(sample)
     failures=[failure for sample in samples for failure in sample['failures']]
     # Do not confuse a prompt dispatch with bounded completed analysis. The

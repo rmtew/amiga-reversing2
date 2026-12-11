@@ -41,6 +41,19 @@ def clean_reference(session,fixture,*,disk=False):
             'limit':'Full clean oracle is untimed reference work, outside the ordinary edit path.'}
 
 
+def export_tree(exported,*,disk=False):
+    """Require the requested package, never substitute inline text for it."""
+    from amiga_reversing.disasm.source_package import validate_source_package
+    check(isinstance(exported.get('package'),dict),'requested packaged export is missing')
+    package=exported['package'];files=validate_source_package(package)
+    if not disk:
+        entry=package['manifest']['source']
+        check(entry==exported['filename'] and files[entry]==exported['source_text'].encode(),
+              'packaged source differs from actual raw export')
+    return {name:{'size':len(value),'sha256':hashlib.sha256(value).hexdigest()}
+            for name,value in files.items()}
+
+
 def _measure(parent,fixture,*,disk=False,authority=None):
     admitted=type(parent)(parent.origin,fixture)
     bindings={'member_id':'main'} if disk else {}
@@ -97,11 +110,11 @@ def _measure(parent,fixture,*,disk=False,authority=None):
         if disk:
             now=session.call('state')
             check(all(now['owners'][k]==v for k,v in old_owners.items() if k!='main'),'unrelated disk owner changed')
-        mark('export');began=time.perf_counter();exported=session.call('export');export=time.perf_counter()-began
+        mark('export');began=time.perf_counter()
+        exported=session.call('export',**({} if disk else {'binary_assets':True}))
+        export=time.perf_counter()-began
         check(exported['revision']==saved['revision'],'export did not pin saved revision')
-        from amiga_reversing.disasm.source_package import validate_source_package
-        export_tree={name:{'size':len(value),'sha256':hashlib.sha256(value).hexdigest()}
-                     for name,value in validate_source_package(exported['package']).items()}
+        tree=export_tree(exported,disk=disk)
         mark('reference');began=time.perf_counter();oracle=clean_reference(session,fixture,disk=disk);reference=time.perf_counter()-began
         mark('undo');inverse=session.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'],**bindings)
         check(inverse['revision']==state['revision'],'inverse did not restore exact revision')
@@ -121,7 +134,7 @@ def _measure(parent,fixture,*,disk=False,authority=None):
         'browse_seconds':browse,'durable_seconds':durable,'export_seconds':export,'reference_seconds':reference,
         'reconciliation':work,'forbidden_replay_work':{k:v for k,v in statistics.items() if k!='definition_scope'},'actual_scope':statistics['definition_scope'],'clean_reference':oracle,
         'fresh_inverse':True,'unrelated_owners_preserved':True,'admitted_chunk_count':chunk_count,
-        'unrelated_chunk_ids':sorted(unrelated),'source_sha256':hashlib.sha256(baseline.encode()).hexdigest(),'export_tree':export_tree}
+        'unrelated_chunk_ids':sorted(unrelated),'source_sha256':hashlib.sha256(baseline.encode()).hexdigest(),'export_tree':tree}
 
 
 def evaluate(samples,*,disk=False):
