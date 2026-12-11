@@ -114,6 +114,20 @@
       "requirement": "One actual logical/ownership derivation per exact root, write set and dependency/absence identity; changed stage inputs refuse, changed parent re-derives; final bytes and HEAD always checked.",
       "scope": "Same verifier and publisher. Opaque callbacks/legacy shapes retain conservative checks; no persisted or cross-request result.",
       "status": "Focused correctness and repeated logical/index-work reduction pass. Matched wall timings mixed; existing CLI, parsed/exact work, label-mutation and full replacement gates remain open."
+    },
+    "normal_cli_session": {
+      "test": "tests/test_restore_cli_session.py",
+      "evidence": "docs/validation/restore-normal-cli-session-v1.json",
+      "entry": "python -m amiga_reversing.tools.restoration --server ORIGIN --stdio",
+      "protocol": "existing MCP stdio tools and shared RestorationClient/HTTP operations; explicit mode, one-shot preserved",
+      "process_request_gate": "Three cycles: 1 session process, 1 contract handshake, 16 server operations and exactly 3 historical completion waits; real process/request hooks.",
+      "currency": "Exact historical wait_seconds 0\u201330 never implies current source or cancellation. Inspect acknowledged revision through normal current route; stale/conflicts/timeouts explicit.",
+      "concurrency": "Same session browses, saves and exactly undoes foreground state while the real background job/wait remain deterministically gated; genuine dependency conflict and fresh reopen retained.",
+      "budgets": {
+        "session_foreground_read_view_seconds": 0.25,
+        "durable_observed_and_usable_seconds": 5
+      },
+      "limits": "Session startup/admission separate. Cold one-shot tail remains red; existing storage/parse/label/full replacement/default gates unchanged. No disk admission or private pilot."
     }
   }
 }

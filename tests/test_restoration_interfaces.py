@@ -174,8 +174,16 @@ def test_mcp_stdio_initialize_list_and_operation_parity(operation_server,kind):
             initialized = await session.initialize()
             assert initialized.server_info.name == "Amiga source restoration"
             tools = (await session.list_tools()).tools
-            assert len(tools) == 18
             by_name = {tool.name: tool for tool in tools}
+            # The two retained read operations were already present at the
+            # pinned f2c41868 baseline. Require the exact surface, not a stale
+            # count or dispatch-based semantic coverage claim.
+            assert set(by_name) == {'restoration_'+name for name in (
+                'state','export','query','plan_local_scopes','source_diff','inspect',
+                'interpret','interpret_batch','regenerate','verify','memory_plan',
+                'allocation_plan','build','memory_build','behaviour','probe','review',
+                'review_batch','rollback','history')}
+            assert 'wait_seconds' in by_name['restoration_state'].input_schema['properties']
             assert not by_name["restoration_build"].annotations.read_only_hint
             assert set(by_name["restoration_build"].input_schema["required"]) == {"project", "expected_revision", "output", "media_paths"}
             assert {"member_id", "media_paths"} <= set(by_name["restoration_query"].input_schema["properties"])

@@ -5533,3 +5533,93 @@ counting the foreground comment's stage as the pending semantic stage. Productio
 review also bound the object publication frame and indexed storage root explicitly.
 No native build, integrated run, per-edit full render/rebuild, disk admission,
 private media, authority/default, main, merge, target or Pandora change occurred.
+
+### Normal CLI session and exact completion wait
+
+The CLI lifecycle audit distinguished caller work from server work:
+`tools.restoration.main` performed one operation per process, constructing a new
+`RestorationClient` and negotiating its app contract each time. The CLI itself
+had no automatic polling loop; the reference host's `Session.complete` launched
+additional one-shot `state` calls. `restoration_mcp.create_server` already offered
+concurrent, persistent tools over one client, but through a separate startup
+entry, and historical state had no completion wait. The three baseline cases
+fail specifically at missing normal `--stdio` mode / rejected `wait_seconds`.
+
+The normal command now exposes that **existing MCP protocol** explicitly:
+
+```sh
+python -m amiga_reversing.tools.restoration --server http://127.0.0.1:8123 --stdio
+```
+
+An MCP host uses the same `restoration_*` tools and parameters. The existing
+one-shot `--target PROJECT OPERATION` form remains unchanged. Mixed one-shot
+arguments in stdio mode refuse instead of being silently ignored. The legacy
+`restoration_mcp.main` delegates to this same startup path; its duplicate parser
+is removed, while the shared typed factory remains for actual callers. No daemon,
+new operation family, REPL grammar, wire protocol or local analysis authority.
+The HTTP project server must already be running, as before.
+
+Existing exact historical `state` gains optional finite `wait_seconds` (0–30).
+It waits on a condition over the existing disposable job registry, releasing its
+lock while blocked. Terminal publication wakes waiters. One request reports the
+exact completed/failed job; timeout reports running and does not cancel or retry
+work. Current options mixed into historical scope, wrong/unknown owners/jobs and
+invalid waits refuse. This also works from one-shot JSON parameters. An older
+server that lacks the optional field refuses; there is no silent poll fallback.
+The result is still `current_evidence=false`, with no top-level current revision.
+A following normal inspect authenticates current inputs/tools and requires the
+published revision; an intervening save makes that old expected revision refuse.
+
+The final 0/64 witness uses one admitted fixture per size, separate structural
+warmup and three real field-plus-note/readback/undo cycles in each mode. Session
+mode observes **1 process, 1 handshake, 16 server operations, 3 completion waits**
+at both sizes. The one-shot/poll control observes 18/19 processes and handshakes,
+6/7 completion requests. Actual subprocess and incoming-request hooks count these;
+there is no mocked dispatch or assumed process counter. No whole-member discovery,
+history/decision replay or per-edit full render/build occurs. Every edit still
+has 51 file syncs, 14,454,680 native-tool bytes authenticated under lock and four
+native visits.
+
+Final medians (ms), one-shot → session at 0 / 64 unrelated routines:
+
+| Clock | 0 | 64 |
+| --- | ---: | ---: |
+| Foreground proposal | 164 → 58 | 123 → 65 |
+| Actual durable commit from dispatch | 398 → 235 | 319 → 345 |
+| Observed completion | 493 → 239 | 349 → 349 |
+| Fresh usable current readback | 653 → 299 | 519 → 390 |
+| Observation after actual commit | 96 → 4 | 31 → 5 |
+
+The change removes launch/poll overhead; backend commit timings remain mixed,
+not a claimed solver/storage speedup. Session startup is **0.836/1.273 seconds**,
+first authenticated state 0.110/0.048 seconds, admission 1.009/5.067 seconds;
+those costs and warmup are separate, not hidden in repeated-request timing.
+One-shot foreground still reproduces a **385 ms** miss at size 0. Session samples
+pass the unchanged 250 ms read/proposal/current-view gate, but do not replace
+cold one-shot budgets or earlier 397/257/253 ms red evidence. Samples and spreads
+are in [the receipt](validation/restore-normal-cli-session-v1.json).
+
+| Finding / retirement item | Disposition and proof |
+| --- | --- |
+| Repeated CLI launches and caller completion polls in sustained work | **Closed narrowly:** same normal CLI supports existing persistent protocol and one exact wait per edit; three-cycle real 0/64 process/request and current-readback gates pass. One-shot remains supported for its callers. |
+| Foreground progress while a completion request blocks | **Qualified:** deterministic real condition/native gates permit browse, comment, exact undo/readback and another save before release. Disjoint semantics compose; actual input conflict preserves foreground state and refuses. |
+| Timeout and acknowledged-source currency | **Qualified:** timeout reaches the actual condition wait, does not cancel/retry, and leaves job running; stale current lookup refuses after a newer save, while historical acknowledgement remains historical. Exact inverses and fresh process reopen pass without admission/replay. |
+| Legacy MCP entry parser | **Removed:** one shared CLI lifecycle; compatibility shim retained for existing host configurations. Retire shim only after caller/config migration at reviewed cutover, not by deleting the typed factory. |
+| Stale interface tool count | **Corrected with evidence:** f2c41868 already had the same 20 tools. Require the exact pinned name set instead of stale 18; no new tools or semantic coverage claim. Three legacy entry parity variants pass after correction. |
+| Storage/parse/label mutation, cold CLI and full replacement | **Open unchanged:** no authority switch, budget waiver or broad/default qualification inferred from this sustained-session result. |
+
+Focused accounting: baseline 3 reds in 3.48 s; first lifecycle/wait 3 passes in
+22.60 s; safety/compatibility 38 passes and 3 stale-count failures in 23.75 s;
+only those interface variants plus the raw historical/current-source control
+4 passes in 9.75 s; final lifecycle 2 passes in 24.02 s; deterministic timeout
+1 pass in 3.75 s; explicit foreground undo/control 2 passes in 10.45 s. No native
+rebuild, integrated suite, media rebuild, disk admission, private F.O.F.T.,
+default/main/target change, merge or Pandora change. Tested on this Linux worker
+and installed MCP SDK; no arbitrary-load, cross-platform or full-game latency claim.
+
+Post-timing review also closed an input-validation edge: a huge integer wait
+raised `OverflowError` during float conversion before its range check. A six-case
+before-lookup witness reproduced one failure / five passes (1.05 s). Range-first
+validation plus the existing real positive/timeout wait now pass all seven cases
+(4.03 s). No job lookup or source access occurs for invalid waits. This refusal
+ordering does not change the timed valid requests; no timing rerun was commissioned.

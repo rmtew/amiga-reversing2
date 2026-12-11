@@ -5,7 +5,6 @@ Install the ``mcp`` optional extra. No analysis state is owned by this process.
 
 from __future__ import annotations
 
-import argparse
 import json
 from typing import Literal
 
@@ -43,6 +42,7 @@ def create_server(client: RestorationClient):
         media_paths: dict[str, str] | None = None,
         state_scope: Literal["current", "job"] = "current",
         expected_revision: str | None = None,
+        wait_seconds: float | None = None,
     ) -> dict[str, object]:
         """Current source by default, or explicit historical job coordination.
 
@@ -50,10 +50,13 @@ def create_server(client: RestorationClient):
         completion (no media_paths or expected current revision). It authenticates
         no current source and returns no current revision. Refresh current scope
         before evidence or edits; never retry stale work automatically.
+        Optional wait_seconds (0–30) waits for this exact job only. A timeout
+        returns running, never failure or a current-source claim. Other calls
+        may continue on this same session while the server waits.
         """
         return call(project, "state", **{key:value for key,value in {
             "job_id":job_id, "member_id":member_id, "media_paths":media_paths,
-            "expected_revision":expected_revision,
+            "expected_revision":expected_revision, "wait_seconds":wait_seconds,
             **({'state_scope':state_scope} if state_scope!='current' else {}),
         }.items() if value is not None})
 
@@ -411,10 +414,11 @@ def create_server(client: RestorationClient):
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server", default="http://127.0.0.1:8123")
-    args = parser.parse_args()
-    create_server(RestorationClient(args.server)).run(transport="stdio")
+    # Compatibility for existing MCP host configurations; one normal CLI
+    # lifecycle owns startup, validation and the existing protocol selection.
+    import sys
+    from amiga_reversing.tools.restoration import main as restoration_main
+    raise SystemExit(restoration_main([*sys.argv[1:], '--stdio']))
 
 
 if __name__ == "__main__":

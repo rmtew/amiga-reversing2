@@ -20,6 +20,7 @@ from amiga_reversing.tools import source_definition_records as sr
 from amiga_reversing.tools.definition_components import DefinitionDependencyConflict
 
 _lock = threading.Lock()
+_job_changed = threading.Condition(_lock)
 _jobs = {}
 # Job records are disposable coordination, never edit history. Accepted
 # definitions and action tokens remain durable after result eviction.
@@ -91,22 +92,35 @@ def historical_job(directory,target_id,body):
     No source, manifest, alias mapping or native image is consumed here.
     """
     from pathlib import Path
-    allowed={'operation','state_scope','job_id','member_id'}
+    allowed={'operation','state_scope','job_id','member_id','wait_seconds'}
     if (set(body)-allowed or body.get('operation')!='state' or body.get('state_scope')!='job'
             or not isinstance(body.get('job_id'),str) or not body['job_id']):
         raise ValueError('historical job scope needs one exact job_id; current input/revision options require current scope')
     owner=body.get('member_id')
     if owner is not None and (not isinstance(owner,str) or not owner):
         raise ValueError('historical job scope needs its exact canonical owner')
+    wait=body.get('wait_seconds',0)
+    import math
+    if type(wait) not in (int,float) or not 0<=wait<=30 or not math.isfinite(wait):
+        raise ValueError('job wait_seconds must be finite and between 0 and 30')
+    deadline=time.monotonic()+wait
     key=str((Path(directory)/'.restore-current').resolve())
     if owner is not None:key+=':'+owner
-    with _lock:
-        value=_snapshot_locked(key,body['job_id'])
-        binding=value.get('binding',{})
-        if binding.get('project_id')!=target_id or binding.get('canonical_owner')!=owner:
-            raise ValueError('wrong project/canonical owner for dispatched job')
+    with _job_changed:
+        while True:
+            value=_snapshot_locked(key,body['job_id'])
+            binding=value.get('binding',{})
+            if binding.get('project_id')!=target_id or binding.get('canonical_owner')!=owner:
+                raise ValueError('wrong project/canonical owner for dispatched job')
+            remaining=deadline-time.monotonic()
+            if value['status']!='running' or remaining<=0:break
+            # Condition.wait releases registry ownership; no source, writer or
+            # analysis lock is held. Spurious wakes recheck this exact job.
+            _job_changed.wait(remaining)
     return {'authority':'dispatched_job_record_v1','state_scope':'job','current_evidence':False,
             'project_id':target_id,'canonical_owner':owner,'job':value,
+            **({'wait_result':'terminal' if value['status']!='running' else 'timeout' if wait>0 else 'running',
+                'wait_seconds':wait} if 'wait_seconds' in body else {}),
             'scope':'Exact historical dispatch/publication record only; refresh current source before new evidence or edits.'}
 
 
@@ -226,6 +240,7 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
             with _lock:
                 _jobs[key][pending['job_id']]=record
                 _prune_jobs_locked()
+                _job_changed.notify_all()
     _workers.submit(worker)
     with _lock:return _snapshot_locked(key,pending['job_id'])
 

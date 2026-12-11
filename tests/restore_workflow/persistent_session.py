@@ -38,10 +38,10 @@ def fixture_case(folder,disk,*,extra_owners=0,extra_code=0,extra_types=0,entry_c
 
 
 @contextlib.asynccontextmanager
-async def connected(origin):
+async def connected(origin,*,normal_cli=False):
     began=time.perf_counter()
     params=StdioServerParameters(command=sys.executable,
-        args=['-m','amiga_reversing.tools.restoration_mcp','--server',origin],cwd=str(ROOT))
+        args=['-m','amiga_reversing.tools.restoration', '--stdio','--server',origin] if normal_cli else ['-m','amiga_reversing.tools.restoration_mcp','--server',origin],cwd=str(ROOT))
     async with stdio_client(params) as (read,write),ClientSession(read,write) as session:
         await session.initialize()
         yield session,time.perf_counter()-began
@@ -632,3 +632,101 @@ class BatchFeasibility:
                     if hashlib.sha256(raw).digest()!=wanted:raise ValueError('changed batch object')
                     return raw
             raise ValueError('missing batch object')
+
+
+async def cli_session_loop_case(origin,fixture,base,*,cycles=3):
+    """Same commands: fresh one-shots versus one normal CLI/MCP process."""
+    import statistics,subprocess
+    from amiga_reversing.disasm import server,restoration_current_semantics as sem
+    from amiga_reversing.tools import definition_components as cc,definition_type_scopes as scopes
+    from tests.restore_workflow.fixture import watch_ordinary_work
+    from tests.restore_workflow.run import Session
+    from tests.restore_workflow.scope import measured,set_phase
+    c=Session(origin,fixture);project=fixture['target'];phase=['setup'];active=[None]
+    processes=[];routes=[];samples=[];popen=subprocess.Popen;route=server.route_request
+    commit=cc.ScopedComponentUpdate.commit;window=scopes.window
+    def spawn(*a,**kw):
+        process=popen(*a,**kw);argv=a[0] if a else kw.get('args',[])
+        if isinstance(argv,(list,tuple)) and 'amiga_reversing.tools.restoration' in argv:
+            processes.append({'phase':phase[0],'pid':process.pid,'stdio':'--stdio' in argv})
+        return process
+    def incoming(method,path,query,body=None):
+        routes.append({'phase':phase[0],'contract':path=='/api/app-contract',
+            'operation':body.get('operation') if isinstance(body,dict) else None,
+            'historical':isinstance(body,dict) and body.get('state_scope')=='job',
+            'wait_seconds':body.get('wait_seconds') if isinstance(body,dict) else None})
+        return route(method,path,query,body)
+    def committed(update):
+        d=active[0]
+        if d is not None:d['commit_start']=time.perf_counter()
+        result=commit(update)
+        if d is not None:d['commit_end']=time.perf_counter()
+        return result
+    def native(*a,**kw):
+        d=active[0]
+        if d is not None:d['native_start']=time.perf_counter()
+        result=window(*a,**kw)
+        if d is not None:d['native_end']=time.perf_counter();d['native_visits']=result['total_visits']
+        return result
+    # Build structural constants before either measurement; distinct names in
+    # both arms still force new immutable writes and real durability barriers.
+    warm_start=time.perf_counter()
+    row=await asyncio.to_thread(c.call,'inspect',source_offset=6)
+    warm=await asyncio.to_thread(c.call,'interpret_batch',expected_revision=base,entries=field_batch(row,'setup',comment='CLI session atomic note.'))
+    warm=await asyncio.to_thread(c.complete,warm)
+    assert (await asyncio.to_thread(c.call,'rollback',expected_revision=warm['revision'],action_id=warm['actions'][0]['action_id']))['revision']==base
+    warmup_seconds=time.perf_counter()-warm_start
+    startup=first_state=None
+    with patch.object(subprocess,'Popen',spawn),patch.object(server,'route_request',incoming), \
+         patch.object(cc.ScopedComponentUpdate,'commit',committed),patch.object(scopes,'window',native),watch_ordinary_work() as forbidden:
+        for mode in ('one_shot','session'):
+            phase[0]=mode
+            async with contextlib.AsyncExitStack() as stack:
+                requests=[]
+                if mode=='session':
+                    session,startup=await stack.enter_async_context(connected(origin,normal_cli=True))
+                    before=time.perf_counter();initial=await request(session,requests,'restoration_state',{'project':project});first_state=time.perf_counter()-before
+                    assert initial['revision']==base
+                async def call(op,**parameters):
+                    if mode=='one_shot':return await asyncio.to_thread(c.call,op,**parameters)
+                    return await request(session,requests,'restoration_'+op,{'project':project,**parameters})
+                for index in range(cycles):
+                    name=('old_' if mode=='one_shot' else 'new_')+str(index).zfill(2)
+                    before=time.perf_counter();row=await call('inspect',source_offset=6,expected_revision=base);read_seconds=time.perf_counter()-before
+                    assert 'Pair_second' in row['instructions']['items'][0]['text']
+                    d={};active[0]=d;set_phase('cli_loop_'+mode+'_'+str(index));route_start=len(routes)
+                    with measured() as work:
+                        d['start']=time.perf_counter()
+                        pending=await call('interpret_batch',expected_revision=base,entries=field_batch(row,name,comment='CLI session atomic note.'))
+                        foreground=time.perf_counter()
+                        assert pending['pending'] and pending['saved'] is False and pending['current_evidence'] is False
+                        if mode=='one_shot':saved=await asyncio.to_thread(c.complete,pending)
+                        else:
+                            ack=await call('state',state_scope='job',job_id=pending['job']['job_id'],wait_seconds=10)
+                            assert ack['wait_result']=='terminal' and ack['current_evidence'] is False and 'revision' not in ack
+                            assert ack['job']['status']=='completed',ack
+                            saved=ack['job']['result']
+                        observed=time.perf_counter();active[0]=None
+                        assert saved['current_evidence'] is False and d['native_visits']==4
+                        actual=await call('inspect',source_offset=6,expected_revision=saved['revision'])
+                        usable=time.perf_counter()
+                        assert actual['revision']==actual['locator']['projection_hash']==saved['revision']
+                        assert 'Pair_'+name in actual['instructions']['items'][0]['text'] and 'CLI session atomic note.' in actual['instructions']['items'][0]['text']
+                    before=time.perf_counter();inverse=await call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id']);undo=time.perf_counter()-before
+                    assert inverse['revision']==base
+                    rows=routes[route_start:]
+                    samples.append({'mode':mode,'iteration':index,'read_seconds':read_seconds,
+                        'foreground_seconds':foreground-d['start'],'durable_seconds':d['commit_end']-d['start'],
+                        'durable_observed_seconds':observed-d['start'],'observation_lag_seconds':observed-d['commit_end'],
+                        'usable_seconds':usable-d['start'],'current_view_seconds':usable-observed,
+                        'native_seconds':d['native_end']-d['native_start'],'commit_seconds':d['commit_end']-d['commit_start'],
+                        'undo_seconds':undo,'completion_requests':sum(r['historical'] for r in rows),
+                        'work':{k:sum(r.get(k,0) for r in work.values()) for k in ('filesystem_file_syncs','object_hash_bytes','object_json_bytes_parsed','native_tool_auth_read_bytes_under_lock','index_node_lookups')}})
+    clocks=('read_seconds','foreground_seconds','durable_seconds','durable_observed_seconds','observation_lag_seconds','usable_seconds','current_view_seconds','native_seconds','commit_seconds','undo_seconds')
+    return {'samples':samples,'processes':processes,'requests':routes,'warmup_seconds':warmup_seconds,'session_startup_seconds':startup,'first_authenticated_state_seconds':first_state,
+        'session_processes':sum(p['phase']=='session' for p in processes),'one_shot_processes':sum(p['phase']=='one_shot' for p in processes),
+        'session_contract_requests':sum(r['phase']=='session' and r['contract'] for r in routes),
+        'one_shot_contract_requests':sum(r['phase']=='one_shot' and r['contract'] for r in routes),
+        'session_completion_requests':sum(r['phase']=='session' and r['historical'] for r in routes),
+        'one_shot_completion_requests':sum(r['phase']=='one_shot' and r['historical'] for r in routes),
+        'forbidden_work':dict(forbidden),'summary':{mode:{k:{'count':len(v),'median':statistics.median(v),'min':min(v),'max':max(v)} for k in clocks for v in [[s[k] for s in samples if s['mode']==mode]]} for mode in ('one_shot','session')}}

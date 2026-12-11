@@ -508,6 +508,8 @@ def execute(target_id: str, body: dict) -> dict:
     if body.get('state_scope')=='job':
         from .restoration_current_semantics import historical_job
         return historical_job(directory,target_id,body)
+    if 'wait_seconds' in body:
+        raise ValueError('wait_seconds requires exact historical job scope')
     if restoration_current.installed(directory) or (body.get('operation') == 'state' and body.get('migrate_current_definitions') is True):
         return restoration_current.execute(directory, target_id, body, project_root=_server().PROJECT_ROOT)
     from amiga_reversing.disasm.disk_set import execute_owner, is_disk_set
