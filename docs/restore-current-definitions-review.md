@@ -6113,3 +6113,89 @@ repairs are retained in v2: the corruption fixture initially could not write its
 read-only object, and malformed output initially reached proof construction
 before rejection. Both now have discriminating green controls. Pandora,
 production defaults, source authority, main, private media and targets are unchanged.
+
+### Incremental canonical field rename, selected native output (2026-12-11)
+
+The [focused receipt](validation/restore-canonical-selected-field-v1.json) pins
+both the new red and the selected route. The same admitted public raw owner is
+used at 0/64 unrelated routines, with a field edit before/after code rename. The
+red materialized 289→867 rows and reconciled 70→198 instructions; tracked native
+requests grew from 1,764 / ~28.44 MB to 10,299 / ~100.84 MB. A separate normal-route
+assertion forbids `CurrentDefinitions.document`, `reconcile_artifact` and the
+whole-owner canonical projector during the certified save.
+
+The new route uses **the existing selected solver** in `definition_type_scopes`,
+with two native instructions at their original coordinates. `definition_routine_inputs._units`
+imports current canonical references through the existing native slot resolver.
+The native source producer then captures before/after selected declarations,
+expressions and instruction DTOs. The lane requires exact equality of canonical
+source records and use topology, plus one native-produced nominal name change.
+It maps local nominal IDs to the saved owner using type/field identity and actual
+declaration claims, and compares every selected instruction/expression/declaration
+reference against its saved native use fragment. It never rewrites operand text.
+
+Only the authored type and the canonical definition/namespace aliases publish;
+the native-compared source units are already identical and need no body rewrite.
+The same atomic component publisher and dependency recorder remain in use. Its
+private request-local result binds the exact base/input, changed objects, read set,
+protection callback and active resource lifetime; it is neither a portable cache
+nor another authority. An omitted policy output fails before publication. Actual
+field conflicts refuse; a concurrent note composes without discarding the native
+result. Wrong/missing proofs and topology-changing field additions take the real
+whole-owner route. Wrong policy and corrupted consumed bytes refuse.
+
+The **certified grammar is deliberately narrow**: one raw-owner field rename,
+unchanged layout, one nominal type, readonly closed routines, and no authored
+declaration, alias, observation, storage, call-contract or other nonempty producer
+family outside the reviewed set. Only the configured canonical identity execution
+view is admitted. Physical imports, retained/unknown producers, changed topology,
+new/deleted fields and mixed comment batches remain wider work. This is not a
+claim of arbitrary SCC, shared-storage or disk semantics.
+
+Dependency interpretation is explicit: freshly derived canonical proofs carry
+`canonical-declared-source-labels-v1`. That version binds the physical required
+boundaries in canonical labels; spelling/provenance of source-only code declarations
+cannot create entries. Current code-label, type and register-input policy bindings
+are separately authenticated. This permits a names-only rename without changing
+unrelated proof objects. Old proofs lacking the marker widen to actual native
+rederivation; ordinary reads neither tag them nor refresh their dependency hashes.
+The old-proof read/widen/inverse witness passes. Input/engine/context bindings,
+actual source cells, positive/negative type memberships, namespace absence and
+current-root publication checks remain enforced.
+
+The versioned 0/64 gate passes (3 tests, 112.47 s including fixture admission and
+untimed clean oracles). All four saves use **2 nodes, 159 tracked native allocation
+calls and 873,697 cumulatively requested bytes**; unrelated proof objects remain
+identical. These are allocator-request counters, not peak/resident memory or all
+Python/libc allocations. Both operation orders, ordinary raw controls, stale/wrong
+proofs, deterministic note/conflict, exact undo/fresh reopen and wider-topology
+controls pass in the focused 12-test follow-up (176.06 s). A final protection-bound
+subset passes 4 tests in 46.32 s. Namespace collision, consumed corruption,
+unclassified tails and the no-whole-owner guard pass separately. No native source
+or ABI change/build was needed; the read-only native interface probe already
+produced the two-node canonical output before the integration.
+
+**No end-to-end latency or total-work waiver:** observed versioned request-to-durable
+samples are 1.06–2.22 s, usable readback 1.23–2.51 s. Worker clocks are 0.359–0.897 s,
+including first-save outliers; these are small observed samples, not a controlled
+speedup claim. Total metadata is not flat: 0→64 adds 15 authenticated object bytes,
+and parsed bytes grow by 1,731 before name change / 6,462 afterward. The selected
+route still reads the complete type family for its existing policy binding, and
+undo/reference/export can still perform broader authentication/validation.
+Parser/type/index, cold CLI, mutable authentication and 250 ms gates stay open.
+
+The normal frozen raw verifier also passes native+vasm byte equality on the
+public 408-byte fixture. Each receipt names only its own frozen revision; no
+receipt is promoted to certify another head. Follow-up proof-version/guard changes
+are separately qualified and do not change the native emitter/output algorithm.
+No disk/IPF, private media, integrated suite, default/main/target, merge or Pandora
+change occurred. Repeated setup/clean-oracle costs and intermediate failed tests
+are retained in the receipt rather than counted as save latency.
+
+| Audit / retirement item | Disposition |
+| --- | --- |
+| Unconditional whole canonical reconciliation for every field rename | **Replaced for the certified lane:** shared selected native solver/output, exact source-slot comparison and primary publisher. Wider path remains necessary. |
+| Code-name changes invalidate unrelated proofs | **Versioned rule qualified:** native-derived canonical dependency semantics; no read-time retag/digest refresh. Old records remain conservative. |
+| Native local IDs / owned reference imports | **Qualified narrowly:** actual nominal identity/claim and source-site comparisons; physical/unknown imports widen. No new generic index or text substitution. |
+| Request-local selected result | **Bounded lifetime/protection:** exact base/write/read/guard/frame binding; altered bundle refuses; immutable byte/HEAD checks remain independent. |
+| Whole-owner routine count / native allocation growth on local saves | **Closed in the tested native/source layer:** exact fixed-touch equality at 0/64. Total metadata and wall gates remain explicitly red. |

@@ -282,7 +282,9 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
         from amiga_reversing.tools import definition_type_scopes
         canonical='source_globals/symbol_program' in current.manifest['groups']
         try:
-            if canonical:raise definition_type_scopes.WiderAnalysisRequired('canonical semantic output uses whole accepted-owner reconciliation')
+            if canonical:
+                from amiga_reversing.tools.source_symbol_program import selected_field_preflight
+                selected_field_preflight(current,intents)
             if prepare_only:raise definition_type_scopes.WiderAnalysisRequired('coordinated callable preparation')
             return definition_type_scopes.save(current,directory,source,intents,pending=pending,comments=comments)
         except definition_type_scopes.WiderAnalysisRequired as refusal:

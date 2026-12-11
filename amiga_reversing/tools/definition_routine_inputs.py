@@ -713,6 +713,11 @@ def _units(current, start, end):
         cursor += u["source_size"]
     if cursor != end or not units:
         raise ValueError("incomplete routine source boundary")
+    if 'source_globals/symbol_program' in current.manifest['groups']:
+        from .source_symbol_program import selected
+        units=copy.deepcopy(units)
+        for row in units:
+            row['instruction_definition']=selected(current,4,row['source_symbol_row'],instruction=row['instruction_definition'])
     return units
 
 

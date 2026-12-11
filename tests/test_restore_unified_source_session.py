@@ -53,9 +53,9 @@ def test_one_admitted_owner_supports_the_ordinary_source_session(tmp_path,canoni
                         results['scalar_dependent_operand']=True
                         results['scalar_reconciliation']=change['job']['reconciliation']
                         if canonical:
-                            assert results['scalar_reconciliation']['ordinary_work']['whole_owner_document_materialized'] is True
-                            assert results['scalar_reconciliation']['ordinary_work']['accepted_cfg_input_instructions']>0
-                            assert results['scalar_reconciliation']['canonical_proof_rederivation']['type_inputs']==2
+                            assert results['scalar_reconciliation']['ordinary_work']['whole_owner_document_materialized'] is False
+                            assert results['scalar_reconciliation']['ordinary_work']['accepted_cfg_input_instructions']==2
+                            assert results['scalar_reconciliation']['preserved_proof_records'] is True
                     else:
                         change=mutate(c,'label.rename',{'name':'renamed_helper'},offset=6,row_kind='label')
                         accepted.append(change['action'])
@@ -159,13 +159,13 @@ def test_canonical_semantic_save_never_refreshes_stale_evidence(tmp_path,damage)
 def test_canonical_projection_and_proofs_publish_as_one_revision(tmp_path,monkeypatch,conflict):
     import threading
     with admitted_code_owner(tmp_path) as (c,f,current,_):
-        base=current.revision;before=source(c);entered,release=threading.Event(),threading.Event();real=symbols.project
-        def gate(document,**kwargs):
-            result=real(document,**kwargs)
+        base=current.revision;before=source(c);entered,release=threading.Event(),threading.Event();real=symbols._selected_native
+        def gate(*args,**kwargs):
+            result=real(*args,**kwargs)
             if threading.current_thread() is not threading.main_thread() and not entered.is_set():
                 entered.set();assert release.wait(30),'canonical source publication watchdog'
             return result
-        monkeypatch.setattr(symbols,'project',gate)
+        monkeypatch.setattr(symbols,'_selected_native',gate)
         pending=mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'value'},wait_ready=False)
         try:
             assert entered.wait(15),'native output did not reach canonical projection'
@@ -207,3 +207,115 @@ def test_canonical_consumed_proof_corruption_refuses_without_publication(tmp_pat
         finally:
             path.write_bytes(original);path.chmod(mode)
         assert c.ready()['revision']==base and source(c)==before
+
+
+def test_canonical_local_semantic_work_is_independent_of_unrelated_routines(tmp_path,record_property):
+    from tests.restore_workflow.scope import measured,set_phase
+    failures=[];samples=[]
+    for extra in (0,64):
+        folder=tmp_path/str(extra);folder.mkdir()
+        with admitted_code_owner(folder,routines=extra) as (c,f,current,_):
+            base=current.revision;before=source(c)
+            unchanged={name:current.manifest['groups'][name] for name in current.manifest['groups']
+                       if name.startswith('source_routine_boundaries/') and name!='source_routine_boundaries/00000006' or name=='source_type_inputs/Other'}
+            for phase in ('before-name','after-name'):
+                note=None
+                if phase=='after-name':note=mutate(c,'label.rename',{'name':'renamed_helper'},offset=6,row_kind='label')
+                prior=c.ready()['revision'];set_phase('canonical_selected_'+phase)
+                began=time.perf_counter()
+                with measured(read_sets=True,allocation_counts=True) as work:
+                    saved=mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'value'})
+                elapsed=time.perf_counter()-began
+                assert 'Pair_value' in c.call('inspect',source_offset=6)['instructions']['items'][0]['text']
+                usable=time.perf_counter()-began
+                live=normal.open_current(f['root'],project_root=ROOT)
+                stable=all(live.manifest['groups'].get(n)==v for n,v in unchanged.items())
+                if not stable:failures.append(f'{extra}/{phase}: unrelated proof identity changed')
+                profile=saved['job']['reconciliation'];ordinary=profile['ordinary_work']
+                if ordinary['whole_owner_document_materialized']:failures.append(f'{extra}/{phase}: whole owner materialized')
+                if ordinary.get('accepted_cfg_input_instructions',ordinary.get('definition_materializations'))!=2:
+                    failures.append(f'{extra}/{phase}: solver/source work is not the two-instruction owner')
+                jobs=[v for k,v in work.items() if k.endswith(':semantic_job')]
+                assert len(jobs)==1 and jobs[0]['native_allocation_counting_qualified']==1
+                samples.append({'unrelated_routines':extra,'phase':phase,'request_to_durable_seconds':elapsed,'request_to_usable_readback_seconds':usable,
+                                'reconciliation':profile,'worker_work':jobs[0],'unaffected_proofs_identical':stable})
+                clean_reopen_agreement(c)
+                undo(c,saved['action']);assert c.ready()['revision']==prior
+                if note:undo(c,note['action'])
+                assert c.ready()['revision']==base and source(c)==before
+    for metric in ('native_allocation_calls','native_allocation_requested_bytes'):
+        for phase in ('before-name','after-name'):
+            values=[s['worker_work'][metric] for s in samples if s['phase']==phase]
+            if len(set(values))!=1:failures.append(phase+': '+metric+' grows with unrelated routines')
+    evidence={'samples':samples,'failures':failures}
+    if dest:=os.environ.get('RESTORE_CANONICAL_SELECTED_RECEIPT'):
+        Path(dest).write_text(json.dumps(evidence,indent=2,sort_keys=True)+'\n')
+    record_property('canonical_selected',{'failures':failures})
+    assert failures==[],failures
+
+
+def test_certified_canonical_field_edit_never_materializes_whole_owner(tmp_path):
+    from amiga_reversing.tools import definition_checkpoint as dc
+    with admitted_code_owner(tmp_path) as (c,f,current,_):
+        base=current.revision;before=source(c)
+        def forbidden(*args,**kwargs):raise AssertionError('certified canonical field edit used whole-owner preparation')
+        with patch.object(cc.CurrentDefinitions,'document',forbidden),patch.object(dc,'reconcile_artifact',forbidden),patch.object(symbols,'project',forbidden):
+            saved=mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'value'})
+        clean_reopen_agreement(c)
+        undo(c,saved['action']);assert c.ready()['revision']==base and source(c)==before
+
+
+def test_selected_canonical_bundle_cannot_omit_a_native_output(tmp_path,monkeypatch):
+    with admitted_code_owner(tmp_path) as (c,f,current,_):
+        base=current.revision;before=source(c);real=cc.ScopedComponentUpdate.__init__;seen=[]
+        def omit(self,base_,changes,expected,**kwargs):
+            if kwargs.get('_source_proof') is not None:
+                seen.append(1);changes=dict(changes);changes.pop('policy/custom_structs')
+            return real(self,base_,changes,expected,**kwargs)
+        monkeypatch.setattr(cc.ScopedComponentUpdate,'__init__',omit)
+        with pytest.raises(OperationRefusal,match='selected canonical native output changed'):
+            mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'value'})
+        assert seen and c.ready()['revision']==base and source(c)==before
+        monkeypatch.setattr(cc.ScopedComponentUpdate,'__init__',real)
+        saved=mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'value'})
+        clean_reopen_agreement(c);undo(c,saved['action']);assert c.ready()['revision']==base and source(c)==before
+
+
+def test_canonical_changed_topology_uses_the_real_wider_solver(tmp_path,monkeypatch):
+    from amiga_reversing.tools import definition_checkpoint as dc
+    with admitted_code_owner(tmp_path) as (c,f,current,_):
+        base=current.revision;before=source(c);real=dc.reconcile_artifact;calls=[]
+        def broader(*args,**kwargs):calls.append(1);return real(*args,**kwargs)
+        monkeypatch.setattr(dc,'reconcile_artifact',broader)
+        saved=mutate(c,'target.custom_struct_field.add',{'struct_name':'Pair','offset':0,'name':'first','type':'WORD','size':2})
+        assert calls and saved['job']['reconciliation']['ordinary_work']['whole_owner_document_materialized'] is True
+        assert 'Pair_first' in source(c)
+        clean_reopen_agreement(c);undo(c,saved['action']);assert c.ready()['revision']==base and source(c)==before
+
+
+def test_selected_canonical_field_namespace_collision_refuses(tmp_path):
+    with admitted_code_owner(tmp_path) as (c,f,current,_):
+        base=current.revision;before=source(c)
+        with pytest.raises(OperationRefusal,match='canonical|namespace|layout|native definition constructor refused'):
+            mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'SIZEOF'})
+        assert c.ready()['revision']==base and source(c)==before
+        saved=mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'value'})
+        clean_reopen_agreement(c);undo(c,saved['action']);assert c.ready()['revision']==base and source(c)==before
+
+
+def test_old_canonical_proof_semantics_widen_without_read_time_refresh(tmp_path,monkeypatch):
+    from amiga_reversing.tools import definition_type_scopes as scopes,definition_checkpoint as dc
+    with admitted_code_owner(tmp_path) as (c,f,current,_):
+        key=scopes.PREFIX+'Pair';record=current.value(key);record.pop('dependency_semantics')
+        with current.store._lock(exclusive=True):
+            old=cc._publish(current.store,{**current.manifest,'groups':current.manifest['groups'].changed({key:cc._group(current.store.root,['source_type_inputs','Pair'],record)})})
+        assert c.ready()['revision']==old['revision']
+        assert normal.open_current(f['root'],project_root=ROOT).value(key)==record
+        calls=[];real=dc.reconcile_artifact
+        def wider(*args,**kwargs):calls.append(1);return real(*args,**kwargs)
+        monkeypatch.setattr(dc,'reconcile_artifact',wider)
+        saved=mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'value'})
+        assert calls and saved['job']['reconciliation']['ordinary_work']['whole_owner_document_materialized'] is True
+        assert normal.open_current(f['root'],project_root=ROOT).value(key)['dependency_semantics']==scopes.CANONICAL_DEPENDENCIES
+        clean_reopen_agreement(c);undo(c,saved['action']);assert c.ready()['revision']==old['revision']
+        assert normal.open_current(f['root'],project_root=ROOT).value(key)==record

@@ -198,7 +198,7 @@ def validate(document, raw):
             if output.value:dll.platform_file_free_text(output)
 
 
-def validate_changes(base, changes, removed, *, restore_prior=None):
+def validate_changes(base, changes, removed, *, restore_prior=None, proof=None, protection=None):
     """Closed representation check at the existing atomic component boundary.
 
     Except for the selected names-only certificate, this materializes the whole
@@ -209,6 +209,10 @@ def validate_changes(base, changes, removed, *, restore_prior=None):
     if not any(n.startswith(('source_globals/','source_presentation/')) or n=='source_selections' or (n.startswith('policy/') and n!='policy/entry_comments') for n in touched):return
     if marker not in base.manifest['groups'] and marker not in changes:return
     LOADED_SOURCE.require_current()
+    if proof is not None:
+        if type(proof) is not _SelectedFieldProof:raise ValueError('unknown selected canonical proof')
+        proof.require(base,changes,removed,protection)
+        return
     if partition_delta(base,changes,removed,restore_prior=restore_prior):return
     if marker in removed:
         if restore_prior is None or restore_prior.store.root!=base.store.root or restore_prior.manifest['header']!=base.manifest['header']:
@@ -631,3 +635,181 @@ def policy_rows_at(current,key,offset):
         rows=[row for _,row in current._chunk(name,descriptor)]
     else:rows=current.value(name)
     return [row for row in rows if row.get('hunk') in (None,0) and row.get('addr')==offset]
+
+
+def code_policy_binding(current):
+    """Authenticate the declaration-name policy before ignoring its spelling."""
+    from .definition_checkpoint import canonical,sha
+    group=current.manifest['groups'][GROUP]
+    value,present_=read_policy_key(current,'seeded_code_labels')
+    header=group['header']
+    if header.get('schema')!=SCHEMA or header.get('policy_binding',{}).get('fields',{}).get('seeded_code_labels')!=(sha(canonical(value)) if present_ else None):
+        raise ValueError('canonical source code-label policy changed')
+
+
+def selected_field_preflight(current,intents,old=None,new=None):
+    """Closed producer grammar, not a guessed absence of external consumers."""
+    from .definition_type_scopes import WiderAnalysisRequired
+    LOADED_SOURCE.require_current()
+    if len(intents)!=1 or intents[0][0]!='target.custom_struct_field.rename':
+        raise WiderAnalysisRequired('canonical selected output supports field rename only')
+    if current.manifest['header']['context'].get('platform')!='amiga-raw' or getattr(current.store,'project',None) is not None:
+        raise WiderAnalysisRequired('canonical selected field output requires isolated raw owner')
+    if current.manifest['groups'][GROUP]['header'].get('schema')!=SCHEMA:
+        raise WiderAnalysisRequired('legacy canonical policy binding requires wider reconciliation')
+    allowed={'target_type','seeded_code_labels','seeded_code_entrypoints','seeded_entities',
+             'entry_register_seeds','custom_structs','entry_comments','execution_views'}
+    for name in current.manifest['groups'].selected_names(lambda n:n.startswith('policy/')):
+        if name.removeprefix('policy/') not in allowed and current._borrow_value(name):
+            raise WiderAnalysisRequired('retained/alias producer requires wider canonical reconciliation: '+name)
+    views=current._borrow_value('policy/execution_views') if 'policy/execution_views' in current.manifest['groups'] else []
+    extent=(0,len(current.raw),current.manifest['header']['context']['load_address'])
+    if len(views)>1 or any((r['source_start'],r['source_end'],r['base_addr'])!=extent or r.get('runtime_view_provenance') not in (None,'configured') for r in views):
+        raise WiderAnalysisRequired('canonical selected runtime view requires wider reconciliation')
+    code_policy_binding(current)
+    from .definition_checkpoint import canonical,sha
+    binding=current.manifest['groups'][GROUP]['header']['policy_binding']['fields']
+    for field in ('custom_structs','entry_register_seeds'):
+        value,present_=read_policy_key(current,field)
+        if binding.get(field)!=(sha(canonical(value)) if present_ else None):
+            raise ValueError('canonical source policy changed: '+field)
+    if old is not None:
+        def geometry(rows):
+            rows=copy.deepcopy(rows)
+            for r in rows:
+                r.pop('source',None);r.pop('citation',None)
+                for f in r.get('fields',[]):f.pop('name',None)
+            return rows
+        if geometry(old)!=geometry(new):raise WiderAnalysisRequired('canonical field geometry changed')
+
+
+class _SelectedFieldProof:
+    """Request-local native result, never persisted authority or a cache."""
+    def __init__(self,current,changes,expected,guard):
+        from .definition_components import _publication_identity
+        from .definition_resources import current as frame
+        self.frame=frame()
+        self.protection=(_publication_identity(expected),guard,_publication_identity(guard.publication_inputs))
+        self.subject=(str(current.store.root),current.revision,_publication_identity(current.manifest['header']))
+        self.changes=_publication_identity(changes)
+    def require(self,current,changes,removed,protection):
+        from .definition_components import _publication_identity
+        from .definition_resources import current as frame
+        expected,guard=protection
+        if self.frame is None or frame() is not self.frame or self.protection!=(_publication_identity(expected),guard,_publication_identity(getattr(guard,"publication_inputs",None))):
+            raise ValueError("selected canonical publication protection changed")
+        if removed or self.subject!=(str(current.store.root),current.revision,_publication_identity(current.manifest['header'])) or self.changes!=_publication_identity(changes):
+            raise ValueError('selected canonical native output changed before publication')
+
+
+def _selected_native(globals_,units,dll):
+    """Existing native canonical producer on selected original coordinates."""
+    from . import source_definition_records as sr
+    es=(sr.Expression*len(globals_['expressions']))(*(sr._record(sr.Expression,r) for r in globals_['expressions']))
+    ds=(sr.Declaration*len(globals_['declarations']))(*(sr._record(sr.Declaration,r) for r in globals_['declarations']))
+    g=sr.Globals();g.expressions=es;g.expression_count=len(es);g.declarations=ds;g.declaration_count=len(ds)
+    ins=(sr.Instruction*len(units))(*(sr.instruction(r['instruction_definition']) for r in units))
+    function=dll.m68k_render_source_symbols_capture_json_alloc
+    function.argtypes=[C.POINTER(sr.Globals),C.POINTER(sr.Instruction),C.c_size_t,C.POINTER(C.c_void_p)];function.restype=C.c_int
+    out=C.c_void_p()
+    try:
+        if function(C.byref(g),ins,len(ins),C.byref(out)) or not out.value:
+            from .definition_type_scopes import WiderAnalysisRequired
+            raise WiderAnalysisRequired('selected canonical native producer requires wider imports')
+        return json.loads(C.string_at(out.value))
+    finally:
+        if out.value:dll.platform_file_free_text(out)
+
+
+def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pending,comments,nodes,visits,decodes,materializations,began):
+    """Publish native-proved equal canonical topology, changing one nominal name.
+
+    No append/retraction or external imports are certified by this slice. The
+    accepted scalar lookup proof covers instruction consumers; other authored
+    expression, alias and storage producer families are explicitly absent.
+    """
+    import time
+    from . import definition_components as cc,definition_type_scopes as scopes,definition_checkpoint as dc,definition_routine_inputs as routines
+    from .definition_type_scopes import WiderAnalysisRequired
+    if comments:raise WiderAnalysisRequired('canonical selected mixed comment batch not qualified')
+    if len(old)!=1 or len(new)!=1:raise WiderAnalysisRequired('canonical selected field requires one type')
+    offsets=sorted(updates);roots=sorted({r['start'] for r in current.value(scopes.PREFIX+old[0]['name'])['roots']})
+    before_units=[]
+    for start in roots:
+        root=scopes.boundary(current,start);before_units.extend(routines._units(current,start,root['end']))
+    after_units=[updates[o] for o in offsets]
+    dll=dc.cb._platform_file_dll(dc.ROOT)
+    before=_selected_native({'declarations':bd,'expressions':be},before_units,dll)
+    after=_selected_native({'declarations':ad,'expressions':ae},after_units,dll)
+    # Native slot topology and canonical source records must be exactly equal;
+    # the changed names live only in their definition records.
+    key=lambda r:(r['origin'],r['section'],r['offset'],r['declaration_kind'])
+    a={key(s):i for i,s in enumerate(before['symbols'])};b={key(s):i for i,s in enumerate(after['symbols'])}
+    if len(a)!=len(before['symbols']) or a.keys()!=b.keys() or before['globals']!=after['globals'] or before['instructions']!=after['instructions']:
+        raise WiderAnalysisRequired('canonical selected source topology changed')
+    remapped=[{**u,'symbol':a[key(after['symbols'][u['symbol']])]} for u in after['uses']]
+    if remapped!=before['uses']:raise WiderAnalysisRequired('canonical selected use topology changed')
+    group=current.manifest['groups'][GROUP];changes={};aliases={};removed=[];changed=0;imports={}
+    decls=current.manifest['groups']['source_globals/declarations']
+    for identity,i in a.items():
+        local=before['symbols'][i];candidate=after['symbols'][b[identity]]
+        if local['origin']!=2:raise WiderAnalysisRequired('canonical selected physical import requires wider reconciliation')
+        descriptor=group['chunks'].get('n:'+local['name'])
+        if descriptor is None:raise WiderAnalysisRequired('canonical selected nominal import missing')
+        index=descriptor['symbol'];symbol=read_symbol(current,index);imports[i]=index
+        if key(symbol)!=identity:raise WiderAnalysisRequired('canonical selected nominal identity differs')
+        declaration=before['globals']['declarations'][local['declaration_ordinal']]
+        name=f"nominal:{symbol['section']}:{symbol['offset']}:0"
+        owned=decls['chunks'].get(name)
+        if owned is None or current._chunk('source_globals/declarations',owned)!=[declaration]:
+            raise WiderAnalysisRequired('canonical selected declaration owner differs')
+        expected_uses=[{**u,'row':symbol['declaration_ordinal'],'symbol':index} for u in before['uses'] if u['kind']==2 and u['row']==local['declaration_ordinal']]
+        if owned_uses(current,2,symbol['declaration_ordinal'])!=expected_uses:
+            raise WiderAnalysisRequired('canonical selected declaration references differ')
+        if local['name']==candidate['name']:continue
+        target=group['chunks'].get('n:'+candidate['name'])
+        if target is not None:raise ValueError('canonical namespace collision')
+        replacement={**symbol,'name':candidate['name']}
+        aliases[f's:{index:08x}']={**descriptor,**cc._put(current.store.root,[replacement])}
+        aliases['n:'+candidate['name']]=aliases[f's:{index:08x}'];removed.append('n:'+local['name']);changed+=1
+    if changed!=1:raise WiderAnalysisRequired('canonical selected field does not have one nominal definition change')
+    # Verify the native baseline at every affected instruction/operand anchor.
+    for position,(row,native) in enumerate(zip(before_units,before['instructions'],strict=True)):
+        raw=source_unit_at(current,row['source_offset'])[3][1]
+        if raw['instruction_definition']!=native:raise WiderAnalysisRequired('canonical selected baseline unit differs')
+        expected_uses=[{**u,'row':raw['source_symbol_row'],'symbol':imports[u['symbol']]} for u in before['uses'] if u['kind']==4 and u['row']==position]
+        if owned_uses(current,4,raw['source_symbol_row'])!=expected_uses:
+            raise WiderAnalysisRequired('canonical selected instruction references differ')
+    # Expressions are admitted source-site records; reject mixed/retained kinds.
+    expr=current.manifest['groups']['source_globals/expressions']
+    for position,row in enumerate(before['globals']['expressions']):
+        bucket=f"{row.get('source_section_index',0):08x}:{row.get('source_offset',0)//cc.PAGE:08x}:0"
+        desc=expr['chunks'].get(bucket);rows=[] if desc is None else current._chunk('source_globals/expressions',desc)
+        hits=[r for r in rows if scopes._expression_key(r)==scopes._expression_key(row)]
+        if hits!=[row]:raise WiderAnalysisRequired('canonical selected expression owner differs')
+        order=cc.order_keys(current.store.root,expr)
+        ordinal=sum(expr['chunks'][key]['count'] for key in order[:order.index(bucket)])+rows.index(row)
+        expected_uses=[{**u,'row':ordinal,'symbol':imports[u['symbol']]} for u in before['uses'] if u['kind']==1 and u['row']==position]
+        if owned_uses(current,1,ordinal)!=expected_uses:
+            raise WiderAnalysisRequired('canonical selected expression references differ')
+    table=current.manifest['groups']['policy/custom_structs'];name=old[0]['name'];desc=table['chunks'][name]
+    types,exists=read_policy_key(current,'custom_structs')
+    if not exists or types[desc['ordinal']]!=old[0]:raise WiderAnalysisRequired('canonical selected policy import differs')
+    types[desc['ordinal']]=new[0]
+    new_table=copy.deepcopy(table);new_table['chunks'][name]={**desc,**cc._put(current.store.root,[[desc['ordinal'],new[0]]])}
+    changes['policy/custom_structs']=new_table
+    changes[GROUP]={**group,'header':policy_header(group['header'],{'custom_structs':types}),
+                    'chunks':group['chunks'].changed(aliases,removed=removed)}
+    expected={n:current.manifest['groups'][n] for n in scopes.dependencies(current.manifest['groups'])}
+    expected[GROUP]=group
+    certificate=_SelectedFieldProof(current,changes,expected,guard)
+    result=cc.ScopedComponentUpdate(current,changes,expected,objects=objects,
+        inventory_ignored={'policy/entry_comments','review_notes'},reconcile=guard,_source_proof=certificate).commit()
+    profile={'scope':'closed canonical scalar native output; equal topology','seconds':time.perf_counter()-began,
+        'ordinary_work':{'whole_owner_document_materialized':False,'accepted_cfg_input_instructions':nodes,
+            'accepted_cfg_input_bytes':sum(r['source_size'] for r in before_units),'definition_materializations':materializations,
+            'decoded_instruction_visits':decodes,'native_visits':visits,'source_selections_replanned':len(before_units),
+            'distinct_semantic_owners_reopened':1,'policy_type_rows_for_binding':len(types)},
+        'preserved_proof_records':True,'native_capture_work':[before['work'],after['work']]}
+    pending.update(reconciliation=profile,scope=profile['scope']);result.intent_details=[]
+    return result

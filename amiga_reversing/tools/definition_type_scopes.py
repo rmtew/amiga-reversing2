@@ -21,6 +21,7 @@ PREFIX = 'source_type_inputs/'
 ROUTINES = 'source_routine_boundaries/'
 ROUTINE_SCHEMA = 'accepted-scalar-routine-v1'
 CONTROL_SCHEMA = 'accepted-control-routine-v1'
+CANONICAL_DEPENDENCIES = 'canonical-declared-source-labels-v1'
 
 
 def control_subject(document,units,calls):
@@ -154,7 +155,7 @@ def nominal_inputs(seeds,start):
     return routines._baseline_inputs_rows(rows,start) if rows else []
 
 
-def capture(document,raw):
+def capture(document,raw,*,canonical_output=False):
     """Admission only: prove closed readers and negative type/input lookups."""
     types=document['policy'].get('custom_structs',[])
     references={row['name']:custom_type_references(row) for row in types}
@@ -224,6 +225,9 @@ def capture(document,raw):
         elif physical or incoming or own_references:record['reason']='physical/referenced type owner needs wider reconciliation'
     from . import definition_region_storage
     boundaries=definition_region_storage.capture(document,raw,boundaries)
+    if canonical_output:
+        for record in [*records.values(),*boundaries.values()]:
+            record['dependency_semantics']=CANONICAL_DEPENDENCIES
     records['__routines__']=boundaries
     return records
 
@@ -271,6 +275,20 @@ def dependencies(groups):
         admitted=groups.dependency_identity(name) if hasattr(groups,'dependency_identity') else None
         return admitted if admitted is not None else dc.sha(dc.canonical(groups[name]))
     return {name:identity(name) for name in names}
+
+
+def current_dependencies(record,current):
+    if record.get('binding')!={k:current.manifest['header'][k] for k in ('input','backend_sha256','context')}:return False
+    expected=record.get('dependencies');actual=dependencies(current.manifest['groups'])
+    if 'source_globals/symbol_program' not in current.manifest['groups']:return expected==actual
+    if (record.get('dependency_semantics')!=CANONICAL_DEPENDENCIES or
+            current.manifest['header']['context'].get('platform')!='amiga-raw' or getattr(current.store,'project',None) is not None):return False
+    from .source_symbol_program import code_policy_binding
+    code_policy_binding(current)
+    # Declared code names do not seed entry/reachability. Canonical labels bind
+    # the required physical boundaries without duplicating their spelling.
+    without_names=lambda rows:{k:v for k,v in (rows or {}).items() if k!='policy/seeded_code_labels'}
+    return without_names(expected)==without_names(actual)
 
 
 class WiderAnalysisRequired(ValueError):
@@ -406,7 +424,7 @@ def boundary(current,start):
     record=current._borrow_value(key)
     if record.get('schema')!=ROUTINE_SCHEMA:
         raise WiderAnalysisRequired('control extent is not scalar semantic-edit ownership')
-    if not record.get('closed') or record.get('dependencies')!=dependencies(current.manifest['groups']):
+    if not record.get('closed') or not current_dependencies(record,current):
         raise WiderAnalysisRequired('routine control/input epoch changed')
     return record
 
@@ -565,7 +583,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             key=PREFIX+str(name)
             if key not in groups:raise WiderAnalysisRequired('no admitted scalar type owner')
             record=current._borrow_value(key)
-            if not record.get('eligible',record.get('closed')) or record.get('dependencies')!=dependencies(groups):
+            if not record.get('eligible',record.get('closed')) or not current_dependencies(record,current):
                 raise WiderAnalysisRequired('type owner dependencies changed or are not closed')
             if record.get('incoming_type_dependencies')!=incoming_type_dependencies(groups,name):
                 raise WiderAnalysisRequired('incoming type context changed')
@@ -613,6 +631,10 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             if semantic(row)!=semantic(desired):raise WiderAnalysisRequired('inverse type reducer differs from accepted definition')
             policy['custom_structs'][index]=work.copy(desired)
     new=policy['custom_structs']
+    canonical='source_globals/symbol_program' in groups
+    if canonical:
+        from .source_symbol_program import selected_field_preflight
+        selected_field_preflight(current,intents,old,new)
     if any(custom_type_references(row) for row in old+new):
         raise WiderAnalysisRequired('referenced type inputs need wider reconciliation')
     _check_type_scope({'custom_structs':old} if fields else {'custom_structs':[]},{'custom_structs':new})
@@ -632,6 +654,10 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         for before,after in zip(units,result['instructions'],strict=True):
             from .source_identifier_records import adopt_instruction
             updates[before['source_offset']]=adopt_instruction(work.copy(before),after)
+    if canonical:
+        from .source_symbol_program import save_selected_field
+        return save_selected_field(current,old,new,old_declarations,new_declarations,old_expr,new_expr,updates,
+            guard,objects,pending,comments,nodes,visits,decodes,materializations,began)
     changes={}
     if fields:
         changed_types=copy.deepcopy(table)

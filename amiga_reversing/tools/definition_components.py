@@ -518,7 +518,7 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
     canonical=symbols.present(document)
     capture_type_inputs=capture_type_inputs or canonical
     semantic=symbols.resolved(document) if canonical else document
-    inputs = type_scopes.capture(semantic, raw) if capture_type_inputs else document.get("source_type_inputs", {})
+    inputs = type_scopes.capture(semantic, raw,canonical_output=canonical) if capture_type_inputs else document.get("source_type_inputs", {})
     inputs = dict(inputs)
     boundaries = inputs.pop('__routines__', document.get('source_routine_boundaries', {}))
     if document.get("source_definition_admission_sha256") != dc.sha(
@@ -1217,7 +1217,7 @@ class CurrentDefinitions:
             symbols.validate(document,self.raw)
             # Re-derive from authenticated accepted native output, not old proof
             # hashes. This conservative path is explicitly whole-owner work.
-            fresh=type_scopes.capture(symbols.resolved(document),self.raw)
+            fresh=type_scopes.capture(symbols.resolved(document),self.raw,canonical_output=True)
             document={**document,'source_type_inputs':{k:v for k,v in fresh.items() if k!='__routines__'},
                 'source_routine_boundaries':fresh.get('__routines__',{}),
                 'source_scope_epoch':{'schema':'accepted-routine-scope-epoch-v1',
@@ -1371,7 +1371,7 @@ class ScopedComponentUpdate:
     A request may supply its consumed/written object set. Other callers retain
     complete authentication; full export/verification never uses this scope.
     """
-    def __init__(self, base, changes, expected, *, objects=None, inventory_ignored=None, reconcile=None, removed=(), fault=None, compose=False, _restore_prior=None):
+    def __init__(self, base, changes, expected, *, objects=None, inventory_ignored=None, reconcile=None, removed=(), fault=None, compose=False, _restore_prior=None, _source_proof=None):
         self.base, self.changes, self.expected = base, changes, expected
         self.objects = objects
         self.inventory_ignored = inventory_ignored
@@ -1384,7 +1384,7 @@ class ScopedComponentUpdate:
         from .source_identifier_records import validate_changes
         validate_changes(base,changes,self.removed,restore_prior=_restore_prior)
         from .source_symbol_program import validate_changes as validate_symbol_changes
-        validate_symbol_changes(base,changes,self.removed,restore_prior=_restore_prior)
+        validate_symbol_changes(base,changes,self.removed,restore_prior=_restore_prior,proof=_source_proof,protection=(expected,reconcile))
 
     @classmethod
     def restore(cls, current, prior, expected, *, ignored=()):
