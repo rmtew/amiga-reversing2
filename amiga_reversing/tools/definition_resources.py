@@ -254,6 +254,22 @@ class OperationFrame:
             raise ValueError("consumed input bytes do not match identity")
         return raw
 
+    def produced(self, path, raw, *, sha256, category="definition"):
+        """Borrow this writer's canonical output until final file authentication.
+
+        This is not an input-admission shortcut. _put has hashed the immutable
+        bytes and completed the existing durability barriers. Nothing is current
+        until check() rereads every backing path immediately before publication.
+        """
+        path=Path(path).absolute();key=str(path)
+        if type(raw) is not bytes or type(sha256) is not str or len(sha256)!=64:
+            raise ValueError("invalid constructed object binding")
+        previous=self.files.get(key)
+        if previous is not None and (previous[1]!=sha256 or previous[0]!=raw):
+            raise ValueError("constructed object differs from consumed input")
+        if previous is None:self.generation+=1
+        self.files[key]=(raw,sha256,category)
+
     def bind_tool_authority(self, authority):
         from amiga_reversing.disasm.sealed_native import validate_descriptor
         validate_descriptor(authority)
@@ -327,6 +343,12 @@ def read(path, *, sha256=None, size=None, force=False, category="definition"):
     if size is not None and len(raw) != size or sha256 is not None and actual != sha256:
         raise ValueError("consumed input bytes do not match identity")
     return raw
+
+
+def produced(path, raw, *, sha256, category="definition"):
+    frame=current()
+    if frame is None:raise ValueError("constructed object needs a live operation")
+    frame.produced(path,raw,sha256=sha256,category=category)
 
 
 def parsed(raw, *, identity=None):

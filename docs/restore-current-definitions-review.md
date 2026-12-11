@@ -6779,3 +6779,105 @@ The new broader fixture initially lacked SECTION/ORG; that setup failure was
 repaired separately and is not a product red/green. No integrated or full disk
 suite loop ran. The independent byte proof certifies its exact frozen revision,
 not a later HEAD or complete semantic coverage.
+
+### One publication-owned input/output set — after94f1cabf
+
+**Shared ownership boundary replaced; strict total-work and default-route gates
+remain red.** This is not another allocator or codec change. The same ordinary
+region live session and raw/disk scalar callers expose component-file hashing,
+JSON decoding, index traversal, durability and final checks together. Native
+engine1b46826b is unchanged; no native compilation or new authority/admission
+format was needed. Admission/full snapshot verification still authenticate their
+complete subject. Ordinary publication uses only its consumed/constructed set and
+selected authenticated index paths; inherited references remain bound by their
+immutable roots and existing positive/negative dependency proofs.
+
+The decisive baseline fails raw and disk: one object can be read/hash-checked up
+to five times before the final guard. `_put` rereads its own durable canonical
+output; `ObjectAccess.authenticate` then scans overlapping consumed/written sets,
+staged metadata does so again, and `before_publish` independently checks the same
+files. Additionally `_put` eagerly parses all non-index output solely to warm the
+JSON pool. These are ownership/lifecycle duplications, not inference requirements.
+
+`OperationFrame.produced` now borrows exact **writer-constructed canonical bytes**
+after the existing write/fsync/rename/directory protocol. Input snapshots still
+receive their original authentication before use. `ObjectAccess.bind_publication`
+checks descriptor/owner/read-set binding, bringing missing snapshots through the
+existing authenticated reader. It does not reread an already-owned file just to
+create a second authentication set. The same final operation guard still reads
+**every consumed and constructed backing file**, validates bytes and tools under
+the publication lock after child/root durability and before HEAD replacement.
+Constructed bytes are pending output, never current evidence or a cross-request
+cache. Real consumers validate/decode on demand. There is no new disk format or
+second publisher. Unframed callers retain immediate authentication.
+
+The14-node live case,0→64 unrelated routines:
+
+| Actual work | Before0 /64 | After0 /64 |
+| --- | --- | --- |
+| Component/index file hash bytes |805,838 /823,273|552,114 /565,367|
+| JSON bytes actually decoded |267,573 /288,118|228,962 /249,498|
+| Index lookup attempts, including request-local hits |8,878 /9,043|8,878 /9,043|
+| Index file bytes written |57,273 /59,347|57,273 /59,347|
+| Index file syncs |94 /96|94 /96|
+
+At0 unrelated state, initial file hashing falls481,091→227,367 bytes while the
+**final guard remains exactly324,747 bytes over559 objects**. This is not a
+removed final check. The two fixture instances' object identities are not claimed
+to be identical; source/semantic oracles and the exact current read set are the
+proof. Canonical construction/serialization stays199,516 bytes; in-memory digest
+construction was not moved out of measurement to manufacture a file-read saving.
+105,221 constructed bytes are recorded separately from actual file hashes. Native
+requests remain448 /4,108,845 and typed-state copies unchanged. Process live/RSS/HWM
+are retained, not relabelled as native peak or hardware-cache efficiency.
+
+**Exact remaining code-growth attribution in the same session:** symbol-program
+selected paths add3,500 initial +3,500 final hash bytes,2 dependency-index objects
+add2,069 +2,069, and2 newly staged index objects add2,074 final bytes. Small selected
+expression/declaration/recipe/header integer changes account for the balance.
+Lookup growth165 is77 symbol-program,62 dependency rows and26 staging/unassigned
+calls. No unrelated source payload was opened by the certified region lane.
+Of20,536 extra decoded bytes,11,330 are different cache-miss behavior for
+**identical selected object hashes**,9,206 are changed selected records/ancestors.
+Thus this is neither a flat-work pass nor evidence that parsing additional
+unrelated instructions is necessary. Variable authenticated ancestors and bounded
+pool eviction remain real work; no geometry, padding or cache-only fix is adopted.
+
+The default raw/disk scalar route is a separate, larger **open blocker**, not
+credit from the canonical lane. Its0→64 unrelated-code samples still hash
+260,159→530,158 bytes (raw) and268,558→538,555 (disk), despite eliminating duplicate
+file authentication. Both have one initial read at most and one real final check
+per object. Default raw growth includes141,502 label-family hash bytes and124,312
+index bytes; it still relies on the old complete label/control representation.
+Retiring that scan requires the existing versioned primary dependency identities
+and source ownership to be admitted/unified with preserved proof identities, then
+normal-route migration/compatibility qualification. It cannot be waived by this
+request-frame change or a silent default promotion. Mutable tool reads still
+measure14,462,456 bytes under the live publication lock; raw originals have no
+dedicated byte counter here, and are not claimed to cost zero. Original-mutation
+refusal and unchanged authentication code remain tested.
+
+| Audit item / exact callers | Disposition and closing evidence |
+| --- | --- |
+| `ScopedComponentUpdate.commit`: consumed/staged forced scans; `_put`: forced readback and eager decoded-pool warming | **Replaced/removed on normal route.** Red raw/disk witness→green, actual per-file initial/final/constructed accounting reconciles to all measured hash/parse bytes. Outputs decode only when consumed. Same fsync/barriers and final guard. |
+| `definition_callable_imports.publish_bundle`, `CurrentDefinitions.update_review_note` | **Duplicate normal authentication adapters retired.** Existing real canonical caller/callee and portable note lifecycle deliberately failed against immediate-scan use, then pass through shared binding. Coupled result preserves a concurrent caller note, checks actual dependent operand/scoped diff and stale component receipts, assembles affected components, exact inverse and fresh reopen. Whole affected-owner semantic work is still broad. |
+| `ObjectAccess.authenticate`, `CurrentDefinitions.authenticate_objects` | **Keep explicitly:** unframed direct verification and full admission/frozen validation or uncertified wider work. No live normal caller uses `ObjectAccess.authenticate`; its only internal caller is the unframed binding fallback. Remove only after the direct API/full-proof callers have an equivalent lifecycle, not merely because ordinary tests do not use them. |
+| Canonical selected index depth/headers and decoded-pool pressure | **Open:** exact total-metadata red still fails. Selected-source and parser resource ownership are evidenced; no new index or warm-only acceptance. |
+| Default label/control materialization, disk/migration, publication latency | **Open:** exposed by raw/disk0/64 witness. Complete source ownership and migration gates required before retiring the representation/default scan. Single observed lock clocks do not qualify250ms. |
+
+Focused proof:15 safety/live checks pass102.30s; after removing eager decode,
+12 focused checks pass88.06s. Ten observer/sum/missing-guard controls pass7.48s.
+The real note/coupled session passes alongside the2 **unchanged historical
+allocation reds** in46.50s. Their354/3,792,386 versus350/3,777,920 ceilings are
+unaltered; source/reopen/first-inverse checks still precede their failed assertion.
+Late same-size mutation of consumed **and written** files refuses before publication
+on raw/disk; real parent conflict/disjoint composition and simulated unsynced-child
+loss/restart controls pass. No barriers were removed or deferred. No integrated
+suite, frozen full-media repetition, private media, defaults, targets, pilot or
+merge. Existing revision-bound independent byte oracles remain distinct from the
+new component verification and full clean source comparisons.
+
+Compact pins, raw/disk and region rows, attribution, clocks and iteration overhead:
+`validation/restore-publication-owned-set-v1.json`. The underlying primary storage
+encoding is unchanged; no saved project needs re-admission for this resource
+lifecycle change. Restart/migration still obey existing schema/engine rules.

@@ -226,9 +226,9 @@ def publish_bundle(project,prepared,*,edge_owner=None):
                 parent=parents[owner]
                 update._checked_changes(parent,merge=False)
                 authenticated+=(parent.authenticate_objects() if update.objects is None
-                                else update.objects.authenticate(project.store.root))
-                authenticated+=accesses[owner].authenticate(project.store.root)
-            authenticated+=root_access.authenticate(project.store.root)
+                                else update.objects.bind_publication(project.store.root))
+                authenticated+=accesses[owner].bind_publication(project.store.root)
+            authenticated+=root_access.bind_publication(project.store.root)
             project.validate_inputs()
             _publish(project.store,root)
         return root,{'coupled_project':{'before':live.revision,'after':root['revision']},

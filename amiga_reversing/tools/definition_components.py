@@ -59,6 +59,29 @@ class ObjectAccess:
         objects = {**self.consumed, **self.written}
         return sum(_read(root, row, parse=False) for row in objects.values())
 
+    def bind_publication(self, root):
+        """Bind exact objects to the one operation's final publication guard.
+
+        Do not scan/re-authenticate a second overlapping set here. Cached input
+        snapshots were authenticated on read; constructed output is writer-owned.
+        before_publish still rereads both sets from disk, including size/hash
+        changes, after all child/root durability barriers and under the same lock.
+        Unframed verification retains immediate full authentication.
+        """
+        from .definition_resources import current,read
+        frame=current()
+        if frame is None:return self.authenticate(root)
+        if Path(root)!=self.root:raise ValueError('object authentication owner differs')
+        objects={**self.consumed,**self.written}
+        total=0
+        for row in objects.values():
+            digest=row['sha256']
+            if len(digest)!=64 or any(c not in '0123456789abcdef' for c in digest):
+                raise ValueError('invalid component identity')
+            raw=read(Path(root)/'objects'/(digest+'.json'),sha256=digest,size=row['size'])
+            total+=len(raw)
+        return total
+
     def require_changes(self, groups, changes):
         """Every new object reference must originate in this prepared write.
 
@@ -209,11 +232,10 @@ def _put(root, value, *, category="definition"):
     from amiga_reversing.tools import definition_resources as resources
 
     if resources.current() is not None:
-        # Admit the exact normalized written representation once. Later reads
-        # authenticate its backing bytes but never parse our own output again.
-        resources.read(path,sha256=digest,size=len(raw),force=True,category=category)
-        if category != 'index':
-            resources.parsed(raw,identity=digest)
+        # The writer owns exact canonical bytes until the final guard. Do not
+        # reread or eagerly decode output merely to warm a derived pool. Real
+        # consumers validate/decode on demand through the same immutable reader.
+        resources.produced(path,raw,sha256=digest,category=category)
 
     access = _OBJECT_SCOPE.get()
     if access is not None:
@@ -1163,7 +1185,7 @@ class CurrentDefinitions:
                 'order':sorted(chunks),'chunks':chunks,'count':len(chunks)} if chunks else None)
             groups=live.manifest['groups'].changed({notes.GROUP:replacement_group} if chunks else {},
                 () if chunks else (notes.GROUP,))
-            authenticated=objects.authenticate(self.store.root)
+            authenticated=objects.bind_publication(self.store.root)
             manifest=_publish(self.store,{**live.manifest,'groups':groups})
         result=live._successor(manifest)
         result.commit_profile={'semantic_analysis_runs':0,'whole_document_materialized':False,
@@ -1508,8 +1530,8 @@ class ScopedComponentUpdate:
                 if proof is not None:proof.check_stage(self,fresh,manifest,staged_objects)
                 self._checked_changes(fresh, merge=False,proof=proof)
                 authenticated = (fresh.authenticate_objects() if self.objects is None
-                                 else self.objects.authenticate(fresh.store.root))
-                metadata_authenticated = staged_objects.authenticate(fresh.store.root)
+                                 else self.objects.bind_publication(fresh.store.root))
+                metadata_authenticated = staged_objects.bind_publication(fresh.store.root)
                 consumed_count = None if self.objects is None else len(self.objects.consumed)
                 written_count = None if self.objects is None else len(self.objects.written)
                 # Reuses the one publisher: immutable root bytes are compared
@@ -1527,6 +1549,7 @@ class ScopedComponentUpdate:
                 for name in self.inventory_ignored) if self.reconcile is None and self.inventory_ignored is not None
                 else int(fresh.revision != base.revision)),
             "authenticated_component_bytes": authenticated,
+            "authentication_boundary": "final operation guard" if resource_frame() is not None else "immediate full authentication",
             "authenticated_consumed_objects": consumed_count,
             "authenticated_written_objects": written_count,
             "authenticated_staged_metadata_bytes": metadata_authenticated,

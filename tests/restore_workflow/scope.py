@@ -117,6 +117,16 @@ def measured(*, read_sets=False, allocation_counts=False):
     index_iter=indexes.OwnerIndex.__iter__
     def measured_index_node(*args,**kwargs):
         add('index_node_lookups',1)
+        if read_sets:
+            import sys
+            phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
+            at=sys._getframe(1);names=[]
+            while at is not None and len(names)<6:
+                names.append(at.f_code.co_name);at=at.f_back
+            key=(getattr(_LOCAL,'definition_family',None) or 'unassigned')+'|'+('/'.join(names))
+            with guard:
+                counters=result.setdefault(phase,{}).setdefault('index_lookup_sources',{})
+                counters[key]=counters.get(key,0)+1
         return index_node(*args,**kwargs)
     def measured_index_iter(*args,**kwargs):
         with logical_read(getattr(args[0],'_test_family',getattr(_LOCAL,'definition_family',None))):
@@ -201,6 +211,19 @@ def measured(*, read_sets=False, allocation_counts=False):
                     if stage=='initial' and frame is not None:
                         raw_objects.setdefault(frame,{})[id(raw)]=(phase,key)
         return hash_content(raw,path,category=category)
+    produced=getattr(resources.OperationFrame,'produced',None)
+    def measured_produced(frame,path,raw,*,sha256,category="definition"):
+        value=produced(frame,path,raw,sha256=sha256,category=category)
+        if Path(path).parent.name=='objects':
+            add('constructed_object_bytes',len(raw));add('constructed_object_bindings',1)
+            if read_sets:
+                phase=getattr(_LOCAL,'phase',None) or _LABEL+':other';key=str(Path(path).absolute())
+                with guard:
+                    record=result.setdefault(phase,{}).setdefault('object_read_set',{}).setdefault(key,
+                        {'sha256':sha256,'size':len(raw),'category':category,'initial_calls':0,'recheck_calls':0,'parse_calls':0,'parse_bytes':0})
+                    record['constructed_calls']=record.get('constructed_calls',0)+1
+                    raw_objects.setdefault(frame,{})[id(raw)]=(phase,key)
+        return value
     parse_object=resources.parse_object
     def measured_parse(raw):
         add('object_json_parse_calls',1)
@@ -467,6 +490,8 @@ def measured(*, read_sets=False, allocation_counts=False):
         if allocation_counts:
             patches.enter_context(patch.object(json,'loads',measured_json_loads))
             patches.enter_context(patch.object(json,'dumps',measured_json_dumps))
+        if produced is not None:
+            patches.enter_context(patch.object(resources.OperationFrame,'produced',measured_produced))
         if read_sets:
             patches.enter_context(patch.object(cc.CurrentDefinitions,'_chunk',measured_chunk))
             patches.enter_context(patch.object(MetadataMap,'__getitem__',measured_metadata_get))
@@ -499,7 +524,7 @@ def authenticated_read_set_failures(work):
         if records and (type(row.get('object_hash_bytes')) is not int or
                         type(row.get('object_json_bytes_parsed')) is not int):
             failures.append('actual hash/parse counters absent');continue
-        if any(r['size']==0 or r['initial_calls']!=1 or r['recheck_calls']!=1 for r in records):
+        if any(r['size']==0 or r['initial_calls']>1 or (r['initial_calls']==0 and not r.get('constructed_calls')) or r['recheck_calls']!=1 for r in records):
             failures.append('captured object not authenticated once plus final guard')
         if any(r['parse_calls']>1 or r['parse_bytes']!=r['size']*r['parse_calls'] for r in records):
             failures.append('captured object parsed repeatedly or incompletely')

@@ -944,10 +944,15 @@ def test_canonical_import_same_address_identity_and_unresolved_refusals(tmp_path
 
 
 @pytest.mark.parametrize('authority',['mutable','sealed_media_tool_v1'])
-def test_current_callable_session_retains_unrelated_inputs_and_composes_note(tmp_path,authority,record_property):
+def test_current_callable_session_retains_unrelated_inputs_and_composes_note(tmp_path,authority,record_property,monkeypatch):
     """Current normal session, component-only proof; no repeated disk rebuild."""
     from threading import Event
-    from amiga_reversing.tools import definition_checkpoint as dc
+    from amiga_reversing.tools import definition_checkpoint as dc,definition_components as cc,definition_resources as resources
+    immediate=cc.ObjectAccess.authenticate
+    def explicit_only(access,root):
+        assert resources.current() is None, 'normal coupled save used superseded immediate object authentication'
+        return immediate(access,root)
+    monkeypatch.setattr(cc.ObjectAccess,'authenticate',explicit_only)
     with external_call_project(tmp_path,same_address_control=True) as f,real_server() as origin:
         c=Session(origin,f);state=c.call('state',migrate_current_definitions=True,media_paths=f['media_paths'])
         if authority!='mutable':c.call('state',input_authority=authority,expected_revision=state['revision'])

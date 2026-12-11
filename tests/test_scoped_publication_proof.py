@@ -196,3 +196,106 @@ def test_paired_same_fixture_publication_work_and_timing(tmp_path,monkeypatch,un
                 # Keep strict existing foreground/current-view gates separate
                 # from whether logical reuse is correct or useful.
                 assert sample['durable_seconds']<5 and sample['usable_seconds']<5
+
+
+@pytest.mark.parametrize('disk',[False,True])
+@pytest.mark.parametrize('unrelated_code',[0,64])
+def test_normal_publication_owns_one_exact_object_read_write_set(tmp_path,disk,unrelated_code,record_property):
+    """No duplicate pre-publication file authentication; final guard stays real."""
+    from tests.restore_workflow.scope import measured,set_phase
+    from tests.restore_workflow.fixture import fresh_server
+    with fixture_case(tmp_path,disk,extra_code=unrelated_code) as (f,route),real_server() as origin:
+        c=Session(origin,f);base=c.call('state',migrate_current_definitions=True,**route)['revision']
+        row=c.call('inspect',expected_revision=base,source_offset=6,**route)
+        with measured(read_sets=True) as work:
+            set_phase('owned_publication')
+            saved=c.complete(c.call('interpret_batch',expected_revision=base,entries=field_batch(row,'single_owner'),**route))
+        assert 'Pair_single_owner' in str(c.call('inspect',source_offset=6,**route))
+        with fresh_server() as (other,_):
+            assert 'Pair_single_owner' in str(Session(other,f).call('inspect',source_offset=6,**route))
+        assert c.call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'],**route)['revision']==base
+        workers=[v for k,v in work.items() if k.endswith(':semantic_job')]
+        assert len(workers)==1
+        records=list(workers[0]['object_read_set'].values());assert records
+        from tests.restore_workflow.scope import authenticated_read_set_failures
+        assert not authenticated_read_set_failures({'__coverage__':work['__coverage__'],'worker':workers[0]})
+        record_property('publication_owned_set',{'disk':disk,'unrelated_code':unrelated_code,'work':work})
+        assert all(r['initial_calls']<=1 and r['recheck_calls']==1 for r in records),[
+            {k:r[k] for k in ('size','initial_calls','recheck_calls','logical_families') if k in r}
+            for r in records if r['initial_calls']>1 or r['recheck_calls']!=1]
+
+
+@pytest.mark.parametrize('disk',[False,True])
+@pytest.mark.parametrize('kind',['consumed','written'])
+def test_publication_final_guard_rejects_late_same_size_object_mutation(tmp_path,monkeypatch,disk,kind):
+    from amiga_reversing.tools import definition_components as cc,definition_resources as resources
+    from tests.restore_workflow.cases import OperationRefusal
+    from tests.restore_workflow.fixture import fresh_server
+    with fixture_case(tmp_path,disk) as (f,route),real_server() as origin:
+        c=Session(origin,f);base=c.call('state',migrate_current_definitions=True,**route)['revision']
+        row=c.call('inspect',expected_revision=base,source_offset=6,**route)
+        bound=cc.ObjectAccess.bind_publication;check=resources.before_publish;selected=[];changed=[]
+        def observe(access,root):
+            result=bound(access,root)
+            if not selected and getattr(access,kind):
+                identity=next(iter(getattr(access,kind)))
+                selected.append(access.root/'objects'/(identity+'.json'))
+            return result
+        def mutate_then_check():
+            if selected and not changed:
+                path=selected[0];raw=path.read_bytes();mode=path.stat().st_mode
+                assert raw;changed.append((path,raw,mode));path.chmod(0o600)
+                path.write_bytes(bytes([raw[0]^1])+raw[1:])
+            return check()
+        monkeypatch.setattr(cc.ObjectAccess,'bind_publication',observe)
+        monkeypatch.setattr(resources,'before_publish',mutate_then_check)
+        try:
+            with pytest.raises(OperationRefusal):
+                c.complete(c.call('interpret_batch',expected_revision=base,entries=field_batch(row,'must_not_publish'),**route))
+            assert changed,'did not reach actual final byte guard'
+        finally:
+            for path,raw,mode in changed:path.write_bytes(raw);path.chmod(mode)
+        with fresh_server() as (fresh,_):
+            actual=Session(fresh,f)
+            assert actual.call('state',**route)['revision']==base
+            assert 'must_not_publish' not in str(actual.call('inspect',source_offset=6,**route))
+
+
+def test_constructed_publication_objects_decode_only_when_consumed(tmp_path,monkeypatch):
+    from amiga_reversing.tools import definition_components as cc,definition_resources as resources
+    calls=[];parse=resources.parse_object
+    def observed(raw):calls.append(len(raw));return parse(raw)
+    monkeypatch.setattr(resources,'parse_object',observed)
+    resources.POOL.clear()
+    with resources.operation():
+        descriptor=cc._put(tmp_path,{'owned_output':[1,2,'unique_local_publication']})
+        assert calls==[], 'writer eagerly decoded its own unconsumed output'
+        assert cc._read(tmp_path,descriptor)=={'owned_output':[1,2,'unique_local_publication']}
+        assert calls==[descriptor['size']]
+    resources.POOL.clear()
+
+
+
+def test_portable_review_notes_use_same_publication_ownership(monkeypatch):
+    from amiga_reversing.tools import definition_components as cc,definition_resources as resources
+    from tests.restore_workflow.review_notes import portable_review_notes
+    immediate=cc.ObjectAccess.authenticate
+    def explicit_only(access,root):
+        assert resources.current() is None, 'normal review-note save used superseded immediate object authentication'
+        return immediate(access,root)
+    monkeypatch.setattr(cc.ObjectAccess,'authenticate',explicit_only)
+    with real_server() as origin:portable_review_notes(Session(origin,{}))
+
+
+
+def test_constructed_read_set_requires_final_guard_and_complete_observer():
+    from tests.restore_workflow.scope import authenticated_read_set_failures
+    w={'__coverage__':{'authenticated_object_read_sets':True},'query':{
+        'object_hash_bytes':10,'object_json_bytes_parsed':0,'object_read_set':{'path':{
+            'size':10,'initial_calls':0,'constructed_calls':1,'recheck_calls':1,'parse_calls':0,'parse_bytes':0}}}}
+    assert not authenticated_read_set_failures(w)
+    for missing in ('constructed_calls','recheck_calls'):
+        bad=copy.deepcopy(w);bad['query']['object_read_set']['path'].pop(missing,None)
+        assert authenticated_read_set_failures(bad)
+    bad=copy.deepcopy(w);bad['query']['object_hash_bytes']=0
+    assert authenticated_read_set_failures(bad)
