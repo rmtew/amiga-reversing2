@@ -10,6 +10,7 @@ import json
 import mmap
 import shutil
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pytest
 
@@ -22,6 +23,100 @@ from tests.restore_workflow.fixture import (
     real_server,
 )
 from tests.restore_workflow.run import Session
+
+
+@pytest.mark.parametrize('extra_bytes',[0,4*1024*1024])
+def test_mutable_tool_lock_work_gate(tmp_path,monkeypatch,extra_bytes,record_property):
+    """Fixed normal save, independently larger *authenticated* native image.
+
+    The appended ELF payload is part of the admitted tool identity, not fake
+    observer work. Keep this gate red until publication has an equivalent final
+    guard: the prepared digest alone cannot reject the mapped-write control.
+    """
+    from tests.restore_workflow.cases import undo
+    identity=c_backend.native_backend_identity(ROOT)
+    build=tmp_path/'tools'/'src'/'build';build.mkdir(parents=True)
+    tool=build/'libamiga_backend.so'
+    with tool.open('wb') as output:
+        output.write(Path(identity['path']).read_bytes())
+        output.write(bytes(extra_bytes))
+    for name in ('platform_file_lib.dll','m68k_assembler_lib.dll','m68k_disassembler_lib.dll','platform_disk_lib.dll'):
+        (build/name).symlink_to(tool.name)
+    original=tool.read_bytes()
+    with project_fixture() as fixture:
+        # Tool identity is admitted in a real new process; changing the native
+        # binding of the already-loaded pytest process must itself refuse.
+        monkeypatch.setenv('AMIGA_C_BACKEND_DLL_ROOT',str(build.parent.parent))
+        control={}
+        with fresh_server(profile_scope=True,scope_control=control) as (origin,stats):
+            session=Session(origin,fixture)
+            base=session.call('state',migrate_current_definitions=True)['revision']
+            row=session.call('inspect',source_offset=0)
+            def edit(note):
+                return session.call('interpret',expected_revision=row['revision'],command_id='comment.edit',
+                    context=row['commands']['context'],parameters={'text':note},
+                    evidence={'reason':'Mutable tool publication control.','evidence_refs':[row['locator']['row_key']]})
+            control['mark']('tool_fixed_save')
+            saved=edit('Fixed local annotation; admitted native bytes unchanged.')
+            assert not saved.get('pending')
+            save_request=session.requests[-1]
+            control['mark']('tool_ready')
+            row=session.call('inspect',source_offset=0)
+            assert row['revision']==saved['revision']
+            # A pre-existing mapping can change the exact consumed image after
+            # preparation. No source-path/root/size change is needed.
+            resource=control['resource']
+            resource('publication_arm',directory=str(fixture['root']),stage='before_check')
+            with tool.open('r+b') as stream,mmap.mmap(stream.fileno(),0) as mapping:
+                mapping[-1]=mapping[-1]
+                control['mark']('tool_changed_after_prepare')
+                with ThreadPoolExecutor(max_workers=2) as workers:
+                    future=workers.submit(edit,'Must refuse changed prepared tool.')
+                    try:
+                        reached=resource('publication_wait')
+                        assert reached['head']==saved['revision'] and reached['checks_completed']==0
+                        reader=workers.submit(session.call,'inspect',source_offset=0)
+                        visible=reader.result(timeout=10)
+                        assert visible['revision']==saved['revision']
+                        browse_seconds=session.requests[-1]['seconds']
+                        prior_stat=tool.stat()
+                        mapping[-1]^=1
+                        after_stat=tool.stat()
+                        unchanged_metadata=all(getattr(prior_stat,key)==getattr(after_stat,key)
+                            for key in ('st_dev','st_ino','st_size','st_mtime_ns','st_ctime_ns'))
+                        assert hashlib.sha256(tool.read_bytes()).hexdigest()!=hashlib.sha256(original).hexdigest()
+                    finally:resource('publication_release')
+                    try:
+                        with pytest.raises(OperationRefusal,match='Native backend changed|consumed input changed'):
+                            future.result(timeout=20)
+                    finally:mapping[-1]=original[-1]
+            resource('publication_disarm')
+            control['mark']('tool_restored')
+            assert session.call('inspect',source_offset=0)['revision']==saved['revision']
+        with fresh_server() as (fresh_origin,_):
+            fresh=Session(fresh_origin,fixture)
+            reopened=fresh.call('inspect',source_offset=0)
+            assert reopened['revision']==saved['revision']
+            undo(fresh,saved['action']);assert fresh.ready()['revision']==base
+        work=stats['definition_scope']
+        completed=work['tool_fixed_save:interpret']
+        changed=work['tool_changed_after_prepare:interpret']
+        assert completed['tool_full_auth_checks_under_lock']>=1
+        assert changed['native_tool_auth_read_bytes_under_lock']==len(original)
+        record_property('mutable_tool_lock_gate',{'extra_authenticated_tool_bytes':extra_bytes,
+            'authenticated_tool_size':len(original),'authenticated_tool_sha256':hashlib.sha256(original).hexdigest(),
+            'normal_cli_foreground_and_durable_seconds':save_request['seconds'],
+            'normal_cli_durable_seconds':save_request['durable_seconds'],
+            'route_timing':save_request['route_timing'],
+            'save_work':{k:v for k,v in completed.items() if isinstance(v,(int,float))},
+            'negative_work':{k:v for k,v in changed.items() if isinstance(v,(int,float))},
+            'mapped_change_after_preparation_refused':True,'browse_before_release':True,
+            'browse_while_publication_gated_seconds':browse_seconds,
+            'mapped_mutation_preserved_device_inode_size_mtime_ctime':unchanged_metadata,
+            'fresh_reopen_and_exact_inverse':True,
+            'authority':'Unchanged mutable tool/source paths; no explicit pin or substitute transport.',
+            'limit':'Synchronous annotation: foreground response is its durable result. Gated negative elapsed time is not a performance sample.'})
+        assert completed.get('native_tool_auth_read_bytes_under_lock',0)==0, 'mutable_tool_bulk_authentication_under_write_lock'
 
 CASES = [
     ("before_check", "none"),

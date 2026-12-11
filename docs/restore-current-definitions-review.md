@@ -4917,3 +4917,46 @@ changed-input/corrupt-reference and concurrent comment/namespace-conflict contro
 pass in 16.02 s. An initial 5.95 s attempt exposed only the test observer remaining
 enabled in the fresh-reopen adapter; repaired without production changes. No
 native compilation, extra byte gate or integrated run; output code is unchanged.
+
+### Mutable native-tool publication: fixed-touch work and final guard
+
+`docs/validation/restore-mutable-tool-lock-work.json` pins the focused red at
+`0ecf794d`. `test_mutable_tool_lock_work_gate` uses the ordinary CLI/server,
+`comment.edit` and atomic publisher with a fresh admitted native image. Increasing
+only an authenticated ELF trailer by 4 MiB changes lock-held native reads from
+**14,454,680 → 18,648,984 B**. These are real image bytes and hashes, not padded
+observer counters; decoder behavior and touched definitions stay fixed. Both
+cases complete correctness controls and then fail only the zero-bulk-read gate.
+
+| Observation | Base native image | Image +4 MiB |
+|---|---:|---:|
+| Normal CLI response / durable completion (synchronous annotation) | 168 ms | 216 ms |
+| Server save route | 74 ms | 76 ms |
+| Writer lock held | 23 ms | 24 ms |
+| Full tool authentication under lock | 12.6 ms | 15.5 ms |
+| Foreground browse while publication is deterministically paused | 163 ms | 132 ms |
+
+These individual timings do not establish a new latency qualification. Foreground
+response and durable completion coincide for this synchronous annotation; browse
+is independently observed before the gate is released. Gated negative durations
+are not performance samples. Fresh-process reopen and exact inverse succeed.
+
+The post-preparation negative changes an actual tool byte through an already
+writable mapping. **Device, inode, size, mtime and ctime remain unchanged** in both
+observations; the exact hash changes. Final authentication refuses and preserves
+HEAD. Existing before-check/at-replace controls also pass: the current contract
+checks mutable aliases at its last boundary, but does not promise atomic external
+path currency through HEAD replacement; subsequent current reads still refuse.
+
+| Exact path / disposition | Proof or remaining exit condition |
+|---|---|
+| `ToolBinding.__init__`; `OperationFrame.check → ToolBinding.check → c_backend._validate_loaded_native_identity` | **Keep final mutable authentication; work gate RED.** Prepared and publication checks close different temporal boundaries. Moving the digest off-lock and substituting binding/stat checks misses the mapped-write control. No equivalent cheaper final guard was established; no production code changed. |
+| Existing explicit `sealed_native` lease and `sealed_media_tool_v1` selection | **Keep explicit opt-in, not a mutable/default pass.** An enforceably immutable active input or a coordinated external publisher is the required boundary for cheap final checks. Extending raw authority or coordinating arbitrary tool writers is not silently introduced in this slice. |
+
+**Process accounting:** initial fixture setup correctly refused rebinding pytest's
+already-loaded native image (1.00 s). Actual admission now uses the existing fresh
+server, retaining that guard. Discriminating red runs take 8.99/8.81 s; the final
+run adds explicit changed-hash/unchanged-metadata and browse-clock observations.
+Two existing publication safety controls pass in 5.41 s. No native compilation,
+integrated rerun, private media or additional byte proof; output code is unchanged.
+The work blocker is preserved, not marked fixed by the correctness passes.
