@@ -358,6 +358,18 @@ def _semantic_batch(current, target_id, body, *, single=False):
     if not isinstance(entries, list) or not entries or len(entries) > 128:
         raise ValueError('semantic batch requires a bounded nonempty entry list')
     intents, comments = [], []
+    # Only comment/rename consumers need to retain a source row. Other
+    # evidence keeps its canonical key, not a display-sized row per reference.
+    # There are at most len(entries) retained contexts, even for a long evidence
+    # list. All rows still come from the same authenticated request revision.
+    context_refs = set()
+    for entry in entries:
+        if not isinstance(entry,dict) or entry.get('command_id') not in {'comment.edit','label.rename'}:continue
+        evidence=entry.get('evidence',{})
+        if not isinstance(evidence,dict):continue
+        refs=evidence.get('evidence_refs',evidence.get('source_evidence_refs'))
+        if isinstance(refs,list) and len(refs)==1 and isinstance(refs[0],str):context_refs.add(refs[0])
+    validated_refs, validated_rows = set(), {}
     for entry in entries:
         if not isinstance(entry, dict):
             raise ValueError('invalid semantic entry')
@@ -371,20 +383,27 @@ def _semantic_batch(current, target_id, body, *, single=False):
                 section, offset, kind = ref.split(':')
                 if section != 's0':
                     raise ValueError('wrong section')
-                inspected = _inspect(current, target_id, {'source_offset': int(offset, 16), 'row_kind': kind})
+                if ref not in validated_refs:
+                    # Resolve evidence against this immutable request revision
+                    # once. Display catalogs/review-note lists are not inputs
+                    # to mutation validation; the normal row producer supplies
+                    # the exact locator and accepted source facts.
+                    row, locator, _ = _row(current, target_id, {'source_offset': int(offset, 16), 'row_kind': kind})
+                    if ref != locator['row_key']:
+                        raise ValueError('semantic evidence mismatch')
+                    validated_refs.add(ref)
+                    if ref in context_refs:validated_rows[ref] = (row, locator)
             except (ValueError, AttributeError) as exc:
                 raise ValueError('semantic edit requires an exact accepted source row') from exc
-            if ref != inspected['locator']['row_key']:
-                raise ValueError('semantic evidence mismatch')
         if command == 'label.rename':
             from amiga_reversing.disasm.listing_context import (
                 selected_listing_element_context,
             )
-            locator = (context or {}).get('locator', {})
-            inspected = _inspect(current, target_id, {'source_offset': locator.get('start_offset'), 'row_kind': 'label'})
-            if context != inspected['commands']['context'] or refs != [inspected['locator']['row_key']]:
+            if len(refs)!=1:
                 raise ValueError('stale_locator: rename requires its exact current label')
-            row = inspected['source_definition_row']
+            row, locator = validated_rows[refs[0]]
+            if locator['kind']!='label' or context != {'kind':'row','locator':locator}:
+                raise ValueError('stale_locator: rename requires its exact current label')
             selected = selected_listing_element_context(row, {'element_kind': 'label'})
             _, payload = listing_catalog_manual_payload(row, command, element_context=selected,
                                                         parameters=entry.get('parameters'))
@@ -399,14 +418,14 @@ def _semantic_batch(current, target_id, body, *, single=False):
                 raise ValueError('semantic edit requires the current target catalog context')
             intents.append((command, entry.get('parameters')))
         elif command == 'comment.edit':
-            locator = (context or {}).get('locator', {})
-            inspected = _inspect(current, target_id, {'source_offset': locator.get('start_offset'),
-                                                      'row_kind': locator.get('kind')})
-            if context != inspected['commands']['context'] or refs != [inspected['locator']['row_key']]:
+            if len(refs)!=1:
+                raise ValueError('stale_locator: batch comment needs its exact current row')
+            row, locator = validated_rows[refs[0]]
+            if context != {'kind':'row','locator':locator}:
                 raise ValueError('stale_locator: batch comment needs its exact current row')
             if 'replace_imported_comment' in entry.get('parameters', {}):
                 raise ValueError('imported comment replacement is unsupported')
-            _, payload = listing_catalog_manual_payload(inspected['source_definition_row'], command,
+            _, payload = listing_catalog_manual_payload(row, command,
                                                         parameters=entry.get('parameters'))
             comments.append((locator['start_offset'], payload['comment']['text']))
         else:

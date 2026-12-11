@@ -1,0 +1,2399 @@
+{
+  "base_commit": "ab1cb15d9f51c5e4878744c9d8ba1385041992e7",
+  "candidate_code_sha256": {
+    "amiga_reversing/disasm/restoration_current.py": "8c2ca031ea3807fd3708845eb7cf62d6142c53a3a1e22bbcfa0c3f8dad65fdcf",
+    "tests/restore_workflow/persistent_session.py": "89dcad6ed63370a8cd5e111b8832b1a96c94eb475b49566eea91136fd0353cff",
+    "tests/test_restore_persistent_session.py": "ae50b8dfe473287524f36f5c4c9cec054feb5cdba57df83ac2a516bfab1321b9"
+  },
+  "causal_reading": {
+    "decision": "Retain removal of redundant same-revision row/display work. Do not alter fsync, source/tool authority, poll scoring or 250 ms threshold. Remaining metadata/publication costs need a shared measured cut; no extra tactical timing fix or rerun to obtain green.",
+    "dominant_remaining": "Final native medians 1.6\u20132.2 ms versus commit 131\u2013160 ms, source preparation 46\u201359 ms and pre-native 67\u201386 ms. Metadata preparation/durable publication and fresh-process/observation costs dominate. CLI outside-route dispatch is about 84\u2013128 ms; it includes process startup/contract/transport/JSON/teardown, not an isolated startup measurement.",
+    "older_475_539_ms": "Those were single CLI complete-observation clocks from 7069b18b, with different setup/order/names. They are context, not a matched current benchmark and did not include a separate fresh current view.",
+    "polling": "Final repeated samples use multiple source-free historical state requests. Poll request counts and observation-after-commit are preserved individually; current-source read costs are separate. No new wait API, transport, service or client implementation."
+  },
+  "commands": {
+    "loop": "PYTHONPATH=. python -m pytest tests/test_restore_persistent_session.py::test_repeated_ordinary_save_has_one_validation_and_stage_evidence -q",
+    "raw_worker_parity": "PYTHONPATH=. python -m pytest tests/test_restore_worker_operation_parity.py::test_worker_retained_source_operation_parity -k \"not disk\" -q",
+    "safety": "PYTHONPATH=. python -m pytest tests/test_restore_persistent_session.py::test_shared_batch_evidence_still_refuses_mismatch_and_changed_source tests/test_restore_persistent_session.py::test_batch_keeps_only_consumed_mutator_contexts -q"
+  },
+  "contract": {
+    "budgets_seconds": {
+      "durable_commit": 5,
+      "each_bounded_read": 0.25,
+      "foreground_response": 0.25,
+      "usable_rendered_readback": 5
+    },
+    "clocks": "Same-process monotonic markers at worker start, existing native window, existing atomic commit return and client observation. Foreground response overlaps background work; component medians must not be summed. Usable means a fresh normal rendered lookup at the completed exact revision shows both changed field and note, not merely a historical job receipt.",
+    "concurrency": "Deterministic native gate: browse and an independent durable comment finish before release. The pending job composes without retry. A real same-owner input change produces explicit dependency conflict, discarded=1/retried=0, then exact inverse restores the prior comment and base. No wall-clock sleep used to assert overlap.",
+    "fixtures": "One warm admitted raw owner per size per run; 0/64 unrelated routines. Three MCP and three fresh-CLI cycles on the same owner; distinct fixed-width names force real new immutable writes. Each cycle reads, atomically changes a scalar field plus note, observes actual commit and exact historical job, reads the new revision through normal inspect, then undoes to exact base.",
+    "setup": "Fixture construction, explicit admission, MCP process startup and first authenticated worker access are recorded separately. Sample zero remains included; no hidden semantic prewarm.",
+    "work": "Actual I/O, hash/index work, new object writes and fsyncs measured with existing scope observer. Native window decodes 2 candidates/visits 4 dependency nodes. Scoped job rejects whole-owner document materialization; a separate watcher requires zero whole-member builds, discovery and history/journal replay."
+  },
+  "final": {
+    "result": {
+      "failures": 0,
+      "seconds": 29.523,
+      "tests": 3
+    },
+    "runs": [
+      {
+        "admission_seconds": 1.0259695689892396,
+        "admission_work": {
+          "immutable_objects_created": 582,
+          "native_tool_auth_read_bytes": 43364041,
+          "object_hash_bytes": 801471
+        },
+        "concurrency": [
+          {
+            "browse_and_note_before_release": true,
+            "discarded_work": 0,
+            "real_conflict": false,
+            "retried_work": 0
+          },
+          {
+            "browse_and_note_before_release": true,
+            "discarded_work": 1,
+            "real_conflict": true,
+            "retried_work": 0
+          }
+        ],
+        "first_authenticated_worker_access_seconds": 0.0900068269984331,
+        "fixture_seconds": 0.016713769000489265,
+        "forbidden_ordinary_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "route_summary": {
+          "cli": {
+            "current_view": {
+              "outside_server_seconds": {
+                "count": 3,
+                "max": 0.09499279997544363,
+                "median": 0.08496089099207893,
+                "min": 0.08293377800146118
+              },
+              "server_route_seconds": {
+                "count": 3,
+                "max": 0.07000044800224714,
+                "median": 0.04035560501506552,
+                "min": 0.039458473009290174
+              }
+            },
+            "dispatch": {
+              "outside_server_seconds": {
+                "count": 3,
+                "max": 0.09535889900871553,
+                "median": 0.0891922939918004,
+                "min": 0.08710925999912433
+              },
+              "server_route_seconds": {
+                "count": 3,
+                "max": 0.051940369012299925,
+                "median": 0.04154540700255893,
+                "min": 0.036869317991659045
+              }
+            },
+            "read": {
+              "outside_server_seconds": {
+                "count": 3,
+                "max": 0.12925013698986731,
+                "median": 0.12292156799230725,
+                "min": 0.10156374098733068
+              },
+              "server_route_seconds": {
+                "count": 3,
+                "max": 0.04064955600188114,
+                "median": 0.03295861301012337,
+                "min": 0.02630703800241463
+              }
+            }
+          },
+          "mcp": {
+            "current_view": {
+              "outside_server_seconds": {
+                "count": 3,
+                "max": 0.00750662200152874,
+                "median": 0.006116293981904164,
+                "min": 0.005988093034829944
+              },
+              "server_route_seconds": {
+                "count": 3,
+                "max": 0.08815794202382676,
+                "median": 0.046901953988708556,
+                "min": 0.04594489399460144
+              }
+            },
+            "dispatch": {
+              "outside_server_seconds": {
+                "count": 3,
+                "max": 0.004889330011792481,
+                "median": 0.004337801015935838,
+                "min": 0.003815372008830309
+              },
+              "server_route_seconds": {
+                "count": 3,
+                "max": 0.04878669299068861,
+                "median": 0.04518502199789509,
+                "min": 0.04046062199631706
+              }
+            },
+            "read": {
+              "outside_server_seconds": {
+                "count": 3,
+                "max": 0.010285627999110147,
+                "median": 0.006659031001618132,
+                "min": 0.005739099986385554
+              },
+              "server_route_seconds": {
+                "count": 3,
+                "max": 0.07478819898096845,
+                "median": 0.02793356799520552,
+                "min": 0.02743600300163962
+              }
+            }
+          }
+        },
+        "samples": [
+          {
+            "commit_seconds": 0.15056982199894264,
+            "current_view_seconds": 0.09465786098735407,
+            "current_view_work": {
+              "component_view_constructions": 2,
+              "native_tool_auth_read_bytes": 28909361,
+              "object_hash_bytes": 53178
+            },
+            "durable_seconds": 0.29718327199225314,
+            "foreground_seconds": 0.045379564980976284,
+            "iteration": 0,
+            "native_seconds": 0.001739206985803321,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.007379260991001502,
+            "observed_durable_seconds": 0.30456253298325464,
+            "poll_requests": 10,
+            "read_seconds": 0.08509158800006844,
+            "route_timing": {
+              "current_view": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.006116293981904164,
+                "server_route_seconds": 0.08815794202382676
+              },
+              "dispatch": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.004889330011792481,
+                "server_route_seconds": 0.04046062199631706
+              },
+              "read": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.010285627999110147,
+                "server_route_seconds": 0.07478819898096845
+              }
+            },
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "source_prepare_seconds": 0.04851988100563176,
+            "transport": "mcp",
+            "undo_seconds": 0.1066782459965907,
+            "usable_seconds": 0.3996987179853022,
+            "work": {
+              "exclusive_lock_held_seconds": 0.06006363302003592,
+              "filesystem_file_syncs": 60,
+              "immutable_object_written_bytes": 32109,
+              "immutable_objects_created": 58,
+              "index_node_lookups": 3563,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371730,
+              "object_json_bytes_parsed": 126440
+            },
+            "worker_post_commit_seconds": 0.00031606300035491586,
+            "worker_pre_native_seconds": 0.07214101101271808
+          },
+          {
+            "commit_seconds": 0.15171893499791622,
+            "current_view_seconds": 0.05389652599114925,
+            "current_view_work": {
+              "component_view_constructions": 2,
+              "native_tool_auth_read_bytes": 28909361,
+              "object_hash_bytes": 53178
+            },
+            "durable_seconds": 0.30770091799786314,
+            "foreground_seconds": 0.05315583001356572,
+            "iteration": 1,
+            "native_seconds": 0.0015788819873705506,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.02683924400480464,
+            "observed_durable_seconds": 0.3345401620026678,
+            "poll_requests": 11,
+            "read_seconds": 0.034707871003774926,
+            "route_timing": {
+              "current_view": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.00750662200152874,
+                "server_route_seconds": 0.04594489399460144
+              },
+              "dispatch": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.004337801015935838,
+                "server_route_seconds": 0.04878669299068861
+              },
+              "read": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.006659031001618132,
+                "server_route_seconds": 0.02793356799520552
+              }
+            },
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "source_prepare_seconds": 0.052721615007612854,
+            "transport": "mcp",
+            "undo_seconds": 0.09882714599370956,
+            "usable_seconds": 0.38906217701151036,
+            "work": {
+              "exclusive_lock_held_seconds": 0.06934300300781615,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3563,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371730,
+              "object_json_bytes_parsed": 126048
+            },
+            "worker_post_commit_seconds": 0.0004797810106538236,
+            "worker_pre_native_seconds": 0.06811083000502549
+          },
+          {
+            "commit_seconds": 0.13496329498593695,
+            "current_view_seconds": 0.05361142399488017,
+            "current_view_work": {
+              "component_view_constructions": 2,
+              "native_tool_auth_read_bytes": 28909361,
+              "object_hash_bytes": 53178
+            },
+            "durable_seconds": 0.28385982898180373,
+            "foreground_seconds": 0.04906459999619983,
+            "iteration": 2,
+            "native_seconds": 0.0016154150071088225,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.014876241009915248,
+            "observed_durable_seconds": 0.298736069991719,
+            "poll_requests": 10,
+            "read_seconds": 0.03326011198805645,
+            "route_timing": {
+              "current_view": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.005988093034829944,
+                "server_route_seconds": 0.046901953988708556
+              },
+              "dispatch": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.003815372008830309,
+                "server_route_seconds": 0.04518502199789509
+              },
+              "read": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.005739099986385554,
+                "server_route_seconds": 0.02743600300163962
+              }
+            },
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "source_prepare_seconds": 0.05189684798824601,
+            "transport": "mcp",
+            "undo_seconds": 0.10439651299384423,
+            "usable_seconds": 0.352825343987206,
+            "work": {
+              "exclusive_lock_held_seconds": 0.0559918109793216,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3563,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371730,
+              "object_json_bytes_parsed": 126048
+            },
+            "worker_post_commit_seconds": 0.000387780019082129,
+            "worker_pre_native_seconds": 0.0675673540099524
+          },
+          {
+            "commit_seconds": 0.15064844099106267,
+            "current_view_seconds": 0.1367657860100735,
+            "current_view_work": {
+              "component_view_constructions": 2,
+              "native_tool_auth_read_bytes": 28909361,
+              "object_hash_bytes": 53178
+            },
+            "durable_seconds": 0.3627573959820438,
+            "foreground_seconds": 0.12692434000200592,
+            "iteration": 0,
+            "native_seconds": 0.0016670420009177178,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.11587645800318569,
+            "observed_durable_seconds": 0.4786338539852295,
+            "poll_requests": 3,
+            "read_seconds": 0.15027582802576944,
+            "route_timing": {
+              "current_view": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.09499279997544363,
+                "server_route_seconds": 0.04035560501506552
+              },
+              "dispatch": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.0891922939918004,
+                "server_route_seconds": 0.036869317991659045
+              },
+              "read": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.12292156799230725,
+                "server_route_seconds": 0.02630703800241463
+              }
+            },
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "source_prepare_seconds": 0.04636710899649188,
+            "transport": "cli",
+            "undo_seconds": 0.1934699620178435,
+            "usable_seconds": 0.615749638993293,
+            "work": {
+              "exclusive_lock_held_seconds": 0.05516142802662216,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3563,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371730,
+              "object_json_bytes_parsed": 126048
+            },
+            "worker_post_commit_seconds": 0.0003516680153552443,
+            "worker_pre_native_seconds": 0.06691988700185902
+          },
+          {
+            "commit_seconds": 0.12764562398660928,
+            "current_view_seconds": 0.15861538800527342,
+            "current_view_work": {
+              "component_view_constructions": 2,
+              "native_tool_auth_read_bytes": 28909361,
+              "object_hash_bytes": 53178
+            },
+            "durable_seconds": 0.33990589500172064,
+            "foreground_seconds": 0.12938818702241406,
+            "iteration": 1,
+            "native_seconds": 0.002163040015147999,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.12454891300876625,
+            "observed_durable_seconds": 0.4644548080104869,
+            "poll_requests": 3,
+            "read_seconds": 0.16341090502100997,
+            "route_timing": {
+              "current_view": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.08496089099207893,
+                "server_route_seconds": 0.07000044800224714
+              },
+              "dispatch": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.08710925999912433,
+                "server_route_seconds": 0.04154540700255893
+              },
+              "read": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.12925013698986731,
+                "server_route_seconds": 0.03295861301012337
+              }
+            },
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "source_prepare_seconds": 0.04873430699808523,
+            "transport": "cli",
+            "undo_seconds": 0.203877799998736,
+            "usable_seconds": 0.6242451990256086,
+            "work": {
+              "exclusive_lock_held_seconds": 0.05478474800474942,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3563,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371730,
+              "object_json_bytes_parsed": 126048
+            },
+            "worker_post_commit_seconds": 0.0003475060220807791,
+            "worker_pre_native_seconds": 0.06285308097722009
+          },
+          {
+            "commit_seconds": 0.13135191099718213,
+            "current_view_seconds": 0.12369669100735337,
+            "current_view_work": {
+              "component_view_constructions": 2,
+              "native_tool_auth_read_bytes": 28909361,
+              "object_hash_bytes": 53178
+            },
+            "durable_seconds": 0.38019918897771277,
+            "foreground_seconds": 0.14787912898464128,
+            "iteration": 2,
+            "native_seconds": 0.003757960017537698,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.08535322500392795,
+            "observed_durable_seconds": 0.4655524139816407,
+            "poll_requests": 3,
+            "read_seconds": 0.14321026799734682,
+            "route_timing": {
+              "current_view": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.08293377800146118,
+                "server_route_seconds": 0.039458473009290174
+              },
+              "dispatch": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.09535889900871553,
+                "server_route_seconds": 0.051940369012299925
+              },
+              "read": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.10156374098733068,
+                "server_route_seconds": 0.04064955600188114
+              }
+            },
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "source_prepare_seconds": 0.04636394698172808,
+            "transport": "cli",
+            "undo_seconds": 0.18687394898734055,
+            "usable_seconds": 0.5900571949896403,
+            "work": {
+              "exclusive_lock_held_seconds": 0.054250921006314456,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3563,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371730,
+              "object_json_bytes_parsed": 126048
+            },
+            "worker_post_commit_seconds": 0.00036422102130018175,
+            "worker_pre_native_seconds": 0.0829431259771809
+          }
+        ],
+        "startup_seconds": 0.9885931340104435,
+        "summary": {
+          "cli": {
+            "commit_seconds": {
+              "count": 3,
+              "max": 0.15064844099106267,
+              "median": 0.13135191099718213,
+              "min": 0.12764562398660928
+            },
+            "current_view_seconds": {
+              "count": 3,
+              "max": 0.15861538800527342,
+              "median": 0.1367657860100735,
+              "min": 0.12369669100735337
+            },
+            "durable_seconds": {
+              "count": 3,
+              "max": 0.38019918897771277,
+              "median": 0.3627573959820438,
+              "min": 0.33990589500172064
+            },
+            "foreground_seconds": {
+              "count": 3,
+              "max": 0.14787912898464128,
+              "median": 0.12938818702241406,
+              "min": 0.12692434000200592
+            },
+            "native_seconds": {
+              "count": 3,
+              "max": 0.003757960017537698,
+              "median": 0.002163040015147999,
+              "min": 0.0016670420009177178
+            },
+            "observation_after_commit_seconds": {
+              "count": 3,
+              "max": 0.12454891300876625,
+              "median": 0.11587645800318569,
+              "min": 0.08535322500392795
+            },
+            "observed_durable_seconds": {
+              "count": 3,
+              "max": 0.4786338539852295,
+              "median": 0.4655524139816407,
+              "min": 0.4644548080104869
+            },
+            "poll_requests": {
+              "count": 3,
+              "max": 3,
+              "median": 3,
+              "min": 3
+            },
+            "read_seconds": {
+              "count": 3,
+              "max": 0.16341090502100997,
+              "median": 0.15027582802576944,
+              "min": 0.14321026799734682
+            },
+            "source_prepare_seconds": {
+              "count": 3,
+              "max": 0.04873430699808523,
+              "median": 0.04636710899649188,
+              "min": 0.04636394698172808
+            },
+            "undo_seconds": {
+              "count": 3,
+              "max": 0.203877799998736,
+              "median": 0.1934699620178435,
+              "min": 0.18687394898734055
+            },
+            "usable_seconds": {
+              "count": 3,
+              "max": 0.6242451990256086,
+              "median": 0.615749638993293,
+              "min": 0.5900571949896403
+            },
+            "worker_post_commit_seconds": {
+              "count": 3,
+              "max": 0.00036422102130018175,
+              "median": 0.0003516680153552443,
+              "min": 0.0003475060220807791
+            },
+            "worker_pre_native_seconds": {
+              "count": 3,
+              "max": 0.0829431259771809,
+              "median": 0.06691988700185902,
+              "min": 0.06285308097722009
+            }
+          },
+          "mcp": {
+            "commit_seconds": {
+              "count": 3,
+              "max": 0.15171893499791622,
+              "median": 0.15056982199894264,
+              "min": 0.13496329498593695
+            },
+            "current_view_seconds": {
+              "count": 3,
+              "max": 0.09465786098735407,
+              "median": 0.05389652599114925,
+              "min": 0.05361142399488017
+            },
+            "durable_seconds": {
+              "count": 3,
+              "max": 0.30770091799786314,
+              "median": 0.29718327199225314,
+              "min": 0.28385982898180373
+            },
+            "foreground_seconds": {
+              "count": 3,
+              "max": 0.05315583001356572,
+              "median": 0.04906459999619983,
+              "min": 0.045379564980976284
+            },
+            "native_seconds": {
+              "count": 3,
+              "max": 0.001739206985803321,
+              "median": 0.0016154150071088225,
+              "min": 0.0015788819873705506
+            },
+            "observation_after_commit_seconds": {
+              "count": 3,
+              "max": 0.02683924400480464,
+              "median": 0.014876241009915248,
+              "min": 0.007379260991001502
+            },
+            "observed_durable_seconds": {
+              "count": 3,
+              "max": 0.3345401620026678,
+              "median": 0.30456253298325464,
+              "min": 0.298736069991719
+            },
+            "poll_requests": {
+              "count": 3,
+              "max": 11,
+              "median": 10,
+              "min": 10
+            },
+            "read_seconds": {
+              "count": 3,
+              "max": 0.08509158800006844,
+              "median": 0.034707871003774926,
+              "min": 0.03326011198805645
+            },
+            "source_prepare_seconds": {
+              "count": 3,
+              "max": 0.052721615007612854,
+              "median": 0.05189684798824601,
+              "min": 0.04851988100563176
+            },
+            "undo_seconds": {
+              "count": 3,
+              "max": 0.1066782459965907,
+              "median": 0.10439651299384423,
+              "min": 0.09882714599370956
+            },
+            "usable_seconds": {
+              "count": 3,
+              "max": 0.3996987179853022,
+              "median": 0.38906217701151036,
+              "min": 0.352825343987206
+            },
+            "worker_post_commit_seconds": {
+              "count": 3,
+              "max": 0.0004797810106538236,
+              "median": 0.000387780019082129,
+              "min": 0.00031606300035491586
+            },
+            "worker_pre_native_seconds": {
+              "count": 3,
+              "max": 0.07214101101271808,
+              "median": 0.06811083000502549,
+              "min": 0.0675673540099524
+            }
+          }
+        },
+        "unrelated_code": 0
+      },
+      {
+        "admission_seconds": 7.969261067017214,
+        "admission_work": {
+          "immutable_objects_created": 4692,
+          "native_tool_auth_read_bytes": 43364041,
+          "object_hash_bytes": 8638949
+        },
+        "concurrency": [
+          {
+            "browse_and_note_before_release": true,
+            "discarded_work": 0,
+            "real_conflict": false,
+            "retried_work": 0
+          },
+          {
+            "browse_and_note_before_release": true,
+            "discarded_work": 1,
+            "real_conflict": true,
+            "retried_work": 0
+          }
+        ],
+        "first_authenticated_worker_access_seconds": 0.048292473977198824,
+        "fixture_seconds": 0.03145502400002442,
+        "forbidden_ordinary_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "route_summary": {
+          "cli": {
+            "current_view": {
+              "outside_server_seconds": {
+                "count": 3,
+                "max": 0.09265593398595229,
+                "median": 0.08531038297223859,
+                "min": 0.08066774203325622
+              },
+              "server_route_seconds": {
+                "count": 3,
+                "max": 0.05880835201242007,
+                "median": 0.03883904797839932,
+                "min": 0.03535204200306907
+              }
+            },
+            "dispatch": {
+              "outside_server_seconds": {
+                "count": 3,
+                "max": 0.128375644038897,
+                "median": 0.08705549803562462,
+                "min": 0.08384351400309242
+              },
+              "server_route_seconds": {
+                "count": 3,
+                "max": 0.05526368098799139,
+                "median": 0.04761651199078187,
+                "min": 0.0417927939852234
+              }
+            },
+            "read": {
+              "outside_server_seconds": {
+                "count": 3,
+                "max": 0.10631598200416192,
+                "median": 0.10556685796473175,
+                "min": 0.09123198204906657
+              },
+              "server_route_seconds": {
+                "count": 3,
+                "max": 0.03391945798648521,
+                "median": 0.0306902970187366,
+                "min": 0.029915262974100187
+              }
+            }
+          },
+          "mcp": {
+            "current_view": {
+              "outside_server_seconds": {
+                "count": 3,
+                "max": 0.0063484150159638375,
+                "median": 0.005797547986730933,
+                "min": 0.005457303981529549
+              },
+              "server_route_seconds": {
+                "count": 3,
+                "max": 0.050979196006665006,
+                "median": 0.047778620006283745,
+                "min": 0.042232651001540944
+              }
+            },
+            "dispatch": {
+              "outside_server_seconds": {
+                "count": 3,
+                "max": 0.0071746349858585745,
+                "median": 0.004457878036191687,
+                "min": 0.0037731729971710593
+              },
+              "server_route_seconds": {
+                "count": 3,
+                "max": 0.04195298702688888,
+                "median": 0.039501454011769965,
+                "min": 0.03821914398577064
+              }
+            },
+            "read": {
+              "outside_server_seconds": {
+                "count": 3,
+                "max": 0.009203812980558723,
+                "median": 0.00885360999382101,
+                "min": 0.00786494798376225
+              },
+              "server_route_seconds": {
+                "count": 3,
+                "max": 0.03332622000016272,
+                "median": 0.02887127798749134,
+                "min": 0.02772153602563776
+              }
+            }
+          }
+        },
+        "samples": [
+          {
+            "commit_seconds": 0.1602208100084681,
+            "current_view_seconds": 0.056895607005571947,
+            "current_view_work": {
+              "component_view_constructions": 2,
+              "native_tool_auth_read_bytes": 28909361,
+              "object_hash_bytes": 53178
+            },
+            "durable_seconds": 0.31249207200016826,
+            "foreground_seconds": 0.04916606401093304,
+            "iteration": 0,
+            "native_seconds": 0.0030924440070521086,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.01672134001273662,
+            "observed_durable_seconds": 0.3292134120129049,
+            "poll_requests": 11,
+            "read_seconds": 0.03695471299579367,
+            "route_timing": {
+              "current_view": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.005457303981529549,
+                "server_route_seconds": 0.050979196006665006
+              },
+              "dispatch": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.0071746349858585745,
+                "server_route_seconds": 0.04195298702688888
+              },
+              "read": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.009203812980558723,
+                "server_route_seconds": 0.02772153602563776
+              }
+            },
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "source_prepare_seconds": 0.051113851979607716,
+            "transport": "mcp",
+            "undo_seconds": 0.203200180985732,
+            "usable_seconds": 0.3865602250152733,
+            "work": {
+              "exclusive_lock_held_seconds": 0.05553741499898024,
+              "filesystem_file_syncs": 60,
+              "immutable_object_written_bytes": 32109,
+              "immutable_objects_created": 58,
+              "index_node_lookups": 3563,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371764,
+              "object_json_bytes_parsed": 134528
+            },
+            "worker_post_commit_seconds": 0.00033741601509973407,
+            "worker_pre_native_seconds": 0.07292493799468502
+          },
+          {
+            "commit_seconds": 0.14357510299305432,
+            "current_view_seconds": 0.04915663099382073,
+            "current_view_work": {
+              "component_view_constructions": 2,
+              "native_tool_auth_read_bytes": 28909361,
+              "object_hash_bytes": 53178
+            },
+            "durable_seconds": 0.2908609810110647,
+            "foreground_seconds": 0.04271307901944965,
+            "iteration": 1,
+            "native_seconds": 0.0017093569913413376,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.005818646983243525,
+            "observed_durable_seconds": 0.29667962799430825,
+            "poll_requests": 10,
+            "read_seconds": 0.03782177800894715,
+            "route_timing": {
+              "current_view": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.0063484150159638375,
+                "server_route_seconds": 0.042232651001540944
+              },
+              "dispatch": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.004457878036191687,
+                "server_route_seconds": 0.03821914398577064
+              },
+              "read": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.00885360999382101,
+                "server_route_seconds": 0.02887127798749134
+              }
+            },
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "source_prepare_seconds": 0.05404662902583368,
+            "transport": "mcp",
+            "undo_seconds": 0.20548798100207932,
+            "usable_seconds": 0.34651035399292596,
+            "work": {
+              "exclusive_lock_held_seconds": 0.060392652987502515,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3563,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371764,
+              "object_json_bytes_parsed": 126060
+            },
+            "worker_post_commit_seconds": 0.0003428960044402629,
+            "worker_pre_native_seconds": 0.07138742299866863
+          },
+          {
+            "commit_seconds": 0.15260538601432927,
+            "current_view_seconds": 0.05407695900066756,
+            "current_view_work": {
+              "component_view_constructions": 2,
+              "native_tool_auth_read_bytes": 28909361,
+              "object_hash_bytes": 53178
+            },
+            "durable_seconds": 0.30235379401710816,
+            "foreground_seconds": 0.04333552598836832,
+            "iteration": 2,
+            "native_seconds": 0.0015054639952722937,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.004377040982944891,
+            "observed_durable_seconds": 0.30673083500005305,
+            "poll_requests": 10,
+            "read_seconds": 0.041311634005978703,
+            "route_timing": {
+              "current_view": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.005797547986730933,
+                "server_route_seconds": 0.047778620006283745
+              },
+              "dispatch": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.0037731729971710593,
+                "server_route_seconds": 0.039501454011769965
+              },
+              "read": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.00786494798376225,
+                "server_route_seconds": 0.03332622000016272
+              }
+            },
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "source_prepare_seconds": 0.04308158700587228,
+            "transport": "mcp",
+            "undo_seconds": 0.2314377899747342,
+            "usable_seconds": 0.36129791900748387,
+            "work": {
+              "exclusive_lock_held_seconds": 0.061783152021234855,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3563,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371764,
+              "object_json_bytes_parsed": 126060
+            },
+            "worker_post_commit_seconds": 0.0002847159921657294,
+            "worker_pre_native_seconds": 0.08356680799624883
+          },
+          {
+            "commit_seconds": 0.16011879401048645,
+            "current_view_seconds": 0.12088589000632055,
+            "current_view_work": {
+              "component_view_constructions": 2,
+              "native_tool_auth_read_bytes": 28909361,
+              "object_hash_bytes": 53178
+            },
+            "durable_seconds": 0.4515647680091206,
+            "foreground_seconds": 0.1705548049940262,
+            "iteration": 0,
+            "native_seconds": 0.002056879980955273,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.10726579499896616,
+            "observed_durable_seconds": 0.5588305630080868,
+            "poll_requests": 3,
+            "read_seconds": 0.1416263550054282,
+            "route_timing": {
+              "current_view": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.08066774203325622,
+                "server_route_seconds": 0.03883904797839932
+              },
+              "dispatch": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.128375644038897,
+                "server_route_seconds": 0.0417927939852234
+              },
+              "read": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.10631598200416192,
+                "server_route_seconds": 0.03391945798648521
+              }
+            },
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "source_prepare_seconds": 0.061675314005697146,
+            "transport": "cli",
+            "undo_seconds": 0.29442188699613325,
+            "usable_seconds": 0.6800629160134122,
+            "work": {
+              "exclusive_lock_held_seconds": 0.05250684899510816,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3563,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371764,
+              "object_json_bytes_parsed": 126060
+            },
+            "worker_post_commit_seconds": 0.0004242610011715442,
+            "worker_pre_native_seconds": 0.086424100009026
+          },
+          {
+            "commit_seconds": 0.1973665250116028,
+            "current_view_seconds": 0.13067575299646705,
+            "current_view_work": {
+              "component_view_constructions": 2,
+              "native_tool_auth_read_bytes": 28909361,
+              "object_hash_bytes": 53178
+            },
+            "durable_seconds": 0.45828600000822917,
+            "foreground_seconds": 0.14298953901743516,
+            "iteration": 1,
+            "native_seconds": 0.0020984559960197657,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.10654600500129163,
+            "observed_durable_seconds": 0.5648320050095208,
+            "poll_requests": 3,
+            "read_seconds": 0.13719539402518421,
+            "route_timing": {
+              "current_view": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.09265593398595229,
+                "server_route_seconds": 0.03535204200306907
+              },
+              "dispatch": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.08705549803562462,
+                "server_route_seconds": 0.05526368098799139
+              },
+              "read": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.10556685796473175,
+                "server_route_seconds": 0.0306902970187366
+              }
+            },
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "source_prepare_seconds": 0.05938681698171422,
+            "transport": "cli",
+            "undo_seconds": 0.3090410539880395,
+            "usable_seconds": 0.6958293880161364,
+            "work": {
+              "exclusive_lock_held_seconds": 0.08590515202376992,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3563,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371764,
+              "object_json_bytes_parsed": 126060
+            },
+            "worker_post_commit_seconds": 0.00030968699138611555,
+            "worker_pre_native_seconds": 0.09388411301188171
+          },
+          {
+            "commit_seconds": 0.13362292299279943,
+            "current_view_seconds": 0.14550062199123204,
+            "current_view_work": {
+              "component_view_constructions": 2,
+              "native_tool_auth_read_bytes": 28909361,
+              "object_hash_bytes": 53178
+            },
+            "durable_seconds": 0.35146312101278454,
+            "foreground_seconds": 0.13219790701987222,
+            "iteration": 2,
+            "native_seconds": 0.002402026002528146,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.10243151299073361,
+            "observed_durable_seconds": 0.45389463400351815,
+            "poll_requests": 3,
+            "read_seconds": 0.12242142099421471,
+            "route_timing": {
+              "current_view": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.08531038297223859,
+                "server_route_seconds": 0.05880835201242007
+              },
+              "dispatch": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.08384351400309242,
+                "server_route_seconds": 0.04761651199078187
+              },
+              "read": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.09123198204906657,
+                "server_route_seconds": 0.029915262974100187
+              }
+            },
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "source_prepare_seconds": 0.048506788996746764,
+            "transport": "cli",
+            "undo_seconds": 0.32772392098559067,
+            "usable_seconds": 0.5997812240093481,
+            "work": {
+              "exclusive_lock_held_seconds": 0.055412331013940275,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3563,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371764,
+              "object_json_bytes_parsed": 126060
+            },
+            "worker_post_commit_seconds": 0.000328889989759773,
+            "worker_pre_native_seconds": 0.07457274402258918
+          }
+        ],
+        "startup_seconds": 0.9900671199720819,
+        "summary": {
+          "cli": {
+            "commit_seconds": {
+              "count": 3,
+              "max": 0.1973665250116028,
+              "median": 0.16011879401048645,
+              "min": 0.13362292299279943
+            },
+            "current_view_seconds": {
+              "count": 3,
+              "max": 0.14550062199123204,
+              "median": 0.13067575299646705,
+              "min": 0.12088589000632055
+            },
+            "durable_seconds": {
+              "count": 3,
+              "max": 0.45828600000822917,
+              "median": 0.4515647680091206,
+              "min": 0.35146312101278454
+            },
+            "foreground_seconds": {
+              "count": 3,
+              "max": 0.1705548049940262,
+              "median": 0.14298953901743516,
+              "min": 0.13219790701987222
+            },
+            "native_seconds": {
+              "count": 3,
+              "max": 0.002402026002528146,
+              "median": 0.0020984559960197657,
+              "min": 0.002056879980955273
+            },
+            "observation_after_commit_seconds": {
+              "count": 3,
+              "max": 0.10726579499896616,
+              "median": 0.10654600500129163,
+              "min": 0.10243151299073361
+            },
+            "observed_durable_seconds": {
+              "count": 3,
+              "max": 0.5648320050095208,
+              "median": 0.5588305630080868,
+              "min": 0.45389463400351815
+            },
+            "poll_requests": {
+              "count": 3,
+              "max": 3,
+              "median": 3,
+              "min": 3
+            },
+            "read_seconds": {
+              "count": 3,
+              "max": 0.1416263550054282,
+              "median": 0.13719539402518421,
+              "min": 0.12242142099421471
+            },
+            "source_prepare_seconds": {
+              "count": 3,
+              "max": 0.061675314005697146,
+              "median": 0.05938681698171422,
+              "min": 0.048506788996746764
+            },
+            "undo_seconds": {
+              "count": 3,
+              "max": 0.32772392098559067,
+              "median": 0.3090410539880395,
+              "min": 0.29442188699613325
+            },
+            "usable_seconds": {
+              "count": 3,
+              "max": 0.6958293880161364,
+              "median": 0.6800629160134122,
+              "min": 0.5997812240093481
+            },
+            "worker_post_commit_seconds": {
+              "count": 3,
+              "max": 0.0004242610011715442,
+              "median": 0.000328889989759773,
+              "min": 0.00030968699138611555
+            },
+            "worker_pre_native_seconds": {
+              "count": 3,
+              "max": 0.09388411301188171,
+              "median": 0.086424100009026,
+              "min": 0.07457274402258918
+            }
+          },
+          "mcp": {
+            "commit_seconds": {
+              "count": 3,
+              "max": 0.1602208100084681,
+              "median": 0.15260538601432927,
+              "min": 0.14357510299305432
+            },
+            "current_view_seconds": {
+              "count": 3,
+              "max": 0.056895607005571947,
+              "median": 0.05407695900066756,
+              "min": 0.04915663099382073
+            },
+            "durable_seconds": {
+              "count": 3,
+              "max": 0.31249207200016826,
+              "median": 0.30235379401710816,
+              "min": 0.2908609810110647
+            },
+            "foreground_seconds": {
+              "count": 3,
+              "max": 0.04916606401093304,
+              "median": 0.04333552598836832,
+              "min": 0.04271307901944965
+            },
+            "native_seconds": {
+              "count": 3,
+              "max": 0.0030924440070521086,
+              "median": 0.0017093569913413376,
+              "min": 0.0015054639952722937
+            },
+            "observation_after_commit_seconds": {
+              "count": 3,
+              "max": 0.01672134001273662,
+              "median": 0.005818646983243525,
+              "min": 0.004377040982944891
+            },
+            "observed_durable_seconds": {
+              "count": 3,
+              "max": 0.3292134120129049,
+              "median": 0.30673083500005305,
+              "min": 0.29667962799430825
+            },
+            "poll_requests": {
+              "count": 3,
+              "max": 11,
+              "median": 10,
+              "min": 10
+            },
+            "read_seconds": {
+              "count": 3,
+              "max": 0.041311634005978703,
+              "median": 0.03782177800894715,
+              "min": 0.03695471299579367
+            },
+            "source_prepare_seconds": {
+              "count": 3,
+              "max": 0.05404662902583368,
+              "median": 0.051113851979607716,
+              "min": 0.04308158700587228
+            },
+            "undo_seconds": {
+              "count": 3,
+              "max": 0.2314377899747342,
+              "median": 0.20548798100207932,
+              "min": 0.203200180985732
+            },
+            "usable_seconds": {
+              "count": 3,
+              "max": 0.3865602250152733,
+              "median": 0.36129791900748387,
+              "min": 0.34651035399292596
+            },
+            "worker_post_commit_seconds": {
+              "count": 3,
+              "max": 0.0003428960044402629,
+              "median": 0.00033741601509973407,
+              "min": 0.0002847159921657294
+            },
+            "worker_pre_native_seconds": {
+              "count": 3,
+              "max": 0.08356680799624883,
+              "median": 0.07292493799468502,
+              "min": 0.07138742299866863
+            }
+          }
+        },
+        "unrelated_code": 64
+      }
+    ]
+  },
+  "implementation": {
+    "lifetime": "Request-local evidence only, never a cross-request cache or source authority. Nothing survives into the background job except ordinary intents/comment text. The existing reducer/solver/writer and mutable original/native-image publication checks are unchanged.",
+    "measured_change": "Three identical row resolutions become one for the atomic field+note operation. Timing ranges overlap and vary between runs; no blanket wall-time acceleration claim.",
+    "retired": "Repeated _inspect calls for identical evidence and context, plus unused display-catalog/review-note construction during mutation validation. Actual browse and display still use normal inspect.",
+    "shared_boundary": "The normal semantic batch resolves each canonical evidence reference once using existing _row, not the display _inspect catalog/review-note wrapper. Exact row-key/context/catalog payload checks remain. Only comment/rename contexts retain source rows; other evidence retains keys, bounding cached contexts by the existing 128-entry batch limit."
+  },
+  "native_engine_sha256": "61a0d433f4f424db421de84cce4a56f62143f0aefd0186ad9c875d2f40843c3c",
+  "open_gates": {
+    "not_claimed": "No allocation/high-water/cache-miss qualification, cold-project open budget, whole-Main scale, universal 250 ms tail or independent byte proof for each edit.",
+    "retained": "Exact authenticated-byte and parsed-work gates remain unqualified; previous 34/18-byte residual and ~8 KB parse growth are frozen evidence, not remeasured/waived by this loop. Actual label mutation still hashes complete logical metadata. No disk, real-media or integrated qualification."
+  },
+  "process_accounting": {
+    "final": {
+      "failures": 0,
+      "seconds": 29.523,
+      "tests": 3
+    },
+    "first_candidate": {
+      "failures": 0,
+      "seconds": 26.32,
+      "tests": 2
+    },
+    "frozen_proof": "Prior ab1cb15d semantic/full-source/byte checkpoint retained separately. All ordinary loop cycles undo to their exact admitted base; no per-edit export/render/build.",
+    "independent_rebuilds": 0,
+    "integrated_runs": 0,
+    "native_compilations": 0,
+    "new_current_view_and_raw_parity": {
+      "failures": 0,
+      "seconds": 37.117,
+      "tests": 4
+    },
+    "private_media_runs": 0,
+    "red": {
+      "failures": 2,
+      "seconds": 25.04,
+      "tests": 2
+    },
+    "repetition": "Single admission per size per timing run, never per cycle. Repeated timing runs were needed for a missing usable-current-view measurement, stronger no-full-analysis assertions and a bounded-retention review fix; all intermediate clocks/misses remain recorded. One retention fixture initially aliased the field/comment evidence dict and failed before intended dispatch; copied that test input and proved it separately. No native compilation, integrated suite or full rebuild was run.",
+    "retention_adapter": {
+      "failures": 1,
+      "seconds": 9.793,
+      "tests": 4
+    },
+    "safety": {
+      "failures": 0,
+      "seconds": 7.162,
+      "tests": 3
+    },
+    "strict_watcher_run": {
+      "failures": 1,
+      "seconds": 29.013,
+      "tests": 2
+    }
+  },
+  "red_baseline": {
+    "failure": "3 identical row reconstructions, required 1. Baseline had actual commit/historical observation but did not yet measure a post-save current rendered lookup.",
+    "production_commit": "ab1cb15d9f51c5e4878744c9d8ba1385041992e7",
+    "result": {
+      "failures": 2,
+      "seconds": 25.04,
+      "tests": 2
+    },
+    "runs": [
+      {
+        "admission_seconds": 1.1128279769909568,
+        "admission_work": {
+          "immutable_objects_created": 582,
+          "native_tool_auth_read_bytes": 43364041,
+          "object_hash_bytes": 801471
+        },
+        "concurrency": [
+          {
+            "browse_and_note_before_release": true,
+            "discarded_work": 0,
+            "real_conflict": false,
+            "retried_work": 0
+          },
+          {
+            "browse_and_note_before_release": true,
+            "discarded_work": 1,
+            "real_conflict": true,
+            "retried_work": 0
+          }
+        ],
+        "first_authenticated_worker_access_seconds": 0.10271719400770962,
+        "fixture_seconds": 0.2104096200200729,
+        "samples": [
+          {
+            "commit_seconds": 0.1903421269962564,
+            "durable_seconds": 0.40396132299792953,
+            "foreground_seconds": 0.04941442402196117,
+            "iteration": 0,
+            "native_seconds": 0.009991794009692967,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.013088502018945292,
+            "observed_durable_seconds": 0.4170498250168748,
+            "poll_requests": 14,
+            "read_seconds": 0.046921405009925365,
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "transport": "mcp",
+            "undo_seconds": 0.14511163099086843,
+            "work": {
+              "exclusive_lock_held_seconds": 0.08422114598215558,
+              "filesystem_file_syncs": 60,
+              "immutable_object_written_bytes": 32109,
+              "immutable_objects_created": 58,
+              "index_node_lookups": 3693,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371730,
+              "object_json_bytes_parsed": 126440
+            },
+            "worker_post_commit_seconds": 0.00036434002686291933,
+            "worker_pre_native_seconds": 0.121859663981013
+          },
+          {
+            "commit_seconds": 0.15961391699966043,
+            "durable_seconds": 0.3152511750231497,
+            "foreground_seconds": 0.04742082001757808,
+            "iteration": 1,
+            "native_seconds": 0.001992279983824119,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.021488692000275478,
+            "observed_durable_seconds": 0.3367398670234252,
+            "poll_requests": 11,
+            "read_seconds": 0.03600311602349393,
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "transport": "mcp",
+            "undo_seconds": 0.10081197100225836,
+            "work": {
+              "exclusive_lock_held_seconds": 0.06996524200076237,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3693,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371730,
+              "object_json_bytes_parsed": 126048
+            },
+            "worker_post_commit_seconds": 0.00048437700024805963,
+            "worker_pre_native_seconds": 0.08552668601623736
+          },
+          {
+            "commit_seconds": 0.1806401470093988,
+            "durable_seconds": 0.36158010800136253,
+            "foreground_seconds": 0.04385947898845188,
+            "iteration": 2,
+            "native_seconds": 0.002539984998293221,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.006550787977175787,
+            "observed_durable_seconds": 0.3681308959785383,
+            "poll_requests": 13,
+            "read_seconds": 0.031306215008953586,
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "transport": "mcp",
+            "undo_seconds": 0.09342021201155148,
+            "work": {
+              "exclusive_lock_held_seconds": 0.08895264699822292,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3693,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371730,
+              "object_json_bytes_parsed": 126048
+            },
+            "worker_post_commit_seconds": 0.0016379049920942634,
+            "worker_pre_native_seconds": 0.10808170001837425
+          },
+          {
+            "commit_seconds": 0.14790608998737298,
+            "durable_seconds": 0.40022513098665513,
+            "foreground_seconds": 0.16438622699934058,
+            "iteration": 0,
+            "native_seconds": 0.0016874290013220161,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.05513893501483835,
+            "observed_durable_seconds": 0.4553640660014935,
+            "poll_requests": 3,
+            "read_seconds": 0.14751566300401464,
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "transport": "cli",
+            "undo_seconds": 0.2926826110051479,
+            "work": {
+              "exclusive_lock_held_seconds": 0.06617156698484905,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3693,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371730,
+              "object_json_bytes_parsed": 126048
+            },
+            "worker_post_commit_seconds": 0.0009362279961351305,
+            "worker_pre_native_seconds": 0.0759592859831173
+          },
+          {
+            "commit_seconds": 0.1171031660051085,
+            "durable_seconds": 0.39346978699904867,
+            "foreground_seconds": 0.20293522198335268,
+            "iteration": 1,
+            "native_seconds": 0.0011802020017057657,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.029750352987321094,
+            "observed_durable_seconds": 0.42322013998636976,
+            "poll_requests": 2,
+            "read_seconds": 0.10917123401304707,
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "transport": "cli",
+            "undo_seconds": 0.1809724819904659,
+            "work": {
+              "exclusive_lock_held_seconds": 0.04946160200051963,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3693,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371730,
+              "object_json_bytes_parsed": 126048
+            },
+            "worker_post_commit_seconds": 0.000320556981023401,
+            "worker_pre_native_seconds": 0.07105898601002991
+          },
+          {
+            "commit_seconds": 0.14887336298124865,
+            "durable_seconds": 0.3501901879790239,
+            "foreground_seconds": 0.12547573499614373,
+            "iteration": 2,
+            "native_seconds": 0.0015577090089209378,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.08311794500332326,
+            "observed_durable_seconds": 0.43330813298234716,
+            "poll_requests": 3,
+            "read_seconds": 0.12488988199038431,
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "transport": "cli",
+            "undo_seconds": 0.21963360501104034,
+            "work": {
+              "exclusive_lock_held_seconds": 0.05412790598347783,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3693,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371730,
+              "object_json_bytes_parsed": 126048
+            },
+            "worker_post_commit_seconds": 0.0003398930130060762,
+            "worker_pre_native_seconds": 0.06468189699808136
+          }
+        ],
+        "startup_seconds": 0.970712797017768,
+        "summary": {
+          "cli": {
+            "commit_seconds": {
+              "count": 3,
+              "max": 0.14887336298124865,
+              "median": 0.14790608998737298,
+              "min": 0.1171031660051085
+            },
+            "durable_seconds": {
+              "count": 3,
+              "max": 0.40022513098665513,
+              "median": 0.39346978699904867,
+              "min": 0.3501901879790239
+            },
+            "foreground_seconds": {
+              "count": 3,
+              "max": 0.20293522198335268,
+              "median": 0.16438622699934058,
+              "min": 0.12547573499614373
+            },
+            "native_seconds": {
+              "count": 3,
+              "max": 0.0016874290013220161,
+              "median": 0.0015577090089209378,
+              "min": 0.0011802020017057657
+            },
+            "observation_after_commit_seconds": {
+              "count": 3,
+              "max": 0.08311794500332326,
+              "median": 0.05513893501483835,
+              "min": 0.029750352987321094
+            },
+            "observed_durable_seconds": {
+              "count": 3,
+              "max": 0.4553640660014935,
+              "median": 0.43330813298234716,
+              "min": 0.42322013998636976
+            },
+            "poll_requests": {
+              "count": 3,
+              "max": 3,
+              "median": 3,
+              "min": 2
+            },
+            "read_seconds": {
+              "count": 3,
+              "max": 0.14751566300401464,
+              "median": 0.12488988199038431,
+              "min": 0.10917123401304707
+            },
+            "undo_seconds": {
+              "count": 3,
+              "max": 0.2926826110051479,
+              "median": 0.21963360501104034,
+              "min": 0.1809724819904659
+            },
+            "worker_post_commit_seconds": {
+              "count": 3,
+              "max": 0.0009362279961351305,
+              "median": 0.0003398930130060762,
+              "min": 0.000320556981023401
+            },
+            "worker_pre_native_seconds": {
+              "count": 3,
+              "max": 0.0759592859831173,
+              "median": 0.07105898601002991,
+              "min": 0.06468189699808136
+            }
+          },
+          "mcp": {
+            "commit_seconds": {
+              "count": 3,
+              "max": 0.1903421269962564,
+              "median": 0.1806401470093988,
+              "min": 0.15961391699966043
+            },
+            "durable_seconds": {
+              "count": 3,
+              "max": 0.40396132299792953,
+              "median": 0.36158010800136253,
+              "min": 0.3152511750231497
+            },
+            "foreground_seconds": {
+              "count": 3,
+              "max": 0.04941442402196117,
+              "median": 0.04742082001757808,
+              "min": 0.04385947898845188
+            },
+            "native_seconds": {
+              "count": 3,
+              "max": 0.009991794009692967,
+              "median": 0.002539984998293221,
+              "min": 0.001992279983824119
+            },
+            "observation_after_commit_seconds": {
+              "count": 3,
+              "max": 0.021488692000275478,
+              "median": 0.013088502018945292,
+              "min": 0.006550787977175787
+            },
+            "observed_durable_seconds": {
+              "count": 3,
+              "max": 0.4170498250168748,
+              "median": 0.3681308959785383,
+              "min": 0.3367398670234252
+            },
+            "poll_requests": {
+              "count": 3,
+              "max": 14,
+              "median": 13,
+              "min": 11
+            },
+            "read_seconds": {
+              "count": 3,
+              "max": 0.046921405009925365,
+              "median": 0.03600311602349393,
+              "min": 0.031306215008953586
+            },
+            "undo_seconds": {
+              "count": 3,
+              "max": 0.14511163099086843,
+              "median": 0.10081197100225836,
+              "min": 0.09342021201155148
+            },
+            "worker_post_commit_seconds": {
+              "count": 3,
+              "max": 0.0016379049920942634,
+              "median": 0.00048437700024805963,
+              "min": 0.00036434002686291933
+            },
+            "worker_pre_native_seconds": {
+              "count": 3,
+              "max": 0.121859663981013,
+              "median": 0.10808170001837425,
+              "min": 0.08552668601623736
+            }
+          }
+        },
+        "unrelated_code": 0
+      },
+      {
+        "admission_seconds": 7.364098696998553,
+        "admission_work": {
+          "immutable_objects_created": 4692,
+          "native_tool_auth_read_bytes": 43364041,
+          "object_hash_bytes": 8638949
+        },
+        "concurrency": [
+          {
+            "browse_and_note_before_release": true,
+            "discarded_work": 0,
+            "real_conflict": false,
+            "retried_work": 0
+          },
+          {
+            "browse_and_note_before_release": true,
+            "discarded_work": 1,
+            "real_conflict": true,
+            "retried_work": 0
+          }
+        ],
+        "first_authenticated_worker_access_seconds": 0.048985730012645945,
+        "fixture_seconds": 0.023681513004703447,
+        "samples": [
+          {
+            "commit_seconds": 0.15202591897104867,
+            "durable_seconds": 0.3030223769892473,
+            "foreground_seconds": 0.046566561999497935,
+            "iteration": 0,
+            "native_seconds": 0.005634622008074075,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.024471659009577706,
+            "observed_durable_seconds": 0.327494035998825,
+            "poll_requests": 11,
+            "read_seconds": 0.0383987539971713,
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "transport": "mcp",
+            "undo_seconds": 0.18679796799551696,
+            "work": {
+              "exclusive_lock_held_seconds": 0.05456257300102152,
+              "filesystem_file_syncs": 60,
+              "immutable_object_written_bytes": 32109,
+              "immutable_objects_created": 58,
+              "index_node_lookups": 3693,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371764,
+              "object_json_bytes_parsed": 134528
+            },
+            "worker_post_commit_seconds": 0.00028176000341773033,
+            "worker_pre_native_seconds": 0.06677766700158827
+          },
+          {
+            "commit_seconds": 0.13943314398056827,
+            "durable_seconds": 0.28320668899687007,
+            "foreground_seconds": 0.0550772050046362,
+            "iteration": 1,
+            "native_seconds": 0.0029309930105227977,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.012612463004188612,
+            "observed_durable_seconds": 0.2958191520010587,
+            "poll_requests": 9,
+            "read_seconds": 0.03513925400329754,
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "transport": "mcp",
+            "undo_seconds": 0.20094326199614443,
+            "work": {
+              "exclusive_lock_held_seconds": 0.05170014800387435,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3693,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371764,
+              "object_json_bytes_parsed": 126060
+            },
+            "worker_post_commit_seconds": 0.0003075230051763356,
+            "worker_pre_native_seconds": 0.07142746599856764
+          },
+          {
+            "commit_seconds": 0.13277970300987363,
+            "durable_seconds": 0.26384445300209336,
+            "foreground_seconds": 0.043731857993407175,
+            "iteration": 2,
+            "native_seconds": 0.0011760870111174881,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.016967477975413203,
+            "observed_durable_seconds": 0.28081193097750656,
+            "poll_requests": 9,
+            "read_seconds": 0.037576545000774786,
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "transport": "mcp",
+            "undo_seconds": 0.1898040160012897,
+            "work": {
+              "exclusive_lock_held_seconds": 0.05021283301175572,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3693,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371764,
+              "object_json_bytes_parsed": 126060
+            },
+            "worker_post_commit_seconds": 0.00025863098562695086,
+            "worker_pre_native_seconds": 0.06213607598328963
+          },
+          {
+            "commit_seconds": 0.1286795189953409,
+            "durable_seconds": 0.3778809710056521,
+            "foreground_seconds": 0.1751367530087009,
+            "iteration": 0,
+            "native_seconds": 0.0016739160055294633,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.062689896003576,
+            "observed_durable_seconds": 0.4405708670092281,
+            "poll_requests": 2,
+            "read_seconds": 0.11497232798137702,
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "transport": "cli",
+            "undo_seconds": 0.32383040798595175,
+            "work": {
+              "exclusive_lock_held_seconds": 0.05627761399955489,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3693,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371764,
+              "object_json_bytes_parsed": 126060
+            },
+            "worker_post_commit_seconds": 0.00047988799633458257,
+            "worker_pre_native_seconds": 0.06490015899180435
+          },
+          {
+            "commit_seconds": 0.1293660200026352,
+            "durable_seconds": 0.36895361900678836,
+            "foreground_seconds": 0.1220797690039035,
+            "iteration": 1,
+            "native_seconds": 0.001726399001199752,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.09355216298718005,
+            "observed_durable_seconds": 0.4625057819939684,
+            "poll_requests": 3,
+            "read_seconds": 0.13113807898480445,
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "transport": "cli",
+            "undo_seconds": 0.3312100520124659,
+            "work": {
+              "exclusive_lock_held_seconds": 0.04754408998996951,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3693,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371764,
+              "object_json_bytes_parsed": 126060
+            },
+            "worker_post_commit_seconds": 0.00027119298465549946,
+            "worker_pre_native_seconds": 0.07547344302292913
+          },
+          {
+            "commit_seconds": 0.13338018700596876,
+            "durable_seconds": 0.34413867600960657,
+            "foreground_seconds": 0.1385624470131006,
+            "iteration": 2,
+            "native_seconds": 0.0012666319962590933,
+            "native_work": {
+              "decoded_candidates": 2,
+              "nodes": 2,
+              "total_visits": 4
+            },
+            "observation_after_commit_seconds": 0.03262847100268118,
+            "observed_durable_seconds": 0.37676714701228775,
+            "poll_requests": 2,
+            "read_seconds": 0.13028681502328254,
+            "row_resolutions": [
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              },
+              {
+                "row_kind": "instruction",
+                "source_offset": 6
+              }
+            ],
+            "transport": "cli",
+            "undo_seconds": 0.2899980930087622,
+            "work": {
+              "exclusive_lock_held_seconds": 0.04838620399823412,
+              "filesystem_file_syncs": 51,
+              "immutable_object_written_bytes": 27507,
+              "immutable_objects_created": 49,
+              "index_node_lookups": 3693,
+              "native_tool_auth_read_bytes": 57818721,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 371764,
+              "object_json_bytes_parsed": 126060
+            },
+            "worker_post_commit_seconds": 0.00033757000346668065,
+            "worker_pre_native_seconds": 0.06890375801594928
+          }
+        ],
+        "startup_seconds": 0.9780954390007537,
+        "summary": {
+          "cli": {
+            "commit_seconds": {
+              "count": 3,
+              "max": 0.13338018700596876,
+              "median": 0.1293660200026352,
+              "min": 0.1286795189953409
+            },
+            "durable_seconds": {
+              "count": 3,
+              "max": 0.3778809710056521,
+              "median": 0.36895361900678836,
+              "min": 0.34413867600960657
+            },
+            "foreground_seconds": {
+              "count": 3,
+              "max": 0.1751367530087009,
+              "median": 0.1385624470131006,
+              "min": 0.1220797690039035
+            },
+            "native_seconds": {
+              "count": 3,
+              "max": 0.001726399001199752,
+              "median": 0.0016739160055294633,
+              "min": 0.0012666319962590933
+            },
+            "observation_after_commit_seconds": {
+              "count": 3,
+              "max": 0.09355216298718005,
+              "median": 0.062689896003576,
+              "min": 0.03262847100268118
+            },
+            "observed_durable_seconds": {
+              "count": 3,
+              "max": 0.4625057819939684,
+              "median": 0.4405708670092281,
+              "min": 0.37676714701228775
+            },
+            "poll_requests": {
+              "count": 3,
+              "max": 3,
+              "median": 2,
+              "min": 2
+            },
+            "read_seconds": {
+              "count": 3,
+              "max": 0.13113807898480445,
+              "median": 0.13028681502328254,
+              "min": 0.11497232798137702
+            },
+            "undo_seconds": {
+              "count": 3,
+              "max": 0.3312100520124659,
+              "median": 0.32383040798595175,
+              "min": 0.2899980930087622
+            },
+            "worker_post_commit_seconds": {
+              "count": 3,
+              "max": 0.00047988799633458257,
+              "median": 0.00033757000346668065,
+              "min": 0.00027119298465549946
+            },
+            "worker_pre_native_seconds": {
+              "count": 3,
+              "max": 0.07547344302292913,
+              "median": 0.06890375801594928,
+              "min": 0.06490015899180435
+            }
+          },
+          "mcp": {
+            "commit_seconds": {
+              "count": 3,
+              "max": 0.15202591897104867,
+              "median": 0.13943314398056827,
+              "min": 0.13277970300987363
+            },
+            "durable_seconds": {
+              "count": 3,
+              "max": 0.3030223769892473,
+              "median": 0.28320668899687007,
+              "min": 0.26384445300209336
+            },
+            "foreground_seconds": {
+              "count": 3,
+              "max": 0.0550772050046362,
+              "median": 0.046566561999497935,
+              "min": 0.043731857993407175
+            },
+            "native_seconds": {
+              "count": 3,
+              "max": 0.005634622008074075,
+              "median": 0.0029309930105227977,
+              "min": 0.0011760870111174881
+            },
+            "observation_after_commit_seconds": {
+              "count": 3,
+              "max": 0.024471659009577706,
+              "median": 0.016967477975413203,
+              "min": 0.012612463004188612
+            },
+            "observed_durable_seconds": {
+              "count": 3,
+              "max": 0.327494035998825,
+              "median": 0.2958191520010587,
+              "min": 0.28081193097750656
+            },
+            "poll_requests": {
+              "count": 3,
+              "max": 11,
+              "median": 9,
+              "min": 9
+            },
+            "read_seconds": {
+              "count": 3,
+              "max": 0.0383987539971713,
+              "median": 0.037576545000774786,
+              "min": 0.03513925400329754
+            },
+            "undo_seconds": {
+              "count": 3,
+              "max": 0.20094326199614443,
+              "median": 0.1898040160012897,
+              "min": 0.18679796799551696
+            },
+            "worker_post_commit_seconds": {
+              "count": 3,
+              "max": 0.0003075230051763356,
+              "median": 0.00028176000341773033,
+              "min": 0.00025863098562695086
+            },
+            "worker_pre_native_seconds": {
+              "count": 3,
+              "max": 0.07142746599856764,
+              "median": 0.06677766700158827,
+              "min": 0.06213607598328963
+            }
+          }
+        },
+        "unrelated_code": 64
+      }
+    ]
+  },
+  "retained_latency_red": {
+    "earlier_outlier": "First MCP sample at 0 in the current-view instrumentation run took 852.8 ms to usable readback, including 369.8 ms worker pre-native and 17.7 ms native window. Not discarded or classified as ordinary steady-state performance.",
+    "result": {
+      "failures": 1,
+      "seconds": 29.013,
+      "tests": 2
+    },
+    "scope": "Intermediate same design, before bounded-context retention and added route-clock capture. At 64, CLI browse 257.176 ms and foreground 252.600 ms missed 250 ms. They remain visible; the later passing run is not claimed to erase tail risk.",
+    "violations": [
+      [],
+      [
+        [
+          "cli",
+          0,
+          "read_seconds",
+          0.2571760959981475,
+          0.25
+        ],
+        [
+          "cli",
+          1,
+          "foreground_seconds",
+          0.25260006298776716,
+          0.25
+        ]
+      ]
+    ]
+  },
+  "safety": {
+    "controls": [
+      "Wrong locator refuses before any partial dispatch.",
+      "Mismatched exact reference/context refuses.",
+      "Same-size original mutation after evidence resolution refuses foreground or fails the dispatched job; no changed HEAD.",
+      "Normal raw worker rename/diff/plan selection, wrong/stale claims and inverse still pass (2 raw parity cases in earlier post-change focused run)."
+    ],
+    "result": {
+      "failures": 0,
+      "seconds": 7.162,
+      "tests": 3
+    },
+    "retention": "Normal six-reference API witness uses weak liveness checks at real dispatch: unused rows released, one required future comment context retained, all six references resolved exactly once, changed field/note visible and exact undo."
+  },
+  "schema": "restore-ordinary-live-loop-v1",
+  "scope": "Existing review draft only; no defaults, main, targets, disk admission, merge or private F.O.F.T. pilot.",
+  "status": "Repeated foreground/commit/observation/current-view contracts pass in final focused run. Earlier cold-CLI 250 ms misses remain open; no robust uniform speedup or full replacement qualification."
+}

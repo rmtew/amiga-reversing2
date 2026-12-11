@@ -73,5 +73,24 @@
     "Owner/group directories and broad fallback are not proved bounded by the project-root index.",
     "Index metadata traversal is separately counted; existing exact-total work gate remains visible, not waived.",
     "Non-Linux tool loading remains conservative and has no claimed sealed-image speed guarantee."
-  ]
+  ],
+  "ordinary_live_loop": {
+    "schema": "restore-ordinary-live-loop-v1",
+    "test": "tests/test_restore_persistent_session.py::test_repeated_ordinary_save_has_one_validation_and_stage_evidence",
+    "samples": "3 distinct saves per transport/size, one admitted fixture at each 0/64 size, exact undo after each",
+    "separation": [
+      "setup/admission",
+      "MCP startup/first access",
+      "foreground acceptance and continued browse",
+      "native/background stages",
+      "durable commit",
+      "historical observation/polls",
+      "fresh current rendered readback",
+      "undo"
+    ],
+    "evidence": "docs/validation/restore-ordinary-live-loop-v1.json",
+    "current_scope": "Final focused raw run passes; earlier CLI 250 ms misses remain open. No integrated replacement score change.",
+    "no_missing_metrics": "All stage timestamps/work/writer barriers must have real samples. No whole analysis/replay and no fake saved/current claim for proposals or historical jobs.",
+    "concurrency": "Gated real producer with foreground comment success and genuine overlapping input conflict; deterministic events rather than delay guesses."
+  }
 }

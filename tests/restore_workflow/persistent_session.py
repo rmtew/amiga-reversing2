@@ -314,3 +314,155 @@ async def restarted_case(origin,fixture,route,*,interrupt):
     return {'disk':bool(route),'publication_interrupted':interrupt,'client_startup_seconds':startups,
         'same_job_after_client_restart':True,'lost_job_after_server_restart_refused':True,
         'fresh_source_correct':True,'ordinary_work':dict(work),'restart_work':dict(fresh_work),'requests':requests}
+
+
+async def ordinary_loop_case(origin,fixture,*,cycles=3):
+    """One admitted owner, real MCP/CLI cycles, independently observed stages."""
+    import statistics
+    from amiga_reversing.disasm import restoration_current as current,restoration_current_semantics as semantics
+    from amiga_reversing.tools import definition_components as components,definition_type_scopes as scopes
+    from tests.restore_workflow.run import Session
+    from tests.restore_workflow.scope import measured,set_phase
+    from tests.restore_workflow.fixture import watch_ordinary_work
+    cli=Session(origin,fixture);project=fixture['target'];active=[None];local=threading.local();rows=[]
+    native=scopes.window;commit=components.ScopedComponentUpdate.commit;submit=semantics._workers.submit
+    batch=current._semantic_batch;inspect=current._row
+    def observed_batch(*a,**kw):
+        local.batch=True
+        try:return batch(*a,**kw)
+        finally:local.batch=False
+    def observed_inspect(*a,**kw):
+        d=active[0]
+        if d is not None and getattr(local,'batch',False):d['row_resolutions'].append(dict(a[2]))
+        return inspect(*a,**kw)
+    def observed_native(*a,**kw):
+        d=active[0]
+        if d is not None:
+            if d.get('gate') and not d['entered'].is_set():
+                d['entered'].set();assert d['release'].wait(20),'native progress watchdog'
+            d['native_start']=time.perf_counter()
+        result=native(*a,**kw)
+        if d is not None:
+            d['native_end']=time.perf_counter();d['native_work']={k:result[k] for k in ('decoded_candidates','nodes','total_visits')}
+        return result
+    def observed_commit(update):
+        d=active[0]
+        if d is not None:d['commit_start']=time.perf_counter()
+        result=commit(update)
+        if d is not None:d['commit_end']=time.perf_counter()
+        return result
+    def observed_submit(function,*a,**kw):
+        d=active[0]
+        def run():
+            if d is not None:d['worker_start']=time.perf_counter()
+            try:return function(*a,**kw)
+            finally:
+                if d is not None:d['worker_end']=time.perf_counter();d['finished'].set()
+        return submit(run)
+    def summary(values):return {'count':len(values),'median':statistics.median(values),'min':min(values),'max':max(values)}
+    async with connected(origin) as (session,startup):
+        requests=[]
+        async def live(op,**parameters):
+            from tests.restore_workflow.fixture import observed_route_time
+            began=time.perf_counter()
+            result=await request(session,requests,'restoration_'+op,{'project':project,**parameters})
+            requests[-1]['route_timing']=observed_route_time(began,time.perf_counter(),op,project)
+            return result
+        def route(transport):
+            result=(requests if transport=='mcp' else cli.requests)[-1]['route_timing']
+            assert result['available'],'missing unique observed server route'
+            return result
+        first=time.perf_counter();base=(await live('state'))['revision'];first_access=time.perf_counter()-first
+        with patch.object(current,'_semantic_batch',observed_batch),patch.object(current,'_row',observed_inspect), \
+             patch.object(scopes,'window',observed_native),patch.object(components.ScopedComponentUpdate,'commit',observed_commit), \
+             patch.object(semantics._workers,'submit',observed_submit),watch_ordinary_work() as forbidden:
+            for transport in ('mcp','cli'):
+                async def call(op,**parameters):
+                    return await live(op,**parameters) if transport=='mcp' else await asyncio.to_thread(cli.call,op,**parameters)
+                for index in range(cycles):
+                    start_read=time.perf_counter();row=await call('inspect',source_offset=6,expected_revision=base);read_seconds=time.perf_counter()-start_read
+                    assert 'Pair_second' in row['instructions']['items'][0]['text']
+                    read_route=route(transport)
+                    d={'finished':threading.Event(),'row_resolutions':[]};active[0]=d
+                    first_request=len(requests) if transport=='mcp' else len(cli.requests)
+                    set_phase('ordinary_'+transport+'_'+str(index))
+                    with measured() as work:
+                        d['start']=time.perf_counter()
+                        pending=await call('interpret_batch',expected_revision=base,entries=field_batch(row,transport+'_'+str(index).zfill(2),comment='Repeated atomic field and note.'))
+                        d['dispatch_return']=time.perf_counter();dispatch_route=route(transport)
+                        assert pending['pending'] and pending['saved'] is False and pending['current_evidence'] is False
+                        if transport=='mcp':saved,job=await complete(session,requests,project,pending)
+                        else:
+                            saved=await asyncio.to_thread(cli.complete,pending);job=saved['job']
+                        d['observed']=time.perf_counter()
+                        assert saved and job['status']=='completed' and job['discarded_work']==job['retried_work']==0
+                        assert job['scope']=='closed_scalar_type_owners'
+                        assert job['reconciliation']['ordinary_work']['whole_owner_document_materialized'] is False
+                        assert await asyncio.to_thread(d['finished'].wait,5)
+                    active[0]=None
+                    set_phase('usable_'+transport+'_'+str(index));view_start=time.perf_counter()
+                    with measured() as view_work:
+                        actual=await call('inspect',source_offset=6,expected_revision=saved['revision'])
+                    usable=time.perf_counter();view_route=route(transport)
+                    assert actual['revision']==actual['subject_revision']==actual['locator']['projection_hash']==saved['revision']
+                    assert actual['authority']=='current_definitions_review_v1'
+                    assert ('Pair_'+transport+'_'+str(index).zfill(2)) in actual['instructions']['items'][0]['text']
+                    assert 'Repeated atomic field and note.' in actual['instructions']['items'][0]['text']
+                    assert all(k in d for k in ('worker_start','native_start','native_end','commit_start','commit_end','worker_end'))
+                    assert d['native_start']<=d['native_end']<=d['commit_start']<=d['commit_end']<=d['observed']
+                    before_undo=time.perf_counter()
+                    inverse=await call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'])
+                    undo_seconds=time.perf_counter()-before_undo
+                    assert inverse['revision']==base
+                    logged=requests[first_request:] if transport=='mcp' else cli.requests[first_request:]
+                    count=sum(r.get('tool')=='restoration_state' if transport=='mcp' else r['operation']=='state' for r in logged)
+                    totals={k:sum(r.get(k,0) for r in work.values()) for k in ('object_hash_bytes','object_json_bytes_parsed','index_node_lookups','native_tool_auth_read_bytes','native_tool_auth_read_bytes_under_lock','exclusive_lock_held_seconds','filesystem_file_syncs','immutable_objects_created','immutable_object_written_bytes')}
+                    assert totals['filesystem_file_syncs']>0 and totals['immutable_objects_created']>0,'save reused an old immutable result instead of distinct revisions'
+                    rows.append({'transport':transport,'iteration':index,'read_seconds':read_seconds,
+                        'route_timing':{'read':read_route,'dispatch':dispatch_route,'current_view':view_route},
+                        'foreground_seconds':d['dispatch_return']-d['start'],'durable_seconds':d['commit_end']-d['start'],
+                        'observed_durable_seconds':d['observed']-d['start'],'usable_seconds':usable-d['start'],
+                        'current_view_seconds':usable-view_start,'native_seconds':d['native_end']-d['native_start'],
+                        'worker_pre_native_seconds':d['native_start']-d['worker_start'],
+                        'source_prepare_seconds':d['commit_start']-d['native_end'],
+                        'commit_seconds':d['commit_end']-d['commit_start'],'worker_post_commit_seconds':d['worker_end']-d['commit_end'],
+                        'observation_after_commit_seconds':d['observed']-d['commit_end'],
+                        'undo_seconds':undo_seconds,'poll_requests':count,'row_resolutions':d['row_resolutions'],
+                        'native_work':d['native_work'],'work':totals,
+                        'current_view_work':{k:sum(r.get(k,0) for r in view_work.values()) for k in ('object_hash_bytes','native_tool_auth_read_bytes','component_view_constructions')}})
+            controls=[]
+            # Real progress is determined by the gate, never by sleeping until
+            # an assumed long-running operation should still be active.
+            for conflict in (False,True):
+                row=await live('inspect',source_offset=6,expected_revision=base)
+                d={'gate':True,'entered':threading.Event(),'release':threading.Event(),'finished':threading.Event(),'row_resolutions':[]};active[0]=d
+                pending=await live('interpret_batch',expected_revision=base,entries=field_batch(row,'controlled',comment='Gated atomic note.'))
+                try:
+                    assert await asyncio.to_thread(d['entered'].wait,15)
+                    view=await live('inspect',source_offset=4,expected_revision=base)
+                    assert not d['release'].is_set()
+                    note=await live('interpret',expected_revision=base,command_id='comment.edit',context=view['commands']['context'],parameters={'text':'Foreground note survives.'},question='Independent annotation?',reason='Exact public return.',source_evidence_status='analysis_proven',source_evidence_refs=[view['locator']['row_key']])
+                    if conflict:
+                        other=await live('interpret',expected_revision=note['revision'],command_id='target.code.register_seed.add',context={'kind':'target'},parameters={'hunk':0,'addr':6,'register':'A0','struct_name':'Other'},question='Real overlap?',reason='Actual pending input changes.',source_evidence_status='analysis_proven',source_evidence_refs=[view['locator']['row_key']])
+                        other_saved,other_job=await complete(session,requests,project,other)
+                        assert other_saved and other_job['status']=='completed'
+                    assert not d['release'].is_set()
+                finally:d['release'].set()
+                saved,job=await complete(session,requests,project,pending)
+                assert await asyncio.to_thread(d['finished'].wait,5);active[0]=None
+                if conflict:
+                    assert saved is None and job['outcome']=='conflict' and job['discarded_work']==1 and job['retried_work']==0
+                    await live('rollback',expected_revision=other_saved['revision'],action_id=other_saved['action']['action_id'])
+                else:
+                    assert saved and job['discarded_work']==job['retried_work']==0
+                    actual=await live('inspect',source_offset=6,expected_revision=saved['revision'])
+                    assert 'Pair_controlled' in actual['instructions']['items'][0]['text']
+                    await live('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'])
+                assert (await live('state'))['revision']==note['revision']
+                assert (await live('rollback',expected_revision=note['revision'],action_id=note['action']['action_id']))['revision']==base
+                controls.append({'real_conflict':conflict,'browse_and_note_before_release':True,'discarded_work':job['discarded_work'],'retried_work':job['retried_work']})
+        assert not any(forbidden.values()),forbidden
+        assert (await live('state'))['revision']==base
+        metrics=('read_seconds','foreground_seconds','durable_seconds','observed_durable_seconds','usable_seconds','current_view_seconds','source_prepare_seconds','native_seconds','worker_pre_native_seconds','commit_seconds','worker_post_commit_seconds','observation_after_commit_seconds','undo_seconds','poll_requests')
+        return {'startup_seconds':startup,'first_authenticated_worker_access_seconds':first_access,'samples':rows,'concurrency':controls,'forbidden_ordinary_work':dict(forbidden),
+            'summary':{t:{k:summary([r[k] for r in rows if r['transport']==t]) for k in metrics} for t in ('mcp','cli')}}

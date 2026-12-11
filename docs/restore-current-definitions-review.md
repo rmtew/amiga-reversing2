@@ -5295,3 +5295,64 @@ media run; no 250 ms or total-work claim.
 
 Defaults, authority, disk admission, main, published targets, private F.O.F.T. pilot
 and specialist Pandora scope remain unchanged.
+
+### Ordinary live save loop — request-local evidence reuse
+
+The normal atomic field-plus-comment request resolved the same immutable source
+row three times, building display catalogs and review-note lists that mutation
+validation did not use. The focused red test detects that count. Mutation
+validation now uses the existing row producer once per exact reference in the
+request. Only comment/rename contexts retain rows (at most the existing 128 batch
+entries); other evidence retains canonical keys. This is not cross-request state.
+The duplicate mutation-only display construction is removed; real browse catalogs,
+review notes and the standalone comment route remain for their actual callers.
+
+The existing normal MCP worker and fresh CLI each perform three distinct
+read/edit/readback/undo cycles on one admitted fixture at each size. Setup and
+admission, pending foreground reply, native work, durable commit, exact historical
+job observation, fresh current rendered view and undo are measured separately.
+A historical completion is not presented as current source evidence. The final
+focused run passes both sizes and the six-reference bounded-retention control
+(3 tests, 29.53 s). Earlier mismatch and same-size input-mutation controls pass
+(3 tests, 7.16 s); the raw worker plan/diff/rename parity control also passes.
+Deterministically gated analysis preserves an independently saved foreground note
+without retry; a genuine changed input conflicts explicitly, then exact undo
+restores the base. Fsync and final mutable media/tool checks are unchanged.
+
+Final medians in milliseconds (three samples per row; spreads and all work counts
+are in [the machine receipt](validation/restore-ordinary-live-loop-v1.json)):
+
+| Unrelated routines / entry | Foreground reply | Durable commit from dispatch | Fresh usable field + note |
+| --- | ---: | ---: | ---: |
+| 0 / live MCP | 49.1 | 297.2 | 389.1 |
+| 64 / live MCP | 43.3 | 302.4 | 361.3 |
+| 0 / fresh CLI | 129.4 | 362.8 | 615.7 |
+| 64 / fresh CLI | 143.0 | 451.6 | 680.1 |
+
+Native medians are 1.6–2.2 ms (two decoded candidates, four visits), versus
+131–160 ms inside durable commit and 46–59 ms between native completion and
+commit entry. CLI dispatch outside the observed server route is about 84–128 ms;
+this includes startup, handshake, transport, JSON and teardown, not an isolated
+startup measurement. Poll counts and observation lag are recorded. All samples
+create real immutable objects and durability barriers. No whole-member build,
+discovery, manual replay or journal read occurs in the measured loop.
+
+The structural 3-to-1 reduction is proved; the wall-time ranges overlap and do
+not establish uniform speedup. A stronger intermediate run retained CLI misses
+of 257.176 ms for browse and 252.600 ms for foreground reply at size 64. These
+remain open despite the later passing samples. An earlier first live sample
+needed 852.8 ms to usable readback, including 369.8 ms before native work; it is
+not discarded. Prior 475–539 ms one-shot CLI observations used different setup
+and did not separate a fresh current view, so are not matched current benchmarks.
+
+| Finding / retirement item | Disposition and closure evidence |
+| --- | --- |
+| Repeated mutation evidence/display construction | **Removed narrowly:** exact shared row is resolved once; normal mismatch/context/source mutation refusals remain. |
+| Row lifetime within large evidence lists | **Bounded:** real six-reference normal-route test observes unused rows released before dispatch; required mutator context survives, followed by saved readback and exact undo. |
+| Ordinary-loop tail latency | **Open:** retain the two CLI misses and first-use outlier; no all-250-ms or integrated qualification claim. |
+| Exact verifier/parsed-work and actual label mutation | **Open, not remeasured:** retain the 7069b18b 34/18-byte residual, roughly 8 KB parsed growth and whole logical-label mutation work. |
+
+Iteration accounting, including the fixture-only shared-evidence-dict repair and
+added current-view instrumentation, is retained in the receipt. No native rebuild,
+full render/media proof, integrated suite, disk admission, private media, authority
+or default change was required or performed for this ordinary-loop checkpoint.
