@@ -366,6 +366,8 @@ typedef struct M68kAcceptedSourceSymbol {
 typedef struct M68kAcceptedSourceSymbolUse {
   uint32_t kind, row, field, operand, symbol;
 } M68kAcceptedSourceSymbolUse;
+int m68k_render_source_program_json_alloc(const M68kAcceptedSourceGlobals *,
+  const M68kAcceptedInstructionDefinition *, size_t, char **);
 int m68k_render_source_symbols_capture_json_alloc(const M68kAcceptedSourceGlobals *,
   const M68kAcceptedInstructionDefinition *, size_t, char **);
 int m68k_render_source_symbols_resolve(M68kAcceptedSourceGlobals *,

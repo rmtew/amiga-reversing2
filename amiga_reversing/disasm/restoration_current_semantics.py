@@ -250,7 +250,10 @@ def _save(current, directory, source, intents, comments, pending, *, prepare_onl
     """Reconcile once off the writer lock, then publish on an exact read set."""
     if 'source_globals/symbol_program' in current.manifest['groups']:
         from amiga_reversing.tools.source_symbol_program import save_rename
-        return save_rename(current,directory,source,intents,comments,pending)
+        if intents and all(command=='label.rename' for command,_ in intents):
+            return save_rename(current,directory,source,intents,comments,pending)
+        if not intents or any(not command.startswith('target.custom_struct_field.') for command,_ in intents):
+            raise ValueError('canonical edit requires wider producer admission')
     # A rename still takes the conservative native source-planning route.
     # Retain that route's actual consumed/written objects rather than walking
     # the complete owner inventory again under the publication lock.
@@ -277,13 +280,18 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
             return callable_inputs.save_coupled(current,directory,source,intents,comments,pending)
         intents=callable_inputs.resolve_intents(current,intents)
         from amiga_reversing.tools import definition_type_scopes
+        canonical='source_globals/symbol_program' in current.manifest['groups']
         try:
+            if canonical:raise definition_type_scopes.WiderAnalysisRequired('canonical semantic output uses whole accepted-owner reconciliation')
             if prepare_only:raise definition_type_scopes.WiderAnalysisRequired('coordinated callable preparation')
             return definition_type_scopes.save(current,directory,source,intents,pending=pending,comments=comments)
         except definition_type_scopes.WiderAnalysisRequired as refusal:
             pending['bounded_preflight_refusal'] = str(refusal)
         materialized_at=time.perf_counter()
         baseline = current.document()
+        if canonical:
+            from amiga_reversing.tools import source_symbol_program as symbols
+            baseline=symbols.resolved(baseline)
         materialization_seconds=time.perf_counter()-materialized_at
         materialized_rows=sum(len(v) for v in baseline['definitions'].values())+len(baseline['source_selections'])
         if any(baseline.get(name) for name in (
@@ -389,11 +397,21 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
             from amiga_reversing.tools.definition_comment_edit import set_comment
             set_comment(rows,offset,text)
         candidate = _reseal(candidate)
+        if canonical:
+            candidate=symbols.project(candidate)
+            profile['canonical_projection']='native accepted-source output; whole owner and fresh semantic proofs'
         removed = {'record_projection_inputs'} & current.manifest['groups'].keys()
         if owners.GROUP not in candidate and owners.GROUP in current.manifest['groups']:
             removed.add(owners.GROUP)
+        preparing_at=time.perf_counter()
         prepared = current.prepare_update(candidate, ignore_groups={'review_notes'} if comments else LEXICAL,
             compose_groups={'policy/entry_comments'} if comments else (), remove_groups=removed,objects=publication_objects)
+        if canonical:
+            profile['canonical_proof_rederivation']={'scope':'whole accepted owner; native boundary re-evaluation, not digest refresh',
+                'prepare_seconds':time.perf_counter()-preparing_at,
+                'type_inputs':sum(n.startswith('source_type_inputs/') for n in prepared.changes),
+                'routine_boundaries':sum(n.startswith('source_routine_boundaries/') for n in prepared.changes),
+                'input_source_units':len(candidate['source_selections'])}
         if prepare_only:return {'prepared':prepared,'candidate':candidate,'authored':authored,'profile':profile}
         try:
             changed = prepared.commit()

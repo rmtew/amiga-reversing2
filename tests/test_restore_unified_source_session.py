@@ -7,6 +7,7 @@ The existing raw fixture, native admission, Session and clean oracle are reused.
 import hashlib
 import json
 import os
+import time
 from pathlib import Path
 from unittest.mock import patch
 
@@ -20,8 +21,9 @@ from tests.restore_workflow.run import Session
 from tests.test_restore_local_code_label import admitted_code_owner
 
 
+@pytest.mark.parametrize('order',[('field','rename'),('rename','field')],ids=['field-rename','rename-field'])
 @pytest.mark.parametrize('canonical',[False,True],ids=['source-routes-v2','canonical-symbols'])
-def test_one_admitted_owner_supports_the_ordinary_source_session(tmp_path,canonical,record_property):
+def test_one_admitted_owner_supports_the_ordinary_source_session(tmp_path,canonical,order,record_property):
     failures=[];results={};accepted=[]
     with admitted_code_owner(tmp_path,canonical=canonical) as (c,f,current,admission):
         base=current.revision;before=source(c)
@@ -30,6 +32,8 @@ def test_one_admitted_owner_supports_the_ordinary_source_session(tmp_path,canoni
         assert 'named_helper' in c.call('inspect',source_offset=0)['instructions']['items'][0]['text']
         assert 'Pair_second' in c.call('inspect',source_offset=6)['instructions']['items'][0]['text']
         results['source_routing_profile']=current.manifest.get('source_routing','legacy-literal')
+        assert results['source_routing_profile']=='source-routes-v2'
+        assert len(family_roots)==4
         def no_admission(*args,**kwargs):raise AssertionError('ordinary session attempted a second admission')
         with patch.object(symbols,'capture',no_admission),patch.object(cc,'import_current',no_admission):
             try:
@@ -38,24 +42,43 @@ def test_one_admitted_owner_supports_the_ordinary_source_session(tmp_path,canoni
                 results['references']=True
             except OperationRefusal as error:
                 failures.append('ordinary references: '+str(error));results['references']=False
-            scalar_base=c.ready()['revision']
-            try:
-                change=mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'value'})
-                accepted.append(change['action'])
-                text=c.call('inspect',source_offset=6)['instructions']['items'][0]['text']
-                assert 'Pair_value' in text and 'Pair_second' not in text
-                results['scalar_dependent_operand']=True
-            except OperationRefusal as error:
-                assert c.ready()['revision']==scalar_base,'refused semantic edit partially published'
-                failures.append('ordinary scalar save: '+str(error));results['scalar_dependent_operand']=False
-            try:
-                change=mutate(c,'label.rename',{'name':'renamed_helper'},offset=6,row_kind='label')
-                accepted.append(change['action'])
-                assert 'renamed_helper' in c.call('inspect',source_offset=0)['instructions']['items'][0]['text']
-                results['code_rename']=True
-            except OperationRefusal as error:
-                failures.append('ordinary code rename: '+str(error));results['code_rename']=False
+            for operation in order:
+                prior=c.ready()['revision'];began=time.perf_counter()
+                try:
+                    if operation=='field':
+                        change=mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'value'})
+                        accepted.append(change['action'])
+                        text=c.call('inspect',source_offset=6)['instructions']['items'][0]['text']
+                        assert 'Pair_value' in text and 'Pair_second' not in text
+                        results['scalar_dependent_operand']=True
+                        results['scalar_reconciliation']=change['job']['reconciliation']
+                        if canonical:
+                            assert results['scalar_reconciliation']['ordinary_work']['whole_owner_document_materialized'] is True
+                            assert results['scalar_reconciliation']['ordinary_work']['accepted_cfg_input_instructions']>0
+                            assert results['scalar_reconciliation']['canonical_proof_rederivation']['type_inputs']==2
+                    else:
+                        change=mutate(c,'label.rename',{'name':'renamed_helper'},offset=6,row_kind='label')
+                        accepted.append(change['action'])
+                        assert 'renamed_helper' in c.call('inspect',source_offset=0)['instructions']['items'][0]['text']
+                        results['code_rename']=True
+                    results[operation+'_request_to_readback_seconds']=time.perf_counter()-began
+                    live=normal.open_current(f['root'],project_root=ROOT)
+                    assert live.manifest.get('source_routing')=='source-routes-v2'
+                    if canonical:assert symbols.GROUP in live.manifest['groups']
+                    assert c.ready()['authority']=='current_definitions_review_v1'
+                except OperationRefusal as error:
+                    assert c.ready()['revision']==prior,'refused edit partially published'
+                    failures.append('ordinary '+operation+' save: '+str(error));results[operation]=False
+            if not failures:
+                links=c.call('query',kind='references',source_offset=0,direction='outgoing')
+                assert any(r.get('target_offset')==6 and r['symbol']=='renamed_helper' for r in links['items'])
+                typed=c.call('query',kind='references',source_offset=6,direction='outgoing')
+                assert any(r['source_offset']==6 and r['symbol']=='Pair_value' and r['target_offset'] is None for r in typed['items'])
+                results['affected_reference_anchors']=True
             changed_source=source(c)
+        if canonical and order==('field','rename') and os.environ.get('RESTORE_UNIFIED_FINAL_VERIFY')=='1':
+            from tests.restore_workflow.cases import independent_rebuild
+            results['independent_frozen_bytes']=independent_rebuild(c,review=False)
         # Full semantic reference and fresh process are outside ordinary work.
         clean_reopen_agreement(c)
         with fresh_server() as (origin,_):
@@ -69,12 +92,13 @@ def test_one_admitted_owner_supports_the_ordinary_source_session(tmp_path,canoni
         reopened=normal.open_current(f['root'],project_root=ROOT)
         assert {name:reopened.manifest['groups'].dependency_identity(name) for name in family_roots}==family_roots
         evidence={'candidate_mode':'canonical-symbols' if canonical else 'source-routes-v2',
-                  'base_revision':base,'admission':admission,'existing_type_or_routine_proof_count':len(family_roots),
-                  'original_sha256':hashlib.sha256(f['raw']).hexdigest(),'results':results,
+                  'base_revision':base,'order':list(order),'admission':admission,'existing_type_or_routine_proof_count':len(family_roots),
+                  'original_sha256':hashlib.sha256(f['raw']).hexdigest(),
+                  'export_sha256':hashlib.sha256(changed_source.encode()).hexdigest(),'results':results,
                   'fresh_reopen_export':True,'exact_inverse':True,'no_second_admission':True,'failures':failures}
         if dest:=os.environ.get('RESTORE_UNIFIED_SOURCE_RECEIPTS'):
             p=Path(dest);p.mkdir(parents=True,exist_ok=True)
-            (p/(evidence['candidate_mode']+'.json')).write_text(json.dumps(evidence,indent=2,sort_keys=True)+'\n')
+            (p/(evidence['candidate_mode']+'-'+'-'.join(order)+'.json')).write_text(json.dumps(evidence,indent=2,sort_keys=True)+'\n')
         record_property('unified_source',evidence)
         assert failures==[],failures
 
@@ -90,3 +114,96 @@ def test_unclassified_tail_cannot_enter_the_unified_name_model(tmp_path):
             symbols.capture(current.document())
         assert c.ready()['revision']==current.revision and source(c)==before
         assert 'source_globals/symbol_program' not in normal.open_current(f['root'],project_root=ROOT).manifest['groups']
+
+
+@pytest.mark.parametrize('damage',['proof','missing','policy'],ids=['stale-proof-widens','missing-proof-widens','changed-policy-refuses'])
+def test_canonical_semantic_save_never_refreshes_stale_evidence(tmp_path,damage):
+    from amiga_reversing.tools import definition_type_scopes as scopes
+    with admitted_code_owner(tmp_path) as (c,f,current,_):
+        key=scopes.PREFIX+'Pair';proof=current.value(key)
+        if damage=='proof':
+            proof['dependencies']['source_globals/labels']='f'*64
+            proof['roots'][0]['end']=len(f['raw'])+2
+            changes={key:cc._group(current.store.root,['source_type_inputs','Pair'],proof)}
+        elif damage=='missing':changes={}
+        else:
+            family='policy/seeded_code_labels';rows=current.value(family)
+            rows[0]={**rows[0],'name':'UnadmittedPolicyName'}
+            changes={family:cc._group(current.store.root,family.split('/'),rows)}
+        with current.store._lock(exclusive=True):
+            bad=cc._publish(current.store,{**current.manifest,'groups':current.manifest['groups'].changed(changes,removed=[key] if damage=='missing' else [])})
+        base=bad['revision'];before=None if damage=='policy' else source(c)
+        if damage=='policy':
+            with pytest.raises(OperationRefusal,match='policy.*changed'):
+                mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'value'})
+            assert current.store.resolve_head()==base
+        else:
+            # A deliberately false extent cannot become accepted by rebinding
+            # its digest. Whole accepted-CFG solve and actual native re-capture
+            # must replace it; no bounded permission is claimed.
+            saved=mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'value'})
+            profile=saved['job']['reconciliation']
+            assert profile['ordinary_work']['whole_owner_document_materialized'] is True
+            assert profile['ordinary_work']['accepted_cfg_input_instructions']>0
+            live=normal.open_current(f['root'],project_root=ROOT);fresh=live.value(key)
+            assert fresh['dependencies']==scopes.dependencies(live.manifest['groups'])
+            assert fresh['roots'][0]['end']<len(f['raw']) and fresh['closed']
+            clean_reopen_agreement(c)
+            undo(c,saved['action']);assert c.ready()['revision']==base and source(c)==before
+            restored=normal.open_current(f['root'],project_root=ROOT)
+            if damage=='missing':assert key not in restored.manifest['groups']
+            else:assert restored.value(key)==proof
+
+
+@pytest.mark.parametrize('conflict',[False,True],ids=['disjoint-note','real-field-conflict'])
+def test_canonical_projection_and_proofs_publish_as_one_revision(tmp_path,monkeypatch,conflict):
+    import threading
+    with admitted_code_owner(tmp_path) as (c,f,current,_):
+        base=current.revision;before=source(c);entered,release=threading.Event(),threading.Event();real=symbols.project
+        def gate(document,**kwargs):
+            result=real(document,**kwargs)
+            if threading.current_thread() is not threading.main_thread() and not entered.is_set():
+                entered.set();assert release.wait(30),'canonical source publication watchdog'
+            return result
+        monkeypatch.setattr(symbols,'project',gate)
+        pending=mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'value'},wait_ready=False)
+        try:
+            assert entered.wait(15),'native output did not reach canonical projection'
+            assert c.ready()['revision']==base
+            assert 'Pair_second' in c.call('inspect',source_offset=6)['instructions']['items'][0]['text']
+            foreground=(mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'other_value'})
+                        if conflict else mutate(c,'comment.edit',{'text':'Concurrent canonical note.'},offset=4))
+            # No field/policy/source/proof subset of the background result is
+            # visible while the projected immutable bundle is not published.
+            assert c.ready()['revision']==foreground['revision']
+            if not conflict:assert 'Pair_second' in source(c)
+        finally:release.set()
+        if conflict:
+            with pytest.raises(OperationRefusal,match='conflict|changed|composition'):
+                c.complete(pending)
+            assert c.ready()['revision']==foreground['revision']
+            assert 'Pair_other_value' in source(c) and 'Pair_value' not in source(c)
+        else:
+            changed=c.complete(pending)
+            assert 'Pair_value' in source(c) and 'Concurrent canonical note.' in source(c)
+            clean_reopen_agreement(c)
+            undo(c,changed['action']);assert 'Concurrent canonical note.' in source(c)
+        clean_reopen_agreement(c)
+        undo(c,foreground['action']);assert c.ready()['revision']==base and source(c)==before
+
+
+def test_canonical_consumed_proof_corruption_refuses_without_publication(tmp_path):
+    from amiga_reversing.tools import definition_type_scopes as scopes
+    with admitted_code_owner(tmp_path) as (c,f,current,_):
+        base=current.revision;before=source(c)
+        descriptor=current.manifest['groups'][scopes.PREFIX+'Pair']['object']
+        path=current.store.root/'objects'/(descriptor['sha256']+'.json');original=path.read_bytes();mode=path.stat().st_mode
+        path.chmod(mode|0o200)
+        try:
+            path.write_bytes(bytes([original[0]^1])+original[1:])  # Same-size consumed object.
+            with pytest.raises(OperationRefusal,match='bytes|identity|hash|digest'):
+                mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'value'})
+            assert current.store.resolve_head()==base
+        finally:
+            path.write_bytes(original);path.chmod(mode)
+        assert c.ready()['revision']==base and source(c)==before

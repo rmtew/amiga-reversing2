@@ -69,11 +69,44 @@ def resolve(dll, globals_, instructions, definitions):
 
 
 def capture(document,*,profile=None):
-    """Explicit admission of actual native accepted source DTOs, no discovery.
+    """Explicit initial representation admission; not an ordinary edit."""
+    return project(document,profile=profile)
 
-    Old representation stays supported for producer classes this cut refuses.
-    Source naming policy remains authored input; no duplicate source spelling
-    survives in the canonical operand/expression/label/declaration records.
+
+def resolved(document):
+    """Private native-resolved DTOs for the existing readers and solver.
+
+    Canonical records remain authoritative. No name scan or persisted duplicate
+    spellings; the emitter uses this same native slot resolver.
+    """
+    if not present(document):return document
+    from . import definition_checkpoint as dc,source_definition_records as sr
+    dll=dc.cb._platform_file_dll(dc.ROOT)
+    program,keep=sr.prepare_program(dll,document)
+    function=dll.m68k_render_source_program_json_alloc
+    function.argtypes=[C.POINTER(sr.Globals),C.POINTER(sr.Instruction),C.c_size_t,C.POINTER(C.c_void_p)]
+    function.restype=C.c_int;output=C.c_void_p()
+    try:
+        if function(C.byref(program.globals),program.instructions,program.instruction_count,C.byref(output)) or not output.value:
+            raise ValueError('resolved accepted source DTO refused')
+        encoded=json.loads(C.string_at(output.value))
+    finally:
+        if output.value:dll.platform_file_free_text(output)
+    result=copy.deepcopy(document);result['source_globals']=encoded['globals']
+    rows=iter(encoded['instructions'])
+    for row in result['source_selections']:
+        row.pop('source_symbol_row',None)
+        if row['kind']=='instruction':row['instruction_definition']=next(rows)
+    if next(rows,None) is not None:raise ValueError('resolved source instruction count differs')
+    return _seal(result)
+
+
+def project(document,*,profile=None):
+    """Canonicalize native-owned accepted output before the one publication.
+
+    Admission and ordinary semantic output use this same native producer.
+    Semantic proofs must be independently derived against its final records;
+    they are never made current by updating their old dependency digests.
     """
     from . import definition_checkpoint as dc,source_definition_records as sr
     LOADED_SOURCE.require_current()
@@ -107,9 +140,9 @@ def capture(document,*,profile=None):
         encoded=json.loads(C.string_at(output).decode('utf-8'))
     finally:
         if output.value:dll.platform_file_free_text(output)
-    # These optional closed-scope proofs bind the old named source encoding.
-    # Invalidate them explicitly at this one-time representation admission;
-    # do not silently refresh hashes or retain a false scoped-save permission.
+    # These optional proofs bind the prior source encoding. Neither admission
+    # nor semantic projection may refresh their hashes. The importer/publisher
+    # independently rederives native boundary proofs for the final records.
     for group in ('source_expression_ownership','source_record_views','source_routine_inputs'):
         if document.get(group):raise ValueError('active source views need canonical producer integration; retain broad representation')
     result=copy.deepcopy(document)
@@ -168,8 +201,8 @@ def validate(document, raw):
 def validate_changes(base, changes, removed, *, restore_prior=None):
     """Closed representation check at the existing atomic component boundary.
 
-    This deliberately materializes the whole source program. Bounded normal
-    writes are NOT qualified by this implementation; no scope/cache bypass.
+    Except for the selected names-only certificate, this materializes the whole
+    source program. It grants no bounded semantic permission or cache bypass.
     """
     marker='source_globals/symbol_program'
     touched=set(changes)|set(removed)

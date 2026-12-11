@@ -6030,3 +6030,86 @@ media proof, default/authority change, disk admission or private target work.
 | Capture drops old semantic proofs / global policy-ordinal binding | **Safety retained:** replace with proved semantic-identity migration and owned-output rebinding, never silently refresh old permissions. |
 | Parallel persisted spellings | **Do not introduce:** resolved names may be transient solver/emitter inputs, not a second stored source program or post-save index. |
 | Existing broad semantic writer | **Keep:** necessary for unclosed dependencies and unsupported producers; no new re-admission wrapper or second writer added. |
+
+### Mixed canonical session qualified through shared semantic publication (2026-12-11)
+
+The [v2 focused receipt](validation/restore-unified-source-session-v2.json)
+supersedes the v1 mixed-session red **for the exercised raw field/name scope**.
+The final module passes **11 tests in 112.04 s**: ordinary and canonical owners,
+field→rename and rename→field, actual caller/nominal references and source anchors,
+full independent clean-source/metadata comparison, fresh process, exact inverse,
+wrong/missing proof, inconsistent policy, consumed-object corruption, concurrent
+note, real field conflict and unclassified-tail refusal. A final strengthened
+canonical reverse-order witness also passes (14.74 s), explicitly checking one
+current authority, preserved `source-routes-v2` and retained canonical records
+after each operation. No ordinary operation calls administrative admission, `symbols.capture` or
+`cc.import_current`.
+
+The transaction now has one semantic producer and one publisher:
+
+1. Native `m68k_render_source_program_json_alloc` serializes the **same resolved
+   accepted DTO arrays used by the emitter**. Existing query reference predicates
+   consume those transient DTOs; no stored duplicate names, scanner or new
+   reference interpretation. The former query refusal is removed. The existing
+   mixed instruction/data-pointer witness now requires exact equality to the
+   ordinary reader, including source offsets 4 and 12 targeting offset 10.
+2. Canonical field intents use the existing reducer and whole accepted-CFG
+   reconciliation in `_save_impl`. The native source planner owns the resulting
+   instructions, expressions and declarations. `source_symbol_program.project`
+   is the existing native capture producer factored for that output seam; the
+   initial `capture` frontend calls the same implementation. No second owner
+   import, administrative re-admission, synthetic label rewrite or solver.
+3. Canonical output is validated **before** proof construction. The existing
+   native boundary solver rederives type/routine proofs from authenticated output
+   and original bytes. Staging binds those new records to the exact final primary
+   policy/source roots; disappeared proof contributions retract. Old proof
+   records are not made current by updating a digest. Initial explicit canonical
+   import similarly derives four valid proof groups instead of dropping them,
+   and preserves the compatible authenticated parent's routing profile.
+4. Policy, canonical symbols/uses, accepted source and new proof records publish
+   through the existing `ScopedComponentUpdate` as one root. A deterministic
+   pre-publication gate shows only the prior source until commit, permits an
+   unrelated note save, and rejects a conflicting field save without losing its
+   accepted foreground result. Reopen and inverse preserve source and root
+   identity. Physical corruption and changed policy fail closed.
+
+**This is conservative working compatibility, not bounded semantic editing.**
+The canonical field save materializes 289 definition rows, feeds 70 accepted
+instructions / 146 bytes to reconciliation and replans 71 source units. It then
+re-evaluates two type and two routine proof records. Final request-through-save
+and usable readback samples are 1.269 / 1.302 s for field edits, 0.741 / 0.664 s
+for code renames, including the normal client/poll/readback route. Proof/publication
+preparation is 0.331 / 0.418 s, not a pure solver timer. No 250 ms, fixed-touch or
+allocation-budget claim. Reference queries also resolve/materialize the whole
+accepted owner. Coarse proof dependencies can become stale after a names-only
+save; they remain stale rather than refreshed, and the next canonical semantic
+save takes the real whole-owner path. Missing and deliberately false proof
+extent/dependencies are exercised: the full solver replaces them, and exact undo
+restores the exact prior state. Scoped canonical proof migration/reuse remains
+work, not an implied permission.
+
+One independent frozen **public 408-byte raw** rebuild passed both the native
+assembler and vasm, matching SHA256
+`c69f2fbf36058d4ffcf7abb7c874ac34812cfc082d68f60feebfe23aed91714a`.
+The receipt pins that exact frozen subject/source, not later working revisions.
+It preceded the final validation-order guard correction; no emitter, native tool
+or semantic output algorithm changed afterward. The final candidate has separate
+clean-source/metadata and corruption/concurrency proofs, and does not reuse that
+receipt to certify a newer revision. Native/vasm assembly stages were 17.4/17.0 ms;
+these are not the total normal verification clock. No disk/IPF proof is claimed.
+
+| Audit / retirement item | Current disposition |
+| --- | --- |
+| Canonical references refusal and all-semantic-to-rename dispatch | **Replaced:** references use the shared native DTO reader; admitted field intents use the existing semantic reducer/solver/publisher. Other unqualified operations still refuse. |
+| Initial canonical proof/routing loss | **Corrected for this scope:** fresh native proof derivation and compatible parent routing retention; not false proof rebinding or automatic default admission. |
+| Malformed canonical output before proof construction | **Fixed:** native validation precedes rederivation; all ten existing corruption/omission/origin/policy controls still refuse. A previously expected query refusal was replaced by a stronger actual instruction/data-reference comparison. |
+| Whole-owner canonical semantic and reference work | **Open:** shared selected semantic output/proof reuse is not implemented; ordinary raw scoped path remains its separate control, not evidence of canonical bounds. |
+| Compatibility encodings / wider safety paths | **Keep:** migration and unsupported producers still need readers/fallback. No duplicate writer or alternate analyzer was added; no old format is removed before reviewed migration. |
+| Label/control, parser/type/disk/cold/default/mutable gates | **Unchanged/open:** this focused raw capability does not close them or the full replacement score. |
+
+One actual native rebuild added the DTO serializer; no unchanged rebuild or
+integrated qualification was run. Focused iteration costs and the two test
+repairs are retained in v2: the corruption fixture initially could not write its
+read-only object, and malformed output initially reached proof construction
+before rejection. Both now have discriminating green controls. Pandora,
+production defaults, source authority, main, private media and targets are unchanged.

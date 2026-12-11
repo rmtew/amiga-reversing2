@@ -826,7 +826,17 @@ def _verification_identity(current):
 def _source_references(current):
     """Read accepted source decisions, not speculative facts or relocation anchors."""
     if 'source_globals/symbol_program' in current.manifest['groups']:
-        raise ValueError('canonical source reference query not yet qualified; frozen export remains supported')
+        from amiga_reversing.tools import source_symbol_program as symbols
+        document=symbols.resolved(current.document())
+        class Resolved:
+            manifest={**current.manifest,'groups':{name:group for name,group in current.manifest['groups'].items() if name!='source_globals/symbol_program'}}
+            def value(self,name):
+                value=document
+                for part in name.split('/'):value=value[part]
+                return value
+            def _iter_rows(self,name):return iter(self.value(name))
+        yield from _source_references(Resolved())
+        return
     import ctypes as C
 
     from amiga_reversing.tools import source_definition_records as sr
@@ -1158,7 +1168,7 @@ def execute(directory, target_id, body, *, project_root):
     if 'expected_revision' in body:
         _require(current, body['expected_revision'])
     if 'source_globals/symbol_program' in current.manifest['groups']:
-        if operation not in {'state','export','verify','inspect','interpret','rollback'} and not(operation=='query' and body.get('kind')=='definitions'):
+        if operation not in {'state','export','verify','inspect','interpret','rollback'} and not(operation=='query' and body.get('kind') in {'definitions','references'}):
             raise ValueError('canonical source normal operation not yet qualified; frozen export remains supported')
     if operation == 'state':
         from amiga_reversing.disasm.restoration_current_semantics import job

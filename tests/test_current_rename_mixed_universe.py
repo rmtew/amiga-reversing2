@@ -387,8 +387,10 @@ def test_canonical_symbols_save_reopen_and_exact_inverse(tmp_path,record_propert
 
 def test_canonical_symbol_program_refuses_omission_collision_and_unsupported_producers(tmp_path):
     from amiga_reversing.tools import source_symbol_program as symbols,definition_components as cc
-    from tests.restore_workflow.cases import OperationRefusal
     with mixed_owner(tmp_path) as (c,f,current,document,base,before):
+        expected_references=c.call('query',kind='references',symbol='Values')['items']
+        assert {r['source_offset'] for r in expected_references}=={4,12}
+        assert all(r['target_offset']==10 for r in expected_references)
         canonical=symbols.capture(document)
         admitted=cc.import_current(current.store,canonical,current.original,expected_parent=base)
         for damage in ('missing_use','duplicate_use','foreign_owner','foreign_namespace','collision','stale_physical_origin','stale_nominal_origin','copied_spelling','wrong_operand_kind','changed_policy'):
@@ -420,11 +422,10 @@ def test_canonical_symbol_program_refuses_omission_collision_and_unsupported_pro
                     d.pop('nominal_type_plus_one',None);d.pop('nominal_field_plus_one',None)
             with pytest.raises(ValueError,match='unsupported|unrecognized'):
                 symbols.capture(unsupported)
-        # Never let an unqualified normal reader silently treat unresolved
-        # names as numeric values or return a false empty reference set.
+        # The shared native-resolved reader must retain both instruction and
+        # non-instruction pointer references, never an empty unresolved set.
         assert 'Values(pc)' in c.call('inspect',source_offset=4)['instructions']['items'][0]['text']
-        with pytest.raises(OperationRefusal,match='canonical.*not yet qualified'):
-            c.call('query',kind='references',symbol='Values')
+        assert c.call('query',kind='references',symbol='Values')['items']==expected_references
         assert source(c)==before
 
 

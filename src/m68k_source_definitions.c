@@ -799,6 +799,26 @@ int m68k_render_instruction_definition_json_alloc(const M68kAcceptedInstructionD
   json_builder_destroy(&b);return rc;
 }
 
+/* The ordinary reader/solver consumes the same resolved accepted DTOs as the
+ * emitter. This is serialization of authenticated decisions, not discovery. */
+int m68k_render_source_program_json_alloc(const M68kAcceptedSourceGlobals *g,
+    const M68kAcceptedInstructionDefinition *ins,size_t ni,char **out) {
+  if(!g||!out||(ni&&!ins))return -1;
+  *out=NULL;JsonBuilder b={0};char *globals=NULL;int status=-1;
+  M68kRenderPlan plan={0};
+  plan.expressions=(M68kRenderPlannedExpression *)g->expressions;plan.expression_count=g->expression_count;
+  plan.declarations=(M68kRenderPlannedDeclaration *)g->declarations;plan.declaration_count=g->declaration_count;
+  plan.labels=(M68kRenderPlannedLabel *)g->labels;plan.label_count=g->label_count;
+  plan.runtime_aliases=(M68kRenderPlannedRuntimeAlias *)g->runtime_aliases;plan.runtime_alias_count=g->runtime_alias_count;
+  if(global_definitions_json_alloc_mode(&plan,&globals,0)||json_builder_create(&b)||
+      json_builder_append(&b,"{\"globals\":")||json_builder_append(&b,globals)||
+      json_builder_append(&b,",\"instructions\":["))goto done;
+  for(size_t i=0;i<ni;++i)if((i&&json_builder_append(&b,","))||instruction_definition_json(&b,ins+i))goto done;
+  if(json_builder_append(&b,"]}"))goto done;
+  *out=json_builder_build(&b);status=*out?0:-1;
+ done:free(globals);json_builder_destroy(&b);return status;
+}
+
 int m68k_render_source_symbols_capture_json_alloc(const M68kAcceptedSourceGlobals *in,
     const M68kAcceptedInstructionDefinition *instructions,size_t ni,char **out) {
   if(!in||!out||(ni&&!instructions)||in->runtime_alias_count || ni>UINT32_MAX ||

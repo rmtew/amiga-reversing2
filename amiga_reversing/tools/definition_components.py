@@ -514,7 +514,11 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
     from .source_identifier_records import validate_document as validate_identifiers
     validate_identifiers(document,raw)
     from amiga_reversing.tools import definition_type_scopes as type_scopes
-    inputs = type_scopes.capture(document, raw) if capture_type_inputs else document.get("source_type_inputs", {})
+    from . import source_symbol_program as symbols
+    canonical=symbols.present(document)
+    capture_type_inputs=capture_type_inputs or canonical
+    semantic=symbols.resolved(document) if canonical else document
+    inputs = type_scopes.capture(semantic, raw) if capture_type_inputs else document.get("source_type_inputs", {})
     inputs = dict(inputs)
     boundaries = inputs.pop('__routines__', document.get('source_routine_boundaries', {}))
     if document.get("source_definition_admission_sha256") != dc.sha(
@@ -626,7 +630,17 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
                 ["record_projection_inputs"],
                 document["record_projection_inputs"],
             )
-        scope_dependencies = type_scopes.dependencies(groups)
+        from .definition_source_routing import PROFILE,FAMILY_DOMAIN,INTERVAL_DOMAIN,CONTROL_IDENTITIES
+        routing=False
+        if expected_parent is not None:
+            prior=CurrentDefinitions.open(store,original,revision=expected_parent)
+            routing=(prior.manifest.get('source_routing')==PROFILE and
+                     all(prior.manifest['header'].get(k)==document.get(k) for k in ('input','backend_sha256','context')))
+        if routing:
+            from .definition_group_index import MetadataMap
+            routed=MetadataMap.create(store.root,groups,groups=True,domain=FAMILY_DOMAIN)
+            scope_dependencies=type_scopes.dependencies(routed)
+        else:scope_dependencies = type_scopes.dependencies(groups)
         for name, value in inputs.items():
             record = copy.deepcopy(value)
             binding = {k: document[k] for k in ("input", "backend_sha256", "context")}
@@ -679,6 +693,12 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
                 groups['source_globals/expressions']=definition_region_storage.partition_expressions(store,document,groups['source_globals/expressions'])
                 manifest={**manifest,'groups':groups}
                 manifest=definition_region_storage.bind_admission(store,manifest)
+        if routing:
+            from .definition_group_index import MetadataMap
+            from .definition_routine_index import prepare,FIELD
+            groups=MetadataMap.create(store.root,groups,groups=True,domain=FAMILY_DOMAIN)
+            manifest={**manifest,'source_routing':PROFILE,'source_dependency_metadata':CONTROL_IDENTITIES,'groups':groups}
+            manifest[FIELD]=prepare(store.root,groups,domain=INTERVAL_DOMAIN)
         manifest = _publish(store, manifest)
     return CurrentDefinitions(store, manifest, original)
 
@@ -1190,6 +1210,20 @@ class CurrentDefinitions:
                 raise ValueError('prepared publication needs its active object and resource scope')
             objects.publication_frame=resource_frame()
         dc.validate(document, self.original)
+        from . import source_symbol_program as symbols,definition_type_scopes as type_scopes
+        canonical=symbols.present(document)
+        retired_proofs=set()
+        if canonical:
+            symbols.validate(document,self.raw)
+            # Re-derive from authenticated accepted native output, not old proof
+            # hashes. This conservative path is explicitly whole-owner work.
+            fresh=type_scopes.capture(symbols.resolved(document),self.raw)
+            document={**document,'source_type_inputs':{k:v for k,v in fresh.items() if k!='__routines__'},
+                'source_routine_boundaries':fresh.get('__routines__',{}),
+                'source_scope_epoch':{'schema':'accepted-routine-scope-epoch-v1',
+                    'admitted_entry_inputs':dc.sha(dc.canonical(document['policy'].get('entry_register_seeds',[])))}}
+            expected_proofs={type_scopes.PREFIX+name for name in document['source_type_inputs']} | {type_scopes.ROUTINES+key for key in document['source_routine_boundaries']}
+            retired_proofs={name for name in self.manifest['groups'] if name.startswith((type_scopes.PREFIX,type_scopes.ROUTINES)) and name not in expected_proofs}
         if ('source_globals/identifier_contract' in self.manifest['groups'] and
                 document.get('source_globals',{}).get('identifier_contract') is None):
             raise ValueError('identifier contract cannot be dropped')
@@ -1211,7 +1245,7 @@ class CurrentDefinitions:
                 if name not in existing and name not in ignore_groups and name not in remove_groups:
                     changes[name] = _group(self.store.root, [family, field], value)
         for name, group in self.manifest['groups'].items():
-            if name in ignore_groups or name in remove_groups:
+            if name in ignore_groups or name in remove_groups or name in retired_proofs:
                 continue
             value = document
             for part in group['path']:
@@ -1231,11 +1265,22 @@ class CurrentDefinitions:
             # Only the bounded routine writer can preserve the prior closure.
             changes['source_scope_epoch']=_group(self.store.root,['source_scope_epoch'],{
                 'schema':'accepted-routine-scope-epoch-v1','admitted_entry_inputs':dc.sha(dc.canonical(document['policy'].get('entry_register_seeds',[])))})
+        if canonical:
+            # Bind newly solved proofs to the exact staged primary definitions.
+            proposed=self.manifest['groups'].changed(changes,removed=set(remove_groups)|retired_proofs)
+            dependency=type_scopes.dependencies(proposed)
+            for name,record in document['source_type_inputs'].items():
+                key=type_scopes.PREFIX+name
+                record={**record,'dependencies':dependency,
+                        'incoming_type_dependencies':type_scopes.incoming_type_dependencies(proposed,name)}
+                changes[key]=_group(self.store.root,['source_type_inputs',name],record)
+            for key,record in document['source_routine_boundaries'].items():
+                changes[type_scopes.ROUTINES+key]=_group(self.store.root,['source_routine_boundaries',key],{**record,'dependencies':dependency})
         # Conservative wider preparation shares publication, not a second
         # exact-parent writer. Full authentication remains explicit here.
         return ScopedComponentUpdate(self, changes,
             {name:group for name,group in self.manifest['groups'].items() if name not in set(ignore_groups)|compose_groups},
-            inventory_ignored=frozenset(ignore_groups)|compose_groups,removed=frozenset(remove_groups),
+            inventory_ignored=frozenset(ignore_groups)|compose_groups,removed=frozenset(remove_groups)|retired_proofs,
             compose=bool(compose_groups),objects=objects)
 
 
