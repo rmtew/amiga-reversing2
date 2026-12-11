@@ -226,3 +226,81 @@ def test_existing_reference_absence_cannot_certify_a_bounded_presentation_rename
             'presentation_change_matches_clean_source':True,'fast_scope':'not_certified','fallback_work':work})
         undo(c,changed['action']);assert c.call('state')['revision']==base and source(c)==before
         undo(c,initial['action'])
+
+
+def test_target_label_identity_does_not_cover_new_or_retracted_consumers(tmp_path,record_property):
+    """Code admission changes the consumer cone without changing its target cell."""
+    from tests.restore_workflow.scope import measured,set_phase
+    from amiga_reversing.disasm import restoration_current as normal
+    from tests.restore_workflow.fixture import ROOT
+
+    text=' SECTION code,code\n ORG $1000\n lea values(pc),a0\n rts\nvalues:\n dc.w 1\nunclassified_reader:\n lea values(pc),a1\n rts\n'
+    path=tmp_path/'consumer_lifecycle.s';path.write_text(text)
+    with project_fixture(source_path=path) as f,real_server() as origin:
+        c=Session(origin,f);c.call('state',migrate_current_definitions=True)
+        named=mutate(c,'label.rename',{'name':'values_old'},offset=6,row_kind='label')
+        base=named['revision'];baseline=source(c)
+        def observed():
+            current=normal.open_current(f['root'],project_root=ROOT)
+            descriptor=current.manifest['groups']['source_globals/labels']['chunks']['00000000:00000006']
+            refs=c.call('query',kind='references',source_offset=6,direction='incoming',limit=100)
+            return descriptor,[r['source_offset'] for r in refs['items']],current
+        before,refs,_=observed();assert refs==[0]
+        set_phase('admit_consumer')
+        with measured() as work:
+            admitted=mutate(c,'target.code.seed',{'hunk':0,'addr':8,'name':'new_reader'})
+        after,refs,current=observed()
+        assert refs==[0,8]
+        assert after==before,'counterexample no longer has an unchanged target label cell'
+        clean_reopen_agreement(c)
+        changed=mutate(c,'label.rename',{'name':'values_new'},offset=6,row_kind='label')
+        delta=c.call('query',kind='source_diff',base_revision=admitted['revision'],revision=changed['revision'])
+        assert [r['source_offset'] for r in delta['operands']]==[0,8]
+        assert source(c).count('values_new(pc)')==2
+        clean_reopen_agreement(c)
+        undo(c,changed['action'])
+        removed=mutate(c,'target.seed.remove',{'seed_id':admitted['action']['seed']['seed_id']})
+        final,refs,_=observed()
+        assert refs==[0] and final==before
+        clean_reopen_agreement(c)
+        undo(c,removed['action']);undo(c,admitted['action'])
+        assert c.ready()['revision']==base and source(c)==baseline
+        record_property('consumer_membership_boundary',{'target_label_identity_unchanged':True,
+            'consumer_sets':[[0],[0,8],[0]],'normal_rename_updates_new_consumer':True,
+            'clean_analysis_and_inverse':True,'safe_fallback_work':admitted['job']['reconciliation']['ordinary_work'],
+            'actual_admission_work':{p:{k:v for k,v in row.items() if isinstance(v,(int,float))}
+                                     for p,row in work.items() if p!='__coverage__'}})
+
+
+def test_pending_rename_refuses_concurrent_namespace_occupation():
+    """An absent destination name is a dependency even with no references."""
+    import threading
+    from amiga_reversing.tools import definition_checkpoint as dc
+    from amiga_reversing.disasm import restoration_current as normal
+    from tests.restore_workflow.fixture import ROOT
+
+    with project_fixture() as f,real_server() as origin:
+        c=Session(origin,f);base=c.call('state',migrate_current_definitions=True)['revision']
+        def target_cell():
+            current=normal.open_current(f['root'],project_root=ROOT)
+            return current.manifest['groups']['source_globals/labels']['chunks']['00000000:0000001c']
+        before=target_cell()
+        entered,released=threading.Event(),threading.Event();native=dc.reconcile_artifact
+        def gate(*a,**kw):
+            if not entered.is_set():
+                entered.set();assert released.wait(30),'rename gate watchdog'
+            return native(*a,**kw)
+        with patch.object(dc,'reconcile_artifact',gate):
+            pending=c.call('interpret',**rename_request(c,'reserved_destination',base))
+            assert entered.wait(15)
+            try:
+                foreground=mutate(c,'target.equate.add',{'name':'reserved_destination','value':17})
+                assert target_cell()==before
+                assert c.call('query',kind='references',symbol='reserved_destination')['total']==0
+            finally:released.set()
+            with pytest.raises(OperationRefusal,match='conflict|collision|duplicate|changed'):
+                c.complete(pending)
+        assert c.ready()['revision']==foreground['revision']
+        assert 'reserved_destination(pc)' not in source(c)
+        clean_reopen_agreement(c)
+        undo(c,foreground['action']);assert c.ready()['revision']==base

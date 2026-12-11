@@ -4334,3 +4334,63 @@ The entry gap for these two operations is closed. Existing fresh 250 ms red,
 mutable authentication/default, broader rename dependency/excess-work and raw
 scoped-diff gates retain their prior pins. No private target/media, main/default,
 Pandora, target publication or merge change.
+
+### Rename scope: missing complete membership invariant, no fast permission
+
+[Exact boundary/evidence](validation/restore-rename-complete-scope-boundary.json)
+from `1f40f72b`, unchanged engine `11e59b3f…`. Four focused cases pass: two
+existing scaled name-cone cases plus two decisive source-writer controls.
+No production code or bounded rename lane was added.
+
+* Code-root admission/retraction changes actual consumers **[0] → [0,8] → [0]**
+  while the referenced label's authenticated cell remains **identical**. Ordinary
+  rename updates both real operands, matches clean analysis and undoes exactly.
+* A concurrent normal equate save occupies the proposed destination name with
+  **zero inbound references**, also without changing that target label cell.
+  The gated pending rename explicitly refuses; the foreground namespace save,
+  clean source and exact inverse survive. The existing broad guard is safe.
+* With two touched consumers fixed, unrelated code **0→64** increases reference
+  query selection rows **4→132**, rename materialized rows **22→598**, and
+  accepted CFG inputs **3→131 instructions / 10→266 bytes**. These are measured
+  input/row counts, not copied-byte or native-visit estimates. The bound stays red.
+
+The writer audit pins actual functions/hashes in the receipt. Broad/control
+changes use native `capture_source_definitions`; scoped type writers replace
+instruction `symbol_accesses`, expressions and declarations; view ownership
+tracks selected kind-1 expression cells; region/call propagation replaces its
+source outputs. Those ownership models correctly support their own retraction,
+but none asserts a complete symbol-wide use/name universe. `_source_references`
+intentionally filters physical-xref modes and scans tables: it is not a rename
+identifier-use or namespace-absence certificate. Native package naming also
+consumes declaration/runtime/storage labels and asset/fixup/overlap conditions.
+Those latter paths were inspected, not newly qualified by this tiny fixture.
+
+**Specific missing invariant:** every admitted source producer must publish an
+exhaustive, revision-bound contribution of identifier uses **and namespace
+definitions**, including empty/unknown cases, with canonical symbol identity
+separate from spelling/physical-target availability. Add/remove/reinterpret must
+atomically replace that complete contribution. The current target-cell hash,
+positive hit pages, source-site expression owners and negative *type* lookup
+proofs do not establish it. Binding the whole prior root is safe, but loses reuse
+on unrelated changes and does not meet bounded work. Full source information is
+not lost: existing definitions remain sufficient for full native reconstruction.
+
+**Smallest coherent replacement boundary:** the existing native source-program
+construction/capture and its current-definition records, not a second reverse
+index. Record the complete supported identifier/name contributions there; make
+all broad/scoped/view/region/call and inverse writers replace their owned
+contribution with the output in the same component publication. The emitter and
+rename proof must consume that same source definition truth. Disposable lookup
+indexes may accelerate it but cannot grant completeness independently. Unknown
+aliases/contexts/asset roles or old records lacking the contract keep the broad
+fallback. Then qualify the bounded rename with omitted-use, reader add/retract,
+namespace race and scope negatives, fixed-touch scale, clean source and **one**
+independent frozen byte oracle. This is a source-ownership/API cut, not permission
+to retry the rejected scoped-diff codec designs or add a best-effort map now.
+
+The new consumer control took **12.13 s**; the existing scaled cases plus namespace
+race **26.27 s**. Clean native comparisons ran only at relevant changed/retracted
+states. No native compilation, integrated run, media/rebuild gate or new byte
+claim: no production transformation changed. Existing ordinary rename's pinned
+byte proof and every auth/default/latency/fallback gate remain. No private media,
+main/default/target/Pandora or merge change; draft test/evidence checkpoint only.
