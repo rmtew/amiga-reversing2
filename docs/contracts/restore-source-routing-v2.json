@@ -156,12 +156,13 @@
       "Old/new header comparison is compatibility work with no authored delta; full audit refuses false claimed relationship."
     ],
     "disjoint_bounded_field_gate": {
-      "status": "RED / blocks disjoint bounded field qualification, separate from label controls",
+      "status": "PASS for tested raw flat scalar sequential/gated save and selective inverse; not a total-work or latency qualification",
       "tests": [
         "tests/test_definition_type_scopes.py::test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses[sequential]",
         "tests/test_definition_type_scopes.py::test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses[gated]"
       ],
-      "reason": "Existing selected/full declaration nominal ordinal mismatch widens the Other edit to whole_accepted_cfg_reconciliation. Safe fallback preserved; no assertion or declaration semantics changed."
+      "reason": "Selected native declarations map via semantic type name to existing accepted owner ordinals; field byte coordinates remain exact. Real same-routine dependency movement still refuses. Foreground note, clean source, fresh reopen and exact undo pass.",
+      "receipt": "docs/validation/restore-semantic-nominal-declarations-v1.json"
     }
   },
   "comparison_boundaries": {

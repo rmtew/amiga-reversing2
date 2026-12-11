@@ -9,6 +9,7 @@ import copy
 import ctypes as C
 import time
 from bisect import bisect_left
+from collections.abc import Mapping
 
 from amiga_reversing.tools import definition_checkpoint as dc
 from amiga_reversing.tools import definition_routine_inputs as routines
@@ -288,6 +289,33 @@ def _expression_key(row):
     return (row.get('source_section_index',0),row.get('source_offset',0),row.get('operand_index',0))
 
 
+def canonical_layout_declarations(current,rows,types):
+    """Resolve selected native type IDs through the accepted named definition.
+
+    The native custom-layout producer indexes its supplied policy array
+    (m68k_render_ir.c:render_asm_declare_custom_struct_layouts). A window's array
+    is a subset, not the owner's ordinal space. Field IDs are byte offset+1,
+    with zero for SIZEOF, and must not be rebased or inferred from spelling.
+    """
+    table=current.manifest['groups']['policy/custom_structs']['chunks']
+    identities={}
+    for value in types:
+        name=value.get('name');descriptor=table.get(name) if isinstance(name,str) else None
+        ordinal=descriptor.get('ordinal') if isinstance(descriptor,Mapping) else None
+        if (not isinstance(name,str) or name in identities or type(ordinal) is not int or not 0<=ordinal<65535 or
+                ordinal+1 in identities.values()):
+            raise WiderAnalysisRequired('nominal declaration type identity unavailable')
+        identities[name]=ordinal+1
+    result=[]
+    for row in rows:
+        local=row.get('nominal_type_plus_one');field=row.get('nominal_field_plus_one',0)
+        if (row.get('kind')!=3 or type(local) is not int or not 1<=local<=len(types) or
+                type(field) is not int or not 0<=field<=0xffffffff):
+            raise WiderAnalysisRequired('nominal declaration producer identity unavailable')
+        result.append({**row,'nominal_type_plus_one':identities[types[local-1]['name']]})
+    return result
+
+
 def _replace_layouts(current,before,after,work):
     from amiga_reversing.tools import definition_components as cc
     name='source_globals/declarations';group=current.manifest['groups'][name]
@@ -295,10 +323,12 @@ def _replace_layouts(current,before,after,work):
     old={row['name']:row for row in before};new={row['name']:row for row in after}
     if len(old)!=len(before) or len(new)!=len(after):raise WiderAnalysisRequired('ambiguous declaration symbol')
     changed={**group,'chunks':dict(group['chunks']),'order':list(cc.order_keys(current.store.root,group))}
+    for symbol,row in old.items():
+        key='layout:'+symbol+':0'
+        if key not in group['chunks'] or current._chunk(name,group['chunks'][key])!=[row]:
+            raise WiderAnalysisRequired('declaration ownership differs')
     for symbol in old.keys()-new.keys():
         key='layout:'+symbol+':0'
-        if key not in group['chunks'] or current._chunk(name,group['chunks'][key])!=[old[symbol]]:
-            raise WiderAnalysisRequired('declaration ownership differs')
         changed['chunks'].pop(key);changed['order'].remove(key)
     previous=None
     for row in after:
@@ -446,6 +476,50 @@ def _diagnostic_withdrawal(current,roots,work):
     return {'source_dependencies':cc._group(current.store.root,['source_dependencies'],header),'source_dependency_rows':result}
 
 
+def restore_scalar_types(current,prior,saved,directory,source):
+    """Recompute a closed scalar inverse with the ordinary guard/save path.
+
+    Current named definitions are authority; the receipt selects the prior
+    definitions to restore, not a whole old document to publish. Other producers
+    retain the existing wider inverse/refusal path.
+    """
+    from . import definition_components as cc
+    if hasattr(current.store,'project'):
+        raise WiderAnalysisRequired('project scalar inverse needs its coordinated qualification')
+    allowed={'policy/custom_structs','source_globals/declarations','source_globals/expressions','source_selections'}
+    before,after=prior.manifest['groups'],saved.manifest['groups']
+    changed=set(before.changed_keys(after))-{'policy/entry_comments','review_notes'}
+    if 'policy/custom_structs' not in changed or changed-allowed:
+        raise WiderAnalysisRequired('not a closed scalar definition inverse')
+    with cc.object_access(current.store.root) as objects:
+        a,b=(g['policy/custom_structs']['chunks'] for g in (before,after))
+        names=set(a.changed_keys(b)) if hasattr(a,'changed_keys') else {n for n in a.keys()|b.keys() if a.get(n)!=b.get(n)}
+        if not names or any(n not in a or n not in b or a[n]['ordinal']!=b[n]['ordinal'] for n in names):
+            raise WiderAnalysisRequired('scalar inverse changes nominal identity')
+        if dependencies(before)!=dependencies(after):
+            raise WiderAnalysisRequired('scalar inverse changes control/input epoch')
+        roots={};type_names=set(names);intents=[];restored={}
+        for name in sorted(names):
+            record=saved._borrow_value(PREFIX+name)
+            if not record.get('eligible',record.get('closed')) or record.get('dependencies')!=dependencies(after):
+                raise WiderAnalysisRequired('scalar inverse lacks an accepted type owner')
+            starts=type_entries(saved,name)
+            if not starts:raise WiderAnalysisRequired('scalar inverse has no closed current consumers')
+            for start in starts:roots[start]=boundary(saved,start)
+            restored[name]=copy.deepcopy(named_type(prior,name))
+            intents.append(('target.custom_struct.edit',restored[name]))
+        for root in roots.values():
+            type_names.update(row['struct_name'] for row in root['input_roles'] if row.get('struct_name'))
+        # Includes selected positive/negative type and entry inputs, source
+        # cells, proof identities and incoming relationships. A real movement
+        # conflicts rather than applying the old type to a different context.
+        _dependency_guard(saved,list(roots.values()),type_names,names)(saved,current)
+        pending={}
+        result=_save(current,directory,source,intents,pending=pending,objects=objects,comments=(),restored_types=restored)
+        result.commit_profile['scalar_type_inverse']=pending['reconciliation']
+        return result
+
+
 def save(current,directory,source,intents,*,pending,comments=()):
     from amiga_reversing.tools import definition_components as cc
     # Validate before selecting a narrow or wider scope. Otherwise an early
@@ -456,7 +530,7 @@ def save(current,directory,source,intents,*,pending,comments=()):
         return _save(current,directory,source,intents,pending=pending,objects=objects,comments=comments)
 
 
-def _save(current,directory,source,intents,*,pending,objects,comments):
+def _save(current,directory,source,intents,*,pending,objects,comments,restored_types=None):
     import json,time
     from amiga_reversing.disasm.effective_metadata import reduce_definition_type_intent
     from amiga_reversing.disasm.restoration_current_semantics import TYPE_COMMANDS,_check_type_scope
@@ -523,6 +597,16 @@ def _save(current,directory,source,intents,*,pending,objects,comments):
             spans=[{'section_index':0,'offset':start,'size':routines._units(current,start,root['end'])[0]['source_size']} for start,root in roots.items()]
             delta,details=definitions.reduce(directory,policy,command,parameters,source=source,identity='current_definition:'+current.revision,spans=spans,size=len(current.raw))
             policy.update(json.loads(dc.canonical(delta)));authored.append(details)
+    if restored_types is not None:
+        # An inverse restores accepted provenance, rather than authoring a new
+        # citation. The ordinary reducer must first prove the exact semantic
+        # definition; only these two provenance fields may differ.
+        semantic=lambda row:{k:v for k,v in row.items() if k not in {'source','citation'}}
+        for index,row in enumerate(policy['custom_structs']):
+            desired=restored_types.get(row['name'])
+            if desired is None:continue
+            if semantic(row)!=semantic(desired):raise WiderAnalysisRequired('inverse type reducer differs from accepted definition')
+            policy['custom_structs'][index]=work.copy(desired)
     new=policy['custom_structs']
     if any(custom_type_references(row) for row in old+new):
         raise WiderAnalysisRequired('referenced type inputs need wider reconciliation')
@@ -537,7 +621,8 @@ def _save(current,directory,source,intents,*,pending,objects,comments):
         except ValueError as error:raise WiderAnalysisRequired('native routine boundary: '+str(error)) from error
         if result['end']!=root['end']:raise WiderAnalysisRequired('native routine extent differs')
         nodes+=result['nodes'];visits+=result['total_visits'];decodes+=result['decoded_candidates'];materializations+=result['definition_materializations']
-        old_declarations=result['baseline_type_globals']['declarations'];new_declarations=result['candidate_type_globals']['declarations']
+        old_declarations=canonical_layout_declarations(current,result['baseline_type_globals']['declarations'],old)
+        new_declarations=canonical_layout_declarations(current,result['candidate_type_globals']['declarations'],new)
         old_expr.extend(result['baseline_type_globals']['expressions']);new_expr.extend(result['candidate_type_globals']['expressions'])
         for before,after in zip(units,result['instructions'],strict=True):
             from .source_identifier_records import adopt_instruction

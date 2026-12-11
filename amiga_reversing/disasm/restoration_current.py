@@ -437,7 +437,8 @@ def _rollback(current, body):
         directory = getattr(current.store, "target_directory", current.store.root.parent)
         changed = semantics.undo(current, before, after, restore_comments=tag.endswith('-with-comments'),
                                  directory=directory, source=getattr(current.store, "bound_source", None) or _source(directory, directory.parent.parent))
-        return {**_revision(changed), 'semantic_analysis_runs': 0}
+        return {**_revision(changed), 'semantic_analysis_runs': int('scalar_type_inverse' in changed.commit_profile),
+                **({'reconciliation':changed.commit_profile['scalar_type_inverse']} if 'scalar_type_inverse' in changed.commit_profile else {})}
     try:
         tag, before, after, offset = body['action_id'].split(':')
         offset = int(offset)

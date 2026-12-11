@@ -133,12 +133,12 @@ def test_original_local_result_reconciles_first_comment_without_retry(tmp_path,m
 
 
 @pytest.mark.parametrize('mode',['sequential','gated','dependency'])
-def test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses(tmp_path,monkeypatch,mode):
+def test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses(tmp_path,monkeypatch,mode,record_property):
     """Field-plus-register composition is not two disjoint field proofs."""
     import threading
     from tests.restore_workflow.fixture import real_server,fresh_server
     from tests.restore_workflow.run import Session
-    from tests.restore_workflow.cases import clean_reopen_agreement,source,OperationRefusal
+    from tests.restore_workflow.cases import clean_reopen_agreement,source,OperationRefusal,mutate
     from tests.restore_workflow.working_session import _fixture_source
     text,metadata=_fixture_source(0,0)
     metadata['entry_register_seeds'].append({**metadata['entry_register_seeds'][0],
@@ -165,21 +165,23 @@ def test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses(tm
         def complete(c,response):
             result=c.complete(response)
             job=c.call('state',job_id=response['job']['job_id'])['job']
-            assert job['scope']=='closed_scalar_type_owners','unrelated field edit fell back to whole-owner reconciliation'
+            assert job['scope']=='closed_scalar_type_owners','unrelated field edit fell back: '+str(job.get('bounded_preflight_refusal'))
             assert job['discarded_work']==0 and job['retried_work']==0
             profiles.append(job['reconciliation']['ordinary_work'])
             assert profiles[-1]['decoded_instruction_visits']==2 and profiles[-1]['dependency_nodes_visited']==4
             return result
         first=start(client,'Pair','first_update',6)
         if mode=='sequential':
-            complete(client,first)
+            first_result=complete(client,first)
+            note=mutate(client,'comment.edit',{'text':'Independent type-session note.'},offset=4)
             with fresh_server() as (fresh_origin,_):
                 fresh=Session(fresh_origin,fixture)
                 second=start(fresh,'Other','second_update',12)
-                complete(fresh,second)
+                second_result=complete(fresh,second)
         else:
             try:
                 assert entered.wait(15),'first edit never reached real native propagation'
+                note=mutate(client,'comment.edit',{'text':'Independent type-session note.'},offset=4)
                 if mode=='dependency':
                     row=client.call('inspect',source_offset=6)
                     other=client.call('interpret',expected_revision=row['revision'],
@@ -188,15 +190,16 @@ def test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses(tm
                         evidence={'reason':'Actual input of the pending Pair reader changes.','evidence_refs':[row['locator']['row_key']]})
                     client.complete(other)
                 else:
-                    complete(client,start(client,'Other','second_update',12))
+                    second_result=complete(client,start(client,'Other','second_update',12))
             finally:release.set()
             if mode=='dependency':
                 with pytest.raises(OperationRefusal,match='dependency_conflict'):client.complete(first)
                 text=source(client)
                 assert 'Other_extra(a0)' in text and 'Pair_first_update' not in text
+                assert 'Independent type-session note.' in text
                 clean_reopen_agreement(client)
                 return
-            complete(client,first)
+            first_result=complete(client,first)
         assert len(profiles)==2
         # The sequential second save runs in a fresh server process; the local
         # monkeypatch counts only this process. Both real native work reports
@@ -206,7 +209,46 @@ def test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses(tm
         assert 'Pair_first_update(a0)' in text and 'Other_second_update(a1)' in text
         final=open_current(fixture['root'],project_root=ROOT)
         assert all(final.manifest['groups'][key]==value for key,value in proof_cells.items()),'admitted proofs were refreshed'
+        assert 'Independent type-session note.' in text
+        full=[]
+        def observe(document,clean,artifact):
+            full.append({'source_instructions':sum(u['kind']=='instruction' for u in clean['source_selections']),
+                'declarations':len(clean['source_globals']['declarations']),
+                'types':[t['name'] for t in clean['policy']['custom_structs']]})
+        clean_reopen_agreement(client,observe=observe)
+        import os
+        if mode=='gated' and os.environ.get('RESTORE_NOMINAL_IDENTITY_VERIFY')=='1':
+            proof=client.call('verify',expected_revision=final.revision)
+            assert proof['exact'] is True
+            record_property('nominal_identity_independent_bytes',{'exact':True,'seconds':client.requests[-1]['seconds']})
+        action=lambda result:result['action'] if 'action' in result else result['actions'][0]
+        # Undo the first accepted semantic owner while the second and the
+        # foreground annotation remain, then restore both exactly.
+        first_accepted,remaining_edit=(first_result,second_result) if mode=='sequential' else (second_result,first_result)
+        restored_index=0 if mode=='sequential' else 1
+        inverse=client.call('rollback',expected_revision=final.revision,action_id=action(first_accepted)['action_id'])
+        assert inverse['semantic_analysis_runs']==1
+        assert inverse['reconciliation']['ordinary_work']['decoded_instruction_visits']==2
+        assert inverse['reconciliation']['ordinary_work']['dependency_nodes_visited']==4
+        assert inverse['reconciliation']['ordinary_work']['whole_owner_document_materialized'] is False
+        current=open_current(fixture['root'],project_root=ROOT)
+        assert current.value('policy/custom_structs')[restored_index]==baseline.value('policy/custom_structs')[restored_index]
+        remaining=source(client)
+        if mode=='sequential':assert 'Pair_first_update' not in remaining and 'Other_second_update(a1)' in remaining
+        else:assert 'Pair_first_update(a0)' in remaining and 'Other_second_update' not in remaining
+        assert 'Independent type-session note.' in remaining
         clean_reopen_agreement(client)
+        client.call('rollback',expected_revision=current.revision,action_id=action(remaining_edit)['action_id'])
+        current=open_current(fixture['root'],project_root=ROOT)
+        for name in ('source_globals/declarations','source_globals/expressions','source_selections','policy/custom_structs'):
+            assert current.value(name)==baseline.value(name),name
+        assert 'Independent type-session note.' in str(current.value('policy/entry_comments'))
+        assert client.call('rollback',expected_revision=current.revision,action_id=note['action']['action_id'])['revision']==baseline.revision
+        with fresh_server() as (fresh_origin,_):
+            assert Session(fresh_origin,fixture).call('state')['revision']==baseline.revision
+        record_property('semantic_nominal_identity',{'mode':mode,'selected_work':profiles,'full_oracle':full,
+            'inverse_work':inverse['reconciliation']['ordinary_work'],
+            'composed_and_selective_inverse_exact':True,'foreground_note_preserved':True,'proofs_not_refreshed':True})
 
 
 def test_new_incoming_type_relationship_invalidates_absence_through_normal_route(tmp_path,monkeypatch):
@@ -287,3 +329,57 @@ def test_other_type_is_positive_dependency_when_same_routine_reads_it(tmp_path,m
         text=source(c)
         assert 'Other_actual(a1)' in text and 'Pair_second(a0)' in text and 'Pair_should_not_publish' not in text
         clean_reopen_agreement(c)
+
+
+def test_nominal_declaration_identity_uses_named_type_not_window_order():
+    from types import SimpleNamespace
+    current=SimpleNamespace(manifest={'groups':{'policy/custom_structs':{'chunks':{
+        'Alpha':{'ordinal':1},'Beta':{'ordinal':5}}}}})
+    rows=[{'kind':3,'name':'opaque_field_spelling','nominal_type_plus_one':1,'nominal_field_plus_one':7},
+          {'kind':3,'name':'opaque_size_spelling','nominal_type_plus_one':2,'nominal_field_plus_one':0}]
+    expected=copy.deepcopy(rows);expected[0]['nominal_type_plus_one']=6;expected[1]['nominal_type_plus_one']=2
+    assert scopes.canonical_layout_declarations(current,rows,[{'name':'Beta'},{'name':'Alpha'}])==expected
+    assert rows[0]['nominal_type_plus_one']==1,'native selected output mutated in place'
+    omitted=copy.deepcopy(rows);omitted[1].pop('nominal_field_plus_one')
+    result=copy.deepcopy(expected);result[1].pop('nominal_field_plus_one')
+    assert scopes.canonical_layout_declarations(current,omitted,[{'name':'Beta'},{'name':'Alpha'}])==result
+    for invalid in (0,3):
+        wrong=copy.deepcopy(rows);wrong[0]['nominal_type_plus_one']=invalid
+        with pytest.raises(scopes.WiderAnalysisRequired,match='nominal'):
+            scopes.canonical_layout_declarations(current,wrong,[{'name':'Beta'},{'name':'Alpha'}])
+    with pytest.raises(scopes.WiderAnalysisRequired,match='nominal'):
+        scopes.canonical_layout_declarations(current,rows,[{'name':'Missing'},{'name':'Alpha'}])
+
+
+def test_scalar_inverse_refuses_a_real_shared_routine_dependency(tmp_path):
+    from tests.restore_workflow.fixture import real_server
+    from tests.restore_workflow.run import Session
+    from tests.restore_workflow.cases import mutate,source,clean_reopen_agreement,OperationRefusal
+    import json
+    metadata=json.loads(json.dumps(nominal_pair_metadata()))
+    other=copy.deepcopy(metadata['custom_structs'][0]);other['name']='Other';other['fields'][0]['name']='extra'
+    metadata['custom_structs'].append(other)
+    metadata['entry_register_seeds'].append({**metadata['entry_register_seeds'][0],'register':'A1','struct_name':'Other'})
+    path=tmp_path/'same_routine.s';path.write_text(' SECTION code,code\n ORG $1000\n move.w 2(a0),d0\n move.w 2(a1),d1\n rts\n')
+    with project_fixture(source_path=path,metadata_fields=metadata) as f,real_server() as origin:
+        c=Session(origin,f);c.call('state',migrate_current_definitions=True)
+        first=mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'first'})
+        mutate(c,'target.custom_struct_field.rename',{'struct_name':'Other','offset':2,'name':'second'})
+        note=mutate(c,'comment.edit',{'text':'Must survive refused inverse.'},offset=0)
+        with pytest.raises(OperationRefusal,match='routine type inputs|routine source cells'):
+            c.call('rollback',expected_revision=note['revision'],action_id=first['action']['action_id'])
+        assert c.call('state')['revision']==note['revision']
+        actual=source(c)
+        assert 'Pair_first(a0)' in actual and 'Other_second(a1)' in actual and 'Must survive refused inverse.' in actual
+        clean_reopen_agreement(c)
+
+
+def test_layout_ownership_checks_unchanged_nominal_fields(tmp_path):
+    from types import SimpleNamespace
+    row={'kind':3,'name':'same_spelling','nominal_type_plus_one':2,'nominal_field_plus_one':3}
+    wrong={**row,'nominal_field_plus_one':7}
+    group={'kind':'ordered-list','chunks':{'layout:same_spelling:0':{}},'order':['layout:same_spelling:0'],'count':1}
+    current=SimpleNamespace(manifest={'groups':{'source_globals/declarations':group}},
+        store=SimpleNamespace(root=tmp_path),_chunk=lambda *args:[wrong])
+    with pytest.raises(scopes.WiderAnalysisRequired,match='declaration ownership differs'):
+        scopes._replace_layouts(current,[row],[row],scopes._Work())

@@ -5236,3 +5236,62 @@ disk/private media run, per-edit full build, allocator trial or target update.
 | False claimed header relationship | Full audit refuses; accepted writers compute rather than copy a supplied assertion. Local saves retain scoped integrity, not an all-object corruption claim. |
 | Remaining exact verification work / parsing | **Open:** 34 / 18 authenticated-byte growth and parsed-work difference remain measured red. |
 | Selected/full nominal declaration ordinal | **Separate end-to-end RED gate**, no waiver from label qualification; conservative broad reconciliation retained. |
+
+### Closed scalar declaration identity and independent inverse
+
+Evidence: `docs/validation/restore-semantic-nominal-declarations-v1.json`.
+The previously red sequential/gated cases now pass. Native custom-layout IDs index
+**the supplied policy array**, not a universal type table (see
+`m68k_render_ir.c:render_asm_declare_custom_struct_layouts`). At the selected/full
+boundary, the native type name resolves through the existing accepted
+`policy/custom_structs` descriptor to its owner ordinal. The field coordinate
+remains byte offset+1; omitted zero means SIZEOF. No spelling heuristic, second
+declaration registry or persistent format is introduced. Missing, ambiguous or
+out-of-range identities widen; every selected baseline declaration, including
+unchanged fields, is checked against its actual accepted source cell.
+
+The stronger undo control found a second real boundary: after a later disjoint
+field edit, the older inverse fell into the fixed-data-owner composer. A certified
+raw scalar inverse now uses the same dependency guard, type reducer, selected
+native solver and atomic publisher as a normal save. It recomputes against live
+current definitions and restores only the selected prior type definitions.
+Positive/negative inputs and source cells must still match; project, pointer,
+call/shared-storage and other unproved scopes keep refusal/wider fallback. The
+ordinary rollback reports its native work. Reducer-generated authorship is not
+silently substituted: semantic fields must match the prior definition exactly,
+then only its authenticated `source`/`citation` provenance is restored.
+
+Both normal cases compare composed and selectively undone source to independent
+full analysis and fresh reopen. Sequential undo removes Pair while later Other
+survives; gated undo removes earlier-accepted Other while later Pair survives.
+The foreground comment and proof records survive; removing the remaining edit
+and note restores the exact original revision. A shared-routine change explicitly
+refuses the older inverse and preserves both accepted edits and the comment.
+Each forward save and recomputed inverse reports **2 decoded instructions, 4
+dependency visits, 6 materializations and 2 source selections**, with no whole-owner
+document materialization. The full clean source has **6 instructions / 7
+declarations**; that is a reference scope count, not a measured full-solver visit
+count or a claimed speedup.
+
+Test-first baseline: **3 red / 6.90 s**, retaining both original failures and an
+order-independent semantic identity control. The focused module run has **15
+pass / one fixture error, 43.21 s**; the new shared-dependency fixture initially
+attempted `.append` on a tuple before reaching its assertion. The repaired
+negative plus final gated freeze are **2 pass / 12.60 s**, covering **16 distinct
+checks** across those runs. The composed gated source passes one independent raw
+byte proof in **0.234 s**. Intermediate checks exposed an optional-zero adapter
+mistake, the old inverse boundary and provenance mismatch; equality and guards
+were strengthened, not relaxed. No native rebuild or integrated/full-disk/private
+media run; no 250 ms or total-work claim.
+
+| Audit / retirement item | Disposition / remaining exit |
+|---|---|
+| Treating selected native type ordinals as owner ordinals | **Removed**; named semantic identity mapping and complete declaration equality pass. |
+| Checking only removed declaration names | **Replaced** with exact checks for every selected baseline declaration, including unchanged fields. |
+| Data-owner composer for certified scalar inverse | **Replaced in that scope** by the existing scalar guard/reducer/solver/publisher. Keep the composer for its real fixed-data-owner callers and unproved fallback; no general retirement claimed. |
+| Sequential/gated ordinal gate | **Closed narrowly** for raw flat scalar saves/inverses. Same-routine dependency negative, foreground preservation, clean reference and exact reopen/undo pass. |
+| Total/locked verifier and parsed work | **Open, not replayed:** retained 7069b18b evidence is 34/18 bytes residual and 126,537/134,566 parsed bytes; no green or current-speed inference. |
+| Whole-label metadata work on actual label mutation | **Open:** prior measured add performs three logical serializations / 1,710 bytes; ordinary-save improvement never qualified mutation cost. |
+
+Defaults, authority, disk admission, main, published targets, private F.O.F.T. pilot
+and specialist Pandora scope remain unchanged.

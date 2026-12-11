@@ -423,6 +423,11 @@ def undo(current, before, after, *, restore_comments=False, directory=None, sour
                 for key in keys if key not in ignored):
         if restore_comments or directory is None or source is None:
             raise ValueError('dependency_conflict: semantic inverse needs refresh; current definitions changed')
+        from amiga_reversing.tools.definition_type_scopes import restore_scalar_types,WiderAnalysisRequired
+        try:
+            return restore_scalar_types(current,prior,saved,directory,source)
+        except WiderAnalysisRequired:
+            pass
         from amiga_reversing.disasm.restoration_owner_composition import compose
         document, profile = compose(saved.document(), prior.document(), current.document(), directory, source)
         changed = current.prepare_update(document, ignore_groups=LEXICAL).commit()
