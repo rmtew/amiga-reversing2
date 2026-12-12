@@ -53,8 +53,8 @@ def _dependencies(current, origin, extent, name):
     }
 
 
-def _pages(current, key, start, end):
-    group = current.manifest["groups"][key]
+def _pages(current, key, start, end, *, group=None):
+    if group is None:group = current.manifest["groups"][key]
     if group["kind"] == "value":
         return [(None, current._chunk(key, group["object"]))]
     if group["kind"] != "paged-list":

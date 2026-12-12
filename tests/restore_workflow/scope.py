@@ -357,7 +357,7 @@ def measured(*, read_sets=False, allocation_counts=False):
         return value
     def measured_read(*args,**kwargs):
         before=getattr(_LOCAL,'object',False);old_id=getattr(_LOCAL,'object_id',None)
-        _LOCAL.object=True;_LOCAL.object_id=args[1]['sha256']
+        _LOCAL.object=True;_LOCAL.object_id=args[1].get('sha256')
         try:
             value=read(*args,**kwargs)
             return value

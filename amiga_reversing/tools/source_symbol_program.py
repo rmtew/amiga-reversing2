@@ -365,6 +365,8 @@ def validate_changes(base, changes, removed, *, restore_prior=None, proof=None, 
             if proposed!=restore_prior.manifest['groups'].get(name):raise ValueError('canonical inverse differs from prior source program')
         return
     document=base.document()
+    from .definition_components import ProposedReferences
+    references=ProposedReferences(base,changes)
     for name in removed:
         path=base.manifest['groups'][name]['path']
         cursor=document
@@ -375,7 +377,7 @@ def validate_changes(base, changes, removed, *, restore_prior=None, proof=None, 
         if '/'.join(group['path'])!=name:raise ValueError('canonical source component path differs')
         cursor=document
         for p in group['path'][:-1]:cursor=cursor.setdefault(p,{})
-        cursor[group['path'][-1]]=copy.deepcopy(base._borrow_value(name,group=group))
+        cursor[group['path'][-1]]=copy.deepcopy(references._borrow_value(name,group=group))
     if not present(document):raise ValueError('canonical source program missing')
     from .definition_policy_records import project_document
     project_document(base,document,groups=base.manifest['groups'].changed(changes,removed))
@@ -493,14 +495,16 @@ def owned_uses(current,kind,row):
     return copy.deepcopy(uses)
 
 
-def selected(current,kind,row,*,instruction=None,label=None,expression=None,declaration=None,replacement=None):
+def selected(current,kind,row,*,instruction=None,label=None,expression=None,declaration=None,replacement=None,source_reference=None):
     """Same native slot resolver on an authenticated source record, no planner."""
     LOADED_SOURCE.require_current()
     from . import source_definition_records as sr,definition_checkpoint as dc
     if kind==2 and current.manifest['groups'][GROUP]['header'].get('declaration_identity')==DECLARATION_IDENTITY:
         if declaration is None:raise ValueError('declaration source claim is required')
         row=declaration_key(declaration)
-    uses=owned_uses(current,kind,row);ids=sorted({u['symbol'] for u in uses})
+    from .definition_region_storage import contribution_reference,contribution_uses
+    uses=(contribution_uses(current,source_reference,kind,row) if contribution_reference(source_reference) else owned_uses(current,kind,row))
+    ids=sorted({u['symbol'] for u in uses})
     definitions=[(replacement[i] if replacement and i in replacement else read_symbol(current,i)) for i in ids]
     if declaration is not None:
         # The existing native resolver checks declaration ownership in its
@@ -1098,11 +1102,15 @@ class SelectedSourceInputs:
     Full canonical records and the existing native slot resolver remain the
     only spelling/meaning authority. All backing files stay in the final frame.
     """
-    def __init__(self,current,units,types,dll,*,owned_units=None):
+    def __init__(self,current,units,types,dll,*,owned_units=None,region_keys=()):
         from . import definition_components as cc,definition_type_scopes as scopes
         from . import source_definition_records as sr
         LOADED_SOURCE.require_current()
         self.current=current;self.group=current.manifest['groups'][GROUP];require_header(self.group)
+        from .definition_region_storage import AcceptedRegionRecords,CONTRIBUTION_SCHEMA
+        self.regions=(tuple(AcceptedRegionRecords(current,key) for key in dict.fromkeys(region_keys)
+            if current.manifest['groups'].get(key,{}).get('contribution_schema')==CONTRIBUTION_SCHEMA)
+            if self.group.get('region_cells')=='accepted-region-cell-v1' else ())
         self.units=sorted(units,key=lambda r:r['source_offset'])
         self.positions={u['source_symbol_row']:n for n,u in enumerate(self.units)}
         self.by_offset={u['source_offset']:u for u in self.units}
@@ -1111,11 +1119,12 @@ class SelectedSourceInputs:
         expressions=current.manifest['groups']['source_globals/expressions']
         for unit in self.units if owned_units is None else owned_units:
             key=f"field:{unit['section_index']:08x}:{unit['source_offset']:08x}"
-            d=expressions['chunks'].get(key)
+            cell=self._region_cell('source_globals/expressions',key)
+            d=expressions['chunks'].get(key) if cell is None else cell[0]
             if (expressions.get('source_site_schema')!='accepted-instruction-source-sites-v1' or d is None
                     or d.get('source_site_size')!=unit['source_size'] or set(d.get('source_symbol_rows',{}))!={f'1:{n}' for n in range(4)}):
                 raise scopes.WiderAnalysisRequired('complete region expression ownership needs admission')
-            self.sites[key]=d;self.expressions.extend(current._chunk('source_globals/expressions',d))
+            self.sites[key]=d;self.expressions.extend(current._chunk('source_globals/expressions',d) if cell is None else cell[1])
         declarations=[];decl_ids=[];table=current.manifest['groups']['source_globals/declarations']
         if self.group['header'].get('declaration_identity')!=DECLARATION_IDENTITY:
             raise scopes.WiderAnalysisRequired('stable declaration claims require checked identity admission')
@@ -1177,14 +1186,20 @@ class SelectedSourceInputs:
             raise ValueError('canonical selected input binding refused')
         self.keep=(*self.keep,self.ins,syms,uses);self.physical=physical;self.labels=labels
         self.work={'instructions':len(self.units),'expression_sites':len(self.sites),'use_slots':len(self.uses),
-            'symbols':len(self.symbols),'declarations':len(declarations),'declaration_prefix_rows':0,
+            'symbols':len(self.symbols),'declarations':len(declarations),'declaration_prefix_rows':0,'primary_region_units':len(self.regions),
             'native_slot_resolver_calls':1,'row_json_roundtrips':0,'slice_copy_bytes':0,
             'ffi_owned_bytes':sum(C.sizeof(v) for v in self.keep)}
 
+    def _region_cell(self,family,key):
+        found=[v for region in self.regions if (v:=region.cell(family,key)) is not None]
+        if len(found)>1:raise ValueError('overlapping accepted region input ownership')
+        return found[0] if found else None
+
     def _read_uses(self,keys):
         for kind,row in sorted(keys-self.uses.keys()):
-            d=self.group['chunks'].get(use_key(kind,row))
-            rows=[] if d is None else self.current._chunk(GROUP,d)
+            cell=self._region_cell(GROUP,use_key(kind,row))
+            d=self.group['chunks'].get(use_key(kind,row)) if cell is None else cell[0]
+            rows=([] if d is None else self.current._chunk(GROUP,d)) if cell is None else cell[1]
             if d is not None and (len(rows)!=d['count'] or any(u['kind']!=kind or u['row']!=row for u in rows)):
                 raise ValueError('canonical use record differs')
             self.uses[kind,row]=rows;self.use_descriptors[kind,row]=d
@@ -1232,7 +1247,7 @@ class SelectedSourceInputs:
 
 
 
-def region_output(current,units_before,native,*,inputs=None):
+def region_output(current,units_before,native,*,inputs=None,output_writer=None):
     """Canonicalize one complete native region output, including empty uses.
 
     Source-site IDs are primary expression records/reservations admitted once;
@@ -1314,8 +1329,13 @@ def region_output(current,units_before,native,*,inputs=None):
     uses={};removed=[]
     for kind,row_id in bu.keys()|au.keys():
         key=f'u:{kind:08x}:{row_id:08x}';values=au.get((kind,row_id),[])
-        if values:uses[key]={**cc._put(current.store.root,values),'count':len(values)}
-        elif (key in current.manifest['groups'][GROUP]['chunks'] if inputs is None else inputs.use_descriptors.get((kind,row_id)) is not None):removed.append(key)
+        old=(current.manifest['groups'][GROUP]['chunks'].get(key) if inputs is None else inputs.use_descriptors.get((kind,row_id)))
+        if output_writer is not None:
+            descriptor=output_writer.write(GROUP,key,values,descriptor=old,metadata={'count':len(values)})
+            if descriptor is not None:uses[key]=descriptor
+            elif old is not None:removed.append(key)
+        elif values:uses[key]={**cc._put(current.store.root,values),'count':len(values)}
+        elif old is not None:removed.append(key)
     return {'instructions':after['instructions'],'baseline_expressions':be,'candidate_expressions':ae,
             'uses':uses,'removed_uses':removed,'use_delta':count_delta,'expression_dependencies':expected,
             'native_capture_work':[p['work'] for p in programs]}

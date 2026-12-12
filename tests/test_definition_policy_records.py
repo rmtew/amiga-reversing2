@@ -293,3 +293,143 @@ def test_declared_policy_reads_filter_before_global_identity_materialization(tmp
         actual=scopes.dependencies(Audited(),record=record)
         assert actual==expected
         assert not (set(seen)&{'policy/'+f for f in policies.FAMILIES}),'global family loaded before its existing proof filter'
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_region_contribution_unrelated_import_frontier(tmp_path,call_routine,disk,record_property):
+    from threading import Event
+    from unittest.mock import patch
+    from amiga_reversing.tools import definition_region_storage as regions
+    from tests.restore_workflow.cases import OperationRefusal
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk,1) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        prior=normal_owner(f,disk);names=['source_routine_boundaries/0000001c','source_type_inputs/Cell']
+        before={n:prior.value(n) for n in names};entered,release=Event(),Event();evaluate=regions.evaluate
+        def gate(*args,**kwargs):
+            if not entered.is_set():entered.set();assert release.wait(30)
+            return evaluate(*args,**kwargs)
+        with patch.object(regions,'evaluate',gate):
+            pending=normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'selected_value'},wait=False)
+            assert entered.wait(30)
+            try:
+                extra=copy.deepcopy(f['call_contract']);extra.update(entry_offset=30,function_summary_id='outside_callable')
+                foreground=normal_edit(client,'target.function_summary.add',extra)
+                after_owner=normal_owner(f,disk);after={n:after_owner.value(n) for n in names}
+            finally:release.set()
+            try:completed=client.complete(pending);outcome={'status':'accepted','scope':completed['job']['scope']}
+            except OperationRefusal as error:outcome={'status':'refused','error':str(error)}
+        def delta(a,b,path=''):
+            if isinstance(a,dict) and isinstance(b,dict):
+                return [v for k in sorted(a.keys()|b.keys()) for v in delta(a.get(k),b.get(k),path+'/'+k)]
+            return [] if a==b else [{'path':path,'before':a,'after':b}]
+        record_property('region_import_frontier',{'disk':disk,'foreground_entry':30,'delta':delta(before,after),'outcome':outcome})
+        assert outcome['status']=='accepted','unrelated callable rewrites a pending region contribution'
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_primary_region_contribution_migration_and_publication_contract(tmp_path,call_routine,disk,record_property):
+    """A candidate must replace authority, not keep synchronized body copies.
+
+    Parsing a candidate is not normal-workflow qualification. The final assert
+    intentionally remains red until the one publisher and export reader both
+    resolve the candidate-root reference closure.
+    """
+    from amiga_reversing.tools import definition_region_storage as regions,definition_resources as resources
+    from tests.restore_workflow.scope import measured,set_phase
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        current=normal_owner(f,disk);head=client.ready()['revision'];key='source_routine_boundaries/00000000'
+        before=current.value(key);set_phase('region_contribution_admission');began=time.perf_counter()
+        with resources.operation(),measured(read_sets=True) as work,cc.object_access(current.store.root) as objects:
+            changes,cost=regions.contribution_migration(current,0)
+            staged=cc._persist_manifest(current.store,{**cc.root_metadata(current.manifest),
+                'groups':current.manifest['groups'].changed(changes)})
+            candidate=current._successor(staged)
+            after=candidate.value(key)
+            assert {k:v for k,v in after.items() if k!='accepted_contribution'}==before
+            assert cost['input_proof_preserved']
+            for family,group in changes.items():
+                if family==key:continue
+                for cell in group['chunks'].changed_keys(current.manifest['groups'][family]['chunks']):
+                    descriptor=group['chunks'][cell]
+                    assert regions.contribution_reference(descriptor)
+                    assert 'sha256' not in descriptor and 'size' not in descriptor,'a second body authority survived migration'
+                    assert candidate._chunk(family,descriptor)==current._chunk(family,current.manifest['groups'][family]['chunks'][cell])
+                    with pytest.raises(ValueError,match='exact owner revision'):cc._read(current.store.root,descriptor)
+                    wrong={**descriptor,'region':'source_routine_boundaries/ffffffff'}
+                    with pytest.raises(ValueError,match='absent'):candidate._chunk(family,wrong)
+            unit_path=current.store.root/'objects'/(changes[key]['object']['sha256']+'.json')
+            original=unit_path.read_bytes();mode=unit_path.stat().st_mode
+            alias=next(d for d in changes['source_selections']['chunks'].values() if regions.contribution_reference(d))
+            try:
+                unit_path.chmod(0o600);unit_path.write_bytes(original[:-1]+bytes([original[-1]^1]))
+                with pytest.raises(ValueError,match='changed'):resources.current().check()
+            finally:unit_path.write_bytes(original);unit_path.chmod(mode)
+            errors={}
+            try:
+                objects.require_changes(current.manifest['groups'],changes,owner=current)
+                published=cc.ScopedComponentUpdate(current,changes,{name:current.manifest['groups'][name] for name in changes},objects=objects).commit()
+            except (ValueError,KeyError) as error:errors['publication']=str(error)
+            # This uses the real frozen DTO reader, not a mocked renderer.
+            try:candidate._source_snapshot(candidate.original)
+            except (ValueError,KeyError) as error:errors['export']=str(error)
+        assert normal_owner(f,disk).revision==(current.revision if errors.get('publication') else published.revision),'migration exposed a partial revision'
+        assert 'Cell_admitted_value' in instruction_text(client,18)
+        cost.update(seconds=time.perf_counter()-began,errors=errors,
+            phases={p:{k:v for k,v in values.items() if isinstance(v,(int,float))} for p,values in work.items()})
+        record_property('primary_region_contribution',{'disk':disk,**cost})
+        assert not errors,'primary region contribution is not adopted by the existing publication/export contract'
+        # The real client reads and saves on the migrated owner; this is not
+        # credit from a private candidate facade or a successful serializer.
+        from tests.restore_workflow.cases import undo
+        from tests.restore_workflow.fixture import fresh_server
+        from tests.test_restore_caller_session import MemberSession
+        base=client.ready()['revision']
+        renamed=normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'unit_value'})
+        assert 'Cell_unit_value' in instruction_text(client,12)
+        with fresh_server() as (origin,_):
+            reopened=MemberSession(origin,f)
+            assert 'Cell_unit_value' in instruction_text(reopened,12)
+            undo(reopened,renamed['action']);assert reopened.ready()['revision']==base
+        contract=copy.deepcopy(f['call_contract']);contract['results']=[]
+        for row in contract['effects']['registers']['locations']:
+            if row['location']['register']=='A2':row['effect']='clobbered'
+        changed=replace_call_effect(client,f,disk,contract)
+        assert 'Cell_admitted_value' not in instruction_text(client,12)
+        assert 'Cell_admitted_value' in instruction_text(client,18)
+        clean_context_agreement(f,disk)
+        if disk and __import__('os').environ.get('RESTORE_REGION_FROZEN')=='1':
+            import hashlib
+            from pathlib import Path
+            frozen=client.ready()['revision'];began=time.perf_counter()
+            proof=client.call('verify',expected_revision=frozen)
+            assert proof['exact'] and proof['coverage']['complete'] and proof['subject_revision']==frozen
+            assert {k:v['sha256'] for k,v in proof['media'].items()}=={k:hashlib.sha256(Path(p).read_bytes()).hexdigest() for k,p in f['media_paths'].items()}
+            assembled={k:v for k,v in proof['members'].items() if v['kind']=='independent_assembly'}
+            assert set(assembled)=={'main','overlay','palette'}
+            assert all(v['native_exact'] and v['vasm_exact'] for v in assembled.values())
+            record_property('primary_region_frozen',{'seconds':time.perf_counter()-began,'owners':sorted(assembled),'all_media_bytes_exact':True})
+        undo(client,changed['action']);assert client.ready()['revision']==base
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_primary_region_unknown_effect_preserves_authority_or_refuses(tmp_path,call_routine,disk,record_property):
+    from amiga_reversing.tools import definition_region_storage as regions
+    from tests.restore_workflow.cases import OperationRefusal
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        before=normal_owner(f,disk)
+        regions.migrate_contributions(before,[0,18],expected_revision=before.revision)
+        normal_edit(client,'comment.edit',{'text':'Retain this independent note through wider analysis.'})
+        revision=client.ready()['revision'];contract=copy.deepcopy(f['call_contract'])
+        contract['effects']['memory']={'state':'explicit','effects':[]}
+        try:changed=replace_call_effect(client,f,disk,contract);outcome={'status':'accepted','scope':changed['job']['scope']}
+        except OperationRefusal as error:
+            outcome={'status':'refused','error':str(error)}
+            assert client.ready()['revision']==revision
+        current=normal_owner(f,disk)
+        retained=[key for key in ('source_routine_boundaries/00000000','source_routine_boundaries/00000012')
+                  if current.manifest['groups'][key].get('contribution_schema')==regions.CONTRIBUTION_SCHEMA]
+        assert 'Retain this independent note' in instruction_text(client,0)
+        record_property('primary_wider_output',{'disk':disk,'outcome':outcome,'retained_primary_regions':retained})
+        assert len(retained)==2,'wider native production silently returned to global cell authority'

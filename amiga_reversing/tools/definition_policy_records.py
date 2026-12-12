@@ -353,8 +353,7 @@ def entry_lookup_provenance(current, views, *, fresh=False):
     rows = []
     for key,descriptor in sorted(descriptors.items()):
         if fresh:
-            from .definition_components import _read
-            values = _read(current.store.root,descriptor)
+            values = current._export_chunk('source_dependency_rows',descriptor)
         else:
             values = current._chunk('source_dependency_rows',descriptor)
         if (len(values)!=descriptor['count'] or any(

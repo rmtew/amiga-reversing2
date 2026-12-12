@@ -1282,7 +1282,7 @@ def partition_expressions(store, document, group):
     }
 
 
-def replace_expressions(current, before, after, work):
+def replace_expressions(current, before, after, work, *, output_writer=None):
     name = "source_globals/expressions"
     group = current.manifest["groups"][name]
     old = {scopes._expression_key(r): r for r in before}
@@ -1312,11 +1312,8 @@ def replace_expressions(current, before, after, work):
             else:
                 cells.pop(location, None)
         values = work.copy([cells[k] for k in sorted(cells)])
-        updates[key] = {
-            **descriptor,
-            **cc._put(current.store.root, values),
-            "count": len(values),
-        }
+        updates[key] = (output_writer.write(name,key,values,descriptor=descriptor,metadata={'count':len(values)})
+            if output_writer is not None else {**descriptor,**cc._put(current.store.root,values),'count':len(values)})
         delta += len(values) - len(rows)
     return {
         **group,
@@ -1338,7 +1335,10 @@ def fixed_current(recipe,current):
 def selected_units(current,start,end):
     from . import source_symbol_program as symbols,definition_record_view as rv
     if symbols.GROUP not in current.manifest['groups']:return scopes.routines._units(current,start,end)
-    return sorted((u for u in rv._rows(current,'source_selections',start,end) if start<=u['source_offset']<end),key=lambda u:u['source_offset'])
+    key=scopes.ROUTINES+f'{start:08x}';group=current.manifest['groups']['source_selections']
+    if group.get('region_cells')==CELL_SCHEMA and current.manifest['groups'].get(key,{}).get('contribution_schema')==CONTRIBUTION_SCHEMA:
+        return AcceptedRegionRecords(current,key).source(start,end)
+    return sorted((u for _,rows in rv._pages(current,'source_selections',start,end,group=group) for _,u in rows if start<=u['source_offset']<end),key=lambda u:u['source_offset'])
 
 def save(current, directory, source, intents, *, pending, objects, comments):
     """One native region/reader transaction on the shared atomic publisher."""
@@ -1497,7 +1497,8 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         owned_units=list(selected.values())
         for site,size in recipe.get('call_target_sites',[]):
             selected.update((u['source_offset'],u) for u in selected_units(current,site,site+size))
-        source_inputs=SelectedSourceInputs(current,list(selected.values()),type_rows,dll,owned_units=owned_units)
+        source_inputs=SelectedSourceInputs(current,list(selected.values()),type_rows,dll,owned_units=owned_units,
+            region_keys=[key,*(scopes.ROUTINES+f"{view['start']:08x}" for view in context_views)])
     input_allocation_after=scopes.native_allocation_snapshot(dll)
     writer = evaluate(
         current.manifest["header"],current.raw,region,
@@ -1620,7 +1621,10 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     from . import source_symbol_program as symbols
     canonical=symbols.GROUP in groups
     bundles=outputs
-    projected=[bundle.canonical(current) for bundle in bundles] if canonical else [None]*len(outputs)
+    output_writer=RegionOutputWriter(current)
+    if source_inputs is not None:
+        for descriptor in source_inputs.sites.values():output_writer.register(descriptor)
+    projected=[bundle.canonical(current,output_writer=output_writer) for bundle in bundles] if canonical else [None]*len(outputs)
     owned_control={}
     if canonical:
         for result in projected:owned_control.update(result['owned_output']['control_dependencies'])
@@ -1662,10 +1666,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                 rows[0][1]=adopt_instruction(work.copy(before),after)
             else:
                 rows[0][1] = {**before,"instruction_definition": after["instruction_definition"]}
-            source_updates[chunk_key] = {
-                **descriptor,
-                **cc._put(current.store.root, rows),
-            }
+            source_updates[chunk_key] = output_writer.write('source_selections',chunk_key,rows,descriptor=descriptor)
         old_rows = _model(out["baseline_dependencies"], r["start"], r["end"],model_kinds)
         new_rows = _model(out["candidate_dependencies"], r["start"], r["end"],model_kinds)
         for offset in sorted({v["consumer"] for v in old_rows + new_rows}):
@@ -1694,7 +1695,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                 dependency_delta+=len(candidate)-len(actual)
                 for index,(ck,descriptor,rows) in enumerate(matched):
                     values=[v for v in rows if v['kind'] not in model_kinds]+(candidate if index==0 else [])
-                    if rows!=values:dep_changes[ck]={**descriptor,**cc._put(current.store.root,work.copy(values)),'count':len(values)}
+                    if rows!=values:dep_changes[ck]=output_writer.write('source_dependency_rows',ck,work.copy(values),descriptor=descriptor,metadata={'count':len(values)})
                 continue
             if len(candidate) != len(actual):
                 raise scopes.WiderAnalysisRequired(
@@ -1710,10 +1711,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                         by_kind[v["kind"]].pop(0) if v["kind"] in MODEL else v
                     )
                 if rows != values:
-                    dep_changes[ck] = {
-                        **descriptor,
-                        **cc._put(current.store.root, work.copy(values)),
-                    }
+                    dep_changes[ck] = output_writer.write('source_dependency_rows',ck,work.copy(values),descriptor=descriptor)
     changes = {}
     if call_edit:
         # Preserve the existing declaration order, including unrelated contracts.
@@ -1747,7 +1745,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         "chunks": dependencies["chunks"].changed(dep_changes),
     }
     changes["source_globals/expressions"] = replace_expressions(
-        current, old_expr, new_expr, work
+        current, old_expr, new_expr, work,output_writer=output_writer
     )
     changes.update(scopes._diagnostic_withdrawal(current, [], work))
     new_record = work.copy(record)
@@ -1780,7 +1778,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             next_reader={**before_reader,'input_roles':view['inputs'],'entry_import':semantic_entry(context_updates)}
             if 'policy_selectors' in next_reader:
                 next_reader=policy_records.bind_proof(next_reader,effective)
-            changes[reader_key]=cc._group(current.store.root,['source_routine_boundaries',f"{view['start']:08x}"],next_reader)
+            output_writer.record(reader_key,next_reader)
         changes['source_routine_inputs']=cc._group(current.store.root,['source_routine_inputs'],context_updates)
     new_record['region_storage']['region']=bind_region(recipe['region'],effective)
     new_record["control_subject"] = scopes.control_subject(
@@ -1799,9 +1797,8 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         record["calls"],
     )
     new_record["input_roles"] = new_roles
-    changes[key] = cc._group(
-        current.store.root, ["source_routine_boundaries", f"{start:08x}"], new_record
-    )
+    output_writer.record(key,new_record)
+    changes.update(output_writer.finish())
     if comments:
         comment_rows = work.copy(current._borrow_value("policy/entry_comments"))
         from .definition_comment_edit import set_comment
@@ -1955,3 +1952,242 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     )
     changed.intent_details = authored
     return changed
+
+
+CONTRIBUTION_SCHEMA = 'accepted-region-contribution-v1'
+CELL_SCHEMA = 'accepted-region-cell-v1'
+
+
+def contribution_reference(descriptor):
+    return isinstance(descriptor,dict) and descriptor.get('schema')==CELL_SCHEMA
+
+
+def contribution_cell(current,descriptor):
+    """Resolve one portable cell through this exact owner revision, never HEAD.
+
+    A cell is a view into the primary boundary object, not an independently
+    writable fact or a second source package. Legacy byte-only readers must
+    refuse it; an unqualified filesystem root cannot resolve its authority.
+    """
+    if (not contribution_reference(descriptor) or
+            not {'schema','region','family','cell'}<=descriptor.keys()):
+        raise ValueError('invalid accepted region cell reference')
+    key=descriptor['region'];family=descriptor['family'];cell=descriptor['cell']
+    if not isinstance(key,str) or not key.startswith(scopes.ROUTINES):
+        raise ValueError('accepted region cell owner differs')
+    group=current.manifest['groups'].get(key)
+    if (group is None or group.get('kind')!='value' or group.get('contribution_schema')!=CONTRIBUTION_SCHEMA
+            or contribution_reference(group.get('object'))):
+        raise ValueError('accepted region contribution is absent')
+    value=current._chunk(key,group['object']);unit=value.get('accepted_contribution',{})
+    if (unit.get('schema')!=CONTRIBUTION_SCHEMA or
+            unit.get('binding')!=binding(current.manifest['header']) or
+            unit.get('region')!={'section':0,'start':value['start'],'end':value['end']}):
+        raise ValueError('accepted region contribution binding differs')
+    try:owned=unit['outputs'][family][cell]
+    except (KeyError,TypeError) as error:
+        raise ValueError('accepted region output cell is absent') from error
+    if owned['metadata']!={k:v for k,v in descriptor.items() if k not in ('schema','region','family','cell')}:
+        raise ValueError('accepted region output metadata differs')
+    return owned['rows']
+
+
+def contribution_migration(current,start):
+    """Stage a primary contribution, without publishing or refreshing proof.
+
+    Checked admission only: all selected bytes, complete-empty sites and use
+    reservations are authenticated first. The existing boundary is the primary
+    typed-input record; source cells move into it and global routes become
+    aliases. No original payload, rendered text or native state is serialized.
+    Publication is deliberately left to the existing component transaction.
+    """
+    from . import source_symbol_program as symbols
+    from .definition_group_index import MetadataMap
+    from .definition_routine_index import containing
+    key=scopes.ROUTINES+f'{start:08x}';groups=current.manifest['groups']
+    if key not in groups:raise scopes.WiderAnalysisRequired('region contribution boundary is absent')
+    record=current._borrow_value(key)
+    if not record.get('closed') or record.get('accepted_contribution'):
+        raise scopes.WiderAnalysisRequired('region contribution requires one unmigrated closed boundary')
+    if record.get('policy_reads'):
+        from .definition_policy_records import check_reads
+        check_reads(current,record['policy_reads'])
+    elif record.get('region_storage',{}).get('region'):
+        require_region_input(current,record['region_storage']['region'])
+    else:raise scopes.WiderAnalysisRequired('region contribution requires admitted positive/negative policy inputs')
+    units=selected_units(current,start,record['end'])
+    if any(containing(current,0,u['source_offset'])!={start} for u in units):
+        raise scopes.WiderAnalysisRequired('overlapping region source ownership')
+    changes={};outputs={};moved_bytes=0
+    def move(family,cells):
+        nonlocal moved_bytes
+        group=groups[family];updates={};owned={}
+        if not isinstance(group.get('chunks'),MetadataMap):
+            raise scopes.WiderAnalysisRequired('region contribution requires indexed source cells')
+        for cell in sorted(cells):
+            descriptor=group['chunks'].get(cell)
+            # Empty source/use cells are explicit ownership, not inferred fact.
+            if descriptor is None:
+                owned[cell]={'metadata':None,'rows':[]}
+                continue
+            if contribution_reference(descriptor):
+                raise scopes.WiderAnalysisRequired('source cell already belongs to a region')
+            metadata={k:v for k,v in descriptor.items() if k not in ('sha256','size')}
+            rows=current._chunk(family,descriptor)
+            owned[cell]={'metadata':metadata,'rows':rows};moved_bytes+=descriptor['size']
+            updates[cell]={'schema':CELL_SCHEMA,'region':key,'family':family,'cell':cell,**metadata}
+        outputs[family]=owned
+        if updates:changes[family]={**group,'region_cells':CELL_SCHEMA,'chunks':group['chunks'].changed(updates)}
+    pages={f"00000000:{u['source_offset']//groups['source_selections'].get('page_size',cc.PAGE):08x}" for u in units}
+    # A shared page cannot acquire a guessed single region owner.
+    for cell in pages:
+        rows=current._chunk('source_selections',groups['source_selections']['chunks'][cell])
+        if any(not start<=u['source_offset']<record['end'] for _,u in rows):
+            raise scopes.WiderAnalysisRequired('region contribution shares an external source page')
+    move('source_selections',pages)
+    sites={f"field:00000000:{u['source_offset']:08x}" for u in units}
+    for u in units:symbols.require_region_source_site(current,u)
+    move('source_globals/expressions',sites)
+    use_cells={symbols.use_key(4,u['source_symbol_row']) for u in units}
+    for site in sites:
+        descriptor=groups['source_globals/expressions']['chunks'][site]
+        use_cells.update(symbols.use_key(1,n) for n in descriptor['source_symbol_rows'].values())
+    move(symbols.GROUP,use_cells)
+    if 'source_dependency_rows' in groups:
+        dependencies=groups['source_dependency_rows']['chunks']
+        cells={key for u in units for key,_ in dependencies.prefix_items(f"00000000:{u['source_offset']:08x}:")}
+        move('source_dependency_rows',cells)
+    unit={'schema':CONTRIBUTION_SCHEMA,'binding':binding(current.manifest['header']),
+          'region':{'section':0,'start':start,'end':record['end']},'outputs':outputs,
+          'control':'preserved imported owner contribution; no invented regional fact/request ownership'}
+    changed={**record,'accepted_contribution':unit}
+    changes[key]=cc._group(current.store.root,['source_routine_boundaries',f'{start:08x}'],changed)
+    return changes,{'schema':CONTRIBUTION_SCHEMA,'region':unit['region'],
+        'moved_payload_bytes':moved_bytes,'contribution_bytes':changes[key]['object']['size'],
+        'source_cells':sum(len(v) for v in outputs.values()),
+        'input_proof_preserved':all(changed[k]==record[k] for k in record)}
+
+
+class RegionOutputWriter:
+    """One native replacement's owned portable cells, with one final unit put.
+
+    Backing input rows are borrowed. Only changed family maps and replacement
+    rows are owned by this transaction; no file per cell is created for an
+    admitted contribution. Legacy standalone cells retain their old codec until
+    checked migration, not a second semantic producer or publication protocol.
+    """
+    def __init__(self,current):
+        self.current=current;self.units={};self.owners={};self.replacements={};self.records={}
+    def register(self,descriptor):
+        if not contribution_reference(descriptor):return
+        key=descriptor['region']
+        if key in self.units:return
+        contribution_cell(self.current,descriptor)
+        record=self.current._borrow_value(key);unit=record['accepted_contribution']
+        self.units[key]=record
+        for family,cells in unit['outputs'].items():
+            for cell in cells:
+                identity=(family,cell)
+                if identity in self.owners and self.owners[identity]!=key:
+                    raise ValueError('overlapping accepted region output ownership')
+                self.owners[identity]=key
+    def write(self,family,cell,rows,*,descriptor=None,metadata=None):
+        if descriptor is not None:self.register(descriptor)
+        key=self.owners.get((family,cell))
+        if key is None:
+            if not rows and (descriptor is None or family=='source_globals/symbol_program'):return None
+            return {**(descriptor or {}),**cc._put(self.current.store.root,rows),**(metadata or {})}
+        previous=self.units[key]['accepted_contribution']['outputs'][family][cell]
+        fields=previous['metadata'] or {}
+        fields={**fields,**(metadata or {})}
+        self.replacements.setdefault(key,{}).setdefault(family,{})[cell]={'metadata':fields,'rows':rows}
+        if not rows and descriptor is None:return None
+        return {'schema':CELL_SCHEMA,'region':key,'family':family,'cell':cell,**fields}
+    def record(self,key,value):self.records[key]=value
+    def finish(self):
+        changes={}
+        for key in self.records.keys()|self.replacements.keys():
+            value=self.records.get(key,self.units.get(key))
+            if value is None:raise ValueError('region output replacement lacks primary input')
+            if key in self.replacements:
+                unit=value['accepted_contribution'];outputs=dict(unit['outputs'])
+                for family,cells in self.replacements[key].items():outputs[family]={**outputs[family],**cells}
+                value={**value,'accepted_contribution':{**unit,'outputs':outputs}}
+            changes[key]=cc._group(self.current.store.root,['source_routine_boundaries',key.split('/')[-1]],value)
+        return changes
+
+
+def contribution_uses(current,reference,kind,row):
+    """Same canonical use records; the source anchor proves the primary unit."""
+    from .source_symbol_program import GROUP,use_key
+    units=contribution_cell(current,reference)
+    if reference['family']!='source_selections' or kind!=4 or not any(
+            value.get('source_symbol_row')==row for _,value in units):
+        raise ValueError('selected use lies outside the accepted region source anchor')
+    record=current._borrow_value(reference['region'])
+    try:cell=record['accepted_contribution']['outputs'][GROUP][use_key(kind,row)]
+    except KeyError as error:raise ValueError('complete region use contribution is absent') from error
+    values=cell['rows']
+    if any(value['kind']!=kind or value['row']!=row for value in values):
+        raise ValueError('accepted region use identity differs')
+    return values
+
+
+class AcceptedRegionRecords:
+    """One operation's borrowed portable input/output unit, not a lookup cache."""
+    def __init__(self,current,key):
+        descriptor=current.manifest['groups'].get(key)
+        if descriptor is None or descriptor.get('contribution_schema')!=CONTRIBUTION_SCHEMA:
+            raise scopes.WiderAnalysisRequired('primary accepted region requires checked migration')
+        self.current,self.key=current,key
+        self.record=current._borrow_value(key);self.unit=self.record['accepted_contribution']
+        if self.unit['binding']!=binding(current.manifest['header']):raise ValueError('accepted region owner differs')
+        self.outputs=self.unit['outputs']
+    def cell(self,family,key):
+        cells=self.outputs.get(family,{})
+        if key not in cells:return None
+        value=cells[key];fields=value['metadata']
+        reference=(None if fields is None else {'schema':CELL_SCHEMA,'region':self.key,'family':family,'cell':key,**fields})
+        return reference,value['rows']
+    def source(self,start,end):
+        if not self.record['start']<=start<end<=self.record['end']:
+            raise scopes.WiderAnalysisRequired('accepted source read exceeds region ownership')
+        # This is source selection (including authenticated callee heads), not
+        # permission to publish a partial solver contribution.
+        rows=sorted((u for v in self.outputs['source_selections'].values() for _,u in v['rows'] if start<=u['source_offset']<end),key=lambda u:u['source_offset'])
+        cursor=start
+        for row in rows:
+            if row['section_index']!=0 or row['kind']!='instruction' or row['source_offset']!=cursor:
+                raise ValueError('primary region source coverage differs')
+            cursor+=row['source_size']
+        if cursor!=end:raise ValueError('primary region source coverage is incomplete')
+        return rows
+
+
+def migrate_contributions(current,starts,*,expected_revision,fault=None):
+    """Checked encoding admission on the existing owner/project publisher.
+
+    This is the one-time input conversion, not a per-edit repacker. Logical
+    proof bodies are retained verbatim. Disjoint cells merge into one proposed
+    root; overlap, stale input and unproved ownership fail before publication.
+    """
+    from . import definition_resources as resources
+    if expected_revision!=current.revision:raise ValueError('stale region contribution admission')
+    with resources.operation(),cc.object_access(current.store.root) as objects:
+        current._fresh_export_subject(current.original)
+        changes={};profiles=[];cells={}
+        for start in sorted(set(starts)):
+            delta,profile=contribution_migration(current,start);profiles.append(profile)
+            for name,group in delta.items():
+                if group['kind']=='value':
+                    if name in changes:raise ValueError('overlapping region input contribution')
+                    changes[name]=group;continue
+                original=current.manifest['groups'][name];updates=cells.setdefault(name,{})
+                for key in group['chunks'].changed_keys(original['chunks']):
+                    if key in updates:raise ValueError('overlapping region output cell')
+                    updates[key]=group['chunks'][key]
+                changes[name]={**original,'region_cells':CELL_SCHEMA,'chunks':original['chunks'].changed(updates)}
+        result=cc.ScopedComponentUpdate(current,changes,
+            {name:current.manifest['groups'][name] for name in changes},objects=objects,fault=fault).commit()
+        result.contribution_admission=profiles
+        return result

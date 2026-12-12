@@ -129,12 +129,13 @@ class ObjectAccess:
             total+=len(raw)
         return total
 
-    def require_changes(self, groups, changes):
+    def require_changes(self, groups, changes, *, owner=None):
         """Every new object reference must originate in this prepared write.
 
         Descriptor comparison is outside the publication lock. Unchanged
         inherited references are not read; the immutable parent binds them.
         """
+        candidate=None
         for name, group in changes.items():
             order=order_object(group)
             old_order=order_object(groups[name]) if name in groups else None
@@ -143,6 +144,13 @@ class ObjectAccess:
                 if registered!={'sha256':order['sha256'],'size':order['size']}:
                     raise ValueError('new source order lacks prepared write authentication')
             for row in changed_reference_rows(group, groups.get(name,{})):
+                from .definition_region_storage import contribution_reference
+                if contribution_reference(row):
+                    if owner is None:raise ValueError('region cell publication requires candidate-root reference closure')
+                    if candidate is None:candidate=ProposedReferences(owner,changes)
+                    from .definition_region_storage import contribution_cell
+                    contribution_cell(candidate,row)
+                    row=candidate.manifest['groups'][row['region']]['object']
                 registered = self.written.get(row['sha256']) or self.consumed.get(row['sha256'])
                 if registered != {'sha256':row['sha256'], 'size':row['size']}:
                     raise ValueError('new immutable object lacks prepared write authentication')
@@ -325,6 +333,9 @@ def _put(root, value, *, category="definition"):
 
 
 def _read(root, descriptor, *, parse=True, category="definition"):
+    from .definition_region_storage import contribution_reference
+    if contribution_reference(descriptor):
+        raise ValueError('region cell read requires an exact owner revision')
     digest = descriptor["sha256"]
     if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
         raise ValueError("invalid component identity")
@@ -552,6 +563,7 @@ def _group_layout(path, value, put, *, control_sites=False, policy_records=True)
     if len(path)==2 and path[0]=="source_routine_boundaries":
         from .definition_routine_index import detail
         return {"path":path,"kind":"value","object":put(value),"start":value["start"],"end":value["end"],"closed":value["closed"],
+                **({'contribution_schema':value['accepted_contribution']['schema']} if 'accepted_contribution' in value else {}),
                 "extent_detail":detail(value)}
     return {"path": path, "kind": "value", "object": put(value)}
 
@@ -878,6 +890,23 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
     return CurrentDefinitions(store, manifest, original)
 
 
+
+class ProposedReferences:
+    """Borrow an authenticated parent's exact proposed immutable reference set.
+
+    Validation only: no HEAD/current evidence, export, renderer or publisher.
+    The parent owns decoded objects; the overlay owns only changed descriptors.
+    Physical read/write registration and the final publisher guard still run.
+    """
+    def __init__(self,owner,changes):
+        from collections import ChainMap
+        self.store=owner.store;self._loaded=owner._loaded
+        self.manifest={'header':owner.manifest['header'],
+            'groups':ChainMap(changes,owner.manifest['groups'])}
+    def _chunk(self,key,descriptor):return CurrentDefinitions._chunk(self,key,descriptor)
+    def _borrow_value(self,name,*,group=None):return CurrentDefinitions._borrow_value(self,name,group=group)
+
+
 class CurrentDefinitions:
     def __init__(self, store, manifest, original):
         from .definition_group_index import opened
@@ -959,6 +988,17 @@ class CurrentDefinitions:
         return self._successor(manifest)
 
     def _chunk(self, key, descriptor):
+        from .definition_region_storage import contribution_reference,contribution_cell
+        if contribution_reference(descriptor):
+            if descriptor.get('family')!=key:raise ValueError('accepted region cell family differs')
+            value=contribution_cell(self,descriptor)
+            access=_OBJECT_SCOPE.get()
+            if access is not None and access.observe_rows:
+                identity=(self.manifest['groups'][descriptor['region']]['object']['sha256'],descriptor['cell'])
+                read=access.row_reads.setdefault((key,identity),{'calls':0,'rows':len(value) if isinstance(value,list) else 1})
+                read['calls']+=1
+                if key=='source_selections':read['source_offsets']=[row['source_offset'] for _,row in value]
+            return value
         access = _OBJECT_SCOPE.get()
         if access is not None:
             access.add(self.store.root, descriptor)
@@ -1065,6 +1105,30 @@ class CurrentDefinitions:
         if found != count:
             raise ValueError("component row ordinals are incomplete or duplicated")
 
+    def _export_chunk(self,name,descriptor):
+        from .definition_region_storage import contribution_reference
+        if contribution_reference(descriptor):
+            # Explicitly consume/authenticate its primary object even when a
+            # facade loaded it in an older operation. Frame lifetime and final
+            # byte checks are exactly those of an ordinary immutable object.
+            _read(self.store.root,self._reference_object(name,descriptor))
+            return self._chunk(name,descriptor)
+        return _read(self.store.root,descriptor)
+
+    def _reference_object(self,name,descriptor):
+        from .definition_region_storage import contribution_reference
+        if contribution_reference(descriptor):
+            self._chunk(name,descriptor) # Validate the binding and exact owned slot.
+            return self.manifest['groups'][descriptor['region']]['object']
+        return descriptor
+
+    def _authenticate_reference(self,name,descriptor):
+        from .definition_region_storage import contribution_reference
+        if contribution_reference(descriptor):
+            self._chunk(name,descriptor)
+            return 0 # Its complete primary object is authenticated/charged by _chunk.
+        return _read(self.store.root,descriptor,parse=False)
+
     def authenticate_objects(self, *, definitions_only=False):
         from .definition_routine_index import verify
         verify(self)
@@ -1082,7 +1146,7 @@ class CurrentDefinitions:
                 else group["chunks"].values()
             )
             for descriptor in refs:
-                total += _read(self.store.root, descriptor, parse=False)
+                total += self._authenticate_reference(name,descriptor)
             order=order_object(group)
             if order is not None:total+=_read(self.store.root,order,parse=False)
         return total
@@ -1147,7 +1211,7 @@ class CurrentDefinitions:
         """
         raw = self._fresh_export_subject(original)
         document = dict(self.manifest["header"])
-        for group in self.manifest["groups"].values():
+        for name,group in self.manifest["groups"].items():
             if group['path'][0] in {'legacy_audit','predicate_reviews'}:
                 # Optional migration compatibility, not source or a release
                 # dependency. Its own reader authenticates it when requested.
@@ -1156,7 +1220,7 @@ class CurrentDefinitions:
                 # Analysis/edit observations are not emitter inputs. Still
                 # authenticate their bytes; do not parse them for export.
                 for row in ([group['object']] if group['kind']=='value' else group['chunks'].values()):
-                    _read(self.store.root,row,parse=False)
+                    self._authenticate_reference(name,row)
                 order=order_object(group)
                 if order is not None:_read(self.store.root,order,parse=False)
                 continue
@@ -1167,7 +1231,7 @@ class CurrentDefinitions:
                 from .source_symbol_program import materialize
                 value=materialize(self,group)
             elif group["kind"] == "value":
-                value = _read(self.store.root, group["object"])
+                value = self._export_chunk(name, group["object"])
             elif group["kind"] == "ordered-list":
                 order=order_keys(self.store.root,group)
                 if len(order) != len(set(order)) or set(order) != set(group["chunks"]):
@@ -1175,19 +1239,19 @@ class CurrentDefinitions:
                 value = []
                 for key in order:
                     descriptor = group["chunks"][key]
-                    rows = _read(self.store.root, descriptor)
+                    rows = self._export_chunk(name, descriptor)
                     if len(rows) != descriptor["count"]:
                         raise ValueError("invalid ordered component count")
                     value.extend(rows)
                 if len(value) != group["count"]:
                     raise ValueError("incomplete ordered component")
             elif 'row_identity' in group:
-                value=control_site_value(group,((k,_read(self.store.root,d)) for k,d in group['chunks'].items()))
+                value=control_site_value(group,((k,self._export_chunk(name,d)) for k,d in group['chunks'].items()))
             elif group["kind"] == "paged-list":
                 rows = [
                     r
                     for d in group["chunks"].values()
-                    for r in _read(self.store.root, d)
+                    for r in self._export_chunk(name,d)
                 ]
                 rows.sort(key=lambda r: r[0])
                 if [r[0] for r in rows] != list(range(group["count"])):
@@ -1624,15 +1688,15 @@ class _PublicationProof:
         except TypeError:
             return None
 
-    def require_changes(self, access, groups, changes):
+    def require_changes(self, access, groups, changes, *, owner=None):
         self._live_frame()
         try:key=(_publication_identity(groups),_publication_identity(changes),
-                 str(access.root),_publication_identity(access.consumed),_publication_identity(access.written))
+                 str(access.root),None if owner is None else _publication_identity(owner.manifest),_publication_identity(access.consumed),_publication_identity(access.written))
         except TypeError:key=None
         if key is not None and key==self.ownership:
             self.profile['ownership_proof_reuses']+=1
             return
-        access.require_changes(groups,changes)
+        access.require_changes(groups,changes,owner=owner)
         self.profile['ownership_proof_derivations']+=1
         self.ownership=key
 
@@ -1695,7 +1759,7 @@ class ScopedComponentUpdate:
             order=order_object(group)
             if order is not None and order!=order_object(old):access.add(current.store.root,order)
             for row in changed_reference_rows(group,old):
-                access.add(current.store.root,row)
+                access.add(current.store.root,prior._reference_object(name,row))
         return cls(current,changes,expected,objects=access,inventory_ignored=ignored,removed=removed,_restore_prior=prior)
 
     def _checked_changes(self, live, *, merge, proof=None):
@@ -1740,8 +1804,8 @@ class ScopedComponentUpdate:
             from amiga_reversing.tools.definition_component_merge import merge as compose
             changes = compose(base, live, changes)
             if self.objects is not None:
-                if proof is None:self.objects.require_changes(live.manifest['groups'], changes)
-                else:proof.require_changes(self.objects,live.manifest['groups'],changes)
+                if proof is None:self.objects.require_changes(live.manifest['groups'], changes,owner=live)
+                else:proof.require_changes(self.objects,live.manifest['groups'],changes,owner=live)
         return changes
 
     def stage(self, live, *, proof=None):
@@ -1752,8 +1816,8 @@ class ScopedComponentUpdate:
         """
         from .definition_group_index import MetadataMap
         if self.objects is not None:
-            if proof is None:self.objects.require_changes(self.base.manifest['groups'],self.changes)
-            else:proof.require_changes(self.objects,self.base.manifest['groups'],self.changes)
+            if proof is None:self.objects.require_changes(self.base.manifest['groups'],self.changes,owner=self.base)
+            else:proof.require_changes(self.objects,self.base.manifest['groups'],self.changes,owner=self.base)
         changes=self._checked_changes(live,merge=True,proof=proof)
         if not isinstance(live.manifest['groups'],MetadataMap):
             raise ValueError('legacy owner metadata requires explicit migration')
@@ -1877,7 +1941,7 @@ class ComponentView(ImmutableDefinitionView):
             for unit in units:
                 if unit['kind']=='instruction':
                     if type(unit.get('source_symbol_row')) is not int:raise ValueError('canonical instruction source needs versioned admission')
-                    unit['instruction_definition']=selected(self.current,4,unit['source_symbol_row'],instruction=unit['instruction_definition'])
+                    unit['instruction_definition']=selected(self.current,4,unit['source_symbol_row'],instruction=unit['instruction_definition'],source_reference=next((d for d in descriptors if d['start']<=unit['source_offset']<d['end']),None))
             self._source_scopes=[]
         self._source_units = {u["source_offset"]: u for u in units}
         self._spans = [

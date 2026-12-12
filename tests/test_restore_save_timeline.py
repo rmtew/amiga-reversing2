@@ -154,6 +154,14 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
         selector={'input_authority':'sealed_media_tool_v1'} if disk else {'tool_authority':'sealed_native_v1'}
         begin=time.perf_counter();base=authority.call('state',expected_revision=client.ready()['revision'],**selector)['revision']
         authority_seconds=time.perf_counter()-begin
+        contribution_admission=None
+        if os.environ.get('RESTORE_TIMELINE_PRIMARY')=='1':
+            from tests.test_accepted_call_boundary import normal_owner
+            from amiga_reversing.tools import definition_region_storage as regions
+            current=normal_owner(f,disk);at=time.perf_counter()
+            admitted=regions.migrate_contributions(current,[0,18],expected_revision=current.revision)
+            contribution_admission={'seconds':time.perf_counter()-at,'units':admitted.contribution_admission}
+            base=client.ready()['revision']
         selected_mode=os.environ.get('RESTORE_TIMELINE_MODE')
         if selected_mode is not None:assert selected_mode in ('expanded','borrowed')
         modes=(selected_mode,) if selected_mode else (('expanded','borrowed') if code==0 else ('borrowed','expanded'))
@@ -262,7 +270,7 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
         with fresh_server() as (origin,_):
             reopened=MemberSession(origin,f);assert reopened.ready()['revision']==base
             assert reopened.call('export',binary_assets=True)['package']==original_package
-        record_property('matched_timeline',{'boundary':boundary,'disk':disk,'unrelated_routines':code,'authority_admission_seconds':authority_seconds,
+        record_property('matched_timeline',{'boundary':boundary,'disk':disk,'unrelated_routines':code,'authority_admission_seconds':authority_seconds,'contribution_admission':contribution_admission,
             **startup,'observer_active':observe_work,'implementation_sha256':{str(p):__import__('hashlib').sha256(p.read_bytes()).hexdigest() for p in [__import__('pathlib').Path(cc.__file__),__import__('pathlib').Path(resources.__file__)]},'mode_order':modes,'first_use_rows':[r for r in rows if r['iteration']<0],
             'rows':[r for r in rows if r['iteration']>=0],'exact_reopen_inverse_and_package':True,
             'control':('Exact parent proof identity reducer' if boundary=='proof' else ('Exact fb8ea175 object-access ownership scope' if boundary=='durability' else ('Exact 5877242d selected-prefix walk' if boundary=='selection' else 'Prior checked selection and expand-before-filter dependency sequence'))) +' inside current runtime; admission/cold cost is separate. No prior whole-application latency claim.'})
