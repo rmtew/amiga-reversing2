@@ -22,8 +22,9 @@ GROUP = "source_routine_inputs"
 SCHEMA = "scalar-routine-source-inputs-v1"
 CALL_SCHEMA = "call-context-routine-source-inputs-v1"
 LEGACY_REGION_SCHEMA = "accepted-region-call-input-v1"
-REGION_SCHEMA = "accepted-region-call-input-v2"
-SCHEMAS = (SCHEMA, CALL_SCHEMA, LEGACY_REGION_SCHEMA, REGION_SCHEMA)
+PREVIOUS_REGION_SCHEMA = "accepted-region-call-input-v2"
+REGION_SCHEMA = "accepted-region-call-input-v3"
+SCHEMAS = (SCHEMA, CALL_SCHEMA, LEGACY_REGION_SCHEMA, PREVIOUS_REGION_SCHEMA, REGION_SCHEMA)
 
 
 class RegisterInput(C.Structure):
@@ -68,6 +69,8 @@ class EntryInput(C.Structure):
         ("cell_count", C.c_size_t),
         ("type_imports", C.POINTER(TypeImport)),
         ("type_import_count", C.c_size_t),
+        ("call_targets", C.POINTER(sr.Instruction)),
+        ("call_target_count", C.c_size_t),
     ]
 
 
@@ -569,7 +572,7 @@ def validate_call_contexts(document):
     if not isinstance(views, list) or any(not isinstance(v, dict) for v in views):
         raise ValueError("incompatible routine source-input definitions")
     for view in views:
-        if view.get('schema') in (REGION_SCHEMA,LEGACY_REGION_SCHEMA):
+        if view.get('schema') in (REGION_SCHEMA,PREVIOUS_REGION_SCHEMA,LEGACY_REGION_SCHEMA):
             from .definition_region_storage import validate_context_output
             try:validate_context_output(document, view)
             except (KeyError,TypeError,ValueError) as error:
@@ -822,7 +825,7 @@ def save(
     if len(matches) > 1:
         raise ValueError("ambiguous routine input owner")
     previous = matches[0] if matches else None
-    if previous and previous.get('schema') in (REGION_SCHEMA,LEGACY_REGION_SCHEMA):
+    if previous and previous.get('schema') in (REGION_SCHEMA,PREVIOUS_REGION_SCHEMA,LEGACY_REGION_SCHEMA):
         raise ValueError('accepted region entry inputs use the normal definition reducer; legacy source-view writer is migration-only')
     if reset:
         if previous is None:

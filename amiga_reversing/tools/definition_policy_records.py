@@ -152,9 +152,13 @@ def replace(current,family,rows,before):
             if descriptor is None or row(current,family,key)!=old[key]:raise ValueError('primary replacement base changed')
             _,aliases,_=entry(family,old[key],descriptor['ordinal'],lambda _: {})
             removed.update((key,*aliases));rank=descriptor['ordinal']
-        else:rank=next_rank;next_rank+=1
+        else:
+            if group['chunks'].get(key) is not None:raise ValueError('primary policy definition collision: '+key)
+            rank=next_rank;next_rank+=1
         if key in new:
             primary,aliases,descriptor=entry(family,new[key],rank,lambda value:cc._put(current.store.root,value))
+            if any(group['chunks'].get(alias) is not None and alias not in removed for alias in aliases):
+                raise ValueError('primary policy alias collision')
             updates[primary]=descriptor
             updates.update({alias:{**descriptor,'count':0,'alias_of':primary} for alias in aliases})
     return {**group,'count':group['count']+len(new)-len(old),'next_ordinal':next_rank,
@@ -459,7 +463,7 @@ def select_values(policy, selectors):
     return result
 
 
-def selection(current,selectors):
+def selection(current,selectors,*,groups=None):
     """Borrow selected accepted rows in their native priority order.
 
     The caller binds/checks the selectors' positive and absent lookup set. No
@@ -467,8 +471,9 @@ def selection(current,selectors):
     in this projection. Aliases resolve to the one primary row object.
     """
     result={}
+    if groups is None:groups=current.manifest['groups']
     for family,select in selectors.items():
-        group=current.manifest['groups'].get('policy/'+family)
+        group=groups.get('policy/'+family)
         if not present(group):
             empty_definition(group)
             if group is not None:current._chunk('policy/'+family,group['object'])
@@ -476,5 +481,5 @@ def selection(current,selectors):
         keys=set(select['keys'])
         for prefix in select['prefixes']:keys.update(k for k,_ in group['chunks'].prefix_items(prefix))
         primaries={d.get('alias_of',key) for key in keys if (d:=group['chunks'].get(key)) is not None}
-        result[family]=[row(current,family,key) for key in sorted(primaries,key=lambda k:group['chunks'][k]['ordinal'])]
+        result[family]=[row(current,family,key,group=group) for key in sorted(primaries,key=lambda k:group['chunks'][k]['ordinal'])]
     return result

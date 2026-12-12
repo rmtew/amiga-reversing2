@@ -14039,8 +14039,16 @@ static int typed_flow_record_definition_dependencies(M68kRenderLookup *lookup,
           proof.name="data-dependent or unsupported control";
         if(m->flow_kind==M68K_SIM_FLOW_CALL) {
           size_t ts; uint32_t to;
-          if(!candidate_direct_control_target(lookup,s,c,&ts,&to) || ts>=decode->section_count ||
-              !accepted_start_at(&decode->sections[ts],accepted[ts],to)) proof.name="opaque call";
+          if(!candidate_direct_control_target(lookup,s,c,&ts,&to) || ts>=decode->section_count) proof.name="opaque call";
+          else {
+            const M68kDecodeSectionIR *target=&decode->sections[ts];
+            /* A selected mask owns output only inside the region. Explicitly
+             * imported accepted heads remain read-only control evidence; no
+             * node/body/effect is inferred from a configured function name. */
+            const uint8_t *presence=lookup->routine_inputs && target->selected_presence_token ?
+              target->selected_presence_token : accepted[ts];
+            if(!accepted_start_at(target,presence,to)) proof.name="opaque call";
+          }
         }
         for(uint8_t k=0;k<ins.operand_count && k<4;++k) {
           uint8_t access=platform_operand_memory_access(&ins,k),reg; int16_t displacement;

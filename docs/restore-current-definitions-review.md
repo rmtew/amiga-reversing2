@@ -8250,3 +8250,105 @@ the original gates cost 167.08 s in parallel; do not repeat those during this
 native contract iteration. One intermediate-engine oracle cost 0.662 s and was
 not reused as final proof. No integrated suite, Copperline run, private media,
 F.O.F.T. pilot, authority/default, main/target, Pandora or merge change.
+
+### Active opaque caller/reader contribution lifecycle (after dd267886)
+
+**Gate changed:** the original four ordinary active-context raw/disk 0/64
+withdrawal/rejoin assertions now pass without `current.document()`, whole-symbol
+resolution or policy-family copies. The same existing producer and atomic root
+replace caller instructions, expressions, uses and dependency multisets together
+with the readonly entry reader and its current input/output proof. Unknown
+memory/escape remains an authenticated **incomplete** contribution, not a
+complete-empty storage join or a claim of runtime purity. The original effects
+and work ceilings are unchanged. Receipt:
+`docs/validation/restore-active-opaque-lifecycle-v1.json`.
+
+Closure is deliberately certified: one canonical caller and readonly entry
+reader, accepted direct target heads, complete typed/control dependencies,
+unchanged opaque-domain operator and ABI inputs, no storage cells or imported
+cell queries, no recursive/indirect/foreign or outside return reader. A changed
+opaque domain, input, alias result, missing target or external caller widens
+through the existing broad analyzer. Configured unknowns stay unknown even if
+the combined memory-kill operator would happen to be unchanged. A domain change
+is not equality merely because both executions erase the same current cells.
+Native role export already refuses array/cursor flattening; observed entry
+memory and unproved concrete pointees are not admitted by this contract.
+
+Ownership/layout and lifecycle:
+
+- Original bytes and selected body/head records are borrowed from the existing
+  authenticated owner. A small FFI instruction array supplies accepted callee
+  heads to both native phases; it lives only through the synchronous call.
+  The shared decoder verifies those heads against original bytes. They supply
+  control identity, **not** callee body, purity or memory effects. No target body
+  nodes are solved or emitted. Region presence still bounds the actual outputs.
+- The existing 24-byte contiguous effect vector is retained in the same region
+  contribution. The caller/entry membership is portable current definition;
+  instruction bodies and global outputs are not copied into that membership.
+  Missing ownership cannot be repaired by accepting opaque equality alone.
+- Context schema v3 binds an admitted control basis, positive/negative keyed
+  inputs and native-owned source slots. Unique qualified callable identities
+  permit author-ID/ordinal moves without dropping ABI ordering. Shared unused
+  declarations and labels are not falsely assigned to a context. Native source
+  identity retains field geometry, pointer-origin meaning and multiplicity.
+- Current save reuses selected before/after inputs, recomputes the caller and
+  reader with the existing transfer, then replaces their complete owned model
+  rows, source and proof in the one transaction. Empty owned cells remain owned
+  so subsequent rejoin cannot retain stale expressions or observations.
+  Concurrent comments compose; a changed callable, owner, input or namespace
+  dependency refuses. Final mutable byte/tool checks and HEAD checks remain.
+
+Retirement: the eligible normal active save no longer invokes the owner-wide
+`_context_subject` / `_context_output` reconstruction. Those implementations
+remain explicitly for v1/v2 portable read/migration and full admission/reference
+work; fresh migration re-runs the actual producer, never updates a proof digest
+in place. The old direct legacy view writer still refuses accepted-region
+schemas. No second writer, store, cache, command or effect resolver was added.
+The staged-primary reader now consumes actual new primary order through the
+existing policy reader, instead of rebuilding a replacement-in-place DTO whose
+ordinal could differ after remove/add.
+
+Root triage: matched Python baseline 8511fced at the same pre-change native
+engine reproduced the selected-root binding failure (8.61 s), so it was not
+caused by dd267886's native effect rows. `definition_control_regions.save` now
+validates the authoritative keyed root binding; legacy field-digest validation
+is retained for old encoding. All six original ownership/root cases pass at
+final engine, reaching their unchanged assertions. Interchange additionally
+found a genuine new malformed head-record regression; schema/owner/input
+binding was corrected in the producer, not waived by the reader. Both legacy
+context versions require fresh normal adoption and exact inverse.
+
+**Resource and qualification limits remain:** native active-save work is flat
+at 624 instrumented C requests / 4,047,919 requested bytes in the original
+0/64 matrix, with eight owned body instructions and no unrelated native nodes.
+These are allocator requests, not native capacity, live/peak memory, all Python
+allocations or measured cache misses. No locality/250 ms claim follows.
+Authenticated metadata still grows; mutable tool authentication remains under
+the publication guard. Historical known-storage allocation control still fails
+**386 vs 350** after source/clean-oracle/inverse assertions. Strict metadata,
+latency, broader memory/alias/SCC and full replacement gates are not closed.
+The independent frozen active disk proof checks native+vasm assembly and all
+synthetic media/opaque bytes separately from semantic coverage and edit timing;
+it does not establish cross-owner semantic completeness.
+
+Iteration accounting: two native builds for actual ABI/validation changes;
+none for unchanged engine. Thin save probes cost roughly 4 s per iteration.
+The first final-core group passed in 123.08 s; subsequent six-case final-core
+qualification cost 104.23 s after the producer-record correction. The six-root
+plus migration group cost 193.42 s and exposed the one malformed-record failure;
+its focused correction passed in 7.69 s. Final boundary/migration/byte controls
+passed in 107.19 s. A new outside-reader negative initially failed before its
+assertion because the assembly fixture lacked an authored source label; that
+fixture-only repair then reached and passed the intended broad-refusal check
+in 7.52 s. No repeated integrated suite, Copperline preparation, private media,
+F.O.F.T., default/authority, target/main, Pandora or merge changes. Detailed
+final runs, timings and exact engine identity are in the receipt.
+
+Final unchanged four-case work matrix plus raw/disk conflict controls: **6 pass
+in 120.06 s**, engine `a2114809d9a0ea2c0844ae13d0fd7a5dc237f47026c0ad075141657f6aca7671`.
+Median foreground/durable/usable seconds respectively: raw0
+0.352/1.094/1.380, raw64 0.340/1.147/1.415; disk0 0.435/1.257/1.596,
+disk64 0.411/1.304/1.631. Instrumented clocks include real current source and
+reference readback; no background completion is called current evidence.
+The frozen active disk oracle costs 0.501 s separately and verifies native and
+vasm tools, placements, linked view and both complete synthetic media hashes.

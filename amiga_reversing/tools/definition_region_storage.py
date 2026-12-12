@@ -72,16 +72,34 @@ def _require_context_runtime(document):
         raise scopes.WiderAnalysisRequired('accepted context runtime/alias imports are not closed')
 
 
-def _context_subject(document,boundary,*,semantic=False):
+def _context_control(document,view):
+    """Logical control closure; admission binds its immutable root read set.
+
+    Include incoming edges as well as owned sites and negative label geometry.
+    Ordinary saves retain this basis only while those authenticated roots and
+    keyed positive/negative entry lookups stay unchanged.
+    """
+    spans=((view['request']['start'],view['producer_end']),(view['start'],view['end']))
+    inside=lambda x:type(x) is int and any(a<=x<b for a,b in spans)
+    controls={k:sorted((r for r in rows if inside(r.get('offset')) or
+        r.get('target_section_index')==0 and inside(r.get('target_offset'))),key=dc.canonical)
+        for k,rows in document['definitions'].items() if isinstance(rows,list)}
+    labels=sorted(({'section':r.get('source_section_index',0),'offset':r.get('source_offset',0),
+        'runtime':r.get('runtime_address') if r.get('has_runtime_address') else None}
+        for r in document['source_globals']['labels'] if inside(r.get('source_offset',0))),key=dc.canonical)
+    return dc.sha(dc.canonical({'controls':controls,'labels':labels}))
+
+
+def _context_subject(document,boundary,*,semantic=False,control_basis=None):
     """Bind existing accepted contributions, including negative label geometry.
 
     Occurrence multiplicity matters; discovery/list order and display spelling
-    do not. This conservative owner-wide input is explicit work until the same
-    proof can be supplied by an admitted region boundary.
+    do not. V3 uses the admitted control basis and selected callable inputs;
+    legacy interchange retains the conservative owner-wide proof for migration.
     """
-    controls={k:sorted(v,key=dc.canonical) if isinstance(v,list) else v
+    controls=None if control_basis is not None else {k:sorted(v,key=dc.canonical) if isinstance(v,list) else v
         for k,v in document['definitions'].items()}
-    labels=sorted(({'section':r.get('source_section_index',0),'offset':r.get('source_offset',0),
+    labels=None if control_basis is not None else sorted(({'section':r.get('source_section_index',0),'offset':r.get('source_offset',0),
         'runtime':r.get('runtime_address') if r.get('has_runtime_address') else None}
         for r in document['source_globals']['labels']),key=dc.canonical)
     subject=boundary.subject
@@ -92,9 +110,40 @@ def _context_subject(document,boundary,*,semantic=False):
         policy=copy.deepcopy(boundary.value['policy'])
         for row in policy['custom_structs']:
             for field in row.get('fields',[]):field.pop('name',None)
+        if control_basis is not None:
+            # V3 admits unique qualified callable lookups. Their authoring
+            # ordinals can move on remove/add; ABI argument/result order is
+            # still semantic and is deliberately left untouched.
+            lookup_keys=[(r['callable_kind'],r.get('hunk') or 0,
+                r.get('entry_offset') if r['callable_kind']=='direct' else
+                r.get('call_site') if r['callable_kind']=='import' else r.get('table_offset'))
+                for r in policy['function_summaries']]
+            if len(set(lookup_keys))!=len(lookup_keys):
+                raise scopes.WiderAnalysisRequired('ambiguous callable priority needs wider context admission')
+            policy['function_summaries']=sorted(policy['function_summaries'],key=dc.canonical)
         value=boundary.value
         subject=AcceptedCallBoundary(value['binding'],value['producer'],value['consumer'],policy,value['roots'],value['entry_context']).subject
-    return dc.sha(dc.canonical({'input':subject,'controls':controls,'labels':labels}))
+    return dc.sha(dc.canonical({'input':subject,'control_basis':control_basis} if control_basis is not None else
+        {'input':subject,'controls':controls,'labels':labels}))
+
+
+def _owned_context_output(program,inputs):
+    """Same native canonical source slots in full and selected production.
+
+    Declarations/labels are shared authenticated imports, not context outputs.
+    Nominal IDs retain type/field identity; their global declaration ordinal
+    and spelling are not an independently authored copy of that identity.
+    """
+    uses=[r for r in program['uses'] if r['kind'] in (1,4)]
+    referenced={r['symbol'] for r in uses}
+    values={i:{k:v for k,v in symbol.items() if k!='declaration_ordinal'}
+        for i,symbol in enumerate(program['symbols']) if i in referenced}
+    for row in values.values():
+        if row['origin']==2:row['name']=''
+    ordered=sorted(values,key=lambda i:dc.canonical(values[i]));ids={old:new for new,old in enumerate(ordered)}
+    return dc.sha(dc.canonical({'inputs':inputs,'instructions':program['instructions'],
+        'expressions':program['globals']['expressions'],'symbols':[values[i] for i in ordered],
+        'uses':sorted(({**r,'symbol':ids[r['symbol']]} for r in uses),key=dc.canonical)}))
 
 
 
@@ -105,6 +154,7 @@ def _context_output(document,view,units,expressions):
     dll,_=_pin_decoder(document['backend_sha256'])
     program=symbols._selected_native({**document['source_globals'],'expressions':expressions},units,dll,
         binding={k:document[k] for k in ('member','input','context','backend_sha256')})
+    if view['schema']==routines.REGION_SCHEMA:return _owned_context_output(program,view['inputs'])
     # Canonical typed slots, not rendered names, define a context result.
     # Physical spelling and all reference identities/multiplicity remain bound.
     for symbol in program['symbols']:
@@ -132,7 +182,7 @@ def context_definitions(document):
         raise scopes.WiderAnalysisRequired('record/context ownership is not closed')
     result=[]
     for view in views:
-        if view['schema'] in (routines.REGION_SCHEMA,routines.LEGACY_REGION_SCHEMA):
+        if view['schema'] in (routines.REGION_SCHEMA,routines.PREVIOUS_REGION_SCHEMA,routines.LEGACY_REGION_SCHEMA):
             result.append({**copy.deepcopy(view),'schema':routines.REGION_SCHEMA});continue
         context=view.get('call_context',{})
         if view['schema']!=routines.CALL_SCHEMA or context.get('entry_cells'):
@@ -154,7 +204,7 @@ def validate_context_output(document, view):
     _require_context_runtime(document)
     views=document.get(routines.GROUP,[])
     if (document.get('source_record_views') or document.get('source_expression_ownership') or
-            any(v.get('schema') not in (routines.REGION_SCHEMA,routines.LEGACY_REGION_SCHEMA) for v in views)):
+            any(v.get('schema') not in (routines.REGION_SCHEMA,routines.PREVIOUS_REGION_SCHEMA,routines.LEGACY_REGION_SCHEMA) for v in views)):
         raise ValueError('accepted context has mixed source ownership')
     if view.get('dependencies')!=binding(document):
         raise ValueError('accepted context canonical owner/input differs')
@@ -171,13 +221,17 @@ def validate_context_output(document, view):
     units=_units(document,request['start'],view['producer_end'])
     if units[0]['source_offset']!=request['start'] or units[-1]['source_offset']!=request['site']:
         raise ValueError('omitted accepted context producer boundary')
-    definition=view.get('entry_definition') if view['schema']==routines.REGION_SCHEMA else None
+    definition=view.get('entry_definition') if view['schema'] in (routines.REGION_SCHEMA,routines.PREVIOUS_REGION_SCHEMA) else None
     if definition is not None:
         from .definition_policy_records import dependency_selectors
         if definition['policy_inputs'].get('selectors') != dependency_selectors(document,view):
             raise ValueError('accepted entry lookup coverage differs')
     boundary=sr.AcceptedCallBoundary.document(document,units,(view['start'],view['end']),definition=definition)
-    if _context_subject(document,boundary,semantic=view['schema']==routines.REGION_SCHEMA)!=view.get('subject_sha256'):
+    basis=None
+    if view['schema']==routines.REGION_SCHEMA:
+        basis=_context_control(document,view)
+        if basis!=view.get('control_basis'):raise ValueError('stale accepted context control closure')
+    if _context_subject(document,boundary,semantic=view['schema']!=routines.LEGACY_REGION_SCHEMA,control_basis=basis)!=view.get('subject_sha256'):
         raise ValueError('stale accepted context input')
     selected=_units(document,view['start'],view['end'])
     expressions=[r for r in document['source_globals']['expressions']
@@ -252,8 +306,9 @@ def project_contexts(document, raw, *, report=None):
                 if not (start<=r['consumer']<end and r['kind'] in kinds)]+out['candidate_dependencies']
         selected=_units(result,start,end)
         expressions=[r for r in globals_['expressions'] if r.get('kind')==1 and start<=r.get('source_offset',0)<end]
-        outputs.append({**view,'inputs':roles,'entry_definition':entry_definition,'producer_end':producer[-1]['source_offset']+producer[-1]['source_size'],
-            'subject_sha256':_context_subject(result,boundary,semantic=True),'output_sha256':_context_output(result,{**view,'inputs':roles},selected,expressions),
+        basis=_context_control(result,{**view,'producer_end':producer_end})
+        outputs.append({**view,'inputs':roles,'entry_definition':entry_definition,'producer_end':producer_end,'control_basis':basis,
+            'subject_sha256':_context_subject(result,boundary,semantic=True,control_basis=basis),'output_sha256':_context_output(result,{**view,'inputs':roles},selected,expressions),
             'owned_region':{'source_owner':result['member'],'start':start,'end':end,'complete':True},
             'contribution':semantic_storage(out['storage'])})
         if report is not None:report.append({'region':[start,end],'call':observed['accepted_boundary_work'],
@@ -311,7 +366,100 @@ def capture_entry_inputs(document,raw,records):
                 binding=root['binding'],dependency_semantics=scopes.CANONICAL_DEPENDENCIES,
                 reason='complete readonly accepted entry; only canonical nominal spelling is certified')
     records['__routines__']=boundaries
+    # The same region producer may retain an opaque *modeled* barrier when
+    # every source/entry reader is owned. It is never joined as an empty cell
+    # contribution. Admission, not a normal save scan, establishes membership.
+    if len(document[routines.GROUP])==1:
+        view=document[routines.GROUP][0]
+        try:
+            _capture_context_caller(document,raw,view,boundaries,dll)
+        except (ValueError,KeyError,IndexError) as error:
+            key=f"{view['request']['start']:08x}"
+            start=view['request']['start']
+            head=next(u for u in document['source_selections'] if u['source_offset']==start)
+            boundaries.setdefault(key,{'schema':scopes.ROUTINE_SCHEMA,
+                'binding':{k:document[k] for k in ('input','backend_sha256','context')},
+                'start':start,'end':start+head['source_size'],'closed':False})['region_storage_refusal']=str(error)
     return records
+
+
+def _entry_reader_identity(view):
+    return {k:view[k] for k in ('schema','start','end','request','producer_end','control_basis')}
+
+
+def _capture_context_caller(document,raw,view,boundaries,dll):
+    from .source_definition_records import AcceptedRegionResult,RegionEffectContract
+    from .definition_policy_records import select_values
+    if view.get('schema')!=scopes.routines.REGION_SCHEMA:
+        raise ValueError('entry reader needs region-bound context admission')
+    reader_root=boundaries.get(f"{view['start']:08x}",{})
+    if not reader_root.get('closed') or not reader_root.get('entry_import') or reader_root.get('input_roles')!=view['inputs']:
+        raise ValueError('entry reader has no complete readonly source ownership')
+    start=view['request']['start']
+    # Candidate extent is bounded by an accepted entry, then certified by the
+    # ordinary native control producer (including incoming/escaping edges).
+    starts={v['entry_offset'] for v in document['policy']['entry_register_seeds']}
+    starts.update(v['entry_offset'] for v in document['policy']['function_summaries'] if v['callable_kind']=='direct')
+    starts.update(v['addr'] for v in document['policy']['seeded_code_entrypoints'])
+    end=min((a for a in starts if a>start),default=len(raw))
+    units=_units(document,start,end)
+    root=scopes.control_boundary(document,raw,units,dll)
+    boundaries[f'{start:08x}']=root
+    if any(r['kind'] in (3,4,8) and r.get('target_section_index')==0
+            and start<=r.get('target_offset',-1)<end and not start<=r.get('offset',-1)<end
+            for r in document['definitions']['facts']):
+        # An independently called/tail-entered producer needs a return/output
+        # summary for its other continuation. This slice owns neither one.
+        raise ValueError('outside caller/escape requires wider return-reader closure')
+    if view['request']['site'] not in {r['consumer'] for r in root['calls']}:
+        raise ValueError('entry reader call is outside caller closure')
+    calls=sorted({r['target'] for r in root['calls']})
+    if any(start<=target<end for target in calls):raise ValueError('recursive caller requires wider SCC closure')
+    if any(r['target_section']!=0 for r in root['calls']):raise ValueError('foreign callable owner requires broader closure')
+    for row in document['source_dependencies']['rows']:
+        if row['kind']!=13:continue
+        call=json.loads(row['semantic_inputs_json'])
+        if not call.get('target_known') or call.get('invalid') or call.get('generated_platform'):
+            raise ValueError('opaque indirect/escape call needs broader reader closure')
+        if call['target'] in calls and not start<=row['consumer']<end:
+            raise ValueError('call effect has an unowned outside caller')
+    selected=select_values(document['policy'],view['entry_definition']['policy_inputs']['selectors'])
+    policy=_policy({'policy':selected},start,end,selected['custom_structs'],calls)
+    roles=scopes.nominal_inputs(policy['entry_register_seeds'],start)
+    region={'start':start,'end':end,'source_owner':document['member'],'calls':calls,'policy':policy}
+    heads=[]
+    for target in calls:
+        targets=[u for u in document['source_selections'] if u['source_offset']==target and u['kind']=='instruction']
+        if len(targets)!=1:raise ValueError('call input has no accepted canonical code owner')
+        heads.append(targets[0])
+    native=scopes.region_bundle(raw,units,policy,policy,roles,roles,[],[],dll,document['context']['load_address'],call_targets=heads)
+    effects=RegionEffectContract(native,region)
+    if not effects.contract['reusable_opaque'] or native['storage']['cells']:
+        raise ValueError('caller has changed/unbounded memory, escape or direct-write effects')
+    require_closed_queries(native,[])
+    if not _equal(_model(native['baseline_dependencies'],start,end),_model(document['source_dependencies']['rows'],start,end)):
+        raise ValueError('caller converged source model differs')
+    if any(a['instruction_definition']!=b['instruction_definition'] for a,b in zip(units,native['instructions'],strict=True)):
+        raise ValueError('caller native source preimage differs')
+    reader=_entry_reader_identity(view)
+    recipe={'schema':SCHEMA,'binding':binding(document),'namespace':[r['name'] for r in selected['custom_structs']],
+        'region':region_definition(region),'effects':effects.parts['before'],
+        'contribution':semantic_storage(native['storage']),'producers':[f'{start:08x}'],'readers':{},'entry_readers':[reader],
+        'call_target_sites':[(u['source_offset'],u['source_size']) for u in heads],
+        'control_document':{'policy':control_policy(document,root),'definitions':{'facts':[r for r in document['definitions']['facts'] if start<=r.get('offset',-1)<end]},
+            'source_globals':{'labels':[r for r in document['source_globals']['labels'] if start<=r.get('source_offset',0)<end]}}}
+    # Native unknown remains unknown. This wrapper verifies the retained
+    # imported partition; it does not authorize a global pointee or empty kill.
+    AcceptedRegionResult(binding(document),region,units,native,[],[],effect_import=recipe)
+    root['region_storage']=recipe
+    boundaries[f'{start:08x}']=root
+    for head in heads:
+        target=head['source_offset'];key=f'{target:08x}'
+        record=boundaries.setdefault(key,{'schema':scopes.ROUTINE_SCHEMA,
+            'binding':{k:document[k] for k in ('input','backend_sha256','context')},
+            'start':target,'end':target+head['source_size'],'closed':False})
+        record['region_call_import']={'binding':binding(document),'writer':start,'target':target,
+            'sites':sorted(r['consumer'] for r in root['calls'] if r['target']==target)}
 
 def token(group):
     if group is None:
@@ -358,13 +506,13 @@ def require_closed_queries(native, imports):
 
 
 
-def evaluate(subject,raw,region,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,*,view=None):
+def evaluate(subject,raw,region,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,*,view=None,effect_import=None):
     from .source_definition_records import AcceptedRegionInput
     return AcceptedRegionInput(binding(subject),region,raw,units,before_policy,after_policy,
-        before_roles,after_roles,before_imports,after_imports,view=view).solve(dll)
+        before_roles,after_roles,before_imports,after_imports,view=view,effect_import=effect_import).solve(dll)
 
-def _model(rows, start, end):
-    return [r for r in rows if start <= r["consumer"] < end and r["kind"] in MODEL]
+def _model(rows, start, end, kinds=MODEL):
+    return [r for r in rows if start <= r["consumer"] < end and r["kind"] in kinds]
 
 
 def _equal(a, b):
@@ -913,7 +1061,7 @@ def _call_imports(document, boundaries):
     return result
 
 
-def _closed_call_contract(before, after):
+def _closed_call_contract(before, after, *, retained_effects=None):
     """Complete declared register transfer, consumed by the ordinary solver.
 
     Inputs/results may change: the WHOLE certified caller contribution and all
@@ -923,9 +1071,10 @@ def _closed_call_contract(before, after):
     if not before or not after:
         raise scopes.WiderAnalysisRequired("call contract absence needs wider inference")
     identity = (
-        "function_summary_id", "hunk", "callable_kind",
+        "hunk", "callable_kind",
         "context_name", "entry_offset", "table_offset", "entry_count",
     )
+    if retained_effects is None:identity=('function_summary_id',*identity)
     def value(contract, key):
         return (contract.get(key) or None) if key == "context_name" else contract.get(key)
 
@@ -937,7 +1086,12 @@ def _closed_call_contract(before, after):
             effects.get("memory") != {"state": "explicit", "effects": []}
             or effects.get("escapes") != {"state": "explicit", "escapes": []}
         ):
-            raise scopes.WiderAnalysisRequired("unknown memory/escape call effect")
+            same=(retained_effects is not None and retained_effects.get('entry_readers')
+                and before.get('inputs')==after.get('inputs')
+                and all(before['effects'].get(k)==after['effects'].get(k) for k in ('memory','escapes'))
+                and effects.get('memory') in ({'state':'unknown'},{'state':'explicit','effects':[]})
+                and effects.get('escapes') in ({'state':'unknown'},{'state':'explicit','escapes':[]}))
+            if not same:raise scopes.WiderAnalysisRequired("unknown memory/escape call effect")
         regs = effects.get("registers", {})
         if regs.get("state") != "explicit" or any(
             r["effect"] not in {"preserved", "clobbered"}
@@ -1274,6 +1428,10 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         raise scopes.WiderAnalysisRequired("region storage output not admitted")
     subject_binding = binding(current.manifest["header"])
     require_bound_recipe(recipe, subject_binding)
+    contextual=bool(recipe.get('entry_readers'))
+    context_views=current._borrow_value('source_routine_inputs') if contextual and 'source_routine_inputs' in groups else []
+    if contextual and (not call_edit or [_entry_reader_identity(v) for v in context_views]!=recipe['entry_readers']):
+        raise scopes.WiderAnalysisRequired('caller/entry reader ownership is absent or moved')
     if any(token(groups.get(name)) != value for name, value in fixed_current(recipe,current).items()):
         raise scopes.WiderAnalysisRequired("region control or effect context moved")
     for name in (
@@ -1281,7 +1439,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         "source_routine_inputs",
         "source_expression_ownership",
     ):
-        if name in groups:
+        if name in groups and not (contextual and name=='source_routine_inputs'):
             raise scopes.WiderAnalysisRequired("overlapping source interpretation")
     expected_types = {}
     type_rows = []
@@ -1326,7 +1484,9 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     if call_edit:
         old_contract = next((r for r in old_policy["function_summaries"] if r["entry_offset"] == call_target), None)
         new_contract = next((r for r in policy["function_summaries"] if r["entry_offset"] == call_target), None)
-        _closed_call_contract(old_contract, new_contract)
+        _closed_call_contract(old_contract, new_contract,retained_effects=recipe if contextual else None)
+        callable_name='id:'+new_contract['function_summary_id']
+        callable_name_before=groups['policy/function_summaries']['chunks'].get(callable_name)
     dll, _ = _pin_decoder(subject_binding["backend_sha256"])
     allocation_before = scopes.native_allocation_snapshot(dll)
     writer = evaluate(
@@ -1338,7 +1498,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         new_roles,
         [],
         [],
-        dll,view=current if "source_globals/symbol_program" in groups else None,
+        dll,view=current if "source_globals/symbol_program" in groups else None,effect_import=recipe if contextual else None,
     )
     native=writer.native
     try:
@@ -1362,10 +1522,10 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                 "retained contribution type identity differs"
             )
     join_allocation_before=scopes.native_allocation_snapshot(dll)
-    before_join = join(
+    before_join = recipe['contribution'] if contextual else join(
         dll, [r["region_storage"]["contribution"] for r in producer_records.values()]
     )
-    after_join = join(
+    after_join = recipe['contribution'] if contextual else join(
         dll,
         [
             native["storage"]
@@ -1382,6 +1542,44 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     if cell_ids(before_join)!=cell_ids(after_join):
         raise scopes.WiderAnalysisRequired('changed storage destination set requires wider reader closure')
     outputs = [writer]
+    context_updates=[]
+    if contextual:
+        from .source_definition_records import AcceptedCallBoundary
+        for view in context_views:
+            definition=view['entry_definition']
+            require_region_input(current,definition)
+            producer=selected_units(current,view['request']['start'],view['producer_end'])
+            boundary=AcceptedCallBoundary.current(current,producer,(view['start'],view['end']),definition=definition)
+            before_entry=boundary.solve(current.raw,dll)
+            candidate_policy=copy.deepcopy(boundary.value['policy'])
+            candidate_policy['function_summaries']=[new_contract if r['entry_offset']==call_target else r
+                for r in candidate_policy['function_summaries']]
+            candidate=AcceptedCallBoundary(boundary.value['binding'],producer,(view['start'],view['end']),
+                candidate_policy,boundary.value['roots'],boundary.value['entry_context'])
+            candidate.view=current
+            after_entry=candidate.solve(current.raw,dll)
+            declared={r['register']:r['struct_name'] for r in scopes.nominal_inputs(candidate_policy['entry_register_seeds'],view['start'])}
+            def roles(entry):
+                selected=[]
+                for r in entry['inputs']:
+                    if r['register'] not in declared:continue
+                    if declared[r['register']]!=r['struct_name']:raise scopes.WiderAnalysisRequired('changed call entry type conflicts')
+                    selected.append(r)
+                return selected
+            if roles(before_entry)!=view['inputs']:raise scopes.WiderAnalysisRequired('accepted entry producer no longer matches source')
+            next_roles=roles(after_entry)
+            reader={'start':view['start'],'end':view['end'],'source_owner':subject_binding['member'],'policy':candidate_policy}
+            bundle=evaluate(current.manifest['header'],current.raw,reader,selected_units(current,view['start'],view['end']),
+                boundary.value['policy'],candidate_policy,view['inputs'],next_roles,[],[],dll,view=current)
+            require_closed_queries(bundle.native,[])
+            if bundle.native['storage']['cells'] or not bundle.native['storage']['complete']:
+                raise scopes.WiderAnalysisRequired('entry reader writes require broader storage/escape closure')
+            if _owned_context_output(bundle.native['canonical_programs'][0],view['inputs'])!=view['output_sha256']:
+                raise scopes.WiderAnalysisRequired('accepted context source output moved')
+            outputs.append(bundle)
+            context_updates.append({**view,'inputs':next_roles,
+                'subject_sha256':_context_subject(None,candidate,semantic=True,control_basis=view['control_basis']),
+                'output_sha256':_owned_context_output(bundle.native['canonical_programs'][1],next_roles)})
     reader_seeds = {}
     summary_changed = before_join != after_join
     if summary_changed:
@@ -1422,12 +1620,21 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             expression_before.update(result['expression_dependencies'])
     spans = [(r["start"], r["end"]) for r, _, _ in outputs]
     source_before = {}
+    if contextual:
+        for site,size in recipe['call_target_sites']:
+            _,descriptor,_,(_,head)=symbols.source_unit_at(current,site)
+            if head['source_size']!=size or head['kind']!='instruction':
+                raise scopes.WiderAnalysisRequired('call target accepted head changed')
+            ck=f"00000000:{site//groups['source_selections'].get('page_size',cc.PAGE):08x}"
+            source_before[ck]=descriptor
     source_updates = {}
     model_before = {}
     old_expr = []
     new_expr = []
     dependencies = groups["source_dependency_rows"]
     dep_changes = {}
+    dependency_delta=0
+    model_kinds={9,10,11,12,13,15} if contextual else MODEL
     for (r, selected, out),result in zip(outputs,projected,strict=True):
         old_expr += result['baseline_expressions'] if result is not None else out["baseline_globals"]["expressions"]
         new_expr += result['candidate_expressions'] if result is not None else out["candidate_globals"]["expressions"]
@@ -1448,8 +1655,8 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                 **descriptor,
                 **cc._put(current.store.root, rows),
             }
-        old_rows = _model(out["baseline_dependencies"], r["start"], r["end"])
-        new_rows = _model(out["candidate_dependencies"], r["start"], r["end"])
+        old_rows = _model(out["baseline_dependencies"], r["start"], r["end"],model_kinds)
+        new_rows = _model(out["candidate_dependencies"], r["start"], r["end"],model_kinds)
         for offset in sorted({v["consumer"] for v in old_rows + new_rows}):
             prefix = f"00000000:{offset:08x}:"
             matched = []
@@ -1461,13 +1668,23 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                 rows = current._chunk("source_dependency_rows", descriptor)
                 matched.append((ck, descriptor, rows))
                 model_before[ck] = descriptor
-            actual = [v for _, _, rows in matched for v in rows if v["kind"] in MODEL]
+            actual = [v for _, _, rows in matched for v in rows if v["kind"] in model_kinds]
             expected = [v for v in old_rows if v["consumer"] == offset]
             if not _equal(actual, expected):
                 raise scopes.WiderAnalysisRequired(
                     "owned converged model differs from baseline"
                 )
             candidate = [v for v in new_rows if v["consumer"] == offset]
+            if contextual:
+                if not matched:raise scopes.WiderAnalysisRequired('new source observation needs owned site admission')
+                # Existing site cells retain their ordered identities, including
+                # complete-empty reservations. Replace the whole converged
+                # multiset; do not invent one support/refcount per value.
+                dependency_delta+=len(candidate)-len(actual)
+                for index,(ck,descriptor,rows) in enumerate(matched):
+                    values=[v for v in rows if v['kind'] not in model_kinds]+(candidate if index==0 else [])
+                    if rows!=values:dep_changes[ck]={**descriptor,**cc._put(current.store.root,work.copy(values)),'count':len(values)}
+                continue
             if len(candidate) != len(actual):
                 raise scopes.WiderAnalysisRequired(
                     "model shape needs broader ownership"
@@ -1515,6 +1732,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     }
     changes["source_dependency_rows"] = {
         **dependencies,
+        'count':dependencies['count']+dependency_delta,
         "chunks": dependencies["chunks"].changed(dep_changes),
     }
     changes["source_globals/expressions"] = replace_expressions(
@@ -1533,6 +1751,23 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     selected=policy_records.selection(current,recipe['region']['policy_inputs']['selectors'])
     mini['policy']['seeded_code_entrypoints']=selected['seeded_code_entrypoints']
     effective=groups.changed(changes)
+    # Consume the actual staged primary order, not a replacement-in-place DTO:
+    # a renamed author ID may receive a new ordinal at the same callable target.
+    selected_after=policy_records.selection(current,recipe['region']['policy_inputs']['selectors'],groups=effective)
+    mini['policy'].update(selected_after)
+    if contextual:
+        from .definition_policy_records import semantic_entry
+        for view in context_updates:
+            view['entry_definition']=bind_region(view['entry_definition'],effective)
+            reader_key=scopes.ROUTINES+f"{view['start']:08x}"
+            producer_descriptors[reader_key]=groups[reader_key]
+            before_reader=current._borrow_value(reader_key)
+            next_reader={**before_reader,'input_roles':view['inputs'],'entry_import':semantic_entry(context_updates)}
+            if 'policy_selectors' in next_reader:
+                next_reader=policy_records.bind_proof(next_reader,effective)
+            changes[reader_key]=cc._group(current.store.root,['source_routine_boundaries',f"{view['start']:08x}"],next_reader)
+        changes['source_routine_inputs']=cc._group(current.store.root,['source_routine_inputs'],context_updates)
+        effective=groups.changed(changes)
     new_record['region_storage']['region']=bind_region(recipe['region'],effective)
     new_record["control_subject"] = scopes.control_subject(
         mini,
@@ -1568,6 +1803,8 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             raise cc.DefinitionDependencyConflict(['owned control contribution'])
         if call_edit and live.manifest["groups"].get(call_key) != call_record_descriptor:
             raise cc.DefinitionDependencyConflict(["call import ownership"])
+        if call_edit and live.manifest['groups']['policy/function_summaries']['chunks'].get(callable_name)!=callable_name_before:
+            raise cc.DefinitionDependencyConflict(['callable definition namespace'])
         if live.manifest["header"] != current.manifest["header"]:
             raise cc.DefinitionDependencyConflict(["canonical region owner"])
         if canonical:
@@ -1579,13 +1816,15 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                  if token(live.manifest["groups"].get(n)) != v]
         if moved:
             raise cc.DefinitionDependencyConflict(["region control/effects: " + ", ".join(moved)])
+        if contextual and live.manifest['groups'].get('source_routine_inputs')!=groups['source_routine_inputs']:
+            raise cc.DefinitionDependencyConflict(['accepted caller/reader context'])
         if any(
             n in live.manifest["groups"]
             for n in (
                 "source_record_views",
                 "source_routine_inputs",
                 "source_expression_ownership",
-            )
+            ) if not (contextual and n=='source_routine_inputs')
         ):
             raise cc.DefinitionDependencyConflict(["overlapping source interpretation"])
         if any(
@@ -1594,7 +1833,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             raise cc.DefinitionDependencyConflict(["reader entry roles"])
         # Positive and absent keyed inputs are part of the atomic publication
         # read set, including readers whose joined boundary is unchanged.
-        for definition in (recipe['region'],*recipe['readers'].values()):
+        for definition in (recipe['region'],*recipe['readers'].values(),*(v['entry_definition'] for v in context_views)):
             try:require_region_input(live,definition)
             except scopes.WiderAnalysisRequired as error:
                 raise cc.DefinitionDependencyConflict(['region policy dependency']) from error
@@ -1620,7 +1859,8 @@ def save(current, directory, source, intents, *, pending, objects, comments):
 
     guard.publication_inputs=('owned-region-storage-v3',subject_binding,recipe,expected_types,
         before_seeds,reader_seeds,producer_descriptors,source_before,model_before,expression_before,
-        groups[symbols.GROUP] if canonical else None,owned_control,call_key if call_edit else None,call_record_descriptor)
+        groups[symbols.GROUP] if canonical else None,owned_control,call_key if call_edit else None,call_record_descriptor,
+        groups.get('source_routine_inputs') if contextual else None,callable_name if call_edit else None,callable_name_before if call_edit else None)
     allocation_after = scopes.native_allocation_snapshot(dll)
     source_reads = sorted(
         {

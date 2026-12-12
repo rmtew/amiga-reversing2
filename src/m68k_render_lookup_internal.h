@@ -920,6 +920,10 @@ typedef struct M68kRoutineInputDefinition {
   size_t cell_count; /* All other memory remains unknown. */
   const M68kRoutineTypeImport *type_imports;
   size_t type_import_count;
+  /* Authenticated accepted heads outside the owned region. Presence proves
+   * direct control identity, never an empty callable effect or body closure. */
+  const M68kAcceptedInstructionDefinition *call_targets;
+  size_t call_target_count;
 } M68kRoutineInputDefinition;
 typedef enum M68kRoutineDependencyKind {
   M68K_ROUTINE_INPUT=1, M68K_ROUTINE_SOURCE_TYPE, M68K_ROUTINE_FIELD,

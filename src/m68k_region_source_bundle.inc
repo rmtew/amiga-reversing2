@@ -58,7 +58,20 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
         m68k_decode_ir_ensure_candidate_at(&decode,0,cursor,d->target_cpu,NULL,m68k_diag_sink(NULL))) goto done;
     cursor+=d->source_size;
   }
-  if(cursor!=end || m68k_decode_ir_freeze_selection(&decode.sections[0],&token)) goto done;
+  if(cursor!=end || before_entry->call_target_count!=after_entry->call_target_count ||
+      (before_entry->call_target_count && (!before_entry->call_targets || !after_entry->call_targets)) ||
+      before_entry->call_target_count>count) goto done;
+  for(size_t n=0;n<before_entry->call_target_count;++n) {
+    const M68kAcceptedInstructionDefinition *d=before_entry->call_targets+n;
+    M68kRenderPlannedInstruction planned;
+    if(memcmp(d,after_entry->call_targets+n,sizeof(*d)) || d->source_section_index ||
+        ((uint64_t)d->source_offset<end && (uint64_t)d->source_offset+d->source_size>start) || !d->source_size ||
+        d->source_offset>size || d->source_size>size-d->source_offset ||
+        (n && before_entry->call_targets[n-1].source_offset+before_entry->call_targets[n-1].source_size>d->source_offset) ||
+        !m68k_render_instruction_definition_materialize(&decode.sections[0],d,&planned) ||
+        m68k_decode_ir_ensure_candidate_at(&decode,0,d->source_offset,d->target_cpu,NULL,m68k_diag_sink(NULL))) goto done;
+  }
+  if(m68k_decode_ir_freeze_selection(&decode.sections[0],&token)) goto done;
   const M68kAnalysisPolicy *policies[]={before_policy,after_policy};
   const M68kRoutineInputDefinition *entries[]={before_entry,after_entry};
   M68kRoutineDependencySink sinks[]={before_sink,after_sink};void *users[]={before_user,after_user};

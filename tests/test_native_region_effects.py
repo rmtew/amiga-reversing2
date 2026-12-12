@@ -235,3 +235,186 @@ def test_normal_missing_effect_import_widens_without_certifying_old_output(tmp_p
         assert 'effect import differs' in changed['job']['region_preflight_refusal']
         clean_reopen_agreement(client,dependency_kinds=(9,10,11,12,13,15))
         undo(client,changed['actions'][0]);assert client.ready()['revision']==base
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_active_opaque_contribution_composes_foreground_note(tmp_path,call_routine,disk,record_property):
+    from threading import Event
+    from unittest.mock import patch
+    from tests.test_accepted_call_boundary import (normal_active_call,normal_edit,normal_owner,
+        replace_call_effect,instruction_text,clean_context_agreement)
+    from tests.test_restore_caller_session import MemberSession
+    from tests.restore_workflow.fixture import fresh_server
+    from tests.restore_workflow.cases import undo
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        base=client.ready()['revision'];current=normal_owner(f,disk)
+        prior=current.value(scopes.ROUTINES+'00000000')['region_storage']
+        assert prior['contribution']=={'complete':False,'cells':[]}
+        unknown=[r for r in prior['effects']['rows'] if r['state']=='unknown']
+        assert {r['domain'] for r in unknown}=={'canonical_memory','escape'}
+        assert all(r['operation']==2 for r in unknown)
+        contract=copy.deepcopy(f['call_contract']);contract['results']=[]
+        for r in contract['effects']['registers']['locations']:
+            if r['location']['register']=='A2':r['effect']='clobbered'
+        entered,release=Event(),Event();native=scopes.region_bundle;solves=[]
+        def gate(*a,**kw):
+            if a[1][0]['source_offset']==0:
+                solves.append(1)
+                if not entered.is_set():entered.set();assert release.wait(30)
+            return native(*a,**kw)
+        with patch.object(scopes,'region_bundle',gate):
+            pending=replace_call_effect(client,f,disk,contract,wait=False)
+            assert entered.wait(30)
+            try:
+                assert 'Cell_admitted_value' in instruction_text(client,12)
+                note=normal_edit(client,'comment.edit',{'text':'Independent note during opaque propagation.'})
+                assert not release.is_set()
+            finally:release.set()
+            changed=client.complete(pending)
+        assert len(solves)==1
+        assert changed['job']['scope']=='owned_region_storage_outputs'
+        assert changed['job']['discarded_work']==changed['job']['retried_work']==0
+        assert 'Cell_admitted_value' not in instruction_text(client,12)
+        assert 'Cell_admitted_value' in instruction_text(client,18)
+        after=normal_owner(f,disk).value(scopes.ROUTINES+'00000000')['region_storage']
+        assert after['contribution']==prior['contribution'] and after['effects']==prior['effects']
+        clean_context_agreement(f,disk)
+        with fresh_server() as (fresh,_):
+            reopened=MemberSession(fresh,f)
+            assert 'Independent note during opaque propagation.' in str(reopened.call('inspect',source_offset=0))
+            assert 'Cell_admitted_value' not in instruction_text(reopened,12)
+            undo(reopened,changed['actions'][0]);assert reopened.ready()['revision']==note['revision']
+            undo(reopened,note['action']);assert reopened.ready()['revision']==base
+        record_property('opaque_composition',{'disk':disk,'unknown_barrier_retained':True,
+            'caller_solves':len(solves),'discarded_work':0,'retried_work':0,'fresh_reopen_and_inverse':True})
+
+
+@pytest.mark.parametrize('mode',['domain','inputs','missing_head','alias'])
+def test_active_opaque_changes_widen_without_retaining_false_evidence(tmp_path,call_routine,mode):
+    from amiga_reversing.tools import definition_components as cc
+    from tests.test_accepted_call_boundary import (normal_active_call,normal_edit,normal_owner,
+        replace_call_effect,clean_context_agreement)
+    from tests.restore_workflow.cases import undo
+    with normal_active_call(tmp_path,call_routine.document()['policy'],False) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        current=normal_owner(f,False)
+        contract=copy.deepcopy(f['call_contract'])
+        if mode=='missing_head':
+            key=scopes.ROUTINES+'00000000';record=current.value(key)
+            record['region_storage']['call_target_sites']=[v for v in record['region_storage']['call_target_sites'] if v[0]!=18]
+            cc.ScopedComponentUpdate(current,{key:cc._group(current.store.root,['source_routine_boundaries','00000000'],record)},
+                {key:current.manifest['groups'][key]}).commit()
+            contract['results']=[]
+            for r in contract['effects']['registers']['locations']:
+                if r['location']['register']=='A2':r['effect']='clobbered'
+        elif mode=='domain':contract['effects']['memory']={'state':'explicit','effects':[]}
+        elif mode=='inputs':
+            contract['inputs'].append({'location':{'kind':'register','register':'A0','width':4},'value_kind':'abi_pointer'})
+        else:contract['results'][0]['location']['register']='A0'  # genuine alias/result domain change
+        base=client.ready()['revision']
+        changed=replace_call_effect(client,f,False,contract)
+        assert changed['job']['scope']=='whole_accepted_cfg_reconciliation'
+        assert changed['job']['region_preflight_refusal']
+        clean_context_agreement(f,False)
+        undo(client,changed['action']);assert client.ready()['revision']==base
+
+
+def test_active_producer_with_an_outside_return_reader_stays_broad(tmp_path,call_routine):
+    from unittest.mock import patch
+    from tests.restore_workflow import fixture
+    from tests.test_accepted_call_boundary import (normal_active_call,normal_edit,normal_owner,
+        replace_call_effect,clean_context_agreement)
+    from tests.restore_workflow.cases import undo
+    original=fixture.project_fixture
+    def with_external_caller(*args,**kwargs):
+        path=kwargs['source_path'];text=path.read_text()
+        old='unrelated_0: moveq #0,d3\n rts\n'
+        assert text.count(old)==1
+        text=text.replace(' movea.l 0(a3),a0','fixture_entry: movea.l 0(a3),a0',1)
+        path.write_text(text.replace(old,'unrelated_0: bsr.w fixture_entry\n move.w 4(a2),d7\n rts\n'))
+        return original(*args,**kwargs)
+    with patch.object(fixture,'project_fixture',with_external_caller):
+        with normal_active_call(tmp_path,call_routine.document()['policy'],False,code=1) as (client,f,_):
+            normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+            root=normal_owner(f,False).value(scopes.ROUTINES+'00000000')
+            assert 'region_storage' not in root
+            assert 'outside caller/escape' in root['region_storage_refusal']
+            base=client.ready()['revision'];contract=copy.deepcopy(f['call_contract'])
+            contract['results']=[]
+            for row in contract['effects']['registers']['locations']:
+                if row['location']['register']=='A2':row['effect']='clobbered'
+            changed=replace_call_effect(client,f,False,contract)
+            assert changed['job']['scope']=='whole_accepted_cfg_reconciliation'
+            clean_context_agreement(f,False)
+            undo(client,changed['action']);assert client.ready()['revision']==base
+
+
+def test_callable_replacement_cannot_shadow_an_unrelated_primary_id(tmp_path,call_routine):
+    from amiga_reversing.tools import definition_policy_records as policies
+    from tests.test_accepted_call_boundary import normal_active_call,normal_edit,normal_owner,instruction_text
+    with normal_active_call(tmp_path,call_routine.document()['policy'],False) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        current=normal_owner(f,False);base=client.ready()['revision']
+        rows=current.value('policy/function_summaries')
+        prior=next(r for r in rows if r['entry_offset']==18)
+        other=next(r for r in rows if r['entry_offset']==28)
+        # Author IDs can change while the qualified target stays the same, but
+        # a legacy/imported ID already owned by another target is not absent.
+        with pytest.raises(ValueError,match='primary policy definition collision'):
+            policies.replace(current,'function_summaries',[{**prior,'function_summary_id':other['function_summary_id']}],[prior])
+        assert client.ready()['revision']==base
+        assert 'Cell_admitted_value' in instruction_text(client,12)
+
+
+def test_active_opaque_frozen_revision_rebuilds_exactly(tmp_path,call_routine,record_property):
+    import hashlib,time
+    from pathlib import Path
+    from tests.test_accepted_call_boundary import normal_active_call,normal_edit,replace_call_effect,instruction_text
+    with normal_active_call(tmp_path,call_routine.document()['policy'],True) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        contract=copy.deepcopy(f['gate_contract'])
+        contract['results']=[r for r in contract['results'] if r['location']['register']!='A0']
+        for r in contract['effects']['registers']['locations']:
+            if r['location']['register']=='A0':r['effect']='clobbered'
+        changed=replace_call_effect(client,f,True,contract)
+        assert changed['job']['scope']=='owned_region_storage_outputs'
+        assert 'Cell_admitted_value' not in instruction_text(client,18)
+        frozen=client.ready()['revision'];began=time.perf_counter()
+        proof=client.call('verify',expected_revision=frozen)
+        assert proof['exact'] and proof['coverage']['complete'] and proof['subject_revision']==frozen
+        assert {k:v['sha256'] for k,v in proof['media'].items()}=={k:hashlib.sha256(Path(p).read_bytes()).hexdigest() for k,p in f['media_paths'].items()}
+        owners={k:v for k,v in proof['members'].items() if v['kind']=='independent_assembly'}
+        assert set(owners)=={'main','overlay','palette'}
+        assert all(v['native_exact'] and v['vasm_exact'] for v in owners.values())
+        record_property('opaque_frozen_verification',{'seconds':time.perf_counter()-began,'proof':proof})
+
+
+def test_active_accepted_checkpoint_interchange_keeps_current_call_order(tmp_path,call_routine):
+    from tests.test_accepted_call_boundary import normal_active_call,normal_edit,normal_owner,replace_call_effect
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+    from amiga_reversing.tools import definition_region_storage as regions
+    with normal_active_call(tmp_path,call_routine.document()['policy'],False) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        # Replacing both original author IDs changes primary ordinals. A
+        # portable checkpoint must still bind the actual qualified meanings.
+        for which,register in [('gate_contract','A0'),('call_contract','A2')]:
+            value=copy.deepcopy(f[which]);value['results']=[r for r in value['results'] if r['location']['register']!=register]
+            for row in value['effects']['registers']['locations']:
+                if row['location']['register']==register:row['effect']='clobbered'
+            assert replace_call_effect(client,f,False,value)['job']['scope']=='owned_region_storage_outputs'
+        current=normal_owner(f,False);document=current.document()
+        fresh=RevisionStore(tmp_path/'interchange').import_current(document,current.original,expected_parent=None)
+        reopened=fresh.store.open_current(current.original,revision=fresh.revision)
+        assert reopened.value(routines.GROUP)[0]['schema']==routines.REGION_SCHEMA
+        assert reopened.value(routines.GROUP)[0]['inputs']==current.value(routines.GROUP)[0]['inputs']
+        assert reopened.value(scopes.ROUTINES+'00000000')['region_storage']['contribution']=={'complete':False,'cells':[]}
+        assert reopened.document()['source_selections']==document['source_selections']
+        # Removing uniqueness would make an order-free subject unsound.
+        view=document[routines.GROUP][0];producer=regions._units(document,view['request']['start'],view['producer_end'])
+        from amiga_reversing.tools.source_definition_records import AcceptedCallBoundary
+        policy=copy.deepcopy(document['policy']);policy['function_summaries'].append(copy.deepcopy(policy['function_summaries'][0]))
+        duplicate=AcceptedCallBoundary({k:document[k] for k in ('member','input','backend_sha256','context')},
+            producer,(view['start'],view['end']),policy,[{'register':'A2','struct_name':'Cell'},{'register':'A3','struct_name':'Container'}])
+        with pytest.raises(scopes.WiderAnalysisRequired,match='ambiguous callable priority'):
+            regions._context_subject(None,duplicate,semantic=True,control_basis=view['control_basis'])

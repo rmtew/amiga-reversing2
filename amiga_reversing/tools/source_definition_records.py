@@ -723,7 +723,7 @@ class AcceptedCallBoundary:
 
 class AcceptedRegionInput:
     """The same borrowed owner/boundary input for admission and normal edits."""
-    def __init__(self,binding,region,raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,view=None):
+    def __init__(self,binding,region,raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,view=None,effect_import=None):
         LOADED_SOURCE.require_current()
         if region['source_owner']!=binding['member'] or type(raw) is not bytes or len(raw)!=binding['input']['size']:
             raise ValueError('region input owner/original binding differs')
@@ -738,6 +738,7 @@ class AcceptedRegionInput:
         self.before_roles,self.after_roles=before_roles,after_roles
         self.before_imports,self.after_imports=before_imports,after_imports
         self.view=view
+        self.effect_import=effect_import
 
     def solve(self,dll):
         from . import definition_type_scopes as scopes,definition_checkpoint as dc
@@ -752,9 +753,16 @@ class AcceptedRegionInput:
         if self.view is not None:
             from .source_symbol_program import region_source_imports
             source_imports,import_keep=borrow_source_globals(region_source_imports(self.view,self.units,self.region['policy']['custom_structs']))
+        targets=();target_definitions=None;target_keep=()
+        if self.effect_import and self.view is not None:
+            from .definition_region_storage import selected_units
+            targets=[selected_units(self.view,site,site+size)[0] for site,size in self.effect_import['call_target_sites']]
+            from .source_symbol_program import bind_instruction_slice
+            target_definitions,target_keep=bind_instruction_slice(self.view,targets,dll)
         result=scopes.region_bundle(self.raw,self.units,self.before_policy,self.after_policy,
-            self.before_roles,self.after_roles,self.before_imports,self.after_imports,dll,self.binding['context']['load_address'],definitions=definitions,source_imports=source_imports)
-        output=AcceptedRegionResult(self.binding,self.region,self.units,result,self.before_imports,self.after_imports)
+            self.before_roles,self.after_roles,self.before_imports,self.after_imports,dll,self.binding['context']['load_address'],definitions=definitions,source_imports=source_imports,
+            call_targets=targets,call_target_definitions=target_definitions)
+        output=AcceptedRegionResult(self.binding,self.region,self.units,result,self.before_imports,self.after_imports,effect_import=self.effect_import)
         # All borrowed FFI arrays end at this synchronous boundary. The result
         # owns only portable producer records, not redundant native input.
         return output
@@ -805,7 +813,7 @@ class AcceptedRegionResult:
     never supply concrete pointer bytes. All source sites in the interval are
     replaced together, and a region contributes exactly one storage summary.
     """
-    def __init__(self,binding,region,selected,native,before_imports,after_imports):
+    def __init__(self,binding,region,selected,native,before_imports,after_imports,*,effect_import=None):
         LOADED_SOURCE.require_current()
         if region['source_owner']!=binding['member']:
             raise ValueError('region output canonical owner differs')
@@ -814,12 +822,20 @@ class AcceptedRegionResult:
         if [u['source_offset'] for u in selected]!=[u['source_offset'] for u in native['instructions']]:
             raise ValueError('incomplete region source replacement')
         self.effects = RegionEffectContract(native, region)
+        self.retained_opaque=False
         if native['storage'].get('complete') is not True:
             # A paired kill can be modeled without claiming a closed caller /
             # outside-reader publication. The old safe wider route stays in
             # force until that ownership is supplied by current definitions.
             from .definition_type_scopes import WiderAnalysisRequired
-            raise WiderAnalysisRequired('region source bundle requires wider analysis: incomplete region contribution replacement')
+            if (not effect_import or effect_import.get('binding')!=binding
+                    or effect_import.get('region',{}).get('start')!=region['start']
+                    or effect_import.get('region',{}).get('end')!=region['end']
+                    or not effect_import.get('entry_readers') or native['storage']['cells']
+                    or before_imports or after_imports or not self.effects.contract.get('reusable_opaque')):
+                raise WiderAnalysisRequired('region source bundle requires wider analysis: incomplete region contribution replacement')
+            self.effects.require_before(effect_import.get('effects'))
+            self.retained_opaque=True
         for rows in (before_imports,after_imports):
             for row in rows:
                 if row['state'] not in ('absent','unknown','known','conflicting'):
@@ -1580,7 +1596,7 @@ class OwnedOutputReplacement:
             raise ValueError('regional output lacks admitted control ownership')
         own=current._borrow_value(name)
         require_control_output_header(own,len(current.raw))
-        if result.native['storage'].get('complete') is not True:
+        if result.native['storage'].get('complete') is not True and not result.retained_opaque:
             raise ValueError('regional storage contribution is incomplete')
         if [u['source_offset'] for u in result.selected]!=[u['source_offset'] for u in result.native['instructions']]:
             raise ValueError('regional source output is incomplete')

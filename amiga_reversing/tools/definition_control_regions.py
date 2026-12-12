@@ -164,7 +164,9 @@ def save(current,directory,source,intents,comments,pending):
         from amiga_reversing.disasm.target_metadata import TargetMetadata,target_metadata_json_payload
         before={**json.loads(dc.canonical(target_metadata_json_payload(TargetMetadata(target_type='raw',entry_register_seeds=())))),**scoped.before,'seeded_code_entrypoints':roots}
         header=current.manifest['groups'][symbols.GROUP]['header']
-        if header.get('policy_binding',{}).get('fields',{}).get('seeded_code_entrypoints')!=dc.sha(dc.canonical(roots)):
+        from . import definition_policy_records as policies
+        primary_roots=policies.require(current,['seeded_code_entrypoints'])
+        if not primary_roots and header.get('policy_binding',{}).get('fields',{}).get('seeded_code_entrypoints')!=dc.sha(dc.canonical(roots)):
             raise ValueError('selected root policy binding is stale or omitted')
         if command=='target.code.seed':
             payload=parameters.payload if isinstance(parameters,definitions.SelectedSeed) else target_catalog_manual_payload(command,parameters)[1]

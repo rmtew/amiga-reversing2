@@ -742,12 +742,13 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
     return changed
 
 
-def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,load,*,definitions=None,source_imports=None):
+def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,load,*,definitions=None,source_imports=None,call_targets=(),call_target_definitions=None):
     """Complete selected source cells via the existing native projector."""
     import ctypes as C,json,tempfile
     from pathlib import Path
     from . import source_definition_records as sr
     defs=definitions if definitions is not None else (sr.Instruction*len(units))(*(sr.instruction(u['instruction_definition']) for u in units))
+    heads=call_target_definitions if call_target_definitions is not None else (sr.Instruction*len(call_targets))(*(sr.instruction(u['instruction_definition']) for u in call_targets))
     keep=[]
     def entry(roles,imports):
         registers=(routines.RegisterInput*len(roles))(*(routines.RegisterInput(address_register=int(r['register'][1]),struct_name=r['struct_name'].encode(),alias_of=-1) for r in roles))
@@ -755,7 +756,7 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
         cells=(routines.TypeImport*len(imports))(*(routines.TypeImport(**{**r,'state':states[r['state']],'struct_name':r.get('struct_name','').encode()}) for r in imports))
         keep.extend((registers,cells))
         return routines.EntryInput(identity=b'accepted-region-entry',registers=registers,register_count=len(roles),
-            memory_unknown=1,stack_unknown=1,platform_unknown=1,type_imports=cells,type_import_count=len(imports))
+            memory_unknown=1,stack_unknown=1,platform_unknown=1,type_imports=cells,type_import_count=len(imports),call_targets=heads,call_target_count=len(heads))
     a,b=entry(before_roles,before_imports),entry(after_roles,after_imports);observed=[[],[]]
     def sink_for(stage):
         @dc.DependencySink
@@ -787,7 +788,7 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
         raw_result=C.string_at(output.value);result=json.loads(raw_result)
         source_import_ffi_bytes=(0 if source_imports is None else C.sizeof(sr.Globals)+source_imports.expression_count*C.sizeof(sr.Expression)+source_imports.declaration_count*C.sizeof(sr.Declaration)+source_imports.label_count*C.sizeof(sr.Label))
         result.update(policy_serialized_bytes=policy_serialized_bytes,serialized_output_bytes=len(raw_result),
-            source_import_ffi_bytes=source_import_ffi_bytes,borrowed_ffi_bytes=source_import_ffi_bytes+C.sizeof(defs)+sum(C.sizeof(v) for v in keep)+C.sizeof(a)+C.sizeof(b))
+            source_import_ffi_bytes=source_import_ffi_bytes,call_target_ffi_bytes=C.sizeof(heads),borrowed_ffi_bytes=source_import_ffi_bytes+C.sizeof(defs)+C.sizeof(heads)+sum(C.sizeof(v) for v in keep)+C.sizeof(a)+C.sizeof(b))
         for program,size in zip(result.get('canonical_programs',[]),result.get('capture_serialized_bytes',[]),strict=True):
             program['work'].update(serialized_output_bytes=size,borrowed_ffi_bytes=0,native_handoff=True)
         result['baseline_dependencies'],result['candidate_dependencies']=observed

@@ -506,14 +506,14 @@ def test_normal_context_stale_call_conflict_and_import_refusals(tmp_path,call_ro
     from tests.restore_workflow.cases import undo
     with normal_active_call(tmp_path,call_routine.document()['policy'],disk) as (client,f,_):
         admitted=normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'renamed_value'})
-        base=client.ready()['revision'];entered,release=Event(),Event();native=scopes.save
+        base=client.ready()['revision'];entered,release=Event(),Event();native=scopes.region_bundle
         def gate(*a,**kw):
             if not entered.is_set():entered.set();assert release.wait(30)
             return native(*a,**kw)
         clobber=copy.deepcopy(f['call_contract']);clobber['results']=[]
         for e in clobber['effects']['registers']['locations']:
             if e['location']['register']=='A2':e['effect']='clobbered'
-        with patch.object(scopes,'save',gate):
+        with patch.object(scopes,'region_bundle',gate):
             pending=replace_call_effect(client,f,disk,clobber,wait=False)
             assert entered.wait(30)
             try:
@@ -877,21 +877,23 @@ def test_selected_context_no_whole_policy_family_materialization(tmp_path,call_r
         assert 'Cell_selected_value' in instruction_text(client,18)
 
 
-def test_legacy_region_certificate_requires_fresh_normal_adoption(tmp_path,call_routine):
+@pytest.mark.parametrize('legacy_schema',[routines.LEGACY_REGION_SCHEMA,routines.PREVIOUS_REGION_SCHEMA])
+def test_legacy_region_certificate_requires_fresh_normal_adoption(tmp_path,call_routine,legacy_schema):
     from amiga_reversing.tools import definition_region_storage as regions,source_symbol_program as symbols
     from tests.restore_workflow.cases import undo
     with normal_active_call(tmp_path,call_routine.document()['policy'],False) as (client,f,_):
         admitted=normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
         current=normal_owner(f,False);document=current.document();named=symbols.resolved(document)
-        view=copy.deepcopy(named[routines.GROUP][0]);view['schema']=routines.LEGACY_REGION_SCHEMA
+        view=copy.deepcopy(named[routines.GROUP][0]);view['schema']=legacy_schema
         producer=regions._units(named,view['request']['start'],view['producer_end'])
-        boundary=records.AcceptedCallBoundary.document(named,producer,(view['start'],view['end']))
-        view['subject_sha256']=regions._context_subject(named,boundary)
+        boundary=records.AcceptedCallBoundary.document(named,producer,(view['start'],view['end']),
+            definition=view.get('entry_definition') if legacy_schema==routines.PREVIOUS_REGION_SCHEMA else None)
+        view['subject_sha256']=regions._context_subject(named,boundary,semantic=legacy_schema==routines.PREVIOUS_REGION_SCHEMA)
         expressions=[r for r in named['source_globals']['expressions'] if r.get('kind')==1 and view['start']<=r.get('source_offset',-1)<view['end']]
         view['output_sha256']=regions._context_output(named,view,regions._units(named,view['start'],view['end']),expressions)
         legacy=dc.seal({**document,routines.GROUP:[view]})
         imported=current.store.import_current(legacy,current.original,expected_parent=current.revision)
-        assert imported.value(routines.GROUP)[0]['schema']==routines.LEGACY_REGION_SCHEMA
+        assert imported.value(routines.GROUP)[0]['schema']==legacy_schema
         assert 'Cell_admitted_value' in instruction_text(client,18)
         changed=normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'readopted_value'})
         fresh=normal_owner(f,False)
