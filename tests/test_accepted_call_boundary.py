@@ -228,6 +228,32 @@ def test_normal_active_call_and_type_edit_share_one_authority(tmp_path, call_rou
             'requests':[{'operation':r['operation'],'seconds':r['seconds'],'route_timing':r['route_timing']} for r in client.requests]})
 
 
+def active_effect_worker_allocations(work):
+    """Allocation counters are thread-local; enabled elsewhere is not proof."""
+    assert work.get('__coverage__',{}).get('worker_native_allocation_counts') is True
+    jobs=[values for phase,values in work.items() if phase.endswith(':semantic_job')]
+    assert len(jobs)==1
+    job=jobs[0]
+    assert job.get('native_allocation_counting_qualified')==1
+    result={k:job.get(k) for k in ('native_allocation_images','native_allocation_calls','native_allocation_requested_bytes')}
+    assert all(type(v) is int and v>0 for v in result.values())
+    return result
+
+
+def test_active_effect_allocation_witness_rejects_missing_and_wrong_thread_data():
+    worker={'native_allocation_counting_qualified':1,'native_allocation_images':1,
+        'native_allocation_calls':832,'native_allocation_requested_bytes':6100552}
+    good={'__coverage__':{'worker_native_allocation_counts':True},'operation:semantic_job':worker}
+    assert active_effect_worker_allocations(good)['native_allocation_calls']==832
+    for field,value in [('native_allocation_calls',0),('native_allocation_requested_bytes',0),
+                         ('native_allocation_counting_qualified',0),('native_allocation_images',None)]:
+        bad=copy.deepcopy(good);bad['operation:semantic_job'][field]=value
+        with pytest.raises(AssertionError):active_effect_worker_allocations(bad)
+    for bad in ({}, {'__coverage__':good['__coverage__']},
+                {**good,'another:semantic_job':worker}):
+        with pytest.raises(AssertionError):active_effect_worker_allocations(bad)
+
+
 @pytest.mark.parametrize('disk,code',[(False,0),(True,0),(False,64),(True,64)])
 def test_normal_effect_withdrawal_rejoin_uses_affected_regions(tmp_path,call_routine,disk,code,record_property):
     """Real upstream and downstream effects, not spelling or prepare-only work."""
@@ -240,6 +266,43 @@ def test_normal_effect_withdrawal_rejoin_uses_affected_regions(tmp_path,call_rou
     with normal_active_call(tmp_path,call_routine.document()['policy'],disk,code) as (client,f,_):
         normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
         before=client.ready()['revision'];samples=[];actions=[];documents=[]
+        # Pin the actual closure prerequisite before timing ordinary writes.
+        # These are the SAME admitted definitions used below: do not replace
+        # unknown memory/escape with an empty effect merely to pass work gates.
+        from amiga_reversing.tools import definition_region_storage as regions,definition_policy_records as policies
+        boundary_started=time.perf_counter()
+        current=normal_owner(f,disk);view=current.value(routines.GROUP)[0]
+        policies.check_reads(current,view['entry_definition']['policy_inputs']['reads'])
+        policy=policies.selection(current,view['entry_definition']['policy_inputs']['selectors'])
+        contracts={r['entry_offset']:r for r in policy['function_summaries']}
+        assert contracts[18]['effects']['memory']=={'state':'unknown'}
+        assert contracts[18]['effects']['escapes']=={'state':'unknown'}
+        regions._closed_call_contract(contracts[28],contracts[28])
+        with pytest.raises(regions.scopes.WiderAnalysisRequired,match='unknown memory/escape call effect'):
+            regions._closed_call_contract(contracts[18],contracts[18])
+        lookups=[json.loads(r['semantic_inputs_json']) for r in policies.entry_lookup_provenance(current,[view])['rows']]
+        opaque=[r for r in lookups if r['consumer']==8]
+        assert len(opaque)==1 and opaque[0]['target']==18
+        assert not opaque[0]['invalid'] and not opaque[0]['complete_for_retraction']
+        dll,_=routines._pin_decoder(current.manifest['header']['backend_sha256'])
+        header=current.manifest['header'];roles=regions.scopes.nominal_inputs(policy['entry_register_seeds'],0)
+        callee=regions.evaluate(header,current.raw,{'start':18,'end':28,'source_owner':header['member'],'policy':policy},
+            regions.selected_units(current,18,28),policy,policy,view['inputs'],view['inputs'],[],[],dll,view=current)
+        assert callee.native['storage']['complete'] and callee.native['storage']['cells']==[]
+        callee.canonical(current)
+        # A readonly contextual body is NOT an admitted callable effect. All
+        # caller sites/expressions are owned, yet the existing native solver
+        # refuses its unknown imported memory/escape boundary before publishing.
+        with pytest.raises(regions.scopes.WiderAnalysisRequired,match='region source bundle requires wider analysis'):
+            regions.evaluate(header,current.raw,{'start':0,'end':18,'source_owner':header['member'],'policy':policy},
+                regions.selected_units(current,0,18),policy,policy,roles,roles,[],[],dll,view=current)
+        assert normal_owner(f,disk).revision==current.revision
+        record_property('active_effect_closure',{'disk':disk,'unrelated_routines':code,
+            'callee_source_contribution':callee.native['storage'],'declared_effects':contracts[18]['effects'],
+            'actual_call_lookups':lookups,'native_caller_result':'refused: unresolved storage/call effect boundary',
+            'entry_recipe':'readonly callee source/name ownership; no caller plus entry-reader contribution',
+            'contracts_strengthened':False,'head_unchanged_by_probe':True,
+            'untimed_boundary_witness_seconds':time.perf_counter()-boundary_started})
         original=cc.CurrentDefinitions.document
         def materialized(current,*a,**k):
             documents.append(current.revision);return original(current,*a,**k)
@@ -249,15 +312,29 @@ def test_normal_effect_withdrawal_rejoin_uses_affected_regions(tmp_path,call_rou
                 if r['location']['register']==register:r['effect']='clobbered'
             for state,contract in [('withdraw',killed),('rejoin',f[which])]:
                 set_phase('effect_'+which+'_'+state);started=time.perf_counter();prior=len(documents)
-                with measured(read_sets=True,allocation_counts=True) as work,patch.object(cc.CurrentDefinitions,'document',materialized):
+                accepted=[];complete=client.complete
+                def observe_accepted(value):
+                    accepted.append(time.perf_counter()-started)
+                    return complete(value)
+                with measured(read_sets=True,allocation_counts=True) as work,patch.object(cc.CurrentDefinitions,'document',materialized),patch.object(client,'complete',observe_accepted):
                     result=replace_call_effect(client,f,disk,contract)
                     durable=time.perf_counter()-started
                     assert ('Cell_admitted_value' in instruction_text(client,consumer))==(state=='rejoin')
                     assert 'Cell_admitted_value' in instruction_text(client,12 if consumer==18 else 18)
                     usable=time.perf_counter()-started
+                assert len(accepted)==1
+                allocation=active_effect_worker_allocations(work)
+                actual=policies.selected(normal_owner(f,disk),'function_summaries','direct:00000000:00000012:')
+                assert len(actual)==1 and actual[0]['effects']['memory']=={'state':'unknown'}
+                assert actual[0]['effects']['escapes']=={'state':'unknown'}
                 actions.append(result['action'])
-                samples.append({'effect':which,'state':state,'durable_seconds':durable,'usable_seconds':usable,
+                samples.append({'unknown_memory_escape_preserved':True,'effect':which,'state':state,
+                    'foreground_accepted_seconds':accepted[0],'durable_seconds':durable,'usable_seconds':usable,
+                    'worker_native_allocation':allocation,
+                    'allocation_scope':'Existing worker-thread observer around the actual semantic save; instrumented project C requests, not all server/CLI/Python/libc allocations or live/peak bytes',
                     'whole_owner_documents':len(documents)-prior,'profile':result['job']['reconciliation'],
+                    'region_preflight_refusal':result['job'].get('region_preflight_refusal'),
+                    'bounded_preflight_refusal':result['job'].get('bounded_preflight_refusal'),
                     'work':{p:{k:v for k,v in values.items() if isinstance(v,(int,float,bool))}
                         for p,values in work.items()}})
                 clean_context_agreement(f,disk)  # Independent full oracle, untimed.

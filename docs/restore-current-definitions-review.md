@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest focused checkpoint: [shared active-entry/source-site ownership](#shared-active-entrysource-site-ownership-after-95707202). Active-effect work and replacement acceptance remain red.
+Latest focused checkpoint: [active-effect closure prerequisite](#active-effect-closure-prerequisite-after-fc6c1f23) (test-only blocker). Latest implementation: [shared active-entry/source-site ownership](#shared-active-entrysource-site-ownership-after-95707202). Active-effect work and replacement acceptance remain red.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -8092,3 +8092,85 @@ iteration and adapter repairs are separated from the one 342 s lifecycle/work
 cohort in the receipt; that cohort was not rerun for each fix. No full integrated
 or compatibility rerun, private media, pilot, default/authority/main/target change,
 Pandora change or merge occurred.
+
+## Active-effect closure prerequisite (after fc6c1f23)
+
+[Test-only executable blocker receipt](validation/restore-active-effect-closure-blocker-v1.json).
+**No implementation or performance gate closed in this checkpoint.** Production
+code and engine are unchanged. The original four raw/disk 0/64 work assertions
+and every ceiling remain red. They now pin the real imported effects before
+running the actual saves; the fixture is not strengthened to make closure true.
+
+The causal distinction is executable:
+
+- Call site 4 targets 28 with explicit empty memory/escape effects. Call site 8
+  targets 18 with valid but **unknown memory and unknown escape effects**.
+  Native lookup records agree; their `complete_for_retraction=false` is not
+  upgraded into permission.
+- The contextual callee [18,28) has a complete readonly source/storage
+  contribution and passes canonical expression/reference comparison. This is
+  not a callable ABI effect certificate. Its declared unknown effects remain
+  unchanged before and after every ordinary withdrawal/rejoin.
+- With the actual accepted policy, complete source sites and the same solver,
+  caller [0,18) refuses independently of `_context_subject` or `_context_output`.
+  The ordinary writer first reports `call target not admitted` for gate edits
+  or `complete caller/import ownership not admitted` for consumer edits. Adding
+  those records alone would encounter the independent native refusal.
+- All 16 normal effect saves still agree with the clean full oracle; fresh
+  reopen and exact inverse run before the four unchanged whole-owner failures.
+  The four disjoint-foreground/real-conflict/refusal controls pass. This is
+  **4 failed work gates / 4 passed controls in 161.66 s**, not acceptance green.
+
+The native boundary is concrete. At `m68k_analysis_render_lookup.c`'s call
+transfer, an unknown/invalid memory or escape partition forgets memory cells
+and sets `M68kRegionStorage.unknown_effect`. Alias, hardware and implicit-stack
+writes can set the same bit. `m68k_analysis_render_lookup_solve_routine` then
+refuses before returning a region bundle. `M68kRegionStorage` retains cells and
+that one bit; its join ORs the bit. `M68kRoutineInputs` has entry, exit and storage
+channels, but no complete imported effect-domain/reader-closure contract.
+`AcceptedRegionResult` and `OwnedOutputReplacement.region` correctly refuse an
+incomplete contribution. Equating two flags, ignoring the refusal, or inferring
+an empty callable partition from the readonly contextual body would be unsound.
+Configured unknown contracts must not silently be replaced with inferred ones.
+
+The smallest coherent redesign is therefore in the **shared native region
+import/export boundary**, not another subject-hash format or index cache. Full
+and selected producers need the same owner/region-qualified effect contribution:
+explicit absent/known/unknown domains, modeled input dependencies (including
+misses, pointer origins and aliases), and complete source-site outputs. Unknown
+must retain its domain and invalidation meaning, not become an empty cell set;
+write/kill order must remain representable. A complete reader/escape closure
+must either be proved, conservatively widened, or refused. The present optional
+memory-access observation is explicitly only a site, not that complete read set.
+An equality claim for opaque effects needs actual modeled-input/output proof.
+
+Only after that boundary exists can the existing publisher atomically replace
+caller and entry-reader contributions and use their certified control, namespace
+and policy inputs for local context subjects/output proofs. Keep the decoder,
+transfer, solver, canonical source records and atomic publisher. Do not build a
+second analyzer or policy store. Versioned admission must derive the new records
+from actual native output; changing old proof digests is not migration. Retire
+the full-owner context helpers/reconstruction for a class only when the same
+normal lifecycle, retraction/rejoin, clean oracle, conflict and inverse tests
+qualify it. Unresolved escape/memory cases retain explicit wider analysis.
+
+Measured worker costs confirm the open gate: raw 0/64 materializes 45/621 rows,
+issues 832/2,772 instrumented C allocation requests (6,100,552/26,906,752 requested
+bytes on the first withdrawal), and hashes 874,325/3,118,535 object bytes in the
+semantic job. The corresponding disk requests are 832/2,769. These are existing
+worker-thread counters, not Python allocation counts or live/peak capacity.
+The matched raw timing supplement separates foreground acceptance, durable
+completion and both current views; all remain above their budgets. No speedup
+is claimed. Metadata, mutable authentication, native allocation and latency
+reds remain independent of the closure finding.
+
+One unnecessary allocation-probe follow-up took 73.63 s: it sampled the
+coordinator thread even though counters are thread-local. Those zero readings
+are discarded. The existing harness already measured the real worker. The new
+small observer guard rejects missing, unqualified, enabled-but-zero and duplicate
+job data; it passes, and validates all 24 captured saves without another fixture
+rerun. The initial discriminating witness took 17.25 s; a throwaway probe 4.90 s.
+There was no native build, integrated run or additional media run. The fc6c1f23
+independent frozen-byte receipt remains applicable to unchanged production code
+and engine. No source authority, default, main/target, private media, pilot,
+Pandora or merge change occurred.
