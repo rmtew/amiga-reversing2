@@ -262,12 +262,25 @@ def validate(document, original, *, expected_revision=None):
     return raw
 
 
+def require_data_only_policy(policy):
+    """Explicit data declarations cannot grant an executable entry implicitly.
+
+    This is the same policy contract for admission and contribution replacement;
+    an unclassified entity is unknown, not an empty code contribution.
+    """
+    if (policy.get('seeded_code_entrypoints') or policy.get('seeded_code_labels') or
+            any(row.get('type') != 'data' for row in policy.get('seeded_entities', []))):
+        raise ValueError('data-only current owner requires explicit data declarations; code claims require data-to-code owner admission')
+
+
 def validate_definition_rows(document, raw):
     """Shared row/domain and interior-label guards, after envelope authentication."""
     defs = document["definitions"]
     if document['context'].get('entry_address') is None and (defs['spans'] or any(
             r['kind'] in (1,2) for r in defs['facts'])):
         raise ValueError('data-only current owner cannot contain executable roots or instructions')
+    if document['context'].get('entry_address') is None:
+        require_data_only_policy(document['policy'])
     for name, cls in [
         ("facts", Fact),
         ("label_requests", Label),

@@ -10420,3 +10420,131 @@ COPPERLINE_ROM=<reviewed-local-Kickstart-1.3> COPPERLINE_BINARY=<reviewed-local-
 The draft remains unqualified for default/cutover, general migration or the real
 F.O.F.T. pilot. No source/tool authority, main, production default, target,
 private game media, Pandora, merge or implementation change is included here.
+
+### Data-only native contribution replacement (after frozen 507a59cc qualification)
+
+The three original behavior reds reproduce on `6fd57d55` at the ordinary
+asynchronous save: disk typed owner, string selection and asset/pointer
+selection all refuse data-only edits as code-root admission. The unchanged
+focused family run is red before, green after; it is not a new whole-suite score.
+
+`seeded_entities` is input to both native data-format/required-label construction
+and control construction. The old wider guard assumed every changed contribution
+needed an executable entry. Known data-only declarations now use the **same
+complete native replacement collector**, with its existing `data_only` input,
+implicit entry disabled and no fabricated root. The shared checkpoint validator
+rejects executable output in a no-entry owner and now also refuses explicit code
+claims or unclassified entity inputs. Actual facts, label/request occurrences,
+source bodies and ownership flow through the existing atomic publisher. No
+second classifier of machine instructions, writer, store or output adapter.
+
+The normal raw loader was an adjacent demonstrated prerequisite: its source model
+already represents `entrypoint: null`, but descriptor loading asserted an integer.
+It now preserves an **explicit** null. The key remains required; numeric entries
+retain bounds validation, and actual entry zero is distinct from absence. Existing
+non-null descriptors and defaults do not change. Unknown/unclassified data-only
+policies remain refused, not silently upgraded; general old-project compatibility
+and migration are not claimed from this class.
+
+The exact original three-family normal-route candidate run passes in **177.25 s**
+(before: 176.81 s to the same three intended refusals). It retains original
+assertions and budgets: independent native/vasm assembly, exact disk/opaque bytes,
+same-address overlay/canonical owner isolation, bounds/hidden-parameter/stale
+refusal, meaningful string versus asset/pointer source, reopen and exact inverse.
+Raw arms continue to exercise real code consumers of data; disk arms exercise
+canonical data-only owners. No case was replaced by a lower-level producer test.
+
+Additional actual raw/disk no-entry sessions pass. A batch creates a type/layout
+and bound record; a subsequent layout-name replacement withdraws the old source
+label and publishes its new owned body. Both states agree with independently
+fresh native source and **fact/request multisets**, not optional diagnostics.
+A real post-native gate allows a second client to save and read a note before
+release. The original result composes without discard/retry; fresh-server
+readback and selective inverse preserve that note, then restore the exact initial
+revision/source. Missing or foreign-owner native generations refuse without
+moving HEAD. Real code-root requests and materialized physical-field
+reinterpretation still refuse. The latter was an initially overbroad new test
+expectation, not a justification to remove `_check_type_scope`; supported layout
+replacement is tested and the physical-type boundary is an explicit negative.
+Final seven lifecycle/input/capture controls pass in **17.20 s**; 11 focused
+existing-data-row/guard controls pass in **3.62 s**; 36 checkpoint/live-contract
+compatibility controls pass in **4.54 s**. No native rebuild or integrated run.
+
+Stale observers are repaired **separately** in the same checkpoint. The current
+selected producer is `definition_type_scopes.region_bundle`; live/reconnect
+barriers and CLI native-work observation now wrap it as well as the retained
+legacy/wider producers they already supported. No assertion/budget or production
+route changes. Native visits come from the actual returned counter; absent
+counters still fail rather than default to zero. Four raw/disk reconnect/abort
+and two CLI0/64 tests now reach their intended boundaries and pass in **52.00 s**.
+The CLI count/visit/exact inverse/current-read assertions are unchanged.
+
+Those corrected observations do **not** establish effectively immediate work:
+
+| Isolated current CLI cohort (3 steady cycles each) | Raw0 | Raw64 |
+| --- | ---: | ---: |
+| Live foreground median (range), ms | 55 (54–58) | 73 (69–121) |
+| Live durable observed median (range), ms | 272 (256–304) | 384 (328–414) |
+| Live usable readback median (range), ms | 324 (302–356) | 496 (399–508) |
+| One-shot durable observed median, ms | 429 | 597 |
+| One-shot usable median, ms | 563 | 807 |
+
+First access, fixture/admission, session startup, commit, polling and view clocks
+are separate in the receipt. One-shot raw64 foreground reaches 285 ms. Passing
+the existing live test does not waive the cold one-shot250ms gate or claim
+250ms usable completion. No previous-engine medians or profiler-driven patch.
+
+The focused next-gate run (50.40 s) now gives real product observations rather
+than timeout cascades. All six combined-session samples reach genuine native
+propagation: five unrelated cases save foreground work before release, accept
+the original result without discard/retry and pass clean affected-source,
+fresh-reopen and selective-inverse assertions. The actual overlap control reports
+conflict (one discard, no retry) and preserves accepted work. One frozen exact
+native/vasm media proof remains. **The combined case stays red** for raw hash/
+parse and disk parse work growth in scoped diff. Its recorded ungated completion
+max is 666 ms, foreground309ms, diff212ms; this observation overlapped a4.54s
+compatibility check and is not a controlled before/after timing claim.
+
+**Next explicit semantic gate remains red:** the separate two-owner
+`concurrent_semantic_independent` test still rejects background work through a
+whole-subject upstream guard after accepting foreground work, discard=1/retry=0.
+Distinct addresses alone do not prove independence. The next shared boundary is
+actual compatible semantic read/write and negative dependencies, while real
+shared inputs/names/aliases still conflict or widen. This checkpoint does not
+relax that guard or substitute narrower naming independence.
+
+Retirement/audit disposition:
+
+| Existing path / finding | Disposition / remaining proof |
+| --- | --- |
+| Data-only blanket executable-entry refusal for all native entity refresh | Replaced by shared explicit-data policy/owned-output validation and the common collector/publisher. Three original family reds plus actual raw/disk lifecycle qualify it. |
+| Raw descriptor integer-only entry assertion | Replaced for explicit no-entry values in the already nullable source model. Missing key and numeric bounds remain tested. No inferred entry/default migration. |
+| Obsolete selected-native observers | Corrected to the actual common producer, retaining legacy/wider observers for real comparison callers. Zero/missing instrumentation is still a failure. No operational compatibility branch added. |
+| Materialized physical type edits, arbitrary call/SCC/alias/shared-memory closure | Still conservative and unqualified; preserve refusal. No field-specific escape. |
+| Default disjoint semantic composition, scoped-diff/total-metadata growth, mutable custody, historical allocations, cold/usable latency | Still open independently. No new strict0/64/allocation qualification or ceiling change; no whole-owner cost called bounded. |
+
+Ownership/lifetime impact: policy classification walks the already materialized
+wider policy without another value tree; native contribution arrays/body witnesses
+and operation/publisher lifetimes are unchanged. No new retained arena, per-cell
+heap structure or authoritative cache. Absolute allocation/peak/cache-locality
+improvement is neither implemented nor claimed. Full authentication and final
+HEAD/owner guards remain. Broader legacy policies with unclassified no-entry
+definitions require explicit review, not a silently refreshed proof.
+
+Process accounting and all initial failures are in the
+[pinned receipt](validation/restore-data-only-contributions-v1.json): two focused
+three-family runs, one focused next-gate run, small lifecycle/compatibility/observer
+checks, zero native builds and zero integrated runs. New-fixture repairs (package
+form, current context, comment evidence and response shape), and the demonstrated
+physical-type refusal are retained separately from product reds. Full assembly
+oracles remain test/frozen verification work, not per-edit confirmation. The full
+45/52/159 qualification remains pinned to its original candidate; no arithmetic
+readiness claim replaces a future whole run after subsystem gates close.
+
+```sh
+PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m tests.restore_workflow.run --implementation current --case disk_data_owner --case retained_string_selections --case retained_asset_pointer_selections --receipt RESULT.json
+PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test_restore_data_only_contributions.py
+```
+
+Same review draft only: no default/authority/main, target/private game media,
+Pandora, pilot or merge changes.

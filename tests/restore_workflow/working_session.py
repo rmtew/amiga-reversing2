@@ -69,7 +69,7 @@ def _fixture_source(code,types):
 
 
 def _sample(parent,fixture,*,disk,overlap,freeze,source_routing=None):
-    from amiga_reversing.tools import definition_checkpoint as dc,definition_components as cc,definition_routine_inputs as routines
+    from amiga_reversing.tools import definition_checkpoint as dc,definition_components as cc,definition_routine_inputs as routines,definition_type_scopes as scopes
     bindings={'member_id':'main'} if disk else {}
     session=type(parent)(parent.origin,fixture);session.requests=parent.requests
     request_start=len(session.requests)
@@ -104,9 +104,10 @@ def _sample(parent,fixture,*,disk,overlap,freeze,source_routing=None):
         if first:
             clocks['entered']=time.perf_counter();entered.set();check(release.wait(45),'working-session native gate watchdog expired')
         return _real(*args,**kwargs)
-    local_native=routines._native
+    local_native=routines._native;regional_native=scopes.region_bundle
     def local_gate(*args,**kwargs):return gate(*args,_real=local_native,**kwargs)
-    with measured() as work,patch.object(dc,'reconcile_artifact',gate),patch.object(routines,'_native',local_gate):
+    with measured() as work,patch.object(dc,'reconcile_artifact',gate),patch.object(routines,'_native',local_gate), \
+         patch.object(scopes,'region_bundle',lambda *a,**kw:gate(*a,_real=regional_native,**kw)):
         try:
             set_phase('live_batch');begin=time.perf_counter()
             proof={'reason':'Atomic field and reader note in one live session.','evidence_refs':[helper['locator']['row_key']]}

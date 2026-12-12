@@ -79,11 +79,11 @@ def field_batch(row,name,*,comment=None):
 
 
 async def live_case(origin,fixture,route,*,conflict=False):
-    from amiga_reversing.tools import definition_checkpoint as dc,definition_routine_inputs as routines
+    from amiga_reversing.tools import definition_checkpoint as dc,definition_routine_inputs as routines,definition_type_scopes as scopes
     from amiga_reversing.tools import definition_resources as resources
     from tests.restore_workflow.fixture import watch_ordinary_work
     project=fixture['target'];requests=[];entered,released=threading.Event(),threading.Event();calls=[];gate_thread=[]
-    native=dc.reconcile_artifact;local=routines._native
+    native=dc.reconcile_artifact;local=routines._native;regional=scopes.region_bundle
     def gate(*args,_real=native,**kwargs):
         calls.append(threading.get_ident())
         if not entered.is_set():
@@ -99,7 +99,8 @@ async def live_case(origin,fixture,route,*,conflict=False):
             return await request(session,requests,'restoration_inspect',{'project':project,'expected_revision':current['revision'],'source_offset':offset,**route})
         pending=None;error=None;start=time.perf_counter()
         with watch_ordinary_work() as work,patch.object(dc,'reconcile_artifact',gate), \
-             patch.object(routines,'_native',lambda *a,**k:gate(*a,_real=local,**k)):
+             patch.object(routines,'_native',lambda *a,**k:gate(*a,_real=local,**k)), \
+             patch.object(scopes,'region_bundle',lambda *a,**k:gate(*a,_real=regional,**k)):
             try:
                 pending=await request(session,requests,'restoration_interpret_batch',{'project':project,'expected_revision':base,
                     'entries':field_batch(helper,'updated',comment='Atomic persistent-session note.'),**route})
@@ -259,11 +260,11 @@ async def matched_case(origin,folder,disk):
 
 async def restarted_case(origin,fixture,route,*,interrupt):
     """Client loss doesn't own/cancel server work; failed publication isn't saved."""
-    from amiga_reversing.tools import definition_checkpoint as dc,definition_routine_inputs as routines
+    from amiga_reversing.tools import definition_checkpoint as dc,definition_routine_inputs as routines,definition_type_scopes as scopes
     from amiga_reversing.tools import definition_resources as resources
     from tests.restore_workflow.fixture import fresh_server,watch_ordinary_work
     project=fixture['target'];requests=[];entered,released=threading.Event(),threading.Event()
-    native=dc.reconcile_artifact;local=routines._native;publish=resources.before_publish
+    native=dc.reconcile_artifact;local=routines._native;regional=scopes.region_bundle;publish=resources.before_publish
     def gate(*args,_real=native,**kwargs):
         if not entered.is_set():
             entered.set()
@@ -275,6 +276,7 @@ async def restarted_case(origin,fixture,route,*,interrupt):
     startups=[]
     with watch_ordinary_work() as work,patch.object(dc,'reconcile_artifact',gate), \
          patch.object(routines,'_native',lambda *a,**k:gate(*a,_real=local,**k)), \
+         patch.object(scopes,'region_bundle',lambda *a,**k:gate(*a,_real=regional,**k)), \
          patch.object(resources,'before_publish',interrupted):
         try:
             async with connected(origin) as (first,startup):
@@ -651,7 +653,7 @@ async def cli_session_loop_case(origin,fixture,base,*,cycles=3):
     from tests.restore_workflow.scope import measured,set_phase
     c=Session(origin,fixture);project=fixture['target'];phase=['setup'];active=[None]
     processes=[];routes=[];samples=[];popen=subprocess.Popen;route=server.route_request
-    commit=cc.ScopedComponentUpdate.commit;window=scopes.window
+    commit=cc.ScopedComponentUpdate.commit;window=scopes.window;regional=scopes.region_bundle
     def spawn(*a,**kw):
         process=popen(*a,**kw);argv=a[0] if a else kw.get('args',[])
         if isinstance(argv,(list,tuple)) and 'amiga_reversing.tools.restoration' in argv:
@@ -669,11 +671,13 @@ async def cli_session_loop_case(origin,fixture,base,*,cycles=3):
         result=commit(update)
         if d is not None:d['commit_end']=time.perf_counter()
         return result
-    def native(*a,**kw):
+    def native(*a,_real=window,**kw):
         d=active[0]
         if d is not None:d['native_start']=time.perf_counter()
-        result=window(*a,**kw)
-        if d is not None:d['native_end']=time.perf_counter();d['native_visits']=result['total_visits']
+        result=_real(*a,**kw)
+        if d is not None:
+            d['native_end']=time.perf_counter()
+            d['native_visits']=result['total_visits'] if 'total_visits' in result else result['visits']
         return result
     # Build structural constants before either measurement; distinct names in
     # both arms still force new immutable writes and real durability barriers.
@@ -685,7 +689,8 @@ async def cli_session_loop_case(origin,fixture,base,*,cycles=3):
     warmup_seconds=time.perf_counter()-warm_start
     startup=first_state=None
     with patch.object(subprocess,'Popen',spawn),patch.object(server,'route_request',incoming), \
-         patch.object(cc.ScopedComponentUpdate,'commit',committed),patch.object(scopes,'window',native),watch_ordinary_work() as forbidden:
+         patch.object(cc.ScopedComponentUpdate,'commit',committed),patch.object(scopes,'window',native), \
+         patch.object(scopes,'region_bundle',lambda *a,**kw:native(*a,_real=regional,**kw)),watch_ordinary_work() as forbidden:
         for mode in ('one_shot','session'):
             phase[0]=mode
             async with contextlib.AsyncExitStack() as stack:

@@ -381,12 +381,18 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
         control = bool(control_fields) or runtime_views
         if control:
             if baseline['context']['entry_address'] is None:
-                raise ValueError('code-root changes require explicit data-to-code owner admission; current owner is data-only')
-            roots = {baseline['context']['entry_address']-baseline['context']['load_address']}
-            roots.update(r['addr'] for r in baseline['policy'].get('seeded_code_entrypoints',[]) if r.get('hunk',0) in (None,0))
-            if any(r['kind'] in (1,2) and r['reason'] in (1,2,3) and r['offset'] not in roots
-                   for r in baseline['definitions']['facts']):
-                raise ValueError('wider control analysis required: independent root has no current owner definition')
+                # Data formats/names also own native facts and required-label
+                # requests. Replace them with the same complete producer,
+                # retaining its data_only input and disabled implicit entry.
+                dc.require_data_only_policy(policy)
+                if runtime_views:
+                    raise ValueError('code-root changes require explicit data-to-code owner admission; current owner is data-only')
+            else:
+                roots = {baseline['context']['entry_address']-baseline['context']['load_address']}
+                roots.update(r['addr'] for r in baseline['policy'].get('seeded_code_entrypoints',[]) if r.get('hunk',0) in (None,0))
+                if any(r['kind'] in (1,2) and r['reason'] in (1,2,3) and r['offset'] not in roots
+                       for r in baseline['definitions']['facts']):
+                    raise ValueError('wider control analysis required: independent root has no current owner definition')
         contextual=bool(candidate.get('source_routine_inputs'))
         artifact, captured, _ = dc.reconcile_artifact(candidate, current.original, canonical_output=canonical and not contextual, **({'control':True, 'runtime_views':runtime_views} if control else {}))
         with contextlib.closing(artifact):
