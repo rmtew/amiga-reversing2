@@ -8912,3 +8912,105 @@ usable workflow and general mutable-path bulk authentication. This is an explici
 owned-tool slice, not a default switch or general fast mutable guarantee. Native
 memory high-water/cache-miss changes are not claimed; no new native allocation
 layout or engine build is part of this change.
+
+### Regional solve epochs: one synchronous node workspace (after ff1c381f)
+
+The ordinary active save performs a before/after solve for the caller, an
+accepted call-prefix solve for each entry-reader boundary, and a before/after
+solve for its reader. Four canonical source captures check/replace both owned
+contributions. The old caller effect partition and nominal expressions are not
+an authenticated fixed-point packet: they cannot supply all must-joins, misses,
+source lookups and input-dependent effect observations. This change therefore
+retains both epochs and all captures. Reusing rendered old source as if it were
+the old solver state would discard a safety proof; that shortcut is rejected.
+
+The shared native region handoff now owns one exact-sized contiguous node buffer
+across its two epochs. Each graph borrows it exclusively, resets all live fields,
+and returns it before its lookup/graph arena is destroyed. No policy, successor,
+origin or value is reused. The second epoch reuses capacity only. The buffer is
+freed on every success/refusal; it cannot outlive the synchronous call, attach to
+a listing or become checkpoint authority. Both producers still use the existing
+solver, transfer, joins, emitter and atomic publisher.
+
+| Actual storage | Owner / lifetime and traffic |
+| --- | --- |
+| Original Python bytes and accepted instruction/entry arrays | Existing current revision and synchronous FFI borrower. No new original copy or admission route. |
+| Decode/object/fact arenas | Existing selected native call; coordinates and authenticated call-target instructions unchanged. |
+| `M68kRoutineNodeWorkspace.nodes` | One contiguous `N * sizeof(M68kRenderTypedFlowNode)` requested payload; native call owns/frees it, epochs borrow exclusively. No per-cell/per-visit allocation or retained cache. |
+| Typed input/output packets | Same by-value node representation, preserving loop snapshots. Reset touches the common prefix and three counts; constructors must initialize each newly live slot. Inactive tails are unspecified and unobservable. |
+| Platform/control fields | Fully reset each epoch; no reuse of old scalar/hardware results. Edges, roots and lookup pointers are reconstructed under the candidate policy. |
+| Old typed-access rows and effect partition | Existing bounded before-result copies retained until source comparison/candidate transfer finishes. They are still required; no unproved import substitutes for the old solve. |
+| Graph/lookup scratch and canonical output arrays | Existing arena/request lifetimes. Peak graph **capacity** includes arena high-water before rewinds; retained owned requests, live typed bytes and allocator request totals are separate. |
+
+Retired normal transformations: repeated per-epoch node-buffer allocation and
+whole inactive typed-tail zeroing in node construction/reset. There is one node
+layout and one transfer; the default graph allocator uses the same initializer.
+No semantic seed, unknown-effect or publication guard is relaxed. Native engine
+identity changes require fresh reviewed admission; old roots are not relabelled.
+
+Limits: node reservation remains 77,520 bytes per instruction, including two
+33,712-byte typed packets. The existing counter-loop retention code snapshots
+nodes by value; right-sizing those packets requires a shared snapshot/value
+interface change, not pointer substitution. This slice removes repeated requests
+and initialization traffic but does not claim to solve dense live capacity.
+Graph payload high-water is measured; it is not whole-process allocator peak or
+hardware-cache evidence. Prefix solves, four captures, strict routing growth,
+absolute allocation ceilings and 250 ms usability remain independent gates.
+The public 0/64 raw pinned-tool and disk sealed-media/tool witnesses use the same
+ordinary operation; mutable safety/widening tests remain separate controls.
+
+Final engine `346382d5…`: the pinned raw/sealed disk 0/64 cohort passes all four
+cases, with flat 481 native requests / 3,323,857 requested bytes for the same
+eight owned instructions plus one authenticated call-target record. Parent raw0
+was 491 / 3,955,183. The first cut saved 14 requests; complete clear/high-water
+accounting adds four requests / 5,160 bytes, included in the final totals. Typed
+copy traffic remains 134 calls / 812,576 live bytes; no semantic solve was omitted.
+Across the two sequential bundles, live typed state is 97,024 bytes against
+539,392 reserved bytes. Counted reset stores are 679,168 bytes against 3,775,744
+bytes for full-capacity clears at those same reset sites. Graph payload capacity
+high-water is 444,800 bytes for the five-node caller and 270,160 for the three-node
+reader; these sequential peaks must not be summed or called process peak.
+
+Three unobserved normal-server/CLI cycles per cohort give durable medians
+0.481–0.715 s and usable medians 0.637–0.909 s, stopping after both current views.
+Foreground medians are 0.195–0.225 s; this does not qualify the complete 250 ms workflow. The earlier 07c225e0 disk64 foreground median of 0.251 s remains separately recorded. These include
+actual CLI requests/status polling, not a transport substitution. Server-process
+CPU is recorded separately and excludes CLI-child CPU. No matched before/after
+latency win or hardware cache claim is made.
+
+Safety/locality controls pass 23 cases, including an eleven-node loop/outside
+reader with independent code/storage growth, poisoned tails and 0/1/31/32 live
+cell bounds, by-value loop snapshot preservation, missing/wrong-thread allocation
+counter negatives, mutable unknown/alias widening, concurrent annotations and
+real conflicts. One independent frozen native/vasm disk oracle passes. Unchanged
+historical controls remain red: 374 versus 350 requests for fourteen nodes
+(previously 386), and 51 versus 49 for the call-prefix provider. No thresholds,
+source guards or fallback classification changed.
+
+The test-first baseline failed on actual 3,955,183-byte repeated allocation cost.
+One disk fixture repair removed an unintended member selector from a project-wide
+admission request; its production refusal remains intact. Final four-case timing
+qualification took 72.74 s; the independent safety and bounds/byte cohorts took
+118.64 s and 31.82 s. Native iterations included one failed missing-include build
+and four successful builds for workspace, initialization accounting, corrected
+arena high-water accounting and the reviewed stack-slot initialization fix. There was no unchanged-engine build or integrated
+matrix run. Full pins, counters, red observations, focused commands and limits are
+in `docs/validation/restore-regional-workspace-v1.json`. Private media, targets,
+Pandora, defaults, main, pilot and merge remain untouched.
+
+Review found that the existing new-stack-slot constructor did not clear an absent
+`memory_base`, although the update branch did. A focused test compiles the actual
+transfer translation unit and demonstrates stale inactive memory-base revival;
+the constructor now clears that field explicitly before publishing the slot.
+Two initial test values were not useful native payloads and failed before the
+intended assertion; the corrected control fails on the actual stale field. The
+focused red/green costs 7.88/8.07 s after those test setup repairs. This is a
+pre-existing counted-tail hazard made mandatory to close by sparse resets.
+
+The preceding 07c225e0 results are preserved as superseded evidence. After this
+real correctness fix, fresh fixtures on 346382d5 repeat the four cohorts and 23
+safety checks, and one final frozen proof; no old-engine proof is presented as
+current. There were two frozen oracle executions in total, one superseded by the
+fix. The eleven-node loop cohort protects semantic/work behavior under unrelated
+growth; matched before/after throughput and isolated process allocator peak for
+that broader cohort were not measured. No cache-miss claim is made.

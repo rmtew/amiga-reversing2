@@ -60,7 +60,14 @@ int main(void) {
     assert(work.calls==1 && work.bytes==typed_state_live_bytes(&source));
     assert(work.capacity_bytes==sizeof(source));
     typed_state_copy(&dest,&dest);assert(work.calls==1);
-    source.stack_slot_count=source.base_slot_count=source.field_slot_count=0;
+    typed_state_zero_live(&source);
+    assert(work.clear_calls==1 && work.clear_bytes==typed_state_live_bytes(&source));
+    assert(work.clear_capacity_bytes==sizeof(source));
+    /* Reset must not spend bandwidth on any inactive tail; old values cannot
+     * become live again without an initializing slot constructor. */
+    if(counts[a]) assert(((unsigned char*)&source.stack_slots[0])[0]==0x3d);
+    if(counts[b]) assert(((unsigned char*)&source.base_slots[0])[0]==0x3d);
+    if(counts[c]) assert(((unsigned char*)&source.field_slots[0])[0]==0x3d);
     typed_state_copy(&dest,&source);
     assert(!dest.stack_slot_count && !dest.base_slot_count && !dest.field_slot_count);
     assert(work.bytes==typed_state_live_bytes(&dest)+typed_state_live_bytes(&(M68kRenderTypedState){.stack_slot_count=counts[a],.base_slot_count=counts[b],.field_slot_count=counts[c]}));
@@ -137,5 +144,40 @@ int main(void){
 ''')
     binary=tmp_path/'snapshot'
     subprocess.run(['cc','-std=c11','-fsanitize=undefined','-I',str(ROOT/'src'),str(path),'-o',str(binary)],check=True,capture_output=True,text=True)
+    result=subprocess.run([str(binary)],capture_output=True,text=True)
+    assert result.returncode==0,result.stderr
+
+
+def test_new_stack_slot_cannot_resurrect_inactive_memory_base(tmp_path):
+    """Compile the actual constructor/transfer TU, not a test reimplementation."""
+    import subprocess
+    from tests.restore_workflow.fixture import ROOT
+    source=tmp_path/'stack-reset.c'
+    source.write_text(r'''
+#include "m68k_analysis_render_lookup.c"
+int main(void) {
+  M68kRenderTypedState state;
+  memset(&state,0xa5,sizeof(state));
+  typed_state_clear_all(&state);
+  /* A removed/copied slot can retain a physically present stale tail even
+   * under the previous counted-copy contract. A NULL source is absence. */
+  state.stack_slots[0].memory_base.known=1;
+  state.stack_slots[0].memory_base.pointer_table_known=1;
+  M68kRenderTypedStoredValue value={0};value.known=1;value.raw_long_value_known=1;value.raw_long_value=7;
+  typed_state_set_stack_slot(&state,4,0,0,&value,NULL);
+  assert(state.stack_slot_count==1 && state.stack_slots[0].known);
+  assert(!state.stack_slots[0].memory_base.known);
+  assert(!state.stack_slots[0].memory_base.pointer_table_known);
+  M68kRenderTypedMemoryBaseValue base={0};base.known=1;
+  typed_state_set_stack_slot(&state,8,0,0,&value,&base);
+  assert(state.stack_slot_count==2 && state.stack_slots[1].memory_base.known);
+  typed_state_set_stack_slot(&state,8,0,0,&value,NULL);
+  assert(!state.stack_slots[1].memory_base.known);
+  return 0;
+}
+''')
+    binary=tmp_path/'stack-reset'
+    subprocess.run(['cc','-std=c11','-D_POSIX_C_SOURCE=200809L','-O1','-ffunction-sections',
+        '-fdata-sections','-I',str(ROOT/'src'),str(source),'-Wl,--gc-sections','-lm','-lcrypto','-o',str(binary)],check=True,capture_output=True,text=True)
     result=subprocess.run([str(binary)],capture_output=True,text=True)
     assert result.returncode==0,result.stderr

@@ -3397,7 +3397,7 @@ static void typed_state_apply_function_summary_results(M68kRenderTypedState *sta
 static void typed_state_clear_all(M68kRenderTypedState *state) {
   size_t index;
   if (state == NULL) return;
-  memset(state, 0, sizeof(*state));
+  typed_state_zero_live(state);
   for (index = 0U; index < 8U; ++index) {
     state->data_regs[index].struct_id = AMIGA_OS_STRUCT_ID_NONE;
     state->addr_regs[index].struct_id = AMIGA_OS_STRUCT_ID_NONE;
@@ -4155,6 +4155,7 @@ static void typed_state_set_stack_slot(M68kRenderTypedState *state, int16_t disp
   state->stack_slots[state->stack_slot_count].displacement = displacement;
   state->stack_slots[state->stack_slot_count].value = *value;
   if (memory_base != NULL) state->stack_slots[state->stack_slot_count].memory_base = *memory_base;
+  else typed_memory_base_clear(&state->stack_slots[state->stack_slot_count].memory_base);
   ++state->stack_slot_count;
 }
 
@@ -12146,9 +12147,19 @@ static int typed_flow_process_node(M68kRenderLookup *lookup, const M68kDecodeIR 
   return lookup->routine_inputs && lookup->routine_inputs->failed ? -1 : result;
 }
 
+/* Keep cold cell capacity out of initialization traffic. Platform/control
+ * fields are all live and must reset; typed inactive tails are unspecified. */
+static size_t typed_flow_node_initialize(M68kRenderTypedFlowNode *node) {
+  memset(node,0,offsetof(M68kRenderTypedFlowNode,typed_in));
+  typed_state_zero_live(&node->typed_in);typed_state_zero_live(&node->typed_out);
+  memset(&node->platform_in,0,sizeof(*node)-offsetof(M68kRenderTypedFlowNode,platform_in));
+  return offsetof(M68kRenderTypedFlowNode,typed_in)+
+    2*typed_state_live_bytes(&node->typed_in)+sizeof(*node)-offsetof(M68kRenderTypedFlowNode,platform_in);
+}
+
 static int typed_flow_build_nodes(const M68kDecodeSectionIR *section, const uint8_t *accepted_start,
     M68kRenderTypedFlowNode **out_nodes, size_t *out_node_count, M68kSourceNodeIndex **out_node_by_offset,
-    uint32_t *out_node_by_offset_count, Arena *arena) {
+    uint32_t *out_node_by_offset_count, Arena *arena, M68kRoutineNodeWorkspace *workspace) {
   M68kRenderTypedFlowNode *nodes = NULL;
   M68kSourceNodeIndex *node_by_offset = NULL;
   size_t candidate_index;
@@ -12170,8 +12181,21 @@ static int typed_flow_build_nodes(const M68kDecodeSectionIR *section, const uint
     if (candidate_is_accepted_start(section, accepted_start, candidate) && candidate->offset < render_extent)
       ++node_count;
   }
-  nodes = (M68kRenderTypedFlowNode *)arena_calloc(arena,
-    node_count != 0U ? node_count : 1U, sizeof(*nodes));
+  size_t capacity=node_count ? node_count : 1;
+  if(capacity>SIZE_MAX/sizeof(*nodes)) return -1;
+  if(workspace) {
+    if(workspace->borrowed) return -1;
+    if(workspace->capacity<capacity) {
+      void *grown=realloc(workspace->nodes,capacity*sizeof(*nodes));
+      if(!grown) return -1;
+      workspace->nodes=grown;workspace->capacity=capacity;++workspace->allocations;
+    }
+    nodes=workspace->nodes;workspace->borrowed=1;
+  } else nodes=arena_alloc(arena,capacity*sizeof(*nodes));
+  if(nodes) for(size_t n=0;n<capacity;++n) {
+    size_t bytes=typed_flow_node_initialize(nodes+n);
+    if(workspace) workspace->initialized_bytes+=bytes;
+  }
   node_by_offset = arena_calloc(arena,1,sizeof(*node_by_offset));
   if (nodes == NULL || node_by_offset == NULL) goto oom;
   node_by_offset->owned_request_bytes=sizeof(*node_by_offset);
@@ -12565,7 +12589,8 @@ static int typed_flow_graph_build(M68kRenderTypedFlowGraph *graph, M68kRenderLoo
   if (graph == NULL) return -1;
   memset(graph, 0, sizeof(*graph));
   if (typed_flow_build_nodes(section, accepted_start, &graph->nodes, &graph->node_count,
-      &graph->node_by_offset, &graph->node_by_offset_count, arena) != 0) {
+      &graph->node_by_offset, &graph->node_by_offset_count, arena,
+      lookup->routine_inputs ? lookup->routine_inputs->node_workspace : NULL) != 0) {
     return -1;
   }
   if (typed_flow_build_successors_for_nodes(lookup, section, accepted_start, graph->nodes, graph->node_count,
@@ -13763,13 +13788,21 @@ done:
     report->typed_state_copy_calls=state_work.calls;
     report->typed_state_copy_bytes=state_work.bytes;
     report->typed_state_copy_capacity_bytes=state_work.capacity_bytes;
+    report->typed_state_clear_calls=state_work.clear_calls;
+    report->typed_state_clear_bytes=state_work.clear_bytes;
+    report->typed_state_clear_capacity_bytes=state_work.clear_capacity_bytes;
 
     report->offset_index_bytes=flow.graphs[0].node_by_offset->owned_request_bytes;
   }
   report->presence_heap_bytes=section->selected_presence_token ? 0 : (size_t)section->size+1;
   report->graph_arena_owned_bytes=arena_owned_requested_bytes(flow.arena);
+  if(inputs->node_workspace) {
+    size_t peak=arena_stats(flow.arena).peak_capacity;
+    if(peak>inputs->node_workspace->peak_arena_capacity) inputs->node_workspace->peak_arena_capacity=peak;
+  }
   if(section->selected_presence_token) selected_section->region_presence_token=NULL;else free(mask);
   typed_flow_workflow_destroy(&flow);
+  if(inputs->node_workspace) inputs->node_workspace->borrowed=0;
   report->cpu_seconds=elapsed_seconds_local(began,clock());return rc;
 }
 

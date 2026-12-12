@@ -548,6 +548,15 @@ typedef struct M68kRenderTypedFlowNode {
   uint8_t source_snapshot_root; /* Canonical snapshot/RAW-image bits; never an arbitrary code seed. */
 } M68kRenderTypedFlowNode;
 
+/* A synchronous region transaction owns this exact-sized contiguous buffer.
+ * Only capacity is reused between epochs; no values, edges or policy pointers
+ * survive the reset. It is never attached to a listing or saved revision. */
+typedef struct M68kRoutineNodeWorkspace {
+  M68kRenderTypedFlowNode *nodes;
+  size_t capacity, allocations, initialized_bytes, peak_arena_capacity;
+  uint8_t borrowed;
+} M68kRoutineNodeWorkspace;
+
 typedef struct M68kRenderTypedAccess {
   M68kRecordProjectionEvidence record_projection;
   M68kRecordCursorLoopIR cursor_loop;
@@ -966,12 +975,14 @@ typedef struct M68kRoutineInputs {
   M68kRegionStorage *storage_output; /* Disposable contribution, not publication permission. */
   M68kRegionEffects *effect_output;
   const M68kRegionEffects *effect_import; /* Borrowed prior partition, same region. */
+  M68kRoutineNodeWorkspace *node_workspace; /* Optional operation-owned capacity, never solver facts. */
 } M68kRoutineInputs;
 typedef struct M68kRoutineSolveReport {
   size_t nodes, visits, recorded_nodes, entry_reads;
   size_t node_bytes, offset_index_bytes, presence_heap_bytes, graph_arena_owned_bytes;
   size_t node_state_capacity_bytes, node_state_live_bytes;
   size_t typed_state_copy_calls, typed_state_copy_bytes, typed_state_copy_capacity_bytes;
+  size_t typed_state_clear_calls, typed_state_clear_bytes, typed_state_clear_capacity_bytes;
   double cpu_seconds;
   const char *reason;
 } M68kRoutineSolveReport;

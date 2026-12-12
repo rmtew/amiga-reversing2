@@ -1,3 +1,4 @@
+#include <assert.h>
 /* Whole selected-region source output, using the ordinary operand projector.
  * It never serializes a native state packet or generates a second listing. */
 typedef struct RegionBundleEntry {
@@ -39,6 +40,7 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
   M68kRenderLookup lookup={0},old={0};M68kRenderTypedAccess *old_accesses=NULL;
   M68kRegionStorage storage={0};M68kRegionEffects effects[2]={{0}};M68kRoutineSolveReport report[2]={{0}};
   JsonBuilder result={0};char *storage_json=NULL;
+  M68kRoutineNodeWorkspace node_workspace={0};
   M68kAcceptedInstructionDefinition *projected=NULL;size_t capture_bytes[2]={0};size_t materializations=0,lookup_bytes=0,lookup_extents=0;
   m68k_object_create(&object);object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
   m68k_decode_ir_init(&decode);m68k_fact_ir_init(&facts);
@@ -79,7 +81,7 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
     m68k_render_lookup_destroy(&lookup);
     if(m68k_render_lookup_build_region(&lookup,&object,&decode,&facts,policies[phase],accepted)) goto done;
     RegionBundleEntry provider={entries[phase],start,sinks[phase],users[phase]};
-    M68kRoutineInputs inputs={.user=&provider,.provide=region_bundle_provide,.record=region_bundle_record,.storage_output=&storage,.effect_output=&effects[phase],.effect_import=phase?&effects[0]:NULL};
+    M68kRoutineInputs inputs={.user=&provider,.provide=region_bundle_provide,.record=region_bundle_record,.storage_output=&storage,.effect_output=&effects[phase],.effect_import=phase?&effects[0]:NULL,.node_workspace=&node_workspace};
     lookup.definition_dependencies=region_bundle_record;lookup.definition_dependencies_user=&provider;
     if(m68k_analysis_render_lookup_solve_routine(&lookup,&decode,accepted,start,end,&inputs,&report[phase]) ||
         report[phase].recorded_nodes!=count) goto done;
@@ -178,7 +180,7 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
       same?"true":"false",reusable?"true":"false",same?"false":"true",same?"false":"true")) goto done;
   if(m68k_region_storage_export(&storage,after_policy,&storage_json) || json_builder_append(&result,",\"storage\":") ||
       json_builder_append(&result,storage_json) || json_builder_appendf(&result,
-      ",\"nodes\":%zu,\"visits\":%zu,\"lookup_extent_bytes\":%zu,\"decode_arena_owned_bytes\":%zu,\"object_arena_owned_bytes\":%zu,\"fact_arena_owned_bytes\":%zu,\"lookup_arena_owned_bytes\":%zu,\"graph_arena_owned_bytes\":%zu,\"old_access_request_bytes\":%zu,\"definition_materializations\":%zu,\"typed_state_copy_calls\":%zu,\"typed_state_copy_bytes\":%zu,\"typed_state_copy_capacity_bytes\":%zu,\"node_state_capacity_bytes\":%zu,\"node_state_live_bytes\":%zu,\"original_copy_bytes\":0}",
+      ",\"nodes\":%zu,\"visits\":%zu,\"lookup_extent_bytes\":%zu,\"decode_arena_owned_bytes\":%zu,\"object_arena_owned_bytes\":%zu,\"fact_arena_owned_bytes\":%zu,\"lookup_arena_owned_bytes\":%zu,\"graph_arena_owned_bytes\":%zu,\"old_access_request_bytes\":%zu,\"definition_materializations\":%zu,\"typed_state_copy_calls\":%zu,\"typed_state_copy_bytes\":%zu,\"typed_state_copy_capacity_bytes\":%zu,\"node_state_capacity_bytes\":%zu,\"node_state_live_bytes\":%zu,\"original_copy_bytes\":0",
       report[1].nodes,report[0].visits+report[1].visits,lookup_extents,arena_owned_requested_bytes(decode.arena),arena_owned_requested_bytes(object.arena),
       arena_owned_requested_bytes(facts.arena),lookup_bytes,report[0].graph_arena_owned_bytes>report[1].graph_arena_owned_bytes ? report[0].graph_arena_owned_bytes : report[1].graph_arena_owned_bytes,
       old.typed_access_count*sizeof(*old_accesses),materializations,
@@ -186,9 +188,19 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
       report[0].typed_state_copy_bytes+report[1].typed_state_copy_bytes,
       report[0].typed_state_copy_capacity_bytes+report[1].typed_state_copy_capacity_bytes,
       report[1].node_state_capacity_bytes,report[1].node_state_live_bytes)) goto done;
+  /* Owned capacity and actual solve intervals, not arena used bytes or RSS. */
+  if(json_builder_appendf(&result,",\"phase_solves\":2,\"node_workspace_allocations\":%zu,\"node_workspace_owned_bytes\":%zu,\"node_initialized_bytes\":%zu,\"solve_cpu_seconds\":[%.9f,%.9f],\"typed_state_clear_calls\":%zu,\"typed_state_clear_bytes\":%zu,\"typed_state_clear_capacity_bytes\":%zu,\"graph_retained_owned_bytes\":%zu,\"graph_peak_capacity_bytes\":%zu}",
+      node_workspace.allocations,node_workspace.capacity*sizeof(*node_workspace.nodes),node_workspace.initialized_bytes,
+      report[0].cpu_seconds,report[1].cpu_seconds,
+      report[0].typed_state_clear_calls+report[1].typed_state_clear_calls,
+      report[0].typed_state_clear_bytes+report[1].typed_state_clear_bytes,
+      report[0].typed_state_clear_capacity_bytes+report[1].typed_state_clear_capacity_bytes,
+      node_workspace.capacity*sizeof(*node_workspace.nodes)+(report[0].graph_arena_owned_bytes>report[1].graph_arena_owned_bytes ? report[0].graph_arena_owned_bytes : report[1].graph_arena_owned_bytes),
+      node_workspace.capacity*sizeof(*node_workspace.nodes)+node_workspace.peak_arena_capacity)) goto done;
   *out=json_builder_build(&result);rc=*out ? 0 : -1;
 done:
   m68k_region_effects_destroy(&effects[0]);m68k_region_effects_destroy(&effects[1]);
+  assert(!node_workspace.borrowed);free(node_workspace.nodes);
   free(projected);free(old_accesses);free(storage_json);m68k_region_storage_destroy(&storage);json_builder_destroy(&result);
   m68k_render_lookup_destroy(&lookup);m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);return rc;
 }

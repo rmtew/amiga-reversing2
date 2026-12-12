@@ -14,6 +14,7 @@
  */
 typedef struct M68kTypedStateCopyWork {
   size_t calls, bytes, capacity_bytes;
+  size_t clear_calls, clear_bytes, clear_capacity_bytes;
 } M68kTypedStateCopyWork;
 static _Thread_local M68kTypedStateCopyWork *typed_state_copy_work;
 
@@ -22,6 +23,18 @@ static size_t typed_state_live_bytes(const M68kRenderTypedState *s) {
     s->stack_slot_count * sizeof(s->stack_slots[0]) + sizeof(s->stack_slot_count) +
     s->base_slot_count * sizeof(s->base_slots[0]) + sizeof(s->base_slot_count) +
     s->field_slot_count * sizeof(s->field_slots[0]) + sizeof(s->field_slot_count);
+}
+
+/* Reset the live packet, not reserved inactive cells. Every slot constructor
+ * initializes the complete new cell before increasing its published count. */
+static void typed_state_zero_live(M68kRenderTypedState *state) {
+  memset(state,0,offsetof(M68kRenderTypedState,stack_slots));
+  state->stack_slot_count=state->base_slot_count=state->field_slot_count=0;
+  if(typed_state_copy_work) {
+    ++typed_state_copy_work->clear_calls;
+    typed_state_copy_work->clear_bytes+=typed_state_live_bytes(state);
+    typed_state_copy_work->clear_capacity_bytes+=sizeof(*state);
+  }
 }
 
 static void typed_state_copy(M68kRenderTypedState *dest, const M68kRenderTypedState *source) {
