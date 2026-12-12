@@ -9359,3 +9359,132 @@ all stopwatch work. Migration-only red/repair/export evidence took under 5 s.
 All production defaults, mutable authority, strict growth and absolute native
 allocation controls remain unchanged/red as previously qualified. No full
 replacement, cold one-shot, disk-authority-default or private-game gate is closed.
+
+## Authenticated root selection and one prefix query plan (after 5877242d)
+
+The raw64 timing regression was investigated before changing production. Six
+**isolated interpreters** ran the same complete public CLI/live workflow, first
+with exact `fb8ea175` production and then exact `5877242d`, in parent/candidate /
+candidate/parent order for raw64, followed by raw0 controls. Each used the same
+fixture/engine, one admission, a separately recorded first-use transaction and
+three repeated edit→historical durable observation→two current views→inverse
+cycles. Live raw64 usable medians were **268.4 / 262.0 / 259.8 / 325.3 ms**;
+raw0 parent/candidate **270.7 / 231.3 ms**. Cold CLI medians were respectively
+586.5 / 613.2 / 604.0 / 567.0 and 594.5 / 554.7 ms. This does not reproduce an
+attributable raw64 live regression from directory ownership. It also does not
+prove cold CLI improvement. Files were restored between isolated runs; no native
+build or default change was involved.
+
+The new trace found six current facades per operation, totaling only **3–5 ms**
+in snapshot construction. A root cache or another snapshot adapter is therefore
+not justified by the dominant cost. The actual shared hot boundary was prefix
+selection in `OwnerIndex._iter_items`: the raw64 worker profile recorded 29,718
+predicate calls and **142,177 generator calls/resumptions** repeatedly searching
+the complete requested-prefix vector at routing branches. The discriminating
+selected-query red visits 171 prefixes **661,732 times**, although its returned
+rows are already correct. This is CPU/temporary-generator work, not a measured
+new native allocation or cache-miss claim.
+
+The replacement is one operation-owned selection plan inside the **same primary
+walker**, used by policy/definition-family inventory, namespace/absence proofs,
+source inputs and publication dependencies. It normalizes the requested byte
+prefixes to a sorted prefix-free tuple once. A predecessor/successor binary
+search then proves overlap with each actual routed prefix. `None` (all), empty
+vector (none), empty prefix (all), overlapping requests and absence remain
+explicit. Canonical node/depth/leaf ownership checks, authenticated reads,
+traversal order and the existing writer are unchanged. No saved format, new
+index, side store, per-node cache, admission or migration is introduced. The
+old repeated `any(...)` vector scan and its generator are removed. A query still
+visits all nodes genuinely required by its coverage; broad queries remain broad.
+
+A separate root-binding control exposed a correctness hole: normal raw **and**
+disk inspect could return after its component manifest was changed at capture.
+`CurrentDefinitions.open` read JSON directly, outside the existing operation's
+final consumed-file check. Both normal-route tests were red with no refusal.
+It now reads that exact revision file through the same `OperationFrame.read`
+used by its children. Schema, revision/seal, owner/source context, original and
+native identity checks remain. The final guard detects root mutation, including
+same-size corruption. This deliberately **adds** selected-root authentication;
+it does not conceal verification or turn a historical completion into a current
+read. Direct immutable held views retain their explicit snapshot contract.
+
+Binding/lifetime contract:
+
+| Boundary | Authority / lifetime |
+| --- | --- |
+| Normal current request | Atomically resolves published HEAD, authenticates its exact component root and selected inputs in the existing request frame; response and locators name that captured revision. No promise that an unrelated writer cannot publish a newer HEAD while the read runs. |
+| Next current request | Resolves current HEAD again; an old expected revision refuses. Disk project and canonical-owner/locator revisions remain distinct and are tested separately. |
+| Publication | Existing off-lock derivation, locked fresh HEAD/dependency reconciliation, final byte/root/input guard and one atomic publisher. No guard or barrier removed. |
+| Frozen view/export | Owns the explicitly selected immutable revision; independent rebuild still authenticates its inputs. It is never used to certify a different revision as current. |
+| Prefix plan | One tuple of borrowed byte prefixes per query; sort/set/minimal-list scratch dies at construction. No per-branch generator, persisted record or cross-request authority. Extra storage is O(requested prefixes), not owner size. |
+| Component-root bytes | One extra immutable raw file binding per consumed root in the existing frame, released with that frame. Normal root JSON is still parsed/validated; a 3 ms snapshot cost was not a reason to add retained whole facades. |
+
+The deterministic held-read test gates a real inspect after source capture,
+finishes an independent comment before release, verifies the old response keeps
+its exact old project/owner identity, requires refusal on the next stale current
+request, then observes and undoes the saved comment. Root corruption after
+capture refuses on raw/disk. Existing real semantic conflict/disjoint, wrong
+input/owner/absence, abort and reopen/inverse controls remain in qualification.
+The first disk test conflated its locator owner revision with project revision;
+that observer was corrected to assert each against its actual prior counterpart,
+not to weaken stale-root behavior.
+
+Final heavy work observation (raw64, both modes, actual entire request):
+**892,026 object-hash bytes, 311,200 parsed object bytes, 12,572 index lookups**,
+and **12,280 component-root authentication bytes** in each mode. These are not
+latency samples. The new work observer counts the added root bytes explicitly.
+A copied-global parent-method control originally bypassed 96 observed EMPTY-node
+lookups; it now binds live module helpers, and both sides count all 12,572. No
+counter exclusion or missing-node read was treated as a saving. The selection
+vector witness is now **171 / 171**, and authenticated read volume/node visits
+stay unchanged. Strict metadata growth and absolute native allocation gates are
+therefore **not closed** by this CPU improvement. Native state/arena copies and
+layout remain unchanged; total allocator, memory-peak and hardware-cache gains
+are not measured.
+
+Unprofiled same-current-runtime control (exact old primary walker versus new
+plan; root authentication is common to both), existing live-session medians:
+
+| Cohort | Durable observed old / new | Both current views usable old / new |
+| --- | ---: | ---: |
+| raw, 0 | 223.7 / 224.7 ms | 250.3 / 252.9 ms |
+| sealed disk, 0 | 249.3 / 233.9 ms | 282.7 / 269.4 ms |
+| raw, 64 | 245.2 / 230.8 ms | 276.7 / 261.4 ms |
+| sealed disk, 64 | 289.5 / 237.1 ms | 327.0 / 275.5 ms |
+
+**All four new usable medians still miss 250 ms.** CLI usable medians remain
+555–677 ms. No equivalent-work timing claim uses the heavy observer/profiled
+runs; no cold gate is replaced by live-session results. Both source and byte
+parity, exact inverse/fresh reopen and the independent frozen media oracle remain
+required. Details, hashes, exact commands, spreads, isolated runs and final
+qualification are in `docs/validation/restore-root-selection-v1.json`.
+
+| Audit / retirement item | Disposition |
+| --- | --- |
+| Repeated prefix-vector search at each authenticated branch | Removed at the common walker; one normalized query plan, all old storage and corruption/refusal behavior retained. |
+| Component root outside the request's consumed-file guard | Fixed in the shared opener; extra actual verification bytes reported, no path-currency assumption or timestamp shortcut. |
+| Whole current-facade cache / composed inspect | Not introduced; snapshot construction was not dominant. The previously parked composed-inspect patch stays parked. |
+| Directory transaction ownership | Retained: isolated parent/candidate tests do not establish an attributable raw64 regression. No new barrier tuning here. |
+| 12,572 lookups / strict metadata growth / native allocation and 250 ms gates | Still open. This change does not reduce unrelated metadata or native arena reservations and does not qualify the full replacement. |
+
+Final focused qualification: **107 distinct passes** (53 index/ownership, 50
+normal lifecycle/publication/guard, four unprofiled normal raw/disk cohorts;
+the heavy work run repeats one of those four, not an extra unique pass).
+The independent frozen synthetic media oracle assembles Main, overlay and
+palette with native and vasm and preserves all placements/opaque bytes in
+**0.484 s**. The raw/disk root-corruption and held-read/independent-comment tests
+now pass, alongside actual stale semantic conflict, original/owner/absence,
+same-size component corruption, failed barriers/retry, simulated name/content
+loss and exact reopen/inverse. Old index/version and source-codec compatibility
+checks remain exercised, not counted as legacy-only replacement credit.
+
+Process cost: six isolated whole workflows plus one separately instrumented
+parent/candidate work pair (~31 s each), one 17.25 s causal worker profile,
+7.87 s red / 8.73 s first green controls, then one 85.98 s unprofiled four-cohort
+qualification. Final index (79.99 s), lifecycle (270.05 s) and work-only observer
+runs occurred after all stopwatches, independently where safe. The final work
+observer rerun (48.69 s after the first 60.26 s) corrected the 96-call parent
+observer omission; no product improvement is inferred from that correction.
+Zero native builds and zero integrated runs, one final frozen media oracle.
+Prepared fixture admission and first use remain separate; no per-edit full
+render, whole-analysis replay, publication of outputs or hidden readback work.

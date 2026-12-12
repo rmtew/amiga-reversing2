@@ -189,6 +189,7 @@ def measured(*, read_sets=False, allocation_counts=False):
     def measured_content(raw,path=None,*,category="definition"):
         if category=='comment-code':add('comment_code_auth_bytes',len(raw))
         if category=='original-input':add('original_input_auth_bytes',len(raw))
+        if category=='component-root':add('component_root_auth_bytes',len(raw))
         if category=='native-admission':add('native_alias_admission_auth_bytes',len(raw))
         if path is not None and Path(path).parent.name=='objects':
             add('object_hash_bytes',len(raw))

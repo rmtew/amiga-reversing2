@@ -189,6 +189,27 @@ def _branch(root, page, depth, *, minimum=DIRECTORY_DEPTH):
     return _put(root, {"page": page})
 
 
+def _prefix_selection(prefixes):
+    """One immutable query plan, not a second index or a per-node cache.
+
+    Lexically sorted, prefix-free ranges admit a predecessor/successor proof.
+    Covering ancestor prefixes subsume descendants; None (all) and [] (none)
+    remain distinct. Every selected node still passes the same authenticated
+    decoder, depth and canonical ownership checks in the primary walker.
+    """
+    from bisect import bisect_left
+    if prefixes is None:return lambda prefix:True
+    minimal=[]
+    for prefix in sorted(set(prefixes)):
+        if not minimal or not prefix.startswith(minimal[-1]):minimal.append(prefix)
+    wanted=tuple(minimal)
+    def selected(prefix):
+        position=bisect_left(wanted,prefix)
+        return ((position<len(wanted) and wanted[position].startswith(prefix)) or
+                (position>0 and prefix.startswith(wanted[position-1])))
+    return selected
+
+
 class OwnerIndex(Mapping):
     def __init__(self, root, descriptor):
         if (
@@ -303,8 +324,7 @@ class OwnerIndex(Mapping):
             return
         stack = [(self.descriptor["sha256"], b"", None)]
         empty = False
-        def selected(prefix):
-            return prefixes is None or any(prefix.startswith(wanted) or wanted.startswith(prefix) for wanted in prefixes)
+        selected=_prefix_selection(prefixes)
         while stack:
             identity, prefix, previous = stack.pop()
             if not selected(prefix):continue

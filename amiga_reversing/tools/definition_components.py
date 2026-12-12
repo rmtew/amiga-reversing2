@@ -900,7 +900,10 @@ class CurrentDefinitions:
 
     @classmethod
     def open(cls, store, original, *, revision):
-        manifest = json.loads(store.path(revision).read_bytes())
+        from .definition_resources import read
+        # Root bytes belong to the same request authentication lifetime as
+        # their selected children. An immutable facade is not path currency.
+        manifest = json.loads(read(store.path(revision),category="component-root"))
         if manifest.get("revision") != revision:
             raise ValueError("manifest disagrees with requested revision")
         return cls(store, manifest, original)

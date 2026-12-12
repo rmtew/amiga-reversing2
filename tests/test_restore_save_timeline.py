@@ -44,7 +44,9 @@ def test_normal_pinned_save_timeline(tmp_path,call_routine,disk,record_property)
     from amiga_reversing.tools import source_symbol_program as symbols,source_definition_records as records,definition_resources as resources
     from tests.restore_workflow.run import Session
     from tests.restore_workflow.cases import undo
-    with normal_active_call(tmp_path,call_routine.document()['policy'],disk,0) as (client,f,_):
+    import os
+    code=int(os.environ.get('RESTORE_DIAGNOSTIC_CODE','0'))
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk,code) as (client,f,_):
         normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'timeline_value'})
         authority=Session(client.origin,f) if disk else client
         selector={'input_authority':'sealed_media_tool_v1'} if disk else {'tool_authority':'sealed_native_v1'}
@@ -115,7 +117,26 @@ def parent_object_access_control():
     return namespace['object_access']
 
 
-@pytest.mark.parametrize('boundary',['proof','durability'])
+def parent_selection_control():
+    """Exact prior primary walk, including its complete prefix predicate."""
+    import ast,subprocess
+    from amiga_reversing.tools import definition_project_index as index
+    from tests.restore_workflow.fixture import ROOT
+    source=subprocess.check_output(['git','show','5877242d:amiga_reversing/tools/definition_project_index.py'],cwd=ROOT,text=True)
+    cls=next(n for n in ast.parse(source).body if isinstance(n,ast.ClassDef) and n.name=='OwnerIndex')
+    node=next(n for n in cls.body if isinstance(n,ast.FunctionDef) and n.name=='_iter_items')
+    namespace=dict(index.__dict__)
+    exec(compile(ast.Module(body=[node],type_ignores=[]),'<5877242d-selection-control>','exec'),namespace)
+    # Keep the actual module helper bindings live so the shared work observer
+    # sees direct EMPTY-node reads too, not an uninstrumented copied global.
+    from types import FunctionType
+    original=namespace['_iter_items']
+    bound=FunctionType(original.__code__,index.__dict__,original.__name__,original.__defaults__,original.__closure__)
+    bound.__kwdefaults__=original.__kwdefaults__
+    return bound
+
+
+@pytest.mark.parametrize('boundary',['proof','durability','selection'])
 @pytest.mark.parametrize('disk',[False,True])
 @pytest.mark.parametrize('code',[0,64])
 def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,record_property,boundary):
@@ -133,9 +154,13 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
         selector={'input_authority':'sealed_media_tool_v1'} if disk else {'tool_authority':'sealed_native_v1'}
         begin=time.perf_counter();base=authority.call('state',expected_revision=client.ready()['revision'],**selector)['revision']
         authority_seconds=time.perf_counter()-begin
-        modes=('expanded','borrowed') if code==0 else ('borrowed','expanded')
-        implementations=({'expanded':parent_identity_control(),'borrowed':cc._publication_identity} if boundary=='proof' else
-            {'expanded':parent_object_access_control(),'borrowed':cc.object_access})
+        selected_mode=os.environ.get('RESTORE_TIMELINE_MODE')
+        if selected_mode is not None:assert selected_mode in ('expanded','borrowed')
+        modes=(selected_mode,) if selected_mode else (('expanded','borrowed') if code==0 else ('borrowed','expanded'))
+        observe_work=os.environ.get('RESTORE_TIMELINE_WORK')=='1'
+        from amiga_reversing.tools.definition_project_index import OwnerIndex
+        target,key= (cc,'_publication_identity') if boundary=='proof' else ((cc,'object_access') if boundary=='durability' else (OwnerIndex,'_iter_items'))
+        implementations={'expanded':parent_identity_control() if boundary=='proof' else (parent_object_access_control() if boundary=='durability' else parent_selection_control()),'borrowed':getattr(target,key)}
         original_package=client.call('export',binary_assets=True)['package'];rows=[]
         async def run():
             async with connected(client.origin,normal_cli=True) as (session,startup):
@@ -146,7 +171,7 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
                 for transport in ('cli','session'):
                     for iteration in range(-1,3):
                         for mode in (('borrowed',) if iteration < 0 else modes):
-                            requests=[];t=Timeline();clocks={};barriers={'files':0,'directories':0,'seconds':0};created=[0]
+                            requests=[];t=Timeline();clocks={};profiles=[];barriers={'files':0,'directories':0,'seconds':0};created=[0]
                             fsync,replace,submit=os.fsync,os.replace,sem._workers.submit
                             def barrier(fd):
                                 isdir=stat.S_ISDIR(os.fstat(fd).st_mode);started=time.perf_counter()
@@ -159,9 +184,13 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
                             def worker(fn,*args,**kw):
                                 def entered():
                                     clocks['worker_start']=time.perf_counter()
+                                    profile=cProfile.Profile() if observe_work else None
+                                    if profile:profile.enable()
                                     try:
                                         with t.span('worker'):return fn(*args,**kw)
-                                    finally:clocks['worker_end']=time.perf_counter()
+                                    finally:
+                                        if profile:profile.disable();profiles.append(profile)
+                                        clocks['worker_end']=time.perf_counter()
                                 return submit(entered)
                             async def call(op,**kw):
                                 if disk and op not in ('export',):kw={'member_id':'main',**kw}
@@ -179,12 +208,17 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
                             for r in contract['effects']['registers']['locations']:
                                 if r['location']['register']=='A2':r['effect']='clobbered'
                             with contextlib.ExitStack() as stack:
-                                stack.enter_context(patch.object(cc,'_publication_identity' if boundary=='proof' else 'object_access',implementations[mode]))
+                                from tests.restore_workflow.scope import measured,set_phase
+                                work=stack.enter_context(measured(read_sets=True,allocation_counts=True)) if observe_work else None
+                                if observe_work:set_phase('full_request_workflow')
+                                stack.enter_context(patch.object(target,key,implementations[mode]))
                                 stack.enter_context(patch.object(os,'fsync',barrier));stack.enter_context(patch.object(os,'replace',renamed))
                                 stack.enter_context(patch.object(sem._workers,'submit',worker))
                                 for obj,name,label in [(cc.ScopedComponentUpdate,'commit','commit'),(cc.ScopedComponentUpdate,'stage','stage'),
                                     (cc._PublicationProof,'binding','proof_identity'),(cc,'_publish','publication'),
-                                    (resources.OperationFrame,'check','authenticate_files')]:stack.enter_context(t.wrap(obj,name,label))
+                                    (resources.OperationFrame,'check','authenticate_files'),
+                                    (cc.CurrentDefinitions,'__init__','current_snapshot'),(cc,'_seal','root_seal'),
+                                    (cc,'_authenticate','input_binding'),(cc.ComponentView,'query','selected_view')]:stack.enter_context(t.wrap(obj,name,label))
                                 begin=time.perf_counter();cpu=time.process_time()
                                 row=await call('inspect',expected_revision=base,source_offset=12);read_end=time.perf_counter()
                                 evidence={'reason':'Replace the declared register effect and its actual caller reader atomically.',
@@ -211,8 +245,9 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
                             rows.append({'transport':transport,'mode':mode,'iteration':iteration,'partition':partition,
                                 'foreground_seconds':ack-begin,'durable_observed_seconds':observed-begin,'usable_seconds':usable-begin,
                                 'publication_durable_offset':publications[-1]['end']-begin,'cpu_server_process_seconds':cpu,
-                                'barriers':dict(barriers),'new_objects':created[0],'events':events,'requests':requests,
-                                'worker_offsets':{k:v-begin for k,v in clocks.items()},'commit_profile':saved['commit_profile']})
+                                'barriers':dict(barriers),'new_objects':created[0],'events':events,'requests':list(requests),'work':copy.deepcopy(work),
+                                'worker_offsets':{k:v-begin for k,v in clocks.items()},'commit_profile':saved['commit_profile'],
+                                'worker_profile':[{'function':str(path)+':'+str(line)+':'+name,'calls':calls,'self_seconds':self_time,'inclusive_seconds':total} for profile in profiles for (path,line,name),(_,calls,self_time,total,_) in sorted(pstats.Stats(profile).stats.items(),key=lambda item:item[1][2],reverse=True)[:40]]})
                             inverse=await call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'])
                             assert inverse['revision']==base
                 return {'session_startup_seconds':startup,'first_authenticated_access_seconds':first_access}
@@ -221,9 +256,9 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
             reopened=MemberSession(origin,f);assert reopened.ready()['revision']==base
             assert reopened.call('export',binary_assets=True)['package']==original_package
         record_property('matched_timeline',{'boundary':boundary,'disk':disk,'unrelated_routines':code,'authority_admission_seconds':authority_seconds,
-            **startup,'mode_order':modes,'first_use_rows':[r for r in rows if r['iteration']<0],
+            **startup,'observer_active':observe_work,'implementation_sha256':{str(p):__import__('hashlib').sha256(p.read_bytes()).hexdigest() for p in [__import__('pathlib').Path(cc.__file__),__import__('pathlib').Path(resources.__file__)]},'mode_order':modes,'first_use_rows':[r for r in rows if r['iteration']<0],
             'rows':[r for r in rows if r['iteration']>=0],'exact_reopen_inverse_and_package':True,
-            'control':('Exact parent proof identity reducer' if boundary=='proof' else 'Exact fb8ea175 object-access ownership scope')+' inside current runtime; admission/cold cost is separate. No prior whole-application latency claim.'})
+            'control':('Exact parent proof identity reducer' if boundary=='proof' else ('Exact fb8ea175 object-access ownership scope' if boundary=='durability' else 'Exact 5877242d selected-prefix walk'))+' inside current runtime; admission/cold cost is separate. No prior whole-application latency claim.'})
 
 
 @pytest.mark.parametrize('disk',[False,True])
@@ -276,3 +311,53 @@ def test_normal_active_publish_owns_child_name_durability(tmp_path,call_routine,
             reopened=MemberSession(origin,f)
             assert reopened.ready()['revision']==base
             assert reopened.call('export',binary_assets=True)['package']==package
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_normal_current_read_refuses_changed_component_root_after_capture(tmp_path,call_routine,disk):
+    from amiga_reversing.disasm import restoration_current as normal
+    from tests.test_restore_region_call_contracts import current
+    from tests.restore_workflow.cases import OperationRefusal
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk,0) as (client,f,_):
+        owner=current(client,disk);path=owner.store.path(owner.revision);raw=path.read_bytes();mode=path.stat().st_mode
+        inspect=normal._inspect;seen=[]
+        def change(*a,**kw):
+            result=inspect(*a,**kw);path.chmod(0o600);path.write_bytes(bytes([raw[0]^1])+raw[1:]);seen.append(True);return result
+        try:
+            with patch.object(normal,'_inspect',change),pytest.raises(OperationRefusal,match='changed|identity|manifest'):
+                client.call('inspect',expected_revision=client.ready()['revision'],source_offset=12)
+        finally:path.write_bytes(raw);path.chmod(mode)
+        assert seen and 'Cell' in instruction_text(client,12)
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_current_root_snapshot_allows_independent_save_and_requires_next_revision(tmp_path,call_routine,disk):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    from amiga_reversing.disasm import restoration_current as normal
+    from tests.restore_workflow.cases import OperationRefusal
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk,0) as (client,f,_):
+        base=client.ready()['revision'];row=client.call('inspect',expected_revision=base,source_offset=12)
+        inspect=normal._inspect;entered=threading.Event();release=threading.Event();claimed=[]
+        def gate(*a,**kw):
+            result=inspect(*a,**kw)
+            if not claimed:claimed.append(True);entered.set();assert release.wait(15)
+            return result
+        with patch.object(normal,'_inspect',gate),ThreadPoolExecutor(max_workers=2) as pool:
+            pending=pool.submit(client.call,'inspect',expected_revision=base,source_offset=12)
+            try:
+                assert entered.wait(15)
+                saved=pool.submit(client.call,'interpret',expected_revision=base,command_id='comment.edit',
+                    context=row['commands']['context'],parameters={'text':'Concurrent root remains independently editable.'},
+                    evidence={'reason':'An unrelated annotation while a prior root snapshot is held.','evidence_refs':[row['locator']['row_key']]}).result(timeout=15)
+                assert not release.is_set() and saved['revision']!=base
+            finally:release.set()
+            old=pending.result(timeout=15)
+        assert old['revision']==base
+        assert old['locator']['projection_hash']==row['locator']['projection_hash']
+        if disk:assert old['canonical_owner']=='main' and old['owner_revision']==row['owner_revision']
+        assert 'Concurrent root' not in str(old['instructions'])
+        with pytest.raises(OperationRefusal,match='stale'):client.call('inspect',expected_revision=base,source_offset=12)
+        latest=client.call('inspect',expected_revision=saved['revision'],source_offset=12)
+        assert 'Concurrent root remains' in latest['instructions']['items'][0]['text']
+        assert client.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'])['revision']==base

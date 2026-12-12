@@ -694,3 +694,32 @@ def test_normal_metadata_admission_rechecks_its_cold_code_before_head(tmp_path,m
             with pytest.raises(OperationRefusal,match='changed|identity'):
                 c.call('state',migrate_current_definitions=True,expected_revision=base)
         assert c.call('state')['revision']==base
+
+
+def test_selected_prefix_plan_is_consumed_once_not_per_routing_visit(tmp_path,record_property):
+    from amiga_reversing.tools.definition_project_index import OwnerIndex
+    from amiga_reversing.tools.definition_resources import operation
+    from unittest.mock import patch
+    values={f'owner_{n:04x}':n for n in range(512)}
+    index=OwnerIndex.create(tmp_path,values)
+    chosen=sorted(values)[::3]
+    class Prefixes(list):
+        visits=0
+        def __iter__(self):
+            for row in super().__iter__():self.visits+=1;yield row
+    wanted=Prefixes(index.route(k) for k in chosen);visits=[]
+    original=OwnerIndex._read_node
+    def read(self,*a,**kw):visits.append(a[0]);return original(self,*a,**kw)
+    with operation(),patch.object(OwnerIndex,'_read_node',read):
+        actual=dict(index._iter_items(prefixes=wanted))
+    record_property('prefix_selection_work',{'requested_prefixes':len(wanted),'requested_prefix_visits':wanted.visits,'authenticated_node_visits':len(visits)})
+    assert actual=={k:values[k] for k in chosen}
+    assert visits and wanted.visits==len(wanted),'query walks the complete selection vector at each routing branch'
+
+
+@pytest.mark.parametrize('prefixes',[None,[],[b''],[b'\x01',b'\x01\x02',b'\x01'],[b'\x00',b'\x0f'],[b'\x0f\x0f']])
+def test_selected_prefix_query_preserves_full_absence_and_overlapping_meaning(tmp_path,prefixes):
+    from amiga_reversing.tools.definition_project_index import OwnerIndex
+    values={str(n):n for n in range(40)};index=OwnerIndex.create(tmp_path,values)
+    expected={k:v for k,v in values.items() if prefixes is None or any(index.route(k).startswith(p) for p in prefixes)}
+    assert dict(index._iter_items(prefixes=prefixes))==expected
