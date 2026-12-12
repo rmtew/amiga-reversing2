@@ -18,6 +18,7 @@ from pathlib import Path
 from types import MappingProxyType
 
 from amiga_reversing.tools import definition_checkpoint as dc
+from amiga_reversing.tools import definition_resources as _resources
 from amiga_reversing.tools.definition_revisions import (
     ImmutableDefinitionView,
     _pin_decoder,
@@ -32,6 +33,50 @@ _CODEC = dc.sha(Path(__file__).read_bytes())
 _OBJECT_SCOPE = contextvars.ContextVar('definition_object_scope', default=None)
 
 
+class _OwnedObjectSet(dict):
+    """One operation's mutable set with immutable descriptor values.
+
+    The version describes actual mutations of this owned set, not a cached
+    digest. Publication still authenticates every backing file independently.
+    """
+    __slots__=("_version",)
+    def __init__(self):
+        if hasattr(self,"_version"):raise TypeError("owned object set already initialized")
+        dict.__init__(self);object.__setattr__(self,"_version",0)
+    def __setattr__(self,*args):raise TypeError("owned object set version")
+    def __delattr__(self,*args):raise TypeError("owned object set version")
+    def _changed(self):object.__setattr__(self,"_version",self._version+1)
+    def __setitem__(self,key,value):
+        if (not isinstance(value,dict) or set(value)!={'sha256','size'} or value['sha256']!=key
+                or type(key) is not str or type(value['size']) is not int or value['size']<0):
+            raise ValueError('invalid owned object descriptor')
+        if key in self and self[key]==value:return
+        row=_resources.freeze(value)
+        if not getattr(row,'_proof_frozen',False):raise TypeError('owned descriptor is not closed')
+        dict.__setitem__(self,key,row);self._changed()
+    def __delitem__(self,key):dict.__delitem__(self,key);self._changed()
+    def clear(self):
+        if self:dict.clear(self);self._changed()
+    def pop(self,key,*default):
+        if key not in self:return dict.pop(self,key,*default)
+        value=dict.pop(self,key);self._changed();return value
+    def popitem(self):
+        result=dict.popitem(self);self._changed();return result
+    def update(self,other=(),**kw):
+        rows=other.items() if hasattr(other,'items') else other
+        for key,value in rows:self[key]=value
+        for key,value in kw.items():self[key]=value
+    def setdefault(self,key,default=None):
+        if key not in self:self[key]=default
+        return self[key]
+    def __ior__(self,other):self.update(other);return self
+    @classmethod
+    def fromkeys(cls,keys,value=None):
+        result=cls()
+        for key in keys:result[key]=value
+        return result
+
+
 class ObjectAccess:
     """Request-owned authentication set, never a cache or persisted authority.
 
@@ -41,7 +86,7 @@ class ObjectAccess:
     """
     def __init__(self, root):
         self.root = Path(root)
-        self.consumed, self.written = {}, {}
+        self.consumed, self.written = _OwnedObjectSet(), _OwnedObjectSet()
         self.observe_rows = False
         self.row_reads = {}
 
@@ -1468,9 +1513,28 @@ def root_metadata(manifest):
 
 
 
+class _ProofOwnerReference:
+    """A strong request-owned reference, never a persisted hash or cache key.
+
+    Immutable page ownership makes eviction safe; an owned mutable set binds
+    its mutation version separately. Other mutable envelopes still bind by
+    value. Every consumed backing file remains in the final guard.
+    """
+    __slots__=("_owner",)
+    def __init__(self,owner):object.__setattr__(self,"_owner",owner)
+    def __setattr__(self,*args):raise TypeError("immutable publication reference")
+    def __delattr__(self,*args):raise TypeError("immutable publication reference")
+    def __hash__(self):return id(self._owner)
+    def __eq__(self,other):return type(other) is type(self) and self._owner is other._owner
+
+
 def _publication_identity(value):
     """Exact request inputs; indexed values bind roots without enumerating them."""
     from .definition_group_index import MetadataMap
+    if type(value) is _OwnedObjectSet:
+        return ("owned-object-set",_ProofOwnerReference(value),value._version)
+    if type(value) in (_resources.FrozenDict,_resources.FrozenList) and getattr(value,"_proof_frozen",False):
+        return ("immutable-page",_ProofOwnerReference(value))
     if isinstance(value, MetadataMap):
         if value.index.legacy is not None:raise TypeError('legacy index requires full verification')
         return ('metadata', str(value.root), str(value.index.root), value.groups,

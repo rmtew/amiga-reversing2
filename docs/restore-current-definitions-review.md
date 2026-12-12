@@ -9102,3 +9102,128 @@ full suite, default or merge work occurred. Two native build invocations were
 needed to trial and then exactly restore production; no unchanged build or
 independent disk rebuild was added. Exact samples, CPU/wall spread, identities,
 commands and remaining gates are in `restore-flow-snapshot-decision-v1.json`.
+
+## Publication ownership and matched save timeline (2026-12-12)
+
+The compact-snapshot experiment remains parked. Its prerequisite is a direct
+live-value read interface, and the rejected retention kernel is not on this
+ordinary active-save path. This pass instead follows the same explicit pinned
+raw/sealed disk operation through the existing server, worker, publisher and
+current reads. No native build, authority change, storage format or writer was
+added.
+
+The initial raw profile at `67d8d127` found five publication bindings rebuilding
+structural keys for the same immutable DOM and request-owned object sets:
+31,208 recursive identity calls, 96.7 ms inside binding (profiled), alongside
+101 ms in 158 filesystem barriers. The native region and prefix calls together
+were under 10 ms; query/snapshot setup was also small. Barrier counts in that
+instrumented first-use profile are not a steady-save comparison. All spans in
+the new witness have explicit same-thread nesting and exclusive self time;
+end-user clocks use a separate nonoverlapping partition. Nested commit, stage,
+serialization and barrier durations must not be added together.
+
+The shared replacement is ownership, not another memo table. `freeze()` certifies
+closed JSON-compatible `FrozenDict`/`FrozenList` pages while building the existing
+DOM and shares already closed values instead of cloning them. Certification is
+an accounted slot, not portable metadata. Ordinary mutators, attribute changes
+and reinitialization refuse. Shallow/manual wrappers and unsupported values
+retain the structural/fail-closed path. A publication key holds a strong reference
+to a certified page. Its scope is the existing `_PublicationProof` local in
+`ScopedComponentUpdate.commit`, not another revision cache. Eviction cannot
+invalidate a held page. Request-owned consumed/written sets have frozen descriptor
+values and a mutation generation; additions/removals invalidate the proof while
+a repeated identical admission does not. Mutable envelopes still bind by value.
+Final HEAD, original/tool and actual consumed/written byte authentication are
+unchanged, including after staging and disjoint composition.
+
+| Buffer / record | Owner and lifetime / movement |
+| --- | --- |
+| Parsed immutable page | Existing bounded resource pool and active operation leases. One closure check during construction; reused pages are borrowed without another DOM. Slot capacity is included by existing `retained_size`. |
+| Publication owner reference | Small request-local wrapper, strongly retaining exactly the page/set named by the proof. Released with the commit proof; never persisted or used as a cross-request digest. |
+| Object descriptor set | One `ObjectAccess`, existing operation scope. Frozen two-field descriptors, a version slot, no per-check tuple tree. Every backing file still enters the final guard. |
+| Mutable proposed/expected envelopes | Existing publisher/reducer ownership. Recursively bind contents; no constant-time assertion about mutable values. |
+| Native workspace / source output / durable objects | Unchanged owners, capacities and bytes. This pass does not close native allocation, routing, fsync or metadata-growth gates. |
+
+The old recursive reboxing path is retired for certified pages and these owned
+sets in **all existing publisher callers**. It remains necessary for mutable or
+uncertified inputs; it is not a second normal workflow. No admission migration
+is required: source bytes and schema are unchanged, and closure is derived again
+after authenticated parsing. The fixture's initial certification cost is
+explicitly measured rather than hidden in a proof-key speed claim. Hardware
+cache misses and total allocator event counts were not measured; Python traced
+live/peak bytes and deterministic construction counts are different metrics.
+
+`tests/test_restore_save_timeline.py` uses the real one-shot CLI and existing
+normal CLI stdio session on raw/disk at 0/64 unrelated routines. One admission
+per cohort is followed by a recorded first-use save and repeated balanced
+withdrawal/rejoin + comment transactions. It records initial current inspect,
+submit-to-ack, ack-to-historical-durable-observation, and both authenticated current
+views separately. The actual publisher end is also recorded: historical job
+completion is never presented as current evidence. Every iteration checks actual
+operands/comment and exact inverse; a fresh process checks revision and complete
+package equality afterward. The matched control runs the exact parent's pure
+identity reducer inside the same current runtime. It isolates this boundary;
+it is **not** a claim about full parent-versus-candidate application startup.
+Both modes pay current certification and identical durability protocols.
+
+See `docs/validation/restore-publication-ownership-v1.json` for exact samples,
+first-use costs, stage/self/CPU time, barriers, actual component authentication,
+transport remainder, memory controls, source identities and reproducible commands.
+The unmodified 250 ms contract remains open wherever a cohort misses it; cold
+one-shot, mutable checking, strict metadata/routing and absolute native allocation
+reds have not been reclassified.
+
+| Audit / retirement item | Disposition / closure evidence |
+| --- | --- |
+| Recursive publication boxing of closed pages and owned descriptor sets | Replaced at the existing shared proof boundary. Negative controls pin mutable/shallow values, owner/root changes and all supported set mutations; normal staged guards still authenticate bytes. |
+| Dense native snapshot redesign | Parked with direct-live-value prerequisite above; no follow-on opcode/capacity tuning. |
+| Two old paired publication timing assertions | Still red on exact parent and candidate: observer hooks obsolete `scopes.window` and never records native start/end. Not counted as timing passes or silently repaired here. |
+| Portable review-note root seed | Still red on exact parent and candidate: `policies` referenced before assignment. Product defect, outside this ownership change. |
+| Whole-output/object retention, fsync and current-read authentication | Kept unchanged. Further architecture changes require their own discriminating lifecycle/work contract, not a barrier reduction inferred from this result. |
+
+Final matched live-session medians (milliseconds; same current runtime with exact
+parent proof reducer versus borrowed-owner reducer):
+
+| Cohort | Durable old / new | Both current views usable old / new |
+| --- | ---: | ---: |
+| raw, 0 unrelated routines | 236.0 / 219.6 | 259.6 / 246.9 |
+| raw, 64 | 246.8 / 233.5 | 275.9 / 258.0 |
+| sealed disk, 0 | 286.2 / 251.4 | 316.3 / 281.9 |
+| sealed disk, 64 | 266.1 / 239.0 | 306.1 / 271.6 |
+
+This is a useful reduction, **not** full latency qualification: three of four
+new live usable medians still miss 250 ms, and one-shot CLI usable medians remain
+561–592 ms. Steady raw saves retain 19 new immutable objects, 21 file / 40 directory
+barriers; disk retains 24 objects, 27 / 42 barriers in both modes. These observed
+barriers include the measured operation, not merely object-file syncs. No barrier
+is skipped or moved out of observability.
+
+The 222-container memory control reduces a proof pair's median traced peak from
+359,648 to 368 bytes; it does not claim total process peak or allocator counts.
+The page graph itself is 54,705 versus 52,929 charged bytes (slots replace empty
+attribute-dictionary capacity). Initial certification takes more CPU in the
+small traced construction control, about 1.1 versus 4.3 ms in the separate probe;
+exact final samples are in the receipt. That cost is not waived: real matched
+save sessions pay it in both modes, and final worker profiles show 11–15 ms in
+freeze including closure checks. The final raw diagnostic has 5,484 recursive
+identity calls rather than 31,208; remaining mutable-envelope/index work is still
+visible. Profiled wall times are not used as unobserved latency passes.
+
+Final focused qualification: **52 distinct passes**, including 6 timeline,
+26 existing publication controls, 7 ownership/memory controls, and 13
+crash/concurrency/frozen controls. The three reproduced parent reds above remain
+separate. The one final independent media oracle reassembles Main, overlay and
+palette with native and vasm, verifies placements and all original media/opaque
+bytes, in 0.799 s. It is not an edit precondition.
+
+Process accounting: zero native compiles, zero integrated runs, one final frozen
+media run. The initial matched fixture used an unsupported `citation` parameter;
+47.83 s plus two narrow probes failed before intended semantics and gave no
+implementation credit. It was corrected to the existing atomic comment command.
+An 80.53 s matched run established first-use/steady separation; final source was
+then requalified in 93.07 s after the constructor-mutation guard. Final publication
+safety (97.00 s) and crash/concurrency/frozen (88.19 s) ran independently in
+parallel, after all stopwatch samples. Exact-parent reproduction of the three old
+failures took 42.08 s. General fixture/native admission was not separately timed;
+explicit custody admission, session launch and first access are in the receipt.
+No repeated render or media rebuild was inserted into the save loop.

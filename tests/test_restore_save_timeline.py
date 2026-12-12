@@ -1,0 +1,212 @@
+"""Normal explicit-custody edit timeline; diagnostic nesting is never a budget pass."""
+import contextlib
+import cProfile
+import functools
+import pstats
+import threading
+import time
+from unittest.mock import patch
+import pytest
+from tests.test_definition_call_inputs import call_routine
+from tests.test_accepted_call_boundary import normal_active_call,normal_edit,replace_call_effect,instruction_text
+
+class Timeline:
+    def __init__(self):self.events=[];self.local=threading.local();self.lock=threading.Lock()
+    @contextlib.contextmanager
+    def span(self,name):
+        stack=getattr(self.local,'stack',[]);self.local.stack=stack
+        row={'name':name,'thread':threading.get_ident(),'start':time.perf_counter(),'cpu_start':time.thread_time(),
+             'parent':stack[-1] if stack else None}
+        with self.lock:index=len(self.events);self.events.append(row)
+        stack.append(index)
+        try:yield
+        finally:row.update(end=time.perf_counter(),cpu_end=time.thread_time());stack.pop()
+    def wrap(self,obj,name,label=None):
+        original=getattr(obj,name)
+        @functools.wraps(original)
+        def run(*a,**kw):
+            with self.span(label or name):return original(*a,**kw)
+        return patch.object(obj,name,run)
+    def finish(self):
+        out=[]
+        for i,e in enumerate(self.events):
+            children=[r for r in self.events if r['parent']==i]
+            assert all(c['thread']==e['thread'] and e['start']<=c['start']<=c['end']<=e['end'] for c in children)
+            out.append({**e,'inclusive_seconds':e['end']-e['start'],
+                'self_seconds':e['end']-e['start']-sum(r['end']-r['start'] for r in children)})
+        return out
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_normal_pinned_save_timeline(tmp_path,call_routine,disk,record_property):
+    import copy
+    from amiga_reversing.disasm import restoration_current_semantics as sem
+    from amiga_reversing.tools import definition_components as cc,definition_type_scopes as scopes
+    from amiga_reversing.tools import source_symbol_program as symbols,source_definition_records as records,definition_resources as resources
+    from tests.restore_workflow.run import Session
+    from tests.restore_workflow.cases import undo
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk,0) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'timeline_value'})
+        authority=Session(client.origin,f) if disk else client
+        selector={'input_authority':'sealed_media_tool_v1'} if disk else {'tool_authority':'sealed_native_v1'}
+        base=authority.call('state',expected_revision=client.ready()['revision'],**selector)['revision']
+        contract=copy.deepcopy(f['call_contract']);contract['results']=[]
+        for r in contract['effects']['registers']['locations']:
+            if r['location']['register']=='A2':r['effect']='clobbered'
+        t=Timeline();profiles=[];save=sem._save
+        def profiled(*a,**kw):
+            profile=cProfile.Profile();profile.enable()
+            try:
+                with t.span('worker'):return save(*a,**kw)
+            finally:profile.disable();profiles.append(profile)
+        import os,stat
+        fsync=os.fsync
+        def barrier(fd):
+            with t.span('directory_barrier' if stat.S_ISDIR(os.fstat(fd).st_mode) else 'file_barrier'):return fsync(fd)
+        targets=[(scopes,'region_bundle','native_region'),(records.AcceptedCallBoundary,'solve','call_prefix'),
+            (symbols,'region_output','canonical_output'),(symbols.SelectedSourceInputs,'__init__','source_inputs'),
+            (cc.ScopedComponentUpdate,'commit','commit'),(cc.ScopedComponentUpdate,'stage','stage'),
+            (cc._PublicationProof,'binding','proof_identity'),(cc,'_persist_manifest','manifest'),
+            (resources,'before_publish','final_guard'),(resources.OperationFrame,'check','authenticate_files'),
+            (cc,'_put','object_construct'),(cc.dc,'canonical','serialization'),(cc.CurrentDefinitions,'__init__','current_open'),
+            (cc.ComponentView,'query','bounded_view')]
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(patch.object(sem,'_save',profiled))
+            stack.enter_context(patch.object(os,'fsync',barrier))
+            for obj,name,label in targets:stack.enter_context(t.wrap(obj,name,label))
+            start=time.perf_counter();before=len(client.requests)
+            changed=replace_call_effect(client,f,disk,contract);durable=time.perf_counter()-start
+            assert 'Cell_timeline_value' not in instruction_text(client,12)
+            assert 'Cell_timeline_value' in instruction_text(client,18)
+            usable=time.perf_counter()-start
+        rows=[]
+        for profile in profiles:
+            for (path,line,name),(ccalls,calls,self_time,total,_) in pstats.Stats(profile).stats.items():
+                rows.append({'function':path.split('/')[-1]+':'+str(line)+':'+name,'calls':calls,'self_seconds':self_time,'inclusive_seconds':total})
+        rows.sort(key=lambda r:r['self_seconds'],reverse=True)
+        critical=[r for r in rows if any(word in r['function'] for word in ('freeze','_proof_atom','retained_size','_publication_identity'))]
+        record_property('timeline',{'disk':disk,'durable_seconds':durable,'usable_seconds':usable,
+            'events':t.finish(),'worker_profile':rows[:50],'critical_profile':critical,
+            'requests':[{k:r.get(k) for k in ('operation','seconds','route_timing','semantic_job_seconds')} for r in client.requests[before:]],
+            'commit_profile':changed['commit_profile']})
+        undo(client,changed['action']);assert client.ready()['revision']==base
+
+
+def parent_identity_control():
+    """Exact prior pure proof reducer, not another writer or application route."""
+    import ast,subprocess
+    from amiga_reversing.tools import definition_components as cc
+    from tests.restore_workflow.fixture import ROOT
+    text=subprocess.check_output(['git','show','67d8d127:amiga_reversing/tools/definition_components.py'],cwd=ROOT,text=True)
+    node=next(n for n in ast.parse(text).body if isinstance(n,ast.FunctionDef) and n.name=='_publication_identity')
+    namespace={'__name__':cc.__name__,'__package__':cc.__package__}
+    exec(compile(ast.Module(body=[node],type_ignores=[]),'<67d8d127-proof-control>','exec'),namespace)
+    return namespace['_publication_identity']
+
+
+@pytest.mark.parametrize('disk',[False,True])
+@pytest.mark.parametrize('code',[0,64])
+def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,record_property):
+    import asyncio,copy,os,stat
+    from amiga_reversing.disasm import restoration_current_semantics as sem
+    from amiga_reversing.tools import definition_components as cc,definition_resources as resources
+    from tests.restore_workflow.run import Session
+    from tests.restore_workflow.fixture import observed_route_time,fresh_server
+    from tests.restore_workflow.persistent_session import connected,request
+    from tests.test_restore_caller_session import MemberSession
+    from tests.restore_workflow.cases import undo
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk,code) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'timeline_value'})
+        authority=Session(client.origin,f) if disk else client
+        selector={'input_authority':'sealed_media_tool_v1'} if disk else {'tool_authority':'sealed_native_v1'}
+        begin=time.perf_counter();base=authority.call('state',expected_revision=client.ready()['revision'],**selector)['revision']
+        authority_seconds=time.perf_counter()-begin
+        modes=('expanded','borrowed') if code==0 else ('borrowed','expanded')
+        implementations={'expanded':parent_identity_control(),'borrowed':cc._publication_identity}
+        original_package=client.call('export',binary_assets=True)['package'];rows=[]
+        async def run():
+            async with connected(client.origin,normal_cli=True) as (session,startup):
+                first=time.perf_counter()
+                ready=await request(session,[],'restoration_state',{'project':f['target']})
+                assert ready['revision']==base
+                first_access=time.perf_counter()-first
+                for transport in ('cli','session'):
+                    for iteration in range(-1,3):
+                        for mode in (('borrowed',) if iteration < 0 else modes):
+                            requests=[];t=Timeline();clocks={};barriers={'files':0,'directories':0,'seconds':0};created=[0]
+                            fsync,replace,submit=os.fsync,os.replace,sem._workers.submit
+                            def barrier(fd):
+                                isdir=stat.S_ISDIR(os.fstat(fd).st_mode);started=time.perf_counter()
+                                try:return fsync(fd)
+                                finally:
+                                    barriers['directories' if isdir else 'files']+=1;barriers['seconds']+=time.perf_counter()-started
+                            def renamed(a,b,*args,**kw):
+                                if __import__('pathlib').Path(b).parent.name=='objects':created[0]+=1
+                                return replace(a,b,*args,**kw)
+                            def worker(fn,*args,**kw):
+                                def entered():
+                                    clocks['worker_start']=time.perf_counter()
+                                    try:
+                                        with t.span('worker'):return fn(*args,**kw)
+                                    finally:clocks['worker_end']=time.perf_counter()
+                                return submit(entered)
+                            async def call(op,**kw):
+                                if disk and op not in ('export',):kw={'member_id':'main',**kw}
+                                start=time.perf_counter()
+                                if transport=='cli':value=await asyncio.to_thread(client.call,op,**kw)
+                                else:value=await request(session,[],'restoration_'+op,{'project':f['target'],**kw})
+                                end=time.perf_counter()
+                                requests.append({'operation':op,'start':start,'end':end,
+                                    'historical':kw.get('state_scope')=='job',
+                                    'route':observed_route_time(start,end,op,f['target'])})
+                                assert requests[-1]['route']['available']
+                                return value
+                            contract=copy.deepcopy(f['call_contract']);contract['results']=[]
+                            note=f'Matched {mode}_{transport}_{iteration} authored effect.'
+                            for r in contract['effects']['registers']['locations']:
+                                if r['location']['register']=='A2':r['effect']='clobbered'
+                            with contextlib.ExitStack() as stack:
+                                stack.enter_context(patch.object(cc,'_publication_identity',implementations[mode]))
+                                stack.enter_context(patch.object(os,'fsync',barrier));stack.enter_context(patch.object(os,'replace',renamed))
+                                stack.enter_context(patch.object(sem._workers,'submit',worker))
+                                for obj,name,label in [(cc.ScopedComponentUpdate,'commit','commit'),(cc.ScopedComponentUpdate,'stage','stage'),
+                                    (cc._PublicationProof,'binding','proof_identity'),(cc,'_publish','publication'),
+                                    (resources.OperationFrame,'check','authenticate_files')]:stack.enter_context(t.wrap(obj,name,label))
+                                begin=time.perf_counter();cpu=time.process_time()
+                                row=await call('inspect',expected_revision=base,source_offset=12);read_end=time.perf_counter()
+                                evidence={'reason':'Replace the declared register effect and its actual caller reader atomically.',
+                                    'evidence_refs':[row['locator']['row_key']]};context=row.get('target_context',{'kind':'target'})
+                                pending=await call('interpret_batch',expected_revision=base,entries=[
+                                    {'command_id':'target.function_summary.remove','context':context,'parameters':{'function_summary_id':f['call_contract']['function_summary_id']},'evidence':evidence},
+                                    {'command_id':'target.function_summary.add','context':context,'parameters':contract,'evidence':evidence},
+                                    {'command_id':'comment.edit','context':row['commands']['context'],'parameters':{'text':note},'evidence':evidence}])
+                                ack=time.perf_counter();assert pending['pending'] and pending['current_evidence'] is False
+                                status=await call('state',state_scope='job',job_id=pending['job']['job_id'],wait_seconds=10)
+                                observed=time.perf_counter();job=status['job'];assert job['status']=='completed' and status['current_evidence'] is False,job.get('error',job)
+                                saved=job['result']
+                                a=await call('inspect',expected_revision=saved['revision'],source_offset=12)
+                                b=await call('inspect',expected_revision=saved['revision'],source_offset=18)
+                                usable=time.perf_counter();cpu=time.process_time()-cpu
+                                assert note in str(a)
+                                assert 'Cell_timeline_value' not in a['instructions']['items'][0]['text']
+                                assert 'Cell_timeline_value' in b['instructions']['items'][0]['text']
+                            partition={'initial_current_read':read_end-begin,'submit_to_ack':ack-read_end,
+                                'ack_to_durable_observation':observed-ack,'current_views':usable-observed}
+                            assert abs(sum(partition.values())-(usable-begin))<1e-8
+                            events=t.finish();publications=[e for e in events if e['name']=='publication']
+                            assert publications and 'worker_end' in clocks
+                            rows.append({'transport':transport,'mode':mode,'iteration':iteration,'partition':partition,
+                                'foreground_seconds':ack-begin,'durable_observed_seconds':observed-begin,'usable_seconds':usable-begin,
+                                'publication_durable_offset':publications[-1]['end']-begin,'cpu_server_process_seconds':cpu,
+                                'barriers':dict(barriers),'new_objects':created[0],'events':events,'requests':requests,
+                                'worker_offsets':{k:v-begin for k,v in clocks.items()},'commit_profile':saved['commit_profile']})
+                            inverse=await call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'])
+                            assert inverse['revision']==base
+                return {'session_startup_seconds':startup,'first_authenticated_access_seconds':first_access}
+        startup=asyncio.run(run())
+        with fresh_server() as (origin,_):
+            reopened=MemberSession(origin,f);assert reopened.ready()['revision']==base
+            assert reopened.call('export',binary_assets=True)['package']==original_package
+        record_property('matched_timeline',{'disk':disk,'unrelated_routines':code,'authority_admission_seconds':authority_seconds,
+            **startup,'mode_order':modes,'first_use_rows':[r for r in rows if r['iteration']<0],
+            'rows':[r for r in rows if r['iteration']>=0],'exact_reopen_inverse_and_package':True,
+            'control':'Exact parent proof identity reducer inside current runtime; certification cost is shared, admission/cold cost is separate. No prior whole-application latency claim.'})

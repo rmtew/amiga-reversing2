@@ -18,6 +18,11 @@ from pathlib import Path
 
 
 class FrozenDict(dict):
+    __slots__ = ("_proof_frozen",)
+    def __init__(self, *a, **kw):
+        if hasattr(self, "_proof_frozen"): self._immutable()
+        dict.__init__(self, *a, **kw)
+
     def _immutable(self, *a, **k):
         raise TypeError("immutable definition page")
 
@@ -25,11 +30,18 @@ class FrozenDict(dict):
         __ior__
     ) = _immutable
 
+    __setattr__ = __delattr__ = _immutable
+
     def __deepcopy__(self, memo):
         return {copy.deepcopy(k, memo): copy.deepcopy(v, memo) for k, v in self.items()}
 
 
 class FrozenList(list):
+    __slots__ = ("_proof_frozen",)
+    def __init__(self, *a, **kw):
+        if hasattr(self, "_proof_frozen"): self._immutable()
+        list.__init__(self, *a, **kw)
+
     def _immutable(self, *a, **k):
         raise TypeError("immutable definition page")
 
@@ -37,15 +49,31 @@ class FrozenList(list):
         reverse
     ) = sort = __iadd__ = __imul__ = _immutable
 
+    __setattr__ = __delattr__ = _immutable
+
     def __deepcopy__(self, memo):
         return [copy.deepcopy(v, memo) for v in self]
 
 
+def _proof_atom(value):
+    return (value is None or type(value) in (str,int,bool) or
+            type(value) in (FrozenDict,FrozenList) and getattr(value,"_proof_frozen",False))
+
+
 def freeze(value):
+    if type(value) in (FrozenDict,FrozenList) and getattr(value,"_proof_frozen",False):
+        return value  # Share existing closed ownership, not another value tree.
+    # Certify closure while creating the existing immutable DOM. A manually
+    # constructed shallow wrapper, tuple containing mutable values, subclass or
+    # unsupported scalar never gains constant-time publication identity.
     if isinstance(value, dict):
-        return FrozenDict((k, freeze(v)) for k, v in value.items())
+        result=FrozenDict((k, freeze(v)) for k, v in value.items())
+        object.__setattr__(result,"_proof_frozen",all(_proof_atom(k) and _proof_atom(v) for k,v in result.items()))
+        return result
     if isinstance(value, list):
-        return FrozenList(freeze(v) for v in value)
+        result=FrozenList(freeze(v) for v in value)
+        object.__setattr__(result,"_proof_frozen",all(_proof_atom(v) for v in result))
+        return result
     return value
 
 
