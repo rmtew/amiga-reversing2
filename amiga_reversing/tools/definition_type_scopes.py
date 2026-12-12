@@ -773,7 +773,7 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
             return 0
         return sink
     sa,sb=sink_for(0),sink_for(1);output,error=C.c_void_p(),C.c_void_p()
-    function=dll.platform_file_region_source_bundle
+    function=dll.platform_file_region_source_bundle_v2
     function.argtypes=[C.c_void_p,C.c_uint32,C.POINTER(sr.Instruction),C.c_size_t,C.c_char_p,C.c_char_p,
         C.c_uint32,C.c_uint32,C.c_uint32,C.POINTER(routines.EntryInput),C.POINTER(routines.EntryInput),
         dc.DependencySink,C.c_void_p,dc.DependencySink,C.c_void_p,C.POINTER(sr.Globals),C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)]

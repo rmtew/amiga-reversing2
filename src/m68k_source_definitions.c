@@ -349,9 +349,8 @@ int m68k_render_source_label_identifier_json_alloc(const M68kRenderPlannedLabel 
   json_builder_destroy(&b);return status;
 }
 
-int m68k_render_source_selection_json_alloc(const M68kRenderSourceSelection *selection, char **out_json) {
-  if (!out_json) return -1;
-  *out_json = NULL;
+static int source_selection_json_append(JsonBuilder *json,const M68kRenderSourceSelection *selection) {
+  if(!json)return -1;
   if (!selection || !selection->source_size || selection->kind < M68K_SOURCE_SELECTION_INSTRUCTION ||
       selection->kind > M68K_SOURCE_SELECTION_RESERVE ||
       (selection->kind == M68K_SOURCE_SELECTION_STRUCTURED_DATA && (!selection->structured_owner ||
@@ -366,9 +365,7 @@ int m68k_render_source_selection_json_alloc(const M68kRenderSourceSelection *sel
        selection->relocation->size != selection->source_size))) return -1;
   const char *kinds[] = {"", "instruction", "platform_opcode", "relocation_anchor", "relocation",
     "structured_data", "string", "bytes", "reserve"};
-  JsonBuilder builder = {0};
-  JsonBuilder *json = &builder;
-  if (json_builder_create(json) || json_builder_appendf(json,
+  if (json_builder_appendf(json,
       "{\"schema\":\"restore-source-selection-review-v1\",\"complete_source_definition\":false,"
       "\"kind\":\"%s\",\"section_index\":%u,\"source_offset\":%u,\"source_size\":%u",
       kinds[selection->kind], selection->section_index, selection->source_offset, selection->source_size)) goto failed;
@@ -388,12 +385,43 @@ int m68k_render_source_selection_json_alloc(const M68kRenderSourceSelection *sel
   if (json_builder_append(json, ",\"identifier_contribution\":") ||
       identifier_instruction_json(json, identifier_supported?selection->instruction:NULL)) goto failed;
   if (json_builder_append(json, "}")) goto failed;
-  *out_json = json_builder_build(json);
-  json_builder_destroy(json);
-  return *out_json ? 0 : -1;
-failed:
-  json_builder_destroy(json);
-  return -1;
+  return 0;
+failed:return -1;
+}
+
+int m68k_render_source_selection_json_alloc(const M68kRenderSourceSelection *selection,char **out_json) {
+  if(!out_json)return -1;
+  *out_json=NULL;JsonBuilder json={0};int status=-1;
+  if(!json_builder_create(&json) && !source_selection_json_append(&json,selection)) {
+    *out_json=json_builder_build(&json);status=*out_json?0:-1;
+  }
+  json_builder_destroy(&json);return status;
+}
+
+/* One typed body serializer for canonical and legacy/admission consumers.
+ * Append directly into the caller's builder; no per-body output allocation. */
+static int source_bodies_json_append(JsonBuilder *b,const M68kSourceBodySet *bodies) {
+  if(!b || !bodies || bodies->complete!=1)return -1;
+  if(json_builder_appendf(b,"\"body_scope\":{\"schema\":\"accepted-source-bodies-v1\",\"complete\":true,\"section\":%u,\"start\":%u,\"end\":%u},\"body_units\":[",bodies->section_index,bodies->start,bodies->end))return -1;
+  for(size_t n=0;n<bodies->count;n++) {
+    const M68kSourceBodyCell *c=bodies->cells+n;
+    if(c->owner_plus_one>bodies->owner_count || c->relocation_plus_one>bodies->relocation_count)return -1;
+    M68kRenderSourceSelection selection={.section_index=c->section_index,.source_offset=c->source_offset,
+      .source_size=c->source_size,.kind=c->kind,
+      .structured_owner=c->owner_plus_one?bodies->owners+c->owner_plus_one-1:NULL,
+      .relocation=c->relocation_plus_one?bodies->relocations+c->relocation_plus_one-1:NULL};
+    if((n&&json_builder_append(b,",")) || source_selection_json_append(b,&selection))return -1;
+  }
+  return json_builder_append(b,"]");
+}
+int m68k_render_source_bodies_json_alloc(const M68kSourceBodySet *bodies,char **out) {
+  if(!out)return -1;
+  *out=NULL;JsonBuilder b={0};int status=-1;
+  if(!json_builder_create(&b) && !json_builder_append(&b,"{") &&
+      !source_bodies_json_append(&b,bodies) && !json_builder_append(&b,"}")) {
+    *out=json_builder_build(&b);status=*out?0:-1;
+  }
+  json_builder_destroy(&b);return status;
 }
 
 /* Current, source-visible global decisions. Solver graph IDs deliberately do
@@ -831,7 +859,60 @@ static const M68kAcceptedInstructionDefinition *source_generation_instruction(
   return lo<count && instructions[lo].source_section_index==section && instructions[lo].source_offset==offset ? instructions+lo : NULL;
 }
 
-int m68k_render_source_generation_create(const M68kAcceptedSourceGlobals *in,
+/* Certify one complete range as a merge of instruction and typed body cells.
+ * Coverage does not replace payload checks: owner/relocation indices and exact
+ * semantic coordinates are checked independently, including raw fragments. */
+int m68k_render_source_bodies_validate(const M68kSourceBodySet *b,const void *instructions,size_t ni,M68kSourceBodySiteReader read_site) {
+  if(!b || (ni && (!instructions || !read_site)))return -1;
+  if(!b->complete)return b->count || b->owner_count || b->relocation_count ? -1 : 0;
+  if(b->complete!=1 || b->start>=b->end || b->count>b->capacity || b->owner_count>b->owner_capacity ||
+      b->relocation_count>b->relocation_capacity || (b->count&&!b->cells) ||
+      (b->owner_count&&!b->owners) || (b->relocation_count&&!b->relocations))return -1;
+  size_t owners=0,relocations=0;
+  for(size_t i=0;i<b->count;++i) {
+    const M68kSourceBodyCell *c=b->cells+i;
+    if(c->kind<2 || c->kind>8 || c->section_index!=b->section_index || !c->source_size ||
+        c->source_offset<b->start || c->source_offset>=b->end || c->source_size>b->end-c->source_offset ||
+        (i && (uint64_t)b->cells[i-1].source_offset+b->cells[i-1].source_size>c->source_offset))return -1;
+    const M68kAnalysisStructuredDataItem *owner=NULL;const M68kFact *relocation=NULL;
+    if(c->owner_plus_one) {
+      if(c->owner_plus_one!=++owners || owners>b->owner_count)return -1;
+      owner=b->owners+owners-1;
+      if(owner->has_section_index && owner->section_index!=c->section_index)return -1;
+      if(owner->size>UINT32_MAX-owner->offset)return -1;
+    }
+    if(c->relocation_plus_one) {
+      if(c->relocation_plus_one!=++relocations || relocations>b->relocation_count)return -1;
+      relocation=b->relocations+relocations-1;
+    }
+    if(c->kind==5 && (!owner || owner->offset!=c->source_offset || owner->size!=c->source_size))return -1;
+    if((c->kind==3 || c->kind==4) && (!relocation || relocation->section_index!=c->section_index ||
+        relocation->offset!=c->source_offset || relocation->size!=c->source_size))return -1;
+    if(relocation && ((c->kind!=3 && c->kind!=4) ||
+        (c->kind==3 && relocation->kind!=M68K_FACT_RELOCATION_ANCHOR) ||
+        (c->kind==4 && relocation->kind!=M68K_FACT_RELOCATION_REF)))return -1;
+  }
+  if(owners!=b->owner_count || relocations!=b->relocation_count)return -1;
+  size_t i=0,j=0;uint32_t cursor=b->start;M68kAcceptedSourceProducer site={0};
+  if(i<ni)read_site(instructions,i,&site);
+  while(i<ni || j<b->count) {
+    int instruction=i<ni && (j==b->count || site.offset<b->cells[j].source_offset);
+    uint32_t section=instruction?site.section:b->cells[j].section_index;
+    uint32_t offset=instruction?site.offset:b->cells[j].source_offset;
+    uint32_t size=instruction?site.size:b->cells[j].source_size;
+    if(section!=b->section_index || offset!=cursor || !size || size>b->end-cursor)return -1;
+    cursor+=size;
+    if(instruction){++i;if(i<ni)read_site(instructions,i,&site);}else ++j;
+  }
+  return cursor==b->end?0:-1;
+}
+
+static void source_accepted_body_site(const void *items,size_t n,M68kAcceptedSourceProducer *out) {
+  const M68kAcceptedInstructionDefinition *d=(const M68kAcceptedInstructionDefinition *)items+n;
+  *out=(M68kAcceptedSourceProducer){d->source_section_index,d->source_offset,d->source_size,4,0};
+}
+
+int m68k_render_source_generation_create_v2(const M68kAcceptedSourceGlobals *in,
     const M68kAcceptedInstructionDefinition *instructions,size_t ni,uint32_t owned_domains,M68kAcceptedSourceGeneration *out) {
   if(!in||!out||!owned_domains||(owned_domains&~M68K_SOURCE_DOMAIN_ALL)||(ni&&!instructions)||in->runtime_alias_count || ni>UINT32_MAX ||
       in->label_count>UINT32_MAX/2 || in->declaration_count>UINT32_MAX || in->expression_count>UINT32_MAX) return -1;
@@ -856,6 +937,10 @@ int m68k_render_source_generation_create(const M68kAcceptedSourceGlobals *in,
       if(e->kind!=M68K_RENDER_PLANNED_EXPRESSION_INSTRUCTION_OPERAND ||
           !source_generation_instruction(instructions,ni,e->source_section_index,e->source_offset))return -1;
     }
+  if(m68k_render_source_bodies_validate(&in->source_bodies,instructions,ni,source_accepted_body_site))return -1;
+  if(!(owned_domains&15u) && !in->source_bodies.complete)return -1;
+  owned_domains=(owned_domains&~M68K_SOURCE_DOMAIN_BODIES) |
+    (in->source_bodies.complete?M68K_SOURCE_DOMAIN_BODIES:0);
   size_t cap=in->label_count*2+in->declaration_count,ns=0,nu=0;
   if(cap>SIZE_MAX/sizeof(M68kAcceptedSourceSymbol) || ni>SIZE_MAX/sizeof(*instructions))return -1;
   size_t maxuses=in->expression_count*3+in->declaration_count*2+in->label_count*2+ni*12;
@@ -914,24 +999,27 @@ int m68k_render_source_generation_create(const M68kAcceptedSourceGlobals *in,
   size_t owned=(cap?cap:1)*sizeof(*symbols)+(maxuses?maxuses:1)*sizeof(*uses)+
     (g.expression_count?g.expression_count:1)*sizeof(*e)+(g.declaration_count?g.declaration_count:1)*sizeof(*d)+
     (g.label_count?g.label_count:1)*sizeof(*l)+(ni?ni:1)*sizeof(*ins);
+  if(m68k_source_bodies_copy(&g.source_bodies,&in->source_bodies))goto done;
+  owned+=m68k_source_bodies_owned_bytes(&g.source_bodies);
   *out=(M68kAcceptedSourceGeneration){.globals=g,.instructions=ins,.instruction_count=ni,
     .symbols=symbols,.symbol_count=ns,.uses=uses,.use_count=nu,.owned_array_bytes=owned,.owned_domains=owned_domains,
     .state=((owned_domains&M68K_SOURCE_DOMAIN_INSTRUCTIONS && ni) ||
       (owned_domains&M68K_SOURCE_DOMAIN_EXPRESSIONS && g.expression_count) ||
       (owned_domains&M68K_SOURCE_DOMAIN_DECLARATIONS && g.declaration_count) ||
-      (owned_domains&M68K_SOURCE_DOMAIN_LABELS && g.label_count))?M68K_SOURCE_OUTPUT_PRESENT:M68K_SOURCE_OUTPUT_COMPLETE_EMPTY};
+      (owned_domains&M68K_SOURCE_DOMAIN_LABELS && g.label_count) ||
+      (owned_domains&M68K_SOURCE_DOMAIN_BODIES && g.source_bodies.count))?M68K_SOURCE_OUTPUT_PRESENT:M68K_SOURCE_OUTPUT_COMPLETE_EMPTY};
   return 0;
  done:free(symbols);free(uses);free(e);free(d);free(l);free(ins);return -1;
 }
 
-void m68k_render_source_generation_destroy(M68kAcceptedSourceGeneration *generation) {
+void m68k_render_source_generation_destroy_v2(M68kAcceptedSourceGeneration *generation) {
   if(!generation)return;
   free((void *)generation->globals.expressions);free((void *)generation->globals.declarations);
-  free((void *)generation->globals.labels);free(generation->instructions);
+  free((void *)generation->globals.labels);m68k_source_bodies_destroy(&generation->globals.source_bodies);free(generation->instructions);
   free(generation->symbols);free(generation->uses);memset(generation,0,sizeof(*generation));
 }
 
-uint32_t m68k_render_source_generation_state(const M68kAcceptedSourceGeneration *generation,uint32_t domain) {
+uint32_t m68k_render_source_generation_state_v2(const M68kAcceptedSourceGeneration *generation,uint32_t domain) {
   if(!generation || generation->state==M68K_SOURCE_OUTPUT_UNKNOWN ||
       !(generation->owned_domains&domain))return M68K_SOURCE_OUTPUT_UNKNOWN;
   size_t count;
@@ -940,17 +1028,22 @@ uint32_t m68k_render_source_generation_state(const M68kAcceptedSourceGeneration 
     case M68K_SOURCE_DOMAIN_DECLARATIONS:count=generation->globals.declaration_count;break;
     case M68K_SOURCE_DOMAIN_LABELS:count=generation->globals.label_count;break;
     case M68K_SOURCE_DOMAIN_INSTRUCTIONS:count=generation->instruction_count;break;
+    case M68K_SOURCE_DOMAIN_BODIES:count=generation->globals.source_bodies.count;break;
     default:return M68K_SOURCE_OUTPUT_UNKNOWN;
   }
   return count?M68K_SOURCE_OUTPUT_PRESENT:M68K_SOURCE_OUTPUT_COMPLETE_EMPTY;
 }
 
-int m68k_render_source_generation_producer(const M68kAcceptedSourceGeneration *generation,
+int m68k_render_source_generation_producer_v2(const M68kAcceptedSourceGeneration *generation,
     uint32_t domain,size_t row,M68kAcceptedSourceProducer *out) {
-  if(!out || m68k_render_source_generation_state(generation,domain)!=M68K_SOURCE_OUTPUT_PRESENT)return -1;
+  if(!out || m68k_render_source_generation_state_v2(generation,domain)!=M68K_SOURCE_OUTPUT_PRESENT)return -1;
   if(domain==M68K_SOURCE_DOMAIN_INSTRUCTIONS && row<generation->instruction_count) {
     const M68kAcceptedInstructionDefinition *d=generation->instructions+row;
     *out=(M68kAcceptedSourceProducer){d->source_section_index,d->source_offset,d->source_size,4,0};return 0;
+  }
+  if(domain==M68K_SOURCE_DOMAIN_BODIES && row<generation->globals.source_bodies.count) {
+    const M68kSourceBodyCell *c=generation->globals.source_bodies.cells+row;
+    *out=(M68kAcceptedSourceProducer){c->section_index,c->source_offset,c->source_size,c->kind,0};return 0;
   }
   if(domain==M68K_SOURCE_DOMAIN_EXPRESSIONS && row<generation->globals.expression_count) {
     const M68kRenderPlannedExpression *e=generation->globals.expressions+row;
@@ -959,7 +1052,7 @@ int m68k_render_source_generation_producer(const M68kAcceptedSourceGeneration *g
   return -1;
 }
 
-int m68k_render_source_generation_json_alloc(const M68kAcceptedSourceGeneration *generation,char **out) {
+int m68k_render_source_generation_json_alloc_v2(const M68kAcceptedSourceGeneration *generation,char **out) {
   if(!generation||!out||!generation->owned_domains||generation->state==M68K_SOURCE_OUTPUT_UNKNOWN)return -1;
   *out=NULL;JsonBuilder b={0};int status=-1;
   M68kAcceptedSourceGlobals g=generation->globals;
@@ -984,29 +1077,25 @@ int m68k_render_source_generation_json_alloc(const M68kAcceptedSourceGeneration 
   if(global_definitions_json_alloc_mode(&plan,&globals,0))goto done;
   int failed=json_builder_append(&b,"],\"globals\":")||json_builder_append(&b,globals)||json_builder_append(&b,",\"instructions\":[");free(globals);if(failed)goto done;
   for(size_t i=0;i<ni;++i)if((i&&json_builder_append(&b,","))||instruction_definition_json(&b,ins+i))goto done;
+  if(json_builder_append(&b,"]"))goto done;
+  const M68kSourceBodySet *bodies=&generation->globals.source_bodies;
+  if((generation->owned_domains&M68K_SOURCE_DOMAIN_BODIES) &&
+      (json_builder_append(&b,",") || source_bodies_json_append(&b,bodies)))goto done;
   size_t owned=generation->owned_array_bytes;
-  if(json_builder_appendf(&b,"],\"work\":{\"owned_array_requested_bytes\":%zu,\"symbols\":%zu,\"uses\":%zu,\"arrays\":6}}",owned,ns,nu))goto done;
+  size_t arrays=6+(bodies->count!=0)+(bodies->owner_count!=0)+(bodies->relocation_count!=0);
+  if(json_builder_appendf(&b,",\"work\":{\"owned_array_requested_bytes\":%zu,\"symbols\":%zu,\"uses\":%zu,\"arrays\":%zu",owned,ns,nu,arrays))goto done;
+  if((generation->owned_domains&M68K_SOURCE_DOMAIN_BODIES) && json_builder_appendf(&b,
+      ",\"body_cells\":%zu,\"body_owner_rows\":%zu,\"body_relocation_rows\":%zu,\"body_array_owned_bytes\":%zu,\"body_snapshot_copy_bytes\":%zu",
+      bodies->count,bodies->owner_count,bodies->relocation_count,m68k_source_bodies_owned_bytes(bodies),m68k_source_bodies_owned_bytes(bodies)))goto done;
+  if(json_builder_append(&b,"}}"))goto done;
   *out=json_builder_build(&b);status=*out?0:-1;
  done:json_builder_destroy(&b);return status;
 }
 
-/* Read compatibility for callers of the former combined capture API. Full and
- * selected production callers now own a generation explicitly until emission
- * or serialization finishes. No native handle is saved in a checkpoint. */
-int m68k_render_source_symbols_capture_json_alloc(const M68kAcceptedSourceGlobals *in,
-    const M68kAcceptedInstructionDefinition *instructions,size_t ni,char **out) {
-  if(!out)return -1;
-  *out=NULL;M68kAcceptedSourceGeneration generation={0};
-  if(m68k_render_source_generation_create(in,instructions,ni,M68K_SOURCE_DOMAIN_ALL,&generation))return -1;
-  int status=m68k_render_source_generation_json_alloc(&generation,out);
-  m68k_render_source_generation_destroy(&generation);return status;
-}
-
-
 /* A body class proof over the SAME typed program consumed by the emitter.
  * No text scan or second decoder. This says only that the requested byte unit
  * has no hidden source-name slots; ownership/old coverage are publisher duties. */
-int m68k_render_source_numeric_body_contract(const M68kAcceptedSourceProgram *p,uint32_t start,uint32_t size) {
+int m68k_render_source_numeric_body_contract_v2(const M68kAcceptedSourceProgram *p,uint32_t start,uint32_t size) {
   if(!p || !size || size>UINT32_MAX-start || p->globals.runtime_alias_count || p->semantic_use_count)return -1;
   int found=0;
   for(size_t n=0;n<p->unit_count;n++) {

@@ -9832,3 +9832,67 @@ Historical allocation, exact metadata, latency, mutable authority and full
 replacement gates remain red/unqualified, with unchanged ceilings. Three native
 builds introduced actual APIs/guards; no native build for prose, private media,
 pilot, default, authority, target, main, merge or Pandora change.
+
+### Shared owned body output through publication (after e96783ce)
+
+**The two raw/disk wide-save body reds are green.** The existing native producer
+now captures typed non-instruction selections before formatting into 24-byte
+contiguous span cells, with separate sparse structured-owner and relocation
+pools. Full and selected generations use the same body contract. Complete-empty
+is explicit and range-bound; disjoint selected instructions leave intervening
+body coverage unknown. Exact payload, absolute coordinates, label and relocation
+semantics matter independently of coverage. No emitted-text scanner or inferred
+pointee is involved. Unsupported canonical body grammars still refuse.
+
+Construction pools belong to the native plan; presentation row reordering moves
+them, rather than discarding or repacking them. A generation copies exact live
+arrays once and owns them until destroy. The ordinary publisher checks its
+immutable native body projection against proposed source, bound to canonical
+owner/input/context/engine/semantic policy. Replacing both proposed aliases with
+an altered constant at identical coordinates refuses before HEAD changes.
+Annotations do not alter body policy. Cold imports/proofs remain separate.
+
+[Receipt, exact engine/source identities and reproduction commands](validation/restore-owned-body-generation-v1.json):
+**28 pass / 58.240 s** on the final v2 engine; **2 pass / 4 unchanged resource
+reds / 173.989 s** on normal scale, family-read, broad65 and frozen-disk controls.
+One final caller-retirement parity check passes in2.222 s. The final native/vasm
+frozen disk proof has complete original/opaque coverage and independent re-decode;
+no emulator result is claimed. Raw/disk normal save, current source, reopen and
+inverse are covered; broad loss/rejoin preserves exact fact/request multisets,
+and prior overlap, disjoint/conflict and corruption controls passed on the
+preceding implementation-equivalent engine before the versioned ABI rename.
+
+Retired the normal per-body Python FFI/JSON capture and combined C symbol-capture
+forwarder; its last test caller now exercises the shared generation directly.
+Compatibility selection outlines remain because actual tests consume them.
+The native structure layout changed: versioned v2 exports refuse older images
+**before** passing structs. A real older image and the saved old-engine fixture
+both refuse without refreshing logical identities; matching-reader engine
+re-admission is required. Existing portable source components/publisher remain;
+this is not adoption of a new persistent cell format or retirement of global
+source families.
+
+The three-body snapshot owns2,916 body bytes; the full generation requests
+8 allocations /197,184 bytes. Pools are sparse and contiguous, not per-record
+allocations. These are requested/owned capacities, **not total peak or cache
+locality measurements**. Actual active saves remain481 allocations and now
+request3,325,861 bytes (**+2,012**); no allocation improvement is claimed.
+Object hash/parse/lookups/constructed work is unchanged from e96783ce at0/64:
+raw911,453→956,067 /458,007→482,022 /9,308→10,134 /101,290→104,809;
+disk1,022,409→1,067,036 /520,333→544,354 /9,689→10,515 /103,669→107,187.
+Global-family reads remain field18/call88/readback3. The original strict metadata
+and allocation controls remain red; no ceilings changed. The larger engine still
+requires14,571,336 mutable-tool authentication bytes under lock. Instrumented
+strict-run durable/current clocks are not unprofiled250 ms qualification.
+
+**Next ownership boundary remains direct selected source publication/readback
+without writable global-family reconstruction.** Body ownership is now a sound
+prerequisite, not proof of bounded family access or complete package/asset and
+arbitrary relocation publication. Native transport tests preserve explicit
+raw/tail/relocation payload; general asset admission remains separately unqualified.
+Six actual native API/ownership/validation builds and intermediate producer/oracle
+repairs are accounted in the receipt, including three separately pinned frozen
+proofs; no integrated or159-test compatibility loop was run. Python/native total
+peak, cache misses and controlled admission/cold/live regression remain unmeasured.
+Defaults, authority, main, targets, private media, pilot, Pandora and merge are
+unchanged.

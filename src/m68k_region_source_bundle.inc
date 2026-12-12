@@ -133,11 +133,14 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
       failed=failed || region_bundle_globals(views[phase],&globals);
       M68kAcceptedSourceGlobals input=*source_imports;
       input.expressions=globals.asm_source_plan.expressions;input.expression_count=globals.asm_source_plan.expression_count;
+      /* Selected source owns this exact instruction-only range. Imported
+       * global body coverage is never inherited as an output contribution. */
+      input.source_bodies=(M68kSourceBodySet){.section_index=0,.start=start,.end=end,.complete=1};
       M68kAcceptedSourceGeneration generation={0};
-      failed=failed || m68k_render_source_generation_create(&input,phase?projected:definitions,count,
+      failed=failed || m68k_render_source_generation_create_v2(&input,phase?projected:definitions,count,
         M68K_SOURCE_DOMAIN_INSTRUCTIONS|M68K_SOURCE_DOMAIN_EXPRESSIONS,&generation);
-      if(!failed)failed=m68k_render_source_generation_json_alloc(&generation,&json);
-      m68k_render_source_generation_destroy(&generation);
+      if(!failed)failed=m68k_render_source_generation_json_alloc_v2(&generation,&json);
+      m68k_render_source_generation_destroy_v2(&generation);
       failed=failed || (phase && json_builder_append(&result,",")) || json_builder_append(&result,json?json:"null");
       if(json) capture_bytes[phase]=strlen(json);
       free(json);m68k_render_ir_preview_destroy(&globals);if(failed) goto done;

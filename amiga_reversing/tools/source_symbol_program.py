@@ -228,6 +228,9 @@ def project(document,*,profile=None,schema=SCHEMA,owned=None):
     if owned is not None:require_numeric_bodies(dll,program,document)
     encoded=sr.AcceptedProgramInput({k:document[k] for k in ('member','input','context','backend_sha256')},
         program.globals,program.instructions,program.instruction_count,keep).capture(dll)
+    sr.require_owned_body_output(document,{'owned_body_output':{
+        'scope':encoded.get('body_scope'),'units':sr.source_body_semantics(encoded.get('body_units',[])),
+        'binding':sr.body_output_binding(document)}})
     return install_program(document,encoded,schema=schema,profile=profile)
 
 
@@ -274,7 +277,7 @@ def require_numeric_bodies(dll,program,document):
     for unit in document['source_selections']:
         if unit['kind']!='bytes':continue
         sr.require_control_output_ownership(document)
-        body=dll.m68k_render_source_numeric_body_contract
+        body=dll.m68k_render_source_numeric_body_contract_v2
         body.argtypes=[C.POINTER(sr.Program),C.c_uint32,C.c_uint32];body.restype=C.c_int
         if body(C.byref(program),unit['source_offset'],unit['source_size']):
             raise ValueError('owned numeric body has an unsupported source consumer')
@@ -940,7 +943,13 @@ def _selected_native(globals_,units,dll,*,binding,definitions=None):
     from . import source_definition_records as sr
     g,keep=sr.borrow_source_globals(globals_)
     ins=definitions if definitions is not None else (sr.Instruction*len(units))(*(sr.instruction(r['instruction_definition']) for r in units))
-    return sr.AcceptedProgramInput(binding,g,ins,len(ins),(*keep,ins)).capture(dll)
+    # A contiguous accepted instruction set proves an empty body contribution
+    # only within its exact span. Disjoint sites do not close intervening bytes.
+    if len(ins) and all(d.source_section_index==ins[0].source_section_index and d.source_size>0 and
+            (i==0 or ins[i-1].source_offset+ins[i-1].source_size==d.source_offset) for i,d in enumerate(ins)):
+        g.source_bodies=sr.SourceBodySet(section_index=ins[0].source_section_index,start=ins[0].source_offset,
+            end=ins[-1].source_offset+ins[-1].source_size,complete=1)
+    return sr.AcceptedProgramInput(binding,g,ins,len(ins),(*keep,ins)).capture(dll,owned_domains=9)
 
 
 def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pending,comments,nodes,visits,decodes,materializations,began):

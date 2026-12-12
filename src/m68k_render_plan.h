@@ -3,6 +3,7 @@
 
 #include "m68k_diagnostics.h"
 #include "m68k_ir.h"
+#include "m68k_fact_ir.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -197,9 +198,34 @@ typedef struct M68kRenderPlanRow {
 
 typedef int (*M68kRenderTransientRowSink)(const M68kRenderPlanRow *row, void *user);
 
+/* Typed statement bodies, recorded by the existing selection producer before
+ * formatting. Compact hot spans index sparse value-only semantic payloads.
+ * No original bytes, text, source-section pointers or callback lifetime escape. */
+typedef struct M68kSourceBodyCell {
+  uint32_t section_index, source_offset, source_size;
+  uint32_t owner_plus_one, relocation_plus_one;
+  uint8_t kind;
+} M68kSourceBodyCell;
+typedef struct M68kSourceBodySet {
+  M68kSourceBodyCell *cells;
+  size_t count, capacity;
+  M68kAnalysisStructuredDataItem *owners;
+  size_t owner_count, owner_capacity;
+  M68kFact *relocations;
+  size_t relocation_count, relocation_capacity;
+  uint32_t section_index, start, end;
+  uint8_t complete;
+} M68kSourceBodySet;
+void m68k_source_bodies_destroy(M68kSourceBodySet *);
+int m68k_source_bodies_append(M68kSourceBodySet *,uint8_t,uint32_t,uint32_t,uint32_t,
+  const M68kAnalysisStructuredDataItem *,const M68kFact *);
+int m68k_source_bodies_copy(M68kSourceBodySet *,const M68kSourceBodySet *);
+size_t m68k_source_bodies_owned_bytes(const M68kSourceBodySet *);
+
 typedef struct M68kRenderPlan {
   /* Opt-in admission capture: named base slots/groups/defaults, never rows. */
   char *accepted_base_layout_json;
+  M68kSourceBodySet source_bodies;
   M68kRenderPlanRow *rows;
   /* Append operations own this arena.  A published plan owns only arena. */
   Arena *builder_arena;

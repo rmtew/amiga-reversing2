@@ -1,0 +1,2210 @@
+{
+  "actual_old_image_refusal": {
+    "error": "native body ABI differs; matching-reader tool re-admission is required",
+    "old_native_sha256": "346382d53f785414add44b924c9db5d9e15769ca3f1958d26ee0b30b28670be4",
+    "status": "refused_before_ffi"
+  },
+  "baseline": {
+    "failure": "three structured body ranges emitted but no body generation ownership, raw/disk",
+    "failures": 2,
+    "seconds": 21.93,
+    "tests": 2,
+    "xml_sha256": "4be3337674f2e74be3ee8f99a0c7f965db32d3cd48fc562e41c281b4afe5a4b7"
+  },
+  "engine": {
+    "abi": "source generation/program v2; matching reader and explicit engine re-admission required",
+    "allocation_tracking": true,
+    "sha256": "918e0e53fd9294cb699793533f8621270ac1b1dc4358c0cde2cd086d6f2c1f04",
+    "size": 14571336
+  },
+  "implementation": {
+    "authority": "unchanged portable definitions, authenticated originals and existing atomic component publisher",
+    "binding": "canonical owner, original, context, engine, semantic policy; entry annotations are independent",
+    "layout": "24-byte contiguous span cells, separate sparse contiguous structured-owner and relocation pools. Geometric producer construction; exact-live native generation snapshot. No per-record heap allocation.",
+    "lifetime": "native plan owns construction pools; presentation reordering moves ownership; generation owns its snapshot until destroy. One parsed immutable body DOM binds proposed publication.",
+    "not_adopted": "No primary source-cell format or second writer/store. Global source families remain until their gates pass. Native raw/relocation transport does not qualify arbitrary package/asset/relocation publication.",
+    "retired": [
+      "normal full capture per-body Python FFI/JSON",
+      "combined C symbol-capture forwarding export; last test caller migrated to generation lifecycle"
+    ],
+    "states": "unknown vs present/complete-empty, exact typed range cover with instructions, payload/owner/relocation semantics. Disjoint selected sites do not claim gaps empty."
+  },
+  "parent": "e96783ce",
+  "process": {
+    "independent_media_proofs": 3,
+    "integrated_runs": 0,
+    "intermediate": "body2pass22.10s; semantics20pass59.26s; work2pass5fail200.08s (four expected plus clean adapter missing actual native body proof); publication12pass191.87s; batch1pass4fail14.67s (real presentation repack lost body pools; fixed by ownership move); focused24pass57.56s; contract27pass61.70s; workflow13pass4expected-red311.76s. Final v2 runs pinned independently.",
+    "native_build_seconds": "not independently timed; actual interface/ownership/validation changes, no prose rebuild",
+    "native_builds": 6,
+    "repetition": "C2/C5 frozen results retained as intermediate identities; final C6 proof not relabelled. Setup/observers and engine changes caused repeated qualification; no full integrated loop."
+  },
+  "remaining_gates": {
+    "global_family": "raw/disk family assertions still red, field18/call88/readback3",
+    "historical_ceilings": "386/350 and 51/49 remain unclosed, unchanged",
+    "latency": "heavy observer/cold-pool clocks not unprofiled 250 ms evidence",
+    "mutable_tool_under_lock_bytes": 14571336,
+    "native_save_allocations": {
+      "calls": 481,
+      "delta_bytes": 2012,
+      "parent_requested_bytes": 3323849,
+      "requested_bytes": 3325861
+    },
+    "total_metadata": "raw/disk strict assertions still red, unchanged",
+    "unmeasured": [
+      "isolated total native/Python live peak",
+      "Python allocator totals",
+      "hardware-cache misses",
+      "controlled before/after admission",
+      "unprofiled cold/live regression"
+    ]
+  },
+  "reproduce": [
+    "PYTHONPATH=. python -m pytest -q tests/test_owned_native_generation.py tests/test_owned_body_generation.py",
+    "PYTHONPATH=. python -m pytest -q tests/test_current_rename_mixed_universe.py::test_canonical_native_symbol_program_emits_mixed_owner",
+    "PYTHONPATH=. python -m pytest -q tests/test_selected_native_inputs.py::test_selected_native_inputs_total_metadata_at_fixed_touch[False] tests/test_selected_native_inputs.py::test_selected_native_inputs_total_metadata_at_fixed_touch[True] tests/test_definition_policy_records.py::test_normal_region_authority_replaces_global_source_family_reads[False] tests/test_definition_policy_records.py::test_normal_region_authority_replaces_global_source_family_reads[True] tests/test_restore_owner_label_control.py::test_connected_root_loss_and_rejoin_preserves_other_root_contributions tests/test_restore_owner_label_control.py::test_entry_reachability_change_is_explicitly_wider[True]"
+  ],
+  "runs": [
+    {
+      "cases": [
+        {
+          "observations": {
+            "owned_generation": {
+              "arrays": 6,
+              "input_poison_retained_output_exact": true,
+              "instructions": 6,
+              "owned_array_bytes": 38672,
+              "symbols": 8,
+              "transport_bytes": 5433,
+              "uses": 27
+            }
+          },
+          "seconds": 0.68,
+          "status": "pass",
+          "test": "tests/test_owned_native_generation.py::test_actual_output_is_owned_before_serialization"
+        },
+        {
+          "observations": {},
+          "seconds": 0.014,
+          "status": "pass",
+          "test": "tests/test_owned_native_generation.py::test_complete_empty_is_not_unknown_or_import_ownership"
+        },
+        {
+          "observations": {},
+          "seconds": 0.462,
+          "status": "pass",
+          "test": "tests/test_owned_native_generation.py::test_full_and_selected_emit_stable_source_producer_ids"
+        },
+        {
+          "observations": {},
+          "seconds": 0.445,
+          "status": "pass",
+          "test": "tests/test_owned_native_generation.py::test_selected_generation_rejects_foreign_source_and_overlapping_bodies"
+        },
+        {
+          "observations": {},
+          "seconds": 0.564,
+          "status": "pass",
+          "test": "tests/test_owned_native_generation.py::test_saved_parent_requires_real_engine_readmission"
+        },
+        {
+          "observations": {
+            "body_generation_gate": {
+              "disk": false,
+              "expected_body_cells": [
+                [
+                  0,
+                  30,
+                  8,
+                  5
+                ],
+                [
+                  0,
+                  42,
+                  4,
+                  5
+                ],
+                [
+                  0,
+                  56,
+                  2,
+                  5
+                ]
+              ],
+              "full_producer_calls": 1,
+              "normal_wide_save_reopen_inverse": true,
+              "owned_body_cells": [
+                [
+                  0,
+                  30,
+                  8,
+                  5
+                ],
+                [
+                  0,
+                  42,
+                  4,
+                  5
+                ],
+                [
+                  0,
+                  56,
+                  2,
+                  5
+                ]
+              ]
+            }
+          },
+          "seconds": 10.175,
+          "status": "pass",
+          "test": "tests/test_owned_native_generation.py::test_normal_wide_output_generation_owns_every_body_before_publish[False]"
+        },
+        {
+          "observations": {
+            "body_generation_gate": {
+              "disk": true,
+              "expected_body_cells": [
+                [
+                  0,
+                  30,
+                  8,
+                  5
+                ],
+                [
+                  0,
+                  42,
+                  4,
+                  5
+                ],
+                [
+                  0,
+                  56,
+                  2,
+                  5
+                ]
+              ],
+              "full_producer_calls": 1,
+              "normal_wide_save_reopen_inverse": true,
+              "owned_body_cells": [
+                [
+                  0,
+                  30,
+                  8,
+                  5
+                ],
+                [
+                  0,
+                  42,
+                  4,
+                  5
+                ],
+                [
+                  0,
+                  56,
+                  2,
+                  5
+                ]
+              ]
+            }
+          },
+          "seconds": 11.927,
+          "status": "pass",
+          "test": "tests/test_owned_native_generation.py::test_normal_wide_output_generation_owns_every_body_before_publish[True]"
+        },
+        {
+          "observations": {
+            "body_lifetime": {
+              "admission_seconds": 4.258133593946695,
+              "body_cells": 3,
+              "body_owned_bytes": 2916,
+              "body_wire_bytes": 1451,
+              "disk": false,
+              "generation_allocation_calls": 8,
+              "generation_requested_bytes": 197184,
+              "owner_rows": 3,
+              "peak": "not measured; owned/requested bytes are not peak",
+              "source_input_poison_output_exact": true,
+              "span_bytes": 24
+            }
+          },
+          "seconds": 4.662,
+          "status": "pass",
+          "test": "tests/test_owned_body_generation.py::test_actual_body_payload_is_owned_without_callback_lifetimes[False]"
+        },
+        {
+          "observations": {
+            "body_lifetime": {
+              "admission_seconds": 4.933341275027487,
+              "body_cells": 3,
+              "body_owned_bytes": 2916,
+              "body_wire_bytes": 1451,
+              "disk": true,
+              "generation_allocation_calls": 8,
+              "generation_requested_bytes": 197184,
+              "owner_rows": 3,
+              "peak": "not measured; owned/requested bytes are not peak",
+              "source_input_poison_output_exact": true,
+              "span_bytes": 24
+            }
+          },
+          "seconds": 5.684,
+          "status": "pass",
+          "test": "tests/test_owned_body_generation.py::test_actual_body_payload_is_owned_without_callback_lifetimes[True]"
+        },
+        {
+          "observations": {
+            "body_payload_refusal": {
+              "disk": false,
+              "fresh_reopen_exact": true,
+              "head_unchanged": true,
+              "native_calls": 1,
+              "same_coordinates": [
+                [
+                  0,
+                  30,
+                  8,
+                  "structured_data"
+                ]
+              ]
+            }
+          },
+          "seconds": 7.655,
+          "status": "pass",
+          "test": "tests/test_owned_body_generation.py::test_same_coverage_changed_payload_cannot_publish_as_native_output[False]"
+        },
+        {
+          "observations": {
+            "body_payload_refusal": {
+              "disk": true,
+              "fresh_reopen_exact": true,
+              "head_unchanged": true,
+              "native_calls": 1,
+              "same_coordinates": [
+                [
+                  0,
+                  30,
+                  8,
+                  "structured_data"
+                ]
+              ]
+            }
+          },
+          "seconds": 9.596,
+          "status": "pass",
+          "test": "tests/test_owned_body_generation.py::test_same_coverage_changed_payload_cannot_publish_as_native_output[True]"
+        },
+        {
+          "observations": {},
+          "seconds": 0.021,
+          "status": "pass",
+          "test": "tests/test_owned_body_generation.py::test_raw_tail_relocation_and_label_payload_is_not_inferred_or_lost"
+        },
+        {
+          "observations": {},
+          "seconds": 0.015,
+          "status": "pass",
+          "test": "tests/test_owned_body_generation.py::test_body_coverage_does_not_replace_typed_payload_and_unknown_guards[unknown]"
+        },
+        {
+          "observations": {},
+          "seconds": 0.012,
+          "status": "pass",
+          "test": "tests/test_owned_body_generation.py::test_body_coverage_does_not_replace_typed_payload_and_unknown_guards[overlap]"
+        },
+        {
+          "observations": {},
+          "seconds": 0.012,
+          "status": "pass",
+          "test": "tests/test_owned_body_generation.py::test_body_coverage_does_not_replace_typed_payload_and_unknown_guards[missing_relocation]"
+        },
+        {
+          "observations": {},
+          "seconds": 0.014,
+          "status": "pass",
+          "test": "tests/test_owned_body_generation.py::test_body_coverage_does_not_replace_typed_payload_and_unknown_guards[wrong_fact_kind]"
+        },
+        {
+          "observations": {},
+          "seconds": 0.011,
+          "status": "pass",
+          "test": "tests/test_owned_body_generation.py::test_body_coverage_does_not_replace_typed_payload_and_unknown_guards[different_relocation_site]"
+        },
+        {
+          "observations": {},
+          "seconds": 0.012,
+          "status": "pass",
+          "test": "tests/test_owned_body_generation.py::test_body_coverage_does_not_replace_typed_payload_and_unknown_guards[missing_owner]"
+        },
+        {
+          "observations": {},
+          "seconds": 0.013,
+          "status": "pass",
+          "test": "tests/test_owned_body_generation.py::test_body_coverage_does_not_replace_typed_payload_and_unknown_guards[uncovered]"
+        },
+        {
+          "observations": {},
+          "seconds": 0.013,
+          "status": "pass",
+          "test": "tests/test_owned_body_generation.py::test_body_coverage_does_not_replace_typed_payload_and_unknown_guards[wrong_owner]"
+        },
+        {
+          "observations": {},
+          "seconds": 0.484,
+          "status": "pass",
+          "test": "tests/test_owned_body_generation.py::test_selected_disjoint_sites_do_not_claim_the_intervening_body_domain"
+        },
+        {
+          "observations": {},
+          "seconds": 0.462,
+          "status": "pass",
+          "test": "tests/test_owned_body_generation.py::test_old_body_abi_refuses_before_passing_any_native_struct"
+        },
+        {
+          "observations": {},
+          "seconds": 0.1,
+          "status": "pass",
+          "test": "tests/test_definition_checkpoint.py::test_source_selection_probe_observes_admitted_statements_not_generated_rows"
+        },
+        {
+          "observations": {},
+          "seconds": 0.085,
+          "status": "pass",
+          "test": "tests/test_definition_checkpoint.py::test_source_selection_distinguishes_unknown_tail_from_selected_owner[False]"
+        },
+        {
+          "observations": {},
+          "seconds": 0.084,
+          "status": "pass",
+          "test": "tests/test_definition_checkpoint.py::test_source_selection_distinguishes_unknown_tail_from_selected_owner[True]"
+        },
+        {
+          "observations": {},
+          "seconds": 0.013,
+          "status": "pass",
+          "test": "tests/test_definition_checkpoint.py::test_source_selection_serializer_refuses_missing_owner_or_relocation"
+        },
+        {
+          "observations": {
+            "region_handoff_comparison": {
+              "direct": {
+                "calls": 354,
+                "requested_bytes": 2587994,
+                "seconds": 0.0066807440016418695
+              },
+              "exact_capture_parity": true,
+              "native_peak": "not measured; capacities are not summed as peak",
+              "nodes": 14,
+              "owned": {
+                "graph_arena_owned_bytes": 4200,
+                "lookup_arena_owned_bytes": 42376,
+                "node_state_capacity_bytes": 943936,
+                "node_state_live_bytes": 169792,
+                "projected_definition_buffer_bytes": 67424,
+                "typed_state_copy_bytes": 1358336
+              },
+              "prior": {
+                "calls": 418,
+                "requested_bytes": 2585798,
+                "seconds": 0.02946580102434382
+              }
+            }
+          },
+          "seconds": 1.099,
+          "status": "pass",
+          "test": "tests/test_restore_accepted_region_session.py::test_native_region_handoff_matches_existing_capture_at_broader_scope[14]"
+        },
+        {
+          "observations": {
+            "region_handoff_comparison": {
+              "direct": {
+                "calls": 2282,
+                "requested_bytes": 20893538,
+                "seconds": 0.02114339201943949
+              },
+              "exact_capture_parity": true,
+              "native_peak": "not measured; capacities are not summed as peak",
+              "nodes": 128,
+              "owned": {
+                "graph_arena_owned_bytes": 8328,
+                "lookup_arena_owned_bytes": 197576,
+                "node_state_capacity_bytes": 8630272,
+                "node_state_live_bytes": 1552384,
+                "projected_definition_buffer_bytes": 616448,
+                "typed_state_copy_bytes": 12419072
+              },
+              "prior": {
+                "calls": 2850,
+                "requested_bytes": 20848959,
+                "seconds": 0.052873464999720454
+              }
+            }
+          },
+          "seconds": 3.14,
+          "status": "pass",
+          "test": "tests/test_restore_accepted_region_session.py::test_native_region_handoff_matches_existing_capture_at_broader_scope[128]"
+        }
+      ],
+      "failures": 0,
+      "seconds": 58.24,
+      "tests": 28,
+      "xml": "body-generation-v2-contract.xml",
+      "xml_sha256": "8fae27f544fd8b97f9d0ed1f352de4e0518dbd2ff45ca31c406a39708392ab2e"
+    },
+    {
+      "cases": [
+        {
+          "observations": {
+            "selected_native_inputs": [
+              {
+                "disk": false,
+                "durable_seconds": 0.8567168950103223,
+                "read_frontier": {
+                  "records": 1,
+                  "sha256": "af4abd1942f81b1b77e5f5bbe4dd8f23ff42b96f19f32ffb79e157391d5c212f"
+                },
+                "row_adapters": [],
+                "selected_input_work": {
+                  "declaration_prefix_rows": 0,
+                  "declarations": 6,
+                  "expression_sites": 8,
+                  "ffi_owned_bytes": 49084,
+                  "instructions": 9,
+                  "native_slot_resolver_calls": 1,
+                  "row_json_roundtrips": 0,
+                  "slice_copy_bytes": 9632,
+                  "symbols": 8,
+                  "use_slots": 49
+                },
+                "total": {
+                  "constructed_object_bytes": 101290,
+                  "index_node_lookups": 9308,
+                  "object_hash_bytes": 911453,
+                  "object_json_bytes_parsed": 458007
+                },
+                "unrelated_routines": 0,
+                "usable_seconds": 1.1086467299610376,
+                "work": {
+                  "__coverage__": {
+                    "all_object_writes_and_durability": true,
+                    "assembly_tool_authentication": true,
+                    "authenticated_object_read_sets": true,
+                    "comment_code_auth_bytes": true,
+                    "component_view_constructions": true,
+                    "current_snapshot_constructions": true,
+                    "definition_object_hash_bytes": true,
+                    "index_lookup_work": true,
+                    "index_metadata_hash_bytes": true,
+                    "index_persistence": true,
+                    "index_serialized_bytes": true,
+                    "input_definition_validation": true,
+                    "logical_label_metadata_serialization": true,
+                    "logical_read_frontier": true,
+                    "native_tool_auth_read_bytes": true,
+                    "owner_manifest_serialized_bytes": true,
+                    "owner_metadata_serialized_bytes": true,
+                    "owner_render_calls": true,
+                    "request_claims": true,
+                    "sealed_media_guard_checks": true,
+                    "sealed_media_read_bytes": true,
+                    "sealed_native_auth_read_bytes": true,
+                    "sealed_native_guard_checks": true,
+                    "source_dto_constructions": true,
+                    "stdlib_json_calls": true,
+                    "tool_binding_checks": true,
+                    "worker_native_allocation_counts": true
+                  },
+                  "selected_inputs:GET": {
+                    "current_subject_requests": 0,
+                    "historical_job_requests": 0,
+                    "image_read_bytes": 0,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_image_admission_read_bytes": 0,
+                    "native_tool_auth_read_bytes": 0,
+                    "phase_entries": 8,
+                    "protocol_only_requests": 8,
+                    "route_elapsed_seconds": 0.0005827380809932947,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_guard_checks": 0
+                  },
+                  "selected_inputs:inspect": {
+                    "canonical_serialization_calls": 3,
+                    "canonical_serialized_bytes": 3036,
+                    "component_root_auth_bytes": 6540,
+                    "component_view_constructions": 3,
+                    "current_snapshot_constructions": 3,
+                    "current_subject_requests": 3,
+                    "definition_object_hash_bytes": 40370,
+                    "historical_job_requests": 0,
+                    "image_read_bytes": 0,
+                    "index_metadata_hash_bytes": 184910,
+                    "index_node_lookups": 572,
+                    "index_page_owned_capacity_bytes": 55590,
+                    "index_page_payload_allocations": 102,
+                    "index_page_payload_bytes": 52224,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_image_admission_read_bytes": 0,
+                    "native_tool_auth_calls": 6,
+                    "native_tool_auth_read_bytes": 87428016,
+                    "native_tool_auth_seconds": 0.07726599788293242,
+                    "object_hash_bytes": 225280,
+                    "object_json_bytes_parsed": 101738,
+                    "object_json_parse_calls": 208,
+                    "original_input_auth_bytes": 180,
+                    "owner_manifest_serialized_bytes": 3036,
+                    "phase_entries": 3,
+                    "protocol_only_requests": 0,
+                    "resource_evictions": 0,
+                    "route_elapsed_seconds": 0.1359671659884043,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_guard_checks": 0,
+                    "stdlib_json_parse_bytes": 112586,
+                    "stdlib_json_parse_calls": 223,
+                    "stdlib_json_serialization_calls": 3,
+                    "stdlib_json_serialized_bytes": 3036,
+                    "tool_binding_check_seconds": 0.03805534599814564,
+                    "tool_binding_checks": 3,
+                    "tool_full_auth_checks": 3
+                  },
+                  "selected_inputs:interpret_batch": {
+                    "canonical_serialization_calls": 1,
+                    "canonical_serialized_bytes": 1012,
+                    "component_root_auth_bytes": 2180,
+                    "component_view_constructions": 1,
+                    "current_snapshot_constructions": 1,
+                    "current_subject_requests": 1,
+                    "definition_object_hash_bytes": 13648,
+                    "historical_job_requests": 0,
+                    "image_read_bytes": 0,
+                    "index_metadata_hash_bytes": 65090,
+                    "index_node_lookups": 193,
+                    "index_page_owned_capacity_bytes": 19620,
+                    "index_page_payload_allocations": 36,
+                    "index_page_payload_bytes": 18432,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_image_admission_read_bytes": 0,
+                    "native_tool_auth_calls": 2,
+                    "native_tool_auth_read_bytes": 29142672,
+                    "native_tool_auth_seconds": 0.029188106069341302,
+                    "object_hash_bytes": 78738,
+                    "object_json_bytes_parsed": 28656,
+                    "object_json_parse_calls": 68,
+                    "original_input_auth_bytes": 60,
+                    "owner_manifest_serialized_bytes": 1012,
+                    "phase_entries": 1,
+                    "protocol_only_requests": 0,
+                    "resource_evictions": 0,
+                    "route_elapsed_seconds": 0.09617982001509517,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_guard_checks": 0,
+                    "stdlib_json_parse_bytes": 32568,
+                    "stdlib_json_parse_calls": 74,
+                    "stdlib_json_serialization_calls": 1,
+                    "stdlib_json_serialized_bytes": 1012,
+                    "tool_binding_check_seconds": 0.016720668994821608,
+                    "tool_binding_checks": 1,
+                    "tool_full_auth_checks": 1
+                  },
+                  "selected_inputs:other": {
+                    "accepted_policy_row_loads": 2,
+                    "canonical_serialization_calls": 1,
+                    "canonical_serialized_bytes": 1012,
+                    "component_root_auth_bytes": 1090,
+                    "current_snapshot_constructions": 1,
+                    "definition_object_hash_bytes": 3744,
+                    "index_keys_enumerated": 8,
+                    "index_metadata_hash_bytes": 75694,
+                    "index_node_lookups": 161,
+                    "index_page_owned_capacity_bytes": 47960,
+                    "index_page_payload_allocations": 88,
+                    "index_page_payload_bytes": 45056,
+                    "native_tool_auth_calls": 1,
+                    "native_tool_auth_read_bytes": 14571336,
+                    "native_tool_auth_seconds": 0.012335804000031203,
+                    "object_hash_bytes": 79438,
+                    "object_json_bytes_parsed": 79438,
+                    "object_json_parse_calls": 169,
+                    "original_input_auth_bytes": 30,
+                    "owner_manifest_serialized_bytes": 1012,
+                    "stdlib_json_parse_bytes": 316577,
+                    "stdlib_json_parse_calls": 195,
+                    "stdlib_json_serialization_calls": 33,
+                    "stdlib_json_serialized_bytes": 248324
+                  },
+                  "selected_inputs:semantic_job": {
+                    "accepted_policy_row_loads": 40,
+                    "canonical_serialization_calls": 260,
+                    "canonical_serialization_calls_under_lock": 3,
+                    "canonical_serialized_bytes": 268099,
+                    "canonical_serialized_bytes_under_lock": 3114,
+                    "component_root_auth_bytes": 2180,
+                    "component_root_auth_bytes_under_lock": 2180,
+                    "constructed_object_bindings": 141,
+                    "constructed_object_bytes": 101290,
+                    "current_snapshot_constructions": 2,
+                    "current_snapshot_constructions_under_lock": 1,
+                    "current_subject_requests": 1,
+                    "definition_object_hash_bytes": 196713,
+                    "definition_object_hash_bytes_under_lock": 130330,
+                    "exclusive_lock_held_seconds": 0.05984334001550451,
+                    "exclusive_lock_wait_seconds": 5.320698255673051e-05,
+                    "filesystem_directory_syncs": 3,
+                    "filesystem_directory_syncs_under_lock": 1,
+                    "filesystem_file_syncs": 119,
+                    "filesystem_file_syncs_under_lock": 1,
+                    "filesystem_fsync_seconds": 0.09392170392675325,
+                    "filesystem_fsync_seconds_under_lock": 0.001388829026836902,
+                    "historical_job_requests": 0,
+                    "image_hash_bytes": 0,
+                    "image_hash_bytes_under_lock": 0,
+                    "image_read_bytes": 0,
+                    "image_read_bytes_under_lock": 0,
+                    "immutable_object_written_bytes": 96215,
+                    "immutable_objects_created": 117,
+                    "index_file_syncs": 99,
+                    "index_fsync_seconds": 0.07653670618310571,
+                    "index_keys_enumerated": 2,
+                    "index_metadata_hash_bytes": 331284,
+                    "index_metadata_hash_bytes_under_lock": 188599,
+                    "index_node_lookups": 8382,
+                    "index_objects_created": 99,
+                    "index_page_owned_capacity_bytes": 98645,
+                    "index_page_payload_allocations": 181,
+                    "index_page_payload_bytes": 92672,
+                    "index_put_attempts": 101,
+                    "index_serialized_bytes": 40036,
+                    "index_written_bytes": 40008,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_allocation_calls": 481,
+                    "native_allocation_counting_qualified": 1,
+                    "native_allocation_images": 1,
+                    "native_allocation_requested_bytes": 3325861,
+                    "native_image_admission_read_bytes": 0,
+                    "native_image_admission_read_bytes_under_lock": 0,
+                    "native_tool_auth_calls": 2,
+                    "native_tool_auth_calls_under_lock": 1,
+                    "native_tool_auth_read_bytes": 29142672,
+                    "native_tool_auth_read_bytes_under_lock": 14571336,
+                    "native_tool_auth_seconds": 0.027663514018058777,
+                    "native_tool_auth_seconds_under_lock": 0.013416849018540233,
+                    "object_hash_bytes": 527997,
+                    "object_hash_bytes_under_lock": 318929,
+                    "object_json_bytes_parsed": 248175,
+                    "object_json_parse_calls": 626,
+                    "original_input_auth_bytes": 60,
+                    "original_input_auth_bytes_under_lock": 60,
+                    "owner_manifest_serialized_bytes": 6228,
+                    "owner_manifest_serialized_bytes_under_lock": 3114,
+                    "owner_metadata_serialized_bytes": 5906,
+                    "phase_entries": 1,
+                    "protocol_only_requests": 0,
+                    "resource_evictions": 0,
+                    "route_elapsed_seconds": 0.48175095999613404,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_media_read_bytes_under_lock": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_auth_read_bytes_under_lock": 0,
+                    "sealed_native_guard_checks": 0,
+                    "sealed_native_guard_checks_under_lock": 0,
+                    "stdlib_json_parse_bytes": 345781,
+                    "stdlib_json_parse_bytes_under_lock": 1090,
+                    "stdlib_json_parse_calls": 664,
+                    "stdlib_json_parse_calls_under_lock": 1,
+                    "stdlib_json_serialization_calls": 265,
+                    "stdlib_json_serialization_calls_under_lock": 3,
+                    "stdlib_json_serialized_bytes": 276007,
+                    "stdlib_json_serialized_bytes_under_lock": 3114,
+                    "tool_binding_check_seconds": 0.013437438989058137,
+                    "tool_binding_check_seconds_under_lock": 0.013437438989058137,
+                    "tool_binding_checks": 1,
+                    "tool_binding_checks_under_lock": 1,
+                    "tool_full_auth_checks": 1,
+                    "tool_full_auth_checks_under_lock": 1
+                  },
+                  "selected_inputs:state": {
+                    "current_subject_requests": 0,
+                    "historical_job_requests": 4,
+                    "image_read_bytes": 0,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_image_admission_read_bytes": 0,
+                    "native_tool_auth_read_bytes": 0,
+                    "phase_entries": 4,
+                    "protocol_only_requests": 0,
+                    "route_elapsed_seconds": 0.0007653560605831444,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_guard_checks": 0
+                  }
+                }
+              },
+              {
+                "disk": false,
+                "durable_seconds": 0.9262566809775308,
+                "read_frontier": {
+                  "records": 1,
+                  "sha256": "a7d02157f6314cc082cdb6ac1c1b426b23de585b77dd2a58248811a779619963"
+                },
+                "row_adapters": [],
+                "selected_input_work": {
+                  "declaration_prefix_rows": 0,
+                  "declarations": 6,
+                  "expression_sites": 8,
+                  "ffi_owned_bytes": 49084,
+                  "instructions": 9,
+                  "native_slot_resolver_calls": 1,
+                  "row_json_roundtrips": 0,
+                  "slice_copy_bytes": 9632,
+                  "symbols": 8,
+                  "use_slots": 49
+                },
+                "total": {
+                  "constructed_object_bytes": 104809,
+                  "index_node_lookups": 10134,
+                  "object_hash_bytes": 956067,
+                  "object_json_bytes_parsed": 482022
+                },
+                "unrelated_routines": 64,
+                "usable_seconds": 1.192002561991103,
+                "work": {
+                  "__coverage__": {
+                    "all_object_writes_and_durability": true,
+                    "assembly_tool_authentication": true,
+                    "authenticated_object_read_sets": true,
+                    "comment_code_auth_bytes": true,
+                    "component_view_constructions": true,
+                    "current_snapshot_constructions": true,
+                    "definition_object_hash_bytes": true,
+                    "index_lookup_work": true,
+                    "index_metadata_hash_bytes": true,
+                    "index_persistence": true,
+                    "index_serialized_bytes": true,
+                    "input_definition_validation": true,
+                    "logical_label_metadata_serialization": true,
+                    "logical_read_frontier": true,
+                    "native_tool_auth_read_bytes": true,
+                    "owner_manifest_serialized_bytes": true,
+                    "owner_metadata_serialized_bytes": true,
+                    "owner_render_calls": true,
+                    "request_claims": true,
+                    "sealed_media_guard_checks": true,
+                    "sealed_media_read_bytes": true,
+                    "sealed_native_auth_read_bytes": true,
+                    "sealed_native_guard_checks": true,
+                    "source_dto_constructions": true,
+                    "stdlib_json_calls": true,
+                    "tool_binding_checks": true,
+                    "worker_native_allocation_counts": true
+                  },
+                  "selected_inputs:GET": {
+                    "current_subject_requests": 0,
+                    "historical_job_requests": 0,
+                    "image_read_bytes": 0,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_image_admission_read_bytes": 0,
+                    "native_tool_auth_read_bytes": 0,
+                    "phase_entries": 8,
+                    "protocol_only_requests": 8,
+                    "route_elapsed_seconds": 0.00021727295825257897,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_guard_checks": 0
+                  },
+                  "selected_inputs:inspect": {
+                    "canonical_serialization_calls": 3,
+                    "canonical_serialized_bytes": 3039,
+                    "component_root_auth_bytes": 6546,
+                    "component_view_constructions": 3,
+                    "current_snapshot_constructions": 3,
+                    "current_subject_requests": 3,
+                    "definition_object_hash_bytes": 40382,
+                    "historical_job_requests": 0,
+                    "image_read_bytes": 0,
+                    "index_metadata_hash_bytes": 194724,
+                    "index_node_lookups": 579,
+                    "index_page_owned_capacity_bytes": 59405,
+                    "index_page_payload_allocations": 109,
+                    "index_page_payload_bytes": 55808,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_image_admission_read_bytes": 0,
+                    "native_tool_auth_calls": 6,
+                    "native_tool_auth_read_bytes": 87428016,
+                    "native_tool_auth_seconds": 0.0868779809679836,
+                    "object_hash_bytes": 235106,
+                    "object_json_bytes_parsed": 106642,
+                    "object_json_parse_calls": 215,
+                    "original_input_auth_bytes": 1716,
+                    "owner_manifest_serialized_bytes": 3039,
+                    "phase_entries": 3,
+                    "protocol_only_requests": 0,
+                    "resource_evictions": 0,
+                    "route_elapsed_seconds": 0.1496740989969112,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_guard_checks": 0,
+                    "stdlib_json_parse_bytes": 117496,
+                    "stdlib_json_parse_calls": 230,
+                    "stdlib_json_serialization_calls": 3,
+                    "stdlib_json_serialized_bytes": 3039,
+                    "tool_binding_check_seconds": 0.03796291601611301,
+                    "tool_binding_checks": 3,
+                    "tool_full_auth_checks": 3
+                  },
+                  "selected_inputs:interpret_batch": {
+                    "canonical_serialization_calls": 1,
+                    "canonical_serialized_bytes": 1013,
+                    "component_root_auth_bytes": 2182,
+                    "component_view_constructions": 1,
+                    "current_snapshot_constructions": 1,
+                    "current_subject_requests": 1,
+                    "definition_object_hash_bytes": 13652,
+                    "historical_job_requests": 0,
+                    "image_read_bytes": 0,
+                    "index_metadata_hash_bytes": 69292,
+                    "index_node_lookups": 196,
+                    "index_page_owned_capacity_bytes": 21255,
+                    "index_page_payload_allocations": 39,
+                    "index_page_payload_bytes": 19968,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_image_admission_read_bytes": 0,
+                    "native_tool_auth_calls": 2,
+                    "native_tool_auth_read_bytes": 29142672,
+                    "native_tool_auth_seconds": 0.07559295406099409,
+                    "object_hash_bytes": 82944,
+                    "object_json_bytes_parsed": 30750,
+                    "object_json_parse_calls": 71,
+                    "original_input_auth_bytes": 572,
+                    "owner_manifest_serialized_bytes": 1013,
+                    "phase_entries": 1,
+                    "protocol_only_requests": 0,
+                    "resource_evictions": 0,
+                    "route_elapsed_seconds": 0.13383296597748995,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_guard_checks": 0,
+                    "stdlib_json_parse_bytes": 34664,
+                    "stdlib_json_parse_calls": 77,
+                    "stdlib_json_serialization_calls": 1,
+                    "stdlib_json_serialized_bytes": 1013,
+                    "tool_binding_check_seconds": 0.06210701703093946,
+                    "tool_binding_checks": 1,
+                    "tool_full_auth_checks": 1
+                  },
+                  "selected_inputs:other": {
+                    "accepted_policy_row_loads": 2,
+                    "canonical_serialization_calls": 1,
+                    "canonical_serialized_bytes": 1013,
+                    "component_root_auth_bytes": 1091,
+                    "current_snapshot_constructions": 1,
+                    "definition_object_hash_bytes": 3744,
+                    "index_keys_enumerated": 8,
+                    "index_metadata_hash_bytes": 75699,
+                    "index_node_lookups": 161,
+                    "index_page_owned_capacity_bytes": 47960,
+                    "index_page_payload_allocations": 88,
+                    "index_page_payload_bytes": 45056,
+                    "native_tool_auth_calls": 1,
+                    "native_tool_auth_read_bytes": 14571336,
+                    "native_tool_auth_seconds": 0.013300295046065003,
+                    "object_hash_bytes": 79443,
+                    "object_json_bytes_parsed": 79443,
+                    "object_json_parse_calls": 169,
+                    "original_input_auth_bytes": 286,
+                    "owner_manifest_serialized_bytes": 1013,
+                    "stdlib_json_parse_bytes": 316609,
+                    "stdlib_json_parse_calls": 195,
+                    "stdlib_json_serialization_calls": 33,
+                    "stdlib_json_serialized_bytes": 248351
+                  },
+                  "selected_inputs:semantic_job": {
+                    "accepted_policy_row_loads": 40,
+                    "canonical_serialization_calls": 265,
+                    "canonical_serialization_calls_under_lock": 3,
+                    "canonical_serialized_bytes": 271642,
+                    "canonical_serialized_bytes_under_lock": 3117,
+                    "component_root_auth_bytes": 2182,
+                    "component_root_auth_bytes_under_lock": 2182,
+                    "constructed_object_bindings": 146,
+                    "constructed_object_bytes": 104809,
+                    "current_snapshot_constructions": 2,
+                    "current_snapshot_constructions_under_lock": 1,
+                    "current_subject_requests": 1,
+                    "definition_object_hash_bytes": 196768,
+                    "definition_object_hash_bytes_under_lock": 130368,
+                    "exclusive_lock_held_seconds": 0.07378515298478305,
+                    "exclusive_lock_wait_seconds": 0.00010879500769078732,
+                    "filesystem_directory_syncs": 3,
+                    "filesystem_directory_syncs_under_lock": 1,
+                    "filesystem_file_syncs": 124,
+                    "filesystem_file_syncs_under_lock": 1,
+                    "filesystem_fsync_seconds": 0.09881136799231172,
+                    "filesystem_fsync_seconds_under_lock": 0.0013368090149015188,
+                    "historical_job_requests": 0,
+                    "image_hash_bytes": 0,
+                    "image_hash_bytes_under_lock": 0,
+                    "image_read_bytes": 0,
+                    "image_read_bytes_under_lock": 0,
+                    "immutable_object_written_bytes": 99734,
+                    "immutable_objects_created": 122,
+                    "index_file_syncs": 104,
+                    "index_fsync_seconds": 0.07535735191777349,
+                    "index_keys_enumerated": 2,
+                    "index_metadata_hash_bytes": 361806,
+                    "index_metadata_hash_bytes_under_lock": 205611,
+                    "index_node_lookups": 9198,
+                    "index_objects_created": 104,
+                    "index_page_owned_capacity_bytes": 111725,
+                    "index_page_payload_allocations": 205,
+                    "index_page_payload_bytes": 104960,
+                    "index_put_attempts": 106,
+                    "index_serialized_bytes": 43526,
+                    "index_written_bytes": 43498,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_allocation_calls": 481,
+                    "native_allocation_counting_qualified": 1,
+                    "native_allocation_images": 1,
+                    "native_allocation_requested_bytes": 3325861,
+                    "native_image_admission_read_bytes": 0,
+                    "native_image_admission_read_bytes_under_lock": 0,
+                    "native_tool_auth_calls": 2,
+                    "native_tool_auth_calls_under_lock": 1,
+                    "native_tool_auth_read_bytes": 29142672,
+                    "native_tool_auth_read_bytes_under_lock": 14571336,
+                    "native_tool_auth_seconds": 0.026918493036646396,
+                    "native_tool_auth_seconds_under_lock": 0.013197344029322267,
+                    "object_hash_bytes": 558574,
+                    "object_hash_bytes_under_lock": 335979,
+                    "object_json_bytes_parsed": 265187,
+                    "object_json_parse_calls": 652,
+                    "original_input_auth_bytes": 572,
+                    "original_input_auth_bytes_under_lock": 572,
+                    "owner_manifest_serialized_bytes": 6234,
+                    "owner_manifest_serialized_bytes_under_lock": 3117,
+                    "owner_metadata_serialized_bytes": 5918,
+                    "phase_entries": 1,
+                    "protocol_only_requests": 0,
+                    "resource_evictions": 0,
+                    "route_elapsed_seconds": 0.5482437390019186,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_media_read_bytes_under_lock": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_auth_read_bytes_under_lock": 0,
+                    "sealed_native_guard_checks": 0,
+                    "sealed_native_guard_checks_under_lock": 0,
+                    "stdlib_json_parse_bytes": 362808,
+                    "stdlib_json_parse_bytes_under_lock": 1091,
+                    "stdlib_json_parse_calls": 690,
+                    "stdlib_json_parse_calls_under_lock": 1,
+                    "stdlib_json_serialization_calls": 270,
+                    "stdlib_json_serialization_calls_under_lock": 3,
+                    "stdlib_json_serialized_bytes": 279550,
+                    "stdlib_json_serialized_bytes_under_lock": 3117,
+                    "tool_binding_check_seconds": 0.013214705977588892,
+                    "tool_binding_check_seconds_under_lock": 0.013214705977588892,
+                    "tool_binding_checks": 1,
+                    "tool_binding_checks_under_lock": 1,
+                    "tool_full_auth_checks": 1,
+                    "tool_full_auth_checks_under_lock": 1
+                  },
+                  "selected_inputs:state": {
+                    "current_subject_requests": 0,
+                    "historical_job_requests": 4,
+                    "image_read_bytes": 0,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_image_admission_read_bytes": 0,
+                    "native_tool_auth_read_bytes": 0,
+                    "phase_entries": 4,
+                    "protocol_only_requests": 0,
+                    "route_elapsed_seconds": 0.0010168279986828566,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_guard_checks": 0
+                  }
+                }
+              }
+            ]
+          },
+          "seconds": 25.387,
+          "status": "red",
+          "test": "tests/test_selected_native_inputs.py::test_selected_native_inputs_total_metadata_at_fixed_touch[False]"
+        },
+        {
+          "observations": {
+            "selected_native_inputs": [
+              {
+                "disk": true,
+                "durable_seconds": 1.0073901059804484,
+                "read_frontier": {
+                  "records": 1,
+                  "sha256": "23b3f3bd834e847f856242663c54728fbdd576addb2b17a1afcb2792e9e2262d"
+                },
+                "row_adapters": [],
+                "selected_input_work": {
+                  "declaration_prefix_rows": 0,
+                  "declarations": 6,
+                  "expression_sites": 8,
+                  "ffi_owned_bytes": 49084,
+                  "instructions": 9,
+                  "native_slot_resolver_calls": 1,
+                  "row_json_roundtrips": 0,
+                  "slice_copy_bytes": 9632,
+                  "symbols": 8,
+                  "use_slots": 49
+                },
+                "total": {
+                  "constructed_object_bytes": 103669,
+                  "index_node_lookups": 9689,
+                  "object_hash_bytes": 1022409,
+                  "object_json_bytes_parsed": 520333
+                },
+                "unrelated_routines": 0,
+                "usable_seconds": 1.3043280190322548,
+                "work": {
+                  "__coverage__": {
+                    "all_object_writes_and_durability": true,
+                    "assembly_tool_authentication": true,
+                    "authenticated_object_read_sets": true,
+                    "comment_code_auth_bytes": true,
+                    "component_view_constructions": true,
+                    "current_snapshot_constructions": true,
+                    "definition_object_hash_bytes": true,
+                    "index_lookup_work": true,
+                    "index_metadata_hash_bytes": true,
+                    "index_persistence": true,
+                    "index_serialized_bytes": true,
+                    "input_definition_validation": true,
+                    "logical_label_metadata_serialization": true,
+                    "logical_read_frontier": true,
+                    "native_tool_auth_read_bytes": true,
+                    "owner_manifest_serialized_bytes": true,
+                    "owner_metadata_serialized_bytes": true,
+                    "owner_render_calls": true,
+                    "request_claims": true,
+                    "sealed_media_guard_checks": true,
+                    "sealed_media_read_bytes": true,
+                    "sealed_native_auth_read_bytes": true,
+                    "sealed_native_guard_checks": true,
+                    "source_dto_constructions": true,
+                    "stdlib_json_calls": true,
+                    "tool_binding_checks": true,
+                    "worker_native_allocation_counts": true
+                  },
+                  "selected_inputs:GET": {
+                    "current_subject_requests": 0,
+                    "historical_job_requests": 0,
+                    "image_read_bytes": 0,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_image_admission_read_bytes": 0,
+                    "native_tool_auth_read_bytes": 0,
+                    "phase_entries": 8,
+                    "protocol_only_requests": 8,
+                    "route_elapsed_seconds": 0.00022533402079716325,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_guard_checks": 0
+                  },
+                  "selected_inputs:inspect": {
+                    "canonical_owner_opens": 3,
+                    "canonical_serialization_calls": 7,
+                    "canonical_serialized_bytes": 5447,
+                    "component_root_auth_bytes": 7110,
+                    "component_view_constructions": 3,
+                    "current_snapshot_constructions": 3,
+                    "current_subject_requests": 3,
+                    "definition_object_hash_bytes": 41348,
+                    "historical_job_requests": 0,
+                    "image_hash_bytes": 5406720,
+                    "image_read_bytes": 5406720,
+                    "index_metadata_hash_bytes": 233594,
+                    "index_node_lookups": 791,
+                    "index_page_owned_capacity_bytes": 68670,
+                    "index_page_payload_allocations": 126,
+                    "index_page_payload_bytes": 64512,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_image_admission_read_bytes": 0,
+                    "native_tool_auth_calls": 6,
+                    "native_tool_auth_read_bytes": 87428016,
+                    "native_tool_auth_seconds": 0.08088403404690325,
+                    "object_hash_bytes": 274942,
+                    "object_json_bytes_parsed": 122126,
+                    "object_json_parse_calls": 247,
+                    "original_authentications": 3,
+                    "original_input_auth_bytes": 180,
+                    "owner_manifest_serialized_bytes": 3321,
+                    "phase_entries": 3,
+                    "project_validation_serialized_bytes": 831,
+                    "project_validations": 3,
+                    "protocol_only_requests": 0,
+                    "resource_evictions": 0,
+                    "route_elapsed_seconds": 0.17602604895364493,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_guard_checks": 0,
+                    "stdlib_json_parse_bytes": 131936,
+                    "stdlib_json_parse_calls": 265,
+                    "stdlib_json_serialization_calls": 7,
+                    "stdlib_json_serialized_bytes": 5447,
+                    "tool_binding_check_seconds": 0.039331681036856025,
+                    "tool_binding_checks": 3,
+                    "tool_full_auth_checks": 3
+                  },
+                  "selected_inputs:interpret_batch": {
+                    "canonical_owner_opens": 1,
+                    "canonical_serialization_calls": 2,
+                    "canonical_serialized_bytes": 1384,
+                    "component_root_auth_bytes": 2370,
+                    "component_view_constructions": 1,
+                    "current_snapshot_constructions": 1,
+                    "current_subject_requests": 1,
+                    "definition_object_hash_bytes": 13974,
+                    "historical_job_requests": 0,
+                    "image_hash_bytes": 1802240,
+                    "image_read_bytes": 1802240,
+                    "index_metadata_hash_bytes": 81346,
+                    "index_node_lookups": 264,
+                    "index_page_owned_capacity_bytes": 23980,
+                    "index_page_payload_allocations": 44,
+                    "index_page_payload_bytes": 22528,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_image_admission_read_bytes": 0,
+                    "native_tool_auth_calls": 2,
+                    "native_tool_auth_read_bytes": 29142672,
+                    "native_tool_auth_seconds": 0.02744990005157888,
+                    "object_hash_bytes": 95320,
+                    "object_json_bytes_parsed": 34644,
+                    "object_json_parse_calls": 81,
+                    "original_authentications": 1,
+                    "original_input_auth_bytes": 60,
+                    "owner_manifest_serialized_bytes": 1107,
+                    "phase_entries": 1,
+                    "project_validation_serialized_bytes": 277,
+                    "project_validations": 1,
+                    "protocol_only_requests": 0,
+                    "resource_evictions": 0,
+                    "route_elapsed_seconds": 0.11973254894837737,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_guard_checks": 0,
+                    "stdlib_json_parse_bytes": 37973,
+                    "stdlib_json_parse_calls": 87,
+                    "stdlib_json_serialization_calls": 2,
+                    "stdlib_json_serialized_bytes": 1384,
+                    "tool_binding_check_seconds": 0.014639113971497864,
+                    "tool_binding_checks": 1,
+                    "tool_full_auth_checks": 1
+                  },
+                  "selected_inputs:other": {
+                    "accepted_policy_row_loads": 2,
+                    "canonical_owner_opens": 1,
+                    "canonical_serialization_calls": 3,
+                    "canonical_serialized_bytes": 2679,
+                    "component_root_auth_bytes": 1185,
+                    "current_snapshot_constructions": 1,
+                    "definition_object_hash_bytes": 3744,
+                    "image_hash_bytes": 1802240,
+                    "image_read_bytes": 1802240,
+                    "index_keys_enumerated": 8,
+                    "index_metadata_hash_bytes": 107277,
+                    "index_node_lookups": 212,
+                    "index_page_owned_capacity_bytes": 64855,
+                    "index_page_payload_allocations": 119,
+                    "index_page_payload_bytes": 60928,
+                    "native_tool_auth_calls": 1,
+                    "native_tool_auth_read_bytes": 14571336,
+                    "native_tool_auth_seconds": 0.016065937001258135,
+                    "object_hash_bytes": 111021,
+                    "object_json_bytes_parsed": 111021,
+                    "object_json_parse_calls": 236,
+                    "original_authentications": 1,
+                    "original_input_auth_bytes": 30,
+                    "owner_manifest_serialized_bytes": 1107,
+                    "project_validation_serialized_bytes": 277,
+                    "project_validations": 1,
+                    "stdlib_json_parse_bytes": 351951,
+                    "stdlib_json_parse_calls": 263,
+                    "stdlib_json_serialization_calls": 35,
+                    "stdlib_json_serialized_bytes": 252579
+                  },
+                  "selected_inputs:semantic_job": {
+                    "accepted_policy_row_loads": 40,
+                    "canonical_serialization_calls": 271,
+                    "canonical_serialization_calls_under_lock": 13,
+                    "canonical_serialized_bytes": 271684,
+                    "canonical_serialized_bytes_under_lock": 7139,
+                    "component_root_auth_bytes": 2370,
+                    "component_root_auth_bytes_under_lock": 2370,
+                    "constructed_object_bindings": 146,
+                    "constructed_object_bindings_under_lock": 5,
+                    "constructed_object_bytes": 103669,
+                    "constructed_object_bytes_under_lock": 2277,
+                    "current_snapshot_constructions": 2,
+                    "current_snapshot_constructions_under_lock": 1,
+                    "current_subject_requests": 1,
+                    "definition_object_hash_bytes": 196727,
+                    "definition_object_hash_bytes_under_lock": 130551,
+                    "exclusive_lock_held_seconds": 0.11265515501145273,
+                    "exclusive_lock_wait_seconds": 8.958298712968826e-05,
+                    "filesystem_directory_syncs": 5,
+                    "filesystem_directory_syncs_under_lock": 3,
+                    "filesystem_file_syncs": 125,
+                    "filesystem_file_syncs_under_lock": 7,
+                    "filesystem_fsync_seconds": 0.10689644335070625,
+                    "filesystem_fsync_seconds_under_lock": 0.007954388041980565,
+                    "historical_job_requests": 0,
+                    "image_hash_bytes": 1802240,
+                    "image_hash_bytes_under_lock": 1802240,
+                    "image_read_bytes": 1802240,
+                    "image_read_bytes_under_lock": 1802240,
+                    "immutable_object_written_bytes": 98594,
+                    "immutable_object_written_bytes_under_lock": 2277,
+                    "immutable_objects_created": 122,
+                    "immutable_objects_created_under_lock": 5,
+                    "index_file_syncs": 104,
+                    "index_file_syncs_under_lock": 5,
+                    "index_fsync_seconds": 0.08429425238864496,
+                    "index_fsync_seconds_under_lock": 0.004401930025778711,
+                    "index_keys_enumerated": 2,
+                    "index_metadata_hash_bytes": 344399,
+                    "index_metadata_hash_bytes_under_lock": 196832,
+                    "index_node_lookups": 8422,
+                    "index_node_lookups_under_lock": 10,
+                    "index_objects_created": 104,
+                    "index_objects_created_under_lock": 5,
+                    "index_page_owned_capacity_bytes": 101915,
+                    "index_page_payload_allocations": 187,
+                    "index_page_payload_bytes": 95744,
+                    "index_put_attempts": 106,
+                    "index_put_attempts_under_lock": 5,
+                    "index_serialized_bytes": 42313,
+                    "index_serialized_bytes_under_lock": 2277,
+                    "index_written_bytes": 42285,
+                    "index_written_bytes_under_lock": 2277,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_allocation_calls": 481,
+                    "native_allocation_counting_qualified": 1,
+                    "native_allocation_images": 1,
+                    "native_allocation_requested_bytes": 3325861,
+                    "native_image_admission_read_bytes": 0,
+                    "native_image_admission_read_bytes_under_lock": 0,
+                    "native_tool_auth_calls": 2,
+                    "native_tool_auth_calls_under_lock": 1,
+                    "native_tool_auth_read_bytes": 29142672,
+                    "native_tool_auth_read_bytes_under_lock": 14571336,
+                    "native_tool_auth_seconds": 0.03197643399471417,
+                    "native_tool_auth_seconds_under_lock": 0.014958182990085334,
+                    "object_hash_bytes": 541126,
+                    "object_hash_bytes_under_lock": 327383,
+                    "object_json_bytes_parsed": 252542,
+                    "object_json_parse_calls": 636,
+                    "original_authentications": 1,
+                    "original_authentications_under_lock": 1,
+                    "original_input_auth_bytes": 60,
+                    "original_input_auth_bytes_under_lock": 60,
+                    "owner_manifest_serialized_bytes": 6798,
+                    "owner_manifest_serialized_bytes_under_lock": 3399,
+                    "owner_metadata_serialized_bytes": 5906,
+                    "phase_entries": 1,
+                    "project_validation_serialized_bytes": 831,
+                    "project_validation_serialized_bytes_under_lock": 554,
+                    "project_validations": 3,
+                    "project_validations_under_lock": 2,
+                    "protocol_only_requests": 0,
+                    "resource_evictions": 0,
+                    "resource_evictions_under_lock": 0,
+                    "route_elapsed_seconds": 0.6448125579627231,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_media_read_bytes_under_lock": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_auth_read_bytes_under_lock": 0,
+                    "sealed_native_guard_checks": 0,
+                    "sealed_native_guard_checks_under_lock": 0,
+                    "stdlib_json_parse_bytes": 350794,
+                    "stdlib_json_parse_bytes_under_lock": 1895,
+                    "stdlib_json_parse_calls": 677,
+                    "stdlib_json_parse_calls_under_lock": 3,
+                    "stdlib_json_serialization_calls": 276,
+                    "stdlib_json_serialization_calls_under_lock": 13,
+                    "stdlib_json_serialized_bytes": 279592,
+                    "stdlib_json_serialized_bytes_under_lock": 7139,
+                    "tool_binding_check_seconds": 0.014976046979427338,
+                    "tool_binding_check_seconds_under_lock": 0.014976046979427338,
+                    "tool_binding_checks": 1,
+                    "tool_binding_checks_under_lock": 1,
+                    "tool_full_auth_checks": 1,
+                    "tool_full_auth_checks_under_lock": 1
+                  },
+                  "selected_inputs:state": {
+                    "current_subject_requests": 0,
+                    "historical_job_requests": 4,
+                    "image_read_bytes": 0,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_image_admission_read_bytes": 0,
+                    "native_tool_auth_read_bytes": 0,
+                    "phase_entries": 4,
+                    "protocol_only_requests": 0,
+                    "route_elapsed_seconds": 0.006660307000856847,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_guard_checks": 0
+                  }
+                }
+              },
+              {
+                "disk": true,
+                "durable_seconds": 0.9892780739464797,
+                "read_frontier": {
+                  "records": 1,
+                  "sha256": "b8834e54ea809023073afeca744158396264264de53acb79ecd47866e2a10ea0"
+                },
+                "row_adapters": [],
+                "selected_input_work": {
+                  "declaration_prefix_rows": 0,
+                  "declarations": 6,
+                  "expression_sites": 8,
+                  "ffi_owned_bytes": 49084,
+                  "instructions": 9,
+                  "native_slot_resolver_calls": 1,
+                  "row_json_roundtrips": 0,
+                  "slice_copy_bytes": 9632,
+                  "symbols": 8,
+                  "use_slots": 49
+                },
+                "total": {
+                  "constructed_object_bytes": 107187,
+                  "index_node_lookups": 10515,
+                  "object_hash_bytes": 1067036,
+                  "object_json_bytes_parsed": 544354
+                },
+                "unrelated_routines": 64,
+                "usable_seconds": 1.2783665369497612,
+                "work": {
+                  "__coverage__": {
+                    "all_object_writes_and_durability": true,
+                    "assembly_tool_authentication": true,
+                    "authenticated_object_read_sets": true,
+                    "comment_code_auth_bytes": true,
+                    "component_view_constructions": true,
+                    "current_snapshot_constructions": true,
+                    "definition_object_hash_bytes": true,
+                    "index_lookup_work": true,
+                    "index_metadata_hash_bytes": true,
+                    "index_persistence": true,
+                    "index_serialized_bytes": true,
+                    "input_definition_validation": true,
+                    "logical_label_metadata_serialization": true,
+                    "logical_read_frontier": true,
+                    "native_tool_auth_read_bytes": true,
+                    "owner_manifest_serialized_bytes": true,
+                    "owner_metadata_serialized_bytes": true,
+                    "owner_render_calls": true,
+                    "request_claims": true,
+                    "sealed_media_guard_checks": true,
+                    "sealed_media_read_bytes": true,
+                    "sealed_native_auth_read_bytes": true,
+                    "sealed_native_guard_checks": true,
+                    "source_dto_constructions": true,
+                    "stdlib_json_calls": true,
+                    "tool_binding_checks": true,
+                    "worker_native_allocation_counts": true
+                  },
+                  "selected_inputs:GET": {
+                    "current_subject_requests": 0,
+                    "historical_job_requests": 0,
+                    "image_read_bytes": 0,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_image_admission_read_bytes": 0,
+                    "native_tool_auth_read_bytes": 0,
+                    "phase_entries": 9,
+                    "protocol_only_requests": 9,
+                    "route_elapsed_seconds": 0.0002480840776115656,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_guard_checks": 0
+                  },
+                  "selected_inputs:inspect": {
+                    "canonical_owner_opens": 3,
+                    "canonical_serialization_calls": 7,
+                    "canonical_serialized_bytes": 5450,
+                    "component_root_auth_bytes": 7116,
+                    "component_view_constructions": 3,
+                    "current_snapshot_constructions": 3,
+                    "current_subject_requests": 3,
+                    "definition_object_hash_bytes": 41360,
+                    "historical_job_requests": 0,
+                    "image_hash_bytes": 5406720,
+                    "image_read_bytes": 5406720,
+                    "index_metadata_hash_bytes": 243414,
+                    "index_node_lookups": 798,
+                    "index_page_owned_capacity_bytes": 72485,
+                    "index_page_payload_allocations": 133,
+                    "index_page_payload_bytes": 68096,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_image_admission_read_bytes": 0,
+                    "native_tool_auth_calls": 6,
+                    "native_tool_auth_read_bytes": 87428016,
+                    "native_tool_auth_seconds": 0.08186906803166494,
+                    "object_hash_bytes": 284774,
+                    "object_json_bytes_parsed": 127031,
+                    "object_json_parse_calls": 254,
+                    "original_authentications": 3,
+                    "original_input_auth_bytes": 1716,
+                    "owner_manifest_serialized_bytes": 3324,
+                    "phase_entries": 3,
+                    "project_validation_serialized_bytes": 831,
+                    "project_validations": 3,
+                    "protocol_only_requests": 0,
+                    "resource_evictions": 0,
+                    "route_elapsed_seconds": 0.17229728697566316,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_guard_checks": 0,
+                    "stdlib_json_parse_bytes": 136850,
+                    "stdlib_json_parse_calls": 272,
+                    "stdlib_json_serialization_calls": 7,
+                    "stdlib_json_serialized_bytes": 5450,
+                    "tool_binding_check_seconds": 0.03951257502194494,
+                    "tool_binding_checks": 3,
+                    "tool_full_auth_checks": 3
+                  },
+                  "selected_inputs:interpret_batch": {
+                    "canonical_owner_opens": 1,
+                    "canonical_serialization_calls": 2,
+                    "canonical_serialized_bytes": 1385,
+                    "component_root_auth_bytes": 2372,
+                    "component_view_constructions": 1,
+                    "current_snapshot_constructions": 1,
+                    "current_subject_requests": 1,
+                    "definition_object_hash_bytes": 13978,
+                    "historical_job_requests": 0,
+                    "image_hash_bytes": 1802240,
+                    "image_read_bytes": 1802240,
+                    "index_metadata_hash_bytes": 85550,
+                    "index_node_lookups": 267,
+                    "index_page_owned_capacity_bytes": 25615,
+                    "index_page_payload_allocations": 47,
+                    "index_page_payload_bytes": 24064,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_image_admission_read_bytes": 0,
+                    "native_tool_auth_calls": 2,
+                    "native_tool_auth_read_bytes": 29142672,
+                    "native_tool_auth_seconds": 0.033615407010074705,
+                    "object_hash_bytes": 99528,
+                    "object_json_bytes_parsed": 36738,
+                    "object_json_parse_calls": 84,
+                    "original_authentications": 1,
+                    "original_input_auth_bytes": 572,
+                    "owner_manifest_serialized_bytes": 1108,
+                    "phase_entries": 1,
+                    "project_validation_serialized_bytes": 277,
+                    "project_validations": 1,
+                    "protocol_only_requests": 0,
+                    "resource_evictions": 0,
+                    "route_elapsed_seconds": 0.11607505101710558,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_guard_checks": 0,
+                    "stdlib_json_parse_bytes": 40070,
+                    "stdlib_json_parse_calls": 90,
+                    "stdlib_json_serialization_calls": 2,
+                    "stdlib_json_serialized_bytes": 1385,
+                    "tool_binding_check_seconds": 0.018540985009167343,
+                    "tool_binding_checks": 1,
+                    "tool_full_auth_checks": 1
+                  },
+                  "selected_inputs:other": {
+                    "accepted_policy_row_loads": 2,
+                    "canonical_owner_opens": 1,
+                    "canonical_serialization_calls": 3,
+                    "canonical_serialized_bytes": 2680,
+                    "component_root_auth_bytes": 1186,
+                    "current_snapshot_constructions": 1,
+                    "definition_object_hash_bytes": 3744,
+                    "image_hash_bytes": 1802240,
+                    "image_read_bytes": 1802240,
+                    "index_keys_enumerated": 8,
+                    "index_metadata_hash_bytes": 107288,
+                    "index_node_lookups": 212,
+                    "index_page_owned_capacity_bytes": 64855,
+                    "index_page_payload_allocations": 119,
+                    "index_page_payload_bytes": 60928,
+                    "native_tool_auth_calls": 1,
+                    "native_tool_auth_read_bytes": 14571336,
+                    "native_tool_auth_seconds": 0.015055582975037396,
+                    "object_hash_bytes": 111032,
+                    "object_json_bytes_parsed": 111032,
+                    "object_json_parse_calls": 236,
+                    "original_authentications": 1,
+                    "original_input_auth_bytes": 286,
+                    "owner_manifest_serialized_bytes": 1108,
+                    "project_validation_serialized_bytes": 277,
+                    "project_validations": 1,
+                    "stdlib_json_parse_bytes": 354963,
+                    "stdlib_json_parse_calls": 266,
+                    "stdlib_json_serialization_calls": 39,
+                    "stdlib_json_serialized_bytes": 255832
+                  },
+                  "selected_inputs:semantic_job": {
+                    "accepted_policy_row_loads": 40,
+                    "canonical_serialization_calls": 276,
+                    "canonical_serialization_calls_under_lock": 13,
+                    "canonical_serialized_bytes": 275223,
+                    "canonical_serialized_bytes_under_lock": 7142,
+                    "component_root_auth_bytes": 2372,
+                    "component_root_auth_bytes_under_lock": 2372,
+                    "constructed_object_bindings": 151,
+                    "constructed_object_bindings_under_lock": 5,
+                    "constructed_object_bytes": 107187,
+                    "constructed_object_bytes_under_lock": 2277,
+                    "current_snapshot_constructions": 2,
+                    "current_snapshot_constructions_under_lock": 1,
+                    "current_subject_requests": 1,
+                    "definition_object_hash_bytes": 196779,
+                    "definition_object_hash_bytes_under_lock": 130587,
+                    "exclusive_lock_held_seconds": 0.07894990697968751,
+                    "exclusive_lock_wait_seconds": 5.288602551445365e-05,
+                    "filesystem_directory_syncs": 5,
+                    "filesystem_directory_syncs_under_lock": 3,
+                    "filesystem_file_syncs": 130,
+                    "filesystem_file_syncs_under_lock": 7,
+                    "filesystem_fsync_seconds": 0.09304982132744044,
+                    "filesystem_fsync_seconds_under_lock": 0.006443733989726752,
+                    "historical_job_requests": 0,
+                    "image_hash_bytes": 1802240,
+                    "image_hash_bytes_under_lock": 1802240,
+                    "image_read_bytes": 1802240,
+                    "image_read_bytes_under_lock": 1802240,
+                    "immutable_object_written_bytes": 102112,
+                    "immutable_object_written_bytes_under_lock": 2277,
+                    "immutable_objects_created": 127,
+                    "immutable_objects_created_under_lock": 5,
+                    "index_file_syncs": 109,
+                    "index_file_syncs_under_lock": 5,
+                    "index_fsync_seconds": 0.07539808517321944,
+                    "index_fsync_seconds_under_lock": 0.0031706030131317675,
+                    "index_keys_enumerated": 2,
+                    "index_metadata_hash_bytes": 374923,
+                    "index_metadata_hash_bytes_under_lock": 213845,
+                    "index_node_lookups": 9238,
+                    "index_node_lookups_under_lock": 10,
+                    "index_objects_created": 109,
+                    "index_objects_created_under_lock": 5,
+                    "index_page_owned_capacity_bytes": 114995,
+                    "index_page_payload_allocations": 211,
+                    "index_page_payload_bytes": 108032,
+                    "index_put_attempts": 111,
+                    "index_put_attempts_under_lock": 5,
+                    "index_serialized_bytes": 45803,
+                    "index_serialized_bytes_under_lock": 2277,
+                    "index_written_bytes": 45775,
+                    "index_written_bytes_under_lock": 2277,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_allocation_calls": 481,
+                    "native_allocation_counting_qualified": 1,
+                    "native_allocation_images": 1,
+                    "native_allocation_requested_bytes": 3325861,
+                    "native_image_admission_read_bytes": 0,
+                    "native_image_admission_read_bytes_under_lock": 0,
+                    "native_tool_auth_calls": 2,
+                    "native_tool_auth_calls_under_lock": 1,
+                    "native_tool_auth_read_bytes": 29142672,
+                    "native_tool_auth_read_bytes_under_lock": 14571336,
+                    "native_tool_auth_seconds": 0.03713861497817561,
+                    "native_tool_auth_seconds_under_lock": 0.015157989982981235,
+                    "object_hash_bytes": 571702,
+                    "object_hash_bytes_under_lock": 344432,
+                    "object_json_bytes_parsed": 269553,
+                    "object_json_parse_calls": 662,
+                    "original_authentications": 1,
+                    "original_authentications_under_lock": 1,
+                    "original_input_auth_bytes": 572,
+                    "original_input_auth_bytes_under_lock": 572,
+                    "owner_manifest_serialized_bytes": 6804,
+                    "owner_manifest_serialized_bytes_under_lock": 3402,
+                    "owner_metadata_serialized_bytes": 5918,
+                    "phase_entries": 1,
+                    "project_validation_serialized_bytes": 831,
+                    "project_validation_serialized_bytes_under_lock": 554,
+                    "project_validations": 3,
+                    "project_validations_under_lock": 2,
+                    "protocol_only_requests": 0,
+                    "resource_evictions": 0,
+                    "resource_evictions_under_lock": 0,
+                    "route_elapsed_seconds": 0.5500696750241332,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_media_read_bytes_under_lock": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_auth_read_bytes_under_lock": 0,
+                    "sealed_native_guard_checks": 0,
+                    "sealed_native_guard_checks_under_lock": 0,
+                    "stdlib_json_parse_bytes": 367818,
+                    "stdlib_json_parse_bytes_under_lock": 1896,
+                    "stdlib_json_parse_calls": 703,
+                    "stdlib_json_parse_calls_under_lock": 3,
+                    "stdlib_json_serialization_calls": 281,
+                    "stdlib_json_serialization_calls_under_lock": 13,
+                    "stdlib_json_serialized_bytes": 283131,
+                    "stdlib_json_serialized_bytes_under_lock": 7142,
+                    "tool_binding_check_seconds": 0.01517552399309352,
+                    "tool_binding_check_seconds_under_lock": 0.01517552399309352,
+                    "tool_binding_checks": 1,
+                    "tool_binding_checks_under_lock": 1,
+                    "tool_full_auth_checks": 1,
+                    "tool_full_auth_checks_under_lock": 1
+                  },
+                  "selected_inputs:state": {
+                    "current_subject_requests": 0,
+                    "historical_job_requests": 5,
+                    "image_read_bytes": 0,
+                    "input_definition_member_records_validated": 0,
+                    "input_definition_relationship_records_validated": 0,
+                    "input_definition_validation_calls": 0,
+                    "input_definition_validation_hash_bytes": 0,
+                    "native_image_admission_read_bytes": 0,
+                    "native_tool_auth_read_bytes": 0,
+                    "phase_entries": 5,
+                    "protocol_only_requests": 0,
+                    "route_elapsed_seconds": 0.0009801749838516116,
+                    "sealed_media_guard_checks": 0,
+                    "sealed_media_read_bytes": 0,
+                    "sealed_native_auth_read_bytes": 0,
+                    "sealed_native_guard_checks": 0
+                  }
+                }
+              }
+            ]
+          },
+          "seconds": 28.994,
+          "status": "red",
+          "test": "tests/test_selected_native_inputs.py::test_selected_native_inputs_total_metadata_at_fixed_touch[True]"
+        },
+        {
+          "observations": {
+            "normal_region_authority": {
+              "disk": false,
+              "legacy_family_reads": [
+                {
+                  "count": 17,
+                  "family": "source_dependency_rows",
+                  "phase": "call_effect"
+                },
+                {
+                  "count": 17,
+                  "family": "source_globals/expressions",
+                  "phase": "call_effect"
+                },
+                {
+                  "count": 54,
+                  "family": "source_selections",
+                  "phase": "call_effect"
+                },
+                {
+                  "count": 2,
+                  "family": "source_selections",
+                  "phase": "effect_readback"
+                },
+                {
+                  "count": 6,
+                  "family": "source_globals/expressions",
+                  "phase": "field"
+                },
+                {
+                  "count": 12,
+                  "family": "source_selections",
+                  "phase": "field"
+                },
+                {
+                  "count": 1,
+                  "family": "source_selections",
+                  "phase": "field_readback"
+                }
+              ],
+              "normal_semantics_clean_reopen_and_inverse": true
+            }
+          },
+          "seconds": 8.769,
+          "status": "red",
+          "test": "tests/test_definition_policy_records.py::test_normal_region_authority_replaces_global_source_family_reads[False]"
+        },
+        {
+          "observations": {
+            "normal_region_authority": {
+              "disk": true,
+              "legacy_family_reads": [
+                {
+                  "count": 17,
+                  "family": "source_dependency_rows",
+                  "phase": "call_effect"
+                },
+                {
+                  "count": 17,
+                  "family": "source_globals/expressions",
+                  "phase": "call_effect"
+                },
+                {
+                  "count": 54,
+                  "family": "source_selections",
+                  "phase": "call_effect"
+                },
+                {
+                  "count": 2,
+                  "family": "source_selections",
+                  "phase": "effect_readback"
+                },
+                {
+                  "count": 6,
+                  "family": "source_globals/expressions",
+                  "phase": "field"
+                },
+                {
+                  "count": 12,
+                  "family": "source_selections",
+                  "phase": "field"
+                },
+                {
+                  "count": 1,
+                  "family": "source_selections",
+                  "phase": "field_readback"
+                }
+              ],
+              "normal_semantics_clean_reopen_and_inverse": true
+            }
+          },
+          "seconds": 8.789,
+          "status": "red",
+          "test": "tests/test_definition_policy_records.py::test_normal_region_authority_replaces_global_source_family_reads[True]"
+        },
+        {
+          "observations": {
+            "connected_root_boundary": {
+              "complete_fact_request_oracle": true,
+              "exact_inverse": true,
+              "fresh_reopen": true,
+              "independent_instructions_preserved": 288,
+              "rejoined": 65,
+              "retracted": 65
+            }
+          },
+          "seconds": 86.931,
+          "status": "pass",
+          "test": "tests/test_restore_owner_label_control.py::test_connected_root_loss_and_rejoin_preserves_other_root_contributions"
+        },
+        {
+          "observations": {
+            "wider_control": {
+              "actual_full_producer_calls": 1,
+              "disk": true,
+              "frozen_media": {
+                "analysis_scope": "canonical_owner_local",
+                "authority": "current_definitions_review_v1",
+                "coverage": {
+                  "complete": true,
+                  "direct_placements": [
+                    {
+                      "assembly_owner": "main",
+                      "file": "RUN",
+                      "media": "dos",
+                      "member": "main",
+                      "sha256": "7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e",
+                      "size": 114,
+                      "source_offset_bias": 0,
+                      "spans": [
+                        {
+                          "length": 114,
+                          "source_offset": 0,
+                          "storage": {
+                            "offset": 465920
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "assembly_owner": "overlay",
+                      "file": "overlay.bin",
+                      "media": "custom",
+                      "member": "overlay",
+                      "sha256": "620ceb941395e4876037533f7c0bdc1d9f1f9684832277761556a1a26ffe3c46",
+                      "size": 4,
+                      "source_offset_bias": 0,
+                      "spans": [
+                        {
+                          "length": 4,
+                          "source_offset": 0,
+                          "storage": {
+                            "offset": 256
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "assembly_owner": "palette",
+                      "file": "palette.bin",
+                      "media": "custom",
+                      "member": "palette",
+                      "sha256": "9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a",
+                      "size": 4,
+                      "source_offset_bias": 0,
+                      "spans": [
+                        {
+                          "length": 4,
+                          "source_offset": 0,
+                          "storage": {
+                            "offset": 512
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "embedded_placements": [
+                    {
+                      "assembly_owner": "main",
+                      "media": "dos",
+                      "member": "return_view",
+                      "owner_source_offset": 58,
+                      "sha256": "ffe9aaeaa2a2d5048174df0b80599ef0197ec024c4b051bc9860cff58ef7f9f3",
+                      "size": 2,
+                      "spans": [
+                        {
+                          "length": 2,
+                          "source_offset": 0,
+                          "storage": {
+                            "offset": 465978
+                          }
+                        }
+                      ],
+                      "within_file": "RUN"
+                    }
+                  ],
+                  "independent_redecode": true
+                },
+                "cross_owner_semantic_completeness": "not_verified",
+                "current_owner_revisions": {
+                  "main": "76df8ef46ff0d6394b7d310426441e9fdc7b2d4cdbddf3d37677c7f846332330",
+                  "overlay": "7c00159c24bb5b104c22947ea3a8653d00310681e39ec9499a2ac5b74eb25b9b",
+                  "palette": "0b31cf7e1047a80ea00b6433bac3e9e4fab52496b9ae60c0c09f567f38615a18"
+                },
+                "exact": true,
+                "frozen_revision": "2af616b0aa01f3b2e3f7de72da3c4becf1959160b1e643823c9fe4b73f445c82",
+                "input_authority": {
+                  "kind": "mutable"
+                },
+                "kind": "current_definition_disk_build",
+                "media": {
+                  "custom": {
+                    "codec_receipt": {
+                      "kind": "exact_byte_range_rebuild",
+                      "redecoded": true,
+                      "replaced_bytes": 8,
+                      "untouched_bytes_preserved": true,
+                      "write_coverage": [
+                        {
+                          "file": "overlay.bin",
+                          "sha256": "620ceb941395e4876037533f7c0bdc1d9f1f9684832277761556a1a26ffe3c46",
+                          "size": 4,
+                          "spans": [
+                            {
+                              "length": 4,
+                              "source_offset": 0,
+                              "storage": {
+                                "offset": 256
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "file": "palette.bin",
+                          "sha256": "9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a",
+                          "size": 4,
+                          "spans": [
+                            {
+                              "length": 4,
+                              "source_offset": 0,
+                              "storage": {
+                                "offset": 512
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "sha256": "24044f158f241c7c48e57dd03572035730898d22e79d146d13b36985641f7d21",
+                    "whole_file_exact": true
+                  },
+                  "dos": {
+                    "codec_receipt": {
+                      "kind": "exact_byte_range_rebuild",
+                      "redecoded": true,
+                      "replaced_bytes": 114,
+                      "untouched_bytes_preserved": true,
+                      "write_coverage": [
+                        {
+                          "file": "RUN",
+                          "sha256": "7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e",
+                          "size": 114,
+                          "spans": [
+                            {
+                              "length": 114,
+                              "source_offset": 0,
+                              "storage": {
+                                "offset": 465920
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "sha256": "1124b0541afeb210dd3ff42eb042c01fc69bf18a33714e03d9e423252a85588f",
+                    "whole_file_exact": true
+                  }
+                },
+                "members": {
+                  "main": {
+                    "assembly_inputs": {
+                      "source": "main.s",
+                      "source_package_sha256": "7607d4fa4ae6eccf8b40f99b46db7eae4e41ec5f6dbeef2a077531bf566a932d"
+                    },
+                    "assembly_tools": {
+                      "native_backend_sha256": "918e0e53fd9294cb699793533f8621270ac1b1dc4358c0cde2cd086d6f2c1f04",
+                      "native_target_cpu": "68000",
+                      "vasm": {
+                        "authority": "captured_executable_v1",
+                        "capture_implementation_sha256": "82a751560a8f3f3fca0651c6482f704a896950df6b2109b62a93e735fbd0d359",
+                        "sha256": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+                        "size": 1079704
+                      },
+                      "vasm_arguments": [
+                        "-m68000",
+                        "-Fbin",
+                        "-quiet",
+                        "-no-opt",
+                        "-nosym"
+                      ]
+                    },
+                    "bytes": 114,
+                    "kind": "independent_assembly",
+                    "native_exact": true,
+                    "sha256": "7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e",
+                    "source": "main.s",
+                    "vasm_exact": true
+                  },
+                  "overlay": {
+                    "assembly_inputs": {
+                      "source": "overlay.s",
+                      "source_package_sha256": "7607d4fa4ae6eccf8b40f99b46db7eae4e41ec5f6dbeef2a077531bf566a932d"
+                    },
+                    "assembly_tools": {
+                      "native_backend_sha256": "918e0e53fd9294cb699793533f8621270ac1b1dc4358c0cde2cd086d6f2c1f04",
+                      "native_target_cpu": "68000",
+                      "vasm": {
+                        "authority": "captured_executable_v1",
+                        "capture_implementation_sha256": "82a751560a8f3f3fca0651c6482f704a896950df6b2109b62a93e735fbd0d359",
+                        "sha256": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+                        "size": 1079704
+                      },
+                      "vasm_arguments": [
+                        "-m68000",
+                        "-Fbin",
+                        "-quiet",
+                        "-no-opt",
+                        "-nosym"
+                      ]
+                    },
+                    "bytes": 4,
+                    "kind": "independent_assembly",
+                    "native_exact": true,
+                    "sha256": "620ceb941395e4876037533f7c0bdc1d9f1f9684832277761556a1a26ffe3c46",
+                    "source": "overlay.s",
+                    "vasm_exact": true
+                  },
+                  "palette": {
+                    "assembly_inputs": {
+                      "source": "palette.s",
+                      "source_package_sha256": "7607d4fa4ae6eccf8b40f99b46db7eae4e41ec5f6dbeef2a077531bf566a932d"
+                    },
+                    "assembly_tools": {
+                      "native_backend_sha256": "918e0e53fd9294cb699793533f8621270ac1b1dc4358c0cde2cd086d6f2c1f04",
+                      "native_target_cpu": "68000",
+                      "vasm": {
+                        "authority": "captured_executable_v1",
+                        "capture_implementation_sha256": "82a751560a8f3f3fca0651c6482f704a896950df6b2109b62a93e735fbd0d359",
+                        "sha256": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+                        "size": 1079704
+                      },
+                      "vasm_arguments": [
+                        "-m68000",
+                        "-Fbin",
+                        "-quiet",
+                        "-no-opt",
+                        "-nosym"
+                      ]
+                    },
+                    "bytes": 4,
+                    "kind": "independent_assembly",
+                    "native_exact": true,
+                    "sha256": "9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a",
+                    "source": "palette.s",
+                    "vasm_exact": true
+                  },
+                  "return_view": {
+                    "bytes": 2,
+                    "kind": "assembled_owner_slice",
+                    "offset": 58,
+                    "owner": "main",
+                    "separate_analysis_owner": false,
+                    "sha256": "ffe9aaeaa2a2d5048174df0b80599ef0197ec024c4b051bc9860cff58ef7f9f3"
+                  }
+                },
+                "receipt_id": "7f2a9467ff47497713f99f89bb8531d6071a6a425633d74e5ffd5a6d4079134e",
+                "revision": "2af616b0aa01f3b2e3f7de72da3c4becf1959160b1e643823c9fe4b73f445c82",
+                "runtime": "not tested",
+                "source_package_sha256": "7607d4fa4ae6eccf8b40f99b46db7eae4e41ec5f6dbeef2a077531bf566a932d",
+                "subject_revision": "2af616b0aa01f3b2e3f7de72da3c4becf1959160b1e643823c9fe4b73f445c82",
+                "target": "owner_label_control_201rzzv5",
+                "target_id": "owner_label_control_201rzzv5",
+                "tool_authority": {
+                  "kind": "mutable"
+                }
+              },
+              "preflight": "wider semantic dependency family"
+            }
+          },
+          "seconds": 14.564,
+          "status": "pass",
+          "test": "tests/test_restore_owner_label_control.py::test_entry_reachability_change_is_explicitly_wider[True]"
+        }
+      ],
+      "failures": 4,
+      "seconds": 173.989,
+      "tests": 6,
+      "xml": "body-generation-v2-work.xml",
+      "xml_sha256": "449275c3f065afa5f58e9bd92986451efdf3dd50d134340624bb11a6ef925cac"
+    },
+    {
+      "cases": [
+        {
+          "observations": {
+            "canonical_empty_array_reservation": {
+              "arrays": 6,
+              "owned_array_requested_bytes": 6092,
+              "symbols": 0,
+              "uses": 0
+            },
+            "canonical_native_capture": {
+              "arrays": 8,
+              "body_array_owned_bytes": 1944,
+              "body_cells": 2,
+              "body_owner_rows": 2,
+              "body_relocation_rows": 0,
+              "body_snapshot_copy_bytes": 1944,
+              "borrowed_ffi_bytes": 17980,
+              "owned_array_requested_bytes": 24028,
+              "serialized_output_bytes": 5126,
+              "symbols": 6,
+              "uses": 20
+            }
+          },
+          "seconds": 1.689,
+          "status": "pass",
+          "test": "tests/test_current_rename_mixed_universe.py::test_canonical_native_symbol_program_emits_mixed_owner"
+        }
+      ],
+      "failures": 0,
+      "seconds": 2.222,
+      "tests": 1,
+      "xml": "body-generation-retired-caller.xml",
+      "xml_sha256": "1754d8161491dfa82ff260df1db410ec922516b03d705a00b9272e685048b019"
+    }
+  ],
+  "schema": "restore-owned-body-generation-v1",
+  "scope": "public synthetic only; final native/vasm frozen disk exact including opaque bytes. Broad65 fact/request/source parity separately passes. Runtime machine untested. No private media, integrated/compatibility rerun, default/authority/main/target/Pandora/merge change.",
+  "source_sha256": {
+    "amiga_reversing/tools/definition_checkpoint.py": "b15c16970e263f9e73e7bb48dfdde0130a03f1a1dd92c7a3835e87adb0f59958",
+    "amiga_reversing/tools/source_definition_records.py": "2a635c2d81136a888a32dbe4891cc5500bf680e1ee6fa44e2ee2822f59d79b7d",
+    "amiga_reversing/tools/source_symbol_program.py": "ed27fa243c05f8efb6e7d484e7b682c689a334ae859d249a18de5ba7552861a7",
+    "src/m68k_region_source_bundle.inc": "8e995588cd7c05f61a6097a8e675e4ed4e5696032bbe7a1088537742a2c10e6a",
+    "src/m68k_render_ir.c": "1d0faf7001d0be1aa9f86857f9267049e351694490c6a5d054daacea207e39d1",
+    "src/m68k_render_plan.c": "3900e28196c841450c59b8d4cd08d8164dd46ce281f7f17e2353ac8e7fe8832d",
+    "src/m68k_render_plan.h": "ab6d1c5b2ec1338082fc848e71f4f634891d1ea2bfc913a5b98682acee4e5e52",
+    "src/m68k_source_definitions.c": "8564aaf4e7244b49cf767831c93adc75edae554e94a677425d2ecb9a234535bc",
+    "src/platform_file_lib.c": "53a72e10fb284f4d6e99187e7e2d4061223bc768398100adfac1f4db12664e56",
+    "tests/test_current_rename_mixed_universe.py": "dea7c9f3b2a7be25abfb19087f5ba27d44ec16e06d7bcc81e88a3f7c1db5bf7e",
+    "tests/test_owned_body_generation.py": "25d436545f13c7cb2ff5e30fbd712e956dec5cee7f5c963207c6d5c650c20d62",
+    "tests/test_owned_native_generation.py": "58ebaa5fdb8c3d9417bd4c3013a6e28d3581423a1407c97d941d3956734d198a"
+  },
+  "status": "body contract green; original metadata/family work red"
+}

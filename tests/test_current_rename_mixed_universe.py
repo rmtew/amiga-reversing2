@@ -305,18 +305,18 @@ def test_canonical_native_symbol_program_emits_mixed_owner(tmp_path,record_prope
         record_property('canonical_native_capture',profile)
         # Meter actual minimum array reservations, including zero live rows.
         import ctypes as C,json
-        dll=dc.cb._platform_file_dll(ROOT);empty=C.c_void_p()
-        function=dll.m68k_render_source_symbols_capture_json_alloc
-        function.argtypes=[C.POINTER(sr.Globals),C.POINTER(sr.Instruction),C.c_size_t,C.POINTER(C.c_void_p)]
+        dll=dc.cb._platform_file_dll(ROOT);generation=sr.ProgramGeneration()
+        sr.require_body_abi(dll)
+        function=dll.m68k_render_source_generation_create_v2
+        function.argtypes=[C.POINTER(sr.Globals),C.POINTER(sr.Instruction),C.c_size_t,C.c_uint32,C.POINTER(sr.ProgramGeneration)]
         function.restype=C.c_int
-        try:
-            assert function(C.byref(sr.Globals()),None,0,C.byref(empty))==0
-            measured_empty=json.loads(C.string_at(empty))['work']
+        with generation.owned(dll):
+            assert function(C.byref(sr.Globals()),None,0,15,C.byref(generation))==0
+            measured_empty=json.loads(generation.encoded(dll))['work']
             expected_empty=sum(C.sizeof(t) for t in (symbols.Symbol,symbols.Use,sr.Expression,sr.Declaration,sr.Label,sr.Instruction))
             assert measured_empty['owned_array_requested_bytes']==expected_empty
             record_property('canonical_empty_array_reservation',measured_empty)
-        finally:
-            if empty.value:dll.platform_file_free_text(empty)
+
 
 
 

@@ -14266,7 +14266,7 @@ failure:
 
 /* Explicit review-only source consumer. Unlike the historical prototype
  * constructor above, this does not construct an analysis artifact. */
-int platform_file_source_definitions_raw_path_create(const char *platform_name, const char *path,
+int platform_file_source_definitions_raw_path_create_v2(const char *platform_name, const char *path,
     uint32_t entry_address, uint32_t has_runtime_load_address, uint32_t runtime_load_address,
     const char *metadata_path, PlatformFileListingArtifact **out_artifact, char **out_error,
     const M68kDefinitionIO *definitions, const M68kAcceptedSourceProgram *program) {
@@ -14598,7 +14598,7 @@ int platform_file_routine_storage_boundary(const void *raw,uint32_t size,
   return routine_boundary_solve(raw,size,definitions,count,metadata,start,end,registers,register_count,load,imports,import_count,1,out,error);
 }
 
-int platform_file_region_source_bundle(const void *raw,uint32_t size,
+int platform_file_region_source_bundle_v2(const void *raw,uint32_t size,
  const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *before_metadata,const char *after_metadata,
  uint32_t load,uint32_t start,uint32_t end,const M68kRoutineInputDefinition *before,const M68kRoutineInputDefinition *after,
  M68kRoutineDependencySink before_sink,void *before_user,M68kRoutineDependencySink after_sink,void *after_user,const M68kAcceptedSourceGlobals *source_imports,char **out,char **error) {
@@ -15472,12 +15472,24 @@ int platform_file_definition_checkpoint_canonical_program_json_alloc(PlatformFil
   }
   M68kAcceptedSourceGlobals globals={p->expressions,p->expression_count,p->declarations,p->declaration_count,
     p->labels,p->label_count,p->runtime_aliases,p->runtime_alias_count};
+  globals.source_bodies=p->source_bodies;
   M68kAcceptedSourceGeneration generation={0};
-  if(!m68k_render_source_generation_create(&globals,instructions,p->instruction_count,M68K_SOURCE_DOMAIN_ALL,&generation)) {
-    status=m68k_render_source_generation_json_alloc(&generation,out);
-    m68k_render_source_generation_destroy(&generation);
+  if(!m68k_render_source_generation_create_v2(&globals,instructions,p->instruction_count,M68K_SOURCE_DOMAIN_ALL,&generation)) {
+    status=m68k_render_source_generation_json_alloc_v2(&generation,out);
+    m68k_render_source_generation_destroy_v2(&generation);
   }
 done:free(instructions);return status;
+}
+
+static void planned_body_site(const void *items,size_t n,M68kAcceptedSourceProducer *out) {
+  const M68kRenderPlannedInstruction *d=(const M68kRenderPlannedInstruction *)items+n;
+  *out=(M68kAcceptedSourceProducer){d->source_section_index,d->source_offset,(uint32_t)d->instruction.byte_count,4,0};
+}
+int platform_file_definition_checkpoint_source_bodies_json_alloc(PlatformFileListingArtifact *artifact,char **out) {
+  if(!artifact||!out)return -1;
+  *out=NULL;const M68kRenderPlan *p=&artifact->source_plan;
+  if(m68k_render_source_bodies_validate(&p->source_bodies,p->instructions,p->instruction_count,planned_body_site))return -1;
+  return m68k_render_source_bodies_json_alloc(&p->source_bodies,out);
 }
 
 int platform_file_definition_checkpoint_source_globals_json_alloc(PlatformFileListingArtifact *artifact,

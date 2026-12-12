@@ -421,6 +421,17 @@ class SemanticUse(C.Structure):
     ]
 
 
+class SourceBodyCell(C.Structure):
+    _fields_=[(n,U32) for n in ('section_index','source_offset','source_size','owner_plus_one','relocation_plus_one')]+[('kind',U8)]
+
+
+class SourceBodySet(C.Structure):
+    _fields_=[('cells',C.POINTER(SourceBodyCell)),('count',SIZE),('capacity',SIZE),
+        ('owners',C.POINTER(Owner)),('owner_count',SIZE),('owner_capacity',SIZE),
+        ('relocations',C.c_void_p),('relocation_count',SIZE),('relocation_capacity',SIZE),
+        ('section_index',U32),('start',U32),('end',U32),('complete',U8)]
+
+
 class Globals(C.Structure):
     _fields_ = [
         ("expressions", C.POINTER(Expression)),
@@ -431,6 +442,7 @@ class Globals(C.Structure):
         ("label_count", SIZE),
         ("runtime_aliases", C.POINTER(RuntimeAlias)),
         ("runtime_alias_count", SIZE),
+        ("source_bodies",SourceBodySet),
     ]
 
 
@@ -868,11 +880,20 @@ def borrow_source_globals(globals_):
     return g,(es,ds,ls,g)
 
 
+def require_body_abi(dll):
+    # A byte-authentic older image still has a different C input layout. Fail
+    # before passing a Program/Generation struct, never relabel its identity.
+    for name in ('m68k_render_source_generation_create_v2','platform_file_source_definitions_raw_path_create_v2'):
+        try:getattr(dll,name)
+        except AttributeError as error:
+            raise ValueError('native body ABI differs; matching-reader tool re-admission is required') from error
+
+
 class ProgramGeneration(C.Structure):
     """Native operation-owned output; never a saved checkpoint or cache.
 
-    The caller owns this descriptor; native owns exactly the six canonical
-    arrays until destroy. Source outputs and imported declaration/label rows
+    The caller owns this descriptor; native owns the six canonical
+    arrays and sparse typed body pools until destroy. Source outputs and imported declaration/label rows
     have distinct domain coverage. Serialization is a temporary wire view.
     """
     _fields_=[('globals',Globals),('instructions',C.POINTER(Instruction)),('instruction_count',SIZE),
@@ -881,13 +902,13 @@ class ProgramGeneration(C.Structure):
 
     @contextlib.contextmanager
     def owned(self,dll):
-        destroy=dll.m68k_render_source_generation_destroy
+        destroy=dll.m68k_render_source_generation_destroy_v2
         destroy.argtypes=[C.POINTER(ProgramGeneration)];destroy.restype=None
         try:yield self
         finally:destroy(C.byref(self))
 
     def encoded(self,dll):
-        function=dll.m68k_render_source_generation_json_alloc
+        function=dll.m68k_render_source_generation_json_alloc_v2
         function.argtypes=[C.POINTER(ProgramGeneration),C.POINTER(C.c_void_p)]
         function.restype=C.c_int;output=C.c_void_p()
         try:
@@ -914,19 +935,20 @@ class AcceptedProgramInput:
         self.globals,self.instructions,self.count=globals_,instructions,count
         self.keep=keep
 
-    def capture(self,dll):
+    def capture(self,dll,*,owned_domains=15):
         LOADED_SOURCE.require_current()
+        require_body_abi(dll)
         from . import definition_checkpoint as dc
         import json
         binding=json.loads(self.binding)
         if dc.cb.native_backend_identity(dc.ROOT)['sha256']!=binding['backend_sha256']:
             raise ValueError('accepted program engine identity changed')
-        function=dll.m68k_render_source_generation_create
+        function=dll.m68k_render_source_generation_create_v2
         function.argtypes=[C.POINTER(Globals),C.POINTER(Instruction),C.c_size_t,U32,C.POINTER(ProgramGeneration)]
         function.restype=C.c_int
         generation=ProgramGeneration()
         with generation.owned(dll):
-            if function(C.byref(self.globals),self.instructions,self.count,15,C.byref(generation)):
+            if function(C.byref(self.globals),self.instructions,self.count,owned_domains,C.byref(generation)):
                 raise ValueError('accepted native source producer requires wider imports')
             raw=generation.encoded(dll);result=json.loads(raw)
             result['work'].update(serialized_output_bytes=len(raw),
@@ -941,7 +963,9 @@ def prepare_program(dll, document):
     The returned keepalive is local ownership, never a persisted native cache.
     No policy parsing, byte decode, analysis or rendering occurs here.
     """
+    require_body_abi(dll)
     from .source_symbol_program import require_binding
+    from . import definition_checkpoint as dc
     require_binding(document)
     accepted_spans = {
         (s["section_index"], s["offset"], s["size"])
@@ -974,6 +998,7 @@ def prepare_program(dll, document):
         fields.extend((rows, len(rows)))
     globals_ = Globals(*fields)
     units, instructions, owners = [], [], []
+    unit_owners=[];body_cells=[];relocations=[];body_coverage=True
     kinds = {
         "instruction": 1,
         "platform_opcode": 2,
@@ -986,9 +1011,19 @@ def prepare_program(dll, document):
     }
     for value in document["source_selections"]:
         owner = value.get("selected_owner", value.get("fragment_context_owner"))
+        owner_index=0
         if owner is not None:
             owner = _owner(dll, owner)
-            owners.append(owner)
+            owners.append(owner);owner_index=len(owners)
+            if value['kind']=='instruction':body_coverage=False
+        unit_owners.append(owner_index)
+        if value['kind']!='instruction':
+            relocation=value.get('relocation');relocation_index=0
+            if relocation is not None:
+                relocations.append(_record(dc.Fact,relocation));relocation_index=len(relocations)
+            body_cells.append(SourceBodyCell(value['section_index'],value['source_offset'],value['source_size'],
+                owner_index,relocation_index,kinds[value['kind']]))
+        if value['section_index']!=0:body_coverage=False
         units.append(
             Unit(
                 value["source_offset"],
@@ -1003,6 +1038,14 @@ def prepare_program(dll, document):
                 raise ValueError("source definition requires full analysis fallback")
             instructions.append(instruction(value["instruction_definition"],_unresolved_symbols="symbol_program" in definitions))
     units = (Unit * len(units))(*units)
+    owners=(Owner*len(owners))(*owners)
+    for unit,index in zip(units,unit_owners,strict=True):
+        unit.owner=(C.cast(C.byref(owners,(index-1)*C.sizeof(Owner)),C.POINTER(Owner)) if index else None)
+    body_cells=(SourceBodyCell*len(body_cells))(*body_cells)
+    relocations=(dc.Fact*len(relocations))(*relocations)
+    globals_.source_bodies=SourceBodySet(body_cells,len(body_cells),len(body_cells),owners,len(owners),len(owners),
+        C.cast(relocations,C.c_void_p),len(relocations),len(relocations),0,0,document['input']['size'],int(body_coverage))
+    keep.extend((body_cells,relocations))
     instructions = (Instruction * len(instructions))(*instructions)
     from .source_symbol_program import resolve as resolve_symbols
     resolve_symbols(dll,globals_,instructions,definitions)
@@ -1247,7 +1290,7 @@ def _create_source_artifact(document, original):
         relative_dispatch_count=len(arrays["relative_dispatches"]),
     )
     io = dc.IO(facts=C.pointer(facts), data_only=int(document["context"]["entry_address"] is None))
-    function = dll.platform_file_source_definitions_raw_path_create
+    function = dll.platform_file_source_definitions_raw_path_create_v2
     function.argtypes = [
         C.c_char_p,
         C.c_char_p,
@@ -1562,6 +1605,27 @@ def require_control_output_ownership(document):
         (len(document['definitions']['facts']),len(document['definitions']['label_requests'])))
 
 
+def source_body_semantics(rows):
+    return [{k:v for k,v in row.items() if k!='identifier_contribution'} for row in rows if row['kind']!='instruction']
+
+
+def body_output_binding(document):
+    from . import definition_checkpoint as dc
+    return {**{k:document[k] for k in ('member','input','context','backend_sha256')},
+            'policy_sha256':dc.sha(dc.canonical({k:v for k,v in document['policy'].items() if k!='entry_comments'}))}
+
+
+def require_owned_body_output(document,captured):
+    """Bind full output to the actual immutable native generation, not coverage alone."""
+    body=captured.get('owned_body_output')
+    expected={'schema':'accepted-source-bodies-v1','complete':True,'section':0,'start':0,'end':document['input']['size']}
+    if body is None or body['scope']!=expected or body.get('binding')!=body_output_binding(document):
+        raise ValueError('complete native body output ownership is missing')
+    if source_body_semantics(document['source_selections'])!=source_body_semantics(body['units']):
+        raise ValueError('owned native body payload differs from proposed output')
+    return body
+
+
 class OwnedOutputReplacement:
     """One capture/replacement contract, not a writer or another source store.
 
@@ -1576,6 +1640,7 @@ class OwnedOutputReplacement:
             if before[key]!=after[key] or before[key]!=current.manifest['header'][key]:
                 raise ValueError('owned output canonical owner/input/engine binding differs')
         require_control_output_ownership(before)
+        bodies=require_owned_body_output(after,captured)
         own=require_control_output_ownership(after)
         if own!=captured.get('output_ownership'):
             raise ValueError('owned output missing native capture contribution')
@@ -1589,7 +1654,7 @@ class OwnedOutputReplacement:
         value._coverage(after['source_selections'],after['input']['size'])
         value.report={'schema':'accepted-output-replacement-v1','scope':'complete-owner',
             'control_region':own['region'],'control_families':['facts','label_requests','spans','labels','relative_dispatches'],'fact_occurrences':own['facts'],'request_occurrences':own['label_requests'],
-            'source_sites':len(after['source_selections']),'boundary_inputs':'complete native policy; unknown external/memory effects remain conservative',
+            'source_sites':len(after['source_selections']),'body_cells':len(bodies['units']),'body_scope':dict(bodies['scope']),'boundary_inputs':'complete native policy; unknown external/memory effects remain conservative',
             'entry_type_imports':len(after['policy'].get('entry_register_seeds',[])),
             'replaced_body_ranges':value.raw_bodies,'native_capture_work':captured.get('canonical_program',{}).get('work')}
         return value
@@ -1637,6 +1702,10 @@ class OwnedOutputReplacement:
         if any(u['kind']!='instruction' for u in result.selected):
             raise ValueError('regional typed producer cannot replace control/body kinds')
         for program in result.native.get('canonical_programs',[]):
+            expected_body_scope={'schema':'accepted-source-bodies-v1','complete':True,'section':0,
+                'start':result.region['start'],'end':result.region['end']}
+            if program.get('body_scope')!=expected_body_scope or program.get('body_units')!=[]:
+                raise ValueError('regional instruction output has unknown or changed body contribution')
             if any(r.get('source_section_index',0)!=0 or r.get('source_offset',0) not in sites for r in program['globals']['expressions']):
                 raise ValueError('regional expression escapes owned source sites')
         for rows in (result.before_imports,result.after_imports):

@@ -195,7 +195,7 @@ PLATFORM_FILE_API int platform_file_record_update_probe_raw_path(const char *,co
 PLATFORM_FILE_API int platform_file_record_roundtrip_raw_path(const char *,const char *,uint32_t,uint32_t,uint32_t,
   const char *,const struct M68kDefinitionIO *,const struct M68kAcceptedSourceProgram *,
   uint32_t,uint32_t,const char *,char **,char **);
-PLATFORM_FILE_API int platform_file_source_definitions_raw_path_create(const char *, const char *,
+PLATFORM_FILE_API int platform_file_source_definitions_raw_path_create_v2(const char *, const char *,
   uint32_t, uint32_t, uint32_t, const char *, PlatformFileListingArtifact **, char **,
   const struct M68kDefinitionIO *, const struct M68kAcceptedSourceProgram *);
 PLATFORM_FILE_API int platform_file_definition_checkpoint_raw_path_create(const char *,const char *,
@@ -256,6 +256,8 @@ PLATFORM_FILE_API int platform_file_definition_checkpoint_source_globals_json_al
 struct M68kAcceptedControlBoundary;
 PLATFORM_FILE_API int platform_file_selected_control_raw(const unsigned char *,uint32_t,uint32_t,const char *,
   const struct M68kDefinitionIO *,uint32_t,uint32_t,const struct M68kAcceptedControlBoundary *,char **,char **);
+PLATFORM_FILE_API int platform_file_definition_checkpoint_source_bodies_json_alloc(
+  PlatformFileListingArtifact *,char **);
 PLATFORM_FILE_API int platform_file_definition_checkpoint_canonical_program_json_alloc(
     PlatformFileListingArtifact *, char **);
 PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_source_plan_json_alloc(

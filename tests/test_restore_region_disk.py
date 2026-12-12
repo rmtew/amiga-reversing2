@@ -136,6 +136,7 @@ def clean_disk(client, *, unavailable_ranges=(), control_occurrences=False):
         capture_source_definitions=True,
     )
     with contextlib.closing(artifact):
+        clean_bodies=artifact._definition_owned_bodies
         text, _ = artifact.inline_source_text_with_profile()
     if control_occurrences:
         from tests.restore_workflow.cases import assert_control_definition_equivalence
@@ -145,7 +146,7 @@ def clean_disk(client, *, unavailable_ranges=(), control_occurrences=False):
         from tests.restore_workflow.cases import canonical_source_graph
         saved=canonical_source_graph(saved)
         from amiga_reversing.tools.source_definition_records import OwnedOutputReplacement
-        output=OwnedOutputReplacement.full(current,current.document(),clean,clean['definitions']) if any(u['kind']=='bytes' for u in clean['source_selections']) else None
+        output=OwnedOutputReplacement.full(current,current.document(),clean,{**clean['definitions'],'owned_body_output':clean_bodies}) if any(u['kind']=='bytes' for u in clean['source_selections']) else None
         clean=canonical_source_graph(symbols.capture(clean,owned=output))
     for name in (
         "source_globals",

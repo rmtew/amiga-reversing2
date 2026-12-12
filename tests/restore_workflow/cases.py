@@ -109,6 +109,7 @@ def clean_reopen_agreement(session, *, dependency_kinds=(11,), observe=None, con
         source_revision='independent-workflow-control', load_address=0x1000, entry_address=0x1000,
         capture_source_definitions=True)
     with contextlib.closing(artifact):
+        clean_bodies=artifact._definition_owned_bodies
         text, _ = artifact.inline_source_text_with_profile()
         if observe is not None:
             observe(document, clean, artifact)
@@ -119,7 +120,7 @@ def clean_reopen_agreement(session, *, dependency_kinds=(11,), observe=None, con
         from amiga_reversing.tools import source_symbol_program
         if source_symbol_program.present(document):
             from amiga_reversing.tools.source_definition_records import OwnedOutputReplacement
-            output=OwnedOutputReplacement.full(owner,document,clean,clean['definitions']) if any(u['kind']=='bytes' for u in clean['source_selections']) else None
+            output=OwnedOutputReplacement.full(owner,document,clean,{**clean['definitions'],'owned_body_output':clean_bodies}) if any(u['kind']=='bytes' for u in clean['source_selections']) else None
             clean=source_symbol_program.capture(clean,owned=output)
             # IDs are owner/revision-relative. Compare the complete native
             # definition/use graph modulo a bijective ID permutation, never

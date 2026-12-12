@@ -12,6 +12,63 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* The pools grow geometrically only during construction. A generation copies
+ * the exact live arrays once; no allocation occurs for an instruction-only
+ * region and no owner/relocation receives an individual heap allocation. */
+static int source_body_reserve(void **items,size_t *capacity,size_t needed,size_t width) {
+  if(needed<=*capacity)return 0;
+  size_t cap=*capacity?*capacity:4;
+  while(cap<needed) {if(cap>SIZE_MAX/2)return -1;cap*=2;}
+  if(cap>SIZE_MAX/width)return -1;
+  void *next=realloc(*items,cap*width);if(!next)return -1;
+  *items=next;*capacity=cap;return 0;
+}
+size_t m68k_source_bodies_owned_bytes(const M68kSourceBodySet *b) {
+  return b ? b->capacity*sizeof(*b->cells)+b->owner_capacity*sizeof(*b->owners)+
+    b->relocation_capacity*sizeof(*b->relocations) : 0;
+}
+void m68k_source_bodies_destroy(M68kSourceBodySet *b) {
+  if(!b)return;
+  free(b->cells);free(b->owners);free(b->relocations);memset(b,0,sizeof(*b));
+}
+int m68k_source_bodies_append(M68kSourceBodySet *b,uint8_t kind,uint32_t section,uint32_t offset,
+    uint32_t size,const M68kAnalysisStructuredDataItem *owner,const M68kFact *relocation) {
+  if(!b || b->complete || kind<2 || kind>8 || !size || size>UINT32_MAX-offset ||
+      b->count>=UINT32_MAX || b->owner_count>=UINT32_MAX || b->relocation_count>=UINT32_MAX)return -1;
+  if(b->count) {
+    const M68kSourceBodyCell *last=b->cells+b->count-1;
+    if(section<last->section_index || (section==last->section_index &&
+        (uint64_t)last->source_offset+last->source_size>offset))return -1;
+  }
+  if(kind==5 && (!owner || owner->offset!=offset || owner->size!=size ||
+      (owner->has_section_index && owner->section_index!=section)))return -1;
+  if((kind==3 || kind==4) && (!relocation || relocation->section_index!=section ||
+      relocation->offset!=offset || relocation->size!=size))return -1;
+  if(relocation && kind!=3 && kind!=4)return -1;
+  if(source_body_reserve((void **)&b->cells,&b->capacity,b->count+1,sizeof(*b->cells)) ||
+      (owner && source_body_reserve((void **)&b->owners,&b->owner_capacity,b->owner_count+1,sizeof(*b->owners))) ||
+      (relocation && source_body_reserve((void **)&b->relocations,&b->relocation_capacity,b->relocation_count+1,sizeof(*b->relocations))))return -1;
+  M68kSourceBodyCell cell={.section_index=section,.source_offset=offset,.source_size=size,.kind=kind};
+  if(owner){b->owners[b->owner_count]=*owner;cell.owner_plus_one=(uint32_t)++b->owner_count;}
+  if(relocation){b->relocations[b->relocation_count]=*relocation;cell.relocation_plus_one=(uint32_t)++b->relocation_count;}
+  b->cells[b->count++]=cell;return 0;
+}
+int m68k_source_bodies_copy(M68kSourceBodySet *dest,const M68kSourceBodySet *src) {
+  if(!dest||!src||dest->cells||dest->owners||dest->relocations)return -1;
+  M68kSourceBodySet copy=*src;copy.cells=NULL;copy.owners=NULL;copy.relocations=NULL;
+  copy.capacity=copy.count;copy.owner_capacity=copy.owner_count;copy.relocation_capacity=copy.relocation_count;
+#define BODY_COPY(field, count) \
+  if(src->count) { \
+    if(!src->field || src->count>SIZE_MAX/sizeof(*src->field))goto fail; \
+    copy.field=malloc(src->count*sizeof(*src->field));if(!copy.field)goto fail; \
+    memcpy(copy.field,src->field,src->count*sizeof(*src->field)); \
+  }
+  BODY_COPY(cells,count);BODY_COPY(owners,owner_count);BODY_COPY(relocations,relocation_count);
+#undef BODY_COPY
+  *dest=copy;return 0;
+fail:m68k_source_bodies_destroy(&copy);return -1;
+}
+
 int m68k_render_planned_expression_is_source_pointer(const M68kRenderPlannedExpression *e) {
   return e != NULL &&
     (e->kind == M68K_RENDER_PLANNED_EXPRESSION_DATA_POINTER ||
@@ -256,6 +313,7 @@ void m68k_render_plan_init(M68kRenderPlan *plan) {
 void m68k_render_plan_destroy(M68kRenderPlan *plan) {
   if (plan == NULL) return;
   free(plan->expression_index);
+  m68k_source_bodies_destroy(&plan->source_bodies);
   arena_destroy(plan->builder_arena);
   arena_destroy(plan->arena);
   memset(plan, 0, sizeof(*plan));
@@ -323,7 +381,7 @@ int m68k_render_plan_finalize(M68kRenderPlan *plan) {
   if (plan->accepted_base_layout_json && !base_definition) {arena_destroy(final_arena); return -1;}
   final_stats = arena_stats(final_arena);
   plan->builder_peak_bytes = builder_stats.peak_used;
-  plan->final_plan_bytes = final_stats.current_used;
+  plan->final_plan_bytes = final_stats.current_used + m68k_source_bodies_owned_bytes(&plan->source_bodies);
   plan->finalization_overlap_bytes = builder_stats.current_used + final_stats.current_used;
   arena_destroy(plan->builder_arena);
   plan->builder_arena = NULL;

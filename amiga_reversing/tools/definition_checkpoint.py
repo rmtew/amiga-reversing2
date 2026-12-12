@@ -355,6 +355,9 @@ def _construct_artifact(document, original, *, capture, capture_source_selection
     authenticated = validate(document, original)
     authenticated_at = time.perf_counter()
     dll = cb._platform_file_dll(ROOT)
+    if capture_source_selections:
+        from .source_definition_records import require_body_abi
+        require_body_abi(dll)
     if reconcile_only:
         function = dll.platform_file_definition_reconcile_raw_path_create
     elif capture_source_selections:
@@ -389,12 +392,23 @@ def _construct_artifact(document, original, *, capture, capture_source_selection
         selection_json.argtypes = [C.POINTER(SourceSelection), C.POINTER(C.c_void_p)]
         selection_json.restype = C.c_int
 
+    def record_outline(value):
+        captured.setdefault('source_selection_outline',[]).append(
+            {name:int(getattr(value,name)) for name in ('section_index','source_offset','source_size','kind')} |
+            {'has_structured_owner':bool(value.structured_owner),'has_relocation':bool(value.relocation)})
+
     @SelectionSink
     def save_selection(selection, _user):
         try:
             value = selection.contents
             output = C.c_void_p()
             try:
+                if int(value.kind)!=1:
+                    # Body payloads are owned by the native generation before
+                    # formatting. One batch serializer replaces per-body FFI /
+                    # JSON capture; retain the existing compatibility outline.
+                    record_outline(value)
+                    return 0
                 if canonical_output and int(value.kind)==1:
                     if value.structured_owner or value.relocation:
                         raise ValueError('canonical instruction source has an unqualified fragment owner')
@@ -410,21 +424,7 @@ def _construct_artifact(document, original, *, capture, capture_source_selection
             finally:
                 if output.value:
                     dll.platform_file_free_text(output)
-            captured.setdefault("source_selection_outline", []).append(
-                {
-                    name: int(getattr(value, name))
-                    for name in (
-                        "section_index",
-                        "source_offset",
-                        "source_size",
-                        "kind",
-                    )
-                }
-                | {
-                    "has_structured_owner": bool(value.structured_owner),
-                    "has_relocation": bool(value.relocation),
-                }
-            )
+            record_outline(value)
             return 0
         except Exception as exc:
             captured["source_selection_error"] = str(exc)
@@ -539,19 +539,37 @@ def _construct_artifact(document, original, *, capture, capture_source_selection
     if status or not handle.value:
         raise ValueError("native definition constructor refused: " + message)
     artifact = cb.CListingArtifact(dll, handle)
-    if canonical_output:
-        function=dll.platform_file_definition_checkpoint_canonical_program_json_alloc
+    if capture_source_selections:
+        name=('platform_file_definition_checkpoint_canonical_program_json_alloc' if canonical_output
+              else 'platform_file_definition_checkpoint_source_bodies_json_alloc')
+        function=getattr(dll,name)
         function.argtypes=[C.c_void_p,C.POINTER(C.c_void_p)];function.restype=C.c_int
         from .definition_type_scopes import native_allocation_snapshot
         allocation_before=native_allocation_snapshot(dll);capture_started=time.perf_counter()
         try:
-            encoded=artifact._text_from_artifact_call(function)
-            captured['canonical_program']=json.loads(encoded)
+            encoded=artifact._text_from_artifact_call(function);generation=json.loads(encoded)
+            from .source_definition_records import body_output_binding
+            from .definition_resources import freeze
+            expected={'schema':'accepted-source-bodies-v1','complete':True,'section':0,'start':0,'end':len(authenticated)}
+            if generation.get('body_scope')!=expected or 'body_units' not in generation:
+                raise ValueError('full producer lacks complete typed body generation')
+            generation['body_units']=freeze(generation['body_units'])
+            generation['body_scope']=freeze(generation['body_scope'])
+            body=freeze({'scope':generation['body_scope'],'units':generation['body_units'],
+                         'binding':body_output_binding(document)})
+            captured['owned_body_output']=body
+            artifact._definition_owned_bodies=body
+            units=captured.setdefault('source_selections',[])
+            units.extend(generation['body_units'])
+            units.sort(key=lambda row:(row['section_index'],row['source_offset']))
             allocation_after=native_allocation_snapshot(dll)
-            captured['canonical_program']['work'].update(native_handoff=True,serialized_output_bytes=len(encoded.encode()),
-                seconds=time.perf_counter()-capture_started,
-                native_allocator={'enabled':bool(allocation_after.enabled),'calls':allocation_after.calls-allocation_before.calls,
-                    'requested_bytes':allocation_after.requested_bytes-allocation_before.requested_bytes})
+            work={'native_handoff':True,'serialized_output_bytes':len(encoded.encode()),
+                'seconds':time.perf_counter()-capture_started,
+                'native_allocator':{'enabled':bool(allocation_after.enabled),'calls':allocation_after.calls-allocation_before.calls,
+                    'requested_bytes':allocation_after.requested_bytes-allocation_before.requested_bytes}}
+            captured['owned_body_work']=work
+            if canonical_output:
+                captured['canonical_program']=generation;generation['work'].update(work)
         except BaseException:artifact.close();raise
 
     # Fresh source identity is mandatory both before and after native construction.
@@ -562,6 +580,7 @@ def _construct_artifact(document, original, *, capture, capture_source_selection
         raise
     finished_at = time.perf_counter()
     artifact._definition_profile = {
+        "owned_body_capture":captured.get('owned_body_work'),
         "authentication_seconds": authenticated_at - opened_at,
         "hydration_seconds": before - authenticated_at,
         "construction_and_freshness_seconds": finished_at - before,

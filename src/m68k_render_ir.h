@@ -53,6 +53,7 @@ typedef struct M68kAcceptedSourceGlobals {
   size_t label_count;
   const M68kRenderPlannedRuntimeAlias *runtime_aliases;
   size_t runtime_alias_count;
+  M68kSourceBodySet source_bodies;
 } M68kAcceptedSourceGlobals;
 int m68k_render_global_definitions_import(const M68kAcceptedSourceGlobals *definitions,
   const uint32_t *source_extents, size_t section_count, M68kRenderPlan *out_plan);
@@ -339,7 +340,7 @@ typedef struct M68kAcceptedSourceProgram {
   const M68kTargetOsCompatibilitySummary *os_summary;
 } M68kAcceptedSourceProgram;
 /* Exact numeric-byte body class, consumed by owned replacement admission. */
-int m68k_render_source_numeric_body_contract(const M68kAcceptedSourceProgram *,uint32_t,uint32_t);
+int m68k_render_source_numeric_body_contract_v2(const M68kAcceptedSourceProgram *,uint32_t,uint32_t);
 int m68k_render_ir_preview_emit_source_definitions(const M68kObject *object,
   const M68kAnalysisPolicy *policy, const M68kFactIR *facts,
   const M68kAcceptedSourceProgram *program, M68kRenderIRPreview *preview);
@@ -378,7 +379,7 @@ typedef struct M68kAcceptedSourceSymbolUse {
 enum {
   M68K_SOURCE_DOMAIN_EXPRESSIONS=1u, M68K_SOURCE_DOMAIN_DECLARATIONS=2u,
   M68K_SOURCE_DOMAIN_LABELS=4u, M68K_SOURCE_DOMAIN_INSTRUCTIONS=8u,
-  M68K_SOURCE_DOMAIN_ALL=15u
+  M68K_SOURCE_DOMAIN_BODIES=16u, M68K_SOURCE_DOMAIN_ALL=31u
 };
 enum { M68K_SOURCE_OUTPUT_UNKNOWN=0, M68K_SOURCE_OUTPUT_COMPLETE_EMPTY=1,
        M68K_SOURCE_OUTPUT_PRESENT=2 };
@@ -394,10 +395,10 @@ typedef struct M68kAcceptedSourceGeneration {
   uint32_t owned_domains;
   uint32_t state;
 } M68kAcceptedSourceGeneration;
-int m68k_render_source_generation_create(const M68kAcceptedSourceGlobals *,
+int m68k_render_source_generation_create_v2(const M68kAcceptedSourceGlobals *,
   const M68kAcceptedInstructionDefinition *,size_t,uint32_t,M68kAcceptedSourceGeneration *);
-void m68k_render_source_generation_destroy(M68kAcceptedSourceGeneration *);
-uint32_t m68k_render_source_generation_state(const M68kAcceptedSourceGeneration *,uint32_t);
+void m68k_render_source_generation_destroy_v2(M68kAcceptedSourceGeneration *);
+uint32_t m68k_render_source_generation_state_v2(const M68kAcceptedSourceGeneration *,uint32_t);
 /* Source producer IDs are coordinates, never the emission row passed here.
  * A caller prefixes this ID with its authenticated canonical owner/namespace.
  * Equal IDs retain occurrence multiplicity in their contribution vector.
@@ -406,13 +407,16 @@ uint32_t m68k_render_source_generation_state(const M68kAcceptedSourceGeneration 
 typedef struct M68kAcceptedSourceProducer {
   uint32_t section, offset, size, kind, operand;
 } M68kAcceptedSourceProducer;
-int m68k_render_source_generation_producer(const M68kAcceptedSourceGeneration *,
+int m68k_render_source_generation_producer_v2(const M68kAcceptedSourceGeneration *,
   uint32_t,size_t,M68kAcceptedSourceProducer *);
-int m68k_render_source_generation_json_alloc(const M68kAcceptedSourceGeneration *,char **);
+/* Read accepted or planned instruction coordinates without a whole-array
+ * conversion. Both admission and regional output use this payload validator. */
+typedef void (*M68kSourceBodySiteReader)(const void *,size_t,M68kAcceptedSourceProducer *);
+int m68k_render_source_bodies_validate(const M68kSourceBodySet *,const void *,size_t,M68kSourceBodySiteReader);
+int m68k_render_source_generation_json_alloc_v2(const M68kAcceptedSourceGeneration *,char **);
+int m68k_render_source_bodies_json_alloc(const M68kSourceBodySet *,char **);
 
 int m68k_render_source_program_json_alloc(const M68kAcceptedSourceGlobals *,
-  const M68kAcceptedInstructionDefinition *, size_t, char **);
-int m68k_render_source_symbols_capture_json_alloc(const M68kAcceptedSourceGlobals *,
   const M68kAcceptedInstructionDefinition *, size_t, char **);
 int m68k_render_source_symbols_resolve(M68kAcceptedSourceGlobals *,
   M68kAcceptedInstructionDefinition *, size_t, const M68kAcceptedSourceSymbol *, size_t,

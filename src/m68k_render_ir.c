@@ -104,6 +104,10 @@ static int report_source_selection(M68kRenderIRPreview *preview, uint8_t kind, s
     uint32_t offset, uint32_t size, const M68kAnalysisStructuredDataItem *owner, const M68kFact *relocation) {
   if (!preview->source_selection_sink) return 1;
   if (section_index > UINT32_MAX || !size) return 0;
+  if(kind!=M68K_SOURCE_SELECTION_INSTRUCTION && m68k_source_bodies_append(
+      &preview->asm_source_plan.source_bodies,kind,(uint32_t)section_index,offset,size,owner,relocation)) {
+    preview->asm_source_allocation_failed=1;return 0;
+  }
   M68kRenderSourceSelection selection = {(uint32_t)section_index, offset, size, kind, owner, relocation, NULL, NULL};
   if (preview->source_selection_decode) for (size_t i = 0U; i < preview->source_selection_decode->section_count; ++i)
     if (preview->source_selection_decode->sections[i].section_index == section_index) {
@@ -753,6 +757,11 @@ static int assemble_asm_source_plan_regions(M68kRenderIRPreview *preview, const 
     preview->asm_source_text = source_text;
     preview->asm_source_text_capacity = final_plan.total_bytes + 1U;
   }
+  /* Header/body row ordering is a presentation transformation of the SAME
+   * generation, not a semantic re-derivation. Transfer its owned typed pools;
+   * copying only canonical globals here used to discard all body output. */
+  final_plan.source_bodies=preview->asm_source_plan.source_bodies;
+  memset(&preview->asm_source_plan.source_bodies,0,sizeof(preview->asm_source_plan.source_bodies));
   if (m68k_render_plan_finalize(&final_plan) != 0) {
     m68k_render_plan_destroy(&final_plan);
     return 0;
@@ -14120,6 +14129,10 @@ static int render_preview_emit_prepared_mode(const M68kObject *object, const M68
   out_preview->asm_source_plan_bytes = (uint32_t)out_preview->asm_source_plan.total_bytes;
   phase_end = clock();
   out_preview->footer_seconds = elapsed_seconds_local(phase_start, phase_end);
+  if(out_preview->source_selection_sink && object->section_count==1) {
+    M68kSourceBodySet *b=&out_preview->asm_source_plan.source_bodies;
+    b->section_index=0;b->start=0;b->end=object->sections[0].size;b->complete=1;
+  }
   result = 0;
 cleanup:
   out_preview->precomputing_planned_evidence = 0U;
