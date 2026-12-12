@@ -396,7 +396,7 @@ def test_long_shared_prefix_route_compression_census(tmp_path, peers):
 def test_compressed_runs_insert_withdraw_and_merge_exactly(tmp_path):
     from amiga_reversing.tools import definition_project_index as ix
 
-    assert ix.FORMAT == 'definition-key-runs-v1', 'run codec not integrated'
+    assert ix.FORMAT == 'definition-key-runs-v2', 'run codec not integrated'
     values={'main':1,'music_bank_instrument_voice_state_canonical_owner_0':2,
             'music_bank_instrument_voice_state_canonical_owner_1':3,'é':4,'':5}
     before=ix.OwnerIndex.create(tmp_path,values)
@@ -421,7 +421,7 @@ def test_compressed_runs_insert_withdraw_and_merge_exactly(tmp_path):
     for digit in route[:ix.DIRECTORY_DEPTH]:
         node=ix._node(tmp_path,identity)
         assert node[0]=='page'
-        identity=node[1][digit*64:(digit+1)*64]
+        identity=ix.page_child(node[1],digit)
     node=ix._node(tmp_path,identity)
     assert node[0]=='run' and isinstance(node[1],bytes)
     assert sys.getsizeof(node[1])<sys.getsizeof(tuple(node[1]))

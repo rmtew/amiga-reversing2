@@ -8714,3 +8714,155 @@ source hashes, unchanged engine identity, full phase counters, migration costs,
 reproduction commands and explicit remaining gates. The final migration-only
 v1/v2 guard was qualified separately; it does not change the already checked
 v3 solver/emitter/export path.
+
+### Common immutable routing / proofs / publication (after b4d95a98)
+
+This cut treats the primary tree, application proof walk and atomic batch writer
+as one subsystem. Point proofs bind an exact leaf or authenticated absence.
+Policy prefix proofs bind the complete matching set, including an empty set;
+they still check row/alias identity and authored ordering. A changed ancestor
+hash does not by itself invalidate an unrelated semantic edit: the existing
+publisher rechecks the actual positive/negative/prefix dependencies, composes
+disjoint changes and refuses a real conflict. Unknown effects remain unknown.
+No proof has been replaced with a cache hit or an unchecked root fingerprint.
+
+Three layout choices were considered. A higher-fanout page can reduce depth but
+multiplies selected cold read width: 256 SHA-256 child slots require 8,192 bytes
+before wire encoding, versus 512 for 16 slots. That is a capacity bound, not a
+runtime experiment or a claim that fewer levels would win. A new packed batch
+store or fixed-depth key geometry was not reopened: earlier rejected receipts
+remain evidence, and neither solves the existing proof contract without more
+reader/admission complexity or fixed work. The retained candidate uses the
+current compressed routes and final-node batch planner, with **one compact page
+representation for all maps and one authenticated prefix item traversal**.
+It improves the complete ordinary-operation metadata counters, not just a
+cheaper worker substage. It does not satisfy exact scale equality.
+
+Every current branch is a contiguous 16 × 32-byte digest vector. The existing
+compact JSON wire is 699 bytes, replacing the 1,035-byte expanded-hex wire for
+generic pages. This is the same fanout, full hashes and actual empty-child
+identities, not padding, truncated hashes, a larger cache or different routing
+cutoffs. Typed coordinate and literal UTF-8 keys keep their order, floor,
+absence and fallback meaning. A prefix walk now returns its authenticated leaf
+value directly; the discarded-value/root-relookup path is gone. Unselected or
+empty child identities are not converted into temporary hex strings. The
+publisher still writes the union of changed paths once, normalizes before
+writing, and persists only reachable final objects.
+
+| Ownership / lifetime | Actual representation and remaining copies |
+| --- | --- |
+| Decoded input page | One immutable 512-byte `bytes` vector in the existing root-qualified operation frame, plus its node tuple. No heap object per child. Raw authenticated input bytes remain retained for the final guard. |
+| Selected child | One selected digest-to-filename conversion. Prefix completeness still visits every matching leaf and relevant boundary; it never skips a required negative. |
+| Changed page | Existing transaction-local `_EditNode` overlay for touched nodes, one 512-byte scratch copy and immutable result; unchanged sibling payloads are not opened. Base64/JSON encoding and exact output bytes are still real allocations. |
+| Durable publication | Existing staged immutable object writer, file syncs, grouped directory syncs and one authoritative HEAD. No barrier was removed or moved, no second store or writer was added. |
+| Old revision / eviction | The existing immutable reader/resource lifetime remains; old page data normalize to the same binary working layout. Active leases and frozen roots are not rewritten by migration. |
+
+The executable buffer witness measures a decoded page at **545 owned Python
+bytes**, its current node tuple at **72 bytes**, and the equivalent previous
+hex payload at **1,065 bytes** on this Python 3.14 worker. These are object
+capacities, not process RSS or whole-allocator measurements. The real raw worker
+allocates 181/205 decoded page payloads at 0/64, totalling 98,645/111,725 owned
+payload bytes; disk records 187/211 and 101,915/114,995. Their growth remains
+visible. Native requests remain **491 / 3,955,175 requested bytes**, matching
+the exact parent operation. Whole Python allocations, live/peak process memory
+and CPU cache misses are unmeasured; compact storage is not itself cache-miss
+proof. The historical 386/350 and 51/49 red ceilings remain unrelaxed.
+
+| Full ordinary save + current readback | b4d95a98 0 / 64 | Current 0 / 64 |
+| --- | ---: | ---: |
+| Raw object authentication bytes | 1,139,381 / 1,205,177 | 911,453 / 956,067 |
+| Raw parsed object bytes | 594,798 / 630,241 | 458,007 / 482,022 |
+| Raw index lookups | 12,043 / 13,235 | 11,482 / 12,658 |
+| Raw constructed object bytes | 117,433 / 122,633 | 101,290 / 104,809 |
+| Disk object authentication bytes | 1,287,324 / 1,353,133 | 1,022,409 / 1,067,036 |
+| Disk parsed object bytes | 680,314 / 715,763 | 520,333 / 544,354 |
+
+Raw index writes fall from 56,164/61,334 to **40,008/43,498 bytes**; disk from
+59,449/64,619 to **42,285/45,775**. Objects remain 99/104 (raw) and 104/109
+(disk): this is no claim of fewer barriers. The extra five reachable ancestors
+and other real routing/proof/descriptor work still grow with unrelated code.
+The unchanged strict test reaches full clean-source/reopen/inverse controls,
+then fails its exact equality assertion on raw and disk. No threshold, counter
+category, fixture extent or measured phase was removed.
+
+This is **not a 20% whole-request authentication or latency win**. Measured
+native-tool reads remain **159,739,008 bytes per complete operation**, plus
+10,813,440 media hash bytes on disk. Tool authentication under the exclusive
+writer lock remains 14,521,728 bytes. Thus the raw0 measured object+native+media
+sum falls only 160,878,389→160,650,461 bytes, despite the material metadata and
+working-layout reduction. All phase counters are retained. Instrumented durable
+and current-usable samples range roughly 1.0–1.63 and 1.29–1.98 s, respectively;
+parallel qualification affects clocks, so these are not controlled speedups or
+a 250 ms pass. Native arenas, tool custody and CLI costs were not redesigned.
+
+An initial same-format adoption exposed a real compatibility defect: legacy
+hex roots could save, but selective inverse returned identical content with a
+different revision identity. That approach was rejected. Current factories now
+publish `definition-key-runs-v2` / `definition-source-records-v2`; **v1 is
+read-only**. Relabelling an old hex root as v2 refuses on authenticated access
+or publication. The existing explicit metadata admission converts maps once,
+using one shared raw/disk `migration_groups` helper and the existing publisher.
+Disk migration also upgrades canonical owner, input relationship/assembly and
+callable roots atomically. Semantic proof payloads are not refreshed; an old
+root-bound permission must refuse or widen if its dependencies no longer bind.
+No scans were added to normal reopen or moved to a hidden background phase.
+
+The public migration witness proves old read/export, pre-migration write
+refusal, explicit conversion, identical complete package, disjoint annotation
+composition, restart and exact selective inverse. Raw cross-layout source diff
+is explicitly an unbounded encoding-compatibility comparison with no authored
+delta. Disk history comparison still conservatively refuses across a changed
+input-root binding; exact old/new package equality is checked independently.
+That refusal remains a limitation, not a qualified fast historical comparison.
+The measured migration costs 0.288 s raw / 0.425 s disk under instrumentation,
+with 327,658/454,514 object authentication bytes and 46,134/67,885 constructed
+bytes. Existing real/private projects and sealed-authority cross-codec migration
+were not exercised; broader legacy-project/cutover qualification remains open.
+
+| Audit / retirement path | Disposition |
+| --- | --- |
+| `_put(..., compact=...)` and hex normal page writer | Removed. One v2 writer for generic, typed, owner and relationship trees; no eligible-class exception lane. |
+| `MetadataMap.prefix_items` yield-key / `self[key]` replay | Removed. Existing primary traversal returns the authenticated pair with the same absence proof. |
+| Raw and disk duplicated owner metadata reconstruction | Replaced by `definition_metadata_migration.migration_groups`, used only by explicit admission. |
+| V1, earlier page/binary readers | Keep read-only until saved-project migration and cutover gates pass. No old normal writer remains. |
+| Growing route/proof depth and final ancestor writes | Open: 24 additional decoded worker pages and five additional durable index objects remain. Genuine prefix matches must remain complete; unrelated siblings are not semantic effects. A future common routing design must beat absolute costs without fixed-depth inflation or another authority. |
+| Bulk mutable/tool authentication, C arenas, allocation ceilings | Open and unchanged. This patch does not waive custody or mislabel these costs as eliminated. |
+
+Red-first compact-layout and duplicate-prefix-read tests fail on b4d95a98.
+The final storage cohort has 61 passes plus two added migration observer failures:
+a truthy empty references container, and the intentional disk ownership refusal.
+The corrected focused migration/proof cohort passes four cases; the explicit
+version/eviction/resource cohort passes 28. Eight normal semantic controls pass,
+including positive/negative policy predicates, useful concurrent annotation,
+real call conflict, outside-reader widening and one independently frozen
+native+vasm exact synthetic-disk oracle (0.540 s). Fifteen focused retirement,
+declaration and changed-opaque-effect controls pass. The strict-work cohort has
+two actual work reds and two consumed-symbol mutation passes. No native engine
+build or integrated matrix was run; engine a2114809… is unchanged.
+
+Iteration accounting includes the initial missed publisher layout-flag caller,
+legacy test-inspector corrections, old-node inverse counterexample, and fixture
+export/open argument repairs. They are not hidden as passes. Focused storage
+qualification costs 62.26 s, strict work 79.07 s, semantic/concurrency/byte
+89.50 s, final migration 25.92 s and retirement 31.74 s. The source, engine,
+per-phase counters, comparison categories, source-pin caveat (later history-only
+classification), limits and exact reproduction commands are in
+`docs/validation/restore-common-routing-v2.json`. No private input, target,
+Pandora, production default, main, F.O.F.T. pilot or merge change occurred.
+
+
+Final migration ownership review found the existing disposable
+`routine_attribution_index` also needs a v2 root. Explicit admission now rebuilds
+that projection from accepted extent definitions, preserving coordinates and
+checking its complete contents; it does not let a later structural edit fail
+on an overlooked read-only index. No semantic proof payload is refreshed.
+The complete migration/interruption/policy-proof follow-up passes five cases
+(26.56 s). Full conversion lives in a lazy, authenticated cold module,
+`definition_metadata_migration.py`, outside the hot group codec. Normal open,
+read/save and export do not import or execute it. Existing operation frames and
+the one publisher protect its reads through HEAD; direct admission uses the
+same lifetime. Cold migration plus interruption passes three cases (15.80 s),
+and a normal-entry same-size changed cold-code binding refuses before HEAD
+publication (3.08 s). No loaded framework or media file was modified by that
+synthetic guard test. This follow-up changes admission/history handling only;
+the already measured ordinary v2 path and frozen emitted output are unchanged.

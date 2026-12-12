@@ -801,21 +801,22 @@ class CurrentDefinitions:
 
     def migrate_metadata(self, *, expected_revision, fault=None):
         """Explicit one-time current-state encoding migration; no discovery."""
-        if expected_revision != self.revision:
-            raise ValueError("stale metadata migration base")
-        from .definition_policy_records import migration
-        changes=migration(self)
-        if self.manifest["schema"] != LEGACY_SCHEMA and not changes:
-            raise ValueError("already admitted; owner metadata already indexed")
-        groups=self.manifest['groups']
-        if changes:groups=groups.changed(changes) if hasattr(groups,'changed') else {**groups,**changes}
-        with self.store._lock(exclusive=True):
-            if self.store._head_unlocked() != expected_revision:
+        from .definition_resources import operation
+        with operation():
+            if expected_revision != self.revision:
                 raise ValueError("stale metadata migration base")
-            self._fresh_export_subject(self.original)
-            self.authenticate_objects()
-            manifest = _publish(self.store, {**self.manifest,"schema":SCHEMA,'groups':groups}, fault=fault)
-        return self._successor(manifest)
+            from .definition_metadata_migration import migration_groups,migration_manifest
+            groups=migration_groups(self)
+            if groups is None:
+                raise ValueError("already admitted; owner metadata already indexed")
+            candidate=migration_manifest(self,groups)
+            with self.store._lock(exclusive=True):
+                if self.store._head_unlocked() != expected_revision:
+                    raise ValueError("stale metadata migration base")
+                self._fresh_export_subject(self.original)
+                self.authenticate_objects()
+                manifest = _publish(self.store, candidate, fault=fault)
+            return self._successor(manifest)
 
     def migrate_source_routing(self, *, expected_revision, fault=None):
         """Explicit primary-record admission; payload facts and bytes unchanged."""
@@ -825,7 +826,10 @@ class CurrentDefinitions:
         if expected_revision!=self.revision:raise ValueError('stale source routing admission')
         if (self.manifest.get('source_routing')==PROFILE and
                 self.manifest.get('source_dependency_metadata')==CONTROL_IDENTITIES and
-                self.manifest['groups'].dependency_identity('source_globals/labels') is not None):return self
+                self.manifest['groups'].dependency_identity('source_globals/labels') is not None):
+            from .definition_project_index import OwnerIndex
+            return self if (self.manifest['groups'].index.writable and
+                OwnerIndex(self.store.root,self.manifest[FIELD]['index']).writable) else self.migrate_metadata(expected_revision=expected_revision)
         self._fresh_export_subject(self.original)
         self.authenticate_objects()
         groups={}
@@ -1434,7 +1438,7 @@ def _publication_identity(value):
     if isinstance(value, MetadataMap):
         if value.index.legacy is not None:raise TypeError('legacy index requires full verification')
         return ('metadata', str(value.root), str(value.index.root), value.groups,
-                _publication_identity(value.descriptor), value.index.domain, value.index.compact)
+                _publication_identity(value.descriptor), value.index.domain, value.index.typed)
     if isinstance(value, dict):
         return ('dict', frozenset((_publication_identity(k), _publication_identity(v)) for k,v in value.items()))
     if isinstance(value, (list,tuple)):

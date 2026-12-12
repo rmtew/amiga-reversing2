@@ -107,8 +107,8 @@ class MetadataMap(Mapping):
         full=len(bits)//4;tail=bits[full*4:]
         head=bytes(int(bits[n:n+4],2) for n in range(0,full*4,4))
         wanted=([head+bytes(((int(tail,2)<<(4-len(tail)))+n,)) for n in range(1<<(4-len(tail)))] if tail else [head])
-        for key in self.index._iter_routes(prefixes=wanted):
-            if key.startswith(prefix):yield key,self[key]
+        for key,value in self.index._iter_items(prefixes=wanted):
+            if key.startswith(prefix):yield key,value
 
     def selected_names(self, predicate):
         """Complete selected family inventory, including unknown literal keys.

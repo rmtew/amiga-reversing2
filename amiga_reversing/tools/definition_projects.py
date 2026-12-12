@@ -37,17 +37,17 @@ class ProjectDefinitions:
             inputs = _read(self.store.root, manifest["inputs"], category="input-index")
             if manifest["schema"] in (SCHEMA, PINNED_MEDIA_SCHEMA, PINNED_TOOL_SCHEMA, PAGE_SCHEMA):
                 from amiga_reversing.tools.definition_project_index import (
-                    FORMAT,
+                    FORMAT, PREVIOUS_FORMAT,
                     PAGE_FORMAT,
                 )
 
-                expected_format = PAGE_FORMAT if manifest["schema"] == PAGE_SCHEMA else FORMAT
+                expected_formats = (PAGE_FORMAT,) if manifest["schema"] == PAGE_SCHEMA else (FORMAT,PREVIOUS_FORMAT)
 
                 if (
-                    manifest["owners"].get("format") != expected_format
+                    manifest["owners"].get("format") not in expected_formats
                     or inputs.get("schema") != "restore-indexed-inputs-v2"
                     or any(
-                        inputs.get(k, {}).get("format") != expected_format
+                        inputs.get(k, {}).get("format") not in expected_formats
                         for k in ("members", "links")
                     )
                 ):
@@ -309,6 +309,7 @@ class AdmissionOwnerStore(RevisionStore):
             fault("owner_staged")
 
 
+@resources.scoped
 def migrate_project(project, *, expected_revision, owner_values=None):
     """Explicit one-time portable index migration, with no history or analysis."""
     if project.record["schema"] in (SCHEMA, PINNED_MEDIA_SCHEMA, PINNED_TOOL_SCHEMA):
@@ -349,7 +350,6 @@ def migrate_project(project, *, expected_revision, owner_values=None):
 
 def _migrate_owner_metadata(project, values, expected_revision):
     """One atomic project root over fully staged canonical metadata migrations."""
-    from .definition_components import LEGACY_SCHEMA as OLD_OWNER, SCHEMA as OWNER_SCHEMA
     if values is None or expected_revision != project.revision:
         raise ValueError('stale project migration base or missing authenticated owners')
     owners = project.manifest['owners']
@@ -357,22 +357,27 @@ def _migrate_owner_metadata(project, values, expected_revision):
     for name in owners:
         source = project.plan._member_source(name, values)
         current = project.open_owner(name, source.path)
-        from .definition_policy_records import migration
-        policy_changes=migration(current)
-        if current.manifest['schema'] != OLD_OWNER and not policy_changes:continue
+        from .definition_metadata_migration import migration_groups,migration_manifest
+        groups=migration_groups(current)
+        if groups is None:continue
         current._fresh_export_subject(source.path)
         current.authenticate_objects()
         # AdmissionOwnerStore writes durable immutable objects/roots but never
         # exposes an owner HEAD. One final project HEAD is the only publication.
         stage = AdmissionOwnerStore(project.store.root)
-        groups=current.manifest['groups']
-        if policy_changes:groups=groups.changed(policy_changes) if hasattr(groups,'changed') else {**groups,**policy_changes}
-        candidate = _publish(stage, {**current.manifest,'schema':OWNER_SCHEMA,'groups':groups})
+        candidate = _publish(stage, migration_manifest(current,groups))
         changes[name] = candidate['revision']
-    input_upgrade=hasattr(project.plan,'record') and 'assembly_owners' not in project.plan.record
-    if not changes and not input_upgrade:raise ValueError('project already has indexed current definitions')
+    input_upgrade=hasattr(project.plan,'record') and ('assembly_owners' not in project.plan.record or
+        any(not OwnerIndex(project.store.root,project.plan.record[k]).writable for k in ('members','links','assembly_owners') if k in project.plan.record))
+    index_upgrade=not owners.writable
+    if index_upgrade:owners=OwnerIndex.create(project.store.root,dict(owners))
+    call_upgrade='callable_callers' in project.record and not OwnerIndex(project.store.root,project.record['callable_callers']).writable
+    if not changes and not input_upgrade and not index_upgrade and not call_upgrade:raise ValueError('project already has indexed current definitions')
     for name, revision in sorted(changes.items()):owners=owners.with_value(name, revision)
     fields={**project.record,'owners':owners.descriptor}
+    if 'callable_callers' in fields:
+        calls=OwnerIndex(project.store.root,fields['callable_callers'])
+        if not calls.writable:fields['callable_callers']=OwnerIndex.create(project.store.root,dict(calls)).descriptor
     if input_upgrade:
         fields['inputs']=IndexedInputPlan.encode(project.store.root,project.plan.input_definitions())
         if 'input_authority' in fields:

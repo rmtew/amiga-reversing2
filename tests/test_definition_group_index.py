@@ -383,7 +383,7 @@ def test_metadata_batch_publishes_only_final_index_nodes(tmp_path,record_propert
         if identity in reachable:continue
         reachable.add(identity);row=module._node(tmp_path,identity)
         if row[0]=='run':stack.append(row[2])
-        elif row[0]=='page':stack.extend(row[1][n:n+64] for n in range(0,1024,64) if row[1][n:n+64]!=module.EMPTY)
+        elif row[0]=='page':stack.extend(child for _,child in module.page_children(row[1]))
     expected={**values,'shared/long/prefix/0000':100,'shared/long/prefix/0001':101,
               'shared/long/prefix/new':102};expected.pop('shared/long/prefix/0002')
     assert dict(after)==expected and dict(before)==values
@@ -537,3 +537,160 @@ def test_selected_dependency_families_preserve_unknown_and_absent_lookups(tmp_pa
     key='source_routine_boundaries/00000040'
     unrelated=groups.changed({key:value(key)})
     assert dependencies(unrelated)==dependencies(groups)
+
+
+def test_common_pages_have_one_compact_wire_and_owned_layout(tmp_path,record_property):
+    """All primary maps share a 16 x 32-byte digest page, not hex copies."""
+    import json
+    from amiga_reversing.tools import definition_project_index as index
+    value=OwnerIndex.create(tmp_path,{f'common/{n:04x}':n for n in range(32)})
+    pages=[];capacities=[]
+    for path in (tmp_path/'objects').glob('*.json'):
+        wire=json.loads(path.read_bytes())
+        if set(wire) in ({'page'},{'children'}):
+            pages.append(wire)
+            assert set(wire)=={'children'},'generic publisher still writes expanded hex page'
+            row=index._node(tmp_path,path.stem)
+            assert type(row[1]) is bytes and len(row[1])==16*32
+            import sys
+            capacities.append({'wire_bytes':path.stat().st_size,'owned_page_bytes':sys.getsizeof(row[1]),
+                'node_tuple_bytes':sys.getsizeof(row),'previous_hex_page_bytes':sys.getsizeof(row[1].hex())})
+    assert pages and dict(value)=={f'common/{n:04x}':n for n in range(32)}
+    record_property('owned_page_layout',{'pages':len(pages),'distinct_owned_shapes':[dict(row) for row in {tuple(r.items()):r for r in capacities}.values()],
+        'full_process_peak_measured':False,'allocator_scope':'decoded page payload only; not all Python allocations'})
+
+
+def test_prefix_proof_consumes_authenticated_leaf_once(tmp_path,monkeypatch):
+    from amiga_reversing.tools.definition_group_index import MetadataMap
+    values={f'caller/{n:04x}':{'ordinal':n} for n in range(16)}|{'unrelated':{}}
+    mapping=MetadataMap.create(tmp_path,values)
+    def repeated(*args,**kw):raise AssertionError('prefix proof retraversed a leaf already authenticated by its walk')
+    with monkeypatch.context() as patch:
+        patch.setattr(OwnerIndex,'__getitem__',repeated)
+        assert dict(mapping.prefix_items('caller/'))=={k:v for k,v in values.items() if k.startswith('caller/')}
+        assert list(mapping.prefix_items('missing/'))==[]
+
+
+def hex_compatibility_index(index):
+    """Construct the exact previously accepted node wire, not an old writer."""
+    from amiga_reversing.tools import definition_project_index as nodes
+    done={};stack=[(index.descriptor['sha256'],False)]
+    while stack:
+        identity,ready=stack.pop()
+        if identity in done:continue
+        row=nodes._node(index.root,identity)
+        children=([row[2]] if row[0]=='run' else [child for _,child in nodes.page_children(row[1])] if row[0]=='page' else [])
+        if not ready and children:
+            stack.append((identity,True));stack.extend((child,False) for child in children);continue
+        if row[0]=='page':wire={'page':''.join(done[child]['sha256'] if child!=nodes.EMPTY else nodes.EMPTY for child in (nodes.page_child(row[1],n) for n in range(16)))}
+        elif row[0]=='run':wire={'run':''.join(format(n,'x') for n in row[1]),'next':done[row[2]]['sha256']}
+        elif row[0]=='leaf':wire={'key':row[1],'value':row[2]}
+        else:wire={'empty':True}
+        done[identity]=cc._put(index.root,wire,category='index')
+    return OwnerIndex(index.root,{**index.descriptor,**done[index.descriptor['sha256']],
+        'format':nodes.PREVIOUS_SOURCE_FORMAT if index.typed else nodes.PREVIOUS_FORMAT})
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_normal_hex_node_compatibility_composes_and_restores_exactly(tmp_path,disk,record_property):
+    from amiga_reversing.tools.definition_group_index import MetadataMap
+    with fixture_case(tmp_path,disk) as (f,route),real_server() as origin:
+        c=Session(origin,f);c.call('state',migrate_current_definitions=True,**route)
+        current,project=owner(f,disk,route)
+        legacy=hex_compatibility_index(current.manifest['groups'].index)
+        assert dict(legacy)==dict(current.manifest['groups'].index)
+        from amiga_reversing.tools.definition_routine_index import FIELD,verify
+        legacy_manifest={**current.manifest,'groups':MetadataMap(current.store.root,legacy.descriptor,groups=True)}
+        if FIELD in current.manifest:
+            previous=current.manifest[FIELD]
+            legacy_manifest[FIELD]={**previous,'index':hex_compatibility_index(OwnerIndex(current.store.root,previous['index'])).descriptor}
+        with current.store._lock(exclusive=True):
+            cc._publish(current.store,legacy_manifest)
+        if disk:
+            from amiga_reversing.tools.definition_projects import ProjectDefinitions
+            project=ProjectDefinitions.open(project.store.root,project.directory,ROOT)
+            inputs=dict(project.manifest['inputs'])
+            for key in ('members','links','assembly_owners'):
+                inputs[key]=hex_compatibility_index(OwnerIndex(project.store.root,inputs[key])).descriptor
+            old_owners=hex_compatibility_index(project.manifest['owners'])
+            with project.store._lock(exclusive=True):
+                cc._publish(project.store,{**project.record,'inputs':cc._put(project.store.root,inputs,category='input-index'),
+                    'owners':old_owners.descriptor})
+        old=c.call('state',**route)['revision'];export_route={}
+        package=c.call('export',binary_assets=True,**export_route)['package']
+        with pytest.raises(OperationRefusal,match='migration'):
+            edit(c,route,6,'Must refuse implicit node-format normalization.')
+        assert c.call('state',**route)['revision']==old
+        migration_route={k:v for k,v in route.items() if k!='member_id'}
+        import time
+        from tests.restore_workflow.scope import measured,set_phase
+        set_phase('routing_migration');began=time.perf_counter()
+        with measured(read_sets=True,allocation_counts=True) as work:
+            admitted=c.call('state',migrate_current_definitions=True,expected_revision=old,**migration_route)
+        record_property('routing_migration',{'disk':disk,'seconds':time.perf_counter()-began,
+            'work':{p:{k:v for k,v in row.items() if isinstance(v,(int,float,bool))} for p,row in work.items()}})
+        base=admitted['revision'];assert base!=old
+        migrated,_=owner(f,disk,route)
+        if FIELD in migrated.manifest:
+            assert OwnerIndex(migrated.store.root,migrated.manifest[FIELD]['index']).writable
+            verify(migrated)
+        if disk:
+            # Input-root ownership is a separate current contract. Preserve its
+            # conservative refusal across the explicit project re-encoding;
+            # exact old/new package equality is checked independently below.
+            with pytest.raises(OperationRefusal,match='input ownership changed'):
+                c.call('query',kind='source_diff',base_revision=old,revision=base,**route)
+        else:
+            delta=c.call('query',kind='source_diff',base_revision=old,revision=base,**route)
+            assert not any(delta[field] for field in ('operands','comments','global_definitions','source_decisions'))
+            assert not any(delta['references'].values())
+            assert delta['comparison_scope']=='encoding_compatibility_scan'
+            assert delta['bounded_work_qualified'] is False
+        assert c.call('export',binary_assets=True,**export_route)['package']==package
+        first=edit(c,route,6,'First current save from old node bytes.')
+        second=edit(c,route,0,'Independent note retained.')
+        c.call('rollback',expected_revision=c.call('state',**route)['revision'],action_id=first['action']['action_id'],**route)
+        with fresh_server() as (fresh,_):
+            reopened=Session(fresh,f)
+            assert 'Independent note retained.' in str(reopened.call('inspect',source_offset=0,**route))
+            assert 'First current save from old node bytes.' not in str(reopened.call('inspect',source_offset=6,**route))
+            reopened.call('rollback',expected_revision=reopened.call('state',**route)['revision'],action_id=second['action']['action_id'],**route)
+            assert reopened.call('state',**route)['revision']==base
+            assert reopened.call('export',binary_assets=True,**export_route)['package']==package
+
+
+def test_old_node_version_cannot_be_refreshed_by_relabelling(tmp_path):
+    from amiga_reversing.tools import definition_project_index as nodes
+    current=OwnerIndex.create(tmp_path,{'known':1,'other':2})
+    old=hex_compatibility_index(current)
+    assert old['known']==1
+    with pytest.raises(ValueError,match='migration'):old.with_value('known',2)
+    forged=OwnerIndex(tmp_path,{**old.descriptor,'format':nodes.FORMAT})
+    with pytest.raises(ValueError,match='migration'):forged['known']
+    with pytest.raises(ValueError,match='migration'):forged.with_value('known',2)
+    with pytest.raises(ValueError,match='migration'):dict(forged)
+
+
+def test_normal_metadata_admission_rechecks_its_cold_code_before_head(tmp_path,monkeypatch):
+    from amiga_reversing.tools import definition_metadata_migration as migration
+    from amiga_reversing.tools.definition_group_index import MetadataMap
+    with fixture_case(tmp_path,False) as (f,route),real_server() as origin:
+        c=Session(origin,f);c.call('state',migrate_current_definitions=True)
+        current,_=owner(f,False,route)
+        legacy=hex_compatibility_index(current.manifest['groups'].index)
+        with current.store._lock(exclusive=True):
+            cc._publish(current.store,{**current.manifest,'groups':MetadataMap(current.store.root,legacy.descriptor,groups=True)})
+        base=c.call('state')['revision']
+        # Private synthetic tool binding exercises the real consumed-source
+        # guard without modifying the loaded framework or another test's files.
+        path=tmp_path/'admission-code.py';raw=b'code-binding-before';path.write_bytes(raw)
+        real=migration.migration_manifest
+        def changed(*a,**k):
+            result=real(*a,**k);path.write_bytes(raw[:-1]+b'!');return result
+        with monkeypatch.context() as patch:
+            patch.setattr(migration,'_SOURCE',path)
+            patch.setattr(migration,'_SOURCE_SHA',cc.dc.sha(raw))
+            patch.setattr(migration,'migration_manifest',changed)
+            with pytest.raises(OperationRefusal,match='changed|identity'):
+                c.call('state',migrate_current_definitions=True,expected_revision=base)
+        assert c.call('state')['revision']==base

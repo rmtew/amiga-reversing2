@@ -127,7 +127,17 @@ def measured(*, read_sets=False, allocation_counts=False):
             with guard:
                 counters=result.setdefault(phase,{}).setdefault('index_lookup_sources',{})
                 counters[key]=counters.get(key,0)+1
-        return index_node(*args,**kwargs)
+        frame=resources.current()
+        cache=getattr(frame,'index_nodes',{}) if frame is not None else {}
+        cache_key=(indexes.FORMAT,args[0],args[1])
+        decoded=cache_key not in cache
+        value=index_node(*args,**kwargs)
+        if decoded and value[0]=='page':
+            import sys
+            add('index_page_payload_allocations',1)
+            add('index_page_payload_bytes',len(value[1]))
+            add('index_page_owned_capacity_bytes',sys.getsizeof(value[1]))
+        return value
     def measured_index_iter(*args,**kwargs):
         with logical_read(getattr(args[0],'_test_family',getattr(_LOCAL,'definition_family',None))):
             for key in index_iter(*args,**kwargs):
