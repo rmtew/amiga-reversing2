@@ -299,3 +299,19 @@ def test_constructed_read_set_requires_final_guard_and_complete_observer():
         assert authenticated_read_set_failures(bad)
     bad=copy.deepcopy(w);bad['query']['object_hash_bytes']=0
     assert authenticated_read_set_failures(bad)
+
+
+def test_restored_publication_observer_gates_real_native_disjoint_and_conflict(tmp_path,record_property):
+    import asyncio
+    from tests.restore_workflow.persistent_session import ordinary_loop_case
+    with fixture_case(tmp_path,False) as (f,_),real_server() as origin:
+        Session(origin,f).call('state',migrate_current_definitions=True,source_routing='source-routes-v2')
+        result=asyncio.run(ordinary_loop_case(origin,f,cycles=1,prefix='restored_',run_controls=True))
+        record_property('restored_native_observer',result)
+        assert len(result['samples'])==2
+        assert all(r['native_work']['producer']=='accepted-region-source-bundle' and
+            r['native_work']['input_instructions']==r['native_work']['nodes']==2 and
+            r['native_work']['total_visits']==4 for r in result['samples'])
+        assert result['concurrency']==[
+            {'real_conflict':False,'browse_and_note_before_release':True,'discarded_work':0,'retried_work':0},
+            {'real_conflict':True,'browse_and_note_before_release':True,'discarded_work':1,'retried_work':0}]

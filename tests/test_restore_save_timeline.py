@@ -103,9 +103,22 @@ def parent_identity_control():
     return namespace['_publication_identity']
 
 
+def parent_object_access_control():
+    """Exact previous ownership scope; same file fsync, reader, publisher and guard."""
+    import ast,subprocess
+    from amiga_reversing.tools import definition_components as cc
+    from tests.restore_workflow.fixture import ROOT
+    source=subprocess.check_output(['git','show','fb8ea175:amiga_reversing/tools/definition_components.py'],cwd=ROOT,text=True)
+    node=next(n for n in ast.parse(source).body if isinstance(n,ast.FunctionDef) and n.name=='object_access')
+    namespace=dict(cc.__dict__)
+    exec(compile(ast.Module(body=[node],type_ignores=[]),'<fb8ea175-object-access-control>','exec'),namespace)
+    return namespace['object_access']
+
+
+@pytest.mark.parametrize('boundary',['proof','durability'])
 @pytest.mark.parametrize('disk',[False,True])
 @pytest.mark.parametrize('code',[0,64])
-def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,record_property):
+def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,record_property,boundary):
     import asyncio,copy,os,stat
     from amiga_reversing.disasm import restoration_current_semantics as sem
     from amiga_reversing.tools import definition_components as cc,definition_resources as resources
@@ -121,7 +134,8 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
         begin=time.perf_counter();base=authority.call('state',expected_revision=client.ready()['revision'],**selector)['revision']
         authority_seconds=time.perf_counter()-begin
         modes=('expanded','borrowed') if code==0 else ('borrowed','expanded')
-        implementations={'expanded':parent_identity_control(),'borrowed':cc._publication_identity}
+        implementations=({'expanded':parent_identity_control(),'borrowed':cc._publication_identity} if boundary=='proof' else
+            {'expanded':parent_object_access_control(),'borrowed':cc.object_access})
         original_package=client.call('export',binary_assets=True)['package'];rows=[]
         async def run():
             async with connected(client.origin,normal_cli=True) as (session,startup):
@@ -165,7 +179,7 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
                             for r in contract['effects']['registers']['locations']:
                                 if r['location']['register']=='A2':r['effect']='clobbered'
                             with contextlib.ExitStack() as stack:
-                                stack.enter_context(patch.object(cc,'_publication_identity',implementations[mode]))
+                                stack.enter_context(patch.object(cc,'_publication_identity' if boundary=='proof' else 'object_access',implementations[mode]))
                                 stack.enter_context(patch.object(os,'fsync',barrier));stack.enter_context(patch.object(os,'replace',renamed))
                                 stack.enter_context(patch.object(sem._workers,'submit',worker))
                                 for obj,name,label in [(cc.ScopedComponentUpdate,'commit','commit'),(cc.ScopedComponentUpdate,'stage','stage'),
@@ -206,7 +220,59 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
         with fresh_server() as (origin,_):
             reopened=MemberSession(origin,f);assert reopened.ready()['revision']==base
             assert reopened.call('export',binary_assets=True)['package']==original_package
-        record_property('matched_timeline',{'disk':disk,'unrelated_routines':code,'authority_admission_seconds':authority_seconds,
+        record_property('matched_timeline',{'boundary':boundary,'disk':disk,'unrelated_routines':code,'authority_admission_seconds':authority_seconds,
             **startup,'mode_order':modes,'first_use_rows':[r for r in rows if r['iteration']<0],
             'rows':[r for r in rows if r['iteration']>=0],'exact_reopen_inverse_and_package':True,
-            'control':'Exact parent proof identity reducer inside current runtime; certification cost is shared, admission/cold cost is separate. No prior whole-application latency claim.'})
+            'control':('Exact parent proof identity reducer' if boundary=='proof' else 'Exact fb8ea175 object-access ownership scope')+' inside current runtime; admission/cold cost is separate. No prior whole-application latency claim.'})
+
+
+@pytest.mark.parametrize('disk',[False,True])
+@pytest.mark.parametrize('code',[0,64])
+def test_normal_active_publish_owns_child_name_durability(tmp_path,call_routine,disk,code,record_property):
+    """Every object keeps its file barrier; one changed-set name barrier precedes root."""
+    import copy
+    from tests.restore_workflow.run import Session
+    from tests.restore_workflow.persistent_session import publication_accounting
+    from tests.test_restore_region_call_contracts import current
+    from tests.restore_workflow.fixture import fresh_server
+    from tests.test_restore_caller_session import MemberSession
+    from tests.restore_workflow.cases import undo
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk,code) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'transaction_value'})
+        authority=Session(client.origin,f) if disk else client
+        selector={'input_authority':'sealed_media_tool_v1'} if disk else {'tool_authority':'sealed_native_v1'}
+        base=authority.call('state',expected_revision=client.ready()['revision'],**selector)['revision']
+        owner=current(client,disk);package=client.call('export',binary_assets=True)['package']
+        contract=copy.deepcopy(f['call_contract']);contract['results']=[]
+        for effect in contract['effects']['registers']['locations']:
+            if effect['location']['register']=='A2':effect['effect']='clobbered'
+        with publication_accounting(owner.store.root) as observed:
+            changed=replace_call_effect(client,f,disk,contract)
+        events=observed['events']
+        objects=[e for e in events if e['kind']=='object' and e['new']]
+        barriers=[e for e in events if e['kind']=='directory_sync' and e['directory']=='objects']
+        record_property('child_name_durability',{'disk':disk,'unrelated_routines':code,'events':events,
+            'new_objects':len(objects),'object_name_barriers':len(barriers),'commit_profile':changed['commit_profile']})
+        assert objects and any(e['kind']=='head' for e in events),'actual changed-set/HEAD witness missing'
+        assert 'Cell_transaction_value' not in instruction_text(client,12)
+        assert 'Cell_transaction_value' in instruction_text(client,18)
+        # Disk stores component and project roots in one object directory.
+        # Each parent must have its own completed child-name phase; grouping
+        # across that dependency would publish an undurable component root.
+        phases=[];names=0;dirty=False
+        for event in events:
+            if event['kind']=='object':dirty=True
+            elif event['kind']=='directory_sync' and event['directory']=='objects':names+=1
+            elif event['kind']=='manifest':
+                phases.append({'new_children':dirty,'name_barriers':names})
+                if dirty:assert names==1,'parent root repeats child-name durability inside constructor scopes'
+                else:assert names==0,'root with no new children repeats name durability'
+                names=0;dirty=False
+        assert not dirty and not names,'child-name work escaped parent publication'
+        assert len(barriers)==sum(p['new_children'] for p in phases)
+        assert len(phases)==(2 if disk else 1),'canonical component/project parent witness missing'
+        undo(client,changed['action']);assert client.ready()['revision']==base
+        with fresh_server() as (origin,_):
+            reopened=MemberSession(origin,f)
+            assert reopened.ready()['revision']==base
+            assert reopened.call('export',binary_assets=True)['package']==package

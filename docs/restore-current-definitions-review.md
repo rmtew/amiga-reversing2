@@ -9227,3 +9227,135 @@ parallel, after all stopwatch samples. Exact-parent reproduction of the three ol
 failures took 42.08 s. General fixture/native admission was not separately timed;
 explicit custody admission, session launch and first access are in the receipt.
 No repeated render or media rebuild was inserted into the save loop.
+
+## Transaction-owned child durability contract (after fb8ea175)
+
+The next boundary is the lifetime of an existing `durable_objects` construction
+scope, not a new batch file, locator/index or second authority. In the normal
+active raw save, the new executable gate observes **37** object-directory barriers
+for one affected transaction, including repeated barriers for already durable
+names. It fails at the intended one-name-barrier assertion after correct changed
+operands and actual HEAD publication; file-before-rename and names-before-HEAD
+are independently checked by the existing observer.
+
+Proposed primary protocol: `object_access(root)` owns both the authenticated
+read/write set and its pending immutable child names. Each newly created object
+still flushes and fsyncs its own file **before** rename. The same existing grouped
+scope records directory debt; nested constructors borrow it. `_persist_manifest`
+must drain that debt **before** persisting any parent manifest. Manifest file and
+root directory barriers remain, followed by the existing final byte/input/HEAD
+guard and atomic HEAD replacement/directory barrier. A debt-drain failure cannot
+publish. A pre-manifest abort leaves only unreferenced immutable names; retry
+registers/rechecks existing names too. Nested different owners have separate
+debts and must each drain before their parent can name them. There is no periodic
+flush, hidden background durability or changed lookup protocol.
+
+No encoding migration is needed: object hashes, root records, lookups, export and
+old frozen revisions are unchanged. The old per-constructor path remains only
+for construction without an owning object-access transaction, explicit admission
+and compatibility. It is not a new ordinary writer. Qualification must include
+normal raw/disk 0/64 changed-set counts, actual file and directory barriers,
+old/new bytes, interruption/reopen and intentional loss of unsynced contents AND
+unsynced names. Matching clocks must finish after both actual current views.
+The existing 250 ms, strict metadata and absolute allocation gates do not move.
+
+Separately: review-note/root coverage is restored by importing the policy helper
+at the shared rederivation boundary, including the complete-empty type-input
+case. The two stale timing observers now gate the actual shared native regional
+producer, with its actual input/node/visit counters. They no longer attribute a
+competing semantic worker's activity to the held job. The old decoder-candidate
+metric belonged to the retired window adapter; its replacement explicitly names
+accepted inputs and native nodes, never fabricates decoder work. Existing 51-file
+barrier, proof-derivation and actual four-visit assertions stay in force. Native
+gated disjoint/conflict and missed-observer controls must qualify this separately
+from the new durability result.
+
+Implementation note: a disk component root and project root share an object
+folder but have distinct child-dependency phases. The first draft witness's
+single-barrier-for-the-entire-disk assertion was too strong; it now requires
+exactly one barrier for each actual parent manifest with new children, and zero
+when there are none. The original raw red remains 37 versus one. No historical
+metadata/allocation/latency threshold changed. A second name barrier can also
+legitimately make a deliberately skipped first barrier durable; the power-loss
+negative therefore omits all object-name barriers, not just an earlier barrier
+that a later real sync repairs. Contents and names remain separate negatives.
+
+Fresh review caught a real nested-ownership defect in the first candidate: a
+builder for B could hide the directory debt of an outer A when A persisted a
+root. Its executable red is `test_parent_root_drains_its_own_names_inside_different_owner_scope`.
+The existing context stack now carries parent scope ownership; a drain finds the
+requested root through that stack and clears matching paid debts, including
+A→B→A. This is operation-local nesting, not a retained object locator or another
+store. No per-object payload/batch buffer is retained. One pending directory set
+and parent pointer per owning scope replaces repeated temporary constructor
+scopes; visited debt follows actual nested owners, never the project manifest.
+The `objects_durable` fault callback also explicitly drains before reporting that
+boundary; its promised meaning is preserved rather than silently renamed.
+
+| Existing path | Disposition / proof |
+| --- | --- |
+| Per-constructor name barrier during a normal `object_access` write | Retired: nested constructors borrow the transaction; the existing manifest constructor drains before root persistence. Per-file content barriers remain. |
+| Unowned/explicit construction | Keep its existing grouped-scope exit barrier. Library/admission callers have no pending transaction/publisher to own that debt. Same reader and encoding, not an alternate operational writer. |
+| `prepare_update` policy import inside the possibly empty type-input loop | Removed; one import at the shared rederivation boundary serves type and routine proofs. Portable note→new root→changed shape→reopen/inverse is exercised. |
+| Ordinary-loop observer on retired `scopes.window` | Removed; actual shared `region_bundle` is gated. Input count/native nodes/visits replace the unavailable legacy decoder-candidate metric explicitly. 51-file-sync and four-visit checks remain unchanged. |
+| Global observer ownership for competing workers | Replaced by one claimed worker/thread-owned observation. A genuinely conflicting foreground semantic save cannot overwrite the held job's measured native/commit result. |
+| Root resealing/current snapshot assembly | Still present; not bundled into this protocol change. No current read is replaced by a historical completion, and final mutable authentication is unchanged. |
+
+Final qualification and limits: all **37** publication/ownership checks pass,
+including the three previously red cases and the new real native-gated
+independent-note / changed-input-conflict control. Lifecycle qualification gave
+**33 passes / 1 pre-existing flat-migration failure**. The latter reproduces on
+exact `fb8ea175` in 0.87 s: `import_current` incorrectly opens a historical flat
+checkpoint as a component parent. The migration-only reader now authenticates
+its actual flat schema/revision/original before the existing importer; component
+parents keep their normal validation and source-route custody. No flat writer is
+restored. Focused migration/export qualification gives **7 passes**, including
+wrong payload, revision, schema and same-size wrong-original refusals, fresh
+export and inverse. This last repair is outside the timed ordinary save path;
+its final focused evidence is separate from the earlier protocol clocks.
+
+The new name-durability gate passes at raw/disk 0/64, requiring one object-name
+barrier before the component root and another before a disk project root. The
+independent final protocol oracle reassembles all three synthetic canonical
+owners (native and vasm), preserves overlay/placements/opaque bytes and matches
+all original media bytes in **0.555 s**. It was run once, before the separate
+migration-only reader repair; no engine, emitter, ordinary publisher or output
+representation changes in that repair. Direct process death at all four publish
+boundaries, held old readers, failed name barrier/retry, content/name-loss
+negative controls and guarded current readback all pass.
+
+Matched final existing live-session medians, constructor scopes → transaction
+ownership (milliseconds):
+
+| Cohort | Foreground ack | Historical durable observation | Both authenticated current views usable |
+| --- | ---: | ---: | ---: |
+| raw, 0 | 37.0 → 35.2 | 223.3 → 214.8 | 248.5 → 239.1 |
+| sealed disk, 0 | 37.6 → 39.0 | 225.6 → 229.8 | 264.4 → 261.7 |
+| raw, 64 | 42.0 → 110.0 | 284.1 → 413.4 | 326.6 → 456.9 |
+| sealed disk, 64 | 45.7 → 43.1 | 254.8 → 238.3 | 292.7 → 276.5 |
+
+**There is no end-to-end latency win across the cohort.** Three usable medians
+still miss 250 ms; raw64 is worse. The earlier matched run was mixed too. Both
+runs and CPU/wall spreads remain in the receipt, not selected best samples.
+One-shot CLI usable medians remain 598–1043 ms on this final run. Steady directory
+barriers are deterministically 40→3 raw and 42→5 disk, while every file barrier
+(21 raw / 27 disk), new-object count (19 / 24), changed components and actual
+consumed/staged authentication bytes are identical within each pair. The
+protocol is retained as one simpler shared ownership/durability boundary with
+less actual I/O and no format/lookup cost, **not** credited as a 250 ms or strict
+metadata pass. It does not solve repeated current assembly or final checking:
+raw64 final binding-check time and worker CPU both remain high. There is no
+causal diagnosis of that variation from this experiment and no follow-on timing
+patch here. Hardware-cache/process-peak/allocation improvements are not claimed.
+
+Process accounting and exact commands/source identities are in
+`docs/validation/restore-transaction-durability-v1.json`. Zero native builds,
+zero integrated runs, one full independent frozen media comparison. First
+coverage repair qualification took 61.54 s. Focused protocol/observer feedback
+and its two fixture corrections precede the 83.01 s matched run; the nested-owner
+red/green took 1.16/1.38 s, then the corrected protocol matched run took 93.73 s.
+Final publication and lifecycle safety took 177.32/200.63 s in parallel, after
+all stopwatch work. Migration-only red/repair/export evidence took under 5 s.
+All production defaults, mutable authority, strict growth and absolute native
+allocation controls remain unchanged/red as previously qualified. No full
+replacement, cold one-shot, disk-authority-default or private-game gate is closed.

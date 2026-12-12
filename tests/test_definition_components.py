@@ -585,3 +585,19 @@ def test_extracted_comment_code_changed_during_preparation_refuses(current,tmp_p
             state.replace_comment(offset=0,text='Must not publish.',expected_revision=state.revision,fault=changed)
     assert state.store.resolve_head()==state.revision
     assert state.store.open_current(original,revision=state.revision).value('policy/entry_comments')[0]['comment']=='old text'
+
+
+@pytest.mark.parametrize('damage',['payload','revision','schema','original'])
+def test_flat_migration_authenticates_parent_and_never_revives_flat_writer(current,tmp_path,damage):
+    import copy
+    original,document,_=current;legacy=RevisionStore(tmp_path/'legacy-negative');legacy.root.mkdir()
+    parent=copy.deepcopy(document)
+    if damage=='payload':parent['policy']['entry_comments'][0]['comment']='Changed without resealing.'
+    elif damage=='revision':parent['revision']='0'*64
+    elif damage=='schema':parent['schema']='unsupported-flat-state'
+    legacy.path(document['revision']).write_bytes(dc.canonical(parent))
+    (legacy.root/'HEAD').write_text(document['revision']+'\n')
+    if damage=='original':
+        original=tmp_path/'different.bin';original.write_bytes(b'\0'*document['input']['size'])
+    with pytest.raises(ValueError):legacy.import_current(document,original,expected_parent=document['revision'])
+    assert legacy.resolve_head()==document['revision'] and not hasattr(legacy,'write')

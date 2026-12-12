@@ -325,7 +325,7 @@ async def ordinary_loop_case(origin,fixture,*,cycles=3,prefix='',run_controls=Tr
     from tests.restore_workflow.scope import measured,set_phase
     from tests.restore_workflow.fixture import watch_ordinary_work
     cli=Session(origin,fixture);project=fixture['target'];active=[None];local=threading.local();rows=[]
-    native=scopes.window;commit=components.ScopedComponentUpdate.commit;submit=semantics._workers.submit
+    native=scopes.region_bundle;commit=components.ScopedComponentUpdate.commit;submit=semantics._workers.submit
     batch=current._semantic_batch;inspect=current._row
     def observed_batch(*a,**kw):
         local.batch=True
@@ -336,28 +336,35 @@ async def ordinary_loop_case(origin,fixture,*,cycles=3,prefix='',run_controls=Tr
         if d is not None and getattr(local,'batch',False):d['row_resolutions'].append(dict(a[2]))
         return inspect(*a,**kw)
     def observed_native(*a,**kw):
-        d=active[0]
+        d=getattr(local,'operation',None)
         if d is not None:
             if d.get('gate') and not d['entered'].is_set():
                 d['entered'].set();assert d['release'].wait(20),'native progress watchdog'
             d['native_start']=time.perf_counter()
         result=native(*a,**kw)
         if d is not None:
-            d['native_end']=time.perf_counter();d['native_work']={k:result[k] for k in ('decoded_candidates','nodes','total_visits')}
+            d['native_end']=time.perf_counter();d['native_work']={'producer':'accepted-region-source-bundle',
+                'input_instructions':len(a[1]),'nodes':result['nodes'],'total_visits':result['visits'],
+                'definition_materializations':result['definition_materializations']}
         return result
     def observed_commit(update):
-        d=active[0]
+        d=getattr(local,'operation',None)
         if d is not None:d['commit_start']=time.perf_counter()
         result=commit(update)
         if d is not None:d['commit_end']=time.perf_counter();d['commit_profile']=dict(result.commit_profile)
         return result
     def observed_submit(function,*a,**kw):
         d=active[0]
+        if d is not None:
+            if d.get('claimed'):d=None
+            else:d['claimed']=True
         def run():
+            local.operation=d
             if d is not None:d['worker_start']=time.perf_counter()
             try:return function(*a,**kw)
             finally:
                 if d is not None:d['worker_end']=time.perf_counter();d['finished'].set()
+                local.operation=None
         return submit(run)
     def summary(values):return {'count':len(values),'median':statistics.median(values),'min':min(values),'max':max(values)}
     async with connected(origin) as (session,startup):
@@ -374,7 +381,7 @@ async def ordinary_loop_case(origin,fixture,*,cycles=3,prefix='',run_controls=Tr
             return result
         first=time.perf_counter();base=(await live('state'))['revision'];first_access=time.perf_counter()-first
         with patch.object(current,'_semantic_batch',observed_batch),patch.object(current,'_row',observed_inspect), \
-             patch.object(scopes,'window',observed_native),patch.object(components.ScopedComponentUpdate,'commit',observed_commit), \
+             patch.object(scopes,'region_bundle',observed_native),patch.object(components.ScopedComponentUpdate,'commit',observed_commit), \
              patch.object(semantics._workers,'submit',observed_submit),watch_ordinary_work() as forbidden:
             for transport in ('mcp','cli'):
                 async def call(op,**parameters):

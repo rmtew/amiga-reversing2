@@ -92,7 +92,9 @@ def edit(current,*,offset,text,expected_revision,operation,fault=None):
                 raise ValueError('stale comment source boundary; refresh before retry')
             if comment_at(live,offset)!=old:
                 raise ValueError('stale comment dependency_conflict: preserve the changed annotation and refresh')
-        if fault:fault('objects_durable')
+        if fault:
+            cc._flush_object_names(current.store.root)
+            fault('objects_durable')
         result=cc.ScopedComponentUpdate(current,{GROUP:changed},{},objects=objects,
             reconcile=reconcile,fault=fault).commit()
     result.commit_profile.update(semantic_analysis_runs=0,whole_document_materialized=False,

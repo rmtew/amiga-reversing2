@@ -52,7 +52,8 @@ def test_repeated_ordinary_save_has_one_validation_and_stage_evidence(tmp_path,u
         violations=[]
         for row in result['samples']:
             if len(row['row_resolutions'])!=1:violations.append((row['transport'],row['iteration'],'repeated row validation'))
-            assert row['native_work']['decoded_candidates']==2 and row['native_work']['total_visits']==4
+            assert row['native_work']['producer']=='accepted-region-source-bundle'
+            assert row['native_work']['input_instructions']==row['native_work']['nodes']==2 and row['native_work']['total_visits']==4
             for key,limit in (('foreground_seconds',.25),('read_seconds',.25),('current_view_seconds',.25),('durable_seconds',5),('usable_seconds',5)):
                 if row[key]>limit:violations.append((row['transport'],row['iteration'],key,row[key],limit))
         record_property('ordinary_loop_gate_violations',violations)

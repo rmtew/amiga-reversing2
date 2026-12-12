@@ -177,7 +177,11 @@ def object_access(root):
     access = ObjectAccess(root)
     token = _OBJECT_SCOPE.set(access)
     try:
-        yield access
+        # The operation owns child-name durability as well as its read/write
+        # set. Parent manifests explicitly drain names before they can refer
+        # to them; file-content barriers remain at each immutable write.
+        with durable_objects(root):
+            yield access
     finally:
         _OBJECT_SCOPE.reset(token)
 
@@ -244,14 +248,35 @@ def durable_objects(root):
     if previous is not None and previous[0] == root:
         yield
         return
-    scope = (root, set())
+    scope = (root, set(), previous)
     token = _DIRECTORY_SCOPE.set(scope)
     try:
         yield
-        for directory in sorted(scope[1]):
-            _fsync_directory(directory)
+        _flush_object_names(root)
     finally:
         _DIRECTORY_SCOPE.reset(token)
+
+
+def _flush_object_names(root):
+    """Pay only this owner's pending name debt before any parent root write.
+
+    A sync failure leaves the debt pending and prevents publication. Successful
+    drains clear it so scope exit cannot repeat the same durability boundary.
+    Other owner scopes and unscoped writers keep their own existing barriers.
+    """
+    scope=_DIRECTORY_SCOPE.get();root=Path(root).absolute()
+    while scope is not None:
+        if scope[0]==root:
+            for directory in sorted(scope[1]):
+                _fsync_directory(directory)
+                # A different-owner nested builder cannot hide older debt for
+                # this same physical root. One successful barrier pays every
+                # pending reference to that directory in the scope chain.
+                owner=scope
+                while owner is not None:
+                    if owner[0]==root:owner[1].discard(directory)
+                    owner=owner[2]
+        scope=scope[2]
 
 
 def _durable_directory(directory):
@@ -564,6 +589,9 @@ def _persist_manifest(store, manifest):
         raise ValueError("legacy owner metadata requires explicit migration")
     if manifest.get("schema") in CURRENT_SCHEMAS:
         manifest = prepared(store.root, manifest)
+    # All immutable child contents already passed file fsync before rename.
+    # Their names must be durable before a manifest can name those children.
+    _flush_object_names(store.root)
     manifest = _seal(manifest)
     raw = dc.canonical(record(manifest))
     path = store.path(manifest["revision"])
@@ -632,7 +660,17 @@ def _record_input_affinity(manifest):
 
 def import_current(store, document, original, *, expected_parent, capture_type_inputs=False):
     """One-time migration from a validated materialized checkpoint, no replay."""
-    prior=CurrentDefinitions.open(store,original,revision=expected_parent) if expected_parent is not None else None
+    prior=None
+    if expected_parent is not None:
+        parent=json.loads(store.path(expected_parent).read_bytes())
+        if parent.get('revision')!=expected_parent:
+            raise ValueError('migration parent disagrees with requested revision')
+        if parent.get('schema')==dc.SCHEMA:
+            # Historical flat state is a fully authenticated migration input,
+            # never a component facade or a second ordinary writable form.
+            dc.validate(parent,original)
+        else:
+            prior=CurrentDefinitions(store,parent,original)
     raw = dc.validate(document, original)
     from .source_identifier_records import validate_document as validate_identifiers
     validate_identifiers(document,raw)
@@ -755,7 +793,7 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
             )
         from .definition_source_routing import PROFILE,FAMILY_DOMAIN,INTERVAL_DOMAIN,CONTROL_IDENTITIES
         routing=False
-        if expected_parent is not None:
+        if prior is not None:
             routing=(prior.manifest.get('source_routing')==PROFILE and
                      all(prior.manifest['header'].get(k)==document.get(k) for k in ('input','backend_sha256','context')))
         from . import definition_policy_records as policies
@@ -1472,6 +1510,7 @@ class CurrentDefinitions:
             changes['source_scope_epoch']=_group(self.store.root,['source_scope_epoch'],{
                 'schema':'accepted-routine-scope-epoch-v1','admitted_entry_inputs':dc.sha(dc.canonical(document['policy'].get('entry_register_seeds',[])))})
         if rederive_scopes:
+            from . import definition_policy_records as policies
             from .definition_policy_records import admit
             effective=self.manifest['groups'].changed(changes,removed=set(remove_groups)|retired_proofs)
             changes.update(admit(self.store.root,effective))
@@ -1480,7 +1519,6 @@ class CurrentDefinitions:
             dependency=type_scopes.dependencies(proposed)
             for name,record in document['source_type_inputs'].items():
                 key=type_scopes.PREFIX+name
-                from . import definition_policy_records as policies
                 record=policies.bind_proof(record,proposed)
                 record={**record,'dependencies':policies.proof_dependencies(record,dependency),
                         'incoming_type_dependencies':type_scopes.incoming_type_dependencies(proposed,name)}
