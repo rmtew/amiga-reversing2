@@ -135,9 +135,8 @@ def clean_disk(client, *, unavailable_ranges=(), control_occurrences=False):
     with contextlib.closing(artifact):
         text, _ = artifact.inline_source_text_with_profile()
     if control_occurrences:
-        from collections import Counter
-        for family in ('facts','label_requests'):
-            assert Counter(dc.canonical(r) for r in saved['definitions'][family]) == Counter(dc.canonical(r) for r in clean['definitions'][family]), family
+        from tests.restore_workflow.cases import assert_control_definition_equivalence
+        assert_control_definition_equivalence(saved['definitions'],clean['definitions'])
     from amiga_reversing.tools import source_symbol_program as symbols
     if symbols.present(saved):
         from tests.restore_workflow.cases import canonical_source_graph
@@ -151,7 +150,10 @@ def clean_disk(client, *, unavailable_ranges=(), control_occurrences=False):
         "source_presentation",
         "definitions",
     ):
-        assert saved[name] == clean[name]
+        # This explicitly requested support-occurrence oracle already checked
+        # every definition family above. Default legacy comparisons stay exact.
+        if name!='definitions' or not control_occurrences:
+            assert saved[name] == clean[name]
     if unavailable_ranges:
         assert saved["source_dependencies"]["unavailable_ranges"] == list(unavailable_ranges)
     model = lambda d: sorted(dc.canonical(r) for r in d["source_dependencies"]["rows"]

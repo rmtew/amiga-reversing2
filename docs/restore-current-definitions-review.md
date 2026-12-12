@@ -7332,3 +7332,95 @@ RSS/high-water and allocator live, plus charged pool capacity/evictions, are
 retained with their scope; no isolated native peak or hardware-cache measurement
 is claimed. The measured retirement blocker is the **unselected native control
 capture contract**; no persistent encoding change is justified by this cell test.
+
+### Selected native control: first closed class after 368e0b04
+
+**Normal raw and canonical disk sessions now use the selected collector for an
+already independently reachable, nominally typed read-only leaf.** This is one
+certified class, not general local code discovery/retraction. The existing
+`_save_impl` selects this transaction before `current.document()`; it cannot
+silently run the old whole-owner constructor for that class. The same native
+root enqueue, decoder, fixed-point transfer, accepted-region source producer and
+atomic component publisher produce and validate its inputs and outputs. The
+existing full collector remains the explicit wider path for other classes.
+No command, persisted authority, graph index, storage format or default changed.
+
+The certified contract requires an authenticated source-zero runtime entry,
+closed accepted boundary in a prefix of at most 4,096 bytes, at most 32 selected
+instructions, one existing authored entry name and a nominal scalar-only record
+input. Native independent-root reachability authenticates incoming direct edges
+and entry **phase** separately from unknown register/memory values. Only scalar
+MOVE-to-Dn and terminal RTS are currently admitted: aliases, updating/indexed/
+PC/absolute addresses, memory writes, branches/calls, competing interpretations,
+unknown scope and nonempty region request production widen. No unknown effect
+is treated as empty. Source and dependency producers must reproduce the complete
+current expression/use/observation preimage and the replacement; the identical
+owned source slots are then retained. Changed source is not inferred by text.
+Old whole-control permission identities are not refreshed: changed fact roots
+may require a wider proof for a later, different semantic edit.
+
+One phase-import bug was caught by the fresh oracle: importing unknown values
+without proved established-entry lineage lost a duplicate fallthrough support.
+The fix imports the phase proved by the runtime-bound independent-root walk,
+through the ordinary queue. It does not synthesize the missing fact. Region
+capture now supplies the exact four-before/six-after fact occurrences, complete
+empty request contribution, unchanged two-instruction source and boundary model.
+Unknown/unphased/missing-edge and genuinely absent nominal inputs exercise the
+explicit wider collector; fact/request and source oracles, inverse and fresh
+reopen still pass. Selected add/remove/rejoin preserves independent support and
+foreground notes; a concurrent real name edit refuses without losing either
+accepted foreground change. Same-size original mutation during preparation
+refuses publication.
+
+| Buffer / ownership | Actual lifetime, work and remaining cost |
+| --- | --- |
+| Original section | Borrowed authenticated owner bytes by both native producers; no full raw memcpy in the new wrapper. Existing final mutable original/tool checks and HEAD lock remain. |
+| Prefix inputs / graph | Request-local primary records packed as two 25-fact /9-span inputs (4,800 /216 bytes total). Disposable stable original-coordinate graph has9 nodes/8 edges; selected queue executes2 nodes and no outside item. Presence arrays request60 bytes for this prefix. Native free paths destroy graph/walk, queue and arenas on success/refusal. |
+| Typed accepted source | Existing `AcceptedRegionInput` on2 nodes,4 visits; no whole-owner source producer. Per-call source allocator152 requests/943,746 bytes; solve serialization4,527 bytes. Each of the two canonical captures additionally requests13,076 owned-array bytes and serializes1,840 bytes; total job counters include that handoff. Input FFI/import counters remain in the receipt. Source/declaration/use slots are reused only after exact native preimage/replacement equality and selected positive/negative descriptor checks. |
+| Native control output | Two ordinary-queue projections, each38 allocation requests/296,398 bytes. Request-local output copied across the existing callback/JSON boundaries then freed. No retained native artifact or competing graph. Total normal-job native requests are266 /1,573,348 bytes at all four cohorts. These are explicit allocator requests, **not** owned capacity, isolated peak, libc/Python allocations or cache misses. |
+| Primary fact page | One existing immutable cell changes; zero request cells. The page still copies/serializes93→797 rows (34,410→296,995 JSON bytes) and its adjacent span page is parsed. This is real unrelated payload work, **not** index depth. No new encoding is justified or claimed in this cut. |
+| Commit / retention | Same `ObjectAccess`, selected source proof and `ScopedComponentUpdate`/project publisher. Existing consumed/new-object authentication, precise imports, namespace negatives, stale-root checks, fsync/publication and immutable old revision rules remain. No second normal writer. Non-tail occurrence deletion refuses explicitly rather than renumbering every owner output. |
+
+All four original normal-route reds now pass with whole-owner document hydration
+and legacy reconciliation made executable failures. Native inputs, solve and
+capture are flat at0/64, in raw and disk. **Strict metadata locality remains
+RED**: actual primary materialization125→1,085 rows, semantic-job authenticated
+bytes445,352→1,310,307 raw (460,595→1,314,672 disk), parsed bytes149,002→483,278
+raw (194,459→486,269 disk). Global root-policy/type metadata and coordinate-page
+siblings remain dependencies; do not call this no-unrelated-payload work.
+An initial zero row count was an observer error (`observe_rows` disabled), fixed
+before this checkpoint, with a nonzero positive control. The old <=16-row gate
+is preserved and fails at the intended assertion. Both independent historical
+14-node allocation controls also remain354 versus350 requests,3,792,386 versus
+3,777,920 requested bytes; no ceiling or scoring was changed.
+
+The selected-support oracle explicitly compares **multisets** for facts,
+requests and labels (every scalar field and duplicate), while spans, dispatches,
+ownership and structured source remain exact. Default legacy comparisons remain
+ordered. The prior disk failure was discovery-vector ordering after preserving
+stable existing ordinals, not a missing fact or changed winner. Negative controls
+catch omitted duplicates, changed source fields and changed spans. Reversing the
+actual persisted fact/request/label vectors produces the identical emitted
+package; one final native/vasm disk proof covers all canonical components,
+linked placement and opaque media bytes, independently of ordinary save. No
+certificate or metadata identity was relabelled to pass the oracle.
+
+| Audit / retirement item | Current disposition / exit |
+| --- | --- |
+| Whole-owner `_save_impl` → `dc.reconcile_artifact` for the certified leaf | Superseded by selected native input/output plus the existing publisher; normal test prohibits the old constructor. Keep full collector for actual broader closure and oracle/admission. |
+| Prefix control imports | Qualified for the bounded independent-entry class above. Multiple/opaque entry phases, arbitrary SCCs, changed calls/shared writes and request-producing roots remain wider; never extend permission from count equality. |
+| Existing primary fact/span pages and global root/type policy | **Open strict metadata gate** with actual row/hash/parse/write evidence above. Selected source construction is removed, unrelated page serialization is not. |
+| Non-tail support removal / later old control proofs | Explicit refusal or wider proof; no hidden ordinal rewrite or proof digest refresh. General contribution-slot/retraction qualification remains. |
+| Discovery-vector order in selected clean comparison | Classified by exact structured output plus real emitter permutation and independent byte proof; semantic multiplicity is mandatory. Legacy ordered compatibility oracle remains available. |
+| Historical native allocation ceilings and full replacement/cutover | Open, unchanged. No hardware-cache counters or isolated native peak available; whole-process/pool memory scope is retained in the receipt. |
+
+Focused results and reproducible commands are in
+`validation/restore-selected-native-control-v1.json`. Iteration included native
+ABI/diagnostic compile repairs, metadata-codec/test-context repairs and the
+phase/multiplicity correctness failure before the first green; these were not
+media-verification runs. Ten source-changing build attempts were made during
+implementation, with timings not retained. Final paired+byte checks125.85s;
+independent native/vasm proof1.88s within that process. Broader safety subset12
+pass179.15s, including actual65-instruction loss/rejoin. Observer repair required
+one focused paired rerun87.07s; no second disk oracle or integrated suite. These
+processes overlapped and are not comparable unprofiled latency benchmarks.

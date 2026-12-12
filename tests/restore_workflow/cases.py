@@ -67,6 +67,23 @@ def canonical_source_graph(value):
     for u in program['uses']:u['symbol']=ids[u['symbol']]
     return value
 
+def assert_control_definition_equivalence(saved, clean):
+    """Current support occurrences, not incidental discovery queue order.
+
+    Every scalar field and duplicate matters. Source/program order remains an
+    exact separate comparison; spans, dispatches and ownership remain exact.
+    """
+    from collections import Counter
+    from amiga_reversing.tools import definition_checkpoint as dc
+    check(saved.keys()==clean.keys(), 'control definition families differ')
+    for family in saved:
+        if family in {'facts','label_requests','labels'}:
+            check(Counter(map(dc.canonical,saved[family]))==Counter(map(dc.canonical,clean[family])),
+                  'saved '+family+' occurrence multiset differs from clean analysis')
+        else:
+            check(saved[family]==clean[family], 'saved '+family+' differs from clean analysis')
+
+
 def clean_reopen_agreement(session, *, dependency_kinds=(11,), observe=None, control_occurrences=False):
     """Independent full-analysis oracle, off the timed authoring path."""
     import contextlib
@@ -94,11 +111,7 @@ def clean_reopen_agreement(session, *, dependency_kinds=(11,), observe=None, con
     check(expected.replace('\r\n', '\n').endswith(text), 'saved source differs from independent clean analysis')
     if current:
         if control_occurrences:
-            from collections import Counter
-            for family in ('facts','label_requests'):
-                check(Counter(dc.canonical(r) for r in document['definitions'][family]) ==
-                      Counter(dc.canonical(r) for r in clean['definitions'][family]),
-                      'saved '+family+' occurrence multiset differs from clean analysis')
+            assert_control_definition_equivalence(document['definitions'],clean['definitions'])
         from amiga_reversing.tools import source_symbol_program
         if source_symbol_program.present(document):
             from amiga_reversing.tools.source_definition_records import OwnedOutputReplacement

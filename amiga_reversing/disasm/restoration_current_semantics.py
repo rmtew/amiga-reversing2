@@ -278,6 +278,11 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
             return callable_inputs.save_coupled(current,directory,source,intents,comments,pending)
         intents=callable_inputs.resolve_intents(current,intents)
         from amiga_reversing.tools import definition_type_scopes
+        if not prepare_only and len(intents)==1 and intents[0][0] in {'target.code.seed','target.seed.remove'}:
+            from amiga_reversing.tools import definition_control_regions
+            try:return definition_control_regions.save(current,directory,source,intents,comments,pending)
+            except definition_type_scopes.WiderAnalysisRequired as refusal:
+                pending['selected_control_refusal']=str(refusal)
         canonical='source_globals/symbol_program' in current.manifest['groups']
         try:
             if prepare_only:raise definition_type_scopes.WiderAnalysisRequired('coordinated callable preparation')

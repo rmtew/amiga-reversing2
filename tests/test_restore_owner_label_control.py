@@ -99,12 +99,12 @@ def test_entry_reachability_change_is_explicitly_wider(tmp_path,disk,record_prop
         def full(*a,**kw):calls.append(1);return native(*a,**kw)
         with patch.object(dc,'reconcile_artifact',full):
             changed=c.complete(c.call('interpret',expected_revision=row['revision'],command_id='target.code.seed',
-                context=row.get('target_context',{'kind':'target'}),parameters={'hunk':0,'addr':24,'name':'structural_entry'},
+                context=row.get('target_context',{'kind':'target'}),parameters={'hunk':0,'addr':40,'name':'structural_entry'},
                 evidence={'reason':'A new entry changes control ownership even at accepted code.','evidence_refs':[row['locator']['row_key']]}))
         assert calls,'entry ownership change incorrectly used presentation-only routing'
         assert changed['job']['bounded_preflight_refusal']
         live=(__import__('tests.test_restore_region_disk',fromlist=['selected']).selected(f)[1] if disk else normal_current(f))
-        assert any(r['addr']==24 for r in live._borrow_value('policy/seeded_code_entrypoints'))
+        assert any(r['addr']==40 for r in live._borrow_value('policy/seeded_code_entrypoints'))
         if disk:
             from tests.test_restore_region_disk import clean_disk
             clean_disk(c)
@@ -152,7 +152,7 @@ def test_unproved_prior_root_never_publishes_partial_facts(tmp_path,disk):
             return native(dc.seal(candidate),*args,**kwargs)
         with patch.object(dc,'reconcile_artifact',unproved),pytest.raises(OperationRefusal,match='control|ownership'):
             c.complete(c.call('interpret',expected_revision=base,command_id='target.code.seed',context=row.get('target_context',{'kind':'target'}),
-                parameters={'hunk':0,'addr':24,'name':'structural_entry'},
+                parameters={'hunk':0,'addr':40,'name':'structural_entry'},
                 evidence={'reason':'An unqualified wider producer cannot certify its partial fact set.','evidence_refs':[row['locator']['row_key']]}))
         with fresh_server() as (server,_):
             fresh=MemberSession(server,f)
@@ -168,7 +168,7 @@ def test_native_wider_root_fact_replacement_matches_clean_reference(tmp_path,rec
     with admitted_owner(tmp_path,False) as (c,f,current,start,admission):
         base=c.ready()['revision'];document=symbols.resolved(current.document())
         policy=dict(document['policy'])
-        delta,_=intents.reduce(f['root'],policy,'target.code.seed',{'hunk':0,'addr':24,'name':'structural_entry'},
+        delta,_=intents.reduce(f['root'],policy,'target.code.seed',{'hunk':0,'addr':40,'name':'structural_entry'},
             source=resolve_target_binary_source(f['root'],ROOT),identity='current_definition:'+current.revision,
             spans=document['definitions']['spans'],size=len(current.raw))
         policy.update(delta)
@@ -223,7 +223,7 @@ def test_overlapping_root_contributions_remove_and_rejoin(tmp_path,disk,record_p
         added=act('target.code.seed',{'hunk':0,'addr':24,'name':'overlap_entry'});check('add')
         removed=act('target.seed.remove',{'seed_id':added['action']['seed']['seed_id']});check('remove')
         rejoined=act('target.code.seed',{'hunk':0,'addr':24,'name':'overlap_entry'});check('rejoin')
-        if disk:clean_disk(c)
+        if disk:clean_disk(c,control_occurrences=True)
         else:clean_reopen_agreement(c,dependency_kinds=(9,10,11,12,13,15))
         with fresh_server() as (server,_):
             fresh=MemberSession(server,f)
@@ -250,7 +250,7 @@ def test_wider_roots_compose_note_and_refuse_conflicting_publisher(tmp_path,disk
         def submit(client,name='overlap_entry'):
             row=client.call('inspect',source_offset=24)
             return client.call('interpret',expected_revision=row['revision'],command_id='target.code.seed',
-                context=row.get('target_context',{'kind':'target'}),parameters={'hunk':0,'addr':24,'name':name},
+                context=row.get('target_context',{'kind':'target'}),parameters={'hunk':0,'addr':40,'name':name},
                 evidence={'reason':'A current root requires a complete owner contribution.', 'evidence_refs':[row['locator']['row_key']]})
         other=MemberSession(c.origin,f)
         with patch.object(dc,'reconcile_artifact',gate):
@@ -293,7 +293,7 @@ def test_accepted_control_graph_work_ledger(tmp_path,disk,code,owners,wide,recor
     """One native accepted graph contract; owner-wide output work stays visible."""
     with admitted_owner(tmp_path,disk,code,owners,wide=wide) as (c,f,current,start,admission):
         base=c.ready()['revision'];before=source(c)
-        changed=root_seed(c,'graph_overlap',f.get('wide_entry',24))
+        changed=root_seed(c,'graph_overlap',f.get('wide_entry',40))
         profile=changed['job']['reconciliation'];native=profile['native_profile']
         fields=('builds','sort_comparisons','nodes','edges','roots','fact_visits','lookup_steps','visited_nodes','visited_edges',
                 'allocation_calls','requested_bytes','reserved_peak_bytes','live_peak_bytes','copied_bytes','initialized_bytes')

@@ -305,4 +305,7 @@ int m68k_facts_v2_reconcile_definition_plan_alloc(const M68kObject *, const M68k
   M68kRenderPlan *, M68kFactsV2Profile *, M68kSourceAnalysisIR *, M68kRenderEvidenceIR *,
   const M68kDefinitionIO *, M68kDefinitionSourceSelectionSink, M68kDiagSink);
 
+int m68k_facts_v2_selected_control(const M68kObject *,const M68kAnalysisPolicy *,
+  const M68kDefinitionIO *,uint32_t,uint32_t,M68kFactsV2Profile *,uint32_t *,M68kDiagSink);
+
 #endif

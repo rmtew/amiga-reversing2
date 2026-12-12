@@ -21,7 +21,7 @@ def test_normal_root_replacement_requires_owned_native_capture(tmp_path,code,wid
         name=mutate(c,'label.rename',{'name':'authored_owned_helper'},offset=24,row_kind='label')
         note=mutate(c,'comment.edit',{'text':'Authored source survives owned replacement.'},offset=24)
         with patch.object(symbols,'project',require_owned):
-            added=root_seed(c,'owned_entry',f.get('wide_entry',24))
+            added=root_seed(c,'owned_entry',f.get('wide_entry',40))
         from tests.test_restore_caller_session import normal_current
         from amiga_reversing.tools.source_definition_records import require_control_output_ownership
         require_control_output_ownership(normal_current(f).document())
@@ -59,11 +59,11 @@ def test_normal_output_ownership_and_body_refusals_preserve_head(tmp_path,mode):
                 return artifact,captured,elapsed
             with patch.object(dc,'reconcile_artifact',unsupported):
                 with pytest.raises(OperationRefusal,match='producer unsupported'):
-                    root_seed(c,'unowned_raw_body')
+                    root_seed(c,'unowned_raw_body',40)
         else:
             with patch.object(dc,'reconcile_artifact',incomplete if mode=='missing_native' else native):
                 with pytest.raises(OperationRefusal,match='ownership|admission'):
-                    root_seed(c,'unproved_output')
+                    root_seed(c,'unproved_output',40)
         assert c.ready()['revision']==base and source(c)==before
         with fresh_server() as (server,_):
             fresh=MemberSession(server,f)
