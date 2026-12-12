@@ -1,0 +1,237 @@
+"""Region effects describe ordinary transfer, not inferred runtime purity.
+
+Unknown partitions stay unknown. Equality is useful only for the constant
+canonical-cell kill modeled by ordinary transfer; aliases/writes stay broad.
+"""
+import copy
+
+import pytest
+
+from amiga_reversing.tools import definition_checkpoint as dc
+from amiga_reversing.tools import definition_routine_inputs as routines
+from amiga_reversing.tools import definition_type_scopes as scopes
+from tests.test_definition_call_inputs import call_routine
+from tests.test_restore_caller_session import identity_summary
+
+
+def boundary(current):
+    doc = current.document()
+    summary = identity_summary()
+    summary.update(function_summary_id='opaque_reader', entry_offset=10)
+    doc['policy']['function_summaries'] = [summary]
+    dll, _ = routines._pin_decoder(doc['backend_sha256'])
+    units = routines._units(current, 0, 10)
+    return doc, summary, dll, units
+
+
+def solve(current, doc, dll, units, after=None, *, before_roles=None, after_roles=None):
+    roles = [{'register': 'A3', 'struct_name': 'Container'}]
+    return scopes.region_bundle(current.raw, units, doc['policy'], after or doc['policy'],
+        roles if before_roles is None else before_roles, roles if after_roles is None else after_roles,
+        [], [], dll, 0)
+
+
+def test_unchanged_opaque_partition_is_a_kill_not_an_empty_effect(call_routine, record_property):
+    doc, summary, dll, units = boundary(call_routine)
+    # Change a real typed input and expression while the opaque effect remains
+    # configured unknown. There is no field/pointee invented at the call.
+    result = solve(call_routine, doc, dll, units, after_roles=[])
+    effect = result['effect_contract']
+    assert effect['unchanged'] and effect['reusable_opaque']
+    assert not effect['invalidate_memory_readers'] and not effect['invalidate_escape_readers']
+    assert not result['storage']['complete']
+    assert result['storage']['cells'] == []
+    assert [(r['site'], r['domain'], r['state'], r['operation']) for r in effect['before']['rows']] == [
+        (4, 'canonical_memory', 'unknown', 2), (4, 'escape', 'unknown', 2)]
+    assert effect['before']['rows'] == effect['after']['rows']
+    assert effect['before']['record_bytes'] == 24
+    assert result['baseline_globals']['expressions'] and not result['candidate_globals']['expressions']
+    assert summary['effects']['memory'] == summary['effects']['escapes'] == {'state': 'unknown'}
+    record_property('native_region_effects', {k: result[k] for k in (
+        'effect_contract', 'nodes', 'visits', 'native_allocator', 'typed_state_copy_bytes')})
+
+
+@pytest.mark.parametrize('domain', ['memory', 'escapes'])
+def test_changed_opaque_domain_invalidates_even_if_combined_kill_is_unchanged(call_routine, domain):
+    doc, _, dll, units = boundary(call_routine)
+    after = copy.deepcopy(doc['policy'])
+    after['function_summaries'][0]['effects'][domain] = {
+        'state': 'explicit', 'effects' if domain == 'memory' else 'escapes': []}
+    result = solve(call_routine, doc, dll, units, after)
+    effect = result['effect_contract']
+    assert not effect['unchanged'] and not effect['reusable_opaque']
+    assert effect['invalidate_memory_readers'] and effect['invalidate_escape_readers']
+    # The other unknown partition still kills memory: domain identity cannot
+    # be replaced by an equality check of the final all-memory barrier alone.
+    assert not result['storage']['complete']
+    assert effect['before']['rows'] != effect['after']['rows']
+
+
+def test_absent_call_is_not_a_configured_unknown(call_routine):
+    doc, _, dll, units = boundary(call_routine)
+    after = copy.deepcopy(doc['policy']); after['function_summaries'] = []
+    with pytest.raises(scopes.WiderAnalysisRequired, match='region source bundle requires wider analysis'):
+        solve(call_routine, doc, dll, units, after)
+
+
+def test_readonly_region_exports_complete_empty_not_opaque(call_routine):
+    doc, _, dll, _ = boundary(call_routine)
+    units = routines._units(call_routine, 10, 20)
+    result = scopes.region_bundle(call_routine.raw, units, doc['policy'], doc['policy'],
+        [], [], [], [], dll, 0)
+    assert result['storage']['complete']
+    assert result['effect_contract']['before']['rows'] == []
+    assert result['effect_contract']['unchanged']
+
+
+@pytest.mark.parametrize('call_first', [False, True])
+def test_write_plus_opaque_kill_requires_wider_source_even_when_order_is_known(call_routine, tmp_path, call_first):
+    statements = [' move.l a0,$102A.w\n', ' bsr.w gate\n']
+    if call_first:
+        statements.reverse()
+    text = (' SECTION code,code\n ORG $1000\n' + ''.join(statements) +
+        ' movea.l $102A.w,a2\n move.w 4(a2),d0\n rts\n gate: rts\n dc.b ' + ','.join(['0']*64)+'\n')
+    raw, _ = dc.cb.assemble_platform_source_text_with_c_backend('amiga-raw', text)
+    path = tmp_path/'ordered.bin'; path.write_bytes(raw)
+    policy = call_routine.document()['policy']
+    policy['entry_register_seeds'] = [{**policy['entry_register_seeds'][1], 'entry_offset':0}]
+    policy['absolute_storage_slots'] = [{'address':0x102A, 'size':4, 'symbol':'shared_cell',
+        'storage_kind':'pointer', 'seed_origin':'manual_analysis', 'review_status':'seeded',
+        'citation':'Exact authored storage extent, not a pointee assumption.'}]
+    summary = identity_summary()
+    summary.update(function_summary_id='opaque_ordered', entry_offset=18)
+    # Preserve A0 so the second ordering can write its actual input type.
+    summary['inputs'][0]['location']['register']='A0'
+    summary['results'][0]['location']['register']='A0'
+    for row in summary['effects']['registers']['locations']:
+        if row['location']['register']=='A0': row['effect']='preserved'
+    policy['function_summaries'] = [summary]
+    doc, artifact, _ = dc.migrate(path, policy, member='ordered', source_revision='public',
+        load_address=0x1000, entry_address=0x1000, capture_source_definitions=True)
+    artifact.close()
+    dll, _ = routines._pin_decoder(doc['backend_sha256'])
+    units = [u for u in doc['source_selections'] if u['source_offset'] < 18]
+    result = scopes.region_bundle(raw, units, doc['policy'], doc['policy'],
+        [{'register':'A0','struct_name':'Cell'}], [{'register':'A0','struct_name':'Cell'}], [], [], dll, 0x1000)
+    field = [r for r in doc['source_globals']['expressions'] if r['expression']=='Cell_value']
+    # The ordinary solver and selected transfer must agree about the actual
+    # order. It is not permission to close the unknown outside-reader effect.
+    assert bool(field) == call_first
+    assert any(r['expression']=='Cell_value' for r in result['candidate_globals']['expressions']) == call_first
+    assert not result['storage']['complete']
+    assert not result['effect_contract']['reusable_opaque']  # direct writer, not a readonly partition
+    events = result['effect_contract']['before']['rows']
+    assert [r['site'] for r in events if r['operation']==3] == [4 if call_first else 0]
+    assert [r['site'] for r in events if r['domain']=='escape'] == [0 if call_first else 4]
+    from amiga_reversing.tools.source_definition_records import AcceptedRegionResult
+    from amiga_reversing.tools.definition_region_storage import binding
+    with pytest.raises(scopes.WiderAnalysisRequired, match='incomplete region contribution'):
+        AcceptedRegionResult(binding(doc), {'start':0,'end':18,'source_owner':'ordered'}, units, result, [], [])
+
+
+@pytest.mark.parametrize('destination', ['$102A.w', '0(a4)'])
+def test_direct_write_not_reused_as_an_opaque_partition(call_routine, tmp_path, destination):
+    # Known physical writes use the existing typed-cell join. An unresolved
+    # address register is an alias escape, not a disjoint canonical cell.
+    text = f' SECTION code,code\n ORG $1000\n move.l a0,{destination}\n rts\n dc.b '+','.join(['0']*64)+'\n'
+    raw, _ = dc.cb.assemble_platform_source_text_with_c_backend('amiga-raw', text)
+    path = tmp_path/'write.bin'; path.write_bytes(raw)
+    policy = call_routine.document()['policy']
+    policy['entry_register_seeds'] = []
+    policy['absolute_storage_slots'] = [{'address':0x102A, 'size':4, 'symbol':'shared_cell',
+        'storage_kind':'pointer', 'seed_origin':'manual_analysis', 'review_status':'seeded',
+        'citation':'Exact authored storage extent, not a pointee assumption.'}]
+    doc, artifact, _ = dc.migrate(path, policy, member='writer',
+        source_revision='public', load_address=0x1000, entry_address=0x1000, capture_source_definitions=True)
+    artifact.close()
+    units = [u for u in doc['source_selections'] if u['kind']=='instruction']
+    dll, _ = routines._pin_decoder(doc['backend_sha256'])
+    roles = [{'register':'A0','struct_name':'Cell'}]
+    result = scopes.region_bundle(raw, units, doc['policy'], doc['policy'], roles, roles, [], [], dll, 0x1000)
+    effect = result['effect_contract']
+    assert effect['before']['direct_writes'] == 1
+    assert [r['operand'] for r in effect['before']['rows'] if r['operation']==3] == [1]
+    assert not effect['unchanged'] and not effect['reusable_opaque']
+    assert effect['invalidate_memory_readers']
+    assert effect['before']['unbounded'] == (destination == '0(a4)')
+    assert result['storage']['complete'] == (destination != '0(a4)')
+
+
+@pytest.mark.parametrize('disk', [False, True])
+def test_normal_effect_import_and_caller_reader_outputs_share_atomic_root(tmp_path, disk, record_property):
+    from unittest.mock import patch
+    from amiga_reversing.tools import definition_components as cc
+    from tests.test_restore_region_call_contracts import call_case, current, replace_contract
+    from tests.test_restore_caller_session import MemberSession
+    from tests.restore_workflow.fixture import real_server, fresh_server
+    from tests.restore_workflow.cases import clean_reopen_agreement, undo
+    from tests.test_restore_region_disk import clean_disk
+    from tests.restore_workflow.scope import measured, set_phase
+    import time
+
+    with call_case(tmp_path, disk) as (fixture, start), real_server() as server:
+        client = MemberSession(server, fixture)
+        client.call('state', migrate_current_definitions=True,
+            **({'media_paths':fixture['media_paths']} if disk else {}))
+        before = current(client, disk); base = client.ready()['revision']
+        key = scopes.ROUTINES + f'{start:08x}'
+        prior = before.value(key)['region_storage']
+        assert prior['effects']['schema']=='native-region-effects-v1'
+        assert not prior['effects']['unbounded']
+        summary = copy.deepcopy(next(r for r in before.value('policy/function_summaries')
+            if r['entry_offset']==start+38))
+        for row in summary['effects']['registers']['locations']:
+            if row['location']['register']=='A0': row['effect']='clobbered'
+        def no_document(*args, **kwargs):
+            raise AssertionError('effect import triggered whole-owner reconstruction')
+        set_phase('ordinary_effect_save'); began=time.perf_counter()
+        with measured(read_sets=True, allocation_counts=True) as work, patch.object(cc.CurrentDefinitions,'document',no_document):
+            changed=replace_contract(client,start,summary)
+        elapsed=time.perf_counter()-began
+        assert changed['job']['scope']=='owned_region_storage_outputs'
+        for offset in (start+26,start+44):
+            assert 'Pair_second(a2)' not in str(client.call('inspect',source_offset=offset))
+        saved=current(client,disk)
+        assert saved.value(key)['region_storage']['effects']==prior['effects']
+        assert saved.value(key)['region_storage']['contribution']!=prior['contribution']
+        assert saved.value(key)['region_storage']['contribution']['cells'][0]['state']=='unknown'
+        if disk: clean_disk(client)
+        else: clean_reopen_agreement(client,dependency_kinds=(9,10,11,12,13,15))
+        with fresh_server() as (fresh,_):
+            reopened=MemberSession(fresh,fixture)
+            assert 'Pair_second(a2)' not in str(reopened.call('inspect',source_offset=start+44))
+            undo(reopened,changed['actions'][0]); assert reopened.ready()['revision']==base
+        record_property('ordinary_effect_import', {'disk':disk,'durable_seconds':elapsed,
+            'native_engine':before.manifest['header']['backend_sha256'],
+            'import_bytes':len(dc.canonical(prior['effects'])), 'work':dict(work),
+            'ordinary_work':changed['job']['reconciliation']['ordinary_work']})
+
+
+def test_normal_missing_effect_import_widens_without_certifying_old_output(tmp_path):
+    from amiga_reversing.tools import definition_components as cc
+    from tests.test_restore_region_call_contracts import call_case, current, replace_contract
+    from tests.test_restore_caller_session import MemberSession
+    from tests.restore_workflow.fixture import real_server
+    from tests.restore_workflow.cases import clean_reopen_agreement, undo
+    with call_case(tmp_path, False) as (fixture,start),real_server() as server:
+        client=MemberSession(server,fixture);client.call('state',migrate_current_definitions=True)
+        before=current(client,False)
+        key=scopes.ROUTINES+f'{start:08x}'
+        record=before.value(key)
+        assert record['region_storage']['effects']['rows']
+        # A deliberately invalid portable contribution installed by the real
+        # immutable publisher: correct object hashes cannot certify an omitted
+        # source-site effect. It must be rederived, not silently trusted.
+        record['region_storage']['effects']['rows']=[]
+        cc.ScopedComponentUpdate(before,
+            {key:cc._group(before.store.root,['source_routine_boundaries',f'{start:08x}'],record)},
+            {key:before.manifest['groups'][key]}).commit()
+        base=client.ready()['revision']
+        summary=copy.deepcopy(next(r for r in before.value('policy/function_summaries') if r['entry_offset']==start+38))
+        for row in summary['effects']['registers']['locations']:
+            if row['location']['register']=='A0':row['effect']='clobbered'
+        changed=replace_contract(client,start,summary)
+        assert changed['job']['scope']=='whole_accepted_cfg_reconciliation'
+        assert 'effect import differs' in changed['job']['region_preflight_refusal']
+        clean_reopen_agreement(client,dependency_kinds=(9,10,11,12,13,15))
+        undo(client,changed['actions'][0]);assert client.ready()['revision']==base

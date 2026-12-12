@@ -126,3 +126,58 @@ int m68k_region_storage_export(const M68kRegionStorage *storage,const M68kAnalys
 done:
   json_builder_destroy(&b);return rc;
 }
+
+/* Compact hot records in one geometrically grown arena vector. Identity is
+ * (section, source site, domain, operand), not traversal/allocator order.
+ * CFG transfer still executes kills/writes in program order; these records
+ * describe that program and its invalidation set, never replay writes. */
+void m68k_region_effects_destroy(M68kRegionEffects *v) {
+  if(v) {arena_destroy(v->arena);memset(v,0,sizeof(*v));}
+}
+int m68k_region_effects_record(M68kRegionEffects *v,const M68kRegionEffect *row) {
+  if(!v) return 0;
+  if(!row || row->domain<1 || row->domain>4 || row->state>M68K_REGION_EFFECT_UNBOUNDED ||
+      row->operation>M68K_REGION_EFFECT_WRITE || row->operand>3 || row->site<v->start || row->site>=v->end) return -1;
+  size_t at=0;
+  for(;at<v->count;++at) {
+    M68kRegionEffect *old=v->rows+at;
+    if(old->section==row->section && old->site==row->site && old->domain==row->domain && old->operand==row->operand) {
+      if(memcmp(old,row,sizeof(*row))) v->unbounded=1;
+      return 0;
+    }
+    if(old->section>row->section || (old->section==row->section &&
+        (old->site>row->site || (old->site==row->site &&
+          (old->domain>row->domain || (old->domain==row->domain && old->operand>row->operand)))))) break;
+  }
+  if(!v->arena) {v->arena=arena_create(512);if(!v->arena) return -1;}
+  if(v->count==v->capacity) {
+    size_t capacity=v->capacity ? 2*v->capacity : 4;
+    if(capacity<v->capacity || capacity>SIZE_MAX/sizeof(*v->rows)) return -1;
+    M68kRegionEffect *rows=arena_alloc(v->arena,capacity*sizeof(*rows));if(!rows) return -1;
+    if(v->count) memcpy(rows,v->rows,v->count*sizeof(*rows));v->rows=rows;v->capacity=capacity;
+  }
+  memmove(v->rows+at+1,v->rows+at,(v->count-at)*sizeof(*v->rows));v->rows[at]=*row;++v->count;
+  v->direct_writes+=row->operation==M68K_REGION_EFFECT_WRITE;
+  v->unbounded|=row->state==M68K_REGION_EFFECT_UNBOUNDED;
+  return 0;
+}
+int m68k_region_effects_equal(const M68kRegionEffects *a,const M68kRegionEffects *b) {
+  return a && b && !a->unbounded && !b->unbounded && !a->direct_writes && !b->direct_writes && a->start==b->start && a->end==b->end &&
+    a->count==b->count && (!a->count || !memcmp(a->rows,b->rows,a->count*sizeof(*a->rows)));
+}
+int m68k_region_effects_export(const M68kRegionEffects *v,char **out) {
+  if(!v || !out) return -1;*out=NULL;JsonBuilder b={0};int rc=-1;
+  static const char *states[]={"absent","known","unknown","unbounded"};
+  static const char *domains[]={"invalid","canonical_memory","escape","stack","hardware"};
+  if(json_builder_create(&b) || json_builder_appendf(&b,
+      "{\"schema\":\"native-region-effects-v1\",\"section\":0,\"start\":%u,\"end\":%u,\"unbounded\":%s,\"direct_writes\":%zu,\"record_bytes\":%zu,\"capacity_bytes\":%zu,\"arena_owned_bytes\":%zu,\"rows\":[",
+      v->start,v->end,v->unbounded?"true":"false",v->direct_writes,sizeof(M68kRegionEffect),v->capacity*sizeof(*v->rows),arena_owned_requested_bytes(v->arena))) goto done;
+  for(size_t n=0;n<v->count;++n) {
+    const M68kRegionEffect *e=v->rows+n;
+    if((n && json_builder_append(&b,",")) || json_builder_appendf(&b,
+       "{\"section\":%u,\"site\":%u,\"domain\":\"%s\",\"state\":\"%s\",\"operation\":%u,\"operand\":%u,\"target_section\":%u,\"target\":%u,\"width\":%u}",
+       e->section,e->site,domains[e->domain],states[e->state],e->operation,e->operand,e->target_section,e->target,e->width)) goto done;
+  }
+  if(json_builder_append(&b,"]}")) goto done;*out=json_builder_build(&b);rc=*out?0:-1;
+done:json_builder_destroy(&b);return rc;
+}

@@ -37,7 +37,7 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
       !before_entry || !after_entry || !out || start>=end || end>size || end-start>4096 || load>UINT32_MAX-size) return -1;
   *out=NULL;int rc=-1;M68kObject object;M68kSection section={0};M68kDecodeIR decode;M68kFactIR facts;
   M68kRenderLookup lookup={0},old={0};M68kRenderTypedAccess *old_accesses=NULL;
-  M68kRegionStorage storage={0};M68kRoutineSolveReport report[2]={{0}};
+  M68kRegionStorage storage={0};M68kRegionEffects effects[2]={{0}};M68kRoutineSolveReport report[2]={{0}};
   JsonBuilder result={0};char *storage_json=NULL;
   M68kAcceptedInstructionDefinition *projected=NULL;size_t capture_bytes[2]={0};size_t materializations=0,lookup_bytes=0,lookup_extents=0;
   m68k_object_create(&object);object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
@@ -66,7 +66,7 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
     m68k_render_lookup_destroy(&lookup);
     if(m68k_render_lookup_build_region(&lookup,&object,&decode,&facts,policies[phase],accepted)) goto done;
     RegionBundleEntry provider={entries[phase],start,sinks[phase],users[phase]};
-    M68kRoutineInputs inputs={.user=&provider,.provide=region_bundle_provide,.record=region_bundle_record,.storage_output=&storage};
+    M68kRoutineInputs inputs={.user=&provider,.provide=region_bundle_provide,.record=region_bundle_record,.storage_output=&storage,.effect_output=&effects[phase],.effect_import=phase?&effects[0]:NULL};
     lookup.definition_dependencies=region_bundle_record;lookup.definition_dependencies_user=&provider;
     if(m68k_analysis_render_lookup_solve_routine(&lookup,&decode,accepted,start,end,&inputs,&report[phase]) ||
         report[phase].recorded_nodes!=count) goto done;
@@ -153,6 +153,16 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
   }
   if(source_imports && json_builder_appendf(&result,",\"capture_serialized_bytes\":[%zu,%zu],\"projected_definition_buffer_bytes\":%zu,\"named_output_repack_bytes\":0",
       capture_bytes[0],capture_bytes[1],count*sizeof(*projected))) goto done;
+  if(json_builder_append(&result,",\"effect_contract\":{\"schema\":\"paired-region-effects-v1\",\"before\":")) goto done;
+  for(size_t phase=0;phase<2;++phase) {
+    char *json=NULL;if(m68k_region_effects_export(&effects[phase],&json)) goto done;
+    int failed=(phase && json_builder_append(&result,",\"after\":")) || json_builder_append(&result,json);
+    free(json);if(failed) goto done;
+  }
+  int same=m68k_region_effects_equal(&effects[0],&effects[1]);
+  int reusable=same && !effects[0].direct_writes && !effects[1].direct_writes;
+  if(json_builder_appendf(&result,",\"unchanged\":%s,\"reusable_opaque\":%s,\"invalidate_memory_readers\":%s,\"invalidate_escape_readers\":%s,\"modeled_input_dependencies\":\"constant canonical-cell kill/barrier partitions; register transfer remains ordinary\",\"order\":\"source-site identities; CFG executes transfers, not write replay\",\"runtime_closure\":\"unknown\"}",
+      same?"true":"false",reusable?"true":"false",same?"false":"true",same?"false":"true")) goto done;
   if(m68k_region_storage_export(&storage,after_policy,&storage_json) || json_builder_append(&result,",\"storage\":") ||
       json_builder_append(&result,storage_json) || json_builder_appendf(&result,
       ",\"nodes\":%zu,\"visits\":%zu,\"lookup_extent_bytes\":%zu,\"decode_arena_owned_bytes\":%zu,\"object_arena_owned_bytes\":%zu,\"fact_arena_owned_bytes\":%zu,\"lookup_arena_owned_bytes\":%zu,\"graph_arena_owned_bytes\":%zu,\"old_access_request_bytes\":%zu,\"definition_materializations\":%zu,\"typed_state_copy_calls\":%zu,\"typed_state_copy_bytes\":%zu,\"typed_state_copy_capacity_bytes\":%zu,\"node_state_capacity_bytes\":%zu,\"node_state_live_bytes\":%zu,\"original_copy_bytes\":0}",
@@ -165,6 +175,7 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
       report[1].node_state_capacity_bytes,report[1].node_state_live_bytes)) goto done;
   *out=json_builder_build(&result);rc=*out ? 0 : -1;
 done:
+  m68k_region_effects_destroy(&effects[0]);m68k_region_effects_destroy(&effects[1]);
   free(projected);free(old_accesses);free(storage_json);m68k_region_storage_destroy(&storage);json_builder_destroy(&result);
   m68k_render_lookup_destroy(&lookup);m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);return rc;
 }

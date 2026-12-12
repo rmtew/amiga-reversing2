@@ -4595,6 +4595,42 @@ static void typed_state_forget_memory_cells(M68kRenderTypedState *state) {
   }
 }
 
+/* Build and consume the very same model operator. A configured unknown
+ * partition is a constant kill of canonical storage IDs, NOT an empty effect
+ * and NOT a proof about runtime RAM/escape. Register results are separate. */
+static int typed_region_apply_call_memory(M68kRenderLookup *lookup,M68kRenderTypedState *state,
+    uint32_t section,uint32_t site,uint32_t target_section,uint32_t target,
+    const M68kAnalysisFunctionSummary *summary,int generated) {
+  int invalid=!summary || summary->effects_invalid;
+  int writes=invalid || summary->memory_effect_state!=M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT ||
+    summary->escape_effect_state!=M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT || summary->escape_count;
+  if(!writes) for(uint8_t n=0;n<summary->memory_effect_count;++n)
+    if(summary->memory_effects[n].kind==M68K_FUNCTION_SUMMARY_MEMORY_WRITE) writes=1;
+  if(lookup->record_region_storage && lookup->routine_inputs->effect_output) {
+    for(uint8_t domain=M68K_REGION_EFFECT_MEMORY;domain<=M68K_REGION_EFFECT_ESCAPE;++domain) {
+      uint8_t configured=invalid ? 0 : domain==M68K_REGION_EFFECT_MEMORY ? summary->memory_effect_state : summary->escape_effect_state;
+      size_t count=invalid ? 0 : domain==M68K_REGION_EFFECT_MEMORY ? summary->memory_effect_count : summary->escape_count;
+      M68kRegionEffect e={.section=section,.site=site,.target_section=target_section,.target=target,.domain=domain,
+        .state=configured==M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT ? M68K_REGION_EFFECT_KNOWN : M68K_REGION_EFFECT_UNKNOWN,
+        .operation=domain==M68K_REGION_EFFECT_MEMORY ? M68K_REGION_EFFECT_BARRIER_ABSOLUTE : M68K_REGION_EFFECT_NONE};
+      if(invalid || generated || count || summary->callable_kind!=M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_DIRECT)
+        e.state=M68K_REGION_EFFECT_UNBOUNDED;
+      /* The domain retains its configured meaning even when another
+       * partition supplies the kill. Nonempty effects need input/alias closure
+       * and are deliberately not eligible for opaque equality reuse. */
+      if(domain==M68K_REGION_EFFECT_MEMORY) {
+        if(writes) e.operation=M68K_REGION_EFFECT_KILL_CANONICAL;
+      } else if(configured!=M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT || count || invalid)
+        e.operation=M68K_REGION_EFFECT_KILL_CANONICAL;
+      if(m68k_region_effects_record(lookup->routine_inputs->effect_output,&e)) return -1;
+    }
+  }
+  if(writes && lookup->record_region_storage) lookup->routine_inputs->storage_output->unknown_effect=1;
+  if(writes) typed_state_forget_memory_cells(state);
+  else state->memory_write_barriers|=M68K_CELL_WRITTEN_ABSOLUTE;
+  return 0;
+}
+
 static int typed_storage_key_for_lookup_memory_operand(const M68kRenderLookup *lookup,
     const M68kRenderTypedState *state, const M68kRenderPlatformState *platform_state,
     size_t current_section_index, const M68kOperandIR *operand, uint8_t access_kind, uint8_t *out_kind,
@@ -7137,9 +7173,20 @@ static int typed_region_prepare_destination(M68kRenderLookup *lookup,const M68kT
     dest->key_address,NULL) ? 0 : -1;
 }
 static int typed_region_record_destination(M68kRenderLookup *lookup,const M68kTypedWriteDestination *dest,
-    const M68kRenderTypedStoredValue *value) {
+    const M68kRenderTypedStoredValue *value,uint8_t operand) {
   if(!lookup->record_region_storage) return 0;
   /* Hardware side effects are outside this nominal RAM contribution lane. */
+  if(lookup->routine_inputs->effect_output) {
+    M68kRegionEffect e={.section=lookup->routine_inputs->consumer_section,
+      .site=lookup->routine_inputs->consumer_offset,.width=dest->width,.operand=operand,
+      .domain=dest->physical.kind==TYPED_WRITE_HARDWARE ? M68K_REGION_EFFECT_HARDWARE : M68K_REGION_EFFECT_MEMORY,
+      .state=M68K_REGION_EFFECT_UNBOUNDED,.operation=M68K_REGION_EFFECT_WRITE};
+    uint32_t target_section,target_offset;
+    if(typed_region_destination_cell(lookup,dest,&target_section,&target_offset)) {
+      e.state=M68K_REGION_EFFECT_KNOWN;e.target_section=target_section;e.target=target_offset;
+    }
+    if(m68k_region_effects_record(lookup->routine_inputs->effect_output,&e)) return -1;
+  }
   if(dest->physical.kind==TYPED_WRITE_HARDWARE) {
     lookup->routine_inputs->storage_output->unknown_effect=1;return 0;
   }
@@ -7252,7 +7299,7 @@ static int render_lookup_record_typed_storage_store(M68kRenderLookup *lookup, M6
     typed_stored_value_clear(&value);
     value.entry_value_id = entry_value_id;
   }
-  if(typed_region_record_destination(lookup,&destination,&value)) return -1;
+  if(typed_region_record_destination(lookup,&destination,&value,(uint8_t)dest_index)) return -1;
   if(destination.local_base) {
     if(destination.field_create && typed_stored_value_has_useful_info(&value))
       typed_state_set_field_slot(state,destination.base_reg,destination.field_struct,
@@ -7344,7 +7391,12 @@ static int render_lookup_record_untyped_memory_writes(M68kRenderLookup *lookup, 
   metadata = m68k_sim_metadata_for_instruction(instruction);
   if (metadata == NULL) return 0;
   if (!instruction_has_call_flow_local(instruction) && typed_instruction_implicit_stack_write(instruction)) {
-    if(lookup->record_region_storage) lookup->routine_inputs->storage_output->unknown_effect=1;
+    if(lookup->record_region_storage) {
+      lookup->routine_inputs->storage_output->unknown_effect=1;
+      M68kRegionEffect e={.section=(uint32_t)section_index,.site=offset,.domain=M68K_REGION_EFFECT_STACK,
+        .state=M68K_REGION_EFFECT_UNBOUNDED,.operation=M68K_REGION_EFFECT_WRITE};
+      if(m68k_region_effects_record(lookup->routine_inputs->effect_output,&e)) return -1;
+    }
     typed_state_forget_memory_cells(state);
   }
   for (operand_index = 0U; operand_index < instruction->operand_count && operand_index < 4U; ++operand_index) {
@@ -7391,7 +7443,7 @@ static int render_lookup_record_untyped_memory_writes(M68kRenderLookup *lookup, 
       typed_state_apply_destination_invalidation(state,lookup,&destination,0);
       typed_state_set_memory_cell(state, id, &updated);
     }
-    if(typed_region_record_destination(lookup,&destination,NULL)) return -1;
+    if(typed_region_record_destination(lookup,&destination,NULL,(uint8_t)operand_index)) return -1;
     if(!allow_lookup_storage || !destination.key_known) continue;
     storage_kind=destination.key_kind;storage_section=destination.key_section;
     storage_displacement=destination.key_displacement;storage_address=destination.key_address;
@@ -12032,16 +12084,9 @@ static int typed_flow_process_node_impl(M68kRenderLookup *lookup, const M68kDeco
   }
   if (instruction_has_call_flow_local(&instruction)) {
     out_typed_state->source_snapshot_entry &= M68K_TYPED_SOURCE_CONTEXT_IMAGE;
-    const M68kAnalysisFunctionSummary *effects = selected_local_effects;
-    uint8_t index;
-    int writes = effects == NULL || effects->effects_invalid ||
-      effects->memory_effect_state != M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT ||
-      effects->escape_effect_state != M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT || effects->escape_count != 0U;
-    if (!writes) for (index = 0U; index < effects->memory_effect_count; ++index)
-      if (effects->memory_effects[index].kind == M68K_FUNCTION_SUMMARY_MEMORY_WRITE) writes = 1;
-    if(writes && lookup->record_region_storage) lookup->routine_inputs->storage_output->unknown_effect=1;
-    if (writes) typed_state_forget_memory_cells(out_typed_state);
-    else out_typed_state->memory_write_barriers |= M68K_CELL_WRITTEN_ABSOLUTE;
+    if(typed_region_apply_call_memory(lookup,out_typed_state,(uint32_t)section->section_index,
+        node->candidate->offset,(uint32_t)target_section_index,target_offset,selected_local_effects,
+        generated_platform_contract_selected)) return -1;
   }
   {
     int may_produce = instruction_has_call_flow_local(&instruction);
@@ -13519,6 +13564,12 @@ int m68k_analysis_render_lookup_solve_source_region(M68kRenderLookup *lookup,con
     inputs->storage_output->arena=arena_create(512);
     if(!inputs->storage_output->arena) return -1;
   }
+  if(inputs->effect_output) {
+    if(inputs->effect_output==inputs->effect_import) return -1;
+    m68k_region_effects_destroy(inputs->effect_output);
+    inputs->effect_output->start=start;inputs->effect_output->end=end;
+    if(inputs->effect_import && (inputs->effect_import->start!=start || inputs->effect_import->end!=end)) return -1;
+  }
   const M68kDecodeSectionIR *section=&decode->sections[0];
   /* An exit names an already accepted instruction, never permission to decode
    * or discover a new destination. Extra/duplicate/interior exits are errors. */
@@ -13694,7 +13745,7 @@ int m68k_analysis_render_lookup_solve_source_region(M68kRenderLookup *lookup,con
     lookup->definition_dependencies=previous;lookup->definition_dependencies_user=previous_user;
   }
   if(inputs->failed || lookup->typed_flow_incomplete_count) rc=-1;
-  if(inputs->storage_output && inputs->storage_output->unknown_effect) {
+  if(inputs->storage_output && inputs->storage_output->unknown_effect && !inputs->effect_output) {
     report->reason="region storage requires wider unknown/alias/call effect boundary";rc=1;goto done;
   }
   report->reason=rc ? "routine input/dependency or convergence refused" :

@@ -728,6 +728,7 @@ def capture(document, raw, boundaries):
                     "source_owner": document["member"],
                 }
             storage = {}
+            effects = {}
             for key in producer_keys:
                 region = regions[key]
                 units = _units(document, region["start"], region["end"])
@@ -760,6 +761,8 @@ def capture(document, raw, boundaries):
                 ):
                     raise ValueError("producer source parity differs")
                 storage[key] = native["storage"]
+                from .source_definition_records import RegionEffectContract
+                effects[key] = RegionEffectContract(native, region).parts['after']
             joined = join(dll, list(storage.values()))
             if {(r["source_section"], r["source_offset"]) for r in joined["cells"]} != {
                 cell
@@ -801,6 +804,7 @@ def capture(document, raw, boundaries):
                     "namespace": [t["name"] for t in types],
                     "region": region_definition(regions[key]),
                     "contribution": semantic_storage(storage[key]),
+                    "effects": effects[key],
                     "producers": sorted(producer_keys),
                     "readers": {k: region_definition(regions[k]) for k in sorted(readers)},
                     "control_document": {
@@ -1337,6 +1341,10 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         dll,view=current if "source_globals/symbol_program" in groups else None,
     )
     native=writer.native
+    try:
+        writer.effects.require_before(recipe.get('effects'))
+    except ValueError as error:
+        raise scopes.WiderAnalysisRequired(str(error)) from error
     require_closed_queries(native, [])
     producer_records = {}
     producer_descriptors = {}
@@ -1515,6 +1523,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     changes.update(scopes._diagnostic_withdrawal(current, [], work))
     new_record = work.copy(record)
     new_record["region_storage"]["contribution"] = semantic_storage(native["storage"])
+    new_record["region_storage"]["effects"] = writer.effects.parts['after']
     # The ordinary control certificate follows the current input roles too.
     mini = work.copy(recipe["control_document"])
     # The legacy control certificate is a derived digest. Its DTO is request

@@ -868,6 +868,36 @@ typedef struct M68kRegionStorage {
   size_t count, capacity, recorded_writes;
   uint8_t unknown_effect;
 } M68kRegionStorage;
+/* Request-owned, source-site ordered MODEL effects; never a RAM image.
+ * Unknown partitions retain their kill scope. Absent means no contribution,
+ * not a known empty or an unknown domain. No native pointers are exported. */
+typedef enum M68kRegionEffectState {
+  M68K_REGION_EFFECT_ABSENT=0, M68K_REGION_EFFECT_KNOWN,
+  M68K_REGION_EFFECT_UNKNOWN, M68K_REGION_EFFECT_UNBOUNDED
+} M68kRegionEffectState;
+typedef enum M68kRegionEffectDomain {
+  M68K_REGION_EFFECT_MEMORY=1, M68K_REGION_EFFECT_ESCAPE,
+  M68K_REGION_EFFECT_STACK, M68K_REGION_EFFECT_HARDWARE
+} M68kRegionEffectDomain;
+typedef enum M68kRegionEffectOperation {
+  M68K_REGION_EFFECT_NONE=0, M68K_REGION_EFFECT_BARRIER_ABSOLUTE,
+  M68K_REGION_EFFECT_KILL_CANONICAL, M68K_REGION_EFFECT_WRITE
+} M68kRegionEffectOperation;
+typedef struct M68kRegionEffect {
+  uint32_t section,site,target_section,target,width;
+  uint8_t domain,state,operation,operand;
+} M68kRegionEffect;
+typedef struct M68kRegionEffects {
+  Arena *arena;
+  M68kRegionEffect *rows;
+  size_t count,capacity,direct_writes;
+  uint32_t start,end;
+  uint8_t unbounded;
+} M68kRegionEffects;
+void m68k_region_effects_destroy(M68kRegionEffects *);
+int m68k_region_effects_record(M68kRegionEffects *,const M68kRegionEffect *);
+int m68k_region_effects_equal(const M68kRegionEffects *,const M68kRegionEffects *);
+int m68k_region_effects_export(const M68kRegionEffects *,char **);
 /* An accepted nominal interpretation has no target or numeric bytes. It uses
  * ordinary sparse-cell kills/joins after entry, never global writer revival. */
 typedef struct M68kRoutineTypeImport {
@@ -929,7 +959,9 @@ typedef struct M68kRoutineInputs {
   uint8_t failed;
   const uint32_t *exit_targets; /* Explicit admitted source-code boundaries. */
   size_t exit_target_count;
-  M68kRegionStorage *storage_output; /* Disposable complete contribution, not publication permission. */
+  M68kRegionStorage *storage_output; /* Disposable contribution, not publication permission. */
+  M68kRegionEffects *effect_output;
+  const M68kRegionEffects *effect_import; /* Borrowed prior partition, same region. */
 } M68kRoutineInputs;
 typedef struct M68kRoutineSolveReport {
   size_t nodes, visits, recorded_nodes, entry_reads;

@@ -8174,3 +8174,79 @@ There was no native build, integrated run or additional media run. The fc6c1f23
 independent frozen-byte receipt remains applicable to unchanged production code
 and engine. No source authority, default, main/target, private media, pilot,
 Pandora or merge change occurred.
+
+### Native region effect contract: implemented; active-context work still red
+
+`restore-native-region-effects-v1.json` pins the implementation after 8511fced.
+Ordinary full and selected transfer now construct/export the same modeled
+call-memory operation. Unknown memory and escape remain separate unknown
+partitions, with canonical-cell kills; they never become empty effects or a
+runtime purity claim. Changed domains invalidate memory/escape readers even
+when the combined barrier happens to match. Missing calls, generated/nonempty
+unclosed effects, alias/partial/hardware/stack writes remain wider. Exact known
+cell destinations still use the existing native cell join, including unknown
+stored values. The ordinary transfer executes writes/kills in CFG order; the
+sorted effect records are definitions, not a replay program.
+
+Ownership/layout ledger:
+
+- Original bytes, selected instruction records and keyed policy inputs remain
+  authenticated by the existing owner/revision lease and borrowed synchronously.
+- A 24-byte scalar effect row identifies section/site/domain/actual operand and
+  target/width. One contiguous arena vector per phase lives until the paired
+  native result is serialized; no per-row allocation or retained native pointer.
+  The two-row example uses 48 bytes, reserves 96, and actually owns 4,200 arena
+  bytes **per phase**. Capacity is not used bytes or process peak.
+- Portable current definitions retain only semantic rows in the existing
+  `region_storage` contribution (644 bytes in the normal writer example).
+  No separate store/index/cache or new writer exists. The existing publisher
+  authenticates its imported before-record and atomically publishes after-record,
+  caller source and outside-reader replacement. Missing/changed imports widen.
+  Old records need checked native admission; proof digests are not refreshed.
+- Native JSON/FFI and Python result lifetimes end at the existing request/commit
+  boundaries. Allocation requests, arena ownership and serialization are measured;
+  Python/libc allocation totals, whole-process peak and hardware cache behavior
+  are not established here. There is no locality or speedup claim.
+
+The final engine `7435e08041e2878726d027903ce9067d530dc349248f8987bde29e0f4108899c`
+passes 20 focused controls (65.42 s): domain absence/unknown/change, real modeled
+write/kill order against clean source, aliases, atomic normal raw/disk caller and
+reader withdrawal into an unknown cell state, omitted accepted effects, fresh
+reopen/exact inverse, concurrent note composition, true conflict, active-context
+safe broader work, and wrong bytes/engine. One frozen independent native+vasm
+oracle passed for Main/overlay/palette and all synthetic media/opaque bytes
+(0.560 s). The new worker witness measures 394 C requests / 3,845,936 requested
+bytes; durable raw/disk samples are 0.937/1.153 s, not a 250 ms qualification.
+
+**Still open:** the unchanged four active-context 0/64 work assertions all fail
+after clean semantic/reopen/inverse checks: two whole-owner documents per save.
+That batch is separately pinned to intermediate engine `749d4436…`, not relabeled
+as final-engine timing. Native paired opaque equality is not publication
+permission. `AcceptedRegionResult`, `_closed_call_contract`, and the complete
+cell join still refuse unclosed effects. A sound active save additionally needs
+region-bound caller/entry-reader contributions and context input/output proofs;
+current `_context_subject`/`_context_output` still bind whole-owner state. This
+is an open implementation boundary, **not** a claim of semantic impossibility.
+The current complete-cell recipes cannot encode the opaque domain as empty.
+Actual changed/unbounded aliases must retain wider analysis. Do not retire those
+whole-owner helpers or enable a bounded active lane before that contract passes
+its original tests.
+
+Retirement: the duplicate inline native call-memory block is replaced by the
+shared constructor/consumer. No other normal producer/writer is retired. The
+historical absolute allocation assertion also remains red (386 vs 350 in its
+matched original test); no resource ceiling changed. Six adjacent root tests
+stop at `definition_control_regions.save`'s selected-root policy-binding check
+before their ownership assertions; qualification remains open. An independent
+source compatibility assertion expects an emitter refusal but hits the namespace
+admission guard first; it is not credited as an emitter test or weakened here.
+The receipt distinguishes all these from the 20 passing effect controls.
+
+Iteration accounting: three changed-source native builds, no unchanged rebuild;
+new thin fixture repairs took roughly 4–6 s per failed iteration (out-of-range
+seeds and trailing DS.B that emitted no raw storage). Initial focused controls
+passed in 28.95 s. The over-broad adjacent ownership checks cost 177.55 s while
+the original gates cost 167.08 s in parallel; do not repeat those during this
+native contract iteration. One intermediate-engine oracle cost 0.662 s and was
+not reused as final proof. No integrated suite, Copperline run, private media,
+F.O.F.T. pilot, authority/default, main/target, Pandora or merge change.

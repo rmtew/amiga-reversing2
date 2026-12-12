@@ -760,6 +760,44 @@ class AcceptedRegionInput:
         return output
 
 
+class RegionEffectContract:
+    """Portable source-site effect definitions from ordinary native transfer.
+
+    Capacity/work fields are disposable. Unknown is a modeled kill, never an
+    empty contribution or runtime-purity claim. Only the publisher's admitted
+    region/reader closure can authorize using this boundary for replacement.
+    """
+    def __init__(self, native, region):
+        contract = native.get('effect_contract', {})
+        if contract.get('schema') != 'paired-region-effects-v1':
+            raise ValueError('region effect contract requires native admission')
+        self.contract = contract
+        self.parts = {}
+        sites = {r['source_offset'] for r in native['instructions']}
+        for phase in ('before', 'after'):
+            part = contract.get(phase, {})
+            if (part.get('schema') != 'native-region-effects-v1' or part.get('section') != 0
+                    or (part.get('start'), part.get('end')) != (region['start'], region['end'])):
+                raise ValueError('region effect owner extent differs')
+            identities = []
+            for row in part.get('rows', []):
+                if (set(row) != {'section','site','domain','state','operation','operand','target_section','target','width'}
+                        or row['section'] != 0 or row['site'] not in sites
+                        or row['domain'] not in ('canonical_memory','escape','stack','hardware')
+                        or row['state'] not in ('absent','known','unknown','unbounded')
+                        or row['operation'] not in (0,1,2,3)):
+                    raise ValueError('invalid region effect source identity')
+                identities.append((row['section'], row['site'], row['domain'], row['operand']))
+            if len(set(identities)) != len(identities):
+                raise ValueError('ambiguous region effect source identity')
+            self.parts[phase] = {k:part[k] for k in (
+                'schema','section','start','end','unbounded','direct_writes','rows')}
+
+    def require_before(self, accepted):
+        if accepted != self.parts['before']:
+            raise ValueError('region effect import differs from accepted contribution')
+
+
 class AcceptedRegionResult:
     """Complete owned result of the existing region solver, not a writer.
 
@@ -775,8 +813,13 @@ class AcceptedRegionResult:
             raise ValueError('region output interval differs')
         if [u['source_offset'] for u in selected]!=[u['source_offset'] for u in native['instructions']]:
             raise ValueError('incomplete region source replacement')
+        self.effects = RegionEffectContract(native, region)
         if native['storage'].get('complete') is not True:
-            raise ValueError('incomplete region contribution replacement')
+            # A paired kill can be modeled without claiming a closed caller /
+            # outside-reader publication. The old safe wider route stays in
+            # force until that ownership is supplied by current definitions.
+            from .definition_type_scopes import WiderAnalysisRequired
+            raise WiderAnalysisRequired('region source bundle requires wider analysis: incomplete region contribution replacement')
         for rows in (before_imports,after_imports):
             for row in rows:
                 if row['state'] not in ('absent','unknown','known','conflicting'):
