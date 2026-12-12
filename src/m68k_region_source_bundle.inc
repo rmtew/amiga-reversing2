@@ -83,7 +83,7 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
   if(source_imports) {
     /* One affected-set array. No named JSON -> Python -> C round trip. The
      * common capture owns its temporary canonical copies, never this buffer. */
-    if(source_imports->expression_count || source_imports->runtime_alias_count ||
+    if(source_imports->runtime_alias_count ||
         count>SIZE_MAX/sizeof(*projected)) goto done;
     projected=malloc(count*sizeof(*projected));if(!projected) goto done;
     for(size_t n=0;n<count;++n) {
@@ -100,7 +100,22 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
     const M68kRenderLookup *views[]={&old,&lookup};
     for(size_t phase=0;phase<2;++phase) {
       M68kRenderIRPreview globals;char *json=NULL;m68k_render_ir_preview_init(&globals);int failed=0;
-      failed=region_bundle_globals(views[phase],&globals);
+      /* Accepted physical source expressions and derived nominal expressions
+       * are different contributions at the SAME source-site boundary. Never
+       * keep a nominal result from the old phase as an import. The portable
+       * caller resolves and authenticates physical identities; native capture
+       * checks their namespace and exact selected instruction coordinates. */
+      for(size_t i=0;i<source_imports->expression_count && !failed;++i) {
+        const M68kRenderPlannedExpression *e=source_imports->expressions+i;
+        size_t n=0;for(;n<count;++n) if(definitions[n].source_offset==e->source_offset) break;
+        if(n==count || e->source_section_index || !e->has_target ||
+            e->kind!=M68K_RENDER_PLANNED_EXPRESSION_INSTRUCTION_OPERAND) {failed=1;break;}
+        for(size_t j=0;j<views[phase]->typed_access_count;++j)
+          if(views[phase]->typed_accesses[j].offset==e->source_offset &&
+              views[phase]->typed_accesses[j].operand_index==e->operand_index) failed=1;
+        if(!failed) failed=m68k_render_plan_append_expression(&globals.asm_source_plan,e);
+      }
+      failed=failed || region_bundle_globals(views[phase],&globals);
       M68kAcceptedSourceGlobals input=*source_imports;
       input.expressions=globals.asm_source_plan.expressions;input.expression_count=globals.asm_source_plan.expression_count;
       failed=failed || m68k_render_source_symbols_capture_json_alloc(&input,phase?projected:definitions,count,&json) ||

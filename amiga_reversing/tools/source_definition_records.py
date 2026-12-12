@@ -631,25 +631,65 @@ class AcceptedCallBoundary:
             'portable_input_deepcopy_count': 1,
             'native_state_retained': False}
 
+    @staticmethod
+    def entry_identity(binding, units, consumer):
+        """Stable owner/entry coordinates, never a page or occurrence ordinal."""
+        return {'schema':'accepted-call-entry-v1', 'binding':binding,
+            'producer':{'start':units[0]['source_offset'],
+                'site':units[-1]['source_offset'],
+                'end':units[-1]['source_offset']+units[-1]['source_size']},
+            'consumer':{'start':consumer[0],'end':consumer[1]}}
+
     @classmethod
-    def document(cls, document, units, consumer, *, roots=None, entry_context=None):
+    def document(cls, document, units, consumer, *, roots=None, entry_context=None, definition=None):
         from . import definition_routine_inputs as routines
+        from .definition_region_storage import binding
         policy = document['policy']
+        if definition is not None:
+            from .definition_policy_records import select_values
+            if definition.get('identity') != cls.entry_identity(binding(document),units,consumer):
+                raise ValueError('accepted entry owner/coordinates differ')
+            if (definition.get('schema') != 'accepted-call-entry-input-v1' or
+                    definition.get('policy_inputs',{}).get('schema') != 'accepted-region-policy-v1'):
+                raise ValueError('incompatible accepted entry definition')
+            policy = select_values(policy, definition['policy_inputs']['selectors'])
         if roots is None:
             roots = routines._baseline_inputs_rows(policy.get('entry_register_seeds', []), units[0]['source_offset'])
         return cls({key: document[key] for key in ('member', 'input', 'backend_sha256', 'context')},
                    units, consumer, policy, roots, entry_context)
 
     @classmethod
-    def current(cls, current, units, consumer, *, roots=None, entry_context=None):
+    def current(cls, current, units, consumer, *, roots=None, entry_context=None, definition=None):
         from . import definition_routine_inputs as routines
+        from .definition_region_storage import binding, require_region_input
         groups = current.manifest['groups']
-        policy = {key: current._borrow_value('policy/' + key) if 'policy/' + key in groups else []
-                  for key in cls.POLICY}
+        if definition is None:
+            # Legacy migration/probe input, not an admitted regional authority.
+            policy = {key: current._borrow_value('policy/' + key) if 'policy/' + key in groups else []
+                      for key in cls.POLICY}
+        else:
+            from .definition_policy_records import selection
+            require_accepted_owner(current)
+            if (definition.get('schema') != 'accepted-call-entry-input-v1' or
+                    definition.get('identity') != cls.entry_identity(binding(current.manifest['header']),units,consumer)):
+                raise ValueError('accepted entry owner/coordinates differ')
+            inputs = require_region_input(current,definition)
+            views = current._borrow_value('source_routine_inputs') if 'source_routine_inputs' in groups else []
+            if sum(view.get('entry_definition') == definition for view in views) != 1:
+                raise ValueError('admitted entry definition changed or absent')
+            policy = selection(current,inputs['selectors'])
+            from .definition_policy_records import entry_lookup_provenance,dependency_selectors
+            view=next(view for view in views if view.get('entry_definition') == definition)
+            if dependency_selectors({'policy':policy,'source_dependencies':entry_lookup_provenance(current,[view])},view) != inputs['selectors']:
+                raise ValueError('accepted entry lookup coverage changed')
         if roots is None:
             roots = routines._baseline_inputs_rows(policy.get('entry_register_seeds', []), units[0]['source_offset'])
-        return cls({key: current.manifest['header'][key] for key in ('member', 'input', 'backend_sha256', 'context')},
-                   units, consumer, policy, roots, entry_context)
+        result = cls({key: current.manifest['header'][key] for key in ('member', 'input', 'backend_sha256', 'context')},
+                     units, consumer, policy, roots, entry_context)
+        # The existing canonical slot resolver is shared with region transfer;
+        # retain only this immutable reader, never named instruction copies.
+        result.view = current if definition is not None else None
+        return result
 
     def solve(self, raw, dll):
         import time
@@ -662,14 +702,20 @@ class AcceptedCallBoundary:
             raise ValueError('accepted call executed engine differs')
         before = native_allocation_snapshot(dll)
         began = time.perf_counter()
+        definitions = None; keep = ()
+        if getattr(self,'view',None) is not None:
+            from .source_symbol_program import bind_instruction_slice
+            definitions,keep = bind_instruction_slice(self.view,value['producer'],dll)
         result = routines._native_call(raw, value['producer'], value['policy']['custom_structs'],
             value['roots'], dll, value['entry_context'], value['binding']['context']['load_address'],
-            semantic_policy=value['policy'])
+            semantic_policy=value['policy'],definitions=definitions)
         if result['target'] != value['consumer'][0]:
             raise ValueError('accepted call does not target the source routine')
         after = native_allocation_snapshot(dll)
         result['accepted_boundary_work'] = {**self.work, 'solve_seconds': time.perf_counter()-began,
-            'original_hash_bytes': len(raw), 'native_allocation_instrumentation': bool(after.enabled),
+            'original_hash_bytes': len(raw), 'original_ffi_copy_bytes': 0,
+            'bound_instruction_ffi_bytes': C.sizeof(definitions) if definitions is not None else 0,
+            'native_allocation_instrumentation': bool(after.enabled),
             'native_allocation_calls': after.calls-before.calls,
             'native_allocation_requested_bytes': after.requested_bytes-before.requested_bytes}
         return result

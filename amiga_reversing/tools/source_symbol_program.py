@@ -886,22 +886,35 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
         aliases['n:'+candidate['name']]=aliases[f's:{index:08x}'];removed.append('n:'+local['name']);changed+=1
     if changed!=1:raise WiderAnalysisRequired('canonical selected field does not have one nominal definition change')
     # Verify the native baseline at every affected instruction/operand anchor.
+    expression_reads={}
     for position,(row,native) in enumerate(zip(before_units,before['instructions'],strict=True)):
         raw=source_unit_at(current,row['source_offset'])[3][1]
         if raw['instruction_definition']!=native:raise WiderAnalysisRequired('canonical selected baseline unit differs')
         expected_uses=[{**u,'row':raw['source_symbol_row'],'symbol':imports[u['symbol']]} for u in before['uses'] if u['kind']==4 and u['row']==position]
+        symbol_reads[f"u:00000004:{raw['source_symbol_row']:08x}"]=group['chunks'].get(f"u:00000004:{raw['source_symbol_row']:08x}")
+        site=require_region_source_site(current,row)
+        expression_reads[f"field:00000000:{row['source_offset']:08x}"]=site
         if owned_uses(current,4,raw['source_symbol_row'])!=expected_uses:
             raise WiderAnalysisRequired('canonical selected instruction references differ')
-    # Expressions are admitted source-site records; reject mixed/retained kinds.
+    # Consume the same admitted source-site identity as region capture. Page
+    # ordinals/order vectors are legacy interchange, never output ownership.
+    units_by_offset={u['source_offset']:u for u in before_units}
     expr=current.manifest['groups']['source_globals/expressions']
     for position,row in enumerate(before['globals']['expressions']):
-        bucket=f"{row.get('source_section_index',0):08x}:{row.get('source_offset',0)//cc.PAGE:08x}:0"
-        desc=expr['chunks'].get(bucket);rows=[] if desc is None else current._chunk('source_globals/expressions',desc)
+        offset=row.get('source_offset',0)
+        if row.get('source_section_index',0)!=0 or offset not in units_by_offset:
+            raise WiderAnalysisRequired('canonical selected expression escapes owned source')
+        desc=require_region_source_site(current,units_by_offset[offset])
+        rows=current._chunk('source_globals/expressions',desc)
         hits=[r for r in rows if scopes._expression_key(r)==scopes._expression_key(row)]
-        if len(hits)!=1 or {k:v for k,v in hits[0].items() if k!='source_symbol_row'}!=row:raise WiderAnalysisRequired('canonical selected expression owner differs')
-        order=cc.order_keys(current.store.root,expr)
-        ordinal=hits[0].get('source_symbol_row',sum(expr['chunks'][key]['count'] for key in order[:order.index(bucket)])+rows.index(hits[0]))
+        if len(hits)!=1 or {k:v for k,v in hits[0].items() if k!='source_symbol_row'}!=row:
+            raise WiderAnalysisRequired('canonical selected expression owner differs')
+        ordinal=hits[0].get('source_symbol_row')
+        slot=f"{row['kind']}:{row.get('operand_index',0)}"
+        if type(ordinal) is not int or desc['source_symbol_rows'].get(slot)!=ordinal:
+            raise WiderAnalysisRequired('canonical selected expression identity differs')
         expected_uses=[{**u,'row':ordinal,'symbol':imports[u['symbol']]} for u in before['uses'] if u['kind']==1 and u['row']==position]
+        symbol_reads[f'u:00000001:{ordinal:08x}']=group['chunks'].get(f'u:00000001:{ordinal:08x}')
         if owned_uses(current,1,ordinal)!=expected_uses:
             raise WiderAnalysisRequired('canonical selected expression references differ')
     table=current.manifest['groups']['policy/custom_structs'];name=old[0]['name'];desc=table['chunks'][name]
@@ -932,7 +945,11 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
             actual=live.manifest['groups'][GROUP]['chunks']
             if any(actual.get(key)!=descriptor for key,descriptor in symbol_reads.items()):
                 raise cc.DefinitionDependencyConflict(['canonical symbol/namespace dependency'])
-        source_guard.publication_inputs=('keyed-nominal-source-v1',original_guard.publication_inputs,symbol_reads)
+            expressions=live.manifest['groups']['source_globals/expressions']
+            if (expressions.get('source_site_schema')!=expr.get('source_site_schema') or
+                    any(expressions['chunks'].get(key)!=descriptor for key,descriptor in expression_reads.items())):
+                raise cc.DefinitionDependencyConflict(['canonical source-site ownership'])
+        source_guard.publication_inputs=('keyed-nominal-source-v1',original_guard.publication_inputs,symbol_reads,expression_reads,expr.get('source_site_schema'))
         guard=source_guard
     else:expected[GROUP]=group
     certificate=_SelectedSourceProof(current,changes,expected,guard)
@@ -948,10 +965,23 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
     return result
 
 
+def require_region_source_site(current, unit):
+    """Complete-empty is owned evidence; an absent/changed site is not."""
+    from .definition_type_scopes import WiderAnalysisRequired
+    group = current.manifest['groups']['source_globals/expressions']
+    key = f"field:{unit['section_index']:08x}:{unit['source_offset']:08x}"
+    descriptor = group['chunks'].get(key)
+    if (group.get('source_site_schema') != 'accepted-instruction-source-sites-v1'
+            or descriptor is None or descriptor.get('source_site_size') != unit['source_size']
+            or set(descriptor.get('source_symbol_rows', {})) != {f'1:{n}' for n in range(4)}):
+        raise WiderAnalysisRequired('complete region expression ownership needs admission')
+    return descriptor
+
+
 def region_source_imports(current,units_before,types):
     """Authenticated source-site imports before solve; no emitted-text scan."""
     from . import definition_components as cc,definition_type_scopes as scopes
-    expression_group=current.manifest['groups']['source_globals/expressions'];labels={}
+    expression_group=current.manifest['groups']['source_globals/expressions'];labels={};expressions=[]
     for unit in units_before:
         for use in owned_uses(current,4,unit['source_symbol_row']):
             symbol=read_symbol(current,use['symbol'])
@@ -959,12 +989,24 @@ def region_source_imports(current,units_before,types):
                 label,names=label_at(current,symbol['offset'])
                 labels[label['source_symbol_row']]={**label,**names}
     for unit in units_before:
-        descriptor=expression_group['chunks'].get(f"field:00000000:{unit['source_offset']:08x}")
-        for row_id in ([] if descriptor is None else descriptor.get('source_symbol_rows',{}).values()):
-            for use in owned_uses(current,1,row_id):
-                symbol=read_symbol(current,use['symbol'])
+        descriptor=require_region_source_site(current,unit)
+        rows=current._chunk('source_globals/expressions',descriptor)
+        for row in rows:
+            row_id=row['source_symbol_row'];uses=owned_uses(current,1,row_id)
+            imported=[read_symbol(current,use['symbol']) for use in uses]
+            for symbol in imported:
                 if symbol['origin']==1:
                     label,names=label_at(current,symbol['offset']);labels[label['source_symbol_row']]={**label,**names}
+            # Nominal expressions are produced anew by typed transfer. Physical
+            # source references are accepted control output, not a type result;
+            # preserve them through that same native capture for BOTH phases.
+            if imported and all(symbol['origin']==1 for symbol in imported):
+                value=selected(current,1,row_id,expression=row)
+                if not value.get('has_target'):
+                    raise scopes.WiderAnalysisRequired('physical source import lacks exact target')
+                expressions.append(value)
+            elif not imported or any(symbol['origin']!=2 for symbol in imported):
+                raise scopes.WiderAnalysisRequired('mixed source expression import needs broader ownership')
     # Import accepted nominal declarations by their typed owner/field IDs.
     declarations=[];table=current.manifest['groups']['source_globals/declarations']
     order=cc.order_keys(current.store.root,table)
@@ -977,7 +1019,7 @@ def region_source_imports(current,units_before,types):
             rows=current._chunk('source_globals/declarations',descriptor)
             if len(rows)!=1:raise scopes.WiderAnalysisRequired('ambiguous nominal declaration import')
             declarations.append(selected(current,2,ordinal,declaration=rows[0]))
-    return {'expressions':[],'declarations':declarations,'labels':list(labels.values())}
+    return {'expressions':expressions,'declarations':declarations,'labels':list(labels.values())}
 
 
 def region_output(current,units_before,native):
@@ -987,13 +1029,16 @@ def region_output(current,units_before,native):
     they are not global emission ordinals. Full hydration translates those IDs
     only at the existing native resolver boundary. No names are scanned/replaced.
     """
-    from . import definition_components as cc,definition_type_scopes as scopes
+    from . import definition_components as cc,definition_type_scopes as scopes,definition_checkpoint as dc
     from .source_definition_records import require_accepted_owner
     require_accepted_owner(current)
     if current.manifest['groups'][GROUP]['header']['schema']!=SCHEMA:
         raise scopes.WiderAnalysisRequired('stable region expressions require explicit source admission')
     expression_group=current.manifest['groups']['source_globals/expressions']
     expected={};count_delta=0
+    for unit in units_before:
+        descriptor=require_region_source_site(current,unit)
+        expected[f"field:{unit['section_index']:08x}:{unit['source_offset']:08x}"]=descriptor
     def reserve(row):
         key=f"field:{row.get('source_section_index',0):08x}:{row.get('source_offset',0):08x}"
         descriptor=expression_group['chunks'].get(key)
@@ -1031,6 +1076,10 @@ def region_output(current,units_before,native):
         for row in expressions:uses.setdefault((1,row['source_symbol_row']),[])
         return expressions,uses
     be,bu=remap(before);ae,au=remap(after)
+    actual_expressions=[row for descriptor in expected.values()
+                        for row in current._chunk('source_globals/expressions',descriptor)]
+    if sorted(map(dc.canonical,actual_expressions)) != sorted(map(dc.canonical,be)):
+        raise ValueError('owned region expression baseline differs')
     # Complete-empty reservations are negative dependencies, not absent evidence.
     for unit in units_before:
         key=f"field:00000000:{unit['source_offset']:08x}"

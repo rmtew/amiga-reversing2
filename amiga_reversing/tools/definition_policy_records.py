@@ -322,6 +322,40 @@ def dependency_selectors(document,view):
     return selectors
 
 
+def entry_lookup_provenance(current, views, *, fresh=False):
+    """Read the native lookup contributions used by accepted entry subjects.
+
+    Source snapshots omit optional analysis reports. They still need the
+    exact selected lookup records which certify this input contract, including
+    absence. Use the existing owner index; never materialize the whole report
+    or trust a caller-supplied empty diagnostics array.
+    """
+    group = current.manifest['groups'].get('source_dependency_rows')
+    if (group is None or group.get('path') != ['source_dependencies','rows']
+            or not hasattr(group.get('chunks'),'prefix_items')):
+        raise ValueError('accepted entry lookup ownership needs admission')
+    spans = {(v['request']['start'],v['producer_end']) for v in views}
+    spans.update((v['start'],v['end']) for v in views)
+    descriptors = {}
+    for start,end in sorted(spans):
+        for prefix in interval_prefixes(start,end):
+            for key,descriptor in group['chunks'].prefix_items('00000000:'+prefix):
+                descriptors[key] = descriptor
+    rows = []
+    for key,descriptor in sorted(descriptors.items()):
+        if fresh:
+            from .definition_components import _read
+            values = _read(current.store.root,descriptor)
+        else:
+            values = current._chunk('source_dependency_rows',descriptor)
+        if (len(values)!=descriptor['count'] or any(
+                descriptor['bucket'] != f"{r.get('section',0):08x}:{r['consumer']:08x}"
+                or key.rsplit(':',1)[0] != descriptor['bucket'] for r in values)):
+            raise ValueError('accepted entry lookup source ownership differs')
+        rows.extend(r for r in values if r['kind']==13)
+    return {'schema':'restore-source-dependencies-v1','rows':rows}
+
+
 def _dependency(family,descriptor):
     if descriptor is None:return None
     if family=='custom_structs':return {k:descriptor[k] for k in ('ordinal','meaning_sha256','references')}
@@ -401,6 +435,28 @@ def empty_definition(group):
     if group.get('kind')=='value' and group.get('object') in (
             {'sha256':dc.sha(b'null'),'size':4},{'sha256':dc.sha(b'[]'),'size':2}):return group['object']
     raise ValueError('policy read-set requires keyed admission')
+
+
+def select_values(policy, selectors):
+    """Admission projection of the SAME primary key/alias selection.
+
+    Full admission already owns the complete logical policy. Current readers
+    use ``selection`` on authenticated records; this never becomes a hot-path
+    list adapter or a second persisted policy family.
+    """
+    if set(selectors) != FAMILIES:
+        raise ValueError('incomplete accepted policy selector families')
+    result = {}
+    for family, select in selectors.items():
+        values = []
+        for ordinal, value in enumerate(policy.get(family, [])):
+            key, aliases = keys(family, value, ordinal)
+            routes = (key, *aliases)
+            if (any(route in select['keys'] for route in routes)
+                    or any(route.startswith(prefix) for route in routes for prefix in select['prefixes'])):
+                values.append(value)
+        result[family] = values
+    return result
 
 
 def selection(current,selectors):

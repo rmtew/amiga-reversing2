@@ -180,10 +180,11 @@ def _native_boundary(raw, units, policy, roots, dll, load_address=0, *, report=N
         if error.value:dll.platform_file_free_text(error)
 
 
-def _native_call(raw, units, types, roots, dll, entry_context=None, load_address=0, *, semantic_policy=None):
-    definitions = (sr.Instruction * len(units))(
-        *(sr.instruction(u["instruction_definition"]) for u in units)
-    )
+def _native_call(raw, units, types, roots, dll, entry_context=None, load_address=0, *, semantic_policy=None, definitions=None):
+    if definitions is None:
+        definitions = (sr.Instruction * len(units))(
+            *(sr.instruction(u["instruction_definition"]) for u in units)
+        )
     registers = (RegisterInput * len(roots))(
         *(
             RegisterInput(
@@ -197,7 +198,8 @@ def _native_call(raw, units, types, roots, dll, entry_context=None, load_address
             for r in roots
         )
     )
-    source = C.create_string_buffer(raw, len(raw))
+    # Native consumes const bytes synchronously; the caller keeps raw alive.
+    source = C.c_char_p(raw)
     output, error = C.c_void_p(), C.c_void_p()
     function = dll.platform_file_call_source_inputs
     function.argtypes = [

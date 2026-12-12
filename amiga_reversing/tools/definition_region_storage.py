@@ -171,12 +171,17 @@ def validate_context_output(document, view):
     units=_units(document,request['start'],view['producer_end'])
     if units[0]['source_offset']!=request['start'] or units[-1]['source_offset']!=request['site']:
         raise ValueError('omitted accepted context producer boundary')
-    boundary=sr.AcceptedCallBoundary.document(document,units,(view['start'],view['end']))
+    definition=view.get('entry_definition') if view['schema']==routines.REGION_SCHEMA else None
+    if definition is not None:
+        from .definition_policy_records import dependency_selectors
+        if definition['policy_inputs'].get('selectors') != dependency_selectors(document,view):
+            raise ValueError('accepted entry lookup coverage differs')
+    boundary=sr.AcceptedCallBoundary.document(document,units,(view['start'],view['end']),definition=definition)
     if _context_subject(document,boundary,semantic=view['schema']==routines.REGION_SCHEMA)!=view.get('subject_sha256'):
         raise ValueError('stale accepted context input')
     selected=_units(document,view['start'],view['end'])
     expressions=[r for r in document['source_globals']['expressions']
-        if view['start']<=r.get('source_offset',-1)<view['end'] and r.get('kind')==1]
+        if view['start']<=r.get('source_offset',0)<view['end'] and r.get('kind')==1]
     if view.get('output_sha256')!=_context_output(document,view,selected,expressions):
         raise ValueError('stale or omitted accepted context output')
 
@@ -203,7 +208,12 @@ def project_contexts(document, raw, *, report=None):
         producer_end=producer[-1]['source_offset']+producer[-1]['source_size']
         if any(v['start']<producer_end and request['start']<v['end'] for v in views):
             raise scopes.WiderAnalysisRequired('context producer requires upstream entry closure')
-        boundary=sr.AcceptedCallBoundary.document(result,producer,(start,end))
+        from .definition_policy_records import dependency_selectors
+        entry_definition={'schema':'accepted-call-entry-input-v1',
+            'identity':sr.AcceptedCallBoundary.entry_identity(binding(result),producer,(start,end)),
+            'policy_inputs':{'schema':'accepted-region-policy-v1',
+                'selectors':dependency_selectors(result,{**view,'producer_end':producer_end})}}
+        boundary=sr.AcceptedCallBoundary.document(result,producer,(start,end),definition=entry_definition)
         observed=boundary.solve(raw,dll)
         baseline=scopes.nominal_inputs(result['policy'].get('entry_register_seeds',[]),start)
         declared={r['register']:r['struct_name'] for r in baseline};roles=[]
@@ -220,7 +230,7 @@ def project_contexts(document, raw, *, report=None):
             raise scopes.WiderAnalysisRequired('context writes require joined outside-reader closure')
         require_closed_queries(out,[])
         baseline_expressions=[r for r in result['source_globals']['expressions']
-            if r.get('kind')==1 and start<=r.get('source_offset',-1)<end]
+            if r.get('kind')==1 and start<=r.get('source_offset',0)<end]
         if not _equal(baseline_expressions,out['baseline_globals']['expressions']):
             raise scopes.WiderAnalysisRequired('accepted context needs complete baseline source imports')
         rows={u['source_offset']:u for u in out['instructions']}
@@ -229,7 +239,7 @@ def project_contexts(document, raw, *, report=None):
             if unit['source_offset'] in rows:adopt_instruction(unit,rows[unit['source_offset']])
         globals_=result['source_globals'];new=out['candidate_globals']
         globals_['expressions']=[r for r in globals_['expressions']
-            if not (r.get('kind')==1 and start<=r.get('source_offset',-1)<end)]+new['expressions']
+            if not (r.get('kind')==1 and start<=r.get('source_offset',0)<end)]+new['expressions']
         globals_['expressions'].sort(key=lambda r:(r.get('source_offset',0),r.get('operand_index',0),r.get('kind',0)))
         # This region owns operands/expressions. The complete ordinary producer
         # already owns declarations for this exact policy, including absolute
@@ -241,8 +251,8 @@ def project_contexts(document, raw, *, report=None):
             result['source_dependencies']['rows']=[r for r in result['source_dependencies']['rows']
                 if not (start<=r['consumer']<end and r['kind'] in kinds)]+out['candidate_dependencies']
         selected=_units(result,start,end)
-        expressions=[r for r in globals_['expressions'] if r.get('kind')==1 and start<=r.get('source_offset',-1)<end]
-        outputs.append({**view,'inputs':roles,'producer_end':producer[-1]['source_offset']+producer[-1]['source_size'],
+        expressions=[r for r in globals_['expressions'] if r.get('kind')==1 and start<=r.get('source_offset',0)<end]
+        outputs.append({**view,'inputs':roles,'entry_definition':entry_definition,'producer_end':producer[-1]['source_offset']+producer[-1]['source_size'],
             'subject_sha256':_context_subject(result,boundary,semantic=True),'output_sha256':_context_output(result,{**view,'inputs':roles},selected,expressions),
             'owned_region':{'source_owner':result['member'],'start':start,'end':end,'complete':True},
             'contribution':semantic_storage(out['storage'])})
@@ -945,6 +955,17 @@ def bind_admission(store, manifest):
     from .definition_group_index import prepared
 
     groups = manifest["groups"]
+    changes = {}
+    # Full admission produces logical entry definitions. Bind their selected
+    # positive/negative policy inputs at the SAME authoritative component root.
+    if 'source_routine_inputs' in groups:
+        views = cc._read(store.root, groups['source_routine_inputs']['object'])
+        bound = [{**view, 'entry_definition':bind_region(view['entry_definition'],groups)}
+                 if 'entry_definition' in view else view for view in views]
+        if bound != views:
+            changes['source_routine_inputs'] = cc._group(store.root,['source_routine_inputs'],bound)
+            groups = groups.changed(changes) if hasattr(groups,'changed') else {**groups,**changes}
+            manifest = {**manifest,'groups':groups}
     keys = [
         k
         for k, v in groups.items()
@@ -998,11 +1019,17 @@ def partition_expressions(store, document, group):
     Immutable static runs stay shared. Empty owned cells reserve negative
     lookups, so add/retract never changes the order or rewrites a static run.
     """
-    sites = {
-        r["consumer"]
-        for r in document.get("source_dependencies", {}).get("rows", [])
-        if r["kind"] == 11
-    }
+    # Ownership is supplied by the complete accepted-source producer, not by
+    # whether an instruction currently happens to have a typed lookup. A miss
+    # and a later newly resolved expression have the same source-site identity.
+    sites = {}
+    for unit in document['source_selections']:
+        if unit['kind'] != 'instruction' or unit['section_index'] != 0:
+            continue
+        offset, size = unit['source_offset'], unit['source_size']
+        if offset in sites or size <= 0:
+            raise ValueError('ambiguous accepted instruction source ownership')
+        sites[offset] = size
     chunks = {}
     order = []
     pending = []
@@ -1022,14 +1049,18 @@ def partition_expressions(store, document, group):
         }
         pending.clear()
 
+    def owned(row):
+        return (row['kind'] == 1 and row.get('source_section_index', 0) == 0
+                and row.get('source_offset', 0) in sites)
+
     indexed = {offset: [] for offset in sites}
     for row in document["source_globals"]["expressions"]:
         offset = row.get("source_offset", 0)
-        if offset in sites:
+        if owned(row):
             indexed[offset].append(row)
     for row in document["source_globals"]["expressions"]:
         offset = row.get("source_offset", 0)
-        if offset not in sites:
+        if not owned(row):
             pending.append(row)
             continue
         key = f"field:{row.get('source_section_index', 0):08x}:{offset:08x}"
@@ -1046,42 +1077,49 @@ def partition_expressions(store, document, group):
             "end": offset + 1,
         }
     flush()
-    # Empty sites are inserted by source address relative to existing field
-    # cells. No expression is emitted for them, preserving exact source order.
-    for offset in sorted(sites):
+    # Merge complete-empty reservations without repeatedly searching/shifting
+    # the whole order. Existing static runs retain their original order.
+    missing = iter(sorted(offset for offset in sites
+                          if f"field:00000000:{offset:08x}" not in chunks))
+    next_offset = next(missing, None)
+    merged = []
+
+    def empty(offset):
         key = f"field:00000000:{offset:08x}"
-        if key in chunks:
-            continue
-        following = next(
-            (
-                k
-                for k in order
-                if k.startswith("field:") and int(k.rsplit(":", 1)[1], 16) > offset
-            ),
-            None,
-        )
-        order.insert(order.index(following) if following else len(order), key)
-        chunks[key] = {
-            **cc._put(store.root, []),
-            "count": 0,
-            "bucket": key,
-            "start": offset,
-            "end": offset + 1,
-        }
+        merged.append(key)
+        chunks[key] = {**cc._put(store.root, []), "count": 0,
+                       "bucket": key, "start": offset, "end": offset + 1}
+
+    for key in order:
+        if key.startswith('field:'):
+            offset = int(key.rsplit(':', 1)[1], 16)
+            while next_offset is not None and next_offset < offset:
+                empty(next_offset)
+                next_offset = next(missing, None)
+        merged.append(key)
+    while next_offset is not None:
+        empty(next_offset)
+        next_offset = next(missing, None)
+    order = merged
+    for offset, size in sites.items():
+        chunks[f"field:00000000:{offset:08x}"]["source_site_size"] = size
     from . import source_symbol_program as symbols
     if document.get('source_globals',{}).get('symbol_program',{}).get('schema')==symbols.SCHEMA:
         next_id=max((r['source_symbol_row'] for r in document['source_globals']['expressions']),default=-1)+1
         for offset in sorted(sites):
             key=f'field:00000000:{offset:08x}';desc=chunks[key]
-            rows=cc._read(store.root,desc)
+            rows=indexed[offset]
             reserved={f"{r['kind']}:{r.get('operand_index',0)}":r['source_symbol_row'] for r in rows if r['kind']==1}
             for operand in range(4):
                 slot=f'1:{operand}'
-                if slot not in reserved:reserved[slot]=next_id;next_id+=1
+                if slot not in reserved:
+                    if next_id >= 2**32:raise ValueError('accepted expression identity capacity exceeded')
+                    reserved[slot]=next_id;next_id+=1
             chunks[key]={**desc,'source_symbol_rows':reserved}
     return {
         **group,
         "scope_keys": "owned-source-sites",
+        "source_site_schema": "accepted-instruction-source-sites-v1",
         "chunks": chunks,
         "order": cc.order_reference(store.root,order),
     }

@@ -763,7 +763,8 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
             manifest["record_projection_affinity"] = _record_input_affinity(manifest)
         if capture_type_inputs:
             from . import definition_region_storage
-            if any(record.get('region_storage') for record in boundaries.values()):
+            from . import source_symbol_program as symbols
+            if document.get('source_globals',{}).get('symbol_program',{}).get('schema') == symbols.SCHEMA or any(record.get('region_storage') for record in boundaries.values()):
                 groups['source_globals/expressions']=definition_region_storage.partition_expressions(store,document,groups['source_globals/expressions'])
                 manifest={**manifest,'groups':groups}
                 manifest=definition_region_storage.bind_admission(store,manifest)
@@ -1094,6 +1095,12 @@ class CurrentDefinitions:
         from .definition_policy_records import project_document
         project_document(self,document)
         document["revision"] = self.revision
+        views=[v for v in document.get('source_routine_inputs',[]) if 'entry_definition' in v]
+        if views:
+            # Accepted input lookup ownership is an emitter validation input;
+            # unrelated optional diagnostic payload remains outside this DTO.
+            from .definition_policy_records import entry_lookup_provenance
+            document['source_dependencies']=entry_lookup_provenance(self,views,fresh=True)
         dc.validate_definition_rows(document, raw)
         from amiga_reversing.tools import definition_expression_ownership as eo
 
@@ -1400,7 +1407,7 @@ class CurrentDefinitions:
             from .definition_control_regions import admit_boundaries
             proposed=self.manifest['groups'].changed(changes,removed=set(remove_groups)|retired_proofs)
             changes.update(admit_boundaries(self.store.root,document,self.raw,proposed))
-        if rederive_scopes and any(record.get('region_storage') for record in document['source_routine_boundaries'].values()):
+        if rederive_scopes and (canonical or any(record.get('region_storage') for record in document['source_routine_boundaries'].values())):
             from . import definition_region_storage as regions
             expressions='source_globals/expressions'
             changes[expressions]=regions.partition_expressions(self.store,document,

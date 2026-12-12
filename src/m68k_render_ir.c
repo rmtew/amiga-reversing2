@@ -7420,10 +7420,13 @@ static int render_call_source_context(const uint8_t *raw,uint32_t size,
     .exit_targets=&site,.exit_target_count=1};
   uint8_t token=1,*accepted[]={&token};
   m68k_object_create(&object);object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
-  source.kind=M68K_SECTION_CODE;source.data=(uint8_t *)raw;source.size=source.data_size=size;
+  source.kind=M68K_SECTION_CODE;source.size=size;
   m68k_decode_ir_init(&decode);m68k_fact_ir_init(&facts);
-  if(!m68k_object_add_section(&object,&source).ok ||
-      m68k_decode_ir_build_object_sections(&decode,&object,m68k_diag_sink(NULL)) ||
+  if(!m68k_object_add_section(&object,&source).ok) goto done;
+  /* Same synchronous original-byte lease as the region input. Object owns
+   * section metadata only; it must not copy every unrelated byte on entry. */
+  object.sections[0].data=(uint8_t *)raw;object.sections[0].data_size=size;
+  if(m68k_decode_ir_build_object_sections(&decode,&object,m68k_diag_sink(NULL)) ||
       json_builder_create(&result) || json_builder_create(&values.dependencies)) goto done;
   decode.sections[0].selected_decode=1;
   uint32_t cursor=start;const M68kDecodeCandidate *call=NULL;
@@ -7485,7 +7488,7 @@ static int render_call_source_context(const uint8_t *raw,uint32_t size,
     target=t->offset;++targets;
   }
   if(targets!=1 || (target>=start && target<cursor) ||
-      m68k_render_lookup_build(&lookup,&object,&decode,&facts,policy,accepted,NULL,0)) goto done;
+      m68k_render_lookup_build_region(&lookup,&object,&decode,&facts,policy,accepted)) goto done;
   reason="call producer requires wider input/effect boundary";
   if(m68k_analysis_render_lookup_solve_source_region(&lookup,&decode,accepted,start,site,&inputs,&report) ||
       report.recorded_nodes!=count-1 || values.exit_mask!=0x7f) goto done;
@@ -7502,7 +7505,9 @@ static int render_call_source_context(const uint8_t *raw,uint32_t size,
     if(json_builder_appendf(&result,"%s{\"register\":\"A%u\",\"struct_name\":",emitted++?",":"",r) ||
         json_builder_append_json_string(&result,d->result_name) || json_builder_append(&result,"}")) goto done;
   }
-  if(json_builder_append(&result,"],\"dependencies\":[") || json_builder_append_builder(&result,&values.dependencies) ||
+  if(json_builder_appendf(&result,"],\"original_copy_bytes\":0,\"object_arena_owned_bytes\":%zu,\"decode_arena_owned_bytes\":%zu,\"lookup_arena_owned_bytes\":%zu,\"graph_arena_owned_bytes\":%zu,\"dependencies\":[",
+      arena_owned_requested_bytes(object.arena),arena_owned_requested_bytes(decode.arena),
+      arena_owned_requested_bytes(lookup.arena),report.graph_arena_owned_bytes) || json_builder_append_builder(&result,&values.dependencies) ||
       json_builder_append(&result,"]}")) goto done;
   *out=json_builder_build(&result);rc=*out ? 0 : -1;
 done:

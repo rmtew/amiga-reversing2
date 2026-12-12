@@ -292,9 +292,110 @@ def test_complete_active_caller_still_requires_owned_source_admission(tmp_path,c
         # Native sparse DTOs omit the zero source coordinate. Its ownership is
         # valid; missing source-site expression reservations still refuse.
         assert any('source_offset' not in r for r in result.native['canonical_programs'][0]['globals']['expressions'])
-        with pytest.raises(scopes.WiderAnalysisRequired,match='expression ownership needs admission'):
-            result.canonical(current)
+        # Reproduce the historical absent-ownership representation without
+        # changing saved authority. Even a valid native result must not fill it
+        # in, guess it from offsets, or authorize publication from rendered text.
+        from unittest.mock import patch
+        group=current.manifest['groups']['source_globals/expressions']
+        cls=type(group['chunks']);original=cls.get;root=group['chunks'].descriptor
+        def omitted(chunks,key,*args):
+            return None if chunks.descriptor==root and key=='field:00000000:00000000' else original(chunks,key,*args)
+        with patch.object(cls,'get',omitted):
+            with pytest.raises(scopes.WiderAnalysisRequired,match='expression ownership needs admission'):
+                result.canonical(current)
         assert client.ready()['revision']==base
+
+
+@pytest.mark.parametrize('disk,code',[(False,0),(True,0),(False,64),(True,64)])
+def test_active_admission_owns_complete_source_sites(tmp_path,call_routine,disk,code,record_property):
+    from amiga_reversing.tools import definition_region_storage as regions
+    from amiga_reversing.tools.source_symbol_program import resolved
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk,code) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        current=normal_owner(f,disk);group=current.manifest['groups']['source_globals/expressions']
+        record_property('active_site_admission',{'disk':disk,'unrelated_routines':code,
+            'header':{k:v for k,v in group.items() if k not in ('chunks','order')},
+            'index_root_bytes':getattr(group['chunks'],'descriptor',{}).get('size'),
+            'admitted_sites':sum(k.startswith('field:') for k in group['chunks']),
+            'descriptor_serialized_bytes':len(dc.canonical(dict(group['chunks'].items())))})
+        assert group.get('source_site_schema')=='accepted-instruction-source-sites-v1'
+        view=current.value(routines.GROUP)[0]
+        producer=regions.selected_units(current,view['request']['start'],view['producer_end'])
+        from unittest.mock import patch
+        from amiga_reversing.tools.definition_components import CurrentDefinitions
+        read=CurrentDefinitions._borrow_value
+        def selected_only(owner,name,*args,**kwargs):
+            if name in {'policy/'+k for k in records.AcceptedCallBoundary.POLICY}:
+                raise AssertionError('admitted entry reconstructed a whole policy family')
+            return read(owner,name,*args,**kwargs)
+        with patch.object(CurrentDefinitions,'_borrow_value',selected_only):
+            selected=records.AcceptedCallBoundary.current(current,producer,(view['start'],view['end']),
+                definition=view['entry_definition'])
+        named=resolved(current.document())
+        portable=records.AcceptedCallBoundary.document(named,regions._units(named,view['request']['start'],view['producer_end']),(view['start'],view['end']),
+            definition=view['entry_definition'])
+        assert selected.subject==portable.subject
+        dll,_=routines._pin_decoder(current.manifest['header']['backend_sha256'])
+        result=selected.solve(current.raw,dll)
+        assert result['inputs']==portable.solve(current.raw,dll)['inputs']
+        record_property('accepted_entry_provider',{**result['accepted_boundary_work'],
+            'owned_native_arenas':{k:v for k,v in result.items() if k.endswith('_arena_owned_bytes')},
+            'native_original_copy_bytes':result.get('original_copy_bytes')})
+        assert result['original_copy_bytes']==0
+        wrong=copy.deepcopy(view['entry_definition'])
+        wrong['identity']['binding']['member']='same-address-overlay'
+        with pytest.raises(ValueError,match='owner/coordinates'):
+            records.AcceptedCallBoundary.current(current,producer,(view['start'],view['end']),definition=wrong)
+        absent=copy.deepcopy(view['entry_definition']);absent['policy_inputs'].pop('reads')
+        with pytest.raises(regions.scopes.WiderAnalysisRequired,match='current-definition admission'):
+            records.AcceptedCallBoundary.current(current,producer,(view['start'],view['end']),definition=absent)
+        omitted=copy.deepcopy(view['entry_definition'])
+        from amiga_reversing.tools import definition_policy_records as policies
+        omitted['policy_inputs']['selectors']['custom_structs']['keys']=[]
+        omitted['policy_inputs']['reads']=policies.bind_reads(current.manifest['groups'],omitted['policy_inputs']['selectors'])
+        with pytest.raises(ValueError,match='admitted entry definition changed'):
+            records.AcceptedCallBoundary.current(current,producer,(view['start'],view['end']),definition=omitted)
+        units=regions.selected_units(current,0,18)
+        for unit in units:
+            descriptor=group['chunks'].get(f"field:00000000:{unit['source_offset']:08x}")
+            assert descriptor and descriptor['source_site_size']==unit['source_size']
+            assert set(descriptor['source_symbol_rows'])=={f'1:{n}' for n in range(4)}
+        document=resolved(current.document())
+        for contract in document['policy']['function_summaries']:
+            contract['effects'].update(memory={'state':'explicit','effects':[]},escapes={'state':'explicit','escapes':[]})
+        roles=regions.scopes.nominal_inputs(document['policy']['entry_register_seeds'],0)
+        dll,_=routines._pin_decoder(document['backend_sha256'])
+        proposal=regions.evaluate(document,current.raw,{'start':0,'end':18,'source_owner':document['member'],
+            'policy':document['policy']},units,document['policy'],document['policy'],roles,roles,[],[],dll,view=current)
+        projected=proposal.canonical(current)
+        assert projected['owned_output']['source_sites']==len(units)
+        if not disk and code==0:
+            snapshot,_=current._source_snapshot(current.original)
+            routines.validate_call_contexts(snapshot)
+            for missing in ('report','final_lookup'):
+                value=copy.deepcopy(snapshot)
+                if missing=='report':value.pop('source_dependencies')
+                else:value['source_dependencies']['rows']=[r for r in value['source_dependencies']['rows'] if r['consumer']!=view['request']['site']]
+                with pytest.raises(ValueError,match='stale or incompatible accepted region'):
+                    routines.validate_call_contexts(value)
+            # Actual producer omission, not an empty diagnostics default: a
+            # branch expression cannot disappear merely because typed solve
+            # still yields the same registers and original instruction bytes.
+            from amiga_reversing.tools import source_symbol_program as symbols
+            source_imports=symbols.region_source_imports
+            def omit_physical(*args):
+                value=source_imports(*args)
+                value['expressions']=[r for r in value['expressions'] if r.get('source_offset')!=8]
+                return value
+            with patch.object(symbols,'region_source_imports',omit_physical):
+                omitted=regions.evaluate(document,current.raw,{'start':0,'end':18,'source_owner':document['member'],
+                    'policy':document['policy']},units,document['policy'],document['policy'],roles,roles,[],[],dll,view=current)
+                with pytest.raises(ValueError,match='expression baseline differs'):
+                    omitted.canonical(current)
+        record_property('active_caller_owned_capture',{k:v for k,v in proposal.native.items()
+            if k not in ('canonical_programs','instructions','baseline_dependencies','candidate_dependencies')})
+        assert result['accepted_boundary_work']['native_allocation_calls'] <= 49
+        assert result['accepted_boundary_work']['native_allocation_requested_bytes'] <= 466630
 
 
 def normal_owner(f,disk):
@@ -742,3 +843,24 @@ def test_missing_accepted_entry_never_reuses_old_nominal_permission(tmp_path,cal
         # No complete owned ordinary entry is supplied by deleting a context.
         # The broad producer also refuses rather than inventing that ownership.
         assert 'owned output missing native capture contribution' in str(refusal.value)
+
+
+def test_accepted_entry_at_zero_replaces_its_sparse_expression(tmp_path,call_routine):
+    """Zero is a source coordinate, not absent ownership or an empty body."""
+    from amiga_reversing.tools import definition_region_storage as regions
+    policy=copy.deepcopy(call_routine.document()['policy'])
+    for row in policy['entry_register_seeds']:
+        row['entry_offset']=6 if row['register']=='A3' else 0
+    text=' SECTION code,code\n ORG 0\nconsumer: move.w 4(a0),d0\n rts\nentry: movea.l 0(a3),a0\n bsr.w consumer\n rts\n'
+    raw,_=dc.cb.assemble_platform_source_text_with_c_backend('amiga-raw',text,project_root=dc.ROOT)
+    original=tmp_path/'zero-entry.bin';original.write_bytes(raw)
+    document,artifact,_=dc.migrate(original,policy,member='zero-entry',source_revision='public',
+        load_address=0,entry_address=6,capture_source_definitions=True)
+    artifact.close()
+    document[routines.GROUP]=[{'schema':routines.REGION_SCHEMA,'start':0,'end':6,
+        'request':{'start':6,'site':10},'dependencies':regions.binding(document)}]
+    projected=regions.project_contexts(document,raw)
+    expressions=[r for r in projected['source_globals']['expressions']
+        if r['kind']==1 and r.get('source_offset',0)==0]
+    assert len(expressions)==1 and expressions[0]['expression']=='Cell_value'
+    routines.validate_call_contexts(projected)

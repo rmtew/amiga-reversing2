@@ -6,6 +6,8 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
+Latest focused checkpoint: [shared active-entry/source-site ownership](#shared-active-entrysource-site-ownership-after-95707202). Active-effect work and replacement acceptance remain red.
+
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
 source interpretations below. It is not yet a general replacement for semantic
@@ -7998,3 +8000,95 @@ shared by full and selected producers; opaque effects still require sound wider
 closure. Allocation, total-work and latency remain separate open gates.
 Focused results and process costs:
 [effect-region receipt](validation/restore-effect-region-work-v1.json).
+
+## Shared active-entry/source-site ownership (after 95707202)
+
+[Focused receipt, exact engine, operation counters and process costs](validation/restore-active-source-ownership-v1.json).
+This closes a shared ownership/import seam, **not the active-effect bounded-save
+or replacement gate**. No new command, authority, writer, cache or instruction
+special case was added.
+
+Full admission and complete rederivation now reserve every accepted instruction
+source site, including offset zero and complete-empty expression slots. Actual
+instruction extent is authenticated with each cell. Raw tails and other producer
+kinds acquire no ownership. The old observed-kind-11 heuristic, quadratic empty
+insertion and rereading newly written cells are removed. Selected region capture
+uses these same cells. It preserves accepted physical target expressions through
+both native phases and recomputes nominal expressions; before expressions,
+instruction definitions and reference occurrences must agree exactly. An omitted
+physical call expression, missing cell, mixed/unknown import or changed extent
+refuses. No rendered spelling is scanned or substituted.
+
+`AcceptedCallBoundary` now consumes one versioned owner/entry definition through
+both full and selected readers. Its selected policy keys include negative
+lookups, stable caller/call-site/callee coordinates and canonical disk ownership.
+The current reader requires the definition actually stored in this revision,
+checks native lookup coverage and uses the existing canonical slot resolver.
+Omitted/replaced definitions and same-address wrong owners refuse. Admission
+still derives inputs with the existing transfer; no unknown effect becomes an
+empty contribution. Older input views remain read/migration inputs, not new
+regional publication permission.
+
+Two integration mistakes were caught and fixed rather than bypassed. Normal
+selected field save still expected page buckets and global expression ordinals;
+it now uses the same site ownership and stable row IDs, including exact use and
+empty-slot publication read sets. That obsolete normal adapter is removed.
+Export omitted native lookup records needed by this accepted input contract;
+the existing indexed reader now supplies only the required selected lookup
+contributions to its isolated snapshot, freshly parsed there. Missing reports
+or the final call lookup still refuse; unrelated optional reports are not added
+to emitter inputs. A separate sparse-zero consumer failed, then passed after
+source-coordinate zero stopped being treated as absent.
+
+| Measured layer | Before | Current / qualification |
+| --- | --- | --- |
+| Three-row entry input, 0 / 64 unrelated routines | 49 / 53 native allocation requests; 466,630 / 499,462 requested bytes | 51 / 51 requests; 470,914 / 470,914 bytes, raw and disk. New absolute no-regression controls remain **red**, without raising either ceiling. |
+| Original input handoff | Python whole-byte buffer plus native section copy; dense lookup | Same synchronous byte lease and selected lookup as regions; zero original copies. Full original/tool authentication remains. |
+| Current input FFI | Named reconstruction unavailable on canonical bodies | One borrowed 14,448-byte instruction array plus selected symbol/use arrays. One affected-input deepcopy; no complete policy-family borrow. |
+| Admission metadata | Typed-hit sites only | 9 / 137 complete sites, 2,314 / 35,972 serialized descriptor bytes. This owner-wide admission/rederive cost is explicit; it is not ordinary bounded work. |
+| Active effect withdrawal/rejoin | Whole-owner preparation | Still two documents per save; actual raw/disk 0/64 work and latency controls remain **red**. |
+
+The native arenas are measured owned block capacities, not used-state bytes or
+process peak: object 16,488; decode 12,680; lookup 42,376; graph 163,400 bytes at
+both entry-input sizes. Native allocation requests include resolver/solve/output;
+Python object counts and total live/peak, and hardware cache misses were not
+measured. The flat scoped input is not a claim of globally efficient saves.
+Mutable native authentication still reads 14,502,384 bytes under the publication
+lock, with 1,802,240 media bytes additionally on disk. No check was relaxed.
+
+Final focused controls: source-site/use guards, simultaneous annotation and real
+caller conflict, raw/disk restart/inverse and sparse-zero cases pass; the same
+run retains its 51-versus-49 allocation red. Existing caller/storage/outside-reader
+add/retract/rejoin, unknown memory/escape and same-address overlay controls pass
+(5), while the unchanged broader 350-allocation control remains red at 360.
+The 0/64 ordinary lifecycle/oracle run preserves its four whole-owner work reds;
+its selected-field regression was repaired and checked separately, not erased
+from the receipt. Other metadata, copy/allocation, 250 ms, cold/default/disk,
+retained-operation and integrated gates are not requalified here.
+
+One frozen synthetic disk revision `7004dfee8b893801d2a438851e755eabad4ca953d460b5cec313784a8f3d5bd3`
+was independently assembled by native and vasm, including linked placement,
+overlay, data owner and untouched media: exact receipt
+`12bf2af5a2e2d1337f8647f878754551cafa96bf2002e8f294ce890e77ca1ecd`,
+0.570 s, engine `1b9d150560e227f53a1414ab00947e8aa0663deea88ad34ca48ec2247e0fecb5`.
+The later stronger publication read sets do not change that frozen output.
+The first attempted oracle refused at input validation and did not assemble;
+it is recorded as a repaired integration failure, not another successful proof.
+
+**Remaining shared boundary:** `capture_entry_inputs` owns the readonly callee
+source/name interpretation but does not admit the complete caller plus its
+entry-reader contribution recipe. `save` still refuses that overlapping
+`source_routine_inputs` ownership; `_context_subject` still hashes all owner
+control/label bodies and `_context_output` still captures the owner namespace. The next cut must replace this with one certified
+region-bound entry import/subject and atomically retract/rejoin the caller and
+all affected entry-reader outputs using the existing publisher. It must retain
+unknown memory/escape widening. Do not fix this by refreshing a digest, removing
+the refusal, or certifying a native candidate as a saved result. Legacy
+full-family call preparation stays only for callers whose migration/retirement
+parity is not yet proved; it has not acquired a second normal authoring route.
+
+Two necessary native translation-unit rebuilds took about 8.8 and 9.0 s. Focused
+iteration and adapter repairs are separated from the one 342 s lifecycle/work
+cohort in the receipt; that cohort was not rerun for each fix. No full integrated
+or compatibility rerun, private media, pilot, default/authority/main/target change,
+Pandora change or merge occurred.
