@@ -128,6 +128,13 @@ def _reseal(document):
     return dc.seal({**document, 'admission_policy_sha256': dc.sha(dc.canonical(document['policy']))})
 
 
+def _type_layout(policy,name):
+    row=next((r for r in policy.get('custom_structs',[]) if r['name']==name),None)
+    if row is None:return None
+    return {k:([{a:b for a,b in f.items() if a!='name'} for f in v] if k=='fields' else v)
+        for k,v in row.items() if k not in {'source','citation'}}
+
+
 def _check_type_scope(before, after, *, equivalent_identities=()):
     """Keep derived physical-owner and control admission out of this first lane.
 
@@ -148,7 +155,8 @@ def _check_type_scope(before, after, *, equivalent_identities=()):
                         field.get('struct') or field.get('pointer_struct') or field.get('named_base') or
                         field.get('equate_group') or widths.get(field['type']) != field['size']):
                     raise ValueError('wider analysis required: pointer/nested or nonprimitive type dependency')
-                if field.get('struct') in changed or field.get('pointer_struct') in changed:
+                if field.get('struct') in changed or (field.get('pointer_struct') in changed and
+                        _type_layout(before,field['pointer_struct']) != _type_layout(after,field['pointer_struct'])):
                     raise ValueError('wider analysis required: incoming nested type dependency')
     # Renaming an identical scalar record does not alter its physical
     # interpretation. Only an explicit identity projection may establish this;
@@ -250,7 +258,8 @@ def _save(current, directory, source, intents, comments, pending, *, prepare_onl
     """Reconcile once off the writer lock, then publish on an exact read set."""
     if 'source_globals/symbol_program' in current.manifest['groups']:
         from amiga_reversing.tools.source_symbol_program import save_rename
-        if intents and all(command=='label.rename' for command,_ in intents):
+        if ('source_routine_inputs' not in current.manifest['groups'] and
+                intents and all(command=='label.rename' for command,_ in intents)):
             return save_rename(current,directory,source,intents,comments,pending)
     # A rename still takes the conservative native source-planning route.
     # Retain that route's actual consumed/written objects rather than walking
@@ -298,7 +307,12 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
         materialized_rows=sum(len(v) for v in baseline['definitions'].values() if isinstance(v,list))+len(baseline['source_selections'])
         if any(baseline.get(name) for name in (
                 'source_record_views', 'source_routine_inputs', 'source_expression_ownership')):
-            raise ValueError('wider analysis required: scoped source dependencies need reconciliation')
+            from amiga_reversing.tools.definition_region_storage import context_definitions
+            contexts=context_definitions(baseline)
+            if not contexts:
+                raise ValueError('wider analysis required: scoped source dependencies need reconciliation')
+            baseline={**baseline,'source_routine_inputs':contexts}
+            baseline.pop('source_expression_ownership',None)
         # Comments have no semantic effect and remain owned by the lexical
         # writer. Do not feed stale comment text into the native source planner.
         policy = {**baseline['policy'], 'entry_comments': []}
@@ -371,11 +385,12 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
             if any(r['kind'] in (1,2) and r['reason'] in (1,2,3) and r['offset'] not in roots
                    for r in baseline['definitions']['facts']):
                 raise ValueError('wider control analysis required: independent root has no current owner definition')
-        artifact, captured, _ = dc.reconcile_artifact(candidate, current.original, canonical_output=canonical, **({'control':True, 'runtime_views':runtime_views} if control else {}))
+        contextual=bool(candidate.get('source_routine_inputs'))
+        artifact, captured, _ = dc.reconcile_artifact(candidate, current.original, canonical_output=canonical and not contextual, **({'control':True, 'runtime_views':runtime_views} if control else {}))
         with contextlib.closing(artifact):
             if control:
                 candidate = {**candidate,'definitions':{k:captured[k] for k in candidate['definitions']}}
-            candidate = sr.capture_source_definitions(candidate, artifact, captured)
+            candidate = sr.capture_source_definitions(candidate, artifact, captured,raw=current.raw)
             from amiga_reversing.tools.definition_type_scopes import refresh_control_boundaries
             extent_work={}
             if not canonical:
@@ -383,6 +398,7 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
             else:
                 extent_work={'scope':'proofs independently rederived by atomic publisher; discarded pre-projection refresh retired'}
             profile = dict(artifact._definition_profile)
+            profile['accepted_context_regions']=captured.get('accepted_context_regions',[])
             profile['control_extent_revalidation']=extent_work
             profile['subject_accepted_instructions'] = len(candidate['definitions']['spans'])
             profile['ordinary_work']={'baseline_materialization_seconds':materialization_seconds,
@@ -407,13 +423,19 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
             from amiga_reversing.tools.definition_comment_edit import set_comment
             set_comment(rows,offset,text)
         candidate = _reseal(candidate)
-        if canonical:
+        if contextual:
+            from amiga_reversing.tools import source_symbol_program as symbols
+            candidate=symbols.project(candidate)
+            from amiga_reversing.tools.definition_routine_inputs import validate_call_contexts
+            validate_call_contexts(candidate)
+            profile['canonical_projection']='complete accepted region outputs through the shared native capture'
+        elif canonical:
             output=sr.OwnedOutputReplacement.full(current,baseline,candidate,captured)
             symbols.require_source_bodies(candidate,output)
             candidate=symbols.install_program(candidate,captured['canonical_program'],schema=current.manifest["groups"][symbols.GROUP]["header"]["schema"])
             profile['owned_output']={**output.report,'control_input_fields':control_fields,'runtime_views_changed':runtime_views}
             profile['canonical_projection']='native owned accepted-program handoff; no named DTO reconstruction'
-        removed = {'record_projection_inputs'} & current.manifest['groups'].keys()
+        removed = ({'record_projection_inputs','source_expression_ownership'}-candidate.keys()) & current.manifest['groups'].keys()
         if owners.GROUP not in candidate and owners.GROUP in current.manifest['groups']:
             removed.add(owners.GROUP)
         preparing_at=time.perf_counter()

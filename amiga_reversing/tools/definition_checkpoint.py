@@ -483,7 +483,7 @@ def _construct_artifact(document, original, *, capture, capture_source_selection
         io.dependencies = save_dependency
     io.data_only = int(document["context"]["entry_address"] is None)
     io.reconcile_control = int(reconcile_control)
-    if capture or reconcile_only or reconcile_control:
+    if capture or reconcile_control:
         io.capture = save
     if not capture:
         defs = document["definitions"]

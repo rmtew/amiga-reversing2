@@ -19,6 +19,168 @@ SCHEMA = "accepted-region-source-storage-v2"
 MODEL = frozenset((11, 12, 13))
 
 
+def _require_context_runtime(document):
+    context=document['context'];policy=document['policy'];mappings=policy.get('execution_views',[])
+    canonical=(0,document['input']['size'],context['load_address'])
+    if (context['platform']!='amiga-raw' or context.get('code_start_offset',0)!=0 or len(mappings)>1
+            or any((r['source_start'],r['source_end'],r['base_addr'])!=canonical
+                or r.get('runtime_view_provenance') not in (None,'configured') for r in mappings)
+            or any(policy.get(k) for k in ('runtime_observation_views','runtime_data_ranges','memory_regions'))):
+        raise scopes.WiderAnalysisRequired('accepted context runtime/alias imports are not closed')
+
+
+def _context_subject(document,boundary):
+    """Bind existing accepted contributions, including negative label geometry.
+
+    Occurrence multiplicity matters; discovery/list order and display spelling
+    do not. This conservative owner-wide input is explicit work until the same
+    proof can be supplied by an admitted region boundary.
+    """
+    controls={k:sorted(v,key=dc.canonical) if isinstance(v,list) else v
+        for k,v in document['definitions'].items()}
+    labels=sorted(({'section':r.get('source_section_index',0),'offset':r.get('source_offset',0),
+        'runtime':r.get('runtime_address') if r.get('has_runtime_address') else None}
+        for r in document['source_globals']['labels']),key=dc.canonical)
+    return dc.sha(dc.canonical({'input':boundary.subject,'controls':controls,'labels':labels}))
+
+
+def context_definitions(document):
+    """Adopt checked legacy intent, never its body copies or physical proof.
+
+    The next complete source capture rederives these inputs and outputs. Other
+    view families and observed memory remain unsupported, rather than silently
+    acquiring a global pointee or an empty storage effect.
+    """
+    from . import definition_routine_inputs as routines
+    views = document.get(routines.GROUP, [])
+    if not views:return []
+    routines.validate_call_contexts(document)
+    if document.get('source_record_views'):
+        raise scopes.WiderAnalysisRequired('record/context ownership is not closed')
+    result=[]
+    for view in views:
+        if view['schema']==routines.REGION_SCHEMA:
+            result.append(copy.deepcopy(view));continue
+        context=view.get('call_context',{})
+        if view['schema']!=routines.CALL_SCHEMA or context.get('entry_cells'):
+            raise scopes.WiderAnalysisRequired('source context requires a complete accepted region boundary')
+        result.append({'schema':routines.REGION_SCHEMA,'start':view['start'],'end':view['end'],
+            'request':copy.deepcopy(context['request']),
+            'dependencies':binding(document)})
+    spans=sorted((v['start'],v['end']) for v in result)
+    if any(a[1]>b[0] for a,b in zip(spans,spans[1:])):
+        raise scopes.WiderAnalysisRequired('overlapping accepted entry contexts')
+    return result
+
+
+def validate_context_output(document, view):
+    """Fresh exported definitions bind the complete selected output, not history."""
+    from . import definition_routine_inputs as routines, source_definition_records as sr
+    from . import source_symbol_program as symbols
+    if symbols.present(document):document=symbols.resolved(document)
+    _require_context_runtime(document)
+    views=document.get(routines.GROUP,[])
+    if (document.get('source_record_views') or document.get('source_expression_ownership') or
+            any(v.get('schema')!=routines.REGION_SCHEMA for v in views)):
+        raise ValueError('accepted context has mixed source ownership')
+    if view.get('dependencies')!=binding(document):
+        raise ValueError('accepted context canonical owner/input differs')
+    if (view.get('owned_region')!={'source_owner':document['member'],'start':view['start'],'end':view['end'],'complete':True}
+            or view.get('contribution')!={'complete':True,'cells':[]}):
+        raise ValueError('missing or unclosed accepted context contribution')
+    request=view['request']
+    if (set(request)!={'start','site'} or any(type(n) is not int for n in request.values())
+            or not 0<=request['start']<request['site']<document['input']['size']):
+        raise ValueError('invalid accepted context producer')
+    if (any(v['start']<view['producer_end'] and request['start']<v['end'] for v in views) or
+            sum(v['start']<view['end'] and view['start']<v['end'] for v in views)!=1):
+        raise ValueError('accepted context needs additional region entry closure')
+    units=_units(document,request['start'],view['producer_end'])
+    if units[0]['source_offset']!=request['start'] or units[-1]['source_offset']!=request['site']:
+        raise ValueError('omitted accepted context producer boundary')
+    boundary=sr.AcceptedCallBoundary.document(document,units,(view['start'],view['end']))
+    if _context_subject(document,boundary)!=view.get('subject_sha256'):
+        raise ValueError('stale accepted context input')
+    selected=_units(document,view['start'],view['end'])
+    expressions=[r for r in document['source_globals']['expressions']
+        if view['start']<=r.get('source_offset',-1)<view['end'] and r.get('kind')==1]
+    if view.get('output_sha256')!=dc.sha(dc.canonical({'inputs':view['inputs'],'instructions':[u['instruction_definition'] for u in selected],'expressions':expressions})):
+        raise ValueError('stale or omitted accepted context output')
+
+
+def project_contexts(document, raw, *, report=None):
+    """Complete region-owned source output in the ordinary capture pipeline.
+
+    Only readonly register-context regions are closed here. Writes, aliases,
+    unknown effects and context cycles refuse: they need the storage/SCC import
+    contract, not a context-specific writer or a presumed empty contribution.
+    """
+    from . import definition_routine_inputs as routines, source_definition_records as sr
+    views=document.get(routines.GROUP,[])
+    if not views:return document
+    if any(v.get('schema')!=routines.REGION_SCHEMA for v in views):
+        raise scopes.WiderAnalysisRequired('legacy contexts require checked definition adoption')
+    _require_context_runtime(document)
+    dll,_=_pin_decoder(document['backend_sha256']);result=copy.deepcopy(document);outputs=[]
+    for view in views:
+        start,end=view['start'],view['end'];request=view['request']
+        producer=[u for u in result['source_selections'] if request['start']<=u['source_offset']<=request['site']]
+        if not producer or producer[0]['source_offset']!=request['start'] or producer[-1]['source_offset']!=request['site']:
+            raise scopes.WiderAnalysisRequired('accepted call producer boundary moved')
+        producer_end=producer[-1]['source_offset']+producer[-1]['source_size']
+        if any(v['start']<producer_end and request['start']<v['end'] for v in views):
+            raise scopes.WiderAnalysisRequired('context producer requires upstream entry closure')
+        boundary=sr.AcceptedCallBoundary.document(result,producer,(start,end))
+        observed=boundary.solve(raw,dll)
+        baseline=scopes.nominal_inputs(result['policy'].get('entry_register_seeds',[]),start)
+        declared={r['register']:r['struct_name'] for r in baseline};roles=[]
+        for role in observed['inputs']:
+            if role['register'] not in declared:continue
+            if declared[role['register']]!=role['struct_name']:
+                raise scopes.WiderAnalysisRequired('call input conflicts with accepted callee type')
+            roles.append(role)
+        units=_units(result,start,end)
+        region={'start':start,'end':end,'source_owner':result['member'],'policy':result['policy']}
+        bundle=evaluate(result,raw,region,units,result['policy'],result['policy'],baseline,roles,[],[],dll)
+        out=bundle.native
+        if not out['storage']['complete'] or out['storage']['cells']:
+            raise scopes.WiderAnalysisRequired('context writes require joined outside-reader closure')
+        require_closed_queries(out,[])
+        baseline_expressions=[r for r in result['source_globals']['expressions']
+            if r.get('kind')==1 and start<=r.get('source_offset',-1)<end]
+        if not _equal(baseline_expressions,out['baseline_globals']['expressions']):
+            raise scopes.WiderAnalysisRequired('accepted context needs complete baseline source imports')
+        rows={u['source_offset']:u for u in out['instructions']}
+        from .source_identifier_records import adopt_instruction
+        for unit in result['source_selections']:
+            if unit['source_offset'] in rows:adopt_instruction(unit,rows[unit['source_offset']])
+        globals_=result['source_globals'];new=out['candidate_globals']
+        globals_['expressions']=[r for r in globals_['expressions']
+            if not (r.get('kind')==1 and start<=r.get('source_offset',-1)<end)]+new['expressions']
+        globals_['expressions'].sort(key=lambda r:(r.get('source_offset',0),r.get('operand_index',0),r.get('kind',0)))
+        # This region owns operands/expressions. The complete ordinary producer
+        # already owns declarations for this exact policy, including absolute
+        # aliases absent from a region. Never retract that shared namespace.
+        if any(d not in globals_['declarations'] for d in new['declarations']):
+            raise scopes.WiderAnalysisRequired('context declaration namespace differs')
+        if 'source_dependencies' in result:
+            kinds={9,10,11,12,13,15}
+            result['source_dependencies']['rows']=[r for r in result['source_dependencies']['rows']
+                if not (start<=r['consumer']<end and r['kind'] in kinds)]+out['candidate_dependencies']
+        selected=_units(result,start,end)
+        expressions=[r for r in globals_['expressions'] if r.get('kind')==1 and start<=r.get('source_offset',-1)<end]
+        outputs.append({**view,'inputs':roles,'producer_end':producer[-1]['source_offset']+producer[-1]['source_size'],
+            'subject_sha256':_context_subject(result,boundary),'output_sha256':dc.sha(dc.canonical({'inputs':roles,'instructions':[u['instruction_definition'] for u in selected],'expressions':expressions})),
+            'owned_region':{'source_owner':result['member'],'start':start,'end':end,'complete':True},
+            'contribution':semantic_storage(out['storage'])})
+        if report is not None:report.append({'region':[start,end],'call':observed['accepted_boundary_work'],
+            'native_allocator':out['native_allocator'],'copied_input_rows':len(producer)+len(units),
+            'serialized_output_bytes':out['serialized_output_bytes'],'policy_serialized_bytes':out['policy_serialized_bytes'],
+            'borrowed_ffi_bytes':out['borrowed_ffi_bytes']})
+    result[routines.GROUP]=outputs
+    return result
+
+
 def token(group):
     if group is None:
         return None

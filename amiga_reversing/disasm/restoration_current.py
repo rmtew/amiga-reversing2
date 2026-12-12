@@ -486,6 +486,7 @@ def _instruction(current, offset):
             'text': result['rendered_instruction'].strip(),
             'operand_facts': result['instruction_evidence'].get('operand_facts', []),
             'typed_accesses_available': False,
+            **({'source_input_view':result['source_input_view']} if result.get('source_input_view') else {}),
             'unknowns': ['Optional native diagnostics are not loaded by this source view.']}
 
 
@@ -1201,7 +1202,7 @@ def execute(directory, target_id, body, *, project_root):
     if 'expected_revision' in body:
         _require(current, body['expected_revision'])
     if 'source_globals/symbol_program' in current.manifest['groups']:
-        if operation not in {'state','export','verify','inspect','interpret','rollback'} and not(operation=='query' and body.get('kind') in {'definitions','references'}):
+        if operation not in {'state','export','verify','inspect','interpret','interpret_batch','rollback'} and not(operation=='query' and body.get('kind') in {'definitions','references'}):
             raise ValueError('canonical source normal operation not yet qualified; frozen export remains supported')
     if operation == 'state':
         from amiga_reversing.disasm.restoration_current_semantics import job

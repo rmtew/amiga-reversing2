@@ -620,11 +620,14 @@ class AcceptedCallBoundary:
             'roots': roots, 'entry_context': entry_context,
             'register_default': 'unknown',
             'unprovided_domains': ['memory', 'stack', 'platform']})
-        encoded = dc.canonical(self.value)
+        semantic = {**self.value, 'producer': [
+            {key: unit[key] for key in ('kind','section_index','source_offset','source_size')} |
+            {'target_cpu':unit['instruction_definition']['target_cpu']} for unit in units]}
+        encoded = dc.canonical(semantic)
         self.subject = dc.sha(encoded)
         self.work = {'producer_rows': len(units),
             'policy_rows': {key: len(self.value['policy'][key]) for key in self.POLICY},
-            'portable_input_serialized_bytes': len(encoded),
+            'subject_serialized_bytes': len(encoded),
             'portable_input_deepcopy_count': 1,
             'native_state_retained': False}
 
@@ -917,7 +920,7 @@ def memory_region_source_identity(document):
         'definitions','source_globals','source_selections')}))
 
 
-def capture_source_definitions(document, artifact, captured):
+def capture_source_definitions(document, artifact, captured, *, raw=None):
     """One-time admission capture, while the original analyser owner is live.
 
     Persist only current semantic tables and source-coordinate selections. No
@@ -959,6 +962,12 @@ def capture_source_definitions(document, artifact, captured):
             # Not portable authority, runtime evidence or relocation admission.
             document['source_dependencies']['memory_regions'] = artifact.memory_regions_payload()
             document['source_dependencies']['memory_region_source_sha256'] = memory_region_source_identity(document)
+    if document.get('source_routine_inputs'):
+        from .definition_region_storage import project_contexts
+        if raw is None:raise ValueError('accepted context capture requires authenticated original bytes')
+        context_work=[]
+        document = project_contexts(document, raw,report=context_work)
+        captured['accepted_context_regions']=context_work
     document["source_definition_admission_sha256"] = dc.sha(
         dc.canonical(
             {

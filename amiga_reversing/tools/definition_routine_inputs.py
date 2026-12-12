@@ -21,7 +21,8 @@ from amiga_reversing.tools.definition_revisions import _pin_decoder
 GROUP = "source_routine_inputs"
 SCHEMA = "scalar-routine-source-inputs-v1"
 CALL_SCHEMA = "call-context-routine-source-inputs-v1"
-SCHEMAS = (SCHEMA, CALL_SCHEMA)
+REGION_SCHEMA = "accepted-region-call-input-v1"
+SCHEMAS = (SCHEMA, CALL_SCHEMA, REGION_SCHEMA)
 
 
 class RegisterInput(C.Structure):
@@ -565,6 +566,12 @@ def validate_call_contexts(document):
     if not isinstance(views, list) or any(not isinstance(v, dict) for v in views):
         raise ValueError("incompatible routine source-input definitions")
     for view in views:
+        if view.get('schema') == REGION_SCHEMA:
+            from .definition_region_storage import validate_context_output
+            try:validate_context_output(document, view)
+            except (KeyError,TypeError,ValueError) as error:
+                raise ValueError('stale or incompatible accepted region call context') from error
+            continue
         context = view.get("call_context")
         if context is None:
             if view.get("schema") == CALL_SCHEMA:
@@ -812,6 +819,8 @@ def save(
     if len(matches) > 1:
         raise ValueError("ambiguous routine input owner")
     previous = matches[0] if matches else None
+    if previous and previous.get('schema')==REGION_SCHEMA:
+        raise ValueError('accepted region entry inputs use the normal definition reducer; legacy source-view writer is migration-only')
     if reset:
         if previous is None:
             raise ValueError("routine input view absent")

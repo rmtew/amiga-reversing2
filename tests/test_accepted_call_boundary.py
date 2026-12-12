@@ -20,13 +20,13 @@ from tests.test_definition_call_inputs import call_routine
 
 
 @contextlib.contextmanager
-def normal_active_call(tmp_path, policy, disk):
+def normal_active_call(tmp_path, policy, disk, code=0):
     """A saved v4 view is migration input, not an extra normal edit route."""
     from tests.restore_workflow.fixture import ROOT, project_fixture, real_server
     from tests.test_restore_caller_session import MemberSession, normal_current
     text = (' SECTION code,code\n ORG $1000\n'
-            ' movea.l 0(a3),a0\n bsr.w consumer\n rts\n'
-            'consumer: move.w 4(a0),d0\n move.w 2(a1),d1\n rts\n')
+            ' movea.l 0(a3),a0\n bsr.w gate\n bsr.w consumer\n move.w 4(a2),d2\n rts\n'
+            'consumer: move.w 4(a0),d0\n move.w 2(a1),d1\n rts\n gate: rts\n')
     from amiga_reversing.disasm.target_metadata import (TargetMetadata, target_metadata_json_payload,
         CustomStructMetadata, CustomStructFieldMetadata, EntryRegisterSeedMetadata,
         EntryRegisterSeedKind, TargetMetadataSeedOrigin, TargetMetadataReviewStatus)
@@ -39,6 +39,24 @@ def normal_active_call(tmp_path, policy, disk):
                 'value_kind':'struct_pointer' if f.get('pointer_struct') else 'scalar'}) for f in r['fields']),
             seed_origin=TargetMetadataSeedOrigin.MANUAL_ANALYSIS, review_status=TargetMetadataReviewStatus.SEEDED,
             citation='Public accepted call-boundary fixture.') for r in policy['custom_structs'])))))
+    for role in metadata['entry_register_seeds']:
+        if role['entry_offset']==10:role['entry_offset']=18
+    metadata['entry_register_seeds'].append({**metadata['entry_register_seeds'][0],
+        'register':'A2','struct_name':'Cell'})
+    from tests.test_restore_caller_session import identity_summary
+    contract=identity_summary();contract.update(entry_offset=18,function_summary_id='accepted_reader_effect',note='Public caller reader identity.')
+    gate=copy.deepcopy(contract);gate.update(entry_offset=28,function_summary_id='accepted_input_gate')
+    gate['inputs'].append({'location':{'kind':'register','register':'A0','width':4},'value_kind':'abi_pointer'})
+    gate['results'].append({'kind':'identity_input','location':{'kind':'register','register':'A0','width':4},'input_index':1})
+    for effect in gate['effects']['registers']['locations']:
+        if effect['location']['register']=='A0':effect['effect']='preserved'
+    gate['effects']['memory']={'state':'explicit','effects':[]};gate['effects']['escapes']={'state':'explicit','escapes':[]}
+    metadata['function_summaries']=[contract,gate]
+    metadata['seeded_code_labels']=[{'hunk':0,'addr':a,'name':n,'seed_origin':'manual_analysis',
+        'review_status':'seeded','citation':'Public exact source entry.'} for a,n in ((0,'fixture_entry'),(18,'consumer'))]
+    metadata['seeded_code_entrypoints']=[{'hunk':0,'addr':30+4*n,'name':f'unrelated_{n}',
+        'seed_origin':'manual_analysis','review_status':'seeded','citation':'Unrelated public code extent.'} for n in range(code)]
+    text+=''.join(f'unrelated_{n}: moveq #{n%127},d3\n rts\n' for n in range(code))
     TargetMetadata.from_dict(metadata)
     with contextlib.ExitStack() as stack:
         if disk:
@@ -47,7 +65,7 @@ def normal_active_call(tmp_path, policy, disk):
             raw, _ = dc.cb.assemble_platform_source_text_with_c_backend('amiga-raw', text, project_root=ROOT)
             directory = Path(tempfile.mkdtemp(prefix='call_boundary_', dir=ROOT/'targets'));directory.rmdir()
             _, target, paths, _ = make_disk(tmp_path, project_root=ROOT, target_name=directory.name,
-                main_data=raw, main_text=text, main_metadata=metadata, return_offset=8)
+                main_data=raw, main_text=text, main_metadata=metadata, return_offset=16)
             stack.callback(shutil.rmtree, target, ignore_errors=True)
             f = {'root': target, 'target': target.name, 'media_paths': paths, 'raw': raw, 'evidence_offset': 0}
         else:
@@ -57,9 +75,11 @@ def normal_active_call(tmp_path, policy, disk):
         client.call('state', migrate_current_definitions=True,
                     **({'media_paths': f['media_paths']} if disk else {}))
         current = selected(f)[1] if disk else normal_current(f)
-        saved = current.set_routine_source_inputs(start=10, end=20,
-            from_call={'start': 0, 'site': 4}, expected_revision=current.revision)
+        saved = current.set_routine_source_inputs(start=18, end=28,
+            from_call={'start': 0, 'site': 8}, expected_revision=current.revision)
         assert saved.value(routines.GROUP)[0]['call_context']['schema'] == 'nominal-direct-call-source-context-v4'
+        f['call_contract']=contract
+        f['gate_contract']=gate
         yield client, f, saved
 
 
@@ -72,8 +92,12 @@ def normal_edit(client, command, parameters, *, wait=True):
     return client.complete(result) if wait else result
 
 
+def instruction_text(client,offset):
+    return client.call('inspect',source_offset=offset)['instructions']['items'][0]['text']
+
+
 @pytest.mark.parametrize('disk', [False, True])
-def test_normal_active_call_lifecycle_preserves_explicit_refusal(tmp_path, call_routine, disk, record_property):
+def test_normal_active_call_lifecycle_composes_foreground(tmp_path, call_routine, disk, record_property):
     from threading import Event
     from unittest.mock import patch
     from tests.restore_workflow.cases import OperationRefusal, undo
@@ -81,8 +105,8 @@ def test_normal_active_call_lifecycle_preserves_explicit_refusal(tmp_path, call_
     from tests.test_restore_caller_session import MemberSession
     from amiga_reversing.tools import definition_type_scopes as scopes
     with normal_active_call(tmp_path, call_routine.document()['policy'], disk) as (client, f, saved):
-        assert 'Cell_value' in str(client.call('inspect', source_offset=10))
-        assert 'Other_value' not in str(client.call('inspect', source_offset=14))
+        assert 'Cell_value' in instruction_text(client,18)
+        assert 'Other_value' not in instruction_text(client,22)
         before = client.ready()['revision']
         entered, release = Event(), Event()
         native = scopes.save
@@ -94,41 +118,214 @@ def test_normal_active_call_lifecycle_preserves_explicit_refusal(tmp_path, call_
                 {'struct_name':'Cell', 'offset':4, 'name':'renamed_value'}, wait=False)
             assert entered.wait(30)
             try:
-                assert 'Cell_value' in str(client.call('inspect', source_offset=10))
+                assert 'Cell_value' in instruction_text(client,18)
                 note = normal_edit(client, 'comment.edit', {'text':'Independent active-call note.'})
                 assert not release.is_set()
             finally:
                 release.set()
-            with pytest.raises(OperationRefusal, match='scoped source dependencies need reconciliation'):
-                client.complete(pending)
-        assert client.ready()['revision'] == note['revision']
+            changed=client.complete(pending)
+        assert client.ready()['revision'] == changed['revision']
         with fresh_server() as (origin, _):
             reopened = MemberSession(origin, f)
-            assert 'Independent active-call note.' in str(reopened.call('inspect', source_offset=0))
-            assert 'Cell_value' in str(reopened.call('inspect', source_offset=10))
+            assert 'Independent active-call note.' in instruction_text(reopened,0)
+            assert 'Cell_renamed_value' in instruction_text(reopened,18)
+            undo(reopened, changed['action'])
             undo(reopened, note['action'])
             assert reopened.ready()['revision'] == before
-        record_property('active_call', {'disk':disk, 'normal_semantic_gate':'refused',
+        record_property('active_call', {'disk':disk, 'normal_semantic_gate':'accepted',
             'legacy_prepare':saved.commit_profile,
             'requests':[{'operation':r['operation'], 'seconds':r['seconds'],
                 'route_timing':r['route_timing']} for r in client.requests]})
 
 
-@pytest.mark.xfail(strict=True, reason='accepted active-call output has no shared region publication contract')
-@pytest.mark.parametrize('disk', [False, True])
-def test_normal_active_call_and_type_edit_share_one_authority(tmp_path, call_routine, disk):
+@pytest.mark.parametrize('disk,code', [(False,0),(True,0),(False,64),(True,64)])
+def test_normal_active_call_and_type_edit_share_one_authority(tmp_path, call_routine, disk, code,record_property):
     from tests.restore_workflow.cases import mutate, undo
     from tests.restore_workflow.fixture import fresh_server
     from tests.test_restore_caller_session import MemberSession
-    with normal_active_call(tmp_path, call_routine.document()['policy'], disk) as (client, f, saved):
+    with normal_active_call(tmp_path, call_routine.document()['policy'], disk,code) as (client, f, saved):
         before = client.ready()['revision']
-        changed = normal_edit(client, 'target.custom_struct_field.rename',
+        from tests.restore_workflow.scope import measured,set_phase
+        owners=client.ready().get('owners',{})
+        if disk:assert {'main','overlay','palette'}<=owners.keys()
+        set_phase('normal_context_type_save')
+        started=time.perf_counter()
+        with measured(read_sets=True,allocation_counts=True) as observed_work:
+            changed = normal_edit(client, 'target.custom_struct_field.rename',
                          {'struct_name': 'Cell', 'offset': 4, 'name': 'renamed_value'})
+            durable=time.perf_counter()-started
+            assert 'Cell_renamed_value' in instruction_text(client,12)
+            usable=time.perf_counter()-started
+        profile=changed['job']['reconciliation']
+        assert profile['ordinary_work']['whole_owner_document_materialized'] is True
+        assert profile['accepted_context_regions'][0]['native_allocator']['calls']>0
+        gate=copy.deepcopy(f['gate_contract'])
+        gate['results']=[r for r in gate['results'] if r['location']['register']!='A0']
+        for effect in gate['effects']['registers']['locations']:
+            if effect['location']['register']=='A0':effect['effect']='clobbered'
+        context_removed=replace_call_effect(client,f,disk,gate)
+        assert 'Cell_renamed_value' not in instruction_text(client,18)
+        assert 'Cell_renamed_value' in instruction_text(client,12)
+        assert normal_owner(f,disk).value(routines.GROUP)[0]['inputs']==[]
+        with fresh_server() as (origin,_):
+            withdrawn=MemberSession(origin,f)
+            assert withdrawn.ready()['revision']==context_removed['revision']
+            assert 'Cell_renamed_value' not in instruction_text(withdrawn,18)
+            assert 'Cell_renamed_value' in instruction_text(withdrawn,12)
+        clean_context_agreement(f,disk)
+        context_rejoined=replace_call_effect(client,f,disk,f['gate_contract'])
+        assert 'Cell_renamed_value' in instruction_text(client,18)
+        contract=copy.deepcopy(f['call_contract']);contract['results']=[]
+        for effect in contract['effects']['registers']['locations']:
+            if effect['location']['register']=='A2':effect['effect']='clobbered'
+        removed=replace_call_effect(client,f,disk,contract)
+        assert 'Cell_renamed_value' not in instruction_text(client,12)
+        assert 'Cell_renamed_value' in instruction_text(client,18)
+        clean_context_agreement(f,disk)
+        rejoined=replace_call_effect(client,f,disk,f['call_contract'])
+        assert 'Cell_renamed_value' in instruction_text(client,12)
+        clean_context_agreement(f,disk)
+        row=client.call('inspect',source_offset=18,row_kind='label')
+        command=next(c for c in row['commands']['commands'] if c['command_id']=='label.rename')
+        from unittest.mock import patch
+        from amiga_reversing.tools import source_symbol_program as symbols
+        with patch.object(symbols,'save_rename',lambda *a,**k:pytest.fail('active region imports need complete source reconciliation')):
+            renamed=client.complete(client.call('interpret',expected_revision=row['revision'],command_id='label.rename',
+                context=command['target_context'],parameters={'name':'context_consumer'},
+                evidence={'reason':'Rename the accepted context callee through its canonical source references.',
+                    'evidence_refs':[row['locator']['row_key']]}))
+        assert 'context_consumer' in instruction_text(client,8)
+        rooted=normal_edit(client,'target.code.seed',{'hunk':0,'addr':16,'name':'caller_exit'})
+        clean_context_agreement(f,disk)
+        undo(client,rooted['action'])
+        current=normal_owner(f,disk)
+        contextual=client.call('inspect',source_offset=18)['instructions']['items'][0]['source_input_view']
+        assert contextual['from_call']=={'start':0,'site':8} and contextual['memory_stack_platform']=='unknown'
+        assert 'source_expression_ownership' not in current.manifest['groups']
+        if disk:assert {k:v for k,v in client.ready()['owners'].items() if k!='main'}=={k:v for k,v in owners.items() if k!='main'}
+        assert 'source_globals/symbol_program' in current.manifest['groups']
+        for view in current.value(routines.GROUP):
+            assert view['schema']==routines.REGION_SCHEMA
+            assert not {'base_units','current_units','expression_owner'} & view.keys()
+        proof=None
+        import os
+        if disk and code==0 and os.environ.get('RESTORE_CONTEXT_VERIFY')=='1':
+            proof=client.call('verify',expected_revision=renamed['revision'])
+            assert proof['exact'] and proof['coverage']['complete']
         with fresh_server() as (origin, _):
             reopened = MemberSession(origin, f)
-            assert 'Cell_renamed_value' in str(reopened.call('inspect', source_offset=10))
+            assert 'Cell_renamed_value' in instruction_text(reopened,18)
+            undo(reopened,renamed['action'])
+            undo(reopened,rejoined['action']);undo(reopened,removed['action'])
+            undo(reopened,context_rejoined['action']);undo(reopened,context_removed['action'])
             undo(reopened, changed['action'])
             assert reopened.ready()['revision'] == before
+        record_property('normal_context_lifecycle',{'disk':disk,'unrelated_routines':code,'durable_seconds':durable,
+            'usable_seconds':usable,'changed':profile, 'independent_frozen_proof':proof,
+            'work':{phase:{k:v for k,v in counters.items() if isinstance(v,(int,float,bool))}
+                for phase,counters in observed_work.items() if isinstance(counters,dict)},
+            'work_gate':'red: whole-owner preparation and publication remain',
+            'requests':[{'operation':r['operation'],'seconds':r['seconds'],'route_timing':r['route_timing']} for r in client.requests]})
+
+
+def normal_owner(f,disk):
+    if disk:
+        from tests.test_restore_region_disk import selected
+        return selected(f)[1]
+    from tests.test_restore_caller_session import normal_current
+    return normal_current(f)
+
+
+def replace_call_effect(client,f,disk,contract,*,wait=True):
+    prior=next(r for r in normal_owner(f,disk).value('policy/function_summaries') if r['entry_offset']==contract['entry_offset'])
+    row=client.call('inspect',source_offset=12)
+    context=row.get('target_context',{'kind':'target'})
+    evidence={'reason':'Replace the declared register effect and its actual caller reader atomically.',
+              'evidence_refs':[row['locator']['row_key']]}
+    pending=client.call('interpret_batch',expected_revision=row['revision'],entries=[
+        {'command_id':'target.function_summary.remove','context':context,'parameters':{'function_summary_id':prior['function_summary_id']},'evidence':evidence},
+        {'command_id':'target.function_summary.add','context':context,'parameters':contract,'evidence':evidence}])
+    if not wait:return pending
+    result=client.complete(pending)
+    return {**result,'action':result['actions'][0]}
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_normal_context_stale_call_conflict_and_import_refusals(tmp_path,call_routine,disk):
+    from threading import Event
+    from unittest.mock import patch
+    from amiga_reversing.tools import definition_type_scopes as scopes
+    from amiga_reversing.tools.definition_revisions import RevisionStore
+    from tests.restore_workflow.cases import undo
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk) as (client,f,_):
+        admitted=normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'renamed_value'})
+        base=client.ready()['revision'];entered,release=Event(),Event();native=scopes.save
+        def gate(*a,**kw):
+            if not entered.is_set():entered.set();assert release.wait(30)
+            return native(*a,**kw)
+        clobber=copy.deepcopy(f['call_contract']);clobber['results']=[]
+        for e in clobber['effects']['registers']['locations']:
+            if e['location']['register']=='A2':e['effect']='clobbered'
+        with patch.object(scopes,'save',gate):
+            pending=replace_call_effect(client,f,disk,clobber,wait=False)
+            assert entered.wait(30)
+            try:
+                distinct=copy.deepcopy(clobber)
+                for effect in distinct['effects']['registers']['locations']:
+                    if effect['location']['register']=='A3':effect['effect']='preserved'
+                competing=replace_call_effect(client,f,disk,distinct)
+                assert not release.is_set()
+            finally:release.set()
+            state=client.call('state',state_scope='job',job_id=pending['job']['job_id'],wait_seconds=10)
+            assert state['job']['status']=='failed' and state['job']['outcome']=='conflict',state['job']
+            assert state['job']['discarded_work']==1 and state['job']['retried_work']==0
+        assert 'Cell_renamed_value' not in instruction_text(client,12)
+        current=normal_owner(f,disk);doc=current.document()
+        accepted=next(r for r in doc['policy']['function_summaries'] if r['entry_offset']==18)
+        assert next(e for e in accepted['effects']['registers']['locations']
+            if e['location']['register']=='A3')['effect']=='preserved'
+        for bad in ('owner','contribution','policy','output','roles','alias','malformed'):
+            value=copy.deepcopy(doc);view=value[routines.GROUP][0]
+            if bad=='owner':view['dependencies']['member']='same-address-overlay'
+            elif bad=='contribution':view.pop('contribution')
+            elif bad=='policy':value['policy']['function_summaries'][0]['note']='Changed accepted input.'
+            elif bad=='roles':view['inputs']=[]
+            elif bad=='malformed':view['request']=None
+            elif bad=='alias':
+                value['policy']['execution_views']=[{'source_start':0,'source_end':len(current.raw),
+                    'base_addr':0x3000,'runtime_view_provenance':'configured'}]
+                # Canonical policy identity alone is insufficient. The actual
+                # region runtime/import validator must still reject this alias.
+                value['source_globals']['symbol_program']['policy_binding']={
+                    'schema':'source-policy-keys-v1','fields':{k:dc.sha(dc.canonical(v))
+                        for k,v in value['policy'].items() if k!='entry_comments'}}
+                value['source_definition_admission_sha256']=dc.sha(dc.canonical({k:value[k]
+                    for k in ('source_globals','source_selections','source_presentation')}))
+            else:view['output_sha256']='0'*64
+            value['admission_policy_sha256']=dc.sha(dc.canonical(value['policy']));value=dc.seal(value)
+            with pytest.raises(ValueError):RevisionStore(tmp_path/('refuse-'+bad)).import_current(value,current.original,expected_parent=None)
+        undo(client,competing['action']);assert client.ready()['revision']==base
+        undo(client,admitted['action'])
+
+
+def clean_context_agreement(f,disk):
+    from amiga_reversing.tools import definition_region_storage as regions,source_symbol_program as symbols
+    from tests.restore_workflow.cases import canonical_source_graph,assert_control_definition_equivalence
+    current=normal_owner(f,disk);saved=current.document()
+    clean,artifact,_=dc.migrate(current.original,saved['policy'],member=saved['member'],source_revision='public-full-context-oracle',
+        load_address=saved['context']['load_address'],entry_address=saved['context']['entry_address'],capture_source_definitions=True)
+    artifact.close()
+    if 'disk_owner_binding' in saved:clean['disk_owner_binding']=saved['disk_owner_binding']
+    clean[routines.GROUP]=[{k:v[k] for k in ('schema','start','end','request','dependencies')} for v in saved[routines.GROUP]]
+    clean=regions.project_contexts(clean,current.raw)
+    clean['source_definition_admission_sha256']=dc.sha(dc.canonical({k:clean[k] for k in ('source_globals','source_selections','source_presentation')}))
+    clean=dc.seal(clean)
+    clean=symbols.capture(clean)
+    a,b=canonical_source_graph(saved),canonical_source_graph(clean)
+    for key in ('source_globals','source_selections','source_presentation'):assert a[key]==b[key],key
+    assert_control_definition_equivalence(saved['definitions'],clean['definitions'])
+    from collections import Counter
+    assert Counter(map(dc.canonical,saved['source_dependencies']['rows']))==Counter(map(dc.canonical,clean['source_dependencies']['rows']))
 
 
 def test_call_boundary_has_one_cold_and_current_meaning(call_routine):
@@ -147,6 +344,38 @@ def test_call_boundary_has_one_cold_and_current_meaning(call_routine):
     changed = current.document()
     changed['member'] = 'same-address-overlay'
     assert records.AcceptedCallBoundary.document(changed, units, (10, 20)).subject != boundary.subject
+
+
+def test_region_complete_unknown_entry_retracts_policy_seeded_fields(call_routine):
+    from amiga_reversing.tools import definition_region_storage as regions
+    current=call_routine;doc=current.document();units=routines._units(current,10,20)
+    roles=[{'register':'A0','struct_name':'Cell'},{'register':'A1','struct_name':'Other'}]
+    region={'start':10,'end':20,'source_owner':doc['member'],'policy':doc['policy']}
+    dll,_=routines._pin_decoder(doc['backend_sha256'])
+    result=regions.evaluate(doc,current.raw,region,units,doc['policy'],doc['policy'],roles,[],[],[],dll).native
+    assert len(result['baseline_globals']['expressions'])==2
+    assert result['candidate_globals']['expressions']==[]
+    assert all(not u['instruction_definition']['display_operands'][0]['symbol_ref'].get('name','')
+        for u in result['instructions'][:2])
+
+
+def test_context_refuses_unrepresented_entry_contract_source(call_routine,tmp_path):
+    from amiga_reversing.tools import definition_region_storage as regions
+    policy=call_routine.document()['policy']
+    policy['entry_register_seeds']=[r for r in policy['entry_register_seeds'] if r['register']!='A0']
+    policy['function_summaries']=[{'function_summary_id':'external_cell_input','hunk':0,'callable_kind':'direct',
+        'entry_offset':10,'inputs':[{'location':{'kind':'register','register':'A0','width':4},
+            'value_kind':'struct_ptr','struct_name':'Cell'}],'results':[],
+        'effects':{'schema_version':1,'registers':{'state':'unknown'},'memory':{'state':'unknown'},'escapes':{'state':'unknown'}},
+        'note':'A separate full-analysis entry contract; not an offered source role.'}]
+    doc,artifact,_=dc.migrate(call_routine.original,policy,member='missing-entry-import',source_revision='public',
+        load_address=0,entry_address=0,capture_source_definitions=True)
+    artifact.close()
+    assert any(r.get('expression')=='Cell_value' for r in doc['source_globals']['expressions'])
+    doc[routines.GROUP]=[{'schema':routines.REGION_SCHEMA,'start':10,'end':20,
+        'request':{'start':0,'site':4},'dependencies':regions.binding(doc)}]
+    with pytest.raises(ValueError,match='complete baseline source imports'):
+        regions.project_contexts(doc,call_routine.raw)
 
 
 def test_call_boundary_consumes_real_intermediate_effects(call_routine, record_property):

@@ -1272,8 +1272,21 @@ class CurrentDefinitions:
         proposed delta and compose exact comment cells at publication. This
         does not admit concurrent movement of any semantic/source dependency.
         """
+        allowed_removals={'record_projection_inputs', 'source_policy_inputs'}
+        if 'source_expression_ownership' in remove_groups:
+            from . import definition_region_storage as regions,definition_routine_inputs as routines
+            before=self.document()
+            from .definition_expression_ownership import validate_document
+            validate_document(before)
+            expected=regions.context_definitions(before)
+            actual=document.get(routines.GROUP,[])
+            identity=lambda rows:[{k:r[k] for k in ('schema','start','end','request','dependencies')} for r in rows]
+            if not expected or identity(expected)!=identity(actual):
+                raise ValueError('accepted context intent changed during ownership retirement')
+            routines.validate_call_contexts(document)
+            allowed_removals.add('source_expression_ownership')
         if (set(ignore_groups) - {'policy/entry_comments', 'record_projection_inputs', 'review_notes'} or
-                set(remove_groups) - {'record_projection_inputs', 'source_policy_inputs'}):
+                set(remove_groups) - allowed_removals):
             raise ValueError('semantic dependencies cannot be ignored or removed')
         compose_groups=frozenset(compose_groups)
         if compose_groups-{'policy/entry_comments'} or compose_groups & (set(ignore_groups)|set(remove_groups)):
@@ -1300,7 +1313,8 @@ class CurrentDefinitions:
             retired_proofs={name for name in self.manifest['groups'] if name.startswith((type_scopes.PREFIX,type_scopes.ROUTINES)) and name not in expected_proofs}
         if ('source_globals/identifier_contract' in self.manifest['groups'] and
                 document.get('source_globals',{}).get('identifier_contract') is None):
-            raise ValueError('identifier contract cannot be dropped')
+            if not canonical:raise ValueError('identifier contract cannot be dropped')
+            retired_proofs.add('source_globals/identifier_contract')
         from amiga_reversing.disasm import restoration_owner_definitions as owners
         owners.validate(document)
         if any(document.get(key) != value for key, value in self.manifest['header'].items()):
@@ -1741,15 +1755,17 @@ class ComponentView(ImmutableDefinitionView):
             }
         if "source_routine_inputs" in self.current.manifest["groups"]:
             for view in self.current._iter_rows("source_routine_inputs"):
-                if view["start"] <= offset < view["end"] and view.get("call_context"):
+                from .definition_routine_inputs import REGION_SCHEMA
+                context=view.get('call_context') or ({'request':view['request']} if view.get('schema')==REGION_SCHEMA else None)
+                if view["start"] <= offset < view["end"] and context:
                     result["source_input_view"] = {
                         "scope": "call-context source interpretation; global policy unchanged",
                         "inputs": copy.deepcopy(view["inputs"]),
-                        "from_call": copy.deepcopy(view["call_context"]["request"]),
+                        "from_call": copy.deepcopy(context["request"]),
                         "callee": view["start"],
                         "memory_stack_platform": "unknown",
                     }
-                    entry = view["call_context"].get("entry_cells")
+                    entry = context.get("entry_cells")
                     if entry is not None:
                         result["source_input_view"]["observed_entry"] = {
                             "identity": entry["identity"],

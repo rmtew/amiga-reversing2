@@ -11703,13 +11703,19 @@ static void typed_flow_instruction_input(const M68kRenderLookup *lookup,
     M68kRenderTypedState *typed, M68kRenderPlatformState *platform) {
   typed_state_copy(typed, &node->typed_in);
   *platform = node->platform_in;
-  typed_state_apply_policy_register_seeds(typed, lookup, section->section_index,
-    node->candidate->offset);
-  typed_state_apply_function_summaries(typed, lookup, section->section_index, node->candidate->offset);
-  if (lookup_uses_amiga_semantics(lookup))
-    platform_state_apply_policy_register_seeds(platform, lookup->policy, section->section_index,
+  /* A provided root is the complete external-entry state, including explicit
+   * unknowns. Reapplying declaration defaults here resurrects withdrawn roles
+   * after typed_flow_provided_entry cleared them. Interior point assertions
+   * and ordinary full analysis keep their existing transfer semantics. */
+  if (!(lookup->routine_inputs && node->is_root)) {
+    typed_state_apply_policy_register_seeds(typed, lookup, section->section_index,
       node->candidate->offset);
-  else memset(platform, 0, sizeof(*platform));
+    typed_state_apply_function_summaries(typed, lookup, section->section_index, node->candidate->offset);
+    if (lookup_uses_amiga_semantics(lookup))
+      platform_state_apply_policy_register_seeds(platform, lookup->policy, section->section_index,
+        node->candidate->offset);
+    else memset(platform, 0, sizeof(*platform));
+  }
   typed_state_import_layout_roots(typed, lookup, platform, section->section_index,
     node->candidate->offset);
 }

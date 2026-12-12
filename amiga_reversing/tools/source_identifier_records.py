@@ -103,6 +103,13 @@ def validate_changes(base,changes,removed,*,restore_prior=None):
     if not (relevant & (changes.keys()|set(removed))):return
     name='source_globals/identifier_contract'
     prior=base.manifest['groups'].get(name)
+    if prior is not None and name in removed and 'source_globals/symbol_program' in changes:
+        from .source_symbol_program import validate_changes as validate_symbols
+        # Replace partial identifier annotations with the complete canonical
+        # program in this same transaction. A marker alone grants nothing:
+        # validate all program/source records through the existing native path.
+        validate_symbols(base,changes,removed,restore_prior=restore_prior)
+        return
     if prior is not None and (name in removed or changes.get(name,prior) is None):
         # An exact inverse may return to an authenticated older, unqualified
         # revision. Ordinary proposals cannot silently discard the contract.

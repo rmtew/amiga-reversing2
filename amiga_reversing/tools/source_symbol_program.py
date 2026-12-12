@@ -160,6 +160,10 @@ def install_program(document,encoded,*,schema=SCHEMA,profile=None):
     # nor semantic projection may refresh their hashes. The importer/publisher
     # independently rederives native boundary proofs for the final records.
     for group in ('source_expression_ownership','source_record_views','source_routine_inputs'):
+        if group=='source_routine_inputs' and document.get(group):
+            from .definition_routine_inputs import REGION_SCHEMA,validate_call_contexts
+            if all(v.get('schema')==REGION_SCHEMA for v in document[group]):
+                validate_call_contexts(document);continue
         if document.get(group):raise ValueError('active source views need canonical producer integration; retain broad representation')
     result=copy.deepcopy(document)
     for group in ('source_type_inputs','source_routine_boundaries','source_scope_epoch','record_projection_inputs','source_policy_inputs'):

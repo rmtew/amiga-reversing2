@@ -7632,3 +7632,69 @@ integration and outside-reader publication are not claimed. No final byte/media
 oracle is spent on this refused partial path; the previous frozen byte proof
 stands for its previous scope. No integrated qualification, private media,
 default/authority/target/Pandora change, pilot or merge.
+
+### Ordinary accepted call-context publication (after 4ee68276)
+
+The pinned lifecycle red is now green for readonly register-context regions in
+normal raw and canonical disk sessions. The existing reducer rederives the call
+boundary and uses `AcceptedRegionInput` in the ordinary capture/publisher. A
+change to the intervening gate withdraws the callee's actual named field; a
+change to the callee's declared register effect withdraws the outside caller's
+field. Restoring either rejoins it. Fresh full semantic/source and fact/request
+multiset comparisons, withdrawn-state process restart, overlapping conflict,
+concurrent annotation, canonical rename, root edit and coupled exact inverses
+pass at 0/64 unrelated routines. This is not cross-canonical-owner propagation.
+
+A stronger test exposed a real native error: a complete provided root cleared
+A0 to unknown, then instruction transfer reapplied the global seed and emitted
+the stale field. `typed_flow_instruction_input` now lets the complete provider
+own root entry state; ordinary full analysis and interior assertions retain
+their semantics. The direct unknown-root test failed on the old engine and
+passes on engine `2ebe950eb657459348e4a87e4a9b35622418612d6cba47d33c71f5741832687e`.
+A separate missing-baseline-import control refuses rather than drops an
+unrepresented source dependency.
+
+Retired for this proven class: legacy baseline/current instruction copies,
+expression-view restoration ownership, and the partial identifier contract are
+removed by the same checked component transaction when canonical source takes
+over. The v4 reader is migration-only; its writer cannot edit the new accepted
+region definition. Semantic-only reconciliation no longer requests the native
+control capture callback alongside already fixed contributions; actual control
+changes still capture the complete fact/request bundle. No second writer or
+renderer was added. Names-only selected rename deliberately widens for active
+contexts until its complete name-bearing output certificate can be replaced.
+Observed entry cells, mixed/overlapping or upstream contexts, noncanonical
+runtime aliases, writes, missing entry imports and uncertain storage/call closure
+remain refused. No unknown memory effect becomes an empty effect.
+
+[Focused receipt](validation/restore-accepted-context-publication-v1.json):
+90 passed /4 deselected in186.53s on the changed engine, including the frozen
+independent native/vasm disk oracle; final strengthened eight lifecycle cases
+passed in139.91s. The last fail-closed import guard additionally passed its
+three-case control in16.55s. The frozen receipt binds its exact frozen revision,
+not arbitrary later revisions. Main, overlay, data owner, linked placement and
+opaque bytes compare exactly. The stronger final proof supersedes two earlier
+24-byte/old-engine proofs spent during this slice; no per-edit rebuild ran.
+
+**Work and latency stay red.** Final instrumented 0/64 raw durable completion is
+1.75→7.60s, current usable readback1.91→7.73s; disk1.67→6.74s and1.81→6.89s.
+Foreground acknowledgement is0.15–0.17s, not durable/current evidence. Complete
+accepted instructions grow9→137 and materialized rows45→621. The concrete next
+interface is selected call/entry imports and negative dependencies from accepted
+region rows: `definition_type_scopes.capture` currently rejects active contexts
+and the pointer-bearing namespace. Consequently normal preparation still uses
+`current.document()`/`symbols.resolved`, full typed/source capture and canonical
+projection. `_context_subject` and the four policy-family copies remain explicit
+owner-wide work. Replacing these requires a complete imported source/unknown
+storage boundary, not dropping freshness checks or adding a context save lane.
+
+Native requests/copy rows/serialized wire and borrowed FFI capacity are recorded;
+Python allocator totals, actual native live/high-water and hardware-cache data
+were not established. Both unchanged historical14-node allocation controls still
+fail354 versus350 requests. An additional legacy routine-suite run stopped after
+12 passes at its private `_loaded` facade identity assertion; `_successor` is
+unchanged from the base and shared resources intentionally do not copy a facade's
+whole inventory. Classify that assertion as stale, leave the test untouched and
+remaining cases unexecuted; do not claim full compatibility. One changed-native
+build, focused feedback and no integrated rerun. Mutable authentication, full
+replacement, default/private-media/pilot and all other existing red gates remain.
