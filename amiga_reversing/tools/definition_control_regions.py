@@ -291,7 +291,10 @@ def save(current,directory,source,intents,comments,pending):
         changes['definitions/output_ownership']=cc._group(current.store.root,['definitions','output_ownership'],{**own,'facts':count})
         changes['policy/seeded_code_entrypoints']=cc._group(current.store.root,['policy','seeded_code_entrypoints'],after['seeded_code_entrypoints'])
         sg=current.manifest['groups'][symbols.GROUP]
-        changes[symbols.GROUP]={**sg,'header':symbols.policy_header(sg['header'],fields)}
+        from . import definition_policy_records as policies
+        header=symbols.policy_header(sg['header'],{k:v for k,v in fields.items() if k not in policies.FAMILIES}) if policies.require(current) else symbols.policy_header(sg['header'],fields)
+        if policies.require(current):header=policies.changed_header(header,changes)
+        changes[symbols.GROUP]={**sg,'header':header}
         if 'source_dependencies' in current.manifest['groups']:
             diagnostic=dict(current._borrow_value('source_dependencies'))
             diagnostic.update(policy_sha256=None,component_bound=True,

@@ -357,13 +357,17 @@ def _migrate_owner_metadata(project, values, expected_revision):
     for name in owners:
         source = project.plan._member_source(name, values)
         current = project.open_owner(name, source.path)
-        if current.manifest['schema'] != OLD_OWNER:continue
+        from .definition_policy_records import migration
+        policy_changes=migration(current)
+        if current.manifest['schema'] != OLD_OWNER and not policy_changes:continue
         current._fresh_export_subject(source.path)
         current.authenticate_objects()
         # AdmissionOwnerStore writes durable immutable objects/roots but never
         # exposes an owner HEAD. One final project HEAD is the only publication.
         stage = AdmissionOwnerStore(project.store.root)
-        candidate = _publish(stage, {**current.manifest,'schema':OWNER_SCHEMA})
+        groups=current.manifest['groups']
+        if policy_changes:groups=groups.changed(policy_changes) if hasattr(groups,'changed') else {**groups,**policy_changes}
+        candidate = _publish(stage, {**current.manifest,'schema':OWNER_SCHEMA,'groups':groups})
         changes[name] = candidate['revision']
     input_upgrade=hasattr(project.plan,'record') and 'assembly_owners' not in project.plan.record
     if not changes and not input_upgrade:raise ValueError('project already has indexed current definitions')

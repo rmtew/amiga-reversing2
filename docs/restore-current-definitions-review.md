@@ -7804,3 +7804,87 @@ the actual `interpret` request; all four refuse the full function-summary read
 frozen verification's separate request wall time was not retained by the case;
 that observer is corrected for future runs without repeating a byte proof just
 for a stopwatch. No current gate is closed by that instrumentation change.
+
+### Primary policy/entry authority (after 241d83fd)
+
+The unchanged four `test_selected_context_no_whole_policy_family_materialization`
+raw/disk 0/64 controls now pass. The prior pinned result was four actual
+family-read refusals. This closes that gate, **not call-effect boundedness or
+the total metadata/allocation/latency gates**. The selected region remains the
+previous three-instruction readonly contribution; no new leaf eligibility was
+introduced. Real upstream/outside-reader effect withdrawal/rejoin remains a
+separate broad correctness control.
+
+`definition_policy_records.py` replaces whole-family primary values for types,
+register inputs, callable definitions and code entries with versioned keyed
+records in the existing authenticated owner/chunk index. Type name, section +
+entry + register, and callable ID are definition identities. Section/target,
+reverse-type and catalog-ID routes reference that same row object in the same
+root; consuming a route checks it against its primary row. Code-entry rank
+preserves occurrence multiplicity; cold projections preserve native priority
+and nominal type ordinals. There is no second policy authority, order array,
+native cache or extra admission option. Existing admission creates this encoding;
+the existing metadata migration command converts saved definitions once.
+
+The source-program header binds these primary roots, rather than duplicated
+full-family value hashes. Full/native/export DTOs are checked cold projections,
+not saved writable policy copies. Scoped entry certificates bind actual native
+call lookups, selected register/root ranges, type geometry and transitive type
+dependencies, including absent entries. Spelling is separate from type geometry;
+the source/namespace guard still binds actual spelling and absence. Native
+`complete_for_retraction:false` is not promoted to call-effect completeness.
+Unknown/unrepresented lookups widen. Other control, byte and ownership guards
+remain conservative. Generic callable import resolution, region call/seed
+replacement, scalar reconciliation and anchored references use the shared
+reader; old full projections remain for genuine broad/native consumers.
+
+Normal selected scalar/register writers no longer reconstruct legacy ordered
+families. Pre-keyed inputs require explicit admission or the existing broad
+producer. Legacy inline/indexed readers remain only for reopen/migration, with
+full historical traversal and exact binding checks; they are not bounded-work
+credit. Migration preserves the old semantic certificates byte-for-byte. They
+remain stale when their old dependencies differ, rather than being resealed.
+Legacy readers retire only after saved-project migration/cutover qualification.
+
+Ownership: an operation borrows immutable selected row/index objects, supplies
+selected policy lists to the existing reducer/solver, and publishes changed rows
+and ancestor roots through the one component publisher. Aliases add routing
+metadata but share payload objects. The representative admitted owner has three
+type objects (1,186 bytes), four register objects (608 bytes), two callable
+objects (3,744 bytes); their 4/12/4 routes are an introduced cost. Native arrays,
+allocator capacities and lifetimes are unchanged. Export must use fresh reads,
+not the interactive facade's borrowed payloads: a new same-size corrupted-row
+test first reproduced a missed refusal, then passed after fixing that boundary.
+No hardware-cache or process-peak improvement is claimed.
+
+The focused receipt records 22 shared-reader/type checks, ten selected-region/
+family/concurrency checks, two independent-callable composition checks, four
+legacy/migration/interruption checks, and final dependency/corruption checks.
+Two historical allocation controls still fail at **360 versus 350** after their
+source/clean/reopen/undo assertions pass; their ceiling is unchanged. Six of
+the requests previously added by complete nominal declaration production remain
+necessary output work; this Python representation change adds no native solver
+allocations. The existing actual effect lifecycle raw/disk 0/64 controls passed
+separately, including removal/rejoin, changed caller conflict and broader root
+work. No full compatibility/integrated qualification is claimed.
+
+The final instrumented selected worker still grows at raw 0/64:
+401,362→563,775 authenticated object bytes, 200,064→300,487 parsed JSON bytes,
+9,340→14,461 index lookups. This is **more absolute metadata work than the prior
+receipt**, despite removing full-family materialization and enabling precise
+independent-callable composition. Dependency and namespace/control verification
+remain repeated; index ancestry and surviving global control identities are not
+bounded by this cut. Single instrumented CLI durable/usable observations were
+0.68/1.01→1.20/1.61 seconds raw and 0.93/1.29→0.76/1.09 disk. Parallel focused
+checks ran during those observations; these are neither matched medians nor a
+250ms qualification. Explicit encoding migration was about 0.18s raw /0.27s disk
+in one earlier observation, without discovery or proof resealing. Initial active
+context adoption remains broad and scales with unrelated source.
+
+One changed synthetic disk revision was independently native/vasm/media exact;
+the receipt pins its exact frozen revision, not subsequent HEAD. Later fresh-read
+and legacy-reader fixes do not alter that revision's source or native engine.
+There was no native rebuild, unchanged-byte proof loop, integrated run, new
+authority/default, private media, target/Pandora change, pilot or merge.
+Details, introduced costs, timings and iteration overhead:
+[primary policy receipt](validation/restore-primary-policy-authority-v1.json).

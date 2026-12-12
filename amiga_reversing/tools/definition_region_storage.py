@@ -221,6 +221,7 @@ def capture_entry_inputs(document,raw,records):
     or whole body is stored in this boundary record.
     """
     from . import definition_routine_inputs as routines
+    from . import definition_policy_records as policies
     routines.validate_call_contexts(document)
     boundaries={};dll,_=_pin_decoder(document['backend_sha256'])
     if document.get('source_record_views') or document.get('source_expression_ownership'):return records
@@ -245,11 +246,15 @@ def capture_entry_inputs(document,raw,records):
             'binding':{k:document[k] for k in ('input','backend_sha256','context')},
             'input_roles':roles,'known_inbound':sum(r.get('target_section_index')==0 and r.get('target_offset')==start
                 and not start<=r.get('offset',-1)<end for r in document['definitions']['facts']),
-            'entry_import':document[routines.GROUP],
+            'entry_import':policies.semantic_entry(document[routines.GROUP]),
             'dependency_semantics':scopes.CANONICAL_DEPENDENCIES}
+        try:root['policy_selectors']=policies.dependency_selectors(document,view)
+        except ValueError as error:
+            for name in names:records[name]['reason']=str(error)
+            continue
         boundaries[f'{start:08x}']=root
         for name in names:
-            records[name].update(source_name_only=True,roots=records[name]['roots']+[{'start':start,'end':end,'inputs':roles}],
+            records[name].update(policy_selectors=root['policy_selectors'],source_name_only=True,roots=records[name]['roots']+[{'start':start,'end':end,'inputs':roles}],
                 binding=root['binding'],dependency_semantics=scopes.CANONICAL_DEPENDENCIES,
                 reason='complete readonly accepted entry; only canonical nominal spelling is certified')
     records['__routines__']=boundaries
@@ -1111,11 +1116,20 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     groups = current.manifest["groups"]
     work = scopes._Work()
     seed_group = groups["policy/entry_register_seeds"]
+    from . import definition_policy_records as policies
+    if not policies.present(seed_group) or call_edit and not policies.present(groups.get('policy/function_summaries')):
+        raise scopes.WiderAnalysisRequired('selected region policy requires explicit keyed admission')
     starts = set()
     call_target = None
     call_record_descriptor = None
     if call_edit:
-        summaries = work.copy(current._borrow_value("policy/function_summaries"))
+        found=[]
+        for command,p in intents:
+            value=(policies.row(current,'function_summaries','id:'+str(p.get('function_summary_id'))) if command.endswith('.remove') else p)
+            if value is None:raise scopes.WiderAnalysisRequired('call contract identity absent')
+            found.append(value.get('entry_offset'))
+        if len(set(found))!=1 or found[0] is None:raise scopes.WiderAnalysisRequired('ambiguous selected callable input')
+        summaries=policies.selected(current,'function_summaries',f'direct:00000000:{found[0]:08x}:')
         for command, p in intents:
             found = (
                 [r["entry_offset"] for r in summaries
@@ -1146,11 +1160,10 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         if command.endswith(".add"):
             starts.add(p.get("addr"))
         else:
-            found = [
-                d["start"]
-                for d in seed_group["chunks"].values()
-                if d.get("assertion_id") == p.get("register_seed_id")
-            ]
+            from . import definition_policy_records as policies
+            descriptor=seed_group['chunks'].get('id:'+str(p.get('register_seed_id'))) if policies.present(seed_group) else None
+            found=([descriptor['start']] if descriptor is not None else []) if policies.present(seed_group) else [
+                d['start'] for d in seed_group['chunks'].values() if d.get('assertion_id')==p.get('register_seed_id')]
             if len(found) != 1:
                 raise scopes.WiderAnalysisRequired("register seed identity differs")
             starts.add(found[0])
@@ -1374,31 +1387,20 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             new_contract if r.get("entry_offset") == call_target else r
             for r in summaries
         ]
-        changes["policy/function_summaries"] = cc._group(
-            current.store.root, ["policy", "function_summaries"], replaced
-        )
+        changes['policy/function_summaries']=policies.replace(current,'function_summaries',replaced,summaries)
     else:
-        seed_new = cc._group(
-            current.store.root,
-            ["policy", "entry_register_seeds"],
-            policy["entry_register_seeds"],
-        )
-        remove = [k for k, d in seed_group["chunks"].items() if start <= d["start"] < end]
-        changes["policy/entry_register_seeds"] = {
-            **seed_group,
-            "chunks": seed_group["chunks"].changed(
-                seed_new["chunks"], set(remove) - seed_new["chunks"].keys()
-            ),
-            "order": [k for k in seed_group["order"] if k not in remove]
-            + seed_new["order"],
-            "count": seed_group["count"] - len(remove) + seed_new["count"],
-        }
+        changes['policy/entry_register_seeds']=policies.replace(current,'entry_register_seeds',policy['entry_register_seeds'],before_seeds)
     if canonical:
         symbol_group=groups[symbols.GROUP]
         policy_key='function_summaries' if call_edit else 'entry_register_seeds'
-        value=current._borrow_value('policy/'+policy_key,group=changes['policy/'+policy_key])
+        from . import definition_policy_records as policy_records
+        if policy_records.require(current,[policy_key]):
+            header=policy_records.changed_header(symbol_group['header'],changes)
+        else:
+            value=current._borrow_value('policy/'+policy_key,group=changes['policy/'+policy_key])
+            header=symbols.policy_header(symbol_group['header'],{policy_key:value})
         changes[symbols.GROUP]={**symbol_group,
-            'header':symbols.policy_header(symbol_group['header'],{policy_key:value}),
+            'header':header,
             'chunks':symbol_group['chunks'].changed(symbol_updates,symbol_removed),
             'use_count':symbol_group['use_count']+symbol_delta,'count':symbol_group['count']+symbol_delta}
     changes["source_selections"] = {

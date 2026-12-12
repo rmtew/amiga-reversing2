@@ -23,8 +23,12 @@ def imports(policy):
     return [r for r in policy.get('function_summaries',[]) if r.get('callable_kind')=='import']
 
 
-def policy(current):
+def policy(current,*,kind=None):
     group=current.manifest['groups'].get('policy/function_summaries')
+    from .definition_policy_records import present,selected,require
+    if kind is not None and present(group):
+        require(current,['function_summaries'])
+        return {'function_summaries':selected(current,'function_summaries',kind+':')}
     # The authenticated root can prove the canonical empty definition without
     # opening an unrelated payload. A corrupt unused file is still refused by
     # explicit snapshot audit or any operation that actually consumes it.
@@ -55,7 +59,12 @@ def resolve(current,request,*,project=None):
     if values is None:raise ValueError('canonical callable input lease unavailable')
     source=project.plan._member_source(owner,values)
     target=project.open_owner(owner,source.path,check_imports=False)
-    rows=target.value('policy/function_summaries')
+    from .definition_policy_records import present,row as policy_row,require
+    if present(target.manifest['groups'].get('policy/function_summaries')):
+        require(target,['function_summaries'])
+        found=policy_row(target,'function_summaries','id:'+str(callee.get('function_summary_id')))
+        rows=[] if found is None else [found]
+    else:rows=target.value('policy/function_summaries')
     matching=[r for r in rows if r.get('callable_kind')=='direct' and
               r['entry_offset']==callee.get('entry_offset') and r['function_summary_id']==callee.get('function_summary_id')]
     if len(matching)!=1:raise ValueError('canonical callable contract absent or ambiguous')
@@ -65,7 +74,7 @@ def resolve(current,request,*,project=None):
     if (row['inputs'] or row['results'] or row['effects']['memory']['state']!='unknown' or
             row['effects']['escapes']['state']!='unknown' or row.get('context_name')):
         raise ValueError('wider callable import required: typed, memory, escape or phase contract')
-    if imports(policy(target)):raise ValueError('recursive callable import requires wider analysis')
+    if imports(policy(target,kind='import')):raise ValueError('recursive callable import requires wider analysis')
     address=member['context']['load_address']+row['entry_offset']
     import contextlib
     site=request['call_site']
@@ -112,7 +121,7 @@ def require_observations(document):
 
 def require_current(current):
     if 'policy/function_summaries' not in current.manifest['groups']:return
-    rows=imports(policy(current))
+    rows=imports(policy(current,kind='import'))
     if rows:
         _auth()
         from .definition_project_index import OwnerIndex
@@ -267,7 +276,7 @@ def save_coupled(current,directory,source,intents,comments,pending):
         caller=CurrentDefinitions.open(store,original,revision=old.revision)
         requests=[('target.function_summary.add',{'hunk':0,'callable_kind':'import','call_site':r['call_site'],
             'callee':{k:r['callee'][k] for k in ('canonical_owner','entry_offset','function_summary_id')}})
-            for r in imports(policy(old)) if r['callee']['canonical_owner']==callee]
+            for r in imports(policy(old,kind='import')) if r['callee']['canonical_owner']==callee]
         item=_save(caller,directory,view.plan._member_source(owner,view.callable_owner_values),requests,[],{},prepare_only=True)
         updates[owner]=item['prepared'];profiles[owner]=item['profile']
     root,profile=publish_bundle(project,updates,edge_owner=callee)

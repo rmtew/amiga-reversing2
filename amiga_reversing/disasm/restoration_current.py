@@ -101,7 +101,7 @@ def open_current(directory, *, project_root, revision=None):
         raise ValueError('current definitions not admitted')
     current = store.open_current(source.path, revision=pinned)
     from amiga_reversing.tools.definition_callable_imports import imports,policy
-    if imports(policy(current)):raise ValueError('canonical callable input requires its current disk project')
+    if imports(policy(current,kind='import')):raise ValueError('canonical callable input requires its current disk project')
     header = current.manifest['header']
     if (header['member'] != Path(directory).name or
             header['context']['load_address'] != source.load_address or
@@ -837,7 +837,8 @@ def _source_references(current, *, outgoing_source=None):
             if expression_group['kind']=='ordered-list' and expression_group['chunks'].get(bucket[:-1]+'1') is None:
                 # Preserve the full reader's semantic-policy freshness guard.
                 # These are authored definitions, not whole source/analysis DTOs.
-                symbols.require_binding({'source_globals':{'symbol_program':current.manifest['groups'][symbols.GROUP]['header']},'policy':symbols.policy(current)})
+                from amiga_reversing.tools.definition_policy_records import require as require_policy
+                if not require_policy(current):symbols.require_binding({'source_globals':{'symbol_program':current.manifest['groups'][symbols.GROUP]['header']},'policy':symbols.policy(current)})
                 class Selected:
                     manifest={'header':current.manifest['header'],'groups':{
                         key:current.manifest['groups'][key] for key in ('policy/data_block_layouts','policy/manual_runtime_address_refs')

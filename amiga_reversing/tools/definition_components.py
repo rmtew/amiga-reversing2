@@ -388,7 +388,10 @@ def control_site_value(group, chunks):
     return result
 
 
-def _group_layout(path, value, put, *, control_sites=False):
+def _group_layout(path, value, put, *, control_sites=False, policy_records=True):
+    if policy_records and len(path)==2 and path[0]=='policy':
+        from .definition_policy_records import FAMILIES,layout
+        if path[1] in FAMILIES and isinstance(value,(list,tuple)):return layout(path,list(value),put)
     if control_sites and path in (['definitions','facts'],['definitions','spans']):
         cells=defaultdict(list)
         for row in value:cells[f"{row['section_index']:08x}:{row['offset']:08x}"].append(row)
@@ -474,13 +477,13 @@ def _group_layout(path, value, put, *, control_sites=False):
 
 def _group(root, path, value, *, control_sites=False):
     group=_group_layout(path, value, lambda rows: _put(root, rows),control_sites=control_sites)
-    if group.get('row_identity')==CONTROL_SITES:
+    if group.get('row_identity')==CONTROL_SITES or group.get('policy_records')=='accepted-policy-records-v1':
         from .definition_group_index import MetadataMap
         group['chunks']=MetadataMap.create(root,group['chunks'])
     return group
 
 
-def _group_identity(path, value):
+def _group_identity(path, value, *, policy_records=True):
     """Reconstruct existing storage identities from portable current facts.
 
     No I/O, discovery or new authority: import/export can verify the same
@@ -491,7 +494,7 @@ def _group_identity(path, value):
         raw = dc.canonical(rows)
         return {"sha256": dc.sha(raw), "size": len(raw)}
 
-    return _group_layout(path, value, identify)
+    return _group_layout(path, value, identify,policy_records=policy_records)
 
 
 def _persist_manifest(store, manifest):
@@ -699,6 +702,8 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
             prior=CurrentDefinitions.open(store,original,revision=expected_parent)
             routing=(prior.manifest.get('source_routing')==PROFILE and
                      all(prior.manifest['header'].get(k)==document.get(k) for k in ('input','backend_sha256','context')))
+        from . import definition_policy_records as policies
+        groups.update(policies.admit(store.root,groups))
         if routing:
             from .definition_group_index import MetadataMap
             routed=MetadataMap.create(store.root,groups,groups=True,domain=FAMILY_DOMAIN)
@@ -712,7 +717,8 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
             if record.get("closed") and record.get("binding") != binding:
                 raise ValueError("source-type input binding changed")
             if capture_type_inputs:
-                record["dependencies"] = scope_dependencies
+                record=policies.bind_proof(record,groups)
+                record['dependencies']=policies.proof_dependencies(record,scope_dependencies)
                 record['incoming_type_dependencies'] = type_scopes.incoming_type_dependencies(groups,name)
             elif record.get("dependencies") != scope_dependencies:
                 raise ValueError("stale source-type input dependencies")
@@ -729,7 +735,9 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
                     record['closed'] and (not units or units[0]['source_offset']!=record['start'] or
                         units[-1]['source_offset']+units[-1]['source_size']!=record['end'])):
                     raise ValueError('stale control extent definitions; require explicit admission')
-            if capture_type_inputs:record={**record,'dependencies':scope_dependencies}
+            if capture_type_inputs:
+                record=policies.bind_proof(record,groups)
+                record={**record,'dependencies':policies.proof_dependencies(record,scope_dependencies)}
             groups[type_scopes.ROUTINES+key]=_group(store.root,['source_routine_boundaries',key],record)
         if 'symbol_program' in document['source_globals']:
             from .definition_control_regions import admit_boundaries
@@ -792,16 +800,20 @@ class CurrentDefinitions:
 
     def migrate_metadata(self, *, expected_revision, fault=None):
         """Explicit one-time current-state encoding migration; no discovery."""
-        if self.manifest["schema"] != LEGACY_SCHEMA:
-            raise ValueError("already admitted; owner metadata already indexed")
         if expected_revision != self.revision:
             raise ValueError("stale metadata migration base")
+        from .definition_policy_records import migration
+        changes=migration(self)
+        if self.manifest["schema"] != LEGACY_SCHEMA and not changes:
+            raise ValueError("already admitted; owner metadata already indexed")
+        groups=self.manifest['groups']
+        if changes:groups=groups.changed(changes) if hasattr(groups,'changed') else {**groups,**changes}
         with self.store._lock(exclusive=True):
             if self.store._head_unlocked() != expected_revision:
                 raise ValueError("stale metadata migration base")
             self._fresh_export_subject(self.original)
             self.authenticate_objects()
-            manifest = _publish(self.store, {**self.manifest,"schema":SCHEMA}, fault=fault)
+            manifest = _publish(self.store, {**self.manifest,"schema":SCHEMA,'groups':groups}, fault=fault)
         return self._successor(manifest)
 
     def migrate_source_routing(self, *, expected_revision, fault=None):
@@ -856,6 +868,9 @@ class CurrentDefinitions:
         No semantic result or cross-request analysis cache is retained here.
         """
         group = self.manifest["groups"][name] if group is None else group
+        if group.get('policy_records'):
+            from .definition_policy_records import full
+            return full(self,name,group)
         if group['kind']=='symbol-program':
             from .source_symbol_program import materialize
             return materialize(self,group)
@@ -898,6 +913,9 @@ class CurrentDefinitions:
         persisted authority is added.
         """
         group = self.manifest["groups"][name]
+        if group.get('policy_records'):
+            for row in self._borrow_value(name):yield MappingProxyType(row)
+            return
         if group["kind"] == "value":
             rows = self._chunk(name, group["object"])
             if not isinstance(rows, list):
@@ -977,6 +995,8 @@ class CurrentDefinitions:
                 target = target.setdefault(part, {})
             target[group["path"][-1]] = (copy.deepcopy(self._chunk(name,group['object']))
                 if name=='source_dependencies' and 'source_dependency_rows' in self.manifest['groups'] else self.value(name))
+        from .definition_policy_records import project_document
+        project_document(self,document)
         document["admission_policy_sha256"] = dc.sha(dc.canonical(document["policy"]))
         document["source_definition_admission_sha256"] = dc.sha(
             dc.canonical(
@@ -1026,7 +1046,10 @@ class CurrentDefinitions:
                 order=order_object(group)
                 if order is not None:_read(self.store.root,order,parse=False)
                 continue
-            if group['kind']=='symbol-program':
+            if group.get('policy_records'):
+                from .definition_policy_records import full
+                value=copy.deepcopy(full(self,'/'.join(group['path']),group,fresh=True))
+            elif group['kind']=='symbol-program':
                 from .source_symbol_program import materialize
                 value=materialize(self,group)
             elif group["kind"] == "value":
@@ -1062,12 +1085,14 @@ class CurrentDefinitions:
                 raise ValueError("unknown component representation")
             if group['path']==['policy','custom_structs'] and group.get('scope_keys')=='name' and any(
                     'references' in descriptor for descriptor in group['chunks'].values()):
-                if group!=_group_identity(group['path'],value):
+                if not group.get('policy_records') and group!=_group_identity(group['path'],value,policy_records=False):
                     raise ValueError('type reference index differs from current definitions')
             target = document
             for part in group["path"][:-1]:
                 target = target.setdefault(part, {})
             target[group["path"][-1]] = value
+        from .definition_policy_records import project_document
+        project_document(self,document)
         document["revision"] = self.revision
         dc.validate_definition_rows(document, raw)
         from amiga_reversing.tools import definition_expression_ownership as eo
@@ -1354,16 +1379,22 @@ class CurrentDefinitions:
             changes['source_scope_epoch']=_group(self.store.root,['source_scope_epoch'],{
                 'schema':'accepted-routine-scope-epoch-v1','admitted_entry_inputs':dc.sha(dc.canonical(document['policy'].get('entry_register_seeds',[])))})
         if canonical:
+            from .definition_policy_records import admit
+            effective=self.manifest['groups'].changed(changes,removed=set(remove_groups)|retired_proofs)
+            changes.update(admit(self.store.root,effective))
             # Bind newly solved proofs to the exact staged primary definitions.
             proposed=self.manifest['groups'].changed(changes,removed=set(remove_groups)|retired_proofs)
             dependency=type_scopes.dependencies(proposed)
             for name,record in document['source_type_inputs'].items():
                 key=type_scopes.PREFIX+name
-                record={**record,'dependencies':dependency,
+                from . import definition_policy_records as policies
+                record=policies.bind_proof(record,proposed)
+                record={**record,'dependencies':policies.proof_dependencies(record,dependency),
                         'incoming_type_dependencies':type_scopes.incoming_type_dependencies(proposed,name)}
                 changes[key]=_group(self.store.root,['source_type_inputs',name],record)
             for key,record in document['source_routine_boundaries'].items():
-                changes[type_scopes.ROUTINES+key]=_group(self.store.root,['source_routine_boundaries',key],{**record,'dependencies':dependency})
+                record=policies.bind_proof(record,proposed)
+                changes[type_scopes.ROUTINES+key]=_group(self.store.root,['source_routine_boundaries',key],{**record,'dependencies':policies.proof_dependencies(record,dependency)})
         if canonical:
             from .definition_control_regions import admit_boundaries
             proposed=self.manifest['groups'].changed(changes,removed=set(remove_groups)|retired_proofs)

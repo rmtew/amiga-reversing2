@@ -85,6 +85,32 @@ def merge_group(base,live,name,proposed):
                 if key in b:result[key]=b[key]
                 else:result.pop(key,None)
         return cc._group(base.store.root,['source_dependencies'],result)
+    if old and current and old['kind']==proposed['kind']==current['kind']=='symbol-program':
+        from .definition_policy_records import BINDING
+        def fixed(g):return {k:v for k,v in g.items() if k not in ('header','chunks','count','symbol_count','use_count')}
+        if fixed(old)!=fixed(proposed) or fixed(old)!=fixed(current):_conflict(name)
+        headers=[g['header'] for g in (old,proposed,current)]
+        if any(h.get('policy_binding',{}).get('schema')!=BINDING for h in headers):_conflict(name)
+        bare=lambda h:{k:v for k,v in h.items() if k!='policy_binding'}
+        if bare(headers[0])!=bare(headers[1]) or bare(headers[0])!=bare(headers[2]):_conflict(name)
+        header={**headers[2],'policy_binding':{**headers[2]['policy_binding']}}
+        for field in ('fields','records'):
+            a,b,c=(h['policy_binding'][field] for h in headers);values=dict(c)
+            for key in a.keys()|b.keys():
+                if a.get(key)==b.get(key):continue
+                if c.get(key) not in (a.get(key),b.get(key)):_conflict(name+':policy:'+key)
+                if key in b:values[key]=b[key]
+                else:values.pop(key,None)
+            header['policy_binding'][field]=values
+        updates={};removed=[]
+        for key in proposed['chunks'].changed_keys(old['chunks']):
+            a,b,c=(g['chunks'].get(key) for g in (old,proposed,current))
+            if a==b:continue
+            if c not in (a,b):_conflict(name+':'+key)
+            if b is None:removed.append(key)
+            else:updates[key]=b
+        return {**current,'header':header,'chunks':current['chunks'].changed(updates,removed),
+            **{key:current[key]+proposed[key]-old[key] for key in ('count','symbol_count','use_count')}}
     if not old or not current or old['kind']!=proposed['kind'] or old['kind']!=current['kind'] or old['kind'] not in {'paged-list','ordered-list'}:
         _conflict(name)
     fixed=lambda g:{k:v for k,v in g.items() if k not in {'chunks','count','order'}}

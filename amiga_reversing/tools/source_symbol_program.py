@@ -298,6 +298,8 @@ def validate_changes(base, changes, removed, *, restore_prior=None, proof=None, 
         for p in group['path'][:-1]:cursor=cursor.setdefault(p,{})
         cursor[group['path'][-1]]=copy.deepcopy(base._borrow_value(name,group=group))
     if not present(document):raise ValueError('canonical source program missing')
+    from .definition_policy_records import project_document
+    project_document(base,document,groups=base.manifest['groups'].changed(changes,removed))
     validate(document,base.raw)
 
 
@@ -695,7 +697,8 @@ def policy_inputs(current,*,changes=None):
     from amiga_reversing.disasm.effective_metadata import LABEL_DATA_POLICY_KEYS,LABEL_DATA_POLICY_EMPTY
     from .definition_checkpoint import canonical,sha
     header=current.manifest['groups'][GROUP]['header'];binding=header.get('policy_binding')
-    if header.get('schema') not in (SCHEMA,PREVIOUS_SCHEMA) or not binding or binding.get('schema')!='source-policy-keys-v1':
+    from .definition_policy_records import BINDING
+    if header.get('schema') not in (SCHEMA,PREVIOUS_SCHEMA) or not binding or binding.get('schema') not in ('source-policy-keys-v1',BINDING):
         before=policy(current);after=policy(current,changes) if changes else before
         expected={n:current.manifest['groups'][n] for n in current.manifest['groups'] if n.startswith('policy/') and n!='policy/entry_comments'}
         return PolicyInputs(after,before,expected,{},whole=True)
@@ -728,7 +731,10 @@ def policy_header(header,values):
     else:
         fields=result['policy_binding']['fields']
         for key,value in values.items():
-            if key!='entry_comments':fields[key]=sha(canonical(value))
+            if key!='entry_comments':
+                from .definition_policy_records import FAMILIES,BINDING
+                if result['policy_binding']['schema']==BINDING and key in FAMILIES:raise ValueError('primary policy update requires changed keyed group')
+                fields[key]=sha(canonical(value))
     return result
 
 
@@ -783,7 +789,9 @@ def selected_field_preflight(current,intents,old=None,new=None):
     code_policy_binding(current)
     from .definition_checkpoint import canonical,sha
     binding=current.manifest['groups'][GROUP]['header']['policy_binding']['fields']
+    from . import definition_policy_records as records
     for field in ('custom_structs','entry_register_seeds'):
+        if records.require(current,[field]):continue
         value,present_=read_policy_key(current,field)
         if binding.get(field)!=(sha(canonical(value)) if present_ else None):
             raise ValueError('canonical source policy changed: '+field)
@@ -852,7 +860,7 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
         raise WiderAnalysisRequired('canonical selected source topology changed')
     remapped=[{**u,'symbol':a[key(after['symbols'][u['symbol']])]} for u in after['uses']]
     if remapped!=before['uses']:raise WiderAnalysisRequired('canonical selected use topology changed')
-    group=current.manifest['groups'][GROUP];changes={};aliases={};removed=[];changed=0;imports={}
+    group=current.manifest['groups'][GROUP];changes={};aliases={};removed=[];changed=0;imports={};symbol_reads={}
     decls=current.manifest['groups']['source_globals/declarations']
     for identity,i in a.items():
         local=before['symbols'][i];candidate=after['symbols'][b[identity]]
@@ -860,6 +868,7 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
         descriptor=group['chunks'].get('n:'+local['name'])
         if descriptor is None:raise WiderAnalysisRequired('canonical selected nominal import missing')
         index=descriptor['symbol'];symbol=read_symbol(current,index);imports[i]=index
+        symbol_reads['n:'+local['name']]=descriptor;symbol_reads[f's:{index:08x}']=descriptor
         if key(symbol)!=identity:raise WiderAnalysisRequired('canonical selected nominal identity differs')
         declaration=before['globals']['declarations'][local['declaration_ordinal']]
         name=f"nominal:{symbol['section']}:{symbol['offset']}:0"
@@ -870,7 +879,7 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
         if owned_uses(current,2,symbol['declaration_ordinal'])!=expected_uses:
             raise WiderAnalysisRequired('canonical selected declaration references differ')
         if local['name']==candidate['name']:continue
-        target=group['chunks'].get('n:'+candidate['name'])
+        target=group['chunks'].get('n:'+candidate['name']);symbol_reads['n:'+candidate['name']]=target
         if target is not None:raise ValueError('canonical namespace collision')
         replacement={**symbol,'name':candidate['name']}
         aliases[f's:{index:08x}']={**descriptor,**cc._put(current.store.root,[replacement])}
@@ -896,15 +905,36 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
         if owned_uses(current,1,ordinal)!=expected_uses:
             raise WiderAnalysisRequired('canonical selected expression references differ')
     table=current.manifest['groups']['policy/custom_structs'];name=old[0]['name'];desc=table['chunks'][name]
-    types,exists=read_policy_key(current,'custom_structs')
-    if not exists or types[desc['ordinal']]!=old[0]:raise WiderAnalysisRequired('canonical selected policy import differs')
-    types[desc['ordinal']]=new[0]
-    new_table=copy.deepcopy(table);new_table['chunks'][name]={**desc,**cc._put(current.store.root,[[desc['ordinal'],new[0]]])}
+    from . import definition_policy_records as records
+    primary=records.require(current,['custom_structs'])
+    if primary:
+        if records.row(current,'custom_structs',name)!=old[0]:raise WiderAnalysisRequired('canonical selected policy import differs')
+        replacement={**desc,**cc._put(current.store.root,[[desc['ordinal'],new[0]]])}
+        new_table={**table,'chunks':table['chunks'].changed({name:replacement})}
+        types_count=1
+    else:
+        types,exists=read_policy_key(current,'custom_structs')
+        if not exists or types[desc['ordinal']]!=old[0]:raise WiderAnalysisRequired('canonical selected policy import differs')
+        types[desc['ordinal']]=new[0]
+        new_table=copy.deepcopy(table);new_table['chunks'][name]={**desc,**cc._put(current.store.root,[[desc['ordinal'],new[0]]])}
+        types_count=len(types)
     changes['policy/custom_structs']=new_table
-    changes[GROUP]={**group,'header':policy_header(group['header'],{'custom_structs':types}),
-                    'chunks':group['chunks'].changed(aliases,removed=removed)}
-    expected={n:current.manifest['groups'][n] for n in scopes.dependencies(current.manifest['groups'])}
-    expected[GROUP]=group
+    header=records.changed_header(group['header'],changes) if primary else policy_header(group['header'],{'custom_structs':types})
+    changes[GROUP]={**group,'header':header,'chunks':group['chunks'].changed(aliases,removed=removed)}
+    strict_names=getattr(guard,'strict_names',None)
+    if strict_names is None:strict_names=scopes.dependencies(current.manifest['groups'])
+    expected={n:current.manifest['groups'][n] for n in strict_names}
+    if primary and getattr(guard,'primary_policy_reads',False):
+        original_guard=guard
+        def source_guard(base,live):
+            original_guard(base,live)
+            records.require(live)
+            actual=live.manifest['groups'][GROUP]['chunks']
+            if any(actual.get(key)!=descriptor for key,descriptor in symbol_reads.items()):
+                raise cc.DefinitionDependencyConflict(['canonical symbol/namespace dependency'])
+        source_guard.publication_inputs=('keyed-nominal-source-v1',original_guard.publication_inputs,symbol_reads)
+        guard=source_guard
+    else:expected[GROUP]=group
     certificate=_SelectedSourceProof(current,changes,expected,guard)
     result=cc.ScopedComponentUpdate(current,changes,expected,objects=objects,
         inventory_ignored={'policy/entry_comments','review_notes'},reconcile=guard,_source_proof=certificate).commit()
@@ -912,7 +942,7 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
         'ordinary_work':{'whole_owner_document_materialized':False,'accepted_cfg_input_instructions':nodes,
             'accepted_cfg_input_bytes':sum(r['source_size'] for r in before_units),'definition_materializations':materializations,
             'decoded_instruction_visits':decodes,'native_visits':visits,'source_selections_replanned':len(before_units),
-            'distinct_semantic_owners_reopened':1,'policy_type_rows_for_binding':len(types)},
+            'distinct_semantic_owners_reopened':1,'policy_type_rows_for_binding':types_count},
         'preserved_proof_records':True,'native_capture_work':[before['work'],after['work']]}
     pending.update(reconciliation=profile,scope=profile['scope']);result.intent_details=[]
     return result

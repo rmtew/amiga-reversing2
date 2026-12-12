@@ -99,6 +99,17 @@ class MetadataMap(Mapping):
                 raise ValueError('logical '+kind+' metadata identity differs')
         return identity
 
+    def prefix_items(self, prefix):
+        """Authenticated literal-key prefix, including an exact empty result."""
+        if self.groups or self.index.domain is not None or self.index.legacy is not None:
+            raise ValueError('literal prefix requires admitted primary chunk index')
+        bits=''.join('1'+format(byte,'08b') for byte in prefix.encode('utf-8'))
+        full=len(bits)//4;tail=bits[full*4:]
+        head=bytes(int(bits[n:n+4],2) for n in range(0,full*4,4))
+        wanted=([head+bytes(((int(tail,2)<<(4-len(tail)))+n,)) for n in range(1<<(4-len(tail)))] if tail else [head])
+        for key in self.index._iter_routes(prefixes=wanted):
+            if key.startswith(prefix):yield key,self[key]
+
     def selected_names(self, predicate):
         """Complete selected family inventory, including unknown literal keys.
 
@@ -179,7 +190,7 @@ def logical_identity(group):
     """
     from .definition_checkpoint import sha,canonical
     from .definition_components import CONTROL_SITES
-    if group.get('row_identity')==CONTROL_SITES:
+    if group.get('row_identity')==CONTROL_SITES or group.get('policy_records')=='accepted-policy-records-v1':
         chunks=group['chunks']
         if not isinstance(chunks,MetadataMap):raise ValueError('control-site identity requires primary indexed admission')
         return sha(canonical({**group,'chunks':{'schema':CHUNKS,'index':chunks.descriptor}}))
@@ -195,7 +206,10 @@ def store_group(root, value, *, inline=False,version=1):
     group = point_policy_group(root,value) if inline and (version==1 or value.get('point_schema') is not None) else dict(value)
     logical_digest=None
     from .definition_type_scopes import _control_dependency
-    if inline and version==2 and _control_dependency('/'.join(group['path'])):
+    control_identity=inline and version==2 and _control_dependency('/'.join(group['path']))
+    from .definition_components import CONTROL_SITES
+    primary_identity=group.get('row_identity')==CONTROL_SITES or group.get('policy_records')=='accepted-policy-records-v1'
+    if control_identity and not primary_identity:
         # Legacy logical descriptors and admitted primary control roots have
         # distinct versioned identities; neither expands the other implicitly.
         logical_digest=logical_identity(group)
@@ -223,6 +237,8 @@ def store_group(root, value, *, inline=False,version=1):
             chunks = MetadataMap.create(root, chunks,domain=domain)
         if chunks.root != root or chunks.groups:
             raise ValueError("chunk index owner differs")
+        group["chunks"] = chunks
+        if control_identity and primary_identity:logical_digest=logical_identity(group)
         group["chunks"] = {"schema": CHUNKS, "index": chunks.descriptor}
     if inline and version==2:
         from .definition_source_routing import encode_header as encode

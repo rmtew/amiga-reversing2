@@ -235,7 +235,7 @@ def capture(document,raw,*,canonical_output=False):
     return records
 
 
-def incoming_type_dependencies(groups,name):
+def incoming_type_dependencies(groups,name,*,current=None):
     """Positive/absent reverse type-name lookups, not unrelated leaf content.
 
     Atomic type writers derive this small summary from each current cell. Full
@@ -244,6 +244,12 @@ def incoming_type_dependencies(groups,name):
     """
     group=groups.get('policy/custom_structs',{})
     if group.get('scope_keys')!='name':raise WiderAnalysisRequired('named type components need admission')
+    if group.get('policy_records'):
+        from .definition_group_index import MetadataMap
+        if not isinstance(group['chunks'],MetadataMap):
+            raise WiderAnalysisRequired('type reference lookup index needs admission')
+        from .definition_policy_records import selected
+        return sorted(r['name'] for r in (selected(current,'custom_structs','ref:'+name+':') if current is not None else _incoming_records(groups,name)))
     for descriptor in group['chunks'].values():
         references=descriptor.get('references')
         if (not isinstance(references,list) or any(not isinstance(value,str) or not value for value in references)
@@ -252,10 +258,20 @@ def incoming_type_dependencies(groups,name):
     return sorted(key for key,descriptor in group['chunks'].items() if key!=name and name in descriptor['references'])
 
 
+
+def _incoming_records(groups,name):
+    # Admission-only descriptor construction has no CurrentDefinitions facade.
+    # Read aliases at the primary root and leave row authentication to admission.
+    group=groups['policy/custom_structs'];chunks=group['chunks']
+    items=chunks.prefix_items('ref:'+name+':') if hasattr(chunks,'prefix_items') else ((k,v) for k,v in chunks.items() if k.startswith('ref:'+name+':'))
+    return [{'name':d['alias_of']} for _,d in items]
+
 def named_type(current,name):
     group=current.manifest['groups'].get('policy/custom_structs',{})
     if group.get('scope_keys')!='name' or name not in group['chunks']:
         raise WiderAnalysisRequired('named type component unavailable')
+    from . import definition_policy_records as policies
+    if policies.present(group):return policies.row(current,'custom_structs',name)
     descriptor=group['chunks'][name];rows=current._chunk('policy/custom_structs',descriptor)
     if len(rows)!=1 or rows[0][0]!=descriptor['ordinal'] or rows[0][1]['name']!=name:
         raise ValueError('type component identity differs')
@@ -283,7 +299,11 @@ def dependencies(groups):
 
 def current_dependencies(record,current):
     if record.get('binding')!={k:current.manifest['header'][k] for k in ('input','backend_sha256','context')}:return False
-    expected=record.get('dependencies');actual=dependencies(current.manifest['groups'])
+    from . import definition_policy_records as policies
+    if 'policy_reads' in record:
+        try:policies.check_reads(current,record['policy_reads'])
+        except ValueError:return False
+    expected=record.get('dependencies');actual=policies.proof_dependencies(record,dependencies(current.manifest['groups']))
     if 'source_globals/symbol_program' not in current.manifest['groups']:return expected==actual
     if (record.get('dependency_semantics')!=CANONICAL_DEPENDENCIES or
             current.manifest['header']['context'].get('platform')!='amiga-raw'):return False
@@ -414,6 +434,9 @@ def _replace_expressions(current,before,after,work):
 def seed_rows(current,start,end):
     group=current.manifest['groups'].get('policy/entry_register_seeds',{})
     if group.get('scope_keys')!='register-seed':raise WiderAnalysisRequired('routine input cells need admission')
+    if group.get('policy_records'):
+        from .definition_policy_records import coordinate_rows
+        return coordinate_rows(current,'entry_register_seeds',start,end)
     return [row for key in group['order'] if start<=group['chunks'][key]['start']<end
             for row in current._chunk('policy/entry_register_seeds',group['chunks'][key])]
 
@@ -421,6 +444,9 @@ def seed_rows(current,start,end):
 def type_entries(current,name):
     group=current.manifest['groups'].get('policy/entry_register_seeds',{})
     if group.get('scope_keys')!='register-seed':raise WiderAnalysisRequired('routine input cells need admission')
+    if group.get('policy_records'):
+        from .definition_policy_records import selected
+        return {row['entry_offset'] for row in selected(current,'entry_register_seeds','type:'+name+':')}
     return {row['start'] for row in group['chunks'].values() if name in row.get('types',[])}
 
 
@@ -444,28 +470,35 @@ def _source_cells(current,start,end):
 
 
 def _dependency_guard(base,roots,type_names,field_names,comments=()):
-    strict=dependencies(base.manifest['groups'])
+    from . import definition_policy_records as policies
+    scoped=all('policy_reads' in r for r in roots)
+    strict=policies.proof_dependencies(roots[0],dependencies(base.manifest['groups'])) if scoped else dependencies(base.manifest['groups'])
     type_group=base.manifest['groups']['policy/custom_structs']
     expected_types={name:type_group['chunks'][name] for name in type_names}
-    contexts={name:incoming_type_dependencies(base.manifest['groups'],name) for name in field_names}
+    contexts={name:incoming_type_dependencies(base.manifest['groups'],name,current=base) for name in field_names}
     expected_seeds={(r['start'],r['end']):seed_rows(base,r['start'],r['end']) for r in roots}
     expected_units={(r['start'],r['end']):_source_cells(base,r['start'],r['end']) for r in roots}
     memberships={name:type_entries(base,name) for name in field_names}
     proofs={ROUTINES+f'{r["start"]:08x}':base.manifest['groups'][ROUTINES+f'{r["start"]:08x}'] for r in roots}
     proofs.update({PREFIX+name:base.manifest['groups'][PREFIX+name] for name in field_names})
-    entry_import=base.manifest['groups'].get('source_routine_inputs') if any(r.get('entry_import') for r in roots) else None
+    entry_import=policies.semantic_entry(base._borrow_value('source_routine_inputs')) if any(r.get('entry_import') for r in roots) else None
     comment_cells={key:desc for offset,_ in comments for key,desc in _source_cells(base,offset,offset+1)}
     def check(_base,live):
         from amiga_reversing.tools.definition_components import DefinitionDependencyConflict
         changed=[]
         if any(live.manifest['groups'].get(name)!=desc for name,desc in proofs.items()):changed.append('admitted ownership proof')
-        if entry_import is not None and live.manifest['groups'].get('source_routine_inputs')!=entry_import:changed.append('accepted entry import')
+        if entry_import is not None and ('source_routine_inputs' not in live.manifest['groups'] or policies.semantic_entry(live._borrow_value('source_routine_inputs'))!=entry_import):changed.append('accepted entry import')
         if any(live.manifest['groups']['source_selections']['chunks'].get(key)!=desc for key,desc in comment_cells.items()):
             changed.append('comment source boundary')
-        if dependencies(live.manifest['groups'])!=strict:changed.append('routine control/input epoch')
+        actual=policies.proof_dependencies(roots[0],dependencies(live.manifest['groups'])) if scoped else dependencies(live.manifest['groups'])
+        if actual!=strict:changed.append('routine control/input epoch')
+        if scoped:
+            for r in roots:
+                try:policies.check_reads(live,r['policy_reads'])
+                except ValueError:changed.append('primary policy input')
         actual=live.manifest['groups']['policy/custom_structs'].get('chunks',{})
         if any(actual.get(name)!=value for name,value in expected_types.items()):changed.append('routine type inputs')
-        if any(incoming_type_dependencies(live.manifest['groups'],name)!=value for name,value in contexts.items()):changed.append('incoming type context')
+        if any(incoming_type_dependencies(live.manifest['groups'],name,current=live)!=value for name,value in contexts.items()):changed.append('incoming type context')
         if any(type_entries(live,name)!=value for name,value in memberships.items()):changed.append('type consumer membership')
         for (start,end),rows in expected_seeds.items():
             if seed_rows(live,start,end)!=rows:changed.append('policy/entry_register_seeds: routine entry roles')
@@ -477,7 +510,9 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
     # positive/negative ownership, entry, consumer and source-cell dependency;
     # the publisher may reuse this result only for the same immutable parent.
     check.publication_inputs=('scalar-dependency-guard-v1',strict,expected_types,contexts,
-        expected_seeds,expected_units,memberships,proofs,comment_cells,entry_import)
+        expected_seeds,expected_units,memberships,proofs,comment_cells,entry_import,scoped)
+    check.strict_names=tuple(strict)
+    check.primary_policy_reads=scoped
     return check
 
 
@@ -569,8 +604,11 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
     from amiga_reversing.disasm.target_metadata import TargetMetadata,target_metadata_json_payload
     from amiga_reversing.tools import definition_components as cc
     began=time.perf_counter();groups=current.manifest['groups'];work=_Work()
+    from . import definition_policy_records as records
+    if not all(records.present(groups.get('policy/'+family)) for family in ('custom_structs','entry_register_seeds')):
+        raise WiderAnalysisRequired('selected policy inputs require explicit keyed admission')
     from .definition_callable_imports import imports,policy as callable_policy
-    if imports(callable_policy(current)) or any(
+    if imports(callable_policy(current,kind='import')) or any(
             c=='target.function_summary.add' and p.get('callable_kind')=='import' for c,p in intents):
         raise WiderAnalysisRequired('canonical callable inputs use shared accepted-CFG reconciliation')
     if not intents:raise WiderAnalysisRequired('lexical-only batch needs its ordinary writer')
@@ -594,7 +632,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             record=current._borrow_value(key)
             if not (record.get('eligible',record.get('closed')) or record.get('source_name_only')) or not current_dependencies(record,current):
                 raise WiderAnalysisRequired('type owner dependencies changed or are not closed')
-            if record.get('incoming_type_dependencies')!=incoming_type_dependencies(groups,name):
+            if record.get('incoming_type_dependencies')!=incoming_type_dependencies(groups,name,current=current):
                 raise WiderAnalysisRequired('incoming type context changed')
             starts=({r['start'] for r in record['roots']} if record.get('source_name_only') else type_entries(current,name))
             if not starts:raise WiderAnalysisRequired('type has no closed current consumers')
@@ -607,7 +645,11 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             if command.endswith('.add'):
                 start=parameters.get('addr');type_names.add(parameters.get('struct_name'))
             else:
-                found=[d for d in seed_group['chunks'].values() if d.get('assertion_id')==parameters.get('register_seed_id')]
+                if seed_group.get('policy_records'):
+                    descriptor=seed_group['chunks'].get('id:'+str(parameters.get('register_seed_id')))
+                    found=[] if descriptor is None else [descriptor]
+                else:
+                    found=[d for d in seed_group['chunks'].values() if d.get('assertion_id')==parameters.get('register_seed_id')]
                 if len(found)!=1:raise WiderAnalysisRequired('register assertion identity unavailable')
                 start=found[0]['start']
             if type(start) is not int:raise WiderAnalysisRequired('exact routine input entry required')
@@ -645,8 +687,9 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         from amiga_reversing.disasm.restoration_current_semantics import _type_layout
         if any(_type_layout({'custom_structs':old},r['name'])!=_type_layout({'custom_structs':new},r['name']) for r in old):
             raise WiderAnalysisRequired('entry-import type meaning needs wider propagation')
+        from .definition_policy_records import semantic_entry
         for root in roots.values():
-            if not root.get('entry_import') or current._borrow_value('source_routine_inputs')!=root['entry_import']:
+            if not root.get('entry_import') or semantic_entry(current._borrow_value('source_routine_inputs'))!=root['entry_import']:
                 raise WiderAnalysisRequired('accepted entry import changed or is absent')
     canonical='source_globals/symbol_program' in groups
     if canonical:
@@ -690,24 +733,12 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         return changed
     changes={}
     if fields:
-        changed_types=copy.deepcopy(table)
-        for row in new:
-            if row['name'] not in field_names:continue
-            desc=table['chunks'][row['name']]
-            changed_types['chunks'][row['name']]={**desc,**cc._put(current.store.root,[[desc['ordinal'],row]]),
-                'references':custom_type_references(row)}
-        changes['policy/custom_structs']=changed_types
+        changes['policy/custom_structs']=records.replace(current,'custom_structs',
+            [r for r in new if r['name'] in field_names],[r for r in old if r['name'] in field_names])
         changes['source_globals/declarations']=_replace_layouts(current,old_declarations,new_declarations,work)
     else:
-        # Reuse the canonical reducer's current sequence while retaining all
-        # unrelated entry cells and their original order.
-        changes_seed=copy.deepcopy(groups['policy/entry_register_seeds'])
-        replacement=cc._group(current.store.root,['policy','entry_register_seeds'],policy['entry_register_seeds'])
-        remove={key for key,desc in changes_seed['chunks'].items() if desc['start'] in roots}
-        for key in remove:changes_seed['chunks'].pop(key);changes_seed['order'].remove(key)
-        changes_seed['chunks'].update(replacement['chunks']);changes_seed['order'].extend(replacement['order'])
-        changes_seed['count']=sum(d['count'] for d in changes_seed['chunks'].values())
-        changes['policy/entry_register_seeds']=changes_seed
+        changes['policy/entry_register_seeds']=records.replace(current,'entry_register_seeds',policy['entry_register_seeds'],
+            [row for start,root in roots.items() for row in seed_rows(current,start,root['end'])])
     changes['source_globals/expressions']=_replace_expressions(current,old_expr,new_expr,work)
     selected=groups['source_selections'];cell_changes={}
     cells={key:desc for root in roots.values() for key,desc in _source_cells(current,root['start'],root['end'])}
