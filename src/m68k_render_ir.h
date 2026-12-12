@@ -368,6 +368,48 @@ typedef struct M68kAcceptedSourceSymbol {
 typedef struct M68kAcceptedSourceSymbolUse {
   uint32_t kind, row, field, operand, symbol;
 } M68kAcceptedSourceSymbolUse;
+/* One operation-owned accepted output generation. Full and regional producers
+ * share this boundary before serialization. Arrays are canonical typed output,
+ * not an arena cache: every coordinate remains the original source coordinate.
+ * No pointer outlives destroy; imported policy/proofs are deliberately separate.
+ * Create requires a zero descriptor and refuses overwriting a live one.
+ * Creation owns six array allocations; the caller owns the descriptor. Counts describe live
+ * rows; owned_array_bytes describes requested capacity, not a measured peak. */
+enum {
+  M68K_SOURCE_DOMAIN_EXPRESSIONS=1u, M68K_SOURCE_DOMAIN_DECLARATIONS=2u,
+  M68K_SOURCE_DOMAIN_LABELS=4u, M68K_SOURCE_DOMAIN_INSTRUCTIONS=8u,
+  M68K_SOURCE_DOMAIN_ALL=15u
+};
+enum { M68K_SOURCE_OUTPUT_UNKNOWN=0, M68K_SOURCE_OUTPUT_COMPLETE_EMPTY=1,
+       M68K_SOURCE_OUTPUT_PRESENT=2 };
+typedef struct M68kAcceptedSourceGeneration {
+  M68kAcceptedSourceGlobals globals;
+  M68kAcceptedInstructionDefinition *instructions;
+  size_t instruction_count;
+  M68kAcceptedSourceSymbol *symbols;
+  size_t symbol_count;
+  M68kAcceptedSourceSymbolUse *uses;
+  size_t use_count;
+  size_t owned_array_bytes;
+  uint32_t owned_domains;
+  uint32_t state;
+} M68kAcceptedSourceGeneration;
+int m68k_render_source_generation_create(const M68kAcceptedSourceGlobals *,
+  const M68kAcceptedInstructionDefinition *,size_t,uint32_t,M68kAcceptedSourceGeneration *);
+void m68k_render_source_generation_destroy(M68kAcceptedSourceGeneration *);
+uint32_t m68k_render_source_generation_state(const M68kAcceptedSourceGeneration *,uint32_t);
+/* Source producer IDs are coordinates, never the emission row passed here.
+ * A caller prefixes this ID with its authenticated canonical owner/namespace.
+ * Equal IDs retain occurrence multiplicity in their contribution vector.
+ * Declaration identity is supplied by the existing semantic declaration model;
+ * it is deliberately not guessed from an emission ordinal here. */
+typedef struct M68kAcceptedSourceProducer {
+  uint32_t section, offset, size, kind, operand;
+} M68kAcceptedSourceProducer;
+int m68k_render_source_generation_producer(const M68kAcceptedSourceGeneration *,
+  uint32_t,size_t,M68kAcceptedSourceProducer *);
+int m68k_render_source_generation_json_alloc(const M68kAcceptedSourceGeneration *,char **);
+
 int m68k_render_source_program_json_alloc(const M68kAcceptedSourceGlobals *,
   const M68kAcceptedInstructionDefinition *, size_t, char **);
 int m68k_render_source_symbols_capture_json_alloc(const M68kAcceptedSourceGlobals *,

@@ -868,6 +868,36 @@ def borrow_source_globals(globals_):
     return g,(es,ds,ls,g)
 
 
+class ProgramGeneration(C.Structure):
+    """Native operation-owned output; never a saved checkpoint or cache.
+
+    The caller owns this descriptor; native owns exactly the six canonical
+    arrays until destroy. Source outputs and imported declaration/label rows
+    have distinct domain coverage. Serialization is a temporary wire view.
+    """
+    _fields_=[('globals',Globals),('instructions',C.POINTER(Instruction)),('instruction_count',SIZE),
+        ('symbols',C.c_void_p),('symbol_count',SIZE),('uses',C.c_void_p),('use_count',SIZE),
+        ('owned_array_bytes',SIZE),('owned_domains',U32),('state',U32)]
+
+    @contextlib.contextmanager
+    def owned(self,dll):
+        destroy=dll.m68k_render_source_generation_destroy
+        destroy.argtypes=[C.POINTER(ProgramGeneration)];destroy.restype=None
+        try:yield self
+        finally:destroy(C.byref(self))
+
+    def encoded(self,dll):
+        function=dll.m68k_render_source_generation_json_alloc
+        function.argtypes=[C.POINTER(ProgramGeneration),C.POINTER(C.c_void_p)]
+        function.restype=C.c_int;output=C.c_void_p()
+        try:
+            if function(C.byref(self),C.byref(output)) or not output.value:
+                raise ValueError('accepted native generation serialization refused')
+            return C.string_at(output.value)
+        finally:
+            if output.value:dll.platform_file_free_text(output)
+
+
 class AcceptedProgramInput:
     """Owner-qualified borrowed native program, shared by full/region capture.
 
@@ -891,19 +921,19 @@ class AcceptedProgramInput:
         binding=json.loads(self.binding)
         if dc.cb.native_backend_identity(dc.ROOT)['sha256']!=binding['backend_sha256']:
             raise ValueError('accepted program engine identity changed')
-        function=dll.m68k_render_source_symbols_capture_json_alloc
-        function.argtypes=[C.POINTER(Globals),C.POINTER(Instruction),C.c_size_t,C.POINTER(C.c_void_p)]
-        function.restype=C.c_int;output=C.c_void_p()
-        try:
-            if function(C.byref(self.globals),self.instructions,self.count,C.byref(output)) or not output.value:
+        function=dll.m68k_render_source_generation_create
+        function.argtypes=[C.POINTER(Globals),C.POINTER(Instruction),C.c_size_t,U32,C.POINTER(ProgramGeneration)]
+        function.restype=C.c_int
+        generation=ProgramGeneration()
+        with generation.owned(dll):
+            if function(C.byref(self.globals),self.instructions,self.count,15,C.byref(generation)):
                 raise ValueError('accepted native source producer requires wider imports')
-            raw=C.string_at(output.value);result=json.loads(raw)
+            raw=generation.encoded(dll);result=json.loads(raw)
             result['work'].update(serialized_output_bytes=len(raw),
                 borrowed_ffi_bytes=C.sizeof(Globals)+self.count*C.sizeof(Instruction)+
                     self.globals.expression_count*C.sizeof(Expression)+self.globals.declaration_count*C.sizeof(Declaration)+self.globals.label_count*C.sizeof(Label))
             return result
-        finally:
-            if output.value:dll.platform_file_free_text(output)
+
 
 def prepare_program(dll, document):
     """Hydrate explicit current source definitions into borrowed C DTOs.

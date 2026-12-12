@@ -1,0 +1,1361 @@
+{
+  "admission_policy_sha256": "7dc446f5ab71dadab45c99af1a20f75a46f117bdfa7a14ae5b2b605bc9776168",
+  "backend_sha256": "346382d53f785414add44b924c9db5d9e15769ca3f1958d26ee0b30b28670be4",
+  "context": {
+    "entry_address": 0,
+    "load_address": 0,
+    "platform": "amiga-raw"
+  },
+  "definitions": {
+    "facts": [
+      {
+        "anchor_kind": 0,
+        "code_start_evidence_kind": 0,
+        "confidence": 3,
+        "has_runtime_address": 1,
+        "has_sink_address": 0,
+        "kind": 9,
+        "offset": 0,
+        "platform_record_kind": 0,
+        "reason": 0,
+        "reserved": 0,
+        "runtime_address": 0,
+        "runtime_kind": 1,
+        "section_index": 0,
+        "sink_address": 0,
+        "size": 20,
+        "source_offset": 0,
+        "source_section_index": 0,
+        "target_addend": 0,
+        "target_offset": 0,
+        "target_section_index": 0
+      },
+      {
+        "anchor_kind": 0,
+        "code_start_evidence_kind": 1,
+        "confidence": 3,
+        "has_runtime_address": 0,
+        "has_sink_address": 0,
+        "kind": 1,
+        "offset": 0,
+        "platform_record_kind": 0,
+        "reason": 1,
+        "reserved": 0,
+        "runtime_address": 0,
+        "runtime_kind": 0,
+        "section_index": 0,
+        "sink_address": 0,
+        "size": 0,
+        "source_offset": 0,
+        "source_section_index": 0,
+        "target_addend": 0,
+        "target_offset": 0,
+        "target_section_index": 0
+      },
+      {
+        "anchor_kind": 0,
+        "code_start_evidence_kind": 21,
+        "confidence": 3,
+        "has_runtime_address": 1,
+        "has_sink_address": 0,
+        "kind": 1,
+        "offset": 0,
+        "platform_record_kind": 0,
+        "reason": 3,
+        "reserved": 0,
+        "runtime_address": 0,
+        "runtime_kind": 0,
+        "section_index": 0,
+        "sink_address": 0,
+        "size": 0,
+        "source_offset": 0,
+        "source_section_index": 0,
+        "target_addend": 0,
+        "target_offset": 0,
+        "target_section_index": 0
+      },
+      {
+        "anchor_kind": 0,
+        "code_start_evidence_kind": 0,
+        "confidence": 3,
+        "has_runtime_address": 0,
+        "has_sink_address": 0,
+        "kind": 2,
+        "offset": 0,
+        "platform_record_kind": 0,
+        "reason": 1,
+        "reserved": 0,
+        "runtime_address": 0,
+        "runtime_kind": 0,
+        "section_index": 0,
+        "sink_address": 0,
+        "size": 4,
+        "source_offset": 0,
+        "source_section_index": 0,
+        "target_addend": 0,
+        "target_offset": 0,
+        "target_section_index": 0
+      },
+      {
+        "anchor_kind": 0,
+        "code_start_evidence_kind": 4,
+        "confidence": 1,
+        "has_runtime_address": 1,
+        "has_sink_address": 0,
+        "kind": 1,
+        "offset": 4,
+        "platform_record_kind": 0,
+        "reason": 5,
+        "reserved": 0,
+        "runtime_address": 4,
+        "runtime_kind": 0,
+        "section_index": 0,
+        "sink_address": 0,
+        "size": 0,
+        "source_offset": 0,
+        "source_section_index": 0,
+        "target_addend": 0,
+        "target_offset": 0,
+        "target_section_index": 0
+      },
+      {
+        "anchor_kind": 0,
+        "code_start_evidence_kind": 4,
+        "confidence": 1,
+        "has_runtime_address": 1,
+        "has_sink_address": 0,
+        "kind": 1,
+        "offset": 4,
+        "platform_record_kind": 0,
+        "reason": 5,
+        "reserved": 0,
+        "runtime_address": 4,
+        "runtime_kind": 0,
+        "section_index": 0,
+        "sink_address": 0,
+        "size": 0,
+        "source_offset": 0,
+        "source_section_index": 0,
+        "target_addend": 0,
+        "target_offset": 0,
+        "target_section_index": 0
+      },
+      {
+        "anchor_kind": 0,
+        "code_start_evidence_kind": 0,
+        "confidence": 1,
+        "has_runtime_address": 1,
+        "has_sink_address": 0,
+        "kind": 2,
+        "offset": 4,
+        "platform_record_kind": 0,
+        "reason": 5,
+        "reserved": 0,
+        "runtime_address": 4,
+        "runtime_kind": 0,
+        "section_index": 0,
+        "sink_address": 0,
+        "size": 4,
+        "source_offset": 0,
+        "source_section_index": 0,
+        "target_addend": 0,
+        "target_offset": 0,
+        "target_section_index": 0
+      },
+      {
+        "anchor_kind": 0,
+        "code_start_evidence_kind": 0,
+        "confidence": 2,
+        "has_runtime_address": 0,
+        "has_sink_address": 0,
+        "kind": 3,
+        "offset": 4,
+        "platform_record_kind": 0,
+        "reason": 0,
+        "reserved": 0,
+        "runtime_address": 0,
+        "runtime_kind": 0,
+        "section_index": 0,
+        "sink_address": 0,
+        "size": 0,
+        "source_offset": 0,
+        "source_section_index": 0,
+        "target_addend": 0,
+        "target_offset": 10,
+        "target_section_index": 0
+      },
+      {
+        "anchor_kind": 0,
+        "code_start_evidence_kind": 11,
+        "confidence": 2,
+        "has_runtime_address": 1,
+        "has_sink_address": 0,
+        "kind": 1,
+        "offset": 10,
+        "platform_record_kind": 0,
+        "reason": 4,
+        "reserved": 0,
+        "runtime_address": 10,
+        "runtime_kind": 0,
+        "section_index": 0,
+        "sink_address": 0,
+        "size": 0,
+        "source_offset": 4,
+        "source_section_index": 0,
+        "target_addend": 0,
+        "target_offset": 0,
+        "target_section_index": 0
+      },
+      {
+        "anchor_kind": 0,
+        "code_start_evidence_kind": 4,
+        "confidence": 1,
+        "has_runtime_address": 1,
+        "has_sink_address": 0,
+        "kind": 1,
+        "offset": 8,
+        "platform_record_kind": 0,
+        "reason": 5,
+        "reserved": 0,
+        "runtime_address": 8,
+        "runtime_kind": 0,
+        "section_index": 0,
+        "sink_address": 0,
+        "size": 0,
+        "source_offset": 4,
+        "source_section_index": 0,
+        "target_addend": 0,
+        "target_offset": 0,
+        "target_section_index": 0
+      },
+      {
+        "anchor_kind": 0,
+        "code_start_evidence_kind": 0,
+        "confidence": 2,
+        "has_runtime_address": 1,
+        "has_sink_address": 0,
+        "kind": 2,
+        "offset": 10,
+        "platform_record_kind": 0,
+        "reason": 4,
+        "reserved": 0,
+        "runtime_address": 10,
+        "runtime_kind": 0,
+        "section_index": 0,
+        "sink_address": 0,
+        "size": 4,
+        "source_offset": 4,
+        "source_section_index": 0,
+        "target_addend": 0,
+        "target_offset": 0,
+        "target_section_index": 0
+      },
+      {
+        "anchor_kind": 0,
+        "code_start_evidence_kind": 4,
+        "confidence": 1,
+        "has_runtime_address": 1,
+        "has_sink_address": 0,
+        "kind": 1,
+        "offset": 14,
+        "platform_record_kind": 0,
+        "reason": 5,
+        "reserved": 0,
+        "runtime_address": 14,
+        "runtime_kind": 0,
+        "section_index": 0,
+        "sink_address": 0,
+        "size": 0,
+        "source_offset": 10,
+        "source_section_index": 0,
+        "target_addend": 0,
+        "target_offset": 0,
+        "target_section_index": 0
+      },
+      {
+        "anchor_kind": 0,
+        "code_start_evidence_kind": 0,
+        "confidence": 1,
+        "has_runtime_address": 1,
+        "has_sink_address": 0,
+        "kind": 2,
+        "offset": 8,
+        "platform_record_kind": 0,
+        "reason": 5,
+        "reserved": 0,
+        "runtime_address": 8,
+        "runtime_kind": 0,
+        "section_index": 0,
+        "sink_address": 0,
+        "size": 2,
+        "source_offset": 4,
+        "source_section_index": 0,
+        "target_addend": 0,
+        "target_offset": 0,
+        "target_section_index": 0
+      },
+      {
+        "anchor_kind": 0,
+        "code_start_evidence_kind": 0,
+        "confidence": 1,
+        "has_runtime_address": 1,
+        "has_sink_address": 0,
+        "kind": 2,
+        "offset": 14,
+        "platform_record_kind": 0,
+        "reason": 5,
+        "reserved": 0,
+        "runtime_address": 14,
+        "runtime_kind": 0,
+        "section_index": 0,
+        "sink_address": 0,
+        "size": 4,
+        "source_offset": 10,
+        "source_section_index": 0,
+        "target_addend": 0,
+        "target_offset": 0,
+        "target_section_index": 0
+      },
+      {
+        "anchor_kind": 0,
+        "code_start_evidence_kind": 4,
+        "confidence": 1,
+        "has_runtime_address": 1,
+        "has_sink_address": 0,
+        "kind": 1,
+        "offset": 18,
+        "platform_record_kind": 0,
+        "reason": 5,
+        "reserved": 0,
+        "runtime_address": 18,
+        "runtime_kind": 0,
+        "section_index": 0,
+        "sink_address": 0,
+        "size": 0,
+        "source_offset": 14,
+        "source_section_index": 0,
+        "target_addend": 0,
+        "target_offset": 0,
+        "target_section_index": 0
+      },
+      {
+        "anchor_kind": 0,
+        "code_start_evidence_kind": 0,
+        "confidence": 1,
+        "has_runtime_address": 1,
+        "has_sink_address": 0,
+        "kind": 2,
+        "offset": 18,
+        "platform_record_kind": 0,
+        "reason": 5,
+        "reserved": 0,
+        "runtime_address": 18,
+        "runtime_kind": 0,
+        "section_index": 0,
+        "sink_address": 0,
+        "size": 2,
+        "source_offset": 14,
+        "source_section_index": 0,
+        "target_addend": 0,
+        "target_offset": 0,
+        "target_section_index": 0
+      }
+    ],
+    "label_requests": [
+      {
+        "confidence": 2,
+        "offset": 10,
+        "section_index": 0
+      }
+    ],
+    "labels": [
+      {
+        "confidence": 3,
+        "offset": 0,
+        "section_index": 0
+      },
+      {
+        "confidence": 2,
+        "offset": 10,
+        "section_index": 0
+      }
+    ],
+    "output_ownership": {
+      "complete": true,
+      "facts": 16,
+      "label_requests": 1,
+      "producer": "native-control-region-v1",
+      "region": {
+        "end": 20,
+        "section": 0,
+        "start": 0
+      },
+      "schema": "accepted-control-output-v1"
+    },
+    "relative_dispatches": [],
+    "spans": [
+      {
+        "offset": 0,
+        "section_index": 0,
+        "size": 4
+      },
+      {
+        "offset": 4,
+        "section_index": 0,
+        "size": 4
+      },
+      {
+        "offset": 8,
+        "section_index": 0,
+        "size": 2
+      },
+      {
+        "offset": 10,
+        "section_index": 0,
+        "size": 4
+      },
+      {
+        "offset": 14,
+        "section_index": 0,
+        "size": 4
+      },
+      {
+        "offset": 18,
+        "section_index": 0,
+        "size": 2
+      }
+    ]
+  },
+  "input": {
+    "sha256": "e56f036ac93a8e2c12c172ec511d7526428b6f6da7c94ecc847b06ad98c126e4",
+    "size": 20
+  },
+  "member": "call",
+  "policy": {
+    "custom_structs": [
+      {
+        "fields": [
+          {
+            "name": "child",
+            "offset": 0,
+            "pointer_struct": "Cell",
+            "size": 4,
+            "type": "long"
+          }
+        ],
+        "name": "Container",
+        "size": 4
+      },
+      {
+        "fields": [
+          {
+            "name": "value",
+            "offset": 4,
+            "size": 2,
+            "type": "word"
+          }
+        ],
+        "name": "Cell",
+        "size": 6
+      },
+      {
+        "fields": [
+          {
+            "name": "value",
+            "offset": 2,
+            "size": 2,
+            "type": "word"
+          }
+        ],
+        "name": "Other",
+        "size": 4
+      }
+    ],
+    "entry_comments": [],
+    "entry_register_seeds": [
+      {
+        "entry_offset": 0,
+        "kind": "struct_ptr",
+        "note": "accepted input contract",
+        "register": "A3",
+        "struct_name": "Container"
+      },
+      {
+        "entry_offset": 10,
+        "kind": "struct_ptr",
+        "note": "accepted input contract",
+        "register": "A0",
+        "struct_name": "Cell"
+      },
+      {
+        "entry_offset": 10,
+        "kind": "struct_ptr",
+        "note": "accepted input contract",
+        "register": "A1",
+        "struct_name": "Other"
+      }
+    ]
+  },
+  "revision": "8ed3a290cfc965f5f41319c10f98ffcbb00a7be578e1e90a1618d018b29c021a",
+  "schema": "restore-current-definitions-review-v1",
+  "source_definition_admission_sha256": "5c77215fc6a159c9759b4e49e4fcaca8c0989825e4fa0830e5a1faca03a05122",
+  "source_dependencies": {
+    "backend_sha256": "346382d53f785414add44b924c9db5d9e15769ca3f1958d26ee0b30b28670be4",
+    "input": {
+      "sha256": "e56f036ac93a8e2c12c172ec511d7526428b6f6da7c94ecc847b06ad98c126e4",
+      "size": 20
+    },
+    "policy_sha256": "fb3c140ba7168701e5594e900049d7580386646083935b318288feb644629813",
+    "rows": [
+      {
+        "array_count": 0,
+        "array_index": 0,
+        "base_register": 0,
+        "byte_cursor": 0,
+        "consumer": 4,
+        "displacement": 0,
+        "field_size": 0,
+        "field_value_kind": 0,
+        "hardware_input_available": 0,
+        "hardware_inputs_json": null,
+        "has_source_root": 0,
+        "kind": 13,
+        "name": null,
+        "origin_base_register": 0,
+        "origin_displacement": 0,
+        "origin_kind": 0,
+        "pointer_value_known": 0,
+        "producer_offset": 0,
+        "provenance_kind": 0,
+        "register_index": 0,
+        "resolved_type": 0,
+        "result_name": null,
+        "section": 0,
+        "semantic_inputs_json": "{\"consumer\":4,\"section\":0,\"target_known\":true,\"target_section\":0,\"target\":10,\"summary_id\":\"inferred_local_s0_o0000000A\",\"generated_platform\":false,\"register_state\":1,\"memory_state\":1,\"escape_state\":1,\"invalid\":false,\"result_count\":0,\"memory_effect_count\":0,\"escape_count\":0,\"complete_for_retraction\":false}",
+        "target": 0,
+        "target_section": 0,
+        "width": 0
+      },
+      {
+        "array_count": 0,
+        "array_index": 0,
+        "base_register": 0,
+        "byte_cursor": 0,
+        "consumer": 4,
+        "displacement": 0,
+        "field_size": 0,
+        "field_value_kind": 0,
+        "hardware_input_available": 0,
+        "hardware_inputs_json": null,
+        "has_source_root": 0,
+        "kind": 13,
+        "name": null,
+        "origin_base_register": 0,
+        "origin_displacement": 0,
+        "origin_kind": 0,
+        "pointer_value_known": 0,
+        "producer_offset": 0,
+        "provenance_kind": 0,
+        "register_index": 0,
+        "resolved_type": 0,
+        "result_name": null,
+        "section": 0,
+        "semantic_inputs_json": "{\"consumer\":4,\"section\":0,\"target_known\":true,\"target_section\":0,\"target\":10,\"summary_id\":\"inferred_local_s0_o0000000A\",\"generated_platform\":false,\"register_state\":1,\"memory_state\":1,\"escape_state\":1,\"invalid\":false,\"result_count\":0,\"memory_effect_count\":0,\"escape_count\":0,\"complete_for_retraction\":false}",
+        "target": 0,
+        "target_section": 0,
+        "width": 0
+      },
+      {
+        "array_count": 0,
+        "array_index": 0,
+        "base_register": 0,
+        "byte_cursor": 0,
+        "consumer": 0,
+        "displacement": 0,
+        "field_size": 0,
+        "field_value_kind": 0,
+        "hardware_input_available": 0,
+        "hardware_inputs_json": null,
+        "has_source_root": 0,
+        "kind": 12,
+        "name": null,
+        "origin_base_register": 0,
+        "origin_displacement": 0,
+        "origin_kind": 0,
+        "pointer_value_known": 0,
+        "producer_offset": 0,
+        "provenance_kind": 0,
+        "register_index": 0,
+        "resolved_type": 0,
+        "result_name": null,
+        "section": 0,
+        "semantic_inputs_json": "{\"consumer\":0,\"section\":0,\"operand\":0,\"access\":\"read\",\"width\":4,\"domain\":\"unknown_alias\",\"application_displacement\":0,\"value_available\":false,\"value_producer\":0,\"spans\":[],\"invalidates\":\"not_a_write\",\"complete_for_retraction\":false,\"provenance\":null}",
+        "target": 0,
+        "target_section": 0,
+        "width": 0
+      },
+      {
+        "array_count": 0,
+        "array_index": 0,
+        "base_register": 0,
+        "byte_cursor": 0,
+        "consumer": 0,
+        "displacement": 0,
+        "field_size": 0,
+        "field_value_kind": 0,
+        "hardware_input_available": 1,
+        "hardware_inputs_json": "{\"base_symbol\":null,\"byte_offsets\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"data_registers\":{\"D0\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D1\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D2\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D3\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D4\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D5\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D6\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D7\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false}}}",
+        "has_source_root": 0,
+        "kind": 11,
+        "name": null,
+        "origin_base_register": 0,
+        "origin_displacement": 0,
+        "origin_kind": 0,
+        "pointer_value_known": 0,
+        "producer_offset": 0,
+        "provenance_kind": 11,
+        "register_index": 3,
+        "resolved_type": 32768,
+        "result_name": "Container",
+        "section": 0,
+        "semantic_inputs_json": null,
+        "target": 0,
+        "target_section": 0,
+        "width": 4
+      },
+      {
+        "array_count": 0,
+        "array_index": 0,
+        "base_register": 0,
+        "byte_cursor": 0,
+        "consumer": 0,
+        "displacement": 0,
+        "field_size": 0,
+        "field_value_kind": 0,
+        "hardware_input_available": 0,
+        "hardware_inputs_json": null,
+        "has_source_root": 0,
+        "kind": 9,
+        "name": "nonliteral address producer",
+        "origin_base_register": 0,
+        "origin_displacement": 0,
+        "origin_kind": 0,
+        "pointer_value_known": 0,
+        "producer_offset": 0,
+        "provenance_kind": 0,
+        "register_index": 0,
+        "resolved_type": 0,
+        "result_name": null,
+        "section": 0,
+        "semantic_inputs_json": null,
+        "target": 0,
+        "target_section": 0,
+        "width": 4
+      },
+      {
+        "array_count": 0,
+        "array_index": 0,
+        "base_register": 0,
+        "byte_cursor": 0,
+        "consumer": 4,
+        "displacement": 0,
+        "field_size": 0,
+        "field_value_kind": 0,
+        "hardware_input_available": 0,
+        "hardware_inputs_json": null,
+        "has_source_root": 0,
+        "kind": 9,
+        "name": null,
+        "origin_base_register": 0,
+        "origin_displacement": 0,
+        "origin_kind": 0,
+        "pointer_value_known": 0,
+        "producer_offset": 0,
+        "provenance_kind": 0,
+        "register_index": 0,
+        "resolved_type": 1,
+        "result_name": null,
+        "section": 0,
+        "semantic_inputs_json": null,
+        "target": 0,
+        "target_section": 0,
+        "width": 4
+      },
+      {
+        "array_count": 0,
+        "array_index": 0,
+        "base_register": 0,
+        "byte_cursor": 0,
+        "consumer": 8,
+        "displacement": 0,
+        "field_size": 0,
+        "field_value_kind": 0,
+        "hardware_input_available": 0,
+        "hardware_inputs_json": null,
+        "has_source_root": 0,
+        "kind": 9,
+        "name": null,
+        "origin_base_register": 0,
+        "origin_displacement": 0,
+        "origin_kind": 0,
+        "pointer_value_known": 0,
+        "producer_offset": 0,
+        "provenance_kind": 0,
+        "register_index": 0,
+        "resolved_type": 1,
+        "result_name": null,
+        "section": 0,
+        "semantic_inputs_json": null,
+        "target": 0,
+        "target_section": 0,
+        "width": 2
+      },
+      {
+        "array_count": 0,
+        "array_index": 0,
+        "base_register": 0,
+        "byte_cursor": 0,
+        "consumer": 10,
+        "displacement": 0,
+        "field_size": 0,
+        "field_value_kind": 0,
+        "hardware_input_available": 0,
+        "hardware_inputs_json": null,
+        "has_source_root": 0,
+        "kind": 12,
+        "name": null,
+        "origin_base_register": 0,
+        "origin_displacement": 0,
+        "origin_kind": 0,
+        "pointer_value_known": 0,
+        "producer_offset": 0,
+        "provenance_kind": 0,
+        "register_index": 0,
+        "resolved_type": 0,
+        "result_name": null,
+        "section": 0,
+        "semantic_inputs_json": "{\"consumer\":10,\"section\":0,\"operand\":0,\"access\":\"read\",\"width\":2,\"domain\":\"unknown_alias\",\"application_displacement\":0,\"value_available\":false,\"value_producer\":0,\"spans\":[],\"invalidates\":\"not_a_write\",\"complete_for_retraction\":false,\"provenance\":null}",
+        "target": 0,
+        "target_section": 0,
+        "width": 0
+      },
+      {
+        "array_count": 0,
+        "array_index": 0,
+        "base_register": 0,
+        "byte_cursor": 0,
+        "consumer": 10,
+        "displacement": 0,
+        "field_size": 0,
+        "field_value_kind": 0,
+        "hardware_input_available": 1,
+        "hardware_inputs_json": "{\"base_symbol\":null,\"byte_offsets\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"data_registers\":{\"D0\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D1\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D2\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D3\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D4\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D5\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D6\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D7\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false}}}",
+        "has_source_root": 0,
+        "kind": 11,
+        "name": null,
+        "origin_base_register": 0,
+        "origin_displacement": 0,
+        "origin_kind": 0,
+        "pointer_value_known": 0,
+        "producer_offset": 10,
+        "provenance_kind": 11,
+        "register_index": 0,
+        "resolved_type": 32769,
+        "result_name": "Cell",
+        "section": 0,
+        "semantic_inputs_json": null,
+        "target": 0,
+        "target_section": 0,
+        "width": 2
+      },
+      {
+        "array_count": 0,
+        "array_index": 0,
+        "base_register": 0,
+        "byte_cursor": 0,
+        "consumer": 10,
+        "displacement": 0,
+        "field_size": 0,
+        "field_value_kind": 0,
+        "hardware_input_available": 0,
+        "hardware_inputs_json": null,
+        "has_source_root": 0,
+        "kind": 9,
+        "name": "unknown memory root",
+        "origin_base_register": 0,
+        "origin_displacement": 0,
+        "origin_kind": 0,
+        "pointer_value_known": 0,
+        "producer_offset": 0,
+        "provenance_kind": 0,
+        "register_index": 0,
+        "resolved_type": 0,
+        "result_name": null,
+        "section": 0,
+        "semantic_inputs_json": null,
+        "target": 0,
+        "target_section": 0,
+        "width": 4
+      },
+      {
+        "array_count": 0,
+        "array_index": 0,
+        "base_register": 0,
+        "byte_cursor": 0,
+        "consumer": 14,
+        "displacement": 0,
+        "field_size": 0,
+        "field_value_kind": 0,
+        "hardware_input_available": 0,
+        "hardware_inputs_json": null,
+        "has_source_root": 0,
+        "kind": 12,
+        "name": null,
+        "origin_base_register": 0,
+        "origin_displacement": 0,
+        "origin_kind": 0,
+        "pointer_value_known": 0,
+        "producer_offset": 0,
+        "provenance_kind": 0,
+        "register_index": 0,
+        "resolved_type": 0,
+        "result_name": null,
+        "section": 0,
+        "semantic_inputs_json": "{\"consumer\":14,\"section\":0,\"operand\":0,\"access\":\"read\",\"width\":2,\"domain\":\"unknown_alias\",\"application_displacement\":0,\"value_available\":false,\"value_producer\":0,\"spans\":[],\"invalidates\":\"not_a_write\",\"complete_for_retraction\":false,\"provenance\":null}",
+        "target": 0,
+        "target_section": 0,
+        "width": 0
+      },
+      {
+        "array_count": 0,
+        "array_index": 0,
+        "base_register": 0,
+        "byte_cursor": 0,
+        "consumer": 14,
+        "displacement": 0,
+        "field_size": 0,
+        "field_value_kind": 0,
+        "hardware_input_available": 1,
+        "hardware_inputs_json": "{\"base_symbol\":null,\"byte_offsets\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"data_registers\":{\"D0\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D1\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D2\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D3\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D4\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D5\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D6\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false},\"D7\":{\"values\":[],\"known_bits_mask\":0,\"known_bits_value\":0,\"has_bounds\":false,\"lower_bound\":0,\"upper_bound\":0,\"requires_input_contract\":false}}}",
+        "has_source_root": 0,
+        "kind": 11,
+        "name": null,
+        "origin_base_register": 0,
+        "origin_displacement": 0,
+        "origin_kind": 0,
+        "pointer_value_known": 0,
+        "producer_offset": 10,
+        "provenance_kind": 11,
+        "register_index": 1,
+        "resolved_type": 32770,
+        "result_name": "Other",
+        "section": 0,
+        "semantic_inputs_json": null,
+        "target": 0,
+        "target_section": 0,
+        "width": 2
+      },
+      {
+        "array_count": 0,
+        "array_index": 0,
+        "base_register": 0,
+        "byte_cursor": 0,
+        "consumer": 14,
+        "displacement": 0,
+        "field_size": 0,
+        "field_value_kind": 0,
+        "hardware_input_available": 0,
+        "hardware_inputs_json": null,
+        "has_source_root": 0,
+        "kind": 9,
+        "name": "unknown memory root",
+        "origin_base_register": 0,
+        "origin_displacement": 0,
+        "origin_kind": 0,
+        "pointer_value_known": 0,
+        "producer_offset": 0,
+        "provenance_kind": 0,
+        "register_index": 0,
+        "resolved_type": 0,
+        "result_name": null,
+        "section": 0,
+        "semantic_inputs_json": null,
+        "target": 0,
+        "target_section": 0,
+        "width": 4
+      },
+      {
+        "array_count": 0,
+        "array_index": 0,
+        "base_register": 0,
+        "byte_cursor": 0,
+        "consumer": 18,
+        "displacement": 0,
+        "field_size": 0,
+        "field_value_kind": 0,
+        "hardware_input_available": 0,
+        "hardware_inputs_json": null,
+        "has_source_root": 0,
+        "kind": 9,
+        "name": null,
+        "origin_base_register": 0,
+        "origin_displacement": 0,
+        "origin_kind": 0,
+        "pointer_value_known": 0,
+        "producer_offset": 0,
+        "provenance_kind": 0,
+        "register_index": 0,
+        "resolved_type": 1,
+        "result_name": null,
+        "section": 0,
+        "semantic_inputs_json": null,
+        "target": 0,
+        "target_section": 0,
+        "width": 2
+      }
+    ],
+    "schema": "restore-source-dependencies-v1"
+  },
+  "source_globals": {
+    "declarations": [
+      {
+        "has_source_target": 1,
+        "kind": 1,
+        "logical_address": 10,
+        "name": "loc_0_0000000A",
+        "offset": 10
+      },
+      {
+        "has_source_target": 1,
+        "kind": 1,
+        "name": "loc_0_00000000"
+      },
+      {
+        "kind": 3,
+        "name": "Container_SIZEOF",
+        "nominal_type_plus_one": 1
+      },
+      {
+        "kind": 3,
+        "name": "Container_child",
+        "nominal_field_plus_one": 1,
+        "nominal_type_plus_one": 1
+      },
+      {
+        "kind": 3,
+        "name": "Cell_SIZEOF",
+        "nominal_type_plus_one": 2
+      },
+      {
+        "kind": 3,
+        "name": "Cell_value",
+        "nominal_field_plus_one": 5,
+        "nominal_type_plus_one": 2
+      },
+      {
+        "kind": 3,
+        "name": "Other_SIZEOF",
+        "nominal_type_plus_one": 3
+      },
+      {
+        "kind": 3,
+        "name": "Other_value",
+        "nominal_field_plus_one": 3,
+        "nominal_type_plus_one": 3
+      }
+    ],
+    "expressions": [
+      {
+        "expression": "Container_child",
+        "kind": 1,
+        "outcome": 1
+      },
+      {
+        "expression": "loc_0_0000000A",
+        "has_target": 1,
+        "kind": 1,
+        "outcome": 1,
+        "requires_declaration": 1,
+        "source_offset": 4,
+        "target_offset": 10,
+        "target_symbol": "loc_0_0000000A"
+      },
+      {
+        "expression": "Cell_value",
+        "kind": 1,
+        "outcome": 1,
+        "source_offset": 10
+      },
+      {
+        "expression": "Other_value",
+        "kind": 1,
+        "outcome": 1,
+        "source_offset": 14
+      }
+    ],
+    "identifier_contract": {
+      "coverage": "partial",
+      "schema": "native-source-identifiers-v1",
+      "scope": "base-source-records",
+      "unqualified": [
+        "expressions",
+        "declarations",
+        "runtime_aliases",
+        "packaging"
+      ]
+    },
+    "labels": [
+      {
+        "has_runtime_address": 1,
+        "identifier_definition": {
+          "namespace": "source-global",
+          "owner": "self",
+          "schema": "native-source-identifiers-v1",
+          "spelling": "loc_0_00000000",
+          "state": "complete",
+          "symbol_id": [
+            "source-label",
+            0,
+            0
+          ]
+        },
+        "name": "loc_0_00000000",
+        "name_is_generated": 1,
+        "source_section_index": 0
+      },
+      {
+        "has_runtime_address": 1,
+        "identifier_definition": {
+          "namespace": "source-global",
+          "owner": "self",
+          "schema": "native-source-identifiers-v1",
+          "spelling": "loc_0_0000000A",
+          "state": "complete",
+          "symbol_id": [
+            "source-label",
+            0,
+            10
+          ]
+        },
+        "name": "loc_0_0000000A",
+        "name_is_generated": 1,
+        "runtime_address": 10,
+        "source_offset": 10,
+        "source_section_index": 0
+      }
+    ],
+    "runtime_aliases": [],
+    "schema": "accepted-source-globals-v1"
+  },
+  "source_presentation": {
+    "absolute_ranges": [],
+    "base_layout": {
+      "app_sizeof_value": 0,
+      "base_offset": 0,
+      "groups": [],
+      "has_app_sizeof_value": 0,
+      "has_resident_context": 0,
+      "slots": []
+    },
+    "os_summary": {
+      "call_count": 0,
+      "status": 0
+    },
+    "schema": "accepted-source-presentation-v1",
+    "semantic_uses": []
+  },
+  "source_revision": "fixture",
+  "source_selections": [
+    {
+      "complete_source_definition": false,
+      "identifier_contribution": {
+        "reason": "unqualified-source-record",
+        "schema": "native-source-identifiers-v1",
+        "state": "unknown",
+        "uses": []
+      },
+      "instruction_definition": {
+        "display_operands": [
+          {
+            "operand_kind": 9,
+            "symbol_ref": {
+              "has_name": 1,
+              "kind": 0,
+              "name": "Container_child",
+              "name_provenance": 1
+            }
+          },
+          {
+            "operand_kind": 1,
+            "symbol_ref": {
+              "kind": 0
+            }
+          }
+        ],
+        "encoding_operands": [
+          {
+            "operand_kind": 9,
+            "symbol_ref": {
+              "has_name": 1,
+              "kind": 0,
+              "name": "Container_child",
+              "name_provenance": 1
+            }
+          },
+          {
+            "operand_kind": 1,
+            "symbol_ref": {
+              "kind": 0
+            }
+          }
+        ],
+        "source_offset": 0,
+        "source_section_index": 0,
+        "source_size": 4,
+        "symbol_accesses": [
+          {
+            "access_kind": 3,
+            "symbol_name": "Container_child"
+          }
+        ],
+        "target_cpu": 0
+      },
+      "kind": "instruction",
+      "schema": "restore-source-selection-review-v1",
+      "section_index": 0,
+      "source_offset": 0,
+      "source_size": 4
+    },
+    {
+      "complete_source_definition": false,
+      "identifier_contribution": {
+        "schema": "native-source-identifiers-v1",
+        "state": "complete",
+        "uses": [
+          {
+            "namespace": "source-global",
+            "operand_index": 0,
+            "owner": "self",
+            "spelling": "loc_0_0000000A",
+            "symbol_id": [
+              "source-label",
+              0,
+              10
+            ]
+          }
+        ]
+      },
+      "instruction_definition": {
+        "display_operands": [
+          {
+            "operand_kind": 12,
+            "symbol_ref": {
+              "has_name": 1,
+              "has_section": 1,
+              "has_section_offset": 1,
+              "kind": 2,
+              "name": "loc_0_0000000A",
+              "name_is_generated": 1,
+              "section_offset": 10
+            }
+          }
+        ],
+        "encoding_operands": [
+          {
+            "operand_kind": 12,
+            "symbol_ref": {
+              "has_name": 1,
+              "has_section": 1,
+              "has_section_offset": 1,
+              "kind": 2,
+              "name": "loc_0_0000000A",
+              "name_is_generated": 1,
+              "section_offset": 10
+            }
+          }
+        ],
+        "source_offset": 4,
+        "source_section_index": 0,
+        "source_size": 4,
+        "symbol_accesses": [
+          {
+            "access_kind": 2,
+            "has_target": 1,
+            "symbol_name": "loc_0_0000000A",
+            "target_offset": 10
+          }
+        ],
+        "target_cpu": 0
+      },
+      "kind": "instruction",
+      "schema": "restore-source-selection-review-v1",
+      "section_index": 0,
+      "source_offset": 4,
+      "source_size": 4
+    },
+    {
+      "complete_source_definition": false,
+      "identifier_contribution": {
+        "schema": "native-source-identifiers-v1",
+        "state": "complete",
+        "uses": []
+      },
+      "instruction_definition": {
+        "display_operands": [],
+        "encoding_operands": [],
+        "source_offset": 8,
+        "source_section_index": 0,
+        "source_size": 2,
+        "symbol_accesses": [],
+        "target_cpu": 0
+      },
+      "kind": "instruction",
+      "schema": "restore-source-selection-review-v1",
+      "section_index": 0,
+      "source_offset": 8,
+      "source_size": 2
+    },
+    {
+      "complete_source_definition": false,
+      "identifier_contribution": {
+        "reason": "unqualified-source-record",
+        "schema": "native-source-identifiers-v1",
+        "state": "unknown",
+        "uses": []
+      },
+      "instruction_definition": {
+        "display_operands": [
+          {
+            "operand_kind": 9,
+            "symbol_ref": {
+              "has_name": 1,
+              "kind": 0,
+              "name": "Cell_value",
+              "name_provenance": 1
+            }
+          },
+          {
+            "operand_kind": 9,
+            "symbol_ref": {
+              "kind": 0
+            }
+          }
+        ],
+        "encoding_operands": [
+          {
+            "operand_kind": 9,
+            "symbol_ref": {
+              "has_name": 1,
+              "kind": 0,
+              "name": "Cell_value",
+              "name_provenance": 1
+            }
+          },
+          {
+            "operand_kind": 9,
+            "symbol_ref": {
+              "kind": 0
+            }
+          }
+        ],
+        "source_offset": 10,
+        "source_section_index": 0,
+        "source_size": 4,
+        "symbol_accesses": [
+          {
+            "access_kind": 3,
+            "symbol_name": "Cell_value"
+          }
+        ],
+        "target_cpu": 0
+      },
+      "kind": "instruction",
+      "schema": "restore-source-selection-review-v1",
+      "section_index": 0,
+      "source_offset": 10,
+      "source_size": 4
+    },
+    {
+      "complete_source_definition": false,
+      "identifier_contribution": {
+        "reason": "unqualified-source-record",
+        "schema": "native-source-identifiers-v1",
+        "state": "unknown",
+        "uses": []
+      },
+      "instruction_definition": {
+        "display_operands": [
+          {
+            "operand_kind": 9,
+            "symbol_ref": {
+              "has_name": 1,
+              "kind": 0,
+              "name": "Other_value",
+              "name_provenance": 1
+            }
+          },
+          {
+            "operand_kind": 9,
+            "symbol_ref": {
+              "kind": 0
+            }
+          }
+        ],
+        "encoding_operands": [
+          {
+            "operand_kind": 9,
+            "symbol_ref": {
+              "has_name": 1,
+              "kind": 0,
+              "name": "Other_value",
+              "name_provenance": 1
+            }
+          },
+          {
+            "operand_kind": 9,
+            "symbol_ref": {
+              "kind": 0
+            }
+          }
+        ],
+        "source_offset": 14,
+        "source_section_index": 0,
+        "source_size": 4,
+        "symbol_accesses": [
+          {
+            "access_kind": 3,
+            "symbol_name": "Other_value"
+          }
+        ],
+        "target_cpu": 0
+      },
+      "kind": "instruction",
+      "schema": "restore-source-selection-review-v1",
+      "section_index": 0,
+      "source_offset": 14,
+      "source_size": 4
+    },
+    {
+      "complete_source_definition": false,
+      "identifier_contribution": {
+        "schema": "native-source-identifiers-v1",
+        "state": "complete",
+        "uses": []
+      },
+      "instruction_definition": {
+        "display_operands": [],
+        "encoding_operands": [],
+        "source_offset": 18,
+        "source_section_index": 0,
+        "source_size": 2,
+        "symbol_accesses": [],
+        "target_cpu": 0
+      },
+      "kind": "instruction",
+      "schema": "restore-source-selection-review-v1",
+      "section_index": 0,
+      "source_offset": 18,
+      "source_size": 2
+    }
+  ]
+}

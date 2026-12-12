@@ -15472,7 +15472,11 @@ int platform_file_definition_checkpoint_canonical_program_json_alloc(PlatformFil
   }
   M68kAcceptedSourceGlobals globals={p->expressions,p->expression_count,p->declarations,p->declaration_count,
     p->labels,p->label_count,p->runtime_aliases,p->runtime_alias_count};
-  status=m68k_render_source_symbols_capture_json_alloc(&globals,instructions,p->instruction_count,out);
+  M68kAcceptedSourceGeneration generation={0};
+  if(!m68k_render_source_generation_create(&globals,instructions,p->instruction_count,M68K_SOURCE_DOMAIN_ALL,&generation)) {
+    status=m68k_render_source_generation_json_alloc(&generation,out);
+    m68k_render_source_generation_destroy(&generation);
+  }
 done:free(instructions);return status;
 }
 

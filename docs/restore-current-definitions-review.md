@@ -9755,3 +9755,80 @@ ordinary warm cycles reused one admitted fixture per size. Zero compiles, zero
 integrated/full-matrix loops and one final frozen media proof. Full reproduction,
 source/engine pins, phase work, allocation counters and all sample spreads:
 `docs/validation/restore-region-contribution-v1.json`.
+
+### Shared native generation lifetime; body adoption red (after 1630b80f)
+
+The rejected packet remains absent. Both actual full and regional canonical
+producers now first create the same operation-owned native generation, then
+serialize it and release it. `AcceptedProgramInput.capture` uses that lifetime as
+well. This retires the former monolithic capture implementation, **not** the
+writable source families. The old exported combined C API forwards to the new
+lifecycle; it is retained only as an ABI shim pending caller/compatibility
+retirement review, not a second producer or writer.
+
+The descriptor lives on the caller's stack/ctypes owner. Its six owned contiguous
+arrays hold canonical expressions, declarations, labels, instructions, symbols
+and uses; counts describe live rows and `owned_array_bytes` reports requested
+capacity. There is no new heap descriptor or per-record allocation. Failed
+construction remains destructible; overwriting a live generation refuses;
+destruction zeroes the descriptor. Input poisoning and releasing a selected
+generation while retaining a full generation preserve exact output. Full capture
+owns all four canonical source domains; selected capture owns instructions and
+expressions and imports labels/declarations. Present, complete-empty and unknown
+are distinct. These are **source coverage states, not memory/call-effect proofs**.
+Source producer IDs retain original section/offset/size and domain/operand,
+independent of emission row. Declaration identity is not guessed from an ordinal.
+
+**Adoption remains blocked by an executable output boundary.** On actual normal
+raw and disk wider saves, the native selection producer emits structured-data
+bodies at `[30,38)`, `[42,46)` and `[56,58)`, but the canonical generation owns
+none of them. The new normal-route test checks successful save, rendered source,
+fresh reopen and exact inverse before failing the required owned-body identity
+assertion. `M68kRenderSourceSelection` currently borrows owner/relocation/section
+pointers only during its callback; `m68k_render_source_selection_json_alloc`
+serializes that separate stream. The canonical capture has only the four source
+arrays. Treating its absent body domain as complete-empty would lose code/data
+output or retain inherited references outside the replacement. No primary cell
+format/migration/readback has been enabled on that basis.
+
+The next shared cut is to bring the existing typed selection sink into the owned
+output generation, with compact span cells and separately owned sparse semantic
+owner records, preserving source/control contribution and declaration identity.
+Full and selected production must supply complete body/output coverage before
+one component serializer/publisher can replace legacy writable families. This
+requires a producer interface change, not another route/header memo or packing
+all cold proofs with source. The old source families, broad fallback and their
+strict red controls remain authoritative until that qualification.
+
+[Exact receipt](validation/restore-owned-native-generation-v1.json): **13 pass /
+4 existing reds** in 232.25 s; the checked old-engine fixture passes explicit
+re-admission/refusal and exact logical/source comparison, while **2 new normal
+body-ownership reds** fail at the intended final assertion (24.23 s together).
+Both callable-composition controls, consumed-object corruption, raw/disk wider
+re-derivation and the 65-instruction loss/rejoin pass. One frozen synthetic disk
+proof assembles Main/overlay/palette independently with native and vasm and
+preserves opaque bytes. No repeat full/integrated qualification.
+
+| Normal edit + current readback | Hash bytes | Parsed bytes | Index lookups | Constructed bytes |
+| --- | ---: | ---: | ---: | ---: |
+| raw 0 / 64 | 911,453 / 956,067 | 458,007 / 482,022 | 9,308 / 10,134 | 101,290 / 104,809 |
+| disk 0 / 64 | 1,022,409 / 1,067,036 | 520,333 / 544,354 | 9,689 / 10,515 | 103,669 / 107,187 |
+
+These exact object counts match restored dffd4899: **no bounded-work improvement
+or adopted representation is claimed**. Family header reads remain field18,
+call88 and readback3. Native save requests remain481 /3,323,849 bytes. The public
+fixture canonical transport is byte-identical to parent engine346382d5 (5,202
+bytes, six arrays/38,672 requested bytes). The new engine is07cffcd3; native file
+size rises13,520 bytes, and mutable final authentication honestly reads14,541,568
+bytes under lock. Existing saved engine identities refuse rather than refresh;
+the checked fixture was generated with the real old image, not relabelled.
+
+Observed strict-run durable/usable clocks include cold pools and expensive work
+observers; they are not matched unprofiled 250 ms results. No new cell-format admission/write cost is qualified: no such schema was
+admitted. Explicit engine re-admission is a separate control; unchanged fixture
+transport and object counts do not prove unchanged admission latency. Python allocator totals, isolated native/live
+peak, cache misses and unprofiled cold/live regression are **not qualified**.
+Historical allocation, exact metadata, latency, mutable authority and full
+replacement gates remain red/unqualified, with unchanged ceilings. Three native
+builds introduced actual APIs/guards; no native build for prose, private media,
+pilot, default, authority, target, main, merge or Pandora change.

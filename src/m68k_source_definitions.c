@@ -819,13 +819,43 @@ int m68k_render_source_program_json_alloc(const M68kAcceptedSourceGlobals *g,
  done:free(globals);json_builder_destroy(&b);return status;
 }
 
-int m68k_render_source_symbols_capture_json_alloc(const M68kAcceptedSourceGlobals *in,
-    const M68kAcceptedInstructionDefinition *instructions,size_t ni,char **out) {
-  if(!in||!out||(ni&&!instructions)||in->runtime_alias_count || ni>UINT32_MAX ||
+static const M68kAcceptedInstructionDefinition *source_generation_instruction(
+    const M68kAcceptedInstructionDefinition *instructions,size_t count,uint32_t section,uint32_t offset) {
+  size_t lo=0,hi=count;
+  while(lo<hi) {
+    size_t mid=lo+(hi-lo)/2;
+    const M68kAcceptedInstructionDefinition *d=instructions+mid;
+    if(d->source_section_index<section || (d->source_section_index==section && d->source_offset<offset))lo=mid+1;
+    else hi=mid;
+  }
+  return lo<count && instructions[lo].source_section_index==section && instructions[lo].source_offset==offset ? instructions+lo : NULL;
+}
+
+int m68k_render_source_generation_create(const M68kAcceptedSourceGlobals *in,
+    const M68kAcceptedInstructionDefinition *instructions,size_t ni,uint32_t owned_domains,M68kAcceptedSourceGeneration *out) {
+  if(!in||!out||!owned_domains||(owned_domains&~M68K_SOURCE_DOMAIN_ALL)||(ni&&!instructions)||in->runtime_alias_count || ni>UINT32_MAX ||
       in->label_count>UINT32_MAX/2 || in->declaration_count>UINT32_MAX || in->expression_count>UINT32_MAX) return -1;
-  *out=NULL;int status=-1;JsonBuilder b={0};
+  /* A live descriptor cannot be overwritten: callers must release it first.
+   * Failed construction leaves the zero descriptor safely destructible. */
+  if(out->state || out->owned_domains || out->instructions || out->symbols || out->uses ||
+      out->globals.expressions || out->globals.declarations || out->globals.labels)return -1;
   if((in->expression_count&&!in->expressions)||(in->declaration_count&&!in->declarations)||(in->label_count&&!in->labels))return -1;
-  for(size_t i=0;i<ni;++i)if(instructions[i].encoding_operand_count>4 || instructions[i].display_operand_count>4 || instructions[i].symbol_access_count>4)return -1;
+  for(size_t i=0;i<ni;++i) {
+    const M68kAcceptedInstructionDefinition *d=instructions+i;
+    if(!d->source_size || d->source_size>UINT32_MAX-d->source_offset ||
+        d->encoding_operand_count>4 || d->display_operand_count>4 || d->symbol_access_count>4)return -1;
+    if(i && (instructions[i-1].source_section_index>d->source_section_index ||
+        (instructions[i-1].source_section_index==d->source_section_index &&
+         (uint64_t)instructions[i-1].source_offset+instructions[i-1].source_size>d->source_offset)))return -1;
+  }
+  /* A selected producer may import labels/declarations, but it cannot claim
+   * source expressions whose site is outside its complete instruction set. */
+  if(owned_domains==(M68K_SOURCE_DOMAIN_INSTRUCTIONS|M68K_SOURCE_DOMAIN_EXPRESSIONS))
+    for(size_t i=0;i<in->expression_count;++i) {
+      const M68kRenderPlannedExpression *e=in->expressions+i;
+      if(e->kind!=M68K_RENDER_PLANNED_EXPRESSION_INSTRUCTION_OPERAND ||
+          !source_generation_instruction(instructions,ni,e->source_section_index,e->source_offset))return -1;
+    }
   size_t cap=in->label_count*2+in->declaration_count,ns=0,nu=0;
   if(cap>SIZE_MAX/sizeof(M68kAcceptedSourceSymbol) || ni>SIZE_MAX/sizeof(*instructions))return -1;
   size_t maxuses=in->expression_count*3+in->declaration_count*2+in->label_count*2+ni*12;
@@ -881,6 +911,65 @@ int m68k_render_source_symbols_capture_json_alloc(const M68kAcceptedSourceGlobal
     if(n>4)goto done;
     for(size_t j=0;j<n;++j)if(o[j].manual_representation_style_id||o[j].symbol_ref.has_symbolic_addend)goto done;
   }
+  size_t owned=(cap?cap:1)*sizeof(*symbols)+(maxuses?maxuses:1)*sizeof(*uses)+
+    (g.expression_count?g.expression_count:1)*sizeof(*e)+(g.declaration_count?g.declaration_count:1)*sizeof(*d)+
+    (g.label_count?g.label_count:1)*sizeof(*l)+(ni?ni:1)*sizeof(*ins);
+  *out=(M68kAcceptedSourceGeneration){.globals=g,.instructions=ins,.instruction_count=ni,
+    .symbols=symbols,.symbol_count=ns,.uses=uses,.use_count=nu,.owned_array_bytes=owned,.owned_domains=owned_domains,
+    .state=((owned_domains&M68K_SOURCE_DOMAIN_INSTRUCTIONS && ni) ||
+      (owned_domains&M68K_SOURCE_DOMAIN_EXPRESSIONS && g.expression_count) ||
+      (owned_domains&M68K_SOURCE_DOMAIN_DECLARATIONS && g.declaration_count) ||
+      (owned_domains&M68K_SOURCE_DOMAIN_LABELS && g.label_count))?M68K_SOURCE_OUTPUT_PRESENT:M68K_SOURCE_OUTPUT_COMPLETE_EMPTY};
+  return 0;
+ done:free(symbols);free(uses);free(e);free(d);free(l);free(ins);return -1;
+}
+
+void m68k_render_source_generation_destroy(M68kAcceptedSourceGeneration *generation) {
+  if(!generation)return;
+  free((void *)generation->globals.expressions);free((void *)generation->globals.declarations);
+  free((void *)generation->globals.labels);free(generation->instructions);
+  free(generation->symbols);free(generation->uses);memset(generation,0,sizeof(*generation));
+}
+
+uint32_t m68k_render_source_generation_state(const M68kAcceptedSourceGeneration *generation,uint32_t domain) {
+  if(!generation || generation->state==M68K_SOURCE_OUTPUT_UNKNOWN ||
+      !(generation->owned_domains&domain))return M68K_SOURCE_OUTPUT_UNKNOWN;
+  size_t count;
+  switch(domain) {
+    case M68K_SOURCE_DOMAIN_EXPRESSIONS:count=generation->globals.expression_count;break;
+    case M68K_SOURCE_DOMAIN_DECLARATIONS:count=generation->globals.declaration_count;break;
+    case M68K_SOURCE_DOMAIN_LABELS:count=generation->globals.label_count;break;
+    case M68K_SOURCE_DOMAIN_INSTRUCTIONS:count=generation->instruction_count;break;
+    default:return M68K_SOURCE_OUTPUT_UNKNOWN;
+  }
+  return count?M68K_SOURCE_OUTPUT_PRESENT:M68K_SOURCE_OUTPUT_COMPLETE_EMPTY;
+}
+
+int m68k_render_source_generation_producer(const M68kAcceptedSourceGeneration *generation,
+    uint32_t domain,size_t row,M68kAcceptedSourceProducer *out) {
+  if(!out || m68k_render_source_generation_state(generation,domain)!=M68K_SOURCE_OUTPUT_PRESENT)return -1;
+  if(domain==M68K_SOURCE_DOMAIN_INSTRUCTIONS && row<generation->instruction_count) {
+    const M68kAcceptedInstructionDefinition *d=generation->instructions+row;
+    *out=(M68kAcceptedSourceProducer){d->source_section_index,d->source_offset,d->source_size,4,0};return 0;
+  }
+  if(domain==M68K_SOURCE_DOMAIN_EXPRESSIONS && row<generation->globals.expression_count) {
+    const M68kRenderPlannedExpression *e=generation->globals.expressions+row;
+    *out=(M68kAcceptedSourceProducer){e->source_section_index,e->source_offset,0,e->kind,e->operand_index};return 0;
+  }
+  return -1;
+}
+
+int m68k_render_source_generation_json_alloc(const M68kAcceptedSourceGeneration *generation,char **out) {
+  if(!generation||!out||!generation->owned_domains||generation->state==M68K_SOURCE_OUTPUT_UNKNOWN)return -1;
+  *out=NULL;JsonBuilder b={0};int status=-1;
+  M68kAcceptedSourceGlobals g=generation->globals;
+  const M68kRenderPlannedExpression *e=g.expressions;
+  const M68kRenderPlannedDeclaration *d=g.declarations;
+  const M68kRenderPlannedLabel *l=g.labels;
+  const M68kAcceptedInstructionDefinition *ins=generation->instructions;
+  const M68kAcceptedSourceSymbol *symbols=generation->symbols;
+  const M68kAcceptedSourceSymbolUse *uses=generation->uses;
+  size_t ni=generation->instruction_count,ns=generation->symbol_count,nu=generation->use_count;
   if(json_builder_create(&b) || json_builder_append(&b,"{\"symbols\":["))goto done;
   for(size_t i=0;i<ns;++i){const M68kAcceptedSourceSymbol *s=symbols+i;
     if((i&&json_builder_append(&b,","))||json_builder_appendf(&b,"{\"origin\":%u,\"section\":%u,\"offset\":%u,\"declaration_kind\":%u,\"declaration_ordinal\":%u,\"name\":",s->origin,s->section,s->offset,s->declaration_kind,s->declaration_ordinal)||json_builder_append_json_string(&b,s->name)||json_builder_append(&b,"}"))goto done;
@@ -895,12 +984,22 @@ int m68k_render_source_symbols_capture_json_alloc(const M68kAcceptedSourceGlobal
   if(global_definitions_json_alloc_mode(&plan,&globals,0))goto done;
   int failed=json_builder_append(&b,"],\"globals\":")||json_builder_append(&b,globals)||json_builder_append(&b,",\"instructions\":[");free(globals);if(failed)goto done;
   for(size_t i=0;i<ni;++i)if((i&&json_builder_append(&b,","))||instruction_definition_json(&b,ins+i))goto done;
-  size_t owned=(cap?cap:1)*sizeof(*symbols)+(maxuses?maxuses:1)*sizeof(*uses)+
-    (g.expression_count?g.expression_count:1)*sizeof(*e)+(g.declaration_count?g.declaration_count:1)*sizeof(*d)+
-    (g.label_count?g.label_count:1)*sizeof(*l)+(ni?ni:1)*sizeof(*ins);
+  size_t owned=generation->owned_array_bytes;
   if(json_builder_appendf(&b,"],\"work\":{\"owned_array_requested_bytes\":%zu,\"symbols\":%zu,\"uses\":%zu,\"arrays\":6}}",owned,ns,nu))goto done;
   *out=json_builder_build(&b);status=*out?0:-1;
- done:json_builder_destroy(&b);free(symbols);free(uses);free(e);free(d);free(l);free(ins);return status;
+ done:json_builder_destroy(&b);return status;
+}
+
+/* Read compatibility for callers of the former combined capture API. Full and
+ * selected production callers now own a generation explicitly until emission
+ * or serialization finishes. No native handle is saved in a checkpoint. */
+int m68k_render_source_symbols_capture_json_alloc(const M68kAcceptedSourceGlobals *in,
+    const M68kAcceptedInstructionDefinition *instructions,size_t ni,char **out) {
+  if(!out)return -1;
+  *out=NULL;M68kAcceptedSourceGeneration generation={0};
+  if(m68k_render_source_generation_create(in,instructions,ni,M68K_SOURCE_DOMAIN_ALL,&generation))return -1;
+  int status=m68k_render_source_generation_json_alloc(&generation,out);
+  m68k_render_source_generation_destroy(&generation);return status;
 }
 
 
