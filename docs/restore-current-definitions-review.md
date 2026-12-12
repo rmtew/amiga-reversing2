@@ -9014,3 +9014,91 @@ current. There were two frozen oracle executions in total, one superseded by the
 fix. The eleven-node loop cohort protects semantic/work behavior under unrelated
 growth; matched before/after throughput and isolated process allocator peak for
 that broader cohort were not measured. No cache-miss claim is made.
+
+### Snapshot/value cut: compact batch rejected (after 06d514cf)
+
+A tested snapshot/restore prototype removed by-value maximum packets from the
+counter-loop retention and incremental-SCC before-image call sites. One owned,
+aligned allocation held a stable-ID directory and live typed-cell records;
+control/platform values were complete, graph identity was checked, every restore
+destination was validated before writes, and nested owners did not alias. Dense
+saturation naturally admitted a direct const view. It used the existing transfer
+and joins, not another analyzer. No per-cell allocation or hidden heap sort was
+used. The trial integration is **removed**, not another normal lane. The rejected
+implementation exists only under `tests/fixtures/native_snapshot/` as executable
+evidence; production readers/writers and the native binary are restored exactly
+to 06d514cf / engine `346382d5…`.
+
+The candidate passes live-capacity/ownership tests, including all 125 combinations
+of 0/1/8/31/32 cell counts, poisoned inactive tails, nested capture/restore, wrong
+graph/candidate, omitted and duplicate selection, and over-limit refusal. That is
+not evidence that compact primary nodes are qualified. The working node remains
+77,520 bytes, and a batch capture used as a mutable graph rewrites other records
+when one value changes. Both resource gates remain executable reds.
+
+The decisive cost witness compiles the actual native typed join and stack-value
+constructor and compares the old retained by-value image with the compact batch.
+There are 32 nodes, 100 rounds, five alternating-order samples per density; both
+run the same native work and restore exact live values. It is a retention-kernel
+comparison, not a replacement workflow or whole Restore benchmark.
+
+| Live cells per domain | Dense retained bytes | Compact retained bytes | Dense / compact payload copies | Median dense / compact CPU |
+| --- | ---: | ---: | ---: | ---: |
+| 0 | 2,480,640 | 713,472 | 496,128,000 / 213,811,200 | 38.90 / 8.88 ms |
+| 1 | 2,480,640 | 768,768 | 496,128,000 / 230,400,000 | 38.25 / 10.09 ms |
+| 8 | 2,480,640 | 1,155,840 | 496,128,000 / 346,521,600 | 41.76 / 21.46 ms |
+| 31 | 2,480,640 | 2,427,648 | 496,128,000 / 728,064,000 | 49.83 / 60.71 ms |
+| 32 | 2,480,640 | 2,481,408 | 496,128,000 / 496,128,000 | 50.39 / 49.21 ms |
+
+At near saturation, saving 2.1% of retained capacity costs **46.75% more payload
+copies and 21.8% more median CPU**. These payload counts exclude the additional
+directory/identity work recorded separately, so the loss is a lower bound. Both
+have one retained allocation and zero steady native allocation requests. Fully
+saturated direct views remove unpack traffic; their timing difference is small
+and unstable across the exploratory/final samples, not a performance claim.
+Changing a density threshold to force this table green is rejected.
+
+The existing, matching-engine ordinary raw0 receipt also limits the speed claim:
+its four regional phases total 2.615 ms CPU while the instrumented semantic job
+route is 579 ms wall, lock hold 74.5 ms, and filesystem sync 85.0 ms (including
+59.3 ms index sync, not an additive extra). Those are different/nested clocks and
+cannot be subtracted into an invented residual. Call-prefix, capture, validation,
+serialization, persistence and observation remain; ordinary active regions do not
+use the retained loop/SCC before-image path trialed here. The saved unobserved
+usable medians remain 0.637–0.909 s. This prototype therefore provides no ordinary
+save improvement even where its sparse retention kernel wins. No new stopwatch
+claim is based on comparing a kernel against a client request.
+
+The exact missing shared boundary is a borrowed live-value **read interface**.
+`typed_state_equal`, `typed_state_merge_into`, `typed_flow_instruction_input` and
+incremental effect comparisons currently consume a full `M68kRenderTypedState`
+or node address. Compact records must materialize a working node even for an
+immutable read; near-full records therefore pay capture + read materialization +
+restore. By-value retention pays capture + restore. A smaller container cannot
+remove that extra traversal. Before primary-node adoption, the same native
+comparison/join kernels must consume checked core/cell spans directly, while
+mutation/transfer owns a bounded working value and explicit commit. Stable-ID
+mutable storage must update one owned value without a whole-batch rewrite. That
+is a common value-access/ownership change, not another dimension or cache tweak.
+
+| Audit / retirement item | Disposition / exit proof |
+| --- | --- |
+| Trial loop/SCC compact-batch integration | Rejected and removed after measured near-dense regression; no alternate native path/flag retained. |
+| Raw by-value snapshots in `m68k_counter_relative_loop.inc` and `m68k_typed_incremental.inc` | Still present and explicitly open. Retire only with common view-aware joins/comparisons, exact nested restoration and bounded mutation, plus sparse/near-dense capacity/traffic and ordinary workflow gates. |
+| Full working-node consumer API | Replace before compact primary storage. Existing callback/value origins, unknowns, negative imports and by-value lifetime law remain mandatory. |
+| Prototype fixture | Test-only rejection/negative control, never input authority, native cache, persistence reader or production renderer. |
+
+`tests/test_native_flow_snapshots.py` gives **3 passes / 2 resource reds** in
+15.66 s. The first red baseline proved actual maximum-capacity retention, not
+missing instrumentation. After rejection, source and the executed native tool
+hash match the already-qualified parent exactly, so its raw/disk 0/64 current
+save/readback, absolute 374/350 and 51/49 failures, concurrency/inverse and frozen
+byte evidence remain the baseline in `restore-regional-workspace-v1.json`.
+They were not rerun or counted as new candidate passes. No candidate whole-normal
+workflow or dense real-project throughput is claimed; the near-dense kernel is
+a rejection counterexample, not game evidence. Its failed traffic gate stops
+further broad qualification. No new admission/migration, private input, target,
+full suite, default or merge work occurred. Two native build invocations were
+needed to trial and then exactly restore production; no unchanged build or
+independent disk rebuild was added. Exact samples, CPU/wall spread, identities,
+commands and remaining gates are in `restore-flow-snapshot-decision-v1.json`.
