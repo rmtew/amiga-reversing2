@@ -10316,3 +10316,107 @@ Default mutable media/tool custody and its lock cost, general metadata growth,
 historical allocation ceilings, cold/live timing misses, migration/retained
 operation and integrated acceptance gates remain separate and open. No private
 media, target, authority/default, Pandora, main, pilot or merge change.
+
+### Frozen whole replacement qualification at 507a59cc
+
+One integrated v26 normal-entry run, including the unchanged compatibility
+selection, completed in **1,208.04 s (20m 8s)**. Candidate
+`507a59ccd17f695bfee76dc1cbe7197918658eaa`, native image
+`6ba43386fc1b17f40bf194de01fedc110bae8a6a02b8f4ca95c34e6f23cfafab`,
+runner `5681ae3b85a3f545910ca4a262214807d1b6e72c24a933f117be0056d7924c6f`,
+Python 3.14.10 and 582 qualification inputs were pinned before execution.
+Source and engine stayed unchanged through the run and focused supplements.
+There was no engine rebuild, implementation patch, budget change or integrated
+rerun. **45/52 correctness cases pass; 159/159 compatibility tests pass. Overall
+replacement, retained coverage and latency remain red.** Inventory and entry
+mapping pass; retained groups are 73 passing, two failing, 30 explicitly excluded
+under the unchanged contract. These are scoped synthetic witnesses, not complete
+behavior coverage or retirement permission.
+
+Preflight in the launch environment authenticated the previously reviewed local
+524,288-byte Kickstart 1.3 ROM (`1d68ba18…`) and 99,123,512-byte Copperline 1.3.0
+executable (`5020fe4c…`). Both real machine cases passed, observing D0=7 then 8
+with exact scope/receipt negatives. Raw includes a foreground save while the
+machine is alive; disk does not claim that additional overlap. These are public
+synthetic direct-payload handoffs, not original-game cold boots. Bundled AROS was
+not run or substituted for Kickstart. No private game input was configured or
+admitted; the existing legal local ROM was available, so there is no inaccessible
+machine prerequisite to hide. Original public fixture sources/payloads, tools
+and runner identities are in the receipt. Mutable authority remains the default;
+earlier opt-in sealed/pinned results do not waive its gate.
+
+| Workflow requirement | Current candidate result / boundary |
+| --- | --- |
+| Correctness, reopen/inverse, frozen source and bytes | Durable undo/reopen, real same-size wrong original and touched corruption controls pass. Linked/overlay/data-owner atomic interruption stages and independent source-assembled media pass in `disk_set_replacement`; frozen build preserves opaque bytes. Old receipt/new revision refusal and matching positive pass. These byte proofs do not certify unpassed semantics. |
+| Unrelated foreground annotation and real conflict | `concurrent_unrelated` passes: dispatch 128 ms, foreground 168 ms, original job accepted without discard/retry. Actual overlapping semantic control passes with explicit conflict/refresh. Independently editable semantic owners **fail**: whole-subject read set rejects original work after the foreground accepts, discard=1/retry=0, `overlapping_owner=False`. |
+| Normal two-client name dependencies | Two existing focused controls pass at this engine: unrelated naming composes without discard/retry; different-address shared destination-name use genuinely conflicts. Fresh process readback/selective inverses pass. This is narrower than general independent semantic composition. |
+| Live combined field+note / independent semantic edit | Frozen test is unqualified at its observer: it gates `dc.reconcile_artifact` and `routines._native`, neither reached by the current selected producer (`native_jobs=0`). Six 30 s waits prevent the foreground actions. Their missing-operand/full-oracle/conflict failures cascade from those actions not running; 30.39 s is **not** a valid product completion benchmark. Independent scoped-diff work still grows, below. Do not weaken or count this test green. |
+| Reconnect/interruption and CLI live loop | Four focused reconnect tests stop at the same obsolete native gate before the intended reconnect/abort boundary. Two CLI 0/64 tests stop at `KeyError: native_visits` after a completed save because their old native observer did not fire. Neither supplies valid current-engine repeated usable latency or lifecycle qualification. Preserve assertions and bind observers to the shared producer in a subsequent test repair. |
+| Data-only edits | **Three reproduced product reds:** `disk_data_owner`, string selections and asset/pointer selections hit `code-root changes require explicit data-to-code owner admission; current owner is data-only`. `_save_impl` classifies any changed `seeded_entities` as control, then requires an entry address even for data declarations. Real dispatch succeeds and asynchronous save refuses; actual family persistence/source/undo requirements remain unexecuted after that refusal. Share the source/control ownership repair; do not delete the true code-admission guard. |
+| Unknown/indirect | Existing indirect call correctly refuses. The newly rooted opaque body refuses earlier at `unsupported current owner contribution`, so the intended indirect-control assertion is not reached. A 6.35 s observation-only repeat records both exact native errors. No unsafe success is observed and no complete unknown-root pass is claimed. |
+| Migration/retirement | Existing explicit history archive/file regeneration caller and compatibility checks pass, including fresh no-journal read, canonical/overlay isolation, source/asset consumption and independent rebuild. Frozen build ordinary reopen counters show no replay/discovery/whole-member build. Migration preview still blocks cutover; arbitrary saved projects and required private pilot are not qualified. Keep genuine old readers/callers, explicit migration exits and Pandora specialist tools. |
+
+Current clocks (single integrated samples, **not prior-engine medians**): cold
+saved reopen 599 ms; scaled raw cold reopen max 322 ms, disk 304 ms (3 s budget).
+One-time raw admission grows 0.669→15.401 s with 0→192 unrelated routines;
+that is separately measured setup. Normal raw scaled durable max 946 ms, disk
+607 ms (5 s); raw export max 3.186 s, disk 2.311 s (5 s). Original 250 ms misses
+remain: ordinary rename durable 433/444/335 ms; raw scaled foreground 269 ms and
+browse 283 ms; local-scope plans max 447 ms. References/bounded browse in their
+small case pass. Frozen-build foreground save+state is 532 ms (not a newly
+budgeted or passing 250 ms claim). Reconnect/CLI observers prevent valid live
+usable timing; no earlier canonical warm median is inherited.
+
+Work and allocation are **separate** from these clocks and coarse case scores:
+
+* The raw scale case passes its frozen work assertions, but not a stronger total
+  metadata claim. Its actual save worker at 0/64/192 unrelated routines hashes
+  **178,534 /381,333 /776,788** object bytes, parses
+  **81,976 /185,463 /387,131**, visits **4,836 /10,213 /20,811** index nodes,
+  and hashes **99,916 /202,015 /400,441** object bytes under lock. Lock held is
+  54/75/169 ms. Fixed native work does not cancel this metadata growth.
+* Default disk work gate fails full mutable image authentication under lock:
+  **1,802,240→2,703,360→4,505,600** bytes as unrelated media grows. Native-tool
+  authentication is **14,574,496 bytes under lock**. Owner-count object work is
+  approximately flat (183,353/183,353/183,355 bytes), not exact total independence.
+  No watcher, timestamp substitution or authority waiver was introduced.
+* Independently measured default raw diff hash bytes grow **126,212→142,980**
+  with 64 unrelated routines and to **129,008** with 16 unrelated types; parsed
+  bytes **58,404→66,783 /59,160**. These reads remain observable despite the
+  stale concurrency gate. No opt-in/source-route result replaces them.
+* Existing absolute controls reproduce **51>49** native requests at all four
+  raw/disk 0/64 entry-admission points and **374!=350** for both small raw/disk
+  changed-call saves (**2,736,822 requested bytes**). The latter actually reaches
+  clean source, exact inverse/export and 14 affected/zero unrelated nodes before
+  failing the unchanged allocation limit. No threshold or accounting exclusion.
+  Full-run max single child RSS is 359,516 KiB; that is neither combined live
+  memory nor isolated native capacity/peak. Hardware-cache/allocator-peak claims
+  remain unmeasured.
+
+Next coherent boundaries, ranked: (1) repair data-only authored-output versus
+control-root ownership in the existing producer/publisher, closing the three
+real behavior reds while keeping code admission conservative; (2) repair the
+obsolete live/reconnect/CLI observers at the actual shared native boundary,
+preserving every assertion and clock; (3) carry truly disjoint semantic
+read/write ownership through the normal default path, with shared dependencies
+still conflicting. Total metadata/diff/custody and absolute-allocation gates
+remain open independently; this sweep does not authorize another storage
+experiment or a timing-only patch. No implementation retirement is safe merely
+because a smaller capability passed.
+
+One normal sweep plus its unchanged 47.09 s compatibility selection; focused
+supplements are 2 pass/12 red in 173.83 s, classified above, and one 6.35 s
+observation-only refusal diagnostic. No repeated full render/build was added to
+ordinary edits. [Exact command, input/source pins, per-case results, scalar
+phase work, failure evidence and supplements](validation/restore-integrated-507a59cc-qualification.json).
+Detailed per-object maps/request sequences are represented by exact hashes in
+the compact publication; all actual totals and executed tests are unchanged,
+and the complete local result is retained separately by hash.
+
+```sh
+COPPERLINE_ROM=<reviewed-local-Kickstart-1.3> COPPERLINE_BINARY=<reviewed-local-Copperline-1.3.0> PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m tests.restore_workflow.run --implementation current --compatibility --receipt RESULT.json
+```
+
+The draft remains unqualified for default/cutover, general migration or the real
+F.O.F.T. pilot. No source/tool authority, main, production default, target,
+private game media, Pandora, merge or implementation change is included here.
