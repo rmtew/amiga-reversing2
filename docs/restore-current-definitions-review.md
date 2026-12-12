@@ -9613,3 +9613,145 @@ keyword and one timeline collection had a syntax error; these repair iterations
 are not acceptance evidence. Zero native compiles, zero integrated runs, one
 final frozen media proof. Exact commands, source/engine hashes, all stopwatch
 samples and retained reds: `docs/validation/restore-policy-claim-v1.json`.
+
+### Primary region packet: implemented, tested, rejected (after dffd4899)
+
+**This encoding is not adopted.** The actual implementation is preserved at
+`baa4fc29`, with inherited-view publication safety at `0c7f5e6c`. Active production
+files are restored byte-for-byte to `dffd4899`; no candidate reader, serializer,
+writer, facade, schema flag or pool-charge change remains on the normal path.
+This is a failed representation qualification, not another completed fast lane.
+
+The prototype moved uniquely owned instruction/source cells into the existing
+routine boundary object beside its unchanged typed imports/proofs. Versioned
+`accepted-region-cell-v1` family routes became views of that exact owner/revision,
+not independent payloads. A region owned its instruction cells, complete-empty
+expression/use reservations, derived dependency rows and one existing storage/
+effect contribution. Declarations and namespace definitions remained imports.
+Control facts/requests retained their conservative owner contribution; no guessed
+per-region producer/refcount was introduced. Existing input/backend/member/disk
+binding, positive/negative/prefix policy checks, opaque-domain barriers, one native
+solver/emitter and one atomic publisher remained. Only unique closed instruction
+regions were admitted; this did not qualify general layout, code/data, alias,
+indirect-call, arbitrary SCC or cross-owner changes.
+
+One checked migration plus the real raw/disk CLI successfully performed field
+rename, call-result withdrawal, current source lookup, fresh process reopen,
+clean full semantic/source agreement and exact inverse. Unit-owned output used
+one final region put instead of the old per-cell payload puts. Selected native
+input and current view consumed that same primary data. This was real propagation
+at the original eight instructions, not a comment or dispatch-only result.
+Migration retained every old logical proof field; no digest was refreshed.
+Wrong region, same-size consumed-unit corruption and byte-only unbound readers
+refused. Normal cold/live clocks still used the existing server/session and CLI.
+
+The strict paired work test rejects the design (same safe prototype runtime,
+same original/candidate/native, same normal save plus current reads):
+
+| Cohort | Hash bytes old / packet, 0 → 64 | Parsed bytes old / packet, 0 → 64 |
+| --- | ---: | ---: |
+| raw | 911,453 → 956,067 / 1,244,769 → 1,288,779 | 458,007 → 482,022 / 520,762 → 544,096 |
+| disk | 1,022,409 → 1,067,036 / 1,356,037 → 1,400,054 | 520,333 → 544,354 / 583,407 → 606,746 |
+
+Raw lookups were **9,252 → 10,078** old versus **10,742 → 11,543** packet;
+disk **9,633 → 10,459** versus **11,123 → 11,924**. Constructed durable bytes were
+**101,290 → 104,809** versus **114,288 → 117,109** raw and
+**103,669 → 107,187** versus **116,857 → 119,677** disk. These old-control lookup
+counts belong to the prototype's common runtime, not a relabelled parent timing.
+Every original equality/ceiling remains unchanged and red. Fewer payload puts
+were not accepted as evidence of less total work.
+
+Ownership/layout explanation: the producer packet moved **13,898 source bytes**
+into a **44,899-byte** boundary object; the reader moved **8,819** into **19,934**.
+At 64 unrelated routines those packets become **44,911 / 19,938** raw. Cold control,
+reader and policy-certificate data is dragged into precise source reads; changing
+source serializes that cold input alongside output again. The global family alias
+layer also remains on publication/read paths, so a site traverses both family and
+region metadata. Larger alias records and repeated parent/unit resolution undo
+the selected input savings. Contiguous serialized JSON did not establish CPU
+locality: decoded records are still Python object graphs.
+
+The same actual active operation still requests **481 native allocations /
+3,323,849 bytes**, with **48,996 borrowed FFI bytes** and **9,632 slice-copy bytes**;
+those native quantities were unchanged by representation. Phase counters retain
+actual parsing, serialization, writes, barriers and lock work. They are not total
+Python allocator counts. Total allocator peak/RSS, retained-memory plateau and
+hardware cache misses were not measured; no memory/locality win is claimed.
+The separate **386/350** and **51/49** historical allocation gates stay open.
+
+Unprofiled three-cycle normal medians, separately admitted representations at
+`baa4fc29` (first use/admission separate; sequential cohorts with broad host
+variance, so these do not establish an attributable speed win):
+
+| Cohort | Live durable old / packet | Both current views usable old / packet | CLI usable old / packet |
+| --- | ---: | ---: | ---: |
+| raw 0 | 204 / 207 ms | 235 / 243 ms | 879 / 599 ms |
+| sealed disk 0 | 405 / 491 ms | 460 / 533 ms | 918 / 703 ms |
+| raw 64 | 197 / 200 ms | 231 / 227 ms | 688 / 576 ms |
+| sealed disk 64 | 218 / 253 ms | 258 / 301 ms | 562 / 824 ms |
+
+Packet live usable min–max: **226–261 / 339–614 / 211–329 / 255–313 ms** in that
+order. Its extra one-time admission was **0.45–0.79 s** unprofiled; measured work
+admission and all startup/first-access clocks are separate in the receipt.
+No cold gate is replaced by a live median, and no 250 ms/full replacement claim
+is made. Mutable authentication and the separate explicit pinned cohorts retain
+their existing meanings and safety obligations.
+
+The migration also exposed a concrete publication compatibility defect: full
+`prepare_update` rederived the boundary as an analysis record, discarding the
+unit while inheriting unchanged relative aliases. An accepted wider edit then
+made normal inspect fail `accepted region contribution is absent`. The safe
+prototype changes `source_symbol_program.validate_changes` to treat changed
+units as emitter inputs and project inherited views through the **proposed**
+revision; the same case now refuses before publication, preserving the current
+unit, revision and independent note. Five final focused safety controls pass.
+This is explicit unsupported wider production, not a green general fallback.
+The full and selected producers still do not have one primary output contract.
+The boundary was historically disposable proof/analysis metadata; making it
+physically own source without replacing that role across producers is the core
+lifetime error. Splitting this blob or memoizing its aliases would leave that
+error intact. The accepted-program unit/member interface must precede both
+family serialization and cold proof materialization.
+
+One final independent frozen synthetic disk proof at `baa4fc29` assembles Main,
+overlay and palette with native and vasm; every media/opaque byte matches in
+**1.013 s**. It is outside ordinary edit work. The guard-only safety revision is
+separately pinned; neither the proof subject nor engine is relabelled. No native
+build, private media, ROM/runtime probe or integrated run occurred.
+
+The two previous “unrelated callable” failures were also discriminated. The old
+`$10` edit actually changes the admitted producer from closed **[0,18)** to
+unclosed **[0,4)** (and retires its gate boundary), so its prior region proof is
+invalid. The truly outside `$1e` routine preserves affected extents and composes
+with zero discarded/retried work. The corrected existing positive test and new
+covered-extent negative both prove actual field/contract output, clean agreement,
+fresh reopen and selective inverse. Four controls pass; no real dependency guard
+was loosened. This does not claim a future stronger names-only proof could never
+compose across a control change. Frozen historical red receipts remain intact.
+
+The new representation-independent normal-entry red completes field and call
+edits, current reads, clean comparison and reopened exact inverse before asserting
+that `source_selections`, `source_globals/expressions` and `source_dependency_rows`
+family headers are retired from that loop. Both raw/disk still fail at that
+intended assertion: **field 18**, **call 88**, **current views 3** family-header
+reads. It prescribes behavior, not the rejected packet or an extra admission API.
+
+| Audit / retirement item | Current disposition and closing proof |
+| --- | --- |
+| Monolithic boundary/source packet + relative global aliases | Rejected and removed from active code; Git retains implementation and original failing work receipts. No dormant second workflow. |
+| Full producer replaces “observations” that now own source | Precise prototype blocker; guard safely refuses. Close only with the same complete contribution contract from full and selected native producers. |
+| Global-family native input, publication and current-read traversal | Open. Existing strict 0/64 and new normal-entry family-read red remain; admission, writes, cold reads and memory must be measured together. |
+| Next shared representation boundary | Use the admitted program as primary input-key/region-cell authority **before** family packing. Separate cold imports/proofs from independently addressable source cells on the existing immutable storage/publisher. Ordinary readers consume those roots directly; legacy families become export/migration projections. Validate unit/import closure including inherited references once. This replacement is not implemented or qualified. |
+| Old normal packing/read adapters | Retained until that producer/root migration proves all callers; deleting them now would break the working default. No scanner, cache, new authority, arbitrary padding or another geometry trial is a substitute. |
+
+Process accounting: baseline **73.68 s**; unprofiled control/packet cohorts
+**88.27 / 83.32 s**; final paired work **61.73 / 62.68 s**; final candidate safety
+**38.94 s**; frozen disk/work case **43.22 s**; restored contract qualification
+**51.62 s** and final current safety **40.91 s**. Early recipe-location, observer
+reference-shape, project-versus-owner revision and callee-head range repairs are
+listed separately; failures before their intended assertion were not green
+credit. Fixtures required repeated fresh synthetic preparation while code changed;
+ordinary warm cycles reused one admitted fixture per size. Zero compiles, zero
+integrated/full-matrix loops and one final frozen media proof. Full reproduction,
+source/engine pins, phase work, allocation counters and all sample spreads:
+`docs/validation/restore-region-contribution-v1.json`.

@@ -754,8 +754,7 @@ class AcceptedRegionInput:
             from .source_symbol_program import SelectedSourceInputs
             if inputs is None:
                 selected={u['source_offset']:u for u in (*self.units,*targets)}
-                inputs=SelectedSourceInputs(self.view,list(selected.values()),self.region['policy']['custom_structs'],dll,owned_units=self.units,
-                    region_keys=[f"source_routine_boundaries/{self.region['start']:08x}"])
+                inputs=SelectedSourceInputs(self.view,list(selected.values()),self.region['policy']['custom_structs'],dll,owned_units=self.units)
             definitions=inputs.instructions(self.units);keep=(definitions,inputs)
             source_imports,import_keep=inputs.globals(self.units)
             target_definitions=inputs.instructions(targets);target_keep=(target_definitions,inputs)
@@ -850,12 +849,12 @@ class AcceptedRegionResult:
     def __iter__(self):
         return iter((self.region,self.selected,self.native))
 
-    def canonical(self,current,*,output_writer=None):
+    def canonical(self,current):
         from .source_symbol_program import region_output
         if {k:current.manifest['header'][k] for k in self.binding}!=self.binding:
             raise ValueError('region result current owner differs')
         ownership=OwnedOutputReplacement.region(current,self)
-        result=region_output(current,self.selected,self.native,inputs=getattr(self,'source_inputs',None),output_writer=output_writer)
+        result=region_output(current,self.selected,self.native,inputs=getattr(self,'source_inputs',None))
         result['owned_output']=ownership
         return result
 
@@ -1107,17 +1106,16 @@ def source_resource(current,original):
     # shared parsed pages and DTOs never excuse corrupt backing objects.
     ignored=('source_type_inputs','source_routine_boundaries','source_dependencies','source_scope_epoch','predicate_reviews/')
     groups={k:v for k,v in current.manifest['groups'].items()
-            if (not k.startswith(ignored) or v.get('contribution_schema')=='accepted-region-contribution-v1') and k not in ('record_projection_inputs','source_policy_inputs','review_notes','legacy_audit')}
-    for name,group in current.manifest['groups'].items():
+            if not k.startswith(ignored) and k not in ('record_projection_inputs','source_policy_inputs','review_notes','legacy_audit')}
+    for group in current.manifest['groups'].values():
         if group['path'][0] in {'legacy_audit','predicate_reviews'}:continue
         for row in ([group['object']] if group['kind']=='value' else group['chunks'].values()):
             from amiga_reversing.tools.definition_components import _read
-            current._authenticate_reference(name,row)
+            _read(current.store.root,row,parse=False)
     identity=dc.sha(dc.canonical([current.manifest['header'],groups]))
     key=('source-dto',str(current.store.root.absolute()),identity)
     family=('source-dto',str(current.store.root.absolute()),current.manifest['header']['member'])
-    primary={r['sha256']:r for name,g in groups.items() for d in ([g['object']] if g['kind']=='value' else g['chunks'].values()) for r in [current._reference_object(name,d)]}
-    python_estimate=sum(r['size'] for r in primary.values())*4+len(current.raw)
+    python_estimate=sum(r['size'] for g in groups.values() for r in ([g['object']] if g['kind']=='value' else g['chunks'].values()))*4+len(current.raw)
     def measured_charge(artifact):
         import sys
         capacity=artifact.owned_capacity_payload()
