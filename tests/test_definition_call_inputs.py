@@ -203,8 +203,8 @@ def test_call_context_stale_writer_keeps_annotation(call_routine, offset):
 def test_call_target_is_checked_against_selected_callee(call_routine, monkeypatch):
     native = ri._native_call
 
-    def wrong_target(*args):
-        return {**native(*args), "target": 18}
+    def wrong_target(*args, **kwargs):
+        return {**native(*args, **kwargs), "target": 18}
 
     monkeypatch.setattr(ri, "_native_call", wrong_target)
     with pytest.raises(ValueError, match="does not target"):
@@ -386,6 +386,10 @@ def _with_label(document, offset, name):
             "runtime_address": offset,
         }
     )
+    if document['source_globals'].get('identifier_contract'):
+        from amiga_reversing.tools import source_identifier_records as identifiers
+        row = document['source_globals']['labels'][-1]
+        row['identifier_definition'] = identifiers.label(identifiers._dll(document), row)
     document["source_definition_admission_sha256"] = dc.sha(
         dc.canonical(
             {

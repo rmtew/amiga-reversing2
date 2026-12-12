@@ -178,7 +178,7 @@ def _native_boundary(raw, units, policy, roots, dll, load_address=0, *, report=N
         if error.value:dll.platform_file_free_text(error)
 
 
-def _native_call(raw, units, types, roots, dll, entry_context=None, load_address=0):
+def _native_call(raw, units, types, roots, dll, entry_context=None, load_address=0, *, semantic_policy=None):
     definitions = (sr.Instruction * len(units))(
         *(sr.instruction(u["instruction_definition"]) for u in units)
     )
@@ -250,7 +250,7 @@ def _native_call(raw, units, types, roots, dll, entry_context=None, load_address
     try:
         with tempfile.TemporaryDirectory(prefix="call-source-inputs-") as folder:
             metadata = Path(folder) / "types.json"
-            metadata.write_bytes(dc.canonical({"custom_structs": types}))
+            metadata.write_bytes(dc.canonical({"custom_structs": types} if semantic_policy is None else semantic_policy))
             if function(
                 source,
                 len(raw),
@@ -276,12 +276,7 @@ def _native_call(raw, units, types, roots, dll, entry_context=None, load_address
             dll.platform_file_free_text(error)
 
 
-_CALL_POLICY = (
-    "custom_structs",
-    "entry_register_seeds",
-    "seeded_code_entrypoints",
-    "function_summaries",
-)
+_CALL_POLICY = sr.AcceptedCallBoundary.POLICY
 _CALL_GLOBALS = ("labels", "declarations")
 
 
@@ -520,15 +515,12 @@ def _derive_call(
     else:
         roots = _baseline_inputs(current, request["start"])
     began = time.perf_counter()
-    native = _native_call(
-        current.raw,
-        units,
-        types,
-        roots,
-        dll,
-        entry,
-        current.manifest["header"]["context"]["load_address"],
-    )
+    # Admission and the migration-only source-view writer borrow the same
+    # accepted semantic input. The v4 subject below remains its original
+    # physical proof; this provider does not upgrade or refresh that proof.
+    native = sr.AcceptedCallBoundary.current(
+        current, units, (start, end), roots=roots, entry_context=entry
+    ).solve(current.raw, dll)
     seconds = time.perf_counter() - began
     if native["target"] != start:
         raise ValueError("selected call does not target the source routine")
@@ -562,6 +554,7 @@ def _derive_call(
             "call_input_native_seconds": seconds,
             "call_input_nodes": native["nodes"],
             "call_input_visits": native["visits"],
+            "accepted_call_boundary": native["accepted_boundary_work"],
         },
     )
 
@@ -617,23 +610,15 @@ def validate_call_contexts(document):
                     version=version,
                 )
             )
-            cursor = request["start"]
-            for unit in units:
-                if (
-                    unit["kind"] != "instruction"
-                    or unit["source_offset"] != cursor
-                    or unit["source_size"] <= 0
-                ):
-                    raise ValueError("invalid producer instruction boundary")
-                cursor += unit["source_size"]
             entry_cells = context.get("entry_cells")
+            entry = None
             if context["schema"] == "nominal-direct-call-source-context-v3" or (
                 context["schema"] == "nominal-direct-call-source-context-v4"
                 and "entry_cells" in context
             ):
                 from amiga_reversing.tools import definition_entry_cells as ec
 
-                ec.validate(document, entry_cells, request["start"])
+                entry = ec.validate(document, entry_cells, request["start"])
                 roots = entry_cells["roots"]
             else:
                 if entry_cells is not None:
@@ -641,8 +626,15 @@ def validate_call_contexts(document):
                 roots = _baseline_inputs_rows(
                     document["policy"].get("entry_register_seeds", []), request["start"]
                 )
+            # Same typed input/contiguous-boundary contract as the current
+            # producer. Keep legacy subject validation above unchanged: a new
+            # input value does not migrate a persisted physical proof.
+            boundary = sr.AcceptedCallBoundary.document(
+                document, units, (view['start'], view['end']), roots=roots, entry_context=entry)
+            cursor = boundary.value['producer'][-1]['source_offset'] + boundary.value['producer'][-1]['source_size']
             valid = (
                 bool(units)
+                and units[0]['source_offset'] == request['start']
                 and units[-1]["source_offset"] == request["site"]
                 and context["producer_end"] == cursor
                 and not (request["start"] < view["end"] and view["start"] < cursor)

@@ -7561,3 +7561,74 @@ one shared portable accepted-definition input provider and normal save/reopen/
 inverse oracle replace the old reconstruction; do not lift the guard by
 refreshing a digest or adding a shadow physical-layout table. No production
 change was needed for this finding.
+
+### Active call-context integration boundary (open; after d06575e0)
+
+`tests/test_accepted_call_boundary.py` now reaches the actual normal raw and
+canonical-disk type-edit refusal with an active v4 context. The strict expected
+failure is paired with a positive setup/refusal control, so invalid metadata,
+wrong disk context, or a non-instruction locator cannot count as the intended
+red. A deterministically held semantic job permits normal browse and an unrelated
+comment; fresh process reopen observes the comment and the unchanged contextual
+field, and undo restores the exact prior revision. This is foreground safety
+during an unsupported job, **not** successful semantic composition.
+
+One shared `source_definition_records.AcceptedCallBoundary` supplies portable
+semantic inputs to the existing native transfer and validates the same boundary
+on full-document admission. It binds member/original/engine/context, accepted
+producer instructions, consumer extent, nominal roots, optional checked entry
+cells and the existing four call-policy families. Missing inputs remain unknown.
+There are no physical component descriptors, generated source, native arena or
+new persisted proof in this input value. The existing v4 subject is still checked
+unchanged; the provider's reproducible input hash is **not** publication authority.
+
+The actual call producer previously serialized only custom structs. It now
+receives the accepted function summaries too, through the same native policy
+parser/solver. The intermediate-call control proves an explicit identity result
+preserves the nominal A0 input, clobbering retracts it, and an absent/unknown call
+requires wider analysis. Same-size wrong bytes, changed engine/owner, omitted
+producer head and existing stale negative dependencies retain refusal. No native
+source or engine rebuild was needed. The duplicated contiguous-boundary validator
+and types-only preparation at this caller are replaced; legacy proof readers
+remain necessary and have not been relabelled as current primary-record proofs.
+
+The five-row 0/64 raw/disk preparation sample **fails bounded work**. Authenticated
+object bytes grow about0.78→4.40MB and index lookups1138→5988; raw native requests
+51/613449bytes→67/776709bytes, disk51/613449→66/743933. The portable input copies
+whole policy families: seeded entries5→69. Instrumented preparation is about
+0.22→0.72s raw and0.23→0.70s disk, while the native call itself is~2–3ms. Admission
+is2.83→17.77s raw and4.27→19.82s disk. These are preparation observations, not normal
+successful-save or250ms qualifications. Tool authentication is separately counted
+(eight validations/~116MB in these instrumented requests), not excluded.
+
+Ownership/lifetime: the input owns one synchronous portable deep copy and its
+temporary serialized hash input; `_native_call` owns instruction/register arrays,
+a full raw FFI buffer, temporary policy JSON and returned JSON. All native output
+buffers are freed in `finally`; no input/result survives as a native cache. Counts
+above are native allocator requests, not Python allocations, live capacity, peak
+or hardware-cache measurements. Those latter measurements remain unavailable in
+this focused witness. Site-granular accepted storage does not make the call
+preflight local: `_call_units`→`_control_preflight` still enumerates complete label,
+fact, seed and summary families. Do not enable this as a bounded lane.
+
+Concrete remaining publication blocker: `source_routine_inputs` still owns
+baseline/current instruction copies and expression-view restoration state.
+`source_symbol_program.install_program`, `definition_type_scopes.capture/save`
+and normal `restoration_current_semantics._save_impl` intentionally reject that
+competing ownership. A real consumer containing a BSR independently proves that
+the legacy routine projection cannot publish outside-reader outputs even when
+the new call input is established. The next coherent replacement must install
+the call request as an accepted region boundary, rederive its effective inputs
+and dependent readers through `AcceptedRegionInput`, and atomically replace the
+complete region/source/summary contribution bundle. It must certify the call
+preflight read set including negative control/alias lookups; neither a v5 digest
+nor conversion of legacy page identities supplies that missing contract.
+
+Retirement gates: remove legacy `base_units/current_units`, expression-view
+restoration and `_document_component_call_subject` reconstruction only when that
+normal raw/disk lifecycle, actual retraction, stale caller conflict, clean oracle
+and coupled inverse pass. The new lifecycle remains red; root/type/rename
+integration and outside-reader publication are not claimed. No final byte/media
+oracle is spent on this refused partial path; the previous frozen byte proof
+stands for its previous scope. No integrated qualification, private media,
+default/authority/target/Pandora change, pilot or merge.

@@ -364,9 +364,9 @@ def test_request_local_preparation_reuses_source_but_recomputes_changed_cells(
         reads.append(args[0].revision)
         return fingerprint(*args, **kwargs)
 
-    def count_native(raw, units, types, roots, dll, entry_context=None, load_address=0):
+    def count_native(raw, units, types, roots, dll, entry_context=None, load_address=0, **kwargs):
         imported_cells.append(len(entry_context["cells"]))
-        return native(raw, units, types, roots, dll, entry_context, load_address)
+        return native(raw, units, types, roots, dll, entry_context, load_address, **kwargs)
 
     monkeypatch.setattr(ri, "_current_call_subject", count_subject)
     monkeypatch.setattr(ri, "_native_call", count_native)

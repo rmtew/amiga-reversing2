@@ -586,6 +586,92 @@ def require_accepted_owner(current):
         raise ValueError('accepted-source owner lacks its project binding')
 
 
+class AcceptedCallBoundary:
+    """Portable solver inputs shared by admission and an admitted caller.
+
+    This is an input value, not permission to publish a source view. Control
+    closure, output ownership, and final revision/input checks belong to the
+    region transaction. In particular its subject must never refresh a v4
+    physical-layout proof or make an unknown entry-memory domain complete.
+    """
+    POLICY = ('custom_structs', 'entry_register_seeds',
+              'seeded_code_entrypoints', 'function_summaries')
+
+    def __init__(self, binding, units, consumer, policy, roots, entry_context=None):
+        import copy
+        from . import definition_checkpoint as dc
+        LOADED_SOURCE.require_current()
+        if not units or len(consumer) != 2 or not 0 <= consumer[0] < consumer[1] <= binding['input']['size']:
+            raise ValueError('invalid accepted call consumer boundary')
+        cursor = units[0]['source_offset']
+        for unit in units:
+            if (unit['kind'] != 'instruction' or unit['section_index'] != 0 or
+                    unit['source_offset'] != cursor or unit['source_size'] <= 0):
+                raise ValueError('incomplete accepted call producer boundary')
+            cursor += unit['source_size']
+        if cursor > binding['input']['size'] or (units[0]['source_offset'] < consumer[1] and consumer[0] < cursor):
+            raise ValueError('overlapping accepted call boundary')
+        # No native arena, physical chunks, rendered text, or page geometry.
+        # Inputs live for one synchronous solve. Full/current readers supply
+        # exactly the same definition families, including empty lookup sets.
+        self.value = copy.deepcopy({'schema': 'accepted-call-boundary-input-v1',
+            'binding': binding, 'producer': units, 'consumer': list(consumer),
+            'policy': {key: policy.get(key, []) for key in self.POLICY},
+            'roots': roots, 'entry_context': entry_context,
+            'register_default': 'unknown',
+            'unprovided_domains': ['memory', 'stack', 'platform']})
+        encoded = dc.canonical(self.value)
+        self.subject = dc.sha(encoded)
+        self.work = {'producer_rows': len(units),
+            'policy_rows': {key: len(self.value['policy'][key]) for key in self.POLICY},
+            'portable_input_serialized_bytes': len(encoded),
+            'portable_input_deepcopy_count': 1,
+            'native_state_retained': False}
+
+    @classmethod
+    def document(cls, document, units, consumer, *, roots=None, entry_context=None):
+        from . import definition_routine_inputs as routines
+        policy = document['policy']
+        if roots is None:
+            roots = routines._baseline_inputs_rows(policy.get('entry_register_seeds', []), units[0]['source_offset'])
+        return cls({key: document[key] for key in ('member', 'input', 'backend_sha256', 'context')},
+                   units, consumer, policy, roots, entry_context)
+
+    @classmethod
+    def current(cls, current, units, consumer, *, roots=None, entry_context=None):
+        from . import definition_routine_inputs as routines
+        groups = current.manifest['groups']
+        policy = {key: current._borrow_value('policy/' + key) if 'policy/' + key in groups else []
+                  for key in cls.POLICY}
+        if roots is None:
+            roots = routines._baseline_inputs_rows(policy.get('entry_register_seeds', []), units[0]['source_offset'])
+        return cls({key: current.manifest['header'][key] for key in ('member', 'input', 'backend_sha256', 'context')},
+                   units, consumer, policy, roots, entry_context)
+
+    def solve(self, raw, dll):
+        import time
+        from . import definition_checkpoint as dc, definition_routine_inputs as routines
+        from .definition_type_scopes import native_allocation_snapshot
+        value = self.value
+        if type(raw) is not bytes or {'size': len(raw), 'sha256': dc.sha(raw)} != value['binding']['input']:
+            raise ValueError('accepted call original binding differs')
+        if dc.cb._require_loaded_native_identity(dll)['sha256'] != value['binding']['backend_sha256']:
+            raise ValueError('accepted call executed engine differs')
+        before = native_allocation_snapshot(dll)
+        began = time.perf_counter()
+        result = routines._native_call(raw, value['producer'], value['policy']['custom_structs'],
+            value['roots'], dll, value['entry_context'], value['binding']['context']['load_address'],
+            semantic_policy=value['policy'])
+        if result['target'] != value['consumer'][0]:
+            raise ValueError('accepted call does not target the source routine')
+        after = native_allocation_snapshot(dll)
+        result['accepted_boundary_work'] = {**self.work, 'solve_seconds': time.perf_counter()-began,
+            'original_hash_bytes': len(raw), 'native_allocation_instrumentation': bool(after.enabled),
+            'native_allocation_calls': after.calls-before.calls,
+            'native_allocation_requested_bytes': after.requested_bytes-before.requested_bytes}
+        return result
+
+
 class AcceptedRegionInput:
     """The same borrowed owner/boundary input for admission and normal edits."""
     def __init__(self,binding,region,raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,view=None):
