@@ -25,6 +25,8 @@ from amiga_reversing.tools.definition_revisions import (
 
 LEGACY_SCHEMA = "restore-current-components-review-v1"
 SCHEMA = "restore-current-components-review-v2"
+PINNED_SCHEMA = "restore-current-components-review-v3"
+CURRENT_SCHEMAS = (SCHEMA,PINNED_SCHEMA)
 PAGE = 0x4000
 _CODEC = dc.sha(Path(__file__).read_bytes())
 _OBJECT_SCOPE = contextvars.ContextVar('definition_object_scope', default=None)
@@ -138,30 +140,39 @@ def object_access(root):
 def _seal(value):
     from .definition_group_index import record
     sealed = dc.seal(record(value))
-    if value.get("schema") == SCHEMA and "groups" in value:
+    if value.get("schema") in CURRENT_SCHEMAS and "groups" in value:
         sealed["groups"] = value["groups"]
     return sealed
 
 
-def _authenticate(header, original):
-    if dc.sha(Path(__file__).read_bytes()) != _CODEC:
-        raise ValueError("component implementation changed; restart owner")
-    if dc.sha(Path(dc.__file__).read_bytes()) != dc._CODEC_SHA256:
-        raise ValueError("checkpoint tooling changed; restart owner")
-    if any(k.startswith(("AMIGA_REVERSING_", "M68K_")) for k in os.environ):
-        raise ValueError("component state requires default settings")
-    if header["schema"] != dc.SCHEMA:
-        raise ValueError("incompatible current definition schema")
-    from amiga_reversing.tools import definition_resources as resources
-    try:
-        raw = resources.read(original,sha256=header['input']['sha256'],size=header['input']['size'])
-    except ValueError as error:
-        raise ValueError('original input bytes do not match current state') from error
-    if {"size": len(raw), "sha256": dc.sha(raw)} != header["input"]:
-        raise ValueError("original input bytes do not match current state")
-    if dc.cb.native_backend_identity(dc.ROOT)["sha256"] != header["backend_sha256"]:
-        raise ValueError("incompatible current state backend")
-    return raw
+def _authenticate(header, original, *, tool_authority=None):
+    from .definition_resources import operation,current as resource_frame
+    scope=operation() if tool_authority is not None else contextlib.nullcontext(resource_frame())
+    with scope as frame:
+        if tool_authority is not None:
+            if tool_authority.get('sha256')!=header['backend_sha256']:
+                raise ValueError('owner native authority differs from decoder')
+            frame.bind_tool_authority(tool_authority)
+        elif frame is not None and frame.tool_authority is not None:
+            raise ValueError('dependency_conflict: owner tool authority changed')
+        if dc.sha(Path(__file__).read_bytes()) != _CODEC:
+            raise ValueError("component implementation changed; restart owner")
+        if dc.sha(Path(dc.__file__).read_bytes()) != dc._CODEC_SHA256:
+            raise ValueError("checkpoint tooling changed; restart owner")
+        if any(k.startswith(("AMIGA_REVERSING_", "M68K_")) for k in os.environ):
+            raise ValueError("component state requires default settings")
+        if header["schema"] != dc.SCHEMA:
+            raise ValueError("incompatible current definition schema")
+        from amiga_reversing.tools import definition_resources as resources
+        try:
+            raw = resources.read(original,sha256=header['input']['sha256'],size=header['input']['size'],category="original-input")
+        except ValueError as error:
+            raise ValueError('original input bytes do not match current state') from error
+        if {"size": len(raw), "sha256": dc.sha(raw)} != header["input"]:
+            raise ValueError("original input bytes do not match current state")
+        if dc.cb.native_backend_identity(dc.ROOT)["sha256"] != header["backend_sha256"]:
+            raise ValueError("incompatible current state backend")
+        return raw
 
 
 def _fsync_directory(path):
@@ -506,7 +517,7 @@ def _persist_manifest(store, manifest):
     from .definition_group_index import prepared, record
     if manifest.get("schema") == LEGACY_SCHEMA:
         raise ValueError("legacy owner metadata requires explicit migration")
-    if manifest.get("schema") == SCHEMA:
+    if manifest.get("schema") in CURRENT_SCHEMAS:
         manifest = prepared(store.root, manifest)
     manifest = _seal(manifest)
     raw = dc.canonical(record(manifest))
@@ -576,6 +587,7 @@ def _record_input_affinity(manifest):
 
 def import_current(store, document, original, *, expected_parent, capture_type_inputs=False):
     """One-time migration from a validated materialized checkpoint, no replay."""
+    prior=CurrentDefinitions.open(store,original,revision=expected_parent) if expected_parent is not None else None
     raw = dc.validate(document, original)
     from .source_identifier_records import validate_document as validate_identifiers
     validate_identifiers(document,raw)
@@ -699,7 +711,6 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
         from .definition_source_routing import PROFILE,FAMILY_DOMAIN,INTERVAL_DOMAIN,CONTROL_IDENTITIES
         routing=False
         if expected_parent is not None:
-            prior=CurrentDefinitions.open(store,original,revision=expected_parent)
             routing=(prior.manifest.get('source_routing')==PROFILE and
                      all(prior.manifest['header'].get(k)==document.get(k) for k in ('input','backend_sha256','context')))
         from . import definition_policy_records as policies
@@ -743,6 +754,11 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
             from .definition_control_regions import admit_boundaries
             groups.update(admit_boundaries(store.root,document,raw,groups))
         manifest = {"schema": SCHEMA, "header": header, "groups": groups}
+        if prior is not None and prior.manifest.get('tool_authority') is not None:
+            authority=prior.manifest['tool_authority']
+            if header['backend_sha256']!=authority['sha256']:
+                raise ValueError('changed engine requires explicit authority re-admission')
+            manifest.update(schema=PINNED_SCHEMA,tool_authority=authority)
         if "record_projection_inputs" in document:
             from amiga_reversing.tools.definition_record_dependencies import (
                 dependency_subject,
@@ -783,14 +799,21 @@ class CurrentDefinitions:
     def __init__(self, store, manifest, original):
         from .definition_group_index import opened
         manifest = opened(store.root, manifest)
-        if manifest.get("schema") not in (SCHEMA, LEGACY_SCHEMA) or manifest != _seal(manifest):
+        if manifest.get("schema") not in (*CURRENT_SCHEMAS, LEGACY_SCHEMA) or manifest != _seal(manifest):
             raise ValueError("incompatible or modified component manifest")
         from .definition_routine_index import require_binding
         require_binding(manifest)
         self.store, self.manifest, self.original = store, manifest, Path(original)
         self.revision = manifest["revision"]
-        self.raw = _authenticate(manifest["header"], original)
+        if (manifest.get('schema')==PINNED_SCHEMA)!=('tool_authority' in manifest):
+            raise ValueError('owner native authority requires its versioned schema')
+        self.raw = _authenticate(manifest["header"], original,tool_authority=self.tool_authority)
         self._loaded = {}
+
+    @property
+    def tool_authority(self):
+        project=getattr(self.store,'project',None)
+        return self.manifest.get('tool_authority') if project is None else project.record.get('tool_authority')
 
     @classmethod
     def open(cls, store, original, *, revision):
@@ -841,7 +864,7 @@ class CurrentDefinitions:
         from .definition_type_scopes import dependencies
         if dependencies(groups)!=dependencies(self.manifest['groups']):
             raise ValueError('source routing admission changed semantic dependency definitions')
-        manifest={**self.manifest,'schema':SCHEMA,'source_routing':PROFILE,
+        manifest={**self.manifest,'source_routing':PROFILE,
                   'source_dependency_metadata':CONTROL_IDENTITIES,'groups':groups}
         manifest[FIELD]=prepare(self.store.root,groups,domain=INTERVAL_DOMAIN)
         with self.store._lock(exclusive=True):
@@ -1027,7 +1050,7 @@ class CurrentDefinitions:
         from .definition_group_index import record
         if manifest != record(self.manifest) or manifest != dc.seal(manifest):
             raise ValueError("component manifest changed during export")
-        return _authenticate(manifest["header"], original)
+        return _authenticate(manifest["header"], original,tool_authority=self.tool_authority)
 
     def _source_snapshot(self, original):
         """Private, isolated DTO input, not a resealed legacy checkpoint.
@@ -1295,8 +1318,21 @@ class CurrentDefinitions:
         return edit(self,offset=offset,text=None,expected_revision=expected_revision,
                     operation='remove',fault=fault)
 
+    @contextlib.contextmanager
+    def _native_scope(self):
+        """Carry this immutable revision's explicit tool custody to consumers."""
+        if self.tool_authority is None:
+            yield
+            return
+        from .definition_resources import operation
+        with operation() as frame:
+            frame.bind_tool_authority(self.tool_authority)
+            dc.cb.native_backend_identity(dc.ROOT)
+            yield
+
     def view(self):
-        return ComponentView(self)
+        with self._native_scope():
+            return ComponentView(self)
 
     def prepare_update(self, document, *, ignore_groups=(), remove_groups=(), compose_groups=(), objects=None):
         """Prepare changed immutable objects off the writer lock.
@@ -1628,7 +1664,7 @@ class ScopedComponentUpdate:
 
     def commit(self):
         base = self.base
-        if base.manifest["schema"] != SCHEMA:
+        if base.manifest["schema"] not in CURRENT_SCHEMAS:
             raise ValueError("legacy owner metadata requires explicit migration")
         from .definition_resources import current as resource_frame
         proof=_PublicationProof(resource_frame()) if resource_frame() is not None else None
@@ -1706,6 +1742,10 @@ class ComponentView(ImmutableDefinitionView):
         self._source_scopes = None
 
     def query(self, offset, *, expected_revision, rendered=False):
+        with self.current._native_scope():
+            return self._query(offset, expected_revision=expected_revision, rendered=rendered)
+
+    def _query(self, offset, *, expected_revision, rendered=False):
         started = time.perf_counter()
         self._fresh(expected_revision)
         canonical='source_globals/symbol_program' in self.current.manifest['groups']

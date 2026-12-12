@@ -8866,3 +8866,49 @@ and a normal-entry same-size changed cold-code binding refuses before HEAD
 publication (3.08 s). No loaded framework or media file was modified by that
 synthetic guard test. This follow-up changes admission/history handling only;
 the already measured ordinary v2 path and frozen emitted output are unchanged.
+
+### Shared input custody: explicit raw native lease (c61ad5cb successor)
+
+The normal mutable operation's eleven complete native-path checks serve multiple
+safety lifetimes: request admission, background preparation/publication and two
+independently requested current views. An immutable executed image already exists,
+but that alone does not discharge the mutable alias contract. A previous request's
+hash, watcher or pathname metadata cannot safely grant the next request authority
+(the in-place mmap counterexample remains a control).
+
+The existing kernel-sealed native authority now also binds an explicitly opted-in
+raw current owner. `state tool_authority=sealed_native_v1 expected_revision=...`
+authenticates the configured tool and actual execution image before publishing a
+versioned owner root; `mutable` is the explicit inverse. Ordinary mutable owners
+retain their previous checking. Disk owners keep the existing combined sealed
+media/tool contract. No new writer, decoder, solver, asset store or execution image
+is introduced. The raw original remains mutable and authenticated on each current
+operation; this slice deliberately does not claim raw-original custody.
+
+| Owner / lifetime | Representation and obligation |
+| --- | --- |
+| Saved definition revision | V3 outer manifest contains native SHA/size/kind only; no input payload. V2 mutable owners remain readable/writable. Old tooling refuses V3 instead of silently dropping its contract. |
+| Actual native execution | Existing loaded, kernel-sealed image/FD, shared by the existing loader; pin admission independently hashes its bytes. Pinning adds a descriptor/proof, not another 14.5 MB image. |
+| Request/preparation/publication | Existing operation frame binds exact root-qualified custody, checks seals, execution identity and configured binding through final publication. Consumed originals/objects retain full checks. |
+| Current readback | Same explicit root binding, independently authenticated selected definitions/originals; a historical completion is still not current evidence. |
+| Restart / transfer | Authenticate supplied original and native bytes anew; missing/wrong native bytes refuse. A different engine needs reviewed re-admission. No process cache is portable authority. |
+| Changed native alias while leased | Same-path byte edits do not alter the approved executed image. Unpin/restart must authenticate the alias and refuse changed bytes. Resolved-path/symlink substitution still refuses. |
+
+Retirement: project-only native binding in semantic preparation is replaced by the
+shared current-owner binding; existing publisher/export/view consumers carry it.
+No mutable validator is retired: it is the required default and unsupported-host
+fallback. No implicit admission is allowed. Wider reanalysis and explicit metadata
+migration must preserve the authority descriptor rather than refresh its identity.
+
+The paired public raw 0/64-routine witness includes real call-effect withdrawal,
+independent current source views, clean analysis, exact inverse and restart. It
+retains full raw-original currency. Existing disk authority tests retain actual
+mmap/replacement, interrupted admission, conflict/disjoint foreground, frozen
+independent assembly/media and exact receipt controls. Measurements and final
+source pins are in `docs/validation/restore-input-custody-v1.json`.
+
+Open gates remain strict routing/metadata growth, allocation ceilings, 250 ms
+usable workflow and general mutable-path bulk authentication. This is an explicit
+owned-tool slice, not a default switch or general fast mutable guarantee. Native
+memory high-water/cache-miss changes are not claimed; no new native allocation
+layout or engine build is part of this change.

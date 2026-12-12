@@ -181,7 +181,7 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
         'base_owner_revision':current.revision,
         'base_project_revision':project.revision if project is not None else current.revision,
         'input_authority':project.record.get('input_authority',{'kind':'mutable'}) if project is not None else {'kind':'mutable'},
-        'tool_authority':project.record.get('tool_authority',{'kind':'mutable'}) if project is not None else {'kind':'mutable'},
+        'tool_authority':current.tool_authority or {'kind':'mutable'},
         'owner_identity':{k:current.manifest['header'][k] for k in ('member','input','context','backend_sha256')}})
     with _lock:
         _prune_jobs_locked()
@@ -216,6 +216,8 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
                       'authority': 'current_definitions_review_v1',
                       **({'action': action} if single else {'actions': [action]}),
                       'semantic_analysis_runs': 0 if changed.commit_profile.get('canonical_symbol_replacement') else 1, 'commit_profile': changed.commit_profile}
+            if changed.tool_authority is not None:
+                result['tool_authority']=changed.tool_authority
             project_revision=getattr(changed.store,'published_project_revision',None)
             if project_revision is not None:
                 project=changed.store.project
@@ -278,8 +280,8 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
 
     from amiga_reversing.tools.definition_resources import current as resource_frame
     project = getattr(current.store, 'project', None)
-    if project is not None and project.record.get('tool_authority') is not None:
-        resource_frame().bind_tool_authority(project.record['tool_authority'])
+    if current.tool_authority is not None:
+        resource_frame().bind_tool_authority(current.tool_authority)
     started = time.perf_counter()
     try:
         from amiga_reversing.tools import definition_callable_imports as callable_inputs

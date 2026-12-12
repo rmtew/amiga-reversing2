@@ -7,6 +7,7 @@ from pathlib import Path
 from tests.restore_workflow.fixture import ROOT, real_server
 from tests.restore_workflow.run import Session
 from tests.test_disk_set import fixture
+from tests.test_definition_call_inputs import call_routine
 
 
 def test_combined_authority_is_explicit_and_revision_bound(tmp_path):
@@ -439,7 +440,7 @@ def test_paired_field_save_foreground_conflict_and_inverse(tmp_path):
     import pytest
 
     from amiga_reversing.disasm.c_backend import assemble_platform_source_text_with_c_backend
-    from amiga_reversing.tools import definition_checkpoint as dc, definition_routine_inputs as routines
+    from amiga_reversing.tools import definition_checkpoint as dc, definition_routine_inputs as routines, definition_type_scopes as scopes
     from tests.restore_workflow.cases import OperationRefusal, source
     from tests.restore_workflow.fixture import fresh_server, nominal_pair_metadata
 
@@ -476,7 +477,7 @@ def test_paired_field_save_foreground_conflict_and_inverse(tmp_path):
                     entered, release = threading.Event(), threading.Event()
                     invocations = []
                     clocks = {}
-                    original, local = dc.reconcile_artifact, routines._native
+                    original, local, regional = dc.reconcile_artifact, routines._native, scopes.region_bundle
                     def gate(*args, _real=original, **kwargs):
                         invocations.append(1)
                         if len(invocations) == 1:
@@ -486,7 +487,9 @@ def test_paired_field_save_foreground_conflict_and_inverse(tmp_path):
                         return _real(*args, **kwargs)
                     def local_gate(*args, **kwargs):
                         return gate(*args, _real=local, **kwargs)
-                    with patch.object(dc, "reconcile_artifact", gate), patch.object(routines, "_native", local_gate):
+                    def regional_gate(*args, **kwargs):
+                        return gate(*args, _real=regional, **kwargs)
+                    with patch.object(dc, "reconcile_artifact", gate), patch.object(routines, "_native", local_gate), patch.object(scopes, "region_bundle", regional_gate):
                         started = time.perf_counter()
                         pending = act("target.custom_struct_field.remove", {"struct_name": "Pair", "offset": 2})
                         dispatch = time.perf_counter() - started
@@ -551,3 +554,136 @@ def test_paired_field_save_foreground_conflict_and_inverse(tmp_path):
         print(json.dumps(samples, sort_keys=True))
     finally:
         shutil.rmtree(root, ignore_errors=True)
+
+
+def test_raw_saved_tool_custody_serves_complete_semantic_operation(tmp_path,call_routine,record_property):
+    """Same complete public operation under explicit and unchanged fallback."""
+    import copy,time
+    from tests.test_accepted_call_boundary import normal_active_call,normal_edit,replace_call_effect,instruction_text,clean_context_agreement
+    from tests.restore_workflow.scope import measured,set_phase
+    from tests.restore_workflow.cases import undo
+    from tests.restore_workflow.fixture import fresh_server
+    from tests.test_restore_caller_session import MemberSession
+    samples=[]
+    for extra in (0,64):
+        folder=tmp_path/str(extra);folder.mkdir()
+        with normal_active_call(folder,call_routine.document()['policy'],False,extra) as (c,f,_):
+            normal_edit(c,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+            packages=[]
+            for mode in ('mutable','sealed_native_v1'):
+                prior=c.ready()['revision']
+                if mode!='mutable':
+                    set_phase('raw_tool_admission');started=time.perf_counter()
+                    with measured() as admission:
+                        pin=c.call('state',tool_authority=mode,expected_revision=prior)
+                    admission_seconds=time.perf_counter()-started
+                    assert pin['revision']!=prior,'raw tool authority request was ignored'
+                    assert pin['tool_authority']['kind']=='sealed_native_v1'
+                else:pin={'revision':prior,'tool_authority':{'kind':'mutable'}};admission={};admission_seconds=0
+                contract=copy.deepcopy(f['call_contract']);contract['results']=[]
+                for row in contract['effects']['registers']['locations']:
+                    if row['location']['register']=='A2':row['effect']='clobbered'
+                set_phase('raw_tool_custody');began=time.perf_counter()
+                with measured(read_sets=True,allocation_counts=True) as work:
+                    changed=replace_call_effect(c,f,False,contract)
+                    durable=time.perf_counter()-began
+                    assert 'Cell_admitted_value' not in instruction_text(c,12)
+                    assert 'Cell_admitted_value' in instruction_text(c,18)
+                    usable=time.perf_counter()-began
+                packages.append(c.call('export',binary_assets=True)['package'])
+                assert changed['job']['binding']['tool_authority']==pin['tool_authority']
+                if mode!='mutable':
+                    clean_context_agreement(f,False)
+                    control={}
+                    with fresh_server(profile_scope=True,scope_control=control) as (fresh,cold):
+                        reopened=MemberSession(fresh,f);control['mark']('raw_cold_reopen')
+                        assert 'Cell_admitted_value' not in instruction_text(reopened,12)
+                        control['mark']('raw_repeat_reopen')
+                        assert 'Cell_admitted_value' not in instruction_text(reopened,12)
+                        undo(reopened,changed['action']);assert reopened.ready()['revision']==pin['revision']
+                    cold_work=cold['definition_scope']
+                else:undo(c,changed['action']);cold_work={}
+                assert c.ready()['revision']==pin['revision']
+                samples.append({'mode':mode,'unrelated_routines':extra,'durable_seconds':durable,'usable_seconds':usable,
+                    'admission_seconds':admission_seconds,'admission_work':admission,'cold_work':cold_work,
+                    'work':{phase:{k:v for k,v in row.items() if isinstance(v,(int,float,bool))} for phase,row in work.items()}})
+            assert packages[0]==packages[1],'tool authority changed emitted source/asset tree'
+    record_property('raw_native_custody',samples)
+    for sample in samples:
+        phases=[v for k,v in sample['work'].items() if k!='__coverage__']
+        reads=sum(v.get('native_tool_auth_read_bytes',0) for v in phases)
+        locked=sum(v.get('native_tool_auth_read_bytes_under_lock',0) for v in phases)
+        assert sum(v.get('original_input_auth_bytes',0) for v in phases)>0,'raw original currency was silently pinned'
+        if sample['mode']=='mutable':assert reads>0 and locked>0
+        else:
+            assert reads==locked==0,'completed operation still authenticates mutable native paths'
+            assert sum(v.get('sealed_native_guard_checks',0) for v in phases)>0
+
+
+def test_raw_tool_pin_lifecycle_keeps_original_currency_and_actual_image(tmp_path,monkeypatch,record_property):
+    import mmap,os
+    import pytest
+    from tests.restore_workflow.fixture import project_fixture,fresh_server
+    from tests.restore_workflow.cases import OperationRefusal,source
+    from tests.restore_workflow.cases import undo
+    from amiga_reversing.disasm import c_backend
+    with project_fixture() as f:
+        with real_server() as origin:
+            c=Session(origin,f);base=c.call('state',migrate_current_definitions=True)['revision']
+            from amiga_reversing.tools import definition_components as cc
+            dll=c_backend._cached_platform_file_dll(ROOT)
+            with monkeypatch.context() as patch:
+                patch.setattr(dll,'_amiga_immutable_image',False)
+                with pytest.raises(OperationRefusal,match='unavailable'):
+                    c.call('state',tool_authority='sealed_native_v1',expected_revision=base)
+            assert c.ready()['revision']==base
+            with monkeypatch.context() as patch:
+                def interrupted(*args,**kwargs):raise OSError('interrupted raw native admission')
+                patch.setattr(cc,'_publish',interrupted)
+                with pytest.raises(OperationRefusal,match='interrupted raw native admission'):
+                    c.call('state',tool_authority='sealed_native_v1',expected_revision=base)
+            assert c.ready()['revision']==base
+        native,tool=_tool_root(tmp_path);original_tool=tool.read_bytes()
+        alternative=tmp_path/'alternative.so';alternative.write_bytes(original_tool)
+        monkeypatch.setenv('AMIGA_C_BACKEND_DLL_ROOT',str(native))
+        original=f['original'].read_bytes()
+        with fresh_server() as (origin,_):
+            c=Session(origin,f);before=source(c)
+            pin=c.call('state',tool_authority='sealed_native_v1',expected_revision=base)
+            assert source(c)==before
+            row=c.call('inspect',source_offset=0)
+            with tool.open('r+b') as stream,mmap.mmap(stream.fileno(),0) as mapped:
+                mapped[-1]^=1
+                assert c.call('inspect',source_offset=0)['tool_authority']==pin['tool_authority']
+                saved=c.call('interpret',command_id='comment.edit',expected_revision=pin['revision'],context=row['commands']['context'],
+                    parameters={'text':'Saved against actual immutable native image.'},evidence={'reason':'Explicit tool custody.',
+                    'evidence_refs':[row['locator']['row_key']]})
+                with pytest.raises(OperationRefusal):c.call('state',tool_authority='mutable',expected_revision=saved['revision'])
+                with fresh_server() as (other,_):
+                    with pytest.raises(OperationRefusal):Session(other,f).call('inspect',source_offset=0)
+                # The raw original is still mutable authority, even though the
+                # executed native image is sealed. No alias-currency shortcut.
+                with f['original'].open('r+b') as rawstream,mmap.mmap(rawstream.fileno(),0) as rawmap:
+                    rawmap[-1]^=1
+                    with pytest.raises(OperationRefusal,match='original|input'):c.call('inspect',source_offset=0)
+                    rawmap[-1]^=1
+                mapped[-1]^=1
+            missing=tool.with_suffix('.missing');tool.rename(missing)
+            try:
+                with fresh_server() as (other,_):
+                    with pytest.raises(OperationRefusal):Session(other,f).call('inspect',source_offset=0)
+            finally:missing.rename(tool)
+            tool.unlink();tool.symlink_to(alternative)
+            with pytest.raises(OperationRefusal,match='binding changed'):c.call('inspect',source_offset=0)
+            tool.unlink();tool.write_bytes(original_tool)
+            undo(c,saved['action']);assert c.ready()['revision']==pin['revision']
+            unpin=c.call('state',tool_authority='mutable',expected_revision=pin['revision'])
+            assert unpin['revision']==base and unpin['tool_authority']=={'kind':'mutable'}
+        with fresh_server() as (origin,_):
+            c=Session(origin,f);assert c.ready()['revision']==base
+            repin=c.call('state',tool_authority='sealed_native_v1',expected_revision=base)
+            assert repin['revision']==pin['revision']
+            assert source(c)==before
+        assert f['original'].read_bytes()==original and tool.read_bytes()==original_tool
+        record_property('raw_tool_lifecycle',{'restart_authenticated':True,'native_mmap_snapshot_preserved':True,
+            'raw_original_mmap_refused':True,'symlink_substitution_refused':True,'explicit_unpin_inverse':True})

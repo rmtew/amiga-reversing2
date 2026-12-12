@@ -258,9 +258,9 @@ def record(manifest):
 
 def opened(root, manifest):
     require_current()
-    from .definition_components import SCHEMA
+    from .definition_components import SCHEMA,CURRENT_SCHEMAS
 
-    if manifest.get("schema") != SCHEMA:
+    if manifest.get("schema") not in CURRENT_SCHEMAS:
         return manifest
     groups = manifest["groups"]
     if isinstance(groups, MetadataMap):
@@ -278,7 +278,7 @@ def opened(root, manifest):
 
 def prepared(root, manifest):
     require_current()
-    from .definition_components import SCHEMA
+    from .definition_components import SCHEMA,CURRENT_SCHEMAS
 
     groups = manifest["groups"]
     initial = not isinstance(groups, MetadataMap)
@@ -290,7 +290,7 @@ def prepared(root, manifest):
     # save must not hide a whole-owner index migration.
     if initial or FIELD in manifest:
         manifest = {**manifest, FIELD: prepare(root, groups, None if initial else manifest.get(FIELD))}
-    return opened(root, {**manifest, "schema": SCHEMA, "groups": groups})
+    return opened(root, {**manifest, "schema": manifest.get("schema") if manifest.get("schema") in CURRENT_SCHEMAS else SCHEMA, "groups": groups})
 
 
 # These are operational unsigned counts in the existing source/group schema,

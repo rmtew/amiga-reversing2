@@ -112,7 +112,8 @@ def open_current(directory, *, project_root, revision=None):
 
 def _revision(current):
     return {'revision': current.revision, 'subject_revision': current.revision,
-            'authority': 'current_definitions_review_v1'}
+            'authority': 'current_definitions_review_v1',
+            'tool_authority':current.tool_authority or {'kind':'mutable'}}
 
 
 def _require(current, expected):
@@ -820,8 +821,9 @@ def _verify(current, target_id, *, project_root, directory, options, rendering=N
 
 
 def _verification_identity(current):
-    return {key: current.manifest['header'][key]
-            for key in ('schema', 'member', 'input', 'context', 'backend_sha256')}
+    return {**{key: current.manifest['header'][key]
+            for key in ('schema', 'member', 'input', 'context', 'backend_sha256')},
+            **({'tool_authority':current.tool_authority} if current.tool_authority is not None else {})}
 
 
 def _source_references(current, *, outgoing_source=None):
@@ -1189,6 +1191,12 @@ def execute(directory, target_id, body, *, project_root):
         if 'source_routing' in body:raise ValueError('source routing candidate requires a canonical raw owner; disk admission is unqualified')
         return disk.execute(directory,target_id,body,project_root=project_root)
     operation = body.get('operation')
+    if 'tool_authority' in body:
+        if operation!='state' or body.get('migrate_current_definitions'):
+            raise ValueError('native authority is a separate explicit state transition')
+        from .restoration_current_authority import set_tool_authority
+        set_tool_authority(directory,body,project_root)
+        body={k:v for k,v in body.items() if k not in ('tool_authority','expected_revision')}
     if 'source_routing' in body and not (operation=='state' and body.get('migrate_current_definitions') is True):
         raise ValueError('source routing requires explicit admission')
     if operation == 'state' and body.get('migrate_current_definitions') is True:

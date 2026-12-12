@@ -55,10 +55,10 @@ def migration_groups(current):
 def migration_manifest(current,groups):
     """Upgrade the existing disposable extent projection on admission only."""
     _auth()
-    from .definition_components import SCHEMA
+    from .definition_components import SCHEMA,CURRENT_SCHEMAS
     from .definition_routine_index import FIELD,prepare
     from .definition_project_index import OwnerIndex
-    manifest={**current.manifest,'schema':SCHEMA,'groups':groups}
+    manifest={**current.manifest,'schema':current.manifest['schema'] if current.manifest['schema'] in CURRENT_SCHEMAS else SCHEMA,'groups':groups}
     if FIELD in manifest:
         index=OwnerIndex(current.store.root,manifest[FIELD]['index'])
         if not index.writable:
